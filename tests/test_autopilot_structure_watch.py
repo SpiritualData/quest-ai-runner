@@ -156,3 +156,17 @@ def test_a_login_only_lane_resolves_best_to_the_hubs_best_choice_and_a_lane_with
         raise AssertionError("expected the reason")
     except RuntimeError as error:
         assert "no model is chosen for the best tier" in str(error)
+
+
+def test_an_abandoned_goal_is_no_milestone_and_an_overdue_date_is_never_filed_as_an_ask():
+    from hubofhubs.body.internal_context.run_store.runs import RunStore
+    goals = [{"id": "g1", "name": "Create a demo video", "deadline": "2026-04-21", "completed": False, "abandoned": True},
+             {"id": "g2", "name": "Build on it", "deadline": "2026-12-01", "completed": False, "parent_goal_id": "g1"}]
+    s = binding.structure_of("q1", "outcome", goals, [], [], [], NOW)
+    assert [m["id"] for m in s["tables"]["milestones"]] == ["g2"]
+    c = Client()
+    overdue = {"subject": "milestones:g3", "severity": "high", "step": "restrategize", "what": "target passed.", "why_now": "x", "risk": "y"}
+    other = {"subject": "experiments:e1", "severity": "high", "step": "reevaluate", "what": "past due.", "why_now": "x", "risk": "y"}
+    assert binding.raise_proposals(c, "q1", [overdue, other]) == 1 and len(c.decisions) == 1 and "past due." in c.decisions[0][0]
+    c2 = Client()
+    assert binding.raise_proposals(c2, "q1", [overdue]) == 0 and c2.decisions == []

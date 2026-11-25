@@ -18,9 +18,10 @@ def goals_of(listing: Mapping[str, Any]) -> List[Mapping[str, Any]]:
 
 def structure_of(quest_id: str, outcome: str, goals: Sequence[Mapping[str, Any]], experiments: Sequence[Mapping[str, Any]], investigations: Sequence[Mapping[str, Any]],
                  runs: Sequence[Mapping[str, Any]], now: str) -> Dict[str, Any]:
-    """The hub's structure input for one quest. No ``review`` marks are given, so the hub treats every record as a person's."""
+    """The hub's structure input for one quest. No ``review`` marks are given, so the hub treats every record as a person's. An abandoned goal is no
+    milestone: the person dropped it, so it is never reported overdue and nothing waits on it (Joshua, 16 Nov 2026, declining a dropped goal raised again)."""
     milestones = [{"id": str(g.get("id")), "solution": quest_id, "text": str(g.get("name") or ""), "met": bool(g.get("completed")), "target": str(g.get("deadline") or "")[:10],
-                   "blocked_by": str(g.get("parent_goal_id") or "")} for g in goals]
+                   "blocked_by": str(g.get("parent_goal_id") or "")} for g in goals if not g.get("abandoned")]
     exps = [{"experiment_id": str(e.get("id")), "status": str(e.get("status") or "running"), "reevaluate_time": str(e.get("reevaluate_time") or "")[:10], "held_fixed": str(e.get("held_fixed") or ""),
              "links": f"solution:{quest_id}", "name": str(e.get("name") or e.get("research_question") or "")} for e in experiments]
     invs = [{"investigation_id": str(i.get("id")), "status": "open" if not i.get("closed") else "superseded", "refresh_on": str(i.get("refresh_on") or "")[:10], "links": f"solution:{quest_id}",
@@ -32,6 +33,7 @@ def structure_of(quest_id: str, outcome: str, goals: Sequence[Mapping[str, Any]]
 def raise_proposals(client: Any, quest_id: str, items: Sequence[Mapping[str, Any]]) -> int:
     """File each item as a decision request on the quest (the existing confirmation path); returns how many were filed. Never edits a record."""
     filed = 0
+    items = [i for i in items if not is_date_upkeep(i)]
     owner = quest_owner(client, quest_id) if items else ""
     if items and not owner:
         log.info("structure watch on %s: %d item(s) not filed, the quest names no owner who is a person to ask", quest_id, len(items))
@@ -42,6 +44,12 @@ def raise_proposals(client: Any, quest_id: str, items: Sequence[Mapping[str, Any
                                dedupe_key=f"structure-watch:{quest_id}:{item['subject']}:{item['step']}")
         filed += 1
     return filed
+
+
+def is_date_upkeep(item: Mapping[str, Any]) -> bool:
+    """A milestone past its date is the AI's to keep current, never the person's to replan: Joshua, 17 Nov 2026, "AI should maintain these dates on its
+    own without asking me to replan them". Such an item is not filed as an ask."""
+    return str(item.get("subject") or "").startswith("milestones:") and str(item.get("step") or "") in ("restrategize", "redate", "re-date")
 
 
 def quest_owner(client: Any, quest_id: str) -> str:
