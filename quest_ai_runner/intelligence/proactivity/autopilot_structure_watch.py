@@ -6,6 +6,7 @@ quest's recent autopilot work is the runs. Every record is a person's (no review
 edit is ever applied: a person's goal is never renamed or re-described, and what a running experiment holds fixed is never reopened. The watch makes no call when nothing changed since the
 last run, and none once the run is at the soft share of its ceilings. Standard library plus ``hubofhubs.api``."""
 import logging
+import re
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
@@ -38,18 +39,49 @@ def raise_proposals(client: Any, quest_id: str, items: Sequence[Mapping[str, Any
     if items and not owner:
         log.info("structure watch on %s: %d item(s) not filed, the quest names no owner who is a person to ask", quest_id, len(items))
         return 0
+    titles = goal_titles(client, quest_id) if items else {}
     for item in items:
         summary = f"Structure needs attention ({item['severity']}): {item['what']} Why now: {item['why_now']} Risk: {item['risk']} Proposed: {item.get('step_text') or item['step']}"
+        summary = readable(summary, titles)
         client.create_decision(summary[:900], quest_id=quest_id, assignee_user_id=owner, default_on_silence="hold",
                                dedupe_key=f"structure-watch:{quest_id}:{item['subject']}:{item['step']}")
         filed += 1
     return filed
 
 
+RECORD_ID = re.compile(r"\b(?:goal|esr|quest|rep|team|note)_[0-9a-f]{8,}\b|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b")
+
+
+def goal_titles(client: Any, quest_id: str) -> Dict[str, str]:
+    """Goal id to title, for writing an ask a person can read; empty when the goals cannot be read."""
+    try:
+        return {str(g.get("id")): str(g.get("name") or "") for g in goals_of(client.list_quest_goals(quest_id)) if g.get("name")}
+    except Exception:  # noqa: BLE001 - an unreadable list only costs the titles
+        return {}
+
+
+def readable(text: str, titles: Mapping[str, str]) -> str:
+    """An ask names records by title, never by id (Joshua, 25 Nov 2026: "Please don't expect me to understand IDs"). A known goal id becomes its quoted
+    title; any other record id is dropped, with the comma or bracket left around it."""
+    def name(m: "re.Match") -> str:
+        title = titles.get(m.group(0))
+        return f'"{title}"' if title else ""
+    out = RECORD_ID.sub(name, text)
+    out = re.sub(r"\(\s*\)", "", out)
+    out = re.sub(r",\s*(?=[,.;)])|\s+(?=[,.;)])", "", out)
+    return re.sub(r"\s{2,}", " ", out).strip()
+
+
 def is_date_upkeep(item: Mapping[str, Any]) -> bool:
     """A milestone past its date is the AI's to keep current, never the person's to replan: Joshua, 17 Nov 2026, "AI should maintain these dates on its
-    own without asking me to replan them". Such an item is not filed as an ask."""
-    return str(item.get("subject") or "").startswith("milestones:") and str(item.get("step") or "") in ("restrategize", "redate", "re-date")
+    own without asking me to replan them", and again 25 Nov 2026 on the 1,000 subscribers quest, where the same upkeep came back worded as "set one revised
+    phase plan" and "close, re-date or drop". Such an item is not filed as an ask, whatever step name it carries."""
+    if not str(item.get("subject") or "").startswith("milestones:"):
+        return False
+    if str(item.get("step") or "") in ("restrategize", "redate", "re-date"):
+        return True
+    said = " ".join(str(item.get(k) or "") for k in ("what", "why_now", "step_text")).lower()
+    return any(w in said for w in ("has passed", "passed target", "target passed", "overdue", "re-date", "redate", "replan", "phase plan", "new date"))
 
 
 def quest_owner(client: Any, quest_id: str) -> str:

@@ -170,3 +170,26 @@ def test_an_abandoned_goal_is_no_milestone_and_an_overdue_date_is_never_filed_as
     assert binding.raise_proposals(c, "q1", [overdue, other]) == 1 and len(c.decisions) == 1 and "past due." in c.decisions[0][0]
     c2 = Client()
     assert binding.raise_proposals(c2, "q1", [overdue]) == 0 and c2.decisions == []
+
+
+def test_a_passed_milestone_date_worded_as_a_phase_plan_or_a_decision_is_still_upkeep_never_an_ask():
+    """Joshua, 25 Nov 2026: the same date upkeep came back as 'set one revised phase plan' and 'close, re-date or drop'."""
+    phase = {"subject": "milestones:g4", "severity": "high", "step": "other", "what": "One of eight that share the passed 2026-11-15 target.",
+             "why_now": "x", "risk": "y", "step_text": "Review all eight milestones together and set one revised phase plan."}
+    decide = {"subject": "milestones:g5", "severity": "high", "step": "reevaluate", "what": "Its 2026-11-15 target has passed.", "why_now": "x", "risk": "y",
+              "step_text": "Decide whether to close, re-date or drop this milestone."}
+    metric = {"subject": "milestones:g6", "severity": "medium", "step": "add-metric", "what": "No metric measures the registration targets.", "why_now": "x", "risk": "y"}
+    c = Client()
+    assert binding.raise_proposals(c, "q1", [phase, decide, metric]) == 1 and "registration targets" in c.decisions[0][0]
+
+
+def test_an_ask_names_goals_by_title_and_shows_no_record_id():
+    """Joshua, 25 Nov 2026: "Please don't expect me to understand IDs"."""
+    c = Client()
+    item = {"subject": "experiments:e1", "severity": "medium", "step": "reevaluate", "what": "Records g1 and goal_ab6500de4690, and 65ad448e-a99e-4116-83a2-39e492b4abe3, wait on it.",
+            "why_now": "x", "risk": "y", "step_text": "Reevaluate it."}
+    assert binding.raise_proposals(c, "q1", [item]) == 1
+    said = c.decisions[0][0]
+    assert "goal_ab6500de4690" not in said and "65ad448e" not in said and "wait on it." in said
+    assert binding.readable("Waits on g1 (goal_0123456789ab).", {"g1": "Ship the first version"}) == "Waits on g1."
+    assert binding.readable("Waits on goal_0123456789ab.", {"goal_0123456789ab": "Ship the first version"}) == 'Waits on "Ship the first version".'
