@@ -1368,8 +1368,17 @@ def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         goal_id = str(args.get("goal_id") or "").strip()
         quest_id = quest_id_of(args, ctx)
         fields = {k: args[k] for k in editable if args.get(k) not in (None, "")}
+        target = str(args.get("target_date") or "").strip()
+        if target:
+            # A milestone's new date: the goal becomes a custom period ending that day (Quest sets the deadline from the period). Joshua,
+            # 17 and 25 Nov 2026: "AI should keep these dates maintained on its own", so the AI must be able to move a passed date.
+            try:
+                date.fromisoformat(target)
+            except ValueError:
+                return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"Not changed: target_date {target!r} is not YYYY-MM-DD.")
+            fields.update(period=target, time_scope="custom", scheduled_date=target)    # the day the app shows moves with it
         if not goal_id or not fields:
-            return ToolResult(ok=False, text=f"Needs goal_id and at least one of {', '.join(editable)}.")
+            return ToolResult(ok=False, text=f"Needs goal_id and at least one of {', '.join(editable)} or target_date.")
         client = factory()
         if "outcome_id" in fields and quest_id:
             resolved, problem = client.resolve_outcome_id(quest_id, str(fields["outcome_id"]))
@@ -1389,8 +1398,9 @@ def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         name="update_goal",
         handler=handler,
         description=("Link an existing goal to the measurable outcome it moves, or fix its parent goal, "
-                     "completion criterion or description. Never its title or its done state."),
-        when_to_use="A goal in the plan has no outcome link, or points at the wrong one.",
+                     "completion criterion, description or target date. Never its title or its done state."),
+        when_to_use=("A goal in the plan has no outcome link, or points at the wrong one; or a milestone goal's date has passed "
+                     "and the plan gives it a new one (keeping dates current is the AI's job, never an ask to the person)."),
         when_not_to_use="Completing a goal (goals stay the person's), renaming one, or creating one.",
         parameters={"type": "object", "required": ["goal_id"], "properties": {
             "quest_id": QUEST_ID_PARAM,
@@ -1399,9 +1409,10 @@ def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
                            "description": "The outcome it moves: id, distinctive words, or position."},
             "parent_goal_id": {"type": "string", "description": "The longer-period goal it serves."},
             "criteria": {"type": "string", "description": "How anyone can check it is done."},
-            "description": {"type": "string", "description": "Detail."}}},
+            "description": {"type": "string", "description": "Detail."},
+            "target_date": {"type": "string", "description": "YYYY-MM-DD: the goal's new target date. It becomes a custom-period goal ending that day, scheduled on that day."}}},
         mutates=True, workflow_step=False, origin="standard", on_request_only=True,
-        keywords=("goal", "goals", "link", "outcome", "parent", "criteria", "relink", "plan"),
+        keywords=("goal", "goals", "link", "outcome", "parent", "criteria", "relink", "plan", "date", "deadline", "redate", "milestone"),
         context_args={"quest_id": "quest_id"}, timeout_seconds=45.0)
 
 
