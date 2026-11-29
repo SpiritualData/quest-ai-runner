@@ -134,7 +134,10 @@ class PreparedAttachments:
 # ---------------------------------------------------------------------------
 
 def _norm_item(raw: Dict[str, Any]) -> Dict[str, Any]:
-    """Coerce a raw input dict into a normalized {filename, mime_type, data, kind}. Never raises."""
+    """Coerce a raw input dict into a normalized {filename, mime_type, data, kind[, text, size]}.
+
+    ``text`` is set only when the caller already converted the file (the backend does this at upload
+    and sends text instead of bytes for every non-image file). Never raises."""
     filename = str(raw.get("filename") or "attachment")
     data = raw.get("data")
     if not isinstance(data, (bytes, bytearray)):
@@ -148,7 +151,12 @@ def _norm_item(raw: Dict[str, Any]) -> Dict[str, Any]:
     kind = (raw.get("kind") or "").strip().lower()
     if kind not in ("image", "file"):
         kind = "image" if mime.startswith("image/") else "file"
-    return {"filename": filename, "mime_type": mime, "data": data, "kind": kind}
+    item = {"filename": filename, "mime_type": mime, "data": data, "kind": kind}
+    if isinstance(raw.get("text"), str):
+        item["text"] = raw["text"]
+        size = raw.get("size")
+        item["size"] = int(size) if isinstance(size, int) and size >= 0 else len(raw["text"].encode("utf-8"))
+    return item
 
 
 def _b64(data: bytes) -> str:
@@ -329,6 +337,13 @@ def _prepare_one(
 ) -> PreparedAttachment:
     item = _norm_item(raw)
     filename, mime, data, kind = item["filename"], item["mime_type"], item["data"], item["kind"]
+
+    # Text the caller already converted (a non-image file): use it as is. The backend converted the
+    # file once at upload and bounds the text per turn, so nothing is re-parsed here.
+    if "text" in item and kind != "image":
+        label = f"FILE: {filename} ({mime}, {_human_size(item['size'])})"
+        return PreparedAttachment(filename=filename, mime_type=mime, kind="file",
+                                  text=f"{label}\n{item['text']}")
 
     # Size cap first — reject oversize with a clear note, never process it.
     if len(data) > max_attachment_bytes:
