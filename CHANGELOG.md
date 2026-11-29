@@ -5,6 +5,7 @@ All notable changes to this project are documented here. The format is based on
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Standing instructions standard in every autopilot brief (2026-11-28): the hub's `STANDING_INSTRUCTIONS_STANDARD` (human intent first, only what a run needs, nothing that goes stale, no copies, the running copy is the source) is required beside the standing work standard, behind the same guarded import for hubs that predate it, and `update_quest_autopilot` and `update_autopilot` point to both for any AI that writes instructions.
 - Per-process Quest read cache (2026-11-20): a quest's goal list, state, team read, spec and goal task list are read once per sync token (60 s without one) and dropped on this process's own writes; task-list etags are shared by every client in the process. A test no longer writes the real `tool_downloads.log`.
 
 

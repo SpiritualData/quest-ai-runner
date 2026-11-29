@@ -261,6 +261,13 @@ try:
     from hubofhubs.api import STANDING_WORK_STANDARD
 except ImportError:  # pragma: no cover -- only on a hub release that predates the standard
     STANDING_WORK_STANDARD = ""
+# How the standing instructions themselves are written (human intent first, only what a run needs, nothing that goes stale,
+# no copies, the running copy is the source). Every run reads its instructions in full, and any AI that writes or edits them
+# is a run too, so the standard rides in the same brief. Same guard: a hub release before the one that added it has no such name.
+try:
+    from hubofhubs.api import STANDING_INSTRUCTIONS_STANDARD
+except ImportError:  # pragma: no cover -- only on a hub release that predates the standard
+    STANDING_INSTRUCTIONS_STANDARD = ""
 
 
 _SOLUTION_IMPROVEMENT_RULE = (
@@ -697,6 +704,8 @@ def compose_batch_text(quest_outcome: str,
     require(_SOLUTION_IMPROVEMENT_RULE)
     if STANDING_WORK_STANDARD:
         require(STANDING_WORK_STANDARD)
+    if STANDING_INSTRUCTIONS_STANDARD:
+        require(STANDING_INSTRUCTIONS_STANDARD)
     require(READABLE_NAMES_RULE)
     require(_CONFIRMATION_RULE)
     fit = prompt_budget.fit_sections(sections, AUTOPILOT_BRIEF_TOKEN_BUDGET)

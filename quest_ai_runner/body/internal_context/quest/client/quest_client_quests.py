@@ -1149,7 +1149,7 @@ class QuestsMixin:
         return self._write("POST", f"/api/quests/{quest_id}/autopilots", body=dict(fields), label="Adding the autopilot")
 
     def update_autopilot(self, quest_id: str, autopilot_id: str, fields: Dict[str, Any]) -> WriteResult:
-        """PATCH /api/quests/{quest_id}/autopilots/{autopilot_id}: merge ``fields`` into one named autopilot. A file-sourced caller goes through ``seed_autopilot``, never here."""
+        """PATCH /api/quests/{quest_id}/autopilots/{autopilot_id}: merge ``fields`` into one named autopilot. Its ``instructions`` are written to the same two standards as a quest's (see ``update_quest_autopilot``). A file-sourced caller goes through ``seed_autopilot``, never here."""
         return self._write("PATCH", f"/api/quests/{quest_id}/autopilots/{autopilot_id}", body=dict(fields), label="Updating the autopilot")
 
     def update_quest_autopilot(self, quest_id: str,
@@ -1180,8 +1180,9 @@ class QuestsMixin:
         ``instructions`` and each persona's ``instructions`` are standing instructions for work that
         repeats with nobody present, so write them to the hub's standing work standard (a metric the
         run's own acts move, the act done by the run itself, the people as they are, and the rest of its
-        nine points). Print it with
-        ``python -c "from hubofhubs.api import STANDING_WORK_STANDARD as S; print(S)"``.
+        nine points), and to the standing instructions standard that governs the text itself (the human's intent first and
+        in their words, only what a run needs, nothing that goes stale, no copies, the running copy is the source). Print them with
+        ``python -c "from hubofhubs.api import STANDING_WORK_STANDARD as S, STANDING_INSTRUCTIONS_STANDARD as T; print(S); print(T)"``.
 
         Returns a ``WriteResult`` holding the endpoint's response (``{"quest_id": ..., "autopilot": {...}}``) or
         raises ``QuestWriteError``. The bookkeeping caller catches it: a bookkeeping write failing must not break

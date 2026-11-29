@@ -964,6 +964,17 @@ def test_every_batch_brief_carries_the_standing_work_standard_once():
     assert text.index("IMPROVE ONE SOLUTION") < text.index("STANDING WORK STANDARD.")
 
 
+def test_every_batch_brief_carries_the_standing_instructions_standard_once_after_the_work_standard():
+    from quest_ai_runner.intelligence.proactivity.autopilot_briefs import STANDING_INSTRUCTIONS_STANDARD
+    text = compose_batch_text("Ship it")
+    if not STANDING_INSTRUCTIONS_STANDARD:   # a hub release before the standard has no such name
+        assert "STANDING INSTRUCTIONS STANDARD." not in text
+        return
+    assert STANDING_INSTRUCTIONS_STANDARD.startswith("STANDING INSTRUCTIONS STANDARD.")
+    assert text.count("STANDING INSTRUCTIONS STANDARD.") == 1
+    assert text.index("STANDING WORK STANDARD.") < text.index("STANDING INSTRUCTIONS STANDARD.")
+
+
 # --- REAL-CONTRACT fidelity: the shapes verified against quest-backend's july branch -------------
 
 def test_autopilot_mode_is_read_from_the_quest_state_not_the_team_listing():
