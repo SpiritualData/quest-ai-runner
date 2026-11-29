@@ -18,7 +18,7 @@ from __future__ import annotations
 import os
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import List, Sequence, Tuple
+from typing import List, Optional, Sequence, Tuple
 
 from quest_ai_runner.body.intake_sources.context_sources_base import _BaseSource
 from quest_ai_runner.body.intake_sources.context_update_state import CollectRequest
@@ -50,6 +50,38 @@ def changed_files(folder: str, since: datetime) -> List[Tuple[Path, float, int]]
             if stat.st_mtime > since.timestamp():
                 found.append((path, stat.st_mtime, stat.st_size))
     return sorted(found, key=lambda f: f[1], reverse=True)
+
+
+MAX_SCANNED = 50000
+
+
+def newest_human_context_mtime(folder: str) -> Optional[float]:
+    """The newest modification time (epoch seconds) of any file under ``<folder>/human_context``, or None when there is none.
+
+    Feeds the backend's ``only_when_new`` gate through ``report_human_context_news``: the person's own files, whatever they are (transcripts,
+    chat exports, Drive documents, PDFs and office files too, unlike the excerpt listing above, which skips binary suffixes), excluding
+    ``from_quest/`` (written FROM Quest) and hidden files and folders. Only this one number leaves the machine, never a file name or content.
+    A deleted file leaves no time behind, so a deletion alone is not news. The AI's own work sits in ``ai_driven/``, outside this zone."""
+    root = Path(folder).expanduser() / SUBFOLDER
+    if not root.is_dir():
+        return None
+    newest: Optional[float] = None
+    seen = 0
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if d not in EXCLUDED and not d.startswith(".")]
+        for name in filenames:
+            if name.startswith("."):
+                continue
+            seen += 1
+            if seen > MAX_SCANNED:
+                return newest
+            try:
+                mtime = (Path(dirpath) / name).stat().st_mtime
+            except OSError:
+                continue
+            if newest is None or mtime > newest:
+                newest = mtime
+    return newest
 
 
 class FolderFilesSource(_BaseSource):

@@ -936,8 +936,9 @@ def _token_poller(qc, folder, state_path=None, **cfg_kw):
 
     client = MockQuestClient([])
     for name in ("get_my_quest", "list_quest_notes", "add_quest_note", "get_quest_sync_tokens",
-                 "list_quest_goals"):
-        setattr(client, name, getattr(qc, name))
+                 "list_quest_goals", "report_human_context_news"):
+        if hasattr(qc, name):
+            setattr(client, name, getattr(qc, name))
     cfg_kw.setdefault("quest_folder_sweep_min_seconds", 0)
     cfg = RunnerConfig(
         quest_base_url="http://x", quest_api_key="qsk_test",
@@ -1078,3 +1079,70 @@ def test_client_sync_tokens_chunks_and_reports_unsupported():
         raise QuestApiError("not found", status=404)
     c._request = old
     assert c.get_quest_sync_tokens(["q1"]) is None
+
+
+# --- human_context news: one timestamp per quest, never a file ---------------------------------
+
+class _NewsClient(_TokenClient):
+    def __init__(self):
+        super().__init__()
+        self.reports = []
+        self.answer = "ok"     # "ok" takes the report, None = route unavailable
+
+    def report_human_context_news(self, newest_by_quest):
+        self.reports.append(dict(newest_by_quest))
+        return None if self.answer is None else list(newest_by_quest)
+
+
+def _drop(folder, rel, mtime):
+    import os
+    path = Path(folder, "human_context", rel)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("x")
+    os.utime(path, (mtime, mtime))
+
+
+def test_newest_human_context_mtime_counts_every_kind_of_file_but_not_from_quest_or_hidden_ones():
+    from quest_ai_runner.body.intake_sources.context_sources_folder import newest_human_context_mtime
+    with tempfile.TemporaryDirectory() as d:
+        assert newest_human_context_mtime(d) is None                      # no human_context/ at all
+        _drop(d, "meeting.txt", 1000)
+        _drop(d, "drive/report.pdf", 2000)                                # a binary suffix still counts here
+        _drop(d, "from_quest/note.md", 9000)                              # written FROM Quest: excluded
+        _drop(d, ".hidden/x.md", 9000)
+        _drop(d, ".dotfile", 9000)
+        assert newest_human_context_mtime(d) == 2000
+
+
+def test_the_sweep_reports_human_context_once_per_change_and_remembers_it():
+    qc = _NewsClient()
+    with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as s:
+        sp = str(Path(s, "qar_state.json"))
+        _drop(d, "meeting.txt", 5000)
+        p = _token_poller(qc, d, state_path=sp)
+        p.run_once()
+        assert qc.reports == [{QUEST_ID: 5000.0}]
+        p.run_once(); p.run_once()
+        assert len(qc.reports) == 1                                       # quiet folder: no request
+        _token_poller(qc, d, state_path=sp).run_once()                    # a restart remembers
+        assert len(qc.reports) == 1
+        _drop(d, "chat.json", 6000)
+        p.run_once()
+        assert qc.reports[-1] == {QUEST_ID: 6000.0} and len(qc.reports) == 2
+
+
+def test_a_failed_human_context_report_is_retried_and_a_missing_client_method_is_ignored():
+    qc = _NewsClient()
+    qc.answer = None                                                      # an older backend
+    with tempfile.TemporaryDirectory() as d:
+        _drop(d, "meeting.txt", 5000)
+        p = _token_poller(qc, d)
+        p.run_once(); p.run_once()
+        assert len(qc.reports) == 2                                       # not remembered, so asked again
+        qc.answer = "ok"
+        p.run_once(); p.run_once()
+        assert len(qc.reports) == 3
+    plain = _TokenClient()                                                # no report method at all
+    with tempfile.TemporaryDirectory() as d:
+        _drop(d, "meeting.txt", 5000)
+        _token_poller(plain, d).run_once()                                # must not raise

@@ -246,6 +246,7 @@ class SyncMixin:
         if not folder_map:
             return
         direction = self.cfg.quest_folder_sync_direction
+        self._report_human_context_news(folder_map)
         tokens = None
         if direction in ("pull", "both"):
             try:
@@ -308,6 +309,34 @@ class SyncMixin:
                     dirty = True
         if dirty:
             self._save_folder_sync_state(state)
+
+    #: Key in the folder sync state file holding ``{quest_id: newest human_context mtime already reported}`` (not a quest record).
+    _HUMAN_NEWS_KEY = "__human_context_news__"
+
+    def _report_human_context_news(self, folder_map: Dict[str, str]) -> None:
+        """Tell the backend, per mapped quest, when the person's own files under ``human_context/`` last changed (the autopilots'
+        ``only_when_new`` gate reads it). Incremental: the newest time last reported is remembered in the folder sync state, and a quest is
+        sent only when its newest file is newer, so a quiet folder costs one local directory walk and no request. Every runner environment
+        that maps the quest reports for itself; the backend keeps the newest. Never raises; a failed or unsupported report is retried next
+        scan. A quest the backend refused (no edit access) is remembered too and is not asked again until a file changes."""
+        reporter = getattr(self.client, "report_human_context_news", None)
+        if not callable(reporter):
+            return
+        try:
+            from quest_ai_runner.body.intake_sources.context_sources_folder import newest_human_context_mtime
+            state = self._folder_sync_state()
+            reported = state.setdefault(self._HUMAN_NEWS_KEY, {})
+            due: Dict[str, float] = {}
+            for quest_id, folder in folder_map.items():
+                newest = newest_human_context_mtime(folder)
+                if newest is not None and newest > float(reported.get(quest_id) or 0):
+                    due[quest_id] = newest
+            if not due or reporter(due) is None:
+                return
+            reported.update(due)
+            self._save_folder_sync_state(state)
+        except Exception as e:  # noqa: BLE001 -- news is additive; never block the folder sweep
+            log.info("human-context news report skipped (%s) -- will retry next scan", e)
 
     # The two files whose local edits the sweep must push promptly.
     _SYNC_HASHED_FILES = ("QUEST_SYNC.md", "GOALS.md")

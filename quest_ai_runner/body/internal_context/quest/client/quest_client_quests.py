@@ -836,6 +836,30 @@ class QuestsMixin:
             return None
         return tokens
 
+    def report_human_context_news(self, newest_by_quest: Dict[str, float]) -> Optional[List[str]]:
+        """POST /api/quests/human-context-news -- tell the backend WHEN the person's own files under each quest folder's ``human_context/``
+        last changed, for the autopilots' ``only_when_new`` gate. ``newest_by_quest`` maps quest id to epoch seconds; only these numbers
+        are sent (never a file name or content). The backend keeps the newest report per quest, so a repeat or an older report is harmless.
+        Asked in chunks of 100. Returns the quest ids the backend took (it leaves out a quest the caller cannot edit), or None (never
+        ``[]`` for a failure) when the route is unavailable (an older backend answers 404 or 405) or any chunk fails, so nothing is
+        recorded as reported and the next pass tries again."""
+        from datetime import datetime, timezone
+        items = [(str(q), float(t)) for q, t in newest_by_quest.items() if q]
+        taken: List[str] = []
+        try:
+            self._require()
+            for i in range(0, len(items), 100):
+                chunk = {q: datetime.fromtimestamp(t, tz=timezone.utc).isoformat() for q, t in items[i:i + 100]}
+                resp = self._request("POST", "/api/quests/human-context-news", body={"quests": chunk})
+                got = resp.get("recorded") if isinstance(resp, dict) else None
+                if not isinstance(got, list):
+                    return None
+                taken.extend(str(q) for q in got)
+        except (QuestApiError, QuestNotConfigured) as e:
+            log.info("report_human_context_news unavailable (%s)", e)
+            return None
+        return taken
+
     def get_autopilot_schedules(self, quest_ids: List[str]) -> Optional[Dict[str, Dict[str, Any]]]:
         """POST /api/quests/autopilot-schedules -- each readable quest's ``{autopilot, archived}``, nothing else.
 

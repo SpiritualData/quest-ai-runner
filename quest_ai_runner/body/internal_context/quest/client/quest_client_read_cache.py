@@ -37,7 +37,7 @@ _QUEST_ID = re.compile(r"quest_[0-9a-f]{6,}")
 _TOKEN_PATHS = (re.compile(r"^/api/teams/[^/]+/quests/(quest_[^/]+)/goals$"), re.compile(r"^/api/quests/(quest_[^/]+)/state$"))
 _TTL_QUEST_PATHS = (re.compile(r"^/api/teams/[^/]+/quests/(quest_[^/]+)$"), re.compile(r"^/api/intents/specs/quest/(quest_[^/]+)$"))
 #: POSTs that only read, and chatter that changes nothing a cached read describes.
-_NEUTRAL_WRITES = ("/api/quests/sync-tokens", "/api/quests/autopilot-schedules", "/api/quest-ai/conversations/")
+_NEUTRAL_WRITES = ("/api/quests/sync-tokens", "/api/quests/autopilot-schedules", "/api/quests/human-context-news", "/api/quest-ai/conversations/")
 TASKS_PATH = "/api/assistant-tasks"
 
 
