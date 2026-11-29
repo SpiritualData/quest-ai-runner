@@ -1178,10 +1178,9 @@ class QuestsMixin:
         through the backend's per-autopilot routes, never this one.
 
         ``instructions`` and each persona's ``instructions`` are standing instructions for work that
-        repeats with nobody present, so write them to the hub's standing work standard (a metric the
-        run's own acts move, the act done by the run itself, the people as they are, and the rest of its
-        nine points), and to the standing instructions standard that governs the text itself (the human's intent first and
-        in their words, only what a run needs, nothing that goes stale, no copies, the running copy is the source). Print them with
+        repeats with nobody present, so write them to the hub's two standards: the standing work
+        standard (what the run does) and the standing instructions standard (what the text holds,
+        with the person's intent first). Print them with
         ``python -c "from hubofhubs.api import STANDING_WORK_STANDARD as S, STANDING_INSTRUCTIONS_STANDARD as T; print(S); print(T)"``.
 
         Returns a ``WriteResult`` holding the endpoint's response (``{"quest_id": ..., "autopilot": {...}}``) or

@@ -261,8 +261,8 @@ try:
     from hubofhubs.api import STANDING_WORK_STANDARD
 except ImportError:  # pragma: no cover -- only on a hub release that predates the standard
     STANDING_WORK_STANDARD = ""
-# How the standing instructions themselves are written (human intent first, only what a run needs, nothing that goes stale,
-# no copies, the running copy is the source). Every run reads its instructions in full, and any AI that writes or edits them
+# How the standing instructions themselves are written (the hub's ``standing_instructions_standard``; its points are not
+# restated here, so they cannot drift). Every run reads its instructions in full, and any AI that writes or edits them
 # is a run too, so the standard rides in the same brief. Same guard: a hub release before the one that added it has no such name.
 try:
     from hubofhubs.api import STANDING_INSTRUCTIONS_STANDARD
