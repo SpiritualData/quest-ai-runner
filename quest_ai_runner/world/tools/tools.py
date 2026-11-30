@@ -718,6 +718,8 @@ def make_command_handler(command: Sequence[str], parameters: Dict[str, Any],
         if (ctx.meta or {}).get("run_id"):
             run_env.setdefault("QAR_TOOL_RUN_ID", str(ctx.meta["run_id"]))
         apply_requester_env(run_env, requester_from_meta({"user_id": ctx.user_id, **(ctx.meta or {})}))
+        from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import apply_autopilot_env
+        apply_autopilot_env(run_env)  # an ask the command raises names the autopilot whose run called it
         proc = subprocess.run(argv, input=stdin, capture_output=True, text=True,
                               cwd=expand_placeholders(cwd) if cwd else None, env=run_env,
                               timeout=timeout_seconds)
