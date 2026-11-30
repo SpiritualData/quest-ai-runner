@@ -582,3 +582,43 @@ def test_a_general_advice_question_is_not_held_to_the_information_limits():
     assert standard.max_sentences is None and standard.max_list_lines is None
     Plan.reply_shape = "default"      # a plain question on the default shape still reads as an information reply
     assert standard_for(Plan()).shape == "information"
+
+
+def test_a_reply_that_names_no_alternative_is_regenerated_with_a_steer_to_name_one():
+    from quest_ai_runner.intelligence.mind.response_writer.reply_standards import constraint_violated, found_constraint_hint
+    assert constraint_violated({"conflict": True, "states_it_first": True, "leaves_request_open": False, "offers_alternative": False})
+    assert not constraint_violated({"conflict": True, "states_it_first": True, "leaves_request_open": False, "offers_alternative": True})
+    assert "concrete alternatives" in found_constraint_hint("f", "c")
+
+
+def test_the_draft_directive_keeps_the_stated_length_rule():
+    from quest_ai_runner.intelligence.mind.planner.planner_prompt import DRAFT_ANSWER_DIRECTIVE
+    flat = " ".join(DRAFT_ANSWER_DIRECTIVE.split())
+    assert "states a length (a number of sentences or words)" in flat
+    assert "the piece is exactly that long" in flat
+    for part in ("no subject line", "greeting or sign-off", "no placeholder for a fact they gave you", "no date they did not state"):
+        assert part in flat
+
+
+class _Rs:
+    def __init__(self, message, draft_in_chat=True):
+        self.user_message, self.draft_in_chat, self.plan = message, draft_in_chat, None
+
+
+def test_a_stated_length_is_read_only_when_the_reply_is_the_draft():
+    from quest_ai_runner.intelligence.mind.response_writer.reply_standards import stated_length_of
+    assert stated_length_of(_Rs("Write a post in 3 sentences")) == (3, "sentence")
+    assert stated_length_of(_Rs("write it in forty words")) is None  # not a listed number word
+    assert stated_length_of(_Rs("an email, twelve words long")) == (12, "word")
+    assert stated_length_of(_Rs("Write a post in 3 sentences", draft_in_chat=False)) is None
+    assert stated_length_of(_Rs("Write a post")) is None
+
+
+def test_a_draft_off_the_stated_length_is_flagged_and_an_exact_one_passes():
+    std = STANDARDS["default"]
+    three = "Quest helps you plan. It keeps your goals in view. Try it today."
+    assert not kinds(measure(three, std, EVIDENCE, stated_length=(3, "sentence"))) & {"stated_length"}
+    m = measure(three + " Join us.", std, EVIDENCE, stated_length=(3, "sentence"))
+    assert "stated_length" in kinds(m) and "exactly 3 sentences and it has 4" in m.hint()
+    assert "stated_length" in kinds(measure("Plan well today.", std, EVIDENCE, stated_length=(5, "word")))
+    assert "stated_length" not in kinds(measure("Plan well today.", std, EVIDENCE))

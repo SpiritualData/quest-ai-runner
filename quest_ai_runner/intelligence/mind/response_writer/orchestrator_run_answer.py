@@ -30,6 +30,7 @@ from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorRes
 from quest_ai_runner.intelligence.mind.delegation.overseer import OverseerSignal
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import (
     deliverable_texts,
+    stated_length_of,
     CLARIFY_DIRECTIVE, SHAPE_DEFAULT, constraint_violated, is_clarify, found_constraint_head, found_constraint_hint, keep_addresses_hint, lost_pointers, measure, pointed_items, repair, repair_limit, standard_for, steering, GENERAL_ANSWER_DIRECTIVE, SHAPE_ADVICE, SHAPE_PLAN, SHAPE_SETTLED, SHAPE_SPOKEN, SPOKEN_DIRECTIVE,
     turn_holds_records)
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import gathered_content
@@ -73,12 +74,12 @@ class RunAnswerMixin:
                                   (getattr(rs, "context_view", "") or "").replace(recent, ""), gathered, pool)
             facts = list(getattr(rs.plan, "facts_read", None) or [])
             resolved = self.resolved_facts_of(rs, gathered)
-            measured = measure(text, standard, evidence, pool, basis, facts, resolved=resolved, question=rs.user_message, drafted=deliverable_texts(rs, text))
+            measured = measure(text, standard, evidence, pool, basis, facts, resolved=resolved, question=rs.user_message, drafted=deliverable_texts(rs, text), stated_length=stated_length_of(rs))
             rounds = 0
             while measured.failed and rounds < repair_limit(cfg, standard):
                 text = write(steering(measured.hint(), text)) or text
                 rounds += 1
-                measured = measure(text, standard, evidence, pool, basis, facts, resolved=resolved, question=rs.user_message, drafted=deliverable_texts(rs, text))
+                measured = measure(text, standard, evidence, pool, basis, facts, resolved=resolved, question=rs.user_message, drafted=deliverable_texts(rs, text), stated_length=stated_length_of(rs))
             if measured.failed:
                 text = repair(text, standard, measured, evidence, pool, basis, question=rs.user_message, facts=facts, drafted=deliverable_texts(rs, text))
             return text
@@ -607,7 +608,7 @@ class RunAnswerMixin:
                                                 (getattr(rs, "context_view", "") or "").replace(getattr(rs, "recent_context_text", "") or "\0", ""),
                                                 gathered, figure_pool)
                 measured = measure(rs.text, standard, standard_evidence, figure_pool, figure_evidence, list(getattr(rs.plan, "facts_read", None) or []),
-                                   resolved=turn_resolved, question=rs.user_message, drafted=deliverable_texts(rs, rs.text))
+                                   resolved=turn_resolved, question=rs.user_message, drafted=deliverable_texts(rs, rs.text), stated_length=stated_length_of(rs))
                 standard_in_force = standard.shape != SHAPE_DEFAULT or measured.failed
                 log.info("Reply standard %s in force=%s before the verdict: %s", standard.shape, standard_in_force, measured.as_text())
             except Exception:  # noqa: BLE001 -- a standard must never break the turn
@@ -760,7 +761,7 @@ class RunAnswerMixin:
         if standard is not None and standard_in_force:
             try:
                 measured = measure(rs.text, standard, standard_evidence, figure_pool, figure_evidence, list(getattr(rs.plan, "facts_read", None) or []),
-                                   resolved=turn_resolved, question=rs.user_message, drafted=deliverable_texts(rs, rs.text))
+                                   resolved=turn_resolved, question=rs.user_message, drafted=deliverable_texts(rs, rs.text), stated_length=stated_length_of(rs))
                 measurement_rounds = 0     # the overseer's and the constraint's regenerations do not use up the rounds the measurements are owed
                 while measured.failed and measurement_rounds < repair_limit(cfg, standard):
                     if emit is not None:
@@ -778,7 +779,7 @@ class RunAnswerMixin:
                         break
                     rs.text = candidate
                     measured = measure(rs.text, standard, standard_evidence, figure_pool, figure_evidence, list(getattr(rs.plan, "facts_read", None) or []),
-                                   resolved=turn_resolved, question=rs.user_message, drafted=deliverable_texts(rs, rs.text))
+                                   resolved=turn_resolved, question=rs.user_message, drafted=deliverable_texts(rs, rs.text), stated_length=stated_length_of(rs))
                 if measured.failed:
                     log.info("Reply standard repair: still failing after %d round(s): %s", measurement_rounds,
                              [(v.kind, list(v.values)[:6]) for v in measured.violations])

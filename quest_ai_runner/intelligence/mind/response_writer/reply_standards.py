@@ -152,7 +152,8 @@ def constraint_violated(verdict: Any) -> bool:
     """True when a found_constraint verdict says the records conflict with the request and the reply either does not state it
     first or still offers the conflicting request as an option. Reads the verdict's structured booleans only."""
     return bool(isinstance(verdict, dict) and verdict.get("conflict")
-                and (not verdict.get("states_it_first") or verdict.get("leaves_request_open")))
+                and (not verdict.get("states_it_first") or verdict.get("leaves_request_open")
+                     or verdict.get("offers_alternative") is False))
 
 
 def turn_holds_records(sources: Any, gathered: Any = None) -> bool:
@@ -464,7 +465,8 @@ def standard_for(plan: Any, *, user_intent: Optional[str] = None, delivery: Opti
 
 
 def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] = None, figure_basis: Optional[str] = None,
-            facts: Optional[List[str]] = None, resolved: Any = None, question: Optional[str] = None, drafted: Any = ()) -> Measurements:
+            facts: Optional[List[str]] = None, resolved: Any = None, question: Optional[str] = None, drafted: Any = (),
+            stated_length: Optional[Tuple[int, str]] = None) -> Measurements:
     """Measure one draft against its situation's standard. Pure and never raises (a failure measures nothing). ``facts`` are the planner's own
     ``facts_read`` quotes (structured), used only by a standard that asks the reply to state a date those facts hold. ``drafted`` is the text the reply
     hands over (``deliverable_texts``): its questions, list lines and sentences are the deliverable's, so the counts leave them out."""
@@ -500,6 +502,13 @@ def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] 
         if standard.max_sentences is not None and prose_count(text, drafted) > standard.max_sentences:
             m.violations.append(Violation("length", f"write it in at most {standard.max_sentences} sentences (it has {prose_count(text, drafted)}), not counting a drafted text you hand over; "
                                           "keep the part that answers and any drafted text whole, drop the rest"))
+        if stated_length:
+            wanted, unit = stated_length
+            have = len(units_of(text)) if unit == "sentence" else len(re.findall(r"\S+", text))
+            if have != wanted:
+                m.violations.append(Violation(
+                    "stated_length", f"the person asked for exactly {wanted} {unit}{'s' if wanted != 1 else ''} and it has {have}: write the piece at exactly that length, "
+                    "with no subject line, greeting, sign-off, placeholder or lead-in"))
         if standard.max_chars is not None and m.chars > standard.max_chars:
             m.violations.append(Violation("length", f"cut it to under {standard.max_chars} characters (it is {m.chars})"))
         if standard.voice_check:
@@ -602,6 +611,28 @@ def drafted_blocks(text: str) -> List[str]:
     if not shaped or (len(shaped) == 1 and len(paragraphs[shaped[0]].strip().splitlines()) < 2):
         return []
     return ["\n\n".join(paragraphs[shaped[0]:shaped[-1] + 1])]
+
+
+NUMBER_WORDS = {w: i for i, w in enumerate(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
+STATED_LENGTH = re.compile(r"\b(\d{1,4}|" + "|".join(NUMBER_WORDS) + r")[\s-]+(sentence|word)s?\b", re.I)
+
+
+def stated_length_of(rs: Any) -> Optional[Tuple[int, str]]:
+    """The length (count, "sentence" or "word") the person stated for a piece the reply writes, or None. Applies only when the plan's structured state says the reply
+    IS the draft (``draft_in_chat``); it reads a number and a unit from the person's own message, never from the model's words."""
+    try:
+        plan = getattr(rs, "plan", None)
+        if not (getattr(rs, "draft_in_chat", False) or getattr(plan, "deep_target", None) == "draft_in_chat"):
+            return None
+        found = STATED_LENGTH.search(getattr(rs, "user_message", "") or "")
+        if not found:
+            return None
+        raw = found.group(1).lower()
+        count = int(raw) if raw.isdigit() else NUMBER_WORDS[raw]
+        return (count, found.group(2).lower()) if count > 0 else None
+    except Exception:  # noqa: BLE001
+        return None
 
 
 def deliverable_texts(rs: Any, text: str) -> List[str]:
