@@ -958,7 +958,8 @@ The person asked you to write something (a post, a caption, an email, an outline
 with every part such a piece normally has (a social post: the caption and its hashtags; an email: the subject and the body). Choose any open option
 yourself (the angle, the account, the call to action); never ask about it, and never say you cannot create, save, post or publish it: nobody asked
 for that. Put in the copy no price, plan, offer, date or count the context does not hold as a fact for this purpose. Nothing before or after the
-piece except, at most, one short line. Never use an em dash.
+piece except, at most, one short line. When the person states a length (a number of sentences or words), the piece is exactly that long and holds
+only that: no subject line, greeting or sign-off, no placeholder for a fact they gave you, and no date they did not state. Never use an em dash.
 """
 
 SETTLED_ANSWER_DIRECTIVE = """\
