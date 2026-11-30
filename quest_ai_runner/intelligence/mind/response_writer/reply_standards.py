@@ -145,7 +145,8 @@ def found_constraint_hint(fact: str, consequence: str) -> str:
     said = " ".join(x.strip().rstrip(".") + "." for x in (consequence, fact) if (x or "").strip())
     return ("open the reply by stating plainly" + (f" ({said})" if said else "")
             + " that the request will not work as asked and why; only then offer alternatives, and do not offer the conflicting "
-              "request as an option (no 'go ahead anyway', no 'keep it and check for an exception') or ask whether to try it anyway")
+              "request as an option (no 'go ahead anyway', no 'keep it and check for an exception') or ask whether to try it anyway; "
+              "name one or two concrete alternatives that fit the records instead of only asking whether to plan one")
 
 
 def constraint_violated(verdict: Any) -> bool:
@@ -503,12 +504,21 @@ def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] 
             m.violations.append(Violation("length", f"write it in at most {standard.max_sentences} sentences (it has {prose_count(text, drafted)}), not counting a drafted text you hand over; "
                                           "keep the part that answers and any drafted text whole, drop the rest"))
         if stated_length:
-            wanted, unit = stated_length
-            have = len(units_of(text)) if unit == "sentence" else len(re.findall(r"\S+", text))
-            if have != wanted:
+            wanted, unit = stated_length[0], stated_length[1]
+            mode = stated_length[2] if len(stated_length) > 2 else "exact"
+            piece_text = "\n\n".join(d for d in drafted if d) if drafted else text
+            counts = [length_count(c, unit) for c in piece_candidates(piece_text)]
+            if mode == "max":
+                ok, phrase = any(c <= wanted for c in counts), f"at most {wanted}"
+            elif mode == "min":
+                ok, phrase = any(c >= wanted for c in counts), f"at least {wanted}"
+            else:
+                ok, phrase = wanted in counts, f"exactly {wanted}"
+            if not ok:
+                have = counts[0]
                 m.violations.append(Violation(
-                    "stated_length", f"the person asked for exactly {wanted} {unit}{'s' if wanted != 1 else ''} and it has {have}: write the piece at exactly that length, "
-                    "with no subject line, greeting, sign-off, placeholder or lead-in"))
+                    "stated_length", f"the person asked for {phrase} {unit}{'s' if wanted != 1 else ''} and it has {have}: write the piece at that length, "
+                    "with no subject line, greeting, sign-off or placeholder inside it (one short line outside the piece is allowed)"))
         if standard.max_chars is not None and m.chars > standard.max_chars:
             m.violations.append(Violation("length", f"cut it to under {standard.max_chars} characters (it is {m.chars})"))
         if standard.voice_check:
@@ -616,23 +626,59 @@ def drafted_blocks(text: str) -> List[str]:
 NUMBER_WORDS = {w: i for i, w in enumerate(
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split())}
 STATED_LENGTH = re.compile(r"\b(\d{1,4}|" + "|".join(NUMBER_WORDS) + r")[\s-]+(sentence|word)s?\b", re.I)
+# A qualifier right before the number ("under 50 words") or right after the unit ("50 words or fewer") turns the count into a bound, or into an estimate.
+_BEFORE_MAX = re.compile(r"(?:under|below|less\s+than|fewer\s+than|at\s+most|no\s+more\s+than|not\s+more\s+than|up\s+to|within|maximum(?:\s+of)?|max(?:\s+of)?|not\s+exceeding|"
+                         r"cap(?:ped)?\s+at|limit(?:ed)?\s+(?:to|of))\W*$", re.I)
+_BEFORE_MIN = re.compile(r"(?:at\s+least|no\s+(?:fewer|less)\s+than|not\s+(?:fewer|less)\s+than|over|above|more\s+than|minimum(?:\s+of)?|min(?:\s+of)?)\W*$", re.I)
+_BEFORE_ABOUT = re.compile(r"(?:around|about|roughly|approximately|approx\.?|circa|nearly|almost|some)\W*$", re.I)
+_AFTER_MAX = re.compile(r"\s*(?:or\s+(?:fewer|less)|maximum|max|at\s+most|tops)\b", re.I)
+_AFTER_MIN = re.compile(r"\s*(?:or\s+more|minimum|min|at\s+least|plus)\b", re.I)
 
 
-def stated_length_of(rs: Any) -> Optional[Tuple[int, str]]:
-    """The length (count, "sentence" or "word") the person stated for a piece the reply writes, or None. Applies only when the plan's structured state says the reply
-    IS the draft (``draft_in_chat``); it reads a number and a unit from the person's own message, never from the model's words."""
+def stated_length_of(rs: Any) -> Optional[Tuple[Any, ...]]:
+    """The length the person stated for a piece the reply writes, or None. Applies only when the plan's structured state says the reply IS the draft
+    (``draft_in_chat``); it reads a number, a unit and the qualifier beside them from the person's own message, never from the model's words.
+    An exact count is ``(count, unit)``; a bound is ``(count, unit, "max")`` or ``(count, unit, "min")``; an estimate ("about 50 words") is None, nothing to enforce."""
     try:
         plan = getattr(rs, "plan", None)
         if not (getattr(rs, "draft_in_chat", False) or getattr(plan, "deep_target", None) == "draft_in_chat"):
             return None
-        found = STATED_LENGTH.search(getattr(rs, "user_message", "") or "")
+        message = getattr(rs, "user_message", "") or ""
+        found = STATED_LENGTH.search(message)
         if not found:
             return None
         raw = found.group(1).lower()
         count = int(raw) if raw.isdigit() else NUMBER_WORDS[raw]
-        return (count, found.group(2).lower()) if count > 0 else None
+        if count <= 0:
+            return None
+        unit = found.group(2).lower()
+        before, after = message[:found.start()][-30:], message[found.end():][:20]
+        if _BEFORE_ABOUT.search(before):
+            return None
+        if _BEFORE_MAX.search(before) or _AFTER_MAX.match(after):
+            return (count, unit, "max")
+        if _BEFORE_MIN.search(before) or _AFTER_MIN.match(after):
+            return (count, unit, "min")
+        return (count, unit)
     except Exception:  # noqa: BLE001
         return None
+
+
+def length_count(text: str, unit: str) -> int:
+    return len(units_of(text)) if unit == "sentence" else len(re.findall(r"\S+", text or ""))
+
+
+def piece_candidates(text: str, lead_words: int = 25) -> List[str]:
+    """The whole text first, then the text without its first or its last line when that line is one short line (the directive allows at most one such line
+    before or after the piece). The first candidate is the one reported when none fits."""
+    lines = [ln for ln in (text or "").splitlines() if ln.strip()]
+    out = [text or ""]
+    if len(lines) >= 2:
+        if len(re.findall(r"\S+", lines[0])) <= lead_words:
+            out.append("\n".join(lines[1:]))
+        if len(re.findall(r"\S+", lines[-1])) <= lead_words:
+            out.append("\n".join(lines[:-1]))
+    return out
 
 
 def deliverable_texts(rs: Any, text: str) -> List[str]:

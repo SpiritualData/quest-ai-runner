@@ -622,3 +622,44 @@ def test_a_draft_off_the_stated_length_is_flagged_and_an_exact_one_passes():
     assert "stated_length" in kinds(m) and "exactly 3 sentences and it has 4" in m.hint()
     assert "stated_length" in kinds(measure("Plan well today.", std, EVIDENCE, stated_length=(5, "word")))
     assert "stated_length" not in kinds(measure("Plan well today.", std, EVIDENCE))
+
+
+def test_a_qualified_stated_length_is_a_bound_or_an_estimate_not_an_exact_count():
+    from quest_ai_runner.intelligence.mind.response_writer.reply_standards import stated_length_of
+    for msg in ("write a post in under 50 words", "keep it less than 50 words", "fewer than 50 words please", "a post, 50 words or fewer"):
+        assert stated_length_of(_Rs(msg)) == (50, "word", "max"), msg
+    assert stated_length_of(_Rs("at most 3 sentences")) == (3, "sentence", "max")
+    assert stated_length_of(_Rs("no more than two sentences")) == (2, "sentence", "max")
+    assert stated_length_of(_Rs("up to 3 sentences")) == (3, "sentence", "max")
+    assert stated_length_of(_Rs("a maximum of 3 sentences")) == (3, "sentence", "max")
+    for msg in ("at least 20 words", "over 20 words", "more than 20 words", "a minimum of 20 words", "20 words or more"):
+        assert stated_length_of(_Rs(msg)) == (20, "word", "min"), msg
+    for msg in ("around 50 words", "about 3 sentences", "roughly 50 words"):
+        assert stated_length_of(_Rs(msg)) is None, msg
+    assert stated_length_of(_Rs("in exactly 3 sentences")) == (3, "sentence")
+
+
+def test_a_bounded_length_is_enforced_as_a_bound():
+    std = STANDARDS["default"]
+    thirty = " ".join(["word"] * 29) + " end."
+    assert "stated_length" not in kinds(measure(thirty, std, EVIDENCE, stated_length=(50, "word", "max")))
+    long = " ".join(["word"] * 60) + "."
+    m = measure(long, std, EVIDENCE, stated_length=(50, "word", "max"))
+    assert "stated_length" in kinds(m) and "at most 50 words" in m.hint()
+    assert "stated_length" not in kinds(measure(long, std, EVIDENCE, stated_length=(50, "word", "min")))
+    assert "stated_length" in kinds(measure(thirty, std, EVIDENCE, stated_length=(50, "word", "min")))
+    three = "Quest helps you plan. It keeps your goals in view. Try it today."
+    assert "stated_length" not in kinds(measure(three, std, EVIDENCE, stated_length=(3, "sentence", "max")))
+    assert "stated_length" in kinds(measure(three + " Join us.", std, EVIDENCE, stated_length=(3, "sentence", "max")))
+
+
+def test_one_short_lead_in_line_does_not_count_against_the_stated_length():
+    std = STANDARDS["default"]
+    three = "Quest helps you plan. It keeps your goals in view. Try it today."
+    assert "stated_length" not in kinds(measure("Here is your post:\n\n" + three, std, EVIDENCE, stated_length=(3, "sentence")))
+    assert "stated_length" not in kinds(measure(three + "\n\nWant a shorter version too?", std, EVIDENCE, stated_length=(3, "sentence")))
+    assert "stated_length" not in kinds(measure("Here is your post:\n\n" + three, std, EVIDENCE, drafted=["Here is your post:\n\n" + three], stated_length=(3, "sentence")))
+    wrong = "Quest helps you plan. It keeps goals in view. Try it today. Join us now."
+    m = measure("Here is your post:\n\n" + wrong, std, EVIDENCE, stated_length=(3, "sentence"))
+    assert "stated_length" in kinds(m) and "one short line outside the piece is allowed" in m.hint()
+    assert "no lead-in" not in m.hint()
