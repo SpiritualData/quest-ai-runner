@@ -540,6 +540,76 @@ def update_ask_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         context_args={"quest_id": "quest_id"}, timeout_seconds=45.0)
 
 
+def _insight_rows(client: Any, quest_id: str) -> List[Dict[str, Any]]:
+    """The quest's unacted insights as ``{id, collection_id, text}``, newest first ([] when unreadable)."""
+    from quest_ai_runner.intelligence.higher_mind.guidance.insights import INSIGHT_FIELD_ID, _field_values
+    try:
+        payload = client.list_quest_insights(quest_id, limit=100, include_acted=False) or {}
+    except Exception:  # noqa: BLE001
+        return []
+    own = str(payload.get("collection_id") or "") if isinstance(payload, dict) else ""
+    rows = []
+    for e in (payload.get("items") or []) if isinstance(payload, dict) else []:
+        if isinstance(e, dict) and (e.get("id") or e.get("_id")):
+            rows.append({"id": str(e.get("id") or e.get("_id")),
+                         "collection_id": str(e.get("collectionId") or e.get("collection_id") or own),
+                         "text": " ".join(str(_field_values(e).get(INSIGHT_FIELD_ID) or "").split())})
+    return rows
+
+
+def mark_insight_acted_on_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
+    factory = client_factory or (lambda: quest_client_from_env(env))
+
+    def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        quest_id = quest_id_of(args, ctx)
+        note = " ".join(str(args.get("note") or "").split())
+        wanted = str(args.get("insight") or "").strip()
+        client = factory()
+        if not quest_id or not hasattr(client, "list_quest_insights") or not hasattr(client, "mark_insight_acted_on"):
+            return ToolResult(ok=False, text="Not marked: this needs a quest and a Quest client that reads insights.")
+        rows = _insight_rows(client, quest_id)
+        listing = "\n".join(f"- {r['id']}: {trim(r['text'], 90)}" for r in rows[:15]) or "(no unacted insights on this quest)"
+        if not note:
+            return ToolResult(ok=False, text=("Not marked: note is required, one line on what now exists because of it "
+                                              "(\"created the goal 'Draft chapter two'\"). The person reads it beside the tick."))
+        hits = [r for r in rows if r["id"] == wanted] or [r for r in rows if wanted and wanted.lower() in r["text"].lower()]
+        if len(hits) != 1:
+            what = "matches several insights" if hits else "is not the id or words of an unacted insight here"
+            return ToolResult(ok=False, text=f"Not marked: {trim(wanted, 60)!r} {what}. Pass one of these ids:\n{listing}")
+        row = hits[0]
+        try:
+            written = client.mark_insight_acted_on(row["id"], row["collection_id"], note)
+        except Exception as e:  # QuestWriteError
+            return write_failed(e, "Quest did not mark the insight. Do not report it as acted on")
+        if not written:
+            return ToolResult(ok=False, status=ToolStatus.FAILED,
+                              text="Quest did not mark the insight. Do not report it as acted on.")
+        return ToolResult(ok=True, data={"insight_id": row["id"]},
+                          text=f"Insight {row['id']} is marked acted on in Quest: {note}")
+
+    return ToolSpec(
+        name="mark_insight_acted_on",
+        handler=handler,
+        description=("Tick one of the quest's insights as acted on in Quest, with one line on what was done. It leaves "
+                     "the person's unacted list and their period review stops suggesting it."),
+        when_to_use=("You applied an insight fully, so nothing more needs suggesting to the person about it. A receipt "
+                     "line 'done:' on an insight ref does this by itself at the end of a run; use this tool for an "
+                     "insight you acted on outside a receipt (a chat, a run that was not handed it)."),
+        when_not_to_use=("Work only queued, partly done, or left for the person to decide: leave it unticked so the "
+                         "person is still offered it. A person's note or ask (that is update_ask)."),
+        parameters={
+            "type": "object", "required": ["insight", "note"],
+            "properties": {
+                "quest_id": QUEST_ID_PARAM,
+                "insight": {"type": "string", "description": "The insight's id, or a phrase of its words."},
+                "note": {"type": "string", "description": "What now exists because of it, in one line, no em dashes."},
+            },
+        },
+        mutates=True, workflow_step=False, origin="standard",
+        keywords=("insight", "insights", "capture", "acted", "acted on", "applied", "action taken"),
+        context_args={"quest_id": "quest_id"}, timeout_seconds=45.0)
+
+
 # ---------------------------------------------------------------------------------------------
 # Outcome progress, notes, goals
 # ---------------------------------------------------------------------------------------------
@@ -1427,6 +1497,7 @@ QUEST_OPERATION_BUILDERS = {
     "list_asks": with_credentials(list_asks_spec),
     "record_ask": with_credentials(record_ask_spec),
     "update_ask": with_credentials(update_ask_spec),
+    "mark_insight_acted_on": with_credentials(mark_insight_acted_on_spec),
     "update_outcome_progress": with_credentials(update_outcome_progress_spec),
     "add_quest_note": with_credentials(add_quest_note_spec),
     "list_quest_notes": with_credentials(list_quest_notes_spec),

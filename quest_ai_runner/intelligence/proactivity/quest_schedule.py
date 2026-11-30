@@ -53,6 +53,12 @@ def new_ask_since(asks: Sequence[Mapping[str, Any]], last_pass_at: Optional[str]
     return bool(due(attach_events([schedule], events), now))
 
 
+#: Sources whose news never wakes a reactive pass. A failed task is a run's own outcome, not something a person did: if it
+#: counted, a reactive pass whose run failed would wake itself again on every poll and fail in a loop. It still reaches the
+#: next pass that runs for another reason.
+NOT_ACTIVITY_SOURCES = frozenset({"failed_tasks"})
+
+
 def activity_rows(updates: Sequence[Any]) -> List[Dict[str, Any]]:
     """The context sources' news as activity records (``{"at", "kind"}``): collection entries, goal updates, notes, quest events, folder
     files, reflections and every other source the update engine reads, so the reactive gate counts what the engine would hand a run, not only asks.
@@ -60,7 +66,7 @@ def activity_rows(updates: Sequence[Any]) -> List[Dict[str, Any]]:
     rows: List[Dict[str, Any]] = []
     for update in updates:
         when = getattr(update, "occurred_at", None)
-        if when is not None:
+        if when is not None and str(getattr(update, "source", "") or "") not in NOT_ACTIVITY_SOURCES:
             rows.append({"at": when.isoformat(), "kind": str(getattr(update, "source", "") or "activity")})
     return rows
 

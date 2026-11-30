@@ -63,7 +63,7 @@ import hashlib
 from quest_ai_runner.body.intake_sources._managed_sections import extract_between, replace_between
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_experiments import (
     EXPERIMENTS_END, EXPERIMENTS_START, fetch_experiments, render_experiments_block)
-from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_zones import capture_human_input, ensure_folder_zones
+from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_zones import capture_human_input, capture_quest_insights, ensure_folder_zones
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_spec_sync import pull_spec_to_folder
 
 log = logging.getLogger("quest-ai-runner.quest_folder_sync")
@@ -614,6 +614,7 @@ def pull_quest_to_folder(client: Any, quest_id: str, folder: str,
         zones_created = ensure_folder_zones(
             folder, quest_id=quest_id, quest_name=str(quest_state.get("outcome") or "")).created
         captured = capture_human_input(folder, notes)
+        captured += capture_quest_insights(folder, client, quest_id)
     log.info("pulled quest %s -> %s (%d notes, %d captured)",
              quest_id, path, len(notes), len(captured))
     return QuestFolderSyncResult(

@@ -705,6 +705,8 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
             run_text = "\n\n".join([str(getattr(result, "text", "") or "")] + [
                 str(getattr(d, "output", "") or "") for d in (getattr(result, "deep_results", None) or [])])
             self._safe(lambda: self._context_bundle.settle_answered_asks(task_id, run_text))
+        # What the run said it applied is recorded on each item in Quest only now, once the run is known to have ended done.
+        self._safe(lambda: self.flush_write_back(task_id, outcome.status))
         # The news an autopilot run was handed advances its watermarks only now, once the run is known to have succeeded.
         if self._autopilot is not None:
             self._safe(lambda: self._autopilot.settle_run_context(task_id, outcome.status))

@@ -65,12 +65,22 @@ from quest_ai_runner.body.intake_sources.context_update_state import (
 from quest_ai_runner.body.intake_sources.context_update_bundle import ContextUpdates, apply_marks
 from quest_ai_runner.body.intake_sources.context_sources_collections import QuestCollectionsSource
 from quest_ai_runner.body.intake_sources.context_sources_folder import FolderFilesSource
+from quest_ai_runner.body.intake_sources.context_sources_tasks import FailedTasksSource
 from quest_ai_runner.body.intake_sources.context_sources_base import ContextSource, _reply_channel
 from quest_ai_runner.body.intake_sources.context_sources_quest import (
     CollectionEntriesSource, DecisionsSource, GoalUpdatesSource, InsightsSource, QuestEventsSource, QuestNotesSource, ReflectionsSource)
 from quest_ai_runner.body.intake_sources.context_sources_external import (
     DriveChangesSource, DriveCommentsSource, GoogleChatSource, InboundMailSource, NotionDatabaseSource)
 from quest_ai_runner.body.intake_sources.context_update_judges import _describe_work, llm_admission_judge, llm_relevance_judge
+
+
+# Snapshot key under which a source's "already handed over, newer than its watermark" ids are kept while a backlog drains.
+DELIVERED_KEY = "_delivered_past_watermark"
+
+
+def _delivered_ids(snapshot: Optional[Dict[str, Any]]) -> Dict[str, str]:
+    ids = (snapshot or {}).get("ids")
+    return {str(k): str(v) for k, v in ids.items()} if isinstance(ids, dict) else {}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -222,6 +232,7 @@ class UpdateEngine:
             CollectionEntriesSource(),
             QuestCollectionsSource(),
             FolderFilesSource(),
+            FailedTasksSource(),
             DriveCommentsSource(drive_comments),
             DriveChangesSource(drive_comments),
             InboundMailSource(inbound_mail),
@@ -376,6 +387,31 @@ class UpdateEngine:
                 raw={"tracked": True, "state": item.state, "kind": item.kind},
             ))
 
+    def _hold_for_next_run(self, bundle: ContextUpdates, dropped: Sequence[ContextUpdate],
+                           kept: Sequence[ContextUpdate], scoped_id: str) -> None:
+        """Make what the cap left out wait for the next run instead of being skipped.
+
+        The cap keeps the newest, and the watermark used to move to the collection time for every source, so on a burst
+        (an inbox of 60 replies, a week of notes while away) everything past the first 20 was never offered to anyone.
+        Now a source with dated items left out advances only to just before the oldest of them, and the ids it DID hand
+        over newer than that point are remembered, so the next run gets the rest and nothing twice. Undated items and the
+        ledger's "still owed" re-offers are not held: they come back on their own.
+        """
+        reports = {r.source: r for r in bundle.reports if r.ok}
+        for source, report in reports.items():
+            left = [u for u in dropped if u.source == source and u.occurred_at and u.item_id
+                    and not u.needs_response and not (u.raw or {}).get("tracked")]
+            if not left:
+                continue
+            resume = min(_as_utc(u.occurred_at) for u in left) - timedelta(microseconds=1)
+            previous = _delivered_ids(self._watermarks.get_snapshot(scoped_id, source, DELIVERED_KEY))
+            handed = {u.item_id: _as_utc(u.occurred_at).isoformat() for u in kept
+                      if u.source == source and u.item_id and u.occurred_at and _as_utc(u.occurred_at) > resume}
+            carried = {i: w for i, w in previous.items() if (_as_utc(w) or resume) > resume}
+            report.resume_from = resume
+            report.waiting = len(left)
+            report.snapshots[DELIVERED_KEY] = {"ids": {**carried, **handed}}
+
     def folder_for(self, quest_id: str) -> str:
         """The quest's working folder per the deployment's resolver, or "" (never raises)."""
         if self._folder_resolver is None or not quest_id:
@@ -493,6 +529,11 @@ class UpdateEngine:
                 log.warning("context updates: source %s failed for card %s: %s", name, cid, e)
                 bundle.reports.append(report)
                 continue
+            held = _delivered_ids(self._watermarks.get_snapshot(scoped_id, name, DELIVERED_KEY))
+            if held:
+                # Items an earlier run was already handed while older ones of this source waited behind the cap.
+                # Never an item someone waits on: those are re-offered while open by design and never left out by the cap.
+                found = [u for u in found if u.needs_response or not (u.item_id and u.item_id in held)]
             report.found = len(found)
             report.considered = request.considered
             report.explanation = request.explanation
@@ -524,7 +565,12 @@ class UpdateEngine:
                 if u not in keep:
                     keep.append(u)
             keep.sort(key=order, reverse=True)
+            self._hold_for_next_run(bundle, [u for u in bundle.updates if u not in keep], keep, scoped_id)
             bundle.updates = keep
+        for report in bundle.reports:
+            # Caught up (nothing of this source waits): forget what was held, whether or not the cap bound this time.
+            if report.ok and report.resume_from is None and self._watermarks.get_snapshot(scoped_id, report.source, DELIVERED_KEY):
+                report.snapshots[DELIVERED_KEY] = {"ids": {}}
         for i, update in enumerate(bundle.updates, 1):
             update.ref = f"U{i}"
         return bundle

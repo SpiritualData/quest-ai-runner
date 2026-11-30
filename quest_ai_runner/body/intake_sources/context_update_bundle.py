@@ -174,6 +174,10 @@ class ContextUpdates:
         # ``parse_manifest`` reads every ref line BETWEEN the delimiters. Inside, the examples
         # would be recovered as if they were offered updates, and the receipt would list rows that
         # never existed.
+        waiting = sum(r.waiting for r in self.reports)
+        if waiting:
+            lines.append(f"{waiting} more item(s) arrived than fit here. They are not lost: the next run is handed them, "
+                         "oldest first, so account only for the refs above.")
         if ask_for_receipt and self.updates:
             if lines:
                 lines.append("")
@@ -273,7 +277,7 @@ class ContextUpdates:
             return
         stamp = at or self.collected_at
         if self._watermarks is not None:
-            stamps = {r.source: stamp.isoformat() for r in self.reports if r.ok}
+            stamps = {r.source: (r.resume_from or stamp).isoformat() for r in self.reports if r.ok}
             snaps = {r.source: dict(r.snapshots) for r in self.reports if r.ok and r.snapshots}
             if task_id and self._pending is not None and not self._pending.read_only:
                 self._pending.stage(task_id, {"card_id": self.card_id, "consumer": self.consumer,

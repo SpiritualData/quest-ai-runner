@@ -54,7 +54,8 @@ FIRST_LOOK_DAYS = 14
 # finds the habits, journals and trackers that belong to THIS quest (linked, or filed under its category) by
 # itself, and the second reads the quest's own working folder. Neither needs a spec to do its default job.
 DEFAULT_ALWAYS: Sequence[str] = ("reflections", "insights", "quest_notes", "goal_updates",
-                                "quest_events", "decisions", "quest_collections", "folder_files")
+                                "quest_events", "decisions", "quest_collections", "folder_files",
+                                "failed_tasks")
 
 
 # Looking for where the previous AUTOPILOT RUN's own output comes from? It is NOT a source here.
@@ -332,6 +333,10 @@ class SourceReport:
     # the source's own choice of key. Stored by ``mark_seen`` beside the watermark, for the same
     # reason: it only counts once a run has actually been handed what produced it.
     snapshots: Dict[str, Dict[str, Any]] = field(default_factory=dict)
+    # Set when the bundle cap left some of this source's dated items for a later run: the watermark advances only to just
+    # before the oldest of them (``ContextUpdates.mark_seen``), so they are offered next time instead of skipped forever.
+    resume_from: Optional[datetime] = None
+    waiting: int = 0            # how many of this source's items wait for a later run
 
     @property
     def ok(self) -> bool:
@@ -341,6 +346,8 @@ class SourceReport:
         """What this source did, in the words a person would use."""
         if self.error:
             return f"{self.source} (could not read: {self.error})"
+        if self.found and self.waiting:
+            return f"{self.source} ({self.found}, {self.waiting} waiting for the next run)"
         if self.found and self.set_aside:
             return f"{self.source} ({self.found}, {self.set_aside} not about this work)"
         if self.found:

@@ -55,6 +55,22 @@ def _disposition_rules() -> str:
 # The receipt protocol, stated to the run that will produce the work (text in core.managed_blocks).
 _RECEIPT_RULES = RECEIPT_RULES  # defined in core.managed_blocks (block_spans needs it)
 
+# What a receipt line does once the run has finished (``context_update_writeback``): said to the run, because a line it
+# writes is now an act on the person's records, not only a report.
+WRITE_BACK_RULE = (
+    "Your lines are recorded where each item lives once this run finishes: \"done\" on an insight ticks it acted on "
+    "in Quest with your words as the action taken, so write done only when nothing more needs suggesting to the person "
+    "about it; \"done\", \"noted\" or \"declined\" on an answered ask marks it acted on; on a person's note your "
+    "line becomes the state of their ask. Anything else leaves the item open for the next run and for the person.")
+
+# The hub's standard for what arrives between runs (seen per reader, applied per item, done only when nothing more is
+# owed, nothing dropped for room). It rides with the receipt gate because every brief that hands a run items carries
+# that gate, whichever consumer composed it. A hub release before the standard has no such name.
+try:
+    from hubofhubs.api import INCOMING_ITEMS_STANDARD
+except ImportError:  # pragma: no cover
+    INCOMING_ITEMS_STANDARD = ""
+
 
 def usage_receipt_gate(refs: Sequence[str] = ()) -> str:
     """The closing instruction, naming the exact refs this run was shown.
@@ -75,7 +91,8 @@ def usage_receipt_gate(refs: Sequence[str] = ()) -> str:
         which = "one line per ref you were shown above, in order, none left out"
     return (f"BEFORE YOU FINISH, account for the context updates you were shown. End your result "
             f"with:\n\n{USAGE_HEADING}\n{example}\n\nThat is {which}.\n\n"
-            f"{_disposition_rules()}\n\n{_RECEIPT_RULES}")
+            f"{_disposition_rules()}\n\n{WRITE_BACK_RULE}\n\n{_RECEIPT_RULES}"
+            + (f"\n\n{INCOMING_ITEMS_STANDARD}" if INCOMING_ITEMS_STANDARD else ""))
 
 
 # ---------------------------------------------------------------------------------------------

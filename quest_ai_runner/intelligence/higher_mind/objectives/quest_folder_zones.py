@@ -400,6 +400,90 @@ def capture_human_input(folder: str, notes: Iterable[Dict[str, Any]]) -> List[st
     return written
 
 
+#: How many of a quest's insights one pull reads (the route's own maximum), newest first.
+MAX_INSIGHTS_CAPTURED = 100
+
+
+def _render_inbound_insight(entry: Dict[str, Any], quest_id: str) -> str:
+    """One captured insight: provenance and its acted-on state up top, then the capture as they wrote it."""
+    from quest_ai_runner.intelligence.higher_mind.guidance.insights import (
+        INSIGHT_ACTED_ON_FIELD_ID, INSIGHT_CATEGORIES_FIELD_ID, INSIGHT_FIELD_ID, _acted_on, _categories, _created_raw,
+        _field_values)
+    values = _field_values(entry)
+    eid = str(entry.get("id") or entry.get("_id") or "").strip()
+    meta = [f"insight_id: {eid or '(unknown)'}", f"quest_id: {quest_id}"]
+    created = str(_created_raw(entry) or "").strip()
+    if created:
+        meta.append(f"date: {created}")
+    cats = _categories(values.get(INSIGHT_CATEGORIES_FIELD_ID))
+    if cats:
+        meta.append("categories: " + ", ".join(cats))
+    acted = _acted_on(values.get(INSIGHT_ACTED_ON_FIELD_ID))
+    meta.append(f"acted_on: {'yes' if acted else 'no'}")
+    action = " ".join(str(values.get("action_taken") or "").split())
+    if action:
+        meta.append(f"action_taken: {action}")
+    return (
+        "---\n" + "\n".join(meta) + "\ncaptured_by: quest-ai-runner\n---\n\n"
+        "<!-- Their capture, verbatim. The header is refreshed from Quest on every pull (acted_on, action_taken); "
+        "mark one acted on in Quest (mark_insight_acted_on), never by editing this file. -->\n\n"
+        f"{str(values.get(INSIGHT_FIELD_ID) or '').strip()}\n"
+    )
+
+
+def _insight_filename(entry: Dict[str, Any]) -> str:
+    from quest_ai_runner.intelligence.higher_mind.guidance.insights import _created_raw
+    eid = str(entry.get("id") or entry.get("_id") or "").strip()
+    stem = "-".join(p for p in (str(_created_raw(entry) or "")[:10], f"insight_{eid}" if eid else "insight") if p)
+    return f"{_UNSAFE_NAME_RE.sub('_', stem).lstrip('._-') or 'insight'}.md"
+
+
+def capture_quest_insights(folder: str, client: Any, quest_id: str) -> List[str]:
+    """Write the insights assigned to this quest into ``human_context/from_quest/``, one file each. Idempotent.
+
+    Insights are the person's own words, like their notes, so they land beside the notes, verbatim, and a run working in
+    the folder reads them where it reads everything else the person said. The header carries whether the insight was acted
+    on and how, refreshed on every pull, so the folder shows which ones are still open; the body is never rewritten.
+    ``from_quest/`` is skipped by the folder-files source, so a capture written here is not offered twice (the insights
+    source already offers it). Returns the paths written or refreshed this call; never raises.
+    """
+    lister = getattr(client, "list_quest_insights", None)
+    if not callable(lister) or not quest_id or not folder:
+        return []
+    try:
+        payload = lister(quest_id, limit=MAX_INSIGHTS_CAPTURED, include_acted=True) or {}
+    except Exception as e:  # noqa: BLE001 -- the folder is a convenience copy
+        log.info("could not read the insights of quest %s for its folder (%s)", quest_id, e)
+        return []
+    items = payload.get("items") if isinstance(payload, dict) else None
+    if not isinstance(items, list) or not items:
+        return []
+    base = Path(folder).expanduser() / HUMAN_CONTEXT_DIR / INBOUND_DIR
+    written: List[str] = []
+    try:
+        base.mkdir(parents=True, exist_ok=True)
+    except OSError as e:
+        log.warning("could not create %s: %s", base, e)
+        return written
+    for entry in items:
+        if not isinstance(entry, dict) or not (entry.get("id") or entry.get("_id")):
+            continue
+        text = _render_inbound_insight(entry, quest_id)
+        if text.rstrip().endswith("-->"):
+            continue     # no words to keep
+        path = base / _insight_filename(entry)
+        try:
+            if path.exists() and path.read_text(encoding="utf-8") == text:
+                continue
+            path.write_text(text, encoding="utf-8")
+            written.append(str(path))
+        except OSError as e:  # noqa: PERF203 -- one unwritable file never stops the rest
+            log.warning("could not capture insight to %s: %s", path, e)
+    if written:
+        log.info("captured or refreshed %d insight(s) into %s", len(written), base)
+    return written
+
+
 def folder_zones_contract(folder: Optional[str] = None) -> str:
     """Told to a run whose quest has a working folder, alongside the result/email contracts.
 

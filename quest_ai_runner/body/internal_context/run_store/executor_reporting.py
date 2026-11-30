@@ -439,8 +439,8 @@ class ReportingMixin:
         bundle = getattr(self, "_context_bundle", None)
         ledger = getattr(bundle, "_ledger", None) if bundle is not None else None
         card_id = getattr(bundle, "card_id", "") if bundle is not None else ""
-        offered = bundle.offered_keys() if ledger is not None else []
-        if ledger is None:
+        offered = bundle.offered_keys() if bundle is not None else []
+        if bundle is None:
             # A brief the autopilot pass composed: the pass collected its updates, so this
             # executor holds no bundle. The pass left the ref-to-item map with the ledger, keyed
             # by this task, and that is what the receipt is recorded against. Without it every
@@ -452,18 +452,43 @@ class ReportingMixin:
             if not remembered:
                 return
             card_id, offered = remembered
+        from quest_ai_runner.body.intake_sources.context_updates import parse_dispositions
+        dispositions = parse_dispositions(account)
+        if ledger is not None:
+            try:
+                from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import record_run_account
+                moved = record_run_account(
+                    ledger, card_id=card_id, offered=offered,
+                    dispositions=dispositions,
+                    guidance_writer=self._guidance_writer())
+                if moved:
+                    log.info("feedback ledger: %d item(s) moved by this run (%s)", len(moved),
+                             ", ".join(f"{m.item_id}->{m.state}" for m in moved[:6]))
+            except Exception:  # noqa: BLE001 -- never cost a finished run its result
+                log.warning("feedback ledger: this run's account could not be recorded", exc_info=True)
+        # The same account, recorded where each item lives in Quest (an insight's acted_on, an answered ask, a note's
+        # ask), so the person and every other autopilot on the quest see it applied. HELD here and written by
+        # ``flush_write_back`` once the executor knows the run ended done: this receipt is also rendered for a run that
+        # ends "incomplete", and a run that did not finish applied nothing. Keyed by task, so a hold that is never flushed
+        # can never be written for another task. A bundle this executor built settles its answered asks through
+        # ``settle_answered_asks`` already, so decisions are skipped there.
+        self._pending_write_back = {
+            "task_id": getattr(self, "_receipt_task_id", "") or "", "card_id": card_id, "offered": list(offered),
+            "dispositions": dispositions, "skip": ("decisions",) if bundle is not None else ()}
+
+    def flush_write_back(self, task_id: str, status: str) -> list:
+        """Write the held receipt of ``task_id`` back to Quest when the run ended ``done``; drop it otherwise. Never raises."""
+        held = getattr(self, "_pending_write_back", None)
+        self._pending_write_back = None
+        if not held or not task_id or held.get("task_id") != task_id or str(status) != "done":
+            return []
         try:
-            from quest_ai_runner.body.intake_sources.context_updates import parse_dispositions
-            from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import record_run_account
-            moved = record_run_account(
-                ledger, card_id=card_id, offered=offered,
-                dispositions=parse_dispositions(account),
-                guidance_writer=self._guidance_writer())
-            if moved:
-                log.info("feedback ledger: %d item(s) moved by this run (%s)", len(moved),
-                         ", ".join(f"{m.item_id}->{m.state}" for m in moved[:6]))
+            from quest_ai_runner.body.intake_sources.context_update_writeback import write_back
+            return write_back(getattr(self, "_client", None), held["card_id"], held["offered"], held["dispositions"],
+                              task_id=task_id, skip_sources=held["skip"])
         except Exception:  # noqa: BLE001 -- never cost a finished run its result
-            log.warning("feedback ledger: this run's account could not be recorded", exc_info=True)
+            log.warning("write-back: this run's account could not be recorded in Quest", exc_info=True)
+            return []
 
     def _guidance_writer(self):
         """How a standing rule reaches future runs, or None when this deployment has nowhere.

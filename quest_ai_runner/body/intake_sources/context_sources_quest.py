@@ -776,6 +776,9 @@ class ReflectionsSource(_BaseSource):
         )]
 
 
+INSIGHTS_READ_LIMIT = 100   # GET /api/data/insights/by-quest accepts at most 100
+
+
 class InsightsSource(_BaseSource):
     """The insights assigned to THIS quest (``runner.insights``), ONE UPDATE PER CAPTURE.
 
@@ -813,8 +816,10 @@ class InsightsSource(_BaseSource):
         key = f"insights:{quest_id}:{request.since.isoformat() if request.since else ''}"
         ctx = request.cache.get(key)
         if ctx is None:
+            # The route's own maximum, not the old inline block's 8: the bundle cap bounds what one brief carries and holds
+            # the rest for the next run, which it can only do for rows it was given.
             ctx = collect_quest_insights(request.client, quest_id, since=request.since,
-                                         now=request.now)
+                                         now=request.now, max_insights=INSIGHTS_READ_LIMIT)
             request.cache[key] = ctx
         rows = list(getattr(ctx, "insights", None) or [])
         if not rows:

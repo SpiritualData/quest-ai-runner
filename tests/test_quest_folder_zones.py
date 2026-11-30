@@ -304,3 +304,41 @@ def test_contract_shares_wording_with_the_rendered_files(folder):
         assert shared in text and shared in guide
     assert z.RULE_APPROVE_ROW in text
     assert "\u2014" not in text
+
+
+# --- insights assigned to the quest land in the folder beside the notes ---------------------------
+
+class _InsightsClient:
+    def __init__(self, items):
+        self.items = items
+
+    def list_quest_insights(self, quest_id, limit=10, include_acted=False):
+        return {"collection_id": "c1", "items": list(self.items)}
+
+
+def _insight(eid, text, acted=False, action=""):
+    fv = {"insight": text, "categories": ["research"], "acted_on": acted}
+    if action:
+        fv["action_taken"] = action
+    return {"id": eid, "collectionId": "c1", "createdAt": "2026-11-27T10:00:00Z", "fieldValues": fv}
+
+
+def test_quest_insights_are_captured_verbatim_and_their_acted_state_follows_quest(tmp_path):
+    from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_zones import capture_quest_insights
+    client = _InsightsClient([_insight("e1", "Compare models only past the confidence interval")])
+    written = capture_quest_insights(str(tmp_path), client, "q1")
+    path = tmp_path / "human_context" / "from_quest" / "2026-11-27-insight_e1.md"
+    assert written == [str(path)]
+    body = path.read_text()
+    assert "acted_on: no" in body and body.rstrip().endswith("Compare models only past the confidence interval")
+    assert capture_quest_insights(str(tmp_path), client, "q1") == []          # unchanged: nothing rewritten
+    client.items = [_insight("e1", "Compare models only past the confidence interval", True, "added the CI rule")]
+    assert capture_quest_insights(str(tmp_path), client, "q1") == [str(path)]
+    body = path.read_text()
+    assert "acted_on: yes" in body and "action_taken: added the CI rule" in body
+
+
+def test_no_insights_route_or_no_folder_writes_nothing(tmp_path):
+    from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_zones import capture_quest_insights
+    assert capture_quest_insights(str(tmp_path), object(), "q1") == []
+    assert capture_quest_insights("", _InsightsClient([_insight("e1", "x")]), "q1") == []
