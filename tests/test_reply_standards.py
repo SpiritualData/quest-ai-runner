@@ -663,3 +663,18 @@ def test_one_short_lead_in_line_does_not_count_against_the_stated_length():
     m = measure("Here is your post:\n\n" + wrong, std, EVIDENCE, stated_length=(3, "sentence"))
     assert "stated_length" in kinds(m) and "one short line outside the piece is allowed" in m.hint()
     assert "no lead-in" not in m.hint()
+
+
+def test_a_stated_range_or_trailing_max_is_not_read_as_an_exact_count():
+    from quest_ai_runner.intelligence.mind.response_writer.reply_standards import stated_length_of
+    for msg in ("write 2-3 sentences", "between 2 and 3 sentences", "two to three sentences"):
+        assert stated_length_of(_Rs(msg)) == (2, "sentence", "range", 3), msg
+    assert stated_length_of(_Rs("3 sentences, no more")) == (3, "sentence", "max")
+    assert stated_length_of(_Rs("3 sentences or less")) == (3, "sentence", "max")
+    std = STANDARDS["default"]
+    two = "Quest helps you plan. It keeps your goals in view."
+    five = "One is here. Two is here. Three is here. Four is here. Five is here."
+    for length in ((2, "sentence", "range", 3),):
+        assert "stated_length" not in kinds(measure(two, std, EVIDENCE, stated_length=length))
+        m = measure(five, std, EVIDENCE, stated_length=length)
+        assert "stated_length" in kinds(m) and "between 2 and 3 sentences" in m.hint()

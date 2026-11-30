@@ -508,7 +508,10 @@ def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] 
             mode = stated_length[2] if len(stated_length) > 2 else "exact"
             piece_text = "\n\n".join(d for d in drafted if d) if drafted else text
             counts = [length_count(c, unit) for c in piece_candidates(piece_text)]
-            if mode == "max":
+            if mode == "range":
+                high = stated_length[3]
+                ok, phrase = any(wanted <= c <= high for c in counts), f"between {wanted} and {high}"
+            elif mode == "max":
                 ok, phrase = any(c <= wanted for c in counts), f"at most {wanted}"
             elif mode == "min":
                 ok, phrase = any(c >= wanted for c in counts), f"at least {wanted}"
@@ -517,7 +520,7 @@ def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] 
             if not ok:
                 have = counts[0]
                 m.violations.append(Violation(
-                    "stated_length", f"the person asked for {phrase} {unit}{'s' if wanted != 1 else ''} and it has {have}: write the piece at that length, "
+                    "stated_length", f"the person asked for {phrase} {unit}{'s' if (stated_length[3] if mode == 'range' else wanted) != 1 else ''} and it has {have}: write the piece at that length, "
                     "with no subject line, greeting, sign-off or placeholder inside it (one short line outside the piece is allowed)"))
         if standard.max_chars is not None and m.chars > standard.max_chars:
             m.violations.append(Violation("length", f"cut it to under {standard.max_chars} characters (it is {m.chars})"))
@@ -631,19 +634,34 @@ _BEFORE_MAX = re.compile(r"(?:under|below|less\s+than|fewer\s+than|at\s+most|no\
                          r"cap(?:ped)?\s+at|limit(?:ed)?\s+(?:to|of))\W*$", re.I)
 _BEFORE_MIN = re.compile(r"(?:at\s+least|no\s+(?:fewer|less)\s+than|not\s+(?:fewer|less)\s+than|over|above|more\s+than|minimum(?:\s+of)?|min(?:\s+of)?)\W*$", re.I)
 _BEFORE_ABOUT = re.compile(r"(?:around|about|roughly|approximately|approx\.?|circa|nearly|almost|some)\W*$", re.I)
-_AFTER_MAX = re.compile(r"\s*(?:or\s+(?:fewer|less)|maximum|max|at\s+most|tops)\b", re.I)
+_AFTER_MAX = re.compile(r"[\s,;]*(?:or\s+(?:fewer|less)|maximum|max|at\s+most|tops|no\s+more|not\s+more)\b", re.I)
+# A range ("2-3 sentences", "2 to 3 sentences", "between 2 and 3 sentences") accepts any count from the low to the high.
+_NUM = r"(\d{1,4}|" + "|".join(NUMBER_WORDS) + r")"
+STATED_RANGE = re.compile(r"\b(?:between\s+" + _NUM + r"\s+and\s+" + _NUM + r"|" + _NUM + r"\s*(?:-|\u2013|to)\s*" + _NUM + r")[\s-]+(sentence|word)s?\b", re.I)
+
+
+def _number(raw: str) -> int:
+    raw = raw.lower()
+    return int(raw) if raw.isdigit() else NUMBER_WORDS[raw]
 _AFTER_MIN = re.compile(r"\s*(?:or\s+more|minimum|min|at\s+least|plus)\b", re.I)
 
 
 def stated_length_of(rs: Any) -> Optional[Tuple[Any, ...]]:
     """The length the person stated for a piece the reply writes, or None. Applies only when the plan's structured state says the reply IS the draft
     (``draft_in_chat``); it reads a number, a unit and the qualifier beside them from the person's own message, never from the model's words.
-    An exact count is ``(count, unit)``; a bound is ``(count, unit, "max")`` or ``(count, unit, "min")``; an estimate ("about 50 words") is None, nothing to enforce."""
+    A range is ``(low, unit, "range", high)``. An exact count is ``(count, unit)``; a bound is ``(count, unit, "max")`` or ``(count, unit, "min")``; an estimate ("about 50 words") is None, nothing to enforce."""
     try:
         plan = getattr(rs, "plan", None)
         if not (getattr(rs, "draft_in_chat", False) or getattr(plan, "deep_target", None) == "draft_in_chat"):
             return None
         message = getattr(rs, "user_message", "") or ""
+        spanned = STATED_RANGE.search(message)
+        if spanned:
+            nums = [g for g in spanned.groups()[:4] if g]
+            low, high = sorted((_number(nums[0]), _number(nums[1])))
+            if low <= 0:
+                return None
+            return (low, spanned.group(5).lower(), "range", high) if low != high else (low, spanned.group(5).lower())
         found = STATED_LENGTH.search(message)
         if not found:
             return None
