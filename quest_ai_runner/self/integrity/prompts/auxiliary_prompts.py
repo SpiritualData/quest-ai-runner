@@ -402,6 +402,12 @@ FOUND_CONSTRAINT_TOOL: Dict[str, Any] = {
                                "book it regardless, keep it and check for an exception, or asks whether to try it. False when "
                                "every option it offers respects the records' fact.",
             },
+            "offers_alternative": {
+                "type": "boolean",
+                "description": "True when the REPLY names at least one concrete alternative that respects the records' fact (for "
+                               "example a different day, or a different activity). False when it only asks whether the person wants "
+                               "an alternative or a plan for one, and names none.",
+            },
         },
         "required": ["conflict"],
     },
@@ -415,12 +421,16 @@ The RECORDS below are the person's own (notes, goals, history) and what this tur
    example "on the next evening she teaches"), or leaves the choice to be made inside the fact. Only a request that, as asked,
    cannot happen is a conflict.
 2. If so, does the REPLY open by stating, plainly, that the request will not work as asked and why (the fact and what it means),
-   before it offers anything else? A reply that only offers other options leaves states_it_first=false.
+   before it offers anything else? A reply that only offers other options leaves states_it_first=false, and so does a reply that
+   first praises or endorses the request ("good day for it", "sounds like a good plan") before the conflict.
 3. Independently: does the REPLY still offer the conflicting request itself as an option (go ahead anyway, book it regardless,
    keep it and check for an exception, or ask whether to try it)? If so set leaves_request_open=true. When the records say the
    request cannot happen, it must not be left open. Stating the conflict does NOT make a later "or keep it as asked" option
    acceptable: look at every option the reply offers, in the last sentences too, and set leaves_request_open=true if any one of
    them is the conflicting request itself (the original day, time or amount), however politely it is worded.
+
+4. Does the REPLY name at least one concrete alternative that respects the fact? Set offers_alternative=false when it only asks
+   whether the person would like an alternative and names none.
 
 Do not use any em dash in the fact or consequence you write.
 
