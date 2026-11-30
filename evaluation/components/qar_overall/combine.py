@@ -110,7 +110,7 @@ def whole_set(component):
         return 0
 
 
-SHARED_EVALUATION_DIR = "evaluation/components"   # its top-level files (common.py, claude_judge.py, live_arm.py): every arm runs through them
+SHARED_EVALUATION_DIR = "evaluation/components"   # its top-level files (common.py, claude_judge.py, live_arm.py): an arm depends on those it imports (shared_helpers)
 
 
 @lru_cache(maxsize=None)
@@ -177,11 +177,30 @@ def measured_components(command):
     return {part.split()[2] for part in command.split(";") if part.strip().startswith("esoi run ") and len(part.split()) > 2}
 
 
-def depends_on(patterns, path):
-    """Whether a changed ``path`` matches a declared pattern (a glob, or a folder that contains it)."""
+def shared_helpers(component):
+    """The top-level shared helpers ``component`` runs through: ``common`` (every arm's runner path) and each helper a file of
+    its own or an imported sibling folder imports, followed through the helpers themselves. A helper only some arms use (such
+    as ``live_arm``) then stales only those arms."""
+    root = Path(CONFIG.root) / SHARED_EVALUATION_DIR
+    helpers = {p.stem for p in root.glob("*.py") if not p.name.startswith("test_")} if root.is_dir() else set()
+    pattern = re.compile(r"^\s*(?:from|import)\s+([A-Za-z_]\w*)", re.M)
+    sources = [s for folder in sibling_imports(component) if (root / folder).is_dir() for s in (root / folder).rglob("*.py")
+               if not s.name.startswith("test_")]
+    seen, todo = set(), ["common"] + [m.group(1) for s in sources for m in pattern.finditer(s.read_text(errors="replace"))]
+    while todo:
+        name = todo.pop()
+        if name in helpers and name not in seen:
+            seen.add(name)
+            todo += [m.group(1) for m in pattern.finditer((root / f"{name}.py").read_text(errors="replace"))]
+    return seen
+
+
+def depends_on(patterns, path, helpers=None):
+    """Whether a changed ``path`` matches a declared pattern (a glob, or a folder that contains it). A top-level shared helper
+    counts when ``helpers`` (from ``shared_helpers``) names it, or always when ``helpers`` is not given."""
     folder, _, name = path.rpartition("/")
     if folder == SHARED_EVALUATION_DIR and name.endswith(".py") and not name.startswith("test_"):
-        return True
+        return helpers is None or name[:-3] in helpers
     return any(fnmatch.fnmatch(path, p) or path.startswith(p.rstrip("*/") + "/") for p in patterns)
 
 
@@ -201,7 +220,8 @@ def current(component, row):
         return f"its commit {sha} is not known here"
     depends = dependency_patterns(component)
     if depends is not None:
-        changed = [path for path in changed if depends_on(depends, path)]
+        helpers = shared_helpers(component)
+        changed = [path for path in changed if depends_on(depends, path, helpers)]
     if changed:
         return f"stale, code changed since {sha}"
     return ""

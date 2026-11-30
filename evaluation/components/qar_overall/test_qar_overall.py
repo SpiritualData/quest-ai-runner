@@ -218,3 +218,14 @@ def test_a_new_sibling_component_leaves_end_to_end_current_but_shared_and_own_co
                     "evaluation/components/assist_a_terminal_session/score.py"):
         fresh_row_changes["files"] = [changed]
         assert combine.current("end_to_end", old).startswith("stale"), changed
+
+
+def test_a_shared_helper_stales_only_the_arms_that_import_it(fresh_row_changes):
+    """``live_arm.py`` serves the model arms only: changing it leaves an arm that never imports it current, while
+    ``common.py`` (every arm's runner path) still stales every arm."""
+    assert "live_arm" in combine.shared_helpers("place_on_a_quest") and "live_arm" not in combine.shared_helpers("task_replay")
+    old = row(9, 9, sha="abc1234")
+    fresh_row_changes["files"] = ["evaluation/components/live_arm.py"]
+    assert combine.current("task_replay", old) == ""
+    fresh_row_changes["files"] = ["evaluation/components/common.py"]
+    assert combine.current("task_replay", old).startswith("stale")
