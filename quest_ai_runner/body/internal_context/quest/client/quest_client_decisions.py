@@ -12,7 +12,10 @@ from quest_ai_runner.intelligence.higher_mind.objectives.quest_experiments impor
 from quest_ai_runner.world.tools.tools_status import ToolStatus
 from quest_ai_runner.body.internal_context.quest.client.quest_client_support import (
     ASK_STAKES,
-    DECISION_KIND_RE, QuestApiError, QuestNotConfigured, WriteResult, log)
+    DECISION_KIND_RE, QuestApiError, QuestNotConfigured, QuestWriteError, WriteResult, log)
+
+#: Quest's 422 wording when an ask names an autopilot the quest no longer has.
+AUTOPILOT_GONE_PHRASE = "is not an autopilot of quest"
 from quest_ai_runner.body.internal_context.quest.client.quest_client_transport import new_idempotency_key
 from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import current_autopilot_id
 
@@ -175,8 +178,20 @@ class DecisionsMixin:
         # A 409 is Quest refusing because the person already passed on, or declined, this same question
         # recently: it comes back as a refusal carrying Quest's own explanation (what they decided and what to
         # do instead), never as an empty value that would invite another try.
-        return self._write("POST", f"/api/teams/{tid}/decisions", body=body, label="Raising the ask",
-                           idempotency_key=idempotency_key or new_idempotency_key())
+        key = idempotency_key or new_idempotency_key()
+        try:
+            return self._write("POST", f"/api/teams/{tid}/decisions", body=body, label="Raising the ask",
+                               idempotency_key=key)
+        except QuestWriteError as refused:
+            # The run's autopilot was deleted or renamed mid-run: Quest answers 422 "autopilot_id X is not an autopilot of
+            # quest Y". The ask itself is still wanted, so raise it once more without the tag rather than lose it.
+            if "autopilot_id" in body and refused.status == 422 and AUTOPILOT_GONE_PHRASE in (refused.detail or ""):
+                log.warning("create_decision: autopilot %s is no longer an autopilot of quest %s; raising the ask untagged",
+                            body["autopilot_id"], quest_id)
+                body.pop("autopilot_id")
+                return self._write("POST", f"/api/teams/{tid}/decisions", body=body, label="Raising the ask",
+                                   idempotency_key=key)
+            raise
 
     def own_user_id(self) -> str:
         """The account this client's key acts as (``GET /api/teams/whoami``), resolved once. "" when it cannot be read."""

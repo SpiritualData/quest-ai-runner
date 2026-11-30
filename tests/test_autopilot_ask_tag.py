@@ -49,3 +49,44 @@ def test_tools_call_process_reads_the_autopilot_from_its_environment(monkeypatch
     client = _Client()
     client.create_decision("Need a yes", quest_id="quest_q", assignee_user_id="user_u")
     assert client.bodies[-1]["autopilot_id"] == "ap-b"
+
+
+def test_ask_is_raised_untagged_when_its_autopilot_was_deleted_mid_run():
+    from quest_ai_runner.body.internal_context.quest.client.quest_client_support import QuestWriteError
+    from quest_ai_runner.world.tools.tools_status import ToolStatus
+
+    class Gone(_Client):
+        def _write(self, method, path, *, label, body=None, idempotency_key=None):
+            self.bodies.append(dict(body))
+            if "autopilot_id" in body:
+                raise QuestWriteError("refused", write_status=ToolStatus.REFUSED, status=422,
+                                      detail="autopilot_id ap-a is not an autopilot of quest quest_q")
+            return {"decision_id": "d1"}
+
+    client = Gone()
+    token = ASK_AUTOPILOT_ID.set("ap-a")
+    try:
+        client.create_decision("Need a yes", quest_id="quest_q", assignee_user_id="user_u")
+    finally:
+        ASK_AUTOPILOT_ID.reset(token)
+    assert len(client.bodies) == 2 and "autopilot_id" not in client.bodies[1]
+
+
+def test_other_422_refusals_are_not_retried():
+    import pytest
+    from quest_ai_runner.body.internal_context.quest.client.quest_client_support import QuestWriteError
+    from quest_ai_runner.world.tools.tools_status import ToolStatus
+
+    class Bad(_Client):
+        def _write(self, method, path, *, label, body=None, idempotency_key=None):
+            self.bodies.append(dict(body))
+            raise QuestWriteError("refused", write_status=ToolStatus.REFUSED, status=422, detail="something else")
+
+    client = Bad()
+    token = ASK_AUTOPILOT_ID.set("ap-a")
+    try:
+        with pytest.raises(QuestWriteError):
+            client.create_decision("Need a yes", quest_id="quest_q", assignee_user_id="user_u")
+    finally:
+        ASK_AUTOPILOT_ID.reset(token)
+    assert len(client.bodies) == 1
