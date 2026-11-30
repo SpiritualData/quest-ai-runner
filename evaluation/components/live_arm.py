@@ -1,6 +1,6 @@
 """The two live routes of the model arms of hand_off_a_goal, draft_a_metric and label_context_cards.
 
-``subscription``: the Claude Code subscription through ``claude -p`` on its cheapest tier. No API dollars; the dollar figure the
+``subscription``: the Claude Code subscription through ``claude -p`` on its cheapest tier (another family through ``QAR_EVAL_SUBSCRIPTION_MODEL``, to compare two tiers on the same cases). No API dollars; the dollar figure the
 CLI reports is a list-price equivalent, and its token counts include the CLI's own harness, so they are not a prompt's size.
 ``fast_api``: the cheap tier on the Anthropic API (``claude-haiku-5-5``; Gemini is a candidate through ``QAR_EVAL_LIVE_MODEL``, never the default), priced by ``prices`` in esoi.toml. It is the
 route that tells what a prompt costs and how long it takes in production, so the per-prompt statistics of
@@ -11,6 +11,7 @@ esoi/metric-run-policy.md (one case, three, then the set) and always pass ``--ma
 import os
 
 SUBSCRIPTION_MODEL = "claude-haiku"
+SUBSCRIPTION_MODEL_ENV = "QAR_EVAL_SUBSCRIPTION_MODEL"  # a family alias (claude-haiku, claude-sonnet): compares two tiers at no API spend
 FAST_MODEL_ENV = "QAR_EVAL_LIVE_MODEL"
 FAST_MODEL_DEFAULT = "claude-haiku-5-5"
 
@@ -46,8 +47,9 @@ def build(meter, route):
     if route == "subscription":
         from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider import ClaudeCliProvider
         provider = meter.wrap(ClaudeCliProvider(claude_path="claude", timeout_seconds=420))
-        meter.model = "claude-code-subscription"
-        return Pinned(provider, SUBSCRIPTION_MODEL), SUBSCRIPTION_MODEL
+        model = os.environ.get(SUBSCRIPTION_MODEL_ENV) or SUBSCRIPTION_MODEL
+        meter.model = "claude-code-subscription" if model == SUBSCRIPTION_MODEL else f"claude-code-subscription:{model}"
+        return Pinned(provider, model), model
     if route == "fast_api":
         model = os.environ.get(FAST_MODEL_ENV) or FAST_MODEL_DEFAULT
         provider = meter.wrap(api_provider(model))
