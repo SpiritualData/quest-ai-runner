@@ -1,7 +1,7 @@
 """Loads the Quest backend's quest-picking code BY FILE PATH, so the arms measure the shipped functions and no application starts.
 
 Importing ``app.business.quests`` connects to Mongo and Qdrant at import time, which a metric must never do. The modules loaded here
-(``quest_aim.py``, which imports nothing, ``quest_pick_prompt.py``, which imports nothing of the application but its prompt texts, ``quest_aim`` and
+(``vision_statement.py`` and ``quest_aim.py``, which import nothing but each other, ``quest_pick_prompt.py``, which imports nothing of the application but its prompt texts, ``quest_aim`` and
 ``quest_examples`` (also import free), and ``quest_candidates.py``, whose only application imports are
 ``app.core.cache`` at the top and the model call and prompt inside functions) are read from the sibling ``quest-backend`` checkout
 (``QAR_QUEST_BACKEND`` names another) after four small stand-ins for the application's modules are put in ``sys.modules``: a cache decorator that
@@ -47,6 +47,8 @@ def backend():
     if not loaded_modules:
         stand_in("app"), stand_in("app.core"), stand_in("app.prompts"), stand_in("app.business"), stand_in("app.business.quests")
         stand_in("app.core.cache", async_cache=no_cache)
+        loaded_modules["vision"] = read_module("qb_vision_statement", "app/business/quests/vision_statement.py")
+        stand_in("app.business.quests.vision_statement", **vars(loaded_modules["vision"]))
         loaded_modules["aim"] = read_module("qb_quest_aim", "app/business/quests/quest_aim.py")
         stand_in("app.business.quests.quest_aim", **vars(loaded_modules["aim"]))
         loaded_modules["examples"] = read_module("qb_quest_examples", "app/business/quests/quest_examples.py")
