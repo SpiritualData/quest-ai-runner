@@ -14,6 +14,7 @@ from quest_ai_runner.body.internal_context.quest.client.quest_client_support imp
     ASK_STAKES,
     DECISION_KIND_RE, QuestApiError, QuestNotConfigured, WriteResult, log)
 from quest_ai_runner.body.internal_context.quest.client.quest_client_transport import new_idempotency_key
+from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import current_autopilot_id
 
 
 class DecisionsMixin:
@@ -142,6 +143,10 @@ class DecisionsMixin:
                                 "default_on_silence": default_on_silence}
         if quest_id:
             body["quest_id"] = quest_id
+            # An ask raised during a named autopilot's run says which autopilot sent it (see autopilot_ask_context).
+            sent_by_autopilot = current_autopilot_id()
+            if sent_by_autopilot:
+                body["autopilot_id"] = sent_by_autopilot
         if assignee_user_id:
             body["assigned_to_user_id"] = assignee_user_id
         if deadline is not None:

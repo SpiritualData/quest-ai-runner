@@ -314,7 +314,20 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
 
     def execute(self, task: Dict[str, Any], *,
                 rep_preamble: Optional[str] = None) -> ExecutionOutcome:
-        """Run ONE claimed task and report its outcome.
+        """Run ONE claimed task and report its outcome. An autopilot run sets the autopilot it belongs to for its asks (see
+        ``autopilot_ask_context``) and clears it when it ends, so no later task inherits it."""
+        if not _is_autopilot_run(task):
+            return self._execute_task(task, rep_preamble=rep_preamble)
+        from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import ASK_AUTOPILOT_ID
+        token = ASK_AUTOPILOT_ID.set(str(task.get("autopilot_id") or "") or None)
+        try:
+            return self._execute_task(task, rep_preamble=rep_preamble)
+        finally:
+            ASK_AUTOPILOT_ID.reset(token)
+
+    def _execute_task(self, task: Dict[str, Any], *,
+                      rep_preamble: Optional[str] = None) -> ExecutionOutcome:
+        """Run ONE claimed task: the body of ``execute``, which only adds the autopilot its asks belong to.
 
         ``rep_preamble`` (optional) is a per-task context preamble forwarded to the deep run so the
         task executes AS a specific AI rep (its persona + learned corrections). When the poller has
