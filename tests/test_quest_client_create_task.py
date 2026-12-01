@@ -112,3 +112,42 @@ def test_send_quest_email_names_recipients_only_when_given():
     client, captured = client_capturing_body()
     client.send_quest_email("quest_1", subject="s", body="b")
     assert "recipients" not in captured["body"]
+
+
+# --- send_quest_email: a refusal for an outside address reaches the model verbatim --------------
+
+BACKEND_REFUSAL = ("donor@example.com is not an internal address. A named recipient must end in "
+                   "@spiritualdata.org; outward mail must go through the Approval Queue "
+                   "(file_email_draft), where a person reviews it before it is sent.")
+
+
+def client_refusing_external_send():
+    import json
+    client = QuestClient("https://quest.example", "test-api-key", team_id="team_1")
+
+    def refusing(method, path, *, params=None, body=None):
+        raise QuestApiError(f"Quest API POST {path} -> 422: " + json.dumps({"detail": BACKEND_REFUSAL}), status=422)
+
+    client._request = refusing  # type: ignore[assignment]
+    return client
+
+
+def test_send_quest_email_refusal_for_an_external_address_keeps_the_backend_message():
+    from quest_ai_runner.body.internal_context.quest.client.quest_client_support import QuestWriteError
+    client = client_refusing_external_send()
+    with pytest.raises(QuestWriteError) as err:
+        client.send_quest_email("q1", subject="s", body="b", recipients=["donor@example.com"])
+    assert err.value.status == 422
+    assert BACKEND_REFUSAL in str(err.value)
+    assert "file_email_draft" in str(err.value)
+
+
+def test_send_quest_email_tool_hands_the_refusal_to_the_model_instead_of_a_generic_failure():
+    from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import send_quest_email_spec
+    from quest_ai_runner.world.tools.tools import ToolRegistry
+    registry = ToolRegistry([send_quest_email_spec({}, client_refusing_external_send)])
+    result = registry.invoke("send_quest_email", {"quest_id": "q1", "subject": "s", "body": "b",
+                                                  "to": ["donor@example.com"]})
+    assert result.ok is False
+    assert BACKEND_REFUSAL in result.text
+    assert "file_email_draft" in result.text
