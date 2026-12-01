@@ -250,3 +250,14 @@ def test_a_repair_that_would_leave_only_a_lead_in_drops_the_sentence():
     measured = measure(draft, standard, "a goal is a target")
     fixed = repair(draft, standard, measured, "a goal is a target")
     assert "For example." not in fixed
+
+
+def test_the_one_call_directive_lets_a_definition_question_skip_the_paragraph_and_the_offer():
+    text = module.directive_for("frame", "facts", False, True, ["alternatives"])
+    assert "add NO paragraph" in text and "make NO offer" in text
+
+
+def test_a_pure_definition_question_is_checked_by_one_fast_call_and_stays_plain():
+    assert module.asks_definition("whats the diference between a goal and a milestone", lambda prompt: "YES") is True
+    assert module.asks_definition("what should i do first", lambda prompt: "NO.") is False
+    assert module.asks_definition("x", None) is False and module.asks_definition("x", lambda prompt: 1 / 0) is False

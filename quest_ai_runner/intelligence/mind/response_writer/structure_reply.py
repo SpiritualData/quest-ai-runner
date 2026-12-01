@@ -88,6 +88,22 @@ def solution_choice(records: Mapping[str, Any], message: str = "", ask: Optional
     return str(hits[0]["solution_id"]) if hits and str(hits[0]["solution_id"]) in solutions else ""
 
 
+DEFINITION_QUESTION = ("Does this message ONLY ask what a word means or how two terms differ (a definition, even when it also asks when to use each), and nothing about the person's own "
+                       "situation, plans or records? Answer exactly YES or NO.\n\nMessage: ")
+
+
+def asks_definition(message: str, ask: Optional[Callable[[str], str]]) -> bool:
+    """True when one fast-tier call says the message is a pure definition question. The planner's own structure move is a soft choice a cheap model sometimes ignores, so a
+    framed or compared reply is checked here; a failed call is False (the move stands)."""
+    if ask is None or not message:
+        return False
+    try:
+        return (ask(DEFINITION_QUESTION + message[:600]) or "").strip().upper().startswith("YES")
+    except Exception as error:  # noqa: BLE001 -- never a failed turn
+        log.warning("definition check skipped: %s: %s", type(error).__name__, str(error)[:200])
+        return False
+
+
 def held_lines(block: Mapping[str, Any]) -> List[str]:
     """The held parts of a block as one plain line each, the facts a reply is written from."""
     lines = []
@@ -156,6 +172,10 @@ ONE_CALL_PARAGRAPH = ("REQUIRED, and it overrides any instruction above to give 
                       "is held). ")
 
 
+ONE_CALL_DEFINITION = (" EXCEPTION, the only one: when the question only asks what a word means or how two terms differ (a definition, even with when to use each), add NO paragraph and "
+                       "make NO offer: answer it in general terms, never tied to this quest, and stop.")
+
+
 def offer_instruction(pieces: List[str]) -> str:
     if not pieces:
         return "Make no offer to keep anything."
@@ -169,7 +189,7 @@ def directive_for(move: str, facts: str, snapshot: bool, one_call: bool, pieces:
     if snapshot:
         return ""      # a snapshot reply is composed by code and model calls of its own; the structure joins it as one code-written sentence (``snapshot_sentence``)
     if move in APPENDED:
-        return (head + ONE_CALL_PARAGRAPH + offer_instruction(pieces) + " " + vocabulary_note()) if one_call else CLOSING_RULE      # two calls: the writer leaves the ending to the paragraph
+        return (head + ONE_CALL_PARAGRAPH + offer_instruction(pieces) + " " + vocabulary_note() + ONE_CALL_DEFINITION) if one_call else CLOSING_RULE      # two calls: the writer leaves the ending to the paragraph
     return head + {"review": REVIEW_PARAGRAPH, "focus": FOCUS_PARAGRAPH}[move] + vocabulary_note()
 
 
@@ -254,6 +274,9 @@ def structure_reply(plan: Any, meta: Optional[Mapping[str, Any]], records_source
         return None
     quest_id = single_quest_id(meta)
     if not quest_id:
+        return None
+    if move in APPENDED and asks_definition(message, ask):
+        log.info("structure reply: a definition question, the reply stays plain")
         return None
     try:
         records = records_source.read(quest_id)
