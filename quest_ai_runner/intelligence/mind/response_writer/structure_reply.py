@@ -44,6 +44,7 @@ class StructureReply:
     quest_id: str = ""
     one_call: bool = False
     snapshot: bool = False
+    definition_judged: bool = False      # the fast-tier definition check already said NO this turn: the closing call is not asked to judge it again
 
 
 def single_quest_id(meta: Optional[Mapping[str, Any]]) -> str:
@@ -198,11 +199,11 @@ NO_TAIL_RULE = (" If the reply above only explains what a word means or how two 
                 "write exactly " + NO_TAIL + " and nothing else.")
 
 
-def tail_prompt(move: str, reply: str, facts: str, pieces: List[str], hint: str = "") -> str:
+def tail_prompt(move: str, reply: str, facts: str, pieces: List[str], hint: str = "", judged: bool = False) -> str:
     """The prompt of the closing paragraph: the reply as written, the held facts, the task of the move, the one offer on its own line, the words to use; ``hint`` is a measured
     correction of an earlier try."""
     return ("You write the closing part of a reply a person will read in their own quest. The reply so far:\n\n" + reply[:MAX_REPLY_CHARS] + "\n\n" + facts + "\n" + TAIL_TASK[move] + " "
-            + offer_instruction(pieces) + " " + vocabulary_note() + NO_TAIL_RULE + " Write the paragraph on its own first line" + (" and the offer sentence on a second line" if pieces else "")
+            + offer_instruction(pieces) + " " + vocabulary_note() + ("" if judged else NO_TAIL_RULE) + " Write the paragraph on its own first line" + (" and the offer sentence on a second line" if pieces else "")
             + ", in the voice of the reply, with no heading and no quotation marks." + (f" A reviewer flagged your earlier try: {hint}" if hint else ""))
 
 
@@ -214,13 +215,13 @@ def tail_lines(text: str, pieces: List[str]) -> List[str]:
     return [lines[0]] + ([lines[1]] if pieces and len(lines) > 1 else []) if lines else []
 
 
-def measured_tail(call: Callable[[str], str], move: str, reply: str, facts: str, pieces: List[str], rounds: int = 2) -> str:
+def measured_tail(call: Callable[[str], str], move: str, reply: str, facts: str, pieces: List[str], rounds: int = 2, judged: bool = False) -> str:
     """The closing text within the closing paragraph's standard (``SHAPE_STRUCTURE_TAIL``: at most three short sentences and about sixty words), by the reply standards' own measure and
     repair: a length breach is handed back to the call with the measured hint, up to ``rounds`` times, and a paragraph that still breaks is cut by the standards' repair (the
     sentences the reply needs least go first), never by position. Only the length is held here, so a milestone proposed in numbers is not cut as an unread figure."""
     standard, hint, lines = STANDARDS[SHAPE_STRUCTURE_TAIL], "", []
     for _ in range(rounds + 1):
-        lines = tail_lines(call(tail_prompt(move, reply, facts, pieces, hint)), pieces)
+        lines = tail_lines(call(tail_prompt(move, reply, facts, pieces, hint, judged)), pieces)
         measured = measure(lines[0], standard, facts) if lines else None
         long = [v for v in (measured.violations if measured else []) if v.kind == "length"]
         if not long:
@@ -275,9 +276,12 @@ def structure_reply(plan: Any, meta: Optional[Mapping[str, Any]], records_source
     quest_id = single_quest_id(meta)
     if not quest_id:
         return None
-    if move in APPENDED and not one_call and asks_definition(message, ask):      # the one-call prompt carries ONE_CALL_DEFINITION itself: no second judgment, no extra model call
-        log.info("structure reply: a definition question, the reply stays plain")
-        return None
+    judged = False
+    if move in APPENDED and not one_call:      # the one-call prompt carries ONE_CALL_DEFINITION itself: no second judgment, no extra model call
+        judged = bool(ask is not None and message)      # on the two-call path this is the turn's ONE definition judgment; the closing call reuses it instead of judging again
+        if asks_definition(message, ask):
+            log.info("structure reply: a definition question, the reply stays plain")
+            return None
     try:
         records = records_source.read(quest_id)
     except Exception as error:  # noqa: BLE001
@@ -306,7 +310,7 @@ def structure_reply(plan: Any, meta: Optional[Mapping[str, Any]], records_source
     directive = directive_for(move, facts, snapshot, one_call, pieces)
     log.info("structure reply: move=%s held=%s offer=%s snapshot=%s", move, len(held_lines(block)), pieces, snapshot)
     return StructureReply(block=block, offer=block["offer"], directive=directive, move=move, facts=facts, pieces=pieces, quest_id=quest_id, one_call=one_call and not snapshot,
-                          snapshot=snapshot)
+                          snapshot=snapshot, definition_judged=judged)
 
 
 def finish_structure(orch: Any, rs: Any, res: Any) -> bool:
@@ -330,7 +334,7 @@ def finish_structure(orch: Any, rs: Any, res: Any) -> bool:
             def call(prompt: str) -> str:
                 return answer_with_reasoning(orch.provider, [{"role": "user", "content": prompt}], model=model, step=STEP_SUMMARIZE,
                                              system="Answer exactly what is asked and nothing else. Never use em dashes.") or ""
-            tail = measured_tail(call, structure.move, res.text, structure.facts, structure.pieces or [], int(getattr(orch.cfg, "reply_standard_max_repairs", 2)))
+            tail = measured_tail(call, structure.move, res.text, structure.facts, structure.pieces or [], int(getattr(orch.cfg, "reply_standard_max_repairs", 2)), judged=structure.definition_judged)
         except Exception as error:  # noqa: BLE001 -- the structure must never lose the reply
             log.warning("structure closing paragraph skipped: %s: %s", type(error).__name__, str(error)[:200])
             tail, failed = "", True

@@ -261,3 +261,16 @@ def test_a_pure_definition_question_is_checked_by_one_fast_call_and_stays_plain(
     assert module.asks_definition("whats the diference between a goal and a milestone", lambda prompt: "YES") is True
     assert module.asks_definition("what should i do first", lambda prompt: "NO.") is False
     assert module.asks_definition("x", None) is False and module.asks_definition("x", lambda prompt: 1 / 0) is False
+
+
+def test_a_two_call_definition_question_is_judged_once_per_turn():
+    calls = []
+
+    def ask(prompt):
+        calls.append(prompt)
+        return "NO"
+    got = structure_reply(plan("frame"), META, Port(HELD), True, "how do I learn guitar", ask)
+    assert got is not None and got.definition_judged and len(calls) == 1
+    assert module.NO_TAIL not in tail_prompt("frame", "r", "facts", ["alternatives"], judged=got.definition_judged)
+    calls.clear()
+    assert structure_reply(plan("frame"), META, Port(HELD), True, "whats a goal vs a milestone", lambda p: calls.append(p) or "YES") is None and len(calls) == 1
