@@ -235,3 +235,9 @@ def test_the_term_rules_name_the_six_words_and_the_one_home_of_the_closing():
         assert word in module.TERM_RULES
     assert "never \"strategy\" or \"approach\"" in prompt and "name the held metric once by exactly its own name" in prompt and "It is the only offer of the reply." in prompt
     assert "no offer of more details" in module.CLOSING_RULE and "—" not in prompt
+
+
+def test_a_definition_reply_gets_no_closing_paragraph_and_no_offer():
+    assert module.NO_TAIL in tail_prompt("frame", "r", "facts", ["alternatives"])
+    assert module.tail_lines("NONE", ["alternatives"]) == [] and module.tail_lines("None.", []) == []
+    assert module.measured_tail(lambda prompt: "NONE", "frame", "A goal is the aim; a milestone is a checkpoint.", "facts", ["alternatives"]) == ""

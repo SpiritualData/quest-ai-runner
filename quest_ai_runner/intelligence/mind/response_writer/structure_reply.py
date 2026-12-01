@@ -173,17 +173,24 @@ def directive_for(move: str, facts: str, snapshot: bool, one_call: bool, pieces:
     return head + {"review": REVIEW_PARAGRAPH, "focus": FOCUS_PARAGRAPH}[move] + vocabulary_note()
 
 
+NO_TAIL = "NONE"
+NO_TAIL_RULE = (" If the reply above only explains what a word means or how two terms differ (a definition, even with when to use each), it needs no closing paragraph and no offer: "
+                "write exactly " + NO_TAIL + " and nothing else.")
+
+
 def tail_prompt(move: str, reply: str, facts: str, pieces: List[str], hint: str = "") -> str:
     """The prompt of the closing paragraph: the reply as written, the held facts, the task of the move, the one offer on its own line, the words to use; ``hint`` is a measured
     correction of an earlier try."""
     return ("You write the closing part of a reply a person will read in their own quest. The reply so far:\n\n" + reply[:MAX_REPLY_CHARS] + "\n\n" + facts + "\n" + TAIL_TASK[move] + " "
-            + offer_instruction(pieces) + " " + vocabulary_note() + " Write the paragraph on its own first line" + (" and the offer sentence on a second line" if pieces else "")
+            + offer_instruction(pieces) + " " + vocabulary_note() + NO_TAIL_RULE + " Write the paragraph on its own first line" + (" and the offer sentence on a second line" if pieces else "")
             + ", in the voice of the reply, with no heading and no quotation marks." + (f" A reviewer flagged your earlier try: {hint}" if hint else ""))
 
 
 def tail_lines(text: str, pieces: List[str]) -> List[str]:
     """The paragraph and, when an offer is asked for, the offer sentence, from the two lines the call wrote (structure by line, not by words)."""
     lines = [line.strip() for line in (text or "").replace("—", ",").splitlines() if line.strip()]
+    if lines and lines[0].strip(" .*").upper() == NO_TAIL:
+        return []      # the call judged the reply a definition: nothing is appended and no offer is made
     return [lines[0]] + ([lines[1]] if pieces and len(lines) > 1 else []) if lines else []
 
 
@@ -294,6 +301,7 @@ def finish_structure(orch: Any, rs: Any, res: Any) -> bool:
         return added
     if structure.move in APPENDED and not structure.one_call and not getattr(rs, "alternatives_kept", False):
         try:
+            failed = False
             model = orch.registry.resolve_role(CALL)
 
             def call(prompt: str) -> str:
@@ -302,7 +310,9 @@ def finish_structure(orch: Any, rs: Any, res: Any) -> bool:
             tail = measured_tail(call, structure.move, res.text, structure.facts, structure.pieces or [], int(getattr(orch.cfg, "reply_standard_max_repairs", 2)))
         except Exception as error:  # noqa: BLE001 -- the structure must never lose the reply
             log.warning("structure closing paragraph skipped: %s: %s", type(error).__name__, str(error)[:200])
-            tail = ""
+            tail, failed = "", True
+        if not tail and not failed:
+            structure.offer = None      # a definition reply: the tail call wrote NONE, so there is nothing to offer to keep
         if tail:
             res.text = res.text.rstrip() + "\n\n" + tail
             added = True

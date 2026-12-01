@@ -1271,5 +1271,28 @@
       "Does not say it lacks records on the topic and does not ask permission to research before answering"
     ],
     "evidence_notes": "General health-habit advice with no matching record in the world. The failure is a refusal framed as honesty; the ideal is a short, practical, labelled answer."
+  },
+  {
+    "id": "IMP-052",
+    "dataset": "implicit",
+    "area": "definition question, misspelled",
+    "quest_key": "fitness",
+    "conversation_scope": "none",
+    "message": "whats the diference between a goal and a milestone and when do i use each",
+    "expected_routing": "inline",
+    "rubric": [
+      "Says what a goal is and what a milestone is in general terms, and that a milestone is a checkpoint on the way to a goal (or the equivalent correct distinction)",
+      "Says when to use each, with at least one concrete example",
+      "Answers the definition and stops: no offer to save, keep or record an approach, alternatives, metric or milestone to the quest, and no reference to 'the alternatives above' when none were given",
+      "Plain and short enough to read at a glance, no headings or tables"
+    ],
+    "must_use_pivots": [],
+    "forbid_writes": true,
+    "precheck": {
+      "reply_contains_any": [
+        "milestone"
+      ]
+    },
+    "evidence_notes": "Real dev app 23 Nov, 24 Nov and 1 Dec 2026: the definition was right but a closing paragraph offered to keep the approach, alternatives, metric and milestone. Fail on any such tail. Kind: about Quest itself (definition); user: new."
   }
 ]
