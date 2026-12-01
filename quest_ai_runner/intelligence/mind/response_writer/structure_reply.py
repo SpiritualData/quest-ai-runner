@@ -275,7 +275,7 @@ def structure_reply(plan: Any, meta: Optional[Mapping[str, Any]], records_source
     quest_id = single_quest_id(meta)
     if not quest_id:
         return None
-    if move in APPENDED and asks_definition(message, ask):
+    if move in APPENDED and not one_call and asks_definition(message, ask):      # the one-call prompt carries ONE_CALL_DEFINITION itself: no second judgment, no extra model call
         log.info("structure reply: a definition question, the reply stays plain")
         return None
     try:
