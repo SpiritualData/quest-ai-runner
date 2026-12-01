@@ -42,7 +42,8 @@ def send_quest_email_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
         handler=handler,
         description=("Send an email now through Quest's mailer for a quest: it carries the "
                      "quest's Reply-To (answers come back as quest notes), unsubscribe handling, "
-                     "a record on the quest, and signs as the persona."),
+                     "a record on the quest, and signs as the persona. Optionally name internal "
+                     "teammates (@spiritualdata.org) to email for this send."),
         when_to_use=("The user asks to email or notify themselves, their team, or the quest's own "
                      "people, and the message can go out immediately with no human review."),
         when_not_to_use=("The message needs a person's review before sending (for example mail to "
@@ -58,8 +59,12 @@ def send_quest_email_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
                 "body": {"type": "string",
                          "description": "Full message body, plain text or markdown, final wording."},
                 "to": {"type": "array", "items": {"type": "string"},
-                       "description": ("One-off recipient override for this send only; omit to "
-                                       "use the quest's own recipients.")},
+                       "description": ("Name specific teammates for this one send, who need not be on "
+                                       "the quest's recipient list: one message naming all of "
+                                       "them, with the quest's Reply-To. Internal addresses "
+                                       "only (@spiritualdata.org); outward mail is refused and "
+                                       "goes through file_email_draft. Omit to use the quest's "
+                                       "own recipients.")},
                 "rep_id": {"type": "string",
                            "description": "AI rep id whose name signs the mail (optional)."},
             },
