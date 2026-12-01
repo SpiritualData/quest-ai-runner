@@ -241,3 +241,12 @@ def test_a_definition_reply_gets_no_closing_paragraph_and_no_offer():
     assert module.NO_TAIL in tail_prompt("frame", "r", "facts", ["alternatives"])
     assert module.tail_lines("NONE", ["alternatives"]) == [] and module.tail_lines("None.", []) == []
     assert module.measured_tail(lambda prompt: "NONE", "frame", "A goal is the aim; a milestone is a checkpoint.", "facts", ["alternatives"]) == ""
+
+
+def test_a_repair_that_would_leave_only_a_lead_in_drops_the_sentence():
+    from quest_ai_runner.intelligence.mind.response_writer.reply_standards import STANDARDS, SHAPE_DEFAULT, measure, repair
+    draft = "A goal is a target you act on. For example, bake 12 loaves by 5 May."
+    standard = STANDARDS[SHAPE_DEFAULT]
+    measured = measure(draft, standard, "a goal is a target")
+    fixed = repair(draft, standard, measured, "a goal is a target")
+    assert "For example." not in fixed

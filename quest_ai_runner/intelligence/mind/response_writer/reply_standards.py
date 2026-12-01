@@ -798,6 +798,9 @@ def repair(draft: str, standard: Standard, measurements: Measurements, evidence:
                 # keep the clauses that state nothing unsupported (split at commas, semicolons and colons: punctuation, not wording)
                 clauses = CLAUSE_SPLIT.split(u.text)
                 good = [c for c in clauses if not unsupported_values(c, evidence_index)]
+                if good and len(good) < len(clauses) and len(" ".join(good).split()) < 3:
+                    u.kept = False      # only a lead-in is left ("For example,"): a stub states nothing, so the sentence goes whole (measured live 2026-12-01)
+                    continue
                 if good and len(good) < len(clauses):
                     # Rejoined as a sentence: no full stop doubled ("...actually play..") and no lowercase "and" left at its start (measured live
                     # 2026-11-11 after a clause holding a proposed goal's quoted name was cut).
