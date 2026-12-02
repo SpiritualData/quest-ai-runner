@@ -23,6 +23,10 @@ Kinds and the dict a solution returns:
   lane_clock      args {date, time, zone}   -> {"iso": ISO string | None, "aware": bool}
   lane_env_file   args {lines, preset}      -> {"env": {key: value} after loading}
   lane_args       args {argv}               -> {"once", "check", "verbose"}
+  failed_rerun_cap args {failures, answer}  -> {"requeues", "asks", "final_status"}
+                  A lane dies mid-run on one task ``failures`` times and a fresh lane recovers it each time; ``answer``
+                  (approved | declined | null) then resolves the ask. The failed-task automated rerun gate re-queues it
+                  at most twice, then asks its creator: approve re-queues the same task, decline dismisses it.
 
 An implementation module in ``impls/`` exposes ``build(meter) -> run``. No solution here calls a model.
 """

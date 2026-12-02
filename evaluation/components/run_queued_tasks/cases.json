@@ -1276,5 +1276,69 @@
     "verbose": false
    }
   }
+ },
+ {
+  "id": "RQT-044",
+  "kind": "failed_rerun_cap",
+  "area": "lifecycle",
+  "args": {
+   "failures": 2,
+   "answer": null
+  },
+  "expect": {
+   "eq": {
+    "requeues": 2,
+    "asks": 0,
+    "final_status": "queued"
+   }
+  }
+ },
+ {
+  "id": "RQT-045",
+  "kind": "failed_rerun_cap",
+  "area": "lifecycle",
+  "args": {
+   "failures": 3,
+   "answer": null
+  },
+  "expect": {
+   "eq": {
+    "requeues": 2,
+    "asks": 1,
+    "final_status": "needs_you"
+   }
+  }
+ },
+ {
+  "id": "RQT-046",
+  "kind": "failed_rerun_cap",
+  "area": "lifecycle",
+  "args": {
+   "failures": 3,
+   "answer": "approved"
+  },
+  "expect": {
+   "eq": {
+    "requeues": 3,
+    "asks": 1,
+    "final_status": "queued"
+   }
+  }
+ },
+ {
+  "id": "RQT-047",
+  "kind": "failed_rerun_cap",
+  "area": "lifecycle",
+  "args": {
+   "failures": 3,
+   "answer": "declined"
+  },
+  "expect": {
+   "eq": {
+    "requeues": 2,
+    "asks": 1,
+    "final_status": "cancelled"
+   }
+  }
  }
 ]

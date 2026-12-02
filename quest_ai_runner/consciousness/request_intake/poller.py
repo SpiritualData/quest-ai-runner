@@ -60,6 +60,7 @@ from quest_ai_runner.body.intake_sources.context_updates import build_update_eng
 
 
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
+from quest_ai_runner.consciousness.request_intake.rerun_gate import KILLED_REASON, NOTE_KEY, FailedTaskRerunGate
 from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestApiError, QuestClient, QuestDecisionSink, QuestNotConfigured
 # StateStore lives in its own module (runner/state_store.py) so the channel-runner lane can reuse
 # the SAME dedup mechanism without duplicating it. Re-exported here (not just imported for local
@@ -141,6 +142,8 @@ class Poller(PassesMixin, SyncMixin):
         # or test that reads config.rep_sync_resolver after construction sees the resolved callable.
         config.rep_sync_resolver = runner_config.resolve_rep_sync_resolver(config, quest_client=self.client)
         self.state = StateStore(state_path)
+        # The failed-task automated rerun gate: every automated rerun of a failed task goes through it (rerun_gate.py).
+        self.rerun_gate = FailedTaskRerunGate(self.client, self.state)
         # The folder sweep's per-quest change tokens and file hashes live beside the state file
         # (None keeps them in memory only).
         self._folder_sync_state_path = (
@@ -244,6 +247,9 @@ class Poller(PassesMixin, SyncMixin):
         if not self._orphans_reconciled:
             self._orphans_reconciled = True
             self._recover_orphans()
+        # Act on the answers to the gate's asks (approve re-queues the same task, decline dismisses it). Costs no call
+        # when no task is held on one.
+        self.rerun_gate.settle_asks()
         # Quest-folder periodic sync (opt-in, cfg.quest_folder_map) runs every scan regardless of
         # task pickup below — it's a light data sync, not new work, so it isn't gated by the
         # resource/token guards that protect against taking on MORE agentic work.
@@ -471,6 +477,10 @@ class Poller(PassesMixin, SyncMixin):
         a queued row gets tried again, and a genuinely broken one fails on its own terms with a
         real reason. Orphans are consumed once (see ``take_orphans``), so an unrecoverable id
         cannot become a retry loop across restarts.
+
+        The re-queue is an automated rerun of a failed task, so it goes through the failed-task
+        automated rerun gate (``rerun_gate.admit_automated_rerun``): at most two, each with a note
+        the rerun is told, and after that an ask to the task's creator instead of a third.
         """
         try:
             orphans = self.state.take_orphans()
@@ -490,9 +500,10 @@ class Poller(PassesMixin, SyncMixin):
                     log.info("recovery: task %s is %r now, not the abandoned in_progress — "
                              "leaving it alone", task_id, status or "unknown")
                     continue
-                self.client.update_task(task_id, {"status": "queued"})
-                log.warning("recovery: task %s was abandoned in_progress (claimed %s) and has "
-                            "been re-queued; it will run on a following scan", task_id, claimed_at)
+                verdict = self.rerun_gate.admit_automated_rerun(task_id, KILLED_REASON)
+                log.warning("recovery: task %s was abandoned in_progress (claimed %s): %s "
+                            "(automated rerun %d of %d)", task_id, claimed_at, verdict.action,
+                            verdict.number, verdict.limit)
             except Exception as e:  # noqa: BLE001 -- one bad id never blocks the others
                 log.warning("recovery: could not reconcile abandoned task %s (%s) — it will be "
                             "left for the backend's own staleness sweep", task_id, e)
@@ -775,8 +786,16 @@ class Poller(PassesMixin, SyncMixin):
         # Opt-in: refresh the task's linked quest folder's QUEST_SYNC.md before running, when
         # cfg.quest_folder_map maps this task's goal/quest to a local folder.
         self._pull_quest_folder_for(task)
+        # A rerun the gate re-queued is told why and which rerun it is (``earlier_run_block``), from this lane's own copy of the note
+        # when the task's progress feed did not carry it here.
+        note = self.rerun_gate.pending_note(task_id)
+        if note and not task.get(NOTE_KEY):
+            task = {**task, NOTE_KEY: note}
         outcome = self.task_executor().execute(task, rep_preamble=rep_preamble)
         log.info("task %s -> %s", task_id, outcome.status)
+        # A run that ended on its own terms ends the failure streak; a wait (usage limit, outage) or a person's pause does not.
+        if getattr(outcome, "status", None) not in ("waiting", "paused"):
+            self.rerun_gate.run_ended(task_id)
         # Opt-in push-back: after the run, write the local skill file back up to Quest when the
         # configured direction asks for it. Best-effort and AFTER the task is reported — a sync
         # failure here must never fail the task.

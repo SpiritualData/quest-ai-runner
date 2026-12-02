@@ -151,3 +151,50 @@ class FakeFolderClient:
         self.notes.append({"note_id": f"note_{len(self.notes) + 1}", "text": text, "author_kind": "ai",
                            "created_at": "2026-07-08T00:00:00"})
         return [dict(n) for n in self.notes]
+
+
+class FakeRerunQuest:
+    """One task a lane keeps dying on, for the failed-task automated rerun cap: answers the gate's reads and writes, holds
+    the asks it raises (``answer`` resolves them) and records every status the task is set to."""
+
+    configured = True
+
+    def __init__(self):
+        self.task = {"task_id": "task-killed", "status": "in_progress", "title": "Draft the weekly summary",
+                     "created_by": "user-creator", "team_id": "team1"}
+        self.statuses = []
+        self.asks = {}
+
+    def get_task(self, task_id, slim=True):
+        return dict(self.task)
+
+    def update_task(self, task_id, fields):
+        if "status" in fields:
+            self.statuses.append(fields["status"])
+            self.task["status"] = fields["status"]
+        return {"task_id": task_id, **fields}
+
+    def report_progress(self, task_id, kind, *, text=None, output=None, data=None):
+        return {}
+
+    def own_user_id(self):
+        return "user-lane"
+
+    def get_quest(self, quest_id):
+        return {}
+
+    def create_decision(self, summary, **kw):
+        decision_id = f"dec-{len(self.asks) + 1}"
+        self.asks[decision_id] = {"decision_id": decision_id, "status": "open", "assignee": kw.get("assignee_user_id"),
+                                  "default_on_silence": kw.get("default_on_silence")}
+        return {"decision_id": decision_id}
+
+    def answer(self, resolution):
+        for row in self.asks.values():
+            row.update(status="resolved", resolution=resolution)
+
+    def get_decision(self, decision_id):
+        return dict(self.asks[decision_id])
+
+    def withdraw_decision(self, decision_id):
+        self.asks[decision_id]["status"] = "withdrawn"

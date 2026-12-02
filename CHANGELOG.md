@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Failed-task automated rerun gate (2026-12-01; `consciousness/request_intake/rerun_gate.py`). A task a killed lane left `in_progress` was re-queued on every restart with no limit (about 60 times in a week on one lane). Every automated rerun of a failed task now goes through `FailedTaskRerunGate.admit_automated_rerun`: at most two (the original run plus two), counted in the lane's state file (`StateStore` key `automated_reruns`) so a restart cannot reset it. Each rerun posts a note on the task's progress feed (why, rerun N of 2, when), and `earlier_run_block` now always opens the rerun's brief with it, even when the killed run left no result and no session. The third would-be rerun is not run: a hold-on-silence ask goes to the task's creator (`created_by`, else its owner, else the quest owner, never the lane's own account) and the task waits at `needs_you`, unlinked from the ask so Quest does not answer an approval with a new child task. `Poller._housekeeping` settles the answers (`settle_asks`): approve re-queues the same task id with its count at 0, decline, pass or withdrawal dismisses it (`cancelled`), silence keeps it on hold. Automatic follow-up rounds, usage-limit and outage waits and a person's pause are not counted. New `run_queued_tasks` case kind `failed_rerun_cap` (RQT-044 to RQT-047).
+
 ## [0.7.8] - 2026-12-01
 
 Release run: carries everything since 0.7.7, including the public `create_quest_goal_spec` the Quest backend offers in chat, incoming items applied, the per-process read cache and the structure-reply definition fixes. Esoi and hub pins unchanged (v0.7.0, v0.7.6).

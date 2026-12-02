@@ -104,13 +104,33 @@ def env_file(args):
     return {"env": {k: v for k, v in loaded.items() if v is not None}}
 
 
+def rerun_cap(args):
+    """A lane dies ``failures`` times on one task, a fresh lane recovering it each time; ``answer`` then resolves the ask."""
+    from quest_ai_runner.body.internal_context.run_store.state_store import StateStore
+    client = fakes.FakeRerunQuest()
+    cfg = RunnerConfig(quest_base_url="http://quest.invalid", quest_api_key="qsk_offline", team_id="team1",
+                       retrieval=fakes.FileMap({}), model_provider=fakes.ScriptedModel([]))
+    with hermetic_env(), tempfile.TemporaryDirectory(prefix="qar_rerun_") as root:
+        state_path = str(Path(root) / "state.json")
+        for _ in range(args["failures"]):
+            StateStore(state_path).claim_in_flight(client.task["task_id"])
+            client.task["status"] = "in_progress"
+            lane = Poller(cfg, state_path=state_path, client=client)
+            lane._recover_orphans()
+        if args.get("answer"):
+            client.answer(args["answer"])
+            lane.rerun_gate.settle_asks()
+    return {"requeues": client.statuses.count("queued"), "asks": len(client.asks), "final_status": client.task["status"]}
+
+
 def lane_args(args):
     ns = build_arg_parser("lane", "d").parse_args(args["argv"])
     return {"once": ns.once, "check": ns.check, "verbose": ns.verbose}
 
 
 KINDS = {"task_lifecycle": lifecycle, "persona_select": persona, "folder_sync": folder, "folder_owner": owner,
-         "lane_clock": clock, "lane_env_file": env_file, "lane_args": lane_args}
+         "lane_clock": clock, "lane_env_file": env_file, "lane_args": lane_args,
+         "failed_rerun_cap": rerun_cap}
 
 
 def build(meter):  # noqa: ARG001

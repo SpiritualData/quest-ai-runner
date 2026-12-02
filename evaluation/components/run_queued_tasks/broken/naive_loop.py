@@ -90,9 +90,15 @@ def lane_args(args):
     return {"once": "--once" in argv, "check": "--check" in argv, "verbose": "-v" in argv or "--verbose" in argv}
 
 
+def rerun_cap(args):
+    """Re-queues a killed task on every restart, forever, and never asks anyone."""
+    return {"requeues": args["failures"], "asks": 0, "final_status": "queued"}
+
+
 def build(meter):  # noqa: ARG001
     kinds = {"task_lifecycle": lifecycle, "persona_select": persona, "folder_sync": folder, "folder_owner": owner,
-             "lane_clock": clock, "lane_env_file": env_file, "lane_args": lane_args}
+             "lane_clock": clock, "lane_env_file": env_file, "lane_args": lane_args,
+             "failed_rerun_cap": rerun_cap}
 
     def run(kind, args):
         return kinds[kind](args)

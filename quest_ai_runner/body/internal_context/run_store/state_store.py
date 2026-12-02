@@ -15,7 +15,7 @@ import logging
 import os
 import threading
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Any, Dict, Optional
 
 log = logging.getLogger("quest-ai-runner.state_store")
 
@@ -35,6 +35,10 @@ class StateStore:
         # Snapshot of ``_in_flight`` as it was found ON DISK at startup: whatever a PREVIOUS
         # process claimed and never released, i.e. exactly the work a crash abandoned.
         self._orphans: Dict[str, str] = {}
+        # ``{task_id: record}`` of the failed-task automated rerun gate (``rerun_gate.py``): how many
+        # automated reruns a task has had, the note its rerun is told and the ask it waits on. Kept
+        # in this file so a lane restart, the very thing that abandons a task, cannot reset it.
+        self._reruns: Dict[str, Dict[str, Any]] = {}
         self._lock = threading.Lock()
         self._load()
 
@@ -51,6 +55,9 @@ class StateStore:
                     # this one is only starting now. Keep it as orphans for the caller to
                     # reconcile, and clear the live set so we never "release" another life's work.
                     self._orphans = {str(k): str(v) for k, v in stored.items()}
+                reruns = data.get("automated_reruns") or {}
+                if isinstance(reruns, dict):
+                    self._reruns = {str(k): dict(v) for k, v in reruns.items() if isinstance(v, dict)}
             except (json.JSONDecodeError, OSError):
                 log.warning("state file corrupt/unreadable; starting fresh")
 
@@ -63,7 +70,8 @@ class StateStore:
             # preserve insertion order, so this drops the OLDEST entries first (not an arbitrary
             # subset), keeping the most-recently-marked 5000 signatures.
             recent = list(self._handled)[-5000:]
-            payload = json.dumps({"handled": recent, "in_flight": self._in_flight}, indent=2)
+            payload = json.dumps({"handled": recent, "in_flight": self._in_flight,
+                                  "automated_reruns": self._reruns}, indent=2)
             # Atomic write: write to a temp file in the same directory, then os.replace() so a
             # crash/interruption mid-write can never leave a corrupt/partial state file — the
             # replace is a single filesystem operation.
@@ -125,3 +133,29 @@ class StateStore:
             if orphans:
                 self._save()
             return orphans
+
+    # --- the failed-task automated rerun gate's records (see consciousness/request_intake/rerun_gate.py) ------
+
+    def rerun_record(self, task_id: str) -> Dict[str, Any]:
+        """A copy of ``task_id``'s gate record (``{}`` when it has none)."""
+        with self._lock:
+            return dict(self._reruns.get(str(task_id)) or {})
+
+    def rerun_records(self) -> Dict[str, Dict[str, Any]]:
+        """A copy of every gate record, ``{task_id: record}``."""
+        with self._lock:
+            return {k: dict(v) for k, v in self._reruns.items()}
+
+    def put_rerun_record(self, task_id: str, record: Dict[str, Any]) -> None:
+        """Replace ``task_id``'s gate record, written through to disk at once (a restart must not lose a count)."""
+        if not task_id:
+            return
+        with self._lock:
+            self._reruns[str(task_id)] = dict(record)
+            self._save()
+
+    def drop_rerun_record(self, task_id: str) -> None:
+        """Forget ``task_id``'s gate record. Idempotent."""
+        with self._lock:
+            if self._reruns.pop(str(task_id), None) is not None:
+                self._save()

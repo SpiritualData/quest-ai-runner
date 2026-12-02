@@ -8,6 +8,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 from quest_ai_runner.self.integrity.prompts.reader_first import READER_FIRST_STANDARD
+from quest_ai_runner.consciousness.request_intake.rerun_gate import rerun_note_of
 
 
 log = logging.getLogger("quest-ai-runner.executor")
@@ -85,10 +86,15 @@ def earlier_run_block(task: Dict[str, Any], resume_session_id: Optional[str] = N
     Same material the person sees on the task: how the earlier run ended (its stored result, which
     carries the stop or failure reason, e.g. a watchdog stop) and the tail of its progress feed.
     A re-queued task otherwise starts blind, so a resumed session never learns why it was stopped.
+
+    A task the failed-task automated rerun gate re-queued (its run was killed, so it left no result
+    and often no session) always gets the block: why the earlier run was interrupted, which
+    automated rerun this is, and when it was re-queued (``rerun_gate.rerun_note_of``).
     """
     prior = str(task.get("result") or "").strip()
     events = [e for e in (task.get("progress") or []) if isinstance(e, dict)]
-    if not (resume_session_id or (prior and any(e.get("kind") == "started" for e in events))):
+    rerun = rerun_note_of(task)
+    if not (rerun or resume_session_id or (prior and any(e.get("kind") == "started" for e in events))):
         return ""
     lines = []
     for e in events[-EARLIER_RUN_EVENT_LIMIT:]:
@@ -96,9 +102,17 @@ def earlier_run_block(task: Dict[str, Any], resume_session_id: Optional[str] = N
         if not txt or e.get("kind") == "understanding":
             continue
         lines.append(f"- {str(e.get('at') or '')[:19]} [{e.get('kind')}] {txt[:EARLIER_RUN_TEXT_CHARS]}")
-    parts = ["EARLIER RUN OF THIS TASK (read first): this task already ran and was run again. "
-             "Continue from where it left off; do not redo finished work, and check files and "
-             "notes it already wrote before writing more."]
+    if rerun:
+        parts = [f"EARLIER RUN OF THIS TASK (read first): the earlier run of this task was interrupted "
+                 f"and did not finish, because {rerun.get('reason') or 'it stopped before reporting'}. "
+                 f"This is automated rerun {rerun.get('number')} of {rerun.get('limit')}, re-queued "
+                 f"{rerun.get('at') or 'automatically'}. Continue from where it left off; do not redo "
+                 "finished work, and check the files and notes the earlier run already wrote before "
+                 "writing more."]
+    else:
+        parts = ["EARLIER RUN OF THIS TASK (read first): this task already ran and was run again. "
+                 "Continue from where it left off; do not redo finished work, and check files and "
+                 "notes it already wrote before writing more."]
     if resume_session_id:
         parts.append("You hold that run's own session, so what it read and did is already in context.")
     if prior:
