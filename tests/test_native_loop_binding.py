@@ -4,7 +4,7 @@ Pinned here, offline (fakes for the registry, the runner and the model; no proce
 
 * the lane's ``[deep_runner_options]`` reach the runner's own constructor (ceilings, permission, sandbox), generically and by the runner's own parameter names, and a
   name the runner does not take is refused instead of dropped;
-* the frame the binding adds tells the session exactly how to add a note to a goal and raise a decision from Bash, and the ``QAR-ESCALATED:`` last-line rule;
+* the frame the binding adds tells the session exactly how to add a note to a goal and raise a decision from Bash, (no marker line);
 * a run a spend or time ceiling shaped (wrapped up at the soft limit, stopped at the hard limit) is never reported as done and never as a person's cancel: it ends
   incomplete, with what was done and the session to continue, and the goal loop neither verifies nor retries it.
 """
@@ -97,7 +97,7 @@ def test_the_frame_says_exactly_how_to_add_a_note_and_raise_a_decision_from_bash
     assert "/venv/bin/python -m quest_ai_runner tools call add_quest_note" in note and '"text": string (required)' in note
     assert "/venv/bin/python -m quest_ai_runner tools call create_decision" in note and '"summary": string (required)' in note
     assert "`--quest <id>`" in note and "`--task <id>`" in note
-    assert "LAST line of your final answer must be exactly `QAR-ESCALATED: <decision id>`" in note
+    assert "QAR-ESCALATED" not in note and "records the ask against this run" in note
     assert "—" not in note
 
 

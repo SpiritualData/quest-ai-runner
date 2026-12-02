@@ -4,14 +4,13 @@ Timeouts and model gating, the process-group stop, review parsing, the prompt co
 are the hub's and are re-exported here under their old import path. What stays with QAR:
 
 * the ``QAR_*`` environment names (``QAR_DEEP_TIMEOUT_SECONDS``, ``QAR_DEEP_REVIEW_INTERVAL_SECONDS``);
-* the escalation marker a worker prints (``QAR-ESCALATED: <decision_id>``);
+* no escalation marker: the asks a run raised are read from the run's own record (``run_asks``), never from its text;
 * the process-wide model translator the composition root registers (``set_cli_model_translator``);
 * ``goal_settings``, which builds the hub's ``GoalSettings`` from ``core_settings()`` on every call, with QAR's usage-limit state,
   prompt budget, standing instructions, requester environment and the ``QAR_TOOL_RUN_ID`` name of a run's id in the worker's shell.
 """
 from __future__ import annotations
 
-import re
 from typing import Any, Callable, Optional, Tuple
 
 from hubofhubs.api import contract as hub
@@ -39,14 +38,6 @@ QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR = "QAR_DEEP_TIMEOUT_SECONDS"
 # this run's record (its metric result, its tool-call ledger).
 RUN_ID_ENV_VAR = "QAR_TOOL_RUN_ID"
 
-# A spawned worker that raised a human decision mid-run reports it by printing, on its own line, ``QAR-ESCALATED: <decision_id>``.
-# The runner parses the marker and returns ``DeepResult(met=False, decision_id=...)``, which the executor reports as ``needs_you``
-# with the decision linked. Workers that never escalate are unaffected; the marker simply never appears.
-ESCALATION_MARKER = "QAR-ESCALATED:"
-
-# Matches the marker ANYWHERE in a line (not just at its start), capturing the first whitespace-delimited token that follows it.
-ESCALATION_MARKER_ANYWHERE_RE = re.compile(re.escape(ESCALATION_MARKER) + r"\s*(\S+)")
-
 _is_claude_model = hub.is_claude_model
 
 
@@ -58,7 +49,7 @@ def goal_settings() -> GoalSettings:
         deep_review_interval_seconds=settings.deep_review_interval_seconds,
         deep_launch=settings.deep_launch,
         claude_config_dir=settings.claude_config_dir,
-        escalation_marker=ESCALATION_MARKER,
+        escalation_marker="",     # no marker line: a worker's ask is found by structure (run_asks.py), never by parsing its text
         run_id_env=RUN_ID_ENV_VAR,
         standing_instructions=lambda: standing_instructions.load_standing_instructions(),
         apply_requester=lambda env, user_id: apply_autopilot_env(apply_requester_env(env, user_id)),  # and the autopilot whose run it is (its asks name it)
@@ -82,22 +73,6 @@ def resolve_deep_launch(configured: Optional[DeepLaunchSettings]) -> DeepLaunchS
 def resolve_deep_review_interval_seconds(configured: Optional[float]) -> Optional[float]:
     """Seconds between liveness reviews, or None when reviews are off (interval 0)."""
     return hub.resolve_deep_review_interval_seconds(configured, goal_settings())
-
-
-#: Words a worker prints after the marker to say it raised NO decision ("QAR-ESCALATED: none"). The hub's id pattern accepts them as ids.
-NO_DECISION_WORDS = frozenset({"none", "null", "nil", "nan", "undefined", "unknown", "false", "true", "pending", "tbd", "todo", "n/a", "na", "dec_none"})
-
-
-def is_placeholder_decision_id(raw: Any) -> bool:
-    """Whether ``raw`` is a word for "no decision" (or empty) rather than a decision id."""
-    return str(raw or "").strip().lower().strip("<>[]()'\"`") in NO_DECISION_WORDS | {""}
-
-
-def extract_escalation_id(output: str) -> Optional[str]:
-    """The decision id from the LAST ``QAR-ESCALATED: <id>`` in ``output``, or None (see ``hubofhubs.deep.contract.extract_escalation_id``).
-    A word for "no decision" ("none") is never an id: a run that printed it raised nothing, so it did not stop on a person."""
-    found = hub.extract_escalation_id(output, ESCALATION_MARKER)
-    return None if is_placeholder_decision_id(found) else found
 
 
 def _run_goal_accepts_context_preamble(runner: Any) -> bool:

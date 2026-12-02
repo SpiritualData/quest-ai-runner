@@ -10,7 +10,7 @@ What the session has and lacks next to ``hub_loop``: it has its own Bash, Read, 
 search backend is not used), and it reaches the lane's operations the way the Claude Code arms do, through ``python -m quest_ai_runner`` run in Bash. It
 lacks the in-process ``USE:`` tools (``create_decision``, ``add_quest_note`` run with the run's requester behind them), because a native session takes
 tools only as MCP servers and no lane MCP server exists; it also loads no skills of its own (no settings sources), so the frame names the skills folder
-for it to read. The frame tells the session the exact command, the argument names and the ``QAR-ESCALATED:`` last-line rule (``lane_note``), so a decision raised through the command line is still reported by the marker the session ends with.
+for it to read. The frame tells the session the exact command, the argument names (``lane_note``); a decision raised through the command line is recorded against the run by the operation itself (``run_asks``), so the session ends with no marker line.
 Ceilings, permission mode and sandbox are the hub class's own constructor settings; a lane sets them in its ``[deep_runner_options]`` table. A run a ceiling shaped is reported incomplete, never done (``mark_ceiling_stop``).
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ from esoi import implementation
 
 from hubofhubs.api import GoalSettings, NativeToolLoopRunner as HubNativeToolLoopRunner
 
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import ESCALATION_MARKER, SubprocessConfig, SubprocessGoalRunner, goal_settings
+from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner, goal_settings
 from quest_ai_runner.world.tools.delegated_agent_sessions.hub_loop_runner import argument_shape, skills_folder
 
 
@@ -38,9 +38,8 @@ def skills_note(env: Any) -> str:
 
 
 def lane_note(env: Mapping[str, str], registry: Any = None, python: Optional[str] = None) -> str:
-    """The frame's text on the lane's own operations: how to add a note to a goal and raise a decision for a person from Bash, and the line a run ends with after
-    it raised one. A native session has no in-process lane tools and loads no CLAUDE.md or skill of its own, so without this it would not know the command, the
-    argument names or the ``QAR-ESCALATED`` convention. Built from the tool registry the lane itself uses (the exact argument names), and empty when the lane
+    """The frame's text on the lane's own operations: how to add a note to a goal and raise a decision for a person from Bash,  A native session has no in-process lane tools and loads no CLAUDE.md or skill of its own, so without this it would not know the command, the
+    argument names. Built from the tool registry the lane itself uses (the exact argument names), and empty when the lane
     has neither operation (no Quest credentials): the frame never names a tool the session could not call."""
     try:
         from quest_ai_runner.world.tools.tools import build_tool_registry
@@ -60,8 +59,7 @@ def lane_note(env: Mapping[str, str], registry: Any = None, python: Optional[str
     if decision is not None:
         lines.append(f"- Raise a decision request for a person (payment, identity, anything irreversible, taste): `{command} call create_decision ...`, arguments "
                      f"{argument_shape(decision.parameters)}. It prints the decision id. Do not do the act that needs a person yourself.")
-        lines.append(f"- After you raised a decision, the LAST line of your final answer must be exactly `{ESCALATION_MARKER} <decision id>` (the id the call printed), "
-                     "with nothing after it. Without that line the run is reported as finished.")
+        lines.append("- The call records the ask against this run. In your final answer say plainly what is needed from the person and that you raised it; nothing else is required.")
     return "\n".join(lines)
 
 

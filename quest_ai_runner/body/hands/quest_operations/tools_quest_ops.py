@@ -67,12 +67,6 @@ def words_of(text: Any) -> frozenset:
     return frozenset(re.findall(r"[a-z0-9]+", str(text or "").lower()))
 
 
-def same_words(first: Any, second: Any, threshold: float = 0.8) -> bool:
-    """Whether two texts say the same thing: equal word sets, or Jaccard overlap of at least ``threshold``."""
-    a, b = words_of(first), words_of(second)
-    return bool(a and b) and len(a & b) / len(a | b) >= threshold
-
-
 def ask_state(row: Mapping[str, Any]) -> str:
     """A row's state in the underscore spelling this module uses ("awaiting acceptance" -> "awaiting_acceptance")."""
     return str(row.get("state") or "open").strip().lower().replace(" ", "_")
@@ -140,6 +134,11 @@ def blocked_ask(client, args: Mapping[str, Any], quest_id: Optional[str], summar
 def create_decision_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
     factory = client_factory or (lambda: quest_client_from_env(env))
 
+    def note_run_ask(ctx: ToolContext, decision_id: Any, summary: str) -> None:
+        """Record the ask against this task (else this run) so the runner finds it by structure (consciousness/judgment_calls/run_asks.py)."""
+        from quest_ai_runner.consciousness.judgment_calls.run_asks import record_run_ask
+        record_run_ask(ctx.task_id or str(ctx.value("run_id") or ""), str(decision_id or ""), run_id=str(ctx.value("run_id") or ""), summary=summary, env=env)
+
     def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
         from quest_ai_runner.consciousness.judgment_calls.ask_policy import ask_dedupe_key, record_turn_ask, timing_guidance  # ask_policy imports this module, so the import is here
         summary = str(args.get("summary") or "").strip()
@@ -152,9 +151,13 @@ def create_decision_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
             return ToolResult(ok=False, status=ToolStatus.REFUSED, text=unreadable)
         quest_id = quest_id_of(args, ctx)
         client = factory()
-        for row in (client.list_open_decisions_for_quest(quest_id) if quest_id else []):
-            if same_words(row.get("summary"), summary):
+        turn_id, conv_id = str(ctx.value("turn_id") or ctx.value("task_id") or ""), str(ctx.value("conv_id") or "")
+        # An open ask of THIS turn (same dedupe key) stands for it: structure only, never how alike two summaries read.
+        own_key = ask_dedupe_key(turn_id, conv_id) if (turn_id or conv_id) else ""
+        for row in (client.list_open_decisions_for_quest(quest_id) if quest_id and own_key else []):
+            if str(row.get("dedupe_key") or "") == own_key:
                 ident = row.get("decision_id") or row.get("id")
+                note_run_ask(ctx, ident, summary)
                 return ToolResult(ok=True, status=ToolStatus.NOOP, data=row, text=(
                     f"Already open as ask {ident}: not raised again. Point to it in your result "
                     f"instead of a second ask."))
@@ -192,7 +195,6 @@ def create_decision_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
             except Exception:  # noqa: BLE001 -- QuestNotConfigured: nobody to ask; Quest then answers the unaddressed ask itself, and that refusal is reported below
                 pass
         # One ask per turn, however the worker words it: the same key the runner files its own ask under (core/ask_policy.py).
-        turn_id, conv_id = str(ctx.value("turn_id") or ctx.value("task_id") or ""), str(ctx.value("conv_id") or "")
         if turn_id or conv_id:
             kwargs["dedupe_key"] = ask_dedupe_key(turn_id, conv_id)
             if conv_id:
@@ -215,6 +217,7 @@ def create_decision_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
         if blocked is not None:
             if guidance and blocked.status is ToolStatus.APPLIED:
                 blocked.text = f"{blocked.text} {guidance}"
+            note_run_ask(ctx, (blocked.data or {}).get("decision_id"), summary)
             record_turn_ask(ctx.value("turn_asks"), decision_id=str((blocked.data or {}).get("decision_id") or ""),
                             assignee_user_id=str((blocked.data or {}).get("step_owner_id") or ""), summary=summary)
             return blocked
@@ -235,6 +238,8 @@ def create_decision_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
             # instead of raising). Quest's message says what they decided; repeating it in new words is the loop.
             return ToolResult(ok=False, status=ToolStatus.REFUSED, data=data,
                               text=str(data.get("message") or ASK_ALREADY_ANSWERED_GUIDANCE))
+        if status is ToolStatus.NOOP and ident:
+            note_run_ask(ctx, ident, summary)
         if status is ToolStatus.NOOP:
             return ToolResult(ok=True, status=ToolStatus.NOOP, data=data, text=str((data or {}).get("message") or (
                 f"Already open as ask {ident}: not raised again. Point to it in your result instead of a second ask.")))
@@ -243,6 +248,7 @@ def create_decision_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
                 "Quest did not accept the ask (the runner log has the reason), so the person has "
                 "NOT been asked. Do not report it as raised; try once more with a shorter summary, "
                 "or put it in your result as something you could not raise."))
+        note_run_ask(ctx, ident, summary)
         record_turn_ask(ctx.value("turn_asks"), decision_id=str(ident), assignee_user_id=str(kwargs.get("assignee_user_id") or ""), summary=summary)
         return ToolResult(ok=status in (ToolStatus.APPLIED, ToolStatus.NOOP), status=status, data=data,
                           text=f"Raised ask {ident} for the person on quest {quest_id or '(no quest)'}." + (f" {guidance}" if guidance else ""))

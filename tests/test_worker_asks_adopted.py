@@ -220,3 +220,42 @@ def test_a_deep_final_that_only_offers_help_files_nothing_and_streaming_off_no_l
               ScriptedRunner([DeepResult(met=True, output="done")]), off, interim_replies=False))
     # interim_replies controls streaming only (cbff0e07): a real ask is filed on every lane that has an escalation sink.
     assert len(off.rows) == 1
+
+
+# ---- (3) no ask filed: the hub's Judgment Calls (stubbed here) reads the finished output and the runner files what it says
+
+class JudgingProvider(Provider):
+    """The planner and verifier scripts of ``Provider``, and the judge's structured view prompts answered from a table of (marker, pick, quote)."""
+
+    def __init__(self, *args, picks=(), **kw):
+        super().__init__(*args, **kw)
+        self.picks, self.judge_prompts = list(picks), []
+
+    def answer(self, messages, *, model, system=None):  # noqa: ARG002
+        import json
+        prompt = messages[0]["content"]
+        self.judge_prompts.append(prompt)
+        if "Write the ONE question" in prompt:
+            return json.dumps({"question": "Do you approve the 350 USD for the photographer?"})
+        for marker, pick, quote in self.picks:
+            if marker in prompt:
+                return json.dumps({"pick": pick, "quote": quote})
+        return json.dumps({"pick": "ABSTAIN", "quote": ""})
+
+
+def test_a_finished_output_that_needs_a_person_files_the_judges_question_through_the_runner_path():
+    sink = RowSink()
+    out = "Booked nothing yet. I need Ana's approval for 350 USD."
+    provider = JudgingProvider([dict(ANALYSIS)], verdicts=[{"met": True}], picks=[("OUTPUT:", "person", "I need Ana's approval")])
+    result, events = run(build(provider, ScriptedRunner([DeepResult(met=True, output=out)]), sink))
+    final = result.deep_results[0]
+    assert final.decision_id and final.met is False
+    assert len(sink.open_rows()) == 1 and sink.open_rows()[0]["dedupe_key"] == "turn-ask:t1"
+    assert "350 USD" in sink.open_rows()[0]["summary"]
+
+
+def test_a_finished_output_the_judge_calls_done_files_nothing():
+    sink = RowSink()
+    provider = JudgingProvider([dict(ANALYSIS)], verdicts=[{"met": True}], picks=[("OUTPUT:", "done", "Booked")])
+    result, events = run(build(provider, ScriptedRunner([DeepResult(met=True, output="Booked the photographer for Friday.")]), sink))
+    assert result.deep_results[0].decision_id is None and result.deep_results[0].met is True and sink.open_rows() == []

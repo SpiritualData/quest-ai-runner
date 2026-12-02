@@ -23,9 +23,9 @@ from hubofhubs.api import SubprocessGoalRunner as HubSubprocessGoalRunner
 from quest_ai_runner.intelligence.mind.delegation.goal_runner_receipts import receipt_ids, receipt_lines, tool_records
 from quest_ai_runner.intelligence.mind.delegation.goal_runner_contract import (
     BALANCED_CLI_MODEL, CANCEL_POLL_SECONDS, DEEP_REVIEW_CALL_TIMEOUT_SECONDS, DEEP_REVIEW_PROMPT, DEFAULT_DEEP_MAX_TURNS,
-    DEFAULT_MONITOR_HEARTBEAT_SECONDS, ESCALATION_MARKER, GoalRunner, QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR, SubprocessConfig, WEB_TOOLS,
+    DEFAULT_MONITOR_HEARTBEAT_SECONDS, GoalRunner, QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR, SubprocessConfig, WEB_TOOLS,
     _is_claude_model, _log, _parse_worker_output, _run_goal_accepts_context_preamble, cli_safe_model, set_cli_model_translator,
-    compose_goal_prompt, compose_goal_prompt_fitted, envelope_reports_no_work, extract_escalation_id, goal_settings, kill_process_group,
+    compose_goal_prompt, compose_goal_prompt_fitted, envelope_reports_no_work, goal_settings, kill_process_group,
     stop_process_group, parse_deep_review, resolve_deep_review_interval_seconds, resolve_deep_launch, resolve_deep_timeout_seconds,
     resume_target_missing)
 from quest_ai_runner.intelligence.mind.delegation.goal_runner_session import (

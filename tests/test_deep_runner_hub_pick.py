@@ -91,7 +91,7 @@ def test_the_hubs_own_loop_runs_only_when_named(programs):
     from quest_ai_runner.world.tools.delegated_agent_sessions.hub_loop_runner import HubLoopRunner
     runner = resolve_deep_runner(cfg(selections={"delegated-agent-sessions": "hub_loop"}))
     assert type(runner) is HubLoopRunner
-    assert runner.goal_settings().escalation_marker                 # QAR's settings, not the hub's empty defaults
+    assert runner.goal_settings().run_id_env                 # QAR's settings, not the hub's empty defaults
     for difficulty in ("", "hard"):                                  # the hub's real standings never hand a consumer a harness on trial
         assert choose_agent_arm(["anthropic"], difficulty=difficulty).harness != "solution_loop_runner"
 
@@ -174,7 +174,7 @@ def test_the_native_tool_loop_runs_only_when_named(programs, tmp_path, monkeypat
     monkeypatch.setenv("QAR_SKILLS_DIR", str(tmp_path / "skills"))
     runner = resolve_deep_runner(cfg(selections={"delegated-agent-sessions": "native_loop"}))
     assert type(runner) is native_loop_runner.NativeLoopRunner and isinstance(runner, NativeToolLoopRunner)
-    assert runner.goal_settings().escalation_marker                 # QAR's settings, not the hub's empty defaults
+    assert runner.goal_settings().run_id_env                 # QAR's settings, not the hub's empty defaults
     assert str(tmp_path / "skills") in runner.notes                 # the frame names the lane's skills folder (a native session loads none of its own)
 
 
@@ -199,7 +199,7 @@ def test_the_hubs_solution_agents_pick_builds_the_binding_with_the_skills_folder
     table[frozenset({"anthropic"})] = arm("solution_agents_native_runner", "anthropic", tier="balanced")
     runner = resolve_deep_runner(cfg())
     assert type(runner) is solution_agents_loop_runner.SolutionAgentsLoopRunner and isinstance(runner, SolutionAgentsNativeRunner)
-    assert runner.tier == "balanced" and runner.goal_settings().escalation_marker
+    assert runner.tier == "balanced" and runner.goal_settings().run_id_env
     assert runner.skills_dir == str(folder)
 
 

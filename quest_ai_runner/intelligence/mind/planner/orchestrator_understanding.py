@@ -53,10 +53,9 @@ class UnderstandingMixin:
     def quest_open_decision_ids(self, quest_id: Optional[str]) -> FrozenSet[str]:
         """Best-effort snapshot of ``quest_id``'s currently open decision ids, or empty.
 
-        Used to recover a decision a deep worker created directly against the consumer's API (out
-        of band from this process's own escalation sink) but failed to report back via the
-        ``QAR-ESCALATED`` marker: diffing a before/after snapshot around the run finds it without
-        depending on the worker's own text. Empty when there is no quest_id, no escalation sink is
+        Used to find the rows a deep worker filed directly against the consumer's API (out of band from this process's own
+        escalation sink) so the runner can re-file them through its own ask path (``worker_ask_adoption``): a before/after
+        diff of ids, structure only. It does not say a run needs a person. Empty when there is no quest_id, no escalation sink is
         wired, or the wired sink does not support the lookup (an ordinary ``EscalationSink``
         implementing only ``escalate``) -- never raises.
         """
@@ -73,10 +72,8 @@ class UnderstandingMixin:
     def real_decision_id(self, decision_id: Optional[str]) -> Optional[str]:
         """``decision_id`` when it names an ask that exists, else None: a run is "blocked on an open decision" only with a real one.
 
-        A word for "no decision" ("none") is not an id, and an id the sink can say Quest has no record of (a 404) is not an open decision either
-        (2026-12-01: runs stopped as "a decision is open for a person" with the id ``none``). When the sink cannot tell, the id stands."""
-        from quest_ai_runner.intelligence.mind.delegation.goal_runner_contract import is_placeholder_decision_id
-        if not decision_id or is_placeholder_decision_id(decision_id):
+        Structure only: an empty id is none, and an id the sink can say Quest has no record of (a 404) is not an open decision. When the sink cannot tell, the id stands."""
+        if not decision_id or not str(decision_id).strip():
             return None
         probe = getattr(self.escalation, "decision_exists", None) if self.escalation is not None else None
         if callable(probe):
@@ -86,26 +83,51 @@ class UnderstandingMixin:
                     return None
             except Exception:  # noqa: BLE001 -- a failed probe leaves the id standing
                 pass
-        return str(decision_id)
+        return str(decision_id).strip()
 
-    def find_new_decision_id(self, quest_id: Optional[str], before: FrozenSet[str]) -> Optional[str]:
-        """A decision id that appeared for ``quest_id`` since ``before`` was captured, or None.
+    def run_filed_ask_id(self, key: Optional[str], start: int, run_id: str = "") -> Optional[str]:
+        """The open ask THIS run filed, by the run's own record (``consciousness/judgment_calls/run_asks.py``): the latest one recorded since ``start`` that exists, or None.
+        Reads no output text and guesses nothing from a quest-wide snapshot."""
+        from quest_ai_runner.consciousness.judgment_calls.run_asks import run_asks_since
+        # By the task id (a run window starting at ``start``), and by the run's own id (a fresh id, so its whole record is this run's).
+        rows = run_asks_since(key, start, run_id=run_id) + (run_asks_since(run_id, 0, run_id=run_id) if run_id and run_id != key else [])
+        for row in reversed(rows):
+            real = self.real_decision_id(row.get("decision_id"))
+            if real:
+                return real
+        return None
 
-        Orphan-recovery fallback, only consulted when a deep run's OWN result carried no
-        decision_id (the ``QAR-ESCALATED`` marker path already found nothing). Picks the single
-        new id; if more than one appeared in the same run window, logs it and takes the first —
-        attributing a specific one to THIS run precisely is what the marker convention exists to
-        avoid needing, and any orphan surfacing to a human beats one staying invisible.
-        """
-        after = self.quest_open_decision_ids(quest_id)
-        new_ids = after - before
-        if not new_ids:
-            return None
-        if len(new_ids) > 1:
-            log.warning("multiple new open decisions appeared for quest %s during one deep run "
-                       "with no QAR-ESCALATED marker (%s); attaching the first",
-                       quest_id, sorted(new_ids))
-        return sorted(new_ids)[0]
+    def standing_context_for(self, quest_id: Optional[str]) -> Tuple[str, str]:
+        """The person's standing answers and guidance, and the asks already put to them (open or answered), as plain text for the needs-a-person judgment.
+        The sink reads them from Quest; empty when it cannot (never raises)."""
+        probe = getattr(self.escalation, "standing_context_for_quest", None) if self.escalation is not None else None
+        if not quest_id or not callable(probe):
+            return "", ""
+        try:
+            standing, asks = probe(quest_id)
+            return str(standing or ""), str(asks or "")
+        except Exception:  # noqa: BLE001 -- a failed read judges with less context, never breaks the run
+            return "", ""
+
+    def judge_needs_person(self, output: str, brief: str, quest_id: Optional[str], person: str = "") -> Dict[str, Any]:
+        """Does this finished output need a person, and which question: the hub's Judgment Calls on a finished piece of work (small cross-checked structured
+        calls at the fast tier, given the brief, the person's standing answers and the asks already made). Returns the hub's decision (``person_needed``, ``question``);
+        no person needed when the call cannot run. The runner only files the ask through ``ask_policy.file_ask`` on the result."""
+        from quest_ai_runner.consciousness.judgment_calls.finished_work_judgment import NO_PERSON, judge_finished_output
+        if not (output or "").strip():
+            return dict(NO_PERSON)
+        try:
+            model = self.registry.resolve_role("judge-needs-person.view")
+            provider = self.get_provider_for_model(model)
+
+            def ask(prompt: str) -> str:
+                return str(answer_with_reasoning(provider, [{"role": "user", "content": prompt}], model=model, step=STEP_UNDERSTAND,
+                                                 system="Answer only with the JSON asked for. Never use em dashes.") or "")
+            standing, asks = self.standing_context_for(quest_id)
+            return judge_finished_output(ask, output, brief, standing, asks, person)
+        except Exception as error:  # noqa: BLE001 -- a judgment that cannot run asks nobody
+            log.warning("judge_needs_person: could not judge (%s: %s); no ask is filed", type(error).__name__, error)
+            return dict(NO_PERSON)
 
     # --- STEP 1: User Input Understanding ------------------------------------
 

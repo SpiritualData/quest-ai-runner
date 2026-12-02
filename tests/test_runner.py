@@ -1152,39 +1152,10 @@ def test_monitor_heartbeats_and_never_gives_up_early_while_waiting(monkeypatch):
     assert all("waiting for session output" in (e.text or "") for e in beats)
 
 
-# --- the escalation-marker contract: a deep worker that raised a human decision --------------
+# --- no marker contract: a worker's ask is found by the run's own record, not its words -----
 
-def test_extract_escalation_id():
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import extract_escalation_id
-
-    assert extract_escalation_id("no marker here") is None
-    assert extract_escalation_id("") is None
-    assert extract_escalation_id("did work\nQAR-ESCALATED: dec_42\n") == "dec_42"
-    # Whitespace-tolerant, and the LAST marker wins (a worker may quote an earlier one).
-    assert extract_escalation_id("  QAR-ESCALATED:   dec_a  \nmore\nQAR-ESCALATED: dec_b") == "dec_b"
-    # A bare marker with no id is not an escalation.
-    assert extract_escalation_id("QAR-ESCALATED:\n") is None
-    # The marker anywhere WITHIN a line (not only at its start) still counts -- a worker's final
-    # message can lead into it or wrap it in other text.
-    assert extract_escalation_id("Note: QAR-ESCALATED: dec_mid_line") == "dec_mid_line"
-    assert extract_escalation_id("- QAR-ESCALATED: dec_bullet.") == "dec_bullet"
-    assert extract_escalation_id("(see QAR-ESCALATED: dec_paren)") == "dec_paren"
-    # ...but the marker appearing in PROSE (the instruction that teaches the convention, echoed
-    # back by a worker) must NOT be read as a real escalation: a placeholder is not an id.
-    assert extract_escalation_id(
-        "When you escalate, print QAR-ESCALATED: <decision_id> on its own line.") is None
-    assert extract_escalation_id("e.g. QAR-ESCALATED: {id}") is None
-    assert extract_escalation_id("QAR-ESCALATED: n/a") is None
-    # A real id later in the output still wins over an earlier prose mention.
-    assert extract_escalation_id(
-        "Print QAR-ESCALATED: <decision_id>\nQAR-ESCALATED: teamdec_ab12cd34"
-    ) == "teamdec_ab12cd34"
-
-
-def test_subprocess_runner_parses_escalation_marker(monkeypatch):
-    """A spawned worker that raised a human decision mid-run prints ``QAR-ESCALATED: <id>``; the
-    runner returns met=False + decision_id so the executor reports needs_you with the decision
-    linked — regardless of the worker's exit code (escalated-and-exited-clean is still paused)."""
+def test_subprocess_runner_ignores_a_marker_line(monkeypatch):
+    """The worker's text is never parsed for an escalation: a marker line leaves decision_id unset (the runner finds asks through run_asks)."""
     import subprocess as _sp
     from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
 
@@ -1197,10 +1168,8 @@ def test_subprocess_runner_parses_escalation_marker(monkeypatch):
     monkeypatch.setattr(_sp, "Popen", lambda cmd, **kw: _MockPopen())
     runner = SubprocessGoalRunner(SubprocessConfig(working_dir="/w", claude_path="/usr/bin/claude"))
     res = runner.run_goal(goal="send the email", brief="draft + send", max_turns=3)
-    assert res.met is False
-    assert res.decision_id == "dec_99"
+    assert res.decision_id is None
     assert "Drafted the email" in res.output
-    assert res.error is None
 
 
 def test_goal_runner_normalizes_decision_to_not_met():

@@ -47,6 +47,7 @@ from hubofhubs.api import (
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import blocks_on_person, stop_reason_of
 from quest_ai_runner.intelligence.mind.delegation.worker_ask_adoption import adopt_worker_asks
+from quest_ai_runner.consciousness.judgment_calls.run_asks import mark as run_asks_mark
 from types import SimpleNamespace
 
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import adopt_turn_ask, file_blocked_ask, maybe_send_interim
@@ -240,7 +241,7 @@ class DeepRunMixin:
             return OrchestratorResult(kind="cancelled", goals=_cancelled_goals,
                                       rationale=plan.rationale, exit_reason="cancelled")
         # The single quest this run is about, if any -- used below only for the orphan-decision
-        # recovery probe (see ``quest_open_decision_ids``/``find_new_decision_id``). A multi-quest
+        # recovery probe (see ``quest_open_decision_ids``). A multi-quest
         # conversation's ``quest_ids`` is not consulted here: the probe is a best-effort narrowing
         # to ONE quest's decisions, and guessing among several would be worse than skipping it.
         if ctx_meta is not None:
@@ -939,10 +940,10 @@ class DeepRunMixin:
                 # (the first attempt or a retry) acts on the latest input, not a stale request.
                 _new = self._drain_pending(pending_inputs)
                 run_brief = current_brief if not _new else (current_brief + "\n\n" + _new)
-                # Snapshot BEFORE the run so a decision the worker raises directly against the
-                # consumer's API (out of band from this sink) can be recovered below even if the
-                # worker never prints (or garbles) the QAR-ESCALATED marker.
+                # Snapshot BEFORE the run: a row the worker files directly against the consumer's API (out of band from this sink) is re-filed
+                # through the runner's own ask path below, and the run's own record of the asks its tool filed starts here (consciousness/judgment_calls/run_asks.py).
                 before_decision_ids = self.quest_open_decision_ids(quest_id)
+                asks_mark = run_asks_mark(ledger_task)
                 ledger_mark = ledger.mark(ledger_task) if ledger is not None else 0
                 res = _do_run(run_brief, run_model, active_runner,
                               resume_session_id=resume_session, max_turns=attempt_turns)
@@ -975,14 +976,27 @@ class DeepRunMixin:
                 if res.decision_id:
                     res.decision_id = self.real_decision_id(res.decision_id)      # "none" or an ask Quest does not have is no stop on a person
                 if res.decision_id is None and not getattr(res, "deferred", False):
-                    recovered = self.find_new_decision_id(quest_id, before_decision_ids)
-                    if recovered:
-                        log.info("deep run for quest %s created decision %s without printing a "
-                                "QAR-ESCALATED marker; recovered it via the escalation sink "
-                                "instead of closing the task done with it orphaned",
-                                quest_id, recovered)
-                        res.decision_id = recovered
+                    # THE ASK THIS RUN FILED, by the run's own record (its create_decision call recorded it against the task or run), verified to exist.
+                    # No output text is read and no new ask on the quest is guessed to be this run's.
+                    filed_here = self.run_filed_ask_id(ledger_task, asks_mark, captured_run_id["id"] or "")
+                    if filed_here:
+                        log.info("deep run for quest %s filed ask %s through its own tool; the task needs a person", quest_id, filed_here)
+                        res.decision_id = filed_here
                         res.met = False
+                judge_ready = (res.decision_id is None and not getattr(res, "deferred", False) and not getattr(res, "launch_failed", False)
+                               and not getattr(res, "usage_limited", False) and not getattr(res, "ceiling_stop", "") and (res.output or "").strip()
+                               and getattr(self, "escalation", None) is not None and ctx_meta is not None)
+                if judge_ready:
+                    # NO ASK WAS FILED: the hub's Judgment Calls reads the finished output (the brief, the person's standing answers, the asks already made) and says
+                    # whether a person is needed and which question. The runner only files what it says, through the one ask path (ask_policy.file_ask).
+                    judged = self.judge_needs_person(res.output or "", base_brief, quest_id, str(ctx_meta.get("asker_user_id") or ctx_meta.get("requester_user_id") or ""))
+                    judged_question = str(judged.get("question") or "").strip()
+                    if judged.get("person_needed") and judged.get("decision") == "ask" and judged_question:
+                        asked = SimpleNamespace(output=res.output or "", decision_id=None, observations=[], observations_reported=False, coverage=None)
+                        if file_blocked_ask(self, emit, ctx_meta, asked, {"blocker": "needs_person"}, question=judged_question):
+                            res.decision_id = asked.decision_id
+                            res.needs_person = judged_question
+                            res.met = False
                 tokens_used += max(0, getattr(res, "tokens", 0) or 0)
                 # A task cancelled while this attempt ran stops now: no verifier call, no next attempt.
                 if cancel_check is not None and cancel_check():

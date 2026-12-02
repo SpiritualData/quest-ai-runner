@@ -12,18 +12,16 @@ from quest_ai_runner.intelligence.proactivity import autopilot_kpi_report as kpi
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles import role_of
 
 
-def test_none_is_not_a_decision_id():
-    assert grc.extract_escalation_id("done\nQAR-ESCALATED: none") is None
-    assert grc.extract_escalation_id("QAR-ESCALATED: None") is None
-    assert grc.extract_escalation_id("QAR-ESCALATED: dec_1234") == "dec_1234"
-    assert grc.is_placeholder_decision_id("null") and not grc.is_placeholder_decision_id("dec_1234")
+def test_no_marker_is_parsed_from_worker_text():
+    assert grc.goal_settings().escalation_marker == ""
+    assert not hasattr(grc, "extract_escalation_id") and not hasattr(grc, "ESCALATION_MARKER")
 
 
 def test_a_decision_quest_has_no_record_of_is_not_an_open_decision():
     sink = SimpleNamespace(decision_exists=lambda d: d != "dec_gone")
     orch = SimpleNamespace(escalation=sink)
     real = lambda raw: UnderstandingMixin.real_decision_id(orch, raw)
-    assert real("none") is None and real(None) is None and real("dec_gone") is None
+    assert real("") is None and real(None) is None and real("dec_gone") is None
     assert real("dec_ok1") == "dec_ok1"
     unknown = SimpleNamespace(escalation=SimpleNamespace(decision_exists=lambda d: None))
     assert UnderstandingMixin.real_decision_id(unknown, "dec_x1") == "dec_x1"      # cannot tell: the id stands

@@ -50,12 +50,17 @@ class EscalationSinkBase(abc.ABC):
         Concrete (not abstract) so every existing subclass keeps working unchanged. This is an
         OPTIONAL capability a caller can use to recover a decision created OUT OF BAND from this
         sink instance -- e.g. a subprocess deep worker that raised a decision directly against the
-        consumer's API using its own credentials and then failed to report the id back (a missing
-        or malformed ``QAR-ESCALATED:`` marker) -- by diffing a before/after snapshot instead of
+        consumer's API using its own credentials and then failed to report the id back (one it never
+        reported back) -- by diffing a before/after snapshot instead of
         leaving it permanently orphaned. A sink with no way to look this up returns empty, which a
         caller must read as "nothing new found," never as "confirmed none exist."
         """
         return frozenset()
+
+    def standing_context_for_quest(self, quest_id: str) -> "Tuple[str, str]":
+        """Optional: ``(standing, asks)`` as plain text for the needs-a-person judgment: the person's standing answers and guidance on this quest, and the asks
+        already put to them (open or answered). Default: nothing known."""
+        return "", ""
 
     def open_decisions_for_quest(self, quest_id: str) -> "List[Dict[str, Any]]":
         """Optional: the open rows themselves (summary, assignee, dedupe key), so the runner can re-file a worker's own ask. Default none."""

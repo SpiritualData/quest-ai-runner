@@ -388,6 +388,20 @@ class QuestDecisionSink(EscalationSinkBase):
         except Exception:  # noqa: BLE001
             return None
 
+    def standing_context_for_quest(self, quest_id: str) -> tuple:
+        """``(standing, asks)`` text for the needs-a-person judgment, read from Quest (the quest's asks brief with its standing rules and the person's answers, and the answered asks);
+        the asks are the open rows' summaries beside the answered ones. ("", "") when unreadable."""
+        from quest_ai_runner.intelligence.proactivity import quest_asks_brief as brief
+        try:
+            open_rows = brief.fetch_open_decisions(self._client, quest_id) or []
+            standing = brief.asks_brief_section(brief.fetch_asks(self._client, quest_id), open_rows)
+            answered = brief.answered_asks_section(self._client, quest_id)
+            waiting = "\n".join("- " + brief.one_line(r.get("summary"), 200) for r in open_rows)
+            asks = "\n\n".join(part for part in (("Open asks:\n" + waiting) if waiting else "", answered) if part)
+            return standing, asks
+        except Exception:  # noqa: BLE001 -- judged with less context, never broken
+            return "", ""
+
     def open_decisions_for_quest(self, quest_id: str) -> List[Dict[str, Any]]:
         """The open rows themselves (the optional ``EscalationSinkBase`` capability behind adopting a worker's own ask); [] on any failure."""
         try:

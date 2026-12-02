@@ -165,25 +165,19 @@ fails the goal loop's existing verification escalates to the full worker with no
 A consumer that wires no writer gets a one-rung ladder and unchanged behaviour.
 
 **Escalating from inside a deep run.** A spawned worker can itself hit a human-only step mid-run
-(an unapproved outward send, an irreversible commitment). If the consumer's context preamble gives
-the worker an escalation mechanism (e.g. "create a decision-request via X"), the worker reports the
-raised decision back to the runner by printing, on its own line, `QAR-ESCALATED: <decision_id>`
-(the `ESCALATION_MARKER` contract in `core/goal_runner.py`; matched anywhere WITHIN a line, not
-only at its start, so a worker that leads into it with other text is still caught).
-`SubprocessGoalRunner` parses the marker and returns `DeepResult(met=False, decision_id=...)`
-regardless of exit code, so the executor reports the task as `needs_you` with the decision linked,
-and the ask shows up in the consumer's UI attached to the paused task instead of the task closing
-as done. A custom `DeepRunner` can set `DeepResult.decision_id` directly; `GoalRunner` normalizes
-`met=True` + `decision_id` to not-met so a paused run never reports done.
+(an unapproved outward send, an irreversible commitment). It raises the ask through the lane's
+`create_decision` operation (from Bash or in process). That operation records the ask it filed against
+the task (else the run) in the same folder as the tool-call ledger (`consciousness/judgment_calls/run_asks.py`),
+and after each attempt the runner reads that record: an ask this run filed, that exists in Quest, makes
+the result `DeepResult(met=False, decision_id=...)`, so the executor reports `needs_you` with the ask
+linked. No output text is parsed: there is no marker line, and a new ask elsewhere on the quest is never
+guessed to be the run's. A custom `DeepRunner` can set `DeepResult.decision_id` directly; `GoalRunner`
+normalizes `met=True` + `decision_id` to not-met so a paused run never reports done.
 
-If the marker is missing entirely (the worker forgot, or its output got garbled), the run would
-otherwise close done with the decision it actually created orphaned. `Orchestrator._run_deep`
-recovers it anyway when the wired `EscalationSink` implements the OPTIONAL
-`open_decision_ids_for_quest(quest_id)` capability: it snapshots the quest's open decision ids
-before each deep attempt and, when the attempt's result carries no `decision_id`, diffs the
-snapshot again afterward: a new id is attached to the result exactly as if the marker had
-reported it. `QuestDecisionSink` implements this against `list_open_decisions_for_quest`; a sink
-implementing only `escalate` (the required surface) is unaffected, the probe is just a no-op.
+When no ask was filed, the hub's Judgment Calls reads the finished output (with the brief, the person's
+standing answers and the asks already made, from the sink's optional `standing_context_for_quest`) and
+says whether a person is needed and which question; the runner files it through `ask_policy.file_ask`.
+Only an LLM decides that a person is needed (standing rule, 2026-12-02).
 
 ## EscalationSink
 

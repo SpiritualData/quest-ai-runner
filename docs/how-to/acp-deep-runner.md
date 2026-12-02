@@ -171,15 +171,12 @@ QAR permission model: there is no second policy system:
 5. Otherwise it is a human decision. With an `EscalationSink` wired (`AcpConfig.escalation`), the ask
    becomes a real decision-request with `default_on_silence="hold"`, the tool is denied so the turn
    cannot proceed past the unapproved step, and `run_goal` returns
-   `DeepResult(met=False, decision_id=...)`: the exact `needs_you` contract the `QAR-ESCALATED:`
-   marker gives the subprocess runner. With no sink wired, the tool is denied (nobody could be
+   `DeepResult(met=False, decision_id=...)`: the same `needs_you` contract a worker's own
+   `create_decision` call gives the subprocess runner (recorded in `run_asks`). With no sink wired, the tool is denied (nobody could be
    asked). A sink that raises degrades to a denial.
 
 The options themselves are chosen by their structured `kind` (`allow_always` → `allow_once` for an
 approval, `reject_once` → `reject_always` for a denial), never by their display name.
-
-The `QAR-ESCALATED: <id>` marker still works too: a worker that raises a decision the prose way is
-honored identically.
 
 ## Known limits
 

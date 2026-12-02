@@ -97,6 +97,8 @@ CALL_ROLES: Dict[str, str] = {
     "verify-goal.verdict": "stop_decision",
     # fixing only the form of a finished result (a missing report block, a section to reorder, the wording of a draft): fast, never raised
     "fix-result-form.rewrite": "request_classification",
+    # does a finished output need a person: the hub's small structured views and the wording call, each fast and never raised
+    "judge-needs-person.view": "request_classification",
     "watch-a-run.overseer": "stop_decision",
     # deep work and what a person or a task sets
     "deep-run.session": "main_session",

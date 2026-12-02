@@ -239,23 +239,16 @@ GET  /api/teams/decisions/for-user
 POST /api/teams/decisions/{id}/resolve
 ```
 
-### The QAR-ESCALATED marker (deep/subprocess workers)
+### How a deep worker's ask reaches the runner (no marker)
 
-A worker spawned as a separate process (`SubprocessGoalRunner`'s `claude -p`) has no direct call
-into this process's `EscalationSink` -- if its own instructions have it raise a decision directly
-against this API (using its own inherited `QUEST_API_KEY`), it reports the resulting `decision_id`
-back the only way it can: printing `QAR-ESCALATED: <decision_id>` in its final output.
-`core.goal_runner.extract_escalation_id` matches the marker **anywhere within a line**, not only
-at its start, and takes the first token after it (trailing punctuation stripped) -- a worker that
-leads into it with other text ("Note: QAR-ESCALATED: dec_123") or a bullet point is still caught.
-
-If the marker is missing or garbled entirely, the run would otherwise close done with an orphaned
-open decision nobody's task links to. `Orchestrator._run_deep` guards against exactly that: it
-snapshots the quest's open decision ids (via the optional `EscalationSink.open_decision_ids_for_quest`
-capability) before each deep attempt, and if the attempt's result carries no `decision_id`, diffs
-the snapshot again afterward. A new id that appeared is recovered and attached, and the run pauses
-on it instead of reporting done. This is best-effort (an `EscalationSink` that implements only
-`escalate` simply has no recovery capability, and the probe is silently a no-op).
+A worker spawned as a separate process raises an ask through the lane's `create_decision` operation. The
+operation records the ask against the task (else the run) in the tool ledger's folder
+(`consciousness/judgment_calls/run_asks.py`); after each attempt `Orchestrator._run_deep` reads that record
+and, when an ask this run filed exists in Quest, pauses the run on it. Nothing in the worker's output is
+parsed, and a new open decision elsewhere on the quest is not assumed to be the run's. A row the worker files
+straight against this API with its own key is re-filed through the runner's ask path
+(`worker_ask_adoption`). When no ask was filed, the hub's Judgment Calls decides from the finished output
+whether a person is needed (see `docs/how-to/adapters.md`).
 
 ### Identity check
 ```

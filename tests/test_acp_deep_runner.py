@@ -339,14 +339,12 @@ def test_an_unknown_stop_reason_is_never_reported_as_met(monkeypatch):
     assert "unrecognized stop reason" in (result.error or "")
 
 
-def test_the_escalation_marker_still_pauses_the_run(monkeypatch):
-    """A worker that raises a human decision the prose way (the QAR-ESCALATED marker) is honored
-    identically here, so the executor reports needs_you with the decision linked."""
+def test_a_marker_line_in_the_output_is_not_an_escalation(monkeypatch):
+    """No text is parsed for an ask: a worker's ask is found by the run's own record (run_asks), never by a marker line in its words."""
     install_fake_connection(monkeypatch, FakeConn(
         updates=[message_chunk("I need approval.\nQAR-ESCALATED: decision-77")]))
     result = acp.AcpDeepRunner(config()).run_goal(goal="g", brief="b")
-    assert result.met is False
-    assert result.decision_id == "decision-77"
+    assert result.decision_id is None
 
 
 # --- 4. permission mapping ---------------------------------------------------------------------
