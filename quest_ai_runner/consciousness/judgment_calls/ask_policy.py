@@ -13,6 +13,7 @@ participants list the consumer supplied. Nothing reads the wording of model outp
 from __future__ import annotations
 
 import hashlib
+import uuid
 
 import logging
 from dataclasses import dataclass, field
@@ -125,7 +126,11 @@ def ask_dedupe_key(turn_id: str, conv_id: str, gap: str = "") -> str:
     """One open ask per blocked turn: a later attempt of the same turn, or a sub-goal of it, reuses the open ask however its gap is
     worded (a real team turn filed two asks for one block because the two gaps were worded differently, 2026-11-01). ``gap`` is
     kept for callers that pass it and is not part of the key."""
-    return f"turn-ask:{turn_id or conv_id or 'none'}"
+    if turn_id or conv_id:
+        return f"turn-ask:{turn_id or conv_id}"
+    # Nothing names the turn: a fixed key would make every such ask in the whole system share one open row, so unrelated work
+    # was handed the same ask (2026-12-02). A unique key keeps the database guarantee for named turns and shares nothing here.
+    return f"turn-ask:none:{uuid.uuid4().hex[:12]}"
 
 
 # What a worker is told after it raised an ask, read from the timing the hub's Judgment Calls gave it (``{mode: sync|async, ...}``).

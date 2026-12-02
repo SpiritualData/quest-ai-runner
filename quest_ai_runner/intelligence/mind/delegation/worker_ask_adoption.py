@@ -30,7 +30,8 @@ def adopt_worker_asks(sink: Any, *, quest_id: Optional[str], before: FrozenSet[s
     if not quest_id or not callable(lister) or not callable(withdraw):
         return []
     context = meta or {}
-    turn_key = ask_dedupe_key(str(context.get("turn_id") or ""), str(context.get("conv_id") or ""))
+    turn_id = str(context.get("turn_id") or context.get("task_id") or "")  # a task run has no turn id: its task id names the turn
+    turn_key = ask_dedupe_key(turn_id, str(context.get("conv_id") or ""))
     try:
         fresh = [r for r in (lister(quest_id) or []) if isinstance(r, Mapping) and row_id(r) and row_id(r) not in before
                  and str(r.get("dedupe_key") or "") != turn_key]
@@ -46,7 +47,7 @@ def adopt_worker_asks(sink: Any, *, quest_id: Optional[str], before: FrozenSet[s
         assignee = adopted_assignee({"assignee_user_id": who}, participants, asker)
         summary = str(row.get("summary") or "")
         outcome = file_ask(sink, question=summary, why_only_you=why_only_you_of("needs_person", assignee, participants), done="", options=None,
-                           quest_id=quest_id, conv_id=str(context.get("conv_id") or ""), turn_id=str(context.get("turn_id") or ""),
+                           quest_id=quest_id, conv_id=str(context.get("conv_id") or ""), turn_id=turn_id,
                            asker_user_id=asker, assignee=assignee, summary=summary,
                            run_for_user_ids=run_for_of(context), rep_id=rep_id_of(context))
         if not outcome.filed:

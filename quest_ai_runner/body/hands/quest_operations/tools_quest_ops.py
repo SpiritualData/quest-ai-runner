@@ -192,7 +192,7 @@ def create_decision_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
             except Exception:  # noqa: BLE001 -- QuestNotConfigured: nobody to ask; Quest then answers the unaddressed ask itself, and that refusal is reported below
                 pass
         # One ask per turn, however the worker words it: the same key the runner files its own ask under (core/ask_policy.py).
-        turn_id, conv_id = str(ctx.value("turn_id") or ""), str(ctx.value("conv_id") or "")
+        turn_id, conv_id = str(ctx.value("turn_id") or ctx.value("task_id") or ""), str(ctx.value("conv_id") or "")
         if turn_id or conv_id:
             kwargs["dedupe_key"] = ask_dedupe_key(turn_id, conv_id)
             if conv_id:

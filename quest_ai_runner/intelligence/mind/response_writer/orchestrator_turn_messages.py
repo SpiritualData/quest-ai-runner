@@ -169,7 +169,7 @@ def file_blocked_ask(orch: Any, emit: Any, ctx_meta: Optional[Dict[str, Any]], r
     options = None
     outcome = file_ask(
         getattr(orch, "escalation", None), question=question, why_only_you=why_only_you, done=done, options=options,
-        quest_id=meta.get("quest_id"), conv_id=str(meta.get("conv_id") or ""), turn_id=str(meta.get("turn_id") or ""),
+        quest_id=meta.get("quest_id"), conv_id=str(meta.get("conv_id") or ""), turn_id=str(meta.get("turn_id") or meta.get("task_id") or ""),
         asker_user_id=asker, assignee=assignee, summary=orch._concise_decision_summary(question),
         blocked_goal_id=blocked_goal_of(meta), block_type=block_type_of(str(verdict.get("blocker") or "")),
         run_for_user_ids=run_for_of(meta), rep_id=rep_id_of(meta))
