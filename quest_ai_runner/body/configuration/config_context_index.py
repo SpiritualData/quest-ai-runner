@@ -17,6 +17,21 @@ from quest_ai_runner.body.configuration.config_support import _log
 from hubofhubs.api import login_failure, stops_work
 
 
+def ensure_durable_fastembed_cache() -> str:
+    """Pin fastembed's model cache to a durable folder unless the operator chose one.
+
+    fastembed defaults to ``<tempdir>/fastembed_cache``; a reboot or tmp cleaner empties it, and the next start then
+    fails with "Could not load model BAAI/bge-small-en-v1.5 from any source" whenever the model cannot be re-fetched,
+    which silently drops the context index to keyword-only. Idempotent; returns the folder in force.
+    """
+    cur = (os.environ.get("FASTEMBED_CACHE_PATH") or "").strip()
+    if cur:
+        return cur
+    path = str(Path.home() / ".cache" / "fastembed")
+    os.environ["FASTEMBED_CACHE_PATH"] = path
+    return path
+
+
 def _cards_exist(cards_dir: str) -> bool:
     """True if the cards directory already holds at least one card file.
 
@@ -336,6 +351,7 @@ def _qar_embedders(backend: str) -> tuple:
             return (emb, emb, 1536)
         # Local fastembed default (symmetric).
         from fastembed import TextEmbedding
+        ensure_durable_fastembed_cache()
         _model = TextEmbedding(model_name="BAAI/bge-small-en-v1.5")
 
         def _fastembed(texts):

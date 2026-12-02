@@ -19,7 +19,7 @@ from hubofhubs.api import FilesystemCardRepository
 from hubofhubs.api import CompositeContextAssembler
 from hubofhubs.api import NoteResolver
 
-from quest_ai_runner.body.configuration.config_context_index import _bootstrap_if_needed, _build_qdrant_card_repo_from_env, _register_index_thread
+from quest_ai_runner.body.configuration.config_context_index import ensure_durable_fastembed_cache, _bootstrap_if_needed, _build_qdrant_card_repo_from_env, _register_index_thread
 from quest_ai_runner.body.configuration.config_environment import resolve_context_assembler_stack
 from quest_ai_runner.body.configuration.config_support import _AUTO_CONTEXT, _log
 from quest_ai_runner.self.assembler.resolve import resolve
@@ -288,6 +288,8 @@ def _resolve_context_assembler_base(
                     # "fastembed") uses the bare store's default local fastembed embedder.
                     backend = (os.getenv("QAR_EMBEDDER_BACKEND") or "").strip().lower()
                     _LOCAL_QDRANT_URL = "http://localhost:6333"
+
+                    ensure_durable_fastembed_cache()
 
                     def _open_qdrant(**kw):
                         """Open QdrantVectorStore via URL (preferred) or embedded path.

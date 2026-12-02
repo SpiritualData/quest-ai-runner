@@ -3103,3 +3103,13 @@ class TestVectorArmCompactCardRendering:
         # The whole card section is nowhere near 10 full 500-char item bodies (~5000+ chars).
         card_section_len = len(ac.context_view)
         assert card_section_len < 10 * 500, card_section_len
+
+
+def test_fastembed_cache_defaults_to_a_durable_folder_not_tmp(monkeypatch, tmp_path):
+    """A tmp-cleaned model cache once dropped the context index to keyword-only; the default must not live in tmp."""
+    from quest_ai_runner.body.configuration.config_context_index import ensure_durable_fastembed_cache
+    monkeypatch.delenv("FASTEMBED_CACHE_PATH", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert ensure_durable_fastembed_cache() == str(tmp_path / ".cache" / "fastembed")
+    monkeypatch.setenv("FASTEMBED_CACHE_PATH", "/x/chosen")
+    assert ensure_durable_fastembed_cache() == "/x/chosen"

@@ -73,7 +73,7 @@ def local_vector_search(index: Dict[str, Any]) -> Optional[VectorSearch]:
         import numpy as np
         from fastembed import TextEmbedding
         os.environ.setdefault("HF_HUB_OFFLINE", "1")
-        model = TextEmbedding(model_name=EMBED_MODEL, cache_dir=os.environ.get("FASTEMBED_CACHE_PATH", "/tmp/fastembed_cache"))
+        model = TextEmbedding(model_name=EMBED_MODEL, cache_dir=os.environ.get("FASTEMBED_CACHE_PATH") or os.path.expanduser("~/.cache/fastembed"))
     except Exception:  # noqa: BLE001  no embedder is a normal setup, not an error
         log.debug("no local embedder for spec selection", exc_info=True)
         return None
