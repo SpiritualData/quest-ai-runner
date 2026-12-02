@@ -972,6 +972,8 @@ class DeepRunMixin:
                         and adopt_worker_asks(self.escalation, quest_id=quest_id, before=before_decision_ids, meta=ctx_meta)):
                     adopt_turn_ask(self, emit, ctx_meta, res, ctx_meta.get("turn_asks") or [])
                     res.met = False
+                if res.decision_id:
+                    res.decision_id = self.real_decision_id(res.decision_id)      # "none" or an ask Quest does not have is no stop on a person
                 if res.decision_id is None and not getattr(res, "deferred", False):
                     recovered = self.find_new_decision_id(quest_id, before_decision_ids)
                     if recovered:
@@ -1210,6 +1212,17 @@ class DeepRunMixin:
                         emit.status("Goal accepted; one thing was not independently confirmed: "
                                     + _q)
                     break
+                # ONLY THE FORM IS MISSING (a report block, a section to move or reword, the wording of a draft): the work is done, so ONE
+                # fast-tier call fixes it over the existing result. No deep follow-up, no tier escalation, no new session. A rewrite that
+                # cannot be trusted leaves the gap to the ordinary path below.
+                if _blocker == "format_only" and not verdict.get("claims_unexecuted") and not failing_now:
+                    fixed = self.fix_result_form(res.output or "", gap=_q or res.verdict_next_action or reason, brief=base_brief)
+                    if fixed:
+                        res.output, res.met, res.error = fixed, True, None
+                        if emit is not None:
+                            emit.status("Fixed the form of the result with one quick edit; no further run was needed.")
+                        break
+                    _blocker = "more_work"
                 if blocks_on_person(_blocker, _q, list(failing_now.values())):
                     # A block only a person can lift: ONE deduplicated ask is filed and shown (ask_policy). A tool
                     # failure counts only when the ledger shows an access refusal a person can fix.

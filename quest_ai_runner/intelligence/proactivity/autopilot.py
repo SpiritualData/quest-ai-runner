@@ -123,8 +123,11 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
                  judge: Optional[Callable[[str], str]] = None,
                  now: Optional[Callable[[], datetime]] = None,
                  structure_watch: Optional[Callable[[str, bool], Any]] = None,
-                 escalation: Optional[Any] = None):
+                 escalation: Optional[Any] = None,
+                 window_gate: Optional[Any] = None):
         self._client = client
+        # The autopilot window gate (``autopilot_window_gate.AutopilotWindowGate``): at most one run per autopilot per frequency window. None leaves it off.
+        self._window_gate = window_gate
         if callable(getattr(client, "send_request", None)):
             register_improvements_source(client)     # the quest_improvements work source reads Quest through this lane's client
         # The runner's escalation sink (``RunnerConfig.escalation``). Used for ONE thing here: the
@@ -203,7 +206,32 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
         (run the deep agent on the composed brief, in the quest's folder). Nothing here creates a task: the run IS the task.
         """
         with _quest_pass_lock(str(task.get("goal_id") or "")):
-            return self._plan_run(task)
+            plan = self._plan_run(task)
+        # A run that is not going to work (skipped later, a dry run) gives its window slot back; a parked suggestion is the window's run.
+        gate, task_id = self._window_gate, str(task.get("id") or task.get("task_id") or "")
+        if gate is not None and task_id:
+            if plan.status == "suggested":
+                self._safe_window(gate.keep, task_id)
+            elif plan.status != "act":
+                self._safe_window(gate.release, task_id)
+        return plan
+
+    @staticmethod
+    def _safe_window(call: Callable[..., Any], *args: Any) -> None:
+        try:
+            call(*args)
+        except Exception:  # noqa: BLE001 -- window bookkeeping never fails a run
+            log.info("autopilot: window bookkeeping failed", exc_info=True)
+
+    def settle_run_window(self, task_id: str, status: str, text: str = "", decision_id: str = "") -> bool:
+        """The executor's word on how a run ended: output keeps the autopilot's window for this run, nothing gives it back. Never raises."""
+        if self._window_gate is None or not task_id:
+            return False
+        try:
+            return bool(self._window_gate.settle(task_id, status, text, decision_id))
+        except Exception:  # noqa: BLE001
+            log.info("autopilot: could not settle the window of task %s", task_id, exc_info=True)
+            return False
 
     def _plan_run(self, task: Dict[str, Any]) -> RunPlan:
         dry_run = is_dry_run_task(task)
@@ -230,6 +258,8 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
         plan.title = label_of(unit)
         quest = {"quest_id": quest_id, "outcome": state.get("outcome") or "", "autopilot": autopilot_cfg}
         reason = self._gate_run(task, unit, quest_id)
+        if not reason and self._window_gate is not None and not dry_run:
+            reason = self._window_gate.admit(task, unit, autopilot_cfg, quest_id)       # THE window gate: once per window, manual runs exempt
         if reason:
             return plan.skip(reason)
         if self._structure_watch is not None:

@@ -20,7 +20,8 @@ from quest_ai_runner.body.internal_context.quest.client.quest_client import Ques
 
 
 def fake_client(*, quest: Optional[Dict[str, Any]] = None,
-                existing_open: Optional[List[Dict[str, Any]]] = None):
+                existing_open: Optional[List[Dict[str, Any]]] = None,
+                reps: Optional[List[Dict[str, Any]]] = None):
     client = QuestClient("https://quest.example", "test-api-key", team_id="team_1")
     calls: List[Dict[str, Any]] = []
 
@@ -30,6 +31,8 @@ def fake_client(*, quest: Optional[Dict[str, Any]] = None,
             return list(existing_open or [])
         if path == "/api/teams/team_1/quests/quest_1":
             return quest if quest is not None else {}
+        if path == "/api/teams/team_1/reps":
+            return {"reps": list(reps or [])}
         if path == "/api/teams/team_1/decisions":
             return {"decision_id": "dec_new"}
         raise AssertionError(f"unexpected request: {method} {path}")
@@ -58,13 +61,23 @@ def test_configured_default_used_when_no_explicit_assignee():
     assert post["body"]["assigned_to_user_id"] == "user_default"
 
 
-def test_falls_back_to_quest_owner_when_no_explicit_or_default():
-    client, calls = fake_client(quest={"quest_id": "quest_1", "owner_user_ids": ["user_owner"]})
+def test_falls_back_to_the_human_of_the_rep_that_ran_the_task_never_the_quest_owner():
+    client, calls = fake_client(quest={"quest_id": "quest_1", "owner_user_ids": ["user_owner"]},
+                                reps=[{"rep_id": "rep_a", "owner_user_id": "user_rep_human"}])
     sink = QuestDecisionSink(client)  # no default_assignee_user_id configured
-    decision_id = sink.escalate(Escalation(summary="Approve X?", quest_id="quest_1"))
+    decision_id = sink.escalate(Escalation(summary="Approve X?", quest_id="quest_1", rep_id="rep_a"))
     assert decision_id == "dec_new"
     post = next(c for c in calls if c["path"] == "/api/teams/team_1/decisions")
-    assert post["body"]["assigned_to_user_id"] == "user_owner"
+    assert post["body"]["assigned_to_user_id"] == "user_rep_human"
+
+
+def test_quest_owner_is_not_a_fallback_and_the_refusal_is_recorded():
+    client, calls = fake_client(quest={"quest_id": "quest_1", "owner_user_ids": ["user_owner"]},
+                                reps=[{"rep_id": "rep_a"}])      # a person-less rep
+    sink = QuestDecisionSink(client)
+    assert sink.escalate(Escalation(summary="Approve X?", quest_id="quest_1", rep_id="rep_a")) == ""
+    assert "Refusing to file an unaddressed decision" in sink.last_refusal
+    assert not any(c["path"] == "/api/teams/team_1/decisions" for c in calls)
 
 
 def test_refuses_to_file_an_unaddressed_decision(caplog):
@@ -91,7 +104,7 @@ def test_refuses_when_no_quest_id_either():
 
 def test_explicit_deadline_passed_through():
     client, calls = fake_client(quest={"quest_id": "quest_1", "owner_user_ids": ["user_owner"]})
-    sink = QuestDecisionSink(client)
+    sink = QuestDecisionSink(client, default_assignee_user_id="user_owner")
     deadline = datetime(2026, 9, 25, 18, 0, tzinfo=timezone.utc)
     sink.escalate(Escalation(summary="Approve X?", quest_id="quest_1", deadline=deadline))
     post = next(c for c in calls if c["path"] == "/api/teams/team_1/decisions")
@@ -100,7 +113,7 @@ def test_explicit_deadline_passed_through():
 
 def test_default_deadline_hours_applied_when_escalation_has_none():
     client, calls = fake_client(quest={"quest_id": "quest_1", "owner_user_ids": ["user_owner"]})
-    sink = QuestDecisionSink(client, default_deadline_hours=24)
+    sink = QuestDecisionSink(client, default_assignee_user_id="user_owner", default_deadline_hours=24)
     before = datetime.now(timezone.utc)
     sink.escalate(Escalation(summary="Approve X?", quest_id="quest_1"))
     post = next(c for c in calls if c["path"] == "/api/teams/team_1/decisions")
@@ -112,7 +125,7 @@ def test_default_deadline_hours_applied_when_escalation_has_none():
 def test_no_deadline_synthesized_when_unconfigured(monkeypatch):
     monkeypatch.delenv("QAR_DECISION_DEFAULT_DEADLINE_HOURS", raising=False)
     client, calls = fake_client(quest={"quest_id": "quest_1", "owner_user_ids": ["user_owner"]})
-    sink = QuestDecisionSink(client)
+    sink = QuestDecisionSink(client, default_assignee_user_id="user_owner")
     sink.escalate(Escalation(summary="Approve X?", quest_id="quest_1"))
     post = next(c for c in calls if c["path"] == "/api/teams/team_1/decisions")
     assert "deadline" not in post["body"]
@@ -121,7 +134,7 @@ def test_no_deadline_synthesized_when_unconfigured(monkeypatch):
 def test_env_var_default_deadline_used_when_no_constructor_value(monkeypatch):
     monkeypatch.setenv("QAR_DECISION_DEFAULT_DEADLINE_HOURS", "6")
     client, calls = fake_client(quest={"quest_id": "quest_1", "owner_user_ids": ["user_owner"]})
-    sink = QuestDecisionSink(client)
+    sink = QuestDecisionSink(client, default_assignee_user_id="user_owner")
     before = datetime.now(timezone.utc)
     sink.escalate(Escalation(summary="Approve X?", quest_id="quest_1"))
     post = next(c for c in calls if c["path"] == "/api/teams/team_1/decisions")
@@ -137,7 +150,7 @@ def test_open_decision_ids_for_quest_returns_ids():
         {"decision_id": "dec_b", "status": "open"},
         {"decision_id": "dec_c", "status": "resolved"},
     ])
-    sink = QuestDecisionSink(client)
+    sink = QuestDecisionSink(client, default_assignee_user_id="user_owner")
     assert sink.open_decision_ids_for_quest("quest_1") == frozenset({"dec_a", "dec_b"})
 
 
@@ -148,7 +161,7 @@ def test_open_decision_ids_for_quest_empty_on_failure():
         raise RuntimeError("boom")
 
     client._request = raising  # type: ignore[assignment]
-    sink = QuestDecisionSink(client)
+    sink = QuestDecisionSink(client, default_assignee_user_id="user_owner")
     assert sink.open_decision_ids_for_quest("quest_1") == frozenset()
 
 
@@ -188,11 +201,14 @@ def test_an_ask_naming_the_runners_own_account_goes_to_the_goals_owner():
                        run_for_user_ids=["user_requester"]) == "user_goal"
 
 
-def test_with_no_goal_owner_it_goes_to_the_person_the_run_works_for_then_the_quest_owner():
+def test_with_no_goal_owner_it_goes_to_the_person_the_run_works_for_then_never_the_quest_owner():
     client, _ = ai_client(goal_owner="", quest_owners=["user_quest"])
     sink = QuestDecisionSink(client, default_assignee_user_id="user_default")
     assert assignee_of(sink, assignee="user_ai", blocked_goal_id="g1", run_for_user_ids=["user_ai", "user_task_owner"]) == "user_task_owner"
-    assert assignee_of(QuestDecisionSink(client), assignee="user_ai", run_for_user_ids=["user_ai"]) == "user_quest"
+    import pytest
+    from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestNotConfigured
+    with pytest.raises(QuestNotConfigured):      # the quest's owner is no fallback (2026-12-01)
+        assignee_of(QuestDecisionSink(client), assignee="user_ai", run_for_user_ids=["user_ai"])
 
 
 def test_an_explicit_person_still_wins_over_the_goal_owner():
@@ -214,7 +230,7 @@ def test_an_open_ask_with_the_same_dedupe_key_is_reused_even_when_the_text_diffe
     client, calls = fake_client(quest={"owner_user_ids": ["owner_1"]},
                                 existing_open=[{"decision_id": "dec_old", "summary": "old wording", "status": "open",
                                                 "dedupe_key": "k:1"}])
-    sink = QuestDecisionSink(client)
+    sink = QuestDecisionSink(client, default_assignee_user_id="user_owner")
     got = sink.escalate(Escalation(summary="new wording", quest_id="quest_1", dedupe_key="k:1"))
     assert got == "dec_old"
     assert not any(c["method"] == "POST" for c in calls)

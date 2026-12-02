@@ -84,9 +84,20 @@ def resolve_deep_review_interval_seconds(configured: Optional[float]) -> Optiona
     return hub.resolve_deep_review_interval_seconds(configured, goal_settings())
 
 
+#: Words a worker prints after the marker to say it raised NO decision ("QAR-ESCALATED: none"). The hub's id pattern accepts them as ids.
+NO_DECISION_WORDS = frozenset({"none", "null", "nil", "nan", "undefined", "unknown", "false", "true", "pending", "tbd", "todo", "n/a", "na", "dec_none"})
+
+
+def is_placeholder_decision_id(raw: Any) -> bool:
+    """Whether ``raw`` is a word for "no decision" (or empty) rather than a decision id."""
+    return str(raw or "").strip().lower().strip("<>[]()'\"`") in NO_DECISION_WORDS | {""}
+
+
 def extract_escalation_id(output: str) -> Optional[str]:
-    """The decision id from the LAST ``QAR-ESCALATED: <id>`` in ``output``, or None (see ``hubofhubs.deep.contract.extract_escalation_id``)."""
-    return hub.extract_escalation_id(output, ESCALATION_MARKER)
+    """The decision id from the LAST ``QAR-ESCALATED: <id>`` in ``output``, or None (see ``hubofhubs.deep.contract.extract_escalation_id``).
+    A word for "no decision" ("none") is never an id: a run that printed it raised nothing, so it did not stop on a person."""
+    found = hub.extract_escalation_id(output, ESCALATION_MARKER)
+    return None if is_placeholder_decision_id(found) else found
 
 
 def _run_goal_accepts_context_preamble(runner: Any) -> bool:

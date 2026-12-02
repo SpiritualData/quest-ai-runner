@@ -296,6 +296,20 @@ class DecisionsMixin:
             log.warning("get_decision failed for %s: %s", decision_id, e)
             return None
 
+    def decision_exists(self, decision_id: str) -> Optional[bool]:
+        """Whether Quest has this ask: False only when it answers 404 (no such ask), True when it returns it, None when that cannot be told
+        (not configured, a timeout, a 5xx, or a 403 for an ask that is not this account's). Never raises."""
+        if not decision_id:
+            return False
+        try:
+            self._require()
+            row = self._request("GET", f"/api/teams/decisions/{decision_id}")
+            return True if isinstance(row, dict) else None
+        except QuestApiError as e:
+            return False if e.status == 404 else None
+        except QuestNotConfigured:
+            return None
+
     def resolve_decision(self, decision_id: str, resolution: str,
                          human_statement: Optional[str] = None, response_text: Optional[str] = None) -> WriteResult:
         """``human_statement``: the person's verbatim approving words, required to approve an AI

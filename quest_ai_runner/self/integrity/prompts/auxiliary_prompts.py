@@ -84,10 +84,10 @@ VERIFY_GOAL_TOOL: Dict[str, Any] = {
             "next_tier": {"type": "string",
                           "description": "Optional stronger tier (fast/balanced/quality/best) for a "
                                          "capability gap. Omit to keep the current tier."},
-            "blocker": {"type": "string", "enum": ["more_work", "evidence_only", "needs_person", "tool_failure"],
+            "blocker": {"type": "string", "enum": ["more_work", "evidence_only", "format_only", "needs_person", "tool_failure"],
                         "description": "Only when met=false; see the rules above."},
             "question": {"type": "string",
-                         "description": "If blocker is needs_person, evidence_only or tool_failure: the one gap, per "
+                         "description": "If blocker is needs_person, evidence_only, format_only or tool_failure: the one gap, per "
                                         "the rules above."},
             "asked_of": {"type": "string", "enum": ["asker", "member"],
                          "description": "Only when blocker is needs_person and PEOPLE are listed: member when the one "
@@ -190,6 +190,10 @@ entirely (not shown at all) and the answer could not have known whether history 
         (for example a site's home page, not the exact page) and the answer says what it could not
         confirm: put that one thing in question. Never use this for work that is vague, partial,
         or only planned, for a fact the answer lacks, or while a tool that could close the gap is untried.
+      format_only: the work itself is done and present in the output, and the ONLY gap is its FORM: a required
+        report block that is missing (such as the KPI REPORT block), a section to move or rewrite, the wording
+        of a draft. Put in question the one form fix. Never use it when any code, test, research, data, file or
+        verification is missing or wrong, or when a claim of work is not backed: that is more_work.
       needs_person: the work cannot be finished without something only a person can give: an
         identity, an access grant, a real-world act, a taste or direction call, or sign-off on
         something irreversible. Put the ONE specific question in question. Never use it for work the

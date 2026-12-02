@@ -187,7 +187,8 @@ def create_decision_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
             kwargs.pop("assignee_user_id", None)
             try:
                 kwargs["assignee_user_id"] = sink.resolve_assignee(Escalation(
-                    summary=summary, quest_id=quest_id, blocked_goal_id=run_goal or None, run_for_user_ids=[u for u in run_for if u]))
+                    summary=summary, quest_id=quest_id, blocked_goal_id=run_goal or None, run_for_user_ids=[u for u in run_for if u],
+                    rep_id=str(ctx.value("rep_id") or "") or None))
             except Exception:  # noqa: BLE001 -- QuestNotConfigured: nobody to ask; Quest then answers the unaddressed ask itself, and that refusal is reported below
                 pass
         # One ask per turn, however the worker words it: the same key the runner files its own ask under (core/ask_policy.py).

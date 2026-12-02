@@ -226,6 +226,11 @@ class QuestDecisionSink(EscalationSinkBase):
         reused open ask, nobody to ask)."""
         return getattr(self.judged_by_thread, "value", None)
 
+    @property
+    def last_refusal(self) -> str:
+        """Why the last ``escalate`` of this thread filed nothing because it could not (nobody to ask, Quest refused): "" when it did not fail that way."""
+        return str(getattr(self.judged_by_thread, "refusal", "") or "")
+
     def judge(self, escalation: Escalation, assignee_user_id: str = "") -> Dict[str, Any]:
         """Ask the hub's selected Judgment Calls what to do with this ask and how it is timed, before it is filed. An ask that reaches
         this sink is something only a person can do (``needs_person``), so the default policy always answers ask: a high severity blocks
@@ -264,6 +269,25 @@ class QuestDecisionSink(EscalationSinkBase):
         owners = (quest or {}).get("owner_user_ids") or []
         return str(owners[0]) if owners else ""
 
+    def rep_human_assignee(self, escalation: Escalation) -> str:
+        """The human the run's AI rep works for (the rep's ``owner_user_id``), or "" (no rep named, a person-less rep, an unreadable roster).
+
+        The last place ``resolve_assignee`` looks before refusing: Joshua's rule (2026-12-01) is that when the runner does not know whom to ask, the
+        ask goes to the human whose AI rep ran the task, never to the quest's owner."""
+        rep_id = str(escalation.rep_id or "").strip()
+        lister = getattr(self._client, "list_team_reps", None)
+        if not rep_id or not callable(lister):
+            return ""
+        try:
+            team = self.team_for(escalation.quest_id)
+            reps = (lister(team_id=team) if team else lister()) or []
+        except Exception:  # noqa: BLE001 -- a failed roster read only means the chain ends
+            return ""
+        for rep in reps:
+            if isinstance(rep, Mapping) and str(rep.get("rep_id") or rep.get("id") or "") == rep_id:
+                return str(rep.get("owner_user_id") or "")
+        return ""
+
     def own_account(self) -> str:
         """This runner's own account id, "" when it cannot be read (a stand-in client, a failed lookup)."""
         try:
@@ -293,7 +317,7 @@ class QuestDecisionSink(EscalationSinkBase):
     def resolve_assignee(self, escalation: Escalation, memo: Optional[Dict[str, Any]] = None) -> str:
         """WHO this decision goes to, never this runner's own account (it cannot answer): the explicit escalation assignee,
         else the owner of the goal the ask is blocked on, else the person the run works for (the task's requester, its owner),
-        else the configured default, else the quest's own owner.
+        else the configured default, else the human whose AI rep ran the task (``rep_human_assignee``). Never the quest's owner.
 
         Raises ``QuestNotConfigured`` instead of returning "" so ``escalate`` below never files a
         decision with an empty ``assigned_to_user_id`` -- that used to succeed silently and sit in
@@ -303,7 +327,7 @@ class QuestDecisionSink(EscalationSinkBase):
         own = self.own_account()
         candidates = (lambda: escalation.assignee, lambda: self.goal_owner_assignee(escalation, memo),
                       *[(lambda u=u: u) for u in (escalation.run_for_user_ids or [])],
-                      lambda: self._default_assignee, lambda: self.quest_owner_assignee(escalation.quest_id))
+                      lambda: self._default_assignee, lambda: self.rep_human_assignee(escalation))
         for candidate in candidates:
             assignee = str(candidate() or "")
             if assignee and assignee != own:
@@ -311,7 +335,7 @@ class QuestDecisionSink(EscalationSinkBase):
         raise QuestNotConfigured(
             f"cannot raise a decision ({escalation.summary!r}) for quest "
             f"{escalation.quest_id!r}: no explicit assignee, no goal owner, no person the run works for, no configured default "
-            "(QAR_DECISION_ASSIGNEE), and the quest's owner could not be resolved (or is this runner's own account). Refusing to "
+            "(QAR_DECISION_ASSIGNEE), and no human whose AI rep ran the task (or that human is this runner's own account). Refusing to "
             "file an unaddressed decision.")
 
     def resolve_deadline(self, escalation: Escalation) -> Optional[datetime]:
@@ -352,6 +376,17 @@ class QuestDecisionSink(EscalationSinkBase):
             str(d.get("decision_id") or d.get("id"))
             for d in rows if d.get("decision_id") or d.get("id")
         )
+
+    def decision_exists(self, decision_id: str) -> Optional[bool]:
+        """The optional ``EscalationSinkBase`` capability behind not claiming a stop on an ask that does not exist: False only when Quest says there
+        is no such ask, None when that could not be told."""
+        probe = getattr(self._client, "decision_exists", None)
+        if not callable(probe):
+            return None
+        try:
+            return probe(decision_id)
+        except Exception:  # noqa: BLE001
+            return None
 
     def open_decisions_for_quest(self, quest_id: str) -> List[Dict[str, Any]]:
         """The open rows themselves (the optional ``EscalationSinkBase`` capability behind adopting a worker's own ask); [] on any failure."""
@@ -438,6 +473,7 @@ class QuestDecisionSink(EscalationSinkBase):
         """File the ask and return its decision id. "" means nothing was filed: Quest refused or nobody could be asked (logged), or the
         hub's Judgment Calls answered proceed or decline for this person, which ``last_judgment`` then says."""
         self.judged_by_thread.value = None
+        self.judged_by_thread.refusal = ""
         existing = self._existing_open_decision(escalation)
         if existing:
             log.info("escalate: reusing open decision %s rather than filing a duplicate", existing)
@@ -474,6 +510,7 @@ class QuestDecisionSink(EscalationSinkBase):
             return str((res or {}).get("decision_id") or (res or {}).get("id") or "")
         except (QuestApiError, QuestNotConfigured) as e:
             log.warning("escalate failed: %s", e)
+            self.judged_by_thread.refusal = str(e)
             return ""
 
 

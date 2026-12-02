@@ -29,6 +29,7 @@ from typing import Any, Callable, Dict, List, Optional
 
 from hubofhubs.api import login_failure, outage as provider_outage
 
+from quest_ai_runner.consciousness.judgment_calls.ask_policy import run_for_of
 from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
 from hubofhubs.api import Mode
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorResult
@@ -320,10 +321,21 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
             return self._execute_task(task, rep_preamble=rep_preamble)
         from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import ASK_AUTOPILOT_ID
         token = ASK_AUTOPILOT_ID.set(str(task.get("autopilot_id") or "") or None)
+        task_id = str(task.get("id") or task.get("task_id") or "")
         try:
-            return self._execute_task(task, rep_preamble=rep_preamble)
+            outcome = self._execute_task(task, rep_preamble=rep_preamble)
+        except BaseException:
+            # a run that raised produced nothing the window can count; its slot is the window's again
+            if self._autopilot is not None:
+                self._safe(lambda: self._autopilot.settle_run_window(task_id, "failed", ""))
+            raise
         finally:
             ASK_AUTOPILOT_ID.reset(token)
+        # THE WINDOW'S RUN: a run that ended with output (any status, needs_you and failed included) is the autopilot's one run of its window.
+        if self._autopilot is not None:
+            self._safe(lambda: self._autopilot.settle_run_window(
+                task_id, outcome.status, str(outcome.text or ""), str(getattr(outcome, "decision_id", "") or "")))
+        return outcome
 
     def _execute_task(self, task: Dict[str, Any], *,
                       rep_preamble: Optional[str] = None) -> ExecutionOutcome:
@@ -544,6 +556,14 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
         if task.get("user_id"):
             # the task's owner: a person an ask is routed to when the requester is this runner's own account (an autopilot-created task)
             context_meta = {**(context_meta or {}), "task_owner_user_id": str(task["user_id"])}
+        # The AI rep that runs this task: the human it works for is the last person an unaddressed ask goes to (``Escalation.rep_id``).
+        run_rep = str(task.get("assignee_rep_id") or task.get("rep_id") or "").strip()
+        if run_rep:
+            context_meta = {**(context_meta or {}), "rep_id": run_rep}
+        # The quest the run works on, so an ask it raises is filed against it (an autopilot run, or a task on a goal inside a quest, carries the QUEST's id in goal_id).
+        ask_quest = quest_id or (goal_id if (related_goal_id or _is_autopilot_run(task)) else None)
+        if ask_quest and not (context_meta or {}).get("quest_id"):
+            context_meta = {**(context_meta or {}), "quest_id": str(ask_quest)}
         if composed_by_autopilot:
             # Standing work (the autopilot composed this task; nobody is waiting on a reply): the deep worker raises its own ask
             # and keeps working, instead of stopping for the runner to raise it (``orchestrator_deep_run.ask_ownership_note``).
@@ -706,12 +726,25 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
             from quest_ai_runner.intelligence.proactivity import autopilot_kpi_report
             deep_output = "\n\n".join(str(getattr(d, "output", "") or "") for d in (getattr(result, "deep_results", None) or []))
             kpi_source = deep_output if autopilot_kpi_report.parse_report(deep_output) is not None else str(result.text or "")
+            # A finished run that only forgot its KPI REPORT block gets it from ONE fast-tier call over its own output: never a deep run or a new session.
+            if autopilot_kpi_report.parse_report(kpi_source) is None and autopilot_kpi_report.START in text and (deep_output or kpi_source).strip():
+                fixer = getattr(self._orch, "fix_result_form", None)
+                fixed = None
+                if callable(fixer):
+                    try:
+                        fixed = fixer(deep_output or kpi_source, gap="the KPI REPORT block the brief asks for is missing", brief=text)
+                    except Exception:  # noqa: BLE001 -- the run's own report stands without the block
+                        log.info("KPI block repair failed", exc_info=True)
+                if fixed and autopilot_kpi_report.parse_report(fixed) is not None:
+                    deep_output = kpi_source = fixed
             status_source = f"{str(result.text or '')}\n\n{deep_output}"   # the last SUGGESTION STATUS block wins, so the deep run's own comes last
             result.text = autopilot_kpi_report.with_readable_kpis(str(result.text or ""), deep_output)
         outcome = self.report(task_id, result, conv_id, request_text=text,
                               rep_preamble=rep_preamble,
                               card_id=(task.get("card_id") or None),
-                              autopilot_composed=composed_by_autopilot)
+                              autopilot_composed=composed_by_autopilot,
+                              ask_scope={"quest_id": (context_meta or {}).get("quest_id") or "", "rep_id": run_rep,
+                                         "run_for_user_ids": run_for_of(context_meta or {})})
         # A run that finished done had the person's answered asks in front of it and was told to
         # act on them: they are acted on, so they leave the "waiting for your AI" queue.
         if outcome.status == "done" and self._context_bundle is not None:

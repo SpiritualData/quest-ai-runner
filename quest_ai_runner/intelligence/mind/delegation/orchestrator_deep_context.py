@@ -53,7 +53,8 @@ class DeepContextMixin:
             "--- PREVIOUS ATTEMPT DID NOT YET MEET THE GOAL ---\n"
             f"What it reported:\n{(prev_output or '').strip()[:1500]}\n\n"
             f"Why it fell short: {reason}\n"
-            f"Do this now: {nxt}"
+            f"Do this now: {nxt}\n"
+            "What it reported stands. Do ONLY what is missing, as named above; do not redo finished work and do not start from scratch."
         )
 
     @staticmethod

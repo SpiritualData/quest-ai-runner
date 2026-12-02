@@ -70,6 +70,24 @@ class UnderstandingMixin:
         except Exception:  # noqa: BLE001 — a failed probe must never break the run
             return frozenset()
 
+    def real_decision_id(self, decision_id: Optional[str]) -> Optional[str]:
+        """``decision_id`` when it names an ask that exists, else None: a run is "blocked on an open decision" only with a real one.
+
+        A word for "no decision" ("none") is not an id, and an id the sink can say Quest has no record of (a 404) is not an open decision either
+        (2026-12-01: runs stopped as "a decision is open for a person" with the id ``none``). When the sink cannot tell, the id stands."""
+        from quest_ai_runner.intelligence.mind.delegation.goal_runner_contract import is_placeholder_decision_id
+        if not decision_id or is_placeholder_decision_id(decision_id):
+            return None
+        probe = getattr(self.escalation, "decision_exists", None) if self.escalation is not None else None
+        if callable(probe):
+            try:
+                if probe(str(decision_id)) is False:
+                    log.warning("decision %r does not exist in Quest; the run is not treated as blocked on it", decision_id)
+                    return None
+            except Exception:  # noqa: BLE001 -- a failed probe leaves the id standing
+                pass
+        return str(decision_id)
+
     def find_new_decision_id(self, quest_id: Optional[str], before: FrozenSet[str]) -> Optional[str]:
         """A decision id that appeared for ``quest_id`` since ``before`` was captured, or None.
 
@@ -229,6 +247,42 @@ class UnderstandingMixin:
         return answer_with_reasoning(
             self.provider, [{"role": "user", "content": prompt}], model=self.registry.resolve_role("milestone-progress.judgment"), step=STEP_UNDERSTAND,
             system="Answer exactly what is asked and nothing else. Never use em dashes.") or ""
+
+    #: A rewrite shorter than this share of the output it fixes has dropped work, not fixed its form.
+    FORM_FIX_MIN_KEEP = 0.6
+
+    def fix_result_form(self, output: str, *, gap: str, brief: str = "") -> Optional[str]:
+        """ONE fast-tier call that fixes the FORM of a result whose work is done: a missing report block (the KPI REPORT), a section out of order or to
+        rewrite, the wording of a draft. Returns the fixed text, or None when the call failed or its answer cannot be trusted (empty, much shorter than
+        the original, or still without the KPI block the brief asked for); the caller then treats the gap as real work. No deep run, no tier
+        escalation, no new session: the call sees only the existing result (and the brief's KPI section when the gap is that block)."""
+        from quest_ai_runner.intelligence.proactivity import autopilot_kpi_report as kpi
+        original = str(output or "").strip()
+        if not original or not str(gap or "").strip():
+            return None
+        kpi_spec = ""
+        wants_kpi = kpi.START in str(brief or "") and kpi.parse_report(original) is None
+        if wants_kpi and "## KPIs" in brief:
+            kpi_spec = "\n\nTHE KPI SECTION OF THE BRIEF (what the block must hold):\n" + brief[brief.index("## KPIs"):][:3000]
+        prompt = (
+            "Below is the finished output of a piece of work. The work itself is done and stands. The only thing missing is its FORM, named here:\n"
+            f"{gap.strip()[:600]}\n\n"
+            "Return the whole output again with only that form fixed. Keep every fact, number, file name and sentence of the work as it is; add, move or "
+            "reword only what the named gap needs. Where a report block is missing, write it from what the output itself says, and put 0 with a blocker "
+            "saying it was not reported for any value the output does not state. Do not add new work, claims or sources. Never use em dashes. "
+            "Answer with the output text only." + kpi_spec + "\n\nOUTPUT:\n" + original)
+        try:
+            model = self.registry.resolve_role("fix-result-form.rewrite")
+            fixed = str(answer_with_reasoning(
+                self.get_provider_for_model(model), [{"role": "user", "content": prompt}], model=model, step=STEP_UNDERSTAND,
+                system="You fix the form of a finished result and change nothing else. Never use em dashes.") or "").strip()
+        except Exception as error:  # noqa: BLE001 -- the gap then goes the ordinary way
+            log.warning("fix_result_form: the fast-tier rewrite failed (%s: %s)", type(error).__name__, error)
+            return None
+        if not fixed or len(fixed) < self.FORM_FIX_MIN_KEEP * len(original) or (wants_kpi and kpi.parse_report(fixed) is None):
+            log.info("fix_result_form: the rewrite was not usable (%d chars from %d); treating the gap as work", len(fixed), len(original))
+            return None
+        return fixed
 
     def careful_decision(self, prompt: str) -> str:
         """One model call at the verify tier for a judgement a goal's outcome rests on (does the reply address the request): a gate that can call a wrong reply met earns the stronger

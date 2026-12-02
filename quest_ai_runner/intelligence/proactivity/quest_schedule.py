@@ -43,10 +43,14 @@ def awaiting_ai_rows(decisions: Sequence[Mapping[str, Any]]) -> List[Dict[str, A
 
 
 def new_ask_since(asks: Sequence[Mapping[str, Any]], last_pass_at: Optional[str], now: Optional[datetime] = None,
-                  awaiting: Sequence[Mapping[str, Any]] = ()) -> bool:
+                  awaiting: Sequence[Mapping[str, Any]] = (), window_ran: bool = False) -> bool:
     """Whether any of the quest's ``asks`` landed after its last pass, or a person answered or replied on one after it
     (every ask counts when it has never passed): the event a reactive quest waits for.
-    ``awaiting`` are the quest's decisions an answer left waiting for the AI (``awaiting_ai_rows``): each stays an event until a run settles it."""
+    ``awaiting`` are the quest's decisions an answer left waiting for the AI (``awaiting_ai_rows``): each stays an event until a run settles it.
+    ``window_ran`` is True when the autopilot already ran in its current frequency window (``autopilot_window_gate``): events make it due, never a second
+    run in the same window, so they wait for the next one. The runner's own window gate refuses such a run anyway; a scheduler that passes this does not queue it."""
+    if window_ran:
+        return False
     schedule = {"name": REACTIVE, "request": "autopilot pass", "event_source": SOURCE, "last_run": last_pass_at or ""}
     rows = [dict(ask) for ask in asks] + answer_rows(asks) + awaiting_ai_rows(awaiting)
     events = QuestEvents(rows).pull(SOURCE, limit=len(rows))
@@ -72,9 +76,12 @@ def activity_rows(updates: Sequence[Any]) -> List[Dict[str, Any]]:
 
 
 def new_activity_since(asks: Sequence[Mapping[str, Any]], activity: Sequence[Mapping[str, Any]], last_pass_at: Optional[str],
-                       now: Optional[datetime] = None, awaiting: Sequence[Mapping[str, Any]] = ()) -> bool:
+                       now: Optional[datetime] = None, awaiting: Sequence[Mapping[str, Any]] = (), window_ran: bool = False) -> bool:
     """Whether anything new happened on the quest after its last pass: an ask or a reply on one (``new_ask_since``), OR any activity record
-    (a collection entry, a goal update, a note, a context entry, a file in the quest folder). The records join the asks as events of one source."""
+    (a collection entry, a goal update, a note, a context entry, a file in the quest folder). The records join the asks as events of one source.
+    ``window_ran`` as in ``new_ask_since``: an autopilot that already ran in its window is not due again in it."""
+    if window_ran:
+        return False
     schedule = {"name": REACTIVE, "request": "autopilot pass", "event_source": SOURCE, "last_run": last_pass_at or ""}
     rows = [dict(ask) for ask in asks] + answer_rows(asks) + awaiting_ai_rows(awaiting)
     events = list(QuestEvents(rows).pull(SOURCE, limit=len(rows)))

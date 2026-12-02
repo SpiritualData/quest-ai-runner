@@ -28,7 +28,8 @@ class ReportingMixin:
                request_text: Optional[str] = None,
                rep_preamble: Optional[str] = None,
                card_id: Optional[str] = None,
-               autopilot_composed: bool = False) -> ExecutionOutcome:
+               autopilot_composed: bool = False,
+               ask_scope: Optional[Dict[str, Any]] = None) -> ExecutionOutcome:
         """Public: map an ALREADY-PRODUCED OrchestratorResult onto the Quest callback + chat.
 
         ``execute()`` runs the brain and then reports; but an integrator whose deep run executes
@@ -54,7 +55,7 @@ class ReportingMixin:
         report_began = datetime.now(timezone.utc)
         outcome = self._report(task_id, result, conv_id, request_text=request_text,
                                rep_preamble=rep_preamble, card_id=card_id,
-                               autopilot_composed=autopilot_composed)
+                               autopilot_composed=autopilot_composed, ask_scope=ask_scope)
         # Only after the terminal report: a steer that landed after the run's last drain point
         # has to be claimed now, or it sits on a finished task forever. See the helper.
         if outcome.status != "cancelled":
@@ -109,7 +110,9 @@ class ReportingMixin:
                 request_text: Optional[str] = None,
                 rep_preamble: Optional[str] = None,
                 card_id: Optional[str] = None,
-                autopilot_composed: bool = False) -> ExecutionOutcome:
+                autopilot_composed: bool = False,
+                ask_scope: Optional[Dict[str, Any]] = None) -> ExecutionOutcome:
+        # ``ask_scope`` (``quest_id``, ``rep_id``, ``run_for_user_ids``) is what an ask raised at the end of the run is filed against and routed by.
         # Cooperative cancellation: ``result.kind == "cancelled"`` is the orchestrator's OWN
         # cooperative signal (its ``cancel_check`` returned True mid-run); the extra
         # ``_is_task_cancelled`` re-check covers the race where the run finished (or an async
@@ -195,7 +198,11 @@ class ReportingMixin:
                 self.dispatch_report("report_needs_you", task_id, summary, result.decision_id,
                                      session_id=session_id, **with_metrics)
                 return ExecutionOutcome(task_id, "needs_you", summary, result.decision_id)
-            # No decision id (no escalation sink wired) — surface as needs_you without an id.
+            # No decision id (no sink wired, or nobody could be asked): say so on the task, never a silent hold.
+            sink = getattr(self._orch, "escalation", None)
+            why = str(getattr(sink, "last_refusal", "") or "") or "no escalation sink filed the ask"
+            summary += f"\n\nNobody has been asked: {why}."
+            self._report_progress(task_id, "error", text=f"Waiting on a person, but no ask was filed: {why}")
             self.dispatch_report("report_needs_you", task_id, summary, "",
                                  session_id=session_id, **with_metrics)
             return ExecutionOutcome(task_id, "needs_you", summary)
@@ -257,15 +264,19 @@ class ReportingMixin:
             # per task and gap, so a retry reuses the open one). Only when that fails does the message say so.
             filed = file_ask(
                 getattr(self._orch, "escalation", None), question=question, why_only_you="", done=work, options=None,
-                quest_id=None, conv_id=conv_id or "", turn_id=str(task_id), asker_user_id="",
-                assignee=Assignee("", "asker"), summary=question)
+                quest_id=(ask_scope or {}).get("quest_id") or None, conv_id=conv_id or "", turn_id=str(task_id), asker_user_id="",
+                assignee=Assignee("", "asker"), summary=question, run_for_user_ids=list((ask_scope or {}).get("run_for_user_ids") or []),
+                rep_id=str((ask_scope or {}).get("rep_id") or ""))
             if filed.filed:
                 self._post_conv(conv_id, chat_text, kind="decision", task_id=task_id, card_id=card_id)
                 self.dispatch_report("report_needs_you", task_id, summary, filed.decision_id,
                                      session_id=session_id, **with_metrics)
                 return ExecutionOutcome(task_id, "needs_you", summary, filed.decision_id)
+            nobody = (f" Nobody has been asked: {filed.error}." if filed.error else " Nobody has been asked.")
+            summary += nobody
+            self._report_progress(task_id, "error", text="Waiting on a person, but the ask could not be filed." + nobody)
             chat_text = (f"{work}\n\n" if work else "") + (
-                "I need one thing from you to finish this, but I could not file the question as an ask: " + question)
+                "I need one thing from you to finish this, but I could not file the question as an ask: " + question + nobody)
             self._post_conv(conv_id, chat_text, kind="decision", task_id=task_id, card_id=card_id)
             self.dispatch_report("report_needs_you", task_id, summary, "", session_id=session_id,
                                  **with_metrics)

@@ -61,6 +61,11 @@ def run_for_of(meta: Mapping[str, Any]) -> List[str]:
     return out
 
 
+def rep_id_of(meta: Mapping[str, Any]) -> str:
+    """The AI rep that ran the task (``rep_id`` in the turn's meta), or "". The human it works for is the ask's last fallback (see ``Escalation.rep_id``)."""
+    return str(meta.get("rep_id") or "").strip()
+
+
 def failure_status(signature: str) -> str:
     """The HTTP-style status inside a ledger failure signature (``tool|status|first sentence``), or ""."""
     parts = str(signature or "").split("|")
@@ -148,7 +153,7 @@ class AskOutcome:
 
 def file_ask(sink: Any, *, question: str, why_only_you: str, done: str, options: Optional[List[str]], quest_id: Optional[str],
              conv_id: str, turn_id: str, asker_user_id: str, assignee: Assignee, summary: str,
-             blocked_goal_id: str = "", block_type: str = "", run_for_user_ids: Sequence[str] = (),
+             blocked_goal_id: str = "", block_type: str = "", run_for_user_ids: Sequence[str] = (), rep_id: str = "",
              stakes: Optional[str] = None, stakes_reason: Optional[str] = None) -> AskOutcome:
     """File ONE decision-request through the sink. ``decision_id`` is empty when it could not be filed; the caller then
     ends the turn as a final that says the question could not be filed, never as one that claims an ask exists."""
@@ -160,7 +165,7 @@ def file_ask(sink: Any, *, question: str, why_only_you: str, done: str, options:
             default_on_silence="hold", dedupe_key=ask_dedupe_key(turn_id, conv_id, question), conv_id=conv_id or None,
             notify_user_id=asker_user_id or None, options=list(options) if options else None,
             why_only_you=why_only_you or None, blocked_goal_id=blocked_goal_id or None, block_type=block_type or None,
-            run_for_user_ids=list(run_for_user_ids) or None, stakes=stakes, stakes_reason=stakes_reason))
+            run_for_user_ids=list(run_for_user_ids) or None, rep_id=rep_id or None, stakes=stakes, stakes_reason=stakes_reason))
     except Exception as e:  # noqa: BLE001 -- a failed filing must end the turn honestly, not break it
         log.warning("ask-on-block: the sink raised %s: %s", type(e).__name__, e)
         return AskOutcome(error=f"{type(e).__name__}: {e}")
@@ -171,7 +176,8 @@ def file_ask(sink: Any, *, question: str, why_only_you: str, done: str, options:
             # the hub's Judgment Calls, under this person's own policy: said plainly, so the turn never claims an ask exists
             return AskOutcome(error=f"not filed: Judgment Calls decided {judged['decision']} for this person"
                                     + (f" ({judged['reason']})" if judged.get("reason") else ""))
-        return AskOutcome(error="the sink returned no decision id")
+        refused = str(getattr(sink, "last_refusal", "") or "")
+        return AskOutcome(error=refused or "the sink returned no decision id")
     return AskOutcome(decision_id=decision_id, assignee=assignee)
 
 

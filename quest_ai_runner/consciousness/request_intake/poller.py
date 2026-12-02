@@ -37,6 +37,7 @@ from quest_ai_runner.intelligence.higher_mind.objectives.goal_handoff import mak
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_bind import read_map, resolve_root
 from quest_ai_runner.intelligence.proactivity.autopilot import AutopilotPass
 from quest_ai_runner.intelligence.proactivity.autopilot_periods import _parse_dt
+from quest_ai_runner.intelligence.proactivity.autopilot_window_gate import AutopilotWindowGate
 from quest_ai_runner.intelligence.proactivity.autopilot_defaults import AUTOPILOT_WORK_KIND
 from quest_ai_runner.intelligence.proactivity.autopilot_units import AUTOPILOT_RUN_KIND
 from quest_ai_runner.intelligence.proactivity.autopilot_structure_watch import build_structure_watch
@@ -197,6 +198,8 @@ class Poller(PassesMixin, SyncMixin):
             judge=make_judge(getattr(config, "model_provider", None)),
             # So a pass stopped by its daily budget raises a visible ask for the quest's owner.
             escalation=config.escalation,
+            # At most one run per autopilot per frequency window, kept in the lane's state file (autopilot_window_gate.py).
+            window_gate=AutopilotWindowGate(self.state, now=self._now),
         )
         # Capabilities this runner can HONESTLY report, derived from the wired adapters
         # (corpus=FilesAdapter/corpus, code=deep-runner, web=deep-runner can browse via Claude

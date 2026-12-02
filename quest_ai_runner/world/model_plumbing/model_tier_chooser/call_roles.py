@@ -95,6 +95,8 @@ CALL_ROLES: Dict[str, str] = {
     "milestone-progress.judgment": "request_classification",
     # checks on a run and its result
     "verify-goal.verdict": "stop_decision",
+    # fixing only the form of a finished result (a missing report block, a section to reorder, the wording of a draft): fast, never raised
+    "fix-result-form.rewrite": "request_classification",
     "watch-a-run.overseer": "stop_decision",
     # deep work and what a person or a task sets
     "deep-run.session": "main_session",

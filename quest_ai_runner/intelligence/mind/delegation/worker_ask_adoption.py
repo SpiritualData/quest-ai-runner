@@ -13,7 +13,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, FrozenSet, List, Mapping, Optional
 
-from quest_ai_runner.consciousness.judgment_calls.ask_policy import ask_dedupe_key, adopted_assignee, file_ask, record_turn_ask, why_only_you_of
+from quest_ai_runner.consciousness.judgment_calls.ask_policy import ask_dedupe_key, adopted_assignee, file_ask, record_turn_ask, rep_id_of, run_for_of, why_only_you_of
 
 log = logging.getLogger(__name__)
 
@@ -47,7 +47,8 @@ def adopt_worker_asks(sink: Any, *, quest_id: Optional[str], before: FrozenSet[s
         summary = str(row.get("summary") or "")
         outcome = file_ask(sink, question=summary, why_only_you=why_only_you_of("needs_person", assignee, participants), done="", options=None,
                            quest_id=quest_id, conv_id=str(context.get("conv_id") or ""), turn_id=str(context.get("turn_id") or ""),
-                           asker_user_id=asker, assignee=assignee, summary=summary)
+                           asker_user_id=asker, assignee=assignee, summary=summary,
+                           run_for_user_ids=run_for_of(context), rep_id=rep_id_of(context))
         if not outcome.filed:
             log.warning("worker ask %s could not be re-filed (%s); left standing", row_id(row), outcome.error)
             continue

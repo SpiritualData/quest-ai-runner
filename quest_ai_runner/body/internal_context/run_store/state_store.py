@@ -19,6 +19,9 @@ from typing import Any, Dict, Optional
 
 log = logging.getLogger("quest-ai-runner.state_store")
 
+#: Autopilot window records kept in the state file (the newest; older windows are long closed).
+WINDOW_RECORDS_KEPT = 500
+
 
 class StateStore:
     """JSON-backed signature store (watchdog_state.json generalized; pluggable backend)."""
@@ -39,6 +42,9 @@ class StateStore:
         # automated reruns a task has had, the note its rerun is told and the ask it waits on. Kept
         # in this file so a lane restart, the very thing that abandons a task, cannot reset it.
         self._reruns: Dict[str, Dict[str, Any]] = {}
+        # ``{"<quest>|<autopilot>|<cadence>:<window start>": record}`` of the autopilot window gate
+        # (``autopilot_window_gate.py``): which run holds or spent each window. Kept here so a restart cannot reset it.
+        self._windows: Dict[str, Dict[str, Any]] = {}
         self._lock = threading.Lock()
         self._load()
 
@@ -58,6 +64,9 @@ class StateStore:
                 reruns = data.get("automated_reruns") or {}
                 if isinstance(reruns, dict):
                     self._reruns = {str(k): dict(v) for k, v in reruns.items() if isinstance(v, dict)}
+                windows = data.get("autopilot_windows") or {}
+                if isinstance(windows, dict):
+                    self._windows = {str(k): dict(v) for k, v in windows.items() if isinstance(v, dict)}
             except (json.JSONDecodeError, OSError):
                 log.warning("state file corrupt/unreadable; starting fresh")
 
@@ -71,7 +80,8 @@ class StateStore:
             # subset), keeping the most-recently-marked 5000 signatures.
             recent = list(self._handled)[-5000:]
             payload = json.dumps({"handled": recent, "in_flight": self._in_flight,
-                                  "automated_reruns": self._reruns}, indent=2)
+                                  "automated_reruns": self._reruns,
+                                  "autopilot_windows": dict(list(self._windows.items())[-WINDOW_RECORDS_KEPT:])}, indent=2)
             # Atomic write: write to a temp file in the same directory, then os.replace() so a
             # crash/interruption mid-write can never leave a corrupt/partial state file — the
             # replace is a single filesystem operation.
@@ -158,4 +168,31 @@ class StateStore:
         """Forget ``task_id``'s gate record. Idempotent."""
         with self._lock:
             if self._reruns.pop(str(task_id), None) is not None:
+                self._save()
+
+    # --- the autopilot window gate's records (see intelligence/proactivity/autopilot_window_gate.py) ------------
+
+    def window_record(self, key: str) -> Dict[str, Any]:
+        """A copy of the window's record (``{}`` when no run holds or spent it)."""
+        with self._lock:
+            return dict(self._windows.get(str(key)) or {})
+
+    def window_records(self) -> Dict[str, Dict[str, Any]]:
+        """A copy of every window record."""
+        with self._lock:
+            return {k: dict(v) for k, v in self._windows.items()}
+
+    def put_window_record(self, key: str, record: Dict[str, Any]) -> None:
+        """Replace the window's record, written through to disk at once (a restart must not reopen a spent window)."""
+        if not key:
+            return
+        with self._lock:
+            self._windows.pop(str(key), None)       # re-insert last: the cap drops the oldest
+            self._windows[str(key)] = dict(record)
+            self._save()
+
+    def drop_window_record(self, key: str) -> None:
+        """Forget the window's record. Idempotent."""
+        with self._lock:
+            if self._windows.pop(str(key), None) is not None:
                 self._save()
