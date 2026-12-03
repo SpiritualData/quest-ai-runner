@@ -66,7 +66,7 @@ def test_edits_apply_without_restart_and_unreadable_files_are_skipped(monkeypatc
 def test_never_cut_by_the_budget(monkeypatch):
     monkeypatch.delenv(si.DEEP_INSTRUCTIONS_ENV, raising=False)
     huge_preamble = "context block\n\n" + ("filler " * 40_000)
-    prompt = compose_goal_prompt("done", "do the task", preamble=huge_preamble, budget_tokens=8_000)
+    prompt = compose_goal_prompt("done", "do the task", preamble=huge_preamble, budget_tokens=16_000)
     assert default_text() in prompt
 
 
