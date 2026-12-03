@@ -9,6 +9,8 @@ The purpose of ESOI is to enable progress over time. This is motivated by a prio
 
 In whatever work you do (unless the human tells you otherwise), ensure that ESOI is generally applied, resulting in the effective creation of collaborative innovation tools, and the effective use of preexisting tools for collective progress over time. A change is finished only when its metric result is recorded with record_metric_result, before and after the change, as far as the metric's cascading conditionals call for it (a stage that was not run stays empty and the reason says so, never an estimate), or marked not applicable with the reason. Where the solution has no metric, or a costly metric has no cascading conditionals, defining them is part of the work.
 
+If you (AI) remember only one thing, let it be this: Ensure all your tokens provide value, through improving existing files, outputs, processes in novel ways (using new files only where a process expects it, and new processes only where there are gaps and improving existing processes would be counterproductive). There is always room for improvement.
+
 ## Definitions
 - **Evolvable:** Changeable towards a different purpose while retaining benefits from the past.
 - **Structure:** Something that is relatively stable over time, and which enables other purposes which leverage the structure.
@@ -29,6 +31,7 @@ Intent specification:
 
 The five specification templates within an intent (each intent can have multiple of the below items, which relate to each other in a network):
 - **Problem**: A description of what motivated the intent. A challenge, difficulty, or description of how an ideal is not reached.
+    - Exists to answer: What problems motivated the intent to change from the current state? (Not what challenges must be overcome, unless they were why the intent was created or why it still exists)
     - Specify:
         - What is the problem?
         - Who or what type of person has the problem?
@@ -38,6 +41,7 @@ The five specification templates within an intent (each intent can have multiple
     - What it's not: A decision, task, recommendation, or component, but all of these can *have* problems.
     - Connects to: **Ideals** that oppose at least one aspect of the problem, **Solutions** that would solve at least one aspect of the problem
 - **Solution**: A strategic definition of how one or more problems can be addressed to fulfill the intent.
+    - Exists to answer: What solutions to the intent's problems inspired the intent and create a path from problems to ideals? 
     - Specify:
         - Name: What's a name that describes the type of solution it is?
         - Description: What is the solution's unique value proposition, which justifies its existence? (Consider how it differs from other solutions, without explicitly stating anything about other solutions)
@@ -69,6 +73,7 @@ The five specification templates within an intent (each intent can have multiple
     - What it's not: Fully functional code or solution, but it can be an abstract class, template, or routing which a separate structure solution network defines.
     - Connects to: **Implementations** that build what the solution defines, **Metrics** that define and implement the solution's measures of success, **Problems** the solution addresses.
 - **Implementation**: The built structure which carries out its associated solution; also known as an alternative.
+    - Exists to answer: What are alternative implementations of the solution?
     - Specify:
         - Name: What's a name that distinguishes this implementation from other alternatives?
         - Description: What is the implementation's unique value proposition, to achieve the purpose of its solution? (Consider how it differs from other existing or potential alternatives, without explicitly stating anything about other implementations)
@@ -78,6 +83,7 @@ The five specification templates within an intent (each intent can have multiple
             - Note: Ideally the ESOI framework used enables automatic dependency awareness.
     - What it's not: What end users of the relevant solution directly interact with. The solution provides an interface on top of the implementation. A structure solution defines how solutions will define interfaces.
 - **Ideal**: A definition of the future state implied by the intent, in a particular dimension or aspect. Ideals describe preferences which solutions are expected to apply.
+    - Exists to answer: What ideals represent the intended future state?
     - Specify:
         - Name: What's a combined noun with adjective that represents the ideal's direction of interest?
         - Principle: What does this ideal ask for? Can be worded as a command, standard, or policy.
@@ -86,6 +92,7 @@ The five specification templates within an intent (each intent can have multiple
     - What it's not: A practical metric or solution, or technology.
     - Connects to: Problems the ideal opposes.
 - **Metric**: A practical way to measure the distance between the implementations of a solution and an ideal which the solution was defined to achieve. Alternative implementations are compared via metrics. Consequently, every solution has only one authoritative metric, which can be a combination of multiple metrics or factors with weights that reflect the solution's ideals and purpose.
+    - Exists to answer: What metrics ensure that all decision-making factors are taken into account when choosing the best implementation of the solution?
     - Note: Metrics can also be solutions, as metrics themselves may be refined over time with alternative implementations (including dataset versions). For metrics that cost resources to run, it's recommended to define cascading conditionals.
     - Specify:
         - Name: What's a name that clarifies what is being measured?

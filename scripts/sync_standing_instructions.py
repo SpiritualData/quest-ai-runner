@@ -80,6 +80,8 @@ def _parts(skill_text: str) -> dict[str, str]:
     return {
         "opening": re.sub(r"^# .*\n", "", intro.strip()).strip(),
         "purpose": sections["Purpose"].split("\n\n")[0].strip(),
+        # Joshua's one-thing instruction sits in the Purpose paragraph the runner leaves out; it applies to every run.
+        "one_thing": (re.search(r"If you \(AI\) remember only one thing.*?room for improvement\.", body, flags=re.S) or [""])[0].strip(),
         "definitions": next(v for k, v in sections.items() if k.startswith("Definitions")),
         "principles_key": principles_key,
         "principles": sections[principles_key],
@@ -92,7 +94,7 @@ def build(skill_text: str) -> str:
     return "\n\n".join([
         "Apply the below principles:",
         f"<{TAG}>\n{p['opening']}",
-        f"## Purpose\n\n{p['purpose']}\n\n{RUNNER_LINE}",
+        f"## Purpose\n\n{p['purpose']}\n\n{RUNNER_LINE}" + (f"\n\n{p['one_thing']}" if p["one_thing"] else ""),
         f"## Definitions\n{p['definitions']}",
         f"## {p['principles_key']}\n{p['principles']}\n</{TAG}>",
     ]) + "\n"
