@@ -273,3 +273,23 @@ answer, whatever the quality of its sources. A not-met verdict with it true, a p
 unsupported claim flag and a blocker other than `needs_person` or `tool_failure` ships the answer as written with the
 `unverified` stop reason and no deep run (`question` is optional there). With it false, or with no page opened, the verdict
 behaves as before.
+
+## A plain install still has the live web
+
+With no search key and no backend configured, the orchestrator wires the keyless `claude_login` backend (one headless Claude call allowed
+only the CLI's search tool) when the Claude Code binary is found (`QAR_CLAUDE_PATH`, else `claude` on the PATH), so a lane that holds only the
+login can still search and read pages. Any configured backend is used instead, and `WEB_SEARCH_ENABLED=false` turns the web off.
+
+## Private Google links on a single-machine lane
+
+When `QAR_FILES_GOOGLE_CREDENTIALS` names a service account key (and `QAR_FILES_GOOGLE_SA_FALLBACK=1` lets it read for the lane's owner),
+the orchestrator wraps its web adapter in `PrivateLinkWebResearch` with a reader that runs in the same process, so a pasted Doc, Sheet or
+Drive link that is not public is read like any `web_page`. A Sheet link that names a tab (`#gid=`) is read through the Sheets API (the
+Docs export of a tab answers with a redirect the read-only client never follows); a tab id that no longer exists reads every tab through the
+Sheets API under its own heading, with the tab titles named first, so the reply uses the tab that matches by meaning and says which.
+
+## Research turns
+
+An information turn normally re-plans once. A turn that has read the live web is research, and keeps going for up to
+`OrchestratorConfig.research_turn_steps` steps (default 6, never above `max_steps`), so an estimate built from several searches is not cut
+after the first two. The planner's web block teaches estimates to be split by the parts the person named and each part's own size searched.

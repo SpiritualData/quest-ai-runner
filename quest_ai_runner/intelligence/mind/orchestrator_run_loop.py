@@ -108,7 +108,9 @@ class RunLoopMixin:
 
         def budget_exhausted() -> bool:
             size = sum(len(o.get("text", "")) + len(str(o.get("hits", ""))) for o in gathered)
-            return (time.monotonic() - started) > cfg.max_elapsed_seconds or size > cfg.max_gathered_chars
+            # The clock starts at the first plan (context assembly is its own stage); a turn that read the live web is research and has more.
+            limit = max(cfg.max_elapsed_seconds, cfg.research_turn_seconds) if getattr(rs, "web_read_ran", False) else cfg.max_elapsed_seconds
+            return (time.monotonic() - (getattr(rs, "plan_loop_started", None) or started)) > limit or size > cfg.max_gathered_chars
         rs.budget_exhausted = budget_exhausted
 
         def finish(res: OrchestratorResult) -> OrchestratorResult:
@@ -455,11 +457,13 @@ class RunLoopMixin:
         for pre in (_ctx_meta or {}).get("pre_reads") or []:
             if isinstance(pre, dict) and str(pre.get("text") or "").strip():
                 gathered.append(pre_read_observation(str(pre.get("locator") or "pre_read"), str(pre["text"])))
+        rs.plan_loop_started = time.monotonic()
         for step in range(cfg.max_steps):
-            # An information turn re-plans once: after the first plan and one re-plan, the wrap-up answers from what was read (the same exit
+            # An information turn re-plans once (a turn that searched the web, twice and more: ``research_turn_steps``): then the wrap-up answers from what was read (the same exit
             # as a spent read budget). ``cheap_information_turns`` False is the other arm and keeps the full step budget.
-            if (step >= 2 and getattr(cfg, "cheap_information_turns", True) and rs.turn_user_intent == "ask"
-                    and (answer_evidence(gathered) or step >= 4) and not (exec_record is not None and exec_record.any_mutation_attempted)):
+            info_steps = max(2, min(cfg.research_turn_steps, cfg.max_steps)) if getattr(rs, "web_read_ran", False) else 2     # a turn that searched the web is research
+            if (step >= info_steps and getattr(cfg, "cheap_information_turns", True) and rs.turn_user_intent == "ask"
+                    and (answer_evidence(gathered) or step >= info_steps + 2) and not (exec_record is not None and exec_record.any_mutation_attempted)):
                 break
             rs.steps = step + 1
             # Cooperative cancellation, checked before starting each new plan/gather/replan step.
@@ -597,6 +601,7 @@ class RunLoopMixin:
                                       user_vetoed_task=(hold_off_active
                                                         and cfg.execution_mode != "brainstorm"),
                                       card_thread_block=rs.card_thread_block,
+                                      understood_request=rs.goal_condition if rs.goal_condition != rs.user_message else "",
                                       tool_pins=(rs._ctx_meta or {}).get("tool_pins") or (),
                                       turn_facts={"user_intent": rs.turn_user_intent,
                                                   "runs_in_flight": (rs._ctx_meta or {}).get("runs_in_flight")})
@@ -1273,6 +1278,8 @@ class RunLoopMixin:
                     else:
                         emit.status("Searching…" if any(r.get("grep") for r in rs.plan.reads) else "Reading…")
                     content_before = len(gathered_content(gathered))
+                    if any(r.get("web") is not None or r.get("web_page") for r in fresh_reads):
+                        rs.web_read_ran = True
                     new_obs = self._do_reads(fresh_reads, guidance_selected_ids, card_context)
                     for obs in new_obs:
                         if isinstance(obs, dict) and obs.get("discovery"):

@@ -359,10 +359,10 @@ def test_self_contained_message_skips_context_fetch_but_still_derives_goal_condi
     store = _FakeStore()
     message = "Please update the onboarding guide to add the SSO setup section"
     provider = _ScriptedProvider(
-        # The context-fetch resolve LLM must NOT run (would consume this if it did). The cheap
-        # goal-condition derivation call DOES run and is scripted to echo the message unchanged,
-        # since it is already a clear, concrete instruction.
-        answers=[message],
+        # With an earlier exchange in the conversation, ONE fast judgment says whether the message leans on it (STANDALONE here); the
+        # context-fetch resolve LLM must NOT run (would consume the next answer if it did). The cheap goal-condition derivation call DOES run
+        # and is scripted to echo the message unchanged, since it is already a clear, concrete instruction.
+        answers=["STANDALONE", message],
         decisions=[{"action": "answer", "rationale": "ok"}],
     )
     sink = _RecordingSink()
@@ -370,8 +370,36 @@ def test_self_contained_message_skips_context_fetch_but_still_derives_goal_condi
     res = orch.run(message, conv_id="conv1", sink=sink, mode=Mode.LIVE)
 
     assert res.kind == "answer"
-    assert store.current_calls == []          # context-FETCH never pulled conversation context
+    assert len(store.current_calls) == 1       # only the one-exchange look of the dependence judgment; no context-FETCH slice
     assert EVENT_UNDERSTANDING not in sink.types()  # unchanged goal_condition -> no event
+
+
+def test_a_follow_up_that_names_concrete_things_but_amends_the_last_exchange_is_resolved_with_it():
+    """The word-count gate called "also this is for all languages not just English" self-contained, so the first message was never read with
+    it. With an earlier exchange, the structured judgment says DEPENDS and the request is resolved against that exchange."""
+    store = _FakeStore(current_text="USER: how many cases might I find\nASSISTANT: I will open your sheet and search")
+    message = "also this is for all languages not just English"
+    provider = _ScriptedProvider(
+        answers=["DEPENDS", "Estimate how many cases can be found, for all languages and not only English."],
+        decisions=[{"action": "answer", "rationale": "ok"}],
+    )
+    sink = _RecordingSink()
+    orch = _orch(provider, conversation_store=store)
+    assert orch._needs_context_to_understand(message) is False          # the cheap gate alone would have dropped the earlier exchange
+    res = orch.run(message, conv_id="conv1", sink=sink, mode=Mode.LIVE)
+
+    assert res.kind == "answer"
+    understanding = [e for e in sink.events if e.type == EVENT_UNDERSTANDING]
+    assert understanding and "how many cases" in understanding[0].data.get("goal_condition", "").lower()
+
+
+def test_the_first_message_of_a_conversation_makes_no_dependence_call():
+    store = _FakeStore(current_text="")
+    provider = _ScriptedProvider(answers=["Please update the onboarding guide to add the SSO setup section"],
+                                 decisions=[{"action": "answer", "rationale": "ok"}])
+    orch = _orch(provider, conversation_store=store)
+    assert orch._leans_on_conversation("Please update the onboarding guide to add the SSO setup section", "conv1") is False
+    assert provider._answers                                            # no model call was spent on it
 
 
 def test_no_conversation_store_means_no_context_fetch_but_goal_condition_still_derived():

@@ -499,3 +499,12 @@ def test_marker_matches_the_error_prefix_and_the_answer_rule_is_added():
     assert orch.LINK_NOT_READ_ANSWER_RULE in tail
     assert orch.LINK_NOT_READ_ANSWER_RULE not in orch.grounding_answer_tail(
         [{"kind": "read", "text": "fine"}], False)
+
+
+def test_a_link_only_the_understood_request_carries_is_listed_for_the_planner():
+    from quest_ai_runner.intelligence.mind.context_intake.planner_context import planner_links_block
+    follow_up = "also this is for all languages not just English"
+    understood = "Estimate how many cases can be found, using the tab at https://docs.google.com/spreadsheets/d/abc123456789/edit#gid=5, for all languages."
+    assert planner_links_block(follow_up, object()) == ""
+    block = planner_links_block(follow_up, object(), understood_request=understood)
+    assert "https://docs.google.com/spreadsheets/d/abc123456789/edit" in block and "LINKS RULE" in block

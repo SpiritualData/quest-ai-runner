@@ -16,7 +16,8 @@ from quest_ai_runner.intelligence.mind.orchestrator_constants import (
     DEFAULT_MAX_DEEP_SUBTASKS, DEFAULT_MAX_PLAN_STAGES, DEFAULT_MAX_PLAN_TASKS, DEFAULT_MAX_ELAPSED_SECONDS, DEFAULT_MAX_GATHERED_CHARS,
     DEFAULT_MAX_GATHER_CHARS, DEFAULT_MAX_PARALLEL, DEFAULT_MAX_READS_PER_STEP, DEFAULT_MAX_STEPS, DEFAULT_MAX_SUBQUESTIONS,
     DEFAULT_PLANNER_ABBREVIATE_REPEAT_CONTEXT, DEFAULT_PLANNER_COMPRESS_OVER, DEFAULT_PLANNER_CONTEXT_MAX_CHARS,
-    DEFAULT_PLANNER_GATHERED_MAX_CHARS, DEFAULT_PLANNER_TRANSCRIPT_MAX_CHARS, DEFAULT_PLANNER_RECENT_FULL)
+    DEFAULT_PLANNER_GATHERED_MAX_CHARS, DEFAULT_PLANNER_TRANSCRIPT_MAX_CHARS, DEFAULT_PLANNER_RECENT_FULL,
+    DEFAULT_MAX_RESEARCH_SECONDS, DEFAULT_RESEARCH_TURN_STEPS)
 
 
 @dataclass
@@ -251,6 +252,12 @@ class OrchestratorConfig:
     # escalate to the full assembly only when the cheap result is weak or empty; the goal-verifier loop is skipped; the "how I got
     # this" panel is built from the turn's record without its prose call. False is the other arm: every turn takes the full path.
     cheap_information_turns: bool = True
+    # RESEARCH TURNS: an information turn that has read the live web (a ``web`` or ``web_page`` read ran this turn) is research, and a
+    # question that needs several searches (a count to estimate, sources to compare) cannot be answered after one re-plan. It keeps the
+    # plain two-step budget of an information turn until it has searched, then up to this many steps (never above ``max_steps``).
+    research_turn_steps: int = DEFAULT_RESEARCH_TURN_STEPS
+    # The reading time of such a turn (``max_elapsed_seconds`` otherwise); the clock of both starts at the first plan, not at the turn's start.
+    research_turn_seconds: float = DEFAULT_MAX_RESEARCH_SECONDS
     max_remediations: int = 1
     # SUPPORT CHECK, folded into the SAME verdict as ``verify_claims`` (no extra call): the verdict
     # also flags factual claims or advice the reply states as certain that nothing this turn

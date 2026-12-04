@@ -54,6 +54,7 @@ class FakeDrive:
         self.doc_text = "Plan heading\n\nThe launch date is the first of March."
         self.sheet_csv = "name,value\nrent,1200\n"
         self.exports = {}
+        self.docs_redirect = False       # Google answers the docs.google.com CSV export with a redirect that is never followed
 
     def token(self, subject, scope):
         return f"{subject or 'sa'}|{scope}"
@@ -64,8 +65,18 @@ class FakeDrive:
         parts = urllib.parse.urlsplit(url)
         query = urllib.parse.parse_qs(parts.query)
         segments = parts.path.strip("/").split("/")
+        if parts.hostname == "sheets.googleapis.com":
+            fid = segments[2]
+            if subject not in self.visible.get(fid, set()):
+                return 404, b"{}", False
+            if len(segments) == 3:
+                return 200, json.dumps({"sheets": [{"properties": {"sheetId": 42, "title": "Data sources"}}]}).encode(), False
+            self.sheet_range = urllib.parse.unquote(segments[4])
+            return 200, json.dumps({"values": [["name", "value"], ["rent", 1200]]}).encode(), False
         if parts.hostname == "docs.google.com":
             fid = segments[2]
+            if self.docs_redirect:
+                return 307, b"", False
             if subject not in self.visible.get(fid, set()):
                 return 404, b"{}", False
             return 200, self.sheet_csv.encode(), False
@@ -238,6 +249,35 @@ def test_sheet_with_gid_exports_that_tab_as_csv():
     assert answer["ok"] and "rent,1200" in answer["text"]
     csv_calls = [c[1] for c in drive.calls if "docs.google.com" in c[1]]
     assert csv_calls and "gid=42" in csv_calls[0] and "format=csv" in csv_calls[0]
+
+
+def test_sheet_tab_whose_export_redirects_is_read_through_the_sheets_api():
+    drive = FakeDrive()
+    drive.docs_redirect = True
+    answer = make_reader(drive).read(
+        f"https://docs.google.com/spreadsheets/d/{SHEET}/edit?gid=42#gid=42", as_user=ALICE)
+    assert answer["ok"] and "rent,1200" in answer["text"] and "Data sources" in answer["text"]
+    assert drive.sheet_range == "'Data sources'"
+    assert all(method == "GET" and is_allowed_read_url(url) for method, url, *_ in drive.calls)
+
+
+def test_a_sheet_tab_id_that_no_longer_exists_reads_the_whole_workbook_and_names_its_tabs():
+    drive = FakeDrive()
+    drive.docs_redirect = True
+    answer = make_reader(drive).read(f"https://docs.google.com/spreadsheets/d/{SHEET}/edit#gid=999", as_user=ALICE)
+    assert answer["ok"] and "no longer exists" in answer["text"] and "[Tab: Data sources (gid=42)]" in answer["text"] and "rent,1200" in answer["text"]
+    assert "do not ask the person" in answer["text"]
+    assert all(method == "GET" and is_allowed_read_url(url) for method, url, *_ in drive.calls)
+
+
+@pytest.mark.parametrize("url", [
+    "https://sheets.googleapis.com/v4/spreadsheets/abc123456789:batchUpdate",
+    "https://sheets.googleapis.com/v4/spreadsheets/abc123456789/values/A1:append",
+    "https://sheets.googleapis.com/v4/spreadsheets",
+    "https://sheets.googleapis.com/v4/spreadsheets/abc123456789/values/A1?alt=media",
+])
+def test_sheets_api_allows_reads_of_a_tab_and_nothing_else(url):
+    assert not is_allowed_read_url(url)
 
 
 def test_sheet_without_gid_reads_every_tab_via_the_workbook_export():

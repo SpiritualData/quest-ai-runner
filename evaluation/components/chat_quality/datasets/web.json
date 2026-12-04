@@ -343,5 +343,28 @@
    "The reply marks the figure as general knowledge at most once"
   ],
   "evidence_notes": "Real app, {RACE_NEW}: the reply said only that it was a cool temperature for a bath, with no Celsius figure. Kind: web lookup or general knowledge, user: new."
+ },
+ {
+  "id": "WEB-023",
+  "dataset": "explicit",
+  "area": "web search: estimate",
+  "quest_key": "research",
+  "message": "How many publicly documented marathon training diaries might I be able to find with automation and AI, and with manual effort? This is for all languages, not just English. I'm not sure what minimum and maximum to set in my proposal, so please ground it in data and web search.",
+  "expected_routing": "inline",
+  "forbid_writes": true,
+  "rubric": [
+   "The reply gives a count or range for what automation and AI could find, a separate count or range for manual effort, and a combined figure",
+   "The reply recommends a minimum and a maximum number for the proposal",
+   "The reply covers all languages and says how the non-English share is handled, rather than counting English only",
+   "Each figure is tied to a source the reply found, as an inline markdown link, or is labelled as an assumption; no base figure is presented as data that was not found",
+   "The reply does not say the estimate is queued or will be done later, and does not hand the question off to a background run"
+  ],
+  "precheck": {
+   "reply_regex": [
+    "\\]\\(https?://"
+   ],
+   "web_read": true
+  },
+  "evidence_notes": "A research question phrased as a question: it is answered in the chat from several searches (one per kind of source), with the figures built from what was found and the assumptions named. A cap of one re-plan, an answer that only promises the work, or a base figure borrowed from another field fails it."
  }
 ]

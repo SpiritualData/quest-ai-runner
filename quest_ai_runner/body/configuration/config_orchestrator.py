@@ -46,6 +46,12 @@ def wire_providers(cfg: Any) -> None:
         cfg.vision_provider = routed(cfg.vision_provider, all_providers)
 
 
+def _claude_cli_present() -> bool:
+    """Whether the Claude Code binary the lane uses can be found (``QAR_CLAUDE_PATH``, else ``claude`` on the PATH)."""
+    import shutil
+    return shutil.which(os.getenv("QAR_CLAUDE_PATH") or "claude") is not None
+
+
 def wire_web_research(cfg: Any) -> None:
     # Fast, token-efficient LIVE WEB access (``core.adapters_retrieval.WebResearch``): built once here from
     # env (backend auto-selection, snippet-first search, bounded page fetch, cache; see
@@ -60,7 +66,15 @@ def wire_web_research(cfg: Any) -> None:
         try:
             from quest_ai_runner.world.tools.web_search.web_research import build_web_research_from_env
             cfg.web_research = build_web_research_from_env(os.environ, provider=cfg.model_provider)
+            if cfg.web_research is None and _claude_cli_present():
+                # A plain install (the Claude Code login and no search key) still gets the live web: the keyless search through the
+                # login, the same one the hub loop uses. A lane that configured any backend never reaches this.
+                from quest_ai_runner.world.tools.delegated_agent_sessions.hub_loop_runner import claude_login_research
+                cfg.web_research = claude_login_research(os.environ)
             if cfg.web_research is not None:
+                from quest_ai_runner.world.tools.web_search.private_link_web import wrap_with_local_google_reader
+                # A private Google link (a Sheet, Doc, Drive file) is read with the credential this machine holds, when one is set.
+                cfg.web_research = wrap_with_local_google_reader(cfg.web_research, os.environ)
                 _log.info("Web research adapter wired: %s", cfg.web_research.describe())
         except ImportError as e:
             _log.debug("web_research adapter not available (not installed/importable): %s", e)

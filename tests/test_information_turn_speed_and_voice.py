@@ -116,6 +116,45 @@ def test_an_information_turn_re_plans_once_then_answers_from_what_it_read():
     assert seen[True] <= 3 < seen[False]
 
 
+def test_an_information_turn_that_searched_the_web_keeps_researching_up_to_the_research_steps():
+    from .test_web_reads import FakeWeb
+    reads = [{"action": "read", "reads": [{"web": f"count of cases {i}"}], "rationale": "search", "user_intent": "ask"} for i in range(8)]
+    seen = {}
+    for steps in (2, 6):
+        provider = StubProvider(decisions=reads + [{"action": "answer", "rationale": "have it", "user_intent": "ask"}])
+        o = Orchestrator(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), web=FakeWeb(),
+                         config=OrchestratorConfig(cheap_information_turns=True, research_turn_steps=steps, max_steps=8, overseer=False,
+                                                   verify_claims=False, answer_goal_max_iterations=1))
+        seen[steps] = o.run("how many cases might I find", mode=Mode.LIVE, sink=RecordingSink()).steps
+    assert seen[2] <= 3 < seen[6] <= 7                       # the web searches earn the research budget, which still ends
+
+
+def test_a_turn_that_searched_the_web_has_the_research_seconds_to_read(monkeypatch):
+    """Searches and planner calls that run past the plain 90 s read budget do not end a research turn."""
+    from .test_web_reads import FakeWeb
+    from quest_ai_runner.intelligence.mind import orchestrator_run_loop as loop
+    clock = [1000.0]
+    monkeypatch.setattr(loop.time, "monotonic", lambda: clock[0])
+    reads = [{"action": "read", "reads": [{"web": f"q{i}"}], "rationale": "search", "user_intent": "ask"} for i in range(4)]
+
+    class SlowProvider(StubProvider):
+        def plan(self, prompt, *, model, tool_schema):
+            clock[0] += 50.0                                   # each planner call takes 50 s of the fake clock
+            return super().plan(prompt, model=model, tool_schema=tool_schema)
+
+    provider = SlowProvider(decisions=reads + [{"action": "answer", "rationale": "have it", "user_intent": "ask"}])
+    o = Orchestrator(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), web=FakeWeb(),
+                     config=OrchestratorConfig(max_elapsed_seconds=90.0, research_turn_seconds=240.0, research_turn_steps=6, max_steps=8,
+                                               overseer=False, verify_claims=False, answer_goal_max_iterations=1))
+    real = o._do_reads
+    def slow_reads(*a, **k):
+        clock[0] += 60.0                                       # the context-heavy first stage and every read take long
+        return real(*a, **k)
+    o._do_reads = slow_reads
+    res = o.run("how many cases might I find", mode=Mode.LIVE, sink=RecordingSink())
+    assert res.steps >= 3                                      # past the 90 s that ended every turn of this length before
+
+
 def test_the_process_cache_serves_an_identical_request_and_forgets_on_a_record():
     clock = [0.0]
     inner = CountingAssembler()

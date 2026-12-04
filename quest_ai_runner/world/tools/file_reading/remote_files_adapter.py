@@ -85,6 +85,47 @@ def urllib_transport(url: str, headers: Dict[str, str], body: bytes, timeout: fl
         return exc.code, exc.read(MAX_RESPONSE_BYTES + 1)
 
 
+def link_observation(url: str, answer: Dict[str, Any], focus: Optional[str], label: str) -> Optional[Observation]:
+    """The ``Observation`` for one answer of a link read (the file server's ``link`` operation, or ``GoogleLinkReader.read`` run in this
+    process): a read, an error carrying the typed ``LINK NOT READ [reason]`` sentence, or ``None`` when links cannot be read here."""
+    from hubofhubs.api import link_not_read_error
+    if not answer.get("ok"):
+        reason = str(answer.get("reason") or "")
+        if reason == "unavailable":
+            return None
+        return Observation(kind="error", rel_path=url, error=link_not_read_error(
+            url, reason or "unreachable", str(answer.get("error") or "")))
+    title = str(answer.get("title") or "") or url
+    header = [f"PAGE: {title} | {url}"]
+    text = str(answer.get("text") or "")
+    if answer.get("mode") == "full":
+        number, count = int(answer.get("part") or 1), int(answer.get("parts") or 1)
+        if number > count:
+            header.append(f"(this document has {count} part(s); part {number} does not exist.)")
+        else:
+            header.append(f"(full text, part {number} of {count}, in document order)")
+            if number < count:
+                header.append(
+                    f"(the document continues: read the next part with "
+                    f"{{\"web_page\": \"{url}\", \"full\": true, \"part\": {number + 1}}}. "
+                    "Answer from what you have if it already covers the question.)")
+            else:
+                header.append("(end of the document)")
+    else:
+        if focus:
+            header.append(f"(relevant passages for: {focus})")
+        if answer.get("excerpt_only"):
+            header.append(
+                f"(excerpts only: this document is about {answer.get('total_tokens')} tokens. If these "
+                f"excerpts do not answer the question, do not re-read with another focus: read all of "
+                f"it in order with {{\"web_page\": \"{url}\", \"full\": true}})")
+    if answer.get("truncated"):
+        header.append("(this file is very large; only its start was read)")
+    body = frame_untrusted(label, text)
+    return Observation(kind="read", rel_path=url, locator=f"private link: {url}",
+                       text="\n".join(header) + "\n\n" + body)
+
+
 class RemoteFilesAdapter(RetrievalAdapterBase):
     """Read-only retrieval over one remote file server, namespaced by ``alias``."""
 
@@ -255,41 +296,7 @@ class RemoteFilesAdapter(RetrievalAdapterBase):
                      "focus": focus}, keep_refusal=True)
         if answer is None:
             return None
-        if not answer.get("ok"):
-            reason = str(answer.get("reason") or "")
-            if reason == "unavailable":
-                return None
-            return Observation(kind="error", rel_path=url, error=link_not_read_error(
-                url, reason or "unreachable", str(answer.get("error") or "")))
-        title = str(answer.get("title") or "") or url
-        header = [f"PAGE: {title} | {url}"]
-        text = str(answer.get("text") or "")
-        if answer.get("mode") == "full":
-            number, count = int(answer.get("part") or 1), int(answer.get("parts") or 1)
-            if number > count:
-                header.append(f"(this document has {count} part(s); part {number} does not exist.)")
-            else:
-                header.append(f"(full text, part {number} of {count}, in document order)")
-                if number < count:
-                    header.append(
-                        f"(the document continues: read the next part with "
-                        f"{{\"web_page\": \"{url}\", \"full\": true, \"part\": {number + 1}}}. "
-                        "Answer from what you have if it already covers the question.)")
-                else:
-                    header.append("(end of the document)")
-        else:
-            if focus:
-                header.append(f"(relevant passages for: {focus})")
-            if answer.get("excerpt_only"):
-                header.append(
-                    f"(excerpts only: this document is about {answer.get('total_tokens')} tokens. If these "
-                    f"excerpts do not answer the question, do not re-read with another focus: read all of "
-                    f"it in order with {{\"web_page\": \"{url}\", \"full\": true}})")
-        if answer.get("truncated"):
-            header.append("(this file is very large; only its start was read)")
-        body = frame_untrusted(f"{self.alias} link", text)
-        return Observation(kind="read", rel_path=url, locator=f"private link: {url}",
-                           text="\n".join(header) + "\n\n" + body)
+        return link_observation(url, answer, focus, f"{self.alias} link")
 
     def link_reader(self, as_user: Optional[str]):
         """A ``private_link_reader`` for ``PrivateLinkWebResearch``: opens links as ``as_user``

@@ -183,3 +183,10 @@ def test_facts_stated_with_an_unexecuted_claim_still_goes_to_the_deep_run():
                             goal_verdicts=[dict(WEAK, claims_unexecuted=True), {"met": False}], answer_text=FIRST)
     res, runner = run(provider, FakeWeb())
     assert runner.calls >= 1
+
+
+def test_the_web_block_teaches_an_estimate_to_be_built_from_each_sources_own_size():
+    from quest_ai_runner.intelligence.mind.context_intake.planner_context import PLANNER_WEB_HEAD
+    assert "estimate how many of something can be found" in PLANNER_WEB_HEAD
+    assert "Never present a base figure you did not find" in PLANNER_WEB_HEAD
+    assert "—" not in PLANNER_WEB_HEAD

@@ -65,12 +65,14 @@ SCOPE_DRIVE_FULL = "https://www.googleapis.com/auth/drive"
 SCOPE_DRIVE_READONLY = "https://www.googleapis.com/auth/drive.readonly"
 
 API_HOST = "www.googleapis.com"
+SHEETS_HOST = "sheets.googleapis.com"
 DOCS_HOST = "docs.google.com"
 REQUEST_TIMEOUT_SECONDS = 25.0
 MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024       # binary file download cap before extraction
 MAX_EXPORT_BYTES = 12 * 1024 * 1024         # Google's own export ceiling is 10 MB
 MAX_TEXT_CHARS = 1_500_000                  # text kept per file; the answer says when it was cut
 MAX_FOLDER_ENTRIES = 200
+MAX_SHEET_TABS = 25                         # tabs read when a link's tab id is gone and every tab is read instead
 DEFAULT_FOCUS_TOKENS = 3000
 DEFAULT_FULL_TOKENS = 12000
 CHARS_PER_TOKEN = 4
@@ -268,6 +270,10 @@ _API_PATHS = (
     re.compile(r"^/drive/v3/files/[A-Za-z0-9_-]+$"),
     re.compile(r"^/drive/v3/files/[A-Za-z0-9_-]+/export$"),
 )
+_SHEETS_API_PATHS = (
+    re.compile(r"^/v4/spreadsheets/[A-Za-z0-9_-]+$"),
+    re.compile(r"^/v4/spreadsheets/[A-Za-z0-9_-]+/values/[^/:]+$"),
+)
 _DOCS_EXPORT_PATH = re.compile(r"^/(?:document|spreadsheets|presentation)/d/[A-Za-z0-9_-]+/export$")
 
 
@@ -293,6 +299,8 @@ def is_allowed_read_url(url: str, *, include_media: bool = True) -> bool:
         return True
     if host == DOCS_HOST:
         return bool(_DOCS_EXPORT_PATH.match(parts.path))
+    if host == SHEETS_HOST:      # the Sheets API's read of a tab: workbook properties and one range's values, GET only
+        return any(p.match(parts.path) for p in _SHEETS_API_PATHS) and not query.get("alt")
     return False
 
 
@@ -548,11 +556,20 @@ class GoogleLinkReader:
         if ref.gid:
             url = (f"https://{DOCS_HOST}/spreadsheets/d/{fid}/export?"
                    + urllib.parse.urlencode({"format": "csv", "gid": ref.gid}))
-            body, cut = get(url)
+            try:
+                body, cut = get(url)
+            except GoogleReadError as exc:
+                # Google answers this export with a redirect that the read-only client never follows, so the tab is read
+                # through the Sheets API instead (the same read-only identity and scope).
+                if exc.reason != REASON_UNREACHABLE or not exc.detail.startswith("http 3"):
+                    raise
+                return self.fetch_sheet_tab(ref, fid, title, get)
             text, cut2 = clamp_text(body.decode("utf-8", errors="replace").lstrip("﻿"))
             return LinkText(title, text, KIND_SHEET, cut or cut2)
-        # No tab named: every tab, through the library's own workbook reader. Without openpyxl the
-        # first tab alone is still read, and the text says so.
+        return self.fetch_sheet_workbook(fid, title, get)
+
+    def fetch_sheet_workbook(self, fid: str, title: str, get: Callable[..., Tuple[bytes, bool]], note: str = "") -> LinkText:
+        """Every tab, through the library's own workbook reader. Without openpyxl the first tab alone is still read, and the text says so."""
         try:
             body, cut = get(self.api_url(f"files/{fid}/export", {"mimeType": MIME_XLSX}))
             from quest_ai_runner.intelligence.mind.context_intake import attachments
@@ -562,12 +579,49 @@ class GoogleLinkReader:
                 raise
             text = None
         if text:
-            text, cut2 = clamp_text(text)
+            text, cut2 = clamp_text(note + text)
             return LinkText(title, text, KIND_SHEET, cut2)
         body, cut = get(self.api_url(f"files/{fid}/export", {"mimeType": "text/csv"}))
         text, cut2 = clamp_text(body.decode("utf-8", errors="replace").lstrip("﻿"))
-        return LinkText(title, "[Only the first tab of this spreadsheet could be read.]\n" + text,
+        return LinkText(title, note + "[Only the first tab of this spreadsheet could be read.]\n" + text,
                         KIND_SHEET, cut or cut2)
+
+    def fetch_sheet_tab(self, ref: GoogleRef, fid: str, title: str,
+                        get: Callable[..., Tuple[bytes, bool]]) -> LinkText:
+        """One tab of a Sheet (named by its gid) through the Sheets API: the tab's title from the workbook properties, then its values as CSV."""
+        base = f"https://{SHEETS_HOST}/v4/spreadsheets/{fid}"
+        body, _ = get(base + "?" + urllib.parse.urlencode({"fields": "sheets.properties(sheetId,title)"}))
+        tabs = [t.get("properties") or {} for t in (json.loads(body.decode("utf-8", errors="replace")).get("sheets") or [])]
+        tab = next((t for t in tabs if str(t.get("sheetId")) == str(ref.gid)), None)
+        if tab is None:
+            # The tab id in the link is gone (the tab was renamed, rebuilt or removed). Which tab the person means is for the reader of the
+            # text to decide, not for code to guess from a name: every tab follows, each under its own heading, with the tab titles named first.
+            listing = "; ".join(f"{t.get('title')} (gid={t.get('sheetId')})" for t in tabs)
+            parts = [self.tab_values(base, get, str(t.get("title") or ""), str(t.get("sheetId"))) for t in tabs[:MAX_SHEET_TABS]]
+            note = (f"[The tab id {ref.gid} in this link no longer exists in the spreadsheet. Its tabs are: {listing}. Every tab follows under its own "
+                    "heading: use the tab that matches what the person means and say in the reply which one you used; do not ask the person to "
+                    "re-share the link.]\n")
+            text, cut = clamp_text(note + "\n".join(parts))
+            return LinkText(title, text, KIND_SHEET, cut)
+        name = str(tab.get("title") or "")
+        text, cut = clamp_text(self.tab_values(base, get, name, str(ref.gid)))
+        return LinkText(title, text, KIND_SHEET, cut)
+
+    @staticmethod
+    def tab_values(base: str, get: Callable[..., Tuple[bytes, bool]], name: str, gid: str) -> str:
+        """One tab's values as CSV text under a ``[Tab: name (gid=...)]`` heading (a tab that cannot be read says so under its heading)."""
+        import csv
+        import io
+        quoted = "'" + name.replace("'", "''") + "'"
+        try:
+            body, _ = get(f"{base}/values/{urllib.parse.quote(quoted, safe='')}?"
+                          + urllib.parse.urlencode({"valueRenderOption": "FORMATTED_VALUE"}))
+            rows = json.loads(body.decode("utf-8", errors="replace")).get("values") or []
+        except GoogleReadError as exc:
+            return f"[Tab: {name} (gid={gid})]\n(could not be read: {exc.reason})\n"
+        out = io.StringIO()
+        csv.writer(out).writerows(rows)
+        return f"[Tab: {name} (gid={gid})]\n" + out.getvalue()
 
     def fetch_binary(self, fid: str, title: str, mime: str, meta: Dict[str, Any],
                      get: Callable[..., Tuple[bytes, bool]]) -> LinkText:

@@ -710,7 +710,7 @@ class RunBeginMixin:
         elif rs.open_offer:
             pass
         elif (self.conversation_store is not None and conv_id
-                and self._needs_context_to_understand(rs.user_message)):
+                and (self._needs_context_to_understand(rs.user_message) or self._leans_on_conversation(rs.user_message, conv_id))):
             try:
                 rs.goal_condition, conv_ctx_text, clarify_q = self._understand_input(
                     rs.user_message, conv_id, conv_scope or {}, emit)

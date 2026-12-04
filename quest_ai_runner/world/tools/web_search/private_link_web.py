@@ -53,3 +53,29 @@ class PrivateLinkWebResearch:
             if private is not None:
                 return private
         return public
+
+
+def local_link_reader(reader: Any, *, as_user: Optional[str] = None) -> PrivateLinkReader:
+    """A ``PrivateLinkReader`` that runs ``reader`` (a ``GoogleLinkReader``) in this process, for a lane whose own machine holds the Google
+    credential (``QAR_FILES_GOOGLE_CREDENTIALS``) instead of a ``serve-files`` server. ``as_user`` is the lane owner's verified address, never
+    taken from chat text; with none, the reader's own service account fallback setting decides."""
+    from quest_ai_runner.world.tools.file_reading.remote_files_adapter import link_observation
+
+    def read(url: str, *, full: bool = False, part: Optional[int] = None, focus: Optional[str] = None) -> Optional[Observation]:
+        answer = reader.read(url, as_user=as_user, full=bool(full), part=part, focus=focus)
+        return link_observation(url, answer, focus, "google link")
+    return read
+
+
+def wrap_with_local_google_reader(web: Any, env: Any, *, as_user: Optional[str] = None) -> Any:
+    """``web`` wrapped so a Google link it cannot open publicly is read with the credential this machine holds; ``web`` itself when none is
+    configured (``QAR_FILES_GOOGLE_CREDENTIALS`` unset) or the reader cannot be built. Never raises."""
+    if web is None or isinstance(web, PrivateLinkWebResearch):
+        return web
+    try:
+        from quest_ai_runner.world.tools.web_search.google_link_reader import build_link_reader_from_env
+        reader = build_link_reader_from_env(env)
+    except Exception as exc:  # noqa: BLE001 - Google reading is optional; the web adapter alone still works
+        log.warning("local Google link reader not built: %s", type(exc).__name__)
+        return web
+    return PrivateLinkWebResearch(web, [local_link_reader(reader, as_user=as_user)]) if reader is not None else web

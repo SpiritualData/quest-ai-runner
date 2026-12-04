@@ -108,6 +108,16 @@ def test_subprocess_only_the_toolless_model_cli(on):
     assert dry.RECORDER.model_calls == 1
 
 
+def test_model_cli_given_only_read_only_web_tools_may_run(on):
+    web = ["claude", "-p", "--tools", "WebSearch", "--allowed-tools", "WebSearch", "--disallowed-tools", "Bash,Edit"]
+    dry.check_process(web)                                                                    # the keyless web search is a read
+    for tools in ("WebSearch,Bash", "Bash", "Write"):
+        with pytest.raises(dry.DryRunBlocked):
+            dry.check_process(["claude", "-p", "--tools", tools, "--allowed-tools", tools])
+    with pytest.raises(dry.DryRunBlocked):
+        dry.check_process(["claude", "-p", "--tools", "WebSearch", "--allowed-tools", "Bash"])   # an allowed tool beyond the web ones
+
+
 def test_the_deep_run_is_stubbed(on):
     pytest.importorskip("hubofhubs")
     class Real:

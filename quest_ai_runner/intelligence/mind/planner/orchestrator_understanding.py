@@ -178,6 +178,31 @@ class UnderstandingMixin:
         except Exception:  # noqa: BLE001 — the gate must never break the run
             return False
 
+    def _leans_on_conversation(self, msg: str, conv_id: str) -> bool:
+        """Whether a message the cheap gate called self-contained still adds to, amends or refers back to the last exchange of THIS conversation.
+
+        The gate above counts words and looks for pointer words, so "also this is for all languages not just English" (nine words, two nouns)
+        passed as standing alone, its first message was never read with it, and the reply asked what change was meant. A person who already
+        spoke in this conversation is asked about with one fast-tier judgment of the structured kind (``DEPENDS`` / ``STANDALONE``) over the last
+        exchange, never by words. No earlier exchange, no call. Any failure answers False (today's behaviour). Never raises."""
+        try:
+            store = self.conversation_store
+            if store is None or not conv_id or is_small_talk(msg):
+                return False
+            last = store.current_slice(conv_id, msg, recent_turns=1, max_chars=1500)
+            text = (getattr(last, "text", "") or "").strip()
+            if not text:
+                return False
+            prompt = (
+                "Below is the last exchange of a conversation, then the person's new message. Decide whether the new message can be understood and acted on "
+                "with no knowledge of the exchange, or whether it adds to, amends, narrows or points back at what was asked or answered there (an extra "
+                "condition, a correction, a scope change, an answer to a question).\n\n"
+                f"LAST EXCHANGE:\n{text[:1500]}\n\nNEW MESSAGE:\n{(msg or '')[:800]}\n\n"
+                "Answer with one word: DEPENDS if the new message needs the exchange, STANDALONE if it does not.")
+            return "DEPENDS" in (self.cheap_decision(prompt) or "").upper()
+        except Exception:  # noqa: BLE001 -- the check must never break the run
+            return False
+
     def _understand_input(self, user_message: str, conv_id: str, conv_scope: Dict[str, Any],
                           emit: "_Emitter"):
         """Resolve a short/anaphoric ``user_message`` into a self-contained GOAL CONDITION using the

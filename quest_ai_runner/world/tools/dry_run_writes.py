@@ -480,13 +480,26 @@ def check_process(argv: Any) -> None:
     if names & MODEL_CLI_NAMES:
         no_tools = "--tools" in parts and parts[parts.index("--tools") + 1: parts.index("--tools") + 2] == [""]
         harmless = parts[-1] in ("--help", "--version")
-        if (no_tools or harmless) and not any(flag in parts for flag in MODEL_CLI_FORBIDDEN):
+        web_only = _web_read_tools_only(parts)       # the keyless web search: the CLI given exactly its read-only web tools
+        forbidden = tuple(f for f in MODEL_CLI_FORBIDDEN if not (web_only and f in ("--allowedTools", "--allowed-tools")))
+        if (no_tools or harmless or web_only) and not any(flag in parts for flag in forbidden):
             if not harmless:
                 prompt = next((parts[i + 1] for i, a in enumerate(parts[:-1]) if a in ("--system-prompt", "--append-system-prompt")), "")
                 RECORDER.model_call(f"{caller_label()} | {' '.join(prompt.split())[:50]}")
             return
     RECORDER.write("process", summarize(" ".join(parts), 200))
     raise DryRunBlocked(f"dry run: process {summarize(' '.join(parts), 80)} was not started")
+
+
+WEB_READ_TOOLS = frozenset({"WebSearch", "WebFetch"})
+
+
+def _web_read_tools_only(parts: List[str]) -> bool:
+    """True when the model CLI is given exactly read-only web tools (``--tools`` and ``--allowed-tools`` both name only ``WebSearch`` / ``WebFetch``)."""
+    def named(flag: str) -> set:
+        return {t.strip() for t in parts[parts.index(flag) + 1].split(",") if t.strip()} if flag in parts[:-1] else set()
+    tools, allowed = named("--tools"), named("--allowed-tools")
+    return bool(tools) and tools <= WEB_READ_TOOLS and allowed <= WEB_READ_TOOLS
 
 
 PLUMBING = ("vendor_model_caller", "dry_run_writes", "model_registry", "model_tier", "subprocess.py", "threading.py", "provider", "multi_")
