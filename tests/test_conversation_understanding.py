@@ -431,3 +431,13 @@ def test_needs_context_gate_is_conservative():
     # Self-contained requests with a concrete noun → does NOT need context.
     assert g("Please update the onboarding guide to add the SSO setup section") is False
     assert g("Fix the pricing calculation bug in the checkout flow") is False
+
+
+def test_a_follow_up_is_planned_with_the_request_it_amends_on_every_step():
+    """The re-plan steps abbreviate the transcript and context, so the planner must be given the understood request itself, or it asks which task the follow-up attaches to."""
+    store = _FakeStore(current_text="USER: how many cases might I find\nASSISTANT: I will open your sheet and search")
+    message = "also this is for all languages not just English"
+    provider = _ScriptedProvider(answers=["DEPENDS", "Estimate how many cases can be found, for all languages."], decisions=[{"action": "answer", "rationale": "ok"}])
+    orch = _orch(provider, conversation_store=store)
+    orch.run(message, conv_id="conv1", sink=_RecordingSink(), mode=Mode.LIVE)
+    assert any("THE REQUEST AS UNDERSTOOD" in str(p) and "Estimate how many cases" in str(p) for p in provider.plan_prompts), "no planner prompt carried the understood request"

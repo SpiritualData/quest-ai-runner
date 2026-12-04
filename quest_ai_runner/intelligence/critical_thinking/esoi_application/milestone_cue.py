@@ -171,7 +171,7 @@ def judge(tables: Mapping[str, Mapping[str, Mapping[str, Any]]], cue: str, ids: 
               + "\n\nIs the message asking for work that moves one of these milestones forward: making progress on it, getting it going, or bringing its numbers or records "
               "up to date? A request worded as a question is still a request, and the message need not use the milestone's words. "
               f"It is {NONE} only if what it asks for is something other than progress on a milestone: a reminder, a workflow, a recurring meeting, writing content, "
-              "preparing for a call, bookkeeping alone (changing an owner, a due date or a reminder), or information alone (how something stands, with nothing asked to be done). "
+              "preparing for a call, bookkeeping alone (changing an owner, a due date or a reminder), or information alone (how something stands, or an estimate, a count, a comparison or research whose answer is figures or facts for the person to read and decide with, with nothing asked to be made or changed). "
               f"First write one short line saying what the message asks for, without any id. Then, on the last line, write only that milestone's id exactly as listed, or {NONE}.")
     names = {rid: str(solutions[rid].get("name") or "") for rid in offered}
     for attempt in range(JUDGE_ASKS):

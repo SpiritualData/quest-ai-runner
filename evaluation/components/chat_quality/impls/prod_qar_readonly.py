@@ -382,6 +382,12 @@ def build_arm(meter, bounded):
                 passed = passed and record["state"]["ok"]
             if metric and metric.get("matches_computed") is False:
                 passed = False                 # the recorded value differs from the one worked out from the readable data
+            if (dry.RECORDER.briefs or (final is not None and final.kind == "deep")) and case.get("expected_routing") not in ("deep", "delegated"):
+                # The deep worker is a stub in this arm: a hand-off here reports "queued" and produces no result, so it never stands in for one. A case whose ideal
+                # routing is not a hand-off fails when the turn handed off, whatever the reply says.
+                record["handoff_stub"] = True
+                record["lane_gaps"] = list(record.get("lane_gaps") or []) + ["the turn handed off to the (stubbed) deep worker: no real result was produced"]
+                passed = False
             record.update(evidence=evidence, changes=changes, precheck=pre, judged=judged, score=J.final_score(pre, judged), passed=passed)
         except Exception as e:  # noqa: BLE001
             record.update(error=f"{type(e).__name__}: {e}", score=None, passed=False)

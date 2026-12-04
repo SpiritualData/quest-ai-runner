@@ -86,7 +86,7 @@ class RunCloseMixin:
             requirements = list(getattr(rs.plan, "done_evidence", None) or [])
             reads = answer_evidence(gathered)
             if (not (requirements or getattr(rs, "web_read_ran", False)) or not reads or not (rs.text or "").strip()
-                    or getattr(rs, "figures_checks_done", 0) >= 3):
+                    or getattr(rs, "figures_checks_done", 0) >= 4):
                 return None
             rs.figures_checks_done = getattr(rs, "figures_checks_done", 0) + 1
             digest = "\n\n".join(str(o.get("text") or "")[:2500] for o in reads if isinstance(o, dict) and o.get("text"))[-9000:]
@@ -472,7 +472,8 @@ class RunCloseMixin:
         # An information turn (the planner's ``ask`` intent, a plain answer, nothing changed) ships its grounded answer without the
         # goal-verifier loop: ``cheap_information_turns`` False is the other arm and verifies every turn.
         information_turn = bool(getattr(self.cfg, "cheap_information_turns", True)
-                                and is_information_turn(rs.turn_user_intent, rs.plan) and not (exec_record is not None and exec_record.any_mutation_attempted))
+                                and is_information_turn(rs.turn_user_intent, rs.plan) and not (exec_record is not None and exec_record.any_mutation_attempted)
+                                and not getattr(rs, "web_read_ran", False))      # a turn that researched the live web is checked against its goal and its requested figures
         if (not rs._deferred_handoff_confirmed and not rs._decision_parked and not rs.deferred_unconfirmed and not information_turn
                 and not getattr(rs, "offer_receipt", "")      # the reply to an accepted or declined offer is the sentence code composed from what it did: nothing to regenerate or verify
                 and (self.cfg.answer_goal_max_iterations > 1 or self.cfg.verify_claims)):
@@ -860,6 +861,16 @@ class RunCloseMixin:
                              + f"--- YOUR PREVIOUS ANSWER ---\n{rs.text}")
                     rs.text = self.keep_landed_work_reported(rs, _gen_answer(steer))
                     _attempt += 1
+                # THE LAST WORD ON THE FIGURES: whatever ended the loop (a verdict, the attempts, a rewrite), the reply that goes out is checked once more for
+                # the requested figures, the numbers the reads hold (a minimum or cap the person's own data sets) and its own sums, and rewritten once when
+                # it falls short.
+                if getattr(rs, "web_read_ran", False) and not rs._decision_parked and (rs.text or "").strip():
+                    final_figures = self.requested_figures_check(rs, overall_goal, gathered)
+                    if final_figures is not None and not final_figures["met"]:
+                        if emit is not None:
+                            emit.status("Checking the figures against what was read…")
+                        rs.text = self.keep_landed_work_reported(rs, _gen_answer(
+                            final_figures["next_action"] + "\n\n--- YOUR PREVIOUS ANSWER ---\n" + rs.text))
             except Exception:  # noqa: BLE001 — answer verification must never break the turn
                 log.warning("answer goal verification failed", exc_info=True)
 

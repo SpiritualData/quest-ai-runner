@@ -154,8 +154,16 @@ class PlanningMixin:
         # against the ladder it describes (see ``model_tier_doctrine_applies``); otherwise it is
         # dead weight on every planner call (Quest's in-process chat runners never touch it).
         model_tier_block = MODEL_TIER_BLOCK if self.model_tier_doctrine_applies() else ""
+        # A follow-up that only adds to the earlier request ("also for all languages") is planned WITH that request, on every step: the re-plan steps
+        # abbreviate the transcript and context to a pointer, and a planner that saw only the added line asked "which task does this attach to?" (measured:
+        # a clarify on the second step of a research turn, three runs in five).
+        message_for_plan = user_message
+        if understood_request and understood_request.strip() != (user_message or "").strip():
+            message_for_plan = (f"{user_message}\n\n(This message continues the earlier exchange. THE REQUEST AS UNDERSTOOD, which is what to do now, "
+                                f"in full, with the earlier request carried forward: {understood_request.strip()[:900]}. It is one piece of work: do it in this turn, "
+                                "never ask which task the message attaches to and never hand it off.)")
         slots = dict(
-            user_message=user_message,
+            user_message=message_for_plan,
             transcript=plan_transcript or "(no prior messages)",
             context_view=plan_context or "(no context)",
             gathered=cap_section(_render_gathered_for_planner(
