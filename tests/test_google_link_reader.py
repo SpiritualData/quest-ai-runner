@@ -296,8 +296,22 @@ def test_sheet_without_gid_reads_every_tab_via_the_workbook_export():
     assert answer["ok"] and "Sheet: First" in answer["text"] and "Sheet: Second" in answer["text"]
 
 
-def test_sheet_without_gid_falls_back_to_first_tab_and_says_so():
+def test_sheet_without_gid_and_without_a_workbook_reader_shows_the_start_of_every_tab():
     drive = FakeDrive()          # the fake refuses the workbook export as too large
+    answer = make_reader(drive).read(f"https://docs.google.com/spreadsheets/d/{SHEET}/edit", as_user=ALICE)
+    assert answer["ok"] and "start of every tab" in answer["text"] and "[Tab: Data sources (gid=42)]" in answer["text"] and "rent,1200" in answer["text"]
+
+
+def test_sheet_without_gid_and_without_the_sheets_api_still_reads_the_first_tab_and_says_so():
+    drive = FakeDrive()
+    drive.visible_sheets_api = False
+    real = drive.transport
+
+    def transport(url, headers, timeout, max_bytes):
+        if "sheets.googleapis.com" in url:
+            return 403, b"{}", False
+        return real(url, headers, timeout, max_bytes)
+    drive.transport = transport
     answer = make_reader(drive).read(f"https://docs.google.com/spreadsheets/d/{SHEET}/edit", as_user=ALICE)
     assert answer["ok"] and "first tab" in answer["text"] and "rent,1200" in answer["text"]
 

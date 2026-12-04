@@ -582,6 +582,15 @@ class GoogleLinkReader:
         if text:
             text, cut2 = clamp_text(note + text)
             return LinkText(title, text, KIND_SHEET, cut2)
+        # No workbook reader (openpyxl is not installed): the start of every tab through the Sheets API, so a tab is never silently the only one read.
+        base = f"https://{SHEETS_HOST}/v4/spreadsheets/{fid}"
+        try:
+            body, _ = get(base + "?" + urllib.parse.urlencode({"fields": "sheets.properties(sheetId,title)"}))
+            tabs = [t.get("properties") or {} for t in (json.loads(body.decode("utf-8", errors="replace")).get("sheets") or [])]
+        except GoogleReadError:
+            tabs = []
+        if tabs:
+            return self.tab_previews(base, get, tabs, note + "[Below, the start of every tab. To read one in full, use the same link ending #gid=<its id>.]\n", title)
         body, cut = get(self.api_url(f"files/{fid}/export", {"mimeType": "text/csv"}))
         text, cut2 = clamp_text(body.decode("utf-8", errors="replace").lstrip("﻿"))
         return LinkText(title, note + "[Only the first tab of this spreadsheet could be read.]\n" + text,
@@ -598,17 +607,20 @@ class GoogleLinkReader:
             # The tab id in the link is gone (the tab was renamed, rebuilt or removed). Which tab the person means is for the reader of the
             # text to decide, not for code to guess from a name: every tab follows, each under its own heading, with the tab titles named first.
             listing = "; ".join(f"{t.get('title')} (gid={t.get('sheetId')})" for t in tabs)
-            parts = []
-            for t in tabs[:MAX_SHEET_TABS]:
-                body_text = self.tab_values(base, get, str(t.get("title") or ""), str(t.get("sheetId")))
-                parts.append(body_text if len(body_text) <= TAB_PREVIEW_CHARS else body_text[:TAB_PREVIEW_CHARS].rstrip() + "\n[... the tab continues]\n")
-            note = (f"[The tab id {ref.gid} in this link no longer exists in the spreadsheet. Its tabs are: {listing}. Below, the start of every tab "
+            return self.tab_previews(base, get, tabs, (f"[The tab id {ref.gid} in this link no longer exists in the spreadsheet. Its tabs are: {listing}. Below, the start of every tab "
                     f"(the first {TAB_PREVIEW_CHARS} characters each). Pick the tab that matches what the person means, read it IN FULL with the same link ending "
-                    "#gid=<that id> (a web_page read, full), and say in the reply which tab you used. Do not ask the person to re-share the link.]\n")
-            text, cut = clamp_text(note + "\n".join(parts))
-            return LinkText(title, text, KIND_SHEET, cut)
+                    "#gid=<that id> (a web_page read, full), and say in the reply which tab you used. Do not ask the person to re-share the link.]\n"), title)
         name = str(tab.get("title") or "")
         text, cut = clamp_text(self.tab_values(base, get, name, str(ref.gid)))
+        return LinkText(title, text, KIND_SHEET, cut)
+
+    def tab_previews(self, base: str, get: Callable[..., Tuple[bytes, bool]], tabs: List[Dict[str, Any]], note: str, title: str = "") -> LinkText:
+        """The start of every tab (``TAB_PREVIEW_CHARS`` each, at most ``MAX_SHEET_TABS`` tabs) under ``note``."""
+        parts = []
+        for t in tabs[:MAX_SHEET_TABS]:
+            body_text = self.tab_values(base, get, str(t.get("title") or ""), str(t.get("sheetId")))
+            parts.append(body_text if len(body_text) <= TAB_PREVIEW_CHARS else body_text[:TAB_PREVIEW_CHARS].rstrip() + "\n[... the tab continues]\n")
+        text, cut = clamp_text(note + "\n".join(parts))
         return LinkText(title, text, KIND_SHEET, cut)
 
     @staticmethod

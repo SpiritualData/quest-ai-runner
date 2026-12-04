@@ -427,7 +427,7 @@ class Resolved:
         # A question the planner means to answer from the live web (``ask`` with a web search or page read as its step) is research for the person, not progress made on
         # the milestone: the code step (about 150 seconds of rubric research and checks) is not run for it. Measured: an estimate request with a sheet link ran it first.
         # ``researched``: a web read already ran this turn (the planner's later steps may be an answer with no read left in the plan).
-        researching = user_intent == "ask" and (researched or any(isinstance(r, Mapping) and (r.get("web") is not None or r.get("web_page"))
+        researching = (researched and getattr(plan, "action", None) == "read") or user_intent == "ask" and (researched or any(isinstance(r, Mapping) and (r.get("web") is not None or r.get("web_page"))
                                                                   for r in (getattr(plan, "reads", None) or [])))
         return (not self.receipt and user_intent in PROGRESS_INTENTS and getattr(plan, "action", None) in CODE_ROUTED_ACTIONS
                 and not researching and not applied_write_ran(gathered, registry))

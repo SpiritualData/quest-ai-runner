@@ -151,6 +151,7 @@ def test_the_third_rung_runs_only_for_an_act_turn_that_took_no_higher_rung():
     assert not resolved.routes_to_code(PlanDecision(action="read", reads=[{"web": "how many cases exist"}]), "ask", [], tools)    # a question the planner researches on the web is not progress made
     assert resolved.routes_to_code(PlanDecision(action="read", reads=[{"web": "x"}]), "act", [], tools)
     assert not resolved.routes_to_code(PlanDecision(action="answer"), "ask", [], tools, researched=True)      # a web read already ran this turn
+    assert not resolved.routes_to_code(PlanDecision(action="read", reads=[{"rel_path": "x"}]), "act", [], tools, researched=True)    # still reading after a web read: not at the code step
     assert resolved.routes_to_code(PlanDecision(action="answer", deep_target="draft_in_chat"), "act", [], tools)      # a deliverable meant for the reply does not exempt the kept step
     assert resolved.routes_to_code(PlanDecision(action="tool"), "act", [], tools)            # the planner's further reads only postpone the work
     assert not resolved.routes_to_code(PlanDecision(action="answer"), "act", [{"locator": "tool:create_or_update_quest_goal"}], tools)   # rung 2 ran: a write is done

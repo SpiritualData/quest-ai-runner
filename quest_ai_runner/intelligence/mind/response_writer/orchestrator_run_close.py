@@ -76,6 +76,30 @@ def support_rewrite_lost_answer(before: str, after: str) -> bool:
 class RunCloseMixin:
     """Closing a turn: deferred deep work, goal verification of the answer, and the final result."""
 
+    def requested_figures_check(self, rs: SimpleNamespace, goal: str, gathered: Any) -> Optional[Dict[str, Any]]:
+        """The requested-figures check (``hubofhubs`` ``figures_verdict``): ONE structured judgment of how the reply meets each requirement (the planner's
+        ``done_evidence`` when it wrote any, else the figures the request asks for), read against what the turn read; the rest is code (the total is summed there).
+        Runs only on a turn that read the live web or whose plan wrote requirements, at most three times a turn. None when it did not run or could not."""
+        try:
+            from hubofhubs.api import figures_prompt, figures_verdict, parse_figures_judgment
+            from quest_ai_runner.intelligence.mind.context_intake.planner_context import answer_evidence
+            requirements = list(getattr(rs.plan, "done_evidence", None) or [])
+            reads = answer_evidence(gathered)
+            if (not (requirements or getattr(rs, "web_read_ran", False)) or not reads or not (rs.text or "").strip()
+                    or getattr(rs, "figures_checks_done", 0) >= 3):
+                return None
+            rs.figures_checks_done = getattr(rs, "figures_checks_done", 0) + 1
+            digest = "\n\n".join(str(o.get("text") or "")[:2500] for o in reads if isinstance(o, dict) and o.get("text"))[-9000:]
+            out = self.cheap_decision(figures_prompt(goal, requirements, rs.text, digest))
+            judgment = parse_figures_judgment(out)
+            result = figures_verdict(judgment)
+            result["arithmetic_only"] = bool(result["issues"]) and all(i.startswith("the total is not the sum") for i in result["issues"])
+            log.info("Requested figures: met=%s issues=%s", result["met"], result["issues"])
+            return result
+        except Exception:  # noqa: BLE001 -- the check must never break the turn
+            log.warning("requested-figures check failed", exc_info=True)
+            return None
+
     def read_again_for_unmet_goal(self, rs: SimpleNamespace, verdict: Dict[str, Any], gathered: Any, emit: Any) -> bool:
         """The closing check said the goal is unmet: go round again by READING, not only rewriting. When web research is wired, the turn answers a person, it has
         rounds left (``cfg.verify_read_rounds``) and time left (twice the research seconds from the first plan), the planner is asked once more with the check's
@@ -86,7 +110,7 @@ class RunCloseMixin:
             cfg = self.cfg
             rounds = getattr(rs, "verify_read_rounds_done", 0)
             started = getattr(rs, "plan_loop_started", None) or rs.started
-            if (self.web is None or not rs.message_is_user_turn or rounds >= cfg.verify_read_rounds
+            if (self.web is None or not rs.message_is_user_turn or rounds >= cfg.verify_read_rounds or verdict.get("arithmetic_only")
                     or time.monotonic() - started > 2 * cfg.research_turn_seconds
                     or (rs.exec_record is not None and rs.exec_record.any_mutation_attempted)):
                 return False
@@ -503,6 +527,11 @@ class RunCloseMixin:
                         verdict = dict(verdict, met=False, names_unplaced=open_names,
                                        reason="no source placed what the request names: " + ", ".join(open_names),
                                        next_action="say plainly that no file or glossary defines " + ", ".join(open_names) + ", and ask what is meant; never guess an expansion")
+                    if verdict is not None and verdict.get("met") and not verdict.get("claims_unexecuted"):
+                        figures = self.requested_figures_check(rs, overall_goal, gathered)
+                        if figures is not None and not figures["met"]:
+                            verdict = dict(verdict, met=False, reason="; ".join(figures["issues"]), next_action=figures["next_action"],
+                                           arithmetic_only=figures["arithmetic_only"])
                     if verdict is not None:
                         # One line per verdict, so a turn that stops without filing an ask can be explained from the log: whether the
                         # verifier said the answer asks the person, what blocker it named, and whether it gave the one question.

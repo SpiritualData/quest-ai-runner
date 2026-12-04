@@ -280,3 +280,18 @@ def test_an_unmet_goal_check_goes_round_again_by_reading():
     me.web = None
     rs.verify_read_rounds_done = 0
     assert not Close.read_again_for_unmet_goal(me, rs, {"met": False}, gathered, None)       # nothing to read with
+
+
+def test_the_requested_figures_check_turns_an_unknown_figure_with_numbers_in_the_reads_into_unmet():
+    import json
+    from types import SimpleNamespace as NS
+    from quest_ai_runner.intelligence.mind.response_writer.orchestrator_run_close import RunCloseMixin as Close
+    judgment = {"items": [{"requirement": "found by automation", "status": "unknown_with_reason", "reads_hold_usable_numbers": True}],
+                "rows": [{"label": "a", "low": 10, "high": 20}, {"label": "b", "low": 5, "high": 7}], "total": {"low": 15, "high": 40}}
+    me = NS(cheap_decision=lambda prompt: json.dumps(judgment))
+    rs = NS(plan=NS(done_evidence=[]), text="I do not have the figure.", web_read_ran=True)
+    gathered = [{"kind": "read", "locator": "web:x", "text": "tab rows 300 minimum, 1000 cap"}]
+    out = Close.requested_figures_check(me, rs, "estimate", gathered)
+    assert out and not out["met"] and out["arithmetic_only"] is False and "15 to 27" in out["next_action"]
+    rs2 = NS(plan=NS(done_evidence=[]), text="x", web_read_ran=False)
+    assert Close.requested_figures_check(me, rs2, "estimate", gathered) is None        # a turn that did no research and wrote no requirements is not checked
