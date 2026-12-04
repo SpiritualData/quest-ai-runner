@@ -93,3 +93,10 @@ def test_the_skip_reason_is_plain_capitalised_sentences_with_no_id_timestamp_col
         reason = AutopilotWindowGate._reason({"task_id": "atask_ef1bdd57d7a1", "at": "2026-12-04T03:55:00+00:00"}, {"id": "ap-1"}, {}, what)
         assert reason[0].isupper() and reason.endswith(".")
         assert "atask_" not in reason and "2026-12" not in reason and ";" not in reason and ": " not in reason and "—" not in reason
+
+
+def test_output_statuses_match_the_backends_real_run_contract():
+    """Pairs with quest-backend tests/test_autopilot_real_run_contract.py: a run ending skipped or cancelled is never output, so the backend never shows it as the last run."""
+    from quest_ai_runner.intelligence.proactivity.autopilot_window_gate import OUTPUT_STATUSES
+    assert OUTPUT_STATUSES == {"done", "needs_you", "incomplete", "failed"}
+    assert not OUTPUT_STATUSES & {"skipped", "cancelled"}
