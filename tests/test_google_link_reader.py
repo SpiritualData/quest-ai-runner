@@ -266,7 +266,7 @@ def test_a_sheet_tab_id_that_no_longer_exists_reads_the_whole_workbook_and_names
     drive.docs_redirect = True
     answer = make_reader(drive).read(f"https://docs.google.com/spreadsheets/d/{SHEET}/edit#gid=999", as_user=ALICE)
     assert answer["ok"] and "no longer exists" in answer["text"] and "[Tab: Data sources (gid=42)]" in answer["text"] and "rent,1200" in answer["text"]
-    assert "do not ask the person" in answer["text"]
+    assert "Do not ask the person" in answer["text"] and "#gid=<that id>" in answer["text"]
     assert all(method == "GET" and is_allowed_read_url(url) for method, url, *_ in drive.calls)
 
 

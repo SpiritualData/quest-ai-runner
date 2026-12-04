@@ -259,3 +259,24 @@ def test_a_version_that_names_a_persons_existing_goal_is_reported_under_that_goa
     tail = alternatives_flow.run(alt_registry(calls, rows), "q1", "write a couple of posts for the push", "reply", lambda prompt: alt_answer(*named) if "Other goals on the quest" in prompt else same_post_of(prompt, {"Post one in full": "p1"}))
     assert "- Push post A (already on the quest, left exactly as it is)" in tail and "Budget decision" not in tail
     assert all(c.get("title") != "Push post A" for c in calls)
+
+
+def test_an_unmet_goal_check_goes_round_again_by_reading():
+    """The closing check found a source unread: the planner is asked again with the finding, its reads run, and what they return joins what the rewrite reads."""
+    import time
+    from types import SimpleNamespace as NS
+    from quest_ai_runner.intelligence.mind.response_writer.orchestrator_run_close import RunCloseMixin as Close
+    seen = {}
+    me = NS(cfg=OrchestratorConfig(), web=object(),
+            _plan=lambda *a, **k: (seen.update(gathered=list(a[3])) or PlanDecision(action="read", reads=[{"web_page": "https://example.org/sheet"}])),
+            _do_reads=lambda reads, ids, cards: [{"kind": "read", "locator": "web:x", "text": "tab rows"}])
+    rs = NS(message_is_user_turn=True, exec_record=None, started=time.monotonic(), user_message="m", transcript="", context_view="", goal_condition="m")
+    gathered = []
+    assert Close.read_again_for_unmet_goal(me, rs, {"met": False, "reason": "the sheet was not read", "next_action": "read the sheet"}, gathered, None)
+    assert any("the sheet was not read" in str(g.get("text")) for g in seen["gathered"]) and gathered[-1]["text"] == "tab rows"
+    for _ in range(3):                                           # bounded by verify_read_rounds
+        Close.read_again_for_unmet_goal(me, rs, {"met": False}, gathered, None)
+    assert rs.verify_read_rounds_done == me.cfg.verify_read_rounds
+    me.web = None
+    rs.verify_read_rounds_done = 0
+    assert not Close.read_again_for_unmet_goal(me, rs, {"met": False}, gathered, None)       # nothing to read with

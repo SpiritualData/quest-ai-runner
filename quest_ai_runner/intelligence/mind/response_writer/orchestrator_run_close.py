@@ -76,6 +76,43 @@ def support_rewrite_lost_answer(before: str, after: str) -> bool:
 class RunCloseMixin:
     """Closing a turn: deferred deep work, goal verification of the answer, and the final result."""
 
+    def read_again_for_unmet_goal(self, rs: SimpleNamespace, verdict: Dict[str, Any], gathered: Any, emit: Any) -> bool:
+        """The closing check said the goal is unmet: go round again by READING, not only rewriting. When web research is wired, the turn answers a person, it has
+        rounds left (``cfg.verify_read_rounds``) and time left (twice the research seconds from the first plan), the planner is asked once more with the check's
+        finding (what is missing and what to do) in front of it, and the reads it chooses run; their observations join ``gathered``, which the rewrite then reads.
+        True when something new was read. The caller still rewrites on False. Never raises."""
+        try:
+            import time
+            cfg = self.cfg
+            rounds = getattr(rs, "verify_read_rounds_done", 0)
+            started = getattr(rs, "plan_loop_started", None) or rs.started
+            if (self.web is None or not rs.message_is_user_turn or rounds >= cfg.verify_read_rounds
+                    or time.monotonic() - started > 2 * cfg.research_turn_seconds
+                    or (rs.exec_record is not None and rs.exec_record.any_mutation_attempted)):
+                return False
+            rs.verify_read_rounds_done = rounds + 1
+            from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import planner_note_observation
+            gathered.append(planner_note_observation(
+                "THE ANSWER FAILED ITS CHECK AGAINST THE GOAL. What is missing: " + str(verdict.get("reason") or "the goal is not met") + ". What to do: "
+                + str(verdict.get("next_action") or "read or search what is missing") + ". If a source the person named was not read, read it now (a link is a web_page "
+                "read); if figures they asked for are missing, search for what builds each of them. Choose reads, not an answer, unless nothing more can be read.",
+                "verify_unmet"))
+            plan = self._plan(rs.user_message, rs.transcript, rs.context_view, gathered, step=1,
+                              understood_request=rs.goal_condition if rs.goal_condition != rs.user_message else "")
+            reads = [r for r in (getattr(plan, "reads", None) or []) if isinstance(r, dict)]
+            if getattr(plan, "action", None) != "read" or not reads:
+                return False
+            if emit is not None:
+                emit.status("The check found something missing; reading more…")
+            if any(r.get("web") is not None or r.get("web_page") for r in reads):
+                rs.web_read_ran = True
+            new_obs = self._do_reads(reads, getattr(rs, "guidance_selected_ids", None), getattr(rs, "card_context", None))
+            gathered.extend(new_obs)
+            return bool(new_obs)
+        except Exception:  # noqa: BLE001 -- the net must never break the turn
+            log.warning("read-again after an unmet goal failed", exc_info=True)
+            return False
+
     def search_untried(self, rs: SimpleNamespace, exec_record: Any, ctx_meta: Dict[str, Any]) -> bool:
         """Whether the read-only deep search is still untried this turn and safe to run: wired, not tried or settled, no change attempted."""
         return bool(not getattr(rs, "own_escalation_settled", False) and not rs.brainstorm_active and not ctx_meta.get("deep_attempted")
@@ -766,6 +803,17 @@ class RunCloseMixin:
                         elif support_rewrite_lost_answer(_before_support, rs.text):
                             rs.text = _before_support.rstrip() + "\n\n(General knowledge, not checked against your data.)"
                         _attempt += 1
+                        continue
+                    # GO ROUND AGAIN BY READING when the check found something unread or missing and the turn can still read (see ``read_again_for_unmet_goal``).
+                    if self.read_again_for_unmet_goal(rs, verdict, gathered, emit):
+                        # The new reads are in ``gathered``: write again from them and check again. This round does not use up an attempt; the reads are bounded
+                        # by ``verify_read_rounds`` instead, so the loop still ends.
+                        if emit is not None:
+                            emit.status("Answering again with what was just read…")
+                        rs.text = self.keep_landed_work_reported(rs, _gen_answer(
+                            f"Why your previous answer fell short: {verdict.get('reason') or 'it did not meet the goal'}. Do this now: "
+                            f"{verdict.get('next_action') or 'address the gap and answer fully.'} New reads were just added to what you have: use them, and state as an "
+                            f"assumption, not a finding, any figure they do not give.\n\n--- YOUR PREVIOUS ANSWER ---\n{rs.text}"))
                         continue
                     # Goal not met: surface the current answer as a milestone so the user sees
                     # progress while we continue iterating toward the goal.

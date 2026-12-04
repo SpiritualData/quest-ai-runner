@@ -675,7 +675,7 @@ class RunLoopMixin:
             # step is written and its receipt returned, unless a higher rung of the increment order is taken (a deliverable written in the reply, a metric value
             # recorded). No deep run and no permission asking: the plan becomes the answer, which tells the person what was recorded.
             if (rs.cue_resolved is not None and not rs.cue_step_attempted and rs._forced_plan is None
-                    and rs.cue_resolved.routes_to_code(rs.plan, rs.turn_user_intent, gathered, self.tools)):
+                    and rs.cue_resolved.routes_to_code(rs.plan, rs.turn_user_intent, gathered, self.tools, researched=getattr(rs, "web_read_ran", False))):
                 rs.cue_step_attempted = True
                 # Order: the first message (where it stands, what happens now) is composed from the records, then the write, then the receipt; the plan is settled to agree
                 # with it. No message is composed from a deep run's outcome.

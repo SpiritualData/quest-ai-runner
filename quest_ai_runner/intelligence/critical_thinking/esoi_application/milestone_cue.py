@@ -418,14 +418,19 @@ class Resolved:
     progress: Any = None                                 # what the progress step made and measured (``milestone_progress.Progress``), None until it ran
     lead: str = ""                                       # the code-composed sentence saying what the write did (created, updated in place, already set), whole
 
-    def routes_to_code(self, plan: Any, user_intent: Optional[str], gathered: Sequence[Mapping[str, Any]], registry: Any) -> bool:
+    def routes_to_code(self, plan: Any, user_intent: Optional[str], gathered: Sequence[Mapping[str, Any]], registry: Any, researched: bool = False) -> bool:
         """True when the person asked for progress (the milestone judgment and the planner's ``user_intent``), no tool has already changed something this turn (a refused or
         blocked write has not), and the plan is one the flow step takes over. A deliverable the planner means to write in the reply does not exempt it: the progress step makes and
         keeps the deliverable itself. Structured fields only."""
         # The milestone judgment already answered "is this asking for work that moves the milestone" (a question about how it stands is NONE there and resolves no
         # milestone), so a request worded as a question ("can we get it moving?") that the planner reads as ``ask`` is still progress; only a hold-off or a statement is not.
+        # A question the planner means to answer from the live web (``ask`` with a web search or page read as its step) is research for the person, not progress made on
+        # the milestone: the code step (about 150 seconds of rubric research and checks) is not run for it. Measured: an estimate request with a sheet link ran it first.
+        # ``researched``: a web read already ran this turn (the planner's later steps may be an answer with no read left in the plan).
+        researching = user_intent == "ask" and (researched or any(isinstance(r, Mapping) and (r.get("web") is not None or r.get("web_page"))
+                                                                  for r in (getattr(plan, "reads", None) or [])))
         return (not self.receipt and user_intent in PROGRESS_INTENTS and getattr(plan, "action", None) in CODE_ROUTED_ACTIONS
-                and not applied_write_ran(gathered, registry))
+                and not researching and not applied_write_ran(gathered, registry))
 
     def doing(self) -> str:
         """What happens now, for the first message: stated from the records, before the work: the increment is made and measured, never a step recorded for someone."""

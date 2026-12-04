@@ -258,6 +258,8 @@ class OrchestratorConfig:
     research_turn_steps: int = DEFAULT_RESEARCH_TURN_STEPS
     # The reading time of such a turn (``max_elapsed_seconds`` otherwise); the clock of both starts at the first plan, not at the turn's start.
     research_turn_seconds: float = DEFAULT_MAX_RESEARCH_SECONDS
+    # Rounds of reading the closing goal check may start when it finds the answer unmet (a source unread, figures missing), before the answer is rewritten.
+    verify_read_rounds: int = 2
     max_remediations: int = 1
     # SUPPORT CHECK, folded into the SAME verdict as ``verify_claims`` (no extra call): the verdict
     # also flags factual claims or advice the reply states as certain that nothing this turn
