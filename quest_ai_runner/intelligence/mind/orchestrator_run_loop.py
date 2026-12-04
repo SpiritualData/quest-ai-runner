@@ -602,6 +602,7 @@ class RunLoopMixin:
                                                         and cfg.execution_mode != "brainstorm"),
                                       card_thread_block=rs.card_thread_block,
                                       understood_request=rs.goal_condition if rs.goal_condition != rs.user_message else "",
+                                      conversation_text=getattr(rs, "conversation_text", "") or "",
                                       tool_pins=(rs._ctx_meta or {}).get("tool_pins") or (),
                                       turn_facts={"user_intent": rs.turn_user_intent,
                                                   "runs_in_flight": (rs._ctx_meta or {}).get("runs_in_flight")})

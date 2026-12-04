@@ -78,6 +78,7 @@ def build_web_research_from_env(
       QAR_WEB_SEARCH_TTL_SECONDS     search-result cache TTL (default 86400 = 1 day).
       QAR_WEB_PAGE_TTL_SECONDS       fetched-page cache TTL (default 604800 = 7 days).
       QAR_WEB_CACHE_DIR              on-disk cache directory (unset = memory-only cache).
+      QAR_WEB_BLOCKED_HOSTS          comma separated hosts (and their subdomains) whose results are dropped and whose pages are never read.
       QAR_WEB_SEARCH_DAILY_LIMIT     max REAL, PAID calls per UTC day: backend searches plus url_fetch_fallback fetches
                                      actually issued (unset/0 = no limit). Cache hits and direct HTML fetches do not count.
                                      Persisted under QAR_WEB_CACHE_DIR when set, so a restart does not reset the count.
@@ -99,4 +100,5 @@ def build_web_research_from_env(
         page_ttl_seconds=int_from_env(env, "QAR_WEB_PAGE_TTL_SECONDS", hub_research.DEFAULT_PAGE_TTL),
         url_fetch_fallback=build_gemini_url_fallback(env),
         daily_limit=int_from_env(env, "QAR_WEB_SEARCH_DAILY_LIMIT", 0) or None,
+        blocked_hosts=[h for h in (env.get("QAR_WEB_BLOCKED_HOSTS") or "").split(",") if h.strip()],
     )

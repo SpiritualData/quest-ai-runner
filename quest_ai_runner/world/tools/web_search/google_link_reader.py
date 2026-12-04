@@ -72,7 +72,8 @@ MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024       # binary file download cap before ex
 MAX_EXPORT_BYTES = 12 * 1024 * 1024         # Google's own export ceiling is 10 MB
 MAX_TEXT_CHARS = 1_500_000                  # text kept per file; the answer says when it was cut
 MAX_FOLDER_ENTRIES = 200
-TAB_PREVIEW_CHARS = 700                     # characters of each tab shown when a link's tab id is gone
+TAB_PREVIEW_CHARS = 700                     # least characters of each tab shown when a link's tab id is gone
+TAB_PREVIEW_TOTAL = 40000                   # characters shared by all the tabs shown (a workbook of few tabs shows each in more depth)
 MAX_SHEET_TABS = 25                         # tabs read when a link's tab id is gone and every tab is read instead
 DEFAULT_FOCUS_TOKENS = 3000
 DEFAULT_FULL_TOKENS = 12000
@@ -608,7 +609,7 @@ class GoogleLinkReader:
             # text to decide, not for code to guess from a name: every tab follows, each under its own heading, with the tab titles named first.
             listing = "; ".join(f"{t.get('title')} (gid={t.get('sheetId')})" for t in tabs)
             return self.tab_previews(base, get, tabs, (f"[The tab id {ref.gid} in this link no longer exists in the spreadsheet. Its tabs are: {listing}. Below, the start of every tab "
-                    f"(the first {TAB_PREVIEW_CHARS} characters each). Pick the tab that matches what the person means, read it IN FULL with the same link ending "
+                    "(the start of each, a few thousand characters). Pick the tab that matches what the person means, read it IN FULL with the same link ending "
                     "#gid=<that id> (a web_page read, full), and say in the reply which tab you used. Do not ask the person to re-share the link.]\n"), title)
         name = str(tab.get("title") or "")
         text, cut = clamp_text(self.tab_values(base, get, name, str(ref.gid)))
@@ -617,9 +618,11 @@ class GoogleLinkReader:
     def tab_previews(self, base: str, get: Callable[..., Tuple[bytes, bool]], tabs: List[Dict[str, Any]], note: str, title: str = "") -> LinkText:
         """The start of every tab (``TAB_PREVIEW_CHARS`` each, at most ``MAX_SHEET_TABS`` tabs) under ``note``."""
         parts = []
-        for t in tabs[:MAX_SHEET_TABS]:
+        shown_tabs = tabs[:MAX_SHEET_TABS]
+        each = max(TAB_PREVIEW_CHARS, TAB_PREVIEW_TOTAL // max(1, len(shown_tabs)))
+        for t in shown_tabs:
             body_text = self.tab_values(base, get, str(t.get("title") or ""), str(t.get("sheetId")))
-            parts.append(body_text if len(body_text) <= TAB_PREVIEW_CHARS else body_text[:TAB_PREVIEW_CHARS].rstrip() + "\n[... the tab continues]\n")
+            parts.append(body_text if len(body_text) <= each else body_text[:each].rstrip() + "\n[... the tab continues]\n")
         text, cut = clamp_text(note + "\n".join(parts))
         return LinkText(title, text, KIND_SHEET, cut)
 

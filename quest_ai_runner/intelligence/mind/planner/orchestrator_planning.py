@@ -51,6 +51,7 @@ class PlanningMixin:
               user_vetoed_task: bool = False,
               card_thread_block: str = "",
               understood_request: str = "",
+              conversation_text: str = "",
               tool_pins: Sequence[str] = (),
               turn_facts: Optional[Dict[str, Any]] = None) -> PlanDecision:
         # Step 1 (step == 0) always sees the FULL transcript + context_view. On later re-plan
@@ -127,7 +128,7 @@ class PlanningMixin:
         # (a block placed before the action list is noticed but not chosen). Empty with no web
         # adapter wired, so the prompt is byte-for-byte unchanged for a deployment without one.
         web_block = "\n\n".join(
-            b for b in (planner_web_block(self.web), planner_links_block(user_message, self.web, understood_request=understood_request)) if b)
+            b for b in (planner_web_block(self.web), planner_links_block(user_message, self.web, understood_request=understood_request, conversation_text=conversation_text)) if b)
         deferred_semantics = (DEFERRED_DEEP_QUEUED_SEMANTICS if self.cfg.deferred_deep_queued
                               else DEFERRED_DEEP_INLINE_SEMANTICS)
         # Per-idea threading: the TOPIC block (doctrine + this turn's candidate prior) is rendered

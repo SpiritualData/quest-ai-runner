@@ -33,7 +33,7 @@ from quest_ai_runner.intelligence.mind.response_writer.reply_standards import (
     stated_length_of,
     CLARIFY_DIRECTIVE, SHAPE_DEFAULT, constraint_violated, is_clarify, found_constraint_head, found_constraint_hint, keep_addresses_hint, lost_pointers, measure, pointed_items, repair, repair_limit, standard_for, steering, GENERAL_ANSWER_DIRECTIVE, SHAPE_ADVICE, SHAPE_PLAN, SHAPE_SETTLED, SHAPE_SPOKEN, SPOKEN_DIRECTIVE,
     turn_holds_records)
-from quest_ai_runner.intelligence.mind.context_intake.planner_context import gathered_content
+from quest_ai_runner.intelligence.mind.context_intake.planner_context import answer_evidence, gathered_content
 from quest_ai_runner.intelligence.critical_thinking.response_quality.link_provenance_pass import http_addresses
 from quest_ai_runner.intelligence.critical_thinking.unmet_goal import pursue_before_giving_up, turn_awaits_person
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import is_information_turn
@@ -333,6 +333,11 @@ class RunAnswerMixin:
                     last_plan.goal = last_plan.goal or last_plan.deferred_deep.get("goal")
                     last_plan.deep_brief = (last_plan.deep_brief
                                             or last_plan.deferred_deep.get("brief"))
+            # A turn that researched the live web and holds what it read answers with it, inline: a research request is not handed off to a background run
+            # because its read budget ran out (measured: the estimate case ended "queued" at the time cap with the searches already in hand).
+            if must_execute and getattr(rs, "web_read_ran", False) and answer_evidence(gathered):
+                log.info("Read budget spent after web research: the wrap-up answers from what was read; no hand-off.")
+                must_execute = False
             # The same acceptance test as every other path to a deep run (``tool_guards.escalation_route``): text the reply carries, or Quest-record
             # work a tool performs, is not a deep run. The wrap-up then answers from what was read.
             if must_execute and tool_guards.escalation_route(last_plan, nets_intent, self.tools, bool(getattr(rs, "deep_to_tool_runs", 0)),

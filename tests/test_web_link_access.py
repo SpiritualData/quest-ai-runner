@@ -508,3 +508,10 @@ def test_a_link_only_the_understood_request_carries_is_listed_for_the_planner():
     assert planner_links_block(follow_up, object()) == ""
     block = planner_links_block(follow_up, object(), understood_request=understood)
     assert "https://docs.google.com/spreadsheets/d/abc123456789/edit" in block and "LINKS RULE" in block
+
+
+def test_a_link_only_the_earlier_exchange_holds_is_listed_for_the_planner():
+    from quest_ai_runner.intelligence.mind.context_intake.planner_context import planner_links_block
+    earlier = "USER: look at https://docs.google.com/spreadsheets/d/abc123456789/edit#gid=5 please\nASSISTANT: ok"
+    block = planner_links_block("also all languages", object(), understood_request="Estimate the cases for all languages.", conversation_text=earlier)
+    assert "docs.google.com/spreadsheets/d/abc123456789" in block

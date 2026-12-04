@@ -97,7 +97,7 @@ PLANNER_WEB_HEAD = (
     "When the person's own data lists the parts (the rows of the sheet they named), those rows ARE the parts: one line per row, in their order, with that row's own size searched; a pool you borrow from outside the list is an extra, labelled as one. A minimum, cap or rule their data already sets is theirs: keep it and say so, and propose a different number only with the data that justifies it. Work every product (rate times pool) out again before writing it. "
     "Write your rationale so the reply that follows does this: say what the person's named source lists, then give EACH figure they asked for on its own line "
     "(for example found by automation, found by manual effort, and the two combined), each with its basis, and mark every number that is your own assumption as an "
-    "assumption and not a finding. "
+    "assumption and not a finding, as a number or a numeric low and high (never a vague size); close with a short plan (what to count, how many, in which groups) that would turn each assumption into a measured count. "
     "When the person asks you to ground an answer in web search, do not answer until at least one {{\"web\": ...}} search has run this turn: reading their own "
     "page or sheet is not a search of the web, and a reply must never say the web search found nothing when none ran.\n"
     "Never web-search the user's own data, this deployment's files, or chit-chat. Cite web facts "
@@ -152,16 +152,17 @@ LINK_NOT_READ_ANSWER_RULE = (
     "cannot open that kind of link in general: only this one failed, for that reason."
 )
 
-def planner_links_block(user_message: str, web: Any, *, understood_request: str = "") -> str:
+def planner_links_block(user_message: str, web: Any, *, understood_request: str = "", conversation_text: str = "") -> str:
     """The LINKS IN THIS MESSAGE block for the links the user's message contains, or ``""`` when it
     contains none (so a message without a link leaves the prompt byte-for-byte unchanged).
 
     ``understood_request`` is the request as the understanding step restated it from the conversation: a follow-up ("also for all languages")
     carries no link of its own, but the request it amends does, and that link is read like one pasted in this message."""
     links = links_in_message(user_message)
-    if understood_request and understood_request != user_message:
-        seen = {url for url, _ in links}
-        links = links + [pair for pair in links_in_message(understood_request) if pair[0] not in seen]
+    for more in (understood_request if understood_request != user_message else "", conversation_text):
+        if more:
+            seen = {url for url, _ in links}
+            links = links + [pair for pair in links_in_message(more) if pair[0] not in seen]
     if not links:
         return ""
     lines = [f"{i}. {url} ({label})" for i, (url, label) in enumerate(links[:MAX_LISTED_LINKS], 1)]

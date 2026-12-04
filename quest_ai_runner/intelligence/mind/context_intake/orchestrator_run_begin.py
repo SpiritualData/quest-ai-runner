@@ -745,6 +745,7 @@ class RunBeginMixin:
             # A status or plan question that points at its subject ("how is THIS quest going?") takes this branch too. It is answered from the same snapshot as
             # a self-contained one: before 2026-11-11 only the other branch checked, so the dashboard's own "How is this quest going?" went to the planner
             # and was answered "I could not see its goals" on a quest with none.
+            rs.conversation_text = conv_ctx_text        # the exchange the request was resolved against: the links it holds are links of this turn
             if restates_meaningfully(rs.goal_condition, rs.user_message) or conv_ctx_text:        # said before the snapshot read below, as in the other branch
                 emit.emit(ProgressEvent(type=EVENT_UNDERSTANDING, text=f"Understood as: {rs.goal_condition}",
                                         data={"goal_condition": rs.goal_condition, "internal": True}))
