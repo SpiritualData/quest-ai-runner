@@ -75,6 +75,21 @@ def is_manual(task: Mapping[str, Any]) -> bool:
     return str(task.get("occurrence_key") or "").startswith(MANUAL_KEY_PREFIXES)
 
 
+def human_moment(raw: Any, zone: Optional[str], now: Optional[datetime] = None) -> str:
+    """A stored ISO time as a person says it in the quest's zone: "today at 8:55 PM", "yesterday at 8:55 PM", "on Dec 3 at 8:55 PM". Empty when unreadable."""
+    parsed = _parse(raw)
+    if parsed is None:
+        return ""
+    local = now_in_zone(zone, parsed)
+    today = now_in_zone(zone, now or datetime.now(timezone.utc)).date()
+    clock = f"{local.hour % 12 or 12}:{local.minute:02d} {'AM' if local.hour < 12 else 'PM'}"
+    if local.date() == today:
+        return f"today at {clock}"
+    if local.date() == today - timedelta(days=1):
+        return f"yesterday at {clock}"
+    return f"on {local.strftime('%b')} {local.day} at {clock}"
+
+
 def _parse(raw: Any) -> Optional[datetime]:
     try:
         parsed = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
@@ -119,8 +134,16 @@ class AutopilotWindowGate:
 
     @staticmethod
     def _reason(record: Mapping[str, Any], unit: Mapping[str, Any], autopilot_cfg: Optional[Mapping[str, Any]], what: str) -> str:
-        return (f"this autopilot {what} in its {cadence_of(unit, autopilot_cfg)} window (task {record.get('task_id')}, {str(record.get('at') or '')[:16]}): "
-                "it runs at most once per window, so what made it due waits for the next window; Run now starts an extra run")
+        """The skip reason a person reads: capitalised full sentences, a human time in the quest's zone, no task id, no colon, no semicolon."""
+        cadence = cadence_of(unit, autopilot_cfg)
+        period = {"daily": "day", "weekly": "week", "monthly": "month", "quarterly": "quarter", "yearly": "year"}[cadence]
+        zone = unit.get("run_timezone") or unit.get("time_zone") or (autopilot_cfg or {}).get("run_timezone")
+        when = human_moment(record.get("at"), str(zone or "") or None)
+        if what == "is still working":
+            lead = "This autopilot is still working on its latest run" + (f", which started {when}." if when else ".")
+        else:
+            lead = "This autopilot already ran" + (f" {when}." if when else f" this {period}.")
+        return f"{lead} It runs at most once per {period}, so what made it due waits for the next {period}. Use Run now to start an extra run."
 
     # --- what the run ended with -------------------------------------------------------------------------------------
 

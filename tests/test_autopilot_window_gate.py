@@ -32,7 +32,7 @@ def test_an_event_after_the_windows_run_makes_no_second_run(tmp_path):
     assert first.status == "act"
     assert runner.settle_run_window("t1", "needs_you", "blocked on a person", "dec_1")       # needs_you with output is the window's run
     second = run(runner, "t2", key="reply:n1")                                             # an answered ask arrives, the backend queues a run
-    assert second.status == "skipped" and "at most once per window" in second.reason
+    assert second.status == "skipped" and "at most once per day" in second.reason
     assert run(runner, "t3").status == "skipped"                                           # a scheduled retry too
 
 
@@ -80,3 +80,16 @@ def test_weekly_and_monthly_windows_and_the_schedule_helpers():
     assert new_ask_since(asks, "2026-07-12T08:00:00Z", NOW + timedelta(hours=2)) is True
     assert new_ask_since(asks, "2026-07-12T08:00:00Z", NOW + timedelta(hours=2), window_ran=True) is False
     assert new_activity_since(asks, [], "2026-07-12T08:00:00Z", NOW + timedelta(hours=2), window_ran=True) is False
+
+
+def test_the_skip_reason_is_plain_capitalised_sentences_with_no_id_timestamp_colon_or_semicolon():
+    from datetime import datetime, timezone
+    from quest_ai_runner.intelligence.proactivity.autopilot_window_gate import AutopilotWindowGate, human_moment
+    now = datetime(2026, 12, 4, 4, 5, tzinfo=timezone.utc)
+    assert human_moment("2026-12-04T03:55:00+00:00", "America/Los_Angeles", now) == "today at 7:55 PM"
+    assert human_moment("2026-12-04T03:55:00+00:00", "UTC", now) == "today at 3:55 AM"
+    assert human_moment("not a time", "UTC", now) == ""
+    for what in ("already ran", "is still working"):
+        reason = AutopilotWindowGate._reason({"task_id": "atask_ef1bdd57d7a1", "at": "2026-12-04T03:55:00+00:00"}, {"id": "ap-1"}, {}, what)
+        assert reason[0].isupper() and reason.endswith(".")
+        assert "atask_" not in reason and "2026-12" not in reason and ";" not in reason and ": " not in reason and "—" not in reason

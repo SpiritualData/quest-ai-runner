@@ -885,7 +885,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
                 self._safe(lambda: self._client.report_done(task_id, f"Dry run: this run would work on the brief below.\n\n{plan.text}"))
                 plan.status = "dry"
             elif plan.status == "skipped":
-                self._report_progress(task_id, "done", text=f"Skipped: {plan.reason}")
+                self._report_progress(task_id, "done", text=f"Skipped. {plan.reason}")
                 self._close_skipped(task_id, plan.reason)
             elif plan.status == "suggested":
                 self._safe(lambda: self._client.update_task(task_id, {"status": "suggested", "text": plan.text}))
@@ -902,11 +902,11 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
         try:
             self._client.update_task(task_id, {"status": "skipped", "skip_reason": reason[:300]})
         except Exception:  # noqa: BLE001 -- the reason must still reach the person
-            self._safe(lambda: self._client.report_done(task_id, f"Skipped: {reason}"))
+            self._safe(lambda: self._client.report_done(task_id, f"Skipped. {reason}"))
 
     def _execute_retired_pass(self, task: Dict[str, Any], task_id: str) -> ExecutionOutcome:
         """A pass task from before named autopilots: the backend schedules runs now, so it is closed with that said and nothing else happens."""
-        text = "Skipped: this pass is retired. Autopilots run on their own schedules now."
+        text = "Skipped. This pass is retired, and autopilots run on their own schedules now."
         self._report_progress(task_id, "done", text=text)
         self._safe(lambda: self._client.report_done(task_id, text))
         return ExecutionOutcome(task_id, "done", text)

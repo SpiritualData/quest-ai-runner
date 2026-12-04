@@ -102,7 +102,7 @@ def test_an_autopilot_that_does_not_run_is_skipped_with_its_reason():
 def test_no_relevant_goals_and_no_prompt_is_a_skip_with_the_scope_reason():
     client = Client([ap("ap-a", "Empty")], goals_payload(goal("g1", "Unrelated goal")))
     plan = plan_for(client, "ap-a", scripted_judge({"g1": None}, []))
-    assert (plan.status, plan.reason) == ("skipped", "no goals relevant to this scope")
+    assert (plan.status, plan.reason) == ("skipped", "None of the quest's goals matched this autopilot's purpose, so it did nothing.")
     with_prompt = Client([ap("ap-a", "Prompted", instructions="Check the inbox.")], goals_payload(goal("g1", "Unrelated goal")))
     assert plan_for(with_prompt, "ap-a", scripted_judge({"g1": None}, [])).status == "act"
 
@@ -149,7 +149,7 @@ def test_a_source_run_refuses_when_nothing_is_due_and_states_its_bounds_when_som
     client = Client([ap("ap-l", "Learning", source="demo")])
     global DUE
     DUE = []
-    assert plan_for(client, "ap-l").reason == "nothing is due for demo"
+    assert plan_for(client, "ap-l").reason == "Nothing was due for this autopilot, so it did nothing."
     DUE = [{"id": "x", "what": "refresh the thing"}]
     plan = plan_for(client, "ap-l")
     assert plan.status == "act" and "keep the demo current" in plan.text and "refresh the thing" in plan.text and "Out of bounds" in plan.text
@@ -182,7 +182,7 @@ def test_the_team_budget_counts_extras_only():
 def test_backpressure_is_per_autopilot_and_ignores_the_run_itself():
     open_run = run_task("t9", "ap-a", "q1:ap-a:d", status="needs_you")
     client = Client([ap("ap-a", "A", instructions="x"), ap("ap-b", "B", instructions="x")], tasks=[open_run])
-    assert "backpressure" in plan_for(client, "ap-a", backpressure=True).reason
+    assert "earlier run" in plan_for(client, "ap-a", backpressure=True).reason
     assert plan_for(client, "ap-b", backpressure=True).status == "act"
     assert plan_for(client, "ap-a", backpressure=False).status == "act"
     assert plan_for(client, "ap-a", backpressure=True, task={"id": "t9"}).status == "act"      # the open row IS this run
@@ -221,7 +221,7 @@ def test_the_days_routing_is_recorded_with_a_reason_and_read_back_instead_of_jud
 def test_a_scheduled_run_that_waited_past_its_grace_is_missed_but_run_now_and_extras_never_expire():
     client = Client([ap("ap-a", "A", instructions="x", grace_minutes=60)])
     late = {"created_at": "2026-07-12T07:00:00Z"}                            # queued two hours before NOW, grace is one
-    assert plan_for(client, "ap-a", task={**late, "occurrence_key": "q1:ap-a:2026-07-12T07:00"}).reason == "missed: the lane was down"
+    assert plan_for(client, "ap-a", task={**late, "occurrence_key": "q1:ap-a:2026-07-12T07:00"}).reason == "This run was queued while the AI was offline and started too late, so it was not worked."
     assert plan_for(client, "ap-a", task={**late, "occurrence_key": "run:r1"}).status == "act"
     assert plan_for(client, "ap-a", task={**late, "occurrence_key": "reply:n1"}).status == "act"
     assert plan_for(client, "ap-a", task={"created_at": "2026-07-12T08:30:00Z", "occurrence_key": "q1:ap-a:2026-07-12T08:30"}).status == "act"

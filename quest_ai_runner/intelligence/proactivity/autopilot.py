@@ -241,11 +241,11 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
         self.asks_cache = {}  # quest_id -> ask rows, read once per run (see ``quest_asks``)
         plan = RunPlan(quest_id=quest_id, autopilot_id=autopilot_id, dry_run=dry_run)
         if not quest_id or not autopilot_id:
-            return plan.skip("the run names no quest or no autopilot")
+            return plan.skip("This run names no quest or no autopilot, so there was nothing to do.")
         state = self._quest_state(quest_id)
         autopilot_cfg = dict((state.get("autopilot") or {}) if state else {})
         if state and state.get("archived"):
-            return plan.skip("the quest is archived")
+            return plan.skip("This quest is archived, so its autopilots do not run.")
         # The list of autopilots has its own read (each autopilot stores every setting it uses, with a read-only ``status``), and with it the
         # quest-level fields they share: the "About this quest" brief, the zone, the environment and whether the quest is paused.
         reader = getattr(self._client, "list_autopilots", None)
@@ -254,7 +254,7 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
             autopilot_cfg = {**autopilot_cfg, **dict(listed.get("shared") or {}), "autopilots": listed["autopilots"]}
         unit = unit_named(autopilot_cfg, autopilot_id)
         if unit is None or unit["id"] not in {u["id"] for u in units_of(autopilot_cfg)}:
-            return plan.skip(f"autopilot {autopilot_id} does not run (paused, past the plan's cap, removed, or its quest is paused)")
+            return plan.skip("This autopilot does not run right now. It is paused, removed, past what the plan allows, or its quest is paused.")
         plan.title = label_of(unit)
         quest = {"quest_id": quest_id, "outcome": state.get("outcome") or "", "autopilot": autopilot_cfg}
         reason = self._gate_run(task, unit, quest_id)
@@ -269,10 +269,10 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
         if source_name:
             source = SOURCES.get(source_name)
             if source is None:
-                return plan.skip(f"this runner has no work source named {source_name!r}")
+                return plan.skip("This autopilot relies on a kind of work that this runner does not offer, so it did nothing.")
             items = list(source.due_items(self._now()))
             if not items:
-                return plan.skip(f"nothing is due for {source.name}")
+                return plan.skip("Nothing was due for this autopilot, so it did nothing.")
             source_text = source_section(source, items)
         ctx = None if source_name else self._read_quest_context(quest, quest_id, unit, dry_run)
         assigned = self._assigned_goals(quest, quest_id, unit, ctx) if ctx else []
@@ -280,7 +280,7 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
         # Work sources this autopilot ALSO checks (its also_checks): each a no-model read; only what is due joins the brief.
         also_text = None if source_name else also_checks_text(unit, self._now())
         if not own and not assigned and not source_text and not also_text:
-            return plan.skip("no goals relevant to this scope")
+            return plan.skip("None of the quest's goals matched this autopilot's purpose, so it did nothing.")
         text = self._compose_run(quest, quest_id, unit, ctx, assigned, own, source_text)
         if also_text:
             text = f"{text}\n\n{also_text}"
@@ -423,17 +423,17 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
             queued = _parse_dt(task.get("created_at"))
             grace = int(unit.get("grace_minutes") or 360)
             if queued is not None and queued + timedelta(minutes=grace) < self._now():
-                return "missed: the lane was down"
+                return "This run was queued while the AI was offline and started too late, so it was not worked."
         if key.startswith(EXTRA_RUN_KEY_PREFIXES):
             used = self._extra_runs_today(quest_id, unit["id"], str(task.get("id") or task.get("task_id") or ""))
             if used["autopilot"] >= MAX_EXTRA_RUNS_PER_AUTOPILOT:
-                return f"{MAX_EXTRA_RUNS_PER_AUTOPILOT} extra runs of this autopilot already happened today"
+                return f"This autopilot already made {MAX_EXTRA_RUNS_PER_AUTOPILOT} extra runs today, which is the most it makes in a day."
             if used["team"] >= self._daily_budget:
-                return f"today's budget of {self._daily_budget} extra autopilot run(s) is used up"
+                return "The team's budget for extra autopilot runs today is used up."
         if self._backpressure and self._has_backpressure(quest_id, unit["id"], str(task.get("id") or task.get("task_id") or "")):
-            return "backpressure: an earlier run of this autopilot is still open"
+            return "An earlier run of this autopilot is still open, so this one waits."
         if self._backpressure and self._has_open_hold_decision(quest_id):
-            return "an open HOLD decision is pending on this quest"
+            return "A decision on this quest is on hold, so autopilot runs wait for it."
         return None
 
     def _read_quest_context(self, quest: Dict[str, Any], quest_id: str, unit: Dict[str, Any], dry_run: bool) -> Dict[str, Any]:
