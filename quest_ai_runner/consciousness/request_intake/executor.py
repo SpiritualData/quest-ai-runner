@@ -321,21 +321,10 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
             return self._execute_task(task, rep_preamble=rep_preamble)
         from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import ASK_AUTOPILOT_ID
         token = ASK_AUTOPILOT_ID.set(str(task.get("autopilot_id") or "") or None)
-        task_id = str(task.get("id") or task.get("task_id") or "")
         try:
-            outcome = self._execute_task(task, rep_preamble=rep_preamble)
-        except BaseException:
-            # a run that raised produced nothing the window can count; its slot is the window's again
-            if self._autopilot is not None:
-                self._safe(lambda: self._autopilot.settle_run_window(task_id, "failed", ""))
-            raise
+            return self._execute_task(task, rep_preamble=rep_preamble)
         finally:
             ASK_AUTOPILOT_ID.reset(token)
-        # THE WINDOW'S RUN: a run that ended with output (any status, needs_you and failed included) is the autopilot's one run of its window.
-        if self._autopilot is not None:
-            self._safe(lambda: self._autopilot.settle_run_window(
-                task_id, outcome.status, str(outcome.text or ""), str(getattr(outcome, "decision_id", "") or "")))
-        return outcome
 
     def _execute_task(self, task: Dict[str, Any], *,
                       rep_preamble: Optional[str] = None) -> ExecutionOutcome:

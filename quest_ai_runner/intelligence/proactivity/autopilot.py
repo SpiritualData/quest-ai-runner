@@ -34,7 +34,7 @@ from quest_ai_runner.intelligence.higher_mind.objectives.goal_handoff import pre
 from quest_ai_runner.intelligence.mind.context_intake.reflections import ReflectionContext
 
 from quest_ai_runner.intelligence.proactivity.autopilot_defaults import (  # noqa: F401 -- the names below are re-exported for the poller and the tests
-    AUTOPILOT_PASS_KIND, DEFAULT_TEAM_DAILY_BUDGET, EXTRA_RUN_KEY_PREFIXES, MAX_EXTRA_RUNS_PER_AUTOPILOT, MAX_INSTRUCTIONS_CHARS,
+    AUTOPILOT_PASS_KIND, DEFAULT_TEAM_DAILY_BUDGET, UNSCHEDULED_KEY_PREFIXES, MAX_INSTRUCTIONS_CHARS,
     OPEN_TASK_STATUSES, log)
 from quest_ai_runner.intelligence.proactivity.autopilot_periods import (  # noqa: F401
     task_lookback_start,
@@ -123,11 +123,8 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
                  judge: Optional[Callable[[str], str]] = None,
                  now: Optional[Callable[[], datetime]] = None,
                  structure_watch: Optional[Callable[[str, bool], Any]] = None,
-                 escalation: Optional[Any] = None,
-                 window_gate: Optional[Any] = None):
+                 escalation: Optional[Any] = None):
         self._client = client
-        # The autopilot window gate (``autopilot_window_gate.AutopilotWindowGate``): at most one run per autopilot per frequency window. None leaves it off.
-        self._window_gate = window_gate
         if callable(getattr(client, "send_request", None)):
             register_improvements_source(client)     # the quest_improvements work source reads Quest through this lane's client
         # The runner's escalation sink (``RunnerConfig.escalation``). Used for ONE thing here: the
@@ -206,32 +203,7 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
         (run the deep agent on the composed brief, in the quest's folder). Nothing here creates a task: the run IS the task.
         """
         with _quest_pass_lock(str(task.get("goal_id") or "")):
-            plan = self._plan_run(task)
-        # A run that is not going to work (skipped later, a dry run) gives its window slot back; a parked suggestion is the window's run.
-        gate, task_id = self._window_gate, str(task.get("id") or task.get("task_id") or "")
-        if gate is not None and task_id:
-            if plan.status == "suggested":
-                self._safe_window(gate.keep, task_id)
-            elif plan.status != "act":
-                self._safe_window(gate.release, task_id)
-        return plan
-
-    @staticmethod
-    def _safe_window(call: Callable[..., Any], *args: Any) -> None:
-        try:
-            call(*args)
-        except Exception:  # noqa: BLE001 -- window bookkeeping never fails a run
-            log.info("autopilot: window bookkeeping failed", exc_info=True)
-
-    def settle_run_window(self, task_id: str, status: str, text: str = "", decision_id: str = "") -> bool:
-        """The executor's word on how a run ended: output keeps the autopilot's window for this run, nothing gives it back. Never raises."""
-        if self._window_gate is None or not task_id:
-            return False
-        try:
-            return bool(self._window_gate.settle(task_id, status, text, decision_id))
-        except Exception:  # noqa: BLE001
-            log.info("autopilot: could not settle the window of task %s", task_id, exc_info=True)
-            return False
+            return self._plan_run(task)
 
     def _plan_run(self, task: Dict[str, Any]) -> RunPlan:
         dry_run = is_dry_run_task(task)
@@ -258,8 +230,6 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
         plan.title = label_of(unit)
         quest = {"quest_id": quest_id, "outcome": state.get("outcome") or "", "autopilot": autopilot_cfg}
         reason = self._gate_run(task, unit, quest_id)
-        if not reason and self._window_gate is not None and not dry_run:
-            reason = self._window_gate.admit(task, unit, autopilot_cfg, quest_id)       # THE window gate: once per window, manual runs exempt
         if reason:
             return plan.skip(reason)
         if self._structure_watch is not None:
@@ -411,25 +381,24 @@ class AutopilotPass(GatesMixin, WorkMixin, PassContextMixin):
     def _gate_run(self, task: Dict[str, Any], unit: Dict[str, Any], quest_id: str) -> Optional[str]:
         """The run's gates, cheapest first. Returns a skip reason, or None when the run goes ahead.
 
-        WHEN is the backend's (it only queues a run that is due, and only when ``only_when_new`` finds something new); what is left here is what the
-        runner alone can see: the daily allowance for AUTOMATIC EXTRA runs (a run a reply reopened, a catch-up), at most 3 per autopilot a day and the
-        team's budget, never a scheduled run and never "Run now"; and, only where the deployment opts into backpressure, an unfinished earlier run of
-        THIS autopilot or an unresolved HOLD decision on the quest.
+        WHETHER A RUN HAPPENS IS THE BACKEND'S, decided once (``autopilot_decision.decide_run``: the schedule, news, the once-per-window rule, the plan, the
+        reactive_replies switch, the extra-runs budget; Run now alone bypasses it) and stored on the task as ``run_decision``. This lane holds no copy of
+        those rules, so a run it was handed was already allowed. What is left can only be known at execution time: a scheduled run that waited past its grace
+        because the lane was down, and, only where the deployment opts into backpressure, an unfinished earlier run of THIS autopilot or an unresolved HOLD
+        decision on the quest. A task with no stored decision was not made by the backend's one path: that is logged, never silently reworked here.
         """
         key = str(task.get("occurrence_key") or "")
-        if not key.startswith(("run:",) + EXTRA_RUN_KEY_PREFIXES):
+        decision = task.get("run_decision") if isinstance(task.get("run_decision"), dict) else None
+        if decision is None and not is_dry_run_task(task):
+            log.warning("autopilot: run %s of quest %s carries no run_decision, so it was not made through the backend's one decision", task.get("id") or task.get("task_id"), quest_id)
+        scheduled = (decision.get("trigger") == "scheduled") if decision else not key.startswith(UNSCHEDULED_KEY_PREFIXES)
+        if scheduled:
             # A SCHEDULED run that waited longer than its autopilot's grace was missed (the lane was down): the backend records the miss, so the late
             # run is not worked now. Run now and automatic extra runs are a person's or a reply's own moment and never expire.
             queued = _parse_dt(task.get("created_at"))
             grace = int(unit.get("grace_minutes") or 360)
             if queued is not None and queued + timedelta(minutes=grace) < self._now():
                 return "This run was queued while the AI was offline and started too late, so it was not worked."
-        if key.startswith(EXTRA_RUN_KEY_PREFIXES):
-            used = self._extra_runs_today(quest_id, unit["id"], str(task.get("id") or task.get("task_id") or ""))
-            if used["autopilot"] >= MAX_EXTRA_RUNS_PER_AUTOPILOT:
-                return f"This autopilot already made {MAX_EXTRA_RUNS_PER_AUTOPILOT} extra runs today, which is the most it makes in a day."
-            if used["team"] >= self._daily_budget:
-                return "The team's budget for extra autopilot runs today is used up."
         if self._backpressure and self._has_backpressure(quest_id, unit["id"], str(task.get("id") or task.get("task_id") or "")):
             return "An earlier run of this autopilot is still open, so this one waits."
         if self._backpressure and self._has_open_hold_decision(quest_id):

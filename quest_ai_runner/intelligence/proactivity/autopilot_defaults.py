@@ -36,10 +36,9 @@ AUTOPILOT_PASS_KIND = "autopilot"
 AUTOPILOT_WORK_KIND = "autopilot_work"
 
 
-# An AUTOMATIC EXTRA run is one nobody scheduled and nobody pressed "Run now" for: a run a reply reopened, a catch-up. Its ``occurrence_key`` starts with
-# one of these. Only extras are bounded: at most this many per autopilot a day, and within the team's daily budget.
-EXTRA_RUN_KEY_PREFIXES = ("reply:", "extra:")
-MAX_EXTRA_RUNS_PER_AUTOPILOT = 3
+# ``occurrence_key`` prefixes of a run that is not on the schedule: Run now, a reply, an answered ask, a catch-up. They never expire for lateness. How many
+# such runs a day exist is the backend's one decision (``autopilot_decision``), not this lane's.
+UNSCHEDULED_KEY_PREFIXES = ("run:", "reply:", "extra:", "answered:")
 
 
 # The ``source`` stamped on autopilot-created tasks. The Quest API validates source against a

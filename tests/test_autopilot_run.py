@@ -163,20 +163,16 @@ def run_task(task_id, ap_id, key, status="done", created="2026-07-12T01:00:00Z",
     return {"id": task_id, "goal_id": quest, "task_kind": "autopilot_run", "autopilot_id": ap_id, "occurrence_key": key, "status": status, "created_at": created}
 
 
-def test_only_automatic_extra_runs_are_bounded():
-    client = Client([ap("ap-a", "A", instructions="x"), ap("ap-b", "B", instructions="x")],
-                    tasks=[run_task(f"t{i}", "ap-a", f"reply:n{i}") for i in range(3)] + [run_task("tb", "ap-b", "reply:nb")])
-    extra = {"occurrence_key": "reply:n9"}
-    assert "extra runs" in plan_for(client, "ap-a", task=extra, daily_budget=10).reason                 # 3 extras of ap-a already today
-    assert plan_for(client, "ap-b", task=extra, daily_budget=10).status == "act"                        # ap-b has had 1
-    assert plan_for(client, "ap-a", task={"occurrence_key": "q1:ap-a:2026-07-12T09:00"}).status == "act"      # a scheduled run is never bounded
-    assert plan_for(client, "ap-a", task={"occurrence_key": "run:r1"}).status == "act"                       # nor is Run now
-
-
-def test_the_team_budget_counts_extras_only():
-    client = Client([ap("ap-a", "A", instructions="x")], tasks=[run_task("t1", "ap-x", "reply:1"), run_task("t2", "ap-y", "reply:2"), run_task("t3", "ap-z", "q1:ap-z:d")])
-    assert "budget" in plan_for(client, "ap-a", task={"occurrence_key": "reply:3"}, daily_budget=2).reason
-    assert plan_for(client, "ap-a", task={"occurrence_key": "reply:3"}, daily_budget=3).status == "act"
+def test_the_runner_holds_no_window_or_extra_run_rule_the_backends_one_decision_made_it():
+    """Whether a run happens is the backend's one decision (quest-backend autopilot_decision.decide_run, stored on the task as run_decision): the
+    runner works what it is handed, whatever the day's other runs, and only logs a task that carries no decision."""
+    client = Client([ap("ap-a", "A", instructions="x")],
+                    tasks=[run_task(f"t{i}", "ap-a", f"reply:n{i}") for i in range(5)] + [run_task("td", "ap-a", "q1:ap-a:2026-07-12T09:00")])
+    decided = {"run_decision": {"trigger": "reply", "window": "daily:2026-07-12", "bypassed_window": False, "reason": ""}}
+    assert plan_for(client, "ap-a", task={"occurrence_key": "reply:n9", **decided}).status == "act"
+    assert plan_for(client, "ap-a", task={"occurrence_key": "run:r1", "run_decision": {"trigger": "manual", "bypassed_window": True}}).status == "act"
+    import importlib.util
+    assert importlib.util.find_spec("quest_ai_runner.intelligence.proactivity.autopilot_window_gate") is None      # the second decider is gone
 
 
 def test_backpressure_is_per_autopilot_and_ignores_the_run_itself():
@@ -224,6 +220,8 @@ def test_a_scheduled_run_that_waited_past_its_grace_is_missed_but_run_now_and_ex
     assert plan_for(client, "ap-a", task={**late, "occurrence_key": "q1:ap-a:2026-07-12T07:00"}).reason == "This run was queued while the AI was offline and started too late, so it was not worked."
     assert plan_for(client, "ap-a", task={**late, "occurrence_key": "run:r1"}).status == "act"
     assert plan_for(client, "ap-a", task={**late, "occurrence_key": "reply:n1"}).status == "act"
+    assert plan_for(client, "ap-a", task={**late, "occurrence_key": "answered:d1:0"}).status == "act"
+    assert plan_for(client, "ap-a", task={**late, "occurrence_key": "q1:ap-a:2026-07-12T07:00", "run_decision": {"trigger": "scheduled"}}).reason.startswith("This run was queued")
     assert plan_for(client, "ap-a", task={"created_at": "2026-07-12T08:30:00Z", "occurrence_key": "q1:ap-a:2026-07-12T08:30"}).status == "act"
 
 

@@ -8,7 +8,7 @@ from typing import Any, Dict, List, Optional
 from datetime import datetime, timedelta
 
 from quest_ai_runner.intelligence.proactivity.autopilot_defaults import (
-    AUTOPILOT_LEGACY_SOURCE, AUTOPILOT_WORK_KIND, EXTRA_RUN_KEY_PREFIXES, OPEN_TASK_STATUSES, TASK_STATUSES_FOR_COUNT, log)
+    AUTOPILOT_LEGACY_SOURCE, AUTOPILOT_WORK_KIND, OPEN_TASK_STATUSES, TASK_STATUSES_FOR_COUNT, log)
 from quest_ai_runner.intelligence.proactivity.autopilot_units import AUTOPILOT_RUN_KIND
 from quest_ai_runner.intelligence.proactivity.autopilot_periods import _parse_dt
 from quest_ai_runner.intelligence.proactivity.autopilot_pending import PendingWork, pending_work_for
@@ -56,33 +56,6 @@ class GatesMixin:
         never miscounted as human work."""
         return (task.get("task_kind") == AUTOPILOT_WORK_KIND
                 or task.get("source") == AUTOPILOT_LEGACY_SOURCE)
-
-    def _extra_runs_today(self, quest_id: str, autopilot_id: str, this_task_id: str) -> Dict[str, int]:
-        """How many AUTOMATIC EXTRA runs (``occurrence_key`` starting ``reply:`` or ``extra:``) were created today: this autopilot's, and the team's.
-
-        One read per task status, never an unfiltered owner list (the unfiltered list is the newest 200 tasks and is counted against the backend's
-        10-a-minute unfiltered cap; a status filter is a queue read that is neither). The run being planned is not counted against itself.
-        """
-        scope = self._team_for(quest_id) or self._team_id or None
-        today = self._now().date()
-        since = (today - timedelta(days=1)).isoformat()
-        seen: set = set()
-        used = {"autopilot": 0, "team": 0}
-        for status in TASK_STATUSES_FOR_COUNT:
-            for t in self._client.list_tasks(team_id=scope, status=status, created_after=since, slim=True) or []:
-                task_id = str(t.get("id") or t.get("task_id") or "")
-                if task_id and (task_id in seen or task_id == this_task_id):
-                    continue
-                seen.add(task_id)
-                if t.get("task_kind") != AUTOPILOT_RUN_KIND or not str(t.get("occurrence_key") or "").startswith(EXTRA_RUN_KEY_PREFIXES):
-                    continue
-                created = _parse_dt(t.get("created_at") or t.get("scheduled_at"))
-                if created is None or created.date() != today:
-                    continue
-                used["team"] += 1
-                if str(t.get("autopilot_id") or "") == autopilot_id and str(t.get("goal_id") or "") == quest_id:
-                    used["autopilot"] += 1
-        return used
 
     def _has_backpressure(self, quest_id: str, autopilot_id: str, this_task_id: str = "") -> bool:
         """True when an earlier run of THIS autopilot on this quest is still open, so it should not stack another on top.
