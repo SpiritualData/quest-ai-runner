@@ -6,7 +6,7 @@ from quest_ai_runner.world.tools.delegated_agent_sessions.solution_agents_loop_r
 from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig
 
 SPEC = {"records": [
-    {"type": "problem", "recordId": "p1", "fields": {"problem": "x"}},
+    {"type": "problem", "recordId": "p1", "fields": {"description": "x"}},
     {"type": "solution", "recordId": "sol-reading", "fields": {"name": "Reading", "purpose": "Read the sources", "approach": "Read each one", "out_of_scope": "Writing",
                                                                "role": "gather", "delegates_to": "sol-notes"},
      "milestoneEntries": [{"sentence": "All sources read", "met_at": "2026-01-01"}, {"sentence": "Summaries written", "met_at": None}]},
@@ -60,7 +60,7 @@ def test_the_quests_solutions_are_the_agents_of_the_run():
 
 
 def test_no_solutions_gives_the_hub_fallback():
-    runner = make_runner({"records": [{"type": "problem", "recordId": "p1", "fields": {"problem": "x"}}]})
+    runner = make_runner({"records": [{"type": "problem", "recordId": "p1", "fields": {"description": "x"}}]})
     assert runner.quest_solutions("goal", "/tmp") == []
     assert quest_solution_rows({"records": []}) == {}
     assert solution_specs(None, {}, "goal") == []

@@ -8,7 +8,7 @@ and an edit of a row derived from the quest's own fields becoming an ask for the
 reported as the port's three statuses: ``applied``, ``proposed`` (held until a person says yes, never reported as done) and ``refused``
 (the reason in plain words).
 
-An addition is ensure-one: a record of the same table whose key column (the name, or the problem sentence) matches, ignoring case and spacing,
+An addition is ensure-one: a record of the same table whose key column (the name, or the problem's description) matches, ignoring case and spacing,
 and which sits under the same solution for an implementation, is the record, so a repeat creates nothing.
 """
 from __future__ import annotations
@@ -19,9 +19,9 @@ from typing import Any, Dict, List, Mapping, Optional
 
 TABLES = {"problem": "problems", "ideal": "ideals", "solution": "solutions", "implementation": "implementations", "metric": "metrics"}
 RECORD_TYPES = {table: record_type for record_type, table in TABLES.items()}
-KEY_COLUMN = {"problems": "problem", "ideals": "name", "solutions": "name", "implementations": "name", "metrics": "name"}
+KEY_COLUMN = {"problems": "description", "ideals": "name", "solutions": "name", "implementations": "name", "metrics": "name"}
 COLUMNS = {
-    "problems": ("problem", "who_has_it", "why_it_matters", "why_hard", "existing_attempts", "ideal_ids"),
+    "problems": ("name", "description", "who_has_it", "significance", "impediment", "constraints", "workarounds", "ideal_ids"),
     "ideals": ("name", "principle", "state_description", "hints_of_measurement", "problem_ids"),
     "solutions": ("name", "description", "purpose", "approach", "out_of_scope", "milestones", "knowledge", "measures_of_success", "parameters", "inputs",
                   "outputs", "effects", "usage_notes", "problem_ids", "ideal_ids", "interface_name", "selected", "authoritative_metric_id", "owner_user_ids", "source", "measured_through"),

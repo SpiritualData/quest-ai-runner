@@ -400,7 +400,7 @@ def ensure_solution(cue: Any, item: Mapping[str, Any], spec_edit: Any, decide: C
     links: Dict[str, List[str]] = {}
     what = field_text(problem.get("what"))
     if what:
-        made = add("problems", what, {k: v for k, v in {"problem": what, "who_has_it": field_text(problem.get("who")), "why_it_matters": field_text(problem.get("why"))}.items() if v})
+        made = add("problems", what, {k: v for k, v in {"description": what, "who_has_it": field_text(problem.get("who")), "significance": field_text(problem.get("why"))}.items() if v})
         if made:
             links["problem_ids"] = [str(made["target"])]
     ideal_name, principle = field_text(ideal.get("name")), field_text(ideal.get("principle"))

@@ -131,7 +131,7 @@ def candidate_lines(records: Mapping[str, Any], block: Mapping[str, Any]) -> str
     """When none of the quest's solutions fits and the quest holds several problems or ideals, their names as candidates (a few of each), for the writer to pick the one this serves."""
     lines = []
     for table, key, label in (("problems", "problem", "The quest's problems (name the one this reply serves)"), ("ideals", "ideal", "The quest's ideals (name the one that fits)")):
-        names = [str(row.get("name") or row.get("problem") or "") for row in (records.get(table) or {}).values()]
+        names = [str(row.get("name") or row.get("description") or "") for row in (records.get(table) or {}).values()]
         if not block.get(key) and names:
             lines.append(f"{label}: " + "; ".join(n[:120] for n in names if n)[:700])
     return "\n".join(lines) + ("\n" if lines else "")

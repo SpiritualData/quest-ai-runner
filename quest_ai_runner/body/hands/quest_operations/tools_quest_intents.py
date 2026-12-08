@@ -98,7 +98,7 @@ def pending_text(result: Mapping[str, Any], what: str) -> str:
 
 def spec_line(record: Mapping[str, Any]) -> str:
     fields = record.get("fields") or {}
-    label = fields.get("name") or fields.get("problem") or fields.get("description") or ""
+    label = fields.get("name") or fields.get("description") or ""
     if record.get("type") == "solution":   # a solution reads as a strategy: name + approach (purpose until it has one)
         statement = str(fields.get("approach") or fields.get("purpose") or fields.get("scoped_purpose") or "").strip()
         label = f"{label}: {statement}" if label and statement else label or statement
