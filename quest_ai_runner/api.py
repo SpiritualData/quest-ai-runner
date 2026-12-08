@@ -117,6 +117,7 @@ from quest_ai_runner.body.hands.quest_operations.tools_milestone_flow import mil
 from quest_ai_runner.body.hands.quest_operations.tools_quest_experiments import create_quest_experiment_spec, find_quest_experiments_spec, update_quest_experiment_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import add_quest_note_spec, create_quest_workflow_spec, find_quest_spec, list_quest_workflows_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import create_quest_goal_spec
+from quest_ai_runner.body.hands.quest_operations.tools_quest_schedule import get_schedule_spec
 # The investigation tools over a host's own Quest client (look into a question through the hub's Learning solution and record it on the quest)
 from quest_ai_runner.body.hands.quest_operations.tools_quest_investigations import (
     find_earlier_investigations_spec, investigate_for_quest_spec, mark_investigation_item_spec)
@@ -247,6 +248,7 @@ __all__ = [
     "milestone_flow_tools",
     "add_quest_note_spec",
     "create_quest_goal_spec",
+    "get_schedule_spec",
     "create_quest_experiment_spec",
     "find_quest_experiments_spec",
     "update_quest_experiment_spec",

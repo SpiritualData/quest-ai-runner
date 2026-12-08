@@ -18,6 +18,10 @@ LINK_PARAMS: Dict[str, Any] = {
                  "description": ("Who owns the goal: a member of this quest by name (or part of it), email or user id. "
                                  "A name that matches nobody, or more than one person, creates nothing and lists the members.")},
     "due_date": {"type": "string", "description": "The day it is due, YYYY-MM-DD (inside the period); optional."},
+    "start_time": {"type": "string",
+                   "description": ("Place the goal at a time: HH:MM, 24-hour, the person's own local time. The goal becomes a DAY goal on due_date (or on the period when that is a day); "
+                                   "a day is needed. Read the day with get_schedule first so it starts after the item it follows or in a free gap.")},
+    "duration_minutes": {"type": "integer", "description": "How long a goal placed at start_time lasts, 5 to 1440 minutes (default 30). Needs start_time."},
     "spec_solution_id": {"type": "string",
                          "description": ("The quest strategy (specification solution record id, esr_...) this goal serves, "
                                          "from get_spec or read_spec_records. Quest refuses an id that is not on the quest.")},
@@ -27,7 +31,7 @@ LINK_PARAMS: Dict[str, Any] = {
                             "description": "The metric's target value by this goal's date; needs spec_metric_id."},
 }
 #: Fields the ensure form may change on a goal that already exists (each is sent to ``PUT /api/planning/goals/{id}``).
-UPDATABLE = ("description", "criteria", "period", "target_value", "target_unit", "scheduled_date", *LINK_KEYS)
+UPDATABLE = ("description", "criteria", "period", "target_value", "target_unit", "scheduled_date", "scheduled_start", "scheduled_duration", *LINK_KEYS)
 
 
 def normalize_period(value: Any, today: Optional[datetime.date] = None) -> str:
@@ -43,12 +47,52 @@ def normalize_period(value: Any, today: Optional[datetime.date] = None) -> str:
 
 
 def link_fields(args: Mapping[str, Any]) -> Dict[str, Any]:
-    """The optional goal fields the person-facing arguments name, with empty ones dropped."""
+    """The optional goal fields the person-facing arguments name, with empty ones dropped. A ``start_time`` that ``placement`` accepts adds the goal's scheduled start, length and day."""
     names = ("description", "criteria", "target_value", "target_unit", *LINK_KEYS)
     out = {k: args[k] for k in names if args.get(k) not in (None, "")}
     if args.get("due_date"):
         out["scheduled_date"] = str(args["due_date"]).strip()
+    placed, _ = placement(args, args.get("period"))
+    if placed:
+        out.update({k: v for k, v in placed.items() if k != "period"})
     return out
+
+
+CLOCK_TIME = re.compile(r"^(\d{1,2}):(\d{2})$")
+MIN_MINUTES, MAX_MINUTES, DEFAULT_MINUTES = 5, 1440, 30
+
+
+def placement(args: Mapping[str, Any], period: Any = None) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    """Where a goal placed at a time goes: ``({period, scheduled_date, scheduled_start, scheduled_duration}, None)``, ``(None, None)`` when no time is asked for, or ``(None, why)``
+    when it cannot be written (the caller refuses with ``why`` and writes nothing). The day is ``due_date``, else ``period`` when that is a YYYY-MM-DD day; the start is written as
+    ``YYYY-MM-DDTHH:MM:00`` in the person's local time with no zone, as the app stores it."""
+    start, minutes = args.get("start_time"), args.get("duration_minutes")
+    if start in (None, ""):
+        if minutes not in (None, ""):
+            return None, "duration_minutes needs start_time (HH:MM, 24-hour); nothing was written"
+        return None, None
+    clock = CLOCK_TIME.match(str(start).strip())
+    if not clock or int(clock.group(1)) > 23 or int(clock.group(2)) > 59:
+        return None, f"start_time {str(start)!r} is not a time: write it as HH:MM on the 24-hour clock, for example 07:30; nothing was written"
+    length = DEFAULT_MINUTES if minutes in (None, "") else minutes
+    if isinstance(length, bool) or not isinstance(length, (int, float, str)):
+        return None, "duration_minutes must be a whole number of minutes from 5 to 1440; nothing was written"
+    try:
+        length = int(str(length).strip()) if isinstance(length, str) else (int(length) if float(length).is_integer() else None)
+    except ValueError:
+        length = None
+    if length is None or not MIN_MINUTES <= length <= MAX_MINUTES:
+        return None, f"duration_minutes {minutes!r} is not allowed: use a whole number of minutes from {MIN_MINUTES} to {MAX_MINUTES}; nothing was written"
+    for candidate in (args.get("due_date"), period):
+        day = str(candidate or "").strip()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            try:
+                datetime.date.fromisoformat(day)
+            except ValueError:
+                return None, f"{day!r} is not a real day; nothing was written"
+            return {"period": day, "scheduled_date": day, "scheduled_duration": length,
+                    "scheduled_start": f"{day}T{int(clock.group(1)):02d}:{clock.group(2)}:00"}, None
+    return None, "a goal at a time needs a day: give due_date (YYYY-MM-DD) or a day period; nothing was written"
 
 
 def resolve_assignee(client: Any, quest_id: str, who: Any) -> Tuple[Optional[str], Optional[str]]:

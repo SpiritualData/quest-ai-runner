@@ -36,6 +36,11 @@ def create_or_update_quest_goal_spec(env: Mapping[str, str], client_factory=None
             return ToolResult(ok=False, status=ToolStatus.REFUSED, text=unreadable)
         if args.get("user_asked_for_this_field") is False:       # left out means the order gate decides; an explicit false is only an offer
             return ToolResult(ok=False, text=f"Not written: the user did not ask for the goal {title!r}. Suggest it in your reply instead.")
+        placed, why_not = goal_links.placement(args, period)
+        if why_not:
+            return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"The goal was not written: {why_not}.")
+        if placed:
+            period = placed["period"]      # a goal at a time is a day goal on that day
         try:
             client = factory()
             assignee_id = None
@@ -43,7 +48,7 @@ def create_or_update_quest_goal_spec(env: Mapping[str, str], client_factory=None
                 assignee_id, why = goal_links.resolve_assignee(client, quest_id, args["assignee"])
                 if why:
                     return ToolResult(ok=False, text=f"Nothing was written: {why}")
-            fields = goal_links.link_fields(args)
+            fields = goal_links.link_fields({**args, "period": period})
             adopt, link_match = str(args.get("adopt_goal_id") or "").strip() or None, bool(args.get("match_by_link"))
             links_refused = ""
             try:

@@ -394,8 +394,17 @@ def create_quest_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolS
         if not args.get("user_asked_for_this_field"):
             return ToolResult(ok=False, text=(f"Not created: the user did not ask for the goal "
                                               f"{title!r}. Suggest it in your reply instead."))
+        placed, why_not = goal_links.placement(args, period)
+        if why_not:
+            return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"The goal was not created: {why_not}.")
+        if placed:
+            period = placed["period"]      # a goal at a time is a day goal on that day
         kwargs = {k: args[k] for k in ("description", "criteria", "target_value", "target_unit",
                                        "parent_goal_id") if args.get(k) not in (None, "")}
+        if placed:
+            kwargs.update({k: v for k, v in placed.items() if k != "period"})
+        elif args.get("due_date"):
+            kwargs["scheduled_date"] = str(args["due_date"]).strip()
         kwargs.update({k: args[k] for k in goal_links.LINK_KEYS if args.get(k) not in (None, "")})
         try:
             client = factory()

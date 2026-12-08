@@ -345,7 +345,9 @@ A goal's time of day is not a `scheduled_time` field: `PUT /api/planning/goals/{
 it. The time is the goal's `scheduled_start`, a local ISO datetime without a zone (`2026-10-26T18:35:00`),
 sent with `scheduled_date`; the daily plan renders it as `scheduled_time` ("6:35 PM"), and a day-scoped
 goal's period and deadline follow the date. `QuestClient.schedule_goal(goal_id, date=, time=)` sends both
-(`YYYY-MM-DD` and 24-hour `HH:MM`, validated client-side) and raises on failure.
+(`YYYY-MM-DD` and 24-hour `HH:MM`, validated client-side) and raises on failure. `QuestClient.create_goal` takes
+`scheduled_start` and `scheduled_duration` (minutes) too and sends them in the creating POST, so a goal can be placed at a
+time when it is made (the `start_time` and `duration_minutes` of the goal tools build them).
 
 Optional fields: `description`, `criteria` (completion criteria), `goal_type`, `parent_goal_id`
 (for a sub-goal), `target_value` / `target_unit` (a measurable target), `assigned_to_user_id`
@@ -373,6 +375,18 @@ signal actually lives.
 Like `create_task`, `create_goal` raises `QuestApiError`/`QuestNotConfigured` on failure instead
 of swallowing it: a caller that acknowledges "goal added" must know it actually was. CLI:
 `quest-ai-runner create-goal "<title>" [--quest-id ID] [--period P] [--description ...] [...]`.
+
+### Read a day's schedule
+
+```
+GET /api/planning/schedule?day=tomorrow
+  -> { "success": true, "day": "2026-12-09", "relative": "tomorrow", "timezone": "...", "scheduled": [...],
+       "unscheduled": [...], "gaps": [{ "start": "10:00", "end": "10:15", "minutes": 15 }], "text": "..." }
+```
+The signed-in person's day across every quest, read the way the app's Schedule screen reads it: timed goals and habits in order, the day's
+unscheduled goals and habits, external calendar events, and the free gaps between timed items. `day` is `today` (the default), `tomorrow`,
+`yesterday` or `YYYY-MM-DD`, counted in the person's own time zone; anything else is a 400 that says which forms are accepted. `text` is written for a model.
+Read-only. `QuestClient.get_schedule(day)` returns the dict, or `None` on failure (`last_error` says why); the `get_schedule` tool wraps it.
 
 ### Read the person's own reflections
 

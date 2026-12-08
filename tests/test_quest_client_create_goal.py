@@ -112,3 +112,29 @@ def test_create_goal_assigns_to_a_human_user_distinct_from_assignee_rep_id():
     body = captured["body"]
     assert body["assigned_to_user_id"] == "user_joshua"
     assert "assignee_rep_id" not in body
+
+
+def test_create_goal_sends_the_scheduled_start_and_duration():
+    client, captured = client_capturing_body()
+    client.create_goal("Write report", period="2026-12-09", scheduled_date="2026-12-09",
+                       scheduled_start="2026-12-09T09:00:00", scheduled_duration=60)
+    assert captured["body"]["scheduled_start"] == "2026-12-09T09:00:00" and captured["body"]["scheduled_duration"] == 60
+
+
+def test_get_schedule_reads_the_planning_schedule_and_is_none_on_failure():
+    client = QuestClient("https://quest.example", "test-api-key", team_id="team_1")
+    seen = {}
+
+    def fake_request(method, path, *, params=None, body=None):
+        seen.update(method=method, path=path, params=params)
+        return {"success": True, "text": "Free all day"}
+
+    client._request = fake_request  # type: ignore[assignment]
+    assert client.get_schedule("tomorrow")["text"] == "Free all day"
+    assert (seen["method"], seen["path"], seen["params"]) == ("GET", "/api/planning/schedule", {"day": "tomorrow"})
+
+    def failing(method, path, *, params=None, body=None):
+        raise QuestApiError("Quest API GET /api/planning/schedule failed: 400")
+
+    client._request = failing  # type: ignore[assignment]
+    assert client.get_schedule("nonsense") is None and "400" in client.last_error

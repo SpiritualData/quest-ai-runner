@@ -899,6 +899,7 @@ from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import _AS
 from quest_ai_runner.body.hands.quest_operations import tools_quest_ops  # noqa: E402,F401
 from quest_ai_runner.body.hands.quest_operations import tools_quest_work  # noqa: E402,F401
 from quest_ai_runner.body.hands.quest_operations import tools_quest_goals  # noqa: E402,F401
+from quest_ai_runner.body.hands.quest_operations import tools_quest_schedule  # noqa: E402,F401
 from quest_ai_runner.body.hands.quest_operations import tools_quest_intents  # noqa: E402,F401
 from quest_ai_runner.body.hands.quest_operations import tools_milestone_flow  # noqa: E402,F401
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import tools_repo_specs  # noqa: E402,F401

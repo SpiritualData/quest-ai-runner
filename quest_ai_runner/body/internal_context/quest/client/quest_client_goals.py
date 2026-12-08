@@ -246,6 +246,8 @@ class GoalsMixin:
                     spec_metric_id: Optional[str] = None,
                     metric_target_value: Optional[float] = None,
                     scheduled_date: Optional[str] = None,
+                    scheduled_start: Optional[str] = None,
+                    scheduled_duration: Optional[int] = None,
                     idempotency_key: Optional[str] = None) -> WriteResult:
         """POST a new Goal to /api/planning/goals.
 
@@ -326,8 +328,24 @@ class GoalsMixin:
             body["metric_target_value"] = metric_target_value
         if scheduled_date is not None:
             body["scheduled_date"] = scheduled_date      # the day it is due, inside the period
+        if scheduled_start is not None:
+            body["scheduled_start"] = scheduled_start    # "YYYY-MM-DDTHH:MM:00" in the person's local time, no zone: how the app stores it
+        if scheduled_duration is not None:
+            body["scheduled_duration"] = scheduled_duration      # minutes
         return self._write("POST", "/api/planning/goals", body=body, label="Creating the goal",
                            idempotency_key=idempotency_key or new_idempotency_key())
+
+    def get_schedule(self, day: str = "today") -> Optional[Dict[str, Any]]:
+        """GET /api/planning/schedule?day=<day>: the signed-in person's schedule for one day across every quest (``day`` is today, tomorrow, yesterday or
+        YYYY-MM-DD, in their own time zone). Returns the JSON dict (``success``, ``day``, ``scheduled``, ``unscheduled``, ``gaps``, ``text``), or ``None`` on failure
+        (``last_error`` says why). Read-only."""
+        try:
+            resp = self._request("GET", "/api/planning/schedule", params={"day": day or "today"})
+            return resp if isinstance(resp, dict) else None
+        except (QuestApiError, QuestNotConfigured) as e:
+            log.warning("get_schedule failed for %s: %s", day, e)
+            self.last_error = str(e)
+            return None
 
     def list_assignable_members(self, quest_id: str) -> List[Dict[str, Any]]:
         """GET /api/planning/quests/{quest_id}/assignable-members: the humans a goal on this quest
