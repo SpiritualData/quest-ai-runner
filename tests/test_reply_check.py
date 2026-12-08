@@ -97,3 +97,28 @@ def test_turn_grounding_includes_what_the_person_wrote():
     rs = SimpleNamespace(context_view="", gathered=[], user_message="write a 2 sentence status update to my boss saying the report is late and I need two more days")
     assert "the report is late and I need two more days" in turn_grounding(rs)
     assert "what the person wrote" not in turn_grounding(SimpleNamespace(context_view="", gathered=[], user_message=""))
+
+
+def test_a_run_whose_write_landed_is_executed_evidence_for_the_actions_and_facts_views(monkeypatch):
+    # Live check 2026-12-08: a consumer's code runner added two goals at set times; the views saw no executed action (only planner tool calls counted),
+    # and rewrote a true "both goals are on your calendar at 08:30 and 13:00" into "proposed, not yet added".
+    ask = scripted({})
+    monkeypatch.setattr(V, "model_ask", lambda orch, tier: ask)
+    orch, rs = turn()
+    rs.landed_account = 'Added the goal "Stretch" on the quest "Run" for 2026-12-09 from 08:30 to 08:45 (15 minutes).'
+    rs.landed_receipt = True
+    V.checked_reply(orch, rs, "Stretch is on your calendar from 08:30 to 08:45.")
+    actions = [p for p in ask.seen if "must be supported by an executed action" in p]
+    facts = [p for p in ask.seen if "A statement of fact about" in p]
+    assert actions and "from 08:30 to 08:45" in actions[0]
+    assert facts and "from 08:30 to 08:45" in facts[0]
+
+
+def test_a_run_account_without_a_write_receipt_is_not_executed_evidence(monkeypatch):
+    ask = scripted({})
+    monkeypatch.setattr(V, "model_ask", lambda orch, tier: ask)
+    orch, rs = turn()
+    rs.landed_account, rs.landed_receipt = "I would add the goal Stretch at 08:30.", False
+    V.checked_reply(orch, rs, "Stretch is on your calendar at 08:30.")
+    actions = [p for p in ask.seen if "must be supported by an executed action" in p]
+    assert actions and "Stretch" not in actions[0].split("Executed actions this turn:", 1)[-1]

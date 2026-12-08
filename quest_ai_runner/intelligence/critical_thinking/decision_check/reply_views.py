@@ -150,8 +150,13 @@ def checked_reply(orch: Any, rs: Any, text: str) -> str:
         if ask is None:
             return text
         meta = getattr(rs, "_ctx_meta", None) or {}
-        grounding = turn_grounding(rs)
-        binding = reply_binding(grounding, tool_landed_account(getattr(rs, "exec_record", None)),
+        # What landed this turn: the planner's own tool calls, and the code-written account of a run's write receipts (``rs.landed_account``, set when
+        # a run's change landed). Without the second, a change made through a consumer's code runner was absent from the evidence, and the views
+        # rewrote a true "added both goals at 08:30 and 13:00" into "proposed, not yet added" (live check, 2026-12-08).
+        landed = str(getattr(rs, "landed_account", "") or "").strip() if getattr(rs, "landed_receipt", False) else ""
+        executed = "\n".join(part for part in (tool_landed_account(getattr(rs, "exec_record", None)), landed) if part)
+        grounding = turn_grounding(rs) + (f"\n\nWhat this turn changed (from the write receipts):\n{landed}" if landed else "")
+        binding = reply_binding(grounding, executed,
                                 present_text(meta.get("participants")), int(getattr(cfg, "reply_check_max_calls", 40)), str(getattr(rs, "user_message", "") or ""))
         result = AgreementCheck(plumbing=None).check(text, binding, ask)
         rs.reply_check = {k: result.get(k) for k in ("outcome", "calls", "agreement", "why", "hedged")}
