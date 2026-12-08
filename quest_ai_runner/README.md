@@ -169,6 +169,7 @@ flowchart LR
 
 - Intent: [Quest AI Runner](../esoi/README.md)
 - Down: [quest_ai_runner/body/configuration](body/configuration/README.md)
+- Down: [quest_ai_runner/body/muscle_memory](body/muscle_memory/README.md)
 - Down: [quest_ai_runner/consciousness/feedback_learning](consciousness/feedback_learning/README.md)
 - Down: [quest_ai_runner/consciousness/intent_evolution](consciousness/intent_evolution/README.md)
 - Down: [quest_ai_runner/consciousness/prioritization](consciousness/prioritization/README.md)
@@ -181,6 +182,7 @@ flowchart LR
 - Down: [quest_ai_runner/intelligence/mind/response_writer](intelligence/mind/response_writer/README.md)
 - Down: [quest_ai_runner/intelligence/subconscious/cards_from_files](intelligence/subconscious/cards_from_files/README.md)
 - Down: [quest_ai_runner/intelligence/subconscious/intuition](intelligence/subconscious/intuition/README.md)
+- Down: [quest_ai_runner/intelligence/subconscious/neural_pathways](intelligence/subconscious/neural_pathways/README.md)
 - Down: [quest_ai_runner/world/model_plumbing/model_tier_chooser](world/model_plumbing/model_tier_chooser/README.md)
 - Down: [quest_ai_runner/world/model_plumbing/vendor_model_caller](world/model_plumbing/vendor_model_caller/README.md)
 - Down: [quest_ai_runner/world/tools/connected_system_operations](world/tools/connected_system_operations/README.md)

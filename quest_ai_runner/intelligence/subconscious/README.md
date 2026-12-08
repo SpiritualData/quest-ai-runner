@@ -18,6 +18,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - Intuition (solution with no page of its own, its implementations are in this intent's records)
 - Cards From Files (solution with no page of its own, its implementations are in this intent's records)
 - Digest Records For A Need (solution with no page of its own, its implementations are in this intent's records): Lets a step that needs something from hundreds of records read all of them without a prompt that holds them, so cost and prompt size stay bounded and every finding can be traced to a record the person can open.
+- Neural Pathways (solution with no page of its own, its implementations are in this intent's records): Spend no planning round on reading what a person's similar requests always needed.
 
 ## Solutions at a glance
 
@@ -27,6 +28,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | Cards From Files | `cards-from-files` | `quest_ai_runner.run("cards-from-files", {'root': '.', 'files': [], 'existing': {}})` | QAR topic bootstrap (`qar_topic_bootstrap`) | Cards per source-file group after repeated passes, for the guards that prevent growth, Copies kept out with real material kept in, by review availability, Retrieval hits and category precision per unit of cost |
 | Choose The Context | `choose-the-context` | `quest_ai_runner.run("choose-the-context", 'What should I work on first this week?')` | Chosen Context (`context_retriever`) | Context handed to the planner |
 | Digest Records For A Need | `digest-records-for-a-need` | `quest_ai_runner.run("digest-records-for-a-need", 'What do my notes say about why I sleep badly?')` | Digest by need (sub-analyses over source groups) (`digest_by_need`) | Cited findings from a large body of records, bounded and cached |
+| Neural Pathways | `neural-pathways` | `quest_ai_runner.run("neural-pathways", 'user-id')` | none selected | none yet |
 
 ### Top implementations of Intuition
 
@@ -74,10 +76,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Problems**
 
 - Records Too Large To Read Whole (`prob-records-too-large-to-read`): A step that needs something from hundreds of the person's records either puts them all in one prompt, which costs more with every entry and buries what matters, or reads a few and misses the rest, and nothing says which record a statement rests on.
+- A read the request always needs waits for a planning round (`prob-reads-wait-for-the-planner`): A turn that needs the schedule re-plans and rewrites; two planner calls of about 60 thousand characters each precede the answer.
 
 **Ideals**
 
 - Findings Traced To Records (`ideal-findings-traced-to-records`): What a step is told about the person's records is the part that bears on its need, and every statement names the record it rests on.
+- What similar requests needed is already read (`ideal-reads-ready-at-the-first-step`): The planner answers at its first step when similar requests always needed the same reads.
 
 ## Metrics and their leaders
 
@@ -94,7 +98,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - Sub-intent: [Chosen Context](context_retriever/README.md)
 - Parent intent: [Intelligence](../README.md)
 - Repository: [top README](../../../README.md)
-- Records beside the code: [quest_ai_runner/intelligence/subconscious/cards_from_files](cards_from_files/README.md), [quest_ai_runner/intelligence/subconscious/intuition](intuition/README.md)
+- Records beside the code: [quest_ai_runner/intelligence/subconscious/cards_from_files](cards_from_files/README.md), [quest_ai_runner/intelligence/subconscious/intuition](intuition/README.md), [quest_ai_runner/intelligence/subconscious/neural_pathways](neural_pathways/README.md)
 - Records: [intent.csv](intent.csv), [problems.csv](problems.csv), [ideals.csv](ideals.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
 
 ---
@@ -104,10 +108,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 ### Problems
 
 - Records Too Large To Read Whole (`prob-records-too-large-to-read`)
+- A read the request always needs waits for a planning round (`prob-reads-wait-for-the-planner`)
 
 ### Ideals
 
 - Findings Traced To Records (`ideal-findings-traced-to-records`): What a step is told about the person's records is the part that bears on its need, and every statement names the record it rests on.
+- What similar requests needed is already read (`ideal-reads-ready-at-the-first-step`): The planner answers at its first step when similar requests always needed the same reads.
 
 ### Solutions
 
@@ -117,6 +123,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Cards From Files | `cards-from-files` | QAR topic bootstrap (`qar_topic_bootstrap`) | Cards per source-file group after repeated passes, for the guards that prevent growth, Copies kept out with real material kept in, by review availability, Retrieval hits and category precision per unit of cost |
 | Choose The Context | `choose-the-context` | Chosen Context (`context_retriever`) | Context handed to the planner |
 | Digest Records For A Need | `digest-records-for-a-need` | Digest by need (sub-analyses over source groups) (`digest_by_need`) | Cited findings from a large body of records, bounded and cached |
+| Neural Pathways | `neural-pathways` | none selected | none yet |
 
 ### Implementations
 
@@ -134,6 +141,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Fast-tier model writes metadata and categories (today) | `cards-from-files:fast_model_labels` | [quest_ai_runner/intelligence/subconscious/cards_from_files/card_metadata_generator.py](cards_from_files/card_metadata_generator.py) |  |
 | QAR topic bootstrap | `cards-from-files:qar_topic_bootstrap` | [quest_ai_runner/intelligence/subconscious/cards_from_files/qar_topic_bootstrap.py](cards_from_files/qar_topic_bootstrap.py) |  |
 | Atomic file prediction store | `intuition:file` | [quest_ai_runner/intelligence/subconscious/intuition/anticipation_store.py](intuition/anticipation_store.py) |  |
+| File pathway log | `neural-pathways:file` | [quest_ai_runner/intelligence/subconscious/neural_pathways/file_pathway_log.py](neural_pathways/file_pathway_log.py) |  |
 | Chosen Context | `choose-the-context:context_retriever` | [quest_ai_runner/intelligence/subconscious/area_context_retriever.py](area_context_retriever.py) | [context_retriever](context_retriever/README.md) |
 
 ### Metrics

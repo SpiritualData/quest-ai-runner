@@ -78,3 +78,5 @@ the-consciousness-interface,consciousness,quest_ai_runner/consciousness/interfac
 the-intelligence-interface,intelligence,quest_ai_runner/intelligence/interface.py,The interface of Quest Intelligence,quest-intelligence
 the-world-interface,world,quest_ai_runner/world/interface.py,The interface of Quest World,quest-world
 the-intelligence-higher-mind-objectives-place-on-a-quest,intelligence,quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/*.py,QAR's code for higher mind / objectives / place on a quest (the intelligence),place-on-a-quest
+the-body-muscle-memory,body,quest_ai_runner/body/muscle_memory/*.py,QAR's code for muscle memory (the body),muscle-memory
+the-intelligence-subconscious-neural-pathways,intelligence,quest_ai_runner/intelligence/subconscious/neural_pathways/*.py,QAR's code for subconscious / neural pathways (the intelligence),neural-pathways;context-intake;the-mind;the-subconscious

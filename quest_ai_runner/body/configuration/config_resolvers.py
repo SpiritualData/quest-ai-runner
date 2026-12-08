@@ -398,6 +398,20 @@ def resolve_recent_context_store(cfg: RunnerConfig):
         return None
 
 
+def resolve_pathway_log(cfg: RunnerConfig):
+    """The pathway log for a lane or the terminal: the consumer's own (``cfg.orchestrator.pathway_log``) when it supplied one, else a ``FilePathwayLog`` under
+    ``<cards_dir>/pathways`` (the card store's folder, beside the predictions), or None when Neural Pathways is off (env ``QAR_NEURAL_PATHWAYS=0``). The turn's
+    scope is ``context_meta["pathway_scope"]``, so a log is used only for a turn whose consumer names one. Construction never raises."""
+    if cfg.orchestrator.pathway_log is not None or not cfg.orchestrator.neural_pathways_enabled:
+        return cfg.orchestrator.pathway_log
+    try:
+        from quest_ai_runner.intelligence.subconscious.neural_pathways.file_pathway_log import FilePathwayLog
+        root = cfg.corpus_root or os.getcwd()
+        return FilePathwayLog(os.path.join(cfg.context_cards_dir or os.path.join(root, ".quest-context"), "pathways"))
+    except Exception:  # noqa: BLE001 -- never let this wiring break runner construction
+        return None
+
+
 def resolve_anticipator(cfg: RunnerConfig, context_assembler: Any = None):
     """Resolve the ANTICIPATION engine from config -- OFF BY DEFAULT.
 

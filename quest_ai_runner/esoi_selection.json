@@ -100,7 +100,9 @@
    "metric-translation": "quest_ai_runner",
    "model-plumbing": "quest_ai_runner",
    "model-tier-chooser": "quest_ai_runner",
+   "muscle-memory": "quest_ai_runner",
    "nervous-system": "quest_ai_runner",
+   "neural-pathways": "quest_ai_runner",
    "persist-cards": "quest_ai_runner",
    "place-on-a-quest": "quest_ai_runner",
    "planner": "quest_ai_runner",
@@ -489,6 +491,12 @@
    "usage_limit": "quest_ai_runner.world.model_plumbing.model_tier_chooser.usage_limit"
   }
  },
+ "muscle-memory": {
+  "default": "",
+  "modules": {
+   "quest_standard_tools": "quest_ai_runner.body.muscle_memory.standard_operations"
+  }
+ },
  "nervous-system": {
   "default": "overseer",
   "evidence": {
@@ -499,6 +507,12 @@
   "modules": {
    "no_overseer": "quest_ai_runner.intelligence.mind.orchestrator_types",
    "overseer": "quest_ai_runner.intelligence.nervous_system.area"
+  }
+ },
+ "neural-pathways": {
+  "default": "",
+  "modules": {
+   "file": "quest_ai_runner.intelligence.subconscious.neural_pathways.file_pathway_log"
   }
  },
  "persist-cards": {

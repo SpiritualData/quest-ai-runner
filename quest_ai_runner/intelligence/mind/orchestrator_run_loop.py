@@ -51,6 +51,8 @@ from hubofhubs.api import relativize, remove_em_dashes
 from quest_ai_runner.intelligence.mind.response_writer.unsupported_rewrite import figure_evidence, without_unsupported
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_ADVICE, standard_for, turn_holds_records
 from quest_ai_runner.world.tools.tools import ToolContext
+from quest_ai_runner.body.muscle_memory.standard_operations import practiced_operations_note
+from quest_ai_runner.intelligence.subconscious.neural_pathways import turn_pathways
 
 
 
@@ -305,6 +307,8 @@ class RunLoopMixin:
             # threads, zero events.
             if self.anticipator is not None and cfg.anticipation_enabled:
                 self._kickoff_anticipation(user_message=rs.user_message, ctx_meta=_ctx_meta)
+            # NEURAL PATHWAYS, TURN END: record the steps this turn executed (off the reply path, single-flight; see neural_pathways/turn_pathways.py).
+            turn_pathways.record_turn(self, rs, res, gathered)
             # RESEARCH KEPT (world/science/turn_research.py): a turn that did web reads for a decision the planner named records one investigation on its quest after the
             # reply, from the reads it already holds (no new search). The reply does not say it was kept (that is only true once the recording ends): the outcome is reported to
             # the host, which sets it on the stored reply.
@@ -457,6 +461,13 @@ class RunLoopMixin:
         for pre in (_ctx_meta or {}).get("pre_reads") or []:
             if isinstance(pre, dict) and str(pre.get("text") or "").strip():
                 gathered.append(pre_read_observation(str(pre.get("locator") or "pre_read"), str(pre["text"])))
+        # MUSCLE MEMORY: the practiced operations that fit this request, offered to the planner (never forced) before its first step.
+        if message_is_user_turn and cfg.muscle_memory_enabled and self.tools is not None:
+            practiced = practiced_operations_note(cfg.practiced_operations, self.tools.names(), rs.user_message)
+            if practiced:
+                gathered.append(planner_note_observation(practiced, "practiced_operations"))
+        # NEURAL PATHWAYS: the reads similar earlier requests needed run before the first plan (a supporting step; a failure is skipped).
+        turn_pathways.prefetch(self, rs, gathered, emit)
         rs.plan_loop_started = time.monotonic()
         for step in range(cfg.max_steps):
             # An information turn re-plans once (a turn that searched the web, twice and more: ``research_turn_steps``): then the wrap-up answers from what was read (the same exit
@@ -1282,6 +1293,7 @@ class RunLoopMixin:
                     if any(r.get("web") is not None or r.get("web_page") for r in fresh_reads):
                         rs.web_read_ran = True
                     new_obs = self._do_reads(fresh_reads, guidance_selected_ids, card_context)
+                    turn_pathways.note_reads(rs, fresh_reads, new_obs)
                     for obs in new_obs:
                         if isinstance(obs, dict) and obs.get("discovery"):
                             # The NEXT planner call (the re-plan for this step's own gather) is the

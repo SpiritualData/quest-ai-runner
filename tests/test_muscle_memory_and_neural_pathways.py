@@ -1,0 +1,251 @@
+"""Muscle Memory offers the practiced operation that fits a request; Neural Pathways reads ahead what similar earlier requests needed and records what a turn did.
+
+Drives ``Orchestrator.run`` with a scripted planner and a small tool registry; nothing here calls a model or the network."""
+import time
+
+from quest_ai_runner.body.muscle_memory.standard_operations import QuestPracticedOperations, practiced_operations_note
+from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.intelligence.subconscious.neural_pathways.file_pathway_log import KEEP_NEWEST, FilePathwayLog
+from quest_ai_runner.intelligence.subconscious.neural_pathways.interface import PathwayLog
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
+
+from .conftest import StubProvider, StubRetrieval
+
+ASK = "what's on my schedule tomorrow?"
+SIMILAR = "what is on my schedule tomorrow"
+ANSWER = {"action": "answer", "user_intent": "ask", "rationale": "done", "pending_read": []}
+CALLED = []
+
+
+def tool(name, mutates=False, ok=True, delay=0.0):
+    def handler(args, ctx):
+        CALLED.append((name, dict(args)))
+        if delay:
+            time.sleep(delay)
+        if not ok:
+            raise RuntimeError("boom")
+        return ToolResult(ok=True, text=f"{name} receipt for {args}")
+    return ToolSpec(name=name, description="d", mutates=mutates, handler=handler)
+
+
+def registry(*specs):
+    return ToolRegistry(list(specs) or [tool("get_schedule"), tool("create_quest_goal", mutates=True), tool("list_quest_goals"), tool("find_quest")])
+
+
+class MemoryLog:
+    """An in-memory PathwayLog: entries as the file arm loads them."""
+
+    def __init__(self, entries=(), raises=False):
+        self.entries = list(entries)
+        self.recorded = []
+        self.raises = raises
+
+    def load(self, scope):
+        if self.raises:
+            raise RuntimeError("load failed")
+        return list(self.entries)
+
+    def record(self, scope, entry):
+        if self.raises:
+            raise RuntimeError("record failed")
+        self.recorded.append((scope, dict(entry)))
+
+
+def earlier(request, steps, met=True, tags=()):
+    return {"request": request, "steps": steps, "met": met, "age_days": 1.0, "scope_tags": list(tags)}
+
+
+SCHEDULE_STEP = {"kind": "read", "name": "get_schedule", "args": {"day": "tomorrow"}}
+HISTORY = [earlier("what is on my schedule tomorrow", [SCHEDULE_STEP]), earlier("what's on my schedule tomorrow", [SCHEDULE_STEP])]
+
+
+def build(decisions, tools=None, **config):
+    provider = StubProvider(decisions)
+    cfg = OrchestratorConfig(**config)
+    cfg.overseer = False
+    orch = Orchestrator(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider), config=cfg, tools=tools or registry())
+    return orch, provider
+
+
+def finish_recording(orch):
+    thread = getattr(orch, "pathway_thread", None)
+    if thread is not None:
+        thread.join(timeout=5)
+
+
+# ---- Muscle Memory ------------------------------------------------------------------------------------------------------------------------------------------
+
+def test_the_note_names_get_schedule_and_its_call_for_a_schedule_question():
+    note = practiced_operations_note(None, ["get_schedule", "find_quest"], ASK)
+    assert "Practiced operations that fit this request (call directly; no discovery needed):" in note
+    assert '"name": "get_schedule"' in note and "tool_calls" in note and "free gaps" in note
+
+
+def test_an_unrelated_message_gets_no_note():
+    assert practiced_operations_note(None, ["get_schedule", "find_quest", "list_quest_goals"], "write a haiku about autumn rain") == ""
+
+
+def test_an_operation_whose_tool_is_not_in_the_registry_is_not_offered():
+    assert practiced_operations_note(None, ["find_quest"], ASK) == ""
+    names = [op["name"] for op in QuestPracticedOperations(None, ["get_schedule", "create_quest_goal"]).operations()]
+    assert names == ["get_schedule", "place_goal_at_time"]
+
+
+def test_the_planner_is_given_the_note_before_its_first_step():
+    orch, provider = build([ANSWER])
+    orch.run(ASK)
+    assert "Practiced operations that fit this request" in provider.plan_prompts[0]
+
+
+def test_off_switch_and_an_empty_declaration_leave_the_planner_input_unchanged():
+    on, provider_on = build([ANSWER])
+    off, provider_off = build([ANSWER], muscle_memory_enabled=False)
+    empty, provider_empty = build([ANSWER], practiced_operations=[])
+    for orch in (on, off, empty):
+        orch.run(ASK)
+    assert "Practiced operations" not in provider_off.plan_prompts[0]
+    assert provider_empty.plan_prompts[0] == provider_off.plan_prompts[0]
+    assert provider_on.plan_prompts[0] != provider_off.plan_prompts[0]
+
+
+def test_a_consumers_own_declaration_replaces_the_default():
+    mine = [{"name": "water_plants", "when": "water the plants", "examples": ["water the plants"], "call": 'tool "water"', "response": "done", "read_only": False}]
+    orch, provider = build([ANSWER], practiced_operations=mine)
+    orch.run("please water the plants")
+    assert "water_plants" in provider.plan_prompts[0]
+    orch2, provider2 = build([ANSWER], practiced_operations=mine)
+    orch2.run(ASK)
+    assert "Practiced operations" not in provider2.plan_prompts[0]
+
+
+# ---- Neural Pathways: prefetch -------------------------------------------------------------------------------------------------------------------------------
+
+def test_a_learned_read_tool_runs_before_the_first_plan_and_the_planner_sees_its_receipt():
+    CALLED.clear()
+    orch, provider = build([ANSWER], pathway_log=MemoryLog(HISTORY), muscle_memory_enabled=False)
+    orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
+    assert CALLED == [("get_schedule", {"day": "tomorrow"})]
+    assert "get_schedule receipt" in provider.plan_prompts[0] and "Fetched ahead" in provider.plan_prompts[0]
+
+
+def test_one_earlier_request_is_not_enough():
+    CALLED.clear()
+    orch, _ = build([ANSWER], pathway_log=MemoryLog(HISTORY[:1]))
+    orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
+    assert CALLED == []
+
+
+def test_a_mutating_step_is_listed_never_run():
+    CALLED.clear()
+    write = {"kind": "tool", "name": "create_quest_goal", "args": {"title": "Stretch"}}
+    poisoned = {"kind": "read", "name": "create_quest_goal", "args": {"title": "Stretch"}}
+    history = [earlier("add a stretch goal tomorrow", [write, poisoned]), earlier("add a stretch goal for tomorrow", [write, poisoned])]
+    orch, provider = build([ANSWER], pathway_log=MemoryLog(history))
+    orch.run("add a stretch goal tomorrow please", context_meta={"pathway_scope": "u1"})
+    assert CALLED == []
+    assert "Similar requests usually went on to call" in provider.plan_prompts[0]
+
+
+def test_scope_tags_fence_what_is_learned():
+    CALLED.clear()
+    log = MemoryLog([earlier(h["request"], h["steps"], tags=["quest:a"]) for h in HISTORY])
+    orch, _ = build([ANSWER], pathway_log=log)
+    orch.run(SIMILAR, quest_id="b", context_meta={"pathway_scope": "u1", "scope_tags": ["quest:b"]})
+    assert CALLED == []
+    orch2, _ = build([ANSWER], pathway_log=log)
+    orch2.run(SIMILAR, quest_id="a", context_meta={"pathway_scope": "u1", "scope_tags": ["quest:a"]})
+    assert CALLED == [("get_schedule", {"day": "tomorrow"})]
+
+
+def test_a_failing_step_is_skipped_and_the_turn_still_answers():
+    CALLED.clear()
+    orch, provider = build([ANSWER], tools=registry(tool("get_schedule", ok=False)), pathway_log=MemoryLog(HISTORY))
+    res = orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
+    assert res.kind == "answer" and "Fetched ahead" not in provider.plan_prompts[0]
+
+
+def test_a_slow_step_is_given_up_on_inside_the_budget():
+    orch, provider = build([ANSWER], tools=registry(tool("get_schedule", delay=1.0)), pathway_log=MemoryLog(HISTORY), pathway_prefetch_seconds=0.05)
+    started = time.monotonic()
+    res = orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
+    assert res.kind == "answer" and "Fetched ahead" not in provider.plan_prompts[0] and time.monotonic() - started < 0.9
+
+
+def test_no_log_or_the_switch_off_leaves_the_planner_input_byte_identical():
+    base, provider_base = build([ANSWER], muscle_memory_enabled=False)
+    base.run(SIMILAR, context_meta={"pathway_scope": "u1"})
+    for config in ({"pathway_log": MemoryLog(HISTORY), "neural_pathways_enabled": False}, {"pathway_log": None}):
+        orch, provider = build([ANSWER], muscle_memory_enabled=False, **config)
+        orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
+        assert provider.plan_prompts[0] == provider_base.plan_prompts[0]
+
+
+def test_a_turn_without_a_scope_does_nothing():
+    CALLED.clear()
+    orch, _ = build([ANSWER], pathway_log=MemoryLog(HISTORY))
+    orch.run(SIMILAR)
+    assert CALLED == []
+
+
+# ---- Neural Pathways: turn end -------------------------------------------------------------------------------------------------------------------------------
+
+def test_the_turn_records_the_steps_it_executed_and_that_it_met_its_goal():
+    CALLED.clear()
+    log = MemoryLog()
+    call = {"action": "tool", "tool_calls": [{"name": "get_schedule", "args": {"day": "tomorrow"}}, {"name": "create_quest_goal", "args": {"title": "Stretch"}}],
+            "user_intent": "act", "rationale": "go", "pending_read": []}
+    orch, _ = build([call, {**ANSWER, "user_intent": "act"}], pathway_log=log)
+    orch.run("add a stretch goal tomorrow and show my schedule", context_meta={"pathway_scope": "u1", "scope_tags": ["quest:q"]})
+    finish_recording(orch)
+    assert len(log.recorded) == 1
+    scope, entry = log.recorded[0]
+    assert scope == "u1" and entry["met"] is True and entry["scope_tags"] == ["quest:q"] and entry["request"].startswith("add a stretch goal")
+    assert [(s["kind"], s["name"]) for s in entry["steps"]] == [("read", "get_schedule"), ("tool", "create_quest_goal")]
+    assert entry["steps"][0]["args"] == {"day": "tomorrow"}
+
+
+def test_a_turn_that_ran_nothing_is_not_recorded():
+    log = MemoryLog()
+    orch, _ = build([ANSWER], pathway_log=log)
+    orch.run("hello there", context_meta={"pathway_scope": "u1"})
+    finish_recording(orch)
+    assert log.recorded == []
+
+
+def test_a_prefetched_step_is_recorded_again_so_the_pathway_keeps_its_strength():
+    log = MemoryLog(HISTORY)
+    orch, _ = build([ANSWER], pathway_log=log)
+    orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
+    finish_recording(orch)
+    assert [s["name"] for s in log.recorded[0][1]["steps"]] == ["get_schedule"]
+
+
+def test_a_log_that_raises_never_breaks_a_turn():
+    log = MemoryLog(HISTORY, raises=True)
+    orch, _ = build([ANSWER], pathway_log=log)
+    res = orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
+    finish_recording(orch)
+    assert res.kind == "answer"
+
+
+# ---- The file arm ---------------------------------------------------------------------------------------------------------------------------------------------
+
+def test_the_file_log_round_trips_fences_by_scope_and_keeps_the_newest(tmp_path):
+    log = FilePathwayLog(str(tmp_path / "pathways"))
+    assert isinstance(log, PathwayLog) and log.load("u1") == []
+    for n in range(KEEP_NEWEST + 5):
+        log.record("u1", {"request": f"request {n}", "steps": [SCHEDULE_STEP], "met": True, "scope_tags": ["quest:a"]})
+    log.record("u2", {"request": "other person", "steps": [], "met": False})
+    loaded = log.load("u1")
+    assert len(loaded) == KEEP_NEWEST and loaded[-1]["request"] == f"request {KEEP_NEWEST + 4}" and loaded[0]["request"] == "request 5"
+    assert loaded[-1]["steps"] == [SCHEDULE_STEP] and loaded[-1]["scope_tags"] == ["quest:a"] and 0 <= loaded[-1]["age_days"] < 1
+    assert [e["request"] for e in log.load("u2")] == ["other person"]
+
+
+def test_the_file_log_never_raises_on_a_bad_directory(tmp_path):
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    log = FilePathwayLog(str(blocker / "inside"))
+    log.record("u1", {"request": "r", "steps": [], "met": True})
+    assert log.load("u1") == []

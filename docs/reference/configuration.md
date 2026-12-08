@@ -8,7 +8,7 @@ list cannot drift from the code. Configuration enters through `RunnerConfig` (se
 A variable that is also a `RunnerConfig` field or a config-file key follows the rule in that
 document: the environment wins over the file.
 
-265 variables. "Read in" lists the modules that name the variable; "Explained in" lists
+267 variables. "Read in" lists the modules that name the variable; "Explained in" lists
 the docs and `.env.example` that describe what it does.
 
 | Variable | What it does | Read in | Explained in |
@@ -160,6 +160,8 @@ the docs and `.env.example` that describe what it does.
 | `QAR_MODEL_BACKEND` |  | `body/configuration/cli_config.py`, `consciousness/terminal/cli_chat.py`, `consciousness/terminal/textual_ui_helpers.py` +1 | `.env.example`, `docs/how-to/adapters.md` |
 | `QAR_MODEL_FAST` |  | `consciousness/terminal/cli_context.py` | `docs/how-to/adapters.md` |
 | `QAR_MODE_RELEASE_TIMEOUT_SECONDS` | Budget for the brainstorm-release judgment (default 8; a timeout holds the latch). CoreSettings.mode_release_timeout_seconds. | `body/configuration/config_core_settings.py` | `.env.example` |
+| `QAR_MUSCLE_MEMORY` | 0 or false turns off the offer of practiced operations to the planner (default on); the planner's input is then what it was before. | `body/configuration/cli_config.py` | - |
+| `QAR_NEURAL_PATHWAYS` | 0 or false turns off reading ahead what similar earlier requests needed and recording each turn's steps (default on wherever a pathway log is wired). | `body/configuration/cli_config.py` | - |
 | `QAR_NEVER_MODELS` | Comma list of words; a model id containing one is refused with ModelNotAllowed, except the best tier's model when a person asked for best (default none). | `world/model_plumbing/spend/llm_budget.py` | - |
 | `QAR_NOTE_FLOOR_FRESH_MINUTES` | A note learned within this many minutes bypasses the floor's relevance gate (default 5). CoreSettings.note_floor_fresh_minutes. | `body/configuration/config_core_settings.py` | `.env.example` |
 | `QAR_NOTE_FLOOR_RELEVANCE_GATED` | 0/false/no/off restores the unconditional always-recent notes floor (default gated). CoreSettings.note_floor_relevance_gated. | `body/configuration/config_core_settings.py` | `.env.example` |

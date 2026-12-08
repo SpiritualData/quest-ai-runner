@@ -138,7 +138,16 @@ from quest_ai_runner.intelligence.proactivity.quest_ai_latest import KIND_ORDER 
 # Investigate (the shared finding writer): what a finding rests on, in plain words, the one wording every place that shows a finding uses
 from quest_ai_runner.world.science.investigate import evidence_line, finding_evidence
 
+# Muscle Memory (muscle-memory): QAR's default declaration of Quest's standard tools, for a host that extends it
+from quest_ai_runner.body.muscle_memory.standard_operations import default_practiced_operations
+# Neural Pathways (neural-pathways): the log a host implements to keep a person's turns, and the file arm
+from quest_ai_runner.intelligence.subconscious.neural_pathways.interface import PathwayLog
+from quest_ai_runner.intelligence.subconscious.neural_pathways.file_pathway_log import FilePathwayLog
+
 __all__ = [
+    "FilePathwayLog",
+    "PathwayLog",
+    "default_practiced_operations",
     "evidence_line",
     "finding_evidence",
     "QUEST_AI_LATEST_KIND_ORDER",

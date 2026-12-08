@@ -4,7 +4,7 @@ Split out of ``orchestrator.py`` by definition; ``orchestrator`` re-exports ever
 """
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 from dataclasses import dataclass, field
 
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles import tier_for_call
@@ -526,6 +526,20 @@ class OrchestratorConfig:
     # is present (``resolve_anticipator`` builds one from ``cfg.model_provider`` when this is on).
     # Env: QAR_ANTICIPATION_LLM ("1"/"true" enables; read in cli.py's _config_from_env).
     anticipation_llm_enabled: bool = False
+    # MUSCLE MEMORY (the hub's Practicing; ``body/muscle_memory/``): the operations the consumer practices, each declared as ``name``, ``when``, ``examples``, ``call``,
+    # ``parameters``, ``response``, ``read_only`` (and optional ``tools``, the registry tools it needs). At the start of a person's turn the ones close to the request
+    # are offered to the planner in ONE planner-only note, with the exact call; the planner still decides. None (the default) means QAR's own declaration of
+    # Quest's standard tools, narrowed to the tools the turn's registry offers; an empty sequence offers nothing. ``muscle_memory_enabled`` False (env
+    # QAR_MUSCLE_MEMORY=0) turns it off: the planner's input is then byte-for-byte what it was.
+    practiced_operations: Optional[Sequence[Mapping[str, Any]]] = None
+    muscle_memory_enabled: bool = True
+    # NEURAL PATHWAYS (the hub's Pathing; ``intelligence/subconscious/neural_pathways/``): a ``PathwayLog`` the consumer supplies (None, the default, means off and
+    # prompts unchanged). The turn's scope is ``context_meta["pathway_scope"]`` (the consumer passes its user id). Reads that at least two similar earlier requests
+    # that met their goal needed run before the first plan within ``pathway_prefetch_seconds``; the turn's executed steps are recorded after the reply.
+    # ``neural_pathways_enabled`` False (env QAR_NEURAL_PATHWAYS=0) turns it off.
+    pathway_log: Optional[Any] = None
+    neural_pathways_enabled: bool = True
+    pathway_prefetch_seconds: float = 8.0
     # "EXPLAIN HOW I GOT THIS" (see core/answer_explanation.py), opt-in (default OFF -- with the
     # flag off the run is byte-for-byte what it was: zero extra calls, no extra event).
     # When ON, a turn that PASSES the model-free eligibility predicate (it read, executed, ran

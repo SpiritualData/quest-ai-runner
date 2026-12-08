@@ -84,3 +84,5 @@ Edit the CSV, never this file. The rules are listed by `esoi rules`.
 | the-intelligence-interface | `the-intelligence-interface` | intelligence | The interface of Quest Intelligence | quest-intelligence |
 | the-world-interface | `the-world-interface` | world | The interface of Quest World | quest-world |
 | the-intelligence-higher-mind-objectives-place-on-a-quest | `the-intelligence-higher-mind-objectives-place-on-a-quest` | intelligence | QAR's code for higher mind / objectives / place on a quest (the intelligence) | place-on-a-quest |
+| the-body-muscle-memory | `the-body-muscle-memory` | body | QAR's code for muscle memory (the body) | muscle-memory |
+| the-intelligence-subconscious-neural-pathways | `the-intelligence-subconscious-neural-pathways` | intelligence | QAR's code for subconscious / neural pathways (the intelligence) | neural-pathways, context-intake, the-mind, the-subconscious |

@@ -654,6 +654,20 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
         cfg.orchestrator.recent_context_global_enabled = False
     elif _rcg in ("1", "true", "on", "yes"):
         cfg.orchestrator.recent_context_global_enabled = True
+    # QAR_MUSCLE_MEMORY: the practiced-operations offer (Muscle Memory, body/muscle_memory/) is ON by default. "0"/"false" turns it off: the planner is then
+    # never told which practiced operation fits the request, and its input is what it was before.
+    _mm = (os.getenv("QAR_MUSCLE_MEMORY") or "").strip().lower()
+    if _mm in ("0", "false", "off", "no"):
+        cfg.orchestrator.muscle_memory_enabled = False
+    elif _mm in ("1", "true", "on", "yes"):
+        cfg.orchestrator.muscle_memory_enabled = True
+    # QAR_NEURAL_PATHWAYS: reading ahead what similar earlier requests needed (Neural Pathways, intelligence/subconscious/neural_pathways/) is ON by default
+    # wherever a pathway log is wired. "0"/"false" turns it off: nothing is read ahead and nothing is recorded.
+    _np = (os.getenv("QAR_NEURAL_PATHWAYS") or "").strip().lower()
+    if _np in ("0", "false", "off", "no"):
+        cfg.orchestrator.neural_pathways_enabled = False
+    elif _np in ("1", "true", "on", "yes"):
+        cfg.orchestrator.neural_pathways_enabled = True
     # QAR_ANTICIPATION: the anticipation engine (see core/anticipation.py) -- OFF by default.
     # "1"/"true" enables it: build_orchestrator's resolve_anticipator then wires an Anticipator
     # (file store under <cards_dir>/predictions, precompute via the resolved context assembler),

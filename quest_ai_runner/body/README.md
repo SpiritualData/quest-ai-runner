@@ -28,6 +28,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - [Quest Context](internal_context/README.md) (sub-intent): The AI knows each person's own Quest, nobody else's.
 - Quest Account Truth (solution with no page of its own, its implementations are in this intent's records): Make what the AI says about an account the account as it is now.
 - Intake Sources (solution with no page of its own, its implementations are in this intent's records)
+- Muscle Memory (solution with no page of its own, its implementations are in this intent's records): Let a request such as what is on my schedule tomorrow be carried out by the operation Quest already supports for it, not planned again from scratch.
 
 ## Solutions at a glance
 
@@ -36,6 +37,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | Quest Context | `quest-context` | `quest_ai_runner.run("quest-context", 'NOTES.md')` | Parallel multi-source composite (`composite`) | Retrieval recall of the right document over handbook questions, Pointer-resolution safety over offline cases |
 | Quest Account Truth | `quest-account-truth` | `quest_ai_runner.run("quest-account-truth", '')` | Managed quest card plus optional live reads (today) (`card_and_reads`) | Account-state consistency across scripted sessions |
 | Intake Sources | `intake-sources` | `quest_ai_runner.run("intake-sources")` | MCP gateway bridge transport (`openclaw`) | Channel transport conformance to the gateway wire contract |
+| Muscle Memory | `muscle-memory` | no entry declared | none selected | none yet |
 
 ### Top implementations of Quest Account Truth
 
@@ -71,12 +73,14 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - Contradictory Account State (`prob-account-state-contradicts`): What the AI says about the person's own account (which quests exist, what changed, whether a change ran) is re-derived each turn from whatever slice it read, and a change it made is not read back, so within one session it can report the same state two ways, repeat a change it already made, or propose again what it said was done.
 - Help That Does Not Know The Person (`QP2`): A general assistant answers from general knowledge.
 - Habit Weekdays Ignored By The Frequency Word (`prob-habit-weekdays-ignored`): An AI that sent frequency daily with weekdays set a schedule Quest ignored: the habit showed every day, so what the AI set was not what the person saw.
+- A practiced operation is not used (`prob-practiced-operation-not-used`): Asked for tomorrow's schedule the planner called find_quest and list_quest_goals per quest (no times) instead of the standard get_schedule tool.
 
 **Ideals**
 
 - Consistent Account State (`ideal-consistent-account-state`): What the AI says about the person's own account is true of the account when it says it, every time in a session.
 - Personally Grounded Help (`QI2`): Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
 - What You Set Is What You See (`ideal-what-you-set-is-what-you-see`): Whatever the AI sets on a habit shows up as set for the person.
+- A common request is carried out by its practiced operation (`ideal-practiced-operation-used`): A request the system supports is done the supported way.
 
 ## Metrics and their leaders
 
@@ -94,7 +98,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - Sub-intent: [Quest Context](internal_context/README.md)
 - Parent intent: [Quest AI Runner](../../esoi/README.md)
 - Repository: [top README](../../README.md)
-- Records beside the code: [quest_ai_runner/body/configuration](configuration/README.md)
+- Records beside the code: [quest_ai_runner/body/configuration](configuration/README.md), [quest_ai_runner/body/muscle_memory](muscle_memory/README.md)
 - Records: [intent.csv](intent.csv), [problems.csv](problems.csv), [ideals.csv](ideals.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
 - Diagram page: [diagram.md](diagram.md)
 
@@ -107,12 +111,14 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - Contradictory Account State (`prob-account-state-contradicts`)
 - Help That Does Not Know The Person (`QP2`)
 - Habit Weekdays Ignored By The Frequency Word (`prob-habit-weekdays-ignored`)
+- A practiced operation is not used (`prob-practiced-operation-not-used`)
 
 ### Ideals
 
 - Consistent Account State (`ideal-consistent-account-state`): What the AI says about the person's own account is true of the account when it says it, every time in a session.
 - Personally Grounded Help (`QI2`): Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
 - What You Set Is What You See (`ideal-what-you-set-is-what-you-see`): Whatever the AI sets on a habit shows up as set for the person.
+- A common request is carried out by its practiced operation (`ideal-practiced-operation-used`): A request the system supports is done the supported way.
 
 ### Solutions
 
@@ -121,6 +127,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Quest Context | `quest-context` | Parallel multi-source composite (`composite`) | Retrieval recall of the right document over handbook questions, Pointer-resolution safety over offline cases |
 | Quest Account Truth | `quest-account-truth` | Managed quest card plus optional live reads (today) (`card_and_reads`) | Account-state consistency across scripted sessions |
 | Intake Sources | `intake-sources` | MCP gateway bridge transport (`openclaw`) | Channel transport conformance to the gateway wire contract |
+| Muscle Memory | `muscle-memory` | none selected | none yet |
 
 ### Implementations
 
@@ -143,6 +150,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Quest activity | `intake-sources:quest_activity` | [quest_ai_runner/body/intake_sources/quest_events.py](intake_sources/quest_events.py) |  |
 | QuestClient refuses a path with an empty id before sending | `quest-context:quest_client_empty_id` | [quest_ai_runner/body/internal_context/quest/client/quest_client_transport.py](internal_context/quest/client/quest_client_transport.py) |  |
 | Registry of built-in and host resolvers | `quest-context:note` | [quest_ai_runner/body/configuration/config_assembler.py](configuration/config_assembler.py) |  |
+| Quest's standard tools as practiced operations | `muscle-memory:quest_standard_tools` | [quest_ai_runner/body/muscle_memory/standard_operations.py](muscle_memory/standard_operations.py) |  |
 | Quest Context | `quest-context:internal_context` | [quest_ai_runner/body/internal_context/quest/quest_retrieval_adapter.py](internal_context/quest/quest_retrieval_adapter.py) | [internal_context](internal_context/README.md) |
 
 ### Metrics

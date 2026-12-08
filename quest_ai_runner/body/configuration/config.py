@@ -43,7 +43,7 @@ from quest_ai_runner.body.configuration.config_support import _AUTO_CONTEXT, _AU
 from quest_ai_runner.intelligence.subconscious.cards_from_files.context_card_updater import update_cards_from_deep_edits
 from quest_ai_runner.body.configuration.config_context_index import _bootstrap_if_needed, _register_index_thread, shutdown_background_index
 from quest_ai_runner.body.configuration.config_resolvers import (
-    resolve_anticipator, resolve_deep_runner, resolve_deep_runner_ladder, resolve_mcp_write_runners, resolve_recent_context_store,
+    resolve_anticipator, resolve_pathway_log, resolve_deep_runner, resolve_deep_runner_ladder, resolve_mcp_write_runners, resolve_recent_context_store,
     resolve_rep_sync_resolver, resolve_tool_registry)
 
 from quest_ai_runner.body.configuration.config_errors import ConfigFileError, MAX_ATTACHMENT_BYTES
@@ -845,6 +845,7 @@ def build_orchestrator(
     # after by the deep goal's own code) is switched on by naming it in ``selections``.
     if (cfg.selections or {}).get("critical-thinking") == "every_request_measured":
         cfg.orchestrator.measure_every_request = True
+    cfg.orchestrator.pathway_log = resolve_pathway_log(cfg)   # a consumer's own log stays; the terminal and lanes get the file arm beside the card store
     return Orchestrator(
         retrieval=get_retrieval_adapter(cfg),
         provider=cfg.model_provider,
