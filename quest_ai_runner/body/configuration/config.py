@@ -841,7 +841,7 @@ def build_orchestrator(
     # the chat UIs read that field to decide whether execution is available; the ladder is the
     # orchestrator's business, not a redefinition of the config field.
     deep_runner_ladder = dry_run_writes.wrap_deep(resolve_deep_runner_ladder(cfg, warn=False))
-    # critical-thinking: ``deep_runs_only`` is selected; ``every_request_measured`` (chat turns that plan a change read their metric before and
+    # critical-thinking: ``critical_thinking`` is selected; ``every_request_measured`` (chat turns that plan a change read their metric before and
     # after by the deep goal's own code) is switched on by naming it in ``selections``.
     if (cfg.selections or {}).get("critical-thinking") == "every_request_measured":
         cfg.orchestrator.measure_every_request = True

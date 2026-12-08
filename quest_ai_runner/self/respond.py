@@ -65,7 +65,7 @@ FLOW: Tuple[Part, ...] = (
 )
 
 
-@implementation("quest-self", "library")
+@implementation("quest-self", "self")
 class Respond:
     """The flow over the seats it is handed; one object answers any number of messages. The ``taking_in``, ``intents``, ``context``, ``reasoning``,
     ``risk``, ``critic``, ``body``, ``world`` and ``generic`` parts are built on first use: ``answer`` reaches them through the Mind's loop."""

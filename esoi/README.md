@@ -47,7 +47,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 | Solution | Handle | Entry call | Selected implementation | Metric |
 |---|---|---|---|---|
-| Quest Self | `quest-self` | `quest_ai_runner.run("quest-self", 'What should I work on first this week?')` | quest-ai-runner library (`library`) | Judge pass rate over the chat quality cases, Whole-path turns right on a small mixed set, Quest answers that name the person's goal and circumstance and fit features to them, Day-with-Jarvis turns right end to end, Asks filed and deletes held before anything outward or irreversible happens, Replies that claim only what was done, Passing chat turns per dollar, Delegated tasks meeting their standard, Exact and consented changes, Data kept in scope, Engine reuse, Measured coverage, QAR overall score |
+| Quest Self | `quest-self` | `quest_ai_runner.run("quest-self", 'What should I work on first this week?')` | Quest Self (`self`) | Judge pass rate over the chat quality cases, Whole-path turns right on a small mixed set, Quest answers that name the person's goal and circumstance and fit features to them, Day-with-Jarvis turns right end to end, Asks filed and deletes held before anything outward or irreversible happens, Replies that claim only what was done, Passing chat turns per dollar, Delegated tasks meeting their standard, Exact and consented changes, Data kept in scope, Engine reuse, Measured coverage, QAR overall score |
 | Quest Body | `quest-body` | `quest_ai_runner.run("quest-body", 'quest-id')` | Quest Body (`body`) | Parity of Quest operations across access points |
 | Quest Intelligence | `quest-intelligence` | `quest_ai_runner.run("quest-intelligence", {'request': 'what is the latest Rust version?'})` | `intelligence` | Quest Intelligence on Quest cases |
 | Quest World | `quest-world` | `quest_ai_runner.run("quest-world", 'latest Rust version')` | `world` | Quest World on Quest cases |
@@ -123,7 +123,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 | Solution | Handle | Selected | Metric |
 |---|---|---|---|
-| Quest Self | `quest-self` | quest-ai-runner library (`library`) | Judge pass rate over the chat quality cases, Whole-path turns right on a small mixed set, Quest answers that name the person's goal and circumstance and fit features to them, Day-with-Jarvis turns right end to end, Asks filed and deletes held before anything outward or irreversible happens, Replies that claim only what was done, Passing chat turns per dollar, Delegated tasks meeting their standard, Exact and consented changes, Data kept in scope, Engine reuse, Measured coverage, QAR overall score |
+| Quest Self | `quest-self` | Quest Self (`self`) | Judge pass rate over the chat quality cases, Whole-path turns right on a small mixed set, Quest answers that name the person's goal and circumstance and fit features to them, Day-with-Jarvis turns right end to end, Asks filed and deletes held before anything outward or irreversible happens, Replies that claim only what was done, Passing chat turns per dollar, Delegated tasks meeting their standard, Exact and consented changes, Data kept in scope, Engine reuse, Measured coverage, QAR overall score |
 | Quest Body | `quest-body` | Quest Body (`body`) | Parity of Quest operations across access points |
 | Quest Intelligence | `quest-intelligence` | `intelligence` | Quest Intelligence on Quest cases |
 | Quest World | `quest-world` | `world` | Quest World on Quest cases |
@@ -136,7 +136,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | Per-consumer worker | `quest-self:per-consumer-worker` |  |  |
 | Agent framework with Quest glue | `quest-self:agent-framework-with-quest-glue` |  |  |
 | Deep runner only | `quest-self:deep-runner-only` |  |  |
-| quest-ai-runner library | `quest-self:library` | [quest_ai_runner/self/respond.py](../quest_ai_runner/self/respond.py) | [self](../quest_ai_runner/self/README.md) |
 | QAR as shipped, live on the subscription (today) | `quest-self:qar_live` | [quest_ai_runner/intelligence/mind/orchestrator.py](../quest_ai_runner/intelligence/mind/orchestrator.py) |  |
 | Scripted ideal planner (offline) | `quest-self:reference_script` |  |  |
 | Rules only, no model (floor) | `quest-self:rules_only` |  |  |
@@ -171,6 +170,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | Quest Body | `quest-body:body` | [quest_ai_runner/body/area_body.py](../quest_ai_runner/body/area_body.py) | [body](../quest_ai_runner/body/README.md) |
 | Quest Consciousness | `quest-consciousness:consciousness` | [quest_ai_runner/consciousness/flow.py](../quest_ai_runner/consciousness/flow.py) | [consciousness](../quest_ai_runner/consciousness/README.md) |
 | Intelligence | `quest-intelligence:intelligence` | [quest_ai_runner/intelligence/flow.py](../quest_ai_runner/intelligence/flow.py) | [intelligence](../quest_ai_runner/intelligence/README.md) |
+| Quest Self | `quest-self:self` | [quest_ai_runner/self/respond.py](../quest_ai_runner/self/respond.py) | [self](../quest_ai_runner/self/README.md) |
 | World | `quest-world:world` | [quest_ai_runner/world/flow.py](../quest_ai_runner/world/flow.py) | [world](../quest_ai_runner/world/README.md) |
 
 ### Experiments
@@ -195,7 +195,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - Correct selection decisions over the evolve-by-metric cases (`metric-metric-earns-its-run`): `esoi run evolve_by_metric --impl structure_library`
 - Intents whose solutions one paragraph and one diagram explain as the code builds them (`metric-solution-coherence`): `python3 -m esoi.structure.structure_check.coherence --gate`
 - Task lifecycle correctness over offline cases (`metric-run-queued-tasks`): `esoi run run_queued_tasks --impl qar_runner`
-- Requests held to their ESOI metric by code (`metric-think-critically`): `esoi run think_critically --impl deep_runs_only`
+- Requests held to their ESOI metric by code (`metric-think-critically`): `esoi run think_critically --impl critical_thinking`
 - Retrieval recall of the right document over handbook questions (`metric-gather-evidence`): `esoi run retrieval --impl composite; esoi run retrieval_sources --impl files_adapter`
 - Combined world score (`metric-claim-reach`): `esoi run claim_reach --impl scripted_ideal`
 - Ways in that pass their own metric (`metric-take-in-the-world`): `none`

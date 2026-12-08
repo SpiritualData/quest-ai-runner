@@ -35,7 +35,7 @@ def test_select_a_rep_scores_the_label_and_the_floor_loses():
 
 
 def test_hold_the_long_view_carries_a_decline_and_the_floor_does_not():
-    live = common.load_impl("separate_stores", "hold_the_long_view")(METER)
+    live = common.load_impl("objectives", "hold_the_long_view")(METER)
     floor = common.load_impl("no_carry", "hold_the_long_view")(METER)
     case = next(c for c in cases("hold_the_long_view") if c["id"] == "HLV-01")
     assert view_score.score_case(live, case)["ok"]
@@ -51,7 +51,7 @@ def test_act_as_the_body_does_not_repeat_a_change_and_the_blind_replay_does():
 
 
 def test_admit_to_the_mind_counts_an_out_of_scope_item_as_admitted():
-    live = common.load_impl("recency_window", "admit_to_the_mind")(METER)
+    live = common.load_impl("subconscious", "admit_to_the_mind")(METER)
     floor = common.load_impl("admit_nothing", "admit_to_the_mind")(METER)
     by_id = {c["id"]: c for c in cases("admit_to_the_mind")}
     assert admit_score.score_case(live, by_id["ADM-01"])["ok"]
@@ -63,7 +63,7 @@ def test_hold_the_long_view_reports_every_intent_level_and_each_level_has_cases(
     found = cases("hold_the_long_view")
     for level in view_score.LEVELS:
         assert sum(1 for c in found if c.get("level") == level) >= 1
-    live = common.load_impl("separate_stores", "hold_the_long_view")(METER)
+    live = common.load_impl("objectives", "hold_the_long_view")(METER)
     rows = [view_score.score_case(live, c) for c in found]
     line = view_score.aggregate(rows)
     assert "quest" in line and "goal 2/2" in line and "rep 2/2" in line

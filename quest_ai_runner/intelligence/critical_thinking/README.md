@@ -4,7 +4,7 @@
 
 Breadcrumb: [Top](../../../esoi/README.md) > [Intelligence](../README.md) > Critical Thinking
 
-This sub-intent arises as the implementation `critical-thinking:deep_runs_only` of its parent intent [`intelligence`](../README.md). Opportunities: A deep run can be held to the metric that serves its goal, and so can every other request, which is wider than the parent solution asks. That opens questions of its own: slicing the specification a task concerns before the run and writing back what the run learned, choosing the records an input concerns by lexical, vector and gated search, settling a narrow question with one guarded model call and a safe default, stopping unverified links and recognising repeated requests, telling a stuck run from a slow one, drafting a metric for a task that has none, and keeping background work to the days, hours and budget a person set.
+This sub-intent is an implementation of the solution `critical-thinking` of its parent intent [`intelligence`](../README.md). Opportunities: A deep run can be held to the metric that serves its goal, and so can every other request, which is wider than the parent solution asks. That opens questions of its own: slicing the specification a task concerns before the run and writing back what the run learned, choosing the records an input concerns by lexical, vector and gated search, settling a narrow question with one guarded model call and a safe default, stopping unverified links and recognising repeated requests, telling a stuck run from a slow one, drafting a metric for a task that has none, and keeping background work to the days, hours and budget a person set.
 
 ## How the solutions fit together
 

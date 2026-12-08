@@ -4,7 +4,7 @@
 
 Breadcrumb: [Top](../../../esoi/README.md) > [World](../README.md) > Tools
 
-This sub-intent arises as the implementation `the-tools:coding_agent_reach_judge` of its parent intent [`world`](../README.md). Opportunities: Tools differ in what they can change and how it can be undone, so each category the person allows is reached through its own measured solution and the person's authority bounds it all.
+This sub-intent is an implementation of the solution `the-tools` of its parent intent [`world`](../README.md). Opportunities: Tools differ in what they can change and how it can be undone, so each category the person allows is reached through its own measured solution and the person's authority bounds it all.
 
 ## How the solutions fit together
 

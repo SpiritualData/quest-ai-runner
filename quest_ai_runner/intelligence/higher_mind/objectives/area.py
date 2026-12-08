@@ -1,6 +1,6 @@
 """``hold-the-intents``: a representative's standing view across its quests, read at the start of every request.
 
-The area arm ``separate_stores`` takes the area's members as typed seats and offers the area's one line, ``hold(quest_id, message)``:
+The area arm ``objectives`` takes the area's members as typed seats and offers the area's one line, ``hold(quest_id, message)``:
 what each store holds for one request, read the way the loop reads them when a request begins (what the person asked for that is still owed, and the predictions made for the quest). The members are the past conversations
 (Long-Term Memory), the ledger of what was asked (Feedback Learning), the predictions (Intuition) and the choice of representative
 (Quest Representatives). Each is built on first
@@ -23,7 +23,7 @@ from quest_ai_runner.consciousness.representatives.interface import RepSelecting
 
 
 
-@implementation("quest-intents", "separate_stores")
+@implementation("quest-intents", "objectives")
 class SeparateStores:
     """Conversation recall, recent context, feedback guidance, predictions and the feedback ledger, each read separately when a request
     begins. ``hold`` reads the four a request needs; the other lines hand a question to the member that owns it."""

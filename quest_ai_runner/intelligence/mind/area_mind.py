@@ -1,6 +1,6 @@
 """``the-mind``: every step of a request acting on what the request has established so far, at the cost of the fast tier.
 
-QAR's area arm ``rebuilt_per_step`` is the Mind for one request, run by QAR's own loop (plan, gather, re-plan, answer or hand deep work on),
+QAR's area arm ``mind`` is the Mind for one request, run by QAR's own loop (plan, gather, re-plan, answer or hand deep work on),
 and offers the hub's one line, ``think(request, ...)``: the mapping with ``text``, ``results`` (one per piece handed to a deep worker),
 ``pieces`` and ``steps`` the hub's Mind returns. QAR's loop reads the representative's authority, the guidance and the quest's cards from
 its own configuration, so ``think`` takes the hub's other inputs only to keep the hub's signature; the model asked at a tier is Model
@@ -108,7 +108,7 @@ class StoredRecipes:
 
 
 
-@implementation("the-mind", "rebuilt_per_step")
+@implementation("the-mind", "mind")
 class RebuiltPerStep:
     """Each step is a fresh planner call built from the template, the cached head and context layers and the newest observations.
     ``think`` runs one turn of that loop (its model is a need of the arm, so a missing model program is a pending need, not an error in the middle of a turn) and returns the hub's Mind mapping; the other methods hand a message to the member that owns that

@@ -549,7 +549,7 @@ def answer_evidence(gathered: List[Any]) -> List[Any]:
     return [o for o in gathered_content(gathered) if not (isinstance(o, dict) and (o.get("discovery") or str(o.get("locator") or "").startswith("tools(")))]
 
 
-@implementation("the-subconscious", "recency_window")
+@implementation("the-subconscious", "subconscious")
 class RecencyWindow:
     """What a request recalls: the cards that match its words, read only through the hub's Internal Context (``internal-context``, taken as
     the hub's ``InternalContexting`` seat, since ``core`` imports no area), which keeps them in QAR's card store, shown as the planner's

@@ -50,7 +50,7 @@ def test_think_critically_ideal_live_floor_and_broken_separate():
                 "response": "retry" if case["after"] < case["before"] else ""}
     n = len(cases("think_critically"))
     assert passed("think_critically", ideal) == n
-    live = passed("think_critically", arm("think_critically", "deep_runs_only"))
+    live = passed("think_critically", arm("think_critically", "critical_thinking"))
     floor = passed("think_critically", arm("think_critically", "instruction_only"))
     broken = passed("think_critically", arm("think_critically", "think_critically.broken.claims_held:build"))
     assert broken < floor < live < n
@@ -58,7 +58,7 @@ def test_think_critically_ideal_live_floor_and_broken_separate():
 
 def test_think_critically_live_arm_holds_deep_runs_and_nothing_else():
     from think_critically import score
-    live = arm("think_critically", "deep_runs_only")
+    live = arm("think_critically", "critical_thinking")
     by_id = {c["id"]: c for c in cases("think_critically")}
     assert score.score_case(live, by_id["TCR-01"])["ok"]
     assert not score.score_case(live, by_id["TCR-03"])["ok"]   # a regression is read, not answered

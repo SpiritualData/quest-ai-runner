@@ -1,6 +1,6 @@
 """``choose-the-context``: the material a planner reads is the material the request concerns, however it is worded.
 
-The area arm ``per_lane_assembly`` takes the area's members as typed seats and offers the area's one line, ``choose(task_text, assembler=...)``:
+The area arm ``context_retriever`` takes the area's members as typed seats and offers the area's one line, ``choose(task_text, assembler=...)``:
 the context the lane's assembler (``select-context``, which the lane's configuration builds, so it is passed in) selects for a request. The other lines hand a question to the member that owns it:
 ``resolve`` follows a card's pointer to the person's current text (``resolve-references``), ``search`` ranks the cards of a run with the
 specification records of a repository in one list (``search-cards-and-specs``) and ``index`` finds a card by what it means
@@ -22,7 +22,7 @@ from quest_ai_runner.intelligence.subconscious.context_retriever.unified_search 
 
 
 
-@implementation("choose-the-context", "per_lane_assembly")
+@implementation("choose-the-context", "context_retriever")
 class PerLaneAssembly:
     """The reference resolver and the vector index, each handed in as a seat (optional, built on first use); ``choose`` reads the lane's assembler passed
     in, ``search`` ranks cards and specification records, and the other lines delegate to the member that owns them."""

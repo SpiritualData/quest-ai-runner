@@ -65,7 +65,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | Findings weighed by a host's evidence-estimation service (proposed) | `the-science:evidence_weighted` |  |  |
 | Registry plus per-call ablation against the owner metric (proposed) | `model-plumbing:spec_registry_ablation` |  |  |
 | Hysteresis resource guard | `model-plumbing:resources` | [quest_ai_runner/body/host/resources.py](../body/host/resources.py) |  |
-| Coding agent with the host reach summary and reach judge (built, off by default) | `the-tools:coding_agent_reach_judge` | [quest_ai_runner/intelligence/mind/planner/reach_judge.py](../intelligence/mind/planner/reach_judge.py) | [tools](tools/README.md) |
 | Coding agent, reach described in the prompt (today) | `the-tools:coding_agent_prompt_reach` | [quest_ai_runner/body/area_body.py](../body/area_body.py) |  |
 | Registered prompt specs with an enforcement test (today) | `model-plumbing:spec_registry` | [quest_ai_runner/self/integrity/prompts/prompt_specs.py](../self/integrity/prompts/prompt_specs.py) |  |
 | Static price table lookup | `model-plumbing:pricing` | [quest_ai_runner/world/model_plumbing/spend/pricing.py](model_plumbing/spend/pricing.py) |  |
@@ -73,6 +72,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | Snippet-first research with page extraction | `the-science:web_research` | [quest_ai_runner/world/tools/web_search/web_research.py](tools/web_search/web_research.py) |  |
 | Model Plumbing | `model-plumbing:model_plumbing` |  | [model_plumbing](model_plumbing/README.md) |
 | Science | `the-science:science` | [quest_ai_runner/world/tools/web_search/area.py](tools/web_search/area.py) | [science](science/README.md) |
+| Tools | `the-tools:tools` | [quest_ai_runner/intelligence/mind/planner/reach_judge.py](../intelligence/mind/planner/reach_judge.py) | [tools](tools/README.md) |
 
 ### Metrics
 

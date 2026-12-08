@@ -163,7 +163,7 @@ class OrchestratorConfig:
     # QAR_SKILLS_ROOT). QAR_DEEP_WORK_SKILL overrides it; empty sends the plain brief.
     deep_work_skill: str = ""
     # critical-thinking:every_request_measured -- a chat turn that plans a change reads its metric before and after by the deep goal's own code
-    # (``turn_metrics``). Off keeps ``deep_runs_only``; set from the selection of ``critical-thinking`` (``body/configuration/config.py``).
+    # (``turn_metrics``). Off keeps ``critical_thinking``; set from the selection of ``critical-thinking`` (``body/configuration/config.py``).
     measure_every_request: bool = False
     max_interims_per_turn: int = 4
     min_seconds_between_interims: float = 15.0

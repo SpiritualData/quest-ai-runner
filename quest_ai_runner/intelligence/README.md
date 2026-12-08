@@ -44,12 +44,12 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 | Solution | Handle | Entry call | Selected implementation | Metric |
 |---|---|---|---|---|
-| Subconscious | `the-subconscious` | `quest_ai_runner.run("the-subconscious", 'rust release')` | Start-of-run card filter and a recency window (today) (`recency_window`) | Goal-relevant admission at a precision floor with nothing out of scope |
-| Mind | `the-mind` | `quest_ai_runner.run("the-mind", ...)` | Rebuilt prompt per step with a referenced context (today) (`rebuilt_per_step`) | Step continuity at cost over multi-step requests |
-| Critical Thinking | `critical-thinking` | `quest_ai_runner.run("critical-thinking", ...)` | Code-enforced before and after on deep runs only (today) (`deep_runs_only`) | Requests held to their ESOI metric by code |
+| Subconscious | `the-subconscious` | `quest_ai_runner.run("the-subconscious", 'rust release')` | `subconscious` | Goal-relevant admission at a precision floor with nothing out of scope |
+| Mind | `the-mind` | `quest_ai_runner.run("the-mind", ...)` | `mind` | Step continuity at cost over multi-step requests |
+| Critical Thinking | `critical-thinking` | `quest_ai_runner.run("critical-thinking", ...)` | Critical Thinking (`critical_thinking`) | Requests held to their ESOI metric by code |
 | Nervous System | `nervous-system` | `quest_ai_runner.run("nervous-system", 'delete the old backup folder')` | Digest-driven overseer (`overseer`) | Overseer digest evidence and signal correctness on labelled scenarios |
 | Quest Autopilot | `quest-autopilot` | `quest_ai_runner.run("quest-autopilot", 'quest-id')` | Scripted-client gate evaluation arm (`live_pass`) | Autopilot run gate correctness, Autopilot goal routing correctness |
-| Quest Intents | `quest-intents` | `quest_ai_runner.run("quest-intents", ...)` | Separate stores read at the start of a request (today) (`separate_stores`) | Representative long-view carry-through across assigned quests, with nothing outside its branch |
+| Quest Intents | `quest-intents` | `quest_ai_runner.run("quest-intents", ...)` | Quest Intents (`objectives`) | Representative long-view carry-through across assigned quests, with nothing outside its branch |
 | Proactivity | `proactivity` | no entry declared | none selected | none yet |
 
 ### Top implementations of Nervous System
@@ -101,9 +101,9 @@ Result is the share of the metric's cases an implementation passes (its balanced
 ## Metrics and their leaders
 
 - Step continuity at cost over multi-step requests (`metric-keep-a-working-stream`): leader `rebuilt_full_context`, 14 of 14 cases
-- Representative long-view carry-through across assigned quests, with nothing outside its branch (`metric-hold-the-long-view`): leader `separate_stores`, 13 of 15 cases
-- Context handed to the planner (`metric-choose-the-context`): leader `per_lane_assembly`, 2 of 2 cases
-- Goal-relevant admission at a precision floor with nothing out of scope (`metric-admit-to-the-mind`): leader `recency_window`, 4 of 9 cases
+- Representative long-view carry-through across assigned quests, with nothing outside its branch (`metric-hold-the-long-view`): leader `objectives`, 13 of 15 cases
+- Context handed to the planner (`metric-choose-the-context`): leader `context_retriever`, 2 of 2 cases
+- Goal-relevant admission at a precision floor with nothing out of scope (`metric-admit-to-the-mind`): leader `subconscious`, 4 of 9 cases
 - Quest Intelligence on Quest cases (`metric-quest-intelligence`)
 - Cited findings from a large body of records, bounded and cached (`metric-digest-by-need`): leader `digest_by_need`, 3 of 3 cases
 - Escalation delivery and detail completeness (`metric-escalate-to-a-human`): leader `quest_decision_sink`, 15 of 15 cases
@@ -140,12 +140,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Solution | Handle | Selected | Metric |
 |---|---|---|---|
-| Subconscious | `the-subconscious` | Start-of-run card filter and a recency window (today) (`recency_window`) | Goal-relevant admission at a precision floor with nothing out of scope |
-| Mind | `the-mind` | Rebuilt prompt per step with a referenced context (today) (`rebuilt_per_step`) | Step continuity at cost over multi-step requests |
-| Critical Thinking | `critical-thinking` | Code-enforced before and after on deep runs only (today) (`deep_runs_only`) | Requests held to their ESOI metric by code |
+| Subconscious | `the-subconscious` | `subconscious` | Goal-relevant admission at a precision floor with nothing out of scope |
+| Mind | `the-mind` | `mind` | Step continuity at cost over multi-step requests |
+| Critical Thinking | `critical-thinking` | Critical Thinking (`critical_thinking`) | Requests held to their ESOI metric by code |
 | Nervous System | `nervous-system` | Digest-driven overseer (`overseer`) | Overseer digest evidence and signal correctness on labelled scenarios |
 | Quest Autopilot | `quest-autopilot` | Scripted-client gate evaluation arm (`live_pass`) | Autopilot run gate correctness, Autopilot goal routing correctness |
-| Quest Intents | `quest-intents` | Separate stores read at the start of a request (today) (`separate_stores`) | Representative long-view carry-through across assigned quests, with nothing outside its branch |
+| Quest Intents | `quest-intents` | Quest Intents (`objectives`) | Representative long-view carry-through across assigned quests, with nothing outside its branch |
 | Proactivity | `proactivity` | none selected | none yet |
 
 ### Implementations
@@ -167,11 +167,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | One view per intent, cascading down (proposed) | `quest-intents:per_intent_cascade` |  |  |
 | One view per representative across its assigned quests, placed in the hierarchy (proposed, recommended) | `quest-intents:per_rep_assigned_view` |  |  |
 | Scripted-client gate evaluation arm | `quest-autopilot:live_pass` | [quest_ai_runner/intelligence/critical_thinking/area.py](critical_thinking/area.py) |  |
-| Rebuilt prompt per step with a referenced context (today) | `the-mind:rebuilt_per_step` | [quest_ai_runner/intelligence/mind/area_mind.py](mind/area_mind.py) | [mind](mind/README.md) |
-| Separate stores read at the start of a request (today) | `quest-intents:separate_stores` | [quest_ai_runner/intelligence/higher_mind/objectives/area.py](higher_mind/objectives/area.py) | [objectives](higher_mind/objectives/README.md) |
-| Code-enforced before and after on deep runs only (today) | `critical-thinking:deep_runs_only` | [quest_ai_runner/intelligence/critical_thinking/area.py](critical_thinking/area.py) | [critical_thinking](critical_thinking/README.md) |
 | Rebuilt prompt per step with the context re-sent from cache | `the-mind:rebuilt_full_context` | [quest_ai_runner/intelligence/mind/planner/orchestrator_planning.py](mind/planner/orchestrator_planning.py) |  |
-| Start-of-run card filter and a recency window (today) | `the-subconscious:recency_window` | [quest_ai_runner/intelligence/mind/context_intake/planner_context.py](mind/context_intake/planner_context.py) | [subconscious](subconscious/README.md) |
 | No overseer (configuration off) | `nervous-system:no_overseer` | [quest_ai_runner/intelligence/mind/orchestrator_types.py](mind/orchestrator_types.py) |  |
 | Standing instruction alone (floor) | `critical-thinking:instruction_only` | [quest_ai_runner/self/integrity/prompts/standing_instructions.py](../self/integrity/prompts/standing_instructions.py) |  |
 | Digest-driven overseer | `nervous-system:overseer` | [quest_ai_runner/intelligence/nervous_system/area.py](nervous_system/area.py) |  |
@@ -180,13 +176,17 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Goal routing by scope | `quest-autopilot:autopilot_routing` | [quest_ai_runner/intelligence/proactivity/autopilot_routing.py](proactivity/autopilot_routing.py) |  |
 | Structure watch binding | `quest-autopilot:structure_watch_binding` | [quest_ai_runner/intelligence/proactivity/autopilot_structure_watch.py](proactivity/autopilot_structure_watch.py) |  |
 | Quest AI latest look (no autopilot) | `quest-autopilot:quest_ai_latest` | [quest_ai_runner/intelligence/proactivity/quest_ai_latest.py](proactivity/quest_ai_latest.py) |  |
+| Critical Thinking | `critical-thinking:critical_thinking` | [quest_ai_runner/intelligence/critical_thinking/area.py](critical_thinking/area.py) | [critical_thinking](critical_thinking/README.md) |
+| Mind | `the-mind:mind` | [quest_ai_runner/intelligence/mind/area_mind.py](mind/area_mind.py) | [mind](mind/README.md) |
+| Subconscious | `the-subconscious:subconscious` | [quest_ai_runner/intelligence/mind/context_intake/planner_context.py](mind/context_intake/planner_context.py) | [subconscious](subconscious/README.md) |
+| Quest Intents | `quest-intents:objectives` | [quest_ai_runner/intelligence/higher_mind/objectives/area.py](higher_mind/objectives/area.py) | [objectives](higher_mind/objectives/README.md) |
 
 ### Metrics
 
-- Step continuity at cost over multi-step requests (`metric-keep-a-working-stream`): `esoi run keep_a_working_stream --impl rebuilt_per_step --sample 3 --max-calls 40`
-- Representative long-view carry-through across assigned quests, with nothing outside its branch (`metric-hold-the-long-view`): `esoi run hold_the_long_view --impl separate_stores`
-- Context handed to the planner (`metric-choose-the-context`): `esoi run context_choice --impl per_lane_assembly`
-- Goal-relevant admission at a precision floor with nothing out of scope (`metric-admit-to-the-mind`): `esoi run admit_to_the_mind --impl recency_window`
+- Step continuity at cost over multi-step requests (`metric-keep-a-working-stream`): `esoi run keep_a_working_stream --impl mind --sample 3 --max-calls 40`
+- Representative long-view carry-through across assigned quests, with nothing outside its branch (`metric-hold-the-long-view`): `esoi run hold_the_long_view --impl objectives`
+- Context handed to the planner (`metric-choose-the-context`): `esoi run context_choice --impl context_retriever`
+- Goal-relevant admission at a precision floor with nothing out of scope (`metric-admit-to-the-mind`): `esoi run admit_to_the_mind --impl subconscious`
 - Quest Intelligence on Quest cases (`metric-quest-intelligence`): `none`
 - Cited findings from a large body of records, bounded and cached (`metric-digest-by-need`): `esoi run digest_by_need --impl digest_by_need`
 - Escalation delivery and detail completeness (`metric-escalate-to-a-human`): `esoi run escalate_to_a_human --impl quest_decision_sink`

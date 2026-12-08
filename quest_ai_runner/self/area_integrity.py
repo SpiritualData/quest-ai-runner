@@ -1,6 +1,6 @@
 """``system-integrity``: every part of QAR stays comparable by its metric, and no vendor is built into the brain.
 
-The area arm ``structure-library`` is the hub's Integrity arm applied to QAR's own brain: ``audit(terms)`` returns the vendor-name
+The area arm ``integrity`` is the hub's Integrity arm applied to QAR's own brain: ``audit(terms)`` returns the vendor-name
 branches in QAR's own ``core`` for the terms given (the static scan the hub-of-hubs measurement runs), beside how stale the hub's research is and the
 share of the hub's connections that need configuration and no code (``config_share``, a metric of Tools and Hands, no longer a seat).
 ``audit_run(run)`` is the hub's own check of a run record (every step names a status and says why it did not run). The records, the structure
@@ -21,7 +21,7 @@ PACKAGE_DIR = Path(__file__).resolve().parents[1]
 
 
 
-@implementation("system-integrity", "structure-library")
+@implementation("system-integrity", "integrity")
 class StructureLibrary:
     """QAR's audit of its own brain for consumer wording, built on the library's scan and the hub's Integrity arm (its run audit, its
     staleness reading and its connection share)."""

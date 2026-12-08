@@ -1,6 +1,6 @@
 """``critical-thinking``: every request is held to the metric that serves it, and what is said is held to what is known.
 
-The area arm ``deep_runs_only`` takes the area's members as typed seats and offers the hub's two lines, ``translate(request)`` (the target a
+The area arm ``critical_thinking`` takes the area's members as typed seats and offers the hub's two lines, ``translate(request)`` (the target a
 request is held to: the metric the spec slice names for it) and ``evaluate(request, ...)`` (what the code kept after the flow ran), beside
 QAR's own line ``hold(case)``: the metric rows the code kept for one request, by the code that holds a deep goal to its metric
 (``GoalMetrics`` over an in-memory ledger and the case's true readings). The members are the way a goal iterates by its specification
@@ -86,7 +86,7 @@ class CaseIteration:
 
 def hold_case(case: Mapping[str, Any], every_request: bool = False) -> Dict[str, Any]:
     """What is on record for one request after the flow ran: the rows kept, whether a change ended with none, and what answered a regression.
-    A chat turn and in-process work pass through nothing under ``deep_runs_only``, so they come back with no rows; under ``every_request_measured``
+    A chat turn and in-process work pass through nothing under ``critical_thinking``, so they come back with no rows; under ``every_request_measured``
     (``every_request``) they pass the same begin and finish through ``TurnMetrics``."""
     if case["kind"] != "deep" and every_request:
         turn = TurnMetrics(None, CaseIteration(case), "run1", request="r")
@@ -194,7 +194,7 @@ class LivePass:
 
 
 
-@implementation("critical-thinking", "deep_runs_only")
+@implementation("critical-thinking", "critical_thinking")
 class DeepRunsOnly:
     """Around every deep goal the slice is found, the metric is read before and after by the runner's meters and the rows go to the ledger;
     a changed run with nothing on record is marked missing. ``hold`` returns that record for one request; the other methods hand a question
@@ -260,7 +260,7 @@ class DeepRunsOnly:
 @implementation("critical-thinking", "every_request_measured")
 class EveryRequestMeasured(DeepRunsOnly):
     """Chat turns and in-process work that plan a change pass the same begin and finish as a deep goal (``TurnMetrics``): the metric is read
-    before the work and again when the reply is built, and both readings are rows of the run's ledger. Not selected: ``deep_runs_only`` stays
+    before the work and again when the reply is built, and both readings are rows of the run's ledger. Not selected: ``critical_thinking`` stays
     the default until this arm wins on the metric's cases. Switched on in a lane by naming it in ``selections``."""
 
     def hold(self, case: Mapping[str, Any]) -> Mapping[str, Any]:

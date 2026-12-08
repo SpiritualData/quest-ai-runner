@@ -10,15 +10,15 @@
     "root": "quest-consciousness"
    },
    "context_retriever": {
-    "arm": "per_lane_assembly",
+    "arm": "context_retriever",
     "root": "choose-the-context"
    },
    "critical_thinking": {
-    "arm": "deep_runs_only",
+    "arm": "critical_thinking",
     "root": "critical-thinking"
    },
    "integrity": {
-    "arm": "structure-library",
+    "arm": "integrity",
     "root": "system-integrity"
    },
    "intelligence": {
@@ -30,7 +30,7 @@
     "root": "quest-context"
    },
    "mind": {
-    "arm": "rebuilt_per_step",
+    "arm": "mind",
     "root": "the-mind"
    },
    "model_plumbing": {
@@ -38,7 +38,7 @@
     "root": "model-plumbing"
    },
    "objectives": {
-    "arm": "separate_stores",
+    "arm": "objectives",
     "root": "quest-intents"
    },
    "quest-ai-runner": {
@@ -58,11 +58,11 @@
     "root": "system-integrity"
    },
    "subconscious": {
-    "arm": "recency_window",
+    "arm": "subconscious",
     "root": "the-subconscious"
    },
    "tools": {
-    "arm": "coding_agent_reach_judge",
+    "arm": "tools",
     "root": "the-tools"
    },
    "world": {
@@ -183,14 +183,14 @@
   }
  },
  "choose-the-context": {
-  "default": "per_lane_assembly",
+  "default": "context_retriever",
   "evidence": {
    "detail": "no rival implementation was measured on the same cases",
    "p": null,
    "verdict": "UNMEASURED"
   },
   "modules": {
-   "per_lane_assembly": "quest_ai_runner.intelligence.subconscious.area_context_retriever"
+   "context_retriever": "quest_ai_runner.intelligence.subconscious.area_context_retriever"
   }
  },
  "context-intake": {
@@ -223,14 +223,14 @@
   }
  },
  "critical-thinking": {
-  "default": "deep_runs_only",
+  "default": "critical_thinking",
   "evidence": {
-   "detail": "beaten by every_request_measured: best guess, not yet significant: every_request_measured leads deep_runs_only (every_request_measured 0.583 against deep_runs_only 0.333; two-sided exact McNemar test, Holm-adjusted p=0.75, 5 of 12 cases disagree); more cases would settle it; deep_runs_only leads instruction_only (instruction_only 0.2 against deep_runs_only 0.4; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.75, instruction_only passed 2 of 10, deep_runs_only 4 of 10)",
+   "detail": "beaten by every_request_measured: best guess, not yet significant: every_request_measured leads critical_thinking (every_request_measured 0.583 against critical_thinking 0.333; two-sided exact McNemar test, Holm-adjusted p=0.75, 5 of 12 cases disagree); more cases would settle it; critical_thinking leads instruction_only (instruction_only 0.2 against critical_thinking 0.4; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.75, instruction_only passed 2 of 10, critical_thinking 4 of 10)",
    "p": 0.75,
    "verdict": "LOSS"
   },
   "modules": {
-   "deep_runs_only": "quest_ai_runner.intelligence.critical_thinking.area",
+   "critical_thinking": "quest_ai_runner.intelligence.critical_thinking.area",
    "every_request_measured": "quest_ai_runner.intelligence.critical_thinking.area",
    "instruction_only": "quest_ai_runner.self.integrity.prompts.standing_instructions"
   }
@@ -637,14 +637,14 @@
   }
  },
  "quest-intents": {
-  "default": "separate_stores",
+  "default": "objectives",
   "evidence": {
-   "detail": "separate_stores is better than no_carry (two-sided exact McNemar test, Holm-adjusted p=0.0391, 9 of 15 cases disagree)",
+   "detail": "objectives is better than no_carry (two-sided exact McNemar test, Holm-adjusted p=0.0391, 9 of 15 cases disagree)",
    "p": 0.039062,
    "verdict": "WIN"
   },
   "modules": {
-   "separate_stores": "quest_ai_runner.intelligence.higher_mind.objectives.area"
+   "objectives": "quest_ai_runner.intelligence.higher_mind.objectives.area"
   }
  },
  "quest-representatives": {
@@ -676,16 +676,16 @@
   }
  },
  "quest-self": {
-  "default": "library",
+  "default": "self",
   "evidence": {
    "detail": "beaten by planner_route: best guess, not yet significant: planner_route leads dev_quest_chat (planner_route 1 against dev_quest_chat 0.8; two-sided exact McNemar test, Holm-adjusted p=0.5, 2 of 10 cases disagree; one of 2 looks, alpha 0.025); more cases would settle it",
    "p": 0.5,
    "verdict": "LOSS"
   },
   "modules": {
-   "library": "quest_ai_runner.self.respond",
    "orchestrator_turn": "quest_ai_runner.intelligence.mind.area_mind",
    "qar_live": "quest_ai_runner.intelligence.mind.orchestrator",
+   "self": "quest_ai_runner.self.respond",
    "shipped_path": "quest_ai_runner.intelligence.mind.area_mind"
   }
  },
@@ -830,7 +830,7 @@
   }
  },
  "system-integrity": {
-  "default": "structure-library",
+  "default": "integrity",
   "evidence": {
    "detail": "structure_library leads keep_current (keep_current 0.588 against structure_library 0.765; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.549, 11 of 17 cases disagree)",
    "p": 0.548828,
@@ -849,10 +849,10 @@
    "config_file": "quest_ai_runner.body.configuration.config_file",
    "conftest": "tests.conftest",
    "custom_consumer": "examples.custom_consumer",
+   "integrity": "quest_ai_runner.self.area_integrity",
    "minimal_lane": "examples.minimal_lane",
    "runtime_settings": "quest_ai_runner.body.configuration.runtime_settings",
    "store_cli": "quest_ai_runner.intelligence.subconscious.cards_from_files.store_cli",
-   "structure-library": "quest_ai_runner.self.area_integrity",
    "tag_list_with_check": "scripts.esoi_tags"
   }
  },
@@ -871,15 +871,15 @@
   }
  },
  "the-mind": {
-  "default": "rebuilt_per_step",
+  "default": "mind",
   "evidence": {
-   "detail": "beaten by rebuilt_full_context: best guess, not yet significant: rebuilt_full_context leads rebuilt_per_step (rebuilt_full_context 1 against rebuilt_per_step 0.857; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.481, rebuilt_full_context passed 14 of 14, rebuilt_per_step 12 of 14); more cases would settle it",
+   "detail": "beaten by rebuilt_full_context: best guess, not yet significant: rebuilt_full_context leads mind (rebuilt_full_context 1 against mind 0.857; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.481, rebuilt_full_context passed 14 of 14, mind 12 of 14); more cases would settle it",
    "p": 0.481481,
    "verdict": "LOSS"
   },
   "modules": {
-   "rebuilt_full_context": "quest_ai_runner.intelligence.mind.planner.orchestrator_planning",
-   "rebuilt_per_step": "quest_ai_runner.intelligence.mind.area_mind"
+   "mind": "quest_ai_runner.intelligence.mind.area_mind",
+   "rebuilt_full_context": "quest_ai_runner.intelligence.mind.planner.orchestrator_planning"
   }
  },
  "the-science": {
@@ -895,14 +895,14 @@
   }
  },
  "the-subconscious": {
-  "default": "recency_window",
+  "default": "subconscious",
   "evidence": {
-   "detail": "recency_window leads admit_nothing (admit_nothing 0.222 against recency_window 0.444; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.625, 4 of 9 cases disagree)",
+   "detail": "subconscious leads admit_nothing (admit_nothing 0.222 against subconscious 0.444; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.625, 4 of 9 cases disagree)",
    "p": 0.625,
    "verdict": "WIN"
   },
   "modules": {
-   "recency_window": "quest_ai_runner.intelligence.mind.context_intake.planner_context"
+   "subconscious": "quest_ai_runner.intelligence.mind.context_intake.planner_context"
   }
  },
  "the-tools": {
@@ -914,7 +914,7 @@
   },
   "modules": {
    "coding_agent_prompt_reach": "quest_ai_runner.body.area_body",
-   "coding_agent_reach_judge": "quest_ai_runner.intelligence.mind.planner.reach_judge"
+   "tools": "quest_ai_runner.intelligence.mind.planner.reach_judge"
   }
  },
  "vendor-model-caller": {
