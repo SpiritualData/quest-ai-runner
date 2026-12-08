@@ -114,6 +114,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | Always information (`majority_floor`) | 25% (26 of 104 cases) | free |  |
+| 2 | Route read off the planner decision (`planner_derived`) | 0% (0 of 41 cases) | n/a | selected |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
@@ -170,8 +171,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Problems
 
-- Unreadable Work (`prob-progress-unreadable`): A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
-- General Question Answered As A Records Question (`prob-general-question-answered-as-records-question`): A person asks a general question (how to practice, learn or improve something) inside a quest, and the answer is a decline ("your records do not cover this") or a thin line, or reads the question in an everyday sense instead of the quest's own subject.
+- Unreadable Work (`prob-progress-unreadable`)
+- General Question Answered As A Records Question (`prob-general-question-answered-as-records-question`)
 
 ### Ideals
 

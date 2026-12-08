@@ -4,7 +4,7 @@
 
 Breadcrumb: [Top](../../esoi/README.md) > Quest Body
 
-This sub-intent arises as the implementation `quest-body:quest_client` of its parent intent [`quest-ai-runner`](../../esoi/README.md). Opportunities: A person's Quest data and the tools around it change for reasons of their own, so the one declared place where that data lives lets every other part stay unaware of how Quest stores it.
+This sub-intent is an implementation of the solution `quest-body` of its parent intent [`quest-ai-runner`](../../esoi/README.md). Opportunities: A person's Quest data and the tools around it change for reasons of their own, so the one declared place where that data lives lets every other part stay unaware of how Quest stores it.
 
 ## How the solutions fit together
 
@@ -70,11 +70,13 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 - Contradictory Account State (`prob-account-state-contradicts`): What the AI says about the person's own account (which quests exist, what changed, whether a change ran) is re-derived each turn from whatever slice it read, and a change it made is not read back, so within one session it can report the same state two ways, repeat a change it already made, or propose again what it said was done.
 - Help That Does Not Know The Person (`QP2`): A general assistant answers from general knowledge.
+- Habit Weekdays Ignored By The Frequency Word (`prob-habit-weekdays-ignored`): An AI that sent frequency daily with weekdays set a schedule Quest ignored: the habit showed every day, so what the AI set was not what the person saw.
 
 **Ideals**
 
 - Consistent Account State (`ideal-consistent-account-state`): What the AI says about the person's own account is true of the account when it says it, every time in a session.
 - Personally Grounded Help (`QI2`): Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
+- What You Set Is What You See (`ideal-what-you-set-is-what-you-see`): Whatever the AI sets on a habit shows up as set for the person.
 
 ## Metrics and their leaders
 
@@ -102,13 +104,15 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Problems
 
-- Contradictory Account State (`prob-account-state-contradicts`): What the AI says about the person's own account (which quests exist, what changed, whether a change ran) is re-derived each turn from whatever slice it read, and a change it made is not read back, so within one session it can report the same state two ways, repeat a change it already made, or propose again what it said was done.
-- Help That Does Not Know The Person (`QP2`): A general assistant answers from general knowledge.
+- Contradictory Account State (`prob-account-state-contradicts`)
+- Help That Does Not Know The Person (`QP2`)
+- Habit Weekdays Ignored By The Frequency Word (`prob-habit-weekdays-ignored`)
 
 ### Ideals
 
 - Consistent Account State (`ideal-consistent-account-state`): What the AI says about the person's own account is true of the account when it says it, every time in a session.
 - Personally Grounded Help (`QI2`): Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
+- What You Set Is What You See (`ideal-what-you-set-is-what-you-see`): Whatever the AI sets on a habit shows up as set for the person.
 
 ### Solutions
 
@@ -126,7 +130,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | A live read behind every state claim (proposed) | `quest-account-truth:live_read_only` |  |  |
 | Managed quest card plus optional live reads (today) | `quest-account-truth:card_and_reads` | [quest_ai_runner/body/area_body.py](area_body.py) |  |
 | Cached live-database reader | `quest-context:cached_db` | [quest_ai_runner/body/internal_context/quest/cached_db_adapter.py](internal_context/quest/cached_db_adapter.py) |  |
-| Quest API context reader | `quest-context:quest` | [quest_ai_runner/body/internal_context/quest/quest_retrieval_adapter.py](internal_context/quest/quest_retrieval_adapter.py) | [internal_context](internal_context/README.md) |
 | Production registry under scripted host resolvers | `quest-context:card_resolvers` | [evaluation/components/resolve_references/impls/card_resolvers.py](../../evaluation/components/resolve_references/impls/card_resolvers.py) |  |
 | MCP gateway bridge transport | `intake-sources:openclaw` | [quest_ai_runner/world/tools/connected_system_operations/openclaw_channel.py](../world/tools/connected_system_operations/openclaw_channel.py) |  |
 | Parallel multi-source composite | `quest-context:composite` | [quest_ai_runner/world/tools/connected_system_operations/composite_retrieval_adapter.py](../world/tools/connected_system_operations/composite_retrieval_adapter.py) |  |
@@ -140,6 +143,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Quest activity | `intake-sources:quest_activity` | [quest_ai_runner/body/intake_sources/quest_events.py](intake_sources/quest_events.py) |  |
 | QuestClient refuses a path with an empty id before sending | `quest-context:quest_client_empty_id` | [quest_ai_runner/body/internal_context/quest/client/quest_client_transport.py](internal_context/quest/client/quest_client_transport.py) |  |
 | Registry of built-in and host resolvers | `quest-context:note` | [quest_ai_runner/body/configuration/config_assembler.py](configuration/config_assembler.py) |  |
+| Quest Context | `quest-context:internal_context` | [quest_ai_runner/body/internal_context/quest/quest_retrieval_adapter.py](internal_context/quest/quest_retrieval_adapter.py) | [internal_context](internal_context/README.md) |
 
 ### Metrics
 

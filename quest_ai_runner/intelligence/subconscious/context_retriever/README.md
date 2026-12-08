@@ -118,7 +118,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Problems
 
-- Unreliable Help With The App (`prob-app-help-unreliable`): Questions about how to use Quest, or what its AI can do for the person, are answered from guesses instead of the product's documentation and actual reach: the AI describes a capability it does not have, or says it cannot do something it can.
+- Unreliable Help With The App (`prob-app-help-unreliable`)
 
 ### Ideals
 

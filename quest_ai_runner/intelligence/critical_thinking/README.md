@@ -37,7 +37,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | `single_attempt` | score 0.91 (8 of 9 cases) | free |  |
-| 2 | `slice_and_writeback` | score 0.83 (7 of 9 cases) | free |  |
+| 2 | `slice_and_writeback` | score 0.82 (7 of 9 cases) | free |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 

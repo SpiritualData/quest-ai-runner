@@ -40,7 +40,7 @@ from quest_ai_runner.consciousness.interface import GoalHandingOff
 from quest_ai_runner.body.hands.quest_operations.interface import ReachClaiming
 
 
-@implementation("quest-body", "quest_client")
+@implementation("quest-body", "body")
 def quest_client(base_url: str, api_key: str, team_id: str = "") -> QuestClient:
     """The Quest HTTP client for the account named by ``QUEST_BASE_URL`` (or ``QUEST_API_URL``) and ``QUEST_API_KEY``."""
     return QuestClient(base_url=base_url, api_key=api_key, team_id=team_id or None)

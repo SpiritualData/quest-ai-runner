@@ -14,7 +14,7 @@ from quest_ai_runner.body.hands.quest_operations.interface import ReachClaiming
 from quest_ai_runner.world.science.interface import KnowingTheWorld
 
 
-@implementation("quest-world", "composition")
+@implementation("quest-world", "world")
 class WorldFlow:
     """Research and reach: the outside world answered from public research, and a request placed inside or outside the readable sources."""
     REQUIRES = ()     # the seats it is handed

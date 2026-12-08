@@ -4,7 +4,7 @@
 
 Breadcrumb: [Top](../../esoi/README.md) > Intelligence
 
-This sub-intent arises as the implementation `quest-intelligence:composition` of its parent intent [`quest-ai-runner`](../../esoi/README.md). Opportunities: Which request deserves which handling changes as models and the person's intents change, so each part of handling a request is a swappable solution with its own measure.
+This sub-intent is an implementation of the solution `quest-intelligence` of its parent intent [`quest-ai-runner`](../../esoi/README.md). Opportunities: Which request deserves which handling changes as models and the person's intents change, so each part of handling a request is a swappable solution with its own measure.
 
 ## How the solutions fit together
 
@@ -105,7 +105,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - Context handed to the planner (`metric-choose-the-context`): leader `per_lane_assembly`, 2 of 2 cases
 - Goal-relevant admission at a precision floor with nothing out of scope (`metric-admit-to-the-mind`): leader `recency_window`, 4 of 9 cases
 - Quest Intelligence on Quest cases (`metric-quest-intelligence`)
-- Cited findings from a large body of records, bounded and cached (`metric-digest-by-need`): no result recorded
+- Cited findings from a large body of records, bounded and cached (`metric-digest-by-need`): leader `digest_by_need`, 3 of 3 cases
 - Escalation delivery and detail completeness (`metric-escalate-to-a-human`): leader `quest_decision_sink`, 15 of 15 cases
 
 ## Where to go next
@@ -126,9 +126,9 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Problems
 
-- Work Cut Off From Its Purpose (`prob-work-misses-its-why`): Replies, experiments and finished work are chosen and judged from the quest alone, not from the top intent and metrics the quest serves, so effort can drift from what the person cares about most and gaps under an intent can go unnoticed.
-- Answers Not Tied To The Person's Goal (`prob-quest-answer-not-tied-to-my-goal`): Asked how Quest could help, what a feature is for, or whether it is worth it, Quest AI can answer with a list of everything Quest has, or with a generic description, instead of the few features that fit this person's goal and circumstance, or it can assume a circumstance the person did not give.
-- Unwanted Background Work (`prob-autopilot-works-when-unwanted`): Recurring background passes can work when the person's settings say they should not: past the daily budget, on a day outside the roster, or without a cadence being due.
+- Work Cut Off From Its Purpose (`prob-work-misses-its-why`)
+- Answers Not Tied To The Person's Goal (`prob-quest-answer-not-tied-to-my-goal`)
+- Unwanted Background Work (`prob-autopilot-works-when-unwanted`)
 
 ### Ideals
 

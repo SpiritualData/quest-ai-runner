@@ -4,7 +4,7 @@
 
 Breadcrumb: [Top](../../../esoi/README.md) > [Quest Consciousness](../README.md) > Quest Requests
 
-This sub-intent arises as the implementation `quest-requests:poller` of its parent intent [`consciousness`](../README.md). Opportunities: A runner is reached from many places and each has its own failure and cost, which the parent solution measures one by one and none together: a short chat message must not pay for a long run, an image has to be described before it can ground an answer, input that arrives while a run works must be heard at the next decision, a terminal session needs helper calls that cost a fraction of a cent, and a developer needs a package that installs and runs on an empty environment, learned from documents and examples that are kept true.
+This sub-intent is an implementation of the solution `quest-requests` of its parent intent [`consciousness`](../README.md). Opportunities: A runner is reached from many places and each has its own failure and cost, which the parent solution measures one by one and none together: a short chat message must not pay for a long run, an image has to be described before it can ground an answer, input that arrives while a run works must be heard at the next decision, a terminal session needs helper calls that cost a fraction of a cent, and a developer needs a package that installs and runs on an empty environment, learned from documents and examples that are kept true.
 
 ## How the solutions fit together
 
@@ -95,7 +95,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Problems
 
-- Lost Or Unreported Tasks (`QP1`): Quest tasks attached to goals can be lost, run twice, or end without an outcome the person sees.
+- Lost Or Unreported Tasks (`QP1`)
 
 ### Ideals
 

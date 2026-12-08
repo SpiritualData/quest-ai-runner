@@ -121,7 +121,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Problems
 
-- Messages Not Placed On The Quest They Belong To (`prob-message-lands-on-no-quest`): A message, a goal, a note or a task is attached to a quest by whichever surface received it, each with its own way of picking (the first quest by priority, a word match, an embedding search, a model asked about the quests it was shown), so the same sentence lands on different quests in different places, a quest past the model's window is never offered, and a message no quest fits is given one anyway or none is asked about.
+- Messages Not Placed On The Quest They Belong To (`prob-message-lands-on-no-quest`)
 
 ### Ideals
 

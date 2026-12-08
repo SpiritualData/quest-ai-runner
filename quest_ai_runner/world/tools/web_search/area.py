@@ -1,6 +1,6 @@
 """``the-science``: what a request needs to know beyond the person's own material comes from the world, with its source.
 
-The area arm ``web_with_support_check`` takes the web member (``search-the-web``) as a typed seat and offers the hub's lines for the
+The area arm ``science`` takes the web member (``search-the-web``) as a typed seat and offers the hub's lines for the
 area, ``describe``, ``search(queries)`` and ``fetch(url)``: one compact observation of title, link and snippet per hit, and the passages
 of one page that bear on a focus. Neither raises; a failure comes back as an observation of kind ``error``. The research is the hub's
 snippet-first adapter under QAR's tuning (``science/web_research.py``), unchanged.
@@ -15,7 +15,7 @@ from quest_ai_runner.world.tools.web_search.web_research import WebSearching
 
 
 
-@implementation("the-science", "web_with_support_check")
+@implementation("the-science", "science")
 class WebWithSupportCheck:
     """World questions answered from snippet-first web research; each line is handed to the web member that runs it."""
     REQUIRES = ()     # the seat it is handed

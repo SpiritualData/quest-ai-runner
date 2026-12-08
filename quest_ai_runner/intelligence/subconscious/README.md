@@ -56,7 +56,9 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Top implementations of Digest Records For A Need
 
-No implementation has a recorded result yet, so the choice is not backed by a measurement.
+| # | Implementation | Result | Cost per pass | In use |
+|---|---|---|---|---|
+| 1 | Digest by need (sub-analyses over source groups) (`digest_by_need`) | 100% (3 of 3 cases) | free | selected |
 
 **How it is scored:** Cited findings from a large body of records, bounded and cached. Measures whether a need over a large body of records reaches the planner as the few findings that bear on it.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
@@ -101,7 +103,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Problems
 
-- Records Too Large To Read Whole (`prob-records-too-large-to-read`): A step that needs something from hundreds of the person's records either puts them all in one prompt, which costs more with every entry and buries what matters, or reads a few and misses the rest, and nothing says which record a statement rests on.
+- Records Too Large To Read Whole (`prob-records-too-large-to-read`)
 
 ### Ideals
 

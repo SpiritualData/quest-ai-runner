@@ -4,7 +4,7 @@
 
 Breadcrumb: [Top](../../../esoi/README.md) > [World](../README.md) > Model Plumbing
 
-This sub-intent arises as the implementation `model-plumbing:via_vendor` of its parent intent [`world`](../README.md). Opportunities: Models change faster than the assistant does, so choosing the tier by measurement and keeping the vendor behind one caller lets a better model run as it appears.
+This sub-intent is an implementation of the solution `model-plumbing` of its parent intent [`world`](../README.md). Opportunities: Models change faster than the assistant does, so choosing the tier by measurement and keeping the vendor behind one caller lets a better model run as it appears.
 
 ## How the solutions fit together
 

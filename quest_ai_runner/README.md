@@ -13,7 +13,7 @@ Make each Quest user meet one whole assistant whose parts agree, so that a part 
 - Entry call: `quest_ai_runner.run("quest-self", 'What should I work on first this week?')`
 - Selected implementation: quest-ai-runner library (`library`)
 - Metric: Judge pass rate over the chat quality cases, Whole-path turns right on a small mixed set, Quest answers that name the person's goal and circumstance and fit features to them, Day-with-Jarvis turns right end to end, Asks filed and deletes held before anything outward or irreversible happens, Replies that claim only what was done, Passing chat turns per dollar, Delegated tasks meeting their standard, Exact and consented changes, Data kept in scope, Engine reuse, Measured coverage, QAR overall score
-- Implemented by: [`evaluation/components/act_as_the_body/__init__.py`](../evaluation/components/act_as_the_body/__init__.py), [`evaluation/components/act_as_the_body/broken/__init__.py`](../evaluation/components/act_as_the_body/broken/__init__.py), [`evaluation/components/act_as_the_body/broken/blind_replay.py`](../evaluation/components/act_as_the_body/broken/blind_replay.py), [`evaluation/components/act_as_the_body/cases.json`](../evaluation/components/act_as_the_body/cases.json), [`evaluation/components/act_as_the_body/impls/__init__.py`](../evaluation/components/act_as_the_body/impls/__init__.py), [`evaluation/components/act_as_the_body/impls/card_and_reads.py`](../evaluation/components/act_as_the_body/impls/card_and_reads.py), [`evaluation/components/act_as_the_body/interface.py`](../evaluation/components/act_as_the_body/interface.py), [`evaluation/components/act_as_the_body/score.py`](../evaluation/components/act_as_the_body/score.py) and 1148 more
+- Implemented by: [`evaluation/components/act_as_the_body/__init__.py`](../evaluation/components/act_as_the_body/__init__.py), [`evaluation/components/act_as_the_body/broken/__init__.py`](../evaluation/components/act_as_the_body/broken/__init__.py), [`evaluation/components/act_as_the_body/broken/blind_replay.py`](../evaluation/components/act_as_the_body/broken/blind_replay.py), [`evaluation/components/act_as_the_body/cases.json`](../evaluation/components/act_as_the_body/cases.json), [`evaluation/components/act_as_the_body/impls/__init__.py`](../evaluation/components/act_as_the_body/impls/__init__.py), [`evaluation/components/act_as_the_body/impls/card_and_reads.py`](../evaluation/components/act_as_the_body/impls/card_and_reads.py), [`evaluation/components/act_as_the_body/interface.py`](../evaluation/components/act_as_the_body/interface.py), [`evaluation/components/act_as_the_body/score.py`](../evaluation/components/act_as_the_body/score.py) and 1149 more
 
 ### Top implementations of Quest Self
 
@@ -37,7 +37,7 @@ Give the assistant one declared place where a person's Quest data lives and wher
 - Out of scope: Which context a request needs and how a change is made: Quest Context and Quest Change Executor own those.
 - Delegates to: quest-context, quest-change-executor, the-science
 - Entry call: `quest_ai_runner.run("quest-body", 'quest-id')`
-- Selected implementation: Quest HTTP client from the environment (`quest_client`)
+- Selected implementation: Quest Body (`body`)
 - Metric: Parity of Quest operations across access points
 - Implemented by: [`quest_ai_runner/body/area_body.py`](body/area_body.py), [`quest_ai_runner/body/internal_context/quest/__init__.py`](body/internal_context/quest/__init__.py), [`quest_ai_runner/body/internal_context/quest/autopilot_seed.py`](body/internal_context/quest/autopilot_seed.py), [`quest_ai_runner/body/internal_context/quest/cached_db_adapter.py`](body/internal_context/quest/cached_db_adapter.py), [`quest_ai_runner/body/internal_context/quest/interface.py`](body/internal_context/quest/interface.py), [`quest_ai_runner/body/internal_context/quest/quest_ask_cards.py`](body/internal_context/quest/quest_ask_cards.py), [`quest_ai_runner/body/internal_context/quest/quest_retrieval_adapter.py`](body/internal_context/quest/quest_retrieval_adapter.py), [`quest_ai_runner/body/internal_context/quest/spec_records.py`](body/internal_context/quest/spec_records.py)
 
@@ -55,7 +55,7 @@ Let every request be answered for what the person is working toward.
 - Out of scope: How each member does its job, and the order a whole request meets them, which self/respond.py owns.
 - Delegates to: quest-intents, the-subconscious, the-mind, nervous-system, critical-thinking, quest-autopilot, proactivity
 - Entry call: `quest_ai_runner.run("quest-intelligence", {'request': 'what is the latest Rust version?'})`
-- Selected implementation: `composition`
+- Selected implementation: `intelligence`
 - Metric: Quest Intelligence on Quest cases
 - Implemented by: [`quest_ai_runner/intelligence/flow.py`](intelligence/flow.py), [`quest_ai_runner/intelligence/interface.py`](intelligence/interface.py)
 
@@ -73,7 +73,7 @@ Let the assistant learn what lies outside a person's Quest and act on it through
 - Out of scope: How each member does its job, and web search and the freshness of the hub's research, which the hub's World owns.
 - Delegates to: model-plumbing, the-science, the-tools
 - Entry call: `quest_ai_runner.run("quest-world", 'latest Rust version')`
-- Selected implementation: `composition`
+- Selected implementation: `world`
 - Metric: Quest World on Quest cases
 - Implemented by: [`quest_ai_runner/world/flow.py`](world/flow.py), [`quest_ai_runner/world/interface.py`](world/interface.py)
 
@@ -91,7 +91,7 @@ Let each Quest user grow with an AI aligned to them.
 - Out of scope: How each of those does its job.
 - Delegates to: quest-requests, quest-representatives, quest-decision-requests, intent-evolution, feedback-learning
 - Entry call: `quest_ai_runner.run("quest-consciousness", 'team-1')`
-- Selected implementation: `composition`
+- Selected implementation: Quest Consciousness (`consciousness`)
 - Metric: Quest Consciousness on Quest cases
 - Implemented by: [`quest_ai_runner/consciousness/flow.py`](consciousness/flow.py), [`quest_ai_runner/consciousness/interface.py`](consciousness/interface.py)
 
@@ -138,10 +138,6 @@ flowchart LR
 | Agent framework with Quest glue | `quest-self:agent-framework-with-quest-glue` | Build the engine from a general framework (LangGraph, CrewAI, an agent SDK) and add Quest grounding, escalation and the executor as glue. | no code yet |  |
 | Deep runner only | `quest-self:deep-runner-only` | Hand every task straight to a coding agent such as Claude Code with the person's material available, with no routing or answering loop in front. | no code yet |  |
 | quest-ai-runner library | `quest-self:library` | A domain-free Python library: a bounded plan, gather, re-plan, answer loop that escalates to a deep runner when real work is needed (the core), a task executor that polls Quest, claims, runs, escalates and reports (the runner), and reference adapters for retrieval, model providers, cards, vectors, web research and deep runners, all wired by one configuration per lane and each swappable part chosen by metric. | [`quest_ai_runner/self/respond.py`](self/respond.py) | selected |
-| Quest HTTP client from the environment | `quest-body:quest_client` | Builds the Quest client from QUEST_BASE_URL (or QUEST_API_URL), QUEST_API_KEY and, when set, QUEST_TEAM_ID, so the runner works in the account those name. Every write through it reports its outcome as a typed WriteResult (applied, held or noop) or a raised QuestWriteError; the specification and intent writes return the WriteResult for a refusal too (status refused, failed or unknown, falsy, with the server's code and locked fields in its data), so a refused write is never a plain dict that reads as success. It carries the quest creation flow's routes: the strategy map (read, answer, picks, reviewed, the person's own strategies), a habit's update, resume and disable, and a habit created with no strategy (tests/test_quest_client_spec_habit_and_map_writes.py). | [`quest_ai_runner/body/area_body.py`](body/area_body.py) | selected |
-| Composition | `quest-consciousness:composition` | One Quest user's alignment: each line is handed to the member that owns it. | [`quest_ai_runner/consciousness/flow.py`](consciousness/flow.py) | selected |
-| Composition | `quest-intelligence:composition` | A request read against the person's intents, its context chosen, thought through and held to a measure. | [`quest_ai_runner/intelligence/flow.py`](intelligence/flow.py) | selected |
-| Composition | `quest-world:composition` | Research and reach: the outside world answered from public research, and a request placed inside or outside the readable sources. | [`quest_ai_runner/world/flow.py`](world/flow.py) | selected |
 | QAR as shipped, live on the subscription (today) | `quest-self:qar_live` | The orchestrator built the way production builds it, with the claude CLI backend on the cheapest tier, the real tool catalogue and the real send command, over the placeholder account. | [`quest_ai_runner/intelligence/mind/orchestrator.py`](intelligence/mind/orchestrator.py) |  |
 | Scripted ideal planner (offline) | `quest-self:reference_script` | The same orchestrator and tool catalogue with a planner that replays each case's ideal decisions and reply. | no code yet |  |
 | Rules only, no model (floor) | `quest-self:rules_only` | No orchestrator: a few message shapes become a note, a goal or a queued task, everything else gets a fixed non-answer, and the terminal prints the fixed Queued line. | no code yet |  |
@@ -159,9 +155,9 @@ flowchart LR
 
 ## Problems
 
-- Different Science Evidence In Two Chats (`prob-science-search-duplicates-research-chat`): One science question can get different evidence in Quest chat than in Quest's research chat.
-- Different Answers On Different Surfaces (`QP4`): The same request can get a different answer depending on the Quest surface it came from.
-- Parts Pass While The Assistant Fails (`prob-assistant-not-jarvis-from-the-users-seat`): Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
+- Different Science Evidence In Two Chats (`prob-science-search-duplicates-research-chat`)
+- Different Answers On Different Surfaces (`QP4`)
+- Parts Pass While The Assistant Fails (`prob-assistant-not-jarvis-from-the-users-seat`)
 
 ## Ideals
 

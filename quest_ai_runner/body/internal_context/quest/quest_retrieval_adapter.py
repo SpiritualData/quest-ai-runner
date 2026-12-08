@@ -31,7 +31,7 @@ def _format_sum(value: float) -> str:
     return str(int(value)) if float(value).is_integer() else f"{value:.2f}"
 
 
-@implementation("quest-context", "quest")
+@implementation("quest-context", "internal_context")
 class QuestRetrievalAdapter(RetrievalAdapter):
     """Query the Quest API for goal, task, and cross-environment context.
 

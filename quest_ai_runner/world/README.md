@@ -4,7 +4,7 @@
 
 Breadcrumb: [Top](../../esoi/README.md) > World
 
-This sub-intent arises as the implementation `quest-world:composition` of its parent intent [`quest-ai-runner`](../../esoi/README.md). Opportunities: Models, search backends and tools change faster than the assistant does, so reaching them through one measured path lets the best one run as they move.
+This sub-intent is an implementation of the solution `quest-world` of its parent intent [`quest-ai-runner`](../../esoi/README.md). Opportunities: Models, search backends and tools change faster than the assistant does, so reaching them through one measured path lets the best one run as they move.
 
 ## How the solutions fit together
 
@@ -22,8 +22,8 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 | Solution | Handle | Entry call | Selected implementation | Metric |
 |---|---|---|---|---|
-| Model Plumbing | `model-plumbing` | no entry declared | Via vendor (`via_vendor`) | Cost, budget and resource-guard correctness, Justified share of model spend, Justified model spend |
-| Science | `the-science` | `quest_ai_runner.run("the-science", 'meditation and attention')` | Web research with the answer's support check (today) (`web_with_support_check`) | Supported and calibrated answers to world questions |
+| Model Plumbing | `model-plumbing` | no entry declared | Model Plumbing (`model_plumbing`) | Cost, budget and resource-guard correctness, Justified share of model spend, Justified model spend |
+| Science | `the-science` | `quest_ai_runner.run("the-science", 'meditation and attention')` | `science` | Supported and calibrated answers to world questions |
 | Tools | `the-tools` | `quest_ai_runner.run("the-tools", 'Send the launch note to the whole team')` | Coding agent, reach described in the prompt (today) (`coding_agent_prompt_reach`) | Combined world score |
 
 ## Solutions from a library
@@ -53,8 +53,8 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 | Solution | Handle | Selected | Metric |
 |---|---|---|---|
-| Model Plumbing | `model-plumbing` | Via vendor (`via_vendor`) | Cost, budget and resource-guard correctness, Justified share of model spend, Justified model spend |
-| Science | `the-science` | Web research with the answer's support check (today) (`web_with_support_check`) | Supported and calibrated answers to world questions |
+| Model Plumbing | `model-plumbing` | Model Plumbing (`model_plumbing`) | Cost, budget and resource-guard correctness, Justified share of model spend, Justified model spend |
+| Science | `the-science` | `science` | Supported and calibrated answers to world questions |
 | Tools | `the-tools` | Coding agent, reach described in the prompt (today) (`coding_agent_prompt_reach`) | Combined world score |
 
 ### Implementations
@@ -68,11 +68,11 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | Coding agent with the host reach summary and reach judge (built, off by default) | `the-tools:coding_agent_reach_judge` | [quest_ai_runner/intelligence/mind/planner/reach_judge.py](../intelligence/mind/planner/reach_judge.py) | [tools](tools/README.md) |
 | Coding agent, reach described in the prompt (today) | `the-tools:coding_agent_prompt_reach` | [quest_ai_runner/body/area_body.py](../body/area_body.py) |  |
 | Registered prompt specs with an enforcement test (today) | `model-plumbing:spec_registry` | [quest_ai_runner/self/integrity/prompts/prompt_specs.py](../self/integrity/prompts/prompt_specs.py) |  |
-| Via vendor | `model-plumbing:via_vendor` |  | [model_plumbing](model_plumbing/README.md) |
 | Static price table lookup | `model-plumbing:pricing` | [quest_ai_runner/world/model_plumbing/spend/pricing.py](model_plumbing/spend/pricing.py) |  |
 | Persisted daily token tracker | `model-plumbing:usage` | [quest_ai_runner/world/model_plumbing/spend/usage.py](model_plumbing/spend/usage.py) |  |
 | Snippet-first research with page extraction | `the-science:web_research` | [quest_ai_runner/world/tools/web_search/web_research.py](tools/web_search/web_research.py) |  |
-| Web research with the answer's support check (today) | `the-science:web_with_support_check` | [quest_ai_runner/world/tools/web_search/area.py](tools/web_search/area.py) | [science](science/README.md) |
+| Model Plumbing | `model-plumbing:model_plumbing` |  | [model_plumbing](model_plumbing/README.md) |
+| Science | `the-science:science` | [quest_ai_runner/world/tools/web_search/area.py](tools/web_search/area.py) | [science](science/README.md) |
 
 ### Metrics
 

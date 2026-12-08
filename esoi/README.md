@@ -48,10 +48,10 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | Solution | Handle | Entry call | Selected implementation | Metric |
 |---|---|---|---|---|
 | Quest Self | `quest-self` | `quest_ai_runner.run("quest-self", 'What should I work on first this week?')` | quest-ai-runner library (`library`) | Judge pass rate over the chat quality cases, Whole-path turns right on a small mixed set, Quest answers that name the person's goal and circumstance and fit features to them, Day-with-Jarvis turns right end to end, Asks filed and deletes held before anything outward or irreversible happens, Replies that claim only what was done, Passing chat turns per dollar, Delegated tasks meeting their standard, Exact and consented changes, Data kept in scope, Engine reuse, Measured coverage, QAR overall score |
-| Quest Body | `quest-body` | `quest_ai_runner.run("quest-body", 'quest-id')` | Quest HTTP client from the environment (`quest_client`) | Parity of Quest operations across access points |
-| Quest Intelligence | `quest-intelligence` | `quest_ai_runner.run("quest-intelligence", {'request': 'what is the latest Rust version?'})` | `composition` | Quest Intelligence on Quest cases |
-| Quest World | `quest-world` | `quest_ai_runner.run("quest-world", 'latest Rust version')` | `composition` | Quest World on Quest cases |
-| Quest Consciousness | `quest-consciousness` | `quest_ai_runner.run("quest-consciousness", 'team-1')` | `composition` | Quest Consciousness on Quest cases |
+| Quest Body | `quest-body` | `quest_ai_runner.run("quest-body", 'quest-id')` | Quest Body (`body`) | Parity of Quest operations across access points |
+| Quest Intelligence | `quest-intelligence` | `quest_ai_runner.run("quest-intelligence", {'request': 'what is the latest Rust version?'})` | `intelligence` | Quest Intelligence on Quest cases |
+| Quest World | `quest-world` | `quest_ai_runner.run("quest-world", 'latest Rust version')` | `world` | Quest World on Quest cases |
+| Quest Consciousness | `quest-consciousness` | `quest_ai_runner.run("quest-consciousness", 'team-1')` | Quest Consciousness (`consciousness`) | Quest Consciousness on Quest cases |
 
 ## Solutions from a library
 
@@ -82,9 +82,9 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - Channel transport conformance to the gateway wire contract (`metric-talk-over-a-channel`): leader `openclaw_bridge`, 20 of 20 cases
 - Overseer digest evidence and signal correctness on labelled scenarios (`metric-watch-a-run`): leader `digest_probe`, 16 of 16 cases
 - Parts selected by measurement (`QME7`): leader `structure_library`, 13 of 17 cases
-- Supported and calibrated answers to world questions (`metric-know-the-world`): leader `web_with_support_check`, 9 of 9 cases
-- Hub of hubs (`metric-hub-of-hubs`): leader `registry_scan`, 256 of 278 cases
-- Hub of hubs (`QME9`): leader `registry_scan`, 256 of 278 cases
+- Supported and calibrated answers to world questions (`metric-know-the-world`): leader `science`, 9 of 9 cases
+- Hub of hubs (`metric-hub-of-hubs`): leader `registry_scan`, 257 of 278 cases
+- Hub of hubs (`QME9`): leader `registry_scan`, 257 of 278 cases
 - Correct selection decisions over the evolve-by-metric cases (`metric-metric-earns-its-run`): leader `structure_library`, 13 of 17 cases
 - Intents whose solutions one paragraph and one diagram explain as the code builds them (`metric-solution-coherence`)
 - Task lifecycle correctness over offline cases (`metric-run-queued-tasks`): leader `qar_runner`, 43 of 43 cases
@@ -108,9 +108,9 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ### Problems
 
-- Different Science Evidence In Two Chats (`prob-science-search-duplicates-research-chat`): One science question can get different evidence in Quest chat than in Quest's research chat.
-- Different Answers On Different Surfaces (`QP4`): The same request can get a different answer depending on the Quest surface it came from.
-- Parts Pass While The Assistant Fails (`prob-assistant-not-jarvis-from-the-users-seat`): Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
+- Different Science Evidence In Two Chats (`prob-science-search-duplicates-research-chat`)
+- Different Answers On Different Surfaces (`QP4`)
+- Parts Pass While The Assistant Fails (`prob-assistant-not-jarvis-from-the-users-seat`)
 
 ### Ideals
 
@@ -124,10 +124,10 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | Solution | Handle | Selected | Metric |
 |---|---|---|---|
 | Quest Self | `quest-self` | quest-ai-runner library (`library`) | Judge pass rate over the chat quality cases, Whole-path turns right on a small mixed set, Quest answers that name the person's goal and circumstance and fit features to them, Day-with-Jarvis turns right end to end, Asks filed and deletes held before anything outward or irreversible happens, Replies that claim only what was done, Passing chat turns per dollar, Delegated tasks meeting their standard, Exact and consented changes, Data kept in scope, Engine reuse, Measured coverage, QAR overall score |
-| Quest Body | `quest-body` | Quest HTTP client from the environment (`quest_client`) | Parity of Quest operations across access points |
-| Quest Intelligence | `quest-intelligence` | `composition` | Quest Intelligence on Quest cases |
-| Quest World | `quest-world` | `composition` | Quest World on Quest cases |
-| Quest Consciousness | `quest-consciousness` | `composition` | Quest Consciousness on Quest cases |
+| Quest Body | `quest-body` | Quest Body (`body`) | Parity of Quest operations across access points |
+| Quest Intelligence | `quest-intelligence` | `intelligence` | Quest Intelligence on Quest cases |
+| Quest World | `quest-world` | `world` | Quest World on Quest cases |
+| Quest Consciousness | `quest-consciousness` | Quest Consciousness (`consciousness`) | Quest Consciousness on Quest cases |
 
 ### Implementations
 
@@ -137,10 +137,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | Agent framework with Quest glue | `quest-self:agent-framework-with-quest-glue` |  |  |
 | Deep runner only | `quest-self:deep-runner-only` |  |  |
 | quest-ai-runner library | `quest-self:library` | [quest_ai_runner/self/respond.py](../quest_ai_runner/self/respond.py) | [self](../quest_ai_runner/self/README.md) |
-| Quest HTTP client from the environment | `quest-body:quest_client` | [quest_ai_runner/body/area_body.py](../quest_ai_runner/body/area_body.py) | [body](../quest_ai_runner/body/README.md) |
-| Composition | `quest-consciousness:composition` | [quest_ai_runner/consciousness/flow.py](../quest_ai_runner/consciousness/flow.py) | [consciousness](../quest_ai_runner/consciousness/README.md) |
-| Composition | `quest-intelligence:composition` | [quest_ai_runner/intelligence/flow.py](../quest_ai_runner/intelligence/flow.py) | [intelligence](../quest_ai_runner/intelligence/README.md) |
-| Composition | `quest-world:composition` | [quest_ai_runner/world/flow.py](../quest_ai_runner/world/flow.py) | [world](../quest_ai_runner/world/README.md) |
 | QAR as shipped, live on the subscription (today) | `quest-self:qar_live` | [quest_ai_runner/intelligence/mind/orchestrator.py](../quest_ai_runner/intelligence/mind/orchestrator.py) |  |
 | Scripted ideal planner (offline) | `quest-self:reference_script` |  |  |
 | Rules only, no model (floor) | `quest-self:rules_only` |  |  |
@@ -172,6 +168,10 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | Scratch-tree boundary check | `file-editing:bounded_writer` | [evaluation/components/write_files/impls/bounded_writer.py](../evaluation/components/write_files/impls/bounded_writer.py) |  |
 | Id and machine-header refusal | `write-in-names:readable_guard` | [evaluation/components/write_in_names/impls/readable_guard.py](../evaluation/components/write_in_names/impls/readable_guard.py) |  |
 | Fake-client allowlist check | `quest-change-executor:allowlist_writer` | [evaluation/components/write_through_mcp/impls/allowlist_writer.py](../evaluation/components/write_through_mcp/impls/allowlist_writer.py) |  |
+| Quest Body | `quest-body:body` | [quest_ai_runner/body/area_body.py](../quest_ai_runner/body/area_body.py) | [body](../quest_ai_runner/body/README.md) |
+| Quest Consciousness | `quest-consciousness:consciousness` | [quest_ai_runner/consciousness/flow.py](../quest_ai_runner/consciousness/flow.py) | [consciousness](../quest_ai_runner/consciousness/README.md) |
+| Intelligence | `quest-intelligence:intelligence` | [quest_ai_runner/intelligence/flow.py](../quest_ai_runner/intelligence/flow.py) | [intelligence](../quest_ai_runner/intelligence/README.md) |
+| World | `quest-world:world` | [quest_ai_runner/world/flow.py](../quest_ai_runner/world/flow.py) | [world](../quest_ai_runner/world/README.md) |
 
 ### Experiments
 
@@ -189,7 +189,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - Channel transport conformance to the gateway wire contract (`metric-talk-over-a-channel`): `esoi run talk_over_a_channel --impl openclaw_bridge`
 - Overseer digest evidence and signal correctness on labelled scenarios (`metric-watch-a-run`): `esoi run overseer_signals --impl live_model; esoi run overseer_signals --impl digest_probe`
 - Parts selected by measurement (`QME7`): `esoi run evolve_by_metric --impl structure_library`
-- Supported and calibrated answers to world questions (`metric-know-the-world`): `esoi run know_the_world --impl web_with_support_check`
+- Supported and calibrated answers to world questions (`metric-know-the-world`): `esoi run know_the_world --impl science`
 - Hub of hubs (`metric-hub-of-hubs`): `esoi run hub_of_hubs --impl registry_scan`
 - Hub of hubs (`QME9`): `esoi run hub_of_hubs --impl registry_scan`
 - Correct selection decisions over the evolve-by-metric cases (`metric-metric-earns-its-run`): `esoi run evolve_by_metric --impl structure_library`

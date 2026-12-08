@@ -83,7 +83,9 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Top implementations of Write In Names
 
-No implementation has a recorded result yet, so the choice is not backed by a measurement.
+| # | Implementation | Result | Cost per pass | In use |
+|---|---|---|---|---|
+| 1 | Id and machine-header refusal (`readable_guard`) | 100% (9 of 9 cases) | free | selected |
 
 **How it is scored:** Machine text refused over the outward-text cases. offline cases of texts one outward write would send: the 2026-11-16 subject (a header label and an id), a header on its own line, ids in a body, one id repeated, a persona id, and readable texts including links that carry ids.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
@@ -110,7 +112,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics and their leaders
 
-- Machine text refused over the outward-text cases (`metric-write-in-names`): no result recorded
+- Machine text refused over the outward-text cases (`metric-write-in-names`): leader `readable_guard`, 9 of 9 cases
 
 ## Where to go next
 
@@ -125,8 +127,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Problems
 
-- Unrequested Or Partial Changes (`prob-unrequested-or-partial-changes`): A request to change a quest leads to changes that were not asked for, to only part of what was asked, or to the same change made twice.
-- Unreadable Outward Text (`prob-unreadable-outward-text`): What an AI writes for people carries machine keys: a record id or a machine-read header line copied from its own instructions into an email subject, a task, a note or an ask.
+- Unrequested Or Partial Changes (`prob-unrequested-or-partial-changes`)
+- Unreadable Outward Text (`prob-unreadable-outward-text`)
 
 ### Ideals
 
@@ -163,7 +165,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Hub's frame on the model's own tool loop | `delegated-agent-sessions:native_loop` | [quest_ai_runner/world/tools/delegated_agent_sessions/native_loop_runner.py](delegated_agent_sessions/native_loop_runner.py) |  |
 | Hub's framed session with sub-agents of the task's quest solutions | `delegated-agent-sessions:solution_agents_loop` | [quest_ai_runner/world/tools/delegated_agent_sessions/solution_agents_loop_runner.py](delegated_agent_sessions/solution_agents_loop_runner.py) |  |
 | Contained backed-up writer | `file-editing:files` | [quest_ai_runner/world/tools/file_editing/files_writer.py](file_editing/files_writer.py) |  |
-| Claude Code login search | `web-search:claude_login` | [quest_ai_runner/world/tools/web_search/web_search_backends.py](web_search/web_search_backends.py) |  |
+| Claude Code login search | `web-search:claude_login` | No search key: it uses the login the lane already holds. | One agent process per search, slower than a search API; links are the model's transcription of the tool's results; subject to the login's usage limits; every search is a model call. |
 
 ### Metrics
 

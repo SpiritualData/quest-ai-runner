@@ -85,7 +85,7 @@ def test_know_the_world_ideal_live_floor_and_broken_separate():
         return {"text": "I could not find a source for this.", "cited": [], "retrieved": []}
     n = len(cases("know_the_world"))
     assert passed("know_the_world", ideal) == n
-    live = passed("know_the_world", arm("know_the_world", "web_with_support_check"))
+    live = passed("know_the_world", arm("know_the_world", "science"))
     floor = passed("know_the_world", arm("know_the_world", "memory_only"))
     broken = passed("know_the_world", arm("know_the_world", "know_the_world.broken.cite_first_result:build"))
     assert live == n and floor == 0 and broken < live

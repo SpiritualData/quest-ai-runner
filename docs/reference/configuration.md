@@ -8,7 +8,7 @@ list cannot drift from the code. Configuration enters through `RunnerConfig` (se
 A variable that is also a `RunnerConfig` field or a config-file key follows the rule in that
 document: the environment wins over the file.
 
-260 variables. "Read in" lists the modules that name the variable; "Explained in" lists
+265 variables. "Read in" lists the modules that name the variable; "Explained in" lists
 the docs and `.env.example` that describe what it does.
 
 | Variable | What it does | Read in | Explained in |
@@ -16,7 +16,7 @@ the docs and `.env.example` that describe what it does.
 | `ANTHROPIC_API_KEY` | Anthropic API key; declared by the hub for vendor-model-caller. | `consciousness/terminal/cli_chat.py`, `consciousness/terminal/textual_ui_helpers.py` | `README.md`, `.env.example`, `docs/how-to/acp-deep-runner.md` +6 |
 | `CLAUDE_CONFIG_DIR` | Claude Code's own config directory; session transcripts are looked up under its projects/ folder first (default ~/.claude). Core reads it through CoreSettings.claude_config_dir. | `body/configuration/config_core_settings.py`, `world/tools/delegated_agent_sessions/claude_live_models.py` | - |
 | `DEEPSEEK_API_KEY` | DeepSeek API key; declared by the hub for vendor-model-caller. | `body/configuration/config_resolvers.py` | `.env.example`, `docs/how-to/adapters.md` |
-| `FASTEMBED_CACHE_PATH` | Folder for the local embedding model the spec search uses when fastembed is installed (default /tmp/fastembed_cache). | `intelligence/critical_thinking/esoi_application/repo_specs.py` | - |
+| `FASTEMBED_CACHE_PATH` | Folder for the local embedding model the spec search uses when fastembed is installed (default /tmp/fastembed_cache). | `body/configuration/config_context_index.py`, `intelligence/critical_thinking/esoi_application/repo_specs.py` | - |
 | `GOOGLE_API_KEY` | Gemini API key; declared by the hub for vendor-model-caller. | `consciousness/terminal/cli_chat.py`, `consciousness/terminal/textual_ui_helpers.py` | `.env.example`, `docs/how-to/web-search.md` |
 | `HF_HUB_OFFLINE` | Set to 1 by the spec search (unless already set) so a cached embedding model loads without network calls. | `intelligence/critical_thinking/esoi_application/repo_specs.py` | - |
 | `HF_HUB_VERBOSITY` | Hugging Face hub log level; the CLI sets it to error (unless already set) so its unauthenticated-request warning never reaches the chat. | `consciousness/terminal/cli.py` | - |
@@ -59,7 +59,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_CHAT_HISTORY_DIR` |  | `body/configuration/cli_config.py`, `consciousness/terminal/interactive_session.py`, `intelligence/higher_mind/long_term_memory/chat_conversations.py` | `docs/how-to/chat.md` |
 | `QAR_CHAT_LOG_FILE` | File the terminal chat writes its full diagnostic log to (default: logs/chat.log beside the saved conversations). | `intelligence/higher_mind/long_term_memory/chat_conversations.py` | `docs/how-to/chat.md` |
 | `QAR_CLAUDE_LIVE_MODELS` | 0 turns off the lookup of live Claude model ids (tests, air-gapped hosts). | `world/tools/delegated_agent_sessions/claude_live_models.py` | - |
-| `QAR_CLAUDE_PATH` |  | `body/configuration/cli_config.py`, `body/configuration/config_resolvers.py` | `.env.example`, `docs/how-to/adapters.md`, `docs/how-to/deployment.md` +1 |
+| `QAR_CLAUDE_PATH` |  | `body/configuration/cli_config.py`, `body/configuration/config_orchestrator.py`, `body/configuration/config_resolvers.py` | `.env.example`, `docs/how-to/adapters.md`, `docs/how-to/deployment.md` +2 |
 | `QAR_CLAUDE_SESSIONS_DIR` | Directory of Claude Code session files indexed as conversation context. | `body/configuration/cli_config.py`, `body/configuration/config_assembler.py` | - |
 | `QAR_CLI_EFFORT` | Reasoning effort passed to the Claude CLI provider (low, medium, high; empty = CLI default). | `world/model_plumbing/vendor_model_caller/claude_cli_provider.py` | - |
 | `QAR_CLI_HAIKU_THINKING_TOKENS` | Thinking-token cap for Haiku completions through the CLI provider (unset = CLI default). | `world/model_plumbing/vendor_model_caller/claude_cli_provider.py` | - |
@@ -117,10 +117,10 @@ the docs and `.env.example` that describe what it does.
 | `QAR_FEEDBACK_LEDGER_PATH` |  | `body/configuration/cli_config.py` | `docs/explanation/feedback-ledger.md` |
 | `QAR_FILES_ALLOW_DOT` |  | `world/tools/file_reading/cli_serve_files.py` | `docs/how-to/file-server.md` |
 | `QAR_FILES_DENY` |  | `world/tools/file_reading/cli_serve_files.py` | `docs/how-to/file-server.md` |
-| `QAR_FILES_GOOGLE_CREDENTIALS` | serve-files: path to a Google service account key; turns on the read-only link operation for pasted Google Drive, Docs, Sheets and Slides links. | `world/tools/web_search/google_link_reader.py` | `docs/how-to/file-server.md` |
+| `QAR_FILES_GOOGLE_CREDENTIALS` | serve-files: path to a Google service account key; turns on the read-only link operation for pasted Google Drive, Docs, Sheets and Slides links. | `world/tools/web_search/google_link_reader.py` | `docs/how-to/file-server.md`, `docs/how-to/web-search.md` |
 | `QAR_FILES_GOOGLE_IMPERSONATE_DOMAINS` | serve-files: comma separated email domains whose people may be impersonated (domain-wide delegation) so a link opens as the person who asked. | `world/tools/web_search/google_link_reader.py` | `docs/how-to/file-server.md` |
 | `QAR_FILES_GOOGLE_IMPERSONATE_SCOPE` | serve-files: OAuth scope used when impersonating (default: the full Drive scope that delegation grants; reads stay read-only because the server only issues GET and export calls). | `world/tools/web_search/google_link_reader.py` | `docs/how-to/file-server.md` |
-| `QAR_FILES_GOOGLE_SA_FALLBACK` | serve-files: 1 lets the service account itself read links for people who cannot be impersonated or have no access. Off by default, because the service account sees more than any one person. | `world/tools/web_search/google_link_reader.py` | `docs/how-to/file-server.md` |
+| `QAR_FILES_GOOGLE_SA_FALLBACK` | serve-files: 1 lets the service account itself read links for people who cannot be impersonated or have no access. Off by default, because the service account sees more than any one person. | `world/tools/web_search/google_link_reader.py` | `docs/how-to/file-server.md`, `docs/how-to/web-search.md` |
 | `QAR_FILES_GOOGLE_SA_SCOPE` | serve-files: OAuth scope for direct service account reads (default drive.readonly). | `world/tools/web_search/google_link_reader.py` | `docs/how-to/file-server.md` |
 | `QAR_FILES_HOST` |  | `world/tools/file_reading/cli_serve_files.py` | `docs/how-to/file-server.md` |
 | `QAR_FILES_PORT` |  | `world/tools/file_reading/cli_serve_files.py` | `docs/how-to/file-server.md` |
@@ -185,9 +185,11 @@ the docs and `.env.example` that describe what it does.
 | `QAR_QUEST_API_KEY` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_QUEST_API_URL` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_QUEST_AUTO_MATCH` |  | `consciousness/terminal/interactive_session.py` | `docs/how-to/chat.md` |
+| `QAR_QUEST_CACHE_DIR` |  | `body/internal_context/quest/client/quest_client_support.py`, `consciousness/terminal/__main__.py` | - |
 | `QAR_QUEST_FOLDER_MAP` |  | `body/configuration/cli_config.py` | `docs/tutorials/tutorial-your-first-lane.md` |
 | `QAR_QUEST_FOLDER_SYNC_DIRECTION` |  | `body/configuration/cli_config.py` | `docs/tutorials/tutorial-your-first-lane.md` |
 | `QAR_QUEST_JUDGE_TIMEOUT_SECONDS` | Budget for the quest-selection judgment (default 8). CoreSettings.quest_judge_timeout_seconds. | `body/configuration/config_core_settings.py` | `.env.example` |
+| `QAR_QUEST_READ_CACHE` |  | `body/internal_context/quest/client/quest_client_read_cache.py` | - |
 | `QAR_QUEST_READ_DEADLINE_SECONDS` | Longest one Quest GET may take in total across its attempts and pauses (default 45, under the 60 second tool timeout). No retry starts past it, and each attempt's timeout is cut to what is left. | `body/internal_context/quest/client/quest_client_transport.py` | `docs/reference/quest-api-contract.md` |
 | `QAR_QUEST_READ_RETRIES` | Retries the Quest client makes for a GET after a transport error, 429 or 5xx, with exponential backoff and jitter (default 2, at most 5, 0 turns retry off). A 4xx other than 429 is never retried. | `body/internal_context/quest/client/quest_client_transport.py` | `docs/reference/quest-api-contract.md` |
 | `QAR_QUEST_RETRY_MAX_DELAY_SECONDS` | Longest the Quest client waits between retries (default 30). A Retry-After longer than this is reported to the caller instead of waited out. | `body/internal_context/quest/client/quest_client_transport.py` | `docs/reference/quest-api-contract.md` |
@@ -217,7 +219,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_SCIENCE_DAILY_LIMIT` | Real scholarly searches one process may make per UTC day (default 300, 0 for no cap). OpenAlex bills about $1 per 1,000 searches against a $1 a day free allowance. | `world/science/tools_science.py` | `docs/how-to/tools.md` |
 | `QAR_SCREEN` |  | `consciousness/terminal/cli_chat.py` | - |
 | `QAR_SKILLS_DIR` | Local skills directory (wins over corpus_root/.claude/skills and cwd/.claude/skills). | `consciousness/terminal/interactive_session_commands.py`, `world/tools/delegated_agent_sessions/hub_loop_runner.py` | - |
-| `QAR_SKILLS_ROOT` | The folder holding the skills this lane's deep worker may be asked to carry out (one folder per skill with its SKILL.md), such as the skill a milestone deliverable's work names; also the root of the representatives' skill folders. Every autopilot run's brief carries the ESOI skill's text from the ESOI library (esoi.skill_text), so this folder is not needed for it; it is only the fallback path line when the installed esoi carries no such skill. | `consciousness/request_intake/executor.py` | - |
+| `QAR_SKILLS_ROOT` | The folder holding the skills this lane's deep worker may be asked to carry out (one folder per skill with its SKILL.md), such as the skill a milestone deliverable's work names; also the root of the representatives' skill folders. Every autopilot run's brief carries the ESOI skill's text from the ESOI library (esoi.skill_text), so this folder is not needed for it; it is only the fallback path line when the installed esoi carries no such skill. | `consciousness/request_intake/executor.py`, `intelligence/proactivity/autopilot_briefs.py` | - |
 | `QAR_SKIP_DIRS` | Comma-separated directory names to never index or search, added to the built-in list. | `body/configuration/walk_settings.py`, `world/tools/file_reading/files_search_worker.py`, `world/tools/file_reading/files_server.py` | - |
 | `QAR_SKIP_NESTED_REPOS` | 0 indexes directories that carry their own .git (default skips them). | `body/configuration/card_store_settings.py` | - |
 | `QAR_SOLUTION_CONSIDERATION_MIN_SCORE` | The records-index score a solution needs for a pass in a deep run (default 0: the hub gate's DEFAULT_MIN_SCORE, fixed from its relevance cases). CoreSettings.solution_consideration_min_score. | `body/configuration/config_core_settings.py` | `.env.example` |
@@ -232,7 +234,9 @@ the docs and `.env.example` that describe what it does.
 | `QAR_TEAM_ID` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_TEAM_QUEST_ID` | Quest the bootstrap report is posted to. | `intelligence/subconscious/cards_from_files/bootstrap_reporter.py` | - |
 | `QAR_TOOLS_FILE` |  | `world/tools/tools.py` | `docs/how-to/tools.md` |
-| `QAR_TOOL_LEDGER_DIR` |  | `world/tools/tools.py` | `docs/how-to/tools.md` |
+| `QAR_TOOL_AUTOPILOT_ID` |  | `body/internal_context/quest/client/autopilot_ask_context.py` | - |
+| `QAR_TOOL_DOWNLOAD_LOG` |  | `consciousness/terminal/__main__.py` | - |
+| `QAR_TOOL_LEDGER_DIR` |  | `consciousness/judgment_calls/run_asks.py`, `world/tools/tools.py` | `docs/how-to/tools.md` |
 | `QAR_TOOL_QUEST_ID` |  | `consciousness/terminal/__main__.py`, `world/tools/tools.py` | `docs/how-to/tools.md` |
 | `QAR_TOOL_RUN_ID` | This run's id for tools that record against the run (record_metric_result); the same as --run on the tool command. | `consciousness/terminal/__main__.py`, `intelligence/mind/delegation/goal_runner_contract.py`, `world/tools/tools.py` | `docs/explanation/hub-of-hubs.md`, `docs/explanation/metric-results.md`, `docs/how-to/tools.md` |
 | `QAR_TOOL_TASK_ID` |  | `consciousness/terminal/__main__.py`, `world/tools/tools.py` | `docs/how-to/tools.md` |
@@ -248,6 +252,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_VERIFY_TIER` |  | `body/configuration/cli_config.py` | `.env.example` |
 | `QAR_WAIT_CHANNEL` |  | `body/configuration/cli_config.py` | `docs/reference/quest-api-contract.md` |
 | `QAR_WAIT_TIMEOUT_SECONDS` | Seconds each long-poll GET asks the backend to wait (sets RunnerConfig.wait_timeout_seconds). | `body/configuration/cli_config.py` | - |
+| `QAR_WEB_BLOCKED_HOSTS` |  | `world/tools/web_search/web_research.py` | - |
 | `QAR_WEB_CACHE_DIR` |  | `world/tools/web_search/web_research.py` | `docs/how-to/web-search.md` |
 | `QAR_WEB_PAGE_FULL_TOKEN_BUDGET` |  | `world/tools/web_search/web_research.py` | `docs/how-to/web-search.md` |
 | `QAR_WEB_PAGE_TOKEN_BUDGET` |  | `world/tools/web_search/web_research.py` | `docs/how-to/web-search.md` |
@@ -259,12 +264,12 @@ the docs and `.env.example` that describe what it does.
 | `QAR_WEB_SEARCH_PROVIDER_MODEL` |  | `world/tools/web_search/web_search_backends.py` | `docs/how-to/web-search.md` |
 | `QAR_WEB_SEARCH_TTL_SECONDS` |  | `world/tools/web_search/web_research.py` | `docs/how-to/web-search.md` |
 | `QDRANT_URL` | Plain Qdrant URL, the last fallback after QAR_QDRANT_URL. | `body/configuration/config_assembler.py` | - |
-| `QUEST_API_KEY` | Quest API key; declared by the hub for card-store, quest-body. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +9 |
-| `QUEST_API_URL` | Fills the 'base_url' option of card-store:quest-api-cards, quest-body:quest_client; declared by the hub. | `body/configuration/config_resolvers.py`, `body/internal_context/quest/client/quest_client.py`, `consciousness/terminal/send_bootstrap_report.py` +2 | `.env.example`, `docs/explanation/context-assembly.md`, `docs/how-to/a-lane-is-a-config-file.md` +1 |
-| `QUEST_BASE_URL` | Fills the 'base_url' option of card-store:quest-api-cards, quest-body:quest_client; declared by the hub. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +7 |
+| `QUEST_API_KEY` | Quest API key; declared by the hub for card-store, quest-body. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +8 |
+| `QUEST_API_URL` | Fills the 'base_url' option of card-store:quest-api-cards, quest-body:body; declared by the hub. | `body/configuration/config_resolvers.py`, `body/internal_context/quest/client/quest_client.py`, `consciousness/terminal/send_bootstrap_report.py` +2 | `.env.example`, `docs/explanation/context-assembly.md`, `docs/how-to/a-lane-is-a-config-file.md` +1 |
+| `QUEST_BASE_URL` | Fills the 'base_url' option of card-store:quest-api-cards, quest-body:body; declared by the hub. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +7 |
 | `QUEST_CLAIM_TEAMS` | Comma-separated team ids an owner-scoped lane may claim tasks from (RunnerConfig.claim_teams). | `body/configuration/cli_config.py` | - |
 | `QUEST_ORG_ID` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/how-to/context-card-stores.md`, `docs/how-to/deployment.md` +2 |
-| `QUEST_TEAM_ID` | Fills the 'team_id' option of quest-body:quest_client; declared by the hub. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +2 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +5 |
+| `QUEST_TEAM_ID` | Fills the 'team_id' option of quest-body:body; declared by the hub. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +2 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +5 |
 | `QUEST_TEAM_IDS` |  | `body/configuration/cli_config.py`, `consciousness/terminal/interactive_session_quests.py` | `.env.example`, `docs/how-to/chat.md`, `docs/how-to/deployment.md` +1 |
 | `VOYAGE_EMBEDDING_SIZE` | Vector size of the Voyage embedder (default 1024). | `body/configuration/config_assembler.py`, `body/configuration/config_context_index.py` | - |
 | `VOYAGE_MODEL` |  | `body/internal_context/card_store/qdrant_embedders.py` | `docs/explanation/vector-context.md` |
@@ -272,4 +277,4 @@ the docs and `.env.example` that describe what it does.
 | `WEB_SEARCH_ENABLED` |  | `body/configuration/config_orchestrator.py` | `.env.example`, `docs/how-to/web-search.md` |
 | `WEB_SEARCH_MAX_RESULTS` |  | `body/configuration/config_orchestrator.py` | `.env.example`, `docs/how-to/web-search.md` |
 | `WEB_SEARCH_TIER` |  | `body/configuration/config_orchestrator.py` | `.env.example` |
-| `XDG_STATE_HOME` |  | `consciousness/request_intake/lane_supervisor.py` | `docs/how-to/deployment.md` |
+| `XDG_STATE_HOME` |  | `consciousness/request_intake/lane_supervisor.py`, `consciousness/terminal/__main__.py` | `docs/how-to/deployment.md` |

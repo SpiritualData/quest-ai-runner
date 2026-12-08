@@ -4,7 +4,7 @@
 
 Breadcrumb: [Top](../../esoi/README.md) > Quest Consciousness
 
-This sub-intent arises as the implementation `quest-consciousness:composition` of its parent intent [`quest-ai-runner`](../../esoi/README.md). Opportunities: Aligning an AI to a person is half of helping them; the other half is helping the person's own intents move, which no part of the hub's Consciousness does for them.
+This sub-intent is an implementation of the solution `quest-consciousness` of its parent intent [`quest-ai-runner`](../../esoi/README.md). Opportunities: Aligning an AI to a person is half of helping them; the other half is helping the person's own intents move, which no part of the hub's Consciousness does for them.
 
 ## How the solutions fit together
 
@@ -171,10 +171,10 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Problems
 
-- Advice Without A Way To Check It (`prob-experiments-not-proposed`): Advice and plans are given as one answer, not as the option most likely to work for this person with a metric to check it, and when the better option is unknown the AI does not propose an experiment that would settle it, though the app has an Experiments feature built for that.
-- Wrong Or Inconsistent Representative (`prob-wrong-or-inconsistent-rep`): Which AI representative handles a message, a queued task, a newly assigned goal or an autopilot pass is decided in several places by different rules, with no shared definition of the right representative, no labelled measure of how often it is right, and no rule that work spawned from a thread keeps that thread's representative.
-- Long-Term Goal Goes Quiet (`prob-long-term-goal-goes-quiet`): The AI answers the request in front of it and lets the person's long-term goal go quiet, so each small task is done without the end in sight; a pointer to the goal in every reply nags, hijacks a simple question or lands on a person who is in a hurry or upset.
-- Decisions Not Reaching The Person (`QP3`): A step only a person on the quest may decide can be taken without them, reach the wrong teammate, or be dropped before they answer.
+- Advice Without A Way To Check It (`prob-experiments-not-proposed`)
+- Wrong Or Inconsistent Representative (`prob-wrong-or-inconsistent-rep`)
+- Long-Term Goal Goes Quiet (`prob-long-term-goal-goes-quiet`)
+- Decisions Not Reaching The Person (`QP3`)
 
 ### Ideals
 
@@ -203,7 +203,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 |---|---|---|---|
 | Offline lifecycle harness | `quest-requests:qar_runner` | [quest_ai_runner/body/area_body.py](../body/area_body.py) |  |
 | Two small model verdicts when a goal is created (today) | `hand-off-a-goal:model_judge` | [quest_ai_runner/body/area_body.py](../body/area_body.py) |  |
-| Task poller and claimer | `quest-requests:poller` | [quest_ai_runner/consciousness/request_intake/poller.py](request_intake/poller.py) | [request_intake](request_intake/README.md) |
 | Single-task executor | `quest-requests:executor` | [quest_ai_runner/consciousness/request_intake/executor.py](request_intake/executor.py) |  |
 | Shared lane entry point | `quest-requests:lane` | [quest_ai_runner/consciousness/request_intake/lane.py](request_intake/lane.py) |  |
 | Universal guidance provider | `guide-by-feedback:universal` | [quest_ai_runner/intelligence/higher_mind/guidance/guidance_card_manager.py](../intelligence/higher_mind/guidance/guidance_card_manager.py) |  |
@@ -215,17 +214,18 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Fit by role, assigned quests and intent branch (proposed) | `quest-representatives:fit_by_role_and_quests` |  |  |
 | Ask the person on an equal fit (proposed) | `quest-representatives:ask_the_person` |  |  |
 | Work-folder sync | `quest-requests:quest_folder_sync` | [quest_ai_runner/intelligence/higher_mind/objectives/quest_folder_sync.py](../intelligence/higher_mind/objectives/quest_folder_sync.py) |  |
-| Folder binding for a quest with no folder | `quest-requests:quest_folder_bind` | [quest_ai_runner/intelligence/higher_mind/objectives/quest_folder_bind.py](../intelligence/higher_mind/objectives/quest_folder_bind.py) |  |
 | Decision-request sink | `quest-decision-requests:quest_decision` | [quest_ai_runner/body/internal_context/quest/client/quest_client.py](../body/internal_context/quest/client/quest_client.py) |  |
 | Fake-backend delivery check | `quest-decision-requests:quest_decision_sink` | [evaluation/components/escalate_to_a_human/impls/quest_decision_sink.py](../../evaluation/components/escalate_to_a_human/impls/quest_decision_sink.py) |  |
 | Conversation screen (Textual) | `terminal-session:textual_screen` | [quest_ai_runner/consciousness/terminal/textual_session.py](terminal/textual_session.py) |  |
 | Conversation in the hub's selected terminal (opencode) | `terminal-session:opencode_terminal` | [quest_ai_runner/consciousness/terminal/opencode_terminal.py](terminal/opencode_terminal.py) |  |
 | The hub's terminal with this package's binding | `terminal-session:hub_terminal` | [quest_ai_runner/consciousness/terminal/hub_terminal.py](terminal/hub_terminal.py) |  |
+| Folder binding for a quest with no folder | `quest-requests:quest_folder_bind` | [quest_ai_runner/intelligence/higher_mind/objectives/quest_folder_bind.py](../intelligence/higher_mind/objectives/quest_folder_bind.py) |  |
 | File-backed feedback ledger | `feedback-learning:ledger` | [quest_ai_runner/consciousness/feedback_learning/feedback_ledger.py](feedback_learning/feedback_ledger.py) |  |
 | History floor | `intent-evolution:history_floor` | [quest_ai_runner/consciousness/intent_evolution/history_floor.py](intent_evolution/history_floor.py) |  |
 | Quest ordering | `prioritization:quest_ordering` | [quest_ai_runner/consciousness/prioritization/quest_ordering.py](prioritization/quest_ordering.py) |  |
 | Configured persona resolver | `quest-requests:personas` | [quest_ai_runner/consciousness/representatives/personas.py](representatives/personas.py) |  |
 | Persona resolver precedence for queued tasks (today) | `quest-representatives:persona_resolver_precedence` | [quest_ai_runner/consciousness/representatives/personas.py](representatives/personas.py) |  |
+| Quest Requests | `quest-requests:request_intake` | [quest_ai_runner/consciousness/request_intake/poller.py](request_intake/poller.py) | [request_intake](request_intake/README.md) |
 
 ### Metrics
 

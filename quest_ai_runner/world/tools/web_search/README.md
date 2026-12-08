@@ -19,7 +19,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected |
 |---|---|---|---|---|
-| Claude Code login search | `web-search:claude_login` | The hub's keyless search through the Claude Code login: one headless Claude call allowed only the CLI's own web search tool. Chosen by name (QAR_WEB_SEARCH_BACKEND=claude_login), by the hub loop when the lane has no search backend, and by the orchestrator's own wiring when no backend is configured and the Claude Code binary is present (a plain install keeps the live web). | [`quest_ai_runner/world/tools/web_search/web_search_backends.py`](web_search_backends.py) |  |
+| Claude Code login search | `web-search:claude_login` | The hub's keyless search through the Claude Code login: one headless Claude call allowed only the CLI's own web search tool. Chosen by name (QAR_WEB_SEARCH_BACKEND=claude_login) | `No search key: it uses the login the lane already holds.` |  |
 
 ## Where to go next
 

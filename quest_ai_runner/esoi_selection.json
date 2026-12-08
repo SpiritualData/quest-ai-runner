@@ -2,11 +2,11 @@
  "@intents": {
   "intents": {
    "body": {
-    "arm": "quest_client",
+    "arm": "body",
     "root": "quest-body"
    },
    "consciousness": {
-    "arm": "composition",
+    "arm": "consciousness",
     "root": "quest-consciousness"
    },
    "context_retriever": {
@@ -22,11 +22,11 @@
     "root": "system-integrity"
    },
    "intelligence": {
-    "arm": "composition",
+    "arm": "intelligence",
     "root": "quest-intelligence"
    },
    "internal_context": {
-    "arm": "quest",
+    "arm": "internal_context",
     "root": "quest-context"
    },
    "mind": {
@@ -34,7 +34,7 @@
     "root": "the-mind"
    },
    "model_plumbing": {
-    "arm": "via_vendor",
+    "arm": "model_plumbing",
     "root": "model-plumbing"
    },
    "objectives": {
@@ -46,7 +46,7 @@
     "root": "quest-self"
    },
    "request_intake": {
-    "arm": "poller",
+    "arm": "request_intake",
     "root": "quest-requests"
    },
    "science": {
@@ -66,7 +66,7 @@
     "root": "the-tools"
    },
    "world": {
-    "arm": "composition",
+    "arm": "world",
     "root": "quest-world"
    }
   },
@@ -140,6 +140,7 @@
    "the-tools": "quest_ai_runner",
    "vendor-model-caller": "quest_ai_runner",
    "web-search": "quest_ai_runner",
+   "write-in-names": "quest_ai_runner",
    "write-through-mcp": "quest_ai_runner"
   }
  },
@@ -285,7 +286,7 @@
  "digest-records-for-a-need": {
   "default": "digest_by_need",
   "evidence": {
-   "detail": "the selected implementation has no recorded row",
+   "detail": "no rival implementation was measured on the same cases",
    "p": null,
    "verdict": "UNMEASURED"
   },
@@ -310,7 +311,10 @@
   },
   "modules": {
    "base": "quest_ai_runner.body.intake_sources.context_sources_base",
-   "quest_channels": "quest_ai_runner.body.intake_sources.context_updates"
+   "context_file": "quest_ai_runner.body.intake_sources.context_updates_file",
+   "folder_files": "quest_ai_runner.body.intake_sources.context_sources_folder",
+   "quest_channels": "quest_ai_runner.body.intake_sources.context_updates",
+   "quest_collections": "quest_ai_runner.body.intake_sources.context_sources_collections"
   }
  },
  "feedback-learning": {
@@ -458,7 +462,7 @@
   }
  },
  "model-plumbing": {
-  "default": "via_vendor",
+  "default": "model_plumbing",
   "evidence": {
    "detail": "no rival implementation was measured on the same cases",
    "p": null,
@@ -572,9 +576,9 @@
   }
  },
  "quest-body": {
-  "default": "quest_client",
+  "default": "body",
   "modules": {
-   "quest_client": "quest_ai_runner.body.area_body"
+   "body": "quest_ai_runner.body.area_body"
   }
  },
  "quest-change-executor": {
@@ -589,9 +593,9 @@
   }
  },
  "quest-consciousness": {
-  "default": "composition",
+  "default": "consciousness",
   "modules": {
-   "composition": "quest_ai_runner.consciousness.flow"
+   "consciousness": "quest_ai_runner.consciousness.flow"
   }
  },
  "quest-context": {
@@ -607,10 +611,10 @@
    "files": "quest_ai_runner.world.tools.file_reading.files_adapter",
    "google_chat": "quest_ai_runner.world.tools.connected_system_operations.google_chat_adapter",
    "google_drive": "quest_ai_runner.world.tools.connected_system_operations.google_drive_adapter",
+   "internal_context": "quest_ai_runner.body.internal_context.quest.quest_retrieval_adapter",
    "mcp": "quest_ai_runner.world.tools.connected_system_operations.mcp_retrieval_adapter",
    "note": "quest_ai_runner.body.configuration.config_assembler",
    "notion": "quest_ai_runner.world.tools.connected_system_operations.notion_adapter",
-   "quest": "quest_ai_runner.body.internal_context.quest.quest_retrieval_adapter",
    "quest_client_empty_id": "quest_ai_runner.body.internal_context.quest.client.quest_client_transport",
    "remote_files_adapter": "quest_ai_runner.world.tools.file_reading.remote_files_adapter"
   }
@@ -627,9 +631,9 @@
   }
  },
  "quest-intelligence": {
-  "default": "composition",
+  "default": "intelligence",
   "modules": {
-   "composition": "quest_ai_runner.intelligence.flow"
+   "intelligence": "quest_ai_runner.intelligence.flow"
   }
  },
  "quest-intents": {
@@ -665,9 +669,10 @@
    "executor": "quest_ai_runner.consciousness.request_intake.executor",
    "lane": "quest_ai_runner.consciousness.request_intake.lane",
    "personas": "quest_ai_runner.consciousness.representatives.personas",
-   "poller": "quest_ai_runner.consciousness.request_intake.poller",
    "qar_runner": "quest_ai_runner.body.area_body",
-   "quest_folder_sync": "quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_sync"
+   "quest_folder_bind": "quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_bind",
+   "quest_folder_sync": "quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_sync",
+   "request_intake": "quest_ai_runner.consciousness.request_intake.poller"
   }
  },
  "quest-self": {
@@ -700,9 +705,9 @@
   }
  },
  "quest-world": {
-  "default": "composition",
+  "default": "world",
   "modules": {
-   "composition": "quest_ai_runner.world.flow"
+   "world": "quest_ai_runner.world.flow"
   }
  },
  "recall-recent-context": {
@@ -765,9 +770,9 @@
  "route-a-request": {
   "default": "planner_derived",
   "evidence": {
-   "detail": "the selected implementation has no recorded row; best guess on the point estimate (majority_floor 0.25); no test was possible",
-   "p": null,
-   "verdict": "UNMEASURED"
+   "detail": "beaten by majority_floor: majority_floor is better than planner_derived (two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.000191, majority_floor passed 12 of 41, planner_derived 0 of 41)",
+   "p": 0.000191,
+   "verdict": "LOSS"
   },
   "modules": {
    "planner_derived": "quest_ai_runner.intelligence.mind.request_router.planner_derived"
@@ -776,7 +781,7 @@
  "run-applies-esoi": {
   "default": "slice-and-writeback",
   "evidence": {
-   "detail": "beaten by single_attempt: best guess, not yet significant: single_attempt 0.907 against slice_and_writeback 0.826 on the point estimate; no case counts or per-case rows allow a test",
+   "detail": "beaten by single_attempt: best guess, not yet significant: single_attempt 0.907 against slice_and_writeback 0.82 on the point estimate; no case counts or per-case rows allow a test",
    "p": null,
    "verdict": "LOSS"
   },
@@ -878,15 +883,15 @@
   }
  },
  "the-science": {
-  "default": "web_with_support_check",
+  "default": "science",
   "evidence": {
-   "detail": "web_with_support_check is better than memory_only (two-sided exact McNemar test, Holm-adjusted p=0.00391, 9 of 9 cases disagree)",
+   "detail": "science is better than memory_only (two-sided exact McNemar test, Holm-adjusted p=0.00391, 9 of 9 cases disagree)",
    "p": 0.003906,
    "verdict": "WIN"
   },
   "modules": {
-   "web_research": "quest_ai_runner.world.tools.web_search.web_research",
-   "web_with_support_check": "quest_ai_runner.world.tools.web_search.area"
+   "science": "quest_ai_runner.world.tools.web_search.area",
+   "web_research": "quest_ai_runner.world.tools.web_search.web_research"
   }
  },
  "the-subconscious": {
@@ -933,7 +938,6 @@
   },
   "modules": {
    "brave": "quest_ai_runner.world.tools.web_search.web_search_backends",
-   "claude_login": "quest_ai_runner.world.tools.web_search.web_search_backends",
    "gemini": "quest_ai_runner.world.tools.web_search.web_search_backends",
    "provider": "quest_ai_runner.world.tools.web_search.web_search_backends",
    "provider_web_search": "quest_ai_runner.world.tools.web_search.provider_web_search_adapter",

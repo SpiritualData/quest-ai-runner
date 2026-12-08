@@ -4,7 +4,7 @@
 
 Breadcrumb: [Top](../../../esoi/README.md) > [Quest Body](../README.md) > Quest Context
 
-This sub-intent arises as the implementation `quest-context:quest` of its parent intent [`body`](../README.md). Opportunities: A person's Quest holds more than any one request can read, and each piece belongs to one person, so how it is fed, stored and kept apart is a question the parent solution leaves open.
+This sub-intent is an implementation of the solution `quest-context` of its parent intent [`body`](../README.md). Opportunities: A person's Quest holds more than any one request can read, and each piece belongs to one person, so how it is fed, stored and kept apart is a question the parent solution leaves open.
 
 ## How the solutions fit together
 
@@ -106,7 +106,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Problems
 
-- Private Data Crossing Scope (`prob-private-data-crosses-scope`): Data from one user, team or quest reaches another one's prompt or store, through retrieval, caches, conversation recall, shared stores or the sources fed to the AI.
+- Private Data Crossing Scope (`prob-private-data-crosses-scope`)
 
 ### Ideals
 
@@ -136,6 +136,9 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Durable file cache under outage scenarios | `cache-cards:file_cache` | [evaluation/components/cache_cards/impls/file_cache.py](../../../evaluation/components/cache_cards/impls/file_cache.py) |  |
 | Card quarantine tool | `card-store:quarantine_tool` | [evaluation/components/card_growth/impls/quarantine_tool.py](../../../evaluation/components/card_growth/impls/quarantine_tool.py) |  |
 | Store as copy mode leaves it | `card-store:no_cleanup` | [evaluation/components/card_growth/impls/no_cleanup.py](../../../evaluation/components/card_growth/impls/no_cleanup.py) |  |
+| Collections that belong to the quest, found without a spec | `feed-context-sources:quest_collections` | [quest_ai_runner/body/intake_sources/context_sources_collections.py](../intake_sources/context_sources_collections.py) |  |
+| Files added to the quest folder's human_context | `feed-context-sources:folder_files` | [quest_ai_runner/body/intake_sources/context_sources_folder.py](../intake_sources/context_sources_folder.py) |  |
+| One rolling CONTEXT_UPDATES file per quest folder, per-consumer watermarks | `feed-context-sources:context_file` | [quest_ai_runner/body/intake_sources/context_updates_file.py](../intake_sources/context_updates_file.py) |  |
 | Vector database repository | `persist-cards:qdrant` | [quest_ai_runner/body/internal_context/card_store/qdrant_card_repository.py](card_store/qdrant_card_repository.py) |  |
 | Hosted card API repository | `persist-cards:quest_api` | [quest_ai_runner/body/internal_context/card_store/quest_api_card_repository.py](card_store/quest_api_card_repository.py) |  |
 | Card repository with a cache seam and a null cache | `cache-cards:null` | [quest_ai_runner/body/internal_context/card_store/quest_api_card_repository.py](card_store/quest_api_card_repository.py) |  |

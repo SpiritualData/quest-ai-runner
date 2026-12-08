@@ -23,7 +23,7 @@ from quest_ai_runner.consciousness.request_intake.interface import QueueRunning
 from quest_ai_runner.intelligence.higher_mind.guidance.interface import GuidanceCard, GuidanceProvider
 
 
-@implementation("quest-consciousness", "composition")
+@implementation("quest-consciousness", "consciousness")
 class ConsciousnessFlow:
     """One Quest user's alignment: each line is handed to the member that owns it."""
     REQUIRES = ()     # the seats it is handed
