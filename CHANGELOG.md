@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.10] - 2026-12-09
+
+Pins hubofhubs v0.7.8 (Muscle Memory and Neural Pathways). Adds the `get_schedule` standard tool and `start_time`/`duration_minutes` on the goal tools; the reply check counts a run's landed write receipts as executed evidence.
+
 - Muscle Memory and Neural Pathways (2026-12-08), the hub's two new solutions wired into the loop. Measured on a chat turn "What's on my schedule tomorrow?": the planner called `find_quest` and then `list_quest_goals` per quest (no times) instead of `get_schedule`, and a turn that needed the schedule spent a planning round to read it. Muscle Memory (`body/muscle_memory/`): `OrchestratorConfig.practiced_operations` (None is QAR's own declaration of the standard Quest tools, `default_practiced_operations()` in `api`) and, before the first plan, ONE planner-only note names the practiced operation that fits the request and its exact `tool_calls` call, only for tools in the turn's registry; an offer, never a forced step. Off: `QAR_MUSCLE_MEMORY=0`. Neural Pathways (`intelligence/subconscious/neural_pathways/`): a `PathwayLog` port (`api.PathwayLog`; `FilePathwayLog` under `<cards_dir>/pathways` for the terminal and lanes), `OrchestratorConfig.pathway_log`, scope from `context_meta["pathway_scope"]` (else `user_id`). Reads that at least two similar earlier requests that met their goal needed (a planner read spec or a tool that does not change anything) run before the first plan, at most 3, in parallel, inside `pathway_prefetch_seconds`; mutating steps are only listed in a note; a failing step is skipped; the turn's executed steps are recorded after the reply (off the reply path, single-flight) and fenced by `scope_tags`. No log means off and unchanged prompts. Off: `QAR_NEURAL_PATHWAYS=0`. Tests: `tests/test_muscle_memory_and_neural_pathways.py`.
 
 ## [0.7.9] - 2026-12-04
