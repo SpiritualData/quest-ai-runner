@@ -3,7 +3,7 @@
 
 The ONE source of truth for how an AI writes each quest field is the backend's
 ``app/prompts/quest_field_guidance.yaml``. Quest AI Runner carries a byte-identical copy at
-``quest_ai_runner/core/quest_field_guidance.yaml`` and builds every field instruction from it
+``quest_ai_runner/intelligence/higher_mind/objectives/quest_field_guidance.yaml`` and builds every field instruction from it
 (``core/quest_field_instructions.py``). Never edit the copy: change the backend file, then run
 
     python scripts/sync_quest_field_guidance.py            # copy backend -> runner
@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TARGET = ROOT / "quest_ai_runner" / "core" / "quest_field_guidance.yaml"
+TARGET = ROOT / "quest_ai_runner" / "intelligence" / "higher_mind" / "objectives" / "quest_field_guidance.yaml"
 DEFAULT_SOURCE = ROOT.parent / "quest-backend" / "app" / "prompts" / "quest_field_guidance.yaml"
 
 

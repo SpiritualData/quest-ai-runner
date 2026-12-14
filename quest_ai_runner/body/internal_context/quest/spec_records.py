@@ -17,6 +17,8 @@ import hashlib
 import re
 from typing import Any, Dict, List, Mapping, Optional
 
+from quest_ai_runner.body.internal_context.quest import spec_shape
+
 TABLES = {"problem": "problems", "ideal": "ideals", "solution": "solutions", "implementation": "implementations", "metric": "metrics"}
 RECORD_TYPES = {table: record_type for record_type, table in TABLES.items()}
 KEY_COLUMN = {"problems": "description", "ideals": "name", "solutions": "name", "implementations": "name", "metrics": "name"}
@@ -26,8 +28,10 @@ COLUMNS = {
     "solutions": ("name", "description", "purpose", "approach", "out_of_scope", "milestones", "knowledge", "measures_of_success", "parameters", "inputs",
                   "outputs", "effects", "usage_notes", "problem_ids", "ideal_ids", "interface_name", "selected", "authoritative_metric_id", "owner_user_ids", "source", "measured_through"),
     "implementations": ("solution_id", "filepath", "name", "description", "advantages", "disadvantages", "uses_solution_ids", "ideal_ids"),
-    "metrics": ("name", "purpose", "record", "disadvantages", "cascading_conditionals", "solution_ids", "command", "source", "measured_through"),
+    # A metric's blind spot is ``limitations`` on a newer server and ``disadvantages`` on an older one: ``read`` gives it under ``limitations`` (see METRIC_COLUMN_ALIASES).
+    "metrics": ("name", "purpose", "record", "limitations", "cascading_conditionals", "solution_ids", "command", "source", "measured_through"),
 }
+METRIC_COLUMN_ALIASES = {"limitations": ("limitations", "disadvantages")}     # the column a reader asks for, then the older name an older server stores it under
 LIST_COLUMNS = {"ideal_ids", "problem_ids", "solution_ids", "uses_solution_ids", "owner_user_ids"}
 
 
@@ -50,6 +54,8 @@ def said_plainly(answer: Mapping[str, Any]) -> str:
     code = str(answer.get("code") or "")
     if code == "FIELD_LOCKED":
         return "a person edited " + (", ".join(answer.get("lockedFields") or []) or "that field") + ", so it is theirs and is not changed"
+    if code == "FIELD_STANDARDS":
+        return "refused: the text breaks a field standard; rewrite " + "; ".join(spec_shape.findings_lines(answer.get("findings"), limit=4) or ["the field"]) + " and send it once more"
     if code == "REVISION_CONFLICT":
         return "the record changed since it was read; read it again and decide whether the edit still applies"
     if answer.get("status") == 403 or code == "FORBIDDEN":
@@ -74,6 +80,13 @@ class QuestSpecRecords:
         self.client = client
         self.subject_type = subject_type
         self.seen: Dict[str, Mapping[str, Any]] = {}
+        self.spec: Mapping[str, Any] = {}
+
+    def written_column(self, record: Mapping[str, Any], field: str) -> str:
+        """The column to write for ``field`` on this stored record: a metric's ``limitations`` goes under the name the record already uses."""
+        if field in METRIC_COLUMN_ALIASES["limitations"] and record.get("type") == "metric":
+            return spec_shape.metric_limitations_key(self.spec, record.get("fields") or {})
+        return field
 
     def read(self, subject: str) -> Mapping[str, Mapping[str, Mapping[str, Any]]]:
         spec = self.client.get_spec(self.subject_type, subject)
@@ -81,12 +94,16 @@ class QuestSpecRecords:
             raise RuntimeError("the specification could not be read just now (" + str(getattr(self.client, "last_error", "") or "no answer") + "); it is not known to be empty")
         tables: Dict[str, Dict[str, Dict[str, Any]]] = {}
         self.seen = {}
+        self.spec = spec
         for record in spec.get("records") or []:
             table = TABLES.get(str(record.get("type")))
-            if table is None:
+            if table is None or record.get("derived"):      # a computed row (an older server's pretend rows, a placed quest) is no record to read or edit
                 continue
             fields = record.get("fields") or {}
-            tables.setdefault(table, {})[str(record["recordId"])] = {column: fields.get(column, "") for column in COLUMNS[table]}
+            row = {column: fields.get(column, "") for column in COLUMNS[table]}
+            if table == "metrics":
+                row["limitations"] = spec_shape.metric_limitations(fields)
+            tables.setdefault(table, {})[str(record["recordId"])] = row
             self.seen[str(record["recordId"])] = record
         return tables
 
@@ -100,7 +117,7 @@ class QuestSpecRecords:
         record = self.seen[str(edit["target"])]
         field = str(edit["field"])
         before = (record.get("fields") or {}).get(field, "")
-        answer = self.client.edit_spec_record(str(edit["target"]), {field: as_value(field, edit["value"])}, int(record.get("revision") or 1))
+        answer = self.client.edit_spec_record(str(edit["target"]), {self.written_column(record, field): as_value(field, edit["value"])}, int(record.get("revision") or 1))
         return outcome(answer) or {"status": "applied", "before": before}
 
     def add(self, subject: str, tables: Mapping[str, Mapping[str, Mapping[str, Any]]], table: str, key: str, fields: Dict[str, Any]) -> Mapping[str, Any]:
@@ -109,7 +126,8 @@ class QuestSpecRecords:
             if same(row.get(column), key) and (table != "implementations" or not fields.get("solution_id") or row.get("solution_id") == fields["solution_id"]):
                 return {"status": "unchanged", "target": record_id}
         before = str(fields.pop("before", "") or "").strip() if table == "solutions" else ""     # the solution it comes before, by record id: not a column
-        written = {name: as_value(name, value) for name, value in fields.items()}
+        written = {(spec_shape.metric_limitations_key(self.spec) if table == "metrics" and name in METRIC_COLUMN_ALIASES["limitations"] else name): as_value(name, value)
+                   for name, value in fields.items()}
         written.setdefault(column, key)
         answer = (self.client.create_spec_record(self.subject_type, subject, RECORD_TYPES[table], written, before=before) if before
                   else self.client.create_spec_record(self.subject_type, subject, RECORD_TYPES[table], written))

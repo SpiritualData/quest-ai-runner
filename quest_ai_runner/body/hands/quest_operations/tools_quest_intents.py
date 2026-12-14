@@ -18,6 +18,7 @@ from typing import Any, Dict, Mapping, Optional
 from quest_ai_runner.world.tools.tools import STANDARD_TOOL_BUILDERS, ToolContext, ToolResult, ToolSpec, quest_client_from_env
 from quest_ai_runner.world.tools.tools import quest_credentials_present
 from quest_ai_runner.world.tools.tools_status import ToolStatus
+from quest_ai_runner.body.internal_context.quest import spec_shape
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import NO_QUEST, QUEST_OPERATION_BUILDERS, read_failure_reason, trim
 
 SUBJECT_TYPES = ("intent", "quest")
@@ -88,7 +89,21 @@ def refusal_text(result: Mapping[str, Any], what: str) -> str:
     if code == "REVISION_CONFLICT":
         return (f"Not changed: the record changed since you read it ({what}). Read it again with "
                 f"get_spec and decide whether the edit still applies.")
+    if code == "FIELD_STANDARDS":
+        return field_standards_text(result, what)
     return f"Not changed ({result.get('status') or 'no answer'} {code}): {trim(result.get('message'), 200)}"
+
+
+def field_standards_text(result: Mapping[str, Any], what: str) -> str:
+    """A write Quest refused because the text breaks a field standard (422 FIELD_STANDARDS). This is a refusal, not a failure: the findings say which
+    fields to rewrite, and the writer rewrites those fields once and sends the change again. A second refusal on the same record is final: say what
+    you think the text should be in your reply instead of sending it a third time."""
+    lines = spec_shape.findings_lines(result.get("findings"))
+    fields = sorted({str(f.get("field")) for f in result.get("findings") or [] if isinstance(f, Mapping) and f.get("field")})
+    return (f"Refused, not saved ({what}): the text breaks a field standard"
+            + (f" in {', '.join(fields)}" if fields else "") + ". Rewrite exactly those fields to follow the standard and send the change once more; "
+            "do not resend the same text, and do not loop: if it is refused again, leave it and say in your reply what you think it should say.\n"
+            + "\n".join(f"- {line}" for line in lines)).rstrip()
 
 
 def pending_text(result: Mapping[str, Any], what: str) -> str:
@@ -104,9 +119,11 @@ def spec_line(record: Mapping[str, Any]) -> str:
         label = f"{label}: {statement}" if label and statement else label or statement
     locked = sorted(k for k, m in (record.get("fieldMeta") or {}).items() if (m or {}).get("editedByUser"))
     lock = f" [person edited: {', '.join(locked)}]" if locked else ""
-    derived = " (from the quest)" if record.get("derived") else ""
+    derived = " (computed from a quest's placement, read only)" if record.get("derived") else ""
+    findings = [f for f in record.get("findings") or [] if isinstance(f, Mapping) and f.get("severity") in ("error", "incomplete")]
+    gaps = f" [{len(findings)} to fix: {', '.join(sorted({str(f.get('field') or f.get('rule')) for f in findings}))}]" if findings else ""
     return (f"- {record.get('recordId')} {record.get('type')} rev {record.get('revision')}"
-            f"{derived}: {trim(label, 100)}{lock}")
+            f"{derived}: {trim(label, 100)}{lock}{gaps}")
 
 
 def parent_names(intents: Any) -> Dict[str, str]:
@@ -118,10 +135,58 @@ def intent_line(i: Mapping[str, Any], parents: Mapping[str, str]) -> str:
     arises = i.get("arisesFrom") or {}
     sub = ""
     if arises:
-        parent = parents.get(str(arises.get("intentId")), "") or str(arises.get("intentId"))
+        parent_id = str(arises.get("intentId") or arises.get("subjectId") or "")      # the overview names it intentId, a subject block subjectId
+        parent = parents.get(parent_id, "") or str(arises.get("name") or "") or parent_id
         sub = f" [sub-intent of {trim(parent, 60)}, record {arises.get('recordId')}]"
     return (f"- {i.get('intentId')} {trim(i.get('name'), 80)}{sub}: {trim(i.get('visionStatement'), 120)} "
             f"({i.get('questCount', len(i.get('quests') or []))} quests)")
+
+
+def subject_lines(spec: Mapping[str, Any]) -> str:
+    """The subject block of a newer server's answer as a few lines: the subject's own fields (these are not records) and, for a quest, its context
+    values (which are the quest's, never specifications). Empty for an older server, which has no block."""
+    block = spec_shape.subject_of(spec)
+    if not block:
+        return ""
+    lines = [f"Subject {block.get('subjectId')} (rev {block.get('revision')}): {trim(block.get('name'), 80)}"]
+    for key, label in spec_shape.SUBJECT_FIELDS[1:]:
+        if str(block.get(key) or "").strip():
+            lines.append(f"- {label}: {trim(block.get(key), 160)}")
+    arises = spec_shape.arises_label(block.get("arisesFrom"))
+    if arises:
+        lines.append(f"- Arises from: {arises}")
+    values = block.get("questValues") or {}
+    shown = [(label, values.get(key)) for key, label in spec_shape.QUEST_VALUE_FIELDS if str(values.get(key) or "").strip()]
+    if shown:
+        lines.append("The quest's own context (quest fields, not specification records; change them as quest fields):")
+        lines += [f"- {label}: {trim(value, 160)}" for label, value in shown]
+    return "\n".join(lines) + "\n"
+
+
+def catalog_of(client: Any) -> Optional[Mapping[str, Any]]:
+    """The server's field catalog (``GET /api/intents/specs/columns``), asked once per client; ``None`` on a server that has none."""
+    reader = getattr(client, "get_spec_columns", None)
+    if not callable(reader):
+        return None
+    cached = getattr(client, "spec_catalog_cache", None)
+    if cached is not None:
+        return cached or None
+    found = reader() or {}
+    try:
+        client.spec_catalog_cache = found
+    except AttributeError:
+        pass
+    return found or None
+
+
+def fields_note(client: Any, record_type: str) -> str:
+    """One line naming the columns of a record type as the server's catalog has them (its order, required marks), or the current fixed list on a
+    server with no catalog."""
+    fields = spec_shape.catalog_fields(catalog_of(client), record_type)
+    if not fields:
+        return ""
+    writable = [f for f in fields if not f.get("readOnly") and f.get("group") != "quest"]
+    return f"{record_type} fields: " + ", ".join(spec_shape.field_line({**f, "prompt": ""}) for f in writable)
 
 
 def list_intents_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
@@ -177,19 +242,23 @@ def get_spec_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
                 f"The specification could not be read just now ({read_failure_reason(client)}). Do not "
                 f"assume it is empty."))
         records = spec.get("records") or []
+        head = subject_lines(spec)
         if not records:
-            return ToolResult(ok=True, data=spec, text=(
-                f"The {subject_type} {subject_id} has no specification yet. refresh_spec writes one."))
-        return ToolResult(ok=True, data=spec, text=(
+            return ToolResult(ok=True, data=spec, text=head + (
+                f"The {subject_type} {subject_id} has no specification records yet. refresh_spec writes one."))
+        notes = [n for n in (fields_note(client, t) for t in sorted({str(r.get("type")) for r in records})) if n]
+        return ToolResult(ok=True, data=spec, text=head + (
             f"{len(records)} records for {subject_type} {subject_id} (digest {spec.get('digest')}):\n"
-            + "\n".join(spec_line(r) for r in records)))
+            + "\n".join(spec_line(r) for r in records) + ("\nColumns the server holds:\n" + "\n".join(notes) if notes else "")))
 
     return ToolSpec(
         name="get_spec",
         handler=handler,
-        description=("Read the hidden ESOI specification of a top intent or a quest: its problems, ideals, "
-                     "solutions, implementations and metrics, each with its revision and which fields "
-                     "the person edited (those are theirs)."),
+        description=("Read the ESOI specification of a top intent or a quest (a quest's own intent holds it, so the two read alike): the "
+                     "subject's own fields (name, vision statement, opportunities, owner, background), then its problems, ideals, "
+                     "solutions, implementations and metrics, each with its revision, which fields "
+                     "the person edited (those are theirs) and where the text does not follow the field standards. A quest's own context "
+                     "values (purpose, acceptance criteria, current state, preferences) are shown apart: they are quest fields, never records."),
         when_to_use=("Before editing a specification record, or to judge whether a quest or intent has "
                      "a gap (no solution, no implementation) worth raising."),
         when_not_to_use="Answering ordinary questions about a quest: use the quest's own fields.",
@@ -281,12 +350,14 @@ def edit_spec_record_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
         handler=handler,
         description=("Change fields of one specification record you wrote. Columns are the record "
                      "type's own names (a solution: name, description, purpose, approach, out_of_scope, tags; "
-                     "a metric: name, purpose, record, disadvantages, cascading_conditionals). A solution's strategy "
-                     "statement is name + approach (purpose until it has an approach). A metric's disadvantages hold "
+                     "a metric: name, purpose, record, limitations, cascading_conditionals; an older server calls a metric's limitations disadvantages "
+                     "and still reads either). get_spec's text and a refusal list the server's own columns. A solution's strategy "
+                     "statement is name + approach (purpose until it has an approach). A metric's limitations hold "
                      "what it cannot see or could reward wrongly. A costly metric's cascading_conditionals list its "
                      "stages cheapest first, as `name [key=value | key=value]` joined by ` > ` (esoi cascade). A "
                      "field the person edited is "
-                     "changed only with human_statement (their own words asking for it); derived columns cannot be written."),
+                     "changed only with human_statement (their own words asking for it); derived columns cannot be written. A text that breaks a field "
+                     "standard comes back not saved, with the findings: rewrite those fields once and send again."),
         when_to_use="A record you wrote is wrong or out of date and refresh_spec did not fix it.",
         when_not_to_use=("A field the person wrote or edited, unless they asked for this change in words you can quote as human_statement. Rewriting a record that is already "
                          "right. Rows marked from the quest (edit the quest field instead)."),

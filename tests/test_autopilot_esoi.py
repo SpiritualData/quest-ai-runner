@@ -14,10 +14,11 @@ def met(rid, record, at="2026-10-20T00:00:00+00:00", solution_ids=None):
                        "solution_ids": solution_ids or []}}
 
 
-PLAN = {"type": "solution", "recordId": "esr_plan_anchor", "derived": True, "fields": {"name": "Plan"}}
+# A computed row: an older server's pretend plan row (a newer server serves none) is never a Solution to iterate.
+PLAN = {"type": "solution", "recordId": "derived:q:solution:plan", "derived": True, "fields": {"name": "Plan"}}
 
 
-def test_derived_plan_is_never_picked():
+def test_a_computed_row_is_never_picked():
     assert esoi.pick_solution([PLAN]) is None
 
 

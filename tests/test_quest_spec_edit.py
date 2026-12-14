@@ -20,8 +20,13 @@ class FakeQuest:
                        "milestoneEntries": [{"id": "m1", "sentence": "First reached.", "strategy": "", "metricId": None, "direction": "up", "final": False,
                                              "optional": False, "metAt": "2026-01-01T00:00:00Z"}]},
             "esr_m1": {"recordId": "esr_m1", "type": "metric", "revision": 1, "fields": {"name": "Signups", "solution_ids": ["esr_s1"]}, "fieldMeta": {}},
-            "esr_problem_anchor": {"recordId": "esr_problem_anchor", "type": "problem", "revision": 1, "derived": True, "fields": {"description": "Few know us"}, "fieldMeta": {}}}
+            "esr_m_old": {"recordId": "esr_m_old", "type": "metric", "revision": 1, "fields": {"name": "Reach", "disadvantages": "Counts views only."}, "fieldMeta": {}},
+            "esr_m_new": {"recordId": "esr_m_new", "type": "metric", "revision": 1, "fields": {"name": "Depth", "limitations": "Misses silent readers."}, "fieldMeta": {}},
+            # a row Quest holds for its owner (an edit of it becomes an ask) and a computed row (a placed quest, read only): the second is never read as a record
+            "esr_held": {"recordId": "esr_held", "type": "problem", "revision": 1, "fields": {"description": "Few know us"}, "fieldMeta": {}},
+            "derived:placed": {"recordId": "derived:placed", "type": "implementation", "revision": 1, "derived": True, "fields": {"name": "A quest"}, "fieldMeta": {}}}
         self.locked = {("esr_s1", "description")}
+        self.standards = {("esr_s1", "approach")}
 
     def get_spec(self, subject_type, subject_id):
         self.calls.append("get")
@@ -39,8 +44,13 @@ class FakeQuest:
     def edit_spec_record(self, record_id, fields, expected_revision, *, status=None, milestone_entries=None):
         self.calls.append("edit")
         record = self.records[record_id]
-        if record.get("derived"):
+        if record_id == "esr_held":
             return {"pending": True, "decisionId": "decision-9"}
+        self.edited = dict(fields)
+        if any((record_id, name) in self.standards for name in fields):
+            return {"refused": True, "status": 422, "code": "FIELD_STANDARDS", "message": "x", "lockedFields": [],
+                    "findings": [{"rule": "one-sentence-approach", "severity": "advisory", "field": "approach", "message": "One sentence."},
+                                 {"rule": "one-liner", "severity": "error", "field": "approach", "message": "Keep it on one line."}]}
         if any((record_id, name) in self.locked for name in fields):
             return {"refused": True, "status": 409, "code": "FIELD_LOCKED", "message": "x", "lockedFields": sorted(fields)}
         record["fields"].update(fields)
@@ -75,13 +85,13 @@ def test_an_addition_creates_once_and_a_repeat_creates_nothing():
     add = change(kind="record_add", table="implementations", key="Post A", fields={"solution_id": "esr_s1", "description": "Hypothesis: short posts get more clicks."})
     first, second = arm(quest).apply(add), arm(quest).apply(dict(add, edit=dict(add["edit"], key="  post a ")))
     assert first["created"] is True and second["created"] is False and second["note"] == "already there"
-    assert [r for r in quest.records.values() if r["type"] == "implementation"].__len__() == 1 and quest.calls.count("create") == 1
+    assert [r for r in quest.records.values() if r["type"] == "implementation" and not r.get("derived")].__len__() == 1 and quest.calls.count("create") == 1
 
 
 def test_a_new_solution_names_the_solution_it_comes_before_and_is_last_otherwise():
     quest = FakeQuest()
     arm(quest).apply(change(kind="record_add", table="solutions", key="Launch page", fields={"purpose": "Show it.", "before": "esr_s1"}))
-    assert quest.before == "esr_s1" and "before" not in quest.records["esr_new3"]["fields"]
+    assert quest.before == "esr_s1" and all("before" not in r["fields"] for r in quest.records.values())
     arm(quest).apply(change(kind="record_add", table="solutions", key="Last one", fields={"purpose": "Close."}))
     assert quest.before is None
 
@@ -97,7 +107,7 @@ def test_a_milestone_is_added_once_and_keeps_the_ones_already_met():
 
 
 def test_an_edit_quest_holds_for_the_owner_is_reported_as_proposed_not_done():
-    out = arm().apply(change(kind="problem_edit", target="esr_problem_anchor", field="description", value="Few people know us"))
+    out = arm().apply(change(kind="problem_edit", target="esr_held", field="description", value="Few people know us"))
     assert out["applied"] is False and out["proposed"] is True and out["decision"] == "decision-9" and "waiting for approval" in out["reason"]
 
 
@@ -132,3 +142,24 @@ def test_the_client_sends_before_in_the_body_only_when_given():
     Client().create_spec_record("quest", "q1", "solution", {"name": "B"})
     assert sent[0][2] == {"type": "solution", "fields": {"name": "A"}, "before": "esr_s1"} and sent[0][1].endswith("/specs/quest/q1/records")
     assert "before" not in sent[1][2]
+
+
+def test_a_computed_row_is_not_read_as_a_record():
+    tables = arm().read(QUEST)
+    assert "implementations" not in tables
+
+
+def test_a_metrics_limitations_read_from_either_column_and_written_under_the_name_the_record_has():
+    quest = FakeQuest()
+    tables = arm(quest).read(QUEST)
+    assert tables["metrics"]["esr_m_old"]["limitations"] == "Counts views only." and tables["metrics"]["esr_m_new"]["limitations"] == "Misses silent readers."
+    arm(quest).apply(change(kind="metric_edit", target="esr_m_old", field="limitations", value="Counts views only, not reads."))
+    assert quest.edited == {"disadvantages": "Counts views only, not reads."}
+    arm(quest).apply(change(kind="metric_edit", target="esr_m_new", field="limitations", value="Misses silent readers and skimmers."))
+    assert quest.edited == {"limitations": "Misses silent readers and skimmers."}
+
+
+def test_a_field_standards_refusal_carries_the_findings_and_is_a_refusal_not_a_failure():
+    out = arm().apply(change(kind="spec_edit", target="esr_s1", field="approach", value="Line one.\nLine two."))
+    assert out["applied"] is False
+    assert "field standard" in out["reason"] and "Keep it on one line" in out["reason"]

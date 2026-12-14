@@ -394,3 +394,60 @@ def test_apply_spec_edit_says_solutions_are_kept_in_priority_order():
     from quest_ai_runner.body.hands.quest_operations.tools_quest_intents import apply_spec_edit_spec
     text = apply_spec_edit_spec({}).description
     assert "priority order for the intent" in text and "sub-intent" in text and "fields.before" in text and "—" not in text
+
+
+# --- the newer server's shape: subject block, findings, field standards, catalog, quest intent ---
+
+NEW_SPEC = {"subjectType": "intent", "subjectId": "int_q", "digest": "d1", "subject": {
+    "subjectType": "intent", "subjectId": "int_q", "questId": "q1", "name": "Launch the course", "visionStatement": "The course is live.",
+    "opportunity": "A first cohort.", "owner": "The founder", "revision": 4,
+    "arisesFrom": {"subjectType": "intent", "subjectId": "int_a", "name": "Health", "recordId": "esr_i", "solutionId": "esr_s"},
+    "questValues": {"purpose": "Get paid.", "currentState": "No signups yet.", "acceptanceCriteria": "", "preferencesText": ""}},
+    "records": [{"recordId": "esr_p", "type": "problem", "revision": 2, "fields": {"description": "Nobody has paid."},
+                 "findings": [{"rule": "required", "severity": "incomplete", "field": "who_has_it", "message": "Empty."}]},
+                {"recordId": "derived:q1:implementation:placed", "type": "implementation", "revision": 1, "derived": True, "fields": {"name": "Placed quest"}}]}
+
+
+def test_get_spec_shows_the_subject_the_quests_context_apart_and_the_gaps():
+    class Backend(StubIntentsBackend):
+        def get_spec(self, subject_type, subject_id):
+            return NEW_SPEC
+
+        def get_spec_columns(self):
+            return {"types": {"problem": {"fields": [{"key": "description", "required": True, "prompt": "What is the problem?"},
+                                                    {"key": "solution_ids", "readOnly": True}]}}}
+    result = invoke(intents.get_spec_spec, Backend(), {})
+    assert "Subject int_q (rev 4): Launch the course" in result.text and "Arises from: implementation esr_i of solution esr_s in Health" in result.text
+    assert "not specification records" in result.text and "Purpose: Get paid." in result.text and "Current state: No signups yet." in result.text
+    assert "[1 to fix: who_has_it]" in result.text and "problem fields: description [required]" in result.text
+    assert "placed, read only" not in result.text or "computed from a quest's placement" in result.text
+
+
+def test_a_field_standards_refusal_names_the_fields_and_is_a_refusal():
+    findings = [{"rule": "one-liner", "severity": "error", "field": "description", "message": "Keep it to one line."}]
+
+    class Backend(StubIntentsBackend):
+        def edit_spec_record(self, record_id, fields, expected_revision, **kw):
+            return {"refused": True, "status": 422, "code": "FIELD_STANDARDS", "message": "x", "lockedFields": [], "findings": findings}
+    result = invoke(intents.edit_spec_record_spec, Backend(), {"record_id": "esr_1", "fields": {"description": "a\nb"}, "expected_revision": 3})
+    assert result.status.value == "refused" and "description" in result.text and "Keep it to one line." in result.text and "do not loop" in result.text
+
+
+def test_refusal_of_keeps_the_findings_and_new_client_calls_use_the_contract_paths():
+    detail = json.dumps({"detail": {"code": "FIELD_STANDARDS", "message": "no", "findings": [{"rule": "R4", "severity": "error", "field": "description", "message": "A task."}]}})
+    refusal = refusal_of(QuestApiError(f"Quest API POST /x -> 422: {detail}", status=422))
+    assert refusal["code"] == "FIELD_STANDARDS" and refusal["findings"][0]["rule"] == "R4"
+    client = Recorder(reply={})
+    client.get_spec_columns()
+    client.export_spec("quest", "q1")
+    client.update_spec_subject("quest", "q1", 4, vision_statement="v", quest_values={"current_state": "s"}, purpose="p")
+    client.create_spec_record("quest", "q1", "problem", {"description": "d"}, repo_id="prob-a")
+    assert [(m, p) for m, p, _, _ in client.sent] == [("GET", "/api/intents/specs/columns"), ("GET", "/api/intents/specs/quest/q1/export"),
+                                                     ("PATCH", "/api/intents/specs/quest/q1/subject"), ("POST", "/api/intents/specs/quest/q1/records")]
+    assert client.sent[2][3] == {"expectedRevision": 4, "visionStatement": "v", "purpose": "p", "questValues": {"current_state": "s"}}
+    assert client.sent[3][3]["repoId"] == "prob-a"
+
+
+def test_an_older_server_without_the_catalog_gives_none_not_an_error():
+    client = Recorder(error=QuestApiError("not found", status=404))
+    assert client.get_spec_columns() is None and client.export_spec("quest", "q1") is None

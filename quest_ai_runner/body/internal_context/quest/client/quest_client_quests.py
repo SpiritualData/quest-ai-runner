@@ -407,8 +407,8 @@ class QuestsMixin:
         AI write. A caller that ignores those two keys will believe every write landed.
 
         Field scopes at time of writing: an owner/admin may write intent (``outcome``,
-        ``acceptance_criteria``, ``quest_goal``, ``quest_completion_criteria``, ``timeline_days``,
-        ``start_date``), completion (``completed``, ``goal_achieved``, ``setup_complete``),
+        ``acceptance_criteria``, ``timeline_days``,
+        ``start_date``; ``quest_goal`` and ``quest_completion_criteria`` are retired and answer FIELD_RETIRED: completion criteria are the quest's final measurable outcomes), completion (``completed``, ``goal_achieved``, ``setup_complete``),
         strategy (``strategies``) and progress (``plan``, ``progress``, ``confidence``,
         ``achievements``, ...); a plain member only progress; the AI service member progress and
         strategy, never intent or completion. ``current_state`` is in no role scope HERE; it is

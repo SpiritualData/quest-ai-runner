@@ -13,10 +13,11 @@ Return shapes, so a tool never prints a refusal as success:
   ``status`` is ``applied`` (``data`` is the response body), ``held`` for a change a person must approve first
   (``data`` is ``{"pending": True, "decisionId": ...}``, ``id`` the ask), and ``refused``, ``failed`` or ``unknown``
   when it did not land or may not have (``data`` is ``{"refused": True, "status": ..., "code": ..., "message": ...,
-  "lockedFields": [...], "outcomeUnknown": ...}``, ``detail`` the server's reason). A result that is not applied or
+  "lockedFields": [...], "findings": [...], "outcomeUnknown": ...}``, ``detail`` the server's reason). A result that is not applied or
   held is falsy, so ``if not result`` catches it, ``quest-ai-runner quest`` exits non-zero on it, and it still reads
   like the body (``result.get("refused")``, ``result["code"]``). These writes do not raise: the code and the locked
-  fields of a refusal are part of the answer a tool passes on.
+  fields of a refusal are part of the answer a tool passes on. A newer server also refuses an AI write that breaks a field standard (422 ``FIELD_STANDARDS``);
+  the refusal's ``findings`` (rule, severity, field, message) say what to rewrite.
 """
 from __future__ import annotations
 
@@ -44,6 +45,8 @@ def refusal_of(error: Exception) -> Dict[str, Any]:
     return {"refused": True, "status": status, "code": detail.get("code") or "",
             "message": detail.get("message") or text,
             "lockedFields": list(detail.get("lockedFields") or []),
+            # FIELD_STANDARDS (422, newer servers): the standards an AI write broke; the writer rewrites those fields and sends it again.
+            "findings": [f for f in detail.get("findings") or [] if isinstance(f, dict)],
             # The request was sent and never answered: the change may have been made (not a refusal at all).
             "outcomeUnknown": bool(getattr(error, "outcome_unknown", False))}
 
@@ -93,6 +96,44 @@ class IntentsMixin:
             self.last_error = str(e)
             return None
 
+    def get_spec_columns(self) -> Optional[Dict[str, Any]]:
+        """GET /api/intents/specs/columns: the field catalog (per record type every column in the template's order with its prompt, whether it is
+        required, which is the one-liner, its kind and edge fields; an intent's own fields; the template version). ``None`` on a server that has
+        none (older) or when it could not be read: callers then use their own lists. Never raises."""
+        try:
+            return self._request("GET", "/api/intents/specs/columns") or None
+        except (QuestApiError, QuestNotConfigured) as e:
+            log.info("get_spec_columns unavailable: %s", e)
+            self.last_error = str(e)
+            return None
+
+    def export_spec(self, subject_type: str, subject_id: str) -> Optional[Dict[str, Any]]:
+        """GET .../specs/{subjectType}/{subjectId}/export: the esoi files of a subject (``{"format": "esoi", "files": {name: csv text}}``). ``None`` when
+        the server has no such route (older) or the read failed."""
+        try:
+            return self._request("GET", f"/api/intents/specs/{subject_type}/{subject_id}/export") or None
+        except (QuestApiError, QuestNotConfigured) as e:
+            log.info("export_spec failed for %s %s: %s", subject_type, subject_id, e)
+            self.last_error = str(e)
+            return None
+
+    def update_spec_subject(self, subject_type: str, subject_id: str, expected_revision: int, *, name: Optional[str] = None,
+                           vision_statement: Optional[str] = None, opportunity: Optional[str] = None, owner: Optional[str] = None,
+                           background: Optional[str] = None, solution_coherence: Optional[str] = None, solution_diagram: Optional[str] = None,
+                           purpose: Optional[str] = None, quest_values: Optional[Dict[str, str]] = None, repo_id: Optional[str] = None,
+                           human_statement: Optional[str] = None) -> WriteResult:
+        """PATCH .../specs/{subjectType}/{subjectId}/subject (newer servers): the one write route for a subject's own fields, the same for an intent
+        and a quest. ``purpose`` is the containing solution's Purpose; ``quest_values`` are the quest's context fields (``acceptance_criteria``,
+        ``current_state``, ``preferences_text``). A rename or a new vision from the AI is held as an ask (202). An older server answers 404, which
+        comes back as a refusal: use ``update_intent`` (an intent) or the quest field route (a quest) there."""
+        body: Dict[str, Any] = {"expectedRevision": int(expected_revision)}
+        for key, value in (("name", name), ("visionStatement", vision_statement), ("opportunity", opportunity), ("owner", owner),
+                           ("background", background), ("solutionCoherence", solution_coherence), ("solutionDiagram", solution_diagram),
+                           ("purpose", purpose), ("questValues", quest_values), ("repoId", repo_id)):
+            if value is not None:
+                body[key] = value
+        return self.intent_write("PATCH", f"/api/intents/specs/{subject_type}/{subject_id}/subject", body, human_statement=human_statement)
+
     def refresh_spec(self, subject_type: str, subject_id: str, *, reason: str = "manual",
                      force: bool = False, human_statement: Optional[str] = None) -> WriteResult:
         """POST .../refresh: the one hash-gated spec update. Unchanged inputs write nothing (``skipped``)."""
@@ -107,16 +148,23 @@ class IntentsMixin:
         return {"quest_id": quest_id, "records": refresh_metric_values(self, quest_id)}
 
     def create_spec_record(self, subject_type: str, subject_id: str, record_type: str, fields: Dict[str, Any],
-                           *, before: Optional[str] = None, human_statement: Optional[str] = None) -> WriteResult:
+                           *, before: Optional[str] = None, repo_id: Optional[str] = None, milestone_entries: Optional[List[Dict[str, Any]]] = None,
+                           human_statement: Optional[str] = None) -> WriteResult:
         """POST /api/intents/specs/{subjectType}/{subjectId}/records: one new record (problem, ideal, solution, implementation or metric) of
         the specification. ``before`` (a solution only) is the id of the existing solution the new one comes before in priority order; absent, it is last. The quest's autopilot setting does not matter. A record written without ``human_statement`` is the AI's; a refusal comes back
-        as a falsy ``WriteResult`` (status ``refused``), never as a plain dict."""
-        return self.intent_write("POST", f"/api/intents/specs/{subject_type}/{subject_id}/records", {"type": record_type, "fields": fields, **({"before": before} if before else {})},
-                                  human_statement=human_statement)
+        as a falsy ``WriteResult`` (status ``refused``), never as a plain dict. ``repo_id`` is the id the record has in a repository's esoi files (a server
+        that does not know it ignores it); ``milestone_entries`` (a solution only) are its structured milestones. A newer server refuses an AI write that breaks a
+        field standard with 422 FIELD_STANDARDS: the refusal's ``findings`` say which fields to rewrite."""
+        body: Dict[str, Any] = {"type": record_type, "fields": fields, **({"before": before} if before else {})}
+        if repo_id:
+            body["repoId"] = repo_id
+        if milestone_entries is not None:
+            body["milestoneEntries"] = milestone_entries
+        return self.intent_write("POST", f"/api/intents/specs/{subject_type}/{subject_id}/records", body, human_statement=human_statement)
 
     def edit_spec_record(self, record_id: str, fields: Dict[str, Any], expected_revision: int,
                          *, status: Optional[str] = None, milestone_entries: Optional[List[Dict[str, Any]]] = None,
-                         human_statement: Optional[str] = None) -> WriteResult:
+                         repo_id: Optional[str] = None, human_statement: Optional[str] = None) -> WriteResult:
         """PATCH /api/intents/records/{recordId}. A field the person edited answers 409 FIELD_LOCKED unless ``human_statement`` (the
         person's verbatim words asking for this change) is given. ``milestone_entries`` (a solution only)
         replaces the structured milestones with the whole list given."""
@@ -127,6 +175,8 @@ class IntentsMixin:
             body["status"] = status
         if milestone_entries is not None:
             body["milestoneEntries"] = milestone_entries
+        if repo_id is not None:
+            body["repoId"] = repo_id
         return self.intent_write("PATCH", f"/api/intents/records/{record_id}", body, human_statement=human_statement)
 
     def archive_spec_record(self, record_id: str, *, human_statement: Optional[str] = None) -> WriteResult:
@@ -146,14 +196,16 @@ class IntentsMixin:
     def update_intent(self, intent_id: str, expected_revision: int, *, name: Optional[str] = None,
                       vision_statement: Optional[str] = None, opportunity: Optional[str] = None,
                       solution_coherence: Optional[str] = None, solution_diagram: Optional[str] = None,
+                      owner: Optional[str] = None, background: Optional[str] = None, repo_id: Optional[str] = None,
                       human_statement: Optional[str] = None) -> WriteResult:
         """PATCH /api/intents/{intentId}. A rename or a new vision from the AI is held as an ask (202 ``{"pending": True, "decisionId": ...}``).
         The intent's own specification text is written directly: ``opportunity`` (Opportunities), ``solution_coherence`` and ``solution_diagram``
         (Mermaid flowchart source, else 400); an empty string clears one. A field the person wrote answers 409 FIELD_LOCKED unless
-        ``human_statement`` (the person's verbatim words asking for this change) is given."""
+        ``human_statement`` (the person's verbatim words asking for this change) is given. ``owner`` and ``background`` exist on a newer server only."""
         body: Dict[str, Any] = {"expectedRevision": int(expected_revision)}
         for key, value in (("name", name), ("visionStatement", vision_statement), ("opportunity", opportunity),
-                           ("solutionCoherence", solution_coherence), ("solutionDiagram", solution_diagram)):
+                           ("solutionCoherence", solution_coherence), ("solutionDiagram", solution_diagram),
+                           ("owner", owner), ("background", background), ("repoId", repo_id)):
             if value is not None:
                 body[key] = value
         return self.intent_write("PATCH", f"/api/intents/{intent_id}", body, human_statement=human_statement)

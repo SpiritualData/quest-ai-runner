@@ -1,8 +1,7 @@
 """How an AI should WRITE each piece of a quest: one standard, built from the vendored YAML.
 
 ONE STANDARD (2026-10-21). Every QUEST FIELD instruction (outcome, name, purpose, current_state,
-preferences, acceptance_criteria, measurable_outcomes, scope, quest_goal, quest_completion_criteria,
-strategies) and the overview of what a quest is come from ``quest_field_guidance.yaml`` in this
+preferences, acceptance_criteria, measurable_outcomes, scope, strategies) and the overview of what a quest is come from ``quest_field_guidance.yaml`` in this
 package: a byte-identical copy of the backend's ``app/prompts/quest_field_guidance.yaml``, the one
 source of truth, grounded in ESOI. This module holds NO field text of its own. Keep the copy fresh
 with ``scripts/sync_quest_field_guidance.py`` (``--check`` is the drift test's twin).

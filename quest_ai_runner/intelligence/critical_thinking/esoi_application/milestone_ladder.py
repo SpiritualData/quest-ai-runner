@@ -9,6 +9,7 @@ import hashlib
 
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from quest_ai_runner.body.internal_context.quest import spec_shape
 from .milestone_depth import STATUS_WORDS, marked_claims
 from .milestone_depth import ANSWER_PROMPT, COMBINE_PROMPT, EVIDENCE_PROMPT, EVIDENCE_QUESTIONS, PART_PROMPT, WRITE_PROMPT, checked_line, deliverable_brief, held_source, kept_step, solution_prompt, stems5, supported_sentences, without_rubric_echo
 from .milestone_completion import unmet_of, unmet_section
@@ -308,7 +309,7 @@ def make_progress(cue: Any, registry: Any, decide: Callable[[str], str], groundi
         metric = metrics.get(cue.metric_ids[0]) if cue.metric_ids else {}
         impl = implementation_in_use(tables, sid or cue.rid, solution or dict(row))
         return solution_frame({"approach": solution.get("approach") or row.get("approach"), "next_milestone": next_unmet_milestone(row),
-                               "metric_disadvantages": (metric or {}).get("disadvantages"), "implementation_disadvantages": impl.get("disadvantages"),
+                               "metric_disadvantages": spec_shape.metric_limitations(metric or {}), "implementation_disadvantages": impl.get("disadvantages"),
                                "last_value": clip_line(cue.current_text() if cue.reading else cue.value, 200)})
 
     def approach_text(requirements: Sequence[str]) -> str:

@@ -87,7 +87,7 @@ def factory(client):
 
 def test_every_named_field_and_item_has_written_instructions():
     for key in ("outcome", "current_state", "preferences", "measurable_outcomes", "scope",
-                "purpose", "acceptance_criteria", "quest_goal", "quest_completion_criteria"):
+                "purpose", "acceptance_criteria"):
         spec = QUEST_FIELD_INSTRUCTIONS[key]
         assert spec.what_it_is and spec.good_looks_like and spec.rules
         assert spec.weak_example and spec.strong_example
@@ -188,6 +188,15 @@ def test_measurable_outcome_is_appended_keeping_the_existing_list():
     assert fields["measurable_outcomes"][0] == existing[0]
     assert fields["measurable_outcomes"][1]["target_value"] == 40
     assert (actor, requested) == ("ai", True)
+
+
+def test_a_completion_criterion_is_a_final_measurable_outcome_and_a_retired_field_has_no_tool():
+    client = FakeQuestClient(quest={"measurable_outcomes": []})
+    spec = add_measurable_outcome_spec({}, client_factory=factory(client))
+    assert "final" in spec.parameters["properties"] and "completion criteria" in spec.description
+    assert spec.handler({"quest_id": "q1", "text": "Fifty paying clients", "final": True, "user_asked_for_this_field": True}, ToolContext()).ok
+    assert client.calls[0][2]["measurable_outcomes"] == [{"text": "Fifty paying clients", "completed": False, "final": True}]
+    assert "update_quest_goal_statement" not in QUEST_DATA_TOOLS and "update_quest_completion_criteria" not in QUEST_DATA_TOOLS
 
 
 def test_duplicate_measurable_outcome_is_not_added():

@@ -22,8 +22,9 @@
 #   preferences          -> the Implementations the person prefers, plus inspiration for Metrics
 #   purpose              -> the Ideal the intent serves (why it matters)
 #   strategies           -> candidate Solutions toward the intent
-# The rest (name, measurable_outcomes, quest_goal, quest_completion_criteria) are DRAFTS in the same
-# style, pending the owner's review.
+# quest_completion_criteria is approved (Joshua, 2026-12-13): the completion criteria are the quest's final
+# measurable outcomes. The rest (name, measurable_outcomes) are DRAFTS in the same style, pending the owner's
+# review. quest_goal is retired (never approved, Joshua 2026-12-13): nothing writes it; m143 archived its text.
 #
 # Style: no em dashes anywhere in this file. Each entry has:
 #   label, esoi (the definition in ESOI terms), summary (one line, shown on approval cards),
@@ -185,7 +186,7 @@ fields:
     summary: "Preferred and refused approaches, tools and design principles, plus what they would like measured."
     rules:
       - "Write each preference as a checkable statement a plan could visibly respect or violate ('no paid coaching', 'weekly checklist format')."
-      - "Include principles the person holds for how the thing should be built or done."
+      - "Include solutions the person holds for how the thing should be built or done."
       - "Include what they would like measured and benchmarks they admire, as inspiration for metrics."
       - "Record only what the person said or chose. Do not infer personality traits."
     good:
@@ -228,7 +229,7 @@ fields:
       The approach is the strategy statement: wherever a strategy is shown, show its name and approach.
     summary: "Distinct candidate strategies, each tied to a problem it addresses."
     rules:
-      - "Each strategy is a different way to address a stated problem, with a short title and an approach: an inspiring sentence which clarifies how the solution solves problems, which applies to every implementation. This is also the solution's human-readable strategy statement. Start with a verb and name no actor (worded like a responsibility)."
+      - "Each strategy is a different way to address a stated problem, with a short title and an approach: an inspiring sentence and normative principle which clarifies how the solution solves problems, which applies to every implementation. This is also the solution's human-readable strategy statement. Start with a verb and name no actor (worded in command form like a responsibility)."
       - "Ground each in the current state and preferences. Respect the person's constraints."
       - "Offer genuinely different alternatives, not one idea reworded."
       - "Do not mark a strategy accepted for the person."
@@ -261,44 +262,6 @@ fields:
       - "Tasks or one-off requests."
       - "Vague aspirations without a number."
 
-  quest_goal:
-    label: Quest goal [DRAFT, pending owner review]
-    esoi: >-
-      The end state made operational: the outcome with its horizon and the main Solution being
-      pursued. It never introduces a different goal than the outcome.
-    summary: "The outcome with a horizon and the main approach, in one or two sentences."
-    rules:
-      - "One or two sentences: what will be reached, by when, and by what main approach."
-      - "Derive it from the outcome, current state and strategies. Do not introduce a different goal."
-      - "Include the horizon when known."
-    good:
-      - "Quest's user experience retains thousands of engaged users by the end of 2027, through a redesigned first week and weekly cohort onboarding."
-    bad:
-      - "Achieve success."
-      - "Fix the open bugs this week."
-    does_not_belong:
-      - "Tasks or this week's to-dos."
-      - "A goal that differs from the outcome."
-
-  quest_completion_criteria:
-    label: Quest completion criteria [DRAFT, pending owner review]
-    esoi: >-
-      The Metric thresholds whose satisfaction marks the quest itself complete, drawn from the
-      acceptance criteria, plus any closing step.
-    summary: "One to three checkable conditions that mark the whole quest done."
-    rules:
-      - "One to three conditions, each checkable on a single day with a yes or no."
-      - "Consistent with the acceptance criteria and never looser than them."
-      - "A closing step (a review written, a handover done) is allowed when it is checkable."
-    good:
-      - "All acceptance criteria met for 12 consecutive weeks, and a one-page retrospective written in the quest notes."
-    bad:
-      - "When I feel done."
-      - "When the current to-do list is empty."
-    does_not_belong:
-      - "Tasks or progress notes."
-      - "Anything not checkable with a yes or no."
-
 # Fields an AI writes that the AI field-write gate does not cover (ai_field_writes.AI_DETERMINED_FIELDS),
 # so the writing tool itself holds the line. Same entry shape; served as `other_fields`.
 other_fields:
@@ -323,3 +286,23 @@ other_fields:
     does_not_belong:
       - "The outcome or vision statement restated."
       - "A description defined only by what it excludes."
+  # Completion criteria are written by marking measurable outcomes final (the AI writes measurable_outcomes, not this name); served for reading.
+  quest_completion_criteria:
+    label: Quest completion criteria
+    esoi: >-
+      The Metric thresholds whose satisfaction marks the quest itself complete, drawn from the
+      acceptance criteria, plus any closing step. They are the quest's final milestones: each is a
+      measurable outcome marked final, and a solution's final milestone is one of them.
+    summary: "One to three checkable conditions that mark the whole quest done."
+    rules:
+      - "One to three conditions, each checkable on a single day with a yes or no."
+      - "Consistent with the acceptance criteria and never looser than them."
+      - "A closing step (a review written, a handover done) is allowed when it is checkable."
+    good:
+      - "All acceptance criteria met for 12 consecutive weeks, and a one-page retrospective written in the quest notes."
+    bad:
+      - "When I feel done."
+      - "When the current to-do list is empty."
+    does_not_belong:
+      - "Tasks or progress notes."
+      - "Anything not checkable with a yes or no."

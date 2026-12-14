@@ -148,3 +148,29 @@ def test_spec_line_reads_a_solution_as_name_plus_approach_then_purpose():
     assert spec_line(row).endswith("Weekly call: Welcome new users.")
     row["fields"]["approach"] = "Walk users through setup."
     assert spec_line(row).endswith("Weekly call: Walk users through setup.")
+
+
+def test_a_newer_servers_subject_block_comes_first_the_quests_context_apart_and_findings_under_a_record(tmp_path):
+    spec = {"subjectType": "intent", "subjectId": "int_q", "digest": "d3", "subject": {
+        "name": "Launch the course", "visionStatement": "The course is live.", "opportunity": "A first cohort.", "owner": "The founder",
+        "arisesFrom": {"subjectType": "intent", "subjectId": "int_a", "name": "Health", "recordId": "esr_i", "solutionId": "esr_s"},
+        "questValues": {"purpose": "Get paid.", "currentState": "No signups yet.", "acceptanceCriteria": "", "preferencesText": ""}},
+        "records": [
+            {"recordId": "rec_p", "type": "problem", "fields": {"description": "Nobody has paid."},
+             "findings": [{"rule": "required", "severity": "incomplete", "field": "who_has_it", "message": "Empty."}]},
+            {"recordId": "derived:q:implementation:placed", "type": "implementation", "derived": True, "fields": {"name": "Placed quest"}},
+            {"recordId": "rec_m", "type": "metric", "fields": {"name": "Signups", "limitations": "Counts sign-ups, not payers."}}]}
+    pull_quest_to_folder(SpecClient(spec=spec), QUEST_ID, str(tmp_path))
+    text = (tmp_path / SPEC_FILE_NAME).read_text()
+    assert text.index("## The intent itself") < text.index("**Vision statement:** The course is live.") < text.index("## The quest's own context") < text.index("## Problems")
+    assert "**Arises from:** implementation esr_i of solution esr_s in Health" in text and "**Purpose:** Get paid." in text and "never records of it" in text
+    assert "incomplete required who_has_it: Empty." in text and "Placed quest" not in text and "**limitations:** Counts sign-ups, not payers." in text
+
+
+def test_an_older_server_with_no_subject_block_renders_as_before_and_skips_computed_rows(tmp_path):
+    spec = {"subjectType": "quest", "subjectId": QUEST_ID, "digest": "d4", "records": [
+        {"recordId": "esr_plan", "type": "solution", "derived": True, "fields": {"name": "Plan"}},
+        {"recordId": "rec_p1", "type": "problem", "fields": {"description": "Nobody has paid."}}]}
+    pull_quest_to_folder(SpecClient(spec=spec), QUEST_ID, str(tmp_path))
+    text = (tmp_path / SPEC_FILE_NAME).read_text()
+    assert "## The intent itself" not in text and "Plan" not in text and "Nobody has paid." in text

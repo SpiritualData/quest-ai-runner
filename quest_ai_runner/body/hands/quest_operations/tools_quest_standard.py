@@ -169,9 +169,9 @@ QUEST_FIELD_TOOLS: Dict[str, str] = {
     "preferences": "update_quest_preferences",
     "acceptance_criteria": "update_quest_acceptance_criteria",
     "scope": "update_quest_scope",
-    "quest_goal": "update_quest_goal_statement",
-    "quest_completion_criteria": "update_quest_completion_criteria",
 }
+# Not tools any more (Quest, 2026-12-13): a quest has no stored goal sentence (``quest_goal`` is retired), and its completion criteria are its FINAL
+# measurable outcomes, written with ``add_quest_measurable_outcome`` (``final``); the field route answers FIELD_RETIRED for both names.
 
 #: Fields the backend's AI field-write gate does not cover, so the tool itself holds the line: a
 #: write the person did not ask for is not sent at all.
@@ -328,6 +328,8 @@ def add_measurable_outcome_spec(env: Mapping[str, str], client_factory=None) -> 
         for key in ("target_value", "target_unit", "start_value"):
             if args.get(key) not in (None, ""):
                 item[key] = args[key]
+        if args.get("final") is True:
+            item["final"] = True        # a completion criterion; a server that does not know the key ignores it
         try:
             result = client.edit_quest_field(quest_id, {"measurable_outcomes": current + [item]},
                                              actor="ai",
@@ -345,7 +347,8 @@ def add_measurable_outcome_spec(env: Mapping[str, str], client_factory=None) -> 
         handler=handler,
         description=_with_standard(
             "Add one measurable outcome to a quest's checklist, leaving the existing items as "
-            "they are.", "measurable_outcomes"),
+            "they are. A quest's completion criteria are its final measurable outcomes: pass final=true for one that marks the whole "
+            "quest done when it is met (one to three of them).", "measurable_outcomes"),
         when_to_use=("The user asked to add a measurable outcome (a success metric) to their "
                      "quest, or the quest is being specified for the first time. " + _NEVER_CODE),
         when_not_to_use=("A new goal or task: give THAT goal its own criteria instead. Rewording "
@@ -357,6 +360,8 @@ def add_measurable_outcome_spec(env: Mapping[str, str], client_factory=None) -> 
                 "quest_id": _QUEST_ID_PARAM,
                 "text": {"type": "string",
                          "description": "The outcome, one countable metric with its target."},
+                "final": {"type": "boolean",
+                          "description": "True when meeting it completes the quest (a completion criterion). Default false."},
                 "target_value": {"type": "number", "description": "The target number, e.g. 1000."},
                 "target_unit": {"type": "string", "description": "Its unit, e.g. 'subscribers'."},
                 "start_value": {"type": "number", "description": "Baseline, when known."},

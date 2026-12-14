@@ -66,8 +66,10 @@ def collection_id_of(task: Mapping[str, Any]) -> Optional[str]:
 def card_block(card: Mapping[str, Any]) -> str:
     """The card as the prompt reads it: compact JSON of exactly what the draft may rely on.
 
-    ``purpose`` is what the metric ensures and ``disadvantages`` what it cannot see or could reward wrongly."""
-    keep = ("name", "purpose", "disadvantages", "questions", "period", "recentValues", "outcome", "notesSinceBaseline", "otherEntriesInPeriod",
+    ``purpose`` is what the metric ensures and ``limitations`` what it cannot see or could reward wrongly (an older server's card calls it
+    ``disadvantages``; it is read from either and shown as ``limitations``)."""
+    card = {**card, "limitations": card.get("limitations") or card.get("disadvantages")}
+    keep = ("name", "purpose", "limitations", "questions", "period", "recentValues", "outcome", "notesSinceBaseline", "otherEntriesInPeriod",
             "goalsSinceBaseline", "answeredAsksSinceBaseline", "baseline")
     return json.dumps({k: card.get(k) for k in keep if card.get(k) not in (None, [], {})}, ensure_ascii=False, default=str)[:CONTEXT_CHARS]
 
@@ -82,8 +84,8 @@ DRAFT_SPEC = register(PromptSpec(
         "The metric card (what the metric is, and what changed since the last update):\n{card}\n\n"
         "The quest context:\n{context}\n\n"
         "Rules: use only evidence that is in the card or the quest context above. Give a value for every question, within its scale, keyed by the "
-        "question's name. The card's purpose says what the metric ensures and its disadvantages say what it cannot see: do not claim more than it "
-        "can show, and name in could_not_see anything its disadvantages warn about that the data leaves open. Cite the specific things each value rests on. If the data does not support a value, set propose to false and say why "
+        "question's name. The card's purpose says what the metric ensures and its limitations say what it cannot see: do not claim more than it "
+        "can show, and name in could_not_see anything its limitations warn about that the data leaves open. Cite the specific things each value rests on. If the data does not support a value, set propose to false and say why "
         "in one sentence: a missing value is better than an invented one. Never write a value as if it were recorded: the person confirms it.\n\n"
         "Answer with one JSON object only: {{\"propose\": true|false, \"reason\": \"<one sentence, only when propose is false>\", "
         "\"values\": {{\"<question name>\": <value>}}, \"confidence\": \"low|medium|high\", \"confidence_reason\": \"<short>\", "
