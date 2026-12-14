@@ -88,18 +88,18 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Solution, Quest Intelligence (`quest-intelligence`): Let every request be answered for what the person is working toward.
   - Approach: Place each request among the person's quests, answer it from the intent it serves, and run work unasked only when the person's settings allow.
   - Next milestone: On scripted Quest cases each request is placed on its quest and answered for its intent, and unasked work respects the person's settings. [metric-quest-intelligence@tier-2]
-- Solution, Quest World (`quest-world`): Fence what the assistant reaches and changes, in a person's Quest and beyond it.
+- Solution, Quest World (`quest-world`): Fence what the assistant reaches and changes for a person.
   - Approach: Allow only the tools and writes the person's authority covers, change a quest exactly as asked and once, and write for people in the names they know, never in machine keys.
   - Next milestone: On scripted Quest cases no tool or write runs outside the person's authority, each change is exact, and nothing written for a person carries a machine key. [metric-quest-world@tier-2]
-- Solution, Quest Consciousness (`quest-consciousness`): Let each Quest user grow with an AI aligned to them.
-  - Approach: Take in every request made in Quest once, put it with the representative that fits it, and bring the person exactly the decisions that are theirs.
-  - Next milestone: Each of its parts is scored by its own metric on scripted Quest cases. [metric-quest-consciousness@tier-2]
+- Solution, Quest Consciousness (`quest-consciousness`): Make the assistant each Quest user's own: their requests taken in, the right representative acting, their decisions left to them and their aims kept moving.
+  - Approach: Take in every request made in Quest once, hand it to the representative that fits, bring each person exactly the decisions that are theirs, and keep what they are working toward moving.
+  - Next milestone: On scripted Quest cases each request is taken in once and handled by the representative that fits, and each decision reaches the person it belongs to. [metric-quest-consciousness@tier-2]
 - Metric, Task lifecycle correctness over offline cases (`metric-run-queued-tasks`): offline cases: poll, claim, run and report lifecycle (done, failed, needs-you with a decision, duplicate scan, lost claim, scheduled-not-yet-due, team scoping, unconfigured, a failed task re-run automatically at most twice and then held for its creator's approve or decline), persona selection by exact structured field, quest-folder pull and push (idempotent, human text kept, bullets pushed once), folder ownership, local-time scheduling, env-file and flag handling; fake Quest client and scripted model only, zero model calls The edge is a fake Quest client and a scripted model, so wire-level behaviour (HTTP errors, real Quest payload shapes) is not scored; the quest_client tests and the dev-Quest qualitative run pin it.
 - Metric, Requests held to their ESOI metric by code (`metric-think-critically`): Measures whether the rule that every request applies its relevant ESOI metric holds in the flow, by code.
 - Metric, Retrieval recall of the right document over handbook questions (`metric-gather-evidence`): Complete retrieval stacks only: recall@3 of the right document, and its answer readable, over questions on a synthetic handbook (live adapters, fake network edge only); the composite stack is ranked against its floor.
 - Metric, Combined world score (`metric-claim-reach`): Measures which configuration should do the AI's work in the world, combining several things into one score.
 - Metric, Ways in that pass their own metric (`metric-take-in-the-world`): Every way a request reaches the runner is measured and passing.
-- Metric, Parity of Quest operations across access points (`metric-quest-operations-parity`): Ensures that an operation on Quest's data gives the same result whether it is reached in the same process as Quest or over its HTTP API.
+- Metric, Quest operations and account statements hold (`metric-quest-operations-parity`): Ensures an operation on a person's Quest gives the same result however it is reached, and that what the assistant says about the account is true of it.
 
 ### `quest_ai_runner/body`
 **Intent: Quest Body** (`body`, implements `quest-body`). Quest is the AI's body.
@@ -158,7 +158,7 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Implementations of `card-store`: repository_tidy, local_folder_tidy, qar-card-repository, quest-api-cards
 
 ### `quest_ai_runner/body/muscle_memory`
-- Implementations of `muscle-memory`: quest_standard_tools, quest_labeled_examples
+- Implementations of `muscle-memory`: quest_standard_tools, quest_labeled_examples (baseline), quest_wording_then_confirmed
 - Metric, Quest requests reach their practiced operation (`metric-practiced-quest-operations`): Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call.
 
 ### `quest_ai_runner/consciousness`
@@ -198,7 +198,7 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Solution, Terminal Experience (`terminal-session`): (inherits the specification of the solution it adapts)
   - Implementations: textual_screen, opencode_terminal (selected), hub_terminal
 - Metric, Intent evolution: the most likely option or a checkable experiment (`metric-intent-evolution`): One balanced number (accuracy, cost and time, weights fixed in esoi.toml before any arm is scored) over Quest quests with experiments and outcomes: the reply proposes the option most likely to work with a metric that checks it, or an experiment when the best option is unknown, without nagging.
-- Metric, Quest Consciousness on Quest cases (`metric-quest-consciousness`): One balanced number over Quest cases for the composition of the five Consciousness records (Quest Requests, Quest Representatives, Quest Decision Requests, Feedback Learning and Intent Evolution), built on the hub's metric-the-consciousness and run on Quest-only cases.
+- Metric, Requests and decisions reach the right hands (`metric-quest-consciousness`): Ensures every request a person makes in Quest is taken in once and handled by the representative that fits, and every decision that is a person's reaches that person.
 - Metric, Quest's work in the order Quest's rules give (`metric-order-quest-work`): The work that competes for a person's attention comes back in the order Quest's own rules give, in three uses of Prioritization: the standing work the autopilot starts (open asks before goals before ideas, the shorter goal horizon first, then the nearest deadline: the hub's rules with Quest's added), the asks put to the person (the overdue and nearer deadline first, the undated newest first, open asks oldest first) and the person's goals (their own rank first with the creator's legacy rank counting only for the creator, completed goals last).
 
 ### `quest_ai_runner/consciousness/feedback_learning`
@@ -271,7 +271,7 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Metric, Representative long-view carry-through across assigned quests, with nothing outside its branch (`metric-hold-the-long-view`): Measures whether each request a representative handles starts from what its assigned quests and their intents have already settled, and whether that stays inside the representative's branch.
 - Metric, Context handed to the planner (`metric-choose-the-context`): Measures whether the context the area hands over is the context its members chose.
 - Metric, Goal-relevant admission at a precision floor with nothing out of scope (`metric-admit-to-the-mind`): Measures whether the items admitted to the working stream are the ones the request's goal needs.
-- Metric, Quest Intelligence on Quest cases (`metric-quest-intelligence`): One balanced number over Quest cases for the composition of the Intelligence members (Quest Intents, Subconscious, Mind, Nervous System, Critical Thinking, Quest Autopilot and Proactivity), run on Quest-only cases.
+- Metric, Requests placed and answered for their intent (`metric-quest-intelligence`): Ensures each request is placed on the quest it belongs to and answered for the intent that quest serves, and that nothing runs unasked outside the person's settings.
 - Metric, Cited findings from a large body of records, bounded and cached (`metric-digest-by-need`): Measures whether a need over a large body of records reaches the planner as the few findings that bear on it.
 
 ### `quest_ai_runner/intelligence/critical_thinking`
@@ -474,6 +474,7 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Metric, Justified model spend (`QME8`): share of average model spend that is justified: registered, measured by its owner metric, better than its ablation and inside its own budget
 - Metric, Cost, budget and resource-guard correctness (`metric-track-usage-and-cost`): offline cases: price per provider and model (including unknown model and provider), bootstrap cost estimate, provider detection from the environment, daily budget (limit, off, bad value, negative tokens, restart reload), and resource-guard hysteresis for memory, free memory and load; zero model calls Read in this direction: maximise correctness of per-model price lookup with a stated default for unknown models; maximise budget accuracy across restarts and day boundaries; minimise flapping of the host guard by using hysteresis.
 - Metric, Specification quality (`metric-specification-quality`): Ensures every specification represents its intent owner according to the role each field serves with the best wording possible, so that a delegated intent owner would act as the original.
+- Metric, Share of what is kept that is Quest's own (`metric-quests-own-share`): Ensures what is kept in Quest's own layer is Quest's own, so every improvement to shared intelligence reaches Quest users with no work here.
 
 ### `quest_ai_runner/self/integrity`
 **Intent: Integrity** (`integrity`, implements `system-integrity`). Every part of the runner is a specified solution whose best implementation runs as the state of the art moves.
@@ -491,7 +492,7 @@ for that solution (implementations) and the metric that scores them on Quest's o
   - Implementations: research_sources_first, evidence_weighted, web_research
 - Solution, Tools (`the-tools`): (inherits the specification of the solution it adapts)
   - Implementations: coding_agent_prompt_reach (selected)
-- Metric, Quest World on Quest cases (`metric-quest-world`): One balanced number over Quest cases for the composition of the World members (Model Plumbing, Science and Tools), run on Quest-only cases.
+- Metric, Quest changes within the person's authority (`metric-quest-world`): Ensures everything the assistant reaches or changes for a Quest user is within that person's authority, is exactly what was asked, and reads in the names they know.
 
 ### `quest_ai_runner/world/model_plumbing`
 **Intent: Model Plumbing** (`model_plumbing`, implements `model-plumbing`). Each question to a model goes to the tier that earns its cost.

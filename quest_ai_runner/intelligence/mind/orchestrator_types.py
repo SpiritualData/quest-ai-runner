@@ -536,7 +536,7 @@ class OrchestratorConfig:
     # Which arm offers operations in a turn: "wording" (the hub's DeclaredOperations, TF-IDF over ``when``/``examples``; the incumbent, kept until the
     # labeled-examples arm is measured at the same tier) or "labeled_examples" (the hub's LabeledExamples, searched by meaning in the vector store Quest
     # hosts; recalls nothing when that store is unreachable, never an error). Env: QAR_PRACTICED_OPERATIONS_RECALL.
-    practiced_operations_recall: str = "wording"
+    practiced_operations_recall: str = "labeled_examples"
     # NEURAL PATHWAYS (the hub's Pathing; ``intelligence/subconscious/neural_pathways/``): a ``PathwayLog`` the consumer supplies (None, the default, means off and
     # prompts unchanged). The turn's scope is ``context_meta["pathway_scope"]`` (the consumer passes its user id). Reads that at least two similar earlier requests
     # that met their goal needed run before the first plan within ``pathway_prefetch_seconds``; the turn's executed steps are recorded after the reply.

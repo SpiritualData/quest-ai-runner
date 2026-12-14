@@ -55,7 +55,7 @@ STANDARD_OPERATIONS: Sequence[Mapping[str, Any]] = (
     {
         "name": "list_quest_goals",
         "tools": ["list_quest_goals"],
-        "when": "which goals a quest has, what is due on a quest, a quest's open goals and their due days",
+        "when": "which goals a quest has, what is due or still left to do on a quest, a quest's open goals and their due days (people may call a quest a project or a plan)",
         "examples": ["what goals are on my quest", "what is due this week on the quest", "list the open goals", "which goals are overdue"],
         "call": 'action "tool", tool_calls [{"name": "list_quest_goals", "args": {"quest_id": "<the quest id>", "open_only": true}}]',
         "parameters": {"quest_id": "the quest's id (find_quest gives it from a name)", "due_within_days": "only goals due within this many days"},
@@ -65,7 +65,7 @@ STANDARD_OPERATIONS: Sequence[Mapping[str, Any]] = (
     {
         "name": "find_quest",
         "tools": ["find_quest"],
-        "when": "which quest a name means, find a quest by its name or words from its outcome, the id of a quest",
+        "when": "which quest a name means, find a quest by its name or words from its outcome, the id of a quest (people may call a quest a project or a plan)",
         "examples": ["which quest is the subscribers one", "find my fitness quest", "what is the id of the launch quest"],
         "call": 'action "tool", tool_calls [{"name": "find_quest", "args": {"name": "<words from the quest\'s name>"}}]',
         "parameters": {"name": "words from the quest's name or outcome"},
@@ -95,29 +95,14 @@ class QuestPracticedOperations(DeclaredOperations):
         super().__init__(available_operations(declared, tool_names))
 
 
-class WordingThenConfirmed:
-    """Muscle Memory's two-step ``labeled_examples`` mode: the wording arm's hit if it finds one (free, no model call); only when it finds nothing
-    does nearness over the labeled-examples store have a say, and only when it is confirmed by a model (``labeled.confirm`` is already set). Nearness
-    alone cannot tell a supported request from an unsupported one, so it is never consulted on a request the wording arm already placed."""
-
-    def __init__(self, wording: Any, labeled: Any):
-        self.wording = wording
-        self.labeled = labeled
-
-    def recall(self, request: str, limit: int = 3) -> Sequence[Mapping[str, Any]]:
-        fits = self.wording.recall(request, limit)
-        return fits if fits else self.labeled.recall(request, limit)
-
-
 def recall_arm(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]], recall: str,
                 ask: Optional[Callable[[str], str]] = None,
                 search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None) -> Any:
-    """The Practicing arm ``recall`` names. ``wording`` (the default): QAR's ``DeclaredOperations`` arm alone. ``labeled_examples``: the wording arm
-    first (free); only when it recalls nothing does the hub's ``LabeledExamples`` over Quest's hosted vector store have a say, confirmed by one
-    fast-tier model call (``ask``, put to the hub's ``confirm_by_model``). With no ``ask`` the labeled-examples arm is never consulted (its nearness
-    ranking alone cannot tell a supported request from an unsupported one, so it is never offered unconfirmed): the wording arm alone answers.
-    ``search`` overrides the labeled-examples arm's own vector search (a test's stub); left ``None``, it searches Quest's hosted store as usual. An
-    unreachable labeled-examples store, or a confirmation that finds none, recalls nothing; it is never a reason to fall back further."""
+    """The Practicing arm ``recall`` names. ``wording`` (the default): QAR's ``DeclaredOperations`` arm alone, no model call. ``labeled_examples``: the
+    hub's ``ConfirmedRecall`` over two proposers, the wording arm and the hub's ``LabeledExamples`` over Quest's hosted vector store; one fast-tier
+    model call (``ask``, put to the hub's ``confirm_by_model``) names the candidate the request asks for, or none. Neither shared words nor nearness
+    can tell a supported request from an unsupported one, so in this mode nothing is offered unconfirmed, and with no ``ask`` the wording arm alone
+    answers as in the default mode. ``search`` overrides the vector search (a test's stub). An unreachable store only removes its candidates."""
     wording = QuestPracticedOperations(operations, tool_names)
     if recall != RECALL_LABELED_EXAMPLES:
         return wording
@@ -125,8 +110,10 @@ def recall_arm(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Op
         return wording
     from quest_ai_runner.body.muscle_memory.labeled_examples_store import QuestLabeledExamples
     from hubofhubs.api import confirm_by_model
-    labeled = QuestLabeledExamples(operations, tool_names, search=search, confirm=confirm_by_model(ask))
-    return WordingThenConfirmed(wording, labeled)
+    from hubofhubs.api import ConfirmedRecall
+    labeled = QuestLabeledExamples(operations, tool_names, search=search)
+    declared = STANDARD_OPERATIONS if operations is None else operations
+    return ConfirmedRecall([wording, labeled], confirm_by_model(ask), operations=available_operations(declared, tool_names))
 
 
 def practiced_operations_note(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]], request: str,

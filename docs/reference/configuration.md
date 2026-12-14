@@ -182,7 +182,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_PLANNER_REACH_JUDGE_TIER` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
 | `QAR_PLANNER_TIER` |  | `body/configuration/cli_config.py`, `world/model_plumbing/spend/pricing.py` | `.env.example` |
 | `QAR_POLL_INTERVAL` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/how-to/deployment.md` |
-| `QAR_PRACTICED_OPERATIONS_RECALL` | Which arm offers operations in a turn: wording (default, DeclaredOperations over the when/examples text) or labeled_examples (LabeledExamples searched by meaning in the vector store named by QAR_QDRANT_URL/QAR_EMBEDDER_BACKEND). | `body/configuration/cli_config.py` | - |
+| `QAR_PRACTICED_OPERATIONS_RECALL` | Which arm offers operations in a turn: labeled_examples (default: wording and labeled-example candidates confirmed by one fast model call) or wording (DeclaredOperations over the when/examples text alone, no model call). The labeled examples are searched by meaning in the vector store named by QAR_QDRANT_URL/QAR_EMBEDDER_BACKEND. | `body/configuration/cli_config.py` | - |
 | `QAR_PRUNE_DEAD_CARDS` | Default on; 0/false/no keeps cards whose source folder disappeared. | `body/configuration/card_store_settings.py` | - |
 | `QAR_QDRANT_API_KEY` | Qdrant API key (falls back to QAR_VECTOR_QDRANT_API_KEY). | `body/configuration/config_context_index.py`, `body/muscle_memory/labeled_examples_store.py` | - |
 | `QAR_QDRANT_URL` | Qdrant server URL for the card/vector index (falls back to QAR_VECTOR_QDRANT_URL, then QDRANT_URL). | `body/configuration/config_assembler.py`, `body/configuration/config_context_index.py`, `body/muscle_memory/labeled_examples_store.py` | - |

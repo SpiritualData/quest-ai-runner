@@ -90,8 +90,14 @@
   "wording": "paraphrase"
  },
  {
-  "id": "place-paraphrase-4",
+  "id": "schedule-paraphrase-5",
   "request": "find me an open gap for a stretch tomorrow",
+  "expect": "get_schedule",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "place-paraphrase-4",
+  "request": "slot a stretch into whatever gap I have tomorrow",
   "expect": "place_goal_at_time",
   "wording": "paraphrase"
  },

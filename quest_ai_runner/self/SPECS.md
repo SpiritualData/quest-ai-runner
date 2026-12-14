@@ -910,3 +910,28 @@
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
 > Not filled in (add a line such as `**Ideal ids**: text` to fill one): Ideal ids, Parent metric ids.
+
+### metric-quests-own-share
+
+<!-- esoi-base: name=0630280d purpose=0dd3fd22 record=3973011e limitations=fde46ddb cascading_conditionals=4a64665a cascading_conditionals_when=46f777b1 solution_ids=bb6b8d80 command=571e084d -->
+
+**Name**: Share of what is kept that is Quest's own
+
+**Purpose**: Ensures what is kept in Quest's own layer is Quest's own, so every improvement to shared intelligence reaches Quest users with no work here.
+
+**Record**: The share of model calls and judgements kept here that name a Quest object, surface, permission or wording, read from the registry of call roles, and the count of general modules still kept here.
+
+**Limitations**: A call is classified by a reader of its call site, so a classification can be wrong. A general capability with no model call is counted only as a module.
+
+**Cascading conditionals**:
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When**: whenever a call is added, moved or reclassified: the registry is read with no model call
+
+**Solution ids**:
+- [quest-self](../SPECS.md#quest-self) (Quest Self)
+
+**Command**: python3 -c "from quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles import call_audit; call_audit()"
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids, Parent metric ids.

@@ -62,6 +62,7 @@ HISTORY = [earlier("what is on my schedule tomorrow", [SCHEDULE_STEP]), earlier(
 
 def build(decisions, tools=None, **config):
     provider = StubProvider(decisions)
+    config.setdefault("practiced_operations_recall", "wording")     # these turns use a scripted planner model, which cannot play the confirming model too
     cfg = OrchestratorConfig(**config)
     cfg.overseer = False
     orch = Orchestrator(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider), config=cfg, tools=tools or registry())
@@ -144,16 +145,19 @@ def raising_search(request, k):
     raise RuntimeError("store down")
 
 
-def test_a_wording_hit_makes_no_model_call():
+def test_a_wording_hit_is_a_candidate_that_a_model_confirms_or_refuses():
+    """Shared words only propose: "open" in a request about a morning also matches a goals operation, so the model decides in this mode too."""
     calls = []
 
-    def ask_if_called(prompt):
-        calls.append(prompt)
-        return '{"operation": "", "confidence": 0.0}'
-    arm = recall_arm(None, NO_CALL, RECALL_LABELED_EXAMPLES, ask_if_called)
-    fits = arm.recall(ASK, 3)
-    assert [f["name"] for f in fits] == ["get_schedule"]
-    assert calls == []
+    def confirm(name):
+        def ask(prompt):
+            calls.append(prompt)
+            return '{"operation": "%s", "confidence": 0.95}' % name
+        return ask
+    assert [f["name"] for f in recall_arm(None, NO_CALL, RECALL_LABELED_EXAMPLES, confirm("get_schedule"), raising_search).recall(ASK, 3)] == ["get_schedule"]
+    assert recall_arm(None, NO_CALL, RECALL_LABELED_EXAMPLES, confirm(""), raising_search).recall(ASK, 3) == []
+    assert len(calls) == 2
+    assert [f["name"] for f in recall_arm(None, NO_CALL, "wording").recall(ASK, 3)][:1] == ["get_schedule"]     # the default mode asks no model
 
 
 def test_a_wording_miss_with_a_confirmed_candidate_offers_exactly_that_operation():

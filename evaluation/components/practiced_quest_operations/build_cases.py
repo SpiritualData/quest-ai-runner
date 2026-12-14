@@ -32,7 +32,10 @@ def build():
         case("place-paraphrase-1", "squeeze a workout in after lunch", "place_goal_at_time", "paraphrase"),
         case("place-paraphrase-2", "pencil in a short break right after my call", "place_goal_at_time", "paraphrase"),
         case("place-paraphrase-3", "fit a quick errand in before dinner", "place_goal_at_time", "paraphrase"),
-        case("place-paraphrase-4", "find me an open gap for a stretch tomorrow", "place_goal_at_time", "paraphrase"),
+        # Corrected 2026-12-14 by the intent owner's delegate: asking to find a gap asks when the person is free, a read of the day; placing is asked for
+        # with add, put, schedule or fit in. The first label (placing) was the case writer's reading, and a real model read it as the schedule.
+        case("schedule-paraphrase-5", "find me an open gap for a stretch tomorrow", "get_schedule", "paraphrase"),
+        case("place-paraphrase-4", "slot a stretch into whatever gap I have tomorrow", "place_goal_at_time", "paraphrase"),
         # list_quest_goals -- direct
         case("list-direct-1", "what goals are on my quest", "list_quest_goals", "direct"),
         case("list-direct-2", "what is due this week on the quest", "list_quest_goals", "direct"),

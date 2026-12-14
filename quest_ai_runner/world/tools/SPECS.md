@@ -609,7 +609,7 @@
 **Command**: esoi run write_in_names --impl readable_guard
 
 **Parent metric ids**:
-- [metric-quest-world](../SPECS.md#metric-quest-world) (Quest World on Quest cases)
+- [metric-quest-world](../SPECS.md#metric-quest-world) (Quest changes within the person's authority)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 

@@ -8,7 +8,7 @@
 
 ### prob-science-search-duplicates-research-chat
 
-<!-- esoi-base: name=8afbebc9 description=4be3ecce who_has_it=ce615934 significance=81a8be84 impediment=25958559 workarounds=15b84304 solution_ids=9d67362e ideal_ids=ed76cde4 parent_problem_ids=4421a273 -->
+<!-- esoi-base: name=8afbebc9 description=4be3ecce who_has_it=ce615934 significance=81a8be84 impediment=25958559 workarounds=15b84304 solution_ids=1921b6cc ideal_ids=ed76cde4 parent_problem_ids=4421a273 -->
 
 **Name**: Different Science Evidence In Two Chats
 
@@ -24,7 +24,6 @@
 
 **Solution ids**:
 - [quest-body](#quest-body) (Quest Body)
-- [quest-world](#quest-world) (Quest World)
 
 **Ideal ids**:
 - [ideal-science-through-one-search](#ideal-science-through-one-search) (Consistent Science Evidence)
@@ -90,7 +89,7 @@
 
 ### prob-intent-carried-alone
 
-<!-- esoi-base: name=6680352a description=da3104a8 who_has_it=4dcba7a0 significance=9741873b impediment=c53ae2cd constraints=610c6015 workarounds=e703869d solution_ids=b6d53ec6 ideal_ids=f23a3637 -->
+<!-- esoi-base: name=6680352a description=da3104a8 who_has_it=4dcba7a0 significance=9741873b impediment=c53ae2cd constraints=610c6015 workarounds=e703869d solution_ids=b4706f17 ideal_ids=f23a3637 -->
 
 **Name**: An intent carried alone
 
@@ -110,6 +109,7 @@
 - [quest-self](#quest-self) (Quest Self)
 - [quest-consciousness](#quest-consciousness) (Quest Consciousness)
 - [quest-intelligence](#quest-intelligence) (Quest Intelligence)
+- [quest-world](#quest-world) (Quest World)
 
 **Ideal ids**:
 - [ideal-accompanied-growth](#ideal-accompanied-growth) (Accompanied growth)
@@ -174,7 +174,7 @@
 
 ### ideal-science-through-one-search
 
-<!-- esoi-base: name=317b754d principle=125763cb state_description=e92ff588 hints_of_measurement=17c51ed4 problem_ids=fa1989eb solution_ids=9d67362e parent_ideal_ids=4b361c2b -->
+<!-- esoi-base: name=317b754d principle=125763cb state_description=e92ff588 hints_of_measurement=17c51ed4 problem_ids=fa1989eb solution_ids=1921b6cc parent_ideal_ids=4b361c2b -->
 
 **Name**: Consistent Science Evidence
 
@@ -189,7 +189,6 @@
 
 **Solution ids**:
 - [quest-body](#quest-body) (Quest Body)
-- [quest-world](#quest-world) (Quest World)
 
 **Parent ideal ids**:
 - [QI2](body/SPECS.md#qi2) (Personally Grounded Help)
@@ -325,19 +324,19 @@
 
 ### quest-self
 
-<!-- esoi-base: name=8cf04260 description=6d0f0e2f purpose=b292eb5e approach=6c1faf68 out_of_scope=acb03580 measures_of_success=a96aebbe milestones=fbaf5025 parameters=f3aab39a inputs=33b41ff8 outputs=0a1d29d4 effects=dfd07c0d problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=79a23c78 implementations=7f4786f4 usage_notes=821abc89 interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb change_driver=f0371d4d delegates_to=12c7b398 specializes=efe115d4 milestones_sentence=5e381573 -->
+<!-- esoi-base: name=8cf04260 description=64a1692d purpose=b292eb5e approach=6c1faf68 out_of_scope=abe6e037 measures_of_success=a96aebbe milestones=8179b8d1 parameters=c55d8612 inputs=33b41ff8 outputs=49249896 effects=d4008826 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=e76f295a implementations=7f4786f4 interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb change_driver=8f3296ea delegates_to=12c7b398 specializes=efe115d4 milestones_sentence=5e381573 -->
 
 > Chosen now: [Quest Self](self/SPECS.md#self) (it is the one selected). The metric's leader is [Offline metric validity check](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies).
 
 **Name**: Quest Self
 
-**Description**: The whole assistant as a Quest user meets it: one assistant across a day of ordinary requests in their own quests, dependable for a person who has nothing but the app. It also keeps the boundary of this repository, where what stays names something of Quest's and everything else belongs to the hub.
+**Description**: The whole assistant as a Quest user meets it: one assistant across a day of ordinary requests in their own quests, dependable for a person who has nothing but the app, and made only of what is Quest's own.
 
 **Purpose**: Hold the whole assistant to what a Quest user meets across a day, at a cost they can bear.
 
 **Approach**: Judge the assistant from the person's seat by what happened in their Quest and what the reply claimed, weigh each passed request against what it cost, and keep here only what is Quest's own.
 
-**Out of scope**: How each part does its job, and the general flow of a request. The intelligence any product could use is out of scope here: the hub owns it.
+**Out of scope**: How a request is processed. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
 **Measures of success**: One balanced number over the written cases of a day with the assistant, scored from the person's Quest afterwards and from the reply, with the cost of each passed request; and the share of what is kept here that is Quest's own.
 
@@ -348,18 +347,18 @@
   - **Sentence**: One real day of ordinary requests on a dev account is handled as a capable assistant would handle it, with nothing done unasked and nothing claimed that did not happen.
 - subset-passes-no-environment [metric=metric-qar-overall@tier-4 | target=2026-12-18]
   - **Sentence**: 95 to 99 percent of the agreed subset of Quest operations, Quest docs, web search and AI tasks pass with no external environment, at a steady cost for each passed request.
-- only-quests-own-kept [metric=QME7@tier-2]
+- only-quests-own-kept [metric=metric-quests-own-share@tier-2]
   - **Sentence**: Every model call and judgement kept here names a Quest object, surface, permission or wording, and each general one has moved to the hub with its cases.
 - top-level-specifications-sound [metric=metric-specification-quality@tier-2]
   - **Sentence**: Every specification of the top intent and of each of its five solutions is rated Sound or Full in all three areas by a rater that did not write it.
 
-**Parameters**: The cases and their weights.
+**Parameters**: The written cases of a day with the assistant, and their weights.
 
 **Inputs**: A request made in Quest.
 
-**Outputs**: The assistant's answer and the changes it made.
+**Outputs**: What the person asked for, done in their Quest, and a reply that says only what was done.
 
-**Effects**: Those of the parts it calls.
+**Effects**: Whatever the request changed in the person's Quest.
 
 **Problem ids**:
 - [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
@@ -389,6 +388,7 @@
 - [QME6](self/SPECS.md#qme6) (Measured coverage)
 - [metric-qar-overall](self/SPECS.md#metric-qar-overall) (QAR overall score)
 - [metric-specification-quality](self/SPECS.md#metric-specification-quality) (Specification quality)
+- [metric-quests-own-share](self/SPECS.md#metric-quests-own-share) (Share of what is kept that is Quest's own)
 
 **Implementations**:
 - [per-consumer-worker](#quest-selfper-consumer-worker) (Per-consumer worker)
@@ -405,15 +405,13 @@
 - [shipped_path](#quest-selfshipped_path) (The shipped path as one call)
 - [self](self/SPECS.md#self) (Quest Self)
 
-**Usage notes**: The flow of one request is self/respond.py.
-
 **Interface name**: GoalAgent
 
 **Selected**: [self](self/SPECS.md#self) (Quest Self)
 
 **Authoritative metric id**: [metric-qar-overall](self/SPECS.md#metric-qar-overall) (QAR overall score)
 
-**Change driver**: the system's own data model or code
+**Change driver**: what a Quest user meets across a day
 
 **Delegates to**:
 - [quest-intelligence](#quest-intelligence) (Quest Intelligence)
@@ -425,11 +423,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Adopts.
+> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Usage notes, Adopts.
 
 ### quest-body
 
-<!-- esoi-base: name=beb4b2c5 description=dfdb1355 purpose=c24b83b3 approach=5b2022de out_of_scope=22f599c9 measures_of_success=baef1b09 milestones=3432650d outputs=fe194d71 problem_ids=91fb8cea ideal_ids=25b4149d metric_ids=c6ed1186 implementations=230d8358 interface_name=e1dc0024 selected=230d8358 authoritative_metric_id=c6ed1186 change_driver=82edf9a2 delegates_to=5ac08ae9 specializes=a6b83e69 milestones_sentence=fdcf2a88 -->
+<!-- esoi-base: name=beb4b2c5 description=dfdb1355 purpose=c24b83b3 approach=5b2022de out_of_scope=2f5d4e73 measures_of_success=baef1b09 milestones=3432650d parameters=903ea500 inputs=e469bbbe outputs=7b6cddc2 effects=64050535 problem_ids=91fb8cea ideal_ids=25b4149d metric_ids=c6ed1186 implementations=230d8358 interface_name=e1dc0024 selected=230d8358 authoritative_metric_id=c6ed1186 change_driver=d43d2224 delegates_to=5ac08ae9 specializes=a6b83e69 milestones_sentence=fdcf2a88 -->
 
 > Chosen now: [Quest Body](body/SPECS.md#body) (it is the one selected).
 
@@ -441,7 +439,7 @@
 
 **Approach**: Reach Quest through one client, declare each operation Quest supports with the requests it serves, and hold every statement about the account to the account as it is at that moment.
 
-**Out of scope**: How a request is matched to an operation and which context it needs. The intelligence any product could use is out of scope here: the hub owns it.
+**Out of scope**: Which operation a request needs and which context it needs. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
 **Measures of success**: Every operation on a person's Quest gives the same result however it is reached, each practiced operation is reached by the requests it serves, and nothing the assistant says about the account contradicts the account.
 
@@ -451,7 +449,13 @@
 - account-truth-on-a-real-turn [metric=metric-quest-operations-parity@tier-3]
   - **Sentence**: On one real turn against a dev account, everything the reply says about the account is true of the account at that moment.
 
-**Outputs**: The Quest client through which every read and write of the person's Quest passes.
+**Parameters**: None.
+
+**Inputs**: A read or a change of a person's Quest, or a statement about their account.
+
+**Outputs**: The person's Quest as it is, each operation Quest supports with the requests it serves, and whether a statement about the account holds.
+
+**Effects**: Reads and writes of the person's Quest.
 
 **Problem ids**:
 - [QP2](body/SPECS.md#qp2) (Help That Does Not Know The Person)
@@ -464,7 +468,7 @@
 - [ideal-science-through-one-search](#ideal-science-through-one-search) (Consistent Science Evidence)
 
 **Metric ids**:
-- [metric-quest-operations-parity](#metric-quest-operations-parity) (Parity of Quest operations across access points)
+- [metric-quest-operations-parity](#metric-quest-operations-parity) (Quest operations and account statements hold)
 
 **Implementations**:
 - [body](body/SPECS.md#body) (Quest Body)
@@ -473,9 +477,9 @@
 
 **Selected**: [body](body/SPECS.md#body) (Quest Body)
 
-**Authoritative metric id**: [metric-quest-operations-parity](#metric-quest-operations-parity) (Parity of Quest operations across access points)
+**Authoritative metric id**: [metric-quest-operations-parity](#metric-quest-operations-parity) (Quest operations and account statements hold)
 
-**Change driver**: outside systems
+**Change driver**: Quest's data model and operations
 
 **Delegates to**:
 - [quest-context](body/SPECS.md#quest-context) (Quest Context)
@@ -486,11 +490,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Parameters, Inputs, Effects, Usage notes, Adopts.
+> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Usage notes, Adopts.
 
 ### quest-intelligence
 
-<!-- esoi-base: name=5eb8378d description=6fdce77e purpose=bb8b1d75 approach=13b08255 out_of_scope=b5e06a5e measures_of_success=f7b678e1 milestones=d9ffbd3d parameters=8b47944c inputs=92ce57dc outputs=41164f66 effects=1c02dde8 problem_ids=014fb276 ideal_ids=0159b4c7 metric_ids=dab3f912 implementations=9f80a5e1 usage_notes=be41df67 selected=9f80a5e1 authoritative_metric_id=dab3f912 change_driver=d15cacab delegates_to=b3bc0ff5 specializes=d79ecbc5 milestones_sentence=8bc08c84 -->
+<!-- esoi-base: name=5eb8378d description=6fdce77e purpose=bb8b1d75 approach=13b08255 out_of_scope=2ac410f0 measures_of_success=f7b678e1 milestones=543efb51 parameters=903ea500 inputs=92ce57dc outputs=2b202717 effects=769d9deb problem_ids=014fb276 ideal_ids=0159b4c7 metric_ids=dab3f912 implementations=9f80a5e1 selected=9f80a5e1 authoritative_metric_id=dab3f912 change_driver=ce226220 delegates_to=b3bc0ff5 specializes=d79ecbc5 milestones_sentence=18a27ade -->
 
 > Chosen now: [Intelligence](intelligence/SPECS.md#intelligence) (it is the one selected).
 
@@ -502,23 +506,23 @@
 
 **Approach**: Place each request among the person's quests, answer it from the intent it serves, and run work unasked only when the person's settings allow.
 
-**Out of scope**: How a request is planned, how its context is chosen and how its result is checked. The intelligence any product could use is out of scope here: the hub owns it.
+**Out of scope**: How a request is planned, how its context is chosen and how its result is checked. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
 **Measures of success**: One balanced number over Quest cases: each request placed on the quest it belongs to, answered for the intent it serves, and nothing run unasked outside the person's settings.
 
 **Milestones**:
-- line-composition-handed [metric=metric-quest-intelligence@tier-2]
+- scripted-placement-and-purpose [metric=metric-quest-intelligence@tier-2]
   - **Sentence**: On scripted Quest cases each request is placed on its quest and answered for its intent, and unasked work respects the person's settings.
 - placed-and-purposeful-on-a-real-turn [metric=metric-quest-intelligence@tier-3]
   - **Sentence**: On one real turn against a dev account, a request that names no quest is placed on the right one and answered for that quest's intent.
 
-**Parameters**: None of its own.
+**Parameters**: None.
 
 **Inputs**: A request and the person it comes from.
 
-**Outputs**: The response to one request, from its intents, its context, its reasoning and its measure.
+**Outputs**: The quest a request belongs to, the intent it serves, and whether work may run for it unasked.
 
-**Effects**: None of its own: its members have effects.
+**Effects**: Work may start unasked when the person's settings allow it.
 
 **Problem ids**:
 - [prob-work-misses-its-why](intelligence/SPECS.md#prob-work-misses-its-why) (Work Cut Off From Its Purpose)
@@ -532,18 +536,16 @@
 - [ideal-permitted-timing](intelligence/SPECS.md#ideal-permitted-timing) (Permitted Timing)
 
 **Metric ids**:
-- [metric-quest-intelligence](intelligence/SPECS.md#metric-quest-intelligence) (Quest Intelligence on Quest cases)
+- [metric-quest-intelligence](intelligence/SPECS.md#metric-quest-intelligence) (Requests placed and answered for their intent)
 
 **Implementations**:
 - [intelligence](intelligence/SPECS.md#intelligence) (Intelligence)
 
-**Usage notes**: Reached through quest_ai_runner.run on the member a request needs.
-
 **Selected**: [intelligence](intelligence/SPECS.md#intelligence) (Intelligence)
 
-**Authoritative metric id**: [metric-quest-intelligence](intelligence/SPECS.md#metric-quest-intelligence) (Quest Intelligence on Quest cases)
+**Authoritative metric id**: [metric-quest-intelligence](intelligence/SPECS.md#metric-quest-intelligence) (Requests placed and answered for their intent)
 
-**Change driver**: models and the person's intents
+**Change driver**: the person's quests and settings
 
 **Delegates to**:
 - [quest-intents](intelligence/SPECS.md#quest-intents) (Quest Intents)
@@ -558,63 +560,60 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Interface name, Adopts.
+> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Usage notes, Interface name, Adopts.
 
 ### quest-world
 
-<!-- esoi-base: name=29a758da description=58458bc3 purpose=bc14fc19 approach=5886c238 out_of_scope=94bc7c44 measures_of_success=6986fb9f milestones=921465f6 parameters=8b47944c inputs=7399fcfb outputs=05656229 effects=1c02dde8 problem_ids=4c4d0182 ideal_ids=4b8a28dd metric_ids=95f0295e implementations=486ea462 usage_notes=be41df67 selected=486ea462 authoritative_metric_id=95f0295e change_driver=2574f705 delegates_to=0a194ab1 specializes=7bc12b2a milestones_sentence=aa0dbea1 -->
+<!-- esoi-base: name=29a758da description=d6f4efd9 purpose=71e94083 approach=5886c238 out_of_scope=07a5d1da measures_of_success=a0c4b21f milestones=1480eed3 parameters=903ea500 inputs=d3591f13 outputs=f1545ba9 effects=c8e733a0 problem_ids=4b02e4d2 ideal_ids=ea3d3ecf metric_ids=95f0295e implementations=486ea462 selected=486ea462 authoritative_metric_id=95f0295e change_driver=39062a2a delegates_to=0a194ab1 specializes=7bc12b2a milestones_sentence=c1fac517 -->
 
 > Chosen now: [World](world/SPECS.md#world) (it is the one selected).
 
 **Name**: Quest World
 
-**Description**: What the assistant reaches and changes is exactly what the person's authority covers: only permitted tools run, a quest is changed as asked and once, and whatever is written for people uses the names they know things by.
+**Description**: The assistant acts for a person only inside what that person may do: nothing outside their authority is reached or changed, a change is the one they asked for, and what people read is in the names they know.
 
-**Purpose**: Fence what the assistant reaches and changes, in a person's Quest and beyond it.
+**Purpose**: Fence what the assistant reaches and changes for a person.
 
 **Approach**: Allow only the tools and writes the person's authority covers, change a quest exactly as asked and once, and write for people in the names they know, never in machine keys.
 
-**Out of scope**: Which model answers, how the web and public research are searched and how an agent session runs. The intelligence any product could use is out of scope here: the hub owns it.
+**Out of scope**: Which model answers, how the web and public research are searched, and how an agent session runs. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
-**Measures of success**: One balanced number over Quest cases: no tool or write outside the person's authority, each change exact, and no machine key in anything a person reads.
+**Measures of success**: The share of Quest cases with no tool or write outside the person's authority, each change exact, and no machine key in anything a person reads.
 
 **Milestones**:
-- line-composition-handed [metric=metric-quest-world@tier-2]
+- scripted-fence-holds [metric=metric-quest-world@tier-2]
   - **Sentence**: On scripted Quest cases no tool or write runs outside the person's authority, each change is exact, and nothing written for a person carries a machine key.
 - exact-change-on-a-real-quest [metric=metric-quest-world@tier-3]
   - **Sentence**: On one real change to a dev quest, the final state matches the request: everything asked, nothing else, once.
 
-**Parameters**: None of its own.
+**Parameters**: None.
 
-**Inputs**: A prompt, a research query or a message to place.
+**Inputs**: A tool or a write the assistant is about to use, and text it is about to send to a person.
 
-**Outputs**: What the world beyond the person's Quest answered, with its source.
+**Outputs**: Whether the tool or write is within the person's authority, the change made exactly as asked, and text in the names the person knows.
 
-**Effects**: None of its own: its members have effects.
+**Effects**: Changes to a person's quest, and messages sent to people.
 
 **Problem ids**:
 - [prob-unrequested-or-partial-changes](world/tools/SPECS.md#prob-unrequested-or-partial-changes) (Unrequested Or Partial Changes)
 - [prob-unreadable-outward-text](world/tools/SPECS.md#prob-unreadable-outward-text) (Unreadable Outward Text)
-- [prob-science-search-duplicates-research-chat](#prob-science-search-duplicates-research-chat) (Different Science Evidence In Two Chats)
+- [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
 
 **Ideal ids**:
 - [ideal-exact-change](world/tools/SPECS.md#ideal-exact-change) (Exact Change)
 - [ideal-names-not-keys](world/tools/SPECS.md#ideal-names-not-keys) (Names, Not Keys)
-- [ideal-science-through-one-search](#ideal-science-through-one-search) (Consistent Science Evidence)
 
 **Metric ids**:
-- [metric-quest-world](world/SPECS.md#metric-quest-world) (Quest World on Quest cases)
+- [metric-quest-world](world/SPECS.md#metric-quest-world) (Quest changes within the person's authority)
 
 **Implementations**:
 - [world](world/SPECS.md#world) (World)
 
-**Usage notes**: Reached through quest_ai_runner.run on the member a request needs.
-
 **Selected**: [world](world/SPECS.md#world) (World)
 
-**Authoritative metric id**: [metric-quest-world](world/SPECS.md#metric-quest-world) (Quest World on Quest cases)
+**Authoritative metric id**: [metric-quest-world](world/SPECS.md#metric-quest-world) (Quest changes within the person's authority)
 
-**Change driver**: models, search backends and tools
+**Change driver**: the person's authority and what Quest lets the assistant change
 
 **Delegates to**:
 - [model-plumbing](world/SPECS.md#model-plumbing) (Model Plumbing)
@@ -625,39 +624,39 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Interface name, Adopts.
+> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Usage notes, Interface name, Adopts.
 
 ### quest-consciousness
 
-<!-- esoi-base: name=5110c986 description=e8564bf7 purpose=e4aece6d approach=db77a7d4 out_of_scope=181ff436 measures_of_success=7ceaf557 milestones=5be7effb parameters=8b47944c inputs=33b41ff8 outputs=b053e1da effects=c3ffef96 problem_ids=5c8d4a71 ideal_ids=c0b90c92 metric_ids=6cddd6e3 implementations=003a7a99 usage_notes=03eed92b selected=003a7a99 authoritative_metric_id=6cddd6e3 change_driver=59e094f3 delegates_to=4e999459 specializes=3d4956eb milestones_sentence=dedcb816 -->
+<!-- esoi-base: name=5110c986 description=0a47163f purpose=da80de56 approach=ceb72f95 out_of_scope=a5c9b269 measures_of_success=3def122c milestones=7a8449ff parameters=903ea500 inputs=33b41ff8 outputs=e98f10c6 effects=f3b0baa7 problem_ids=5c8d4a71 ideal_ids=c0b90c92 metric_ids=6cddd6e3 implementations=003a7a99 selected=003a7a99 authoritative_metric_id=6cddd6e3 change_driver=c60a70c6 delegates_to=4e999459 specializes=3d4956eb milestones_sentence=23ced714 -->
 
 > Chosen now: [Quest Consciousness](consciousness/SPECS.md#consciousness) (it is the one selected).
 
 **Name**: Quest Consciousness
 
-**Description**: The assistant is each person's own: whatever they ask in Quest is taken in once, handled by the representative that fits it, and any decision that belongs to them reaches them before it is settled.
+**Description**: The assistant is each person's own: whatever they ask in Quest is taken in once, handled by the representative that fits it, and any decision that belongs to them reaches them before it is settled. It also keeps their longer aims moving: a recommendation comes with a way to check it, and a long-term goal is not left to go quiet.
 
-**Purpose**: Let each Quest user grow with an AI aligned to them.
+**Purpose**: Make the assistant each Quest user's own: their requests taken in, the right representative acting, their decisions left to them and their aims kept moving.
 
-**Approach**: Take in every request made in Quest once, put it with the representative that fits it, and bring the person exactly the decisions that are theirs.
+**Approach**: Take in every request made in Quest once, hand it to the representative that fits, bring each person exactly the decisions that are theirs, and keep what they are working toward moving.
 
-**Out of scope**: How a representative is resolved, how asking is decided and how feedback is learned from. The intelligence any product could use is out of scope here: the hub owns it.
+**Out of scope**: How a representative is resolved, how asking is decided and how feedback is learned from. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
-**Measures of success**: One balanced number over Quest cases that pass through more than one of its parts: each request taken in once, the representative that fits, and each decision reaching the person it belongs to.
+**Measures of success**: The share of Quest cases where the request is taken in once, the representative that fits handles it, and each decision reaches the person it belongs to.
 
 **Milestones**:
-- five-records-below [metric=metric-quest-consciousness@tier-2]
-  - **Sentence**: Each of its parts is scored by its own metric on scripted Quest cases.
+- scripted-requests-and-decisions [metric=metric-quest-consciousness@tier-2]
+  - **Sentence**: On scripted Quest cases each request is taken in once and handled by the representative that fits, and each decision reaches the person it belongs to.
 - decision-reaches-its-person [metric=metric-quest-consciousness@tier-3]
   - **Sentence**: On one real quest with two members, a decision that belongs to one of them reaches that person, and nothing of theirs is settled without them.
 
-**Parameters**: None of its own.
+**Parameters**: None.
 
 **Inputs**: A request made in Quest.
 
-**Outputs**: The request taken in, handled by a representative and answered.
+**Outputs**: Each request taken in once and answered by the representative that fits it, and each decision that is a person's brought to that person.
 
-**Effects**: None of its own: its parts have effects.
+**Effects**: A request is answered, and a person on the quest is asked to decide what is theirs.
 
 **Problem ids**:
 - [QP1](consciousness/request_intake/SPECS.md#qp1) (Lost Or Unreported Tasks)
@@ -678,18 +677,16 @@
 - [ideal-accompanied-growth](#ideal-accompanied-growth) (Accompanied growth)
 
 **Metric ids**:
-- [metric-quest-consciousness](consciousness/SPECS.md#metric-quest-consciousness) (Quest Consciousness on Quest cases)
+- [metric-quest-consciousness](consciousness/SPECS.md#metric-quest-consciousness) (Requests and decisions reach the right hands)
 
 **Implementations**:
 - [consciousness](consciousness/SPECS.md#consciousness) (Quest Consciousness)
 
-**Usage notes**: Reached through quest_ai_runner.run on the part the request needs.
-
 **Selected**: [consciousness](consciousness/SPECS.md#consciousness) (Quest Consciousness)
 
-**Authoritative metric id**: [metric-quest-consciousness](consciousness/SPECS.md#metric-quest-consciousness) (Quest Consciousness on Quest cases)
+**Authoritative metric id**: [metric-quest-consciousness](consciousness/SPECS.md#metric-quest-consciousness) (Requests and decisions reach the right hands)
 
-**Change driver**: alignment with humans or policies
+**Change driver**: the people on a quest and what is theirs to decide
 
 **Delegates to**:
 - [quest-requests](consciousness/SPECS.md#quest-requests) (Quest Requests)
@@ -702,7 +699,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Interface name, Adopts.
+> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Usage notes, Interface name, Adopts.
 
 ## Implementations
 
@@ -1007,13 +1004,13 @@
 
 ### metric-quest-operations-parity
 
-<!-- esoi-base: name=465023c2 purpose=b69a29e5 record=3956bca2 cascading_conditionals=2b4e5f28 cascading_conditionals_when=7c0470da solution_ids=1921b6cc ideal_ids=34c09ad5 parent_metric_ids=ef4b8824 -->
+<!-- esoi-base: name=c6183f28 purpose=46586942 record=b7b70c5e cascading_conditionals=2b4e5f28 cascading_conditionals_when=7c0470da solution_ids=1921b6cc ideal_ids=34c09ad5 parent_metric_ids=ef4b8824 -->
 
-**Name**: Parity of Quest operations across access points
+**Name**: Quest operations and account statements hold
 
-**Purpose**: Ensures that an operation on Quest's data gives the same result whether it is reached in the same process as Quest or over its HTTP API.
+**Purpose**: Ensures an operation on a person's Quest gives the same result however it is reached, and that what the assistant says about the account is true of it.
 
-**Record**: Would record, for each operation, the result and typed outcome returned through each access point on the same account state, so the two can be compared; no command or component exists yet to produce it, so nothing is recorded today.
+**Record**: For each operation, whether its result matches across the ways it is reached on the same account state, and for each statement the assistant makes about the account, whether it holds at that moment.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]

@@ -8,10 +8,9 @@ Part of [Quest Body](../README.md)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Quest's labeled examples in its hosted vector store (`quest_labeled_examples`) | 70% (28 of 40 cases) | free |  |
-| 2 | Quest's standard tools as practiced operations (`quest_standard_tools`) | 62% (25 of 40 cases) | free | selected |
-
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
+| 1 | Quest wording first, then labeled examples confirmed by a model (`quest_wording_then_confirmed`) | 100% (41 of 41 cases) | $0.0002 | selected |
+| 2 | Quest's labeled examples in its hosted vector store (`quest_labeled_examples`) | 70% (28 of 40 cases) | free |  |
+| 3 | Quest's standard tools as practiced operations (`quest_standard_tools`) | 66% (27 of 41 cases) | free |  |
 
 **How it is scored:** Quest requests reach their practiced operation. Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
@@ -20,12 +19,13 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected |
 |---|---|---|---|---|
-| Quest's standard tools as practiced operations | `muscle-memory:quest_standard_tools` | The hub's declared-operations arm over Quest's standard tools: get_schedule, placing a goal at a time, list_quest_goals and find_quest, each with the exact planner call and the reply it supports. An operation is offered only when its tools are in the turn's registry, and a consumer may declare its own instead. | [`standard_operations.py`](standard_operations.py) | selected |
-| Quest's labeled examples in its hosted vector store | `muscle-memory:quest_labeled_examples` | The hub's nearest-labeled-examples arm over Quest's declared operations, with the examples kept in the vector store Quest hosts and searched by meaning. | [`labeled_examples_store.py`](labeled_examples_store.py) |  |
+| Quest's standard tools as practiced operations | `muscle-memory:quest_standard_tools` | The hub's declared-operations arm over Quest's standard tools: get_schedule, placing a goal at a time, list_quest_goals and find_quest, each with the exact planner call and the reply it supports. An operation is offered only when its tools are in the turn's registry, and a consumer may declare its own instead. | [`standard_operations.py`](standard_operations.py) |  |
+| Quest's labeled examples in its hosted vector store | `muscle-memory:quest_labeled_examples` | The hub's nearest-labeled-examples arm over Quest's declared operations with no confirmation: whatever lies nearest is recalled. | [`labeled_examples_store.py`](labeled_examples_store.py) |  |
+| Quest wording first, then labeled examples confirmed by a model | `muscle-memory:quest_wording_then_confirmed` | The wording entry answers first at no cost. Only when it recalls nothing, the nearest labeled examples in the vector store Quest hosts propose candidates, and one fast model call confirms which operation the request asks for, or none. | [`standard_operations.py`](standard_operations.py) | selected |
 
 ## Metrics
 
-- Quest requests reach their practiced operation (`metric-practiced-quest-operations`): Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call. (leader `quest_labeled_examples`, 28 of 40 cases)
+- Quest requests reach their practiced operation (`metric-practiced-quest-operations`): Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call. (leader `quest_wording_then_confirmed`, 41 of 41 cases)
 
 ## Where to go next
 

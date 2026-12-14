@@ -1041,15 +1041,15 @@
 
 ### metric-quest-intelligence
 
-<!-- esoi-base: name=e178e026 purpose=ceb235ff record=dab84bdd limitations=734fa253 cascading_conditionals=2b4e5f28 cascading_conditionals_when=59c4c632 solution_ids=0daec3d6 -->
+<!-- esoi-base: name=dd683976 purpose=b77440a9 record=e563ea86 limitations=e4305069 cascading_conditionals=2b4e5f28 cascading_conditionals_when=59c4c632 solution_ids=0daec3d6 -->
 
-**Name**: Quest Intelligence on Quest cases
+**Name**: Requests placed and answered for their intent
 
-**Purpose**: One balanced number over Quest cases for the composition of the Intelligence members (Quest Intents, Subconscious, Mind, Nervous System, Critical Thinking, Quest Autopilot and Proactivity), run on Quest-only cases.
+**Purpose**: Ensures each request is placed on the quest it belongs to and answered for the intent that quest serves, and that nothing runs unasked outside the person's settings.
 
-**Record**: The balanced score of the composition on the same Quest cases, one row per run pinned to the commit and the cases hash.
+**Record**: The share of Quest cases placed on the right quest, answered for that quest's intent, and with unasked work only inside the person's settings.
 
-**Limitations**: It scores nothing until the Quest case source is wired and the hub's metric is named in a builds_on table with its component.
+**Limitations**: A request that fits two quests equally has no single right placement.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]

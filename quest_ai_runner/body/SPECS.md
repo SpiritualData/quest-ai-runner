@@ -191,7 +191,7 @@
 > - [quest-context](#quest-context): Gather evidence from the Quest account through its sources, keep those sources current with the account's activity, and resolve references to the person's quests. Chosen now: [Parallel multi-source composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 19 of 21 cases).
 > - [quest-account-truth](#quest-account-truth): Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match. Chosen now: [Managed quest card plus optional live reads (today)](#quest-account-truthcard_and_reads) (it is the one selected and the metric determines it best, 8 of 9 cases).
 > - [intake-sources](#intake-sources) Chosen now: [MCP gateway bridge transport](#intake-sourcesopenclaw) (it is the one selected). [Fake-gateway conformance arm](../../evaluation/components/talk_over_a_channel/impls/SPECS.md#intake-sourcesopenclaw_bridge) is a challenger at offline.
-> - [muscle-memory](#muscle-memory) Chosen now: [Quest's standard tools as practiced operations](muscle_memory/SPECS.md#muscle-memoryquest_standard_tools) (it is the one selected). [Quest's labeled examples in its hosted vector store](muscle_memory/SPECS.md#muscle-memoryquest_labeled_examples) is a challenger at offline.
+> - [muscle-memory](#muscle-memory) Chosen now: [Quest wording first, then labeled examples confirmed by a model](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (it is the one selected and the metric determines it best, 41 of 41 cases).
 
 ### quest-context
 
@@ -375,9 +375,9 @@
 
 ### muscle-memory
 
-<!-- esoi-base: name=bd166263 milestones=39b278da metric_ids=110f7fa7 implementations=600519b1 interface_name=1767e417 selected=de448afb authoritative_metric_id=110f7fa7 adopts=4251a908 milestones_sentence=e9911e89 -->
+<!-- esoi-base: name=bd166263 milestones=9f627637 metric_ids=110f7fa7 implementations=4c6c95df interface_name=1767e417 selected=41e1ce06 authoritative_metric_id=110f7fa7 adopts=4251a908 milestones_sentence=8731cf6e -->
 
-> Chosen now: [Quest's standard tools as practiced operations](muscle_memory/SPECS.md#muscle-memoryquest_standard_tools) (it is the one selected). [Quest's labeled examples in its hosted vector store](muscle_memory/SPECS.md#muscle-memoryquest_labeled_examples) is a challenger at offline.
+> Chosen now: [Quest wording first, then labeled examples confirmed by a model](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (it is the one selected and the metric determines it best, 41 of 41 cases).
 
 **Name**: Muscle Memory
 
@@ -394,6 +394,8 @@
   - **Sentence**: Quest requests worded as people word them recall the operation Quest practices for them, by wording and by labeled example, on the same cases.
 - first-call-is-practiced [metric=metric-practiced-quest-operations@tier-3]
   - **Sentence**: On a real turn against a dev account, a schedule question is answered by get_schedule at the planner's first step.
+- real-wordings-confirmed [metric=metric-practiced-quest-operations@tier-4]
+  - **Sentence**: On Quest's labelled wordings, with Quest's real embedder and a real fast model, requests worded unlike any declaration reach their operation and unsupported requests reach none.
 
 **Metric ids**:
 - [metric-practiced-quest-operations](muscle_memory/SPECS.md#metric-practiced-quest-operations) (Quest requests reach their practiced operation)
@@ -401,10 +403,11 @@
 **Implementations**:
 - [quest_standard_tools](muscle_memory/SPECS.md#muscle-memoryquest_standard_tools) (Quest's standard tools as practiced operations)
 - [quest_labeled_examples](muscle_memory/SPECS.md#muscle-memoryquest_labeled_examples) (Quest's labeled examples in its hosted vector store)
+- [quest_wording_then_confirmed](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (Quest wording first, then labeled examples confirmed by a model)
 
 **Interface name**: Practicing
 
-**Selected**: [quest_standard_tools](muscle_memory/SPECS.md#muscle-memoryquest_standard_tools) (Quest's standard tools as practiced operations)
+**Selected**: [quest_wording_then_confirmed](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (Quest wording first, then labeled examples confirmed by a model)
 
 **Authoritative metric id**: [metric-practiced-quest-operations](muscle_memory/SPECS.md#metric-practiced-quest-operations) (Quest requests reach their practiced operation)
 

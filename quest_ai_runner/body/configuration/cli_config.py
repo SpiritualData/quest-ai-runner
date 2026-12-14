@@ -661,8 +661,9 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
         cfg.orchestrator.muscle_memory_enabled = False
     elif _mm in ("1", "true", "on", "yes"):
         cfg.orchestrator.muscle_memory_enabled = True
-    # QAR_PRACTICED_OPERATIONS_RECALL: which arm offers operations in a turn -- "wording" (the default, DeclaredOperations) or "labeled_examples"
-    # (LabeledExamples over the vector store QAR_QDRANT_URL/QAR_EMBEDDER_BACKEND name). Any other value is ignored, keeping the default.
+    # QAR_PRACTICED_OPERATIONS_RECALL: which arm offers operations in a turn: "labeled_examples" (the default: candidates from the wording and from the
+    # labeled examples in the vector store QAR_QDRANT_URL/QAR_EMBEDDER_BACKEND name, confirmed by one fast model call) or "wording" (DeclaredOperations
+    # alone, no model call). Any other value is ignored, keeping the default.
     _recall = (os.getenv("QAR_PRACTICED_OPERATIONS_RECALL") or "").strip().lower()
     if _recall in ("wording", "labeled_examples"):
         cfg.orchestrator.practiced_operations_recall = _recall

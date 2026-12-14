@@ -13,8 +13,8 @@ flowchart LR
     s2["Quest Intelligence<br/><i>quest-intelligence</i>"]
     s3["Quest World<br/><i>quest-world</i>"]
     s4["Quest Consciousness<br/><i>quest-consciousness</i>"]
-    s1 -->|"The Quest client through which every read and write of the person's Quest passes"| s0
-    s2 -->|"The response to one request, from its intents, its context, its reasoning and its measure"| s0
-    s3 -->|"What the world beyond the person's Quest answered, with its source"| s0
-    s4 -->|"The request taken in, handled by a representative and answered"| s0
+    s1 -->|"The person's Quest as it is, each operation Quest supports with the requests it serves, and whether a statement about the account holds"| s0
+    s2 -->|"The quest a request belongs to, the intent it serves, and whether work may run for it unasked"| s0
+    s3 -->|"Whether the tool or write is within the person's authority, the change made exactly as asked, and text in the names the person knows"| s0
+    s4 -->|"Each request taken in once and answered by the representative that fits it, and each decision that is a person's brought to that person"| s0
 ```

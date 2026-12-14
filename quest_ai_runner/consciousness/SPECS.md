@@ -1124,15 +1124,15 @@
 
 ### metric-quest-consciousness
 
-<!-- esoi-base: name=d85268a6 purpose=f913f47c record=dab84bdd limitations=734fa253 cascading_conditionals=2b4e5f28 cascading_conditionals_when=e9e89627 solution_ids=0de25098 -->
+<!-- esoi-base: name=3e9e5dc2 purpose=c552335f record=7476c2dc limitations=2f127067 cascading_conditionals=2b4e5f28 cascading_conditionals_when=e9e89627 solution_ids=0de25098 -->
 
-**Name**: Quest Consciousness on Quest cases
+**Name**: Requests and decisions reach the right hands
 
-**Purpose**: One balanced number over Quest cases for the composition of the five Consciousness records (Quest Requests, Quest Representatives, Quest Decision Requests, Feedback Learning and Intent Evolution), built on the hub's metric-the-consciousness and run on Quest-only cases.
+**Purpose**: Ensures every request a person makes in Quest is taken in once and handled by the representative that fits, and every decision that is a person's reaches that person.
 
-**Record**: The balanced score of the composition on the same Quest cases, one row per run pinned to the commit and the cases hash.
+**Record**: The share of Quest cases where the request is taken in once, the representative that fits handles it, and each decision reaches the person it belongs to before it is settled.
 
-**Limitations**: It scores nothing until the Quest case source is wired and the hub's metric is named in a builds_on table with its component.
+**Limitations**: A case with one person on a quest does not show a decision reaching the wrong teammate.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1174,7 +1174,7 @@
 **Command**: esoi run order_quest_work --impl quest_ordering; esoi run order_quest_work --impl hub_stated_fields; esoi run order_quest_work --impl hub_as_given
 
 **Parent metric ids**:
-- [metric-quest-consciousness](#metric-quest-consciousness) (Quest Consciousness on Quest cases)
+- [metric-quest-consciousness](#metric-quest-consciousness) (Requests and decisions reach the right hands)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
