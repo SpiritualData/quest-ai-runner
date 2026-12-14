@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- **Release order.** This version imports names that only the next hub release exports (`PathwayLog`, `FilePathwayLog`, `read_ahead`,
+  `run_ahead`, `entry_for`, `record_later`, `available_operations`, `offer_note`, `LabeledExamples`, `examples_of`) and pins esoi at a commit
+  past v0.15.0. Release esoi, then the hub, pin both tags here, then release this package together with the host: quest-backend's
+  `app/business/intents/field_standards.py` imports `esoi.structure.intent_registry.records`, which the new esoi names `specs`, and must
+  change in the same pass as its esoi pin.
 - Muscle Memory and Neural Pathways now carry their specs and foundational code at the hub, with QAR keeping only Quest's entries. `PathwayLog` and
   `FilePathwayLog` in `api` are the hub's own objects (`hubofhubs.api`), re-exported under the same names for the host. `turn_pathways.py` (QAR's arm,
   `neural-pathways:quest_turn`) now calls the hub's `read_ahead`, `run_ahead`, `entry_for` and `record_later`; the old `file_pathway_log.py` and
