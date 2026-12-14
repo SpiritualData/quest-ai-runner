@@ -140,9 +140,10 @@ from quest_ai_runner.world.science.investigate import evidence_line, finding_evi
 
 # Muscle Memory (muscle-memory): QAR's default declaration of Quest's standard tools, for a host that extends it
 from quest_ai_runner.body.muscle_memory.standard_operations import default_practiced_operations
-# Neural Pathways (neural-pathways): the log a host implements to keep a person's turns, and the file arm
-from quest_ai_runner.intelligence.subconscious.neural_pathways.interface import PathwayLog
-from quest_ai_runner.intelligence.subconscious.neural_pathways.file_pathway_log import FilePathwayLog
+# Neural Pathways (neural-pathways): the log a host implements to keep a person's turns, and the file arm. Both are the
+# hub's own objects (hubofhubs.api), re-exported under these names because the host (quest-backend's MongoPathwayLog)
+# imports them from here, never from the hub directly.
+from hubofhubs.api import PathwayLog, FilePathwayLog
 
 __all__ = [
     "FilePathwayLog",

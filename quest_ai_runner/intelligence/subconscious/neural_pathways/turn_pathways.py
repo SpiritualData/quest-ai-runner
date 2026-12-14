@@ -1,29 +1,30 @@
 """Neural Pathways at the turn: read ahead what similar earlier requests needed, and record what this turn did.
 
 Role: QAR's arm of the hub's ``Pathing``. At the start of a person's turn it asks the hub's ``StrengthenedPaths`` (over the consumer's ``PathwayLog``, fenced by
-the turn's ``scope_tags``) for the steps that at least two similar earlier requests took and that met their goal. The ``read`` steps run BEFORE the first plan, at
-most ``MAX_PREFETCH`` of them, in parallel, inside one time budget, as a supporting step: a failing or slow step is skipped silently and never fails the turn. A
-read step is a planner read spec (run through the orchestrator's own reads) or a tool that does not change anything (run through the same ``run_tool_calls`` path
-the planner's ``tool`` action uses, so its observation and settled signature look as if the planner had called it); a tool that mutates is never run. The ``tool``
-steps (mutating) are only listed to the planner in one note. At the end of the turn the steps it executed are recorded, off the reply path, single-flight.
+the turn's ``scope_tags``) for the steps that at least two similar earlier requests took and that met their goal. What this module knows that the hub cannot:
+the planner's own read specs, the turn's tool registry (which tool mutates, which is flow-owned), how a step actually runs (the orchestrator's own reads, or
+``run_tool_calls``, the path the planner's ``tool`` action uses so its observation and settled signature look as if the planner had called it), the turn's
+context objects (``rs``, ``gathered``, ``emit``) and the config switches. Everything else (which steps may run ahead, running them inside a budget, shaping the
+record a finished turn writes, and recording it off the reply path) is the hub's ``read_ahead``, ``run_ahead``, ``entry_for`` and ``record_later``.
 Env: ``QAR_NEURAL_PATHWAYS=0`` turns it off (read in ``body/configuration/cli_config.py``); no log wired means off and prompts unchanged.
 """
 from __future__ import annotations
 
 import json
-import threading
-from concurrent.futures import wait
-from typing import Any, Dict, List, Optional, Tuple
+import logging
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
-from hubofhubs.api import StrengthenedPaths, as_tag_list
+from esoi import implementation
+from hubofhubs.api import StrengthenedPaths, as_tag_list, entry_for, read_ahead, record_later, run_ahead
 
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import gathered_content
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import planner_note_observation, read_spec_key
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.intelligence.mind.orchestrator_constants import log as orchestrator_log
 from quest_ai_runner.world.tools import dry_run_writes
 from quest_ai_runner.world.tools.tools import ToolContext
 from quest_ai_runner.world.tools.tools_status import DONE_STATUSES
+
+log = logging.getLogger("quest_ai_runner.pathways")
 
 #: The status words of a tool outcome that holds.
 DONE_VALUES = {status.value for status in DONE_STATUSES}
@@ -33,8 +34,6 @@ MAX_PREFETCH = 3
 PATHWAY_LIMIT = 4
 #: The name a recorded planner read spec carries (a tool step carries the tool's own name).
 READ_STEP = "read"
-#: The request text kept with an entry.
-REQUEST_CHARS = 500
 
 
 def scope_of(meta: Optional[Dict[str, Any]]) -> str:
@@ -72,24 +71,40 @@ def note_reads(rs: Any, specs: List[Dict[str, Any]], observations: List[Any]) ->
         pass
 
 
-def classify(orch: Any, steps: List[Dict[str, Any]]) -> Tuple[List[Tuple[str, Dict[str, Any]]], List[Dict[str, Any]]]:
-    """Split the learned steps into what may run ahead (``("tool", call)`` or ``("read", spec)``, at most ``MAX_PREFETCH``) and the mutating tool steps to list."""
-    ahead: List[Tuple[str, Dict[str, Any]]] = []
-    listed: List[Dict[str, Any]] = []
-    tools = orch.tools
-    for step in steps:
-        name, args = str(step.get("name") or ""), step.get("args")
-        args = args if isinstance(args, dict) else {}
-        spec = tools.get(name) if (tools is not None and name and name != READ_STEP) else None
-        if step.get("kind") == "tool":
-            if spec is not None:
-                listed.append({"name": name, "args": args})
-        elif step.get("kind") == "read" and len(ahead) < MAX_PREFETCH:
-            if spec is not None and not spec.mutates and not spec.flow_owned:
-                ahead.append(("tool", {"name": name, "args": dict(args)}))
-            elif name == READ_STEP and args and not is_web_spec(args):
-                ahead.append(("read", dict(args)))
-    return ahead, listed
+def is_read_only(orch: Any, step: Mapping[str, Any]) -> bool:
+    """QAR's knowledge of what a learned step is: a planner read spec (``kind=read``, literal ``name="read"``, non-web), or a tool call recorded as
+    ``kind=read`` whose tool exists in this turn's registry, does not mutate and is not flow-owned. A mutating step is never read-only."""
+    if str(step.get("kind") or "") != "read":
+        return False
+    name, args = str(step.get("name") or ""), step.get("args")
+    args = args if isinstance(args, dict) else {}
+    if name == READ_STEP:
+        return bool(args) and not is_web_spec(args)
+    spec = orch.tools.get(name) if orch.tools is not None and name else None
+    return spec is not None and not spec.mutates and not spec.flow_owned
+
+
+def run_one_step(orch: Any, rs: Any, emit: Any, step: Mapping[str, Any]) -> Tuple[str, Dict[str, Any], Any]:
+    """Runs one learned step for real: a planner read spec through the orchestrator's own reads, or a non-mutating tool call through ``run_tool_calls`` (so
+    its observation and settled signature look as if the planner had called it). Raises when the step did not finish well, so the hub's ``run_ahead`` skips it."""
+    name = str(step.get("name") or "")
+    args = step.get("args") if isinstance(step.get("args"), dict) else {}
+    if name == READ_STEP:
+        observations = orch._do_reads([dict(args)], rs.guidance_selected_ids, rs.card_context)
+        observation = observations[0] if observations else None
+        if not isinstance(observation, dict) or observation.get("kind") == "error":
+            raise RuntimeError("pathway read failed")
+        return ("read", dict(args), observation)
+    meta = rs._ctx_meta or {}
+    call = {"name": name, "args": dict(args)}
+    local: List[Dict[str, Any]] = []
+    signatures: Dict[Any, Any] = {}
+    orch.run_tool_calls([call], gathered=local, exec_record=rs.exec_record, tool_ok_signatures=signatures, emit=emit, steps=0,
+                        ctx=ToolContext(quest_id=rs.quest_id, user_id=meta.get("user_id"), task_id=meta.get("task_id"), meta={**meta, "turn_asks": rs.turn_asks}),
+                        evidence=lambda: orch.turn_evidence(rs), order_gate=None, trace=None)
+    if not local or not all(str(entry.get("tool_status")) in DONE_VALUES for entry in local):
+        raise RuntimeError("pathway tool call failed")
+    return ("tool", call, (local, signatures))
 
 
 def prefetch(orch: Any, rs: Any, gathered: List[Dict[str, Any]], emit: Any) -> None:
@@ -103,10 +118,12 @@ def prefetch(orch: Any, rs: Any, gathered: List[Dict[str, Any]], emit: Any) -> N
         learned = StrengthenedPaths(history, scope_tags=as_tag_list(meta.get("scope_tags"))).pathway(rs.user_message, PATHWAY_LIMIT)
         if not learned:
             return
-        ahead, listed = classify(orch, list(learned))
+        ahead, listed_all = read_ahead(list(learned), MAX_PREFETCH, lambda step: is_read_only(orch, step))
+        listed = [step for step in listed_all
+                  if str(step.get("kind") or "") == "tool" and orch.tools is not None and orch.tools.get(str(step.get("name") or "")) is not None]
         fetched: List[str] = []
         if ahead:
-            fetched = run_ahead(orch, rs, gathered, emit, ahead)
+            fetched = apply_ahead(orch, rs, gathered, emit, ahead)
         if fetched:
             gathered.append(planner_note_observation(
                 "Fetched ahead because similar earlier requests needed it (already in what you were given, with these exact arguments; do not read it again, "
@@ -116,63 +133,39 @@ def prefetch(orch: Any, rs: Any, gathered: List[Dict[str, Any]], emit: Any) -> N
                 "Similar requests usually went on to call (not run for you; decide whether this request asks for it): "
                 + "; ".join(f"{c['name']} {json.dumps(c['args'], default=str)[:200]}" for c in listed) + ".", "pathway_hint"))
     except Exception:  # noqa: BLE001 -- a supporting step: the turn goes on without it
-        log.debug("pathway prefetch failed", exc_info=True)
+        orchestrator_log.debug("pathway prefetch failed", exc_info=True)
 
 
-def run_ahead(orch: Any, rs: Any, gathered: List[Dict[str, Any]], emit: Any, ahead: List[Tuple[str, Dict[str, Any]]]) -> List[str]:
-    """Run the steps in parallel within the budget; add the ones that finished well, in order. Returns one label per step added."""
-    meta = rs._ctx_meta or {}
+def apply_ahead(orch: Any, rs: Any, gathered: List[Dict[str, Any]], emit: Any, ahead: List[Mapping[str, Any]]) -> List[str]:
+    """Runs ``ahead`` through the hub's ``run_ahead`` and folds what finished well into ``gathered``, in the order ``ahead`` offered them. Returns one label
+    per step added."""
     budget = float(getattr(orch.cfg, "pathway_prefetch_seconds", 8.0))
-    specs = [payload for kind, payload in ahead if kind == "read"]
-    calls = [payload for kind, payload in ahead if kind == "tool"]
-
-    def read_task() -> List[Any]:
-        return orch._do_reads(specs, rs.guidance_selected_ids, rs.card_context)
-
-    def tool_task(call: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], Dict[Any, Any]]:
-        local: List[Dict[str, Any]] = []
-        signatures: Dict[Any, Any] = {}
-        orch.run_tool_calls([call], gathered=local, exec_record=rs.exec_record, tool_ok_signatures=signatures, emit=emit, steps=0,
-                            ctx=ToolContext(quest_id=rs.quest_id, user_id=meta.get("user_id"), task_id=meta.get("task_id"), meta={**meta, "turn_asks": rs.turn_asks}),
-                            evidence=lambda: orch.turn_evidence(rs), order_gate=None, trace=None)
-        return local, signatures
-
-    pool = ThreadPoolExecutor(max_workers=len(ahead))
-    try:
-        read_future = pool.submit(read_task) if specs else None
-        tool_futures = [(call, pool.submit(tool_task, call)) for call in calls]
-        wait([f for f in [read_future] + [f for _, f in tool_futures] if f is not None], timeout=budget)
-    finally:
-        pool.shutdown(wait=False)
+    outcomes = run_ahead(ahead, lambda step: run_one_step(orch, rs, emit, step), budget_seconds=budget, max_workers=max(1, len(ahead)))
     labels: List[str] = []
-    if read_future is not None and read_future.done() and read_future.exception() is None:
-        observations = read_future.result()
-        if len(observations) == len(specs):
-            content_before = len(gathered_content(gathered))
-            taken = 0
-            for spec, obs in zip(specs, observations):
-                if isinstance(obs, dict) and obs.get("kind") != "error":
-                    gathered.append(obs)
-                    rs.executed_reads[read_spec_key(spec)] = (0, content_before + taken)
-                    taken += 1
-                    labels.append(f"read {json.dumps(spec, default=str)[:200]}")
-            note_reads(rs, specs, observations)
-    for call, future in tool_futures:
-        if not future.done() or future.exception() is not None:
-            continue
-        local, signatures = future.result()
-        if not local or not all(str(entry.get("tool_status")) in DONE_VALUES for entry in local):
-            continue
-        for entry in local:
-            entry["fetched_ahead"] = True
-        gathered.extend(local)
-        rs.tool_ok_signatures.update(signatures)
-        labels.append(f"{call['name']} {json.dumps(call['args'], default=str, sort_keys=True)[:200]}")
+    content_before = len(gathered_content(gathered))
+    taken = 0
+    for step, (kind, payload, result) in outcomes:
+        if kind == "read":
+            spec, observation = payload, result
+            gathered.append(observation)
+            rs.executed_reads[read_spec_key(spec)] = (0, content_before + taken)
+            taken += 1
+            note_reads(rs, [spec], [observation])
+            labels.append(f"read {json.dumps(spec, default=str)[:200]}")
+        else:
+            call = payload
+            local, signatures = result
+            for entry in local:
+                entry["fetched_ahead"] = True
+            gathered.extend(local)
+            rs.tool_ok_signatures.update(signatures)
+            labels.append(f"{call['name']} {json.dumps(call['args'], default=str, sort_keys=True)[:200]}")
     return labels
 
 
 def steps_of_turn(orch: Any, rs: Any, gathered: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """The steps this turn executed: its read specs and non-mutating tool calls that returned ok, then the mutating tool calls that succeeded, deduplicated."""
+    """The steps this turn executed: its read specs and non-mutating tool calls that returned ok, then the mutating tool calls that succeeded, deduplicated.
+    QAR's own knowledge (the tool registry, which tool mutates): the hub's ``entry_for`` shapes the finished record from this list."""
     reads: List[Dict[str, Any]] = [{"kind": "read", "name": READ_STEP, "args": dict(spec)} for spec in getattr(rs, "pathway_reads", None) or []]
     writes: List[Dict[str, Any]] = []
     seen = set()
@@ -194,8 +187,9 @@ def steps_of_turn(orch: Any, rs: Any, gathered: List[Dict[str, Any]]) -> List[Di
 
 
 def record_turn(orch: Any, rs: Any, res: Any, gathered: List[Dict[str, Any]]) -> None:
-    """After the reply is built: record the turn's executed steps off the reply path (a short daemon thread, single-flight: while the last one runs this turn's
-    record is skipped, never queued). A turn that ran nothing, or whose result is not an answer, is not recorded. Never raises."""
+    """After the reply is built: build the finished turn's entry (the hub's ``entry_for``) and record it off the reply path (the hub's ``record_later``,
+    single-flight: while the last one runs this turn's record is skipped, never queued). A turn that ran nothing, or whose result is not an answer, is not
+    recorded. Never raises."""
     try:
         port = active_log(orch, rs)
         if port is None or getattr(res, "kind", None) != "answer" or dry_run_writes.active():     # a dry run stores nothing
@@ -203,23 +197,29 @@ def record_turn(orch: Any, rs: Any, res: Any, gathered: List[Dict[str, Any]]) ->
         steps = steps_of_turn(orch, rs, gathered)
         if not steps:
             return
-        previous = getattr(orch, "pathway_thread", None)
-        if previous is not None and previous.is_alive():
-            return
         verdict = getattr(res, "goal_verdict", None)
         met = not (isinstance(verdict, dict) and verdict.get("met") is False)
         meta = rs._ctx_meta or {}
         scope = scope_of(meta)
-        entry = {"request": str(rs.user_message)[:REQUEST_CHARS], "steps": steps, "met": met, "scope_tags": as_tag_list(meta.get("scope_tags"))}
-
-        def write() -> None:
-            try:
-                port.record(scope, entry)
-            except Exception:  # noqa: BLE001
-                log.debug("pathway record failed", exc_info=True)
-
-        thread = threading.Thread(target=write, daemon=True, name="qar-pathway-record")
-        orch.pathway_thread = thread
-        thread.start()
+        entry = entry_for(rs.user_message, steps, met, as_tag_list(meta.get("scope_tags")))
+        previous = getattr(orch, "pathway_thread", None)
+        started = record_later(port, scope, entry, previous=previous,
+                               on_error=lambda error: orchestrator_log.debug("pathway record failed", exc_info=error))
+        if started is not None or previous is None or not previous.is_alive():
+            orch.pathway_thread = started     # keeps the still-running thread's reference when this turn was skipped (single-flight)
     except Exception:  # noqa: BLE001 -- recording never breaks a turn
-        log.debug("pathway record failed", exc_info=True)
+        orchestrator_log.debug("pathway record failed", exc_info=True)
+
+
+@implementation("neural-pathways", "quest_turn")
+class QuestTurnPathways:
+    """Quest's arm of the hub's ``Pathing``: composes the hub's ``StrengthenedPaths`` over the pathway log the host supplies, with no rule of its own. The
+    turn glue above (``prefetch``, ``record_turn``) is what actually runs a learned step inside a Quest turn; this class is the declared entry so a caller
+    of ``quest_ai_runner.run("neural-pathways", ...)`` reaches the same learning the turn uses."""
+    REQUIRES = ()     # standard library plus the hub
+
+    def __init__(self, history: Sequence[Mapping[str, Any]] = (), scope_tags: Sequence[str] = ()):
+        self._impl = StrengthenedPaths(history, scope_tags=scope_tags)
+
+    def pathway(self, request: str, limit: int = 4) -> Sequence[Mapping[str, Any]]:
+        return self._impl.pathway(request, limit)

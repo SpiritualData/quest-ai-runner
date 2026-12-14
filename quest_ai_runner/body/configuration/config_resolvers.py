@@ -405,7 +405,7 @@ def resolve_pathway_log(cfg: RunnerConfig):
     if cfg.orchestrator.pathway_log is not None or not cfg.orchestrator.neural_pathways_enabled:
         return cfg.orchestrator.pathway_log
     try:
-        from quest_ai_runner.intelligence.subconscious.neural_pathways.file_pathway_log import FilePathwayLog
+        from hubofhubs.api import FilePathwayLog
         root = cfg.corpus_root or os.getcwd()
         return FilePathwayLog(os.path.join(cfg.context_cards_dir or os.path.join(root, ".quest-context"), "pathways"))
     except Exception:  # noqa: BLE001 -- never let this wiring break runner construction

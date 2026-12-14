@@ -1,0 +1,242 @@
+[
+ {
+  "id": "schedule-direct-1",
+  "request": "what's on my schedule tomorrow?",
+  "expect": "get_schedule",
+  "wording": "direct"
+ },
+ {
+  "id": "schedule-direct-2",
+  "request": "what do I have today",
+  "expect": "get_schedule",
+  "wording": "direct"
+ },
+ {
+  "id": "schedule-direct-3",
+  "request": "show my calendar for friday",
+  "expect": "get_schedule",
+  "wording": "direct"
+ },
+ {
+  "id": "schedule-direct-4",
+  "request": "am I free this afternoon",
+  "expect": "get_schedule",
+  "wording": "direct"
+ },
+ {
+  "id": "schedule-paraphrase-1",
+  "request": "am I double booked thursday",
+  "expect": "get_schedule",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "schedule-paraphrase-2",
+  "request": "is my morning open or packed",
+  "expect": "get_schedule",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "schedule-paraphrase-3",
+  "request": "what's lined up for me next",
+  "expect": "get_schedule",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "schedule-paraphrase-4",
+  "request": "anything booked for tonight",
+  "expect": "get_schedule",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "place-direct-1",
+  "request": "add a goal after my standup tomorrow",
+  "expect": "place_goal_at_time",
+  "wording": "direct"
+ },
+ {
+  "id": "place-direct-2",
+  "request": "schedule a 30 minute goal at 3pm",
+  "expect": "place_goal_at_time",
+  "wording": "direct"
+ },
+ {
+  "id": "place-direct-3",
+  "request": "block time for a goal tomorrow morning",
+  "expect": "place_goal_at_time",
+  "wording": "direct"
+ },
+ {
+  "id": "place-direct-4",
+  "request": "put a goal in my free slot on friday",
+  "expect": "place_goal_at_time",
+  "wording": "direct"
+ },
+ {
+  "id": "place-paraphrase-1",
+  "request": "squeeze a workout in after lunch",
+  "expect": "place_goal_at_time",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "place-paraphrase-2",
+  "request": "pencil in a short break right after my call",
+  "expect": "place_goal_at_time",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "place-paraphrase-3",
+  "request": "fit a quick errand in before dinner",
+  "expect": "place_goal_at_time",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "place-paraphrase-4",
+  "request": "find me an open gap for a stretch tomorrow",
+  "expect": "place_goal_at_time",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "list-direct-1",
+  "request": "what goals are on my quest",
+  "expect": "list_quest_goals",
+  "wording": "direct"
+ },
+ {
+  "id": "list-direct-2",
+  "request": "what is due this week on the quest",
+  "expect": "list_quest_goals",
+  "wording": "direct"
+ },
+ {
+  "id": "list-direct-3",
+  "request": "list the open goals",
+  "expect": "list_quest_goals",
+  "wording": "direct"
+ },
+ {
+  "id": "list-direct-4",
+  "request": "which goals are overdue",
+  "expect": "list_quest_goals",
+  "wording": "direct"
+ },
+ {
+  "id": "list-paraphrase-1",
+  "request": "which goals are still open on my fitness quest",
+  "expect": "list_quest_goals",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "list-paraphrase-2",
+  "request": "what's left to finish on the launch project",
+  "expect": "list_quest_goals",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "list-paraphrase-3",
+  "request": "what hasn't been checked off on my health plan",
+  "expect": "list_quest_goals",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "list-paraphrase-4",
+  "request": "anything still pending on my writing project",
+  "expect": "list_quest_goals",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "find-direct-1",
+  "request": "which quest is the subscribers one",
+  "expect": "find_quest",
+  "wording": "direct"
+ },
+ {
+  "id": "find-direct-2",
+  "request": "find my fitness quest",
+  "expect": "find_quest",
+  "wording": "direct"
+ },
+ {
+  "id": "find-direct-3",
+  "request": "what is the id of the launch quest",
+  "expect": "find_quest",
+  "wording": "direct"
+ },
+ {
+  "id": "find-direct-4",
+  "request": "which quest has to do with marketing",
+  "expect": "find_quest",
+  "wording": "direct"
+ },
+ {
+  "id": "find-paraphrase-1",
+  "request": "which project is about subscribers",
+  "expect": "find_quest",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "find-paraphrase-2",
+  "request": "point me to my writing project",
+  "expect": "find_quest",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "find-paraphrase-3",
+  "request": "what's the identifier for my health plan",
+  "expect": "find_quest",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "find-paraphrase-4",
+  "request": "locate the one about hiring",
+  "expect": "find_quest",
+  "wording": "paraphrase"
+ },
+ {
+  "id": "unsupported-1",
+  "request": "write a haiku about autumn rain",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-2",
+  "request": "what's the capital of france",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-3",
+  "request": "tell me a joke",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-4",
+  "request": "how do I cook pasta",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-5",
+  "request": "translate hello to spanish",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-6",
+  "request": "what's 2 plus 2",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-7",
+  "request": "recommend a good novel",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-8",
+  "request": "who won the game last night",
+  "expect": "",
+  "wording": "unsupported"
+ }
+]

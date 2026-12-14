@@ -492,8 +492,14 @@
   }
  },
  "muscle-memory": {
-  "default": "",
+  "default": "quest_standard_tools",
+  "evidence": {
+   "detail": "beaten by quest_labeled_examples: best guess, not yet significant: quest_labeled_examples leads quest_standard_tools (quest_labeled_examples 0.7 against quest_standard_tools 0.625; two-sided exact McNemar test, Holm-adjusted p=0.664, 21 of 40 cases disagree); more cases would settle it",
+   "p": 0.663624,
+   "verdict": "LOSS"
+  },
   "modules": {
+   "quest_labeled_examples": "quest_ai_runner.body.muscle_memory.labeled_examples_store",
    "quest_standard_tools": "quest_ai_runner.body.muscle_memory.standard_operations"
   }
  },
@@ -510,9 +516,14 @@
   }
  },
  "neural-pathways": {
-  "default": "",
+  "default": "quest_turn",
+  "evidence": {
+   "detail": "no rival implementation was measured on the same cases",
+   "p": null,
+   "verdict": "UNMEASURED"
+  },
   "modules": {
-   "file": "quest_ai_runner.intelligence.subconscious.neural_pathways.file_pathway_log"
+   "quest_turn": "quest_ai_runner.intelligence.subconscious.neural_pathways.turn_pathways"
   }
  },
  "persist-cards": {
@@ -952,6 +963,7 @@
   },
   "modules": {
    "brave": "quest_ai_runner.world.tools.web_search.web_search_backends",
+   "claude_login": "quest_ai_runner.world.tools.web_search.web_search_backends",
    "gemini": "quest_ai_runner.world.tools.web_search.web_search_backends",
    "provider": "quest_ai_runner.world.tools.web_search.web_search_backends",
    "provider_web_search": "quest_ai_runner.world.tools.web_search.provider_web_search_adapter",

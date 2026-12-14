@@ -661,6 +661,11 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
         cfg.orchestrator.muscle_memory_enabled = False
     elif _mm in ("1", "true", "on", "yes"):
         cfg.orchestrator.muscle_memory_enabled = True
+    # QAR_PRACTICED_OPERATIONS_RECALL: which arm offers operations in a turn -- "wording" (the default, DeclaredOperations) or "labeled_examples"
+    # (LabeledExamples over the vector store QAR_QDRANT_URL/QAR_EMBEDDER_BACKEND name). Any other value is ignored, keeping the default.
+    _recall = (os.getenv("QAR_PRACTICED_OPERATIONS_RECALL") or "").strip().lower()
+    if _recall in ("wording", "labeled_examples"):
+        cfg.orchestrator.practiced_operations_recall = _recall
     # QAR_NEURAL_PATHWAYS: reading ahead what similar earlier requests needed (Neural Pathways, intelligence/subconscious/neural_pathways/) is ON by default
     # wherever a pathway log is wired. "0"/"false" turns it off: nothing is read ahead and nothing is recorded.
     _np = (os.getenv("QAR_NEURAL_PATHWAYS") or "").strip().lower()

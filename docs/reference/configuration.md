@@ -8,7 +8,7 @@ list cannot drift from the code. Configuration enters through `RunnerConfig` (se
 A variable that is also a `RunnerConfig` field or a config-file key follows the rule in that
 document: the environment wins over the file.
 
-267 variables. "Read in" lists the modules that name the variable; "Explained in" lists
+269 variables. "Read in" lists the modules that name the variable; "Explained in" lists
 the docs and `.env.example` that describe what it does.
 
 | Variable | What it does | Read in | Explained in |
@@ -64,7 +64,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_CLI_EFFORT` | Reasoning effort passed to the Claude CLI provider (low, medium, high; empty = CLI default). | `world/model_plumbing/vendor_model_caller/claude_cli_provider.py` | - |
 | `QAR_CLI_HAIKU_THINKING_TOKENS` | Thinking-token cap for Haiku completions through the CLI provider (unset = CLI default). | `world/model_plumbing/vendor_model_caller/claude_cli_provider.py` | - |
 | `QAR_CLI_PLAN_THINKING_TOKENS` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
-| `QAR_CONFIG_FILE` |  | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/internal_context/card_store/card_store_tidy.py` +2 | `docs/how-to/chat.md`, `docs/how-to/context-card-stores.md`, `docs/how-to/deployment.md` +2 |
+| `QAR_CONFIG_FILE` |  | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/internal_context/card_store/card_store_tidy.py` +3 | `docs/how-to/chat.md`, `docs/how-to/context-card-stores.md`, `docs/how-to/deployment.md` +3 |
 | `QAR_CONTEXT_ASSEMBLY_TIMEOUT_SECONDS` | Wall-clock budget for turn-start context assembly (default 30). CoreSettings.context_assembly_timeout_seconds. | `body/configuration/config_core_settings.py`, `consciousness/request_intake/lane.py` | `.env.example`, `docs/explanation/context-assembly.md` |
 | `QAR_CONTEXT_CARDS_DIR` |  | `consciousness/terminal/cli_cards.py`, `consciousness/terminal/cli_chat.py`, `consciousness/terminal/cli_context.py` | `.env.example`, `docs/explanation/context-assembly.md` |
 | `QAR_CONTEXT_POLL_SECONDS` |  | `body/configuration/cli_config.py` | `docs/reference/quest-api-contract.md` |
@@ -81,7 +81,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_DECISION_ASSIGNEES` |  | `body/configuration/cli_config.py`, `body/configuration/config_environment.py` | `.env.example`, `docs/how-to/writing-a-consumer.md` |
 | `QAR_DECISION_DEFAULT_DEADLINE_HOURS` |  | `body/configuration/cli_config.py`, `body/internal_context/quest/client/quest_client_support.py` | `docs/how-to/adapters.md`, `docs/reference/quest-api-contract.md` |
 | `QAR_DEEP_AUTO_MODEL` |  | `body/configuration/cli_config.py` | `docs/how-to/writing-a-consumer.md` |
-| `QAR_DEEP_CHROME` |  | `body/configuration/config_core_settings.py` | - |
+| `QAR_DEEP_CHROME` | 1 adds --chrome to a deep worker's Claude Code invocation, so it can drive the signed-in browser. | `body/configuration/config_core_settings.py` | - |
 | `QAR_DEEP_EXCLUDE_DYNAMIC_SECTIONS` | 1 adds --exclude-dynamic-system-prompt-sections to the deep worker launch, which moves per-machine text out of the cached prefix; unset leaves the launch as it was. CoreSettings.deep_launch. | `body/configuration/config_core_settings.py` | `.env.example`, `docs/how-to/writing-a-consumer.md` |
 | `QAR_DEEP_INSTRUCTIONS_FILES` |  | `body/configuration/config_core_settings.py`, `self/integrity/prompts/standing_instructions.py` | `.env.example`, `docs/how-to/acp-deep-runner.md` |
 | `QAR_DEEP_LAUNCH_PROFILE` | Names a bundle of deep worker launch settings (today only lean_guarded: fewer built-in tools with web kept, user settings kept, no ambient MCP servers, per-machine prompt text out of the cached prefix); unset or unknown leaves the launch as it was. A QAR_DEEP_* name set beside it overrides the profile's field. CoreSettings.deep_launch. | `body/configuration/config_core_settings.py` | - |
@@ -99,13 +99,13 @@ the docs and `.env.example` that describe what it does.
 | `QAR_DEEP_TOOLS` | Adds --tools to the deep worker launch: a comma-separated list of the only built-in tools the worker gets, or none for no tools; unset adds no flag (the CLI default tool set). CoreSettings.deep_launch. | `body/configuration/config_core_settings.py` | `.env.example`, `docs/how-to/writing-a-consumer.md` |
 | `QAR_DEEP_WORKING_DIR` |  | `body/configuration/config.py`, `body/configuration/config_resolvers.py` | `.env.example`, `docs/how-to/adapters.md`, `docs/how-to/corpus-playbooks.md` +3 |
 | `QAR_DEEP_WORK_SKILL` | The skill (by name) a milestone deliverable's deep worker carries out on the deliverable's solution; the lane that runs the work reads it from its skills root (QAR_SKILLS_ROOT). Unset, the plain brief runs. | `intelligence/critical_thinking/esoi_application/milestone_facts.py` | - |
-| `QAR_DEFAULT_REP` |  | `consciousness/terminal/interactive_session_persona.py` | - |
+| `QAR_DEFAULT_REP` | The team's default AI representative name for a terminal session with none chosen, else the hub's built-in General assistant. | `consciousness/terminal/interactive_session_persona.py` | - |
 | `QAR_DISCOVERY_TEAM_ID` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/how-to/deployment.md` |
 | `QAR_DRY_RUN_DEEP` | Set to real to keep the real deep worker in a dry run (QAR_DRY_RUN_WRITES=1): it runs with the same environment, so every tool process it starts is in the dry run too and a Quest write it asks for is refused and recorded. Used to replay a queued task the way the lane would. Unset, the worker is the stub. | `world/tools/dry_run_writes.py` | - |
 | `QAR_DRY_RUN_RECORD_FILE` | A JSON-lines file every process of one dry run appends its refused tool writes to (the tool and its whole arguments), so a replay that started a deep worker can read what the worker's own tool processes would have written. Unset, nothing is appended. | `world/tools/dry_run_writes.py` | - |
 | `QAR_DRY_RUN_SCRATCH` | Folder a dry run (QAR_DRY_RUN_WRITES=1) redirects file writes into; default a new folder under the system temp folder. | `world/tools/dry_run_writes.py` | - |
 | `QAR_DRY_RUN_WRITES` | Set to 1 to run the real brain with every state change recorded and not made: Quest writes are answered with a stand-in, tools that mutate and the deep worker are stubbed, and other outward requests, file writes and processes are refused (world/tools/dry_run_writes.py). Unset (the default) changes nothing. | `world/tools/dry_run_writes.py` | `docs/how-to/run-a-priority-dataset.md`, `docs/how-to/tools.md` |
-| `QAR_EMBEDDER_BACKEND` |  | `body/configuration/config_assembler.py`, `body/configuration/config_context_index.py`, `body/internal_context/card_store/qdrant_embedders.py` | `docs/how-to/context-card-stores.md` |
+| `QAR_EMBEDDER_BACKEND` |  | `body/configuration/config_assembler.py`, `body/configuration/config_context_index.py`, `body/internal_context/card_store/qdrant_embedders.py` +1 | `docs/how-to/context-card-stores.md` |
 | `QAR_EMBED_BATCH` | Texts per embedding request (positive integer; shipped default in qdrant_vector_store). | `body/internal_context/card_store/qdrant_embedders.py` | - |
 | `QAR_EMBED_MAX_CHARS` | Characters of one text sent to the embedder before it is cut. | `body/internal_context/card_store/qdrant_embedders.py` | - |
 | `QAR_ENV_ID` |  | `body/configuration/cli_config.py`, `body/internal_context/card_store/quest_api_card_repository.py` | `.env.example`, `docs/how-to/context-card-stores.md` |
@@ -140,6 +140,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_INTENT_JUDGE_TIMEOUT_SECONDS` | Budget for the intent-directive judgment call (default 8). CoreSettings.intent_judge_timeout_seconds. | `body/configuration/config_core_settings.py` | `.env.example` |
 | `QAR_INTERIM_REPLIES` |  | `consciousness/terminal/textual_ui_trail.py` | `docs/how-to/chat.md` |
 | `QAR_KEYLESS` | 1: the process never uses an API key; a model call served by an API vendor is refused with KeyedCallRefused and only the Claude Code login path runs (default 0). | `world/model_plumbing/spend/llm_budget.py` | - |
+| `QAR_LABELED_EXAMPLES_COLLECTION` | Qdrant collection Quest's labeled operation examples are kept and searched in (default practiced_operation_examples), used only by the labeled_examples recall arm. | `body/muscle_memory/labeled_examples_store.py` | - |
 | `QAR_LANE_USER_ID` |  | `body/configuration/cli_config.py` | `docs/how-to/writing-a-consumer.md` |
 | `QAR_LINK_GUARD` |  | `body/configuration/cli_config.py` | `docs/explanation/link-guard.md`, `docs/how-to/tools.md` |
 | `QAR_LINK_POLICY_FILE` |  | `body/configuration/cli_config.py`, `body/configuration/config_core_settings.py` | `.env.example`, `docs/explanation/link-guard.md` |
@@ -181,17 +182,18 @@ the docs and `.env.example` that describe what it does.
 | `QAR_PLANNER_REACH_JUDGE_TIER` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
 | `QAR_PLANNER_TIER` |  | `body/configuration/cli_config.py`, `world/model_plumbing/spend/pricing.py` | `.env.example` |
 | `QAR_POLL_INTERVAL` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/how-to/deployment.md` |
+| `QAR_PRACTICED_OPERATIONS_RECALL` | Which arm offers operations in a turn: wording (default, DeclaredOperations over the when/examples text) or labeled_examples (LabeledExamples searched by meaning in the vector store named by QAR_QDRANT_URL/QAR_EMBEDDER_BACKEND). | `body/configuration/cli_config.py` | - |
 | `QAR_PRUNE_DEAD_CARDS` | Default on; 0/false/no keeps cards whose source folder disappeared. | `body/configuration/card_store_settings.py` | - |
-| `QAR_QDRANT_API_KEY` | Qdrant API key (falls back to QAR_VECTOR_QDRANT_API_KEY). | `body/configuration/config_context_index.py` | - |
-| `QAR_QDRANT_URL` | Qdrant server URL for the card/vector index (falls back to QAR_VECTOR_QDRANT_URL, then QDRANT_URL). | `body/configuration/config_assembler.py`, `body/configuration/config_context_index.py` | - |
+| `QAR_QDRANT_API_KEY` | Qdrant API key (falls back to QAR_VECTOR_QDRANT_API_KEY). | `body/configuration/config_context_index.py`, `body/muscle_memory/labeled_examples_store.py` | - |
+| `QAR_QDRANT_URL` | Qdrant server URL for the card/vector index (falls back to QAR_VECTOR_QDRANT_URL, then QDRANT_URL). | `body/configuration/config_assembler.py`, `body/configuration/config_context_index.py`, `body/muscle_memory/labeled_examples_store.py` | - |
 | `QAR_QUEST_API_KEY` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_QUEST_API_URL` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_QUEST_AUTO_MATCH` |  | `consciousness/terminal/interactive_session.py` | `docs/how-to/chat.md` |
-| `QAR_QUEST_CACHE_DIR` |  | `body/internal_context/quest/client/quest_client_support.py`, `consciousness/terminal/__main__.py` | - |
+| `QAR_QUEST_CACHE_DIR` | Folder a cached GET /api/quests/me answer is also written to, beside the in-memory cache, so a short-lived process still has one on its next start. | `body/internal_context/quest/client/quest_client_support.py`, `consciousness/terminal/__main__.py` | - |
 | `QAR_QUEST_FOLDER_MAP` |  | `body/configuration/cli_config.py` | `docs/tutorials/tutorial-your-first-lane.md` |
 | `QAR_QUEST_FOLDER_SYNC_DIRECTION` |  | `body/configuration/cli_config.py` | `docs/tutorials/tutorial-your-first-lane.md` |
 | `QAR_QUEST_JUDGE_TIMEOUT_SECONDS` | Budget for the quest-selection judgment (default 8). CoreSettings.quest_judge_timeout_seconds. | `body/configuration/config_core_settings.py` | `.env.example` |
-| `QAR_QUEST_READ_CACHE` |  | `body/internal_context/quest/client/quest_client_read_cache.py` | - |
+| `QAR_QUEST_READ_CACHE` | 0 turns off the Quest client's read cache (a caller that edits a record never edits the cache). | `body/internal_context/quest/client/quest_client_read_cache.py` | - |
 | `QAR_QUEST_READ_DEADLINE_SECONDS` | Longest one Quest GET may take in total across its attempts and pauses (default 45, under the 60 second tool timeout). No retry starts past it, and each attempt's timeout is cut to what is left. | `body/internal_context/quest/client/quest_client_transport.py` | `docs/reference/quest-api-contract.md` |
 | `QAR_QUEST_READ_RETRIES` | Retries the Quest client makes for a GET after a transport error, 429 or 5xx, with exponential backoff and jitter (default 2, at most 5, 0 turns retry off). A 4xx other than 429 is never retried. | `body/internal_context/quest/client/quest_client_transport.py` | `docs/reference/quest-api-contract.md` |
 | `QAR_QUEST_RETRY_MAX_DELAY_SECONDS` | Longest the Quest client waits between retries (default 30). A Retry-After longer than this is reported to the caller instead of waited out. | `body/internal_context/quest/client/quest_client_transport.py` | `docs/reference/quest-api-contract.md` |
@@ -219,7 +221,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_RUNNER_ENV_ID` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_RUNNER_LABEL` |  | `body/configuration/cli_config.py` | `.env.example` |
 | `QAR_SCIENCE_DAILY_LIMIT` | Real scholarly searches one process may make per UTC day (default 300, 0 for no cap). OpenAlex bills about $1 per 1,000 searches against a $1 a day free allowance. | `world/science/tools_science.py` | `docs/how-to/tools.md` |
-| `QAR_SCREEN` |  | `consciousness/terminal/cli_chat.py` | - |
+| `QAR_SCREEN` | Which terminal screen quest-ai-runner chat opens (opencode, chat or hub); auto (default) follows the hub's selected terminal. | `consciousness/terminal/cli_chat.py` | - |
 | `QAR_SKILLS_DIR` | Local skills directory (wins over corpus_root/.claude/skills and cwd/.claude/skills). | `consciousness/terminal/interactive_session_commands.py`, `world/tools/delegated_agent_sessions/hub_loop_runner.py` | - |
 | `QAR_SKILLS_ROOT` | The folder holding the skills this lane's deep worker may be asked to carry out (one folder per skill with its SKILL.md), such as the skill a milestone deliverable's work names; also the root of the representatives' skill folders. Every autopilot run's brief carries the ESOI skill's text from the ESOI library (esoi.skill_text), so this folder is not needed for it; it is only the fallback path line when the installed esoi carries no such skill. | `consciousness/request_intake/executor.py`, `intelligence/proactivity/autopilot_briefs.py` | - |
 | `QAR_SKIP_DIRS` | Comma-separated directory names to never index or search, added to the built-in list. | `body/configuration/walk_settings.py`, `world/tools/file_reading/files_search_worker.py`, `world/tools/file_reading/files_server.py` | - |
@@ -230,14 +232,14 @@ the docs and `.env.example` that describe what it does.
 | `QAR_STALL_NOTIFY_TEAM_ID` | Team to notify when a reconciled goal stalls. | `consciousness/terminal/cli_quest.py` | - |
 | `QAR_STALL_NOTIFY_USER_ID` | User to notify when a reconciled goal stalls. | `consciousness/terminal/cli_quest.py` | - |
 | `QAR_STANDARD_TOOLS` |  | `world/tools/tools.py` | `docs/how-to/tools.md` |
-| `QAR_STARTUP_REQUIREMENTS_CHECK` |  | `consciousness/terminal/interactive_session.py` | - |
+| `QAR_STARTUP_REQUIREMENTS_CHECK` | 1/true/yes/on runs the hub requirements check at interactive-session startup and shows what is unmet, instead of skipping it. | `consciousness/terminal/interactive_session.py` | - |
 | `QAR_STATE_PATH` |  | `consciousness/request_intake/lane.py`, `consciousness/terminal/cli_poll.py`, `consciousness/terminal/interactive_session_persist.py` +1 | `.env.example`, `docs/how-to/chat.md`, `docs/how-to/deployment.md` |
 | `QAR_TASK_DIRECT_DEEP` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
 | `QAR_TEAM_ID` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_TEAM_QUEST_ID` | Quest the bootstrap report is posted to. | `intelligence/subconscious/cards_from_files/bootstrap_reporter.py` | - |
 | `QAR_TOOLS_FILE` |  | `world/tools/tools.py` | `docs/how-to/tools.md` |
-| `QAR_TOOL_AUTOPILOT_ID` |  | `body/internal_context/quest/client/autopilot_ask_context.py` | - |
-| `QAR_TOOL_DOWNLOAD_LOG` |  | `consciousness/terminal/__main__.py` | - |
+| `QAR_TOOL_AUTOPILOT_ID` | The autopilot run id, carried into a child process's environment so a tool it calls can attribute its work to that run. | `body/internal_context/quest/client/autopilot_ask_context.py` | - |
+| `QAR_TOOL_DOWNLOAD_LOG` | Path to the log a tool download writes to, else tool_downloads.log in the runner's state folder. | `consciousness/terminal/__main__.py` | - |
 | `QAR_TOOL_LEDGER_DIR` |  | `consciousness/judgment_calls/run_asks.py`, `world/tools/tools.py` | `docs/how-to/tools.md` |
 | `QAR_TOOL_QUEST_ID` |  | `consciousness/terminal/__main__.py`, `world/tools/tools.py` | `docs/how-to/tools.md` |
 | `QAR_TOOL_RUN_ID` | This run's id for tools that record against the run (record_metric_result); the same as --run on the tool command. | `consciousness/terminal/__main__.py`, `intelligence/mind/delegation/goal_runner_contract.py`, `world/tools/tools.py` | `docs/explanation/hub-of-hubs.md`, `docs/explanation/metric-results.md`, `docs/how-to/tools.md` |
@@ -246,15 +248,15 @@ the docs and `.env.example` that describe what it does.
 | `QAR_USER_ID` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_VECTOR_BACKEND` |  | `body/configuration/config_assembler.py`, `consciousness/request_intake/lane.py` | `docs/explanation/vector-context.md` |
 | `QAR_VECTOR_MAX_SEED_ITEMS` | Cards one vector seed pass may embed (0 lifts the bound). | `intelligence/subconscious/context_retriever/vector_context_assembler.py` | - |
-| `QAR_VECTOR_QDRANT_API_KEY` | Older name for QAR_QDRANT_API_KEY. | `body/configuration/config_context_index.py` | - |
-| `QAR_VECTOR_QDRANT_URL` | Older name for QAR_QDRANT_URL. | `body/configuration/config_assembler.py`, `body/configuration/config_context_index.py` | - |
+| `QAR_VECTOR_QDRANT_API_KEY` | Older name for QAR_QDRANT_API_KEY. | `body/configuration/config_context_index.py`, `body/muscle_memory/labeled_examples_store.py` | - |
+| `QAR_VECTOR_QDRANT_URL` | Older name for QAR_QDRANT_URL. | `body/configuration/config_assembler.py`, `body/configuration/config_context_index.py`, `body/muscle_memory/labeled_examples_store.py` | - |
 | `QAR_VECTOR_SPACE` |  | `body/configuration/config_assembler.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_VECTOR_UNATTRIBUTED` |  | `body/internal_context/card_store/card_store_fence.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_VERIFY_CONTEXT_MAX_CHARS` | Character cap on the context layer handed to goal verification (default 24000). CoreSettings.verify_context_max_chars. | `body/configuration/config_core_settings.py` | `.env.example` |
 | `QAR_VERIFY_TIER` |  | `body/configuration/cli_config.py` | `.env.example` |
 | `QAR_WAIT_CHANNEL` |  | `body/configuration/cli_config.py` | `docs/reference/quest-api-contract.md` |
 | `QAR_WAIT_TIMEOUT_SECONDS` | Seconds each long-poll GET asks the backend to wait (sets RunnerConfig.wait_timeout_seconds). | `body/configuration/cli_config.py` | - |
-| `QAR_WEB_BLOCKED_HOSTS` |  | `world/tools/web_search/web_research.py` | - |
+| `QAR_WEB_BLOCKED_HOSTS` | Comma separated hosts (and their subdomains) whose web search results are dropped and whose pages are never read. | `world/tools/web_search/web_research.py` | - |
 | `QAR_WEB_CACHE_DIR` |  | `world/tools/web_search/web_research.py` | `docs/how-to/web-search.md` |
 | `QAR_WEB_PAGE_FULL_TOKEN_BUDGET` |  | `world/tools/web_search/web_research.py` | `docs/how-to/web-search.md` |
 | `QAR_WEB_PAGE_TOKEN_BUDGET` |  | `world/tools/web_search/web_research.py` | `docs/how-to/web-search.md` |
@@ -266,9 +268,9 @@ the docs and `.env.example` that describe what it does.
 | `QAR_WEB_SEARCH_PROVIDER_MODEL` |  | `world/tools/web_search/web_search_backends.py` | `docs/how-to/web-search.md` |
 | `QAR_WEB_SEARCH_TTL_SECONDS` |  | `world/tools/web_search/web_research.py` | `docs/how-to/web-search.md` |
 | `QDRANT_URL` | Plain Qdrant URL, the last fallback after QAR_QDRANT_URL. | `body/configuration/config_assembler.py` | - |
-| `QUEST_API_KEY` | Quest API key; declared by the hub for card-store, quest-body. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +8 |
+| `QUEST_API_KEY` | Quest API key; declared by the hub for card-store, quest-body. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +9 |
 | `QUEST_API_URL` | Fills the 'base_url' option of card-store:quest-api-cards, quest-body:body; declared by the hub. | `body/configuration/config_resolvers.py`, `body/internal_context/quest/client/quest_client.py`, `consciousness/terminal/send_bootstrap_report.py` +2 | `.env.example`, `docs/explanation/context-assembly.md`, `docs/how-to/a-lane-is-a-config-file.md` +1 |
-| `QUEST_BASE_URL` | Fills the 'base_url' option of card-store:quest-api-cards, quest-body:body; declared by the hub. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +7 |
+| `QUEST_BASE_URL` | Fills the 'base_url' option of card-store:quest-api-cards, quest-body:body; declared by the hub. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +8 |
 | `QUEST_CLAIM_TEAMS` | Comma-separated team ids an owner-scoped lane may claim tasks from (RunnerConfig.claim_teams). | `body/configuration/cli_config.py` | - |
 | `QUEST_ORG_ID` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/how-to/context-card-stores.md`, `docs/how-to/deployment.md` +2 |
 | `QUEST_TEAM_ID` | Fills the 'team_id' option of quest-body:body; declared by the hub. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +2 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +5 |

@@ -110,6 +110,110 @@ CALL_ROLES: Dict[str, str] = {
 }
 
 
+# Every AI call's owner, the call audit's baseline for the milestone "Only Quest's own is kept": "quest" when the call only makes sense for Quest
+# objects (quests, goals, tasks, the account, representatives of a quest team, autopilot settings, the mailer), else the id of the hub solution
+# that should answer it generically (``hubofhubs.assembler().visible()`` lists the hub's known ids; ``tests/test_call_roles.py`` checks every one
+# named here exists there). ``served_by_hub`` is True only when the call already runs through that hub solution's entry today (an explicit
+# ``hubofhubs.run(...)`` call, or a hub judgment class imported and called directly), never merely because the call goes through the hub's
+# model caller (every call does that). Classified 2026-12-14 by reading each call's own registered ``PromptSpec.solution`` where one is
+# declared, and its call site otherwise; a classification here is a reading of today's code, to be corrected as the code is.
+CALL_OWNERS: Dict[str, "tuple[str, bool]"] = {
+    "route-a-message.understand": ("hub:planner", False),
+    "route-a-message.planner": ("hub:planner", False),
+    "route-a-message.cascade-review": ("hub:planner", False),
+    "claim-reach.reach-judge": ("hub:the-tools", False),
+    "preflight.plan-sufficiency": ("quest", False),             # PromptSpec.solution="quest-self"
+    "replay-known-operations.fill-args": ("hub:muscle-memory", False),
+    "ground-in-intent.derive-goal-condition": ("hub:guidance", False),
+    "ground-in-intent.resolve-request": ("hub:guidance", False),
+    "ground-in-intent.condense-decision": ("hub:guidance", False),
+    "judge-a-decision.intent-directive": ("hub:goal-completion", False),
+    "judge-a-decision.mode-release": ("hub:goal-completion", False),
+    "judge-a-decision.found-constraint": ("hub:goal-completion", False),
+    "judge-a-decision.landed-work-denial": ("hub:goal-completion", False),
+    "judge-a-decision.quest-ranking": ("hub:goal-completion", False),    # PromptSpec.solution="goal-completion" despite the name: a goal's ranking escalation, not Quest's ordering rules
+    "assist-a-terminal-session.goal-judge": ("quest", False),    # judges a Quest goal in the CLI session
+    "assist-a-terminal-session.ask-classify": ("quest", False),  # classifies a Quest ask in the CLI session
+    "hand-off-a-goal.assignee": ("quest", False),                # a Quest goal to a representative of the quest's own team
+    "hand-off-a-goal.doability": ("quest", False),
+    "select-a-rep.explicit-ask": ("quest", False),               # a representative of a quest team, explicitly Quest's own per the owner rule
+    "select-a-rep.judge": ("quest", False),
+    "feed-context-sources.admission": ("hub:intake-sources", False),
+    "feed-context-sources.relevance": ("hub:intake-sources", False),
+    "feed-context-sources.card-update": ("hub:intake-sources", False),
+    "reply-check.view": ("hub:decision-check", True),            # reply_views.py imports and calls the hub's AgreementCheck directly
+    "select-context.consolidate": ("hub:context-retriever", False),
+    "select-context.rank-files": ("hub:context-retriever", False),
+    "select-context.card-scores": ("hub:context-retriever", False),
+    "select-context.bm25-queries": ("hub:context-retriever", False),
+    "select-context.guidance": ("hub:guidance", False),
+    "select-context.anticipation": ("hub:context-retriever", False),
+    "index-by-meaning.queries": ("hub:context-retriever", False),
+    "index-by-meaning.review": ("hub:context-retriever", False),
+    "index-by-meaning.association": ("hub:context-retriever", False),
+    "search-cards-and-specs.pool-judge": ("hub:relevant-solutions", False),
+    "spec-selection.batch-judge": ("hub:esoi-application", False),
+    "digest-records-for-a-need.digest-head": ("hub:context-retriever", False),
+    "digest-records-for-a-need.digest-group": ("hub:context-retriever", False),
+    "describe-an-attachment.image": ("hub:context-retriever", False),
+    "label-context-cards.metadata": ("hub:cards-from-files", False),
+    "label-context-cards.categorize-files": ("hub:cards-from-files", False),
+    "label-context-cards.after-deep": ("hub:cards-from-files", False),
+    "label-context-cards.bootstrap": ("hub:cards-from-files", False),
+    "investigate.place": ("hub:web-search", False),
+    "investigate.reuse": ("hub:web-search", False),
+    "web-search.research": ("hub:web-search", False),
+    "answer.response": ("hub:response-writer", False),
+    "answer.task-report": ("hub:response-writer", False),
+    "answer.clarify": ("hub:response-writer", False),
+    "answer.structure": ("hub:response-writer", False),
+    "explain-an-answer.how-i-got-this": ("hub:nervous-system", False),     # PromptSpec.solution="quest-work-shown", a QAR-local Protocol with no hub seat yet
+    "narrate-a-turn.first-beat": ("hub:nervous-system", False),            # PromptSpec.solution="quest-work-shown", same as above
+    "narrate-a-turn.progress": ("hub:nervous-system", False),
+    "assist-a-terminal-session.ack": ("quest", False),           # acknowledges a Quest request in the CLI session
+    "reply-in-steps.interim-progress": ("hub:nervous-system", False),      # PromptSpec.solution="reply-in-steps", a QAR-local Protocol with no hub seat yet
+    "milestone-progress.deliverable": ("quest", False),          # writes the deliverable update of a Quest goal/milestone
+    "milestone-progress.judgment": ("quest", False),
+    "verify-goal.verdict": ("quest", False),                     # PromptSpec.solution="quest-self"
+    "fix-result-form.rewrite": ("hub:response-writer", False),
+    "judge-needs-person.view": ("hub:judgment-calls", True),     # finished_work_judgment.py calls the hub's SeverityPolicy directly
+    "watch-a-run.overseer": ("hub:nervous-system", False),
+    "deep-run.session": ("hub:delegated-agent-sessions", False),
+    "deep-run.sub-agent": ("hub:delegated-agent-sessions", False),
+    "draft-a-metric.value": ("hub:metric-translation", False),
+    "autopilot.work": ("quest", False),                          # the autopilot pass's own work on Quest goals and content
+    STRUCTURE_WATCH_CALL: ("hub:structure-watch", True),         # "bound by the hub's structure watch, one small call per autopilot run" (module docstring)
+}
+
+
+def owner_of(call: str) -> "tuple[str, bool]":
+    """``(owner, served_by_hub)`` of ``call``. Raises ``KeyError`` for a call with no entry, so a new call without one fails where it is written."""
+    try:
+        return CALL_OWNERS[call]
+    except KeyError:
+        raise KeyError(f"model call {call!r} has no owner in CALL_OWNERS; classify it (\"quest\" or \"hub:<solution-id>\", and served_by_hub)") from None
+
+
+def call_audit() -> "tuple[str, int, int, int]":
+    """The owner table as one printable report, and the three counts of the milestone "Only Quest's own is kept": Quest's own calls, general calls
+    already served by a hub solution's entry, and general calls still answered here. Raises if ``CALL_ROLES`` and ``CALL_OWNERS`` disagree on which
+    calls exist (``tests/test_call_roles.py`` checks this continuously; this function is also the printable table for a report)."""
+    missing = sorted(set(CALL_ROLES) - set(CALL_OWNERS))
+    extra = sorted(set(CALL_OWNERS) - set(CALL_ROLES))
+    if missing or extra:
+        raise ValueError(f"CALL_ROLES and CALL_OWNERS disagree: missing owners {missing}, extra owners {extra}")
+    quest_calls = sorted(call for call, (owner, _) in CALL_OWNERS.items() if owner == "quest")
+    hub_served = sorted(call for call, (owner, served) in CALL_OWNERS.items() if owner != "quest" and served)
+    hub_unserved = sorted(call for call, (owner, served) in CALL_OWNERS.items() if owner != "quest" and not served)
+    lines = [f"{'call':40} {'owner':28} served_by_hub"]
+    for call in sorted(CALL_OWNERS):
+        owner, served = CALL_OWNERS[call]
+        lines.append(f"{call:40} {owner:28} {served}")
+    lines.append("")
+    lines.append(f"Quest's own: {len(quest_calls)} | general, served by the hub: {len(hub_served)} | general, still here: {len(hub_unserved)}")
+    return "\n".join(lines), len(quest_calls), len(hub_served), len(hub_unserved)
+
+
 # The reply a person's own tier (a task's tier, a chat setting) is applied to: it is the main work of that turn, so their explicit tier, best included,
 # wins there (the hub's ``response_writing`` row does not let a person set a tier, so this binding says where a person's tier is the point).
 PERSON_SET_CALLS = frozenset({"answer.response", "answer.task-report"})

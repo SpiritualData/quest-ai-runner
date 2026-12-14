@@ -1,18 +1,20 @@
 """Muscle Memory, QAR's arm: the practiced operations of Quest's standard tools, and the planner note that offers them.
 
-Role: the hub's ``DeclaredOperations`` ranks a consumer's declared operations against a request (TF-IDF, no model call). This arm adds what knows Quest: the
-default declaration of the standard tools (``STANDARD_OPERATIONS``, data), the filter that offers only an operation whose tools are in the turn's registry, and
-the one planner-only note that tells the planner, before its first step, which practiced operation fits the request and exactly how to call it. The note is an
-offer: the planner still decides (its structured decision is never second-guessed). Calls are written in the planner's own vocabulary: ``action "tool"`` with
-``tool_calls`` of ``{"name": <tool>, "args": {...}}``. Env: ``QAR_MUSCLE_MEMORY=0`` turns it off (read in ``body/configuration/cli_config.py``).
+Role: the hub's ``DeclaredOperations`` and ``LabeledExamples`` each rank a consumer's declared operations against a request (no model call); this module
+adds what knows Quest: the default declaration of the standard tools (``STANDARD_OPERATIONS``, data) and the one planner-only note that tells the planner,
+before its first step, which practiced operation fits the request and exactly how to call it (the hub's ``offer_note``). The note is an offer: the planner
+still decides (its structured decision is never second-guessed). Calls are written in the planner's own vocabulary: ``action "tool"`` with ``tool_calls`` of
+``{"name": <tool>, "args": {...}}``. Which arm offers operations in a turn is ``practiced_operations_recall`` (``wording``, the default, over
+``DeclaredOperations``; ``labeled_examples``, over the hub's ``LabeledExamples``, in ``labeled_examples_store.py``). Env: ``QAR_MUSCLE_MEMORY=0`` turns Muscle
+Memory off, ``QAR_PRACTICED_OPERATIONS_RECALL`` sets the recall arm (both read in ``body/configuration/cli_config.py``).
 """
 from __future__ import annotations
 
 import logging
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
 
-from hubofhubs.api import DeclaredOperations
 from esoi import implementation
+from hubofhubs.api import DeclaredOperations, available_operations, offer_note
 
 log = logging.getLogger("quest_ai_runner.muscle_memory")
 
@@ -75,36 +77,40 @@ def default_practiced_operations() -> List[Dict[str, Any]]:
     return [dict(operation) for operation in STANDARD_OPERATIONS]
 
 
-def operations_in_registry(operations: Iterable[Mapping[str, Any]], tool_names: Optional[Iterable[str]]) -> List[Dict[str, Any]]:
-    """The declared operations whose tools are all in the turn's registry (an operation that names no ``tools`` is kept); ``None`` names means no registry filter."""
-    if tool_names is None:
-        return [dict(operation) for operation in operations]
-    have = set(tool_names)
-    return [dict(operation) for operation in operations if set(operation.get("tools") or ()) <= have]
+#: The recall arm a config value names, to the implementation that offers it.
+RECALL_WORDING = "wording"
+RECALL_LABELED_EXAMPLES = "labeled_examples"
 
 
 @implementation("muscle-memory", "quest_standard_tools")
 class QuestPracticedOperations(DeclaredOperations):
-    """The hub's declared-operations arm over Quest's standard tools, narrowed to the tools the turn's registry offers."""
+    """The hub's declared-operations arm over Quest's standard tools, narrowed to the tools the turn's registry offers (the hub's ``available_operations``)."""
     REQUIRES = ()
 
     def __init__(self, operations: Optional[Sequence[Mapping[str, Any]]] = None, tool_names: Optional[Iterable[str]] = None):
         declared = STANDARD_OPERATIONS if operations is None else operations
-        super().__init__(operations_in_registry(declared, tool_names))
+        super().__init__(available_operations(declared, tool_names))
 
 
-def practiced_operations_note(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]], request: str) -> str:
-    """The planner-only note for a request: one line per practiced operation that fits it, or ``""``. ``operations`` None is QAR's default declaration. Never raises."""
+def recall_arm(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]], recall: str) -> Any:
+    """The Practicing arm ``recall`` names: ``labeled_examples`` for the hub's ``LabeledExamples`` over Quest's hosted vector store, else (``wording``, the
+    default) QAR's ``DeclaredOperations`` arm. An unreachable labeled-examples store recalls nothing; it is never a reason to fall back to the other arm
+    (that is a deliberate switch, made once this arm is measured at the same tier, never a per-turn fallback)."""
+    if recall == RECALL_LABELED_EXAMPLES:
+        from quest_ai_runner.body.muscle_memory.labeled_examples_store import QuestLabeledExamples
+        return QuestLabeledExamples(operations, tool_names)
+    return QuestPracticedOperations(operations, tool_names)
+
+
+def practiced_operations_note(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]], request: str,
+                               recall: str = RECALL_WORDING) -> str:
+    """The planner-only note for a request: one line per practiced operation that fits it (the hub's ``offer_note``), or ``""``. ``operations`` None is
+    QAR's default declaration. Never raises."""
     try:
         if not str(request or "").strip():
             return ""
-        fits = QuestPracticedOperations(operations, tool_names).recall(request, OFFER_LIMIT)
-        if not fits:
-            return ""
-        lines = ["Practiced operations that fit this request (call directly; no discovery needed):"]
-        for fit in fits:
-            lines.append(f"- {fit['name']}: for {fit['when']}. Call: {fit['call']}. The reply contains: {fit['response']}.")
-        return "\n".join(lines)
+        fits = recall_arm(operations, tool_names, recall).recall(request, OFFER_LIMIT)
+        return offer_note(fits, call_label="Call")
     except Exception:  # noqa: BLE001 -- an offer is a supporting step and never breaks a turn
         log.debug("practiced operations note failed", exc_info=True)
         return ""

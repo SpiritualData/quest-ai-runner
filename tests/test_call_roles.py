@@ -22,7 +22,7 @@ from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorCon
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_answering import AnsweringMixin
 from quest_ai_runner.self.integrity.prompts.prompt_specs import SPECS_BY_ID
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles import (
-    CALL_ROLES, ORDER, PERSON_SET_CALLS, STRUCTURE_WATCH_CALL, TIERS, calls_at, role_of, tier_for_call)
+    CALL_OWNERS, CALL_ROLES, ORDER, PERSON_SET_CALLS, STRUCTURE_WATCH_CALL, TIERS, call_audit, calls_at, owner_of, role_of, tier_for_call)
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import plan_start
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
 
@@ -245,3 +245,29 @@ def test_spend_by_role_reads_the_per_call_records_and_marks_the_evidence_above_f
     from quest_ai_runner.consciousness.terminal.cli_spend import _cmd_spend_by_role
     assert _cmd_spend_by_role(SimpleNamespace(log=str(log), days=36500, json=True), None) == 0
     assert "response_writing" in capsys.readouterr().out
+
+
+# ---- The call audit: every call is classified Quest's own or general -------------------------------------------------------------------------------------
+
+def test_every_role_has_a_valid_owner():
+    import hubofhubs
+    hub_ids = set(hubofhubs.assembler().visible())
+    assert set(CALL_ROLES) == set(CALL_OWNERS), "every call id in CALL_ROLES must have exactly one owner in CALL_OWNERS, and no stray extra entries"
+    for call, (owner, served) in CALL_OWNERS.items():
+        assert isinstance(served, bool)
+        if owner == "quest":
+            continue
+        assert owner.startswith("hub:"), f"{call}: owner {owner!r} is neither 'quest' nor a 'hub:<solution-id>'"
+        assert owner[len("hub:"):] in hub_ids, f"{call}: {owner!r} names a solution not in the hub's own tree"
+
+
+def test_owner_of_raises_for_an_unclassified_call():
+    with pytest.raises(KeyError):
+        owner_of("not-a-real-call")
+
+
+def test_call_audit_counts_and_renders_the_table():
+    table, quest_count, hub_served, hub_unserved = call_audit()
+    assert quest_count + hub_served + hub_unserved == len(CALL_ROLES)
+    assert "Quest's own:" in table and STRUCTURE_WATCH_CALL in table
+    assert quest_count > 0 and hub_unserved > 0   # today's baseline: most generic work is not yet served by the hub

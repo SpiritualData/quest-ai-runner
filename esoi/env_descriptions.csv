@@ -117,3 +117,14 @@ QAR_MILESTONE_WRITER_TIER,"Model tier a milestone progress turn writes its deliv
 QAR_TRAIL_DIR,"Folder where each deep run records the files it read and changed, per working folder and goal, so the next run on that goal is handed them (default ~/.quest-ai-runner/trails)."
 QAR_MUSCLE_MEMORY,0 or false turns off the offer of practiced operations to the planner (default on); the planner's input is then what it was before.
 QAR_NEURAL_PATHWAYS,0 or false turns off reading ahead what similar earlier requests needed and recording each turn's steps (default on wherever a pathway log is wired).
+QAR_PRACTICED_OPERATIONS_RECALL,"Which arm offers operations in a turn: wording (default, DeclaredOperations over the when/examples text) or labeled_examples (LabeledExamples searched by meaning in the vector store named by QAR_QDRANT_URL/QAR_EMBEDDER_BACKEND)."
+QAR_LABELED_EXAMPLES_COLLECTION,"Qdrant collection Quest's labeled operation examples are kept and searched in (default practiced_operation_examples), used only by the labeled_examples recall arm."
+QAR_DEEP_CHROME,"1 adds --chrome to a deep worker's Claude Code invocation, so it can drive the signed-in browser."
+QAR_DEFAULT_REP,"The team's default AI representative name for a terminal session with none chosen, else the hub's built-in General assistant."
+QAR_QUEST_CACHE_DIR,"Folder a cached GET /api/quests/me answer is also written to, beside the in-memory cache, so a short-lived process still has one on its next start."
+QAR_QUEST_READ_CACHE,0 turns off the Quest client's read cache (a caller that edits a record never edits the cache).
+QAR_SCREEN,"Which terminal screen quest-ai-runner chat opens (opencode, chat or hub); auto (default) follows the hub's selected terminal."
+QAR_STARTUP_REQUIREMENTS_CHECK,"1/true/yes/on runs the hub requirements check at interactive-session startup and shows what is unmet, instead of skipping it."
+QAR_TOOL_AUTOPILOT_ID,"The autopilot run id, carried into a child process's environment so a tool it calls can attribute its work to that run."
+QAR_TOOL_DOWNLOAD_LOG,"Path to the log a tool download writes to, else tool_downloads.log in the runner's state folder."
+QAR_WEB_BLOCKED_HOSTS,"Comma separated hosts (and their subdomains) whose web search results are dropped and whose pages are never read."

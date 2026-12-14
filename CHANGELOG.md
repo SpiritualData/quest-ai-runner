@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Muscle Memory and Neural Pathways now carry their specs and foundational code at the hub, with QAR keeping only Quest's entries. `PathwayLog` and
+  `FilePathwayLog` in `api` are the hub's own objects (`hubofhubs.api`), re-exported under the same names for the host. `turn_pathways.py` (QAR's arm,
+  `neural-pathways:quest_turn`) now calls the hub's `read_ahead`, `run_ahead`, `entry_for` and `record_later`; the old `file_pathway_log.py` and
+  `neural_pathways/interface.py` are gone. `standard_operations.py` uses the hub's `available_operations`/`offer_note`; a new arm,
+  `labeled_examples_store.py` (`muscle-memory:quest_labeled_examples`), recalls Quest's declared operations by the nearest labeled example in meaning,
+  searched in Quest's own vector store (the card store's existing Qdrant connection and embedder factory, `QAR_QDRANT_URL`/`QAR_EMBEDDER_BACKEND`, one
+  dedicated collection `QAR_LABELED_EXAMPLES_COLLECTION`). New config `OrchestratorConfig.practiced_operations_recall` (`wording`, the default, or
+  `labeled_examples`; env `QAR_PRACTICED_OPERATIONS_RECALL`) picks which arm offers operations in a turn. No behaviour change for a host that sets
+  neither new env var. Esoi pin moved to commit `2cfbed75` (HEAD renamed "record" to "specification"/"spec"). Tests:
+  `tests/test_muscle_memory_and_neural_pathways.py`; evaluation: `evaluation/components/practiced_quest_operations/`,
+  `evaluation/components/quest_reads_ready/`.
+
 ## [0.7.11] - 2026-12-14
 
 Pins esoi v0.15.0 (the tag that ships `intent_registry.one_liner`), so QAR, quest-backend and conceptai install one esoi tag; v0.7.10 pinned esoi v0.7.0 and could not resolve beside quest-backend's v0.15.0 pin. Also carries the spec and `esoi remote` work below.

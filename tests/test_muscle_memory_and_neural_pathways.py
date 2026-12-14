@@ -3,10 +3,10 @@
 Drives ``Orchestrator.run`` with a scripted planner and a small tool registry; nothing here calls a model or the network."""
 import time
 
+from hubofhubs.api import FilePathwayLog, PathwayLog
+
 from quest_ai_runner.body.muscle_memory.standard_operations import QuestPracticedOperations, practiced_operations_note
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-from quest_ai_runner.intelligence.subconscious.neural_pathways.file_pathway_log import KEEP_NEWEST, FilePathwayLog
-from quest_ai_runner.intelligence.subconscious.neural_pathways.interface import PathwayLog
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
 
@@ -229,23 +229,13 @@ def test_a_log_that_raises_never_breaks_a_turn():
     assert res.kind == "answer"
 
 
-# ---- The file arm ---------------------------------------------------------------------------------------------------------------------------------------------
+# ---- The file arm (round-trip, scope fencing and the newest-kept behaviour are the hub's own test: ------------------------------------------------------
+# ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/neural_pathways/tests/test_file_pathway_log.py). Here only that QAR's re-export under
+# quest_ai_runner.api / hubofhubs.api gives back the hub's own objects, satisfying the hub's PathwayLog protocol.
 
-def test_the_file_log_round_trips_fences_by_scope_and_keeps_the_newest(tmp_path):
+def test_the_re_exported_file_log_satisfies_pathwaylog(tmp_path):
     log = FilePathwayLog(str(tmp_path / "pathways"))
     assert isinstance(log, PathwayLog) and log.load("u1") == []
-    for n in range(KEEP_NEWEST + 5):
-        log.record("u1", {"request": f"request {n}", "steps": [SCHEDULE_STEP], "met": True, "scope_tags": ["quest:a"]})
-    log.record("u2", {"request": "other person", "steps": [], "met": False})
+    log.record("u1", {"request": "r", "steps": [SCHEDULE_STEP], "met": True, "scope_tags": ["quest:a"]})
     loaded = log.load("u1")
-    assert len(loaded) == KEEP_NEWEST and loaded[-1]["request"] == f"request {KEEP_NEWEST + 4}" and loaded[0]["request"] == "request 5"
-    assert loaded[-1]["steps"] == [SCHEDULE_STEP] and loaded[-1]["scope_tags"] == ["quest:a"] and 0 <= loaded[-1]["age_days"] < 1
-    assert [e["request"] for e in log.load("u2")] == ["other person"]
-
-
-def test_the_file_log_never_raises_on_a_bad_directory(tmp_path):
-    blocker = tmp_path / "file"
-    blocker.write_text("x")
-    log = FilePathwayLog(str(blocker / "inside"))
-    log.record("u1", {"request": "r", "steps": [], "met": True})
-    assert log.load("u1") == []
+    assert loaded and loaded[0]["steps"] == [SCHEDULE_STEP] and loaded[0]["scope_tags"] == ["quest:a"]

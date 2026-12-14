@@ -463,7 +463,7 @@ class RunLoopMixin:
                 gathered.append(pre_read_observation(str(pre.get("locator") or "pre_read"), str(pre["text"])))
         # MUSCLE MEMORY: the practiced operations that fit this request, offered to the planner (never forced) before its first step.
         if message_is_user_turn and cfg.muscle_memory_enabled and self.tools is not None:
-            practiced = practiced_operations_note(cfg.practiced_operations, self.tools.names(), rs.user_message)
+            practiced = practiced_operations_note(cfg.practiced_operations, self.tools.names(), rs.user_message, cfg.practiced_operations_recall)
             if practiced:
                 gathered.append(planner_note_observation(practiced, "practiced_operations"))
         # NEURAL PATHWAYS: the reads similar earlier requests needed run before the first plan (a supporting step; a failure is skipped).
