@@ -14,7 +14,7 @@ Science answers what lies beyond a person's own material from public research, w
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper.
 
-- Web Search (solution with no page of its own, its implementations are in this intent's records)
+- Web Search (solution with no page of its own, its implementations are in this intent's specifications)
 
 ## Solutions at a glance
 
@@ -39,17 +39,18 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics and their leaders
 
-- Right-passage rate and search spend over public factual questions (`metric-search-the-web`): leader `web_research`, 10 of 10 cases
+- Right-passage rate and search spend over public factual questions (`metric-search-the-web`): Live run of scripts/web_search_bench.py through the production adapter built from the environment (evaluation/components/web_search_live): an answer phrase in the observation the planner would see over public factual questions, real backend calls, latency and tokens added, with search spend at the list price per call. Invariant arm (evaluation/components/web_search): fixture queries through each backend (serper, brave, tavily, searxng) and the fallback chain prove identical handling offline Read in this direction: maximise the chance the right passage appears in what the planner sees; minimise search spend per right answer, latency, and tokens added to the prompt. The live arm exercises only the backends configured in the environment, and the list price per call is an assumption to confirm with the vendor. The fixture payloads are written in each vendor's response shape, not recorded, so they prove handling, not relevance or freshness.: leader `web_research`, 10 of 10 cases
 
 ## Where to go next
 
 - Parent intent: [World](../README.md)
 - Repository: [top README](../../../README.md)
-- Records: [intent.csv](intent.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
+- Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
+- Specifications: [intent.csv](intent.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
 
 ---
 
-## The full record
+## The full specifications
 
 ### Solutions
 
@@ -71,7 +72,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Metrics
 
-- Right-passage rate and search spend over public factual questions (`metric-search-the-web`): `esoi run web_search_live --impl web_research; esoi run web_search --impl fallback_chain`
+- Right-passage rate and search spend over public factual questions (`metric-search-the-web`): Live run of scripts/web_search_bench.py through the production adapter built from the environment (evaluation/components/web_search_live): an answer phrase in the observation the planner would see over public factual questions, real backend calls, latency and tokens added, with search spend at the list price per call. Invariant arm (evaluation/components/web_search): fixture queries through each backend (serper, brave, tavily, searxng) and the fallback chain prove identical handling offline Read in this direction: maximise the chance the right passage appears in what the planner sees; minimise search spend per right answer, latency, and tokens added to the prompt. The live arm exercises only the backends configured in the environment, and the list price per call is an assumption to confirm with the vendor. The fixture payloads are written in each vendor's response shape, not recorded, so they prove handling, not relevance or freshness.; `esoi run web_search_live --impl web_research; esoi run web_search --impl fallback_chain`
 
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

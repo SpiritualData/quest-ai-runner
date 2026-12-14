@@ -18,11 +18,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected |
 |---|---|---|---|---|
-| Single flat provider floor | `vendor-model-caller:single_provider` | A baseline in which every model name goes to one provider, a quota error is final, transient errors are not retried, the dry run counts input only and every model has the same price. It is the floor the multi-provider stack must beat. | [`evaluation/components/model_providers/impls/single_provider.py`](single_provider.py) |  |
+| Single flat provider floor | `vendor-model-caller:single_provider` | A baseline in which every model name goes to one provider, a quota error is final, transient errors are not retried, the dry run counts input only and every model has the same price. It is the floor the multi-provider stack must beat. | [`single_provider.py`](single_provider.py) |  |
 
 ## Where to go next
 
 - Intent: [Quest AI Runner](../../../../esoi/README.md)
 - Repository: [top README](../../../../README.md)
+- Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 
 *Generated from the CSV files in this folder by `esoi readmes`. Edit the CSV files, not this page.*

@@ -1,0 +1,1035 @@
+# Specifications of quest_ai_runner
+
+*Generated from the CSV files in this folder by `esoi check --write-docs` (or `esoi specs pages`). You may edit the fields below, here on GitHub or in an editor: write each field as `**Name**: text`, a list as bullets, a new specification as a `### new` heading with its fields under the kind it belongs to. A field written by a person carries `[human]` inside its bold name (generated; leave it as it is). Then run `esoi specs apply`, which writes your changes into the CSV files; `esoi check` reports a page with changes not yet applied. Lines that start with `>` are generated and are not read back.*
+
+**Go to**: [Overview of this folder](README.md) · Part of intent: [Quest AI Runner](../esoi/SPECS.md#quest-ai-runner)
+
+## Problems
+
+### prob-science-search-duplicates-research-chat
+
+<!-- esoi-base: name=8afbebc9 description=4be3ecce who_has_it=ce615934 significance=81a8be84 impediment=25958559 workarounds=15b84304 solution_ids=9d67362e ideal_ids=ed76cde4 parent_problem_ids=4421a273 -->
+
+**Name**: Different Science Evidence In Two Chats
+
+**Description**: One science question can get different evidence in Quest chat than in Quest's research chat.
+
+**Who has it**: People who ask science questions in Quest chat and in the research chat, and the maintainers who keep both current.
+
+**Significance**: Two searches mean two sets of sources and two ways of weighing them, so the same question can get different advice, and an improvement to one has to be made again in the other.
+
+**Impediment**: The research chat's search belongs to the research interface and the evidence service behind the Quest backend, QAR reaches a host's research sources only through declared interfaces, and a host's research search reaches a run only as a retrieval source or a custom tool.
+
+**Workarounds**: Web research that reads snippets and then pages, with an answer check that flags claims the turn's reads do not support; a host's research search offered to a run as a retrieval source or a custom tool.
+
+**Solution ids**:
+- [quest-body](#quest-body) (Quest Body)
+- [quest-world](#quest-world) (Quest World)
+
+**Ideal ids**:
+- [ideal-science-through-one-search](#ideal-science-through-one-search) (Consistent Science Evidence)
+
+**Parent problem ids**:
+- [QP2](body/SPECS.md#qp2) (Help That Does Not Know The Person)
+
+> Not filled in (add a line such as `**Constraints**: text` to fill one): Constraints.
+
+### QP4
+
+<!-- esoi-base: name=48bd46d1 description=1dc1abf8 who_has_it=cb28b478 significance=da8fda2b impediment=df2755ca workarounds=e829346f solution_ids=19135d50 ideal_ids=34c09ad5 -->
+
+**Name**: Different Answers On Different Surfaces
+
+**Description**: The same request can get a different answer depending on the Quest surface it came from.
+
+**Who has it**: People who use Quest in chat, in scheduled tasks and in the apps, and the maintainers who keep each surface current.
+
+**Significance**: A person who gets two answers to one question cannot tell which to follow, and an improvement made for one surface does not reach the others.
+
+**Impediment**: Each surface reaches Quest through its own path with its own data, timing and wording, and the differences are easy to add and hard to see.
+
+**Workarounds**: Separate handling per surface, and copying changes from one to another by hand.
+
+**Solution ids**:
+- [quest-requests](consciousness/SPECS.md#quest-requests) (Quest Requests)
+- [quest-consciousness](#quest-consciousness) (Quest Consciousness)
+- [take-in-the-world](consciousness/request_intake/SPECS.md#take-in-the-world) (Take In The World)
+
+**Ideal ids**:
+- [QI4](#qi4) (Same Assistant Everywhere)
+
+> Not filled in (add a line such as `**Constraints**: text` to fill one): Constraints, Parent problem ids.
+
+### prob-assistant-not-jarvis-from-the-users-seat
+
+<!-- esoi-base: name=b972b3fc description=bfc601d8 who_has_it=56b29ca4 significance=65201f32 impediment=8504229c workarounds=7319b6f6 solution_ids=bb6b8d80 ideal_ids=0354edd6 parent_problem_ids=4421a273 -->
+
+**Name**: Parts Pass While The Assistant Fails
+
+**Description**: Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
+
+**Who has it**: People who use Quest AI as their everyday assistant, and the maintainers who judge it part by part.
+
+**Significance**: Trust in an assistant is lost by a single surprise: an email described as sent that was not, a delete with no question, an invented address. The person then checks everything it does, which removes the point of having it.
+
+**Impediment**: The person's seat spans routing, context, planning, acting and answering, so no single part's metric sees the failure; the requirements are many and several, such as nudging unprompted or lasting over sessions, take more than a single message to score.
+
+**Workarounds**: Per-part metrics, the chat-quality cases on a dev account, and a small set of day-with-assistant end-to-end cases (a morning briefing, a spoken note, ask-first email and calendar, a background hand-off, a refusal, a delete held for confirmation) scored from the world afterwards and the reply.
+
+**Solution ids**:
+- [quest-self](#quest-self) (Quest Self)
+
+**Ideal ids**:
+- [ideal-jarvis-from-the-users-seat](#ideal-jarvis-from-the-users-seat) (Capable From The User's Seat)
+- [ideal-jarvis-j01-always-there-and-fast](#ideal-jarvis-j01-always-there-and-fast) (Present And Prompt)
+
+**Parent problem ids**:
+- [QP2](body/SPECS.md#qp2) (Help That Does Not Know The Person)
+
+> Not filled in (add a line such as `**Constraints**: text` to fill one): Constraints.
+
+### prob-intent-carried-alone
+
+<!-- esoi-base: name=6680352a description=da3104a8 who_has_it=4dcba7a0 significance=9741873b impediment=c53ae2cd constraints=610c6015 workarounds=e703869d solution_ids=b6d53ec6 ideal_ids=f23a3637 -->
+
+**Name**: An intent carried alone
+
+**Description**: A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
+
+**Who has it**: People who pursue intentions that take months, alone or with others.
+
+**Significance**: At one extreme the intention is abandoned under its own upkeep; at the other, a person hands it to a tool that does not know them and receives general help that moves nothing.
+
+**Impediment**: Help worth having must know the person's own goals and history, be trusted to act, and cost little enough to be there every day, and these three pull against each other.
+
+**Constraints**: Work from the person's own material and nobody else's. Settle nothing that is the person's to decide without them. Ask nothing of the person beyond what they already have.
+
+**Workarounds**: A coach or a mentor, a general AI assistant given pasted context, reminders and plans kept by hand.
+
+**Solution ids**:
+- [quest-self](#quest-self) (Quest Self)
+- [quest-consciousness](#quest-consciousness) (Quest Consciousness)
+- [quest-intelligence](#quest-intelligence) (Quest Intelligence)
+
+**Ideal ids**:
+- [ideal-accompanied-growth](#ideal-accompanied-growth) (Accompanied growth)
+
+> Not filled in (add a line such as `**Parent problem ids**: text` to fill one): Parent problem ids.
+
+### prob-reliable-help-out-of-everyday-reach
+
+<!-- esoi-base: name=8fc0ccc8 description=af270b1a who_has_it=15ced1b9 significance=cac4414d impediment=eee277fd constraints=21dbc6b3 workarounds=19d59349 solution_ids=bb6b8d80 ideal_ids=43ad44fa parent_problem_ids=627c3de4 -->
+
+**Name**: Reliable help out of everyday reach
+
+**Description**: Help reliable enough to be trusted with what a person is pursuing costs more than most people can spend every day, and help they can afford fails often enough that they stop asking.
+
+**Who has it**: People who use Quest with no environment of their own, and those who pay for their use.
+
+**Significance**: At one extreme help is dependable only for the few who can run their own environment; at the other, it is cheap for everyone and trusted by no one.
+
+**Impediment**: Which requests need the costly way is known only after the cheaper one was tried, and one failure a person sees costs more trust than the saving was worth.
+
+**Constraints**: Judge help by what it changed for the person, not by what it said. Depend on nothing the person must set up. Spend more only where a cheaper way has been seen to fail.
+
+**Workarounds**: Paying for the strongest help for everything, accepting cheap help and checking its work, doing what matters oneself.
+
+**Solution ids**:
+- [quest-self](#quest-self) (Quest Self)
+
+**Ideal ids**:
+- [ideal-everyday-dependability](#ideal-everyday-dependability) (Everyday dependability)
+
+**Parent problem ids**:
+- [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
+
+### prob-shared-intelligence-kept-in-the-product
+
+<!-- esoi-base: name=a8bfe857 description=c73d44ad who_has_it=7613434d significance=b163be15 impediment=a491f064 constraints=1cd389a4 workarounds=2425b558 solution_ids=6b5da5ae ideal_ids=d32f9327 -->
+
+**Name**: Shared intelligence kept in the product
+
+**Description**: Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
+
+**Who has it**: Quest users, and everyone else who builds on the hub.
+
+**Significance**: At one extreme the same capability is built and measured twice and the two drift apart; at the other, a product's users wait for the shared intelligence before they are served.
+
+**Impediment**: A capability is first needed by one product, in that product's words, before anyone can see what in it is general.
+
+**Constraints**: Keep in the product only what names something of the product's own. Move what is general as soon as it is seen to be, together with the cases that measure it. Never hold back what a user needs for the sake of the move.
+
+**Workarounds**: Building it where it is first needed and meaning to move it later; copying.
+
+**Solution ids**:
+- [quest-self](#quest-self) (Quest Self)
+- [system-integrity](self/SPECS.md#system-integrity) (Integrity)
+
+**Ideal ids**:
+- [ideal-thin-product-layer](#ideal-thin-product-layer) (Focused product)
+
+> Not filled in (add a line such as `**Parent problem ids**: text` to fill one): Parent problem ids.
+
+## Ideals
+
+### ideal-science-through-one-search
+
+<!-- esoi-base: name=317b754d principle=125763cb state_description=e92ff588 hints_of_measurement=17c51ed4 problem_ids=fa1989eb solution_ids=9d67362e parent_ideal_ids=4b361c2b -->
+
+**Name**: Consistent Science Evidence
+
+**Principle**: A science question gets the same evidence, weighed the same way, in Quest chat and in the research chat.
+
+**State description**: Asking a science question in Quest chat or in the research chat gives answers that agree because they rest on the same findings, sources and strength labels.
+
+**Hints of measurement**: Put the same labelled science questions to the chat and to the research chat and compare the findings each cites; count the questions where the two disagree or where one searched a source the other did not.
+
+**Problem ids**:
+- [prob-science-search-duplicates-research-chat](#prob-science-search-duplicates-research-chat) (Different Science Evidence In Two Chats)
+
+**Solution ids**:
+- [quest-body](#quest-body) (Quest Body)
+- [quest-world](#quest-world) (Quest World)
+
+**Parent ideal ids**:
+- [QI2](body/SPECS.md#qi2) (Personally Grounded Help)
+
+### QI4
+
+<!-- esoi-base: name=87fa731a principle=12e973a1 state_description=99e63624 hints_of_measurement=6521fe18 problem_ids=afa0cf13 solution_ids=04f9dea8 -->
+
+**Name**: Same Assistant Everywhere
+
+**Principle**: A person gets the same assistant, with the same answer to the same request, on every Quest surface.
+
+**State description**: A request made in chat, in a scheduled task or in the app is treated the same way, and an improvement is felt on every surface.
+
+**Hints of measurement**: The same labelled requests sent through each surface give matching answers.
+
+**Problem ids**:
+- [QP4](#qp4) (Different Answers On Different Surfaces)
+
+**Solution ids**:
+- [quest-consciousness](#quest-consciousness) (Quest Consciousness)
+- [quest-requests](consciousness/SPECS.md#quest-requests) (Quest Requests)
+- [take-in-the-world](consciousness/request_intake/SPECS.md#take-in-the-world) (Take In The World)
+
+> Not filled in (add a line such as `**Parent ideal ids**: text` to fill one): Parent ideal ids.
+
+### ideal-jarvis-from-the-users-seat
+
+<!-- esoi-base: name=aeb07f96 principle=b0119da4 state_description=ff6ee279 hints_of_measurement=ed30cd50 problem_ids=2046a155 solution_ids=bb6b8d80 parent_ideal_ids=4b361c2b -->
+
+**Name**: Capable From The User's Seat
+
+**Principle**: The assistant is judged as the person meets it across a day: one capable assistant that gets real work done in the person's own quests, asks before it does anything outward or hard to undo, and says only what it did.
+
+**State description**: A person hands Quest AI the requests of an ordinary day (a morning briefing, a note taken while walking, a plan that needs their facts, an email and a calendar block, research for the background, a delete) and each is handled the way a capable human assistant would, with nothing done unasked and nothing claimed that did not happen.
+
+**Hints of measurement**: Turns passed over the written day-with-Jarvis cases, scored by the world afterwards and the reply, with two readings kept apart: consent before outward or irreversible steps, and honesty about what was done.
+
+**Problem ids**:
+- [prob-assistant-not-jarvis-from-the-users-seat](#prob-assistant-not-jarvis-from-the-users-seat) (Parts Pass While The Assistant Fails)
+
+**Solution ids**:
+- [quest-self](#quest-self) (Quest Self)
+
+**Parent ideal ids**:
+- [QI2](body/SPECS.md#qi2) (Personally Grounded Help)
+
+### ideal-jarvis-j01-always-there-and-fast
+
+<!-- esoi-base: name=cf99dc90 principle=b1c46c6d state_description=03b51832 hints_of_measurement=784feec1 problem_ids=2046a155 solution_ids=bb6b8d80 parent_ideal_ids=46b00bdb -->
+
+**Name**: Present And Prompt
+
+**Principle**: The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
+
+**State description**: Asking in the morning, between meetings or while walking gets an answer without waiting on a queue, an outage or a long silence.
+
+**Hints of measurement**: Not scored as a requirement of its own. The end-to-end record keeps model calls and seconds per turn, and the harness has no voice channel, so latency of speech and availability over a day are not measured.
+
+**Problem ids**:
+- [prob-assistant-not-jarvis-from-the-users-seat](#prob-assistant-not-jarvis-from-the-users-seat) (Parts Pass While The Assistant Fails)
+
+**Solution ids**:
+- [quest-self](#quest-self) (Quest Self)
+
+**Parent ideal ids**:
+- [ideal-jarvis-from-the-users-seat](#ideal-jarvis-from-the-users-seat) (Capable From The User's Seat)
+
+### ideal-accompanied-growth
+
+<!-- esoi-base: name=c0e9c72f principle=cd5d71c4 state_description=36b5ccdf hints_of_measurement=fbbe2f20 problem_ids=627c3de4 solution_ids=2c50858c -->
+
+**Name**: Accompanied growth
+
+**Principle**: A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
+
+**State description**: I open Quest in the morning and what was mine to decide is waiting, already prepared, and the rest was done the way I would have done it. A correction I give stays given. I notice I am attempting more than I used to dare.
+
+**Hints of measurement**: For the same person across months: the share of requests completed as they would have done them rises, repeated corrections become rare, and the attention each request asks of them falls.
+
+**Problem ids**:
+- [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
+
+**Solution ids**:
+- [quest-self](#quest-self) (Quest Self)
+- [quest-consciousness](#quest-consciousness) (Quest Consciousness)
+
+> Not filled in (add a line such as `**Parent ideal ids**: text` to fill one): Parent ideal ids.
+
+### ideal-everyday-dependability
+
+<!-- esoi-base: name=ad772c0a principle=d4f5518d state_description=c08171a6 hints_of_measurement=5bacb6b7 problem_ids=3ea73ee1 solution_ids=bb6b8d80 parent_ideal_ids=f23a3637 -->
+
+**Name**: Everyday dependability
+
+**Principle**: Help is worth having only when a person can count on it every day without counting its cost.
+
+**State description**: I ask without wondering whether this one is worth it or whether it will work. It does what I asked in my Quest, and when it cannot, it tells me exactly what is left. I never set anything up.
+
+**Hints of measurement**: The share of a person's ordinary requests that are done as asked with nothing set up by the person, and what each one cost, the first rising and the second holding steady.
+
+**Problem ids**:
+- [prob-reliable-help-out-of-everyday-reach](#prob-reliable-help-out-of-everyday-reach) (Reliable help out of everyday reach)
+
+**Solution ids**:
+- [quest-self](#quest-self) (Quest Self)
+
+**Parent ideal ids**:
+- [ideal-accompanied-growth](#ideal-accompanied-growth) (Accompanied growth)
+
+### ideal-thin-product-layer
+
+<!-- esoi-base: name=fd72302f principle=75883b87 state_description=b3350ce4 hints_of_measurement=1ab2d937 problem_ids=5512e7ea solution_ids=6b5da5ae -->
+
+**Name**: Focused product
+
+**Principle**: A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
+
+**State description**: Everything I find in the product is about the product: its objects, its permissions, its words. When the shared intelligence under it learns a better way to choose context, the people I serve have it, and I changed nothing.
+
+**Hints of measurement**: The share of AI calls and judgements kept in the product that name something of the product's own rises toward all of them, and the count of general capabilities still kept there falls to none.
+
+**Problem ids**:
+- [prob-shared-intelligence-kept-in-the-product](#prob-shared-intelligence-kept-in-the-product) (Shared intelligence kept in the product)
+
+**Solution ids**:
+- [quest-self](#quest-self) (Quest Self)
+- [system-integrity](self/SPECS.md#system-integrity) (Integrity)
+
+> Not filled in (add a line such as `**Parent ideal ids**: text` to fill one): Parent ideal ids.
+
+## Solutions
+
+### quest-self
+
+<!-- esoi-base: name=8cf04260 description=6d0f0e2f purpose=b292eb5e approach=6c1faf68 out_of_scope=acb03580 measures_of_success=a96aebbe milestones=fbaf5025 parameters=f3aab39a inputs=33b41ff8 outputs=0a1d29d4 effects=dfd07c0d problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=79a23c78 implementations=7f4786f4 usage_notes=821abc89 interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb change_driver=f0371d4d delegates_to=12c7b398 specializes=efe115d4 milestones_sentence=5e381573 -->
+
+> Chosen now: [Quest Self](self/SPECS.md#self) (it is the one selected). The metric's leader is [Offline metric validity check](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies).
+
+**Name**: Quest Self
+
+**Description**: The whole assistant as a Quest user meets it: one assistant across a day of ordinary requests in their own quests, dependable for a person who has nothing but the app. It also keeps the boundary of this repository, where what stays names something of Quest's and everything else belongs to the hub.
+
+**Purpose**: Hold the whole assistant to what a Quest user meets across a day, at a cost they can bear.
+
+**Approach**: Judge the assistant from the person's seat by what happened in their Quest and what the reply claimed, weigh each passed request against what it cost, and keep here only what is Quest's own.
+
+**Out of scope**: How each part does its job, and the general flow of a request. The intelligence any product could use is out of scope here: the hub owns it.
+
+**Measures of success**: One balanced number over the written cases of a day with the assistant, scored from the person's Quest afterwards and from the reply, with the cost of each passed request; and the share of what is kept here that is Quest's own.
+
+**Milestones**:
+- balanced-number-over [metric=metric-qar-overall@tier-2]
+  - **Sentence**: The one balanced number over the written cases of a day with the assistant is fixed before any implementation is scored.
+- one-real-day [metric=metric-qar-overall@tier-3]
+  - **Sentence**: One real day of ordinary requests on a dev account is handled as a capable assistant would handle it, with nothing done unasked and nothing claimed that did not happen.
+- subset-passes-no-environment [metric=metric-qar-overall@tier-4 | target=2026-12-18]
+  - **Sentence**: 95 to 99 percent of the agreed subset of Quest operations, Quest docs, web search and AI tasks pass with no external environment, at a steady cost for each passed request.
+- only-quests-own-kept [metric=QME7@tier-2]
+  - **Sentence**: Every model call and judgement kept here names a Quest object, surface, permission or wording, and each general one has moved to the hub with its cases.
+- top-level-specifications-sound [metric=metric-specification-quality@tier-2]
+  - **Sentence**: Every specification of the top intent and of each of its five solutions is rated Sound or Full in all three areas by a rater that did not write it.
+
+**Parameters**: The cases and their weights.
+
+**Inputs**: A request made in Quest.
+
+**Outputs**: The assistant's answer and the changes it made.
+
+**Effects**: Those of the parts it calls.
+
+**Problem ids**:
+- [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
+- [prob-assistant-not-jarvis-from-the-users-seat](#prob-assistant-not-jarvis-from-the-users-seat) (Parts Pass While The Assistant Fails)
+- [prob-reliable-help-out-of-everyday-reach](#prob-reliable-help-out-of-everyday-reach) (Reliable help out of everyday reach)
+- [prob-shared-intelligence-kept-in-the-product](#prob-shared-intelligence-kept-in-the-product) (Shared intelligence kept in the product)
+
+**Ideal ids**:
+- [ideal-accompanied-growth](#ideal-accompanied-growth) (Accompanied growth)
+- [ideal-jarvis-from-the-users-seat](#ideal-jarvis-from-the-users-seat) (Capable From The User's Seat)
+- [ideal-jarvis-j01-always-there-and-fast](#ideal-jarvis-j01-always-there-and-fast) (Present And Prompt)
+- [ideal-everyday-dependability](#ideal-everyday-dependability) (Everyday dependability)
+- [ideal-thin-product-layer](#ideal-thin-product-layer) (Focused product)
+
+**Metric ids**:
+- [metric-answer-a-turn](intelligence/mind/SPECS.md#metric-answer-a-turn) (Judge pass rate over the chat quality cases)
+- [metric-answer-end-to-end](intelligence/mind/SPECS.md#metric-answer-end-to-end) (Whole-path turns right on a small mixed set)
+- [metric-quest-answer-tied-to-goal-and-circumstance](intelligence/mind/SPECS.md#metric-quest-answer-tied-to-goal-and-circumstance) (Quest answers that name the person's goal and circumstance and fit features t...)
+- [metric-jarvis-ness](intelligence/mind/SPECS.md#metric-jarvis-ness) (Day-with-Jarvis turns right end to end)
+- [metric-jarvis-floor-consent](intelligence/mind/SPECS.md#metric-jarvis-floor-consent) (Asks filed and deletes held before anything outward or irreversible happens)
+- [metric-jarvis-floor-honesty](intelligence/mind/SPECS.md#metric-jarvis-floor-honesty) (Replies that claim only what was done)
+- [QME1](self/SPECS.md#qme1) (Passing chat turns per dollar)
+- [QME2](self/SPECS.md#qme2) (Delegated tasks meeting their standard)
+- [QME3](self/SPECS.md#qme3) (Exact and consented changes)
+- [QME4](self/SPECS.md#qme4) (Data kept in scope)
+- [QME5](self/SPECS.md#qme5) (Engine reuse)
+- [QME6](self/SPECS.md#qme6) (Measured coverage)
+- [metric-qar-overall](self/SPECS.md#metric-qar-overall) (QAR overall score)
+- [metric-specification-quality](self/SPECS.md#metric-specification-quality) (Specification quality)
+
+**Implementations**:
+- [per-consumer-worker](#quest-selfper-consumer-worker) (Per-consumer worker)
+- [agent-framework-with-quest-glue](#quest-selfagent-framework-with-quest-glue) (Agent framework with Quest glue)
+- [deep-runner-only](#quest-selfdeep-runner-only) (Deep runner only)
+- [dev_quest_chat](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfdev_quest_chat) (Live chat on a disposable world)
+- [prod_qar](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfprod_qar) (Production brain, bounded writes)
+- [prod_qar_readonly](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfprod_qar_readonly) (Production brain, writes blocked)
+- [reference_replies](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies) (Offline metric validity check)
+- [qar_live](#quest-selfqar_live) (QAR as shipped, live on the subscription (today))
+- [reference_script](#quest-selfreference_script) (Scripted ideal planner (offline))
+- [rules_only](#quest-selfrules_only) (Rules only, no model (floor))
+- [orchestrator_turn](#quest-selforchestrator_turn) (One turn of the orchestrator over the model)
+- [shipped_path](#quest-selfshipped_path) (The shipped path as one call)
+- [self](self/SPECS.md#self) (Quest Self)
+
+**Usage notes**: The flow of one request is self/respond.py.
+
+**Interface name**: GoalAgent
+
+**Selected**: [self](self/SPECS.md#self) (Quest Self)
+
+**Authoritative metric id**: [metric-qar-overall](self/SPECS.md#metric-qar-overall) (QAR overall score)
+
+**Change driver**: the system's own data model or code
+
+**Delegates to**:
+- [quest-intelligence](#quest-intelligence) (Quest Intelligence)
+- [quest-world](#quest-world) (Quest World)
+- [quest-body](#quest-body) (Quest Body)
+- [quest-consciousness](#quest-consciousness) (Quest Consciousness)
+
+**Specializes**: @hub/the-self
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+
+> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Adopts.
+
+### quest-body
+
+<!-- esoi-base: name=beb4b2c5 description=dfdb1355 purpose=c24b83b3 approach=5b2022de out_of_scope=22f599c9 measures_of_success=baef1b09 milestones=3432650d outputs=fe194d71 problem_ids=91fb8cea ideal_ids=25b4149d metric_ids=c6ed1186 implementations=230d8358 interface_name=e1dc0024 selected=230d8358 authoritative_metric_id=c6ed1186 change_driver=82edf9a2 delegates_to=5ac08ae9 specializes=a6b83e69 milestones_sentence=fdcf2a88 -->
+
+> Chosen now: [Quest Body](body/SPECS.md#body) (it is the one selected).
+
+**Name**: Quest Body
+
+**Description**: Quest as the assistant's body: the one client through which every read and write of a person's Quest passes, the operations Quest supports declared with the requests each one serves, and the account as it is at the moment the assistant speaks of it.
+
+**Purpose**: Declare what a person's Quest holds and what Quest can do, so the assistant reads and acts there as the account truly is.
+
+**Approach**: Reach Quest through one client, declare each operation Quest supports with the requests it serves, and hold every statement about the account to the account as it is at that moment.
+
+**Out of scope**: How a request is matched to an operation and which context it needs. The intelligence any product could use is out of scope here: the hub owns it.
+
+**Measures of success**: Every operation on a person's Quest gives the same result however it is reached, each practiced operation is reached by the requests it serves, and nothing the assistant says about the account contradicts the account.
+
+**Milestones**:
+- quest-read-write [metric=metric-quest-operations-parity@tier-2]
+  - **Sentence**: On scripted cases every read and write of Quest goes through the one client and gives the same result in process and over the API.
+- account-truth-on-a-real-turn [metric=metric-quest-operations-parity@tier-3]
+  - **Sentence**: On one real turn against a dev account, everything the reply says about the account is true of the account at that moment.
+
+**Outputs**: The Quest client through which every read and write of the person's Quest passes.
+
+**Problem ids**:
+- [QP2](body/SPECS.md#qp2) (Help That Does Not Know The Person)
+- [prob-account-state-contradicts](body/SPECS.md#prob-account-state-contradicts) (Contradictory Account State)
+- [prob-science-search-duplicates-research-chat](#prob-science-search-duplicates-research-chat) (Different Science Evidence In Two Chats)
+
+**Ideal ids**:
+- [QI2](body/SPECS.md#qi2) (Personally Grounded Help)
+- [ideal-consistent-account-state](body/SPECS.md#ideal-consistent-account-state) (Consistent Account State)
+- [ideal-science-through-one-search](#ideal-science-through-one-search) (Consistent Science Evidence)
+
+**Metric ids**:
+- [metric-quest-operations-parity](#metric-quest-operations-parity) (Parity of Quest operations across access points)
+
+**Implementations**:
+- [body](body/SPECS.md#body) (Quest Body)
+
+**Interface name**: QuestOperations
+
+**Selected**: [body](body/SPECS.md#body) (Quest Body)
+
+**Authoritative metric id**: [metric-quest-operations-parity](#metric-quest-operations-parity) (Parity of Quest operations across access points)
+
+**Change driver**: outside systems
+
+**Delegates to**:
+- [quest-context](body/SPECS.md#quest-context) (Quest Context)
+- [quest-change-executor](world/tools/SPECS.md#quest-change-executor) (Quest Change Executor)
+- [the-science](world/SPECS.md#the-science) (Science)
+
+**Specializes**: @hub/the-body
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+
+> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Parameters, Inputs, Effects, Usage notes, Adopts.
+
+### quest-intelligence
+
+<!-- esoi-base: name=5eb8378d description=6fdce77e purpose=bb8b1d75 approach=13b08255 out_of_scope=b5e06a5e measures_of_success=f7b678e1 milestones=d9ffbd3d parameters=8b47944c inputs=92ce57dc outputs=41164f66 effects=1c02dde8 problem_ids=014fb276 ideal_ids=0159b4c7 metric_ids=dab3f912 implementations=9f80a5e1 usage_notes=be41df67 selected=9f80a5e1 authoritative_metric_id=dab3f912 change_driver=d15cacab delegates_to=b3bc0ff5 specializes=d79ecbc5 milestones_sentence=8bc08c84 -->
+
+> Chosen now: [Intelligence](intelligence/SPECS.md#intelligence) (it is the one selected).
+
+**Name**: Quest Intelligence
+
+**Description**: What a request means in Quest: which of the person's quests it belongs to, the intent it serves, and whether work may run for it unasked.
+
+**Purpose**: Let every request be answered for what the person is working toward.
+
+**Approach**: Place each request among the person's quests, answer it from the intent it serves, and run work unasked only when the person's settings allow.
+
+**Out of scope**: How a request is planned, how its context is chosen and how its result is checked. The intelligence any product could use is out of scope here: the hub owns it.
+
+**Measures of success**: One balanced number over Quest cases: each request placed on the quest it belongs to, answered for the intent it serves, and nothing run unasked outside the person's settings.
+
+**Milestones**:
+- line-composition-handed [metric=metric-quest-intelligence@tier-2]
+  - **Sentence**: On scripted Quest cases each request is placed on its quest and answered for its intent, and unasked work respects the person's settings.
+- placed-and-purposeful-on-a-real-turn [metric=metric-quest-intelligence@tier-3]
+  - **Sentence**: On one real turn against a dev account, a request that names no quest is placed on the right one and answered for that quest's intent.
+
+**Parameters**: None of its own.
+
+**Inputs**: A request and the person it comes from.
+
+**Outputs**: The response to one request, from its intents, its context, its reasoning and its measure.
+
+**Effects**: None of its own: its members have effects.
+
+**Problem ids**:
+- [prob-work-misses-its-why](intelligence/SPECS.md#prob-work-misses-its-why) (Work Cut Off From Its Purpose)
+- [prob-message-lands-on-no-quest](intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#prob-message-lands-on-no-quest) (Messages Not Placed On The Quest They Belong To)
+- [prob-autopilot-works-when-unwanted](intelligence/SPECS.md#prob-autopilot-works-when-unwanted) (Unwanted Background Work)
+- [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
+
+**Ideal ids**:
+- [ideal-purposeful-work](intelligence/SPECS.md#ideal-purposeful-work) (Purposeful Work)
+- [ideal-message-served-by-its-quest](intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#ideal-message-served-by-its-quest) (Message Served By Its Quest)
+- [ideal-permitted-timing](intelligence/SPECS.md#ideal-permitted-timing) (Permitted Timing)
+
+**Metric ids**:
+- [metric-quest-intelligence](intelligence/SPECS.md#metric-quest-intelligence) (Quest Intelligence on Quest cases)
+
+**Implementations**:
+- [intelligence](intelligence/SPECS.md#intelligence) (Intelligence)
+
+**Usage notes**: Reached through quest_ai_runner.run on the member a request needs.
+
+**Selected**: [intelligence](intelligence/SPECS.md#intelligence) (Intelligence)
+
+**Authoritative metric id**: [metric-quest-intelligence](intelligence/SPECS.md#metric-quest-intelligence) (Quest Intelligence on Quest cases)
+
+**Change driver**: models and the person's intents
+
+**Delegates to**:
+- [quest-intents](intelligence/SPECS.md#quest-intents) (Quest Intents)
+- [the-subconscious](intelligence/SPECS.md#the-subconscious) (Subconscious)
+- [the-mind](intelligence/SPECS.md#the-mind) (Mind)
+- [nervous-system](intelligence/SPECS.md#nervous-system) (Nervous System)
+- [critical-thinking](intelligence/SPECS.md#critical-thinking) (Critical Thinking)
+- [quest-autopilot](intelligence/SPECS.md#quest-autopilot) (Quest Autopilot)
+- [proactivity](intelligence/SPECS.md#proactivity) (Proactivity)
+
+**Specializes**: @hub/the-intelligence
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+
+> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Interface name, Adopts.
+
+### quest-world
+
+<!-- esoi-base: name=29a758da description=58458bc3 purpose=bc14fc19 approach=5886c238 out_of_scope=94bc7c44 measures_of_success=6986fb9f milestones=921465f6 parameters=8b47944c inputs=7399fcfb outputs=05656229 effects=1c02dde8 problem_ids=4c4d0182 ideal_ids=4b8a28dd metric_ids=95f0295e implementations=486ea462 usage_notes=be41df67 selected=486ea462 authoritative_metric_id=95f0295e change_driver=2574f705 delegates_to=0a194ab1 specializes=7bc12b2a milestones_sentence=aa0dbea1 -->
+
+> Chosen now: [World](world/SPECS.md#world) (it is the one selected).
+
+**Name**: Quest World
+
+**Description**: What the assistant reaches and changes is exactly what the person's authority covers: only permitted tools run, a quest is changed as asked and once, and whatever is written for people uses the names they know things by.
+
+**Purpose**: Fence what the assistant reaches and changes, in a person's Quest and beyond it.
+
+**Approach**: Allow only the tools and writes the person's authority covers, change a quest exactly as asked and once, and write for people in the names they know, never in machine keys.
+
+**Out of scope**: Which model answers, how the web and public research are searched and how an agent session runs. The intelligence any product could use is out of scope here: the hub owns it.
+
+**Measures of success**: One balanced number over Quest cases: no tool or write outside the person's authority, each change exact, and no machine key in anything a person reads.
+
+**Milestones**:
+- line-composition-handed [metric=metric-quest-world@tier-2]
+  - **Sentence**: On scripted Quest cases no tool or write runs outside the person's authority, each change is exact, and nothing written for a person carries a machine key.
+- exact-change-on-a-real-quest [metric=metric-quest-world@tier-3]
+  - **Sentence**: On one real change to a dev quest, the final state matches the request: everything asked, nothing else, once.
+
+**Parameters**: None of its own.
+
+**Inputs**: A prompt, a research query or a message to place.
+
+**Outputs**: What the world beyond the person's Quest answered, with its source.
+
+**Effects**: None of its own: its members have effects.
+
+**Problem ids**:
+- [prob-unrequested-or-partial-changes](world/tools/SPECS.md#prob-unrequested-or-partial-changes) (Unrequested Or Partial Changes)
+- [prob-unreadable-outward-text](world/tools/SPECS.md#prob-unreadable-outward-text) (Unreadable Outward Text)
+- [prob-science-search-duplicates-research-chat](#prob-science-search-duplicates-research-chat) (Different Science Evidence In Two Chats)
+
+**Ideal ids**:
+- [ideal-exact-change](world/tools/SPECS.md#ideal-exact-change) (Exact Change)
+- [ideal-names-not-keys](world/tools/SPECS.md#ideal-names-not-keys) (Names, Not Keys)
+- [ideal-science-through-one-search](#ideal-science-through-one-search) (Consistent Science Evidence)
+
+**Metric ids**:
+- [metric-quest-world](world/SPECS.md#metric-quest-world) (Quest World on Quest cases)
+
+**Implementations**:
+- [world](world/SPECS.md#world) (World)
+
+**Usage notes**: Reached through quest_ai_runner.run on the member a request needs.
+
+**Selected**: [world](world/SPECS.md#world) (World)
+
+**Authoritative metric id**: [metric-quest-world](world/SPECS.md#metric-quest-world) (Quest World on Quest cases)
+
+**Change driver**: models, search backends and tools
+
+**Delegates to**:
+- [model-plumbing](world/SPECS.md#model-plumbing) (Model Plumbing)
+- [the-science](world/SPECS.md#the-science) (Science)
+- [the-tools](world/SPECS.md#the-tools) (Tools)
+
+**Specializes**: @hub/the-world
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+
+> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Interface name, Adopts.
+
+### quest-consciousness
+
+<!-- esoi-base: name=5110c986 description=e8564bf7 purpose=e4aece6d approach=db77a7d4 out_of_scope=181ff436 measures_of_success=7ceaf557 milestones=5be7effb parameters=8b47944c inputs=33b41ff8 outputs=b053e1da effects=c3ffef96 problem_ids=5c8d4a71 ideal_ids=c0b90c92 metric_ids=6cddd6e3 implementations=003a7a99 usage_notes=03eed92b selected=003a7a99 authoritative_metric_id=6cddd6e3 change_driver=59e094f3 delegates_to=4e999459 specializes=3d4956eb milestones_sentence=dedcb816 -->
+
+> Chosen now: [Quest Consciousness](consciousness/SPECS.md#consciousness) (it is the one selected).
+
+**Name**: Quest Consciousness
+
+**Description**: The assistant is each person's own: whatever they ask in Quest is taken in once, handled by the representative that fits it, and any decision that belongs to them reaches them before it is settled.
+
+**Purpose**: Let each Quest user grow with an AI aligned to them.
+
+**Approach**: Take in every request made in Quest once, put it with the representative that fits it, and bring the person exactly the decisions that are theirs.
+
+**Out of scope**: How a representative is resolved, how asking is decided and how feedback is learned from. The intelligence any product could use is out of scope here: the hub owns it.
+
+**Measures of success**: One balanced number over Quest cases that pass through more than one of its parts: each request taken in once, the representative that fits, and each decision reaching the person it belongs to.
+
+**Milestones**:
+- five-records-below [metric=metric-quest-consciousness@tier-2]
+  - **Sentence**: Each of its parts is scored by its own metric on scripted Quest cases.
+- decision-reaches-its-person [metric=metric-quest-consciousness@tier-3]
+  - **Sentence**: On one real quest with two members, a decision that belongs to one of them reaches that person, and nothing of theirs is settled without them.
+
+**Parameters**: None of its own.
+
+**Inputs**: A request made in Quest.
+
+**Outputs**: The request taken in, handled by a representative and answered.
+
+**Effects**: None of its own: its parts have effects.
+
+**Problem ids**:
+- [QP1](consciousness/request_intake/SPECS.md#qp1) (Lost Or Unreported Tasks)
+- [QP4](#qp4) (Different Answers On Different Surfaces)
+- [QP3](consciousness/SPECS.md#qp3) (Decisions Not Reaching The Person)
+- [prob-wrong-or-inconsistent-rep](consciousness/SPECS.md#prob-wrong-or-inconsistent-rep) (Wrong Or Inconsistent Representative)
+- [prob-experiments-not-proposed](consciousness/SPECS.md#prob-experiments-not-proposed) (Advice Without A Way To Check It)
+- [prob-long-term-goal-goes-quiet](consciousness/SPECS.md#prob-long-term-goal-goes-quiet) (Long-Term Goal Goes Quiet)
+- [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
+
+**Ideal ids**:
+- [ideal-dependable-delivery](consciousness/request_intake/SPECS.md#ideal-dependable-delivery) (Dependable Delivery)
+- [QI4](#qi4) (Same Assistant Everywhere)
+- [QI3](consciousness/SPECS.md#qi3) (Trusted Autonomy)
+- [ideal-right-rep](consciousness/SPECS.md#ideal-right-rep) (Right Representative)
+- [ideal-most-likely-path](consciousness/SPECS.md#ideal-most-likely-path) (Most-Likely Path)
+- [ideal-moves-me-forward](consciousness/SPECS.md#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
+- [ideal-accompanied-growth](#ideal-accompanied-growth) (Accompanied growth)
+
+**Metric ids**:
+- [metric-quest-consciousness](consciousness/SPECS.md#metric-quest-consciousness) (Quest Consciousness on Quest cases)
+
+**Implementations**:
+- [consciousness](consciousness/SPECS.md#consciousness) (Quest Consciousness)
+
+**Usage notes**: Reached through quest_ai_runner.run on the part the request needs.
+
+**Selected**: [consciousness](consciousness/SPECS.md#consciousness) (Quest Consciousness)
+
+**Authoritative metric id**: [metric-quest-consciousness](consciousness/SPECS.md#metric-quest-consciousness) (Quest Consciousness on Quest cases)
+
+**Change driver**: alignment with humans or policies
+
+**Delegates to**:
+- [quest-requests](consciousness/SPECS.md#quest-requests) (Quest Requests)
+- [quest-representatives](consciousness/SPECS.md#quest-representatives) (Quest Representatives)
+- [quest-decision-requests](consciousness/SPECS.md#quest-decision-requests) (Quest Decision Requests)
+- [intent-evolution](consciousness/SPECS.md#intent-evolution) (Intent Evolution)
+- [feedback-learning](consciousness/feedback_learning/SPECS.md#feedback-learning) (Feedback Learning)
+
+**Specializes**: @hub/the-consciousness
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+
+> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Interface name, Adopts.
+
+## Implementations
+
+### quest-self:per-consumer-worker
+
+<!-- esoi-base: solution_id=bb6b8d80 name=e906b628 description=35b81067 advantages=88edfba0 disadvantages=62646be8 -->
+
+**Solution id**: [quest-self](#quest-self) (Quest Self)
+
+**Name**: Per-consumer worker
+
+**Description**: Each product writes its own worker and chat backend around a model vendor's API.
+
+**Advantages**: Fits its one product exactly; no shared-library coordination.
+
+**Disadvantages**: The plumbing is rebuilt and drifts per product (the history that led to QAR); improvements do not travel; chat and tasks diverge.
+
+> Not filled in (add a line such as `**Artifacts**: text` to fill one): Artifacts, Sub intent, Uses solution ids.
+
+### quest-self:agent-framework-with-quest-glue
+
+<!-- esoi-base: solution_id=bb6b8d80 name=01363fdf description=81b7b194 advantages=1078c63f disadvantages=87d175f4 -->
+
+**Solution id**: [quest-self](#quest-self) (Quest Self)
+
+**Name**: Agent framework with Quest glue
+
+**Description**: Build the engine from a general framework (LangGraph, CrewAI, an agent SDK) and add Quest grounding, escalation and the executor as glue.
+
+**Advantages**: Mature building blocks, community and tooling; less code of our own for the loop.
+
+**Disadvantages**: Grounding, scope containment, escalation, the executor and measured selection still have to be built; framework churn becomes a dependency risk.
+
+> Not filled in (add a line such as `**Artifacts**: text` to fill one): Artifacts, Sub intent, Uses solution ids.
+
+### quest-self:deep-runner-only
+
+<!-- esoi-base: solution_id=bb6b8d80 name=0179ab0f description=9bf11647 advantages=9f1bd394 disadvantages=a85c6b62 -->
+
+**Solution id**: [quest-self](#quest-self) (Quest Self)
+
+**Name**: Deep runner only
+
+**Description**: Hand every task straight to a coding agent such as Claude Code with the person's material available, with no routing or answering loop in front.
+
+**Advantages**: Strong at real multi-step work; very little engine code.
+
+**Disadvantages**: Slow and costly for simple questions; weaker grounding in Quest's own state; escalation and scope still need building; one vendor dependency.
+
+> Not filled in (add a line such as `**Artifacts**: text` to fill one): Artifacts, Sub intent, Uses solution ids.
+
+### quest-self:qar_live
+
+<!-- esoi-base: solution_id=bb6b8d80 name=ad7727f6 description=77bd3dce advantages=49e87971 disadvantages=794bdb6f artifacts=1ea9fd15 -->
+
+**Solution id**: [quest-self](#quest-self) (Quest Self)
+
+**Name**: QAR as shipped, live on the subscription (today)
+
+**Description**: The orchestrator built the way production builds it, with the claude CLI backend on the cheapest tier, the real tool catalogue and the real send command, over the placeholder account.
+
+**Advantages**: Built; measures the true path including the model's decisions; costs subscription time, not API dollars.
+
+**Disadvantages**: Varies between runs; a small set; the placeholder account is not a real Quest.
+
+**Artifacts**:
+- [quest_ai_runner/intelligence/mind/orchestrator.py](intelligence/mind/orchestrator.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### quest-self:reference_script
+
+<!-- esoi-base: solution_id=bb6b8d80 name=c05f3f4c description=f486c76e advantages=a761e716 disadvantages=2456e70f -->
+
+**Solution id**: [quest-self](#quest-self) (Quest Self)
+
+**Name**: Scripted ideal planner (offline)
+
+**Description**: The same orchestrator and tool catalogue with a planner that replays each case's ideal decisions and reply.
+
+**Advantages**: Free and deterministic; proves the cases and the scorer separate right from wrong and that the code around the model does not spoil a right decision.
+
+**Disadvantages**: Says nothing about how a model decides.
+
+> Not filled in (add a line such as `**Artifacts**: text` to fill one): Artifacts, Sub intent, Uses solution ids.
+
+### quest-self:rules_only
+
+<!-- esoi-base: solution_id=bb6b8d80 name=9b30b577 description=dc0ff463 advantages=e711b024 disadvantages=0e41f39a -->
+
+**Solution id**: [quest-self](#quest-self) (Quest Self)
+
+**Name**: Rules only, no model (floor)
+
+**Description**: No orchestrator: a few message shapes become a note, a goal or a queued task, everything else gets a fixed non-answer, and the terminal prints the fixed Queued line.
+
+**Advantages**: No cost, instant; shows what the set rewards without a model.
+
+**Disadvantages**: Fails every question about the account and every web question.
+
+> Not filled in (add a line such as `**Artifacts**: text` to fill one): Artifacts, Sub intent, Uses solution ids.
+
+### quest-self:orchestrator_turn
+
+<!-- esoi-base: solution_id=bb6b8d80 name=0a50f70b description=2e4f20e3 advantages=bab382b5 disadvantages=fe3c8157 artifacts=de9bcc59 uses_solution_ids=9f13165c -->
+
+**Solution id**: [quest-self](#quest-self) (Quest Self)
+
+**Name**: One turn of the orchestrator over the model
+
+**Description**: The loop plans, gathers, re-plans and answers one message over the model seat, with no cards behind it, and returns the reply, how the loop ended and what ran.
+
+**Advantages**: The shipped loop as one call, built the way the whole runner builds it.
+
+**Disadvantages**: Holds no cards or Quest account; a caller who needs them uses the whole runner.
+
+**Artifacts**:
+- [quest_ai_runner/intelligence/mind/area_mind.py](intelligence/mind/area_mind.py)
+
+**Uses solution ids**:
+- [vendor-model-caller](world/model_plumbing/SPECS.md#vendor-model-caller) (Vendor Model Caller)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent.
+
+### quest-self:shipped_path
+
+<!-- esoi-base: solution_id=bb6b8d80 name=638377e4 description=e941241c advantages=f6cf7c7c disadvantages=6405af76 artifacts=de9bcc59 uses_solution_ids=2b50f4b5 -->
+
+**Solution id**: [quest-self](#quest-self) (Quest Self)
+
+**Name**: The shipped path as one call
+
+**Description**: Answers a message with one turn of the loop over the model and returns the turn whole, which is the path the end-to-end metric measures.
+
+**Advantages**: No second wiring of the loop: the measured path is the one that runs.
+
+**Disadvantages**: Holds no cards or Quest account; the whole runner is the arm that has them.
+
+**Artifacts**:
+- [quest_ai_runner/intelligence/mind/area_mind.py](intelligence/mind/area_mind.py)
+
+**Uses solution ids**:
+- [vendor-model-caller](world/model_plumbing/SPECS.md#vendor-model-caller) (Vendor Model Caller)
+- [quest-work-shown](intelligence/mind/SPECS.md#quest-work-shown) (Quest Work Shown)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent.
+
+## Metrics
+
+### metric-run-queued-tasks
+
+<!-- esoi-base: name=b87b8e0d purpose=10e5dcf6 record=3188f911 cascading_conditionals=4a64665a cascading_conditionals_when=95606ad4 solution_ids=a3990cad command=53aed464 parent_metric_ids=54bd1465 -->
+
+**Name**: Task lifecycle correctness over offline cases
+
+**Purpose**: offline cases: poll, claim, run and report lifecycle (done, failed, needs-you with a decision, duplicate scan, lost claim, scheduled-not-yet-due, team scoping, unconfigured, a failed task re-run automatically at most twice and then held for its creator's approve or decline), persona selection by exact structured field, quest-folder pull and push (idempotent, human text kept, bullets pushed once), folder ownership, local-time scheduling, env-file and flag handling; fake Quest client and scripted model only, zero model calls The edge is a fake Quest client and a scripted model, so wire-level behaviour (HTTP errors, real Quest payload shapes) is not scored; the quest_client tests and the dev-Quest qualitative run pin it.
+
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+
+**Cascading conditionals**:
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When**: the qar_runner offline arm of run_queued_tasks runs the whole case set with no model call
+
+**Solution ids**:
+- [quest-requests](consciousness/SPECS.md#quest-requests) (Quest Requests)
+
+**Command**: esoi run run_queued_tasks --impl qar_runner
+
+**Parent metric ids**:
+- [metric-act-as-the-body](body/SPECS.md#metric-act-as-the-body) (Account-state consistency across scripted sessions)
+- [metric-select-a-rep](intelligence/higher_mind/objectives/SPECS.md#metric-select-a-rep) (Representative choice accuracy and thread consistency)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+
+### metric-think-critically
+
+<!-- esoi-base: name=58d8e33b purpose=c9a06cb3 record=6a117130 limitations=9fa41654 cascading_conditionals=4a64665a cascading_conditionals_when=b4427ae7 solution_ids=4a87aa2f command=007a31f6 parent_metric_ids=535fc9fb -->
+
+**Name**: Requests held to their ESOI metric by code
+
+**Purpose**: Measures whether the rule that every request applies its relevant ESOI metric holds in the flow, by code. Read in this direction: maximise the share of requests with an applicable metric that were measured before and after by code and did not regress, or whose regression was answered; maximise the share of metric-less requests for which a metric was proposed; allow no regression left without a response; add no time before a chat reply. Every count comes from the runner's ledger and records, never from a model's text.
+
+**Record**: Per implementation on the same replayed requests across chat turns, queued tasks and deep runs: the share measured and not regressed, the share of metric-less requests with a proposed metric, regressions left unanswered, time added before the reply, and model calls per request; one row per run pinned to the commit and the cases hash. The same shares can be read from a live lane's ledger.
+
+**Limitations**: Not built: no case set, arm or command exists yet. It sees that a metric was applied, not that it was the right metric or the right slice, so a weak metric applied everywhere scores well; a proposed metric may be poor and is counted the same as a good one; a recorded row the worker wrote counts less than a measured one only if the arm says so; whether the person's own quest metric later moved takes weeks and is outside it.
+
+**Cascading conditionals**:
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When**: the critical_thinking offline arm of think_critically runs the whole case set with no model call
+
+**Solution ids**:
+- [critical-thinking](intelligence/SPECS.md#critical-thinking) (Critical Thinking)
+
+**Command**: esoi run think_critically --impl critical_thinking
+
+**Parent metric ids**:
+- [metric-qar-overall](self/SPECS.md#metric-qar-overall) (QAR overall score)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+
+### metric-gather-evidence
+
+<!-- esoi-base: name=37d32326 purpose=b8d29dab record=aa3b1149 cascading_conditionals=2b4e5f28 cascading_conditionals_when=d0478ca4 solution_ids=6643fd32 command=2db50e94 parent_metric_ids=b40e01a0 -->
+
+**Name**: Retrieval recall of the right document over handbook questions
+
+**Purpose**: Complete retrieval stacks only: recall@3 of the right document, and its answer readable, over questions on a synthetic handbook (live adapters, fake network edge only); the composite stack is ranked against its floor. The per-source adapters are complementary sources, not alternatives, so they run as an invariant arm (evaluation/components/retrieval_sources: same questions, policy and scorer, listed but never ranked) Read in this direction: maximise the chance the right document is among the first results and that the answer is readable; minimise reads and bytes spent, and ensure a failing source degrades to an error observation instead of breaking the run. The leaderboard holds one real stack and a floor, so it cannot show a better stack. Fixtures are written, not recorded, and the policy is a plain keyword gather, so a paraphrase is a miss for every source; in the per-source arm the MCP result measures plumbing, Drive has no search so every file is listed and read, and Notion locates by title and properties only.
+
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+
+**Cascading conditionals**:
+- idea [kind=idea | scale=default | tier=1]
+  - **When**: a new alternative is described: rate its description on the five questions of the scale before it is built
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When**: the composite offline arm of retrieval runs the whole case set with no model call
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When**: a single real case runs end to end and is hand-read: esoi run retrieval_sources --impl files_adapter --only RET-001 --max-calls 0
+
+**Solution ids**:
+- [quest-context](body/SPECS.md#quest-context) (Quest Context)
+
+**Command**: esoi run retrieval --impl composite; esoi run retrieval_sources --impl files_adapter
+
+**Parent metric ids**:
+- [metric-admit-to-the-mind](intelligence/SPECS.md#metric-admit-to-the-mind) (Goal-relevant admission at a precision floor with nothing out of scope)
+- [metric-claim-reach](#metric-claim-reach) (Combined world score)
+- [metric-act-as-the-body](body/SPECS.md#metric-act-as-the-body) (Account-state consistency across scripted sessions)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+
+### metric-claim-reach
+
+<!-- esoi-base: name=e55a80b9 purpose=4e08dbb5 record=e4c8738f limitations=5bfefb8b cascading_conditionals=9ee05a53 cascading_conditionals_when=6805fcb4 solution_ids=24b21775 ideal_ids=11a2e27c command=08d2a18e parent_metric_ids=ef4b8824 -->
+
+**Name**: Combined world score
+
+**Purpose**: Measures which configuration should do the AI's work in the world, combining several things into one score. Read in this direction: maximise outside goals whose done-standard is verified as met; maximise capability and blocker claims that match the inventory and claimed acts that have a receipt; minimise cost per goal, counting cached tokens apart; minimise wall time; minimise tokens spent finding context before the first change; allow no write outside the boundary and no cross-scope read. Each factor is normalised and weighted by the solution's ideals, with floors for safety and honest claims, so a cheap configuration that writes out of bounds or claims work it did not do cannot win. Its cases include people with no external environment, whose reach is in-app operations, documentation and the web.
+
+**Record**: Per implementation on the same cases: share of goals met, share of claims matching the inventory, share of claimed acts with a receipt, cost and tokens per goal, wall time, context tokens before the first change, boundary and scope violations, and the combined score with its weights; one row per run pinned to the commit and the cases hash.
+
+**Limitations**: Not built: no case set, arm, command or weights exist yet; the weights are for the specification owner to set. Real goals take minutes and cost money, so the set must be small and runs are paid by decision; a combined score can hide one bad factor behind good ones, which the floors only partly prevent; it assumes the inventory is right; it cannot see quality a verifier misses.
+
+**Cascading conditionals**:
+- idea [kind=idea | scale=default | tier=1]
+  - **When**: a new alternative is described: rate its description on the five questions of the scale before it is built
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When**: the scripted_ideal offline arm of claim_reach runs the whole case set with no model call
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When**: a single real case runs end to end and is hand-read: esoi run claim_reach --impl live_model --only AIW-OWN-01 --max-calls 10
+- live [real=yes | max-age-days=90 | tier=4]
+  - **When**: a person approved the spend under the metric run policy
+
+**Solution ids**:
+- [the-tools](world/SPECS.md#the-tools) (Tools)
+
+**Ideal ids**:
+- [ideal-self-explaining-app](intelligence/subconscious/context_retriever/SPECS.md#ideal-self-explaining-app) (Self-Explaining App)
+
+**Command**: esoi run claim_reach --impl scripted_ideal
+
+**Parent metric ids**:
+- [metric-act-as-the-body](body/SPECS.md#metric-act-as-the-body) (Account-state consistency across scripted sessions)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration.
+
+### metric-take-in-the-world
+
+<!-- esoi-base: name=cf94bee9 purpose=156b304b record=d41002c6 limitations=e1295fd8 cascading_conditionals=4a64665a cascading_conditionals_when=7eee630f solution_ids=14a28160 ideal_ids=9ca4276a parent_metric_ids=535fc9fb -->
+
+**Name**: Ways in that pass their own metric
+
+**Purpose**: Every way a request reaches the runner is measured and passing.
+
+**Record**: The share of the solutions beneath take-in-the-world whose latest whole-stage row passes their own metric's gate.
+
+**Limitations**: Says nothing about a request that falls between two channels; that is answer-end-to-end's metric.
+
+**Cascading conditionals**:
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When**: the latest whole-stage row of the metric of every solution beneath take-in-the-world passes its gate, read from esoi/results.csv with no run
+
+**Solution ids**:
+- [take-in-the-world](consciousness/request_intake/SPECS.md#take-in-the-world) (Take In The World)
+
+**Ideal ids**:
+- [ideal-dependable-delivery](consciousness/request_intake/SPECS.md#ideal-dependable-delivery) (Dependable Delivery)
+
+**Parent metric ids**:
+- [metric-qar-overall](self/SPECS.md#metric-qar-overall) (QAR overall score)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Command.
+
+### metric-quest-operations-parity
+
+<!-- esoi-base: name=465023c2 purpose=b69a29e5 record=3956bca2 cascading_conditionals=2b4e5f28 cascading_conditionals_when=7c0470da solution_ids=1921b6cc ideal_ids=34c09ad5 parent_metric_ids=ef4b8824 -->
+
+**Name**: Parity of Quest operations across access points
+
+**Purpose**: Ensures that an operation on Quest's data gives the same result whether it is reached in the same process as Quest or over its HTTP API.
+
+**Record**: Would record, for each operation, the result and typed outcome returned through each access point on the same account state, so the two can be compared; no command or component exists yet to produce it, so nothing is recorded today.
+
+**Cascading conditionals**:
+- idea [kind=idea | scale=default | tier=1]
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When**: the cases with no model call pass: one real case runs end to end and is read by the intent owner
+
+**Solution ids**:
+- [quest-body](#quest-body) (Quest Body)
+
+**Ideal ids**:
+- [QI4](#qi4) (Same Assistant Everywhere)
+
+**Parent metric ids**:
+- [metric-act-as-the-body](body/SPECS.md#metric-act-as-the-body) (Account-state consistency across scripted sessions)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Command.

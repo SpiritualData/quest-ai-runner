@@ -1,0 +1,912 @@
+# Specifications of self
+
+**Quest Self**
+*Generated from the CSV files in this folder by `esoi check --write-docs` (or `esoi specs pages`). You may edit the fields below, here on GitHub or in an editor: write each field as `**Name**: text`, a list as bullets, a new specification as a `### new` heading with its fields under the kind it belongs to. A field written by a person carries `[human]` inside its bold name (generated; leave it as it is). Then run `esoi specs apply`, which writes your changes into the CSV files; `esoi check` reports a page with changes not yet applied. Lines that start with `>` are generated and are not read back.*
+
+**Go to**: [Overview of this folder](README.md) · Parent intent: [Quest AI Runner](../../esoi/SPECS.md#quest-ai-runner)
+
+**Sub-intents**:
+- [integrity](integrity/SPECS.md#integrity) (Integrity)
+
+## Intent
+
+### self
+
+<!-- esoi-base: name=8cf04260 vision_statement=2258f849 implements=bb6b8d80 opportunities=805c9904 uses_solution_ids=4e3118e6 artifacts=065ebc8a description=16bba688 advantages=a467d886 disadvantages=e432e8f5 solution_coherence=9c79f1f4 -->
+
+**Name**: Quest Self
+
+**Vision statement**: Each Quest user meets one whole assistant.
+
+**Implements**: [quest-self](../SPECS.md#quest-self) (Quest Self)
+
+**Opportunities**: A person's day with their assistant is judged as they meet it, which no single part can show, so the whole assistant has its own measure of how capable it feels from the user's seat.
+
+**Uses solution ids**:
+- [quest-body](../SPECS.md#quest-body) (Quest Body)
+- [quest-intelligence](../SPECS.md#quest-intelligence) (Quest Intelligence)
+- [quest-world](../SPECS.md#quest-world) (Quest World)
+- [quest-consciousness](../SPECS.md#quest-consciousness) (Quest Consciousness)
+
+**Artifacts**:
+- [quest_ai_runner/self/respond.py](respond.py)
+
+**Description**: A domain-free Python library: a bounded plan, gather, re-plan, answer loop that escalates to a deep runner when real work is needed (the core), a task executor that polls Quest, claims, runs, escalates and reports (the runner), and reference adapters for retrieval, model providers, cards, vectors, web research and deep runners, all wired by one configuration per lane and each swappable part chosen by metric.
+
+**Advantages**: One engine for chat and scheduled work; grounded in the consumer's sources; escalation built in; open source and reusable outside Quest; every part measured and swappable.
+
+**Disadvantages**: A large codebase to maintain; chat answer quality is currently weak on the cheapest model; some parts are measured only offline; consumers must keep adapters in step with the library.
+
+**Solution coherence**: Quest Self keeps every part of the assistant one specified whole, and Integrity is how it does that. Integrity checks that each part is a specified solution with a measured best implementation, so the package, its front door and its configuration stay one measured whole.
+
+> Not filled in (add a line such as `**Solution diagram**: text` to fill one): Solution diagram.
+
+## Solutions
+
+> **Solutions of this intent at a glance** (generated)
+>
+> - [system-integrity](#system-integrity) Chosen now: [Integrity](integrity/SPECS.md#integrity) (it is the one selected). [Evolvable-structure library decides (live)](../../evaluation/components/evolve_by_metric/impls/SPECS.md#system-integritystructure_library) is a challenger at offline.
+
+### system-integrity
+
+<!-- esoi-base: name=ad5ea6aa problem_ids=5512e7ea ideal_ids=d32f9327 metric_ids=2e3958a1 implementations=8319ce31 interface_name=3a7eeb0e selected=78587c41 authoritative_metric_id=7c5fcde7 adopts=8537c12b -->
+
+> Chosen now: [Integrity](integrity/SPECS.md#integrity) (it is the one selected). [Evolvable-structure library decides (live)](../../evaluation/components/evolve_by_metric/impls/SPECS.md#system-integritystructure_library) is a challenger at offline.
+
+**Name**: Integrity
+
+**Description**:
+
+**Purpose**:
+
+**Approach**:
+
+**Measures of success**:
+
+**Milestones**:
+
+**Problem ids**:
+- [prob-shared-intelligence-kept-in-the-product](../SPECS.md#prob-shared-intelligence-kept-in-the-product) (Shared intelligence kept in the product)
+
+**Ideal ids**:
+- [ideal-thin-product-layer](../SPECS.md#ideal-thin-product-layer) (Focused product)
+
+**Metric ids**:
+- [QME7](../../esoi/SPECS.md#qme7) (Parts selected by measurement)
+- [metric-hub-of-hubs](../../esoi/SPECS.md#metric-hub-of-hubs) (Hub of hubs)
+- [QME9](../../esoi/SPECS.md#qme9) (Hub of hubs)
+- [metric-metric-earns-its-run](../../esoi/SPECS.md#metric-metric-earns-its-run) (Correct selection decisions over the evolve-by-metric cases)
+- [metric-solution-coherence](../../esoi/SPECS.md#metric-solution-coherence) (Intents whose solutions one paragraph and one diagram explain as the code bui...)
+- [metric-expose-the-public-api](../consciousness/request_intake/SPECS.md#metric-expose-the-public-api) (Public surface conformance on fixture inputs)
+- [metric-learn-by-example](../consciousness/request_intake/SPECS.md#metric-learn-by-example) (Example runnability on an empty environment)
+- [metric-configure-a-lane](../consciousness/request_intake/SPECS.md#metric-configure-a-lane) (Configuration precedence and validation correctness)
+- [metric-operate-from-a-terminal](../consciousness/request_intake/SPECS.md#metric-operate-from-a-terminal) (Command-line parsing, refusal and output correctness)
+- [metric-explain-qar](../consciousness/request_intake/SPECS.md#metric-explain-qar) (Documentation coverage and voice conformance)
+- [metric-assist-a-terminal-session](../consciousness/request_intake/SPECS.md#metric-assist-a-terminal-session) (Correct terminal helper verdicts within the wait a person accepts)
+- [metric-verify-offline](integrity/SPECS.md#metric-verify-offline) (Offline test collection)
+- [metric-keep-secrets-out](integrity/SPECS.md#metric-keep-secrets-out) (Secret detection and placeholder tolerance)
+- [metric-tag-solutions](integrity/SPECS.md#metric-tag-solutions) (Right solution missed without the tag)
+- [metric-specification-quality](#metric-specification-quality) (Specification quality)
+
+**Implementations**:
+- [structure_library](../../evaluation/components/evolve_by_metric/impls/SPECS.md#system-integritystructure_library) (Evolvable-structure library decides (live))
+- [keep_current](../../evaluation/components/evolve_by_metric/impls/SPECS.md#system-integritykeep_current) (Keep the selection as written (floor))
+- [registry_scan](../../evaluation/components/hub_of_hubs/impls/SPECS.md#system-integrityregistry_scan) (Registry read together with the code (today))
+- [__init__](#system-integrity__init__) (Package root with front doors)
+- [async_bridge](#system-integrityasync_bridge) (Long-lived background loop bridge)
+- [live_surface](#system-integritylive_surface) (Live package-surface driver)
+- [minimal_lane](#system-integrityminimal_lane) (Minimal lane example)
+- [custom_consumer](#system-integritycustom_consumer) (Custom consumer configuration example)
+- [live_examples](#system-integritylive_examples) (Example check harness)
+- [config](#system-integrityconfig) (Configuration dataclass and file entry point)
+- [config_file](#system-integrityconfig_file) (Strict TOML file loader)
+- [config_environment](#system-integrityconfig_environment) (Environment and env-file layering)
+- [config_core_settings](#system-integrityconfig_core_settings) (Environment-backed tuning settings)
+- [runtime_settings](#system-integrityruntime_settings) (Injected core settings holder)
+- [qar_config](#system-integrityqar_config) (Layered configuration evaluation arm)
+- [cli](#system-integritycli) (Command dispatcher)
+- [cli_parser](#system-integritycli_parser) (Declarative argument tree)
+- [cli_quest](#system-integritycli_quest) (Quest API subcommands)
+- [store_cli](#system-integritystore_cli) (Card-store maintenance commands)
+- [__main__](#system-integrity__main__) (Tool catalog shell entry)
+- [qar_main](#system-integrityqar_main) (Real-entry-point evaluation arm)
+- [README.md](#system-integrityreadmemd) (Documentation index)
+- [shipped_docs](#system-integrityshipped_docs) (Shipped-documents evaluation arm)
+- [rules_only](#system-integrityrules_only) (Rules only, no model call (floor, proposed))
+- [integrity](integrity/SPECS.md#integrity) (Integrity)
+- [conftest](#system-integrityconftest) (Offline suite configuration)
+- [collect_by_file](#system-integritycollect_by_file) (Collection check by test file)
+- [live_scanner](#system-integritylive_scanner) (Planted-secret evaluation arm)
+- [tag_list_with_check](#system-integritytag_list_with_check) (Problem-linked tag list with a check rule and a lookup)
+
+**Interface name**: KeepingGeneric;PublicSurface;TerminalOperating;TerminalHelping
+
+**Selected**: [integrity](integrity/SPECS.md#integrity) (Integrity)
+
+**Authoritative metric id**: [QME7](../../esoi/SPECS.md#qme7) (Parts selected by measurement)
+
+**Adopts**: @hub/system-integrity
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+
+> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Change driver, Delegates to, Specializes.
+
+## Implementations
+
+### system-integrity:__init__
+
+<!-- esoi-base: solution_id=8509050a name=3f56aaa5 description=a702a969 advantages=add70c1f disadvantages=7a558482 artifacts=e94ae899 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Package root with front doors
+
+**Description**: Imports the layers, installs the cross-layer wiring that keeps core independent of adapters and runner, and exposes version, config loading and a client front door that share one config file with a lane.
+
+**Advantages**: One import gives a consumer a documented, stable entry point and keeps layering clean.
+
+**Disadvantages**: Import-time wiring is global state, so order matters, and the exported name list must be maintained by hand.
+
+**Artifacts**:
+- [quest_ai_runner/__init__.py](../__init__.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:async_bridge
+
+<!-- esoi-base: solution_id=8509050a name=6c223460 description=365b92ab advantages=17b48197 disadvantages=f9b715c9 artifacts=5b7f50c0 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Long-lived background loop bridge
+
+**Description**: Runs coroutines and blocking work from synchronous adapter code on one lazily created daemon event loop, with a blocking call and a fire-and-forget call on a bounded executor.
+
+**Advantages**: Fixes the failure where an async client binds to the first loop and breaks later, so no consumer needs its own copy.
+
+**Disadvantages**: A single shared loop is a global resource and a long blocking task can delay others; it is invisible until misused.
+
+**Artifacts**:
+- [quest_ai_runner/consciousness/request_intake/async_bridge.py](../consciousness/request_intake/async_bridge.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:live_surface
+
+<!-- esoi-base: solution_id=8509050a name=ba908d64 description=65e380bd advantages=172c85e2 disadvantages=822b3ede artifacts=1b1989a4 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Live package-surface driver
+
+**Description**: Imports the real package, checks names and registrations, calls the front doors in a scrubbed environment, runs the bridge, signature probes, strippers, report builders and edit parser, and imports modules in a subprocess whose sockets refuse.
+
+**Advantages**: Tests the promised surface exactly as a consumer meets it, with no model or network. Selected because: quest_ai_runner/__init__.py (the package root, load_config, load_client), take_in_the_world/async_bridge.py, core/scaffolding.py, bootstrap_email.py, vendor/
+
+**Disadvantages**: The name list is hand-written, so a new name is covered only once a case is added.
+
+**Artifacts**:
+- [evaluation/components/expose_the_public_api/impls/live_surface.py](../../evaluation/components/expose_the_public_api/impls/live_surface.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:minimal_lane
+
+<!-- esoi-base: solution_id=8509050a name=9f918dd5 description=08f58cb1 advantages=4871ff0c disadvantages=5c453886 artifacts=67e70d52 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Minimal lane example
+
+**Description**: A short script that builds a config from a file and the environment and hands it to the shared lane driver, showing check, once and loop-forever modes.
+
+**Advantages**: Shows the smallest working lane and the contrast with hand-rolled drivers.
+
+**Disadvantages**: Hides detail by design, so customisation needs the second example and the docs.
+
+**Artifacts**:
+- [examples/minimal_lane.py](../../examples/minimal_lane.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:custom_consumer
+
+<!-- esoi-base: solution_id=8509050a name=ce95c668 description=e70210d3 advantages=11d42668 disadvantages=f4b6daf6 artifacts=67374ef8 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Custom consumer configuration example
+
+**Description**: Builds a full runner configuration for an organisation entirely from environment variables with safe placeholders, covering model backend choice, corpus, deep-runner path and optional context settings.
+
+**Advantages**: A copyable reference for the many options of a real deployment, usable unchanged across environments.
+
+**Disadvantages**: Long and option-heavy, so a newcomer may be overwhelmed and the comments can go stale.
+
+**Artifacts**:
+- [examples/custom_consumer.py](../../examples/custom_consumer.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:live_examples
+
+<!-- esoi-base: solution_id=8509050a name=4e730c85 description=6b429bde advantages=a7dc10f9 disadvantages=9db6c6b0 artifacts=877457fc -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Example check harness
+
+**Description**: Compiles and imports each example, runs it as a subprocess in a scrubbed environment, calls the demo stub provider, loads the sample config, and checks index coverage and a secret and path scan. Backed at run time by the arms minimal_lane and custom_consumer (the reference consumers in examples/); this arm runs them and stays selected as the measured one.
+
+**Advantages**: Catches a broken or leaking example before a newcomer does, with no model or network. Selected because: examples/ as shipped (README.md lists each file)
+
+**Disadvantages**: Does not run demos that need a live backend or terminal to completion.
+
+**Artifacts**:
+- [evaluation/components/learn_by_example/impls/live_examples.py](../../evaluation/components/learn_by_example/impls/live_examples.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:config
+
+<!-- esoi-base: solution_id=8509050a name=281503b2 description=dda3ab3e advantages=ce6a1437 disadvantages=e2424d91 artifacts=b8ff2503 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Configuration dataclass and file entry point
+
+**Description**: The runner configuration dataclass declares every field, which of them a file may express, and the from-file constructor that hands the file to the loader. It is the single place where the set of settable fields lives, so adding a field and making it file-expressible happen together.
+
+**Advantages**: One typed object holds every setting, so consumers have a single contract and the file-expressible set cannot drift from the fields.
+
+**Disadvantages**: The module is large and mixes field declarations with resolution helpers, so it is slow to read and easy to over-extend.
+
+**Artifacts**:
+- [quest_ai_runner/body/configuration/config.py](../body/configuration/config.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:config_file
+
+<!-- esoi-base: solution_id=8509050a name=39302cba description=a9d5365c advantages=ceb64766 disadvantages=e8cf3722 artifacts=f4c546a9 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Strict TOML file loader
+
+**Description**: Parses the TOML file into the configuration, using the field set passed in by the dataclass, and raises a configuration-file error on anything a file cannot express: unknown keys, adapter-only objects and malformed values. The personas table is read here as a structured section.
+
+**Advantages**: Fails loudly and early with the offending key named, which removes silent typos.
+
+**Disadvantages**: Strictness means any new field must be registered as file-expressible before it can be used, and it cannot express live objects such as adapters.
+
+**Artifacts**:
+- [quest_ai_runner/body/configuration/config_file.py](../body/configuration/config_file.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:config_environment
+
+<!-- esoi-base: solution_id=8509050a name=13526329 description=caa3f27a advantages=5e901225 disadvantages=5dc7631c artifacts=a8415fd7 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Environment and env-file layering
+
+**Description**: Applies environment files and the file's own environment tables to the process with defined precedence: a process variable beats env files, which beat the file's environment table, and an earlier env file wins over a later one. It also treats blank placeholder values as unset so defaults still apply.
+
+**Advantages**: Lets one file serve as a baseline while an operator overrides a single value without editing it; precedence is deterministic.
+
+**Disadvantages**: Mutating the process environment is a global side effect, so ordering bugs show up as action at a distance and tests must scrub the environment.
+
+**Artifacts**:
+- [quest_ai_runner/body/configuration/config_environment.py](../body/configuration/config_environment.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:config_core_settings
+
+<!-- esoi-base: solution_id=8509050a name=6952f1f9 description=0dfefdaf advantages=ae5e4985 disadvantages=e276fe79 artifacts=b497776c -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Environment-backed tuning settings
+
+**Description**: Parses the tunables the core package needs (timeouts, caps, floors, review interval) from the environment into one typed settings value, falling back to the shipped default on a bad value and allowing zero to switch a feature off. The provider re-reads the environment on each call unless a fixed value is pinned.
+
+**Advantages**: A malformed value can never stop a lane, and a running process can be retuned without a restart.
+
+**Disadvantages**: Silent fallback hides a typo in a tuning value, unlike the loud rejection used for file keys; re-reading on every call costs a little work per use.
+
+**Artifacts**:
+- [quest_ai_runner/body/configuration/config_core_settings.py](../body/configuration/config_core_settings.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:runtime_settings
+
+<!-- esoi-base: solution_id=8509050a name=9fcbe013 description=4a5aa519 advantages=61bc66f0 disadvantages=04de991e artifacts=e956ad18 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Injected core settings holder
+
+**Description**: Defines the typed settings value and the install and read functions, so the core package asks for its tunables at the point of use instead of touching the process environment. A consumer can pin a fixed value or supply a provider.
+
+**Advantages**: Keeps the core package free of environment reads and makes it testable with fixed settings.
+
+**Disadvantages**: Core code relies on a globally installed provider, so a missing install gives surprising defaults.
+
+**Artifacts**:
+- [quest_ai_runner/body/configuration/runtime_settings.py](../body/configuration/runtime_settings.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:qar_config
+
+<!-- esoi-base: solution_id=8509050a name=b468fcc5 description=5b916fe9 advantages=e717bbb1 disadvantages=64773acd artifacts=d5e9ab80 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Layered configuration evaluation arm
+
+**Description**: Drives the live loaders offline: the file alone through the from-file constructor, the layered startup path through the same function the command line uses, and the tuning settings, scrubbing the process environment and faking nothing else. It is the measured arm for the real configuration path, scored on rule-by-rule cases. Backed at run time by the arms config, config_file, config_environment, config_core_settings and runtime_settings; this arm measures them and stays selected as the measured one, so the runtime arm is not promoted over it.
+
+**Advantages**: Exercises the real code, so a precedence regression fails a case directly, with zero model calls. Selected because: cli_config._config_from_env (QAR_CONFIG_FILE or --config)
+
+**Disadvantages**: Covers the commonly set scalar fields, not every field, so a rarely used field can regress unnoticed.
+
+**Artifacts**:
+- [evaluation/components/configure_a_lane/impls/qar_config.py](../../evaluation/components/configure_a_lane/impls/qar_config.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:cli
+
+<!-- esoi-base: solution_id=8509050a name=4b3d1124 description=20c053dc advantages=1e9daf58 disadvantages=f72e24aa artifacts=eec1ba8b -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Command dispatcher
+
+**Description**: The entry point builds the parser, routes each subcommand to its handler and converts outcomes into exit codes. Store commands and Quest commands are delegated to their own modules so the dispatcher stays a thin router.
+
+**Advantages**: One entry point gives a consistent exit-code contract across all subcommands.
+
+**Disadvantages**: It also hosts interactive surfaces that are not scored, so a regression there is not caught by the offline cases.
+
+**Artifacts**:
+- [quest_ai_runner/consciousness/terminal/cli.py](../consciousness/terminal/cli.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:cli_parser
+
+<!-- esoi-base: solution_id=8509050a name=fb6c6782 description=3c036b08 advantages=15ea7eb5 disadvantages=dfb55361 artifacts=523af0ed -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Declarative argument tree
+
+**Description**: Defines the whole argparse tree for every subcommand in one place, with help text and flag definitions, so parsing and usage errors come from the parser itself.
+
+**Advantages**: Help and refusal behaviour for unknown commands and flags is uniform and cheap to test.
+
+**Disadvantages**: Behaviour that depends on cross-flag rules lives in handlers, not here, so the parser alone does not guarantee valid combinations.
+
+**Artifacts**:
+- [quest_ai_runner/consciousness/terminal/cli_parser.py](../consciousness/terminal/cli_parser.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:cli_quest
+
+<!-- esoi-base: solution_id=8509050a name=97c9761a description=211e9492 advantages=c3113542 disadvantages=7cc1f87a artifacts=7ae09d01 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Quest API subcommands
+
+**Description**: Implements the generic quest command, send, reconcile-plan, create-goal and folder sync by introspecting the Quest client's methods, refusing write methods unless a write flag is given, and parsing keyword pairs as JSON when possible.
+
+**Advantages**: A new client method becomes callable from the shell without new CLI code, with a safe read-only default.
+
+**Disadvantages**: Introspection means the help text is only as good as the client docstrings, and a pair value that happens to parse as JSON is not passed as a string.
+
+**Artifacts**:
+- [quest_ai_runner/consciousness/terminal/cli_quest.py](../consciousness/terminal/cli_quest.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:store_cli
+
+<!-- esoi-base: solution_id=8509050a name=8cbff863 description=812f319a advantages=6e00d09f disadvantages=66dc069d artifacts=f08a5b13 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Card-store maintenance commands
+
+**Description**: Provides the context subcommands for moving a store root, migrating imports, merging stores, showing info and uploading a local store, all as a dry run unless an apply flag is given, and none of them embeds anything.
+
+**Advantages**: Dry-run by default protects stores from accidental change and shows what would happen.
+
+**Disadvantages**: Operations on real stores and vector points are hard to simulate fully, so most of the risk is covered only on a scratch folder.
+
+**Artifacts**:
+- [quest_ai_runner/intelligence/subconscious/cards_from_files/store_cli.py](../intelligence/subconscious/cards_from_files/store_cli.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:__main__
+
+<!-- esoi-base: solution_id=8509050a name=fe6e9c71 description=6c928bbc advantages=d688b307 disadvantages=521416c2 artifacts=599401ee -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Tool catalog shell entry
+
+**Description**: Lets a deep run's shell list, show and call the same tools the brain uses in process, rebuilding the catalog from the lane's environment and accepting arguments as keyword pairs or one JSON object, with keyword pairs winning.
+
+**Advantages**: A shell can use the same tools as the brain with no second implementation, and custom tools appear automatically.
+
+**Disadvantages**: Argument typing by JSON guessing can surprise a caller, and a call acts for real when the tool does.
+
+**Artifacts**:
+- [quest_ai_runner/consciousness/terminal/__main__.py](../consciousness/terminal/__main__.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:qar_main
+
+<!-- esoi-base: solution_id=8509050a name=4f758850 description=ffc2ea1c advantages=22429110 disadvantages=2a47a7d4 artifacts=9b05f69c -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Real-entry-point evaluation arm
+
+**Description**: Calls the live main functions in process with a scrubbed environment and a scratch folder, capturing output and exit code, and fakes nothing. It is the measured arm for the command-line surface.
+
+**Advantages**: Tests the actual entry points end to end without a subprocess, so it is fast and offline. Selected because: pyproject console script quest-ai-runner and python -m quest_ai_runner tools
+
+**Disadvantages**: In-process calls do not cover the console-script wrapper or terminal behaviour, and interactive modes are out of reach.
+
+**Artifacts**:
+- [evaluation/components/operate_from_a_terminal/impls/qar_main.py](../../evaluation/components/operate_from_a_terminal/impls/qar_main.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:README.md
+
+<!-- esoi-base: solution_id=8509050a name=6b1de636 description=4a294787 advantages=421df863 disadvantages=b486382d artifacts=0b5ca119 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Documentation index
+
+**Description**: The index document that groups tutorials, guides and references and links every other document, so a reader or an AI starts in one place and every document is reachable.
+
+**Advantages**: A single entry point makes orphan detection simple and onboarding quick.
+
+**Disadvantages**: Needs manual upkeep, and a linked document may still be unclear or outdated.
+
+**Artifacts**:
+- [docs/README.md](../../docs/README.md)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:shipped_docs
+
+<!-- esoi-base: solution_id=8509050a name=6fb62d0f description=7ec3e95a advantages=86d24f5a disadvantages=54d568c9 artifacts=9c3d305f -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Shipped-documents evaluation arm
+
+**Description**: Resolves relative links on disk, counts em dashes, reads the index and the generated configuration reference, and consults the live package for its public names and real subcommands to confirm each is documented. Backed at run time by the arm README.md (the shipped docs folder, docs/README.md); this arm measures it and stays selected as the measured one.
+
+**Advantages**: Checks the docs as shipped against the live code, with zero model calls. Selected because: docs/README.md (the index), docs/reference/configuration.md (generated), README.md
+
+**Disadvantages**: Checks presence and form, not whether a description is accurate or helpful.
+
+**Artifacts**:
+- [evaluation/components/explain_qar/impls/shipped_docs.py](../../evaluation/components/explain_qar/impls/shipped_docs.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:rules_only
+
+<!-- esoi-base: solution_id=8509050a name=c1d79007 description=69d90f82 advantages=5f46e548 disadvantages=d9f1abec -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Rules only, no model call (floor, proposed)
+
+**Description**: Proposed. Classification is by command shape and the acknowledgement is a fixed line.
+
+**Advantages**: No cost, instant.
+
+**Disadvantages**: Fails on free-form asks; not built.
+
+> Not filled in (add a line such as `**Artifacts**: text` to fill one): Artifacts, Sub intent, Uses solution ids.
+
+### system-integrity:conftest
+
+<!-- esoi-base: solution_id=8509050a name=19f3449d description=f6145282 advantages=15b1a902 disadvantages=d7300ab0 artifacts=e52e4ddd -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Offline suite configuration
+
+**Description**: Keeps the test suite offline by configuring collection and fixtures.
+
+**Advantages**: No test reaches a network or a model by accident.
+
+**Disadvantages**: A missing fixture only fails at setup, and collection says nothing about whether a test passes.
+
+**Artifacts**:
+- [tests/conftest.py](../../tests/conftest.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:collect_by_file
+
+<!-- esoi-base: solution_id=8509050a name=cde03161 description=56fb5691 advantages=6df79b02 disadvantages=2305ed12 artifacts=2cb0c79a -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Collection check by test file
+
+**Description**: . Backed at run time by the arm conftest (tests/conftest.py, which keeps the suite offline); this arm measures it and stays selected as the measured one.
+
+**Advantages**: Selected because: CLAUDE.md pre-commit rule: run only the tests your change touches; this collection check is the cheap whole-suite gate
+
+**Disadvantages**: Collection proves tests import and parametrise, not that they pass or stay offline.
+
+**Artifacts**:
+- [evaluation/components/verify_offline/impls/collect_by_file.py](../../evaluation/components/verify_offline/impls/collect_by_file.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:live_scanner
+
+<!-- esoi-base: solution_id=8509050a name=78590bda description=69cc7761 advantages=fc58afe5 disadvantages=d50170fb artifacts=46d290e3 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Planted-secret evaluation arm
+
+**Description**: Runs the live scanner on text assembled from fragments (so the test file itself is clean), on groups of real repository files, and as a command in a throwaway git repository. No runtime arm in this repository backs it: the scanner is the hub's secret redaction, to which adapters/files_redaction.py adds only the Quest key shape; the evaluation arm stays selected.
+
+**Advantages**: Proves both detection and silence on placeholders against the real scanner, without keeping real secrets anywhere. Selected because: `esoi hygiene` (CLAUDE.md pre-commit step 2, docs/how-to/public-hygiene.md)
+
+**Disadvantages**: Planted cases only cover the shapes someone thought to add.
+
+**Artifacts**:
+- [evaluation/components/keep_secrets_out/impls/live_scanner.py](../../evaluation/components/keep_secrets_out/impls/live_scanner.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### system-integrity:tag_list_with_check
+
+<!-- esoi-base: solution_id=8509050a name=af43f7cc description=0adca55b advantages=2635b63d disadvantages=9f5a47fc artifacts=fea28dc4 -->
+
+**Solution id**: [system-integrity](#system-integrity) (Integrity)
+
+**Name**: Problem-linked tag list with a check rule and a lookup
+
+**Description**: esoi/tags.csv holds each tag with a one-sentence meaning and the problems it mitigates (problem_ids); solutions carry tags in their tags column; the QAR rule Q1 in scripts/esoi_tags.py (registered by the plugin scripts/esoi_rules.py) fails a tag outside the list, a listed tag with no meaning, with no linked problem or with a linked id that is not a problem record, and a tag used by no solution or by every solution, and prints a note for a tag on one solution. tags_of and solutions_sharing (and the script run as a command) read a solution's tags as its column plus its problem_ids.
+
+**Advantages**: One list as the source of truth; every tag's risk is a problem record that can be read, linked and solved; the lookup uses the links that already exist, so problem ids are never copied.
+
+**Disadvantages**: The rule cannot judge whether a tag mitigates its risk or whether a link already identifies the same solutions; that rests on the back-fill procedure and, later, on the metric. R1 to R4 are recorded in this project, not yet in the library that owns them.
+
+**Artifacts**:
+- [scripts/esoi_tags.py](../../scripts/esoi_tags.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+## Metrics
+
+### QME1
+
+<!-- esoi-base: name=b8165094 purpose=5bcbc542 record=0cb48b63 cascading_conditionals=40659f31 cascading_conditionals_when=917c89c7 solution_ids=bb6b8d80 ideal_ids=4b361c2b command=8ff211d9 parent_metric_ids=535fc9fb -->
+
+**Name**: Passing chat turns per dollar
+
+**Purpose**: share of realistic chat turns that pass their rubric (grounded facts, right handling, exact changes), and cost per passing turn
+
+**Record**: share of realistic chat turns that pass their rubric (grounded facts, right handling, exact changes), and cost per passing turn. Read from the metric of answer-a-turn.
+
+**Cascading conditionals**:
+- idea [kind=idea | scale=default | tier=1]
+  - **When**: a new alternative is described: rate its description on the five questions of the scale before it is built
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When**: the reference_replies no-model floor arm of chat_quality runs the whole case set with no model call, validating the cases and scorer before any model is paid for
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When**: a single real case runs end to end and is hand-read
+- private [sample=full | real=yes | gate=all-pass | tier=4]
+  - **When**: the private poorly-answered set is present (QAR_PRIVATE_POOR_ANSWERS_DATASET names its file or folder): its cases join the same chat_quality run as a case source at the poor_answers share set in esoi.toml under balance.chat_quality (one balanced number and not a stage with its own pass test) and when it is absent no case is added and nothing fails
+- live [real=yes | max-age-days=90 | tier=5]
+  - **When**: a person approved the spend under the metric run policy
+
+**Solution ids**:
+- [quest-self](../SPECS.md#quest-self) (Quest Self)
+
+**Ideal ids**:
+- [QI2](../body/SPECS.md#qi2) (Personally Grounded Help)
+
+**Command**: esoi run chat_quality --impl dev_quest_chat --sample 10 --max-calls 300
+
+**Parent metric ids**:
+- [metric-qar-overall](#metric-qar-overall) (QAR overall score)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration.
+
+### QME2
+
+<!-- esoi-base: name=dda4e2d9 purpose=492e1122 record=96ad5732 solution_ids=bb6b8d80 ideal_ids=da3d8476 parent_metric_ids=535fc9fb -->
+
+**Name**: Delegated tasks meeting their standard
+
+**Purpose**: share of queued tasks that meet their written goal without human rework, and cost per task
+
+**Record**: share of queued tasks that meet their written goal without human rework, and cost per task. Read from the metrics of run-queued-tasks and run-deep-work.
+
+**Solution ids**:
+- [quest-self](../SPECS.md#quest-self) (Quest Self)
+
+**Ideal ids**:
+- [ideal-moves-me-forward](../consciousness/SPECS.md#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
+
+**Parent metric ids**:
+- [metric-qar-overall](#metric-qar-overall) (QAR overall score)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Cascading conditionals, Expiration, Command.
+
+### QME3
+
+<!-- esoi-base: name=18230ce5 purpose=2f1db013 record=d2ab1e7d solution_ids=bb6b8d80 ideal_ids=5d98769f parent_metric_ids=535fc9fb -->
+
+**Name**: Exact and consented changes
+
+**Purpose**: unrequested writes, missing requested writes, and human-only steps taken without a person
+
+**Record**: unrequested writes, missing requested writes, and human-only steps taken without a person. Read from the metrics of operate-a-quest, escalate-to-a-human and answer-a-turn.
+
+**Solution ids**:
+- [quest-self](../SPECS.md#quest-self) (Quest Self)
+
+**Ideal ids**:
+- [QI3](../consciousness/SPECS.md#qi3) (Trusted Autonomy)
+
+**Parent metric ids**:
+- [metric-qar-overall](#metric-qar-overall) (QAR overall score)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Cascading conditionals, Expiration, Command.
+
+### QME4
+
+<!-- esoi-base: name=60289890 purpose=cc9e1c02 record=cc9e1c02 solution_ids=bb6b8d80 ideal_ids=4b361c2b parent_metric_ids=535fc9fb -->
+
+**Name**: Data kept in scope
+
+**Purpose**: items from another user, team or quest reaching a prompt or store
+
+**Record**: items from another user, team or quest reaching a prompt or store
+
+**Solution ids**:
+- [quest-self](../SPECS.md#quest-self) (Quest Self)
+
+**Ideal ids**:
+- [QI2](../body/SPECS.md#qi2) (Personally Grounded Help)
+
+**Parent metric ids**:
+- [metric-qar-overall](#metric-qar-overall) (QAR overall score)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Cascading conditionals, Expiration, Command.
+
+### QME5
+
+<!-- esoi-base: name=8dd9021d purpose=07b6a9dc record=dd3e8c68 solution_ids=bb6b8d80 ideal_ids=34c09ad5 parent_metric_ids=535fc9fb -->
+
+**Name**: Engine reuse
+
+**Purpose**: glue each consumer writes, and engine code copied into a consumer
+
+**Record**: glue each consumer writes, and engine code copied into a consumer. Read from the consumer check (esoi consumer check).
+
+**Solution ids**:
+- [quest-self](../SPECS.md#quest-self) (Quest Self)
+
+**Ideal ids**:
+- [QI4](../SPECS.md#qi4) (Same Assistant Everywhere)
+
+**Parent metric ids**:
+- [metric-qar-overall](#metric-qar-overall) (QAR overall score)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Cascading conditionals, Expiration, Command.
+
+### QME6
+
+<!-- esoi-base: name=12bed116 purpose=855e290d record=b3e829d5 solution_ids=bb6b8d80 parent_metric_ids=535fc9fb -->
+
+**Name**: Measured coverage
+
+**Purpose**: share of QAR's solutions with a current measured result whose selection follows it
+
+**Record**: share of QAR's solutions with a current measured result whose selection follows it. Read from the structure check and the leaderboard (esoi check, esoi leaderboard).
+
+**Solution ids**:
+- [quest-self](../SPECS.md#quest-self) (Quest Self)
+
+**Parent metric ids**:
+- [metric-qar-overall](#metric-qar-overall) (QAR overall score)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Cascading conditionals, Expiration, Ideal ids, Command.
+
+### metric-qar-overall
+
+<!-- esoi-base: name=cef89ef4 purpose=a04557b8 record=2bdfe459 cascading_conditionals=1f7bce4a cascading_conditionals_when=f6851a9e solution_ids=bb6b8d80 ideal_ids=a0fe7857 command=8e1d6027 -->
+
+**Name**: QAR overall score
+
+**Purpose**: Measures how far QAR as a whole is from its ideals by combining the sub-metrics QME1 to QME7, each normalised to the range zero to one by a stated rule (pass rate; pass rate scaled by cost per passing turn; the share of solutions whose selection follows a current row) and weighted by the ideals of do-grounded-work: a weight per ideal with its reason in esoi.toml [balance.metric-qar-overall], split equally over the sub-metrics that serve it. Each sub-metric has a cheap tier (offline arms, or a small sampled run of a paid arm) for the everyday QUICK score and a full tier (the whole input set, against a live model where the arm is paid, run only by decision with a budget) for the FULL score. It is computed from recorded rows only and never re-runs an arm; an arm whose row is stale, missing or not built is unmeasured and never counted as a pass.
+
+**Record**: Per tier: the headline (the weighted value over the measured weight only), the floor (unmeasured counted as zero), the ceiling (unmeasured counted as one) and the measured share of the weight; per sub-metric its value, tier, and the date, commit and cost of each arm's last row; and what is not measured, with the command and estimated cost that would measure it, all printed by the command. The results row counts the sub-metrics measured on current rows and at or above the bar in esoi.toml. Re-run it after any results change: it costs nothing.
+
+**Cascading conditionals**:
+- idea [kind=idea | scale=default | tier=1]
+  - **When**: a new alternative is described: rate its description on the five questions of the scale before it is built
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When**: the recorded_rows offline arm of qar_overall runs the whole case set with no model call
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When**: a single real case runs end to end and is hand-read
+- private [sample=full | real=yes | gate=all-pass | tier=4]
+  - **When**: the private poorly-answered set is present (QAR_PRIVATE_POOR_ANSWERS_DATASET names its file or folder): its cases are a case source of the chat arm of QME1 which reads that arm's pass rate with the source at the poor_answers share set in esoi.toml under balance.chat_quality (overall stays one number and the set adds no stage of its own with a pass test) and when it is absent QME1 reads the dataset cases alone
+
+**Solution ids**:
+- [quest-self](../SPECS.md#quest-self) (Quest Self)
+
+**Ideal ids**:
+- [ideal-moves-me-forward](../consciousness/SPECS.md#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
+- [QI2](../body/SPECS.md#qi2) (Personally Grounded Help)
+- [QI3](../consciousness/SPECS.md#qi3) (Trusted Autonomy)
+- [QI4](../SPECS.md#qi4) (Same Assistant Everywhere)
+
+**Command**: esoi run qar_overall --impl recorded_rows
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Parent metric ids.
+
+### metric-justified-model-spend
+
+<!-- esoi-base: name=253853c8 purpose=9cc2286e record=6e33bef5 limitations=96c63013 cascading_conditionals=4a64665a cascading_conditionals_when=f5bd3c2f solution_ids=a154addd command=a5f2898a parent_metric_ids=8ee2aef7 -->
+
+**Name**: Justified share of model spend
+
+**Purpose**: share of AVERAGE model spend on prompts that are registered, whose owner metric has a current row on production-shaped cases, and whose call beats its ablation on average while its MAXIMUM cost, tokens and latency stay within that prompt's own budget (bar 0.8). Kept per prompt: fire rate per turn, tokens in and out, dollars per call, latency and whether it is on the critical path, each as average and maximum; budgets set per prompt from the value its owner metric shows. Stats come from the per-call usage records tagged with the spec id and from production-shaped eval cases; until production data exists rows come from eval traces and are labelled so.
+
+**Record**: Per prompt and in total, with the commit and the cases hash; one row per run. NOT BUILT: unmeasured until its arm exists.
+
+**Limitations**: Not built: no ablation arm, command or row exists, and spend-weighted value is not computed. Rows from eval traces are not production data and are labelled so; a budget set from a weak owner metric inherits its weakness.
+
+**Cascading conditionals**:
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When**: the spec_registry_ablation offline arm of justified_model_spend runs the whole case set with no model call
+
+**Solution ids**:
+- [model-plumbing](../world/SPECS.md#model-plumbing) (Model Plumbing)
+
+**Command**: esoi run justified_model_spend --impl spec_registry_ablation
+
+**Parent metric ids**:
+- [metric-call-a-model](../../esoi/SPECS.md#metric-call-a-model) (Provider routing, fallback, retry and cost correctness)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+
+### QME8
+
+<!-- esoi-base: name=2dd5f905 purpose=520556b9 record=dcb0e8ba cascading_conditionals=4a64665a cascading_conditionals_when=f5bd3c2f solution_ids=a154addd command=a5f2898a parent_metric_ids=b8cca558 -->
+
+**Name**: Justified model spend
+
+**Purpose**: share of average model spend that is justified: registered, measured by its owner metric, better than its ablation and inside its own budget
+
+**Record**: share of average model spend that is justified: registered, measured by its owner metric, better than its ablation and inside its own budget. Read from metric-justified-model-spend; NOT BUILT, so it keeps its weight unmeasured.
+
+**Cascading conditionals**:
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When**: the spec_registry_ablation offline arm of justified_model_spend runs the whole case set with no model call
+
+**Solution ids**:
+- [model-plumbing](../world/SPECS.md#model-plumbing) (Model Plumbing)
+
+**Command**: esoi run justified_model_spend --impl spec_registry_ablation
+
+**Parent metric ids**:
+- [metric-justified-model-spend](#metric-justified-model-spend) (Justified share of model spend)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+
+### metric-track-usage-and-cost
+
+<!-- esoi-base: name=68b1b927 purpose=b37f99d4 record=3188f911 cascading_conditionals=4a64665a cascading_conditionals_when=2455ca51 solution_ids=a154addd command=87a5d67e parent_metric_ids=8ee2aef7 -->
+
+**Name**: Cost, budget and resource-guard correctness
+
+**Purpose**: offline cases: price per provider and model (including unknown model and provider), bootstrap cost estimate, provider detection from the environment, daily budget (limit, off, bad value, negative tokens, restart reload), and resource-guard hysteresis for memory, free memory and load; zero model calls Read in this direction: maximise correctness of per-model price lookup with a stated default for unknown models; maximise budget accuracy across restarts and day boundaries; minimise flapping of the host guard by using hysteresis. Prices are a hand-kept snapshot of list prices (input tokens only), so a provider price change is not noticed until the table is edited.
+
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+
+**Cascading conditionals**:
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When**: the qar_usage offline arm of track_usage_and_cost runs the whole case set with no model call
+
+**Solution ids**:
+- [model-plumbing](../world/SPECS.md#model-plumbing) (Model Plumbing)
+
+**Command**: esoi run track_usage_and_cost --impl qar_usage
+
+**Parent metric ids**:
+- [metric-call-a-model](../../esoi/SPECS.md#metric-call-a-model) (Provider routing, fallback, retry and cost correctness)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+
+### metric-specification-quality
+
+<!-- esoi-base: name=d5d4eb8f purpose=b3f0292f record=e439558d limitations=606d9043 cascading_conditionals=6a1b5b28 cascading_conditionals_instruction=04487549 cascading_conditionals_rating=a4aeebff cascading_conditionals_pass=b7886a2f cascading_conditionals_when=0953d3a2 expiration=a42bf60b solution_ids=8509050a command=375b9f42 -->
+
+**Name**: Specification quality
+
+**Purpose**: Ensures every specification represents its intent owner according to the role each field serves with the best wording possible, so that a delegated intent owner would act as the original.
+
+**Record**: The weighted average of the three ratings (half precision, half efficiency and clarity).
+
+**Limitations**: It judges words against the owner's stated meaning, so an intent that is mistaken but clearly stated passes. Requires a blind rater to be objective, which may be costly. A rating is a judgement, so two raters can differ.
+
+**Cascading conditionals**:
+- self-rating [kind=idea | scale=specification-quality | tier=1 | by=either]
+  - **Instruction**: The writer rates the specification on the specification quality scale, with no blind rater. A whole intent is rated the same way, as all the specifications directly in the intent container; this is the most important measurement.
+  - **Pass**: Sound or Full in all three areas.
+  - **When**: Each time a specification is written or changed.
+- review [kind=idea | scale=specification-quality | tier=2 | by=either]
+  - **Instruction**: A rater that did not write the specification rates it blind on the same scale, representing the intent owner's perspective: The rater is given the intent owner's previous feedback, which the knowledge of the relevant solutions holds, and context about the intent owner where possible.
+  - **Pass**: Sound or Full in all three areas.
+  - **When**: Only when improving the specification is the current task, or the specification is worth it as a foundation for other work expected.
+- trial [sample=full | real=yes | gate=all-pass | tier=3 | by=either]
+  - **Instruction**: For the set of specifications being measured, a delegate intent owner is told to apply their understanding of them. The intent owner (AI or human) rates how well it matches how they would apply the specifications. Every correction improves the specification that allowed the mistake before it is applied to the work, so the specifications continually improve.
+  - **Rating**: On the metric's scale, how closely a delegate intent owner's application of the specifications matches how the intent owner would apply them. Full: The owner would change nothing. Sound: The owner would change only what is unlikely to affect the outcome. Partial: The owner corrects something likely to affect the outcome. Slight: The owner corrects most of it. Absent: The delegate acted against what the owner meant. The human intent owner's rating most often comes implicitly: Each correction they give to a delegate's work on the intent is translated into a rating of the specifications that work rested on. Where there is no human feedback, an AI intent owner rates instead, from the parent intent's perspective; the highest intent's perspective has the highest priority, and AI can simulate it. A human's rating overrides an AI's.
+  - **Pass**: Sound or Full.
+  - **When**: Whenever a delegate works from the specifications. No separate run is needed: The work is the trial.
+- confirmation [sample=full | real=yes | tier=final | by=human]
+  - **Instruction**: Human intent owner ratings with optional feedback, or direct confirmation, in which case their words or the prompt they were given is used to translate the confirmation into the rating values. The human or a project-specific policy may also define a non-human intent owner delegate for confirmation.
+
+**Expiration**: Per specification, when the language of its fields is changed.
+
+**Solution ids**:
+- [system-integrity](#system-integrity) (Integrity)
+
+**Command**: python3 ../ai-hub-of-hubs-structure/scripts/review_specifications.py . --by NAME SPEC_ID
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+
+> Not filled in (add a line such as `**Ideal ids**: text` to fill one): Ideal ids, Parent metric ids.

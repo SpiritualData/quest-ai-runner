@@ -18,12 +18,13 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected |
 |---|---|---|---|---|
-| Registry of built-in and host resolvers | `quest-context:note` | A small protocol plus a registry mapping item type to resolver, with built-in note and file resolvers, coercion of plain callables into resolvers, and host entries overriding built-ins. Missing types render an unresolved-pointer line and errors return empty text. | [`quest_ai_runner/body/configuration/config_assembler.py`](config_assembler.py) |  |
+| Registry of built-in and host resolvers | `quest-context:note` | A small protocol plus a registry mapping item type to resolver, with built-in note and file resolvers, coercion of plain callables into resolvers, and host entries overriding built-ins. Missing types render an unresolved-pointer line and errors return empty text. | [`config_assembler.py`](config_assembler.py) |  |
 
 ## Where to go next
 
 - Up: [quest_ai_runner](../../README.md)
 - Intent: [Quest Body](../README.md)
 - Repository: [top README](../../../README.md)
+- Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 
 *Generated from the CSV files in this folder by `esoi readmes`. Edit the CSV files, not this page.*

@@ -14,8 +14,8 @@ Model Plumbing asks a model through one path whose model can change unseen. Mode
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper.
 
-- Model Tier Chooser (solution with no page of its own, its implementations are in this intent's records)
-- Vendor Model Caller (solution with no page of its own, its implementations are in this intent's records)
+- Model Tier Chooser (solution with no page of its own, its implementations are in this intent's specifications)
+- Vendor Model Caller (solution with no page of its own, its implementations are in this intent's specifications)
 
 ## Solutions at a glance
 
@@ -52,18 +52,20 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics and their leaders
 
-- Model tier selection and limit-recognition correctness (`metric-choose-a-model-tier`): leader `qar_selection`, 42 of 42 cases
+- Model tier selection and limit-recognition correctness (`metric-choose-a-model-tier`): offline cases: deep starting rung per difficulty and ladder (synonyms, unknown rating, off-ladder start, operator mapping), family resolution to the newest live id, tier resolution with and without live models and pins, lower-tier fallback, vision capability, outage wording, usage-limit detection and reset parsing; zero model calls Read in this direction: maximise the share of work started on the cheapest adequate rung; maximise correct resolution of names to live models with operator pins always winning; maximise correct recognition of outages and allowance limits and of their reset time. Measures that the right model is chosen, not that it was the cheapest one that still succeeded, which needs live runs.: leader `qar_selection`, 42 of 42 cases
 
 ## Where to go next
 
 - Parent intent: [World](../README.md)
 - Repository: [top README](../../../README.md)
-- Records beside the code: [quest_ai_runner/world/model_plumbing/model_tier_chooser](model_tier_chooser/README.md), [quest_ai_runner/world/model_plumbing/vendor_model_caller](vendor_model_caller/README.md)
-- Records: [intent.csv](intent.csv), [solutions.csv](solutions.csv), [metrics.csv](metrics.csv)
+- Specifications beside the code: [quest_ai_runner/world/model_plumbing/model_tier_chooser](model_tier_chooser/README.md), [quest_ai_runner/world/model_plumbing/vendor_model_caller](vendor_model_caller/README.md)
+- Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
+- Specifications: [intent.csv](intent.csv), [solutions.csv](solutions.csv), [metrics.csv](metrics.csv)
+- This intent's solutions, problems and ideals are kept in the folders beside the code listed above; `esoi specs where ID` names the file of any specification
 
 ---
 
-## The full record
+## The full specifications
 
 ### Solutions
 
@@ -85,7 +87,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Metrics
 
-- Model tier selection and limit-recognition correctness (`metric-choose-a-model-tier`): `esoi run choose_a_model_tier --impl qar_selection`
+- Model tier selection and limit-recognition correctness (`metric-choose-a-model-tier`): offline cases: deep starting rung per difficulty and ladder (synonyms, unknown rating, off-ladder start, operator mapping), family resolution to the newest live id, tier resolution with and without live models and pins, lower-tier fallback, vision capability, outage wording, usage-limit detection and reset parsing; zero model calls Read in this direction: maximise the share of work started on the cheapest adequate rung; maximise correct resolution of names to live models with operator pins always winning; maximise correct recognition of outages and allowance limits and of their reset time. Measures that the right model is chosen, not that it was the cheapest one that still succeeded, which needs live runs.; `esoi run choose_a_model_tier --impl qar_selection`
 
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

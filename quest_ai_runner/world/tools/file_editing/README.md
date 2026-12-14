@@ -19,12 +19,13 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected |
 |---|---|---|---|---|
-| Contained backed-up writer | `file-editing:files` | Resolves every path through the same containment function the reader uses, refuses secret-like names, binary files and oversize payloads, copies the previous content to a backup outside the corpus before replacing it, and returns a result value instead of raising. | [`quest_ai_runner/world/tools/file_editing/files_writer.py`](files_writer.py) | selected |
+| Contained backed-up writer | `file-editing:files` | Resolves every path through the same containment function the reader uses, refuses secret-like names, binary files and oversize payloads, copies the previous content to a backup outside the corpus before replacing it, and returns a result value instead of raising. | [`files_writer.py`](files_writer.py) | selected |
 
 ## Where to go next
 
 - Up: [quest_ai_runner](../../../README.md)
 - Intent: [Tools](../README.md)
 - Repository: [top README](../../../../README.md)
+- Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 
 *Generated from the CSV files in this folder by `esoi readmes`. Edit the CSV files, not this page.*

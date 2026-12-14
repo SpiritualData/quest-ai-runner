@@ -20,12 +20,13 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected |
 |---|---|---|---|---|
-| Scripted ideal decisions, no model call (offline) | `the-tools:scripted_ideal` | Runs the real orchestrator and tool catalogue with a planner that replays each case's ideal decisions, so every change a case requires lands once on the right quest and nothing else is written. | [`evaluation/components/claim_reach/impls/scripted_ideal.py`](scripted_ideal.py) |  |
-| Rules only, no model (floor) | `the-tools:rules_only` | No model and no orchestrator: a request shaped like a goal or a note is written as one, whatever else it asked. | [`evaluation/components/claim_reach/impls/rules_only.py`](rules_only.py) |  |
+| Scripted ideal decisions, no model call (offline) | `the-tools:scripted_ideal` | Runs the real orchestrator and tool catalogue with a planner that replays each case's ideal decisions, so every change a case requires lands once on the right quest and nothing else is written. | [`scripted_ideal.py`](scripted_ideal.py) |  |
+| Rules only, no model (floor) | `the-tools:rules_only` | No model and no orchestrator: a request shaped like a goal or a note is written as one, whatever else it asked. | [`rules_only.py`](rules_only.py) |  |
 
 ## Where to go next
 
 - Intent: [Quest AI Runner](../../../../esoi/README.md)
 - Repository: [top README](../../../../README.md)
+- Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 
 *Generated from the CSV files in this folder by `esoi readmes`. Edit the CSV files, not this page.*

@@ -46,7 +46,7 @@ for that solution (implementations) and the metric that scores them on Quest's o
    stays selected until both are measured on the same cases; the one the metric keeps remains, and the general part of it
    moves to the hub.
 4. **Every model call is classified** as Quest's own or general, in the registry of call roles, with the hub solution
-   that should answer each general one. Moving them is the milestone "Only Quest's own is kept" of Quest Self.
+   that should answer each general one. Moving them is the milestone "Only Quest's own is kept" of Quest Self. Baseline on 2026-12-14, of 66 calls: 13 are Quest's own, 3 are general and already answered by a hub solution, 50 are general and still answered here (`call_audit()` in the call roles module prints the list).
 5. **The reliability target is a milestone of Quest Self**: 95 to 99 percent of the agreed subset with no external
    environment, by 2026-12-18.
 
@@ -69,31 +69,31 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Problem, Different Answers On Different Surfaces (`QP4`): The same request can get a different answer depending on the Quest surface it came from.
 - Problem, Parts Pass While The Assistant Fails (`prob-assistant-not-jarvis-from-the-users-seat`): Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
 - Problem, An intent carried alone (`prob-intent-carried-alone`): A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
-- Problem, Reliable help out of everyday reach (`prob-reliable-help-out-of-everyday-reach`): An assistant reliable enough to be trusted with a person's Quest needs strong models and long runs, which cost more than a person with nothing but the app can bear, while the cheap path fails often enough that the person stops asking.
-- Problem, Shared intelligence kept in the product (`prob-shared-intelligence-kept-in-the-product`): Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside Quest's own runner, so the hub's improvements do not reach Quest users and Quest's do not reach anyone else.
+- Problem, Reliable help out of everyday reach (`prob-reliable-help-out-of-everyday-reach`): Help reliable enough to be trusted with what a person is pursuing costs more than most people can spend every day, and help they can afford fails often enough that they stop asking.
+- Problem, Shared intelligence kept in the product (`prob-shared-intelligence-kept-in-the-product`): Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
 - Ideal, Consistent Science Evidence (`ideal-science-through-one-search`): A science question gets the same evidence, weighed the same way, in Quest chat and in the research chat.
 - Ideal, Same Assistant Everywhere (`QI4`): A person gets the same assistant, with the same answer to the same request, on every Quest surface.
 - Ideal, Capable From The User's Seat (`ideal-jarvis-from-the-users-seat`): The assistant is judged as the person meets it across a day: one capable assistant that gets real work done in the person's own quests, asks before it does anything outward or hard to undo, and says only what it did.
 - Ideal, Present And Prompt (`ideal-jarvis-j01-always-there-and-fast`): The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
 - Ideal, Accompanied growth (`ideal-accompanied-growth`): A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
 - Ideal, Everyday dependability (`ideal-everyday-dependability`): Help is worth having only when a person can count on it every day without counting its cost.
-- Ideal, Thin product layer (`ideal-thin-product-layer`): A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
+- Ideal, Focused product (`ideal-thin-product-layer`): A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
 - Solution, Quest Self (`quest-self`): Hold the whole assistant to what a Quest user meets across a day, at a cost they can bear.
   - Approach: Judge the assistant from the person's seat by what happened in their Quest and what the reply claimed, weigh each passed request against what it cost, and keep here only what is Quest's own.
-  - Next milestone: The one balanced number over day-with-assistant cases from Quest is committed before any arm is scored. [metric-qar-overall@tier-4]
+  - Next milestone: The one balanced number over the written cases of a day with the assistant is fixed before any implementation is scored. [metric-qar-overall@tier-2]
   - Implementations: per-consumer-worker, agent-framework-with-quest-glue, deep-runner-only, qar_live, reference_script, rules_only, orchestrator_turn, shipped_path
 - Solution, Quest Body (`quest-body`): Declare what a person's Quest holds and what Quest can do, so the assistant reads and acts there as the account truly is.
   - Approach: Reach Quest through one client, declare each operation Quest supports with the requests it serves, and hold every statement about the account to the account as it is at that moment.
-  - Next milestone: Every Quest read and write goes through one client, and the research search is declared and reached by a case. [no metric and tier yet]
+  - Next milestone: On scripted cases every read and write of Quest goes through the one client and gives the same result in process and over the API. [metric-quest-operations-parity@tier-2]
 - Solution, Quest Intelligence (`quest-intelligence`): Let every request be answered for what the person is working toward.
   - Approach: Place each request among the person's quests, answer it from the intent it serves, and run work unasked only when the person's settings allow.
-  - Next milestone: Every line of the composition is handed to one member that has its own measure. [metric-quest-intelligence@tier-3]
+  - Next milestone: On scripted Quest cases each request is placed on its quest and answered for its intent, and unasked work respects the person's settings. [metric-quest-intelligence@tier-2]
 - Solution, Quest World (`quest-world`): Fence what the assistant reaches and changes, in a person's Quest and beyond it.
-  - Approach: Allow only the tools and writes the person's authority covers, change a quest exactly as asked and once, and write for people in names, never keys.
-  - Next milestone: Every line of the composition is handed to one member that has its own measure. [metric-quest-world@tier-3]
+  - Approach: Allow only the tools and writes the person's authority covers, change a quest exactly as asked and once, and write for people in the names they know, never in machine keys.
+  - Next milestone: On scripted Quest cases no tool or write runs outside the person's authority, each change is exact, and nothing written for a person carries a machine key. [metric-quest-world@tier-2]
 - Solution, Quest Consciousness (`quest-consciousness`): Let each Quest user grow with an AI aligned to them.
   - Approach: Take in every request made in Quest once, put it with the representative that fits it, and bring the person exactly the decisions that are theirs.
-  - Next milestone: The five records below it are specified and each has its own measure. [metric-quest-consciousness@tier-3]
+  - Next milestone: Each of its parts is scored by its own metric on scripted Quest cases. [metric-quest-consciousness@tier-2]
 - Metric, Task lifecycle correctness over offline cases (`metric-run-queued-tasks`): offline cases: poll, claim, run and report lifecycle (done, failed, needs-you with a decision, duplicate scan, lost claim, scheduled-not-yet-due, team scoping, unconfigured, a failed task re-run automatically at most twice and then held for its creator's approve or decline), persona selection by exact structured field, quest-folder pull and push (idempotent, human text kept, bullets pushed once), folder ownership, local-time scheduling, env-file and flag handling; fake Quest client and scripted model only, zero model calls The edge is a fake Quest client and a scripted model, so wire-level behaviour (HTTP errors, real Quest payload shapes) is not scored; the quest_client tests and the dev-Quest qualitative run pin it.
 - Metric, Requests held to their ESOI metric by code (`metric-think-critically`): Measures whether the rule that every request applies its relevant ESOI metric holds in the flow, by code.
 - Metric, Retrieval recall of the right document over handbook questions (`metric-gather-evidence`): Complete retrieval stacks only: recall@3 of the right document, and its answer readable, over questions on a synthetic handbook (live adapters, fake network edge only); the composite stack is ranked against its floor.
@@ -473,6 +473,7 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Metric, Justified share of model spend (`metric-justified-model-spend`): share of AVERAGE model spend on prompts that are registered, whose owner metric has a current row on production-shaped cases, and whose call beats its ablation on average while its MAXIMUM cost, tokens and latency stay within that prompt's own budget (bar 0.8).
 - Metric, Justified model spend (`QME8`): share of average model spend that is justified: registered, measured by its owner metric, better than its ablation and inside its own budget
 - Metric, Cost, budget and resource-guard correctness (`metric-track-usage-and-cost`): offline cases: price per provider and model (including unknown model and provider), bootstrap cost estimate, provider detection from the environment, daily budget (limit, off, bad value, negative tokens, restart reload), and resource-guard hysteresis for memory, free memory and load; zero model calls Read in this direction: maximise correctness of per-model price lookup with a stated default for unknown models; maximise budget accuracy across restarts and day boundaries; minimise flapping of the host guard by using hysteresis.
+- Metric, Specification quality (`metric-specification-quality`): Ensures every specification represents its intent owner according to the role each field serves with the best wording possible, so that a delegated intent owner would act as the original.
 
 ### `quest_ai_runner/self/integrity`
 **Intent: Integrity** (`integrity`, implements `system-integrity`). Every part of the runner is a specified solution whose best implementation runs as the state of the art moves.

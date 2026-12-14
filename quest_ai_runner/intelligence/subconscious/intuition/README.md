@@ -19,12 +19,13 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected |
 |---|---|---|---|---|
-| Atomic file prediction store | `intuition:file` | Keeps one JSON file per scope, written atomically, plus an append-only outcome log, drops expired predictions on load and swallows storage errors so a failure never reaches a turn. | [`quest_ai_runner/intelligence/subconscious/intuition/anticipation_store.py`](anticipation_store.py) | selected |
+| Atomic file prediction store | `intuition:file` | Keeps one JSON file per scope, written atomically, plus an append-only outcome log, drops expired predictions on load and swallows storage errors so a failure never reaches a turn. | [`anticipation_store.py`](anticipation_store.py) | selected |
 
 ## Where to go next
 
 - Up: [quest_ai_runner](../../../README.md)
 - Intent: [Subconscious](../README.md)
 - Repository: [top README](../../../../README.md)
+- Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 
 *Generated from the CSV files in this folder by `esoi readmes`. Edit the CSV files, not this page.*

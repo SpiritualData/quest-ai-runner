@@ -1,0 +1,45 @@
+# Specifications of impls
+
+*Generated from the CSV files in this folder by `esoi check --write-docs` (or `esoi specs pages`). You may edit the fields below, here on GitHub or in an editor: write each field as `**Name**: text`, a list as bullets, a new specification as a `### new` heading with its fields under the kind it belongs to. A field written by a person carries `[human]` inside its bold name (generated; leave it as it is). Then run `esoi specs apply`, which writes your changes into the CSV files; `esoi check` reports a page with changes not yet applied. Lines that start with `>` are generated and are not read back.*
+
+**Go to**: [Overview of this folder](README.md) · Part of intent: [Quest AI Runner](../../../../esoi/SPECS.md#quest-ai-runner)
+
+## Implementations
+
+### nervous-system:digest_probe
+
+<!-- esoi-base: solution_id=8c247693 name=03c60d03 description=6b0c3353 advantages=c46dff14 disadvantages=bcf40dee artifacts=e8f16c52 -->
+
+**Solution id**: [nervous-system](../../../../quest_ai_runner/intelligence/SPECS.md#nervous-system) (Nervous System)
+
+**Name**: No-judgement digest probe
+
+**Description**: A floor arm that always returns no signal, so the scorer measures only whether the digest shows the evidence each label turns on.
+
+**Advantages**: Free, offline and isolates the digest from model judgment.
+
+**Disadvantages**: Says nothing about whether the model reads the evidence correctly.
+
+**Artifacts**:
+- [evaluation/components/overseer_signals/impls/digest_probe.py](digest_probe.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### nervous-system:live_model
+
+<!-- esoi-base: solution_id=8c247693 name=1e36ffa3 description=4b2f8c1e advantages=271660e5 disadvantages=b5708275 artifacts=0e0725f1 -->
+
+**Solution id**: [nervous-system](../../../../quest_ai_runner/intelligence/SPECS.md#nervous-system) (Nervous System)
+
+**Name**: Live overseer model arm
+
+**Description**: Calls the production overseer function against the real provider, one small call per scenario, and fails if the overseer degraded.
+
+**Advantages**: Measures actual signal correctness with the production prompt.
+
+**Disadvantages**: Needs a model backend and spend, and has not been recorded.
+
+**Artifacts**:
+- [evaluation/components/overseer_signals/impls/live_model.py](live_model.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.

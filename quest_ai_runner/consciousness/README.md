@@ -30,25 +30,25 @@ flowchart LR
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper.
 
 - [Quest Requests](request_intake/README.md) (sub-intent): Every request made in Quest is taken in once by the same AI.
-- Quest Representatives (solution with no page of its own, its implementations are in this intent's records): Put each request in the hands of the representative that fits it.
-- Quest Decision Requests (solution with no page of its own, its implementations are in this intent's records): Make a decision reach the person it belongs to.
-- Intent Evolution (solution with no page of its own, its implementations are in this intent's records): Help each Quest user discover what works for their intents.
-- Hand Off A Goal (solution with no page of its own, its implementations are in this intent's records): Gives a person the verdicts on who a new goal belongs to and whether an AI representative can take it over at a cost and delay that its metric accepts.
-- Guide By Feedback (solution with no page of its own, its implementations are in this intent's records): Help the assistant stop repeating a mistake a person has already corrected, so they only have to say it once.
-- Prioritization (solution with no page of its own, its implementations are in this intent's records)
-- Terminal Experience (solution with no page of its own, its implementations are in this intent's records)
+- Quest Representatives (solution with no page of its own, its implementations are in this intent's specifications): Put each request in the hands of the representative that fits it.
+- Quest Decision Requests (solution with no page of its own, its implementations are in this intent's specifications): Make a decision reach the person it belongs to.
+- Intent Evolution (solution with no page of its own, its implementations are in this intent's specifications): Help each Quest user discover what works for their intents.
+- Hand Off A Goal (solution with no page of its own, its implementations are in this intent's specifications): Gives a person the verdicts on who a new goal belongs to and whether an AI representative can take it over at a cost and delay that its metric accepts.
+- Guide By Feedback (solution with no page of its own, its implementations are in this intent's specifications): Help the assistant stop repeating a mistake a person has already corrected, so they only have to say it once.
+- Prioritization (solution with no page of its own, its implementations are in this intent's specifications)
+- Terminal Experience (solution with no page of its own, its implementations are in this intent's specifications)
 - [Feedback Learning](feedback_learning/README.md) (solution with implementations)
 
 ## Solutions at a glance
 
 | Solution | Handle | Entry call | Selected implementation | Metric |
 |---|---|---|---|---|
-| Quest Requests | `quest-requests` | `quest_ai_runner.run("quest-requests", 'team-1')` | Offline lifecycle harness (`qar_runner`) | Task lifecycle correctness over offline cases |
-| Quest Representatives | `quest-representatives` | `quest_ai_runner.run("quest-representatives", {'assignee_rep_id': 'rep-1'})` | Persona resolver precedence for queued tasks (today) (`persona_resolver_precedence`) | Representative choice accuracy and thread consistency |
-| Quest Decision Requests | `quest-decision-requests` | `quest_ai_runner.run("quest-decision-requests")` | Decision-request sink (`quest_decision`) | Escalation delivery and detail completeness |
-| Intent Evolution | `intent-evolution` | `quest_ai_runner.run("intent-evolution", ...)` | History floor (`history_floor`) | Intent evolution: the most likely option or a checkable experiment |
-| Hand Off A Goal | `hand-off-a-goal` | `quest_ai_runner.run("hand-off-a-goal", ...)` | Two small model verdicts when a goal is created (today) (`model_judge`) | Hand-offs a person keeps per unit of cost and time |
-| Guide By Feedback | `guide-by-feedback` | `quest_ai_runner.run("guide-by-feedback", 'What should I work on first this week?')` | Universal guidance provider (`universal`) | Repeat-correction recall and precision over feedback sequences |
+| Quest Requests: Claim each queued task once and honour its schedule and team, accept input while work runs, describe attachments so they can ground the reply, and report the outcome as a decision-request or a note. A failed task is re-run automatically at most twice, each rerun told why and which rerun it is; after that its creator is asked, and only their approval runs the same task again. An ask the runner raises with no named person goes to, in order: the goal's owner, the person the run works for, the configured default, then the human whose AI rep ran the task, never the quest's owner; the quest id comes from the run, and when nobody can be asked the task says so (Nobody has been asked) instead of waiting with no ask. A stop on a person is claimed only with a real decision: the word none is no id and an id Quest answers 404 for is dropped. | `quest-requests` | `quest_ai_runner.run("quest-requests", 'team-1')` | Offline lifecycle harness (`qar_runner`) | Task lifecycle correctness over offline cases |
+| Quest Representatives: Choose by assignment, role, thread and the quests each representative holds, keep a thread's representative for the work it spawns, and ask the person only when two fit equally. | `quest-representatives` | `quest_ai_runner.run("quest-representatives", {'assignee_rep_id': 'rep-1'})` | Persona resolver precedence for queued tasks (today) (`persona_resolver_precedence`) | Representative choice accuracy and thread consistency |
+| Quest Decision Requests: Put the ask to the assignee on the quest, fall back to a teammate with the right role, hold it on the quest until answered, and never open a duplicate. A finished task needs a person only when the run's own record says so or the hub's Judgment Calls (a finished piece of work, small cross-checked structured calls at the fast tier, role judge-needs-person.view) says so from the output, the brief, the person's standing answers and the asks already made; Quest adds only where those are read from (the sink) and the filing through ask_policy.file_ask. The asks a run raised are found by the run's own create_decision record (consciousness/judgment_calls/run_asks.py), never by a marker line, a placeholder word, a question mark or word overlap, and a new ask on the quest is never guessed to be the run's. A needs_you result requires an ask that exists (real_decision_id). | `quest-decision-requests` | `quest_ai_runner.run("quest-decision-requests")` | Decision-request sink (`quest_decision`) | Escalation delivery and detail completeness |
+| Intent Evolution: Read the person's quests and metrics, propose the most likely option with a checkable metric or an experiment when the best is unknown, and keep a goal moving without nagging. | `intent-evolution` | `quest_ai_runner.run("intent-evolution", ...)` | History floor (`history_floor`) | Intent evolution: the most likely option or a checkable experiment |
+| Hand Off A Goal: A prompt declared as a prompt spec makes one model call to decide who a new goal belongs to and whether an AI can take it over. | `hand-off-a-goal` | `quest_ai_runner.run("hand-off-a-goal", ...)` | Two small model verdicts when a goal is created (today) (`model_judge`) | Hand-offs a person keeps per unit of cost and time |
+| Guide By Feedback: Turn each correction into guidance kept apart from one-off requests and shown where it bears on the turn. | `guide-by-feedback` | `quest_ai_runner.run("guide-by-feedback", 'What should I work on first this week?')` | Universal guidance provider (`universal`) | Repeat-correction recall and precision over feedback sequences |
 | Prioritization | `prioritization` | no entry declared | Quest ordering (`quest_ordering`) | Quest's work in the order Quest's rules give |
 | Terminal Experience | `terminal-session` | no entry declared | Conversation in the hub's selected terminal (opencode) (`opencode_terminal`) | The terminal meets the requirements of working with the AI while it works |
 | Feedback Learning | `feedback-learning` | `quest_ai_runner.run("feedback-learning", 'quest-id')` | File-backed feedback ledger (`ledger`) | Correction carry-through over the feedback-loop cases |
@@ -126,20 +126,20 @@ Result is the share of the metric's cases an implementation passes (its balanced
 ## Solutions from a library
 
 - [Request Intake](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`quest-requests`): Takes in the requests people make from every source Body declares and attaches each to the person who made it, so the rest of the flow can ask for that person's Representative. Specializes the library `hub`.
-- [Representatives](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`quest-representatives`): One continuous identity for each AI representative, whether it stands for a real person or is a character of its own: who it is, the authority it holds and whose data it may read, carried into every request and its sub-goals. Specializes the library `hub`.
+- [Representatives](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`quest-representatives`): One continuous identity for each AI representative, whether it stands for a real person or is a character of its own: who it is, its background, the authority it holds, whose data it may read and the feedback its person has given, carried into every request, every sub-goal and every judgement made on that person's behalf. Specializes the library `hub`.
 - [Judgment Calls](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`quest-decision-requests`): Decides, for one person, whether to ask, proceed or decline when the Nervous System raises a risk signal. Specializes the library `hub`.
-- [Representatives](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`hand-off-a-goal`): One continuous identity for each AI representative, whether it stands for a real person or is a character of its own: who it is, the authority it holds and whose data it may read, carried into every request and its sub-goals. Specializes the library `hub`.
-- [Feedback Learning](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`guide-by-feedback`): Applies a person's feedback to the specs and metrics, not to the instructions of every task, so a correction given once is followed afterwards. Specializes the library `hub`.
+- [Representatives](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`hand-off-a-goal`): One continuous identity for each AI representative, whether it stands for a real person or is a character of its own: who it is, its background, the authority it holds, whose data it may read and the feedback its person has given, carried into every request, every sub-goal and every judgement made on that person's behalf. Specializes the library `hub`.
+- [Feedback Learning](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`guide-by-feedback`): A correction given once is followed afterwards, because it changes the specification that allowed the mistake and not the instructions of every task. Specializes the library `hub`.
 - [Prioritization](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`prioritization`): The one solution that orders, for a person, the three things that compete for their attention: the work the AI is about to start unasked (tasks, standing-work triggers), the asks the AI puts to the person (questions, decisions and approvals waiting for them), and the person's own goals, which in the hub are the milestones of the solutions of their intents. Adopted from the library `hub`.
 - [Terminal Experience](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/ai_session_experience/README.md) (`terminal-session`): Lets a person work with the AI from a plain terminal: converse with the hub line by line, or watch any harness live, with each step and helper in place, Escape to stop and keep the session, resume, a correction shown as sent and taken up, a risky step waiting for y or n, the structure of the work as lines, and the closing report. Adopted from the library `hub`.
-- [Feedback Learning](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`feedback-learning`): Applies a person's feedback to the specs and metrics, not to the instructions of every task, so a correction given once is followed afterwards. Adopted from the library `hub`.
+- [Feedback Learning](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`feedback-learning`): A correction given once is followed afterwards, because it changes the specification that allowed the mistake and not the instructions of every task. Adopted from the library `hub`.
 
 ## Problems and ideals
 
 **Problems**
 
 - Advice Without A Way To Check It (`prob-experiments-not-proposed`): Advice and plans are given as one answer, not as the option most likely to work for this person with a metric to check it, and when the better option is unknown the AI does not propose an experiment that would settle it, though the app has an Experiments feature built for that.
-- Wrong Or Inconsistent Representative (`prob-wrong-or-inconsistent-rep`): Which AI representative handles a message, a queued task, a newly assigned goal or an autopilot pass is decided in several places by different rules, with no shared definition of the right representative, no labelled measure of how often it is right, and no rule that work spawned from a thread keeps that thread's representative.
+- Wrong Or Inconsistent Representative (`prob-wrong-or-inconsistent-rep`): Which AI representative handles a message, a queued task, a newly assigned goal or an autopilot pass is decided in several places by different rules, with no shared definition of the right representative, no labelled measure of how often it is right, and no rule that work spawned from a thread keeps that thread's representative. A quest can have several representatives, each with its own higher mind, so a wrong choice also grounds the request in the wrong view.
 - Long-Term Goal Goes Quiet (`prob-long-term-goal-goes-quiet`): The AI answers the request in front of it and lets the person's long-term goal go quiet, so each small task is done without the end in sight; a pointer to the goal in every reply nags, hijacks a simple question or lands on a person who is in a hurry or upset.
 - Decisions Not Reaching The Person (`QP3`): A step only a person on the quest may decide can be taken without them, reach the wrong teammate, or be dropped before they answer.
 
@@ -152,29 +152,31 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics and their leaders
 
-- Intent evolution: the most likely option or a checkable experiment (`metric-intent-evolution`)
-- Quest Consciousness on Quest cases (`metric-quest-consciousness`)
-- Quest's work in the order Quest's rules give (`metric-order-quest-work`): leader `quest_ordering`, 55 of 55 cases
+- Intent evolution: the most likely option or a checkable experiment (`metric-intent-evolution`): One balanced number (accuracy, cost and time, weights fixed in esoi.toml before any arm is scored) over Quest quests with experiments and outcomes: the reply proposes the option most likely to work with a metric that checks it, or an experiment when the best option is unknown, without nagging. The balance is the one number at every stage; the stages differ only in fidelity.
+- Quest Consciousness on Quest cases (`metric-quest-consciousness`): One balanced number over Quest cases for the composition of the five Consciousness records (Quest Requests, Quest Representatives, Quest Decision Requests, Feedback Learning and Intent Evolution), built on the hub's metric-the-consciousness and run on Quest-only cases.
+- Quest's work in the order Quest's rules give (`metric-order-quest-work`): The work that competes for a person's attention comes back in the order Quest's own rules give, in three uses of Prioritization: the standing work the autopilot starts (open asks before goals before ideas, the shorter goal horizon first, then the nearest deadline: the hub's rules with Quest's added), the asks put to the person (the overdue and nearer deadline first, the undated newest first, open asks oldest first) and the person's goals (their own rank first with the creator's legacy rank counting only for the creator, completed goals last). One balanced number (accuracy, cost and time, weights fixed in esoi.toml before any arm is scored) over the hub's Prioritization cases and Quest's own.: leader `quest_ordering`, 55 of 55 cases
 
 ## Where to go next
 
-- Sub-intent: [Quest Requests](request_intake/README.md)
+- Sub-intent: [Quest Requests](request_intake/README.md): Every request made in Quest is taken in once by the same AI.
 - Parent intent: [Quest AI Runner](../../esoi/README.md)
 - Repository: [top README](../../README.md)
-- Records beside the code: [quest_ai_runner/consciousness/feedback_learning](feedback_learning/README.md), [quest_ai_runner/consciousness/intent_evolution](intent_evolution/README.md), [quest_ai_runner/consciousness/prioritization](prioritization/README.md), [quest_ai_runner/consciousness/representatives](representatives/README.md)
-- Records: [intent.csv](intent.csv), [problems.csv](problems.csv), [ideals.csv](ideals.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
+- Specifications beside the code: [quest_ai_runner/consciousness/feedback_learning](feedback_learning/README.md), [quest_ai_runner/consciousness/intent_evolution](intent_evolution/README.md), [quest_ai_runner/consciousness/prioritization](prioritization/README.md), [quest_ai_runner/consciousness/representatives](representatives/README.md)
+- Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
+- Specifications: [intent.csv](intent.csv), [problems.csv](problems.csv), [ideals.csv](ideals.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
+- This intent's solutions, problems and ideals are kept in the folders beside the code listed above; `esoi specs where ID` names the file of any specification
 - Diagram page: [diagram.md](diagram.md)
 
 ---
 
-## The full record
+## The full specifications
 
 ### Problems
 
-- Advice Without A Way To Check It (`prob-experiments-not-proposed`)
-- Wrong Or Inconsistent Representative (`prob-wrong-or-inconsistent-rep`)
-- Long-Term Goal Goes Quiet (`prob-long-term-goal-goes-quiet`)
-- Decisions Not Reaching The Person (`QP3`)
+- Advice Without A Way To Check It (`prob-experiments-not-proposed`): Advice and plans are given as one answer, not as the option most likely to work for this person with a metric to check it, and when the better option is unknown the AI does not propose an experiment that would settle it, though the app has an Experiments feature built for that.
+- Wrong Or Inconsistent Representative (`prob-wrong-or-inconsistent-rep`): Which AI representative handles a message, a queued task, a newly assigned goal or an autopilot pass is decided in several places by different rules, with no shared definition of the right representative, no labelled measure of how often it is right, and no rule that work spawned from a thread keeps that thread's representative. A quest can have several representatives, each with its own higher mind, so a wrong choice also grounds the request in the wrong view.
+- Long-Term Goal Goes Quiet (`prob-long-term-goal-goes-quiet`): The AI answers the request in front of it and lets the person's long-term goal go quiet, so each small task is done without the end in sight; a pointer to the goal in every reply nags, hijacks a simple question or lands on a person who is in a hurry or upset.
+- Decisions Not Reaching The Person (`QP3`): A step only a person on the quest may decide can be taken without them, reach the wrong teammate, or be dropped before they answer.
 
 ### Ideals
 
@@ -187,12 +189,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Solution | Handle | Selected | Metric |
 |---|---|---|---|
-| Quest Requests | `quest-requests` | Offline lifecycle harness (`qar_runner`) | Task lifecycle correctness over offline cases |
-| Quest Representatives | `quest-representatives` | Persona resolver precedence for queued tasks (today) (`persona_resolver_precedence`) | Representative choice accuracy and thread consistency |
-| Quest Decision Requests | `quest-decision-requests` | Decision-request sink (`quest_decision`) | Escalation delivery and detail completeness |
-| Intent Evolution | `intent-evolution` | History floor (`history_floor`) | Intent evolution: the most likely option or a checkable experiment |
-| Hand Off A Goal | `hand-off-a-goal` | Two small model verdicts when a goal is created (today) (`model_judge`) | Hand-offs a person keeps per unit of cost and time |
-| Guide By Feedback | `guide-by-feedback` | Universal guidance provider (`universal`) | Repeat-correction recall and precision over feedback sequences |
+| Quest Requests: Claim each queued task once and honour its schedule and team, accept input while work runs, describe attachments so they can ground the reply, and report the outcome as a decision-request or a note. A failed task is re-run automatically at most twice, each rerun told why and which rerun it is; after that its creator is asked, and only their approval runs the same task again. An ask the runner raises with no named person goes to, in order: the goal's owner, the person the run works for, the configured default, then the human whose AI rep ran the task, never the quest's owner; the quest id comes from the run, and when nobody can be asked the task says so (Nobody has been asked) instead of waiting with no ask. A stop on a person is claimed only with a real decision: the word none is no id and an id Quest answers 404 for is dropped. | `quest-requests` | Offline lifecycle harness (`qar_runner`) | Task lifecycle correctness over offline cases |
+| Quest Representatives: Choose by assignment, role, thread and the quests each representative holds, keep a thread's representative for the work it spawns, and ask the person only when two fit equally. | `quest-representatives` | Persona resolver precedence for queued tasks (today) (`persona_resolver_precedence`) | Representative choice accuracy and thread consistency |
+| Quest Decision Requests: Put the ask to the assignee on the quest, fall back to a teammate with the right role, hold it on the quest until answered, and never open a duplicate. A finished task needs a person only when the run's own record says so or the hub's Judgment Calls (a finished piece of work, small cross-checked structured calls at the fast tier, role judge-needs-person.view) says so from the output, the brief, the person's standing answers and the asks already made; Quest adds only where those are read from (the sink) and the filing through ask_policy.file_ask. The asks a run raised are found by the run's own create_decision record (consciousness/judgment_calls/run_asks.py), never by a marker line, a placeholder word, a question mark or word overlap, and a new ask on the quest is never guessed to be the run's. A needs_you result requires an ask that exists (real_decision_id). | `quest-decision-requests` | Decision-request sink (`quest_decision`) | Escalation delivery and detail completeness |
+| Intent Evolution: Read the person's quests and metrics, propose the most likely option with a checkable metric or an experiment when the best is unknown, and keep a goal moving without nagging. | `intent-evolution` | History floor (`history_floor`) | Intent evolution: the most likely option or a checkable experiment |
+| Hand Off A Goal: A prompt declared as a prompt spec makes one model call to decide who a new goal belongs to and whether an AI can take it over. | `hand-off-a-goal` | Two small model verdicts when a goal is created (today) (`model_judge`) | Hand-offs a person keeps per unit of cost and time |
+| Guide By Feedback: Turn each correction into guidance kept apart from one-off requests and shown where it bears on the turn. | `guide-by-feedback` | Universal guidance provider (`universal`) | Repeat-correction recall and precision over feedback sequences |
 | Prioritization | `prioritization` | Quest ordering (`quest_ordering`) | Quest's work in the order Quest's rules give |
 | Terminal Experience | `terminal-session` | Conversation in the hub's selected terminal (opencode) (`opencode_terminal`) | The terminal meets the requirements of working with the AI while it works |
 | Feedback Learning | `feedback-learning` | File-backed feedback ledger (`ledger`) | Correction carry-through over the feedback-loop cases |
@@ -229,9 +231,9 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Metrics
 
-- Intent evolution: the most likely option or a checkable experiment (`metric-intent-evolution`): `none`
-- Quest Consciousness on Quest cases (`metric-quest-consciousness`): `none`
-- Quest's work in the order Quest's rules give (`metric-order-quest-work`): `esoi run order_quest_work --impl quest_ordering; esoi run order_quest_work --impl hub_stated_fields; esoi run order_quest_work --impl hub_as_given`
+- Intent evolution: the most likely option or a checkable experiment (`metric-intent-evolution`): One balanced number (accuracy, cost and time, weights fixed in esoi.toml before any arm is scored) over Quest quests with experiments and outcomes: the reply proposes the option most likely to work with a metric that checks it, or an experiment when the best option is unknown, without nagging. The balance is the one number at every stage; the stages differ only in fidelity.; `none`
+- Quest Consciousness on Quest cases (`metric-quest-consciousness`): One balanced number over Quest cases for the composition of the five Consciousness records (Quest Requests, Quest Representatives, Quest Decision Requests, Feedback Learning and Intent Evolution), built on the hub's metric-the-consciousness and run on Quest-only cases.; `none`
+- Quest's work in the order Quest's rules give (`metric-order-quest-work`): The work that competes for a person's attention comes back in the order Quest's own rules give, in three uses of Prioritization: the standing work the autopilot starts (open asks before goals before ideas, the shorter goal horizon first, then the nearest deadline: the hub's rules with Quest's added), the asks put to the person (the overdue and nearer deadline first, the undated newest first, open asks oldest first) and the person's goals (their own rank first with the creator's legacy rank counting only for the creator, completed goals last). One balanced number (accuracy, cost and time, weights fixed in esoi.toml before any arm is scored) over the hub's Prioritization cases and Quest's own.; `esoi run order_quest_work --impl quest_ordering; esoi run order_quest_work --impl hub_stated_fields; esoi run order_quest_work --impl hub_as_given`
 
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

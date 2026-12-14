@@ -14,19 +14,19 @@ Quest Context knows each person's own Quest and nobody else's. Card Store keeps 
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper.
 
-- Card Store (solution with no page of its own, its implementations are in this intent's records)
-- Feed Context Sources (solution with no page of its own, its implementations are in this intent's records): Help an assistant catch up on a work item where people left off, so it answers what is new and open and not what it has already seen.
-- Cache Cards (solution with no page of its own, its implementations are in this intent's records): Keep an assistant working through a card backend outage by serving the last known listing and holding failed writes for replay.
-- Persist Cards (solution with no page of its own, its implementations are in this intent's records): Keeps context cards safe and retrievable wherever a person needs them to live, from a local folder to the Quest backend.
+- Card Store (solution with no page of its own, its implementations are in this intent's specifications)
+- Feed Context Sources (solution with no page of its own, its implementations are in this intent's specifications): Help an assistant catch up on a work item where people left off, so it answers what is new and open and not what it has already seen.
+- Cache Cards (solution with no page of its own, its implementations are in this intent's specifications): Keep an assistant working through a card backend outage by serving the last known listing and holding failed writes for replay.
+- Persist Cards (solution with no page of its own, its implementations are in this intent's specifications): Keeps context cards safe and retrievable wherever a person needs them to live, from a local folder to the Quest backend.
 
 ## Solutions at a glance
 
 | Solution | Handle | Entry call | Selected implementation | Metric |
 |---|---|---|---|---|
 | Card Store | `card-store` | `quest_ai_runner.run("card-store", 'rust release')` | Quest backend card API from the environment (`quest-api-cards`) | Staleness detection precision and recall over mutation cases, Cards per source-file group and duplicate share after a repair of an inflated store |
-| Feed Context Sources | `feed-context-sources` | `quest_ai_runner.run("feed-context-sources", {'quest_id': 'quest-id'})` | The update engine over its built-in channels (`quest_channels`) | Update-offering correctness over synthetic quest channels |
-| Cache Cards | `cache-cards` | `quest_ai_runner.run("cache-cards")` | Durable file cache (`file`) | Outage resilience of the card repository |
-| Persist Cards | `persist-cards` | `quest_ai_runner.run("persist-cards", 'card-1')` | Hosted card API repository (`quest_api`) | Card repository conformance across backends |
+| Feed Context Sources: Collect the items added to a work item since the assistant last looked and mark which of them ask for something. | `feed-context-sources` | `quest_ai_runner.run("feed-context-sources", {'quest_id': 'quest-id'})` | The update engine over its built-in channels (`quest_channels`) | Update-offering correctness over synthetic quest channels |
+| Cache Cards: Serve the last known card listing and hold every failed write for replay whenever the card backend is unreachable. | `cache-cards` | `quest_ai_runner.run("cache-cards")` | Durable file cache (`file`) | Outage resilience of the card repository |
+| Persist Cards: Writes, reads, lists and deletes context cards in the chosen store, with no card lost and none duplicated. | `persist-cards` | `quest_ai_runner.run("persist-cards", 'card-1')` | Hosted card API repository (`quest_api`) | Card repository conformance across backends |
 
 ### Top implementations of Card Store
 
@@ -97,16 +97,18 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 - Parent intent: [Quest Body](../README.md)
 - Repository: [top README](../../../README.md)
-- Records beside the code: [quest_ai_runner/body/internal_context/card_store](card_store/README.md)
-- Records: [intent.csv](intent.csv), [problems.csv](problems.csv), [ideals.csv](ideals.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv)
+- Specifications beside the code: [quest_ai_runner/body/internal_context/card_store](card_store/README.md)
+- Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
+- Specifications: [intent.csv](intent.csv), [problems.csv](problems.csv), [ideals.csv](ideals.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv)
+- This intent's solutions, problems and ideals are kept in the folders beside the code listed above; `esoi specs where ID` names the file of any specification
 
 ---
 
-## The full record
+## The full specifications
 
 ### Problems
 
-- Private Data Crossing Scope (`prob-private-data-crosses-scope`)
+- Private Data Crossing Scope (`prob-private-data-crosses-scope`): Data from one user, team or quest reaches another one's prompt or store, through retrieval, caches, conversation recall, shared stores or the sources fed to the AI.
 
 ### Ideals
 
@@ -117,9 +119,9 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Solution | Handle | Selected | Metric |
 |---|---|---|---|
 | Card Store | `card-store` | Quest backend card API from the environment (`quest-api-cards`) | Staleness detection precision and recall over mutation cases, Cards per source-file group and duplicate share after a repair of an inflated store |
-| Feed Context Sources | `feed-context-sources` | The update engine over its built-in channels (`quest_channels`) | Update-offering correctness over synthetic quest channels |
-| Cache Cards | `cache-cards` | Durable file cache (`file`) | Outage resilience of the card repository |
-| Persist Cards | `persist-cards` | Hosted card API repository (`quest_api`) | Card repository conformance across backends |
+| Feed Context Sources: Collect the items added to a work item since the assistant last looked and mark which of them ask for something. | `feed-context-sources` | The update engine over its built-in channels (`quest_channels`) | Update-offering correctness over synthetic quest channels |
+| Cache Cards: Serve the last known card listing and hold every failed write for replay whenever the card backend is unreachable. | `cache-cards` | Durable file cache (`file`) | Outage resilience of the card repository |
+| Persist Cards: Writes, reads, lists and deletes context cards in the chosen store, with no card lost and none duplicated. | `persist-cards` | Hosted card API repository (`quest_api`) | Card repository conformance across backends |
 
 ### Implementations
 

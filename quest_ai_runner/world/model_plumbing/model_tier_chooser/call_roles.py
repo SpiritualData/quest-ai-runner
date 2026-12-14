@@ -105,6 +105,7 @@ CALL_ROLES: Dict[str, str] = {
     "deep-run.sub-agent": "sub_agent",
     "draft-a-metric.value": "main_session",
     "autopilot.work": "main_session",
+    "quest-autopilot.route-goals": "request_classification",
     # the one role that may resolve to best without the person asking: bound by the hub's structure watch, one small call per autopilot run
     STRUCTURE_WATCH_CALL: STRUCTURE_WATCH_ROLE,
 }
@@ -181,7 +182,8 @@ CALL_OWNERS: Dict[str, "tuple[str, bool]"] = {
     "deep-run.session": ("hub:delegated-agent-sessions", False),
     "deep-run.sub-agent": ("hub:delegated-agent-sessions", False),
     "draft-a-metric.value": ("hub:metric-translation", False),
-    "autopilot.work": ("quest", False),                          # the autopilot pass's own work on Quest goals and content
+    "autopilot.work": ("quest", False),
+    "quest-autopilot.route-goals": ("quest", False),             # which of a quest's named autopilots takes each goal                          # the autopilot pass's own work on Quest goals and content
     STRUCTURE_WATCH_CALL: ("hub:structure-watch", True),         # "bound by the hub's structure watch, one small call per autopilot run" (module docstring)
 }
 

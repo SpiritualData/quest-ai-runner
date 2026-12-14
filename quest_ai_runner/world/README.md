@@ -34,20 +34,21 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Metrics and their leaders
 
-- Quest World on Quest cases (`metric-quest-world`)
+- Quest World on Quest cases (`metric-quest-world`): One balanced number over Quest cases for the composition of the World members (Model Plumbing, Science and Tools), run on Quest-only cases.
 
 ## Where to go next
 
-- Sub-intent: [Model Plumbing](model_plumbing/README.md)
-- Sub-intent: [Science](science/README.md)
-- Sub-intent: [Tools](tools/README.md)
+- Sub-intent: [Model Plumbing](model_plumbing/README.md): Each question to a model goes to the tier that earns its cost.
+- Sub-intent: [Science](science/README.md): What a request needs from beyond the person's own material comes from the world, with its source.
+- Sub-intent: [Tools](tools/README.md): The AI acts only through tools the person's authority allows.
 - Parent intent: [Quest AI Runner](../../esoi/README.md)
 - Repository: [top README](../../README.md)
-- Records: [intent.csv](intent.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
+- Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
+- Specifications: [intent.csv](intent.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
 
 ---
 
-## The full record
+## The full specifications
 
 ### Solutions
 
@@ -76,7 +77,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ### Metrics
 
-- Quest World on Quest cases (`metric-quest-world`): `none`
+- Quest World on Quest cases (`metric-quest-world`): One balanced number over Quest cases for the composition of the World members (Model Plumbing, Science and Tools), run on Quest-only cases.; `none`
 
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

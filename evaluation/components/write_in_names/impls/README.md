@@ -17,11 +17,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected |
 |---|---|---|---|---|
-| Id and machine-header refusal | `write-in-names:readable_guard` | Runs the production check that the outward write tools call on each text a write would send, and reports whether the write is refused and which ids or header labels it named. | [`evaluation/components/write_in_names/impls/readable_guard.py`](readable_guard.py) | selected |
+| Id and machine-header refusal | `write-in-names:readable_guard` | Runs the production check that the outward write tools call on each text a write would send, and reports whether the write is refused and which ids or header labels it named. | [`readable_guard.py`](readable_guard.py) | selected |
 
 ## Where to go next
 
 - Intent: [Quest AI Runner](../../../../esoi/README.md)
 - Repository: [top README](../../../../README.md)
+- Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 
 *Generated from the CSV files in this folder by `esoi readmes`. Edit the CSV files, not this page.*
