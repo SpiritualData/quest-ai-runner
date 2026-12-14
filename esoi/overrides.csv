@@ -28,3 +28,5 @@ feedback-learning,metric-store-feedback
 run-applies-esoi,metric-iterate-by-spec
 route-a-request,metric-route-a-request
 terminal-session,metric-terminal-requirements
+muscle-memory,metric-practiced-quest-operations
+neural-pathways,metric-quest-reads-ready
