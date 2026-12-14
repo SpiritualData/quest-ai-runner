@@ -9,6 +9,11 @@ one dedicated collection (``QAR_LABELED_EXAMPLES_COLLECTION``, default ``practic
 the embedder; an embedded local Qdrant under ``<cards_dir>/labeled-examples-qdrant`` is used when no url is set. ``QAR_MUSCLE_MEMORY=0`` turns Muscle Memory
 off; which arm offers operations in a turn is the config field ``practiced_operations_recall`` (``wording``, the default, or ``labeled_examples``).
 
+Nearness alone cannot tell a supported request from an unsupported one (with Quest's real embedder an unrelated request scores about as close as a loose
+paraphrase), so this arm accepts an optional ``confirm`` (the hub's ``confirm_by_model``, or any ``confirm(request, candidates) -> name``), passed straight
+through to the hub's ``LabeledExamples``: with it, ``recall`` returns only the one candidate the confirmation names, or nothing. ``standard_operations.py``
+is what decides when this arm is consulted at all, and never offers its nearness-only ranking unconfirmed.
+
 The store is unreachable, or empty, as often as it is reachable: a construction or search failure recalls nothing and the planner plans as before, never an
 error. The declaration is synced into the collection idempotently (a point id derived from the operation and its example text), only when the declaration's
 own set of examples has changed since this process last synced it, and a point whose example is no longer declared is removed.
@@ -172,7 +177,8 @@ class QuestLabeledExamples(LabeledExamples):
     REQUIRES = ()
 
     def __init__(self, operations: Optional[Sequence[Mapping[str, Any]]] = None, tool_names: Optional[Iterable[str]] = None,
-                 collection: Optional[str] = None, search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None):
+                 collection: Optional[str] = None, search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None,
+                 confirm: Optional[Callable[[str, Sequence[Mapping[str, Any]]], str]] = None):
         from quest_ai_runner.body.muscle_memory.standard_operations import STANDARD_OPERATIONS
         declared = STANDARD_OPERATIONS if operations is None else operations
-        super().__init__(available_operations(declared, tool_names), search=search if search is not None else build_search(collection))
+        super().__init__(available_operations(declared, tool_names), search=search if search is not None else build_search(collection), confirm=confirm)

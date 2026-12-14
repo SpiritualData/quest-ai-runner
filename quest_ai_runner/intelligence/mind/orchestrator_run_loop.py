@@ -10,7 +10,7 @@ import logging
 import json
 import time
 from types import SimpleNamespace
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from hubofhubs.api import stops_work
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
@@ -51,7 +51,7 @@ from hubofhubs.api import relativize, remove_em_dashes
 from quest_ai_runner.intelligence.mind.response_writer.unsupported_rewrite import figure_evidence, without_unsupported
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_ADVICE, standard_for, turn_holds_records
 from quest_ai_runner.world.tools.tools import ToolContext
-from quest_ai_runner.body.muscle_memory.standard_operations import practiced_operations_note
+from quest_ai_runner.body.muscle_memory.standard_operations import RECALL_LABELED_EXAMPLES, practiced_operations_note
 from quest_ai_runner.intelligence.subconscious.neural_pathways import turn_pathways
 
 
@@ -414,6 +414,21 @@ class RunLoopMixin:
         # "overseer_escalated_human"). "" when the overseer did not decide the path.
         rs.overseer_decided = ""
 
+    def confirm_ask_for_muscle_memory(self) -> Optional[Callable[[str], str]]:
+        """The fast-tier model call Muscle Memory's ``labeled_examples`` mode confirms its nearness candidate with (``hubofhubs.api.confirm_by_model``
+        puts one prompt to it and reads back which candidate, if any, the request asks for), named by the call role ``muscle-memory.confirm``. None
+        when it cannot be built (no registry), so the labeled-examples arm is then not consulted at all (never an unconfirmed offer)."""
+        try:
+            model = self.registry.resolve_role("muscle-memory.confirm")
+            provider = self.get_provider_for_model(model)
+
+            def ask(prompt: str) -> str:
+                return str(provider.answer([{"role": "user", "content": prompt}], model=model) or "")
+            return ask
+        except Exception:  # noqa: BLE001 -- a confirmation that cannot be built leaves the labeled-examples arm unconsulted, never unconfirmed
+            log.debug("muscle memory: could not build the confirmation call", exc_info=True)
+            return None
+
     def _run_plan_loop(self, rs: SimpleNamespace) -> Optional[OrchestratorResult]:
         """The bounded plan, gather and re-plan loop."""
         _ctx_meta = rs._ctx_meta
@@ -461,9 +476,13 @@ class RunLoopMixin:
         for pre in (_ctx_meta or {}).get("pre_reads") or []:
             if isinstance(pre, dict) and str(pre.get("text") or "").strip():
                 gathered.append(pre_read_observation(str(pre.get("locator") or "pre_read"), str(pre["text"])))
-        # MUSCLE MEMORY: the practiced operations that fit this request, offered to the planner (never forced) before its first step.
+        # MUSCLE MEMORY: the practiced operations that fit this request, offered to the planner (never forced) before its first step. The
+        # labeled-examples recall mode needs a fast-tier model call to confirm its nearness candidate; built only for that mode, never for the
+        # default wording mode (which calls no model).
         if message_is_user_turn and cfg.muscle_memory_enabled and self.tools is not None:
-            practiced = practiced_operations_note(cfg.practiced_operations, self.tools.names(), rs.user_message, cfg.practiced_operations_recall)
+            confirm_ask = self.confirm_ask_for_muscle_memory() if cfg.practiced_operations_recall == RECALL_LABELED_EXAMPLES else None
+            practiced = practiced_operations_note(cfg.practiced_operations, self.tools.names(), rs.user_message, cfg.practiced_operations_recall,
+                                                   confirm_ask)
             if practiced:
                 gathered.append(planner_note_observation(practiced, "practiced_operations"))
         # NEURAL PATHWAYS: the reads similar earlier requests needed run before the first plan (a supporting step; a failure is skipped).

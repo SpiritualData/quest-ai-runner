@@ -3,9 +3,9 @@
 Drives ``Orchestrator.run`` with a scripted planner and a small tool registry; nothing here calls a model or the network."""
 import time
 
-from hubofhubs.api import FilePathwayLog, PathwayLog
+from hubofhubs.api import FilePathwayLog, PathwayLog, offer_note
 
-from quest_ai_runner.body.muscle_memory.standard_operations import QuestPracticedOperations, practiced_operations_note
+from quest_ai_runner.body.muscle_memory.standard_operations import QuestPracticedOperations, RECALL_LABELED_EXAMPLES, practiced_operations_note, recall_arm
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
@@ -117,6 +117,73 @@ def test_a_consumers_own_declaration_replaces_the_default():
     orch2, provider2 = build([ANSWER], practiced_operations=mine)
     orch2.run(ASK)
     assert "Practiced operations" not in provider2.plan_prompts[0]
+
+
+# ---- Muscle Memory: the labeled-examples mode, wording first, confirmed by a model ---------------------------------------------------------------------------
+
+NO_CALL = ["get_schedule", "find_quest"]
+
+
+def confirming(name, confidence=0.9):
+    def ask(prompt):
+        return '{"operation": "%s", "confidence": %s}' % (name, confidence)
+    return ask
+
+
+def raising_ask(prompt):
+    raise RuntimeError("model down")
+
+
+def one_candidate(operation="find_quest", score=0.6):
+    def search(request, k):
+        return [{"operation": operation, "example": "which project is this", "score": score}]
+    return search
+
+
+def raising_search(request, k):
+    raise RuntimeError("store down")
+
+
+def test_a_wording_hit_makes_no_model_call():
+    calls = []
+
+    def ask_if_called(prompt):
+        calls.append(prompt)
+        return '{"operation": "", "confidence": 0.0}'
+    arm = recall_arm(None, NO_CALL, RECALL_LABELED_EXAMPLES, ask_if_called)
+    fits = arm.recall(ASK, 3)
+    assert [f["name"] for f in fits] == ["get_schedule"]
+    assert calls == []
+
+
+def test_a_wording_miss_with_a_confirmed_candidate_offers_exactly_that_operation():
+    arm = recall_arm(None, NO_CALL, RECALL_LABELED_EXAMPLES, confirming("find_quest"), one_candidate("find_quest"))
+    fits = arm.recall("point me to my writing project", 3)
+    assert [f["name"] for f in fits] == ["find_quest"]
+    assert "confirmed by a model" in fits[0]["why"]
+    note = offer_note(fits, call_label="Call")
+    assert '"name": "find_quest"' in note
+
+
+def test_a_wording_miss_with_the_model_saying_none_offers_nothing():
+    arm = recall_arm(None, NO_CALL, RECALL_LABELED_EXAMPLES, confirming(""), one_candidate("find_quest"))
+    assert arm.recall("point me to my writing project", 3) == []
+
+
+def test_an_unreachable_store_offers_nothing():
+    arm = recall_arm(None, NO_CALL, RECALL_LABELED_EXAMPLES, confirming("find_quest"), raising_search)
+    assert arm.recall("point me to my writing project", 3) == []
+
+
+def test_an_ask_that_raises_offers_nothing():
+    arm = recall_arm(None, NO_CALL, RECALL_LABELED_EXAMPLES, raising_ask, one_candidate("find_quest"))
+    assert arm.recall("point me to my writing project", 3) == []
+
+
+def test_with_no_ask_the_labeled_examples_arm_is_never_consulted():
+    arm = recall_arm(None, NO_CALL, RECALL_LABELED_EXAMPLES, None, one_candidate("find_quest"))
+    assert isinstance(arm, QuestPracticedOperations)
+    assert arm.recall("point me to my writing project", 3) == []
 
 
 # ---- Neural Pathways: prefetch -------------------------------------------------------------------------------------------------------------------------------

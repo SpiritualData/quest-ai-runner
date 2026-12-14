@@ -5,13 +5,16 @@ adds what knows Quest: the default declaration of the standard tools (``STANDARD
 before its first step, which practiced operation fits the request and exactly how to call it (the hub's ``offer_note``). The note is an offer: the planner
 still decides (its structured decision is never second-guessed). Calls are written in the planner's own vocabulary: ``action "tool"`` with ``tool_calls`` of
 ``{"name": <tool>, "args": {...}}``. Which arm offers operations in a turn is ``practiced_operations_recall`` (``wording``, the default, over
-``DeclaredOperations``; ``labeled_examples``, over the hub's ``LabeledExamples``, in ``labeled_examples_store.py``). Env: ``QAR_MUSCLE_MEMORY=0`` turns Muscle
-Memory off, ``QAR_PRACTICED_OPERATIONS_RECALL`` sets the recall arm (both read in ``body/configuration/cli_config.py``).
+``DeclaredOperations`` alone; ``labeled_examples``, which tries the wording arm first and only when it recalls nothing asks the hub's
+``LabeledExamples`` (``labeled_examples_store.py``) over Quest's hosted vector store, confirmed by one fast-tier model call: nearness alone cannot
+tell a supported request from an unsupported one, so it is never offered unconfirmed, and with no model call available (``ask`` is None) the
+labeled-examples arm is not consulted at all. Env: ``QAR_MUSCLE_MEMORY=0`` turns Muscle Memory off, ``QAR_PRACTICED_OPERATIONS_RECALL`` sets the
+recall arm (both read in ``body/configuration/cli_config.py``).
 """
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence
 
 from esoi import implementation
 from hubofhubs.api import DeclaredOperations, available_operations, offer_note
@@ -92,24 +95,49 @@ class QuestPracticedOperations(DeclaredOperations):
         super().__init__(available_operations(declared, tool_names))
 
 
-def recall_arm(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]], recall: str) -> Any:
-    """The Practicing arm ``recall`` names: ``labeled_examples`` for the hub's ``LabeledExamples`` over Quest's hosted vector store, else (``wording``, the
-    default) QAR's ``DeclaredOperations`` arm. An unreachable labeled-examples store recalls nothing; it is never a reason to fall back to the other arm
-    (that is a deliberate switch, made once this arm is measured at the same tier, never a per-turn fallback)."""
-    if recall == RECALL_LABELED_EXAMPLES:
-        from quest_ai_runner.body.muscle_memory.labeled_examples_store import QuestLabeledExamples
-        return QuestLabeledExamples(operations, tool_names)
-    return QuestPracticedOperations(operations, tool_names)
+class WordingThenConfirmed:
+    """Muscle Memory's two-step ``labeled_examples`` mode: the wording arm's hit if it finds one (free, no model call); only when it finds nothing
+    does nearness over the labeled-examples store have a say, and only when it is confirmed by a model (``labeled.confirm`` is already set). Nearness
+    alone cannot tell a supported request from an unsupported one, so it is never consulted on a request the wording arm already placed."""
+
+    def __init__(self, wording: Any, labeled: Any):
+        self.wording = wording
+        self.labeled = labeled
+
+    def recall(self, request: str, limit: int = 3) -> Sequence[Mapping[str, Any]]:
+        fits = self.wording.recall(request, limit)
+        return fits if fits else self.labeled.recall(request, limit)
+
+
+def recall_arm(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]], recall: str,
+                ask: Optional[Callable[[str], str]] = None,
+                search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None) -> Any:
+    """The Practicing arm ``recall`` names. ``wording`` (the default): QAR's ``DeclaredOperations`` arm alone. ``labeled_examples``: the wording arm
+    first (free); only when it recalls nothing does the hub's ``LabeledExamples`` over Quest's hosted vector store have a say, confirmed by one
+    fast-tier model call (``ask``, put to the hub's ``confirm_by_model``). With no ``ask`` the labeled-examples arm is never consulted (its nearness
+    ranking alone cannot tell a supported request from an unsupported one, so it is never offered unconfirmed): the wording arm alone answers.
+    ``search`` overrides the labeled-examples arm's own vector search (a test's stub); left ``None``, it searches Quest's hosted store as usual. An
+    unreachable labeled-examples store, or a confirmation that finds none, recalls nothing; it is never a reason to fall back further."""
+    wording = QuestPracticedOperations(operations, tool_names)
+    if recall != RECALL_LABELED_EXAMPLES:
+        return wording
+    if ask is None:
+        return wording
+    from quest_ai_runner.body.muscle_memory.labeled_examples_store import QuestLabeledExamples
+    from hubofhubs.api import confirm_by_model
+    labeled = QuestLabeledExamples(operations, tool_names, search=search, confirm=confirm_by_model(ask))
+    return WordingThenConfirmed(wording, labeled)
 
 
 def practiced_operations_note(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]], request: str,
-                               recall: str = RECALL_WORDING) -> str:
+                               recall: str = RECALL_WORDING, ask: Optional[Callable[[str], str]] = None) -> str:
     """The planner-only note for a request: one line per practiced operation that fits it (the hub's ``offer_note``), or ``""``. ``operations`` None is
-    QAR's default declaration. Never raises."""
+    QAR's default declaration. ``ask`` is the fast-tier model call the ``labeled_examples`` mode confirms its nearness candidate with; the default
+    ``wording`` mode never calls a model. Never raises."""
     try:
         if not str(request or "").strip():
             return ""
-        fits = recall_arm(operations, tool_names, recall).recall(request, OFFER_LIMIT)
+        fits = recall_arm(operations, tool_names, recall, ask).recall(request, OFFER_LIMIT)
         return offer_note(fits, call_label="Call")
     except Exception:  # noqa: BLE001 -- an offer is a supporting step and never breaks a turn
         log.debug("practiced operations note failed", exc_info=True)

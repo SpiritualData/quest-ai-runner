@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Muscle Memory's `labeled_examples` recall mode now tries the wording arm first (free, no model call); only when it recalls nothing does the
+  labeled-examples arm over Quest's hosted vector store have a say, confirmed by one fast-tier model call (`hubofhubs.api.confirm_by_model`),
+  because nearness alone cannot tell a supported request from an unsupported one with a real embedder. `QuestLabeledExamples` takes a new
+  `confirm` kwarg, passed through to the hub's `LabeledExamples`. `standard_operations.recall_arm`/`practiced_operations_note` take a new `ask`
+  parameter; with no `ask` the labeled-examples arm is never consulted (never an unconfirmed offer), so the default `wording` mode is unchanged.
+  The orchestrator builds this confirmation call only in `labeled_examples` mode (`Orchestrator.confirm_ask_for_muscle_memory`, call role
+  `muscle-memory.confirm`). New evaluation arm `evaluation/components/practiced_quest_operations/impls/quest_wording_then_confirmed.py` (paid,
+  needs Quest's real embedder env and the claude CLI). Tests: `tests/test_muscle_memory_and_neural_pathways.py`.
 - **Release order.** This version imports names that only the next hub release exports (`PathwayLog`, `FilePathwayLog`, `read_ahead`,
   `run_ahead`, `entry_for`, `record_later`, `available_operations`, `offer_note`, `LabeledExamples`, `examples_of`) and pins esoi at a commit
   past v0.15.0. Release esoi, then the hub, pin both tags here, then release this package together with the host: quest-backend's
