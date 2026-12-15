@@ -104,3 +104,29 @@ def test_a_direct_turn_still_records_the_neural_pathways_turn_end_entry():
     scope, entry = log.recorded[0]
     assert scope == "u1"
     assert entry["steps"] == [{"kind": "tool", "name": "get_schedule", "args": {"day": "tomorrow"}}]
+
+
+def order_of_starts(orch, message):
+    """The order in which the turn starts the understanding's judgments and tries the direct path."""
+    events = []
+    start, direct = orch.start_understanding_ahead, orch._practiced_operation_fast_path
+    orch.start_understanding_ahead = lambda rs: (events.append("judgments"), start(rs))[1]
+    orch._practiced_operation_fast_path = lambda *a, **k: (events.append("direct"), direct(*a, **k))[1]
+    orch.run(message, context_meta={"user_id": "u1"})
+    return events
+
+
+def test_a_request_with_a_candidate_starts_no_judgment_before_the_direct_path_and_none_when_it_takes_the_turn():
+    orch, provider = build([CONFIRM_SCHEDULE])
+    assert order_of_starts(orch, "what's on my schedule tomorrow?") == ["direct"]
+    assert provider.call_count == 1 and provider.plan_calls == 0                    # only the direct path's own call: nothing thrown away
+
+
+def test_a_request_with_a_candidate_starts_the_judgments_only_when_the_direct_path_declines():
+    orch, provider = build([NONE], plan_decisions=[ANSWER])
+    assert order_of_starts(orch, "what's on my schedule tomorrow?") == ["direct", "judgments"]
+
+
+def test_a_request_with_no_candidate_starts_the_judgments_at_once():
+    orch, provider = build([NONE], plan_decisions=[ANSWER])
+    assert order_of_starts(orch, "what is the capital of France?")[0] == "judgments"

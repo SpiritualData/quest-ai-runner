@@ -113,7 +113,7 @@ class RecipesMixin:
 
     def _practiced_operation_fast_path(self, user_message: str, *, quest_id: Optional[str],
                                        context_meta: Optional[Dict[str, Any]],
-                                       emit: "_Emitter") -> Tuple[Optional[OrchestratorResult], Optional[Dict[str, Any]]]:
+                                       emit: "_Emitter", found: Optional[List[Dict[str, Any]]] = None) -> Tuple[Optional[OrchestratorResult], Optional[Dict[str, Any]]]:
         """Carry a request out directly (the hub's ``carry_out``) when it names exactly one practiced operation, or ``(None, result)`` to take
         the normal path with ``result`` (``carry_out_request``'s own not-direct result, or ``None`` on an early exit) handed back so the caller
         can offer its ``candidate`` to the planner instead of recalling and confirming a second time. Never raises. A step that needs the
@@ -153,7 +153,8 @@ class RecipesMixin:
                                         context=str(getattr(self.provider, "live_context", "") or "")[:800],
                                         recall=self.cfg.practiced_operations_recall, quest_id=quest_id,
                                         approve="writes" if str(ctx_meta.get("practiced_approve") or "never") == "writes" else "never",
-                                        last_operation=ctx_meta.get("last_practiced") or None, pending=ctx_meta.get("pending_practiced") or None)
+                                        last_operation=ctx_meta.get("last_practiced") or None, pending=ctx_meta.get("pending_practiced") or None,
+                                        found=found)
             if not outcome.get("direct"):
                 log.info("Practiced operation direct path did not take the turn: %s (candidate %s, steps run before it stopped: %s)",
                          outcome.get("why"), outcome.get("candidate") or "none", [step.get("call") for step in outcome.get("done") or []])

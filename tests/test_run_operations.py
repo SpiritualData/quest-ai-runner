@@ -87,11 +87,16 @@ def test_create_decision_takes_the_quest_from_the_run_and_raises_one_ask():
                              {"kind": "approve", "quest_id": "quest_1"})]
 
 
-def test_create_decision_does_not_raise_what_is_already_open():
-    client = FakeClient(decisions=[{"decision_id": "dec_9", "summary": "Approve the sponsor email to Acme"}])
-    result = run(ops.create_decision_spec, client, {"summary": "Approve the sponsor email to Acme?"})
+def test_create_decision_does_not_raise_a_second_ask_for_the_same_turn():
+    """An open ask of THIS turn (the same dedupe key) stands for it, however the summary is worded; an open ask of another turn does not."""
+    from quest_ai_runner.consciousness.judgment_calls.ask_policy import ask_dedupe_key
+    client = FakeClient(decisions=[{"decision_id": "dec_9", "dedupe_key": ask_dedupe_key("turn_7", "")}])
+    spec = ops.create_decision_spec(CREDS, client_factory=lambda: client)
+    result = ToolRegistry([spec]).invoke(spec.name, {"summary": "Could you approve the sponsor email?"}, ToolContext(quest_id="quest_1", meta={"turn_id": "turn_7"}))
     assert result.ok and "dec_9" in result.text and "not raised again" in result.text
     assert client.calls == []
+    other = ToolRegistry([spec]).invoke(spec.name, {"summary": "Could you approve the sponsor email?"}, ToolContext(quest_id="quest_1", meta={"turn_id": "turn_8"}))
+    assert other.ok and client.calls and client.calls[0][0] == "create_decision"
 
 
 def test_create_decision_tells_the_ai_when_quest_says_it_is_already_open():
@@ -210,11 +215,13 @@ def test_create_goal_links_the_outcome_by_its_words():
     assert not unknown.ok and "not an id" in unknown.text
 
 
-def test_update_goal_relinks_but_cannot_complete_or_rename():
+def test_update_goal_relinks_renames_and_moves_but_cannot_complete():
     client = FakeClient()
     assert run(ops.update_goal_spec, client, {"goal_id": "g1", "outcome_id": "1"}).ok
     assert client.calls[-1] == ("update_goal", "g1", {"outcome_id": "out_a"})
-    assert not run(ops.update_goal_spec, client, {"goal_id": "g1", "title": "New name"}).ok
+    assert run(ops.update_goal_spec, client, {"goal_id": "g1", "title": "New name"}).ok          # a rename the person asked for
+    assert client.calls[-1] == ("update_goal", "g1", {"title": "New name"})
+    assert not run(ops.update_goal_spec, client, {"goal_id": "g1", "completed": True}).ok         # the done state is never this tool's
 
 
 # --- one definition, rendered per mode -------------------------------------------------------
@@ -228,8 +235,8 @@ def test_every_operation_is_complete_and_named_after_the_client_method_it_wraps(
         assert not spec.workflow_step, "ledger and progress operations are not workflow steps"
         if name in ("record_ask", "update_ask"):
             continue  # the asks client methods are added by the asks work; the tool checks for them
-        if name == "find_quest":
-            continue  # a read that composes list_teams and list_quests; it wraps no single client method
+        if name in ("find_quest", "read_spec_records", "apply_spec_edit"):
+            continue  # find_quest composes two reads; the two spec tools read and write a quest's specification records, not one client method
         assert hasattr(QuestClient, name), f"{name} should match a QuestClient method"
 
 

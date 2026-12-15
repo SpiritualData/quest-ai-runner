@@ -364,6 +364,17 @@ class PracticedCandidates:
         return rows
 
 
+def practiced_candidates(request: str, operations: Optional[Sequence[Mapping[str, Any]]], recall: str = RECALL_WORDING,
+                         search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None) -> List[Dict[str, Any]]:
+    """The candidates for a request, found with no model call (the vector search over the labeled examples, then the wording arm). Empty when none is close
+    enough, or on a failure: a request with no candidate is one the direct path cannot take, so the caller starts its other work at once."""
+    try:
+        return PracticedCandidates(operations, None, recall, search).candidates(request)
+    except Exception:  # noqa: BLE001 -- a supporting step never fails a turn
+        log.debug("practiced candidates failed", exc_info=True)
+        return []
+
+
 class FixedCandidates:
     """Candidates already found, handed to ``carry_out`` as its candidates arm."""
 
@@ -426,7 +437,8 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
                       ask: Optional[Callable[[str], str]], run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]],
                       context: str = "", recall: str = RECALL_WORDING,
                       search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None, quest_id: Optional[str] = None,
-                      approve: str = "never", last_operation: Optional[Mapping[str, Any]] = None, pending: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+                      approve: str = "never", last_operation: Optional[Mapping[str, Any]] = None, pending: Optional[Mapping[str, Any]] = None,
+                      found: Optional[Sequence[Mapping[str, Any]]] = None) -> Dict[str, Any]:
     """Carry a request out directly through the hub's ``carry_out``, over ``PracticedCandidates`` (``recall``: ``labeled_examples`` adds the vector arm,
     ``wording`` is the wording arm alone). ``carry_out`` pays for its own confirming call, so nearness only proposes. When a candidate needs the person's
     quests (``needs``) is the best candidate, the list of quests is read once first (``find_quest``, no model call) and given to that call as what is already known, so a quest
@@ -434,7 +446,8 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
     governed tool path. ``approve`` (``never`` or ``writes``) says whether a change waits for the person's yes first (the conversation's "Allow all" is off);
     ``last_operation`` is the record of the conversation's last direct operation (the two follow-up entries, correct and undo, then act on it) and ``pending`` the
     record of one that waits for a value or a yes (the person's message may answer it); the result carries ``practiced`` (the screen's object) and, for a follow-up,
-    ``practiced_target`` (the earlier operation's updated record and view). An entry that is ``ask_first`` or ``composed`` is recognised but never run: the result is ``{"direct": False, "candidate": <entry>,
+    ``practiced_target`` (the earlier operation's updated record and view). ``found`` is the candidates the caller already looked up with ``practiced_candidates`` (the lookup is
+    then not made twice). An entry that is ``ask_first`` or ``composed`` is recognised but never run: the result is ``{"direct": False, "candidate": <entry>,
     "route": <its property>}`` so the normal path offers it to the planner at once. Never raises; see ``hubofhubs.api.carry_out`` for the result shape."""
     from hubofhubs.api import carry_out
     routed: Dict[str, str] = {}
@@ -461,7 +474,7 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
             return {"direct": False, "why": "empty request", "candidate": ""}
         # Every declared entry is a candidate, offered in this chat or not: when the entry a request really asks for is missing here, the confirming call
         # must say "this one, not available" (which stops the direct path) rather than take the nearest entry that is available.
-        rows = PracticedCandidates(operations, None, recall, search).candidates(request)
+        rows = list(found) if found is not None else practiced_candidates(request, operations, recall, search)
         if last_operation and last_operation.get("state") in ("done", "corrected"):      # a short follow-up may be a correction or an undo of it
             rows = list(rows) + [dict(row) for row in follow_up_operations() if not any(row["name"] == kept.get("name") for kept in rows)]
         if not rows and not pending:

@@ -84,6 +84,7 @@
    "detect-a-stalled-run": "quest_ai_runner",
    "digest-records-for-a-need": "quest_ai_runner",
    "esoi-application": "quest_ai_runner",
+   "example-matching": "quest_ai_runner",
    "feed-context-sources": "quest_ai_runner",
    "feedback-learning": "quest_ai_runner",
    "file-editing": "quest_ai_runner",
@@ -492,15 +493,16 @@
   }
  },
  "muscle-memory": {
-  "default": "quest_standard_tools",
+  "default": "quest_wording_then_confirmed",
   "evidence": {
-   "detail": "beaten by quest_labeled_examples: best guess, not yet significant: quest_labeled_examples leads quest_standard_tools (quest_labeled_examples 0.7 against quest_standard_tools 0.625; two-sided exact McNemar test, Holm-adjusted p=0.664, 21 of 40 cases disagree); more cases would settle it",
-   "p": 0.663624,
-   "verdict": "LOSS"
+   "detail": "quest_wording_then_confirmed is better than quest_standard_tools (two-sided exact McNemar test, Holm-adjusted p=2.33e-10, 33 of 73 cases disagree)",
+   "p": 0.0,
+   "verdict": "WIN"
   },
   "modules": {
    "quest_labeled_examples": "quest_ai_runner.body.muscle_memory.labeled_examples_store",
-   "quest_standard_tools": "quest_ai_runner.body.muscle_memory.standard_operations"
+   "quest_standard_tools": "quest_ai_runner.body.muscle_memory.standard_operations",
+   "quest_wording_then_confirmed": "quest_ai_runner.body.muscle_memory.standard_operations"
   }
  },
  "nervous-system": {

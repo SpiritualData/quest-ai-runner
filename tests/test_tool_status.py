@@ -362,9 +362,9 @@ ANSWERED = {"detail": "The person already declined this question on Tuesday. Use
 
 
 def raise_ask(monkeypatch, steps, **settings):
-    """The create_decision tool over the real client and a scripted transport (the first steps answer the open-asks read and the runner's own-account lookup)."""
+    """The create_decision tool over the real client and a scripted transport (the first step answers the runner's own-account lookup; the open-asks read is made only for a turn with a dedupe key, which this context has none of)."""
     from .fake_quest_transport import make_client
-    client, transport = make_client([(200, []), (200, {"user_id": "u_ai"})] + steps, monkeypatch, **settings)
+    client, transport = make_client([(200, {"user_id": "u_ai"})] + steps, monkeypatch, **settings)
     spec = create_decision_spec({}, client_factory=lambda: client)
     return spec.handler({"summary": "Approve the plan?", "quest_id": "q1"}, ToolContext(user_id="u_person")), transport
 

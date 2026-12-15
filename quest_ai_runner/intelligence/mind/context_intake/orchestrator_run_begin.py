@@ -26,6 +26,7 @@ from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities impo
     context_assembly_timeout_seconds, guidance_selection_timeout_seconds, record_context_assembly_timeout, with_assembly_deadline)
 from quest_ai_runner.intelligence.mind.orchestrator_constants import DEEP_GOAL_CONDENSE_CHARS, RECIPE_SKIP_GOAL_CONTEXT, log
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import milestone_cue
+from quest_ai_runner.body.muscle_memory.standard_operations import practiced_candidates
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _truncate_goal, is_small_talk, message_forbids_new_task, restates_meaningfully, take_information_only, take_needs_records, take_status_flags
 from quest_ai_runner.intelligence.mind.response_writer import work_trace
 from quest_ai_runner.intelligence.mind.response_writer.structure_reply import open_offer_for
@@ -278,8 +279,15 @@ class RunBeginMixin:
 
         # --- THE UNDERSTANDING'S JUDGMENTS, STARTED NOW: the reach judge, the goal condition and the does-it-lean-on-the-conversation question read only the person's words, so
         # they run beside the fast paths below (and beside each other) instead of after them; each is collected where it used to be called. A turn a fast path takes discards them.
+        # A request with a quick operation among its candidates (found with no model call) goes to the direct path first and the judgments start only when it declines:
+        # started beside it they would be three model calls thrown away on every quick request. With no candidate they start at once.
         rs.ahead_calls = {}
-        if mode is Mode.LIVE and message_is_user_turn and not attachments and not (rs.deep_goal or "").strip():
+        live_typed = mode is Mode.LIVE and message_is_user_turn and not attachments and not (rs.deep_goal or "").strip()
+        direct_possible = bool(live_typed and self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct)
+        quick_candidates: Optional[List[Dict[str, Any]]] = None
+        if direct_possible:
+            quick_candidates = practiced_candidates(rs.user_message, cfg.practiced_operations, cfg.practiced_operations_recall)
+        if live_typed and not (quick_candidates or (context_meta or {}).get("pending_practiced")):
             self.start_understanding_ahead(rs)
 
         # --- RECIPE FAST PATH (core/recipes.py): a known operation runs BEFORE any context search ---
@@ -305,10 +313,12 @@ class RunBeginMixin:
                 and mode is Mode.LIVE and message_is_user_turn and not attachments
                 and not (rs.deep_goal or "").strip()):
             _direct, _outcome = self._practiced_operation_fast_path(rs.user_message, quest_id=quest_id,
-                                                                     context_meta=context_meta, emit=emit)
+                                                                     context_meta=context_meta, emit=emit, found=quick_candidates)
             if _direct is not None:
                 return _direct
             rs.practiced_direct_outcome = _outcome
+            if not rs.ahead_calls and live_typed:
+                self.start_understanding_ahead(rs)          # the direct path declined: the normal path's judgments start now
         # DEEP RECIPE: a request that repeats a saved quest-data operation gets a ready plan, so the
         # planner call and the turn-start context search below never run for it.
         rs._forced_plan: Optional[PlanDecision] = None
