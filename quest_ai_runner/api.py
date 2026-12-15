@@ -115,7 +115,9 @@ from quest_ai_runner.world.tools.tools_status import ToolStatus
 from quest_ai_runner.body.hands.quest_operations.tools_milestone_flow import milestone_flow_tools
 # The workflow tools over a host's own Quest client (list first; create reports an existing workflow as already there)
 from quest_ai_runner.body.hands.quest_operations.tools_quest_experiments import create_quest_experiment_spec, find_quest_experiments_spec, update_quest_experiment_spec
-from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import add_quest_note_spec, create_quest_workflow_spec, find_quest_spec, list_quest_workflows_spec
+from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import (
+    add_quest_note_spec, create_quest_workflow_spec, find_quest_spec, list_quest_workflows_spec, update_goal_spec)
+from quest_ai_runner.body.hands.quest_operations.tools_quest_work import complete_goal_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import create_quest_goal_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_schedule import get_schedule_spec
 # The investigation tools over a host's own Quest client (look into a question through the hub's Learning solution and record it on the quest)
@@ -258,6 +260,8 @@ __all__ = [
     "milestone_flow_tools",
     "add_quest_note_spec",
     "create_quest_goal_spec",
+    "update_goal_spec",
+    "complete_goal_spec",
     "get_schedule_spec",
     "create_quest_experiment_spec",
     "find_quest_experiments_spec",

@@ -1,49 +1,66 @@
-"""Muscle Memory, QAR's arm: the practiced operations of Quest's standard tools, carried out directly or offered to the planner.
+"""Muscle Memory, QAR's arm: the practiced operations of Quest's standard tools, carried out directly, recognised and routed, or offered to the planner.
 
-Role: the hub's ``DeclaredOperations`` and ``LabeledExamples`` each rank a consumer's declared operations against a request (no model call); the hub's
-``carry_out`` (``carried_out.py``) carries a confirmed one through, step by step, with no planner call at all. This module adds what knows Quest: the
-default declaration of the standard tools (``STANDARD_OPERATIONS``, data, each with ``steps``/``repeat``/``reply`` for ``carry_out``) and the planner-only
-note that tells the planner, before its first step, which practiced operation fits the request and exactly how to call it (the hub's ``offer_note``), for
-when the direct path does not take it. Calls are written in the planner's own vocabulary: ``action "tool"`` with ``tool_calls`` of ``{"name": <tool>,
-"args": {...}}``. Which arm offers operations in a turn is ``practiced_operations_recall`` (``wording``, the default, over ``DeclaredOperations`` alone;
-``labeled_examples``, which tries the wording arm first and only when it recalls nothing asks the hub's ``LabeledExamples`` (``labeled_examples_store.py``)
-over Quest's hosted vector store, confirmed by one fast-tier model call: nearness alone cannot tell a supported request from an unsupported one, so it is
-never offered unconfirmed, and with no model call available (``ask`` is None) the labeled-examples arm is not consulted at all. Env: ``QAR_MUSCLE_MEMORY=0``
-turns Muscle Memory off, ``QAR_PRACTICED_OPERATIONS_RECALL`` sets the recall arm, ``QAR_PRACTICED_OPERATIONS_DIRECT`` turns the direct path off (both read
-in ``body/configuration/cli_config.py``).
+Role: the hub's ``DeclaredOperations`` and ``LabeledExamples`` each rank a consumer's declared operations against a request (``LabeledExamples`` through
+Example Matching's voted arm); the hub's ``carry_out`` (``carried_out.py``) carries a confirmed one through, step by step, with no planner call at all. This
+module adds what knows Quest: the declaration of the standard tools (``standard_operations()``: data, each entry with ``steps``/``repeat``/``reply``) and the
+planner-only note that tells the planner, before its first step, which practiced operation fits the request and exactly how to call it (the hub's
+``offer_note``), for when the direct path does not take it.
 
-Comprehensiveness (every standard tool is an entry, by one source): ``TOOL_PATHS`` (below) classifies every name in
-``quest_ai_runner.world.tools.tools.STANDARD_TOOL_BUILDERS`` as ``direct`` (declared here, carried out directly once confirmed), ``ask_first`` (sends
-something outward or needs a person's consent; never carried out directly, only ever offered) or ``planner`` (needs deliberation, open-ended work, or
-judgement no fixed steps can cover; recalled only as an offer). ``practiced_operations_coverage()`` prints the audit a reviewer reads: every tool's path,
-its reason, how many labeled examples a ``direct`` entry carries, and whether a case exercises it. Example inputs for a ``direct`` entry come from three
-places, in this order of trust: (1) the tool's own ``when_to_use`` and ``keywords``, turned into neutral invented wordings (seed phrasings, written here);
-(2) real asks, labelled by hand against an entry in a private cross-repo file this public repo never copies text from (see
-``docs/how-to/practiced-operations-real-asks.md``); (3) learning from use, through the hub's ``learned_example``/``unlearned`` once a request is carried
-out (or would have been) with nothing to correct it, written into the consumer's own labeled-example store (``labeled_examples_store.add_example``, kept
-there because it is Quest's own store, not this module's).
+Comprehensiveness (every standard tool is an entry, by one source): ``tool_entries.generated_entries()`` builds one entry per name in
+``quest_ai_runner.world.tools.tools.STANDARD_TOOL_BUILDERS`` from the tool's own ToolSpec, with the hand-written text of ``operation_catalog.py``, and this
+module adds the hand-declared composites (``HAND_ENTRIES``: a fixed order of several tools, or steps a ToolSpec cannot say). Each entry has a ``property``:
+``read`` (changes nothing: carried out directly when the request asks only for that read), ``write_stated`` (a write whose arguments the person states:
+carried out directly once confirmed and every argument is filled from the request), ``ask_first`` (sends outward, involves another person or cannot be
+undone) and ``composed`` (its content must be written or researched). The last two are recognised and routed at once, never carried out directly.
+``practiced_operations_coverage()`` prints the audit a reviewer reads. Example inputs for an entry come from three places, in this order of trust: (1)
+neutral invented wordings written with the catalog; (2) real asks, labelled and reworded neutrally by a private script that never copies their text into
+this repository; (3) learning from use: a read or stated write the direct path carried out well adds
+its request wording through ``labeled_examples_store.add_example``, off the reply path.
+
+Which arm finds the direct path's candidates is ``practiced_operations_recall`` (``labeled_examples``: Quest's hosted vector store searched through
+Example Matching's voted arm, pooled with the wording arm; ``wording``: the wording arm alone). The candidates are only proposals: ``carry_out``'s own
+confirming call decides, so a request that is not one operation is never carried out. Env: ``QAR_MUSCLE_MEMORY=0`` turns Muscle Memory off,
+``QAR_PRACTICED_OPERATIONS_RECALL`` sets the recall arm, ``QAR_PRACTICED_OPERATIONS_DIRECT`` turns the direct path off (all read in
+``body/configuration/cli_config.py``).
 """
 from __future__ import annotations
 
 import logging
+import re
+import threading
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence
 
 from esoi import implementation
 from hubofhubs.api import DeclaredOperations, available_operations, offer_note
 
+from quest_ai_runner.body.muscle_memory.operation_catalog import ASK_FIRST, COMPOSED, READ, WRITE_STATED
+from quest_ai_runner.body.muscle_memory.operation_examples import EXTRA_EXAMPLES
+from quest_ai_runner.body.muscle_memory.operation_wordings import REAL_ASK_WORDINGS
+from quest_ai_runner.body.muscle_memory.tool_entries import (
+    FIND_QUEST, NEEDS_GOALS, NEEDS_QUESTS, QUEST_ID_FROM_KNOWN, QUEST_IDS_FOR_READ, ROUTE_STEP, generated_entries, is_direct, property_of, standard_specs)
+
 log = logging.getLogger("quest_ai_runner.muscle_memory")
 
 #: How many practiced operations one turn is offered.
 OFFER_LIMIT = 3
-#: A ``direct`` entry carries at least this many labeled examples, varied in form (question, command, fragment).
+#: How many candidates the direct path puts in front of its one confirming call from each arm: the vector arm's nearest four, then the wording arm's two best
+#: not already among them (on Quest's cases the wording arm finds many an entry that nearness ranks lower: the right entry is among the six for 93 requests
+#: in 100, against 80 for the vector arm's four alone). With the wording arm alone, its best four.
+VECTOR_CANDIDATES, WORDING_CANDIDATES, WORDING_ONLY_CANDIDATES = 4, 2, 4
+#: An entry the direct path may carry out (a read or a stated write) carries at least this many labeled examples, varied in form (question, command, fragment).
 MIN_EXAMPLES = 8
+#: A request longer than this many characters is never learned as an example.
+LEARN_LIMIT = 200
 
-#: What each operation needs from the turn's registry (``tools``) is declared with it; ``examples`` are phrasings of requests it serves.
-#: ``steps`` (``carry_out``'s ordered list), ``repeat`` and ``reply`` are read only on the direct path; the offer path (``offer_note``) reads only
+#: The hand-declared entries: a fixed order of several tools, or steps a ToolSpec cannot say. ``property`` is declared (a tool-named entry's is the same as
+#: its tool's); ``steps`` (``carry_out``'s ordered list), ``repeat`` and ``reply`` are read only on the direct path; the offer path (``offer_note``) reads only
 #: ``name``, ``when``, ``call`` and ``response``, so neither reading is broken by fields the other does not use.
-STANDARD_OPERATIONS: Sequence[Mapping[str, Any]] = (
+QUEST_ID = QUEST_ID_FROM_KNOWN
+QUEST_ID_FOR_EVERY_QUEST = QUEST_IDS_FOR_READ
+HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
     {
         "name": "get_schedule",
+        "property": "read",
         "tools": ["get_schedule"],
         "when": "what is on my schedule, calendar or agenda for a day, when am I free or busy, what did I have yesterday, what do I have today or tomorrow",
         "examples": ["what's on my schedule tomorrow", "what do I have today", "am I free this afternoon", "what did I have yesterday",
@@ -58,8 +75,9 @@ STANDARD_OPERATIONS: Sequence[Mapping[str, Any]] = (
     },
     {
         "name": "find_quest",
+        "property": "read",
         "tools": ["find_quest"],
-        "when": "which quest a name means, find a quest by its name or words from its outcome, the id of a quest (people may call a quest a project or a plan)",
+        "when": "which quest a name means, find or locate a quest by its name or words from its outcome or topic, the id of a quest (people may call a quest a project or a plan); never cards or specification records",
         "examples": ["which quest is the subscribers one", "find my fitness quest", "what is the id of the launch quest",
                      "which quest has the dentist goal", "what quest is about running", "which quest is my Spanish quest",
                      "which quest is the marathon one", "is there a quest about cooking"],
@@ -72,6 +90,7 @@ STANDARD_OPERATIONS: Sequence[Mapping[str, Any]] = (
     },
     {
         "name": "list_quest_goals",
+        "property": "read",
         "tools": ["list_quest_goals"],
         "when": "which goals a quest has, what is due or still left to do on a quest, a quest's open goals and their due days (people may call a quest a project or a plan)",
         "examples": ["what goals are on my quest", "what is due this week on the quest", "list the open goals", "which goals are overdue",
@@ -81,13 +100,15 @@ STANDARD_OPERATIONS: Sequence[Mapping[str, Any]] = (
         "parameters": {"quest_id": "the quest's id (find_quest gives it from a name)", "due_within_days": "only goals due within this many days"},
         "response": "the quest's goals with their due days, soonest due first",
         "read_only": True,
-        "steps": [{"call": "list_quest_goals", "arguments": {"open_only": "true unless the person asked for done goals too"}, "from": "request"}],
+        "steps": [{"call": "list_quest_goals", "arguments": {"quest_id": QUEST_ID, "open_only": "true unless the person asked for done goals too"}, "from": "request"}],
+        "needs": ["quests"],
         "reply": "result",
     },
     {
         "name": "current_goals",
+        "property": "read",
         "tools": ["find_quest", "list_quest_goals"],
-        "when": "what are my current, open or outstanding goals, with no one quest named (across every quest reached, not one)",
+        "when": "what are my current, open or outstanding goals or tasks, with no one quest named (across every quest reached, not one); never asks, decisions, notes, habits or experiments",
         "examples": ["what are my current goals", "what goals do I have", "what's on my plate right now", "what are my open goals",
                      "what do I still need to do", "list everything I have open", "what are my outstanding tasks across quests",
                      "what goals am I working on"],
@@ -97,17 +118,16 @@ STANDARD_OPERATIONS: Sequence[Mapping[str, Any]] = (
         "parameters": {},
         "response": "the open goals of every quest reached, grouped by quest",
         "read_only": True,
-        "steps": [
-            {"call": "find_quest", "arguments": {}, "from": "request"},
-            {"call": "list_quest_goals", "arguments": {"quest_id": "one of the quest ids find_quest returned"}, "from": "results"},
-        ],
+        "steps": [{"call": "list_quest_goals", "arguments": {"quest_id": QUEST_IDS_FOR_READ}, "from": "request"}],
+        "needs": ["quests"],
         "repeat": True,
         "reply": "say",
     },
     {
         "name": "add_goal",
+        "property": "write_stated",
         "tools": ["find_quest", "create_quest_goal"],
-        "when": "add, create or make a one-off goal or task, with no particular time (a quest is named by words, or the turn already has one pinned)",
+        "when": "add, create or make a one-off goal or task with no time of day and no position among the day's items stated (a quest is named by words, or the turn already has one pinned)",
         "examples": ["add 'call the dentist' to my Spanish quest today", "create a goal on the fitness quest to run 5k",
                      "add a task to the launch quest", "put 'book the flights' on my travel quest", "make a goal to read chapter 4 on my reading quest",
                      "add a goal to pay rent this week", "add a reminder to renew my passport on the admin quest", "create a one-off goal for tomorrow"],
@@ -118,17 +138,19 @@ STANDARD_OPERATIONS: Sequence[Mapping[str, Any]] = (
         "parameters": {"title": "verb-first, from the person's own words", "period": "the day asked for, else this week"},
         "response": "the goal named with its quest and period",
         "read_only": False,
-        "steps": [
-            {"call": "find_quest", "arguments": {"name": "the words naming the quest, or the turn's own pinned quest when none are named"}, "from": "request"},
-            {"call": "create_quest_goal", "arguments": {"title": "verb-first goal title from the request", "period": "the day named, else this week"},
-             "from": "results"},
-        ],
+        "steps": [{"call": "create_quest_goal",
+                   "arguments": {"quest_id": QUEST_ID, "title": "verb-first goal title from the request",
+                                 "period": "the day named as YYYY-MM-DD, else the week as YYYY_W## (its ISO week number)",
+                                 "user_asked_for_this_field": "true, because the person asked for this goal"},
+                   "from": "request"}],
+        "needs": ["quests"],
         "reply": "result",
     },
     {
         "name": "place_goal_at_time",
+        "property": "write_stated",
         "tools": ["get_schedule", "create_quest_goal"],
-        "when": "add or schedule one or more goals at a time, right after another item, or in a free slot on a day",
+        "when": "add or schedule one or more goals when the request gives a time of day, a free slot, or a place right after another item on a day (a goal with none of these is add_goal); this operation itself reads the day, picks each time and creates each goal, so a request to place goals at times is all of it",
         "examples": ["add a goal after my standup tomorrow", "schedule a 30 minute goal at 3pm", "put a goal in my free slot on friday",
                      "create a goal right after lunch", "block time for a goal tomorrow morning", "add 'read chapter 4' to monday at 9",
                      "put 'call the dentist' on my schedule at 2pm today", "schedule two goals tomorrow after my run"],
@@ -143,137 +165,105 @@ STANDARD_OPERATIONS: Sequence[Mapping[str, Any]] = (
         "steps": [
             {"call": "get_schedule", "arguments": {"day": "the day named"}, "from": "request"},
             {"call": "create_quest_goal",
-             "arguments": {"title": "verb-first goal title", "due_date": "the day named", "start_time": "right after the named item or in a free gap",
-                          "duration_minutes": "the length given, else 30"},
+             "arguments": {"quest_id": QUEST_ID, "title": "verb-first goal title", "period": "the day named as YYYY-MM-DD",
+                          "due_date": "the day named as YYYY-MM-DD", "start_time": "HH:MM, 24-hour, right after the named item or in a free gap",
+                          "duration_minutes": "the length given, else 30", "user_asked_for_this_field": "true, because the person asked for this goal"},
              "from": "results"},
         ],
+        "needs": ["quests"],
         "repeat": True,
         "reply": "say",
     },
     {
         "name": "move_goal",
+        "property": "write_stated",
         "tools": ["get_schedule", "update_goal"],
-        "when": "move, reschedule or retime an existing goal to a new day and/or time",
+        "when": "move, reschedule or retime an existing goal to a new day and/or time; this operation itself reads the days, finds the goal, picks a time that overlaps nothing and updates the goal, so a request to move a goal is all of it",
         "examples": ["move my long run tomorrow to after the conversation class", "reschedule my dentist goal to 3pm",
                      "push my standup goal to friday", "move the passport task to next monday morning", "retime my run to right after lunch",
                      "move today's call the dentist goal to tomorrow", "can you move my reading goal to this evening", "shift my goal to after my meeting"],
-        "call": ('three tool steps, never as a background task: get_schedule for the goal\'s own day; get_schedule for the day it moves to (when '
-                 'different); then action "tool", tool_calls [{"name": "update_goal", "args": {"goal_id": "<found on the schedule>", '
-                 '"due_date": "<new day>", "start_time": "<right after the named item or in a free gap>", "duration_minutes": "<kept from the '
-                 'goal, or the length given>"}}]'),
-        "parameters": {"goal_id": "found by matching the item the person named against the schedule", "due_date": "the new day",
+        "call": ('tool steps, never as a background task: get_schedule for the goal\'s own day; get_schedule for the day it moves to (when '
+                 'different); list_quest_goals with text_contains (one call per quest) to find the goal\'s id; then action "tool", tool_calls [{"name": "update_goal", '
+                 '"args": {"goal_id": "<the id list_quest_goals showed>", "due_date": "<new day>", "start_time": "<right after the named item or in a '
+                 'free gap>", "duration_minutes": "<kept from the goal, or the length given>"}}]'),
+        "parameters": {"goal_id": "found by listing the quests' goals for the words the person used", "due_date": "the new day",
                        "start_time": "right after the named item's end, or in a free gap, on the new day"},
         "response": "the goal named with its new day and time",
         "read_only": False,
         "steps": [
-            {"call": "get_schedule", "arguments": {"day": "the day the goal is on now"}, "from": "request"},
-            {"call": "get_schedule", "arguments": {"day": "the day it moves to"}, "from": "request"},
+            {"call": "get_schedule", "arguments": {"day": "the day the goal is on now, as YYYY-MM-DD"}, "from": "request"},
+            {"call": "get_schedule", "arguments": {"day": "the day it moves to, as YYYY-MM-DD"}, "from": "request"},
             {"call": "update_goal",
-             "arguments": {"goal_id": "the goal named in the request, matched against the schedules just read",
-                          "due_date": "the new day", "start_time": "right after the named item's end, or in a free gap on the new day",
-                          "duration_minutes": "kept the same unless the person gave a new length"},
+             "arguments": {"goal_id": "the id (the first word of its line) of the one goal listed as already known that the person named",
+                          "due_date": "the new day as YYYY-MM-DD", "start_time": "HH:MM, 24-hour: right after the named item's end, or in a free gap on the new day "
+                                                                                   "(never overlapping an item on that day's schedule)",
+                          "duration_minutes": "kept the same as the goal's own length unless the person gave a new length"},
              "from": "results"},
         ],
+        "needs": ["quests", "goals"],
         "reply": "say",
     },
 )
 
-#: Every name in ``quest_ai_runner.world.tools.tools.STANDARD_TOOL_BUILDERS`` (59 on 2026-12-14), classified by what it does. ``direct``: declared above,
-#: carried out without the planner once a model confirms it. ``ask_first``: sends something outward or needs a person's consent, so it is only ever
-#: offered, never carried out. ``planner``: needs deliberation, open-ended judgement, or fixed steps cannot cover it; recalled only as an offer. A new
-#: standard tool with no row here fails ``test_every_standard_tool_is_classified`` (comprehensiveness by test, not by care).
-TOOL_PATHS: Mapping[str, Mapping[str, str]] = {
-    # direct: declared operations above.
-    "get_schedule": {"path": "direct", "reason": "a plain read of one day, declared above"},
-    "find_quest": {"path": "direct", "reason": "a plain lookup by words, declared above"},
-    "list_quest_goals": {"path": "direct", "reason": "a plain read of one quest's goals, declared above"},
-    "create_quest_goal": {"path": "direct", "reason": "the write step of add_goal and place_goal_at_time, declared above"},
-    "update_goal": {"path": "direct", "reason": "the write step of move_goal, declared above"},
-    # ask_first: sends something outward, or affects or needs another person.
-    "send_quest_email": {"path": "ask_first", "reason": "sends mail outward; email standards require review"},
-    "file_email_draft": {"path": "ask_first", "reason": "files a draft for a person to review before anything goes out"},
-    "assign_goal": {"path": "ask_first", "reason": "hands work to a teammate; they should know before it lands on them"},
-    "create_decision": {"path": "ask_first", "reason": "raises a question of a person by design; the point is their consent"},
-    "delete_quest_experiment": {"path": "ask_first", "reason": "permanent deletion, irreversible"},
-    # planner: needs deliberation, judgement, or open-ended work no fixed steps cover.
-    "update_quest_outcome": {"path": "planner", "reason": "rewording a quest's own outcome needs judgement about phrasing"},
-    "update_quest_name": {"path": "planner", "reason": "renaming the quest is a structural, considered change"},
-    "update_quest_purpose": {"path": "planner", "reason": "needs judgement about how to state the quest's purpose"},
-    "update_quest_current_state": {"path": "planner", "reason": "needs judgement about what the current state now says"},
-    "update_quest_preferences": {"path": "planner", "reason": "needs judgement about what the preference should say"},
-    "update_quest_acceptance_criteria": {"path": "planner", "reason": "needs judgement about what counts as done"},
-    "update_quest_scope": {"path": "planner", "reason": "needs judgement about what is now in or out of scope"},
-    "add_quest_measurable_outcome": {"path": "planner", "reason": "defining a new outcome needs judgement, not a fixed template"},
-    "add_quest_strategy": {"path": "planner", "reason": "a strategy's wording and scope need judgement"},
-    "create_quest_habit": {"path": "planner", "reason": "a recurring definition (cadence, target) needs judgement"},
-    "list_open_decisions_for_quest": {"path": "planner", "reason": "a dev/ops read with no fixed reply shape yet; not a repeated plain request"},
-    "list_asks": {"path": "planner", "reason": "a dev/ops read with no fixed reply shape yet; not a repeated plain request"},
-    "record_ask": {"path": "planner", "reason": "deciding what to record and how needs judgement"},
-    "update_ask": {"path": "planner", "reason": "deciding the right status and note needs judgement"},
-    "mark_insight_acted_on": {"path": "planner", "reason": "deciding what was done needs judgement"},
-    "update_outcome_progress": {"path": "planner", "reason": "the percentage and its evidence need judgement"},
-    "add_quest_note": {"path": "planner", "reason": "composing a note's content needs judgement"},
-    "list_quest_notes": {"path": "planner", "reason": "a supporting read, not a request with a fixed reply shape of its own yet"},
-    "list_quest_workflows": {"path": "planner", "reason": "a dev/ops read with no fixed reply shape yet"},
-    "create_quest_workflow": {"path": "planner", "reason": "designing a workflow's steps needs judgement"},
-    "create_goal": {"path": "planner", "reason": "triggered by the AI's own standing instructions, not a plain request"},
-    "create_task": {"path": "planner", "reason": "deciding what follow-up work to start needs judgement"},
-    "complete_goal": {"path": "planner", "reason": "marking done can need a judgement call on partial or disputed completion"},
-    "create_or_update_quest_goal": {"path": "planner", "reason": "keyed, idempotent writes for recurring goals need judgement about the key"},
-    "list_intents": {"path": "planner", "reason": "structural navigation, not a repeated request with a fixed reply shape yet"},
-    "get_spec": {"path": "planner", "reason": "specification work, exploratory"},
-    "refresh_spec": {"path": "planner", "reason": "writing a specification from context needs judgement"},
-    "edit_spec_record": {"path": "planner", "reason": "which fields change and how needs judgement"},
-    "read_spec_records": {"path": "planner", "reason": "needs a table and record id chosen with judgement"},
-    "apply_spec_edit": {"path": "planner", "reason": "a specification edit is consequential and needs judgement"},
-    "place_quest": {"path": "planner", "reason": "deciding where a quest belongs needs judgement"},
-    "create_sub_intent": {"path": "planner", "reason": "structural, needs judgement about naming and scope"},
-    "read_metric_source": {"path": "planner", "reason": "which source and how to read it needs judgement"},
-    "keep_milestone_deliverable": {"path": "planner", "reason": "deciding what the deliverable now is needs judgement"},
-    "find_specs": {"path": "planner", "reason": "open-ended specification search"},
-    "related_specs": {"path": "planner", "reason": "open-ended specification search"},
-    "intent_specs": {"path": "planner", "reason": "structural navigation, not a fixed-shape repeated request"},
-    "show_spec": {"path": "planner", "reason": "which record and tier needs judgement"},
-    "search_cards_and_specs": {"path": "planner", "reason": "open-ended ranked search"},
-    "record_metric_result": {"path": "planner", "reason": "stating a measured value and its context needs judgement"},
-    "get_metric_card": {"path": "planner", "reason": "a dev/ops read with no fixed reply shape yet"},
-    "propose_metric_value": {"path": "planner", "reason": "evidence and a proposed value need judgement"},
-    "find_quest_experiments": {"path": "planner", "reason": "a dev/ops read with no fixed reply shape yet"},
-    "create_quest_experiment": {"path": "planner", "reason": "designing a question and its context needs judgement"},
-    "update_quest_experiment": {"path": "planner", "reason": "which details change needs judgement"},
-    "investigate_for_quest": {"path": "planner", "reason": "open-ended research"},
-    "find_earlier_quest_investigations": {"path": "planner", "reason": "a dev/ops read with no fixed reply shape yet"},
-    "mark_quest_investigation_item": {"path": "planner", "reason": "deciding what changed and why needs judgement"},
-    "search_scientific_literature": {"path": "planner", "reason": "open-ended research"},
+
+
+#: Why each hand-declared entry has the property it has (a tool-named entry takes its tool's reason from its ToolSpec).
+HAND_REASONS: Mapping[str, str] = {
+    "current_goals": "reads only: every quest's open goals, one find_quest then one list_quest_goals per quest",
+    "add_goal": "the person states the title, the day and the quest; one goal is created",
+    "place_goal_at_time": "the person states the goals and the day; the times come from the day's schedule just read",
+    "move_goal": "the person names the goal and where it goes; the new time comes from the schedules just read",
 }
+#: Standard tools whose entry is a hand-declared one above, so no generated entry is made for them.
+HAND_TOOLS = ("get_schedule", "find_quest", "list_quest_goals", "create_quest_goal")
+
+cache: Dict[str, List[Dict[str, Any]]] = {}
+
+
+def standard_operations() -> List[Dict[str, Any]]:
+    """QAR's declaration of Quest's standard tools: the hand-declared entries, then one generated entry for every other standard tool (built once). Every
+    entry has ``name``, ``tools``, ``property``, ``reason``, ``when``, ``examples``, ``call``, ``parameters``, ``response``, ``read_only``, ``steps``, ``reply``."""
+    if "entries" not in cache:
+        specs = standard_specs()
+        hand: List[Dict[str, Any]] = []
+        for declared in HAND_ENTRIES:
+            made = dict(declared)
+            made["reason"] = HAND_REASONS.get(str(made["name"])) or property_of(str(made["name"]), specs[str(made["name"])])["reason"]
+            hand.append(made)
+        entries = hand + generated_entries(skip={name: True for name in HAND_TOOLS})
+        for made in entries:
+            made["examples"] = list(made["examples"]) + list(EXTRA_EXAMPLES.get(str(made["name"]), ())) + list(REAL_ASK_WORDINGS.get(str(made["name"]), ()))
+        cache["entries"] = entries
+    return cache["entries"]
+
+
+def __getattr__(name: str) -> Any:
+    """``STANDARD_OPERATIONS`` is the declaration, built on first use (it needs every tool's spec, which the importing package registers)."""
+    if name == "STANDARD_OPERATIONS":
+        return standard_operations()
+    raise AttributeError(name)
 
 
 def default_practiced_operations() -> List[Dict[str, Any]]:
     """A copy of QAR's default declaration of Quest's standard tools, for a consumer that wants to extend it."""
-    return [dict(operation) for operation in STANDARD_OPERATIONS]
+    return [dict(operation) for operation in standard_operations()]
 
 
 def practiced_operations_coverage(case_tools: Optional[Iterable[str]] = None) -> List[Dict[str, Any]]:
-    """The comprehensiveness audit, one row per standard tool: ``tool``, ``path``, ``reason``, ``examples`` (labeled examples of the ``direct`` entry
-    that uses it, 0 for anything else) and ``exercised`` (``case_tools`` names a tool a live or offline evaluation case already exercises; ``None``
-    when the caller did not say). Never raises; a tool missing from ``TOOL_PATHS`` is reported with an empty path, which the comprehensiveness test
-    fails on so a new standard tool cannot ship unclassified."""
+    """The comprehensiveness audit, one row per standard tool: ``tool``, ``property`` and ``reason`` (derived from its spec and the catalog), ``entries``
+    (the names of the entries that use it), ``examples`` (labeled examples of those entries), ``direct`` (whether the direct path may carry one out) and
+    ``exercised`` (``case_tools`` names a tool a live or offline evaluation case already exercises; ``None`` when the caller did not say). A tool no entry
+    uses is reported with an empty property, which the comprehensiveness test fails on, so a new standard tool cannot ship without an entry."""
     exercised = set(case_tools) if case_tools is not None else None
-    examples_by_tool: Dict[str, int] = {}
-    for operation in STANDARD_OPERATIONS:
-        count = len(operation.get("examples") or ())
-        for tool in operation.get("tools") or ():
-            examples_by_tool[tool] = examples_by_tool.get(tool, 0) + count
-    from quest_ai_runner.world.tools.tools import STANDARD_TOOL_BUILDERS
+    operations = standard_operations()
     rows: List[Dict[str, Any]] = []
-    for name in STANDARD_TOOL_BUILDERS:
-        row = TOOL_PATHS.get(name, {})
+    for tool in standard_specs():
+        used = [operation for operation in operations if tool in (operation.get("tools") or ())]
+        own = next((operation for operation in used if operation["name"] == tool), used[0] if used else {})
         rows.append({
-            "tool": name,
-            "path": row.get("path", ""),
-            "reason": row.get("reason", ""),
-            "examples": examples_by_tool.get(name, 0),
-            "exercised": (name in exercised) if exercised is not None else None,
+            "tool": tool, "property": own.get("property", ""), "reason": own.get("reason", ""), "entries": [operation["name"] for operation in used],
+            "examples": sum(len(operation.get("examples") or ()) for operation in used), "direct": any(is_direct(operation) for operation in used),
+            "exercised": (tool in exercised) if exercised is not None else None,
         })
     return rows
 
@@ -289,7 +279,7 @@ class QuestPracticedOperations(DeclaredOperations):
     REQUIRES = ()
 
     def __init__(self, operations: Optional[Sequence[Mapping[str, Any]]] = None, tool_names: Optional[Iterable[str]] = None):
-        declared = STANDARD_OPERATIONS if operations is None else operations
+        declared = standard_operations() if operations is None else operations
         super().__init__(available_operations(declared, tool_names))
 
 
@@ -312,7 +302,7 @@ def recall_arm(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Op
     from hubofhubs.api import confirm_by_model
     from hubofhubs.api import ConfirmedRecall
     labeled = QuestLabeledExamples(operations, tool_names, search=search)
-    declared = STANDARD_OPERATIONS if operations is None else operations
+    declared = standard_operations() if operations is None else operations
     return ConfirmedRecall([wording, labeled], confirm_by_model(ask), operations=available_operations(declared, tool_names))
 
 
@@ -331,18 +321,182 @@ def practiced_operations_note(operations: Optional[Sequence[Mapping[str, Any]]],
         return ""
 
 
+class PracticedCandidates:
+    """The candidates the direct path puts before ``carry_out``'s confirming call: the entries nearest the request in meaning (the hub's ``LabeledExamples``,
+    which ranks through Example Matching's voted arm, over Quest's hosted vector store) first, then the wording arm's for any room left. Only proposals: the
+    one confirming call decides, so a nearness that cannot tell a supported request from an unsupported one carries nothing out. An unreachable store only
+    removes its candidates. ``search`` overrides the vector search (a test's stub); ``recall`` ``wording`` skips the vector arm."""
+
+    def __init__(self, operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]], recall: str = RECALL_WORDING,
+                 search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None):
+        from quest_ai_runner.body.muscle_memory.labeled_examples_store import QuestLabeledExamples
+        self.wording = QuestPracticedOperations(operations, tool_names)
+        self.labeled = QuestLabeledExamples(operations, tool_names, search=search) if recall == RECALL_LABELED_EXAMPLES else None
+
+    def candidates(self, request: str, limit: int = 0) -> List[Dict[str, Any]]:
+        rows: List[Dict[str, Any]] = []
+        for arm, room in ((self.labeled, VECTOR_CANDIDATES), (self.wording, WORDING_CANDIDATES if self.labeled is not None else WORDING_ONLY_CANDIDATES)):
+            if arm is None:
+                continue
+            try:
+                found = arm.recall(request, room + len(rows)) or ()
+            except Exception:  # noqa: BLE001 -- a supporting step never fails a turn
+                found = ()
+            added = 0
+            for row in found:
+                if added >= room:
+                    break
+                if not any(row.get("name") == kept.get("name") for kept in rows):
+                    rows.append(dict(row))
+                    added += 1
+        return rows
+
+
+class FixedCandidates:
+    """Candidates already found, handed to ``carry_out`` as its candidates arm."""
+
+    def __init__(self, rows: Sequence[Mapping[str, Any]]):
+        self.rows = [dict(row) for row in rows]
+
+    def candidates(self, request: str, limit: int = 0) -> List[Dict[str, Any]]:
+        return [dict(row) for row in self.rows]
+
+
+KNOWN_QUESTS_LIMIT = 4000
+#: The quests are read ahead only when this many best candidates (the first) name a quest; a lower one the model then picks stops, closed, for want of the list.
+KNOWN_QUESTS_FOR = 1
+
+
+def known_quests(run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]], quest_id: Optional[str]) -> Optional[str]:
+    """What is already known about the person's quests, for the one confirming call: the list ``find_quest`` returns (a read, no model call) and the quest this
+    chat is about. ``None`` when the list cannot be read (the direct path then stops: an entry that names a quest must not guess its id)."""
+    try:
+        listed = run_step(FIND_QUEST, {})
+    except Exception:  # noqa: BLE001
+        return None
+    if not listed.get("ok"):
+        return None
+    text = str(listed.get("text") or "")[:KNOWN_QUESTS_LIMIT]
+    own = f"This chat is about the quest with id {quest_id}. " if quest_id else "No quest is pinned to this chat. "
+    return f"{own}The person's quests (as find_quest lists them):\n{text}"
+
+
+GOALS_SHOWN = 10
+STOP_WORDS = frozenset("the and for with that this from into onto your mine goal task mark done move make put set add".split())
+
+
+def request_words(request: str) -> set:
+    return {word for word in re.findall(r"[a-z0-9']+", str(request).lower()) if len(word) > 2 and word not in STOP_WORDS}
+
+
+def known_goals(run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]], quests_text: str, request: str) -> str:
+    """The open goals a request may name, for the confirming call: one ``list_quest_goals`` per quest (reads, no model call), bounded to the ``GOALS_SHOWN`` lines
+    that share the most words with the request (goals are unbounded, never all handed to a model), and a count of those left out."""
+    quest_ids = re.findall(r"^- (\S+?)(?: \(completed\))?:", quests_text, re.MULTILINE)[:30]
+    lines: List[str] = []
+    for quest_id in quest_ids:
+        try:
+            listed = run_step("list_quest_goals", {"quest_id": quest_id, "open_only": True})
+        except Exception:  # noqa: BLE001
+            continue
+        if listed.get("ok"):
+            lines += [line for line in str(listed.get("text") or "").splitlines() if line.startswith("- ")]
+    wanted = request_words(request)
+    scored = sorted(((len(wanted & request_words(line)), line) for line in lines), key=lambda pair: -pair[0])
+    shown = [line for score, line in scored[:GOALS_SHOWN] if score > 0]
+    left = len(lines) - len(shown)
+    if not shown:
+        return f"No open goal shares a word with the request ({len(lines)} open goals in all)."
+    return "Open goals that may be the one named (id first):\n" + "\n".join(shown) + (f"\n({left} other open goals not shown)" if left else "")
+
+
 def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]],
                       ask: Optional[Callable[[str], str]], run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]],
-                      context: str = "") -> Dict[str, Any]:
-    """Carry a request out directly through the hub's ``carry_out``, over the ``wording`` candidates arm (never ``labeled_examples``: a fast nearness
-    search is for recall, not for a safety decision, and ``carry_out`` already pays for its own confirming call). ``run_step`` is the caller's governed
-    tool path. Never raises; see ``hubofhubs.api.carry_out`` for the result shape."""
+                      context: str = "", recall: str = RECALL_WORDING,
+                      search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None, quest_id: Optional[str] = None) -> Dict[str, Any]:
+    """Carry a request out directly through the hub's ``carry_out``, over ``PracticedCandidates`` (``recall``: ``labeled_examples`` adds the vector arm,
+    ``wording`` is the wording arm alone). ``carry_out`` pays for its own confirming call, so nearness only proposes. When a candidate needs the person's
+    quests (``needs``) is the best candidate, the list of quests is read once first (``find_quest``, no model call) and given to that call as what is already known, so a quest
+    named in the request is filled with its id in the same call. ``context`` is what the caller already knows (the date and time). ``run_step`` is the caller's
+    governed tool path. An entry that is ``ask_first`` or ``composed`` is recognised but never run: the result is ``{"direct": False, "candidate": <entry>,
+    "route": <its property>}`` so the normal path offers it to the planner at once. Never raises; see ``hubofhubs.api.carry_out`` for the result shape."""
     from hubofhubs.api import carry_out
+    routed: Dict[str, str] = {}
+
+    offered = None if tool_names is None else set(tool_names)
+
+    def guarded(call: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
+        if call.startswith(ROUTE_STEP):
+            routed["entry"] = call[len(ROUTE_STEP):].strip()
+            return {"ok": False, "text": "recognised, not carried out directly"}
+        if offered is not None and call not in offered:
+            return {"ok": False, "text": f"{call} is not offered in this chat"}      # nothing is run for an entry whose tool this chat lacks
+        return run_step(call, arguments)
+
     try:
         if not str(request or "").strip():
             return {"direct": False, "why": "empty request", "candidate": ""}
-        candidates = QuestPracticedOperations(operations, tool_names)
-        return carry_out(request, candidates, ask, run_step, context=context)
+        # Every declared entry is a candidate, offered in this chat or not: when the entry a request really asks for is missing here, the confirming call
+        # must say "this one, not available" (which stops the direct path) rather than take the nearest entry that is available.
+        rows = PracticedCandidates(operations, None, recall, search).candidates(request)
+        if not rows:
+            return {"direct": False, "why": "no practiced operation close enough", "candidate": ""}
+        declared = {str(op.get("name", "")): op for op in (standard_operations() if operations is None else operations)}
+        known = ""
+        if any(NEEDS_QUESTS in (declared.get(str(row.get("name")), {}).get("needs") or ()) for row in rows[:KNOWN_QUESTS_FOR]):
+            known = known_quests(run_step, quest_id)
+            if known is None:
+                return {"direct": False, "why": "the person's quests could not be listed", "candidate": ""}
+            if NEEDS_GOALS in (declared.get(str(rows[0].get("name")), {}).get("needs") or ()):
+                known += "\n" + known_goals(run_step, known, request)
+        outcome = carry_out(request, FixedCandidates(rows), ask, guarded, context="\n".join(part for part in (context.strip(), known) if part))
+        if routed:
+            kind = str((declared.get(routed["entry"]) or {}).get("property") or COMPOSED)
+            return {"direct": False, "why": f"recognised as {kind} work: the normal path takes it", "candidate": routed["entry"], "route": kind}
+        return outcome
     except Exception as error:  # noqa: BLE001 -- the direct path never breaks a turn
         log.debug("carry_out_request failed", exc_info=True)
         return {"direct": False, "why": f"carry_out failed: {error}", "candidate": ""}
+
+
+def learnable_wording(request: str, outcome: Mapping[str, Any]) -> str:
+    """The request wording a direct turn may learn, or ``""``: only a turn that finished (every step succeeded), only a request of at most ``LEARN_LIMIT``
+    characters, and never the content of a write: each argument value the request carries verbatim is replaced by an ellipsis, so what is kept is how the
+    person asked, not what they asked to be written. Nothing a tool returned is ever kept."""
+    text = " ".join(str(request or "").split())
+    steps = list(outcome.get("steps") or ())
+    if not outcome.get("direct") or not text or len(text) > LEARN_LIMIT or not steps or not all(step.get("ok") for step in steps):
+        return ""
+    entry = next((op for op in standard_operations() if op["name"] == str(outcome.get("operation") or "")), {})
+    if entry.get("property") == READ:
+        return text                       # a read writes nothing: how the person asked it is the whole wording
+    for step in steps:
+        for value in (step.get("arguments") or {}).values():
+            word = " ".join(str(value or "").split())
+            if len(word) >= 3 and not word.isdigit() and word.lower() in text.lower() and word.lower() != text.lower():
+                start = text.lower().find(word.lower())
+                text = f"{text[:start]}...{text[start + len(word):]}"
+    return text
+
+
+def learn_from_direct_turn(request: str, outcome: Mapping[str, Any]) -> Optional[threading.Thread]:
+    """Learning from use: a direct turn that finished well adds its request wording to its entry's labeled examples (``labeled_examples_store.add_example``),
+    in a background thread so the reply never waits. Returns the thread (a test joins it), or ``None`` when nothing is learned. Never raises."""
+    try:
+        wording = learnable_wording(request, outcome)
+        operation = str(outcome.get("operation") or "")
+        if not wording or not operation:
+            return None
+        from quest_ai_runner.body.muscle_memory.labeled_examples_store import add_example
+
+        def keep() -> None:
+            try:
+                add_example(operation, wording)
+            except Exception:  # noqa: BLE001
+                log.debug("learning a practiced example failed", exc_info=True)
+
+        thread = threading.Thread(target=keep, name="practiced-example-learning", daemon=True)
+        thread.start()
+        return thread
+    except Exception:  # noqa: BLE001
+        return None

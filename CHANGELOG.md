@@ -6,6 +6,17 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Every one of Quest's standard tools is now a practiced-operation entry, generated from the tool's own ToolSpec (`muscle_memory/tool_entries.py`) with the hand-written
+  text of `operation_catalog.py` (what is asked, eight examples, and for a write the declared property and its reason), so an entry cannot drift from its tool.
+  The old `TOOL_PATHS` classification (`direct` / `ask_first` / `planner`) is gone: each entry has a `property`, `read` (derived: the spec changes nothing),
+  `write_stated`, `ask_first` or `composed`; the first two are carried out directly, the last two are recognised and routed to the normal path at once with the entry
+  offered to the planner. `practiced_operations_coverage()` reports property, reason, entries and examples per tool. `STANDARD_OPERATIONS` is built on first use.
+- The direct path finds its candidates by meaning: the hub's `LabeledExamples` (now ranking through Example Matching's voted arm) over Quest's vector store, four, then the
+  wording arm's best two, then the one confirming call decides (`practiced_operations_recall`, default `labeled_examples`). An entry that names a quest reads the quest list once
+  (no model call) and hands it to that call, so a stated goal, note or read takes one model call. A direct turn that finished well adds its request wording, with the
+  content of a write replaced by an ellipsis, to its entry's labeled examples, off the reply path.
+- New `evaluation/components/practiced_quest_operations/matching_run.py` (the hub's `matching_report` with the real embedder and vector store, both arms, and the confirmed arm
+  with wrong direct actions counted) and rebuilt `cases.json` (fresh wordings per entry, 76 unsupported requests); `build_cases.py` is now its checker.
 - Muscle Memory's `labeled_examples` recall mode now tries the wording arm first (free, no model call); only when it recalls nothing does the
   labeled-examples arm over Quest's hosted vector store have a say, confirmed by one fast-tier model call (`hubofhubs.api.confirm_by_model`),
   because nearness alone cannot tell a supported request from an unsupported one with a real embedder. `QuestLabeledExamples` takes a new

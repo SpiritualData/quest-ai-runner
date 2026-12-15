@@ -253,8 +253,8 @@ def build_search(collection: Optional[str] = None, cards_dir: Optional[str] = No
             return []
         declared = operations
         if declared is None:
-            from quest_ai_runner.body.muscle_memory.standard_operations import STANDARD_OPERATIONS
-            declared = STANDARD_OPERATIONS
+            from quest_ai_runner.body.muscle_memory.standard_operations import standard_operations
+            declared = standard_operations()
         name = collection_for(base, embedder_id, vector_size)
         sync_once(client, name, declared, embed, vector_size)
         return search_store(client, name, embed, request, max(k, SEARCH_K))
@@ -270,6 +270,6 @@ class QuestLabeledExamples(LabeledExamples):
     def __init__(self, operations: Optional[Sequence[Mapping[str, Any]]] = None, tool_names: Optional[Iterable[str]] = None,
                  collection: Optional[str] = None, search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None,
                  confirm: Optional[Callable[[str, Sequence[Mapping[str, Any]]], str]] = None):
-        from quest_ai_runner.body.muscle_memory.standard_operations import STANDARD_OPERATIONS
-        declared = STANDARD_OPERATIONS if operations is None else operations
+        from quest_ai_runner.body.muscle_memory.standard_operations import standard_operations
+        declared = standard_operations() if operations is None else operations
         super().__init__(available_operations(declared, tool_names), search=search if search is not None else build_search(collection, operations=declared), confirm=confirm)

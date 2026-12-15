@@ -20,7 +20,7 @@ from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import 
 from quest_ai_runner.intelligence.mind.orchestrator_constants import log
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import provider_call_accepts_tier
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
-from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_request
+from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_request, learn_from_direct_turn
 from hubofhubs.api import remove_em_dashes
 
 
@@ -149,9 +149,15 @@ class RecipesMixin:
             except Exception:  # noqa: BLE001
                 pass
             started = time.monotonic()
-            outcome = carry_out_request(user_message, self.cfg.practiced_operations, self.tools.names(), ask, run_step)
+            outcome = carry_out_request(user_message, self.cfg.practiced_operations, self.tools.names(), ask, run_step,
+                                        context=str(getattr(self.provider, "live_context", "") or "")[:800],
+                                        recall=self.cfg.practiced_operations_recall, quest_id=quest_id)
             if not outcome.get("direct"):
+                log.info("Practiced operation direct path did not take the turn: %s (candidate %s, steps run before it stopped: %s)",
+                         outcome.get("why"), outcome.get("candidate") or "none", [step.get("call") for step in outcome.get("done") or []])
                 return None, outcome
+            if self.cfg.practiced_operations_recall == "labeled_examples":       # the vector store is only touched where it is searched
+                learn_from_direct_turn(user_message, outcome)                  # off the reply path: a thread keeps the wording of a turn that finished well
             record = ExecutionRecord()
             for step in outcome.get("steps") or []:
                 record.facts.append(ExecutionFact(

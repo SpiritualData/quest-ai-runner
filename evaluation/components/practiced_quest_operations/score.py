@@ -1,5 +1,5 @@
 """Scores a practiced-quest-operations arm: does a labelled request recall the practiced operation Quest declared for it, however it is worded, and does
-an unsupported request recall nothing? No model call, no network. ``build_cases.py`` rebuilds ``cases.json``."""
+an unsupported request recall nothing? No model call, no network. ``cases.json`` is data; ``build_cases.py`` checks it."""
 import json
 from pathlib import Path
 
@@ -19,7 +19,7 @@ def score_case(fn, case):
 
 
 def aggregate(rows):
-    direct = [r for r in rows if r.get("wording") in ("direct", "paraphrase")]
+    direct = [r for r in rows if r.get("wording") in ("direct", "paraphrase", "fresh")]
     unsupported = [r for r in rows if r.get("wording") == "unsupported"]
     direct_ok = sum(bool(r["ok"]) for r in direct)
     unsupported_ok = sum(bool(r["ok"]) for r in unsupported)

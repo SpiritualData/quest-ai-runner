@@ -5,13 +5,12 @@ from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry impo
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
 
 from .conftest import StubRetrieval
-from .test_muscle_memory_and_neural_pathways import ANSWER, MemoryLog, registry
+from .test_muscle_memory_and_neural_pathways import ANSWER, CALLED, MemoryLog, registry
 
 CONFIRM_SCHEDULE = ('{"operation": "get_schedule", "confidence": 0.95, "whole_request": true, '
                    '"calls": [{"call": "get_schedule", "arguments": {"day": "tomorrow"}}]}')
-CONFIRM_ADD_GOAL = ('{"operation": "add_goal", "confidence": 0.95, "whole_request": true, '
-                    '"calls": [{"call": "find_quest", "arguments": {"name": "fitness"}}]}')
-FILL_CREATE_GOAL = ('{"confidence": 0.9, "calls": [{"arguments": {"title": "run 5k", "period": "this week"}}]}')
+CONFIRM_ADD_GOAL = ('{"operation": "add_goal", "confidence": 0.95, "whole_request": true, "calls": [{"call": "create_quest_goal", "arguments": '
+                    '{"quest_id": "q1", "title": "run 5k", "period": "2026_W50", "user_asked_for_this_field": "true"}}]}')
 NONE = '{"operation": "", "confidence": 0.9, "whole_request": false, "calls": []}'
 
 
@@ -44,6 +43,7 @@ class ScriptedProvider:
 
 def build(ask_replies, plan_decisions=(ANSWER,), tools=None, pathway_log=None, **config):
     provider = ScriptedProvider(ask_replies, plan_decisions)
+    config.setdefault("practiced_operations_recall", "wording")      # the scripted model cannot be asked, and no test touches the vector store
     cfg = OrchestratorConfig(**config)
     cfg.overseer = False
     cfg.pathway_log = pathway_log
@@ -59,12 +59,14 @@ def test_a_direct_read_takes_one_model_call_and_never_reaches_the_planner():
     assert provider.call_count == 1
 
 
-def test_a_direct_write_with_a_choice_takes_at_most_two_model_calls():
-    orch, provider = build([CONFIRM_ADD_GOAL, FILL_CREATE_GOAL])
+def test_a_direct_write_naming_a_quest_takes_one_model_call_after_the_quests_are_read():
+    orch, provider = build([CONFIRM_ADD_GOAL])
+    CALLED.clear()
     res = orch.run("add a goal to run 5k on my fitness quest", context_meta={"user_id": "u1"})
     assert res.exit_reason == "practiced"
     assert provider.plan_calls == 0
-    assert provider.call_count <= 2
+    assert provider.call_count == 1
+    assert [name for name, _ in CALLED] == ["find_quest", "create_quest_goal"] and CALLED[1][1]["quest_id"] == "q1"
 
 
 def test_a_general_question_takes_the_normal_path():

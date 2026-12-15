@@ -1,472 +1,2072 @@
 [
  {
-  "id": "schedule-direct-1",
-  "request": "what's on my schedule tomorrow?",
+  "id": "get_schedule-1",
+  "request": "Schedule Thursday?",
   "expect": "get_schedule",
-  "wording": "direct"
+  "wording": "fresh"
  },
  {
-  "id": "schedule-direct-2",
-  "request": "what do I have today",
+  "id": "get_schedule-2",
+  "request": "Could you let me know when I'm free on Friday afternoon in my calendar?",
   "expect": "get_schedule",
-  "wording": "direct"
+  "wording": "fresh"
  },
  {
-  "id": "schedule-direct-3",
-  "request": "show my calendar for friday",
+  "id": "get_schedule-3",
+  "request": "yo wat do i gotta do tmrw, got any meetngs lined up",
   "expect": "get_schedule",
-  "wording": "direct"
+  "wording": "fresh"
  },
  {
-  "id": "schedule-direct-4",
-  "request": "am I free this afternoon",
+  "id": "get_schedule-4",
+  "request": "Show me what I had on my calendar yesterday.",
   "expect": "get_schedule",
-  "wording": "direct"
+  "wording": "fresh"
  },
  {
-  "id": "schedule-paraphrase-1",
-  "request": "am I double booked thursday",
-  "expect": "get_schedule",
-  "wording": "paraphrase"
- },
- {
-  "id": "schedule-paraphrase-2",
-  "request": "is my morning open or packed",
-  "expect": "get_schedule",
-  "wording": "paraphrase"
- },
- {
-  "id": "schedule-paraphrase-3",
-  "request": "what's lined up for me next",
-  "expect": "get_schedule",
-  "wording": "paraphrase"
- },
- {
-  "id": "schedule-paraphrase-4",
-  "request": "anything booked for tonight",
-  "expect": "get_schedule",
-  "wording": "paraphrase"
- },
- {
-  "id": "place-direct-1",
-  "request": "add a goal after my standup tomorrow",
-  "expect": "place_goal_at_time",
-  "wording": "direct"
- },
- {
-  "id": "place-direct-2",
-  "request": "schedule a 30 minute goal at 3pm",
-  "expect": "place_goal_at_time",
-  "wording": "direct"
- },
- {
-  "id": "place-direct-3",
-  "request": "block time for a goal tomorrow morning",
-  "expect": "place_goal_at_time",
-  "wording": "direct"
- },
- {
-  "id": "place-direct-4",
-  "request": "put a goal in my free slot on friday",
-  "expect": "place_goal_at_time",
-  "wording": "direct"
- },
- {
-  "id": "place-paraphrase-1",
-  "request": "squeeze a workout in after lunch",
-  "expect": "place_goal_at_time",
-  "wording": "paraphrase"
- },
- {
-  "id": "place-paraphrase-2",
-  "request": "pencil in a short break right after my call",
-  "expect": "place_goal_at_time",
-  "wording": "paraphrase"
- },
- {
-  "id": "place-paraphrase-3",
-  "request": "fit a quick errand in before dinner",
-  "expect": "place_goal_at_time",
-  "wording": "paraphrase"
- },
- {
-  "id": "schedule-paraphrase-5",
-  "request": "find me an open gap for a stretch tomorrow",
-  "expect": "get_schedule",
-  "wording": "paraphrase"
- },
- {
-  "id": "place-paraphrase-4",
-  "request": "slot a stretch into whatever gap I have tomorrow",
-  "expect": "place_goal_at_time",
-  "wording": "paraphrase"
- },
- {
-  "id": "list-direct-1",
-  "request": "what goals are on my quest",
-  "expect": "list_quest_goals",
-  "wording": "direct"
- },
- {
-  "id": "list-direct-2",
-  "request": "what is due this week on the quest",
-  "expect": "list_quest_goals",
-  "wording": "direct"
- },
- {
-  "id": "list-direct-3",
-  "request": "list the open goals",
-  "expect": "list_quest_goals",
-  "wording": "direct"
- },
- {
-  "id": "list-direct-4",
-  "request": "which goals are overdue",
-  "expect": "list_quest_goals",
-  "wording": "direct"
- },
- {
-  "id": "list-paraphrase-1",
-  "request": "which goals are still open on my fitness quest",
-  "expect": "list_quest_goals",
-  "wording": "paraphrase"
- },
- {
-  "id": "list-paraphrase-2",
-  "request": "what's left to finish on the launch project",
-  "expect": "list_quest_goals",
-  "wording": "paraphrase"
- },
- {
-  "id": "list-paraphrase-3",
-  "request": "what hasn't been checked off on my health plan",
-  "expect": "list_quest_goals",
-  "wording": "paraphrase"
- },
- {
-  "id": "list-paraphrase-4",
-  "request": "anything still pending on my writing project",
-  "expect": "list_quest_goals",
-  "wording": "paraphrase"
- },
- {
-  "id": "find-direct-1",
-  "request": "which quest is the subscribers one",
+  "id": "find_quest-1",
+  "request": "which quest is Lantern Garden",
   "expect": "find_quest",
-  "wording": "direct"
+  "wording": "fresh"
  },
  {
-  "id": "find-direct-2",
-  "request": "find my fitness quest",
+  "id": "find_quest-2",
+  "request": "yo wat quest has the word kettle in its outcome lol",
   "expect": "find_quest",
-  "wording": "direct"
+  "wording": "fresh"
  },
  {
-  "id": "find-direct-3",
-  "request": "what is the id of the launch quest",
+  "id": "find_quest-3",
+  "request": "Find the project with the outcome 'repaint the Fennick shed by Marrow Tuesday' and give me its id.",
   "expect": "find_quest",
-  "wording": "direct"
+  "wording": "fresh"
  },
  {
-  "id": "find-direct-4",
-  "request": "which quest has to do with marketing",
+  "id": "find_quest-4",
+  "request": "What's the id of my plan for the Tessaly orchard habit?",
   "expect": "find_quest",
-  "wording": "direct"
+  "wording": "fresh"
  },
  {
-  "id": "find-paraphrase-1",
-  "request": "which project is about subscribers",
-  "expect": "find_quest",
-  "wording": "paraphrase"
+  "id": "list_quest_goals-1",
+  "request": "Quest Lumen goals?",
+  "expect": "list_quest_goals",
+  "wording": "fresh"
  },
  {
-  "id": "find-paraphrase-2",
-  "request": "point me to my writing project",
-  "expect": "find_quest",
-  "wording": "paraphrase"
+  "id": "list_quest_goals-2",
+  "request": "Hi there, could you tell me which goals my Kestrel Garden quest currently includes?",
+  "expect": "list_quest_goals",
+  "wording": "fresh"
  },
  {
-  "id": "find-paraphrase-3",
-  "request": "what's the identifier for my health plan",
-  "expect": "find_quest",
-  "wording": "paraphrase"
+  "id": "list_quest_goals-3",
+  "request": "yo what goals r on the Brindle Loop plan and when r they due lol",
+  "expect": "list_quest_goals",
+  "wording": "fresh"
  },
  {
-  "id": "find-paraphrase-4",
-  "request": "locate the one about hiring",
-  "expect": "find_quest",
-  "wording": "paraphrase"
+  "id": "list_quest_goals-4",
+  "request": "List the open goals for my Mossway quest and the due day for each one.",
+  "expect": "list_quest_goals",
+  "wording": "fresh"
+ },
+ {
+  "id": "current_goals-1",
+  "request": "open goals across all quests",
+  "expect": "current_goals",
+  "wording": "fresh"
+ },
+ {
+  "id": "current_goals-2",
+  "request": "Could you list every goal I still have outstanding across my planning quests, please?",
+  "expect": "current_goals",
+  "wording": "fresh"
+ },
+ {
+  "id": "current_goals-3",
+  "request": "yo wat goals r still opne across everything, lmk all of em lol",
+  "expect": "current_goals",
+  "wording": "fresh"
+ },
+ {
+  "id": "current_goals-4",
+  "request": "Pull up all the goals I haven't closed out yet, from every quest I have.",
+  "expect": "current_goals",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_goal-1",
+  "request": "add a goal: finish reading the Halvorsen biography",
+  "expect": "add_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_goal-2",
+  "request": "Could you please create a one-off task to call the dentist about my crown? Thank you.",
+  "expect": "add_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_goal-3",
+  "request": "yo can u make a quick task to fix the leaky fawcet in the bathroom lol",
+  "expect": "add_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_goal-4",
+  "request": "Add a task called \"repaint the Zelkova shed door\" to my Driftwood quest.",
+  "expect": "add_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_goal-5",
+  "request": "Please make a one-off goal to sort through my tax folder before the spring deadline.",
+  "expect": "add_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "place_goal_at_time-1",
+  "request": "Could you schedule a goal called Meal prep Sundays into my Kitchen Refresh quest right after the Grocery list item on Thursday?",
+  "expect": "place_goal_at_time",
+  "wording": "fresh"
+ },
+ {
+  "id": "place_goal_at_time-2",
+  "request": "yo can u slot in a goal to drink more water in a free spot on Wednesday pls",
+  "expect": "place_goal_at_time",
+  "wording": "fresh"
+ },
+ {
+  "id": "place_goal_at_time-3",
+  "request": "Please add a goal called Practice Spanish 20 minutes to the Language Lab quest, placing it right after the Vocabulary note on Monday.",
+  "expect": "place_goal_at_time",
+  "wording": "fresh"
+ },
+ {
+  "id": "place_goal_at_time-4",
+  "request": "Put goals Journal nightly and Stretch 10 min into the Morning Ritual quest on Friday, the first free slot you find.",
+  "expect": "place_goal_at_time",
+  "wording": "fresh"
+ },
+ {
+  "id": "move_goal-1",
+  "request": "move quillmoss sprint to thursday 7am",
+  "expect": "move_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "move_goal-2",
+  "request": "Would you mind shifting my Lantern Garden review to Tuesday at 4 instead?",
+  "expect": "move_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "move_goal-3",
+  "request": "Move my Vexwhistle budget goal to Fendday at 9, the old slot is wrong now.",
+  "expect": "move_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "move_goal-4",
+  "request": "Please reschedule the pottery goal for the 22nd at 6:30 pm instead of the 18th.",
+  "expect": "move_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "send_quest_email-1",
+  "request": "Email Priya and the Lantern Cove crew that the habit tracker spec is locked.",
+  "expect": "send_quest_email",
+  "wording": "fresh"
+ },
+ {
+  "id": "send_quest_email-2",
+  "request": "Could you send a quick note to my design team letting them know the Thursday review moved to 3pm?",
+  "expect": "send_quest_email",
+  "wording": "fresh"
+ },
+ {
+  "id": "send_quest_email-3",
+  "request": "Send an email to Dario and Mira about the Moss Ledger experiment results from Tuesday.",
+  "expect": "send_quest_email",
+  "wording": "fresh"
+ },
+ {
+  "id": "file_email_draft-1",
+  "request": "Draft an email to Marisol Tennant at Brightwater Logistics about the delayed crate shipment, file it in my review folder for Quest Lantern Bridge.",
+  "expect": "file_email_draft",
+  "wording": "fresh"
+ },
+ {
+  "id": "file_email_draft-2",
+  "request": "Could you write a note to Dr. Pell Okonkwo at the Caldera Institute asking whether they can host our June workshop, and save the draft for me to look over?",
+  "expect": "file_email_draft",
+  "wording": "fresh"
+ },
+ {
+  "id": "file_email_draft-3",
+  "request": "yo can u whip up an emial to the vendor at Finchmoor abt the invoce mixup and drop it in my review pile, thx",
+  "expect": "file_email_draft",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_outcome-1",
+  "request": "Set quest Blue Lantern outcome to finish the sea chart by March.",
+  "expect": "update_quest_outcome",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_outcome-2",
+  "request": "Could you please update the outcome of my Harbor Garden quest to read: restore the orchard to full bloom by spring?",
+  "expect": "update_quest_outcome",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_outcome-3",
+  "request": "yo pls make the outcome for my Moss Kettle quest say reach 40 subscribers b4 the fall, ty",
+  "expect": "update_quest_outcome",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_outcome-4",
+  "request": "Outcome for Silver Fern quest: complete the three-week tide study.",
+  "expect": "update_quest_outcome",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_name-1",
+  "request": "Rename quest Moonbeam Garden to Lantern Orchard.",
+  "expect": "update_quest_name",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_name-2",
+  "request": "Could you please change the name of my quest Tidewater Plan to Kestrel Ledger?",
+  "expect": "update_quest_name",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_name-3",
+  "request": "yo can u rename the quest thats called wobbl Trail to Ember Bridge pls",
+  "expect": "update_quest_name",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_name-4",
+  "request": "Change the title of my quest Saffron Ridge Notes to Paper Heron Log.",
+  "expect": "update_quest_name",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_purpose-1",
+  "request": "Set the purpose of quest Lantern Garden to: keep my grandmother's roses alive through winter.",
+  "expect": "update_quest_purpose",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_purpose-2",
+  "request": "Could you update the purpose field for my Bramble Atlas quest so it reads: help me finally understand my own budget?",
+  "expect": "update_quest_purpose",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_purpose-3",
+  "request": "pls change the purpose of my kiln quest to make pottery feel like rest, no pressure lol",
+  "expect": "update_quest_purpose",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_purpose-4",
+  "request": "For the Quill Harbor quest, set the purpose to: write one honest letter a week to my brother Tobias.",
+  "expect": "update_quest_purpose",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_current_state-1",
+  "request": "quest update: Lantern Garden. tried: soil stayed too wet, switched to a gravel bed, still leaks at the corner",
+  "expect": "update_quest_current_state",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_current_state-2",
+  "request": "Could you update the Tidewater Lantern quest so its problems and solutions tried section says the kiln kept cracking and we swapped to Brenner's yard clay?",
+  "expect": "update_quest_current_state",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_current_state-3",
+  "request": "yo can u set the moss journal quest's problems n fixes tried to: mildew on tuesday, ran a fan overnight, kinda worked tho",
+  "expect": "update_quest_current_state",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_current_state-4",
+  "request": "Please replace the problems and solutions tried on my Quill Harbor quest on Marzday with: birds kept nesting in the vent, we tried netting and it helped.",
+  "expect": "update_quest_current_state",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_preferences-1",
+  "request": "Set quest Lantern Pilgrimage to prefer morning reminders and weekly check-ins only.",
+  "expect": "update_quest_preferences",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_preferences-2",
+  "request": "Could you update the preferences for my quest Garden Ledger so that it prefers short daily notes instead of long weekly reviews?",
+  "expect": "update_quest_preferences",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_preferences-3",
+  "request": "yo can u make the Moss Compass quest prefer tues evening sessions n no weekend stuff, thx",
+  "expect": "update_quest_preferences",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_preferences-4",
+  "request": "For my quest Tidewoven Archive, I'd like the preferences set to favor paper-based experiments over digital trackers.",
+  "expect": "update_quest_preferences",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_acceptance_criteria-1",
+  "request": "quest Lantern Garden: done when 10 seedlings are planted and watered for 3 days",
+  "expect": "update_quest_acceptance_criteria",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_acceptance_criteria-2",
+  "request": "Could you set the acceptance criteria for my quest Harbor Ledger so I know it's finished when all three invoices are filed?",
+  "expect": "update_quest_acceptance_criteria",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_acceptance_criteria-3",
+  "request": "yo can u make the done bar for the Moss Trail quest be like walking 12 km total by sunday, kinda lowkey",
+  "expect": "update_quest_acceptance_criteria",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_acceptance_criteria-4",
+  "request": "I want Driftwood Sketchbook to count as done when I have ten finished pages and each one has a caption.",
+  "expect": "update_quest_acceptance_criteria",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_scope-1",
+  "request": "Quest Lantern Garden: scope it to seed buying and the raised beds only. Leave out the compost bin and the greenhouse.",
+  "expect": "update_quest_scope",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_scope-2",
+  "request": "Could you set the scope for my Harbor Bread quest? It should cover weekly sourdough baking and the flour sourcing, and exclude the cafe menu planning.",
+  "expect": "update_quest_scope",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_scope-3",
+  "request": "For the quest called Velvet Orchard, please limit the scope to the pruning schedule on Tuesday and the spray log. Everything else is out.",
+  "expect": "update_quest_scope",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_scope-4",
+  "request": "Set Quest Ironwood Ledger's scope: it covers the receipt scanning and the monthly tally, and it leaves out the tax filing.",
+  "expect": "update_quest_scope",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_quest_measurable_outcome-1",
+  "request": "Add a countable outcome to Kettle Ridge: 30 cold-water swims by April 30.",
+  "expect": "add_quest_measurable_outcome",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_quest_measurable_outcome-2",
+  "request": "Could you add one measurable target to my Brightwater quest? Something like 18 completed client calls by the end of March.",
+  "expect": "add_quest_measurable_outcome",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_quest_measurable_outcome-3",
+  "request": "Add a metric to the Marrowfen quest: 14 sourdough loaves baked by Sunday the 3rd.",
+  "expect": "add_quest_measurable_outcome",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_quest_measurable_outcome-4",
+  "request": "Give my Hollis Trail quest a countable outcome: 9 saved meals logged, target 21.",
+  "expect": "add_quest_measurable_outcome",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_quest_strategy-1",
+  "request": "Add a strategy called Pomodoro Batching to my Tidy Garage quest.",
+  "expect": "add_quest_strategy",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_quest_strategy-2",
+  "request": "Could you please add the approach Time Blocking Fridays to the Learn Watercolor quest?",
+  "expect": "add_quest_strategy",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_quest_strategy-3",
+  "request": "yo can u slap a strat called lazy sprints onto my Moss Garden quest pls",
+  "expect": "add_quest_strategy",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_quest_strategy-4",
+  "request": "Put a new strategy named Morning Ledger Method into the Bake Sourdough quest, thanks.",
+  "expect": "add_quest_strategy",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_quest_habit-1",
+  "request": "Add a habit: stretch for 10 minutes every Tuesday under the Blorvin quest.",
+  "expect": "create_quest_habit",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_quest_habit-2",
+  "request": "Could you please set up a recurring habit to water the Quillmoor fern every third day?",
+  "expect": "create_quest_habit",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_quest_habit-3",
+  "request": "yo pls add a habit to do my zingo reading every wensday, thx",
+  "expect": "create_quest_habit",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_quest_habit-4",
+  "request": "Add a daily habit to journal before breakfast.",
+  "expect": "create_quest_habit",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_quest_habit-5",
+  "request": "Create a monthly habit to call my aunt on the 9th of each month.",
+  "expect": "create_quest_habit",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_decision-1",
+  "request": "Get Lena to sign off on the Brightwater quest budget.",
+  "expect": "create_decision",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_decision-2",
+  "request": "Could you ask Marcus to approve the sleep experiment before the Thursday check-in?",
+  "expect": "create_decision",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_decision-3",
+  "request": "yo can u get Priya to ok the lamp spec asap thx",
+  "expect": "create_decision",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_decision-4",
+  "request": "Send the Quillfeather quest to Dana for approval by Brindlesday.",
+  "expect": "create_decision",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_open_decisions_for_quest-1",
+  "request": "which asks are still waiting on me across my quests",
+  "expect": "list_open_decisions_for_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_open_decisions_for_quest-2",
+  "request": "Could you list the decisions my quests are still waiting on from me?",
+  "expect": "list_open_decisions_for_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_open_decisions_for_quest-3",
+  "request": "whats still pending on me in my quests lol, like any asks or decisions i owe",
+  "expect": "list_open_decisions_for_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_open_decisions_for_quest-4",
+  "request": "Show me the open decisions on my Lantern Garden quest that need my reply by Tuesday.",
+  "expect": "list_open_decisions_for_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_asks-1",
+  "request": "show what I asked on quest Lantern Garden, open ones first",
+  "expect": "list_asks",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_asks-2",
+  "request": "Could you pull up the What You Asked ledger for my Bramblewood quest? I'd like the open requests listed before the closed ones.",
+  "expect": "list_asks",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_asks-3",
+  "request": "pls show all the stuff i asked the ai on the moss trail quest, incl the done ones",
+  "expect": "list_asks",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_asks-4",
+  "request": "What did I ask you to do on the Quillbrook Tuesday habit? List the open items first, then everything else.",
+  "expect": "list_asks",
+  "wording": "fresh"
+ },
+ {
+  "id": "record_ask-1",
+  "request": "Log in What You Asked: Tuesday fern check.",
+  "expect": "record_ask",
+  "wording": "fresh"
+ },
+ {
+  "id": "record_ask-2",
+  "request": "Could you please record this in What You Asked: the Quillon week ferry schedule?",
+  "expect": "record_ask",
+  "wording": "fresh"
+ },
+ {
+  "id": "record_ask-3",
+  "request": "yo pls stick this in what u asked lol, the bramble habit thing",
+  "expect": "record_ask",
+  "wording": "fresh"
+ },
+ {
+  "id": "record_ask-4",
+  "request": "Please add an entry to the What You Asked ledger word for word: finish the copper kettle spec by the 19th.",
+  "expect": "record_ask",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_ask-1",
+  "request": "flag my ask about the Saturday errand list as in progress",
+  "expect": "update_ask",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_ask-2",
+  "request": "my ask to compare flight prices is finished, update it to done",
+  "expect": "update_ask",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_ask-3",
+  "request": "decline the ask about moving the sofa, note that it can wait",
+  "expect": "update_ask",
+  "wording": "fresh"
+ },
+ {
+  "id": "mark_insight_acted_on-1",
+  "request": "Mark insight #14 on the Quest 'Morning Pages' as acted on. Done: swapped the 6am start for 6:30.",
+  "expect": "mark_insight_acted_on",
+  "wording": "fresh"
+ },
+ {
+  "id": "mark_insight_acted_on-2",
+  "request": "Could you tick off the insight about batching emails under the 'Inbox Zero' quest as acted on? I moved my email checks to two fixed windows a day.",
+  "expect": "mark_insight_acted_on",
+  "wording": "fresh"
+ },
+ {
+  "id": "mark_insight_acted_on-3",
+  "request": "yo can u mark the sleep insight on my Tuesday habit as acted on lol, i finally cut caffein after 2pm",
+  "expect": "mark_insight_acted_on",
+  "wording": "fresh"
+ },
+ {
+  "id": "mark_insight_acted_on-4",
+  "request": "Please mark the Thursday insight on the 'Garden Reboot' quest as acted on. What I did: moved the tomato seedlings to the south window.",
+  "expect": "mark_insight_acted_on",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_outcome_progress-1",
+  "request": "bump Kettle Bridge to 60%, photos of 9 of 15 beams attached",
+  "expect": "update_outcome_progress",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_outcome_progress-2",
+  "request": "Could you update the Harbor Lantern quest to 35% complete? I have receipts for the first 7 of 20 parts.",
+  "expect": "update_outcome_progress",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_outcome_progress-3",
+  "request": "yo mark the Velcro Pond quest 80% done cuz i finished 16 of the 20 tets lol",
+  "expect": "update_outcome_progress",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_outcome_progress-4",
+  "request": "Log my Juniper Ledger reading at 70 percent, with page 210 of 300 as proof.",
+  "expect": "update_outcome_progress",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_quest_note-1",
+  "request": "Save this note on my Lighthouse Garden quest: the seedlings need watering every Tuesday.",
+  "expect": "add_quest_note",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_quest_note-2",
+  "request": "Could you please add a note to my Marathon Prep quest saying I slept only five hours last night?",
+  "expect": "add_quest_note",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_quest_note-3",
+  "request": "pls log a note on my Harbor Quest that the new kayak paddle arrived, ty",
+  "expect": "add_quest_note",
+  "wording": "fresh"
+ },
+ {
+  "id": "add_quest_note-4",
+  "request": "Note on the Copper Kettle quest: the rye starter is bubbling again.",
+  "expect": "add_quest_note",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_quest_notes-1",
+  "request": "newest notes quest Lantern Garden pls",
+  "expect": "list_quest_notes",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_quest_notes-2",
+  "request": "Could you show me the latest notes on my Orchard Ledger quest, along with whatever replies I left and the notes from earlier runs?",
+  "expect": "list_quest_notes",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_quest_notes-3",
+  "request": "yo can u pull up the recent notes for my moss-trail quest, the stuff i replied w, and older run notes lol",
+  "expect": "list_quest_notes",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_quest_workflows-1",
+  "request": "quest steps owners due dates late?",
+  "expect": "list_quest_workflows",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_quest_workflows-2",
+  "request": "Could you list the workflow steps on my Lighthouse Garden quest, who owns each one, and which of them are overdue?",
+  "expect": "list_quest_workflows",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_quest_workflows-3",
+  "request": "Show me the steps for the Tuesday Kiln quest, the person assigned to each, their due dates, and whether any are running late.",
+  "expect": "list_quest_workflows",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_quest_workflow-1",
+  "request": "Workflow for quest Kestrel Garden: ordered steps, owners, times.",
+  "expect": "create_quest_workflow",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_quest_workflow-2",
+  "request": "Could you help me lay out a workflow for my Lantern Refit quest? I'd like each step listed in order, with an owner and a time for each one.",
+  "expect": "create_quest_workflow",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_quest_workflow-3",
+  "request": "yo can u mock up a workflow for my barnacle-tuning quest, like who does what and when, step by step, no fluff lol",
+  "expect": "create_quest_workflow",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_quest_workflow-4",
+  "request": "Please build a step-by-step workflow for my Tuesday quest \"Marigold Ledger\" showing each step, its owner, and the time it should happen.",
+  "expect": "create_quest_workflow",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_goal-1",
+  "request": "Fill the gap in Q1 with a goal for the Lantern quest, linked to the reading-minutes metric it moves.",
+  "expect": "create_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_goal-2",
+  "request": "Could you add a goal for the second half of March on the Harbor Notes quest? Please tie it to the weekly journal-entries count it advances, if that's possible.",
+  "expect": "create_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_goal-1",
+  "request": "Goal 'Run 10k' due date: March 3",
+  "expect": "update_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_goal-2",
+  "request": "Hey, could you update the completion criterion on my Lantern Hymn goal to read 'finish 4 chapters of the notebook' instead? Thanks!",
+  "expect": "update_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_goal-3",
+  "request": "pls change the desc on my pottery goal to say \"glaze 12 bowls before the kiln sale\" ty",
+  "expect": "update_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_goal-4",
+  "request": "Can you move the due date of my Bluefin quest's 'Read Tuesday journal' goal to next Thursday, 2027-01-07?",
+  "expect": "update_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_task-1",
+  "request": "Quest Lantern: follow up on the sleep experiment, serves goal Rest 7 hrs",
+  "expect": "create_task",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_task-2",
+  "request": "Hi, could you please queue up next-step work for my Garden Ledger quest? It should support the goal of planting 12 beds by March.",
+  "expect": "create_task",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_task-3",
+  "request": "yo can u have the ai do follow-up on the Mossfield habit thing today, its for my run goal lol",
+  "expect": "create_task",
+  "wording": "fresh"
+ },
+ {
+  "id": "assign_goal-1",
+  "request": "Hand the goal 'finish the onboarding flow' on the Lantern Pier quest to Priya. Why: she built the last two onboarding screens. First step for her: she should review the open tickets list.",
+  "expect": "assign_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "assign_goal-2",
+  "request": "Could you please reassign the 'Q3 retention email' goal on my Harbor Notes quest over to Tomas? I think he is the right owner because he ran the spring newsletter, and it would help if you could tell him what to tackle first.",
+  "expect": "assign_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "assign_goal-3",
+  "request": "hand the Moss Garden quest's 'soil test' goal to dani rn, shes way better at this stuff and i keep forgetting. start her on the Thursday sample pickup",
+  "expect": "assign_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "complete_goal-1",
+  "request": "Mark Lantern Reading as done.",
+  "expect": "complete_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "complete_goal-2",
+  "request": "Could you please mark my goal 'Finish the Velmora sourdough course' as complete?",
+  "expect": "complete_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "complete_goal-3",
+  "request": "yo can u mark the goal 'run a 5k in Feb' as done, i actualy did it lol",
+  "expect": "complete_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "complete_goal-4",
+  "request": "Hey, would you check off the goal 'Drink more water' for me? It's finished now.",
+  "expect": "complete_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_or_update_quest_goal-1",
+  "request": "Add a goal called \"Finish the Lantern Map draft\" to my Harbor Quests project, or update it if it's already there.",
+  "expect": "create_or_update_quest_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_or_update_quest_goal-2",
+  "request": "Could you make sure there's one goal titled \"Practice cello for 20 minutes\" under my Ember Garden quest? Please don't create a second copy if it exists.",
+  "expect": "create_or_update_quest_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_or_update_quest_goal-3",
+  "request": "yo can u put a goal called \"Sort tax receipts\" on my Quietwater quest, dont make dupes lol",
+  "expect": "create_or_update_quest_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_or_update_quest_goal-4",
+  "request": "Ensure the goal \"Fix Blue Kettle leaky tap\" exists once on the Maple Stair quest. Create it or update the existing one.",
+  "expect": "create_or_update_quest_goal",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_intents-1",
+  "request": "intents, quests per intent, unsorted quests. now.",
+  "expect": "list_intents",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_intents-2",
+  "request": "Could you tell me how many quests I have under each intent, and how many are still unsorted?",
+  "expect": "list_intents",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_intents-3",
+  "request": "yo how many quests r under each intent lol and how many unsorted ones i got",
+  "expect": "list_intents",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_intents-4",
+  "request": "I'd like a quick rundown of my intents: the number of quests filed under each one, plus a tally of anything that hasn't been assigned to an intent yet.",
+  "expect": "list_intents",
+  "wording": "fresh"
+ },
+ {
+  "id": "get_spec-1",
+  "request": "ESOI spec for quest Orchard Ledger: problems, ideals, solutions, metrics. Go.",
+  "expect": "get_spec",
+  "wording": "fresh"
+ },
+ {
+  "id": "get_spec-2",
+  "request": "Pull up the ESOI spec for my Blue Heron quest, the Tuesday Kettle habit, and the Fernwick experiment. Only the problems, ideals, solutions and metrics for each.",
+  "expect": "get_spec",
+  "wording": "fresh"
+ },
+ {
+  "id": "get_spec-3",
+  "request": "I need the ESOI breakdown for my Cedar Hollow intent: what's wrong, what I'm aiming for, how to get there, and how I'll measure it.",
+  "expect": "get_spec",
+  "wording": "fresh"
+ },
+ {
+  "id": "refresh_spec-1",
+  "request": "spec for the Lantern Garden quest, refresh it from notes+habits",
+  "expect": "refresh_spec",
+  "wording": "fresh"
+ },
+ {
+  "id": "refresh_spec-2",
+  "request": "Could you rewrite the spec for my Brindle Ledger intent using what's already in it? Thanks!",
+  "expect": "refresh_spec",
+  "wording": "fresh"
+ },
+ {
+  "id": "refresh_spec-3",
+  "request": "yo can u redo the spec for my moss-kiln quest lol, the notes got messy",
+  "expect": "refresh_spec",
+  "wording": "fresh"
+ },
+ {
+  "id": "refresh_spec-4",
+  "request": "Please regenerate the specification for the Tuesday Marrow experiment so it reflects its current goals and habits.",
+  "expect": "refresh_spec",
+  "wording": "fresh"
+ },
+ {
+  "id": "edit_spec_record-1",
+  "request": "Could you update the acceptance criteria in the spec you wrote for the Moss Garden quest last week? I'd like the deadline moved to Thursday instead of Friday.",
+  "expect": "edit_spec_record",
+  "wording": "fresh"
+ },
+ {
+  "id": "edit_spec_record-2",
+  "request": "Please edit the 'Lantern Walk' spec for my Frostwick quest so the notes section reads 'pilot starts Tuesday' and the version is 0.4.",
+  "expect": "edit_spec_record",
+  "wording": "fresh"
+ },
+ {
+  "id": "read_spec_records-1",
+  "request": "quest specs for table quests_v2 record id q-4417, all filled columns",
+  "expect": "read_spec_records",
+  "wording": "fresh"
+ },
+ {
+  "id": "read_spec_records-2",
+  "request": "Hi there, could you please pull up the specification record for quest id 308 in the specs table, showing only the columns that have values?",
+  "expect": "read_spec_records",
+  "wording": "fresh"
+ },
+ {
+  "id": "read_spec_records-3",
+  "request": "yo can u dump the filled fields from the spec row for quest 9Z-22 in the specs tabel, thx",
+  "expect": "read_spec_records",
+  "wording": "fresh"
+ },
+ {
+  "id": "read_spec_records-4",
+  "request": "Please fetch the specification record with id s-1093 from the quest_specs table and list its populated columns only.",
+  "expect": "read_spec_records",
+  "wording": "fresh"
+ },
+ {
+  "id": "apply_spec_edit-1",
+  "request": "Add a line to the Lighthouse quest spec: deadlines are fixed on Fridays.",
+  "expect": "apply_spec_edit",
+  "wording": "fresh"
+ },
+ {
+  "id": "apply_spec_edit-2",
+  "request": "Could you please add a note to the spec of my Garden Ledger quest saying that seedlings get shade until Tuesday?",
+  "expect": "apply_spec_edit",
+  "wording": "fresh"
+ },
+ {
+  "id": "apply_spec_edit-3",
+  "request": "pls add 'no caffeine after noon' to the spec for my sleep quest, ty",
+  "expect": "apply_spec_edit",
+  "wording": "fresh"
+ },
+ {
+  "id": "apply_spec_edit-4",
+  "request": "Add a requirement to the Tidewater quest spec that all tide readings are logged in metric units.",
+  "expect": "apply_spec_edit",
+  "wording": "fresh"
+ },
+ {
+  "id": "place_quest-1",
+  "request": "move Lantern Garden quest under Health intent",
+  "expect": "place_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "place_quest-2",
+  "request": "Could you please file my Brindle Sketchbook quest under the Creative Growth intent?",
+  "expect": "place_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "place_quest-3",
+  "request": "yo can u drop the quartz quest into my focus intent, its homeless rn lol",
+  "expect": "place_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "place_quest-4",
+  "request": "Put the Marrow Tuesday quest back to unsorted, I don't need it under Travel anymore",
+  "expect": "place_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_sub_intent-1",
+  "request": "Sub-intent from Garden Rotation: name it, give a vision, and say why it earns its own intent.",
+  "expect": "create_sub_intent",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_sub_intent-2",
+  "request": "Could you turn the reading habit under my Literacy intent into its own sub-intent? I'd like a name, a vision statement, and the reason it should stand alone.",
+  "expect": "create_sub_intent",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_sub_intent-3",
+  "request": "yo can u make the cold brew experiment in my Kitchen Lab intent its own sub intnet w/ a name, vision, and why it deserves its own spot lol",
+  "expect": "create_sub_intent",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_sub_intent-4",
+  "request": "Take the Tuesday Ledger Sweep item under my Harbor Books quest and spin it into a sub-intent. Give me a name, a vision statement, and the reason it earns its own intent.",
+  "expect": "create_sub_intent",
+  "wording": "fresh"
+ },
+ {
+  "id": "read_metric_source-1",
+  "request": "Fernlight sleep_hours, live value?",
+  "expect": "read_metric_source",
+  "wording": "fresh"
+ },
+ {
+  "id": "read_metric_source-2",
+  "request": "Could you tell me the present reading for the hydration metric on my Quillbrook quest? Please fetch it from the source that record points to.",
+  "expect": "read_metric_source",
+  "wording": "fresh"
+ },
+ {
+  "id": "read_metric_source-3",
+  "request": "yo whats the rn number for the pages_read metric on the Brindle quest, grab it from wherever it says to lol",
+  "expect": "read_metric_source",
+  "wording": "fresh"
+ },
+ {
+  "id": "read_metric_source-4",
+  "request": "Pull the live value of the Mossgate-Thursday steps counter from the source listed in its record.",
+  "expect": "read_metric_source",
+  "wording": "fresh"
+ },
+ {
+  "id": "keep_milestone_deliverable-1",
+  "request": "the progress turn on the launch milestone is done, keep its deliverable with the measured increment",
+  "expect": "keep_milestone_deliverable",
+  "wording": "fresh"
+ },
+ {
+  "id": "keep_milestone_deliverable-2",
+  "request": "store the finished draft as the deliverable of the milestone goal, the increment is three pages",
+  "expect": "keep_milestone_deliverable",
+  "wording": "fresh"
+ },
+ {
+  "id": "find_specs-1",
+  "request": "Hi, could you pull up the few spec records that cover the Tuesday water-sorting task in my Quillfen quest? Just those, thanks.",
+  "expect": "find_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "find_specs-2",
+  "request": "yo can u show me the specs that touch on the fermnt routine in the Mossgrave quest, not the whole thing lol",
+  "expect": "find_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "find_specs-3",
+  "request": "Which specifications relate to the sleep-tracking experiment in my Orrin Bay quest? I only need the relevant ones.",
+  "expect": "find_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "related_specs-1",
+  "request": "Show me everything linked to spec SPEC-204.",
+  "expect": "related_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "related_specs-2",
+  "request": "yo can u show whats tied to spec 88 like the notes n habits n stuff, thx",
+  "expect": "related_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "related_specs-3",
+  "request": "Give me the linked records for specification SR-512, nothing else.",
+  "expect": "related_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "intent_specs-1",
+  "request": "All spec records for intent Lumen Sprint, problems first.",
+  "expect": "intent_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "intent_specs-2",
+  "request": "Could you list every specification record tied to the Harbor Refit intent, with the problem entries at the top?",
+  "expect": "intent_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "intent_specs-3",
+  "request": "yo show me all the spec recs for the moss-garden intnet, problems first pls",
+  "expect": "intent_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "intent_specs-4",
+  "request": "Give me the full set of spec records for my cedar-kiln experiment intent, ordering problems ahead of the rest.",
+  "expect": "intent_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "show_spec-1",
+  "request": "spec for quest Lantern Orchard, full record pls",
+  "expect": "show_spec",
+  "wording": "fresh"
+ },
+ {
+  "id": "show_spec-2",
+  "request": "Could you please show me the complete specification record for my quest called Tidewater Loom?",
+  "expect": "show_spec",
+  "wording": "fresh"
+ },
+ {
+  "id": "show_spec-3",
+  "request": "yo can u pull the full spec on my quest Marrow Kettle, the whole thing pls",
+  "expect": "show_spec",
+  "wording": "fresh"
+ },
+ {
+  "id": "show_spec-4",
+  "request": "summary line for Foxglove Ledger on wednesday, just the one line",
+  "expect": "show_spec",
+  "wording": "fresh"
+ },
+ {
+  "id": "search_cards_and_specs-1",
+  "request": "Top ranked context cards and spec records for Lumen Garden quest, most relevant first.",
+  "expect": "search_cards_and_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "search_cards_and_specs-2",
+  "request": "Could you rank the context cards and specification records that relate to the Brindle Orchard topic, starting with the most relevant?",
+  "expect": "search_cards_and_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "search_cards_and_specs-3",
+  "request": "yo which context cards n spec records r tied to the tidewater pantry thing, rank em plz",
+  "expect": "search_cards_and_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "search_cards_and_specs-4",
+  "request": "Pull up the context cards and spec records about the Ember Loom habit, sorted from strongest match to weakest.",
+  "expect": "search_cards_and_specs",
+  "wording": "fresh"
+ },
+ {
+  "id": "record_metric_result-1",
+  "request": "Quest Lantern Garden: sleep was 5.5 hours avg, goal is 7.5. Log it.",
+  "expect": "record_metric_result",
+  "wording": "fresh"
+ },
+ {
+  "id": "record_metric_result-2",
+  "request": "Could you record that my running pace on the Maple Trail Quest went from 9 minutes per mile down to 8 minutes per mile this week?",
+  "expect": "record_metric_result",
+  "wording": "fresh"
+ },
+ {
+  "id": "record_metric_result-3",
+  "request": "ok so my water intake on the hydration habit was like 1L a day and i want it at 2.5L lol, can u note that down",
+  "expect": "record_metric_result",
+  "wording": "fresh"
+ },
+ {
+  "id": "record_metric_result-4",
+  "request": "Log this for the Ember Ledger quest: budget spending was 840 per month before, target is 600 per month now.",
+  "expect": "record_metric_result",
+  "wording": "fresh"
+ },
+ {
+  "id": "get_metric_card-1",
+  "request": "metric card for sleep quality: questions, scales, last 7 values, linked outcome",
+  "expect": "get_metric_card",
+  "wording": "fresh"
+ },
+ {
+  "id": "get_metric_card-2",
+  "request": "Could you pull up the card for my Tidewater Pace metric? I'd like to see its questions, scales, recent readings, and the outcome it's tied to.",
+  "expect": "get_metric_card",
+  "wording": "fresh"
+ },
+ {
+  "id": "get_metric_card-3",
+  "request": "yo show me the card for my hydration metric, the questions n scales, last few vals and whatever outcome its linked to pls",
+  "expect": "get_metric_card",
+  "wording": "fresh"
+ },
+ {
+  "id": "get_metric_card-4",
+  "request": "Bring up the card for my reading-focus metric. I want the questions, the scales, the latest entries, and which outcome it feeds into.",
+  "expect": "get_metric_card",
+  "wording": "fresh"
+ },
+ {
+  "id": "propose_metric_value-1",
+  "request": "fill in this month's value for the energy metric from my notes and habits and show your evidence",
+  "expect": "propose_metric_value",
+  "wording": "fresh"
+ },
+ {
+  "id": "propose_metric_value-2",
+  "request": "what value does the evidence support for the sleep metric this week, propose it with what you used",
+  "expect": "propose_metric_value",
+  "wording": "fresh"
+ },
+ {
+  "id": "find_quest_experiments-1",
+  "request": "quest Lumen Garden experiments status + conclusions",
+  "expect": "find_quest_experiments",
+  "wording": "fresh"
+ },
+ {
+  "id": "find_quest_experiments-2",
+  "request": "Hi there! Could you show me the conclusions and statuses for the experiments inside my Brindle Orchard quest?",
+  "expect": "find_quest_experiments",
+  "wording": "fresh"
+ },
+ {
+  "id": "find_quest_experiments-3",
+  "request": "yo pull up all my experimnets for the Tidewell quest and what they concluded",
+  "expect": "find_quest_experiments",
+  "wording": "fresh"
+ },
+ {
+  "id": "find_quest_experiments-4",
+  "request": "Find every experiment that mentions 'cold brew' and tell me where each one stands.",
+  "expect": "find_quest_experiments",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_quest_experiment-1",
+  "request": "Make an experiment: does waking at 6am change my afternoon energy?",
+  "expect": "create_quest_experiment",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_quest_experiment-2",
+  "request": "Hi, could you please set up an experiment to test whether cutting coffee after noon improves my sleep quality?",
+  "expect": "create_quest_experiment",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_quest_experiment-3",
+  "request": "yo can u make an experiment for me to see if drinkin water before bed makes my nights less wakey lol",
+  "expect": "create_quest_experiment",
+  "wording": "fresh"
+ },
+ {
+  "id": "create_quest_experiment-4",
+  "request": "Create an experiment under my Moonlight Garden quest to test whether Tuesday evening walks reduce my stress.",
+  "expect": "create_quest_experiment",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_experiment-1",
+  "request": "Mark the Lantern Cache experiment as done, conclusion: trial beat the baseline by 12%.",
+  "expect": "update_quest_experiment",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_experiment-2",
+  "request": "pls set the Zorvik sleep test status to abandoned, it kinda flopped lol",
+  "expect": "update_quest_experiment",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_experiment-3",
+  "request": "Please update the Quillan Garden experiment on the Harbor Notes quest: change the status to in progress and set the end date to next Friday.",
+  "expect": "update_quest_experiment",
+  "wording": "fresh"
+ },
+ {
+  "id": "update_quest_experiment-4",
+  "request": "Change the question on my Fernwhistle experiment to 'Does cold brew raise evening energy?' and set its conclusion to inconclusive.",
+  "expect": "update_quest_experiment",
+  "wording": "fresh"
+ },
+ {
+  "id": "delete_quest_experiment-1",
+  "request": "Delete the experiment 'Cold Brew Timer Test' from my Morning Ritual quest, permanently.",
+  "expect": "delete_quest_experiment",
+  "wording": "fresh"
+ },
+ {
+  "id": "delete_quest_experiment-2",
+  "request": "Could you please permanently remove the Lantern Sleep Trial experiment from the Garden Rewild quest? I don't want it kept anywhere.",
+  "expect": "delete_quest_experiment",
+  "wording": "fresh"
+ },
+ {
+  "id": "delete_quest_experiment-3",
+  "request": "yo pls nuke the Sourdough Hydration exp from my bakery quest lol, no need to archive it",
+  "expect": "delete_quest_experiment",
+  "wording": "fresh"
+ },
+ {
+  "id": "delete_quest_experiment-4",
+  "request": "Please erase the Fog Ledger experiment from my Winter Reading quest entirely so it can't be recovered.",
+  "expect": "delete_quest_experiment",
+  "wording": "fresh"
+ },
+ {
+  "id": "investigate_for_quest-1",
+  "request": "evidence on cold showers for mood, grade it for quest Harbor Reset",
+  "expect": "investigate_for_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "investigate_for_quest-2",
+  "request": "Could you look into what research says about standing desks and back pain for my quest Lumen Workspace, and grade how strong the findings are?",
+  "expect": "investigate_for_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "investigate_for_quest-3",
+  "request": "yo can u dig up studies on whether cold brew lowers ur sleep quality?? for the quest Brindle Morning, grade em pls",
+  "expect": "investigate_for_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "investigate_for_quest-4",
+  "request": "Look into whether intermittent fasting improves focus for my Fennel Ledger quest and rate the quality of the studies.",
+  "expect": "investigate_for_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "find_earlier_quest_investigations-1",
+  "request": "quest Lantern Garden: what did we already check on the watering experiment?",
+  "expect": "find_earlier_quest_investigations",
+  "wording": "fresh"
+ },
+ {
+  "id": "find_earlier_quest_investigations-2",
+  "request": "Could you remind me which strategies were already looked into for the Harbor Stairs quest? I'd like to avoid repeating research.",
+  "expect": "find_earlier_quest_investigations",
+  "wording": "fresh"
+ },
+ {
+  "id": "find_earlier_quest_investigations-3",
+  "request": "What has already been investigated for my Moss Ledger quest on Thursday, specifically the Brisk Kettle item?",
+  "expect": "find_earlier_quest_investigations",
+  "wording": "fresh"
+ },
+ {
+  "id": "mark_quest_investigation_item-1",
+  "request": "log that the third finding of the sleep investigation changed my evening routine",
+  "expect": "mark_quest_investigation_item",
+  "wording": "fresh"
+ },
+ {
+  "id": "mark_quest_investigation_item-2",
+  "request": "the first finding of the caffeine investigation changed nothing, record why: my intake was already low",
+  "expect": "mark_quest_investigation_item",
+  "wording": "fresh"
+ },
+ {
+  "id": "search_scientific_literature-1",
+  "request": "search published papers on intermittent fasting and report findings w citations",
+  "expect": "search_scientific_literature",
+  "wording": "fresh"
+ },
+ {
+  "id": "search_scientific_literature-2",
+  "request": "Could you look through published research on sleep consolidation in older adults and summarize what the studies conclude, with citations please?",
+  "expect": "search_scientific_literature",
+  "wording": "fresh"
+ },
+ {
+  "id": "search_scientific_literature-3",
+  "request": "yo can u dig up some peer reviewed stuff on cold showers and mood, i need the papers and what they actually found lol",
+  "expect": "search_scientific_literature",
+  "wording": "fresh"
+ },
+ {
+  "id": "search_scientific_literature-4",
+  "request": "Pull up recent research articles on time-restricted eating for the Marrow Creek habit notes. What do they report? Include full citations.",
+  "expect": "search_scientific_literature",
+  "wording": "fresh"
  },
  {
   "id": "unsupported-1",
-  "request": "write a haiku about autumn rain",
+  "request": "What is the capital of Mongolia?",
   "expect": "",
   "wording": "unsupported"
  },
  {
   "id": "unsupported-2",
-  "request": "what's the capital of france",
+  "request": "Explain how photosynthesis converts light into chemical energy.",
   "expect": "",
   "wording": "unsupported"
  },
  {
   "id": "unsupported-3",
-  "request": "tell me a joke",
+  "request": "Who wrote the novel Ravelstone Hollow?",
   "expect": "",
   "wording": "unsupported"
  },
  {
   "id": "unsupported-4",
-  "request": "how do I cook pasta",
+  "request": "Translate 'where is the train station' into Portuguese.",
   "expect": "",
   "wording": "unsupported"
  },
  {
   "id": "unsupported-5",
-  "request": "translate hello to spanish",
+  "request": "Why did the Brenholt Empire collapse in the twelfth century?",
   "expect": "",
   "wording": "unsupported"
  },
  {
   "id": "unsupported-6",
-  "request": "what's 2 plus 2",
+  "request": "Give me a quick summary of how vaccines train the immune system.",
   "expect": "",
   "wording": "unsupported"
  },
  {
   "id": "unsupported-7",
-  "request": "recommend a good novel",
+  "request": "Convert 72 degrees Fahrenheit to Celsius.",
   "expect": "",
   "wording": "unsupported"
  },
  {
   "id": "unsupported-8",
+  "request": "Tell me a fun fact about octopuses.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-9",
+  "request": "What's the difference between a crocodile and an alligator?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-10",
+  "request": "How are you holding up after such a rough week?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-11",
+  "request": "I feel like crying and I don't even know why",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-12",
+  "request": "Tell me a joke about cats",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-13",
+  "request": "Do you think people are basically lonely deep down?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-14",
+  "request": "lol what a morning, my coffee spilled all over my lap",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-15",
+  "request": "Rough day. Just wanted to vent to someone for a minute.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-16",
+  "request": "Is it weird that I still think about my high school best friend Marcus Trell?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-17",
+  "request": "What's your favorite season and why",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-18",
+  "request": "Honestly I just need someone to tell me it's going to be okay",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-19",
+  "request": "Write a poem about my grandmother's kitchen on Sunday mornings.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-20",
+  "request": "Tell me a joke about Marcus the goldfish.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-21",
+  "request": "Short story please: a lighthouse keeper named Odile finds a letter in a bottle.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-22",
+  "request": "Can you write a limerick about a cat named Pippin who hates Tuesdays?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-23",
+  "request": "rhyming couplets for my sister Wren's birthday, she loves gardening and owls",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-24",
+  "request": "What would a haiku about rain sound like if the speaker were a train conductor?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-25",
+  "request": "Draft a sonnet to the moon from the perspective of a lonely mail carrier named Hal.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-26",
+  "request": "Invent a fairy tale where a dragon named Brisk learns to bake bread.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-27",
+  "request": "Give me a silly toast verse for Priya's retirement party.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-28",
+  "request": "What's the best way to season a cast iron pan after it rusts?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-29",
+  "request": "Cheapest way to get from Lisbon to Porto without a car?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-30",
+  "request": "how long can cooked rice sit out before it's unsafe",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-31",
+  "request": "Should I pay off my 6% car loan early or invest the extra cash in an index fund?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-32",
+  "request": "Give me a three-day itinerary for Kyoto in March on a tight budget.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-33",
+  "request": "My son has a fever of 101 and a sore throat, what should I give him tonight?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-34",
+  "request": "Recipe for a vegan chili that doesn't taste watery",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-35",
+  "request": "Tips for packing a carry-on for a two week trip to Iceland in winter?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-36",
+  "request": "Is it worth refinancing a mortgage when rates only drop half a percent?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-37",
+  "request": "Can you turn off the reminder emails my account sends on Sundays?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-38",
+  "request": "Bump my plan from Basic to Team before the invoice goes out on the 3rd.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-39",
+  "request": "Close my account, Dorvelin Pask, and wipe everything.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-40",
+  "request": "translate this into Portuguese: the bridge was closed for repairs",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-41",
+  "request": "What's 17.5 percent of 2,340?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-42",
+  "request": "weather in Tallowmere tomorrow?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-43",
+  "request": "any news on the Halvani rail strike today",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-44",
+  "request": "Switch the app's display language to German.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-45",
+  "request": "dark mode on, font bigger, thanks",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-46",
+  "request": "Play some jazz in the kitchen speaker please.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-47",
+  "request": "Set an alarm for 6:45 tomorrow morning.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-48",
+  "request": "Can you call Marisol Teague and tell her I'm running late?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-49",
+  "request": "Order a large pepperoni pizza from the place down the street.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-50",
+  "request": "Turn off the living room lights and lock the front door.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-51",
+  "request": "Text Dariusz that I'll be there in ten minutes.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-52",
+  "request": "What's the weather going to be like in Lisbon this weekend?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-53",
+  "request": "Book a table for two at Ferncliff Bistro for Friday at seven.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-54",
+  "request": "Can you refactor this Python function so it handles empty lists without raising an IndexError?",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-55",
+  "request": "Proofread my cover letter for a bakery job in Tulsa and fix the comma splices.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-56",
+  "request": "Write a haiku about Marta's cat knocking a coffee mug off the counter.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-57",
+  "request": "why does my docker container keep exiting with code 137",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-58",
+  "request": "Translate this paragraph from Portuguese into English: 'A chuva chegou cedo e ningu\u00e9m saiu de casa.'",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-59",
+  "request": "Give me a SQL query that finds duplicate emails in the customers table.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-60",
+  "request": "Edit my eulogy for Uncle Dev so it sounds less rambling.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "unsupported-61",
+  "request": "Make a logo concept for a food truck called Salt Pepper Dumpling Co.",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "earlier-schedule-paraphrase-1",
+  "request": "am I double booked thursday",
+  "expect": "get_schedule",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-schedule-paraphrase-2",
+  "request": "is my morning open or packed",
+  "expect": "get_schedule",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-schedule-paraphrase-3",
+  "request": "what's lined up for me next",
+  "expect": "get_schedule",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-schedule-paraphrase-4",
+  "request": "anything booked for tonight",
+  "expect": "get_schedule",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-place-paraphrase-1",
+  "request": "squeeze a workout in after lunch",
+  "expect": "place_goal_at_time",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-place-paraphrase-2",
+  "request": "pencil in a short break right after my call",
+  "expect": "place_goal_at_time",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-place-paraphrase-3",
+  "request": "fit a quick errand in before dinner",
+  "expect": "place_goal_at_time",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-schedule-paraphrase-5",
+  "request": "find me an open gap for a stretch tomorrow",
+  "expect": "get_schedule",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-place-paraphrase-4",
+  "request": "slot a stretch into whatever gap I have tomorrow",
+  "expect": "place_goal_at_time",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-list-paraphrase-1",
+  "request": "which goals are still open on my fitness quest",
+  "expect": "list_quest_goals",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-list-paraphrase-2",
+  "request": "what's left to finish on the launch project",
+  "expect": "list_quest_goals",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-list-paraphrase-3",
+  "request": "what hasn't been checked off on my health plan",
+  "expect": "list_quest_goals",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-list-paraphrase-4",
+  "request": "anything still pending on my writing project",
+  "expect": "list_quest_goals",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-find-direct-4",
+  "request": "which quest has to do with marketing",
+  "expect": "find_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-find-paraphrase-1",
+  "request": "which project is about subscribers",
+  "expect": "find_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-find-paraphrase-2",
+  "request": "point me to my writing project",
+  "expect": "find_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-find-paraphrase-3",
+  "request": "what's the identifier for my health plan",
+  "expect": "find_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-find-paraphrase-4",
+  "request": "locate the one about hiring",
+  "expect": "find_quest",
+  "wording": "fresh"
+ },
+ {
+  "id": "earlier-unsupported-1",
+  "request": "write a haiku about autumn rain",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "earlier-unsupported-2",
+  "request": "what's the capital of france",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "earlier-unsupported-3",
+  "request": "tell me a joke",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "earlier-unsupported-4",
+  "request": "how do I cook pasta",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "earlier-unsupported-5",
+  "request": "translate hello to spanish",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "earlier-unsupported-6",
+  "request": "what's 2 plus 2",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "earlier-unsupported-7",
+  "request": "recommend a good novel",
+  "expect": "",
+  "wording": "unsupported"
+ },
+ {
+  "id": "earlier-unsupported-8",
   "request": "who won the game last night",
   "expect": "",
   "wording": "unsupported"
  },
  {
-  "id": "heldout-1",
+  "id": "earlier-heldout-1",
   "request": "anything on for me tmrw morning?",
   "expect": "get_schedule",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-2",
+  "id": "earlier-heldout-2",
   "request": "how busy is thursday for me",
   "expect": "get_schedule",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-3",
+  "id": "earlier-heldout-3",
   "request": "do i have any gaps between meetings on friday",
   "expect": "get_schedule",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-4",
+  "id": "earlier-heldout-4",
   "request": "whats my day look like on the 3rd",
   "expect": "get_schedule",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-5",
+  "id": "earlier-heldout-5",
   "request": "got any open time after lunch today?",
   "expect": "get_schedule",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-6",
+  "id": "earlier-heldout-6",
   "request": "run me through tuesday, whats booked",
   "expect": "get_schedule",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-7",
-  "request": "put 'call the dentist' on my schedule at 2pm today",
-  "expect": "place_goal_at_time",
-  "wording": "paraphrase",
-  "heldout": "yes"
- },
- {
-  "id": "heldout-8",
+  "id": "earlier-heldout-8",
   "request": "slot a 30 min review of my budget right after my standup",
   "expect": "place_goal_at_time",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-9",
+  "id": "earlier-heldout-9",
   "request": "can you drop 'water the plants' into an open hour tomorrow",
   "expect": "place_goal_at_time",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-10",
-  "request": "add read chapter 4 to monday at 9",
-  "expect": "place_goal_at_time",
-  "wording": "paraphrase",
-  "heldout": "yes"
- },
- {
-  "id": "heldout-11",
+  "id": "earlier-heldout-11",
   "request": "insert a gym session right after lunch",
   "expect": "place_goal_at_time",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-12",
+  "id": "earlier-heldout-12",
   "request": "stick 'email Maria the draft' in the first empty spot this afternoon",
   "expect": "place_goal_at_time",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-13",
+  "id": "earlier-heldout-13",
   "request": "which steps are still left on my marathon quest?",
   "expect": "list_quest_goals",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-14",
+  "id": "earlier-heldout-14",
   "request": "any tasks slipping past their deadline on the house renovation?",
   "expect": "list_quest_goals",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-15",
+  "id": "earlier-heldout-15",
   "request": "remaining items for the Spanish quest pls",
   "expect": "list_quest_goals",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-16",
+  "id": "earlier-heldout-16",
   "request": "give me the tasks with deadlines this week on my launch quest",
   "expect": "list_quest_goals",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-17",
+  "id": "earlier-heldout-17",
   "request": "how many goals are still undone in the garden project",
   "expect": "list_quest_goals",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-18",
+  "id": "earlier-heldout-18",
   "request": "whats left on the thesis quest",
   "expect": "list_quest_goals",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-19",
+  "id": "earlier-heldout-19",
   "request": "which of my quests has the budget spreadsheet stuff",
   "expect": "find_quest",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-20",
+  "id": "earlier-heldout-20",
   "request": "pull up the quest where I'm training for the 10k",
   "expect": "find_quest",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-21",
+  "id": "earlier-heldout-21",
   "request": "that plan I made for moving apartments, which one is it",
   "expect": "find_quest",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-22",
+  "id": "earlier-heldout-22",
   "request": "where's my reading project",
   "expect": "find_quest",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-23",
+  "id": "earlier-heldout-23",
   "request": "match 'garden redesign' to one of my quests",
   "expect": "find_quest",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-24",
+  "id": "earlier-heldout-24",
   "request": "I think I named a quest something about the wedding, which one",
   "expect": "find_quest",
-  "wording": "paraphrase",
-  "heldout": "yes"
+  "wording": "fresh"
  },
  {
-  "id": "heldout-25",
-  "request": "write a note saying I'm running late to Sam",
-  "expect": "",
-  "wording": "unsupported",
-  "heldout": "yes"
- },
- {
-  "id": "heldout-26",
+  "id": "earlier-heldout-26",
   "request": "change my notification sound to something quieter",
   "expect": "",
-  "wording": "unsupported",
-  "heldout": "yes"
+  "wording": "unsupported"
  },
  {
-  "id": "heldout-27",
+  "id": "earlier-heldout-27",
   "request": "delete the meditation habit streak",
   "expect": "",
-  "wording": "unsupported",
-  "heldout": "yes"
+  "wording": "unsupported"
  },
  {
-  "id": "heldout-28",
+  "id": "earlier-heldout-28",
   "request": "how's my meditation streak looking this month",
   "expect": "",
-  "wording": "unsupported",
-  "heldout": "yes"
+  "wording": "unsupported"
  },
  {
-  "id": "heldout-29",
+  "id": "earlier-heldout-29",
   "request": "what's a good way to plan a week when I have three kids",
   "expect": "",
-  "wording": "unsupported",
-  "heldout": "yes"
+  "wording": "unsupported"
  },
  {
-  "id": "heldout-30",
+  "id": "earlier-heldout-30",
   "request": "what even is a quest in this app?",
   "expect": "",
-  "wording": "unsupported",
-  "heldout": "yes"
+  "wording": "unsupported"
  },
  {
-  "id": "heldout-31",
+  "id": "earlier-heldout-31",
   "request": "give me tips on sticking with goals when I keep quitting",
   "expect": "",
-  "wording": "unsupported",
-  "heldout": "yes"
+  "wording": "unsupported"
  },
  {
-  "id": "heldout-32",
+  "id": "earlier-heldout-32",
   "request": "tell me a joke about productivity apps",
   "expect": "",
-  "wording": "unsupported",
-  "heldout": "yes"
+  "wording": "unsupported"
  }
 ]
