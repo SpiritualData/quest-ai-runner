@@ -123,7 +123,10 @@ def check(orchestrator: Any, rs: SimpleNamespace, emit: Any = None) -> Optional[
     began, passes = time.monotonic(), 0
     limit = max(0, int(getattr(getattr(orchestrator, "cfg", None), "critical_data_max_passes", MAX_PASSES)))
     while True:
-        judged = judge_answer(request, rs.text, ask)
+        from quest_ai_runner.intelligence.critical_thinking.decision_check import merged_verdicts as merged
+        _, judged = merged.take(orchestrator, rs, merged.ASKED, rs.text, request) if getattr(getattr(orchestrator, "cfg", None), "merged_verdicts", False) else (False, None)
+        if judged is None:
+            judged = judge_answer(request, rs.text, ask)      # not judged with the other verdicts (off, a rewritten reply, or a field that did not read): asked as it always was
         outcome = outcome_of(rs, judged)
         verdict = dict(checker(rs.user_message, "", outcome))
         verdict.update(answers_request=judged.get("answers_request"), critical_data=[dict(i) for i in getattr(rs, "critical_data", [])], checked_by="critical-data")

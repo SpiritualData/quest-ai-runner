@@ -13,6 +13,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence
 
 from hubofhubs.api import STEP_JUDGE, AgreementCheck, answer_with_reasoning
 from hubofhubs.api import UNCONFIRMED_REPLY as UNCONFIRMED_DRAFT_TEXT
+from quest_ai_runner.intelligence.critical_thinking.decision_check import merged_verdicts as merged
 
 log = logging.getLogger("quest-ai-runner.reply-check")
 
@@ -139,25 +140,85 @@ def keep_mistakes(rows: Sequence[Any], path: str) -> None:
         log.warning("reply check mistakes not kept", exc_info=True)
 
 
+def reply_check_inputs(orch: Any, rs: Any) -> Optional[Dict[str, Any]]:
+    """The binding the reply check holds a reply to, built from the turn's reads, executed actions and participants (None when the check is off or has nothing to check)."""
+    cfg = orch.cfg
+    if not getattr(cfg, "reply_check", False):
+        return None
+    from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import tool_landed_account
+    meta = getattr(rs, "_ctx_meta", None) or {}
+    # What landed this turn: the planner's own tool calls, and the code-written account of a run's write receipts (``rs.landed_account``, set when
+    # a run's change landed). Without the second, a change made through a consumer's code runner was absent from the evidence, and the views
+    # rewrote a true "added both goals at 08:30 and 13:00" into "proposed, not yet added" (live check, 2026-12-08).
+    landed = str(getattr(rs, "landed_account", "") or "").strip() if getattr(rs, "landed_receipt", False) else ""
+    executed = "\n".join(part for part in (tool_landed_account(getattr(rs, "exec_record", None)), landed) if part)
+    grounding = turn_grounding(rs) + (f"\n\nWhat this turn changed (from the write receipts):\n{landed}" if landed else "")
+    return reply_binding(grounding, executed, present_text(meta.get("participants")), int(getattr(cfg, "reply_check_max_calls", 40)), str(getattr(rs, "user_message", "") or ""))
+
+
+def answer_request_of(rs: Any) -> str:
+    """The request as understood, which the answer judgment holds a reply to."""
+    return (getattr(rs, "goal_condition", "") or getattr(rs, "user_message", "") or "").strip()
+
+
+def start_merged_verdicts(orch: Any, rs: Any, standard_evidence: str) -> None:
+    """Start the one call that makes the found-constraint, reply check and answer judgments of the drafted answer (``cfg.merged_verdicts``), so it runs beside the code-built checks that
+    come first and each judgment takes its field where it used to make its call. Asks only those the turn would ask alone. Never raises."""
+    cfg = orch.cfg
+    text = str(getattr(rs, "text", "") or "")
+    if not getattr(cfg, "merged_verdicts", False) or not text.strip() or getattr(rs, "plan", None) is None or rs.plan.action != "answer":
+        return
+    try:
+        from quest_ai_runner.intelligence.mind.response_writer.reply_standards import turn_holds_records
+        due: Dict[str, Any] = {}
+        if getattr(cfg, "reply_standards", False) and turn_holds_records(getattr(rs, "_sources", None), rs.gathered):
+            due.update(merged.found_due(orch, rs.user_message, found_records(rs, standard_evidence), text))
+        binding = reply_check_inputs(orch, rs)
+        if binding is not None:
+            due.update(merged.views_due(binding))
+        if getattr(rs, "message_is_user_turn", True):
+            due.update(merged.asked_due(answer_request_of(rs), text))
+        merged.start(orch, rs, text, due)
+    except Exception:  # noqa: BLE001 -- the judgments are then asked one by one
+        log.warning("merged verdicts not started", exc_info=True)
+
+
+def found_records(rs: Any, standard_evidence: str) -> str:
+    """The records the found-constraint judgment is shown: a turn answered from a snapshot code read is judged against the snapshot alone, else against the start of the context too."""
+    older = "" if getattr(rs, "status_snapshot", False) else (getattr(rs, "context_view", "") or "")[:3500] + "\n"
+    return older + (standard_evidence or "")
+
+
+def merged_views(orch: Any, rs: Any, text: str, binding: Dict[str, Any]) -> Optional[Dict[str, List[Dict[str, str]]]]:
+    """The findings of every view of ``binding`` on ``text`` from a merged call, or None (the option is off, the call failed or did not read, and the views are asked one by one). A
+    reply no merged call judged (it was rewritten since, or its evidence changed) is judged now, together with the answer judgment when ``text`` is the whole reply."""
+    if not getattr(orch.cfg, "merged_verdicts", False):
+        return None
+    due = merged.views_due(binding)
+    if not due:
+        return None
+    asked, found = merged.take(orch, rs, merged.VIEWS, text, due[merged.VIEWS]["inputs"])
+    if not asked:
+        if text == str(getattr(rs, "text", "") or "") and getattr(rs, "message_is_user_turn", True):
+            due.update(merged.asked_due(answer_request_of(rs), text))
+        if merged.start(orch, rs, text, due) is not None:
+            asked, found = merged.take(orch, rs, merged.VIEWS, text, due[merged.VIEWS]["inputs"])
+    return found
+
+
 def checked_reply(orch: Any, rs: Any, text: str) -> str:
     """``text`` held to the turn's reads, executed actions and participants; unchanged when the check is off, has nothing to hold it to, or fails."""
     cfg = orch.cfg
     if not getattr(cfg, "reply_check", False) or not (text or "").strip():
         return text
     try:
-        from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import tool_landed_account
         ask = model_ask(orch, getattr(cfg, "reply_check_tier", "fast"))
         if ask is None:
             return text
-        meta = getattr(rs, "_ctx_meta", None) or {}
-        # What landed this turn: the planner's own tool calls, and the code-written account of a run's write receipts (``rs.landed_account``, set when
-        # a run's change landed). Without the second, a change made through a consumer's code runner was absent from the evidence, and the views
-        # rewrote a true "added both goals at 08:30 and 13:00" into "proposed, not yet added" (live check, 2026-12-08).
-        landed = str(getattr(rs, "landed_account", "") or "").strip() if getattr(rs, "landed_receipt", False) else ""
-        executed = "\n".join(part for part in (tool_landed_account(getattr(rs, "exec_record", None)), landed) if part)
-        grounding = turn_grounding(rs) + (f"\n\nWhat this turn changed (from the write receipts):\n{landed}" if landed else "")
-        binding = reply_binding(grounding, executed,
-                                present_text(meta.get("participants")), int(getattr(cfg, "reply_check_max_calls", 40)), str(getattr(rs, "user_message", "") or ""))
+        binding = reply_check_inputs(orch, rs)
+        held = merged_views(orch, rs, text, binding)
+        if held is not None:
+            binding["findings"] = held        # one call judged every view; each view's spans go on to the confirmations and the repair as if the view had answered itself
         result = AgreementCheck(plumbing=None).check(text, binding, ask)
         rs.reply_check = {k: result.get(k) for k in ("outcome", "calls", "agreement", "why", "hedged")}
         keep_mistakes(result.get("mistakes") or [], str(getattr(cfg, "reply_check_mistakes_path", "") or ""))

@@ -5,6 +5,7 @@ run-local namespace ``rs`` that ``RunMixin.run`` builds and hands from one phase
 """
 from __future__ import annotations
 
+import json
 import logging
 import re
 from quest_ai_runner.self.role_understanding.terms import view_block as names_view_block
@@ -37,6 +38,8 @@ from quest_ai_runner.intelligence.mind.context_intake.planner_context import ans
 from quest_ai_runner.intelligence.critical_thinking.response_quality.link_provenance_pass import http_addresses
 from quest_ai_runner.intelligence.critical_thinking.unmet_goal import pursue_before_giving_up, turn_awaits_person
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import is_information_turn
+from quest_ai_runner.intelligence.critical_thinking.decision_check import merged_verdicts
+from quest_ai_runner.intelligence.critical_thinking.decision_check.reply_views import found_records, start_merged_verdicts
 from quest_ai_runner.intelligence.mind.response_writer.fact_supersession import resolve as resolve_facts
 from quest_ai_runner.intelligence.critical_thinking.esoi_application.solution_consideration import ask_for
 from quest_ai_runner.intelligence.mind.response_writer.structure_reply import handle_offer, structure_reply
@@ -618,6 +621,7 @@ class RunAnswerMixin:
                 log.info("Reply standard %s in force=%s before the verdict: %s", standard.shape, standard_in_force, measured.as_text())
             except Exception:  # noqa: BLE001 -- a standard must never break the turn
                 standard, measured, standard_in_force = None, None, False
+        start_merged_verdicts(self, rs, standard_evidence)      # one call for the verdicts this answer will be held to, beside the checks that come first (``cfg.merged_verdicts``)
         repair_rounds = 0
         # An information turn is read-only and its draft is held to the situation standard (figures, dates, length, voice) by code: no overseer consult is spent on it.
         # An ADVICE reply is not one: its draft is judged against the advice standard's wording (a full answer in the quest's own sense, no
@@ -736,8 +740,11 @@ class RunAnswerMixin:
             try:
                 # A turn answered from a snapshot code read is written from that snapshot alone, so the conflict is judged against it alone: judged against the
                 # older context too, a supplier's message from a past conversation forced a regeneration that pushed it into a week plan (measured 2026-11-11).
-                older = "" if getattr(rs, "status_snapshot", False) else (getattr(rs, "context_view", "") or "")[:3500] + "\n"
-                verdict = self.found_constraint_verdict(rs.user_message, older + (standard_evidence or ""), rs.text)
+                records = found_records(rs, standard_evidence)
+                verdict = (merged_verdicts.take(self, rs, merged_verdicts.FOUND, rs.text, json.dumps([rs.user_message, records]))[1]
+                           if getattr(cfg, "merged_verdicts", False) else None)
+                if verdict is None:         # not judged with the other verdicts (off, a field that did not read): asked as it always was
+                    verdict = self.found_constraint_verdict(rs.user_message, records, rs.text)
                 log.info("Reply standard found_constraint verdict: %s", verdict)
                 if verdict and verdict.get("conflict"):
                     # The records say the request cannot happen as asked: nothing may be queued for it below, whatever the

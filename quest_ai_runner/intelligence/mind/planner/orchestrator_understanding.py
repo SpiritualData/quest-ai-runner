@@ -4,12 +4,14 @@ A mixin of ``Orchestrator`` (see ``orchestrator.py``): methods only, state lives
 """
 from __future__ import annotations
 
-from typing import Any, Dict, FrozenSet, Optional, Tuple
+from concurrent.futures import Future
+from typing import Any, Callable, Dict, FrozenSet, Optional, Tuple
 
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import DERIVE_GOAL_CONDITION_PROMPT, GOAL_CONDITION_SYSTEM
 from hubofhubs.api import STEP_SUMMARIZE, STEP_UNDERSTAND, answer_with_reasoning
 from hubofhubs.api import EVENT_DECISION, EVENT_DONE, EVENT_MILESTONE
-from hubofhubs.api import ProgressEvent
+from hubofhubs.api import ProgressEvent, bound_usage_scope
+from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
 from quest_ai_runner.body.internal_context.adapters_values import Escalation, PlanDecision, parse_deadline
 from hubofhubs.api import ExecutionRecord
 from quest_ai_runner.self.integrity.prompts.prompt_specs import render_prompt
@@ -20,7 +22,79 @@ from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import 
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
 
 
+class AheadScope:
+    """The usage scope a call started ahead bills to until its result is used (a plain object: the provider's counters key their tallies by scope, weakly)."""
+
+
 class UnderstandingMixin:
+    # --- calls started ahead of where their result is read ----------------------
+
+    def start_ahead(self, call: Callable[[], Any]) -> Future:
+        """Start ``call`` now on a worker of its own and return its future. Its model calls are billed to a usage scope of their own, not to the turn: ``collect_ahead`` moves
+        that tally onto the turn when the result is USED, so a result that is never read (the turn took another path first) leaves the turn's token and call counts exactly as
+        they would have been had the call never been started. The call must only read: nothing it does may be needed to undo."""
+        scope = AheadScope()
+
+        def run() -> Any:
+            with bound_usage_scope(scope):
+                return call()
+
+        pool = ThreadPoolExecutor(max_workers=1)
+        try:
+            future = pool.submit(run)
+        finally:
+            pool.shutdown(wait=False)       # the submitted call still runs to the end; this only stops the pool taking more
+        future.ahead_scope, future.ahead_billed = scope, False
+        return future
+
+    def bill_ahead(self, future: Future) -> None:
+        """Move the tokens and calls a started-ahead call spent onto the turn, once. Never raises."""
+        scope = getattr(future, "ahead_scope", None)
+        if scope is None or getattr(future, "ahead_billed", True) or not future.done():
+            return
+        future.ahead_billed = True
+        try:
+            with bound_usage_scope(scope):
+                spent = {name: getattr(self.provider, name, 0) or 0 for name in ("tokens_in", "tokens_out", "call_count")}
+            for name, amount in spent.items():
+                if amount:
+                    setattr(self.provider, name, (getattr(self.provider, name, 0) or 0) + amount)
+        except Exception:  # noqa: BLE001 -- accounting never breaks the turn
+            log.debug("ahead call usage not moved onto the turn", exc_info=True)
+
+    def collect_ahead(self, rs: Any, name: str, fallback: Callable[[], Any]) -> Any:
+        """The result of the call ``name`` started ahead for this turn (waiting for it), or ``fallback()`` when none was started or it failed."""
+        future = (getattr(rs, "ahead_calls", None) or {}).get(name)
+        if future is None:
+            return fallback()
+        try:
+            result = future.result()
+        except Exception:  # noqa: BLE001 -- the call is made again, the way it always was
+            log.debug("ahead call %s failed; made again", name, exc_info=True)
+            return fallback()
+        self.bill_ahead(future)
+        return result
+
+    def start_understanding_ahead(self, rs: Any) -> None:
+        """Start, before anything slow runs, the judgments of the turn's understanding that read only the person's words: the reach judge, the goal condition of a
+        message that stands alone, and (when a conversation is already under way) whether the message leans on it. None needs another's answer, so they run together with
+        the direct path's own confirming call instead of after it; ``collect_ahead`` hands each result to the step that used to make the call, which keeps its order and its events.
+        The caller says when it applies (a live turn a person typed, with no attachment and no caller-chosen deep run); ``cfg.preplan_parallel`` turns it off."""
+        rs.ahead_calls = {}
+        if not getattr(self.cfg, "preplan_parallel", True):
+            return
+        message, now = rs.user_message, rs.now
+        try:
+            self.prefetch_reach_verdict(message)
+            leans_possible = self.conversation_store is not None and bool(rs.conv_id)
+            if leans_possible and self._needs_context_to_understand(message):
+                return                  # the message cannot stand alone: it is resolved against the conversation, so no goal condition of its own is wanted
+            rs.ahead_calls["goal"] = self.start_ahead(lambda: self._derive_goal_condition(message, now=now))
+            if leans_possible:
+                rs.ahead_calls["leans"] = self.start_ahead(lambda: self._leans_on_conversation(message, rs.conv_id))
+        except Exception:  # noqa: BLE001 -- starting ahead is an optimisation
+            log.debug("understanding not started ahead", exc_info=True)
+
     """Understanding the input: decision lookups, goal condition, clarify and confirm."""
 
     # --- clarify (user selection/clarification) --------------------------------

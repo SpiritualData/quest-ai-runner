@@ -678,3 +678,10 @@ def test_a_stated_range_or_trailing_max_is_not_read_as_an_exact_count():
         assert "stated_length" not in kinds(measure(two, std, EVIDENCE, stated_length=length))
         m = measure(five, std, EVIDENCE, stated_length=length)
         assert "stated_length" in kinds(m) and "between 2 and 3 sentences" in m.hint()
+
+
+def test_a_clock_time_the_evidence_holds_is_the_same_time_whatever_the_format_either_one_uses():
+    for held, said in (("Team call at 14:00.", "The team call is at 2:00 PM."), ("Team call at 14:00.", "The team call is at 2 PM."), ("Team call at 14:00.", "The team call is at 2pm."),
+                       ("Team call at 2:00 PM.", "The team call is at 14:00."), ("Team call 07:00-08:30.", "Your run starts at 7:00 AM and ends at 8:30 AM.")):
+        assert not measure(said, STANDARDS["default"], held).unsupported, (held, said)
+    assert measure("The team call is at 3:00 PM.", STANDARDS["default"], "Team call at 14:00.").unsupported[0].startswith("3:00 PM")

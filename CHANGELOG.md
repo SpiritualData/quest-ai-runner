@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Fewer seconds on an analytical turn, with every guard kept. (1) The understanding's judgments start together: the reach judge, the goal condition of a message that stands alone and the
+  does-it-lean-on-the-conversation question of a live turn a person typed start at the top of the run, beside the direct path's own confirming call, and each is collected where it used
+  to be called (`start_understanding_ahead`, `collect_ahead`; config `preplan_parallel`, on). They run in a usage scope of their own and are billed to the turn when their result is used,
+  so a turn the direct path takes discards them with its counts unchanged. (2) One verdict call after the answer (config `merged_verdicts`, `decision_check/merged_verdicts.py`, call role
+  `verify-answer.verdicts`, on): the found-constraint judgment, the reply check's views and the critical data check's answer judgment are asked in one call with one named field each, read
+  strictly; a field that does not read is asked the way it always was; a failing view's span still goes through the hub's confirmations and repair (`CheckBinding.findings`). (3) A clock
+  time the evidence holds is the same time in any format in the reply standard's check (`14:00`, `2:00 PM`, `2 PM`), through the hub's `clock_times`; `get_schedule` states the overlaps
+  between timed items itself (an `Overlaps:` line), so the answering model reports them instead of judging them.
+
 - A read gathered ahead is not read again, and two calls on the turn's path end. (1) Gathering ahead gives a declared read the arguments the direct path's one confirming call already filled
   from the request (the hub's `carry_out` now returns them as `calls` when the operation is the right one and the request asks for more than it does), so the schedule
   read ahead is the day asked for, not today's; no model call is added. (2) Two calls of a read tool with the same effective arguments are one call: the settled signature of

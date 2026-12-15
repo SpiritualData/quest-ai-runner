@@ -26,7 +26,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-from hubofhubs.api import Unit, cohere, dangling, dates_in, day_count_errors, event_offset_errors, joined, shorten, units_of
+from hubofhubs.api import Unit, clock_times, cohere, dangling, dates_in, day_count_errors, event_offset_errors, joined, shorten, units_of
 
 SHAPE_YES_NO = "yes_no"
 SHAPE_ONE_STEP = "one_step"
@@ -203,6 +203,12 @@ def clocks_in(text: str) -> List[Tuple[str, str]]:
     return found
 
 
+def clock_moment(text: str) -> Optional[int]:
+    """The minute of the day a clock time is written as, in any format (``14:00``, ``2:00 PM``, ``2 PM``, ``2pm``), read by the hub's ``clock_times``; None when ``text`` holds none."""
+    found = clock_times(text or "")
+    return found[0][2] if found else None
+
+
 def number_value(token: str) -> float:
     return float(token.replace(",", ""))
 
@@ -306,6 +312,7 @@ class EvidenceIndex:
     days: frozenset
     clocks: frozenset
     squashed: str
+    moments: frozenset = frozenset()        # the minute of the day of every clock time the turn held, however it was written (15:00 and 3:00 PM are one moment)
     everything: frozenset = frozenset()     # every whole number anywhere the turn held
     computed: frozenset = frozenset()       # the whole numbers a program computed over the rows the turn read (see COMPUTED_MARK)
     windows: tuple = ()                     # per evidence line with its two lines before it: (the dates it states, the whole numbers it states)
@@ -331,7 +338,8 @@ class EvidenceIndex:
             if when:
                 windows.append((when, held_figures(without_dates(near))))
         listed = " " + " | ".join(squash(line) for line in lines if LIST_LINE.match(line)) + " "
-        return cls(days=days, clocks=frozenset(clocks), squashed=" " + squash(evidence) + " ", everything=everything,
+        moments = frozenset(minutes for _, _, minutes, _ in clock_times(evidence or ""))
+        return cls(days=days, clocks=frozenset(clocks), squashed=" " + squash(evidence) + " ", moments=moments, everything=everything,
                    computed=computed_figures(reads if reads is not None else evidence), windows=tuple(windows), listed=listed)
 
 
@@ -375,7 +383,7 @@ def unsupported_values(draft: str, evidence: EvidenceIndex) -> List[str]:
         if any(p not in evidence.days for p in parts):
             out.append(text)
     for text, key in clocks_in(draft):
-        if key not in evidence.clocks and key.rstrip("ap") not in evidence.clocks:
+        if key not in evidence.clocks and key.rstrip("ap") not in evidence.clocks and clock_moment(text) not in evidence.moments:
             out.append(text)
     for m in QUOTED_NAME.finditer(draft or ""):
         name = squash(m.group("name"))

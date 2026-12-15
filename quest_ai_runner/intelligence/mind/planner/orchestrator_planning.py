@@ -21,7 +21,6 @@ from quest_ai_runner.intelligence.mind.planner.planner_prompt import (
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import (
     PLANNER_TOOLS_HEAD, _render_gathered_for_planner, cap_section, already_said_tail, planner_links_block, planner_web_block)
 from hubofhubs.api import STEP_JUDGE, STEP_PLAN, plan_with_step
-from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
 from quest_ai_runner.body.internal_context.interface import OwnUpdates
 from quest_ai_runner.body.internal_context.adapters_values import Observation, PlanDecision
 from quest_ai_runner.intelligence.mind.planner.reach_judge import (
@@ -295,13 +294,10 @@ class PlanningMixin:
             if future is not None:
                 cache.move_to_end(key)
                 return future
-            pool = ThreadPoolExecutor(max_workers=1)
-            try:
-                future = pool.submit(self.judge_reach, user_message)
-            finally:
-                # wait=False: the submitted judge still runs to completion; this only stops the
-                # pool from accepting more work, so its thread exits when the judge returns.
-                pool.shutdown(wait=False)
+            # Started in a usage scope of its own and billed to the turn when the verdict is READ (``reach_verdict``): the judge may now start before a fast path that can
+            # take the turn, and a verdict nobody reads must leave that turn's counts as they were. ``start_ahead`` shuts its pool down without waiting, so the judge
+            # still runs to completion and its thread exits when it returns.
+            future = self.start_ahead(lambda: self.judge_reach(user_message))
             cache[key] = future
             while len(cache) > self.REACH_VERDICT_CACHE_SIZE:
                 cache.popitem(last=False)
@@ -327,7 +323,9 @@ class PlanningMixin:
             future = cache.get(key)
             if future is None or not future.done():
                 return None
-            return future.result()
+            verdict = future.result()
+            self.bill_ahead(future)
+            return verdict
         except Exception:  # noqa: BLE001
             return None
 
@@ -365,7 +363,9 @@ class PlanningMixin:
             return None
         timeout = float(getattr(self.cfg, "planner_reach_judge_timeout_seconds", 20.0) or 20.0)
         try:
-            return future.result(timeout=timeout)
+            verdict = future.result(timeout=timeout)
+            self.bill_ahead(future)
+            return verdict
         except FuturesTimeoutError:
             log.warning("Reach judge still running after %.1fs, planning without a verdict",
                         timeout)

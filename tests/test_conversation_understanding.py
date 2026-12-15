@@ -61,8 +61,11 @@ class _ScriptedProvider(StubProvider):
         self._answers = list(answers)
 
     def answer(self, messages, *, model, system=None) -> str:
-        if self._answers:
-            return self._answers.pop(0)
+        # The dependence judgment and the goal condition now start together, so the scripted replies are matched to the kind of call, not to the order of the calls.
+        asks_dependence = "DEPENDS if the new message needs" in str(messages)
+        for index, reply in enumerate(self._answers):
+            if (reply.strip().upper() in ("STANDALONE", "DEPENDS")) == asks_dependence:
+                return self._answers.pop(index)
         return super().answer(messages, model=model, system=system)
 
 
@@ -380,7 +383,7 @@ def test_a_follow_up_that_names_concrete_things_but_amends_the_last_exchange_is_
     store = _FakeStore(current_text="USER: how many cases might I find\nASSISTANT: I will open your sheet and search")
     message = "also this is for all languages not just English"
     provider = _ScriptedProvider(
-        answers=["DEPENDS", "Estimate how many cases can be found, for all languages and not only English."],
+        answers=["DEPENDS"] + ["Estimate how many cases can be found, for all languages and not only English."] * 2,    # twice: the goal condition of the message as typed is started beside the dependence judgment, and its answer is then not used
         decisions=[{"action": "answer", "rationale": "ok"}],
     )
     sink = _RecordingSink()
@@ -460,7 +463,7 @@ def test_a_follow_up_is_planned_with_the_request_it_amends_on_every_step():
     """The re-plan steps abbreviate the transcript and context, so the planner must be given the understood request itself, or it asks which task the follow-up attaches to."""
     store = _FakeStore(current_text="USER: how many cases might I find\nASSISTANT: I will open your sheet and search")
     message = "also this is for all languages not just English"
-    provider = _ScriptedProvider(answers=["DEPENDS", "Estimate how many cases can be found, for all languages."], decisions=[{"action": "answer", "rationale": "ok"}])
+    provider = _ScriptedProvider(answers=["DEPENDS"] + ["Estimate how many cases can be found, for all languages."] * 2, decisions=[{"action": "answer", "rationale": "ok"}])
     orch = _orch(provider, conversation_store=store)
     orch.run(message, conv_id="conv1", sink=_RecordingSink(), mode=Mode.LIVE)
     assert any("THE REQUEST AS UNDERSTOOD" in str(p) and "Estimate how many cases" in str(p) for p in provider.plan_prompts), "no planner prompt carried the understood request"

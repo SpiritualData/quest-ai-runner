@@ -95,6 +95,8 @@ CALL_ROLES: Dict[str, str] = {
     "milestone-progress.judgment": "request_classification",
     # checks on a run and its result
     "verify-goal.verdict": "stop_decision",
+    # the one call that makes the found-constraint, reply-check view and answer judgments of a reply together: a check on a result, as verify-goal.verdict is
+    "verify-answer.verdicts": "stop_decision",
     # fixing only the form of a finished result (a missing report block, a section to reorder, the wording of a draft): fast, never raised
     "fix-result-form.rewrite": "request_classification",
     # does a finished output need a person: the hub's small structured views and the wording call, each fast and never raised
@@ -180,6 +182,7 @@ CALL_OWNERS: Dict[str, "tuple[str, bool]"] = {
     "milestone-progress.deliverable": ("quest", False),          # writes the deliverable update of a Quest goal/milestone
     "milestone-progress.judgment": ("quest", False),
     "verify-goal.verdict": ("quest", False),                     # PromptSpec.solution="quest-self"
+    "verify-answer.verdicts": ("hub:goal-completion", False),    # the found-constraint ("judge-a-decision.found-constraint"), "reply-check.view" and critical-data answer judgments in one call
     "fix-result-form.rewrite": ("hub:response-writer", False),
     "judge-needs-person.view": ("hub:judgment-calls", True),     # finished_work_judgment.py calls the hub's SeverityPolicy directly
     "watch-a-run.overseer": ("hub:nervous-system", False),

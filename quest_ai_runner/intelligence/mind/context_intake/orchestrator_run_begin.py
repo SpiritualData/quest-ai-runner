@@ -276,6 +276,12 @@ class RunBeginMixin:
         # The live work trace (core/work_trace.py): None unless the consumer opted in through context_meta["work_trace"].
         rs.trace = work_trace.start(emit, context_meta)
 
+        # --- THE UNDERSTANDING'S JUDGMENTS, STARTED NOW: the reach judge, the goal condition and the does-it-lean-on-the-conversation question read only the person's words, so
+        # they run beside the fast paths below (and beside each other) instead of after them; each is collected where it used to be called. A turn a fast path takes discards them.
+        rs.ahead_calls = {}
+        if mode is Mode.LIVE and message_is_user_turn and not attachments and not (rs.deep_goal or "").strip():
+            self.start_understanding_ahead(rs)
+
         # --- RECIPE FAST PATH (core/recipes.py): a known operation runs BEFORE any context search ---
         # The lookup is lexical and model-free, so it costs microseconds ahead of everything else in
         # the turn; only a strong nominee pays for one small fast-tier call (same operation? what
@@ -725,7 +731,8 @@ class RunBeginMixin:
         elif rs.open_offer:
             pass
         elif (self.conversation_store is not None and conv_id
-                and (self._needs_context_to_understand(rs.user_message) or self._leans_on_conversation(rs.user_message, conv_id))):
+                and (self._needs_context_to_understand(rs.user_message)
+                     or self.collect_ahead(rs, "leans", lambda: self._leans_on_conversation(rs.user_message, conv_id)))):
             try:
                 rs.goal_condition, conv_ctx_text, clarify_q = self._understand_input(
                     rs.user_message, conv_id, conv_scope or {}, emit)
@@ -799,7 +806,7 @@ class RunBeginMixin:
             # Announced, for the same reason the verification pass below is: it is a real model
             # round trip that runs before any context is even fetched, and it used to be silent.
             emit.status("Working out what you're asking for…")
-            rs.goal_condition, rs.retrieval_constraints = self._derive_goal_condition(rs.user_message, now=now)
+            rs.goal_condition, rs.retrieval_constraints = self.collect_ahead(rs, "goal", lambda: self._derive_goal_condition(rs.user_message, now=now))
             rs.turn_needs_records, rs.retrieval_constraints = take_needs_records(rs.retrieval_constraints)
             rs.turn_information_only, rs.retrieval_constraints = take_information_only(rs.retrieval_constraints)
             status_flags, rs.retrieval_constraints = take_status_flags(rs.retrieval_constraints)

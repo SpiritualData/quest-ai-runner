@@ -31,12 +31,39 @@ def test_success_returns_the_dict_and_its_text_and_passes_the_day_through():
     payload = {"success": True, "day": "2026-12-09", "scheduled": [], "text": TEXT}
     client = ScheduleClient(payload)
     result = read(client, day="tomorrow")
-    assert result.ok and result.data == payload and result.text == TEXT
+    assert result.ok and result.data == payload and result.text == TEXT + "\nOverlaps: none"
     assert client.days == ["tomorrow"]
     read(client)
     assert client.days[-1] == "today"
     read(client, day="2026-12-09")
     assert client.days[-1] == "2026-12-09"
+
+
+def item(name, start, end, **more):
+    return {"start": start, "end": end, "name": name, "kind": "goal", **more}
+
+
+def test_the_tool_states_which_timed_items_overlap_so_the_model_reports_instead_of_judging():
+    day = [item("Long run", "07:00", "08:30"), item("Team call", "08:00", "08:30"), item("Write report", "09:00", "10:00"), item("Lunch", "08:30", "09:00")]
+    result = read(ScheduleClient({"success": True, "day": "2026-12-09", "scheduled": day, "text": TEXT}))
+    assert result.text.splitlines()[-1] == "Overlaps: Long run 07:00-08:30 with Team call 08:00-08:30"
+    clear = read(ScheduleClient({"success": True, "day": "2026-12-09", "scheduled": day[2:], "text": TEXT}))
+    assert clear.text.splitlines()[-1] == "Overlaps: none"
+
+
+def test_items_that_only_touch_or_are_marked_free_or_have_no_time_are_not_overlaps():
+    from quest_ai_runner.body.hands.quest_operations.tools_quest_schedule import overlaps_of
+    assert overlaps_of([item("A", "09:00", "10:00"), item("B", "10:00", "11:00")]) == []
+    assert overlaps_of([item("A", "09:00", "10:00"), item("Holiday", "09:30", "11:00", transparent=True)]) == []
+    assert overlaps_of([item("A", "09:00", "10:00"), {"name": "B"}, "x", item("C", "xx", "10:30")]) == []
+    assert overlaps_of([item("A", "09:00", "11:00"), item("B", "09:30", "10:00"), item("C", "10:30", "12:00")]) == [
+        "A 09:00-11:00 with B 09:30-10:00", "A 09:00-11:00 with C 10:30-12:00"]
+
+
+def test_a_text_that_already_states_its_overlaps_gets_no_second_line_and_a_payload_with_no_list_is_passed_through():
+    said = TEXT + "\nOverlaps: none"
+    assert read(ScheduleClient({"success": True, "scheduled": [], "text": said})).text == said
+    assert read(ScheduleClient({"success": True, "text": TEXT})).text == TEXT
 
 
 @pytest.mark.parametrize("payload", [None, {"success": False, "error": "I could not read 'x' as a day."}])

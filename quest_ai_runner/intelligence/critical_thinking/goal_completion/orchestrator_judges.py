@@ -546,6 +546,13 @@ class JudgesMixin:
             return None
         return bool(result.get("denies_landed_work"))
 
+    def found_constraint_prompt(self, request: str, records: str, reply: str) -> str:
+        """The found-constraint judgment's own prompt (the one question, the clipped request, records and reply), for the call that asks it alone and for the one that asks it with others."""
+        return render_prompt("judge-a-decision.found-constraint",
+                             request=clip_head_and_tail(request or "", 800),
+                             records=clip_head_and_tail(records, 6000),
+                             reply=(reply or "").strip()[:2500])
+
     def found_constraint_verdict(self, request: str, records: str, reply: str) -> Optional[Dict[str, Any]]:
         """ONE structured LLM verdict for the "found_constraint" situation standard (core/reply_standards.py): do the person's own
         records conflict with what was asked, and does the reply state that plainly first. Returns the verdict dict
@@ -557,10 +564,7 @@ class JudgesMixin:
             model = self.registry.resolve_role("judge-a-decision.found-constraint", self.cfg.intent_judge_tier)
             if not model:
                 return None
-            prompt = render_prompt("judge-a-decision.found-constraint",
-                                   request=clip_head_and_tail(request or "", 800),
-                                   records=clip_head_and_tail(records, 6000),
-                                   reply=(reply or "").strip()[:2500])
+            prompt = self.found_constraint_prompt(request, records, reply)
 
             def call_judge() -> Dict[str, Any]:
                 provider = self.get_provider_for_model(model)

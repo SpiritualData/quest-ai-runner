@@ -561,6 +561,14 @@ class OrchestratorConfig:
     # embedding and search that choose the reads.
     gather_ahead_enabled: bool = False
     gather_ahead_search_seconds: float = 3.0
+    # THE UNDERSTANDING'S JUDGMENTS TOGETHER: the reach judge, the goal condition and the does-it-lean-on-the-conversation question of a live turn a person typed are started at the top of
+    # the run, beside the direct path's own confirming call, instead of one after another (each is collected where it used to be called; a turn the direct path takes discards them,
+    # unbilled). Off restores the order they ran in.
+    preplan_parallel: bool = True
+    # ONE VERDICT CALL AFTER THE ANSWER (``intelligence/critical_thinking/decision_check/merged_verdicts.py``): the found-constraint judgment, the reply check's views and the critical
+    # data check's answer judgment ask a model about the same reply and the same evidence; with this on they are asked in one call that returns one field per judgment (each keeps its own
+    # question and pass rule), read strictly, and a field that does not read is asked the way it always was. A failing view's span still goes to the hub's confirmations and repair.
+    merged_verdicts: bool = True
     # "EXPLAIN HOW I GOT THIS" (see core/answer_explanation.py), opt-in (default OFF -- with the
     # flag off the run is byte-for-byte what it was: zero extra calls, no extra event).
     # When ON, a turn that PASSES the model-free eligibility predicate (it read, executed, ran
