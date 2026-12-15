@@ -983,3 +983,10 @@ def test_a_question_that_asks_for_the_goals_gets_them_listed_by_code():
                                                           '"Read the hydration chapter" (due 22 November) and "Buy a scale" (no date).')
     assert status_snapshot.list_sentence(rows[:1], today) == 'Your open goal is "Read the hydration chapter" (due 22 November).'
     assert status_snapshot.list_sentence([], today) == ""
+
+
+def test_the_quest_state_is_read_from_the_context_and_a_question_about_one_thing_gets_its_own_kind():
+    assert status_snapshot.quest_state_lines("Outcome: x\nCurrent state: Best time 52:40.\nGoal g1") == "Current state: Best time 52:40."
+    assert status_snapshot.quest_state_lines("Current state:\n\nBest time 52:40.") == "Current state: Best time 52:40."
+    assert status_snapshot.quest_state_lines("nothing here") == ""
+    assert status_snapshot.ask_kind("What is my next step for the supplier?", lambda prompt: "ABOUT") == "about"

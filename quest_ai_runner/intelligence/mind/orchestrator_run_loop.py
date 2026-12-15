@@ -1122,7 +1122,9 @@ class RunLoopMixin:
                 rs.detail_reads_done = True
                 _detail_tools = tool_guards.detail_reads(self.tools)
                 _seen_text = self.turn_evidence(rs)
-                _named = [q for q in tool_guards.named_quests(rs.user_message, _seen_text) if q != quest_id]
+                # A listing line "name: description" is a quest only when no tool carries that name (the practiced operations are listed the same way):
+                # measured 2026-12-15, a tool's name was read as a quest and its notes were read for it, two extra planner steps a turn.
+                _named = [q for q in tool_guards.named_quests(rs.user_message, _seen_text) if q != quest_id and self.tools.get(q) is None]
                 _calls = [{"name": t, "args": {"quest_id": q}} for q in _named for t in _detail_tools
                           if not any(str(g.get("locator")) == f"tool:{t}" and f'"quest_id": "{q}"' in str(g.get("text"))[:400]
                                      for g in gathered)]
@@ -1385,7 +1387,7 @@ class RunLoopMixin:
                     # (a live "check the Run Log, then add a goal" turn issued fifteen empty reads,
                     # then was handed to a queued task).
                     found_nothing = all(
-                        not (isinstance(o, dict) and (o.get("hits") or str(o.get("text") or "").strip()))
+                        not (isinstance(o, dict) and o.get("kind") != "error" and (o.get("hits") or str(o.get("text") or "").strip()))
                         for o in new_obs)
                     rs.empty_read_steps = (getattr(rs, "empty_read_steps", 0) + 1) if found_nothing else 0
                     if rs.empty_read_steps >= EMPTY_READ_STEPS_BEFORE_NOTE:

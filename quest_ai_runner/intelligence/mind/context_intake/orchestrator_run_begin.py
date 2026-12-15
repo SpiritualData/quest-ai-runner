@@ -499,6 +499,8 @@ class RunBeginMixin:
             # A status-shaped turn (the analyser's structured report) is answered from one dated snapshot of the quest read by code: no planner loop. A chat with no quest
             # open first places the question on one of the asker's quests (the quest placement); when none fits, the turn asks one short question.
             from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
+            from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import quest_state_lines
+            kind = ""
             snapshot_quest = rs.quest_id
             quests = status_snapshot.reachable_quests(self.tools)
             plan = bool(status_flags.get("plans_period"))
@@ -529,7 +531,8 @@ class RunBeginMixin:
                 snapshot = status_snapshot.build(self.tools, snapshot_quest, str(ctx_meta.get("asker_user_id") or ctx_meta.get("user_id") or ""), own=own,
                                                  question=rs.user_message, decide=self.cheap_decision, plan=plan, quest_title=str(row.get("title") or ""),
                                                  quest_name=str(row.get("name") or ""), quest_outcome=str(row.get("outcome") or ""),
-                                                 next_step=kind == "next", started=str(row.get("started") or ""), list_goals=kind == "list")
+                                                 next_step=kind == "next", started=str(row.get("started") or ""), list_goals=kind == "list", bare=kind == "about",
+                                                 held=quest_state_lines(getattr(rs, "context_view", "") or ""))
             if snapshot is not None and rs.trace is not None:
                 rs.trace.records_read(snapshot.get("records"))     # what the snapshot read, shown under the reply when the reply draws on it
             if snapshot is not None and status_flags.get("plans_period"):
@@ -550,7 +553,7 @@ class RunBeginMixin:
                 rs.status_insight = "" if status_flags["read_aloud"] else str(snapshot.get("insight") or "")      # the checked sentence the reply exists for
                 rs.status_next_step = bool(snapshot.get("next_step"))      # "what should I do next?": the writer says how to start, the reply closes on the goal after
                 rs._forced_plan = PlanDecision(action="answer", user_intent="ask", needs_records=False, delivery="spoken" if status_flags["read_aloud"] else None,
-                                               structure_move="focus" if rs.status_next_step else "review",      # the snapshot is the one home of these turns; the quest's structure feeds it
+                                               structure_move="focus" if rs.status_next_step else "none" if kind == "about" else "review",      # the snapshot is the one home of these turns; the quest's structure feeds it
                                                rationale="A status question: answered from the status snapshot read for this turn.")
 
     def answer_pinned_quest(self, rs: SimpleNamespace, ctx_meta: Dict[str, Any], emit: Any) -> None:

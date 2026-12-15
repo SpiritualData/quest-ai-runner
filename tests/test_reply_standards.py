@@ -723,3 +723,13 @@ def test_a_time_of_day_inside_the_drafted_text_is_not_an_unsupported_figure_but_
     held = measure(plan, STANDARDS["default"], EVIDENCE, drafted=[plan])
     assert "6:30" not in held.unsupported and "7:45" not in held.unsupported
     assert "6:30" in measure(plan, STANDARDS["default"], EVIDENCE).unsupported
+
+
+def test_a_number_inside_a_name_the_evidence_holds_does_not_cut_a_true_due_date():
+    from quest_ai_runner.intelligence.mind.response_writer import reply_standards as rs
+    evidence = ("Quest: Sub-50 10K (Run a sub-50 10K on 8 Jan 2027.)\n- Long easy ride (due 18 December)\n\n"
+                "Quest: Bathroom renovation (Finish by 5 Feb 2027.)\n- Book the plumber (due 22 December)")
+    index = rs.EvidenceIndex.of(evidence)
+    draft = "Next is the ride for Sub-50 10K, due 18 December, then the plumber for Bathroom renovation, due 22 December."
+    assert rs.misdated_figures(draft, index) == []
+    assert rs.misdated_figures("The plumber is due 22 December and costs 99 USD.", index) == ["22 December"]

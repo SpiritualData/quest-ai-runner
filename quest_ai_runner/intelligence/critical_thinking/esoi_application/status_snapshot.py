@@ -488,13 +488,16 @@ def as_follow(sentence: str, follow: str, lead: str = "") -> str:
     return follow if len(set(LEAD_WORD.findall(bare.lower())) - known) <= REPEAT_SPARE_WORDS else sentence
 
 
-ASK_KIND_PROMPT = ("A person asked this about their quest:\n\n{question}\n\nDoes it ask what they should do next, first or now (NEXT), for the list of "
-                   "their goals or what is on their plate or due (LIST), or how the quest is going, where it stands or how far it has come (STATUS)? Answer with "
-                   "one word on the last line: NEXT, LIST or STATUS.")
+ASK_KIND_PROMPT = ("A person asked this about their quest:\n\n{question}\n\nFirst: does it name one particular thing, person, supplier, purchase or item in the quest, "
+                   "and ask about that (ABOUT)? A question about the next step of that one thing is ABOUT, not NEXT. Otherwise: does it ask what they should do next, first "
+                   "or now across the quest (NEXT), for the list of their goals or what is on their plate or due (LIST), or how the quest is going, where it stands or how far "
+                   "it has come (STATUS)? Answer with one word on the last line: ABOUT, NEXT, LIST or STATUS.")
 
 
 def ask_kind(question: str, decide: Any, reported: bool = False) -> str:
-    """What a status-shaped question asks, from one forced-choice cheap call: "next" (what to do next, its own opening and directive), "list" (the goals
+    """What a status-shaped question asks, from one forced-choice cheap call: "about" (one particular thing in the quest: the reply answers that, with no
+    opening, no counts and no advice the question did not ask for; measured 2026-12-15, "what is my next step for the wax supplier?" got the next goal of
+    another part of the quest), "next" (what to do next, its own opening and directive), "list" (the goals
     themselves, "what are my open goals this week?", "what is on my plate today?") or "status" (how the quest is going). Measured live 2026-11-11: the
     request analyser's optional ``asks_next_step`` key, one of a dozen, was set for "How is this quest going?" and the status got the next-step reply.
     Measured in the browser 2026-11-19: "What are my open goals this week?" got the status lead (counts and the soonest goal) and never the list, and
@@ -508,7 +511,7 @@ def ask_kind(question: str, decide: Any, reported: bool = False) -> str:
         log.info("next-step check not made: %s: %s", type(error).__name__, error)
         return fallback
     last = re.sub(r"[^A-Z]", "", lines[-1]) if lines else ""
-    return {"NEXT": "next", "LIST": "list", "STATUS": "status"}.get(last, fallback)
+    return {"NEXT": "next", "LIST": "list", "STATUS": "status", "ABOUT": "about"}.get(last, fallback)
 
 
 def asks_next_step(question: str, decide: Any, reported: bool = False) -> bool:
@@ -560,9 +563,10 @@ NEXT_ACTION_PROMPT = (
     "never its full name in quotation marks. Name no other goal. Use no number, date or price that is not in the text above, no percentage, and never "
     "say that one thing depends on, blocks or unblocks another. No question and no offer. " + NO_DASHES + " Write only the sentence.")
 PROGRESS_PROMPT = (
-    "A person's quest is named \"{quest}\" and works toward \"{outcome}\"{left}.\nDone goals: {done}.\nOpen goals: {open}.\n\n"
-    "Write ONE sentence of at most 35 words saying how far the done goals take the quest toward that outcome and the biggest piece still missing, in "
-    "plain words a coach would say. When nothing is done, say what the first real progress toward the outcome will be. Refer to goals by a few of their "
+    "A person's quest is named \"{quest}\" and works toward \"{outcome}\"{left}.\nDone goals: {done}.\nOpen goals: {open}.\n{known}\n"
+    "Write ONE sentence of at most 35 words saying how far the quest has come toward that outcome and the biggest piece still missing, in "
+    "plain words a coach would say, using the current state and the notes when they are given as well as the goals. When nothing is done and nothing else is "
+    "known, say what the first real progress toward the outcome will be. Refer to goals by a few of their "
     "words, never their full names in quotation marks. They were already told the goal counts, the time left and which goal is overdue or due "
     "soonest: say none of those again, and no due dates. Use no number, date or price that is not in the text above, no percentage, and "
     "never say that one thing depends on, blocks or unblocks another. No question and no offer. " + NO_DASHES + " Write only the sentence.")
@@ -600,7 +604,7 @@ def said_lines(text: str) -> List[str]:
     return out
 
 
-def insight(decide: Any, quest_name: str, outcome: str, rows: Optional[List[Mapping[str, Any]]], today: date, next_step: bool = False) -> str:
+def insight(decide: Any, quest_name: str, outcome: str, rows: Optional[List[Mapping[str, Any]]], today: date, next_step: bool = False, held: str = "") -> str:
     """The sentence a status or next-step reply exists for, from one narrow model call, checked by ``checked_sentence``: for "What should I do next?" the
     first concrete action on the goal the opening names; for "How is this quest going?" how far the done goals take the quest toward its outcome; for a
     quest with no goals, a proposed first goal in bold and how it moves the outcome. "" when there is no call to make, it fails, or its text fails a check
@@ -611,7 +615,7 @@ def insight(decide: Any, quest_name: str, outcome: str, rows: Optional[List[Mapp
     aim = " ".join(str(outcome or "").split()).replace('"', "'").rstrip(".")
     toward = f" and works toward \"{aim}\"" if aim else ""
     # the numbers a sentence may hold: those of the records the prompt gave (never the prompt's own word limits)
-    facts = " ".join([name, aim] + [f"{g.get('title')} {said_date(g.get('due')) if g.get('due') else ''}" for g in rows or []])
+    facts = " ".join([name, aim, held] + [f"{g.get('title')} {said_date(g.get('due')) if g.get('due') else ''}" for g in rows or []])
     try:
         if not rows:
             if not name:
@@ -646,7 +650,7 @@ def insight(decide: Any, quest_name: str, outcome: str, rows: Optional[List[Mapp
         open_rows.sort(key=lambda g: (g.get("due") is None, str(g.get("due") or "")))
         left = time_left(aim, today)
         prompt = PROGRESS_PROMPT.format(quest=name or "this quest", outcome=aim, left=f" ({left})" if left else "",
-                                        done="; ".join(done) or "none yet",
+                                        done="; ".join(done) or "none yet", known=(f"What else is known about the quest now: {held}\n" if held else ""),
                                         open="; ".join(" ".join(str(g.get("title")).split()) + (f" (due {said_date(g.get('due'))})" if g.get("due") else "")
                                                        for g in open_rows[:8]) or "none")
         for _ in range(INSIGHT_TRIES):
@@ -1261,10 +1265,55 @@ def snapshot_records(quest_id: str, quest_name: str, rows: Optional[List[Mapping
     return out
 
 
+STATE_LABEL = re.compile(r"^\s*Current state:\s*(.*)$", re.I)
+STATE_MAX_CHARS = 500
+
+
+def quest_state_lines(context: str) -> str:
+    """The quest's own "Current state" as the turn's context states it (the line, or the line after a label that stands alone), clipped; "" when the context has
+    none. A status reply says where the quest stands from this as well as from its goals: it was in the context and the one-sentence read never saw it
+    (measured 2026-12-15, "give me a read on how this quest stands" never used the quest's best time or its injury)."""
+    lines = str(context or "").splitlines()
+    for i, line in enumerate(lines):
+        m = STATE_LABEL.match(line)
+        if m:
+            text = m.group(1).strip() or next((x.strip() for x in lines[i + 1:i + 4] if x.strip()), "")
+            return ("Current state: " + " ".join(text.split()))[:STATE_MAX_CHARS] if text else ""
+    return ""
+
+
+def about_goals(rows: Optional[List[Mapping[str, Any]]], question: str, today: date) -> str:
+    """The goals a question about one particular thing is about: those whose title or text shares a content word with the question (the person's own words read
+    against the records, to choose what to SHOW), each with its state and due day. The quest's other goals are not shown, only how many there are, so a reply
+    answers the question and offers none of them (measured 2026-12-15: "what is my next step for the wax supplier?" was answered with the photo goal's step)."""
+    from quest_ai_runner.world.tools.tool_guards import content_words
+    words = content_words(question)
+    shown = [g for g in rows or [] if words & content_words(f"{g.get('title') or ''} {g.get('text') or ''}")]
+    lines = [f"- {g.get('title')} ({'done' if g.get('completed') else 'abandoned' if g.get('abandoned') else 'open'}" + (f", due {said_date(g.get('due'))}" if g.get("due") else "") + ")"
+             for g in shown[:6]]
+    other = len(rows or []) - len(shown)
+    head = "Goals of this quest that the question is about:\n" + "\n".join(lines) if lines else "No goal of this quest matches what the question is about."
+    return head + (f"\n({other} other goal{'s' if other != 1 else ''} of the quest {'are' if other != 1 else 'is'} not about it and not shown; do not offer {'them' if other != 1 else 'it'}.)" if other > 0 else "")
+
+
+def recent_notes(registry: Any, quest_id: str, limit: int = 6) -> str:
+    """The quest's newest notes as the notes read gives them (one code read, no model call); "" when the lane has no such read or it returns nothing. A status
+    reply states where the quest stands from its notes as well as its goals, and the notes are read here once so no later planner step repeats the read."""
+    if registry is None or not quest_id or registry.get("list_quest_notes") is None:
+        return ""
+    try:
+        from quest_ai_runner.world.tools.tools import ToolContext
+        result = registry.invoke("list_quest_notes", {"quest_id": quest_id, "limit": limit}, ToolContext(quest_id=quest_id))
+        return str(result.text or "").strip() if result.ok else ""
+    except Exception as error:      # noqa: BLE001  the notes are an addition; the snapshot stands without them
+        log.info("status snapshot: notes not read: %s: %s", type(error).__name__, error)
+        return ""
+
+
 def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = False, question: str = "", decide: Any = None,
           window_days: int = OVERVIEW_WINDOW_DAYS, plan: bool = False, today: Optional[date] = None, quest_title: str = "",
           quest_name: str = "", quest_outcome: str = "", next_step: bool = False, started: str = "",
-          list_goals: bool = False) -> Optional[Dict[str, Any]]:
+          list_goals: bool = False, bare: bool = False, held: str = "") -> Optional[Dict[str, Any]]:
     """The snapshot as one gathered read (locator ``status_snapshot``), or None when no part could be read. With ``question`` and ``decide``, a question about one
     milestone also gets that milestone's records (what blocks it, who owns it, its next step and date). ``plan`` (a request to lay out a coming period, ``window_days``
     long) adds the open goals with no date to the goals at a glance. ``quest_title`` (its name and outcome, ``quest_label``) heads the snapshot, so the reply
@@ -1296,11 +1345,13 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
         if everything is not None:
             everything = collapse_carried(everything)
         lead = ""
-        aim = outcome_part(quest_outcome, tables, everything)
+        if bare:
+            parts = [about_goals(everything, question, today)]      # only the goals the question is about: the others are not shown, so none is offered unasked
+        aim = "" if bare else outcome_part(quest_outcome, tables, everything)
         if aim:
             parts.append(aim)
         said_aim = aim_sentence(quest_outcome, tables, everything, today) if not plan else ""
-        if everything is not None:
+        if everything is not None and not bare:
             parts.append(overview(list(everything), today, window_days, plan=plan))
             open_rows = [g for g in everything if not g.get("completed") and not g.get("abandoned")]
             lead = ((plan_lead(open_rows, today, window_days, quest_name=quest_name) if everything else no_goals_lead(quest_name, plan=True)) if plan
@@ -1308,6 +1359,9 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
             if list_goals and not plan and not next_step and everything:
                 # The list is the answer to a question that asks for it, so code names every open goal after the counts (see ``ask_kind``).
                 lead = " ".join(x for x in (lead, list_sentence(list(everything), today)) if x)
+        notes = "" if (bare or plan or next_step) else recent_notes(registry, quest_id)
+        if notes:
+            parts.append("The quest's newest notes:\n" + notes)
         if own and asker_user_id:
             mine = [g for g in goal_rows(registry, quest_id, open_only=True, assignee_user_id=asker_user_id) if not g.get("completed") and not g.get("abandoned")][:OWN_MAX]
             if mine:
@@ -1323,15 +1377,18 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
         # line above already names your next step", "The first sentence is written for you", measured live 2026-11-11).
         opening = (f"THE PERSON HAS ALREADY BEEN TOLD, word for word: \"{lead}\" Continue straight on from it. Never repeat it or any of its counts, "
                    "the outcome it quotes, the strategy it names, the goal it names, or that the quest has no goals, and never mention that "
-                   "anything was said before.\n\n" if lead else "")
-        said = insight(decide, quest_name, quest_outcome, list(everything) if everything is not None else None, today, next_step=next_step) if not plan else ""
+                   "anything was said before.\n\n" if (lead and not bare) else "")
+        if bare:
+            lead = ""      # a question about one thing is answered about that thing: no counts, no goal after, no advice it did not ask for
+        known = " ".join(x for x in (str(held or "").strip(), notes) if x)
+        said = insight(decide, quest_name, quest_outcome, list(everything) if everything is not None else None, today, next_step=next_step, held=known) if not (plan or bare) else ""
         if said and not everything:
             lead = lead.replace(" " + NO_GOALS_STEP, "")      # the proposed first goal says it, concretely
         asked = ("THE PERSON ASKED WHAT TO DO NEXT: the goal to do now is the one they were told. Say how to start it today, not how the quest is going.\n\n"
                  if next_step and not plan else "")
         return {"kind": "query", "locator": LOCATOR, "text": (PLAN_HEAD if plan else HEAD) + ":\n\n" + named + opening + asked + "\n\n".join(parts), "lead": lead,
                 "next_step": bool(next_step and not plan), "insight": said,
-                "follow": "" if plan else follow_sentence(everything, today), "records": snapshot_records(quest_id, quest_name, everything, quest_outcome, tables),
+                "follow": "" if (plan or bare) else follow_sentence(everything, today), "records": snapshot_records(quest_id, quest_name, everything, quest_outcome, tables),
                 "stems": record_words([quest_name, quest_outcome] + [g.get("title") for g in everything or []]),
                 "layout": day_layout([g for g in everything or [] if not g.get("completed") and not g.get("abandoned")], today, window_days) if plan else ""}
     except Exception as error:      # noqa: BLE001  a snapshot is an addition; its failure never stops the turn

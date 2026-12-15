@@ -413,15 +413,30 @@ def named_figures_out(sentence: str, evidence: "EvidenceIndex") -> str:
     return NUMBER_WITH_WORDS.sub(keep, sentence or "") if evidence.listed.strip() else sentence
 
 
+NAME_GLUED_NUMBER = re.compile(r"(?<![\w.])(?:[A-Za-z]+-)?\d+(?:\.\d+)?[A-Za-z]*(?:-[A-Za-z]+)?")
+
+
+def named_tokens_out(sentence: str, evidence: "EvidenceIndex") -> str:
+    """``sentence`` without a number written as part of a name ("Sub-50", "10K", "Phase-2") that the evidence writes the same way: it is a name the turn holds, not a
+    reading the sentence dates. A glued number the evidence never states stays a figure."""
+    def keep(m: "re.Match[str]") -> str:
+        token = m.group(0)
+        glued = re.search(r"[A-Za-z]", token) is not None
+        return " " if glued and f" {squash(token)} " in evidence.squashed else token
+    return NAME_GLUED_NUMBER.sub(keep, sentence or "")
+
+
 def misdated_figures(draft: str, evidence: "EvidenceIndex") -> List[str]:
     """Dates a sentence of the draft states beside a figure when no place in the turn's evidence (a line and the two before it) states that date near any of that
-    sentence's figures: the date is carried from another fact, not from the reading the figure came from. Pure comparison of dates and numbers; no wording."""
+    sentence's figures: the date is carried from another fact, not from the reading the figure came from. Pure comparison of dates and numbers; no wording.
+    A number inside a name the evidence holds ("Sub-50 10K") is not a figure: measured 2026-12-15, a reply listing two goals with that quest's name had the second
+    goal's true due date cut as carried from another fact."""
     if not evidence.windows:
         return []
     out: List[str] = []
     for sentence in sentences(draft):
         found = dates_in(sentence)
-        numbers = held_figures(named_figures_out(without_dates(sentence), evidence))
+        numbers = held_figures(named_figures_out(named_tokens_out(without_dates(sentence), evidence), evidence))
         if not found or not numbers:
             continue
         for text, parts in found:
