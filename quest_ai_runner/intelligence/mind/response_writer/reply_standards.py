@@ -42,6 +42,7 @@ SHAPE_SPOKEN = "spoken"            # selected from the planner's ``delivery`` fi
 SHAPE_INFORMATION = "information"  # selected from the planner's ``user_intent`` (ask) on a default shape
 SHAPE_PLAN = "plan"                # selected only by code (a ``plans_period`` turn answered from the planning snapshot), never offered to the planner
 SHAPE_SETTLED = "settled"          # selected from the planner's ``user_intent`` (act) when it answers on a default shape without a deliverable written in the reply
+SHAPE_LISTING = "listing"          # selected by code from SHAPE_INFORMATION when the turn's reads hold several items (``listing_for``); not offered as a ``reply_shape``
 SHAPE_STRUCTURE_TAIL = "structure_tail"      # the closing paragraph of a framed or compared reply (``structure_reply``), written by its own call and measured here; not offered as a ``reply_shape``
 REPLY_SHAPES = (SHAPE_YES_NO, SHAPE_ONE_STEP, SHAPE_ASK_FIRST, SHAPE_CLARIFY, SHAPE_BRIEF, SHAPE_READBACK, SHAPE_DECLINE, SHAPE_SUPPORT, SHAPE_ADVICE, SHAPE_DEFAULT)
 
@@ -60,6 +61,7 @@ class Standard:
     max_figures: Optional[int] = None    # at most this many figures (dates excluded) in the reply
     voice_check: bool = False            # no first-person words copied from a record; every sentence with a figure or date traces to what was asked
     states_a_fact_date: bool = False     # when the planner's own ``facts_read`` hold a date, the reply states at least one of them
+    list_is_content: bool = False        # the reply's list lines ARE the answer (the items the person asked for): the sentence limit counts the prose around them, never a list line
 
 
 STANDARDS: Dict[str, Standard] = {s.shape: s for s in (
@@ -110,6 +112,11 @@ STANDARDS: Dict[str, Standard] = {s.shape: s for s in (
              "read; for a count, the count), at most three plain sentences, only what was asked, every figure with the date it was read. No list, no "
              "offer, no question back, no extra readings or suggestions.",
              max_sentences=3, max_list_lines=0, voice_check=True),
+    Standard(SHAPE_LISTING,
+             "A question whose answer is several items the person's records hold (a day's schedule, open goals across quests): the answer first in one sentence, then one "
+             "list line per item (a dash, then the item exactly as the records name it, with its time or date and its quest), then at most one closing sentence. "
+             "Leave out no item the records hold for what was asked. No offer, no question back, no extra readings or suggestions.",
+             max_questions=0, max_sentences=3, voice_check=True, list_is_content=True),
     Standard(SHAPE_SETTLED,
              "An order that was carried out or found already in place: the first sentence says what is now so (done, or already there, with where it is "
              "and when it next happens), at most two sentences in all. No offer, no question, no list, nothing that was not asked.",
@@ -473,6 +480,35 @@ def standard_for(plan: Any, *, user_intent: Optional[str] = None, delivery: Opti
     return STANDARDS.get(shape or "", STANDARDS[SHAPE_DEFAULT])
 
 
+#: How many items the turn's reads must hold for an answer to be allowed to list them: fewer is a short answer that names them in a sentence.
+LISTING_MIN_ITEMS = 3
+ITEM_LINE = re.compile(r"^\s*(?:(?:[-*•]|\d{1,2}[.)])\s+\S|\d{1,2}:\d{2}\S*\s+\S)", re.MULTILINE)
+
+
+def held_items(reads: Any) -> int:
+    """How many items the turn's reads hold: the lines of what was read that are an item of a list (a dash, bullet or number, or a clock time or range, which is how a
+    day's schedule is written). ``reads`` is the text of the reads, or the gathered observations themselves (a note for the planner is not a read). Counts lines by
+    their layout; reads no meaning."""
+    if isinstance(reads, str):
+        text = reads
+    else:
+        text = "\n".join(str(item.get("text") or "") for item in (reads or []) if isinstance(item, dict) and not item.get("planner_only"))
+    return len(ITEM_LINE.findall(text))
+
+
+def listing_for(standard: Standard, reads: Any) -> Standard:
+    """The standard that applies when a question answered from the person's records is answered by several items the reads hold: the information standard
+    caps the reply at three sentences and bans a list, which is right for a status or a count and wrong for "what is on my schedule" or "what is open across my
+    quests" (measured live 2026-12-14: up to two rewrites on a four-item schedule, and the breach shipped anyway). The one structural fact is the number of items the
+    reads hold, so a request for a count or a status, which reads one value, keeps the three-sentence standard. Any other standard is returned as it was."""
+    return STANDARDS[SHAPE_LISTING] if standard.shape == SHAPE_INFORMATION and held_items(reads) >= LISTING_MIN_ITEMS else standard
+
+
+def prose_without_list(text: str) -> str:
+    """``text`` without its list lines: the sentences a list-is-the-answer standard counts."""
+    return "\n".join(line for line in (text or "").splitlines() if not LIST_LINE.match(line))
+
+
 def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] = None, figure_basis: Optional[str] = None,
             facts: Optional[List[str]] = None, resolved: Any = None, question: Optional[str] = None, drafted: Any = (),
             stated_length: Optional[Tuple[int, str]] = None) -> Measurements:
@@ -508,8 +544,10 @@ def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] 
                 f" (you asked {m.questions}); keep the one that lets you act"))
         if standard.max_list_lines is not None and m.list_lines > standard.max_list_lines:
             m.violations.append(Violation("list", f"write it as plain sentences, not a list ({m.list_lines} list lines)"))
-        if standard.max_sentences is not None and prose_count(text, drafted) > standard.max_sentences:
-            m.violations.append(Violation("length", f"write it in at most {standard.max_sentences} sentences (it has {prose_count(text, drafted)}), not counting a drafted text you hand over; "
+        sentence_count = prose_count(prose_without_list(text) if standard.list_is_content else text, drafted)
+        if standard.max_sentences is not None and sentence_count > standard.max_sentences:
+            m.violations.append(Violation("length", f"write it in at most {standard.max_sentences} sentences (it has {sentence_count}), not counting a drafted text you hand over"
+                                          + (" or the list lines of the items asked for" if standard.list_is_content else "") + "; "
                                           "keep the part that answers and any drafted text whole, drop the rest"))
         if stated_length:
             wanted, unit = stated_length[0], stated_length[1]
@@ -840,10 +878,10 @@ def repair(draft: str, standard: Standard, measurements: Measurements, evidence:
 
 
 def repair_limit(cfg: Any, standard: Standard) -> int:
-    """How many regeneration rounds a reply may spend on its measurements: an information, settled or spoken reply is rewritten once (each rewrite is a
+    """How many regeneration rounds a reply may spend on its measurements: an information, listing, settled or spoken reply is rewritten once (each rewrite is a
     full model call on the person's wait), the other situations keep the configured number. ``cheap_information_turns`` False keeps it for all."""
     configured = int(getattr(cfg, "reply_standard_max_repairs", 2))
-    if getattr(cfg, "cheap_information_turns", True) and standard.shape in (SHAPE_INFORMATION, SHAPE_SPOKEN, SHAPE_SETTLED):
+    if getattr(cfg, "cheap_information_turns", True) and standard.shape in (SHAPE_INFORMATION, SHAPE_LISTING, SHAPE_SPOKEN, SHAPE_SETTLED):
         return min(configured, 1)
     return configured
 

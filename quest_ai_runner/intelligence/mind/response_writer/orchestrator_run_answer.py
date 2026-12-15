@@ -32,7 +32,7 @@ from quest_ai_runner.intelligence.mind.delegation.overseer import OverseerSignal
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import (
     deliverable_texts,
     stated_length_of,
-    CLARIFY_DIRECTIVE, SHAPE_DEFAULT, constraint_violated, is_clarify, found_constraint_head, found_constraint_hint, keep_addresses_hint, lost_pointers, measure, pointed_items, repair, repair_limit, standard_for, steering, GENERAL_ANSWER_DIRECTIVE, SHAPE_ADVICE, SHAPE_PLAN, SHAPE_SETTLED, SHAPE_SPOKEN, SPOKEN_DIRECTIVE,
+    CLARIFY_DIRECTIVE, SHAPE_DEFAULT, constraint_violated, is_clarify, found_constraint_head, found_constraint_hint, keep_addresses_hint, listing_for, lost_pointers, measure, pointed_items, repair, repair_limit, standard_for, steering, GENERAL_ANSWER_DIRECTIVE, SHAPE_ADVICE, SHAPE_PLAN, SHAPE_SETTLED, SHAPE_SPOKEN, SPOKEN_DIRECTIVE,
     turn_holds_records)
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import answer_evidence, gathered_content
 from quest_ai_runner.intelligence.critical_thinking.response_quality.link_provenance_pass import http_addresses
@@ -67,7 +67,7 @@ class RunAnswerMixin:
         if not getattr(cfg, "reply_standards", False) or rs.plan is None or not (text or "").strip():
             return text
         try:
-            standard = standard_for(rs.plan, user_intent=rs.turn_user_intent, delivery=rs.turn_delivery)
+            standard = listing_for(standard_for(rs.plan, user_intent=rs.turn_user_intent, delivery=rs.turn_delivery), gathered)
             exec_record = rs.exec_record
             record = exec_record.summary() if exec_record is not None else ""
             pool = evidence_text(rs.user_message, gathered) + "\n" + record
@@ -605,7 +605,7 @@ class RunAnswerMixin:
             try:
                 standard_evidence = (self.link_evidence_for(rs, SimpleNamespace(deep_results=[]))
                                      + "\n" + (exec_record.summary() if exec_record is not None else ""))
-                standard = standard_for(rs.plan, user_intent=rs.turn_user_intent, delivery=rs.turn_delivery)
+                standard = listing_for(standard_for(rs.plan, user_intent=rs.turn_user_intent, delivery=rs.turn_delivery), gathered)
                 turn_resolved = self.resolved_facts_of(rs, gathered)
                 # what the turn READ (the operands a derived figure may use): the person's message, the reads and the execution record
                 figure_pool = evidence_text(rs.user_message, gathered) + "\n" + (exec_record.summary() if exec_record is not None else "")

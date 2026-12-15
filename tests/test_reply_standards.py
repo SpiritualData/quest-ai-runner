@@ -685,3 +685,34 @@ def test_a_clock_time_the_evidence_holds_is_the_same_time_whatever_the_format_ei
                        ("Team call at 2:00 PM.", "The team call is at 14:00."), ("Team call 07:00-08:30.", "Your run starts at 7:00 AM and ends at 8:30 AM.")):
         assert not measure(said, STANDARDS["default"], held).unsupported, (held, said)
     assert measure("The team call is at 3:00 PM.", STANDARDS["default"], "Team call at 14:00.").unsupported[0].startswith("3:00 PM")
+
+
+SCHEDULE_READ = [{"kind": "tool", "locator": "get_schedule", "text": (
+    "Tuesday, March 3, 2026 (tomorrow), America/Los_Angeles:\n07:00-08:30 Long run 14k (Half marathon)\n12:00-13:00 Write the March issue outline (Newsletter)\n"
+    "15:00-16:00 Conversation class (Spanish)\nFree between items: 08:30-12:00 (210 min)\nUnscheduled:\nReview verb list (Spanish)\nOverlaps: none")}]
+GOALS_READ = [{"kind": "tool", "locator": "list_quest_goals", "text": "- g1 [open] due 2026-03-03 (day) for Ana: Draft the intro\n- g2 [open] due 2026-03-04 (day) for Ana: Send the issue\n- g3 [open] due 2026-03-05 (day) for Ana: Review replies"}]
+LISTED_REPLY = ("Here is what is on your schedule tomorrow:\n- 07:00-08:30 Long run 14k (Half marathon)\n- 12:00-13:00 Write the March issue outline (Newsletter)\n"
+                "- 15:00-16:00 Conversation class (Spanish)\n- Review verb list (Spanish), unscheduled\nYou are free between 08:30 and 12:00.")
+
+
+def test_an_answer_whose_content_is_several_items_the_reads_hold_may_be_a_list_and_a_status_question_may_not():
+    from quest_ai_runner.intelligence.mind.response_writer.reply_standards import held_items, listing_for
+    info = STANDARDS["information"]
+    assert held_items(SCHEDULE_READ) == 3 and held_items(GOALS_READ) == 3
+    assert listing_for(info, SCHEDULE_READ).shape == "listing" and listing_for(info, GOALS_READ).shape == "listing"
+    assert listing_for(info, [{"kind": "tool", "locator": "get_schedule", "text": "Tuesday:\n07:00-08:30 Long run\n12:00-13:00 Outline"}]) is info      # two items: said in a sentence
+    assert listing_for(info, [{"kind": "tool", "locator": "m", "text": "Subscribers: 412 as of 2 March"}]) is info                                       # a status reads one value
+    assert listing_for(info, [{"kind": "query", "locator": "practiced_operations", "text": "- a\n- b\n- c\n- d", "planner_only": True}]) is info   # a note for the planner is not a read
+    assert listing_for(STANDARDS["brief"], SCHEDULE_READ) is STANDARDS["brief"] and listing_for(STANDARDS["spoken"], SCHEDULE_READ).shape == "spoken"   # a person who asked for brevity keeps it
+    evidence = SCHEDULE_READ[0]["text"]
+    assert not measure(LISTED_REPLY, listing_for(info, SCHEDULE_READ), evidence).failed
+    assert {"list", "length"} <= kinds(measure(LISTED_REPLY, info, evidence))              # the same reply against the three-sentence standard: the failure the listing standard removes
+
+
+def test_the_listing_standard_still_holds_the_prose_around_the_list_to_the_sentence_limit_and_the_values_to_the_reads():
+    standard = STANDARDS["listing"]
+    evidence = SCHEDULE_READ[0]["text"]
+    long_prose = "You have a full day. It starts early. It ends mid afternoon. There is a break.\n- 07:00-08:30 Long run 14k (Half marathon)\n- 12:00-13:00 Write the March issue outline"
+    assert kinds(measure(long_prose, standard, evidence)) == {"length"}
+    invented = "Your day:\n- 07:00-08:30 Long run 14k\n- 09:45 Dentist"
+    assert "unsupported" in kinds(measure(invented, standard, evidence))
