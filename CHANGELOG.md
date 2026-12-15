@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.12] - 2026-12-15
+
+Pins esoi v0.16.0 and hubofhubs v0.7.10 (released first, in that order), so QAR, quest-backend and conceptai install one tag of each. Carries everything listed below.
+
 - Fewer seconds on an analytical turn, with every guard kept. (1) The understanding's judgments start together: the reach judge, the goal condition of a message that stands alone and the
   does-it-lean-on-the-conversation question of a live turn a person typed start at the top of the run, beside the direct path's own confirming call, and each is collected where it used
   to be called (`start_understanding_ahead`, `collect_ahead`; config `preplan_parallel`, on). They run in a usage scope of their own and are billed to the turn when their result is used,
