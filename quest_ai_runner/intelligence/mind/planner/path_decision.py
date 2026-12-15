@@ -12,7 +12,7 @@ The result is one of the nine path names below. The mapping from what the turn w
 action, its deep target, the keys of its reads, ``ToolSpec.mutates``, the verdict's flags); no word of any message or reply is read.
 
     quick_operation       the practiced direct path carried one operation out; a plan that calls one tool; a deep action on the person's own records
-    account_read          a status snapshot; a plan that reads the account's sources, cards or capability menu; a plan calling several tools
+    account_read          a status snapshot; a plan that reads the account's sources, cards or capability menu; a plan calling several read tools
     quest_docs            a plan whose reads are file sections or greps over the product documents
     web_search            a plan with a ``web`` or ``web_page`` read
     external_environment  a deep action, a deferred deep hand-off, or the reach hand-off
@@ -49,7 +49,7 @@ def tool_path(calls: List[Mapping[str, Any]], registry: Any) -> str:
     names = [str((c or {}).get("name") or "") for c in calls]
     specs = [registry.get(n) if registry is not None else None for n in names]
     acts = [s for s in specs if s is None or getattr(s, "mutates", True)]
-    return "quick_operation" if len(names) <= 1 or (len(acts) == 1 and len(names) == 2) else "account_read"
+    return "quick_operation" if len(names) <= 1 or acts else "account_read"
 
 
 def plan_path(plan: Any, registry: Any = None) -> Dict[str, str]:

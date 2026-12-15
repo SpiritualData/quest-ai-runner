@@ -268,6 +268,12 @@ _PRE_CHANGE_JUDGE_PROMPT_NO_WEB = (
 ASKS_CHANGE_PARAGRAPH = (
     'ALSO set "asks_change": true if it asks you to do, make, send or change something (a polite "can you"\n'
     'or a bare defect report counts); false if it only asks a question or shares news.\n'
+    '"asks_change" is false when the message is written TO ANOTHER PERSON rather than to this assistant (it greets or\n'
+    '@-mentions a colleague, or puts a question, a review request or a to-do to them), even when it contains an order\n'
+    'for that person: nobody asked the assistant. It is false too for a link, document or update shared with no\n'
+    'question and no order.\n'
+    'A live read from an outside service\'s own interface (an advertising platform, a mail provider, a payment system, any\n'
+    'service whose current numbers only its own interface holds) is "outside", never "inside".\n'
 )
 
 NEEDS_RECORDS_PARAGRAPH = (
@@ -289,6 +295,7 @@ ASKS_STATUS_PARAGRAPH = (
     'ALSO set "asks_status": true when the meaning of the request is "where does this stand": the status or progress\n'
     'of a piece of work, or which item matters most or comes first (a priority). Wording and spelling never matter, only the meaning.\n'
     'False for a request to do or change something, for a question about how something works, and for a count.\n'
+    'False for a message that only shares, states or plans something (news, priorities, a link) and asks nothing.\n'
     'False for a question whose answer is a figure or fact the person keeps in their own records (an amount spent,\n'
     'a total, a balance against a budget, an entry of a list): that needs the record itself read, not a progress summary.\n'
     'False too for a question about one kind of record a quest keeps: its asks and requests (how many are open, how old\n'
