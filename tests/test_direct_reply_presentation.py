@@ -77,3 +77,17 @@ def test_a_goal_with_a_blank_quest_is_refused_not_created():
         result = handler({"quest_id": blank, "title": "Long run 14k", "period": "2026-12-16", "user_asked_for_this_field": True}, ToolContext())
         assert not result.ok and "needs a quest" in result.text
     assert created == []
+
+
+def test_a_quest_or_goal_the_turn_has_not_named_is_read_once_so_the_reply_names_it():
+    from quest_ai_runner.body.muscle_memory.practiced_actions import Kit
+    calls = []
+
+    def run_step(call, arguments):
+        calls.append(call)
+        return {"find_quest": QUESTS, "list_quest_goals": GOALS}.get(call, {"ok": True})
+    kit = Kit(run_step, context=CONTEXT)
+    assert kit.show("quest_id", "quest_dd44ee55ff66") == "Launch the weekly newsletter"
+    assert kit.show("quest_id", "quest_aa11bb22cc33") == "Reach B1 Spanish" and calls.count("find_quest") == 1
+    assert kit.show("goal_id", "890b41bc-0e21-4bde-b51c-571ec72edd6d") == "Review verb list"
+    assert kit.show("title", "Call the dentist") is None

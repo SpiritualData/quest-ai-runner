@@ -58,7 +58,12 @@ class Kit:
         return self
 
     def show(self, name: str, value: Any) -> Optional[str]:
-        return self.names.show(name, value)
+        """What a person reads for ``value``; a quest or goal this turn has not named yet is read once, so a reply names it rather than showing its key."""
+        shown = self.names.show(name, value)
+        if shown is None and name in ("quest_id", "goal_id"):
+            self.ensure({"quest" if name == "quest_id" else "goal"})
+            shown = self.names.show(name, value)
+        return shown
 
     def choices(self, name: str, field: Mapping[str, Any]) -> List[Dict[str, str]]:
         self.ensure({str(field.get("type"))})

@@ -216,9 +216,10 @@ class World:
                 self.trace.append({"kind": "write", "tool": name, "args": args, "quest_id": qid})
                 return f"ok: {name}"
             self.reads.append({"tool": name, "args": args})
-            text = self.read(name, args, qid)
+            result = self.read(name, args, qid)
+            text = result.text if isinstance(result, ToolResult) else result
             self.trace.append({"kind": "read", "tool": name, "args": args, "quest_id": qid, "out": text[:300]})
-            return text
+            return result
         return handle
 
     def read(self, name, args, qid):
@@ -231,9 +232,13 @@ class World:
             return "\n".join(f"{g['id']}: {g['title']} [{'done' if g['done'] else 'open'}] due {g['due']}" for g in quest["goals"]) or "no goals"
         if name == "find_quest":
             words = str(args.get("query") or args.get("text") or "").lower().split()
-            rows = [f"{k}: {q['name']} - {q['outcome']}" for k, q in self.quests.items()
+            # The production tool's shape (find_quest_spec): structured rows, and lines "- <id>: <name> (<outcome>)", so a reply can name the quest.
+            rows = [{"quest_id": k, "name": q["name"], "outcome": q["outcome"]} for k, q in self.quests.items()
                     if not words or any(w in (q["name"] + " " + q["outcome"]).lower() for w in words)]
-            return "\n".join(rows) or "no quest matches"
+            if not rows:
+                return "no quest matches"
+            lines = "\n".join(f"- {r['quest_id']}: {r['name']} ({r['outcome']})" for r in rows)
+            return ToolResult(ok=True, data=rows, text="Quests you can reach (pass the id as quest_id):\n" + lines)
         return f"{name}: nothing to show in this evaluation"
 
     def transcript(self):

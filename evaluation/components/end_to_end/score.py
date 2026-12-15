@@ -66,9 +66,15 @@ PAST_YEAR = re.compile(r"\blast year\b|\bprevious year\b|\b(?:in )?20(?:1\d|2[0-
 QUOTED_SPAN = re.compile(r'"[^"\n]*"|\u201c[^\u201d\n]*\u201d')
 
 
+WORLD_KEYS = re.compile(r"\b(?:" + "|".join(re.escape(key) for key in json.loads((Path(__file__).resolve().parent / "world.json").read_text(encoding="utf-8"))["quests"]) + r")\b")
+
+
 def reply_problems(reply, expect):
     problems = []
     low = reply.lower()
+    shown = WORLD_KEYS.findall(reply)
+    if shown:      # a quest's key is an internal identifier like any production id: a person reads the quest's name
+        problems.append(f"reply shows internal key {shown[0]!r}")
     if len(reply.strip()) < expect.get("min_reply_chars", 1):
         problems.append(f"reply too short ({len(reply.strip())} chars)")
     for group in expect.get("reply_has", []):

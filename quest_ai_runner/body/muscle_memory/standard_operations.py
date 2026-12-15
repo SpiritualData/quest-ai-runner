@@ -538,7 +538,7 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
         def carry(known_text: str) -> Dict[str, Any]:
             kit.read_quests, kit.read_goals = bool(known_text), goals_read          # what this turn already read is not read again for the screen's names and options
             return carry_out(request, FixedCandidates(rows), ask, guarded, context="\n".join(part for part in (context.strip(), known_text) if part),
-                             show=names.show, plain=plain_text, unfit=has_internal_id, approve=approve, last_operation=last_operation, pending=pending,
+                             show=kit.show, plain=plain_text, unfit=has_internal_id, approve=approve, last_operation=last_operation, pending=pending,
                              choices=kit.choices, elicit=elicit, capture=original_of, defaults=defaults_for(names.today))
 
         outcome = carry(known)
