@@ -52,6 +52,7 @@ class PlanningMixin:
               understood_request: str = "",
               conversation_text: str = "",
               tool_pins: Sequence[str] = (),
+              tool_also: Sequence[str] = (),
               turn_facts: Optional[Dict[str, Any]] = None) -> PlanDecision:
         # Step 1 (step == 0) always sees the FULL transcript + context_view. On later re-plan
         # steps, if the consumer opted in, swap the (unchanged) transcript + context_view for a
@@ -121,7 +122,7 @@ class PlanningMixin:
         # The TOOLS block: only the tools relevant to THIS request (the registry narrows a large
         # catalog; the rest are searchable with a {"tools": ...} read). Layered in like the
         # brainstorm note so PLANNER_PROMPT keeps its format slots; absent entirely with no tools.
-        tools_block = (PLANNER_TOOLS_HEAD + self.tools.render_planner_block(user_message, pins=tool_pins)
+        tools_block = (PLANNER_TOOLS_HEAD + self.tools.render_planner_block(user_message, pins=tool_pins, also=tool_also)
                        if self.tools is not None else "")
         # The WEB block: same AFTER-the-body placement as tools_block above, for the same reason
         # (a block placed before the action list is noticed but not chosen). Empty with no web

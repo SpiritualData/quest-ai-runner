@@ -28,7 +28,7 @@ from __future__ import annotations
 import logging
 import re
 import threading
-from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence
+from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from esoi import implementation
 from hubofhubs.api import DeclaredOperations, available_operations, elicit, follow_up_operations, offer_note
@@ -319,19 +319,42 @@ def recall_arm(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Op
     return ConfirmedRecall([wording, labeled], confirm_by_model(ask), operations=available_operations(declared, tool_names))
 
 
+def practiced_operations_offer(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]], request: str,
+                               recall: str = RECALL_WORDING, ask: Optional[Callable[[str], str]] = None) -> Tuple[str, List[str]]:
+    """What the planner is offered for a request: ``(the note, the tools those operations call)``. The note is one line per practiced operation that fits (the hub's
+    ``offer_note``); the tools are the ones the offered operations name that this chat has, so the planner can be shown them (a tool that is only offered on request,
+    such as the one that moves a goal, is not in its tool list otherwise and the note would name a tool it cannot see). ``("", [])`` when nothing fits. Never raises."""
+    try:
+        if not str(request or "").strip():
+            return "", []
+        fits = recall_arm(operations, tool_names, recall, ask).recall(request, OFFER_LIMIT)
+        return offer_note(fits, call_label="Call"), tools_of_fits(fits, tool_names)
+    except Exception:  # noqa: BLE001 -- an offer is a supporting step and never breaks a turn
+        log.debug("practiced operations note failed", exc_info=True)
+        return "", []
+
+
+def tools_of_fits(fits: Iterable[Mapping[str, Any]], tool_names: Optional[Iterable[str]]) -> List[str]:
+    """The tools the offered operations call, in order, once each, only those the chat has (all of them when ``tool_names`` is None)."""
+    offered = None if tool_names is None else set(tool_names)
+    out: List[str] = []
+    for fit in fits or ():
+        for tool in [str(step.get("call") or "") for step in fit.get("steps") or () if isinstance(step, Mapping)] or list(fit.get("tools") or ()):
+            if tool and tool not in out and (offered is None or tool in offered):
+                out.append(str(tool))
+    return out
+
+
 def practiced_operations_note(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]], request: str,
                                recall: str = RECALL_WORDING, ask: Optional[Callable[[str], str]] = None) -> str:
     """The planner-only note for a request: one line per practiced operation that fits it (the hub's ``offer_note``), or ``""``. ``operations`` None is
     QAR's default declaration. ``ask`` is the fast-tier model call the ``labeled_examples`` mode confirms its nearness candidate with; the default
     ``wording`` mode never calls a model. Never raises."""
-    try:
-        if not str(request or "").strip():
-            return ""
-        fits = recall_arm(operations, tool_names, recall, ask).recall(request, OFFER_LIMIT)
-        return offer_note(fits, call_label="Call")
-    except Exception:  # noqa: BLE001 -- an offer is a supporting step and never breaks a turn
-        log.debug("practiced operations note failed", exc_info=True)
-        return ""
+    return practiced_operations_offer(operations, tool_names, request, recall, ask)[0]
+
+
+#: The first line of the note offered for a request of several parts, whose parts the direct path's candidates are near: the planner picks the ones that are exactly a part.
+PARTS_OFFER_HEAD = "Practiced operations near parts of this request (use one only where a part of the request is exactly what it does; the rest of the request is yours to plan):"
 
 
 class PracticedCandidates:

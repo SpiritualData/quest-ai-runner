@@ -51,7 +51,7 @@ from hubofhubs.api import relativize, remove_em_dashes
 from quest_ai_runner.intelligence.mind.response_writer.unsupported_rewrite import figure_evidence, without_unsupported
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_ADVICE, standard_for, turn_holds_records
 from quest_ai_runner.world.tools.tools import ToolContext
-from quest_ai_runner.body.muscle_memory.standard_operations import RECALL_LABELED_EXAMPLES, practiced_operations_note
+from quest_ai_runner.body.muscle_memory.standard_operations import RECALL_LABELED_EXAMPLES, practiced_operations_offer, tools_of_fits
 from quest_ai_runner.intelligence.subconscious.neural_pathways import turn_pathways
 
 
@@ -486,20 +486,32 @@ class RunLoopMixin:
             _direct_outcome = getattr(rs, "practiced_direct_outcome", None)
             _direct_candidate = str((_direct_outcome or {}).get("candidate") or "")
             _direct_why = str((_direct_outcome or {}).get("why") or "")
-            if _direct_outcome is not None and not _direct_candidate and _direct_why == "no practiced operation close enough":
-                practiced = ""        # the wording candidates search itself found nothing: a full recall would find the same nothing
+            if _direct_outcome is not None and not _direct_candidate and _direct_why.startswith("no practiced operation"):
+                # Nothing close enough, or the direct path's own confirming call named no one operation for the whole request (a request of several parts, or
+                # an unsupported one): a full recall would ask the same call again. The candidates the direct path found with no model call are offered as
+                # operations that MAY carry out a part of the request, never as the one that fits.
+                from quest_ai_runner.body.muscle_memory.standard_operations import OFFER_LIMIT, PARTS_OFFER_HEAD
+                from hubofhubs.api import offer_note
+                nearest = list(getattr(rs, "practiced_candidates", None) or [])[:OFFER_LIMIT]
+                practiced, practiced_tools = offer_note(nearest, call_label="Call"), []
+                if practiced:
+                    practiced = PARTS_OFFER_HEAD + "\n" + practiced.split("\n", 1)[1] if "\n" in practiced else practiced
             elif _direct_outcome is not None and _direct_candidate:
                 from quest_ai_runner.body.muscle_memory.standard_operations import QuestPracticedOperations, OFFER_LIMIT
                 from hubofhubs.api import offer_note
                 declared = QuestPracticedOperations(cfg.practiced_operations, self.tools.names()).operations()
                 fits = [op for op in declared if str(op.get("name", "")) == _direct_candidate][:OFFER_LIMIT]
-                practiced = offer_note(fits, call_label="Call")
+                practiced, practiced_tools = offer_note(fits, call_label="Call"), tools_of_fits(fits, self.tools.names())
             else:
                 confirm_ask = self.confirm_ask_for_muscle_memory() if cfg.practiced_operations_recall == RECALL_LABELED_EXAMPLES else None
-                practiced = practiced_operations_note(cfg.practiced_operations, self.tools.names(), rs.user_message, cfg.practiced_operations_recall,
-                                                       confirm_ask)
+                practiced, practiced_tools = practiced_operations_offer(cfg.practiced_operations, self.tools.names(), rs.user_message,
+                                                                        cfg.practiced_operations_recall, confirm_ask)
             if practiced:
                 gathered.append(planner_note_observation(practiced, "practiced_operations"))
+            # The tools of the offered operations and of the candidates the direct path found (no model call) are shown to the planner: a request that names
+            # several things reaches no confirmed operation, yet its parts are still near the operations that carry them out, and a tool offered only on request
+            # (moving a goal) is in no planner list otherwise.
+            rs.practiced_tools = list(dict.fromkeys([*practiced_tools, *tools_of_fits(getattr(rs, "practiced_candidates", None) or (), self.tools.names())]))
         # NEURAL PATHWAYS: the reads similar earlier requests needed run before the first plan (a supporting step; a failure is skipped).
         turn_pathways.prefetch(self, rs, gathered, emit)
         rs.plan_loop_started = time.monotonic()
@@ -649,6 +661,7 @@ class RunLoopMixin:
                                       understood_request=rs.goal_condition if rs.goal_condition != rs.user_message else "",
                                       conversation_text=getattr(rs, "conversation_text", "") or "",
                                       tool_pins=(rs._ctx_meta or {}).get("tool_pins") or (),
+                                      tool_also=getattr(rs, "practiced_tools", None) or (),
                                       turn_facts={"user_intent": rs.turn_user_intent,
                                                   "runs_in_flight": (rs._ctx_meta or {}).get("runs_in_flight")})
             except Exception as e:  # noqa: BLE001 — planner failure -> grounded fallback answer

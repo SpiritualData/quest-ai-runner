@@ -1090,6 +1090,15 @@ def create_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         context_args={"quest_id": "quest_id"}, timeout_seconds=45.0)
 
 
+def not_a_goal_id(goal_id: str) -> str:
+    """"" when ``goal_id`` can be a goal's id (one token of letters, digits, dashes and underscores), else the plain instruction to read the id first: a goal's title
+    in its place (several words) never names a goal, and each attempt with it costs a planning step."""
+    if re.fullmatch(r"[A-Za-z0-9_-]{1,80}", goal_id or ""):
+        return ""
+    return (f"Not changed: goal_id {goal_id[:60]!r} is not a goal id (it looks like a title). Read the quest's goals with list_quest_goals "
+            "(text_contains: a distinctive word of the title; one call per quest that may hold it) and pass the id it shows.")
+
+
 def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
     factory = client_factory or (lambda: quest_client_from_env(env))
     editable = ("outcome_id", "parent_goal_id", "criteria", "description", "title")
@@ -1116,6 +1125,8 @@ def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
             fields.update({k: v for k, v in placed.items() if k != "period"})
         elif args.get("due_date"):
             fields["scheduled_date"] = str(args["due_date"]).strip()
+        if goal_id and not_a_goal_id(goal_id):
+            return ToolResult(ok=False, status=ToolStatus.REFUSED, text=not_a_goal_id(goal_id))
         if not goal_id or not fields:
             return ToolResult(ok=False, text=f"Needs goal_id and at least one of {', '.join(editable)}, target_date, due_date or start_time.")
         client = factory()

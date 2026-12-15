@@ -287,6 +287,7 @@ class RunBeginMixin:
         quick_candidates: Optional[List[Dict[str, Any]]] = None
         if direct_possible:
             quick_candidates = practiced_candidates(rs.user_message, cfg.practiced_operations, cfg.practiced_operations_recall)
+        rs.practiced_candidates = list(quick_candidates or [])        # the planner is shown their tools if the direct path declines
         if live_typed and not (quick_candidates or (context_meta or {}).get("pending_practiced")):
             self.start_understanding_ahead(rs)
 

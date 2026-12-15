@@ -346,3 +346,10 @@ def test_a_write_that_returns_nothing_is_not_reported_as_success(monkeypatch, ca
     monkeypatch.setattr(cli_quest, "load_quest_client", lambda config=None: Refusing())
     assert cli.main(["quest", "create_decision", "Approve?", "--write"]) == 1
     assert "NOT done" in capsys.readouterr().err
+
+
+def test_update_goal_refuses_a_title_in_place_of_an_id_and_says_to_read_the_id_first():
+    client = FakeClient()
+    result = run(ops.update_goal_spec, client, {"goal_id": "Long run 14k", "due_date": "2026-03-04", "start_time": "09:00"})
+    assert not result.ok and "list_quest_goals" in result.text and client.calls == []
+    assert run(ops.update_goal_spec, client, {"goal_id": "g_12ab34", "due_date": "2026-03-04", "start_time": "09:00"}).ok

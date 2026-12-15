@@ -417,7 +417,7 @@ class ToolRegistry:
         return [s for _, s in scored[:k]]
 
     def select(self, query: str, k: int = DEFAULT_SELECT_K,
-               pins: Sequence[str] = ()) -> List[ToolSpec]:
+               pins: Sequence[str] = (), also: Sequence[str] = ()) -> List[ToolSpec]:
         """The tools to SHOW the planner for this request.
 
         A small catalog is shown whole (the model is better at relevance than a lexical score, and
@@ -425,6 +425,8 @@ class ToolRegistry:
         reachable through a ``{"tools": "<query>"}`` read. ``pins`` are tools the run's composer
         named (``context_meta["tool_pins"]``): shown first whatever the query says, so an operation
         a kind of run always needs does not depend on a lexical match against a long brief.
+        ``also`` names tools shown after the relevant ones whatever the query says, without narrowing them: the tools of the practiced operations the turn's wording
+        is near (an operation offered only on request, such as moving a goal, is in no list otherwise).
         """
         pinned = [s for s in (self.get(n) for n in (pins or ())) if s is not None]
         offered = self.offered()
@@ -433,7 +435,9 @@ class ToolRegistry:
         k = min(k, PINNED_RUN_EXTRAS) if pinned else k
         found = offered if len(offered) <= SHOW_ALL_AT_OR_BELOW else self.search(query, k)
         seen = {s.name for s in pinned}
-        return pinned + [s for s in found if s.name not in seen]
+        shown = pinned + [s for s in found if s.name not in seen]
+        seen = {s.name for s in shown}
+        return shown + [s for s in (self.get(n) for n in dict.fromkeys(also or ())) if s is not None and s.name not in seen]
 
     # -- rendering -------------------------------------------------------------------------------
 
@@ -471,8 +475,8 @@ class ToolRegistry:
         return "\n".join(self.render_one(s) for s in specs)
 
     def render_planner_block(self, query: str, k: int = DEFAULT_SELECT_K,
-                             pins: Sequence[str] = ()) -> str:
-        shown = self.select(query, k, pins)
+                             pins: Sequence[str] = (), also: Sequence[str] = ()) -> str:
+        shown = self.select(query, k, pins, also)
         hidden = len(self.offered()) - len([s for s in shown if not s.on_request_only])
         head = ("TOOLS YOU CAN CALL DIRECTLY (action \"tool\"). Each runs in seconds, in-process: "
                 "no deep run. The loop runs your calls, shows you the result, and you then answer "

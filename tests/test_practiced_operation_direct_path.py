@@ -130,3 +130,15 @@ def test_a_request_with_a_candidate_starts_the_judgments_only_when_the_direct_pa
 def test_a_request_with_no_candidate_starts_the_judgments_at_once():
     orch, provider = build([NONE], plan_decisions=[ANSWER])
     assert order_of_starts(orch, "what is the capital of France?")[0] == "judgments"
+
+
+def test_a_multi_part_request_shows_the_planner_the_tools_of_the_operations_it_is_offered_even_one_offered_only_on_request():
+    """"Move my long run tomorrow to 9am" is a part the planner is offered ``move_goal`` for; its tool ``update_goal`` is offered only on request, so without a
+    pin the planner's tool list does not hold it and the planner says it has no tool to move the goal."""
+    from quest_ai_runner.world.tools.tools import build_tool_registry
+    registry_all = build_tool_registry({"QUEST_BASE_URL": "https://quest.example", "QUEST_API_KEY": "key"})
+    orch, provider = build([NONE], plan_decisions=[ANSWER], tools=registry_all)
+    orch.run("Add 'Buy stamps' to my Spanish quest today and move my long run tomorrow to 9am, then tell me what is left on my plate.",
+             context_meta={"user_id": "u1", "quest_ids": ["quest_1"]})
+    assert provider.plan_prompts and "- update_goal (" in provider.plan_prompts[0]
+    assert "update_goal" not in [s.name for s in registry_all.select("tell me what is left on my plate")]      # the pin is what shows it
