@@ -90,14 +90,14 @@ TEXT: Mapping[str, Dict[str, Any]] = {
          "show asks including closed ones", "what is the AI still working on for me", "how long has the oldest open request on this quest been waiting",
          "which requests have been sitting here the longest", "name the request that has been open for the most days"]),
     "list_quest_notes": entry(
-        "the newest notes on a quest, the person's replies and earlier runs' notes, for the last few days when the request names a period (recently, this week, since yesterday)",
+        "the newest notes on a quest, the person's replies and earlier runs' notes, for the last few days when the request names a period (recently, this week, since yesterday); only the notes: a request that also asks for the quest's goals or other records is more than this operation",
         ["show the latest notes on this quest", "what were the last few notes", "read me the recent notes on the quest",
          "what was jotted down on the quest lately", "list the newest notes", "what did the AI note recently on this quest",
          "any new notes since yesterday", "pull up the notes thread for this quest", "which notes were written on this quest over the past week",
          "what notes came in during the last couple of days", "anything noted here recently"],
         args={"since_days": "how many days back when the request names a period (recently or this week 7, since yesterday 1, the last couple of days 2); 0 when it names none"}),
     "list_quest_outcomes": entry(
-        "a quest's measurable outcomes and how far along each is: the progress percentage, the current and target values and the note recorded with them",
+        "a quest's measurable outcomes and how far along each is: the progress percentage, the current and target values and the note recorded with them; only those figures: how a quest stands overall (its state, goals, notes, what is next) is more than this operation",
         ["how far along are the outcomes of this quest", "what is the progress on each measurable outcome", "show the outcome figures for this quest",
          "where does each outcome stand in percent", "how close is every outcome to its target", "list the quest's outcomes with their progress",
          "are the outcomes of this quest on track", "which outcome is furthest behind", "how is the quest doing measured against what it set out to reach"]),

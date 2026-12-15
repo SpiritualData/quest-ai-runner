@@ -486,6 +486,10 @@ class RunLoopMixin:
             _direct_outcome = getattr(rs, "practiced_direct_outcome", None)
             _direct_candidate = str((_direct_outcome or {}).get("candidate") or "")
             _direct_why = str((_direct_outcome or {}).get("why") or "")
+            # What the direct path read before it declined (the person's quests, the goals that may be the thing named) is kept: the planner starts from it, never reads it twice.
+            for pre in (_direct_outcome or {}).get("reads") or []:
+                if isinstance(pre, dict) and str(pre.get("text") or "").strip():
+                    gathered.append(pre_read_observation(str(pre.get("locator") or "pre_read"), str(pre["text"])))
             if _direct_outcome is not None and not _direct_candidate and _direct_why.startswith("no practiced operation"):
                 # Nothing close enough, or the direct path's own confirming call named no one operation for the whole request (a request of several parts, or
                 # an unsupported one): a full recall would ask the same call again. The candidates the direct path found with no model call are offered as

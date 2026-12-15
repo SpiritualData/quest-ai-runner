@@ -96,7 +96,7 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "name": "list_quest_goals",
         "property": "read",
         "tools": ["list_quest_goals"],
-        "when": "which goals a quest has, what is due or still left to do on a quest, a quest's open goals and their due days (people may call a quest a project or a plan)",
+        "when": "which goals a quest has, what is due or still left to do on a quest, a quest's open goals and their due days (people may call a quest a project or a plan); only the goals: a request that also asks for the quest's notes, outcomes or state, or for a judgment of what to do, is more than this operation",
         "examples": ["what goals are on my quest", "what is due this week on the quest", "list the open goals", "which goals are overdue",
                      "what is left on the fitness quest", "show the goals for this quest", "what's due on the subscribers quest",
                      "open goals on this quest"],
@@ -457,25 +457,35 @@ def request_words(request: str) -> set:
     return {word for word in re.findall(r"[a-z0-9']+", str(request).lower()) if len(word) > 2 and word not in STOP_WORDS}
 
 
-def known_goals(run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]], quests_text: str, request: str) -> str:
-    """The open goals a request may name, for the confirming call: one ``list_quest_goals`` per quest (reads, no model call), bounded to the ``GOALS_SHOWN`` lines
-    that share the most words with the request (goals are unbounded, never all handed to a model), and a count of those left out."""
+def known_goals(run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]], quests_text: str, request: str, include_done: bool = False) -> str:
+    """The goals a request may name, for the confirming call: one ``list_quest_goals`` per quest (reads, no model call), bounded to the ``GOALS_SHOWN`` lines
+    that share the most words with the request (goals are unbounded, never all handed to a model), and a count of those left out. Each line ends with the quest it
+    belongs to, so a goal named in the request also says which quest the request is about. ``include_done`` adds the done goals (a named thing may be a goal that is finished)."""
     quest_ids = re.findall(r"^- (\S+?)(?: \(completed\))?:", quests_text, re.MULTILINE)[:30]
     lines: List[str] = []
     for quest_id in quest_ids:
         try:
-            listed = run_step("list_quest_goals", {"quest_id": quest_id, "open_only": True})
+            listed = run_step("list_quest_goals", {"quest_id": quest_id, "open_only": not include_done})
         except Exception:  # noqa: BLE001
             continue
         if listed.get("ok"):
-            lines += [line for line in str(listed.get("text") or "").splitlines() if line.startswith("- ")]
+            lines += [f"{line} (quest {quest_id})" for line in str(listed.get("text") or "").splitlines() if line.startswith("- ")]
     wanted = request_words(request)
     scored = sorted(((len(wanted & request_words(line)), line) for line in lines), key=lambda pair: -pair[0])
     shown = [line for score, line in scored[:GOALS_SHOWN] if score > 0]
     left = len(lines) - len(shown)
+    kind = "Goals" if include_done else "Open goals"
     if not shown:
-        return f"No open goal shares a word with the request ({len(lines)} open goals in all)."
-    return "Open goals that may be the one named (id first):\n" + "\n".join(shown) + (f"\n({left} other open goals not shown)" if left else "")
+        return f"No {kind.lower()} share a word with the request ({len(lines)} {kind.lower()} in all)."
+    return f"{kind} that may be the one named (id first, then the quest it belongs to):\n" + "\n".join(shown) + (f"\n({left} others not shown)" if left else "")
+
+
+def with_reads(outcome: Dict[str, Any], known: str) -> Dict[str, Any]:
+    """A request the direct path did not take, with what it already read (the person's quests, and the goals that may be the thing named) as ``reads``: the normal path is handed
+    them (``{"locator", "text"}``, the shape of a caller's ``pre_reads``), so the reads are kept and not made twice, and what the request asks beyond them is read next."""
+    if known.strip():
+        outcome["reads"] = [{"locator": "quests_and_goals_read_by_the_direct_path", "text": known.strip()}]
+    return outcome
 
 
 def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]],
@@ -542,8 +552,11 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
                              choices=kit.choices, elicit=elicit, capture=original_of, defaults=defaults_for(names.today))
 
         outcome = carry(known)
-        asks_for_quest = outcome.get("direct") and outcome.get("state") == "asking" and "quest_id" in (outcome.get("missing") or ())
-        if asks_for_quest and not known and not pending:
+
+        def asks_for_quest(result: Mapping[str, Any]) -> bool:
+            return bool(result.get("direct") and result.get("state") == "asking" and "quest_id" in (result.get("missing") or ()))
+
+        if asks_for_quest(outcome) and not known and not pending:
             # The best candidate named no quest, so the list was not read, and the entry the model chose below it needs one: nothing has run (an asking result runs
             # no step), so read the quests (no model call) and confirm again with them, rather than ask for a quest the person's own quests already name.
             known = known_quests(noting, quest_id) or ""
@@ -551,6 +564,16 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
                 extra = int(outcome.get("model_calls") or 0)
                 outcome = carry(known)
                 outcome["model_calls"] = int(outcome.get("model_calls") or 0) + extra
+        if asks_for_quest(outcome) and known and not goals_read and not pending:
+            # No quest is named, but a thing may be ("my next step for the wax supplier"): the goals of the person's quests that share words with the request are read
+            # (no model call, done ones too) and the call confirms once more with each goal's quest beside it, before the person is asked which quest.
+            named = known_goals(noting, known, request, include_done=True)
+            if not named.startswith("No "):
+                goals_read = True
+                extra = int(outcome.get("model_calls") or 0)
+                outcome = carry(f"{known}\n{named}")
+                outcome["model_calls"] = int(outcome.get("model_calls") or 0) + extra
+                known = f"{known}\n{named}"
         if outcome.get("direct"):
             kit.prime(outcome.get("record") or {})       # the quests are read once, for the names the labels compare with and the screen shows
             apply_to_outcome(outcome, request, names, quest_id, last_operation, pending)        # where each argument came from, decided by comparing it with the request
@@ -563,8 +586,8 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
                     outcome["reply"] = confirmation                                  # the follow-up's own reply is the short confirmation
         if routed:
             kind = str((declared.get(routed["entry"]) or {}).get("property") or COMPOSED)
-            return {"direct": False, "why": f"recognised as {kind} work: the normal path takes it", "candidate": routed["entry"], "route": kind}
-        return outcome
+            return with_reads({"direct": False, "why": f"recognised as {kind} work: the normal path takes it", "candidate": routed["entry"], "route": kind}, known)
+        return outcome if outcome.get("direct") else with_reads(outcome, known)
     except Exception as error:  # noqa: BLE001 -- the direct path never breaks a turn
         log.debug("carry_out_request failed", exc_info=True)
         return {"direct": False, "why": f"carry_out failed: {error}", "candidate": ""}

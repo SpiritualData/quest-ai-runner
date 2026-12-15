@@ -29,7 +29,9 @@ PAGE = 100
 PAGES = 10
 PAGES_TOGETHER = 3      # pages of one goal list read at the same time (a quest with hundreds of goals was read a page at a time)
 HEAD = "STATUS SNAPSHOT READ JUST NOW (every figure carries its own date; nothing older is part of it)"
-PORTFOLIO_HEAD = "STATUS SNAPSHOT READ JUST NOW OF THE ASKER'S QUESTS TOGETHER (each quest with its open goals, soonest due first; nothing older is part of it)"
+PORTFOLIO_HEAD = ("STATUS SNAPSHOT READ JUST NOW OF THE ASKER'S QUESTS TOGETHER (each quest with its open goals, soonest due first; nothing older is part of it; "
+                  "the question is about all of these quests, so the reply covers each quest that has an open goal, by its most pressing goal and that goal's due day, "
+                  "and says which to start with, and it names no quest or goal that is not listed)")
 PORTFOLIO_PLAN_HEAD = ("PLANNING SNAPSHOT READ JUST NOW OF THE ASKER'S QUESTS TOGETHER (no quest is open in this chat: each quest with its open goals, soonest "
                        "due first; lay the plan out from these goals only, naming each goal's quest, name no goal that is not listed, and save nothing)")
 PLAN_HEAD = ("PLANNING SNAPSHOT READ JUST NOW (the quest's open work for the period asked about; lay the plan out from these goals only, name no goal that is not "

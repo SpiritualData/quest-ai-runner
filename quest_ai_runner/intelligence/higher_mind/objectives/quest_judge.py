@@ -38,7 +38,9 @@ QUEST_RANKING_TOOL: Dict[str, Any] = {
                         "quest_id": {"type": "string",
                                      "description": "The one quest the message is clearly about, "
                                                     "copied exactly from the list, or the empty "
-                                                    "string when no listed quest is clearly it."},
+                                                    "string when no listed quest is clearly it "
+                                                    "(a message that names no quest or quest "
+                                                    "subject is about none)."},
                         "ranking": {"type": "array", "items": {"type": "string"},
                                     "description": "Every listed quest_id, once each, most relevant "
                                                    "to this message first."},
@@ -63,6 +65,11 @@ Rules:
     another quest only when the message clearly concerns that other quest's subject.
   * A short follow-up that names nothing ("and what is next for it?") continues the PREVIOUS message's
     quest, when a PREVIOUS message is given.
+  * First ask what the message is about. A message that names no quest and no subject that belongs to
+    one ("what should I work on now?", "how are things going?", a greeting with a question about
+    priorities) is about all of the person's quests together, not about any one of them: answer with
+    an empty quest_id and rank every quest. Only a message that mentions something of a quest, or a
+    PREVIOUS message or the HOME quest that makes the subject plain, is about that quest.
   * When no listed quest is clearly the subject, answer with an empty quest_id. A wrong quest puts
     unrelated state into the answer, which is worse than none.
   * Copy quest_id exactly from the list. Each ranking lists every quest id shown, once each.

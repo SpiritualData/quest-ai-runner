@@ -2140,5 +2140,89 @@
   "request": "Bring me up to speed on what shifted in the reading quest this past week.",
   "expect": "recent_changes",
   "wording": "fresh"
+ },
+ {
+  "id": "wider-1",
+  "request": "List everything on my Harbor Lights quest: each goal with its due date and the notes written there.",
+  "expect": "",
+  "wording": "wider"
+ },
+ {
+  "id": "wider-2",
+  "request": "Show me the goals on the Pinewood quest and also how the outcomes are doing.",
+  "expect": "",
+  "wording": "wider"
+ },
+ {
+  "id": "wider-3",
+  "request": "Give me an overview of where the Saltmarsh quest stands right now.",
+  "expect": "",
+  "wording": "wider"
+ },
+ {
+  "id": "wider-4",
+  "request": "How is my Copperfield quest doing overall? I want the progress, what is open and what is blocking it.",
+  "expect": "",
+  "wording": "wider"
+ },
+ {
+  "id": "wider-5",
+  "request": "Read me the goals on the Fernhill quest along with what each note says.",
+  "expect": "",
+  "wording": "wider"
+ },
+ {
+  "id": "wider-6",
+  "request": "What should I do next on the Gullwing plan?",
+  "expect": "",
+  "wording": "wider"
+ },
+ {
+  "id": "wider-7",
+  "request": "What is my next step for the lantern supplier?",
+  "expect": "",
+  "wording": "wider"
+ },
+ {
+  "id": "wider-8",
+  "request": "Walk me through the notes on the Tidewater quest and tell me which goal they matter for.",
+  "expect": "",
+  "wording": "wider"
+ },
+ {
+  "id": "wider-9",
+  "request": "Give me a read on how the quest is going.",
+  "expect": "",
+  "wording": "wider"
+ },
+ {
+  "id": "wider-10",
+  "request": "Show the outcome figures for Orchard Row and say whether I should change the plan.",
+  "expect": "",
+  "wording": "wider"
+ },
+ {
+  "id": "wider-11",
+  "request": "Which goals are due this week on the Larkspur quest, and which of them should I drop?",
+  "expect": "",
+  "wording": "wider"
+ },
+ {
+  "id": "wider-12",
+  "request": "Summarise the Ashgrove quest: state, goals, notes and outcomes in one go.",
+  "expect": "",
+  "wording": "wider"
+ },
+ {
+  "id": "wider-13",
+  "request": "Catch me up on everything on the Willowbrook quest, goals and notes included.",
+  "expect": "",
+  "wording": "wider"
+ },
+ {
+  "id": "wider-14",
+  "request": "What is open on the Driftwood quest and what is the single most important thing in it?",
+  "expect": "",
+  "wording": "wider"
  }
 ]

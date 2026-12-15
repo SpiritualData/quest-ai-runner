@@ -235,7 +235,13 @@ class World:
             return "\n".join(f"- {n}" for n in quest["notes"]) or "no notes"
         if name == "list_quest_goals" and quest:
             # The production line shape: "- <goal id> [<state>] due <day> for <who>: <title>"
-            return "\n".join(f"- {g['id']} [{'done' if g['done'] else 'open'}] due {g['due']} for the owner: {g['title']}" for g in quest["goals"]) or "no goals"
+            if not quest["goals"]:
+                return "no goals"
+            # Production's result also carries the goals as rows (``goal_row`` in tools_quest_ops.py): code that counts and sorts goals (the portfolio snapshot) reads them,
+            # and a text-only list made it see no goal at all.
+            rows = [{"id": g["id"], "title": g["title"], "text": "", "completed": bool(g["done"]), "abandoned": False, "due": g["due"], "time_scope": "day"} for g in quest["goals"]]
+            lines = "\n".join(f"- {g['id']} [{'done' if g['done'] else 'open'}] due {g['due']} for the owner: {g['title']}" for g in quest["goals"])
+            return ToolResult(ok=True, data=rows, text=lines)
         if name == "find_quest":
             words = str(args.get("query") or args.get("text") or "").lower().split()
             # The production tool's shape (find_quest_spec): structured rows, and lines "- <id>: <name> (<outcome>)", so a reply can name the quest.

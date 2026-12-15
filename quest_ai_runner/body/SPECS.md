@@ -380,7 +380,7 @@
 
 ### muscle-memory
 
-<!-- esoi-base: name=bd166263 milestones=62b6745c metric_ids=110f7fa7 implementations=4c6c95df interface_name=1767e417 selected=41e1ce06 authoritative_metric_id=110f7fa7 adopts=4251a908 milestones_sentence=bd308e4c -->
+<!-- esoi-base: name=bd166263 milestones=62b6745c knowledge=71e8ab5b metric_ids=110f7fa7 implementations=4c6c95df interface_name=1767e417 selected=41e1ce06 authoritative_metric_id=110f7fa7 adopts=4251a908 milestones_sentence=bd308e4c -->
 
 > Chosen now: [Quest entries found by meaning, confirmed and carried out directly](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (it is the one selected and it leads the metric, 73 of 73 cases).
 
@@ -402,6 +402,8 @@
 - everyday-requests-in-seconds [metric=metric-practiced-quest-operations@tier-3]
   - **Sentence**: Live on a dev account, adding a goal, listing current goals, reading a day and moving a goal each finish within seconds and a handful of model calls, with no wrong action, and a request that asks for more still goes to the planner.
 
+**Knowledge**: A request that asks for more than an entry covers is not that entry's: the hub's carry_out already asks whether the request goes beyond the operation, but the confirming model judges the whole request only as well as the entry says what it covers, so each narrow read entry (list_quest_goals, list_quest_notes, list_quest_outcomes) states in its when text what it is only for and what asks for more; an entry that said nothing about its limit was taken for how the quest stands (list_quest_outcomes) or everything on the quest (list_quest_goals), and the reply then said no notes or no outcomes about records no step had read (measured 2026-12-15, E2E-PROD-07 and E2E-PROD-13). Labelled evidence is the wider cases of practiced_quest_operations/cases.json (wording wider): requests that sound like one entry yet ask for it plus something else, which must reach no direct operation, and none of them did;An absence is stated only from a read of that thing: the hub's say prompt forbids none, empty or not recorded unless a step read that very thing and showed it so;When the direct path declines, what it already read (the person's quests, the goals that may be the thing named) rides on the outcome as reads and is gathered for the planner before its first plan, so nothing is read twice;A named thing (the wax supplier) resolves against the goals of every reachable quest (done goals too, each line carrying its quest) before the person is asked which quest;The end-to-end world's list_quest_goals must return the goal rows production returns, or the portfolio snapshot sees no goals and an advice request across quests falls to one quest;The quest-placement judge answers none for a message that names no quest and no subject of one, so a what-should-I-focus-on question is answered from every quest, not the first the model likes
+
 **Metric ids**:
 - [metric-practiced-quest-operations](muscle_memory/SPECS.md#metric-practiced-quest-operations) (Everyday Quest requests carried out directly, rightly and fast)
 
@@ -420,7 +422,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Change driver, Delegates to, Specializes.
 
 ### example-matching
 

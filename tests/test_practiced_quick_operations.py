@@ -184,3 +184,52 @@ def test_a_quest_is_named_by_its_name_or_title_never_its_outcome():
     names = Names("")
     names.note("find_quest", None, "- q1: Reach B1 Spanish (I hold a ten minute conversation in Spanish)")
     assert names.quests == {"q1": "Reach B1 Spanish"}
+
+
+GOALS_BY_QUEST = {"q-spa": "- g-1 [open] due 2026-12-20 (day) for me: Book the Spanish tutor", "q-news": "- g-2 [done] due 2026-12-01 (day) for me: Order the newsletter stickers"}
+READ_GOALS = ('{"operation": "list_quest_goals", "confidence": 0.95, "whole_request": true, "narrow": true, "calls": '
+              '[{"call": "list_quest_goals", "arguments": {"open_only": true%s}}]}')
+
+
+def goals_entry():
+    """The candidate the vector arm would offer (the wording arm alone finds none for these requests)."""
+    return [dict(operation, score=0.9) for operation in standard_operations() if operation["name"] == "list_quest_goals"]
+
+
+def goals_world():
+    log = []
+
+    def run_step(name, arguments):
+        log.append((name, dict(arguments)))
+        if name == "find_quest":
+            return {"ok": True, "text": QUESTS, "data": [{"quest_id": "q-spa"}, {"quest_id": "q-news"}]}
+        if name == "list_quest_goals":
+            return {"ok": True, "text": GOALS_BY_QUEST.get(arguments.get("quest_id"), "No goals."), "data": []}
+        return {"ok": True, "text": "ok", "data": {}}
+    return run_step, log
+
+
+def test_a_thing_named_in_the_request_finds_its_quest_through_the_goals_before_the_person_is_asked():
+    ask, calls = scripted([READ_GOALS % "", READ_GOALS % "", READ_GOALS % ', "quest_id": "q-news"', "The stickers order is done."])
+    run_step, log = goals_world()
+    out = carry_out_request("what is my next step for the newsletter stickers?", None, None, ask, run_step, context=CONTEXT, found=goals_entry())
+    assert out["direct"] and out.get("state", "done") == "done"
+    assert "(quest q-news)" in calls[2] and "g-2 [done]" in calls[2]                 # done goals count for finding the thing, each with its quest
+    assert ("list_quest_goals", {"quest_id": "q-news", "open_only": True}) in log
+
+
+def test_the_person_is_still_asked_which_quest_when_no_goal_shares_a_word_with_the_request():
+    ask, calls = scripted([READ_GOALS % "", READ_GOALS % ""])
+    run_step, log = goals_world()
+    out = carry_out_request("what is next for the zebra project?", None, None, ask, run_step, context=CONTEXT, found=goals_entry())
+    assert out["direct"] and out["state"] == "asking" and "quest_id" in out["missing"] and len(calls) == 2
+
+
+def test_a_request_that_asks_for_more_than_the_operation_hands_on_what_was_read():
+    ask, _ = scripted(['{"operation": "list_quest_goals", "confidence": 0.95, "whole_request": false, "calls": []}',
+                       '{"beyond": "the notes too"}'])
+    run_step, log = goals_world()
+    out = carry_out_request("list the goals on my Spanish quest and the notes", None, None, ask, run_step, context=CONTEXT, quest_id="q-spa", found=goals_entry())
+    assert not out["direct"] and out["candidate"] == "list_quest_goals"
+    assert out["reads"] and "q-spa" in out["reads"][0]["text"] and out["reads"][0]["locator"]
+    assert "add_quest_note" not in [name for name, _ in log]

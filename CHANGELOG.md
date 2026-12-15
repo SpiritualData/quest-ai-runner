@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Muscle Memory: an operation goes direct only when it covers the whole request. The narrow read entries (goals, notes, outcomes) say what they are only for, 14 labelled wider requests (`wording: wider` in the practiced cases) must reach no direct operation, a thing named in a request (a supplier, a goal) is found through the goals of the reachable quests before the person is asked which quest, what the direct path read before declining is handed to the planner, the worded reply may not state an absence no step read, a no-quest advice question is answered from all quests, and the end-to-end world lists goals as rows like production.
 - `decide_path(orchestrator, message, context)` (`intelligence/mind/planner/path_decision.py`): the path a turn would take (nine path names), decided from the practiced direct path, the reach verdict and the first plan, with nothing written and nothing started.
 
 ## [0.7.12] - 2026-12-15
