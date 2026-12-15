@@ -944,6 +944,15 @@ Write dates the way a person reads them ("Thursday 13 November"). Never write th
 person in quotation marks. Never use an em dash.
 """
 
+PLAN_DAY_DIRECTIVE = """\
+--- THIS REPLY PLANS ONE DAY (set by the system) ---
+The person asked for one day to be laid out. Write that one day, shaped by what they asked for: their own blocks, hours and limits come first, and a complete day
+runs from morning to evening, the evening block named as such. When they describe more than one kind of day, give each kind its own short list. Add a goal from the snapshot to a block only where
+it fits (it is overdue, due that day or soon after); leave the other goals out, and never spread the plan over other days. Open with the blocks: no counts, no status
+line. Then state in one short sentence any assumption you made. Say nothing was saved and end with one short question about adding it to their goals. Write times as
+a person reads them. Name no goal the snapshot does not hold. Never write a quest or goal id, and never use an em dash.
+"""
+
 ADVICE_ANSWER_DIRECTIVE = """\
 --- THIS REPLY IS ADVICE (set by the planner) ---
 The person asked a general question about how to practice, learn, improve or do something. Their records cannot settle it, and that is not a gap to report.

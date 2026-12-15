@@ -733,3 +733,16 @@ def test_a_number_inside_a_name_the_evidence_holds_does_not_cut_a_true_due_date(
     draft = "Next is the ride for Sub-50 10K, due 18 December, then the plumber for Bathroom renovation, due 22 December."
     assert rs.misdated_figures(draft, index) == []
     assert rs.misdated_figures("The plumber is due 22 December and costs 99 USD.", index) == ["22 December"]
+
+
+def test_an_order_answered_on_a_brief_or_readback_shape_is_still_reported_as_settled_and_a_plan_clock_time_needs_no_source():
+    class Plan:
+        action, user_intent, asks_first, deep_target, deferred_deep = "answer", "act", False, None, None
+        reply_shape = "brief"
+    assert standard_for(Plan()).shape == "settled"
+    Plan.reply_shape = "readback"
+    assert standard_for(Plan()).shape == "settled"
+    Plan.user_intent = "ask"
+    assert standard_for(Plan()).shape == "readback"
+    plan_draft = "- 8:00 am: Commute\n- 9:00 am to 6:00 pm: Work"
+    assert measure(plan_draft, STANDARDS["plan"], "Today is 2026-12-15.").unsupported == []

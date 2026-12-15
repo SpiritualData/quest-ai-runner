@@ -45,7 +45,7 @@ from quest_ai_runner.intelligence.critical_thinking.esoi_application.solution_co
 from quest_ai_runner.intelligence.mind.response_writer.structure_reply import handle_offer, structure_reply
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import (
     ADVICE_ANSWER_DIRECTIVE, BRAINSTORM_CLARIFY_ACK_PREFIX, BRAINSTORM_HELD_WORK_ACK_NOTE, BRAINSTORM_NO_ACTION_ACK_NOTE, HOLD_OFF_HELD_WORK_ACK_NOTE,
-    HOLD_OFF_NO_ACTION_ACK_NOTE, ASK_FIRST_DIRECTIVE, DRAFT_ANSWER_DIRECTIVE, HANDOFF_ANSWER_NOW_DIRECTIVE, INFORMATION_ANSWER_DIRECTIVE, NO_ATTACHMENT_DIRECTIVE, SETTLED_ANSWER_DIRECTIVE, STATUS_SNAPSHOT_DIRECTIVE, NEXT_STEP_SNAPSHOT_DIRECTIVE, PLAN_SNAPSHOT_DIRECTIVE, NO_ATTACHMENT_LINE,
+    HOLD_OFF_NO_ACTION_ACK_NOTE, ASK_FIRST_DIRECTIVE, DRAFT_ANSWER_DIRECTIVE, HANDOFF_ANSWER_NOW_DIRECTIVE, INFORMATION_ANSWER_DIRECTIVE, NO_ATTACHMENT_DIRECTIVE, SETTLED_ANSWER_DIRECTIVE, STATUS_SNAPSHOT_DIRECTIVE, NEXT_STEP_SNAPSHOT_DIRECTIVE, PLAN_SNAPSHOT_DIRECTIVE, PLAN_DAY_DIRECTIVE, NO_ATTACHMENT_LINE,
     READ_BUDGET_WRAPUP_HONESTY_NOTE)
 
 
@@ -246,7 +246,8 @@ class RunAnswerMixin:
             reply_directive = DRAFT_ANSWER_DIRECTIVE + ("\n\n" + reply_directive if reply_directive else "")      # the piece they asked for, written in full
         if rs.plan is not None and rs.plan.action == "answer" and getattr(rs, "status_snapshot", False):
             # A plan for a coming period has its own directive: the status one asks for two sentences and no list, which is the wrong reply to "plan my week".
-            snapshot_directive = (PLAN_SNAPSHOT_DIRECTIVE if getattr(rs.plan, "reply_shape", None) == SHAPE_PLAN
+            snapshot_directive = (PLAN_DAY_DIRECTIVE if getattr(rs.plan, "reply_shape", None) == SHAPE_PLAN and getattr(rs, "plan_one_day", False)
+                                  else PLAN_SNAPSHOT_DIRECTIVE if getattr(rs.plan, "reply_shape", None) == SHAPE_PLAN
                                   else NEXT_STEP_SNAPSHOT_DIRECTIVE if getattr(rs, "status_next_step", False) else STATUS_SNAPSHOT_DIRECTIVE)
             reply_directive = snapshot_directive + ("\n\n" + reply_directive if reply_directive else "")      # a status (or a plan) is written from the snapshot code read
         # STRUCTURE IN THE REPLY: the planner's structured ``structure_move`` on an open quest's turn adds the quest's held structure as facts, the one paragraph to write

@@ -982,6 +982,8 @@ Reply with ONE OR TWO LINES, nothing else:
         a week, the next few days) to be laid out as a plan in the reply ("plan my week", "what should my
         week look like for this quest"), and asks for nothing to be saved, scheduled, assigned or sent. Omit it
         when the plan is to be added to their records or calendar, and whenever unsure.
+      "plans_one_day": true -- ONLY together with plans_period, when the plan asked for is of one single day (today, or one day the message names, or what a day
+        looks like: "time blocks for my day", "plan my Thursday", "a complete day plan") and not a week or several days. Omit it for any longer period, and whenever unsure.
       "saves_to_records": true -- ONLY when the message orders something to be added or saved in their own
         records (a note on a quest, a goal, an entry), whether the content is written first, researched
         first or given in the message. Omit it for a request for text alone, and whenever unsure.

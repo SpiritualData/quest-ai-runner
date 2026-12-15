@@ -202,6 +202,7 @@ class RunBeginMixin:
         rs.turn_needs_records: Optional[bool] = None
         rs.status_snapshot = False             # a code-composed snapshot is in the gathered reads and the plan is forced to answer from it
         rs.critical_data = []                  # what the request depends on, declared and read at turn start (critical_data_pass); the check after the answer reads it
+        rs.plan_one_day = False                # the analyser's report that a plan request covers a single day (a plan_day directive, no counts line)
         rs.status_lead = ""                    # a status reply's code-written first sentence (status_snapshot.lead_sentence), put on after the repairs
         rs.status_follow = ""                  # the code-written next goal after the lead's, closing a status reply whose writer added nothing
         rs.status_stems = None                 # the word stems of the quest's records, which a status sentence must share to hold a fact
@@ -504,6 +505,9 @@ class RunBeginMixin:
             snapshot_quest = rs.quest_id
             quests = status_snapshot.reachable_quests(self.tools)
             plan = bool(status_flags.get("plans_period"))
+            one_day = plan and bool(status_flags.get("plans_one_day"))      # the analyser's report that the period is a single day: no week, no counts line
+            rs.plan_one_day = one_day
+            log.info("Status turn: the analyser reports %s", sorted(k for k, v in status_flags.items() if v))
             snapshot = None
             if not snapshot_quest:
                 log.info("Status turn: no quest open; %d reachable quest(s); find_quest offered=%s", len(quests), bool(self.tools.get("find_quest")))
@@ -516,7 +520,7 @@ class RunBeginMixin:
                     # it is answered from all their quests' open goals (the portfolio snapshot), choosing among them, never by asking which quest
                     # (measured 2026-11-11: the clarify reply said it had no material about their quests, with four quests reachable).
                     emit.status("Reading your quests and goals…")
-                    snapshot = status_snapshot.portfolio(self.tools, quests, plan=plan)
+                    snapshot = status_snapshot.portfolio(self.tools, quests, plan=plan, one_day=one_day)
                     log.info("Status turn: no quest fits; portfolio snapshot %s", "read" if snapshot is not None else "not read")
                     if snapshot is None:
                         rs._forced_plan = PlanDecision(action="answer", user_intent="ask", needs_records=False, reply_shape="clarify", asks_first=False,
@@ -529,7 +533,7 @@ class RunBeginMixin:
                 row = next((q for q in quests if str(q.get("quest_id")) == str(snapshot_quest)), {})
                 kind = "plan" if plan else status_snapshot.ask_kind(rs.user_message, self.cheap_decision, bool(status_flags.get("asks_next_step")))
                 snapshot = status_snapshot.build(self.tools, snapshot_quest, str(ctx_meta.get("asker_user_id") or ctx_meta.get("user_id") or ""), own=own,
-                                                 question=rs.user_message, decide=self.cheap_decision, plan=plan, quest_title=str(row.get("title") or ""),
+                                                 question=rs.user_message, decide=self.cheap_decision, plan=plan, one_day=one_day, quest_title=str(row.get("title") or ""),
                                                  quest_name=str(row.get("name") or ""), quest_outcome=str(row.get("outcome") or ""),
                                                  next_step=kind == "next", started=str(row.get("started") or ""), list_goals=kind == "list", bare=kind == "about",
                                                  held=quest_state_lines(getattr(rs, "context_view", "") or ""))

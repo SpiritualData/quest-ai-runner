@@ -27,6 +27,12 @@ def read(client, **args):
     return schedule.get_schedule_spec(CREDS, client_factory=lambda: client).handler(args, ToolContext())
 
 
+def test_an_empty_day_is_said_to_be_empty():
+    payload = {"success": True, "day": "2026-12-15", "label": "Tuesday, December 15, 2026", "relative": "today", "scheduled": [], "unscheduled": [], "gaps": [],
+               "text": "Tuesday, December 15, 2026 (today), UTC:\nNothing at a set time."}
+    assert read(ScheduleClient(payload)).text == "Nothing is scheduled for Tuesday, December 15, 2026 (today)."
+
+
 def test_success_returns_the_dict_and_its_text_and_passes_the_day_through():
     payload = {"success": True, "day": "2026-12-09", "scheduled": [], "text": TEXT}
     client = ScheduleClient(payload)

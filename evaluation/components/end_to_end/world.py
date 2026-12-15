@@ -251,6 +251,16 @@ class World:
                 return "no quest matches"
             lines = "\n".join(f"- {r['quest_id']}: {r['name']} ({r['outcome']})" for r in rows)
             return ToolResult(ok=True, data=rows, text="Quests you can reach (pass the id as quest_id):\n" + lines)
+        if name == "get_schedule":
+            # The production tool's shape for a day with nothing on it (schedule_reader.build_schedule + the tool's Overlaps line): a successful read whose
+            # lists are empty, not a failure and not a placeholder.
+            from datetime import date as day_type
+            moment = day_type.fromisoformat(self.today)
+            label = f"{moment.strftime('%A, %B')} {moment.day}, {moment.year}"
+            payload = {"success": True, "day": self.today, "label": label, "relative": "today", "timezone": "UTC", "scheduled": [], "unscheduled": [], "gaps": []}
+            from quest_ai_runner.body.hands.quest_operations.tools_quest_schedule import schedule_text      # the tool's own wording of the server's text
+            payload["text"] = f"{label} (today), UTC:\nNothing at a set time."
+            return ToolResult(ok=True, data=payload, text=schedule_text(payload, "today"))
         return f"{name}: nothing to show in this evaluation"
 
     def transcript(self):

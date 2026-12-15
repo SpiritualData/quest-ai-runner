@@ -1313,13 +1313,15 @@ def recent_notes(registry: Any, quest_id: str, limit: int = 6) -> str:
 def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = False, question: str = "", decide: Any = None,
           window_days: int = OVERVIEW_WINDOW_DAYS, plan: bool = False, today: Optional[date] = None, quest_title: str = "",
           quest_name: str = "", quest_outcome: str = "", next_step: bool = False, started: str = "",
-          list_goals: bool = False, bare: bool = False, held: str = "") -> Optional[Dict[str, Any]]:
+          list_goals: bool = False, bare: bool = False, held: str = "", one_day: bool = False) -> Optional[Dict[str, Any]]:
     """The snapshot as one gathered read (locator ``status_snapshot``), or None when no part could be read. With ``question`` and ``decide``, a question about one
     milestone also gets that milestone's records (what blocks it, who owns it, its next step and date). ``plan`` (a request to lay out a coming period, ``window_days``
     long) adds the open goals with no date to the goals at a glance. ``quest_title`` (its name and outcome, ``quest_label``) heads the snapshot, so the reply
-    names the quest by name: without it a quest with no name was written as its id (measured 2026-11-11). Never raises."""
+    names the quest by name: without it a quest with no name was written as its id (measured 2026-11-11). ``one_day`` (the period is a single day) makes the period
+    today alone and states no counts line. Never raises."""
     if registry is None or not quest_id:
         return None
+    window_days = 0 if (plan and one_day) else window_days
     try:
         today = today or date.today()
         parts: List[str] = []
@@ -1354,7 +1356,7 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
         if everything is not None and not bare:
             parts.append(overview(list(everything), today, window_days, plan=plan))
             open_rows = [g for g in everything if not g.get("completed") and not g.get("abandoned")]
-            lead = ((plan_lead(open_rows, today, window_days, quest_name=quest_name) if everything else no_goals_lead(quest_name, plan=True)) if plan
+            lead = (("" if one_day else plan_lead(open_rows, today, window_days, quest_name=quest_name) if everything else no_goals_lead(quest_name, plan=True)) if plan
                     else lead_sentence(list(everything), today, quest_name=quest_name, aim=said_aim, next_step=next_step, started=started))
             if list_goals and not plan and not next_step and everything:
                 # The list is the answer to a question that asks for it, so code names every open goal after the counts (see ``ask_kind``).
@@ -1396,13 +1398,15 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
         return None
 
 
-def portfolio(registry: Any, quests: List[Mapping[str, str]], plan: bool = False, window_days: int = OVERVIEW_WINDOW_DAYS) -> Optional[Dict[str, Any]]:
+def portfolio(registry: Any, quests: List[Mapping[str, str]], plan: bool = False, window_days: int = OVERVIEW_WINDOW_DAYS, one_day: bool = False) -> Optional[Dict[str, Any]]:
     """The asker's quests together as one gathered read (locator ``status_snapshot``): per quest (at most ``PORTFOLIO_QUESTS``) its outcome and its open goals, soonest due
     first (at most ``PORTFOLIO_GOALS``), each with its due day, owner and value line. ``quests`` is ``reachable_quests``. None when no quest has an open goal to show.
     With ``plan`` (a request to lay out a coming period in a chat with no quest open) it is a planning snapshot that also lists the days of the period.
-    Never raises."""
+    With ``one_day`` (the period is a single day) the period is today alone, with no counts line and no day layout: the goals are listed with their due days for the
+    writer to place only where they fit. Never raises."""
     if registry is None or not quests:
         return None
+    window_days = 0 if (plan and one_day) else window_days
     try:
         blocks: List[str] = []
         today = date.today()
@@ -1426,7 +1430,9 @@ def portfolio(registry: Any, quests: List[Mapping[str, str]], plan: bool = False
         if not any("No open goals." not in b for b in blocks):
             return None
         lead = ""
-        if plan:
+        if plan and one_day:
+            blocks.append(f"Today is {today.isoformat()}. The period asked about is one day: {said_day(today)}.")
+        elif plan:
             lead = plan_lead(every, today, window_days, across=len({str(g.get("title")).rsplit(" [", 1)[-1] for g in every}))
             days = [today + timedelta(days=n) for n in range(max(0, window_days) + 1)]
             blocks.append(f"Today is {today.isoformat()}. The days of this period: " + ", ".join(said_day(d) for d in days) + ".")

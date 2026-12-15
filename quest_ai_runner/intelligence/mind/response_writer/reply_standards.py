@@ -122,7 +122,7 @@ STANDARDS: Dict[str, Standard] = {s.shape: s for s in (
              "and when it next happens), at most two sentences in all. No offer, no question, no list, nothing that was not asked.",
              max_questions=1, max_list_lines=0, max_sentences=2, voice_check=True),
     Standard(SHAPE_PLAN,
-             "A plan for a coming period laid out from the person's own open goals: overdue goals first, then one short line per day naming the goal "
+             "A plan for a coming period laid out from the person's own open goals: overdue goals first, then one short line per day (per time block when the period is one day) naming the goal "
              "it serves (or a few lines, when the goals are few), every goal named exactly as the records hold it and on or before its due day. When "
              "the quest has no open goals, propose at most three first goals that move its outcome as day lines, and say in the first sentence that they "
              "are proposals for a quest with no open goals (a code-written opening that says it counts). "
@@ -489,7 +489,7 @@ def standard_for(plan: Any, *, user_intent: Optional[str] = None, delivery: Opti
         shape = SHAPE_SPOKEN
     if shape in (None, SHAPE_DEFAULT) and user_intent == "ask":
         shape = SHAPE_INFORMATION
-    elif (shape in (None, SHAPE_DEFAULT) and user_intent == "act" and getattr(plan, "action", None) == "answer"
+    elif (shape in (None, SHAPE_DEFAULT, SHAPE_BRIEF, SHAPE_READBACK) and user_intent == "act" and getattr(plan, "action", None) == "answer"       # an order's reply confirms it and stops, whichever of these the planner named
           and getattr(plan, "deep_target", None) != "draft_in_chat" and not getattr(plan, "deferred_deep", None)):
         shape = SHAPE_SETTLED
     return STANDARDS.get(shape or "", STANDARDS[SHAPE_DEFAULT])
@@ -539,10 +539,10 @@ def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] 
         m = Measurements(shape=standard.shape, questions=own.count("?"), list_lines=len(LIST_LINE.findall(own)), chars=len(text))
         index = EvidenceIndex.of(evidence, reads, figure_basis)
         m.unsupported = unsupported_values(text, index)
-        if drafted:
-            # A time of day inside the text the reply drafts (a day plan, a schedule) is the plan's own proposal, not a claim about a record: it needs no source. Measured:
+        if drafted or standard.shape == SHAPE_PLAN:
+            # A time of day inside the text the reply drafts (a day plan, a schedule) or in a plan is the plan's own proposal, not a claim about a record: it needs no source. Measured:
             # two repair rounds, a verdict and a rewrite on a day plan whose times were all proposals (50 seconds). Figures of any other kind stay measured.
-            m.unsupported = [v for v in m.unsupported if not (PLAIN_CLOCK.fullmatch(str(v).strip()) and any(str(v) in d for d in drafted if d))]
+            m.unsupported = [v for v in m.unsupported if not (PLAIN_CLOCK.fullmatch(str(v).strip()) and (standard.shape == SHAPE_PLAN or any(str(v) in d for d in drafted if d)))]
         if m.unsupported:
             m.violations.append(Violation(
                 "unsupported", "remove " + ", ".join(f"'{v}'" for v in m.unsupported[:4])

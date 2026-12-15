@@ -60,8 +60,8 @@ def test_the_snapshot_holds_the_live_key_measure_the_priorities_in_ladder_order_
 def test_the_analyser_reports_the_status_shape_and_the_spoken_delivery_as_fields_not_filters():
     _, constraints = parse_goal_condition_reply('A script.\n{"asks_status": true, "read_aloud": true, "actor": "me"}')
     flags, rest = take_status_flags(constraints)
-    assert flags == {"asks_status": True, "asks_next_step": False, "across_quests": False, "saves_to_records": False, "read_aloud": True, "writes_text": False, "plans_period": False} and rest == {"actor": "me"}
-    assert take_status_flags(None)[0] == {"asks_status": False, "asks_next_step": False, "across_quests": False, "saves_to_records": False, "read_aloud": False, "writes_text": False, "plans_period": False}
+    assert flags == {"asks_status": True, "asks_next_step": False, "across_quests": False, "saves_to_records": False, "read_aloud": True, "writes_text": False, "plans_period": False, "plans_one_day": False} and rest == {"actor": "me"}
+    assert take_status_flags(None)[0] == {"asks_status": False, "asks_next_step": False, "across_quests": False, "saves_to_records": False, "read_aloud": False, "writes_text": False, "plans_period": False, "plans_one_day": False}
     _, constraints = parse_goal_condition_reply('Which goal comes first.\n{"asks_status": true, "across_quests": true}')
     assert take_status_flags(constraints)[0]["across_quests"] is True
     _, constraints = parse_goal_condition_reply('An Instagram post about the product.\n{"writes_text": true}')
@@ -990,3 +990,13 @@ def test_the_quest_state_is_read_from_the_context_and_a_question_about_one_thing
     assert status_snapshot.quest_state_lines("Current state:\n\nBest time 52:40.") == "Current state: Best time 52:40."
     assert status_snapshot.quest_state_lines("nothing here") == ""
     assert status_snapshot.ask_kind("What is my next step for the supplier?", lambda prompt: "ABOUT") == "about"
+
+
+def test_a_one_day_portfolio_plan_has_no_counts_line_and_no_week_layout():
+    registry = Registry()
+    quests = status_snapshot.reachable_quests(registry)
+    week = status_snapshot.portfolio(registry, quests, plan=True)
+    day = status_snapshot.portfolio(registry, quests, plan=True, one_day=True)
+    assert week["lead"] and not day["lead"]
+    assert "The period asked about is one day" in day["text"] and "Day layout across these quests" not in day["text"]
+    assert "Day layout across these quests" in week["text"] or not week.get("lead") is False

@@ -1124,7 +1124,9 @@ class RunLoopMixin:
                 _seen_text = self.turn_evidence(rs)
                 # A listing line "name: description" is a quest only when no tool carries that name (the practiced operations are listed the same way):
                 # measured 2026-12-15, a tool's name was read as a quest and its notes were read for it, two extra planner steps a turn.
-                _named = [q for q in tool_guards.named_quests(rs.user_message, _seen_text) if q != quest_id and self.tools.get(q) is None]
+                from quest_ai_runner.body.muscle_memory.standard_operations import standard_operations
+                _operation_names = {str(o.get("name")) for o in standard_operations()}      # the practiced operations are listed in the context like quests too
+                _named = [q for q in tool_guards.named_quests(rs.user_message, _seen_text) if q != quest_id and self.tools.get(q) is None and q not in _operation_names]
                 _calls = [{"name": t, "args": {"quest_id": q}} for q in _named for t in _detail_tools
                           if not any(str(g.get("locator")) == f"tool:{t}" and f'"quest_id": "{q}"' in str(g.get("text"))[:400]
                                      for g in gathered)]

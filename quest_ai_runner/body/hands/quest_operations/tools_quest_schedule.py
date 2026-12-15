@@ -42,6 +42,11 @@ def overlaps_of(scheduled: Any) -> List[str]:
 def schedule_text(payload: Dict[str, Any], day: str) -> str:
     """The server's text for the day, then one ``Overlaps:`` line (``Overlaps: none`` when no two timed items share time). A text that already states its own is left as it is."""
     text = str(payload.get("text") or f"The schedule for {day} was read but has no text.")
+    if payload.get("success") is True and isinstance(payload.get("scheduled"), list) and isinstance(payload.get("unscheduled"), list) and not any(payload.get(key) for key in ("scheduled", "unscheduled", "all_day_events")):
+        # A read that found nothing says so plainly (an empty day is a fact, not a failed read), with the free time when the server gave it.
+        free = next((line for line in text.splitlines() if line.startswith("Free between items")), "")
+        label = str(payload.get("label") or day).strip()
+        return f"Nothing is scheduled for {label}" + (f" ({payload['relative']})" if payload.get("relative") else "") + "." + (f"\n{free}" if free else "")
     if not isinstance(payload.get("scheduled"), list) or re.search(r"(?m)^Overlaps:", text):
         return text
     found = overlaps_of(payload["scheduled"])
