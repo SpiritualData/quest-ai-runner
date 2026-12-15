@@ -109,6 +109,10 @@ def client_from_env(cards_dir: Optional[str] = None) -> Optional[Any]:
 EMBED_BATCH = 128
 
 
+#: Examples embedded and written per request when syncing a store.
+WRITE_BATCH = 128
+
+
 def in_batches(embed: Callable[[List[str]], List[List[float]]]) -> Callable[[List[str]], List[List[float]]]:
     """``embed`` called at most ``EMBED_BATCH`` texts at a time, the vectors joined in order (a sync of the whole declaration is one call of thousands of texts)."""
     def batched(texts: List[str]) -> List[List[float]]:
@@ -197,14 +201,15 @@ def sync_examples(client: Any, collection: str, operations: Sequence[Mapping[str
         if stale:
             client.delete(collection_name=collection, points_selector=stale)
         missing = [pid for pid in wanted if pid not in existing]
-        if missing:
-            vectors = embed([wanted[pid]["example"] for pid in missing])
-            if not vectors or len(vectors) != len(missing):
+        for start in range(0, len(missing), WRITE_BATCH):   # one embedding call and one write per batch: a large set never times out in one request,
+            part = missing[start:start + WRITE_BATCH]          # and what was written stays written when a later batch fails (the next sync adds the rest)
+            vectors = embed([wanted[pid]["example"] for pid in part])
+            if not vectors or len(vectors) != len(part):
                 problem("the embedder returned no vectors for the labeled examples")
                 return failed_outcome()
             written = [PointStruct(id=pid, vector=list(vector), payload={"operation": wanted[pid]["operation"], "example": wanted[pid]["example"],
                                                                            "source": DECLARED})
-                       for pid, vector in zip(missing, vectors)]
+                       for pid, vector in zip(part, vectors)]
             client.upsert(collection_name=collection, points=written)
         return SyncOutcome(True, added=len(missing), removed=len(stale), held=sum(1 for source in existing.values() if source != DECLARED))
     except Exception as exc:  # noqa: BLE001 -- a sync failure leaves search over whatever was already indexed, never an error
@@ -323,13 +328,14 @@ def sync_private_examples(examples: Sequence[Mapping[str, str]]) -> Dict[str, An
         if stale:
             client.delete(collection_name=name, points_selector=stale)
         missing = [pid for pid in wanted if pid not in present]
-        if missing:
-            vectors = embed([wanted[pid][1] for pid in missing])
-            if not vectors or len(vectors) != len(missing):
+        for start in range(0, len(missing), WRITE_BATCH):
+            part = missing[start:start + WRITE_BATCH]
+            vectors = embed([wanted[pid][1] for pid in part])
+            if not vectors or len(vectors) != len(part):
                 result["reason"] = "the embedder returned no vectors for the private examples"
                 return result
             client.upsert(collection_name=name, points=[PointStruct(id=pid, vector=list(vector), payload={"operation": wanted[pid][0], "example": wanted[pid][1], "source": PRIVATE})
-                                                         for pid, vector in zip(missing, vectors)])
+                                                         for pid, vector in zip(part, vectors)])
         result.update(ok=True, added=len(missing), removed=len(stale), kept=len(private) - len(stale))
         return result
     except Exception as exc:  # noqa: BLE001 -- reported to the host, never raised
