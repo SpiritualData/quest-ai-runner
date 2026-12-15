@@ -68,13 +68,28 @@ def store_is_searched() -> Dict[str, Any]:
     return store_state()
 
 
+def accepting_also(cases: Sequence[Mapping[str, Any]], arm: Any, k: int) -> List[Mapping[str, Any]]:
+    """``cases`` with each case that names ``also`` (entries that serve the same request too, the reason beside the case) expecting the entry the arm ranked first
+    when that is one of them, so a request two entries serve is not a miss for the arm that chose the other. Searches are the shared, cached ones."""
+    out: List[Mapping[str, Any]] = []
+    for case in cases:
+        also = [str(name) for name in case.get("also") or ()]
+        if also:
+            request = str(case["request"])
+            rows = list(arm.nearest(request, k, leave_out=[request]) or ())
+            if rows and str(rows[0].get("label", "")) in also:
+                case = dict(case, expect=str(rows[0]["label"]))
+        out.append(case)
+    return out
+
+
 def matching_numbers(cases: Sequence[Mapping[str, Any]], operations: Sequence[Mapping[str, Any]], search: SharedSearch, k: int = 5) -> Dict[str, Any]:
     """``matching_report`` for both arms on ``cases`` (the same search shared), each trimmed to the numbers a reader needs plus its misses."""
     from hubofhubs.api import NearestExample, VotedExamples, matching_report
     examples = declared_examples(operations)
     out: Dict[str, Any] = {}
     for label, arm in (("NearestExample", NearestExample(examples, search=search)), ("VotedExamples", VotedExamples(examples, search=search))):
-        report = matching_report(cases, arm, k=k, leave_out=True)      # leave-one-out: a request that is also an example, grown or learned from use, never answers for itself
+        report = matching_report(accepting_also(cases, arm, k), arm, k=k, leave_out=True)      # leave-one-out: a request that is also an example, grown or learned from use, never answers for itself
         out[label] = {key: report[key] for key in ("supported", "first", "among", "share_among", "unsupported", "separation", "copies", "seconds_median", "thin")}
         out[label]["confused"] = report["confused"][:8]
         out[label]["misses"] = report["misses"]

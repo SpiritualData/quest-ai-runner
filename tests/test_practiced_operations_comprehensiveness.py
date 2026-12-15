@@ -252,3 +252,25 @@ def test_a_goal_named_by_words_is_found_in_a_bounded_list_of_open_goals_and_mark
     assert out["direct"] is True and out["operation"] == "complete_goal" and out["model_calls"] == 1
     assert [name for name, _ in calls] == ["find_quest", "list_quest_goals", "list_quest_goals", "complete_goal"] and calls[-1][1] == {"goal_id": "goal-b2"}
     assert "goal-b2" in asked[0] and "Unrelated chore" not in asked[0]          # only goals that share words with the request are shown
+
+
+def test_a_request_whose_chosen_entry_needs_a_quest_the_best_candidate_did_not_is_not_asked_which_quest():
+    """The best candidate is a composed entry (no quest list read ahead) and the model picks the goal entry below it: the quests are read and the call repeated."""
+    from quest_ai_runner.body.muscle_memory.standard_operations import standard_operations
+    by_name = {op["name"]: op for op in standard_operations()}
+    rows = [dict(by_name["create_goal"], score=0.7, why="test"), dict(by_name["add_goal"], score=0.6, why="test")]
+    prompts, ran = [], []
+
+    def ask(prompt):
+        prompts.append(prompt)
+        quest = '"quest_id": "q_fit", ' if "q_fit: Run club" in prompt else ""
+        return ('{"operation": "add_goal", "confidence": 0.9, "whole_request": true, "calls": [{"call": "create_quest_goal", "arguments": {%s"title": "Run three times", '
+                '"period": "2026_W51", "user_asked_for_this_field": true}}]}' % quest)
+
+    def run_step(name, arguments):
+        ran.append(name)
+        return {"ok": True, "text": "q_fit: Run club - run more" if name == "find_quest" else "ok", "data": None}
+
+    out = carry_out_request("Add a goal to run three times this week.", None, None, ask, run_step, found=rows, quest_id="q_fit")
+    assert out["direct"] is True and out["state"] == "done" and out["operation"] == "add_goal"
+    assert ran == ["find_quest", "create_quest_goal"] and len(prompts) >= 2 and out["model_calls"] >= 2

@@ -77,9 +77,11 @@ def test_a_case_that_accepts_another_entry_names_a_real_entry_and_gives_its_reas
     assert any("expects" in p or "the entry it expects" in p for p in build_cases.problems([dict(base, also=[first["name"]], reason="x")], operations))
 
 
-def test_the_cases_that_accept_get_spec_for_show_spec_carry_their_reason():
-    accepted = [case for case in build_cases.load_cases() if case.get("also")]
-    assert accepted and all(case["expect"] == "show_spec" and case["also"] == ["get_spec"] and "record id" in case["reason"] for case in accepted)
+def test_the_cases_that_accept_another_entry_carry_their_reason():
+    accepted = [case for case in build_cases.load_cases() + build_cases.load_heldout() if case.get("also")]
+    pairs = {(case["expect"], tuple(case["also"])) for case in accepted}
+    assert pairs == {("show_spec", ("get_spec",)), ("edit_spec_record", ("apply_spec_edit",)), ("apply_spec_edit", ("edit_spec_record",))}
+    assert all(case["reason"].strip() and ("record id" in case["reason"] or "same request" in case["reason"]) for case in accepted)
 
 
 def test_a_sync_of_thousands_of_examples_embeds_in_batches_and_keeps_the_order():

@@ -84,23 +84,23 @@
   "form": "a command"
  },
  {
-  "id": "heldout-add_goal-1",
+  "id": "heldout-find_quest-4",
   "request": "Which quest has the outcome about learning to bake sourdough?",
-  "expect": "add_goal",
+  "expect": "find_quest",
   "wording": "heldout",
   "form": "a question"
  },
  {
-  "id": "heldout-add_goal-2",
+  "id": "heldout-find_quest-5",
   "request": "quest about fixing the garden fence",
-  "expect": "add_goal",
+  "expect": "find_quest",
   "wording": "heldout",
   "form": "a short fragment of a few words"
  },
  {
-  "id": "heldout-add_goal-3",
+  "id": "heldout-find_quest-6",
   "request": "hey do you know which of my quests is about training for the spring run?",
-  "expect": "add_goal",
+  "expect": "find_quest",
   "wording": "heldout",
   "form": "casual, chatty phrasing"
  },
@@ -823,21 +823,33 @@
   "request": "Update the description of the Garden Tracker spec so it mentions weekly watering logs instead of daily ones.",
   "expect": "edit_spec_record",
   "wording": "heldout",
-  "form": "a command"
+  "form": "a command",
+  "also": [
+   "apply_spec_edit"
+  ],
+  "reason": "Both entries are composed work the planner takes to the Mind with the same request: edit_spec_record changes fields of one record the AI wrote earlier, apply_spec_edit applies one edit or addition to a quest's specification, and a request that names a spec and a change does not say which of the two it is. Either routes it the same way, so either answers the request."
  },
  {
   "id": "heldout-edit_spec_record-2",
   "request": "Could you reword the acceptance criteria in the lantern spec so they say the timer resets after each cycle?",
   "expect": "edit_spec_record",
   "wording": "heldout",
-  "form": "a question"
+  "form": "a question",
+  "also": [
+   "apply_spec_edit"
+  ],
+  "reason": "Both entries are composed work the planner takes to the Mind with the same request: edit_spec_record changes fields of one record the AI wrote earlier, apply_spec_edit applies one edit or addition to a quest's specification, and a request that names a spec and a change does not say which of the two it is. Either routes it the same way, so either answers the request."
  },
  {
   "id": "heldout-edit_spec_record-3",
   "request": "hey so the packing list spec's description is kinda rough, can you tidy up the wording a bit?",
   "expect": "edit_spec_record",
   "wording": "heldout",
-  "form": "casual, chatty phrasing"
+  "form": "casual, chatty phrasing",
+  "also": [
+   "apply_spec_edit"
+  ],
+  "reason": "Both entries are composed work the planner takes to the Mind with the same request: edit_spec_record changes fields of one record the AI wrote earlier, apply_spec_edit applies one edit or addition to a quest's specification, and a request that names a spec and a change does not say which of the two it is. Either routes it the same way, so either answers the request."
  },
  {
   "id": "heldout-read_spec_records-1",
@@ -865,21 +877,33 @@
   "request": "Set the description of the Lantern Shelf problem to read: stock the upper rack first.",
   "expect": "apply_spec_edit",
   "wording": "heldout",
-  "form": "a command"
+  "form": "a command",
+  "also": [
+   "edit_spec_record"
+  ],
+  "reason": "Both entries are composed work the planner takes to the Mind with the same request: edit_spec_record changes fields of one record the AI wrote earlier, apply_spec_edit applies one edit or addition to a quest's specification, and a request that names a spec and a change does not say which of the two it is. Either routes it the same way, so either answers the request."
  },
  {
   "id": "heldout-apply_spec_edit-2",
   "request": "rename lantern shelf problem notes",
   "expect": "apply_spec_edit",
   "wording": "heldout",
-  "form": "a short fragment of a few words"
+  "form": "a short fragment of a few words",
+  "also": [
+   "edit_spec_record"
+  ],
+  "reason": "Both entries are composed work the planner takes to the Mind with the same request: edit_spec_record changes fields of one record the AI wrote earlier, apply_spec_edit applies one edit or addition to a quest's specification, and a request that names a spec and a change does not say which of the two it is. Either routes it the same way, so either answers the request."
  },
  {
   "id": "heldout-apply_spec_edit-3",
   "request": "Can you update the ideal field on the Harbor Quest spec to say the crew meets at dawn?",
   "expect": "apply_spec_edit",
   "wording": "heldout",
-  "form": "a question"
+  "form": "a question",
+  "also": [
+   "edit_spec_record"
+  ],
+  "reason": "Both entries are composed work the planner takes to the Mind with the same request: edit_spec_record changes fields of one record the AI wrote earlier, apply_spec_edit applies one edit or addition to a quest's specification, and a request that names a spec and a change does not say which of the two it is. Either routes it the same way, so either answers the request."
  },
  {
   "id": "heldout-place_quest-1",

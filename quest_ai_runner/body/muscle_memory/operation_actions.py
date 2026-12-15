@@ -145,6 +145,12 @@ def decorate(entry: Dict[str, Any], spec: Any = None) -> Dict[str, Any]:
             request_arguments.update(step.get("arguments") or {})
     entry["title"] = str(entry.get("title") or humanize(str(entry.get("name", ""))).capitalize())
     entry["fields"] = fields_for(spec, request_arguments) if spec is not None else [{"name": n, "label": humanize(n), "type": "text"} for n in request_arguments if n not in HIDDEN]
+    if entry.get("read_only"):
+        # A read that lacks a typed-in lookup key (a source's name) is not a question to put to the person ("What is the name?"): the request may not be a read of
+        # this kind at all, and the planner, which can search, takes it. A missing quest or goal is still asked for (it has a list to choose from).
+        for field in entry["fields"]:
+            if field.get("type") == "text":
+                field["required"] = False
     return entry
 
 

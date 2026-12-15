@@ -430,7 +430,8 @@ class FixedCandidates:
 
 
 KNOWN_QUESTS_LIMIT = 4000
-#: The quests are read ahead only when this many best candidates (the first) name a quest; a lower one the model then picks stops, closed, for want of the list.
+#: The quests are read ahead only when this many best candidates (the first) name a quest. An entry the model picks below them that then asks "which quest?" gets
+#: the list read and one more confirming call (``carry_out_request``), so a request is never asked for a quest the person's quests already name.
 KNOWN_QUESTS_FOR = 1
 
 
@@ -533,10 +534,23 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
                 known += "\n" + known_goals(noting, known, request)
                 goals_read = True
         kit = Kit(noting, names)
-        kit.read_quests, kit.read_goals = bool(known), goals_read          # what this turn already read is not read again for the screen's names and options
-        outcome = carry_out(request, FixedCandidates(rows), ask, guarded, context="\n".join(part for part in (context.strip(), known) if part),
-                            show=names.show, plain=plain_text, unfit=has_internal_id, approve=approve, last_operation=last_operation, pending=pending,
-                            choices=kit.choices, elicit=elicit, capture=original_of, defaults=defaults_for(names.today))
+
+        def carry(known_text: str) -> Dict[str, Any]:
+            kit.read_quests, kit.read_goals = bool(known_text), goals_read          # what this turn already read is not read again for the screen's names and options
+            return carry_out(request, FixedCandidates(rows), ask, guarded, context="\n".join(part for part in (context.strip(), known_text) if part),
+                             show=names.show, plain=plain_text, unfit=has_internal_id, approve=approve, last_operation=last_operation, pending=pending,
+                             choices=kit.choices, elicit=elicit, capture=original_of, defaults=defaults_for(names.today))
+
+        outcome = carry(known)
+        asks_for_quest = outcome.get("direct") and outcome.get("state") == "asking" and "quest_id" in (outcome.get("missing") or ())
+        if asks_for_quest and not known and not pending:
+            # The best candidate named no quest, so the list was not read, and the entry the model chose below it needs one: nothing has run (an asking result runs
+            # no step), so read the quests (no model call) and confirm again with them, rather than ask for a quest the person's own quests already name.
+            known = known_quests(noting, quest_id) or ""
+            if known:
+                extra = int(outcome.get("model_calls") or 0)
+                outcome = carry(known)
+                outcome["model_calls"] = int(outcome.get("model_calls") or 0) + extra
         if outcome.get("direct"):
             kit.prime(outcome.get("record") or {})       # the quests are read once, for the names the labels compare with and the screen shows
             apply_to_outcome(outcome, request, names, quest_id, last_operation, pending)        # where each argument came from, decided by comparing it with the request

@@ -891,13 +891,21 @@
   "id": "edit_spec_record-1",
   "request": "Could you update the acceptance criteria in the spec you wrote for the Moss Garden quest last week? I'd like the deadline moved to Thursday instead of Friday.",
   "expect": "edit_spec_record",
-  "wording": "fresh"
+  "wording": "fresh",
+  "also": [
+   "apply_spec_edit"
+  ],
+  "reason": "Both entries are composed work the planner takes to the Mind with the same request: edit_spec_record changes fields of one record the AI wrote earlier, apply_spec_edit applies one edit or addition to a quest's specification, and a request that names a spec and a change does not say which of the two it is. Either routes it the same way, so either answers the request."
  },
  {
   "id": "edit_spec_record-2",
   "request": "Please edit the 'Lantern Walk' spec for my Frostwick quest so the notes section reads 'pilot starts Tuesday' and the version is 0.4.",
   "expect": "edit_spec_record",
-  "wording": "fresh"
+  "wording": "fresh",
+  "also": [
+   "apply_spec_edit"
+  ],
+  "reason": "Both entries are composed work the planner takes to the Mind with the same request: edit_spec_record changes fields of one record the AI wrote earlier, apply_spec_edit applies one edit or addition to a quest's specification, and a request that names a spec and a change does not say which of the two it is. Either routes it the same way, so either answers the request."
  },
  {
   "id": "read_spec_records-1",
@@ -927,25 +935,41 @@
   "id": "apply_spec_edit-1",
   "request": "Add a line to the Lighthouse quest spec: deadlines are fixed on Fridays.",
   "expect": "apply_spec_edit",
-  "wording": "fresh"
+  "wording": "fresh",
+  "also": [
+   "edit_spec_record"
+  ],
+  "reason": "Both entries are composed work the planner takes to the Mind with the same request: edit_spec_record changes fields of one record the AI wrote earlier, apply_spec_edit applies one edit or addition to a quest's specification, and a request that names a spec and a change does not say which of the two it is. Either routes it the same way, so either answers the request."
  },
  {
   "id": "apply_spec_edit-2",
   "request": "Could you please add a note to the spec of my Garden Ledger quest saying that seedlings get shade until Tuesday?",
   "expect": "apply_spec_edit",
-  "wording": "fresh"
+  "wording": "fresh",
+  "also": [
+   "edit_spec_record"
+  ],
+  "reason": "Both entries are composed work the planner takes to the Mind with the same request: edit_spec_record changes fields of one record the AI wrote earlier, apply_spec_edit applies one edit or addition to a quest's specification, and a request that names a spec and a change does not say which of the two it is. Either routes it the same way, so either answers the request."
  },
  {
   "id": "apply_spec_edit-3",
   "request": "pls add 'no caffeine after noon' to the spec for my sleep quest, ty",
   "expect": "apply_spec_edit",
-  "wording": "fresh"
+  "wording": "fresh",
+  "also": [
+   "edit_spec_record"
+  ],
+  "reason": "Both entries are composed work the planner takes to the Mind with the same request: edit_spec_record changes fields of one record the AI wrote earlier, apply_spec_edit applies one edit or addition to a quest's specification, and a request that names a spec and a change does not say which of the two it is. Either routes it the same way, so either answers the request."
  },
  {
   "id": "apply_spec_edit-4",
   "request": "Add a requirement to the Tidewater quest spec that all tide readings are logged in metric units.",
   "expect": "apply_spec_edit",
-  "wording": "fresh"
+  "wording": "fresh",
+  "also": [
+   "edit_spec_record"
+  ],
+  "reason": "Both entries are composed work the planner takes to the Mind with the same request: edit_spec_record changes fields of one record the AI wrote earlier, apply_spec_edit applies one edit or addition to a quest's specification, and a request that names a spec and a change does not say which of the two it is. Either routes it the same way, so either answers the request."
  },
  {
   "id": "place_quest-1",
