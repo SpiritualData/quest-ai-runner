@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- `decide_path(orchestrator, message, context)` (`intelligence/mind/planner/path_decision.py`): the path a turn would take (nine path names), decided from the practiced direct path, the reach verdict and the first plan, with nothing written and nothing started.
+
 ## [0.7.12] - 2026-12-15
 
 Pins esoi v0.16.0 and hubofhubs v0.7.10 (released first, in that order), so QAR, quest-backend and conceptai install one tag of each. Carries everything listed below.
