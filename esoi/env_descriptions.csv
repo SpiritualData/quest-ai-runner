@@ -129,3 +129,5 @@ QAR_STARTUP_REQUIREMENTS_CHECK,"1/true/yes/on runs the hub requirements check at
 QAR_TOOL_AUTOPILOT_ID,"The autopilot run id, carried into a child process's environment so a tool it calls can attribute its work to that run."
 QAR_TOOL_DOWNLOAD_LOG,"Path to the log a tool download writes to, else tool_downloads.log in the runner's state folder."
 QAR_WEB_BLOCKED_HOSTS,"Comma separated hosts (and their subdomains) whose web search results are dropped and whose pages are never read."
+QAR_GATHER_AHEAD,"1 or true runs the read entries nearest a request in meaning before the first plan (default off: measured on the dev backend, it did not make analytical requests faster). Needs Neural Pathways on."
+QDRANT_API_KEY,"Plain Qdrant API key, the last fallback after QAR_QDRANT_API_KEY, for the labeled examples of practiced operations."

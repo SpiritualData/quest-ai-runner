@@ -8,7 +8,7 @@ list cannot drift from the code. Configuration enters through `RunnerConfig` (se
 A variable that is also a `RunnerConfig` field or a config-file key follows the rule in that
 document: the environment wins over the file.
 
-269 variables. "Read in" lists the modules that name the variable; "Explained in" lists
+272 variables. "Read in" lists the modules that name the variable; "Explained in" lists
 the docs and `.env.example` that describe what it does.
 
 | Variable | What it does | Read in | Explained in |
@@ -128,6 +128,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_FILES_TOKEN` |  | `world/tools/file_reading/cli_serve_files.py` | `docs/how-to/file-server.md` |
 | `QAR_FILE_BACKUP_DIR` |  | `world/tools/file_editing/files_writer.py` | `docs/how-to/fast-edit-runner.md` |
 | `QAR_FOLDER_REVIEW` | 0 turns off the LLM folder-relevance review during bootstrap. | `body/configuration/card_store_settings.py` | `docs/how-to/context-card-stores.md` |
+| `QAR_GATHER_AHEAD` | 1 or true runs the read entries nearest a request in meaning before the first plan (default off: measured on the dev backend, it did not make analytical requests faster). Needs Neural Pathways on. | `body/configuration/cli_config.py` | - |
 | `QAR_GOAL_MAX_ATTEMPTS` | Max attempts of the goal loop (OrchestratorConfig.goal_max_attempts). | `body/configuration/cli_config.py` | - |
 | `QAR_GOAL_TOKEN_BUDGET` | Token budget of the goal loop (OrchestratorConfig.goal_token_budget). | `body/configuration/cli_config.py` | - |
 | `QAR_GREP_BUDGET_SECONDS` | Wall-clock budget for one corpus grep (default 20). | `world/tools/file_reading/files_adapter.py` | `docs/how-to/file-server.md` |
@@ -155,7 +156,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_METRIC_ARM_TIMEOUT_SECONDS` | Longest one reading of a metric may take before and after a deep goal (default 15); an offline arm is stopped at that limit, and a reading that has not finished gives no value, with a note on the row. | `body/configuration/config_core_settings.py` | `docs/explanation/metric-results.md` |
 | `QAR_METRIC_LEDGER_DIR` | Folder where each deep run's metric results are kept, one file per run, shared by the runner and the worker's shell commands (default: a folder in the system temp directory). | `intelligence/critical_thinking/metric_translation/tools_metric_results.py` | `docs/explanation/metric-results.md` |
 | `QAR_METRIC_METERS` | Which meters read a metric's value around a deep goal, comma-separated and tried in order: recorded_row, offline_arm (default both; used only by the iterate-by-spec arms that measure). | `body/configuration/config_core_settings.py` | `docs/explanation/metric-results.md` |
-| `QAR_METRIC_SOURCES` | JSON map {source name: {command, label, timeout_seconds}} of the read-only commands that give a metric its current value; set from the metric_sources tables of the config file, which is where to write it. Unset offers no read_metric_source tool. | `body/configuration/config_environment.py`, `intelligence/critical_thinking/esoi_application/tools_metric_source.py` | - |
+| `QAR_METRIC_SOURCES` | JSON map {source name: {command, label, timeout_seconds}} of the read-only commands that give a metric its current value; set from the metric_sources tables of the config file, which is where to write it. Unset offers no read_metric_source tool. | `body/configuration/config_environment.py`, `body/muscle_memory/tool_entries.py`, `intelligence/critical_thinking/esoi_application/tools_metric_source.py` | - |
 | `QAR_MILESTONE_WRITER_TIER` | Model tier a milestone progress turn writes its deliverable on (default fast, overriding OrchestratorConfig.milestone_writer_tier); a measured arm, while the structured judgments stay on the cheap tier. | `intelligence/critical_thinking/esoi_application/milestone_facts.py` | - |
 | `QAR_MIN_FREE_MEMORY_MB` |  | `body/host/resources.py` | `.env.example`, `docs/how-to/deployment.md` |
 | `QAR_MODEL_BACKEND` |  | `body/configuration/cli_config.py`, `consciousness/terminal/cli_chat.py`, `consciousness/terminal/textual_ui_helpers.py` +1 | `.env.example`, `docs/how-to/adapters.md` |
@@ -182,6 +183,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_PLANNER_REACH_JUDGE_TIER` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
 | `QAR_PLANNER_TIER` |  | `body/configuration/cli_config.py`, `world/model_plumbing/spend/pricing.py` | `.env.example` |
 | `QAR_POLL_INTERVAL` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/how-to/deployment.md` |
+| `QAR_PRACTICED_OPERATIONS_DIRECT` | 0 or false turns off the direct path (a confirmed practiced operation is carried out itself, before the planner, through the hub's carry_out); default on. Off, a practiced operation is only ever offered to the planner. | `body/configuration/cli_config.py` | - |
 | `QAR_PRACTICED_OPERATIONS_RECALL` | Which arm offers operations in a turn: labeled_examples (default: wording and labeled-example candidates confirmed by one fast model call) or wording (DeclaredOperations over the when/examples text alone, no model call). The labeled examples are searched by meaning in the vector store named by QAR_QDRANT_URL/QAR_EMBEDDER_BACKEND. | `body/configuration/cli_config.py` | - |
 | `QAR_PRUNE_DEAD_CARDS` | Default on; 0/false/no keeps cards whose source folder disappeared. | `body/configuration/card_store_settings.py` | - |
 | `QAR_QDRANT_API_KEY` | Qdrant API key (falls back to QAR_VECTOR_QDRANT_API_KEY). | `body/configuration/config_context_index.py`, `body/muscle_memory/labeled_examples_store.py` | - |
@@ -228,7 +230,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_SKIP_NESTED_REPOS` | 0 indexes directories that carry their own .git (default skips them). | `body/configuration/card_store_settings.py` | - |
 | `QAR_SOLUTION_CONSIDERATION_MIN_SCORE` | The records-index score a solution needs for a pass in a deep run (default 0: the hub gate's DEFAULT_MIN_SCORE, fixed from its relevance cases). CoreSettings.solution_consideration_min_score. | `body/configuration/config_core_settings.py` | `.env.example` |
 | `QAR_SPEC_CACHE` | Folder for the cached specification index, rebuilt when a record file changes (default ~/.cache/quest-ai-runner/spec_index). | `intelligence/critical_thinking/esoi_application/repo_specs.py` | - |
-| `QAR_SPEC_ROOT` | Repository whose ESOI specifications a run searches (a folder holding esoi.toml); default is the nearest esoi.toml above the working folder. Set it to point a run at another repository; with none found no spec tool is offered. | `consciousness/terminal/__main__.py`, `intelligence/critical_thinking/esoi_application/repo_specs.py` | `docs/explanation/metric-results.md`, `docs/explanation/spec-selection.md` |
+| `QAR_SPEC_ROOT` | Repository whose ESOI specifications a run searches (a folder holding esoi.toml); default is the nearest esoi.toml above the working folder. Set it to point a run at another repository; with none found no spec tool is offered. | `body/muscle_memory/tool_entries.py`, `consciousness/terminal/__main__.py`, `intelligence/critical_thinking/esoi_application/repo_specs.py` | `docs/explanation/metric-results.md`, `docs/explanation/spec-selection.md` |
 | `QAR_STALL_NOTIFY_TEAM_ID` | Team to notify when a reconciled goal stalls. | `consciousness/terminal/cli_quest.py` | - |
 | `QAR_STALL_NOTIFY_USER_ID` | User to notify when a reconciled goal stalls. | `consciousness/terminal/cli_quest.py` | - |
 | `QAR_STANDARD_TOOLS` |  | `world/tools/tools.py` | `docs/how-to/tools.md` |
@@ -267,7 +269,8 @@ the docs and `.env.example` that describe what it does.
 | `QAR_WEB_SEARCH_MODEL` |  | `world/tools/web_search/web_research.py`, `world/tools/web_search/web_search_backends.py` | `docs/how-to/web-search.md` |
 | `QAR_WEB_SEARCH_PROVIDER_MODEL` |  | `world/tools/web_search/web_search_backends.py` | `docs/how-to/web-search.md` |
 | `QAR_WEB_SEARCH_TTL_SECONDS` |  | `world/tools/web_search/web_research.py` | `docs/how-to/web-search.md` |
-| `QDRANT_URL` | Plain Qdrant URL, the last fallback after QAR_QDRANT_URL. | `body/configuration/config_assembler.py` | - |
+| `QDRANT_API_KEY` | Plain Qdrant API key, the last fallback after QAR_QDRANT_API_KEY, for the labeled examples of practiced operations. | `body/muscle_memory/labeled_examples_store.py` | - |
+| `QDRANT_URL` | Plain Qdrant URL, the last fallback after QAR_QDRANT_URL. | `body/configuration/config_assembler.py`, `body/muscle_memory/labeled_examples_store.py` | - |
 | `QUEST_API_KEY` | Quest API key; declared by the hub for card-store, quest-body. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +9 |
 | `QUEST_API_URL` | Fills the 'base_url' option of card-store:quest-api-cards, quest-body:body; declared by the hub. | `body/configuration/config_resolvers.py`, `body/internal_context/quest/client/quest_client.py`, `consciousness/terminal/send_bootstrap_report.py` +2 | `.env.example`, `docs/explanation/context-assembly.md`, `docs/how-to/a-lane-is-a-config-file.md` +1 |
 | `QUEST_BASE_URL` | Fills the 'base_url' option of card-store:quest-api-cards, quest-body:body; declared by the hub. | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +5 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +8 |

@@ -329,7 +329,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Application answer, Certainty, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Adopts.
 
 ### quest-representatives
 
@@ -398,7 +398,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Application answer, Certainty, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Change driver, Adopts.
 
 ### quest-decision-requests
 
@@ -461,7 +461,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Application answer, Certainty, Authoritative metric id, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Authoritative metric id, Change driver, Adopts.
 
 ### intent-evolution
 
@@ -527,7 +527,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts, Specializes.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Change driver, Adopts, Specializes.
 
 ### hand-off-a-goal
 
@@ -592,7 +592,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Change driver, Adopts.
 
 ### guide-by-feedback
 
@@ -658,7 +658,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Change driver, Adopts.
 
 ### prioritization
 
@@ -692,7 +692,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ### terminal-session
 
@@ -726,7 +726,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Interface name, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Interface name, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ## Implementations
 

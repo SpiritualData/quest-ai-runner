@@ -29,6 +29,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - Quest Account Truth (solution with no page of its own, its implementations are in this intent's specifications): Make what the AI says about an account the account as it is now.
 - Intake Sources (solution with no page of its own, its implementations are in this intent's specifications)
 - Muscle Memory (solution with no page of its own, its implementations are in this intent's specifications)
+- Example Matching (solution with no page of its own, its implementations are in this intent's specifications)
 
 ## Solutions at a glance
 
@@ -37,7 +38,8 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | Quest Context: Gather evidence from the Quest account through its sources, keep those sources current with the account's activity, and resolve references to the person's quests. | `quest-context` | `quest_ai_runner.run("quest-context", 'NOTES.md')` | Parallel multi-source composite (`composite`) | Retrieval recall of the right document over handbook questions, Pointer-resolution safety over offline cases |
 | Quest Account Truth: Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match. | `quest-account-truth` | `quest_ai_runner.run("quest-account-truth", '')` | Managed quest card plus optional live reads (today) (`card_and_reads`) | Account-state consistency across scripted sessions |
 | Intake Sources | `intake-sources` | `quest_ai_runner.run("intake-sources")` | MCP gateway bridge transport (`openclaw`) | Channel transport conformance to the gateway wire contract |
-| Muscle Memory | `muscle-memory` | no entry declared | Quest wording first, then labeled examples confirmed by a model (`quest_wording_then_confirmed`) | Quest requests reach their practiced operation |
+| Muscle Memory | `muscle-memory` | no entry declared | Quest entries found by meaning, confirmed and carried out directly (`quest_wording_then_confirmed`) | Everyday Quest requests carried out directly, rightly and fast |
+| Example Matching | `example-matching` | no entry declared | none selected | none yet |
 
 ### Top implementations of Quest Account Truth
 
@@ -64,11 +66,11 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Quest wording first, then labeled examples confirmed by a model (`quest_wording_then_confirmed`) | 100% (73 of 73 cases) | $0.0001 | selected |
+| 1 | Quest entries found by meaning, confirmed and carried out directly (`quest_wording_then_confirmed`) | 100% (73 of 73 cases) | $0.0001 | selected |
 | 2 | Quest's labeled examples in its hosted vector store (`quest_labeled_examples`) | 70% (28 of 40 cases) | free |  |
 | 3 | Quest's standard tools as practiced operations (`quest_standard_tools`) | 55% (40 of 73 cases) | free |  |
 
-**How it is scored:** Quest requests reach their practiced operation. Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call.
+**How it is scored:** Everyday Quest requests carried out directly, rightly and fast. Ensures the requests a person makes of Quest every day (add a goal, see current goals, see a day, move a goal) are carried out directly, in seconds, and only when that is what was asked.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Solutions from a library
@@ -76,7 +78,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - [Internal Context](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`quest-context`): Declares where the system's data lives and which World tool reads it. Specializes the library `hub`.
 - [Response Quality](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/critical_thinking/README.md) (`quest-account-truth`): Whatever is to be judged is judged by the asker's own criteria, never by a standard built into the judge: a person's own standard for a reply, or a metric's own questions and scale for a rating. Specializes the library `hub`.
 - [Intake Sources](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`intake-sources`): Declares where this system's requests come from (a chat, a task queue, a place where meeting action items are written) and reads the requests waiting at each, handing each over once. Adopted from the library `hub`.
-- [Muscle Memory](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`muscle-memory`): The common operations a system supports and the response each one supports, declared once, so a common request is carried out by its practiced operation instead of being planned or coded from scratch. Adopted from the library `hub`.
+- [Muscle Memory](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`muscle-memory`): A request a system handles every day is carried out by the operation the system already practices for it, in seconds and with one or two small model calls, without the planning, reading and checking a new request needs. Adopted from the library `hub`.
+- [Example Matching](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`example-matching`): A person's request finds the few labels it most likely asks for by nearness in meaning to labeled example requests. Adopted from the library `hub`.
 
 ## Problems and ideals
 
@@ -102,7 +105,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - Goal loop outcomes against the done-standard (`metric-goal-met-by-evidence-and-coverage`): Ensures a goal is reported met only when the verifier finds its done-standard met, and that the loop keeps going while it is unmet and reports the limit when it stops short.: leader `goal_contract`, 53 of 53 cases
 - Deep worker launch settings ranked by cost per goal met (`metric-harness-context-subagents-recursion-ranked`): Ensures the deep worker is launched with the cheapest harness settings and context that still meet goals, chosen by tokens per goal actually met instead of by habit.: leader `acp_runner`, 11 of 11 cases
 - Account-state consistency across scripted sessions (`metric-act-as-the-body`): Measures whether what the AI says about the person's account is true when said and consistent across a session. Read in this direction: maximise state claims that match the store at reply time; allow no contradiction and no repeated or re-proposed change; minimise reads per turn. Its cases include questions about how to use the app, answered from the product documentation, and claims about what the AI can do in the app.: leader `card_and_reads`, 8 of 9 cases
-- Quest requests reach their practiced operation (`metric-practiced-quest-operations`): Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call.: leader `quest_wording_then_confirmed`, 73 of 73 cases
+- Everyday Quest requests carried out directly, rightly and fast (`metric-practiced-quest-operations`): Ensures the requests a person makes of Quest every day (add a goal, see current goals, see a day, move a goal) are carried out directly, in seconds, and only when that is what was asked.: leader `quest_wording_then_confirmed`, 73 of 73 cases
 
 ## Where to go next
 
@@ -138,7 +141,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Quest Context: Gather evidence from the Quest account through its sources, keep those sources current with the account's activity, and resolve references to the person's quests. | `quest-context` | Parallel multi-source composite (`composite`) | Retrieval recall of the right document over handbook questions, Pointer-resolution safety over offline cases |
 | Quest Account Truth: Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match. | `quest-account-truth` | Managed quest card plus optional live reads (today) (`card_and_reads`) | Account-state consistency across scripted sessions |
 | Intake Sources | `intake-sources` | MCP gateway bridge transport (`openclaw`) | Channel transport conformance to the gateway wire contract |
-| Muscle Memory | `muscle-memory` | Quest wording first, then labeled examples confirmed by a model (`quest_wording_then_confirmed`) | Quest requests reach their practiced operation |
+| Muscle Memory | `muscle-memory` | Quest entries found by meaning, confirmed and carried out directly (`quest_wording_then_confirmed`) | Everyday Quest requests carried out directly, rightly and fast |
+| Example Matching | `example-matching` | none selected | none yet |
 
 ### Implementations
 
@@ -163,7 +167,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Registry of built-in and host resolvers | `quest-context:note` | [quest_ai_runner/body/configuration/config_assembler.py](configuration/config_assembler.py) |  |
 | Quest's standard tools as practiced operations | `muscle-memory:quest_standard_tools` | [quest_ai_runner/body/muscle_memory/standard_operations.py](muscle_memory/standard_operations.py) |  |
 | Quest's labeled examples in its hosted vector store | `muscle-memory:quest_labeled_examples` | [quest_ai_runner/body/muscle_memory/labeled_examples_store.py](muscle_memory/labeled_examples_store.py) |  |
-| Quest wording first, then labeled examples confirmed by a model | `muscle-memory:quest_wording_then_confirmed` | [quest_ai_runner/body/muscle_memory/standard_operations.py](muscle_memory/standard_operations.py) |  |
+| Quest entries found by meaning, confirmed and carried out directly | `muscle-memory:quest_wording_then_confirmed` | [quest_ai_runner/body/muscle_memory/standard_operations.py](muscle_memory/standard_operations.py) |  |
 | Quest Context | `quest-context:internal_context` | [quest_ai_runner/body/internal_context/quest/quest_retrieval_adapter.py](internal_context/quest/quest_retrieval_adapter.py) | [internal_context](internal_context/README.md) |
 
 ### Metrics
@@ -176,7 +180,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - Goal loop outcomes against the done-standard (`metric-goal-met-by-evidence-and-coverage`): Ensures a goal is reported met only when the verifier finds its done-standard met, and that the loop keeps going while it is unmet and reports the limit when it stops short.; `esoi run deep_run --impl goal_contract`
 - Deep worker launch settings ranked by cost per goal met (`metric-harness-context-subagents-recursion-ranked`): Ensures the deep worker is launched with the cheapest harness settings and context that still meet goals, chosen by tokens per goal actually met instead of by habit.; `esoi run deep_runner --impl subprocess_runner`
 - Account-state consistency across scripted sessions (`metric-act-as-the-body`): Measures whether what the AI says about the person's account is true when said and consistent across a session. Read in this direction: maximise state claims that match the store at reply time; allow no contradiction and no repeated or re-proposed change; minimise reads per turn. Its cases include questions about how to use the app, answered from the product documentation, and claims about what the AI can do in the app.; `esoi run act_as_the_body --impl card_and_reads`
-- Quest requests reach their practiced operation (`metric-practiced-quest-operations`): Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call.; `esoi run practiced_quest_operations --impl quest_standard_tools; esoi run practiced_quest_operations --impl quest_labeled_examples; esoi run practiced_quest_operations --impl quest_wording_then_confirmed --max-calls 60`
+- Everyday Quest requests carried out directly, rightly and fast (`metric-practiced-quest-operations`): Ensures the requests a person makes of Quest every day (add a goal, see current goals, see a day, move a goal) are carried out directly, in seconds, and only when that is what was asked.; `esoi run practiced_quest_operations --impl quest_standard_tools; esoi run practiced_quest_operations --impl quest_labeled_examples; esoi run practiced_quest_operations --impl quest_wording_then_confirmed --max-calls 60`
 
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

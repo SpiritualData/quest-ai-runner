@@ -191,7 +191,8 @@
 > - [quest-context](#quest-context): Gather evidence from the Quest account through its sources, keep those sources current with the account's activity, and resolve references to the person's quests. Chosen now: [Parallel multi-source composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 19 of 21 cases).
 > - [quest-account-truth](#quest-account-truth): Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match. Chosen now: [Managed quest card plus optional live reads (today)](#quest-account-truthcard_and_reads) (it is the one selected and the metric determines it best, 8 of 9 cases).
 > - [intake-sources](#intake-sources) Chosen now: [MCP gateway bridge transport](#intake-sourcesopenclaw) (it is the one selected). [Fake-gateway conformance arm](../../evaluation/components/talk_over_a_channel/impls/SPECS.md#intake-sourcesopenclaw_bridge) is a challenger at offline.
-> - [muscle-memory](#muscle-memory) Chosen now: [Quest wording first, then labeled examples confirmed by a model](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (it is the one selected and it leads the metric, 73 of 73 cases).
+> - [muscle-memory](#muscle-memory) Chosen now: [Quest entries found by meaning, confirmed and carried out directly](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (it is the one selected and it leads the metric, 73 of 73 cases).
+> - [example-matching](#example-matching) No implementation is selected yet.
 
 ### quest-context
 
@@ -272,7 +273,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Tags, Application answer, Certainty, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Tags, Adopts.
 
 ### quest-account-truth
 
@@ -336,7 +337,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Application answer, Certainty, Authoritative metric id, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Authoritative metric id, Change driver, Adopts.
 
 ### intake-sources
 
@@ -375,13 +376,13 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ### muscle-memory
 
 <!-- esoi-base: name=bd166263 milestones=62b6745c metric_ids=110f7fa7 implementations=4c6c95df interface_name=1767e417 selected=41e1ce06 authoritative_metric_id=110f7fa7 adopts=4251a908 milestones_sentence=bd308e4c -->
 
-> Chosen now: [Quest wording first, then labeled examples confirmed by a model](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (it is the one selected and it leads the metric, 73 of 73 cases).
+> Chosen now: [Quest entries found by meaning, confirmed and carried out directly](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (it is the one selected and it leads the metric, 73 of 73 cases).
 
 **Name**: Muscle Memory
 
@@ -407,11 +408,11 @@
 **Implementations**:
 - [quest_standard_tools](muscle_memory/SPECS.md#muscle-memoryquest_standard_tools) (Quest's standard tools as practiced operations)
 - [quest_labeled_examples](muscle_memory/SPECS.md#muscle-memoryquest_labeled_examples) (Quest's labeled examples in its hosted vector store)
-- [quest_wording_then_confirmed](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (Quest wording first, then labeled examples confirmed by a model)
+- [quest_wording_then_confirmed](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (Quest entries found by meaning, confirmed and carried out directly)
 
 **Interface name**: Practicing
 
-**Selected**: [quest_wording_then_confirmed](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (Quest wording first, then labeled examples confirmed by a model)
+**Selected**: [quest_wording_then_confirmed](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (Quest entries found by meaning, confirmed and carried out directly)
 
 **Authoritative metric id**: [metric-practiced-quest-operations](muscle_memory/SPECS.md#metric-practiced-quest-operations) (Everyday Quest requests carried out directly, rightly and fast)
 
@@ -419,7 +420,33 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Change driver, Delegates to, Specializes.
+
+### example-matching
+
+<!-- esoi-base: name=10406a51 knowledge=54141efe adopts=a04b00c8 -->
+
+> No implementation is selected yet.
+
+**Name**: Example Matching
+
+**Description**:
+
+**Purpose**:
+
+**Approach**:
+
+**Measures of success**:
+
+**Milestones**:
+
+**Knowledge**: Quest ranks an entry by its one nearest example, not the hub's selected vote of three: on Quest's 62 entries the right entry was among the first five candidates for 230 of 269 requests against 221 (Voyage embeddings, Quest's vector store, 2026-12-14). Examples come from each standard function's own description and from neutral rewordings of logged production requests, which stay private.
+
+**Adopts**: @hub/example-matching
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ## Implementations
 

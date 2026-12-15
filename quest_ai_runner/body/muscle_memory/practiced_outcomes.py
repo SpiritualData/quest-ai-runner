@@ -2,7 +2,7 @@
 
 Role: the counter the metric reads. A direct action that a person has to correct or undo is the signal that the direct path chose or filled wrongly; the share of
 direct actions that were NOT corrected or undone is what the operation's quality is judged by. One line per event is appended to a JSON-lines file
-(``DEFAULT_PATH``, under the host's own ``data`` folder; a host sets ``practiced_outcomes.DEFAULT_PATH`` to move it); ``counts()`` reads it. Only the operation's name and the kind of event
+(``DEFAULT_PATH``, under the host's own ``.quest-context`` folder, which is never committed; a host sets ``practiced_outcomes.DEFAULT_PATH`` to move it); ``counts()`` reads it. Only the operation's name and the kind of event
 are kept, never a request or an argument. A write failure is logged and never breaks a turn.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ from typing import Dict, Optional
 
 log = logging.getLogger("quest_ai_runner.muscle_memory")
 KINDS = ("direct", "corrected", "undone")
-DEFAULT_PATH = "data/practiced_outcomes.jsonl"
+DEFAULT_PATH = ".quest-context/practiced_outcomes.jsonl"
 lock = threading.Lock()
 
 

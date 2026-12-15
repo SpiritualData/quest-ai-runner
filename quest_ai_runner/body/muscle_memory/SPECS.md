@@ -8,17 +8,17 @@
 
 ### muscle-memory:quest_standard_tools
 
-<!-- esoi-base: solution_id=c817b631 name=277830a3 description=33548c88 advantages=079869bd disadvantages=76f65e10 artifacts=d4f83bd9 -->
+<!-- esoi-base: solution_id=c817b631 name=277830a3 description=4f7791c7 advantages=555a5bcf disadvantages=e3fbbcc5 artifacts=d4f83bd9 -->
 
 **Solution id**: [muscle-memory](../SPECS.md#muscle-memory) (Muscle Memory)
 
 **Name**: Quest's standard tools as practiced operations
 
-**Description**: The hub's declared-operations arm over Quest's standard tools: get_schedule, placing a goal at a time, list_quest_goals and find_quest, each with the exact planner call and the reply it supports. An operation is offered only when its tools are in the turn's registry, and a consumer may declare its own instead.
+**Description**: Every one of Quest's standard functions is a practiced-operation entry generated from the function's own definition, with example requests, steps, the reply and its kind: a read, a change whose details the person states, a change that needs another person or cannot be undone, or work whose content must be written. Composite entries cover adding a goal, placing a goal at a time, moving a goal and current goals across quests. Recalled by shared words alone, with no model call.
 
-**Advantages**: Free, local and deterministic (no model call); the planner is told the call before its first step, so it does not discover the tool; an offer, never a forced step.
+**Advantages**: A function cannot exist without an entry, and tests fail when an entry lacks examples, a reply or valid steps. Free, local and deterministic.
 
-**Disadvantages**: Recalls by shared words only, so a request worded very differently is missed until its phrasing is added to the declaration.
+**Disadvantages**: Recalls by shared words only, so a request worded very differently is missed, and it cannot tell an unsupported request that shares words.
 
 **Artifacts**:
 - [quest_ai_runner/body/muscle_memory/standard_operations.py](standard_operations.py)
@@ -27,17 +27,17 @@
 
 ### muscle-memory:quest_wording_then_confirmed
 
-<!-- esoi-base: solution_id=c817b631 name=8d04300c description=28652f89 advantages=49843c57 disadvantages=93ec1270 artifacts=d4f83bd9 -->
+<!-- esoi-base: solution_id=c817b631 name=d94fdf78 description=ea6755c7 advantages=ff4a9dd8 disadvantages=d238b2e3 artifacts=d4f83bd9 -->
 
 **Solution id**: [muscle-memory](../SPECS.md#muscle-memory) (Muscle Memory)
 
-**Name**: Quest wording first, then labeled examples confirmed by a model
+**Name**: Quest entries found by meaning, confirmed and carried out directly
 
-**Description**: The wording entry answers first at no cost. Only when it recalls nothing, the nearest labeled examples in the vector store Quest hosts propose candidates, and one fast model call confirms which operation the request asks for, or none.
+**Description**: The entries nearest the request in meaning (Quest's vector store) and by wording are the candidates; one fast model call confirms which the request asks for and fills its values; reads and stated changes are then carried out directly with the declared reply, held for approval when the conversation requires it, asked about when a value is missing, and correctable or undoable afterwards by a form or a follow-up message. Everything else goes to the planner.
 
-**Advantages**: A request worded unlike any declaration still reaches its operation, an unsupported request reaches none, and a request the wording already recognises costs nothing more.
+**Advantages**: Everyday requests finish in seconds with one or two model calls, an unsupported request reaches no entry, and the person sees and can change what was run.
 
-**Disadvantages**: One fast model call and one embedding on each turn the wording does not recognise, and a store that must be reachable; when it is not, nothing more is recalled.
+**Disadvantages**: One embedding and one fast model call on each request that has a candidate. The confirming model sometimes declines a request it should take, which then takes the planned path.
 
 **Artifacts**:
 - [quest_ai_runner/body/muscle_memory/standard_operations.py](standard_operations.py)
@@ -71,15 +71,15 @@
 
 ### metric-practiced-quest-operations
 
-<!-- esoi-base: name=fc295ea2 purpose=ea683da7 record=00a40db3 limitations=af44baf6 cascading_conditionals=db65248a cascading_conditionals_when=b5d1a51b solution_ids=c817b631 command=df22126b -->
+<!-- esoi-base: name=2136f6e9 purpose=ebb3c50b record=9915e0fc limitations=1d37beec cascading_conditionals=db65248a cascading_conditionals_when=b5d1a51b solution_ids=c817b631 command=df22126b -->
 
-**Name**: Quest requests reach their practiced operation
+**Name**: Everyday Quest requests carried out directly, rightly and fast
 
-**Purpose**: Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call.
+**Purpose**: Ensures the requests a person makes of Quest every day (add a goal, see current goals, see a day, move a goal) are carried out directly, in seconds, and only when that is what was asked.
 
-**Record**: The share of labelled Quest requests whose practiced operation is recalled first, and of unsupported requests that recall nothing.
+**Record**: On labelled Quest requests: the count of operations carried out that the request did not ask for (none is the bar), the share of supported requests carried out directly, and the seconds and model calls of each.
 
-**Limitations**: Recall is not use: whether the planner then makes the call is seen only on a real turn. Wordings nobody labelled are not represented.
+**Limitations**: Wordings nobody labelled are not represented. Seconds are measured on the dev backend and differ in production.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
