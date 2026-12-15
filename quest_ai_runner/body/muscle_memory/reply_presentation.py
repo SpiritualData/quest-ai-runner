@@ -76,7 +76,7 @@ class Names:
         rows = [row for row in (data if isinstance(data, list) else []) if isinstance(row, Mapping)]
         for row in rows:
             if call == "find_quest" and (row.get("quest_id") or row.get("id")):
-                name = str(row.get("name") or row.get("outcome") or "").strip()
+                name = str(row.get("name") or row.get("title") or row.get("outcome") or "").strip()    # the quest's name, else its title, only then its outcome
                 if name:
                     self.quests[str(row.get("quest_id") or row.get("id"))] = name
             elif call == "list_quest_goals" and row.get("id") and row.get("title"):

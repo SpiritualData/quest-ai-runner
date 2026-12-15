@@ -125,3 +125,62 @@ def test_the_counter_reads_what_nobody_had_to_fix(tmp_path):
     for kind in ("direct", "direct", "direct", "corrected", "undone"):
         practiced_outcomes.record(kind, "add_goal", path)
     assert practiced_outcomes.counts(path) == {"direct": 3, "corrected": 1, "undone": 1, "held": 1}
+
+
+def sources_of(out):
+    return {name: entry["source"] for name, entry in out["record"]["arguments"].items() if entry.get("value") not in (None, "")}
+
+
+PLACE_FIRST = '{"operation": "place_goal_at_time", "confidence": 0.95, "whole_request": true, "calls": [{"call": "get_schedule", "arguments": {"day": "2026-12-15"}}]}'
+PLACE_FILL = ('{"confidence": 0.95, "inferred": %s, "calls": [{"arguments": {"quest_id": "q-spa", "title": "Call the dentist", "period": "2026-12-15", '
+              '"due_date": "2026-12-15", "start_time": "%s", "duration_minutes": 30, "user_asked_for_this_field": true}}]}')
+CONTEXT = "Today is Monday, December 14, 2026."
+
+
+def place(request, start, inferred, quest_id=None):
+    ask, _ = scripted([PLACE_FIRST, PLACE_FILL % (json.dumps(inferred), start)])
+    run_step, _ = world()
+    return carry_out_request(request, None, None, ask, run_step, context=CONTEXT, quest_id=quest_id)
+
+
+def test_a_relative_day_a_time_and_a_title_the_request_states_are_stated_whatever_the_model_labelled():
+    for labelled in ([], ["due_date", "start_time", "title"]):
+        out = place("schedule 'Call the dentist' on my Spanish quest tomorrow at 3pm", "15:00", labelled)
+        assert out["direct"], out
+        got = sources_of(out)
+        assert got["due_date"] == "stated" and got["start_time"] == "stated" and got["title"] == "stated" and got["quest_id"] == "stated"
+        assert {p["name"]: p["source"] for p in out["practiced"]["parameters"]}["start_time"] == "stated"
+
+
+def test_the_pinned_quest_is_known_and_a_slot_the_model_chose_is_inferred():
+    for labelled in ([], ["quest_id", "start_time"]):
+        out = place("put 'Call the dentist' tomorrow at a free time", "10:30", labelled, quest_id="q-spa")
+        got = sources_of(out)
+        assert got["quest_id"] == "known" and got["start_time"] == "inferred" and got["due_date"] == "stated" and got["title"] == "stated"
+
+
+def test_a_follow_up_confirms_shortly_and_the_earlier_message_carries_the_full_statement():
+    ask, _ = scripted([PLACE_FIRST, PLACE_FILL % ("[]", "15:00")])
+    run_step, _ = world()
+    first = carry_out_request("schedule 'Call the dentist' on my Spanish quest tomorrow at 3pm", None, None, ask, run_step, context=CONTEXT)
+    ask2, _ = scripted(['{"operation": "correct_last_operation", "confidence": 0.95, "whole_request": true, "calls": []}',
+                        '{"action": "correct", "confidence": 0.95, "changes": {"start_time": "16:00"}}'])
+    fixed = carry_out_request("no, make it 4pm", None, None, ask2, world()[0], last_operation=first["record"], context=CONTEXT)
+    assert fixed["reply"] == "Changed the start time to 4:00 PM."
+    full = fixed["practiced_target"]["content"]
+    assert full != fixed["reply"] and "Call the dentist" in full and "4:00 PM" in full
+    assert fixed["practiced_target"]["record"]["arguments"]["start_time"]["source"] == "stated"
+    assert fixed["practiced_target"]["record"]["arguments"]["due_date"]["source"] == "stated"       # unchanged values keep what the first request said
+    ask3, _ = scripted(['{"operation": "undo_last_operation", "confidence": 0.95, "whole_request": true, "calls": []}', '{"action": "undo", "confidence": 0.95}'])
+    undone = carry_out_request("undo that", None, None, ask3, world()[0], last_operation=first["record"], context=CONTEXT)
+    assert undone["reply"] == "Undone." and undone["practiced_target"]["content"].startswith("Removed 'Call the dentist'")
+
+
+def test_a_quest_is_named_by_its_name_or_title_never_its_outcome():
+    from quest_ai_runner.body.muscle_memory.reply_presentation import Names
+    names = Names("")
+    names.note("find_quest", [{"quest_id": "q1", "name": None, "title": "Reach B1 Spanish", "outcome": "I hold a ten minute conversation in Spanish"}], "")
+    assert names.quests == {"q1": "Reach B1 Spanish"}
+    names = Names("")
+    names.note("find_quest", None, "- q1: Reach B1 Spanish (I hold a ten minute conversation in Spanish)")
+    assert names.quests == {"q1": "Reach B1 Spanish"}

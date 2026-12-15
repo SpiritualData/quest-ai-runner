@@ -37,6 +37,7 @@ from quest_ai_runner.body.muscle_memory.operation_catalog import ASK_FIRST, COMP
 from quest_ai_runner.body.muscle_memory.operation_examples import EXTRA_EXAMPLES
 from quest_ai_runner.body.muscle_memory.operation_wordings import REAL_ASK_WORDINGS
 from quest_ai_runner.body.muscle_memory.operation_actions import defaults_for, original_of
+from quest_ai_runner.body.muscle_memory.argument_provenance import apply_to_outcome
 from quest_ai_runner.body.muscle_memory.practiced_actions import Kit
 from quest_ai_runner.body.muscle_memory.reply_presentation import Names, has_internal_id, plain_text
 from quest_ai_runner.body.muscle_memory.tool_entries import (
@@ -494,9 +495,15 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
                             show=names.show, plain=plain_text, unfit=has_internal_id, approve=approve, last_operation=last_operation, pending=pending,
                             choices=kit.choices, elicit=elicit, capture=original_of, defaults=defaults_for(names.today))
         if outcome.get("direct"):
+            kit.prime(outcome.get("record") or {})       # the quests are read once, for the names the labels compare with and the screen shows
+            apply_to_outcome(outcome, request, names, quest_id, last_operation, pending)        # where each argument came from, decided by comparing it with the request
             outcome["practiced"] = practiced_of(outcome, kit) if outcome.get("record") else None
             if outcome.get("target"):
                 outcome["practiced_target"] = {"record": outcome["target"], "view": practiced_of({"record": outcome["target"]}, kit)}
+                confirmation = follow_up_confirmation(outcome, last_operation, outcome["practiced_target"]["view"])
+                if confirmation:
+                    outcome["practiced_target"]["content"] = outcome["reply"]      # the earlier message now reads as the full statement of what it is
+                    outcome["reply"] = confirmation                                  # the follow-up's own reply is the short confirmation
         if routed:
             kind = str((declared.get(routed["entry"]) or {}).get("property") or COMPOSED)
             return {"direct": False, "why": f"recognised as {kind} work: the normal path takes it", "candidate": routed["entry"], "route": kind}
@@ -504,6 +511,22 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
     except Exception as error:  # noqa: BLE001 -- the direct path never breaks a turn
         log.debug("carry_out_request failed", exc_info=True)
         return {"direct": False, "why": f"carry_out failed: {error}", "candidate": ""}
+
+
+def follow_up_confirmation(outcome: Mapping[str, Any], last_operation: Optional[Mapping[str, Any]], view: Mapping[str, Any]) -> str:
+    """The short reply of a follow-up that changed an earlier operation: ``Undone.`` for an undo, ``Changed the start time to 3:00 PM.`` for a correction (each
+    parameter whose value differs from the earlier record's, by its label and what a person reads for it). ``""`` when nothing can be said short (the full reply stands)."""
+    if outcome.get("follow_up") == "undo":
+        return "Undone."
+    if outcome.get("follow_up") != "correct" or not last_operation:
+        return ""
+    earlier = last_operation.get("arguments") or {}
+    parts = [f"the {str(p.get('label') or p.get('name')).lower()} to {p.get('display') or p.get('value')}" for p in view.get("parameters") or ()
+             if p.get("value") not in (None, "") and (earlier.get(p.get("name")) or {}).get("value") != p.get("value")]
+    if not parts:
+        return ""
+    reply = "Changed " + (", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]) + "."
+    return "Done." if has_internal_id(reply) else reply
 
 
 def practiced_of(outcome: Mapping[str, Any], kit: Kit) -> Dict[str, Any]:
