@@ -3,7 +3,11 @@
 Nothing here decides an answer. ``World`` holds the quests of ``world.json`` (placeholder data, no real person), puts handlers
 on the standard QAR tool registry (same names, descriptions and argument schemas as production) that read and change the
 in-memory state and keep a log, and renders the record the way a host fills ``context_view``. ``FakeWeb`` is the web adapter
-port answering from a fixture, so a web turn never leaves the process."""
+port answering from a fixture, so a web turn never leaves the process.
+
+``SPEC`` is ``world.json`` exactly as written (its calendar anchored on 2026-10-29, ``clock.ANCHOR``); every ``World()``
+shifts its own copy of the quests and docs with ``clock.shift_json`` so the fixture's dates keep the same distance from
+``world_today()`` (which honors ``E2E_TODAY``) on any day it runs, not a date fixed at import time."""
 import copy
 import json
 import os
@@ -14,7 +18,7 @@ from quest_ai_runner.body.internal_context.adapters_values import Observation
 from quest_ai_runner.world.tools.tools import ToolResult
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import NO_QUEST
 from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import NO_QUEST_HINT
-from end_to_end.clock import world_today
+from end_to_end.clock import shift_json, world_today
 from end_to_end.docs_mode_rules import DOCS_MODE_RULES
 
 SPEC = json.loads((Path(__file__).resolve().parent / "world.json").read_text(encoding="utf-8"))
@@ -144,10 +148,10 @@ class World:
 
     def __init__(self, pinned=None, web=None, docs=None, docs_only=False, science=False, bulk=None, history=None, jarvis_tools=False, context_lines=None, pages=None):
         self.context_lines = list(context_lines or [])
-        self.quests = copy.deepcopy(SPEC["quests"])
+        self.quests = shift_json(copy.deepcopy(SPEC["quests"]))
         self.today = world_today().isoformat()
         self.pinned = pinned
-        self.docs = [dict(SPEC["docs"][d], id=d) for d in docs or []]
+        self.docs = [shift_json(dict(SPEC["docs"][d], id=d)) for d in docs or []]
         self.docs_only = docs_only
         self.bulk = Bulk(bulk) if bulk else None
         if self.bulk and pinned and pinned not in self.quests:

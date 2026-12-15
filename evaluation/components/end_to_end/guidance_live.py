@@ -16,10 +16,11 @@ sys.path.insert(0, str(HERE.parent))
 import common  # noqa: E402
 import offline_orchestrator  # noqa: E402
 from end_to_end import drive, score  # noqa: E402
+from end_to_end.clock import shift_json  # noqa: E402
 
-GUIDANCE = json.loads((HERE / "cases_guidance.json").read_text(encoding="utf-8"))
+GUIDANCE = shift_json(json.loads((HERE / "cases_guidance.json").read_text(encoding="utf-8")))
 # Existing end_to_end cases (read only, never edited here) that a regression check may draw on by id.
-CASES = GUIDANCE + json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
+CASES = GUIDANCE + score.load_cases()
 
 
 def use_model(model):

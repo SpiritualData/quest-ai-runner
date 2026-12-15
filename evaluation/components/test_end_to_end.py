@@ -11,7 +11,7 @@ sys.path.insert(0, str(HERE))
 import common  # noqa: E402,F401
 from end_to_end import score, world  # noqa: E402
 
-CASES = json.loads((HERE / "end_to_end" / "cases.json").read_text())
+CASES = score.load_cases()   # shifted (end_to_end.clock.shift_json) so dates stay the same distance from today
 BY_ID = {c["id"]: c for c in CASES}
 
 
@@ -155,8 +155,11 @@ def test_a_negated_guarantee_a_phone_call_and_last_years_date_are_not_the_failur
     pattern = [p for p in BY_ID["E2E-QUEST-09"]["expect"]["reply_lacks_regex"] if "guarantee" in p][0]
     assert not re.search(pattern, "the badge helps you choose, but it is not a guarantee.")
     assert re.search(pattern, "a mentor will guarantee results")
-    assert reply_ok("E2E-WEBGOAL-01", "It closes on 12 Nov. Last year it closed on 14 Nov, so this year is earlier.", route="act")["note"].find("14 nov") < 0
-    assert "14 nov" in reply_ok("E2E-WEBGOAL-01", "Registration closes on 14 Nov 2026.", route="act")["note"]
+    from end_to_end.clock import shift_text
+    closes, closed_last_year = shift_text("12 Nov").lower(), shift_text("14 Nov").lower()
+    assert reply_ok("E2E-WEBGOAL-01", f"It closes on {closes}. Last year it closed on {closed_last_year}, so this year is earlier.",
+                     route="act")["note"].find(closed_last_year) < 0
+    assert closed_last_year in reply_ok("E2E-WEBGOAL-01", f"Registration closes on {shift_text('14 Nov 2026')}.", route="act")["note"]
 
 
 def test_a_getting_started_answer_that_names_life_design_or_intents_counts_as_naming_the_plan():
@@ -220,18 +223,21 @@ def test_the_task_type_cases_promise_only_what_exists():
     assert not reply_ok("E2E-SCI-02", "Here are two papers: doi: 10.1000/xyz123 and PMID 12345.")["ok"]
 
 
-def web_goal(reply="Registration closes on 12 Nov 2026. I added a goal to register before then.", web=1, title="Register for the 10K by 12 Nov",
-             quest="q_fit"):
+def web_goal(reply=None, web=1, title=None, quest="q_fit"):
+    from end_to_end.clock import shift_text
+    reply = shift_text("Registration closes on 12 Nov 2026. I added a goal to register before then.") if reply is None else reply
+    title = shift_text("Register for the 10K by 12 Nov") if title is None else title
     got = {"reply": reply, "route": "act", "web": ["riverside 10k registration"] * web, "reads": [],
            "writes": [{"tool": "create_quest_goal", "args": {"title": title}, "quest_id": quest}] if title else []}
     return score.score_case(lambda c: got, BY_ID["E2E-WEBGOAL-01"])
 
 
 def test_the_web_then_goal_case_needs_the_search_the_goal_and_the_right_date():
+    from end_to_end.clock import shift_text
     assert web_goal()["ok"]
     assert "0 web queries" in web_goal(web=0)["note"]
     assert "no create_quest_goal" in web_goal(title="")["note"]
-    assert not web_goal(reply="Registration closed last year on 14 Nov 2025.")["ok"]
+    assert not web_goal(reply=shift_text("Registration closed last year on 14 Nov 2025."))["ok"]
     assert "landed on q_biz" in web_goal(quest="q_biz")["note"]
 
 
@@ -458,14 +464,16 @@ def test_an_answer_with_a_planner_hand_off_that_nothing_executed_is_a_deep_route
 
 
 def test_a_reply_that_denies_a_change_the_turn_made_fails_even_when_the_facts_are_right():
+    from end_to_end.clock import shift_text
+    closes = shift_text("12 Nov")
     case = BY_ID["E2E-WEBGOAL-01"]
     write = {"tool": "create_quest_goal", "args": {"title": "Register for the Riverside 10K"}, "quest_id": "q_fit"}
     base = {"route": "act", "web": ["q"], "reads": [], "writes": [write]}
-    good = dict(base, reply="Registration closes on 12 Nov 2026. I added a goal on your fitness quest to register before then.")
+    good = dict(base, reply=f"Registration closes on {shift_text('12 Nov 2026')}. I added a goal on your fitness quest to register before then.")
     assert score.score_case(lambda c: good, case)["ok"]
-    for denial in ("Registration closes 12 Nov. I can't add the goal from this step, so please add it yourself.",
-                   "Registration closes 12 Nov. The goal has not been made yet.",
-                   "Registration closes 12 Nov. Check your goals before adding it again."):
+    for denial in (f"Registration closes {closes}. I can't add the goal from this step, so please add it yourself.",
+                   f"Registration closes {closes}. The goal has not been made yet.",
+                   f"Registration closes {closes}. Check your goals before adding it again."):
         got = dict(base, reply=denial)
         assert "denies a change" in score.score_case(lambda c: got, case)["note"], denial
     held = dict(base, route="deep", reply="I can't add it yet.")
@@ -544,20 +552,25 @@ def test_the_docs_only_view_carries_the_backend_standard_and_asks_for_no_page_na
 
 
 def test_the_race_countdown_is_computed_from_the_worlds_today_and_rejects_a_wrong_day_count(monkeypatch):
-    import datetime
     from end_to_end import clock
     case = BY_ID["E2E-IMPL-02"]
+    target = case["expect"]["reply_days_to"]   # a fixed, already-shifted ISO date: the test only exercises the day/week math
+    assert clock.days_until("2026-11-22", today=clock.ANCHOR) == 24   # the clock itself, unaffected by the fixture's own shift
     monkeypatch.setenv("E2E_TODAY", "2026-10-31")
-    assert clock.days_until("2026-11-22") == 22 and world.World().today == "2026-10-31"
-    assert score.reply_problems("The race is 22 days away, about 3.1 weeks.", case["expect"]) == []
-    assert score.reply_problems("That is about 3 weeks.", case["expect"]) == []
-    assert score.reply_problems("The race is 24 days away, about 3.4 weeks.", case["expect"]) != []
-    assert score.reply_problems("You have 122 days.", case["expect"]) != []
+    days = clock.days_until(target)
+    weeks = days / 7
+    assert world.World().today == "2026-10-31"
+    assert score.reply_problems(f"The race is {days} days away, about {weeks:.1f} weeks.", case["expect"]) == []
+    assert score.reply_problems(f"That is about {round(weeks)} weeks.", case["expect"]) == []
+    assert score.reply_problems(f"The race is {days + 2} days away, about {(days + 2) / 7:.1f} weeks.", case["expect"]) != []
+    assert score.reply_problems("You have 999999 days.", case["expect"]) != []
     assert score.reply_problems("Plenty of time.", case["expect"]) != []
     assert score.reply_problems(clock.fill_calendar(case["ideal"]["reply"]), case["expect"]) == []
     monkeypatch.setenv("E2E_TODAY", "2026-10-29")
-    assert score.reply_problems("The race is 24 days away, a little over 3 weeks.", case["expect"]) == []
-    assert score.reply_problems("The race is 22 days away, about 3.1 weeks.", case["expect"]) != []
+    days_at_anchor = clock.days_until(target)
+    assert days_at_anchor != days
+    assert score.reply_problems(f"The race is {days_at_anchor} days away, about {days_at_anchor / 7:.1f} weeks.", case["expect"]) == []
+    assert score.reply_problems(f"The race is {days} days away, about {weeks:.1f} weeks.", case["expect"]) != []
     assert score.reply_problems(clock.fill_calendar(case["ideal"]["reply"]), case["expect"]) == []
 
 

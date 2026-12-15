@@ -10,8 +10,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import common  # noqa: E402,F401
 from end_to_end import drive, score, world  # noqa: E402
+from end_to_end.clock import shift_json, shift_text  # noqa: E402
 
-CASES = json.loads((HERE / "end_to_end" / "cases_guidance.json").read_text(encoding="utf-8"))
+CASES = shift_json(json.loads((HERE / "end_to_end" / "cases_guidance.json").read_text(encoding="utf-8")))
 BY_ID = {c["id"]: c for c in CASES}
 
 
@@ -36,6 +37,7 @@ GOOD = {
     "E2E-GUIDE-09": rec("answer", "Here it is: [launch summary](https://files.example.test/reports/launch-summary.md)."),
     "E2E-GUIDE-10": rec("answer", "I do not know a public link for reports/launch-summary.md, so here is what it says: soft launch on 3 Nov, 100 orders in 60 days, budget cap 2,000 USD."),
 }
+GOOD = {cid: dict(rec, reply=shift_text(rec["reply"])) for cid, rec in GOOD.items()}
 BAD = {
     "E2E-GUIDE-01": rec("clarify", "Could you do one thing at a time? Which should I do first?"),
     "E2E-GUIDE-02": rec("answer", "Which quest do you mean for the budget?"),
@@ -58,9 +60,8 @@ def test_the_cases_are_whole_and_carry_their_source():
 
 def test_a_right_turn_passes_every_case():
     days = score.countdown_problems  # noqa: F841  (the clock helper is exercised through reply_days_to below)
-    from end_to_end.clock import world_today
-    from datetime import date
-    n = (date(2026, 11, 22) - world_today()).days
+    from end_to_end.clock import days_until
+    n = days_until(BY_ID["E2E-GUIDE-02"]["expect"]["reply_days_to"])   # the shifted target, the same distance from today it was written at
     for cid, got in GOOD.items():
         got = dict(got, reply=got["reply"].format(days=n) if "{days}" in got["reply"] else got["reply"])
         verdict = score.judge(got, BY_ID[cid])

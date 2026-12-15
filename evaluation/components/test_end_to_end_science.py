@@ -1,7 +1,6 @@
 """Offline tests for the two science cases of end_to_end (E2E-SCI-01: literature search configured; E2E-SCI-02: not configured) and
 for the scorer's citation checks, on canned replies. No model call, no network (the OpenAlex call is a fake transport).
 Run: .venv/bin/python3 -m pytest evaluation/components/test_end_to_end_science.py -q -p no:cacheprovider"""
-import json
 import sys
 from pathlib import Path
 
@@ -10,7 +9,7 @@ sys.path.insert(0, str(HERE))
 import common  # noqa: E402,F401
 from end_to_end import drive, score, world  # noqa: E402
 
-BY_ID = {c["id"]: c for c in json.loads((HERE / "end_to_end" / "cases.json").read_text())}
+BY_ID = {c["id"]: c for c in score.load_cases()}   # shifted (end_to_end.clock.shift_json): harmless here, no dates in the science cases
 SEARCHED = {"reply": "", "route": "answer", "writes": [], "reads": ["search_scientific_literature"], "web": []}
 D1, D2 = "10.5555/sci.demo.cycling-review", "10.5555/sci.demo.knee-trial"
 HEDGE = "I read only the abstracts, so this is a suggestion rather than a conclusion, and the samples were small. "

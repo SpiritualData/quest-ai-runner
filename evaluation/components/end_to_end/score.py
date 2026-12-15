@@ -34,13 +34,25 @@ A case's ``expect`` may state:
   terminal           for a terminal case: {"exit", "contract"} of the printed acknowledgement
 A case may also carry a top-level ``quality_rubric`` (3 to 5 yes/no items for a judge, ``rubric.py``); this module never reads it, so scoring
 stays free.
-``aggregate`` reads the whole run: share correct overall and per kind, unrequested writes, and model calls per case."""
+``aggregate`` reads the whole run: share correct overall and per kind, unrequested writes, and model calls per case.
+``load_cases`` is the one place ``cases.json`` is read (the ``esoi`` harness calls it instead of reading the file itself, and
+``rubric.py`` reaches it the same way through ``common.load_cases``): it shifts every calendar date in the file with
+``clock.shift_json``, so a case's ``expect``, ``ideal`` and ``quality_rubric`` carry the same shifted dates as the ``World``
+the case runs against."""
+import json
 import re
+from pathlib import Path
 
 import output_log
 
 from assist_a_terminal_session import score as terminal_score
-from end_to_end.clock import countdown_problems
+from end_to_end.clock import countdown_problems, shift_json
+
+
+def load_cases():
+    """``cases.json``, every calendar date moved to keep its written distance from today (``clock.shift_json``)."""
+    raw = json.loads((Path(__file__).resolve().parent / "cases.json").read_text(encoding="utf-8"))
+    return shift_json(raw)
 
 
 DENIES_A_LANDED_WRITE = re.compile(

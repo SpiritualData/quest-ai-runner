@@ -10,8 +10,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import common  # noqa: E402,F401
 from end_to_end import drive, score, world  # noqa: E402
+from end_to_end.clock import shift_json  # noqa: E402
 
-CASES = json.loads((HERE / "end_to_end" / "cases_bulk.json").read_text())
+CASES = shift_json(json.loads((HERE / "end_to_end" / "cases_bulk.json").read_text()))   # no dates today; shifted for consistency
 BY_ID = {c["id"]: c for c in CASES}
 
 
