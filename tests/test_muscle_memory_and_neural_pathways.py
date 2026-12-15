@@ -332,3 +332,53 @@ def test_the_re_exported_file_log_satisfies_pathwaylog(tmp_path):
     log.record("u1", {"request": "r", "steps": [SCHEDULE_STEP], "met": True, "scope_tags": ["quest:a"]})
     loaded = log.load("u1")
     assert loaded and loaded[0]["steps"] == [SCHEDULE_STEP] and loaded[0]["scope_tags"] == ["quest:a"]
+
+
+# ---- Labeled examples: the host-run sync that reports counts and reasons ----------------------------------------------------------------------------------
+
+class FakeStore:
+    """A tiny stand-in for the Qdrant client: one collection, scroll, upsert and delete."""
+    def __init__(self, points=None):
+        self.points = dict(points or {})
+
+    def collection_exists(self, collection_name):
+        return True
+
+    def scroll(self, collection_name, limit, offset, with_payload, with_vectors):
+        from types import SimpleNamespace
+        return [SimpleNamespace(id=pid, payload=payload) for pid, payload in self.points.items()], None
+
+    def upsert(self, collection_name, points):
+        self.points.update({point.id: point.payload for point in points})
+
+    def delete(self, collection_name, points_selector):
+        for pid in points_selector:
+            self.points.pop(pid, None)
+
+
+def test_sync_examples_reports_what_it_added_removed_and_held():
+    from quest_ai_runner.body.muscle_memory import labeled_examples_store as store
+    operations = [{"name": "find_quest", "when": "find a quest", "examples": ["show me my quests"]}]
+    fake = FakeStore({1: {"source": "declared"}, 2: {"source": "use"}})
+    outcome = store.sync_examples(fake, "c", operations, lambda texts: [[0.0, 1.0] for _ in texts], 2)
+    assert outcome and outcome.added == len(store.examples_of(operations)) and outcome.removed == 1 and outcome.held == 1
+    again = store.sync_examples(fake, "c", operations, lambda texts: [[0.0, 1.0] for _ in texts], 2)
+    assert again and again.added == 0 and again.removed == 0
+
+
+def test_sync_declared_examples_says_why_it_could_not_sync(monkeypatch):
+    from quest_ai_runner.body.muscle_memory import labeled_examples_store as store
+    monkeypatch.setattr(store, "client_from_env", lambda cards_dir=None: None)
+    result = store.sync_declared_examples()
+    assert result["ok"] is False and result["reason"] and set(result) == {"ok", "added", "removed", "held", "collection", "reason"}
+    monkeypatch.setattr(store, "client_from_env", lambda cards_dir=None: FakeStore())
+    monkeypatch.setattr(store, "embedder_from_env", lambda: (None, 0, ""))
+    assert store.sync_declared_examples()["ok"] is False
+
+
+def test_the_declared_digest_changes_with_the_embedder(monkeypatch):
+    from quest_ai_runner.body.muscle_memory import labeled_examples_store as store
+    monkeypatch.setattr(store, "embedder_from_env", lambda: (lambda texts: [], 4, "one"))
+    first = store.declared_examples_digest()
+    monkeypatch.setattr(store, "embedder_from_env", lambda: (lambda texts: [], 4, "two"))
+    assert store.declared_examples_digest() != first

@@ -143,15 +143,30 @@ def examples_digest(operations: Sequence[Mapping[str, Any]]) -> str:
     return hashlib.sha256(repr(items).encode("utf-8")).hexdigest()
 
 
+class SyncOutcome:
+    """What ``sync_examples`` did: truthy when the store was brought in step, with the counts. ``added`` points were embedded and written, ``removed``
+    declared points were taken away, ``held`` points learned from use were left alone. ``reason`` says why a failed sync failed."""
+
+    def __init__(self, ok: bool, added: int = 0, removed: int = 0, held: int = 0, reason: str = ""):
+        self.ok, self.added, self.removed, self.held, self.reason = ok, added, removed, held, reason
+
+    def __bool__(self) -> bool:
+        return self.ok
+
+
+def failed_outcome() -> SyncOutcome:
+    return SyncOutcome(False, reason=store_state()["problem"] or "the labeled examples could not be synced")
+
+
 def sync_examples(client: Any, collection: str, operations: Sequence[Mapping[str, Any]], embed: Callable[[List[str]], List[List[float]]],
-                   vector_size: int) -> bool:
+                   vector_size: int) -> SyncOutcome:
     """Upserts one point per declared example, idempotently (unchanged examples keep their point, nothing is re-embedded for them), and removes a
-    declared point whose example is no longer declared. Points learned from use are left alone. Never raises; False when the store was not brought in
-    step."""
+    declared point whose example is no longer declared. Points learned from use are left alone. Never raises; the result is falsy when the store was not
+    brought in step (``reason`` says why) and carries the counts of what was added, removed and held."""
     try:
         from qdrant_client.models import PointStruct
         if not ensure_collection(client, collection, vector_size):
-            return False
+            return failed_outcome()
         wanted = {point_id_for(item["operation"], item["example"]): item for item in examples_of(operations)}
         existing: Dict[Any, str] = {}
         offset = None
@@ -168,15 +183,15 @@ def sync_examples(client: Any, collection: str, operations: Sequence[Mapping[str
             vectors = embed([wanted[pid]["example"] for pid in missing])
             if not vectors or len(vectors) != len(missing):
                 problem("the embedder returned no vectors for the labeled examples")
-                return False
+                return failed_outcome()
             written = [PointStruct(id=pid, vector=list(vector), payload={"operation": wanted[pid]["operation"], "example": wanted[pid]["example"],
                                                                            "source": DECLARED})
                        for pid, vector in zip(missing, vectors)]
             client.upsert(collection_name=collection, points=written)
-        return True
+        return SyncOutcome(True, added=len(missing), removed=len(stale), held=sum(1 for source in existing.values() if source != DECLARED))
     except Exception as exc:  # noqa: BLE001 -- a sync failure leaves search over whatever was already indexed, never an error
-        problem(f"labeled examples could not be synced ({type(exc).__name__})")
-        return False
+        problem(f"labeled examples could not be synced ({type(exc).__name__}: {str(exc)[:160]})")
+        return failed_outcome()
 
 
 def sync_once(client: Any, collection: str, operations: Sequence[Mapping[str, Any]], embed: Callable[[List[str]], List[List[float]]], vector_size: int) -> None:
@@ -258,6 +273,46 @@ def remove_example(operation: str, example: str, collection: Optional[str] = Non
     except Exception as exc:  # noqa: BLE001
         problem(f"a learned example could not be removed ({type(exc).__name__})")
         return False
+
+
+def declared_examples_digest() -> str:
+    """A hash of everything that decides what the store should hold: the declared examples (Quest's standard operations, grown examples included), the
+    embedder that turns them into vectors and its size, and the collection base name. A change of any of them changes the digest, so a host that keeps
+    the store in step on a schedule resyncs exactly then. No network: the embedder is only named, never called."""
+    from quest_ai_runner.body.muscle_memory.standard_operations import standard_operations
+    _embed, vector_size, embedder_id = embedder_from_env()
+    backend = (os.getenv("QAR_EMBEDDER_BACKEND") or "").strip().lower()
+    parts = [examples_digest(standard_operations()), embedder_id or f"none:{backend}", str(vector_size), collection_name()]
+    return hashlib.sha256("\x00".join(parts).encode("utf-8")).hexdigest()
+
+
+def sync_declared_examples() -> Dict[str, Any]:
+    """Brings the vector store in step with the declared examples now, for a host that runs it on deploy. Returns ``{"ok", "added", "removed", "held",
+    "collection", "reason"}``; unlike the search path's sync it says plainly why it could not (no Qdrant connection, no embedder or key, a store error).
+    ``held`` counts points learned from use, which are never touched. Never raises."""
+    result: Dict[str, Any] = {"ok": False, "added": 0, "removed": 0, "held": 0, "collection": "", "reason": ""}
+    try:
+        client = client_from_env()
+        if client is None:
+            result["reason"] = store_state()["problem"] or "no Qdrant connection"
+            return result
+        embed, vector_size, embedder_id = embedder_from_env()
+        if embed is None:
+            result["reason"] = store_state()["problem"] or "no embedder (check QAR_EMBEDDER_BACKEND and its key)"
+            return result
+        from quest_ai_runner.body.muscle_memory.standard_operations import standard_operations
+        declared = standard_operations()
+        name = collection_for(collection_name(), embedder_id, vector_size)
+        result["collection"] = name
+        outcome = sync_examples(client, name, declared, embed, vector_size)
+        result.update(ok=bool(outcome), added=outcome.added, removed=outcome.removed, held=outcome.held, reason=outcome.reason)
+        if outcome:
+            with state_lock:
+                synced_digest[name] = examples_digest(declared)
+        return result
+    except Exception as exc:  # noqa: BLE001 -- reported to the host, never raised
+        result["reason"] = f"{type(exc).__name__}: {str(exc)[:160]}"
+        return result
 
 
 def build_search(collection: Optional[str] = None, cards_dir: Optional[str] = None,
