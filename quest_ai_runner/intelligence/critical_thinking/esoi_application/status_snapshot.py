@@ -85,7 +85,11 @@ def all_goal_rows(registry: Any, quest_id: str) -> Optional[List[Mapping[str, An
         return None
     if not getattr(result, "ok", False):
         return None
-    return [g for g in (result.data or []) if isinstance(g, Mapping)]
+    if not isinstance(result.data, list):
+        # A read that came back with text and no goal rows is a read that did not give the goals (a tool that answers in lines only): it is never an empty
+        # list, so "no goals yet" is never said from it (measured: a quest with two goals was told it had none).
+        return None
+    return [g for g in result.data if isinstance(g, Mapping)]
 
 
 def overview(rows: List[Mapping[str, Any]], today: date, window_days: int = OVERVIEW_WINDOW_DAYS, plan: bool = False) -> str:

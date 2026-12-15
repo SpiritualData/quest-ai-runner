@@ -716,3 +716,10 @@ def test_the_listing_standard_still_holds_the_prose_around_the_list_to_the_sente
     assert kinds(measure(long_prose, standard, evidence)) == {"length"}
     invented = "Your day:\n- 07:00-08:30 Long run 14k\n- 09:45 Dentist"
     assert "unsupported" in kinds(measure(invented, standard, evidence))
+
+
+def test_a_time_of_day_inside_the_drafted_text_is_not_an_unsupported_figure_but_another_figure_is():
+    plan = "Here is a plan.\n\n| When | Block |\n|---|---|\n| 6:30 | Wake |\n| 7:45 | Commute |\n| Revenue 4,812 | Review |"
+    held = measure(plan, STANDARDS["default"], EVIDENCE, drafted=[plan])
+    assert "6:30" not in held.unsupported and "7:45" not in held.unsupported
+    assert "6:30" in measure(plan, STANDARDS["default"], EVIDENCE).unsupported

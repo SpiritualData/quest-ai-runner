@@ -509,6 +509,9 @@ def prose_without_list(text: str) -> str:
     return "\n".join(line for line in (text or "").splitlines() if not LIST_LINE.match(line))
 
 
+PLAIN_CLOCK = re.compile(r"\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)|\d{1,2}:\d{2}", re.I)
+
+
 def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] = None, figure_basis: Optional[str] = None,
             facts: Optional[List[str]] = None, resolved: Any = None, question: Optional[str] = None, drafted: Any = (),
             stated_length: Optional[Tuple[int, str]] = None) -> Measurements:
@@ -521,6 +524,10 @@ def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] 
         m = Measurements(shape=standard.shape, questions=own.count("?"), list_lines=len(LIST_LINE.findall(own)), chars=len(text))
         index = EvidenceIndex.of(evidence, reads, figure_basis)
         m.unsupported = unsupported_values(text, index)
+        if drafted:
+            # A time of day inside the text the reply drafts (a day plan, a schedule) is the plan's own proposal, not a claim about a record: it needs no source. Measured:
+            # two repair rounds, a verdict and a rewrite on a day plan whose times were all proposals (50 seconds). Figures of any other kind stay measured.
+            m.unsupported = [v for v in m.unsupported if not (PLAIN_CLOCK.fullmatch(str(v).strip()) and any(str(v) in d for d in drafted if d))]
         if m.unsupported:
             m.violations.append(Violation(
                 "unsupported", "remove " + ", ".join(f"'{v}'" for v in m.unsupported[:4])

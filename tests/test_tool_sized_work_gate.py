@@ -85,10 +85,11 @@ def test_an_order_answered_with_a_description_is_handed_back_once_to_plan_tool_s
     assert "ORDER NOT CARRIED OUT" in provider.plan_prompts[1]
 
 
-def test_a_question_back_before_acting_on_an_order_is_handed_back_too():
-    provider = StubProvider([answered(asks_first=True), LIST, DONE])
+def test_a_question_back_that_only_the_person_can_answer_is_not_handed_back():
+    # The planner's structured asks_first says the answer is a fact only the person holds, so no read could settle it: the question stands.
+    provider = StubProvider([answered(asks_first=True)])
     orch(provider, registry()).run("make progress on the funnel")
-    assert "ORDER NOT CARRIED OUT" in provider.plan_prompts[1]
+    assert not any("ORDER NOT CARRIED OUT" in p for p in provider.plan_prompts)
 
 
 def test_an_order_answered_twice_stands_and_a_question_or_decline_is_not_handed_back():
