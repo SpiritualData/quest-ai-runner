@@ -28,9 +28,13 @@ def has_internal_id(text: str) -> bool:
     return INTERNAL_ID.search(str(text or "")) is not None
 
 
+#: A tool's own status line as a machine prints it: a tool name (two or more snake_case parts) opening the text, alone or after ``ok:`` ("ok: update_goal", "get_schedule: nothing to show").
+RAW_TOOL_LINE = re.compile(r"^\s*(?:ok:\s*)?[a-z]+(?:_[a-z0-9]+)+\b\s*(?::|$)", re.IGNORECASE)
+
+
 def not_for_a_person(text: str) -> bool:
-    """Whether ``text`` must not be shown as a reply: it carries an internal identifier or is a tool's own list lines, not words said to a person."""
-    return has_internal_id(text) or RAW_LIST_LINE.search(str(text or "")) is not None
+    """Whether ``text`` must not be shown as a reply: it carries an internal identifier or is a tool's own lines, not words said to a person."""
+    return has_internal_id(text) or RAW_LIST_LINE.search(str(text or "")) is not None or RAW_TOOL_LINE.match(str(text or "").strip()) is not None
 
 
 def plain_text(text: str) -> str:

@@ -336,9 +336,9 @@ def grounding_answer_tail(gathered: List[Dict[str, Any]], partial: bool) -> str:
             "above doesn't cover the question, say plainly that you'd need to dig further."
         )
     parts.append(
-        "GENERAL QUESTIONS: a question about how this product itself works (how to do something in its app, what a plan or setting includes) is not a general question: "
-        "answer it only from the documentation shown above, and when none of it covers the point say that the documentation does not describe it and where to ask "
-        "support, never a typical route, setting or outside service from general knowledge. "
+        "GENERAL QUESTIONS: a request for the steps, setting or menu that does something in this product's own app is not a general question: take the steps only "
+        "from the documentation shown above, and when none of it describes them say that the documentation does not, and where to ask support, never a typical route, "
+        "setting or outside service from general knowledge. "
         "When the person asks something general (how to practice, learn or do "
         "something, what a thing is) and their records and the content above do not cover it, "
         "answer it from your well-established general knowledge, concrete and usable, saying in a "

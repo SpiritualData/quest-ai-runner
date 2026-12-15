@@ -97,3 +97,5 @@ def test_a_tools_own_goal_list_lines_are_not_a_reply_even_when_their_ids_are_sho
     from quest_ai_runner.body.muscle_memory.reply_presentation import not_for_a_person
     assert not_for_a_person("- g_1 [open] due 2026-12-18 for the owner: Long easy ride")
     assert not not_for_a_person("You have one open goal, a long easy ride due December 18.")
+    assert not_for_a_person("ok: update_goal") and not_for_a_person("get_schedule: nothing to show")
+    assert not not_for_a_person("Added the goal to your quest.")
