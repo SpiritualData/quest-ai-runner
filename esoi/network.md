@@ -41,7 +41,9 @@ for that solution (implementations) and the metric that scores them on Quest's o
    their folders, because the code is arranged as the hub's containers are, and each now says what Quest scopes there.
 2. **Muscle Memory and Neural Pathways are the hub's.** Their specifications, interfaces, log port, file store and
    read-ahead moved to the hub. Kept here: Quest's declared operations, Quest's labeled examples in the vector store Quest
-   hosts, and how a Quest turn runs a step.
+   hosts, and how a Quest turn runs a step. Which operation a request asks for is confirmed by one fast model call over
+   the candidates that wording and labeled examples propose: the metric chose this entry over wording alone on Quest's
+   labelled wordings, with Quest's real embedder and a real model.
 3. **Replay Known Operations overlaps Neural Pathways** (both reuse the steps of an earlier request that worked). It
    stays selected until both are measured on the same cases; the one the metric keeps remains, and the general part of it
    moves to the hub.
