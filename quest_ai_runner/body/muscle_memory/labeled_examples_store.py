@@ -41,8 +41,9 @@ log = logging.getLogger("quest_ai_runner.muscle_memory")
 DEFAULT_COLLECTION = "practiced_operation_examples"
 #: How many hits ``search`` asks the store for per request, before the hub's arm narrows to its limit.
 SEARCH_K = 20
-#: A point's ``source``: declared by the product (kept in step with the declaration) or learned from use (kept until removed on purpose).
-DECLARED, LEARNED = "declared", "use"
+#: A point's ``source``: declared by the product (kept in step with the declaration), learned from use (kept until removed on purpose), or private to one
+#: deployment (kept in step with that deployment's own record by ``sync_private_examples``, never with the declaration).
+DECLARED, LEARNED, PRIVATE = "declared", "use", "private"
 
 state_lock = threading.Lock()
 synced_digest: Dict[str, str] = {}      # collection -> the digest of the example set last synced into it
@@ -104,6 +105,23 @@ def client_from_env(cards_dir: Optional[str] = None) -> Optional[Any]:
         return connections.setdefault(key, client)
 
 
+#: The most texts one embedding request carries: the services refuse a request of a thousand or more, and a declaration with grown examples has thousands.
+EMBED_BATCH = 128
+
+
+def in_batches(embed: Callable[[List[str]], List[List[float]]]) -> Callable[[List[str]], List[List[float]]]:
+    """``embed`` called at most ``EMBED_BATCH`` texts at a time, the vectors joined in order (a sync of the whole declaration is one call of thousands of texts)."""
+    def batched(texts: List[str]) -> List[List[float]]:
+        texts = list(texts)
+        if len(texts) <= EMBED_BATCH:
+            return embed(texts)
+        out: List[List[float]] = []
+        for start in range(0, len(texts), EMBED_BATCH):
+            out.extend(embed(texts[start:start + EMBED_BATCH]))
+        return out
+    return batched
+
+
 def embedder_from_env() -> Tuple[Optional[Callable[[List[str]], List[List[float]]]], int, str]:
     """``(embed, vector_size, embedder id)`` for ``QAR_EMBEDDER_BACKEND``, built once per process from QAR's own embedder factory (the one the card
     store's vector arm resolves from the same env). One callable embeds both the labeled examples and the request: the embedder's query role, since both
@@ -116,7 +134,7 @@ def embedder_from_env() -> Tuple[Optional[Callable[[List[str]], List[List[float]
         from quest_ai_runner.body.configuration.config_context_index import _qar_embedders
         from quest_ai_runner.body.internal_context.card_store.qdrant_embedders import embedder_id_from_env
         _documents, as_request, vector_size = _qar_embedders(backend)
-        built = (as_request, vector_size, str(embedder_id_from_env() or backend or "local")) if as_request is not None else (None, 0, "")
+        built = (in_batches(as_request), vector_size, str(embedder_id_from_env() or backend or "local")) if as_request is not None else (None, 0, "")
     except Exception as exc:  # noqa: BLE001
         built = (None, 0, "")
         problem(f"no embedder ({type(exc).__name__})")
@@ -231,10 +249,10 @@ def search_store(client: Any, collection: str, embed: Callable[[List[str]], List
         return []
 
 
-def add_example(operation: str, example: str, collection: Optional[str] = None, cards_dir: Optional[str] = None) -> bool:
+def add_example(operation: str, example: str, collection: Optional[str] = None, cards_dir: Optional[str] = None, source: str = LEARNED) -> bool:
     """Learning from use: one more labeled example for ``operation`` (a request a person made that the operation served rightly), kept beside the
     declared ones and found by the next search. The caller decides what is worth learning and never passes private text it may not keep. False when
-    the store is not available."""
+    the store is not available. ``source`` marks the point (``LEARNED`` by default; a deployment's own private examples pass ``PRIVATE``)."""
     operation, example = str(operation or "").strip(), " ".join(str(example or "").split())
     client = client_from_env(cards_dir)
     embed, vector_size, embedder_id = embedder_from_env()
@@ -247,7 +265,7 @@ def add_example(operation: str, example: str, collection: Optional[str] = None, 
             return False
         vectors = embed([example])
         client.upsert(collection_name=name, points=[PointStruct(id=point_id_for(operation, example), vector=list(vectors[0]),
-                                                                 payload={"operation": operation, "example": example, "source": LEARNED})])
+                                                                 payload={"operation": operation, "example": example, "source": source})])
         return True
     except Exception as exc:  # noqa: BLE001
         problem(f"a learned example could not be kept ({type(exc).__name__})")
@@ -273,6 +291,50 @@ def remove_example(operation: str, example: str, collection: Optional[str] = Non
     except Exception as exc:  # noqa: BLE001
         problem(f"a learned example could not be removed ({type(exc).__name__})")
         return False
+
+
+def sync_private_examples(examples: Sequence[Mapping[str, str]]) -> Dict[str, Any]:
+    """Brings the points marked ``PRIVATE`` in step with ``examples`` (each ``{"operation", "example"}``, a deployment's own record): missing ones are
+    embedded and added, ones no longer in the record are removed. Declared points and points learned from use are never touched, and the declared sync
+    leaves these alone. Returns ``{"ok", "added", "removed", "kept", "reason"}``. Never raises."""
+    result: Dict[str, Any] = {"ok": False, "added": 0, "removed": 0, "kept": 0, "reason": ""}
+    try:
+        client = client_from_env()
+        embed, vector_size, embedder_id = embedder_from_env()
+        if client is None or embed is None:
+            result["reason"] = store_state()["problem"] or "no Qdrant connection or embedder"
+            return result
+        from qdrant_client.models import PointStruct
+        name = collection_for(collection_name(), embedder_id, vector_size)
+        if not ensure_collection(client, name, vector_size):
+            result["reason"] = store_state()["problem"] or "the collection could not be prepared"
+            return result
+        wanted = {point_id_for(str(e.get("operation") or "").strip(), " ".join(str(e.get("example") or "").split())): (str(e.get("operation") or "").strip(), " ".join(str(e.get("example") or "").split()))
+                  for e in examples if str(e.get("operation") or "").strip() and str(e.get("example") or "").strip()}
+        present: Dict[Any, str] = {}
+        offset = None
+        while True:
+            points, offset = client.scroll(collection_name=name, limit=256, offset=offset, with_payload=["source"], with_vectors=False)
+            present.update({point.id: str((point.payload or {}).get("source") or DECLARED) for point in points})
+            if offset is None:
+                break
+        private = {pid for pid, source in present.items() if source == PRIVATE}
+        stale = [pid for pid in private if pid not in wanted]
+        if stale:
+            client.delete(collection_name=name, points_selector=stale)
+        missing = [pid for pid in wanted if pid not in present]
+        if missing:
+            vectors = embed([wanted[pid][1] for pid in missing])
+            if not vectors or len(vectors) != len(missing):
+                result["reason"] = "the embedder returned no vectors for the private examples"
+                return result
+            client.upsert(collection_name=name, points=[PointStruct(id=pid, vector=list(vector), payload={"operation": wanted[pid][0], "example": wanted[pid][1], "source": PRIVATE})
+                                                         for pid, vector in zip(missing, vectors)])
+        result.update(ok=True, added=len(missing), removed=len(stale), kept=len(private) - len(stale))
+        return result
+    except Exception as exc:  # noqa: BLE001 -- reported to the host, never raised
+        result["reason"] = f"{type(exc).__name__}: {str(exc)[:160]}"
+        return result
 
 
 def declared_examples_digest() -> str:
