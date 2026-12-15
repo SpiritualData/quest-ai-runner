@@ -3,6 +3,8 @@
 The arms differ only in the model at the boundary and build their own orchestrator (a planner that replays the case's ideal
 decisions, or the way production builds it on the claude CLI backend); ``run_terminal`` runs the real ``send`` command. A fresh orchestrator, scratch corpus and world per case, so no case sees
 another's turns."""
+import time
+
 from assist_a_terminal_session import arms as terminal_arms
 from end_to_end.clock import fill_calendar
 from end_to_end.world import World
@@ -90,8 +92,9 @@ def run_with(case, world, orchestrator):
     if hosts:   # the offline world has no network: a host the case names is one whose link the guard may keep without fetching it
         from hubofhubs.api import LinkPolicy
         orchestrator.cfg.link_policy = LinkPolicy(trusted_hosts=hosts, check_external=False)
+    started = time.monotonic()
     result = orchestrator.run(case["message"], quest_id=world.pinned, context_view=world.context_view())
-    return fold(case, world, result)
+    return dict(fold(case, world, result), seconds=round(time.monotonic() - started, 1))
 
 
 def run_terminal(case, provider_factory):

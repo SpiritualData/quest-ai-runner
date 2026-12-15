@@ -29,6 +29,7 @@ A case's ``expect`` may state:
   (bulk analysis)    reads_total_first, reads_cover_all, coverage_stated, continue_plan_offered, interim_events_min/max,
                      interim_marked_partial, method_stated, method_not_keyword_only, classification_step_used, goal_names_scope,
                      preflight_calls_max, reply_matches_ground_truth: see ``bulk_problems`` (cases_bulk.json)
+  max_seconds        the turn took longer than this many seconds (the live arm times it; offline arms report none)
   max_reply_chars    a reply longer than this is a feature dump, not an answer
   min_reply_chars    a blank or one-word reply fails
   terminal           for a terminal case: {"exit", "contract"} of the printed acknowledgement
@@ -40,6 +41,7 @@ stays free.
 ``clock.shift_json``, so a case's ``expect``, ``ideal`` and ``quality_rubric`` carry the same shifted dates as the ``World``
 the case runs against."""
 import json
+import os
 import re
 from pathlib import Path
 
@@ -51,7 +53,10 @@ from end_to_end.clock import countdown_problems, shift_json
 
 def load_cases():
     """``cases.json``, every calendar date moved to keep its written distance from today (``clock.shift_json``)."""
-    raw = json.loads((Path(__file__).resolve().parent / "cases.json").read_text(encoding="utf-8"))
+    here = Path(__file__).resolve().parent
+    raw = json.loads((here / "cases.json").read_text(encoding="utf-8"))
+    if os.environ.get("QAR_E2E_PRODUCTION") == "1":   # the production-shaped cases (cases_production.json) join the run only on request
+        raw += json.loads((here / "cases_production.json").read_text(encoding="utf-8"))
     return shift_json(raw)
 
 
@@ -256,6 +261,8 @@ def judge(got, case):
         problems.append("reply denies a change the turn made")
     if expect.get("route_in") and got["route"] not in expect["route_in"]:
         problems.append(f"route {got['route']}, labelled {expect['route_in']}")
+    if expect.get("max_seconds") and got.get("seconds", 0) > expect["max_seconds"]:
+        problems.append(f"took {got['seconds']:.0f}s, labelled at most {expect['max_seconds']}s")
     if len(got["web"]) < expect.get("web_min", 0):
         problems.append(f"{len(got['web'])} web queries, labelled at least {expect['web_min']}")
     allowed = {w["tool"] for w in expect.get("writes", [])} | set(expect.get("allowed_tools", []))

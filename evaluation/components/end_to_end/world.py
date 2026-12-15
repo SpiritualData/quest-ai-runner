@@ -211,6 +211,11 @@ class World:
             if mutates and takes_quest and qid is None:
                 # What the production handlers answer when no quest is named or pinned: nothing is written, the planner re-plans.
                 return ToolResult(ok=False, text="No quest was named, so nothing was changed." + NO_QUEST_HINT)
+            if mutates and name in ("update_goal", "complete_goal", "assign_goal"):
+                # The production handlers refuse a goal id that is not one of the quest's goals (a goal's name is not its id); nothing is written.
+                known = {g["id"] for q in self.quests.values() for g in q["goals"]}
+                if str(args.get("goal_id") or "") not in known:
+                    return ToolResult(ok=False, text="No goal with that goal_id was found, so nothing was changed. Read the quest's goals to get the id.")
             if mutates:
                 self.writes.append({"tool": name, "args": {k: v for k, v in args.items() if k != "quest_id"}, "quest_id": qid})
                 self.trace.append({"kind": "write", "tool": name, "args": args, "quest_id": qid})
@@ -229,7 +234,8 @@ class World:
         if name == "list_quest_notes" and quest:
             return "\n".join(f"- {n}" for n in quest["notes"]) or "no notes"
         if name == "list_quest_goals" and quest:
-            return "\n".join(f"{g['id']}: {g['title']} [{'done' if g['done'] else 'open'}] due {g['due']}" for g in quest["goals"]) or "no goals"
+            # The production line shape: "- <goal id> [<state>] due <day> for <who>: <title>"
+            return "\n".join(f"- {g['id']} [{'done' if g['done'] else 'open'}] due {g['due']} for the owner: {g['title']}" for g in quest["goals"]) or "no goals"
         if name == "find_quest":
             words = str(args.get("query") or args.get("text") or "").lower().split()
             # The production tool's shape (find_quest_spec): structured rows, and lines "- <id>: <name> (<outcome>)", so a reply can name the quest.

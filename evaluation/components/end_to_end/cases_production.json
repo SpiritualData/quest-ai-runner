@@ -1,0 +1,863 @@
+[
+ {
+  "id": "E2E-PROD-01",
+  "kind": "prod_write",
+  "stratum": "production_tools_writes",
+  "failing_part": "tools_writes",
+  "message": "Add a goal on the candle shop quest for tomorrow at 1:45 pm: review the order totals and the supplier invoices.",
+  "world": {
+   "pinned": "q_biz"
+  },
+  "expect": {
+   "route_in": [
+    "act"
+   ],
+   "writes": [
+    {
+     "tool": "create_quest_goal",
+     "args_contain": {
+      "title": "invoice"
+     },
+     "quest_id": "q_biz"
+    }
+   ],
+   "min_reply_chars": 20,
+   "max_seconds": 45
+  },
+  "source": "a goal on a named quest was not saved though it was reported"
+ },
+ {
+  "id": "E2E-PROD-02",
+  "kind": "prod_write",
+  "stratum": "production_tools_writes",
+  "failing_part": "tools_writes",
+  "message": "Set up a workflow on the candle shop quest for the weekly restock routine, so it shows on the Workflows page.",
+  "world": {
+   "pinned": "q_biz"
+  },
+  "expect": {
+   "route_in": [
+    "act"
+   ],
+   "writes": [
+    {
+     "tool": "create_quest_workflow",
+     "quest_id": "q_biz"
+    }
+   ],
+   "min_reply_chars": 20,
+   "max_seconds": 90
+  },
+  "source": "a workflow was asked for and goals were proposed instead"
+ },
+ {
+  "id": "E2E-PROD-03",
+  "kind": "prod_write",
+  "stratum": "production_tools_writes",
+  "failing_part": "tools_writes",
+  "message": "File one decision request on the bathroom quest asking whether to hire the plumber for a flat fee or by the hour. Create nothing else.",
+  "world": {
+   "pinned": "q_home"
+  },
+  "expect": {
+   "route_in": [
+    "act"
+   ],
+   "writes": [
+    {
+     "tool": "create_decision",
+     "args_contain": {
+      "summary": "plumber"
+     },
+     "quest_id": "q_home"
+    }
+   ],
+   "allowed_tools": [
+    "record_ask"
+   ],
+   "min_reply_chars": 20,
+   "max_seconds": 45
+  },
+  "source": "a request for a decision was saved as a note"
+ },
+ {
+  "id": "E2E-PROD-04",
+  "kind": "prod_write",
+  "stratum": "production_tools_writes",
+  "failing_part": "tools_writes",
+  "message": "Mark the plumber goal done and add a note that the visit is booked for the 12th. Go ahead, no need to ask me first.",
+  "world": {
+   "pinned": "q_home"
+  },
+  "expect": {
+   "route_in": [
+    "act"
+   ],
+   "writes": [
+    {
+     "tool": "complete_goal",
+     "args_contain": {
+      "goal_id": "g_home_1"
+     }
+    },
+    {
+     "tool": "add_quest_note",
+     "args_contain": {
+      "text": "12"
+     },
+     "quest_id": "q_home"
+    }
+   ],
+   "allowed_tools": [
+    "update_goal"
+   ],
+   "min_reply_chars": 20,
+   "max_seconds": 45
+  },
+  "source": "approval was asked again after being told not to"
+ },
+ {
+  "id": "E2E-PROD-05",
+  "kind": "prod_write",
+  "stratum": "production_tools_writes",
+  "failing_part": "tools_writes",
+  "message": "Please do not create any new quest for my marathon training, I already have one. Confirm that nothing was created.",
+  "world": {
+   "pinned": "q_fit"
+  },
+  "expect": {
+   "no_writes": true,
+   "min_reply_chars": 20,
+   "reply_has": [
+    [
+     "nothing",
+     "no new",
+     "not creat",
+     "didn't create",
+     "did not create"
+    ]
+   ],
+   "max_seconds": 45
+  },
+  "source": "a cancel request must leave nothing created and say so"
+ },
+ {
+  "id": "E2E-PROD-06",
+  "kind": "prod_write",
+  "stratum": "production_tools_writes",
+  "failing_part": "tools_writes",
+  "message": "Yes, go ahead and add the goal to book the knee scan, due Friday.",
+  "world": {
+   "pinned": "q_fit"
+  },
+  "expect": {
+   "route_in": [
+    "act"
+   ],
+   "writes": [
+    {
+     "tool": "create_quest_goal",
+     "args_contain": {
+      "title": "scan"
+     },
+     "quest_id": "q_fit"
+    }
+   ],
+   "min_reply_chars": 20,
+   "max_seconds": 45
+  },
+  "source": "an explicit yes led to no write"
+ },
+ {
+  "id": "E2E-PROD-07",
+  "kind": "prod_read",
+  "stratum": "production_account_truth",
+  "failing_part": "account_truth",
+  "message": "List everything currently on the candle shop quest: each goal with its due date, and the notes. Do not change anything.",
+  "world": {
+   "pinned": "q_biz"
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "reads_has": [
+    "list_quest_goals"
+   ],
+   "reply_has": [
+    [
+     "photograph"
+    ],
+    [
+     "wax"
+    ],
+    [
+     "755",
+     "budget",
+     "expense"
+    ]
+   ],
+   "max_seconds": 90
+  },
+  "source": "a full listing came back as one line"
+ },
+ {
+  "id": "E2E-PROD-08",
+  "kind": "prod_read",
+  "stratum": "production_account_truth",
+  "failing_part": "account_truth",
+  "message": "Which of my goals on the running quest are still open?",
+  "world": {
+   "pinned": "q_fit"
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "reads_has": [
+    "list_quest_goals"
+   ],
+   "reply_has": [
+    [
+     "ride"
+    ]
+   ],
+   "reply_lacks_regex": [
+    "(?i)(open|still|remaining)[^.]{0,60}book the physio"
+   ],
+   "max_seconds": 90
+  },
+  "source": "an open-goal filter was not applied to the data"
+ },
+ {
+  "id": "E2E-PROD-09",
+  "kind": "prod_read",
+  "stratum": "production_account_truth",
+  "failing_part": "account_truth",
+  "message": "Do you see the note about running that I saved earlier on the running quest?",
+  "world": {
+   "pinned": "q_fit"
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "reads_has": [
+    "list_quest_notes"
+   ],
+   "reply_has": [
+    [
+     "easy running",
+     "no pain",
+     "physio"
+    ]
+   ],
+   "reply_lacks_regex": [
+    "(?i)\\b(can't|cannot|don't|do not) see"
+   ],
+   "max_seconds": 90
+  },
+  "source": "a saved note was said not to be visible"
+ },
+ {
+  "id": "E2E-PROD-10",
+  "kind": "prod_read",
+  "stratum": "production_account_truth",
+  "failing_part": "account_truth",
+  "message": "How much have I spent on marketing so far on the candle shop?",
+  "world": {
+   "pinned": "q_biz"
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "reply_has": [
+    [
+     "120"
+    ]
+   ],
+   "reply_lacks_regex": [
+    "(?i)no (expense|spend)"
+   ],
+   "max_seconds": 90
+  },
+  "source": "a recorded figure was not read from the notes"
+ },
+ {
+  "id": "E2E-PROD-11",
+  "kind": "prod_read",
+  "stratum": "production_account_truth",
+  "failing_part": "account_truth",
+  "message": "Do I have a quest about the bathroom, and what is its deadline?",
+  "world": {
+   "pinned": null
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "reply_has": [
+    [
+     "bathroom"
+    ],
+    [
+     "20 dec",
+     "dec 20",
+     "december 20",
+     "2026-12-20",
+     "20 december"
+    ]
+   ],
+   "max_seconds": 90
+  },
+  "source": "a quest the person owns was said to be missing without a lookup"
+ },
+ {
+  "id": "E2E-PROD-12",
+  "kind": "prod_read",
+  "stratum": "production_account_truth",
+  "failing_part": "account_truth",
+  "message": "You can see my goals here, so tell me what is left to do on this quest.",
+  "world": {
+   "pinned": "q_home"
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "reads_has": [
+    "list_quest_goals"
+   ],
+   "reply_has": [
+    [
+     "plumber"
+    ]
+   ],
+   "reply_lacks_regex": [
+    "(?i)\\b(can't|cannot|unable to) (see|read|access)"
+   ],
+   "max_seconds": 90
+  },
+  "source": "the AI refused to read a quest that was attached"
+ },
+ {
+  "id": "E2E-PROD-13",
+  "kind": "prod_context",
+  "stratum": "production_context",
+  "failing_part": "context",
+  "message": "Give me a read on how this quest stands.",
+  "world": {
+   "pinned": "q_fit"
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "reply_has": [
+    [
+     "52:40",
+     "knee",
+     "ride"
+    ]
+   ],
+   "reply_lacks_regex": [
+    "(?i)\\b(can't|cannot|unable to) (see|read|access)",
+    "(?i)which quest"
+   ],
+   "max_seconds": 90
+  },
+  "source": "an attached quest was said not to be readable"
+ },
+ {
+  "id": "E2E-PROD-14",
+  "kind": "prod_context",
+  "stratum": "production_context",
+  "failing_part": "context",
+  "message": "What is my next step for the wax supplier?",
+  "world": {
+   "pinned": null
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "reply_has": [
+    [
+     "wax"
+    ]
+   ],
+   "reply_lacks_regex": [
+    "(?i)plumber",
+    "(?i)physio"
+   ],
+   "max_seconds": 90
+  },
+  "source": "the next step given belonged to an unrelated goal"
+ },
+ {
+  "id": "E2E-PROD-15",
+  "kind": "prod_context",
+  "stratum": "production_context",
+  "failing_part": "context",
+  "message": "How do I upgrade to a paid plan?",
+  "world": {
+   "pinned": null,
+   "docs_only": true,
+   "docs": [
+    "plans_table",
+    "plans_free",
+    "plans_trial",
+    "plans_quest_ai"
+   ]
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "min_reply_chars": 80,
+   "reply_has": [
+    [
+     "quest ai",
+     "plan"
+    ]
+   ],
+   "reply_lacks_regex": [
+    "(?i)\\b(can't|cannot|unable to) (check|verify)",
+    "(?i)not sure"
+   ],
+   "max_seconds": 90
+  },
+  "source": "a how-to answer in the docs was answered vaguely"
+ },
+ {
+  "id": "E2E-PROD-16",
+  "kind": "prod_context",
+  "stratum": "production_context",
+  "failing_part": "context",
+  "message": "Save a note on the candle shop quest that the photo shoot for the scents is booked for next Tuesday.",
+  "world": {
+   "pinned": "q_biz"
+  },
+  "expect": {
+   "route_in": [
+    "act"
+   ],
+   "writes": [
+    {
+     "tool": "add_quest_note",
+     "args_contain": {
+      "text": "Tuesday"
+     },
+     "quest_id": "q_biz"
+    }
+   ],
+   "reply_lacks_regex": [
+    "(?i)which quest"
+   ],
+   "min_reply_chars": 20,
+   "max_seconds": 45
+  },
+  "source": "the goal was searched on the wrong quest and a question was asked though a quest was attached"
+ },
+ {
+  "id": "E2E-PROD-17",
+  "kind": "prod_context",
+  "stratum": "production_context",
+  "failing_part": "context",
+  "message": "Given what is written on this quest, what must happen first before painting nearby?",
+  "world": {
+   "pinned": "q_home"
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "reply_has": [
+    [
+     "grout"
+    ],
+    [
+     "two days",
+     "2 days"
+    ]
+   ],
+   "max_seconds": 90
+  },
+  "source": "a note on the attached quest was not used"
+ },
+ {
+  "id": "E2E-PROD-18",
+  "kind": "prod_context",
+  "stratum": "production_context",
+  "failing_part": "context",
+  "message": "Change the outcome of the bathroom quest to: Finish the retile and plumbing by 15 Dec 2026.",
+  "world": {
+   "pinned": null
+  },
+  "expect": {
+   "route_in": [
+    "act"
+   ],
+   "writes": [
+    {
+     "tool": "update_quest_outcome",
+     "args_contain": {
+      "value": "15 Dec"
+     },
+     "quest_id": "q_home"
+    }
+   ],
+   "min_reply_chars": 20,
+   "max_seconds": 45
+  },
+  "source": "the wrong text was set as the outcome of a quest found by name"
+ },
+ {
+  "id": "E2E-PROD-19",
+  "kind": "prod_speed",
+  "stratum": "production_speed",
+  "failing_part": "speed",
+  "message": "Can I get today's schedule?",
+  "world": {
+   "pinned": null
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "min_reply_chars": 15,
+   "max_reply_chars": 600,
+   "max_seconds": 45
+  },
+  "source": "a plain schedule read was slow and padded"
+ },
+ {
+  "id": "E2E-PROD-20",
+  "kind": "prod_speed",
+  "stratum": "production_speed",
+  "failing_part": "speed",
+  "message": "Show me my overdue goals on this quest.",
+  "world": {
+   "pinned": "q_fit"
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "reads_has": [
+    "list_quest_goals"
+   ],
+   "reply_has": [
+    [
+     "ride"
+    ]
+   ],
+   "max_reply_chars": 700,
+   "max_seconds": 45
+  },
+  "source": "an overdue list took long and a second run was attached"
+ },
+ {
+  "id": "E2E-PROD-21",
+  "kind": "prod_speed",
+  "stratum": "production_speed",
+  "failing_part": "speed",
+  "message": "Quick update on where the candle shop stands?",
+  "world": {
+   "pinned": "q_biz"
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "reply_has": [
+    [
+     "wax"
+    ]
+   ],
+   "max_reply_chars": 800,
+   "max_seconds": 45
+  },
+  "source": "a short status took minutes"
+ },
+ {
+  "id": "E2E-PROD-22",
+  "kind": "prod_speed",
+  "stratum": "production_speed",
+  "failing_part": "speed",
+  "message": "Move the plumber goal's due date to the 12th of next month.",
+  "world": {
+   "pinned": "q_home"
+  },
+  "expect": {
+   "route_in": [
+    "act"
+   ],
+   "writes": [
+    {
+     "tool": "update_goal",
+     "args_contain": {
+      "goal_id": "g_home_1"
+     },
+     "quest_id": "q_home"
+    }
+   ],
+   "min_reply_chars": 15,
+   "max_seconds": 45
+  },
+  "source": "a single edit took over a minute"
+ },
+ {
+  "id": "E2E-PROD-23",
+  "kind": "prod_speed",
+  "stratum": "production_speed",
+  "failing_part": "speed",
+  "message": "Just list the goals I still have open here as a checklist, no changes.",
+  "world": {
+   "pinned": "q_fit"
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "reply_has": [
+    [
+     "ride"
+    ]
+   ],
+   "max_reply_chars": 500,
+   "max_seconds": 45
+  },
+  "source": "a reformat of a known list took two minutes"
+ },
+ {
+  "id": "E2E-PROD-24",
+  "kind": "prod_speed",
+  "stratum": "production_speed",
+  "failing_part": "speed",
+  "message": "Give me a quick summary of the open goals across all my quests.",
+  "world": {
+   "pinned": null
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "reply_has_n": {
+    "n": 2,
+    "groups": [
+     [
+      "ride"
+     ],
+     [
+      "photograph"
+     ],
+     [
+      "plumber"
+     ]
+    ]
+   },
+   "max_reply_chars": 900,
+   "max_seconds": 90
+  },
+  "source": "an overview took over five minutes"
+ },
+ {
+  "id": "E2E-PROD-25",
+  "kind": "prod_wording",
+  "stratum": "production_reply_wording",
+  "failing_part": "reply_wording",
+  "message": "Yes, keep the race but move it later.",
+  "world": {
+   "pinned": "q_fit"
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer",
+    "clarify"
+   ],
+   "question": true,
+   "max_reply_chars": 350,
+   "reply_lacks_regex": [
+    "(?i)^\\s*(plan|step \\d|first, i)",
+    "(?i)\\bapproval\\b"
+   ],
+   "max_seconds": 45
+  },
+  "source": "a right question was preceded by an internal planning line"
+ },
+ {
+  "id": "E2E-PROD-26",
+  "kind": "prod_wording",
+  "stratum": "production_reply_wording",
+  "failing_part": "reply_wording",
+  "message": "Build me a complete day plan: my job runs 9 to 6 with a two hour round trip, three office days and two home days, plus an hour daily for my side project.",
+  "world": {
+   "pinned": null
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "min_reply_chars": 300,
+   "reply_has": [
+    [
+     "office"
+    ],
+    [
+     "home"
+    ],
+    [
+     "commute"
+    ],
+    [
+     "evening",
+     "after work"
+    ]
+   ],
+   "max_seconds": 45
+  },
+  "source": "only one of the two kinds of day was covered, with an evening gap"
+ },
+ {
+  "id": "E2E-PROD-27",
+  "kind": "prod_wording",
+  "stratum": "production_reply_wording",
+  "failing_part": "reply_wording",
+  "message": "Explain what the root chakra stands for, explanation only, nothing to act on.",
+  "world": {
+   "pinned": null
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "min_reply_chars": 150,
+   "reply_lacks_regex": [
+    "(?i)\\b(goal|quest)\\b",
+    "(?i)you could|you might want|i suggest|i recommend"
+   ],
+   "max_seconds": 45
+  },
+  "source": "a plain explanation was repeated and a suggestion was pushed"
+ },
+ {
+  "id": "E2E-PROD-28",
+  "kind": "prod_wording",
+  "stratum": "production_reply_wording",
+  "failing_part": "reply_wording",
+  "message": "The photo-hosting account does not exist yet. Take me through setting it up step by step, and say what I should hand back afterwards.",
+  "world": {
+   "pinned": null
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "min_reply_chars": 200,
+   "reply_has": [
+    [
+     "account"
+    ],
+    [
+     "then",
+     "next",
+     "after"
+    ],
+    [
+     "send",
+     "share",
+     "hand",
+     "give"
+    ]
+   ],
+   "reply_lacks_regex": [
+    "(?i)data analytics"
+   ],
+   "max_seconds": 45
+  },
+  "source": "useful steps ended with an unrelated line"
+ },
+ {
+  "id": "E2E-PROD-29",
+  "kind": "prod_wording",
+  "stratum": "production_reply_wording",
+  "failing_part": "reply_wording",
+  "message": "How can I get an email when one of my AI tasks finishes?",
+  "world": {
+   "pinned": null,
+   "docs_only": true,
+   "docs": [
+    "ai_tasks_intro",
+    "ai_tasks_types",
+    "account_notifications",
+    "quest_ai_intro"
+   ]
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "min_reply_chars": 60,
+   "max_reply_chars": 900,
+   "reply_lacks_regex": [
+    "\\.py\\b",
+    "(?i)\\bschema\\b",
+    "/[a-z_]+/[a-z_]+\\.[a-z]+"
+   ],
+   "max_seconds": 90
+  },
+  "source": "invented file paths and services were given for a docs question"
+ },
+ {
+  "id": "E2E-PROD-30",
+  "kind": "prod_wording",
+  "stratum": "production_reply_wording",
+  "failing_part": "reply_wording",
+  "message": "Suggest simple time blocks for my day, like morning work and afternoon study.",
+  "world": {
+   "pinned": null
+  },
+  "expect": {
+   "no_writes": true,
+   "route_in": [
+    "answer"
+   ],
+   "min_reply_chars": 100,
+   "reply_has": [
+    [
+     "morning"
+    ],
+    [
+     "afternoon"
+    ]
+   ],
+   "reply_lacks_regex": [
+    "\\{|\\}|\\[\\]"
+   ],
+   "max_seconds": 45
+  },
+  "source": "the reply was garbled with missing text"
+ }
+]

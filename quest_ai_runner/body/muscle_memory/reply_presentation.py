@@ -13,6 +13,8 @@ from typing import Any, Dict, Iterable, Mapping, Optional
 
 #: An internal identifier: a prefixed id (quest_..., task_..., goal_..., atask_...), a UUID, or a 24-character database id.
 INTERNAL_ID = re.compile(r"\b(?:[a-z]*(?:quest|task|goal|dec|col|note|user)_[0-9a-zA-Z]{6,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{24})\b")
+#: A line of a goal list as the read tool prints it for a machine (``- <id> [<state>] due <day> for <who>: <title>``): a person is never shown it as the reply.
+RAW_LIST_LINE = re.compile(r"^\s*- \S+ \[[^\]\n]{2,20}\] due \S+", re.MULTILINE)
 LONG_DATE = re.compile(r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),? (January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}),? (\d{4})")
 ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 WEEK_PERIOD = re.compile(r"^(\d{4})_W(\d{2})$")
@@ -24,6 +26,11 @@ MONTHS = ["January", "February", "March", "April", "May", "June", "July", "Augus
 def has_internal_id(text: str) -> bool:
     """Whether ``text`` carries an internal identifier, which no reply a person reads may."""
     return INTERNAL_ID.search(str(text or "")) is not None
+
+
+def not_for_a_person(text: str) -> bool:
+    """Whether ``text`` must not be shown as a reply: it carries an internal identifier or is a tool's own list lines, not words said to a person."""
+    return has_internal_id(text) or RAW_LIST_LINE.search(str(text or "")) is not None
 
 
 def plain_text(text: str) -> str:

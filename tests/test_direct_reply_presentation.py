@@ -91,3 +91,9 @@ def test_a_quest_or_goal_the_turn_has_not_named_is_read_once_so_the_reply_names_
     assert kit.show("quest_id", "quest_aa11bb22cc33") == "Reach B1 Spanish" and calls.count("find_quest") == 1
     assert kit.show("goal_id", "890b41bc-0e21-4bde-b51c-571ec72edd6d") == "Review verb list"
     assert kit.show("title", "Call the dentist") is None
+
+
+def test_a_tools_own_goal_list_lines_are_not_a_reply_even_when_their_ids_are_short():
+    from quest_ai_runner.body.muscle_memory.reply_presentation import not_for_a_person
+    assert not_for_a_person("- g_1 [open] due 2026-12-18 for the owner: Long easy ride")
+    assert not not_for_a_person("You have one open goal, a long easy ride due December 18.")
