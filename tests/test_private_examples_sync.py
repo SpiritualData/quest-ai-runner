@@ -51,3 +51,11 @@ def test_add_example_marks_the_point_with_the_given_source(monkeypatch):
     client = install(monkeypatch)
     assert store.add_example("op", "an invented wording", source=store.PRIVATE)
     assert [p["source"] for p in client.points.values()] == [store.PRIVATE]
+
+
+def test_a_sync_with_nothing_declared_refuses_and_deletes_nothing(monkeypatch):
+    client = install(monkeypatch)
+    client.points[1] = {"operation": "op", "example": "a declared wording", "source": store.DECLARED}
+    monkeypatch.setattr("quest_ai_runner.body.muscle_memory.standard_operations.standard_operations", lambda: [])
+    result = store.sync_declared_examples()
+    assert result["ok"] is False and result["reason"] == "no examples declared" and 1 in client.points

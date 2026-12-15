@@ -364,6 +364,9 @@ def sync_declared_examples() -> Dict[str, Any]:
             return result
         from quest_ai_runner.body.muscle_memory.standard_operations import standard_operations
         declared = standard_operations()
+        if not examples_of(declared):       # an import fault or an empty declaration must never wipe a deployment's declared examples
+            result["reason"] = "no examples declared"
+            return result
         name = collection_for(collection_name(), embedder_id, vector_size)
         result["collection"] = name
         outcome = sync_examples(client, name, declared, embed, vector_size)

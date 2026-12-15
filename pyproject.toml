@@ -132,7 +132,7 @@ where = ["."]
 include = ["quest_ai_runner*"]
 
 [tool.setuptools.package-data]
-quest_ai_runner = ["prompts/*.md", "esoi_selection.json", "intelligence/higher_mind/objectives/quest_field_guidance.yaml", "self/role_understanding/glossary.csv"]
+quest_ai_runner = ["prompts/*.md", "esoi_selection.json", "intelligence/higher_mind/objectives/quest_field_guidance.yaml", "self/role_understanding/glossary.csv", "consciousness/feedback_learning/failing_parts.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "evaluation/components"]

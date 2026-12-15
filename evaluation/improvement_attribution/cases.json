@@ -9,9 +9,7 @@
    "quick path ran operation add_task (corrected)"
   ],
   "acceptable": [
-   "muscle-memory",
-   "example-matching",
-   "quest-body"
+   "quick_path"
   ],
   "at": "2026-01-01T00:00:00Z"
  },
@@ -27,9 +25,7 @@
    "3 code steps, 1 wrote something"
   ],
   "acceptable": [
-   "example-matching",
-   "muscle-memory",
-   "quest-body"
+   "quick_path"
   ],
   "at": "2026-01-01T00:00:00Z"
  },
@@ -47,9 +43,7 @@
    "read 2 cards, 1 sources, 0 account reads"
   ],
   "acceptable": [
-   "quest-account-truth",
-   "quest-context",
-   "quest-self"
+   "account_truth"
   ],
   "at": "2026-01-01T00:00:00Z"
  },
@@ -65,8 +59,7 @@
    "2 code steps, 1 wrote something"
   ],
   "acceptable": [
-   "place-on-a-quest",
-   "quest-intents"
+   "context"
   ],
   "at": "2026-01-01T00:00:00Z"
  },
@@ -83,9 +76,7 @@
    "read 0 cards, 0 sources, 0 account reads"
   ],
   "acceptable": [
-   "context-retriever",
-   "the-subconscious",
-   "quest-context"
+   "context"
   ],
   "at": "2026-01-01T00:00:00Z"
  },
@@ -101,10 +92,7 @@
    "4 code steps, 2 wrote something"
   ],
   "acceptable": [
-   "quest-change-executor",
-   "nervous-system",
-   "quest-world",
-   "the-tools"
+   "tools_writes"
   ],
   "at": "2026-01-01T00:00:00Z"
  },
@@ -120,9 +108,7 @@
    "2 code steps, 0 wrote something"
   ],
   "acceptable": [
-   "response-quality",
-   "guide-by-feedback",
-   "reply-in-steps"
+   "reply_wording"
   ],
   "at": "2026-01-01T00:00:00Z"
  },
@@ -138,9 +124,7 @@
    "0 code steps"
   ],
   "acceptable": [
-   "place-on-a-quest",
-   "quest-intents",
-   "guidance"
+   "asking"
   ],
   "at": "2026-01-01T00:00:00Z"
  },
@@ -158,9 +142,8 @@
    "read 7 cards, 2 sources, 1 account reads"
   ],
   "acceptable": [
-   "route-a-request",
-   "planner",
-   "the-mind"
+   "speed",
+   "routing"
   ],
   "at": "2026-01-01T00:00:00Z"
  },
@@ -174,9 +157,8 @@
    "quick path ran operation complete_goal (undone)"
   ],
   "acceptable": [
-   "example-matching",
-   "muscle-memory",
-   "resolve-a-reference"
+   "quick_path",
+   "context"
   ],
   "at": "2026-01-01T00:00:00Z"
  },
