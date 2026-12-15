@@ -109,6 +109,10 @@ ACTIONS: Mapping[str, Dict[str, Any]] = {
         "will": "I will change '{goal_id}'.",
         "correct": {"for_each": "update_goal", "template": "Changed '{goal_id}' again.",
                     "steps": [{"call": "update_goal", "arguments": {"goal_id": "{goal_id}", "due_date": "{due_date}", "description": "{description}", "criteria": "{criteria}"}}]}},
+    "list_quest_notes": {
+        "title": "Read the notes",
+        "fields": [{"name": "quest_id", "label": "Quest", "type": "quest", "required": True},
+                   {"name": "since_days", "label": "Days back", "type": "number", "required": False, "default": "0"}]},      # 0: no window, the newest notes
     "add_quest_note": {
         "title": "Add a note", "question": "What should the note say? Which quest is it for?",
         "fields": [{"name": "quest_id", "label": "Quest", "type": "quest", "required": True}, {"name": "text", "label": "Note", "type": "text", "required": True}],

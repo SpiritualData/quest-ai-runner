@@ -83,15 +83,24 @@ TEXT: Mapping[str, Dict[str, Any]] = {
          "what is waiting for an answer from a person", "show me the pending asks for people on the quest",
          "who still has to answer something on this quest", "list the decisions nobody has answered yet", "anything blocked on a human answer here"]),
     "list_asks": entry(
-        "what people asked the AI to do on a quest (the What You Asked ledger of asks and requests to the AI), open ones first, or all of them; not goals or tasks",
-        ["what have people asked the AI to do on this quest", "show the what-you-asked ledger", "which requests to the AI are still open",
+        "which asks are open, or all of them: what people asked the AI to do on a quest (the What You Asked ledger of asks and requests to the AI), open ones first with how many days ago each was raised; an ask is a request to the AI, never a goal or a task",
+        ["which asks are open", "show me the open asks", "are there any open asks on this quest", "what asks are still waiting",
+         "what have people asked the AI to do on this quest", "show the what-you-asked ledger", "which requests to the AI are still open",
          "what did I ask the AI last week that is not finished", "list everything the team asked the assistant here", "which of my asks are done",
-         "show asks including closed ones", "what is the AI still working on for me"]),
+         "show asks including closed ones", "what is the AI still working on for me", "how long has the oldest open request on this quest been waiting",
+         "which requests have been sitting here the longest", "name the request that has been open for the most days"]),
     "list_quest_notes": entry(
-        "the newest notes on a quest, the person's replies and earlier runs' notes",
+        "the newest notes on a quest, the person's replies and earlier runs' notes, for the last few days when the request names a period (recently, this week, since yesterday)",
         ["show the latest notes on this quest", "what were the last few notes", "read me the recent notes on the quest",
          "what was jotted down on the quest lately", "list the newest notes", "what did the AI note recently on this quest",
-         "any new notes since yesterday", "pull up the notes thread for this quest"]),
+         "any new notes since yesterday", "pull up the notes thread for this quest", "which notes were written on this quest over the past week",
+         "what notes came in during the last couple of days", "anything noted here recently"],
+        args={"since_days": "how many days back when the request names a period (recently or this week 7, since yesterday 1, the last couple of days 2); 0 when it names none"}),
+    "list_quest_outcomes": entry(
+        "a quest's measurable outcomes and how far along each is: the progress percentage, the current and target values and the note recorded with them",
+        ["how far along are the outcomes of this quest", "what is the progress on each measurable outcome", "show the outcome figures for this quest",
+         "where does each outcome stand in percent", "how close is every outcome to its target", "list the quest's outcomes with their progress",
+         "are the outcomes of this quest on track", "which outcome is furthest behind", "how is the quest doing measured against what it set out to reach"]),
     "list_quest_workflows": entry(
         "the workflows on a quest: their steps, who each belongs to, when it is due and whether it is late",
         ["what workflows are on this quest", "which workflow steps are waiting on me", "show the steps of the weekly routine",
@@ -147,13 +156,14 @@ TEXT: Mapping[str, Dict[str, Any]] = {
          "what questions are on this metric's card", "pull up the metric card and its linked outcome", "show me the scales and last entries for collection demo-coll-3",
          "read the card for the mood metric", "what has been logged on this metric lately"]),
     "find_quest_experiments": entry(
-        "a quest's experiments with their status and conclusion, or a search of them by words",
+        "the experiments themselves on a quest: which are running or concluded, their status and conclusion, or one found by words; not what was looked into, researched or checked about them (that is find_earlier_quest_investigations)",
         ["what experiments are running on this quest", "find the sleep experiment", "list my experiments and their status", "which experiments have concluded",
          "show the conclusion of the cold shower experiment", "what am I testing right now on this quest", "search experiments about caffeine",
          "any open experiments about morning routines"]),
     "find_earlier_quest_investigations": entry(
-        "what was already looked into on a quest, a strategy or an experiment",
-        ["what have we already looked into on this quest", "show earlier investigations for this strategy", "has anyone researched this before",
+        "what was already looked into, researched or checked for a quest, a strategy or a named experiment, and what those investigations found; not the experiments' own status or conclusion (that is find_quest_experiments)",
+        ["what have we already looked into on this quest", "what did we already look into for the compost experiment", "what was checked earlier about the sourdough experiment",
+         "show earlier investigations for this strategy", "has anyone researched this before",
          "list past research on the quest", "what did earlier investigations find about sleep", "show me the investigations done so far",
          "was this question already investigated", "what research has been done on this experiment"]),
     "update_quest_outcome": entry(

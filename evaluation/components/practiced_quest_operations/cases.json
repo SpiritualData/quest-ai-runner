@@ -1095,19 +1095,31 @@
   "id": "show_spec-1",
   "request": "spec for quest Lantern Orchard, full record pls",
   "expect": "show_spec",
-  "wording": "fresh"
+  "wording": "fresh",
+  "also": [
+   "get_spec"
+  ],
+  "reason": "The request names a quest, not a record id: show_spec reads one record by its id and cannot run from a quest's name, while get_spec reads the quest's whole specification from the quest named. Both are reads of the same specification, so either answers the request."
  },
  {
   "id": "show_spec-2",
   "request": "Could you please show me the complete specification record for my quest called Tidewater Loom?",
   "expect": "show_spec",
-  "wording": "fresh"
+  "wording": "fresh",
+  "also": [
+   "get_spec"
+  ],
+  "reason": "The request names a quest, not a record id: show_spec reads one record by its id and cannot run from a quest's name, while get_spec reads the quest's whole specification from the quest named. Both are reads of the same specification, so either answers the request."
  },
  {
   "id": "show_spec-3",
   "request": "yo can u pull the full spec on my quest Marrow Kettle, the whole thing pls",
   "expect": "show_spec",
-  "wording": "fresh"
+  "wording": "fresh",
+  "also": [
+   "get_spec"
+  ],
+  "reason": "The request names a quest, not a record id: show_spec reads one record by its id and cannot run from a quest's name, while get_spec reads the quest's whole specification from the quest named. Both are reads of the same specification, so either answers the request."
  },
  {
   "id": "show_spec-4",
@@ -1717,7 +1729,7 @@
  },
  {
   "id": "unsupported-58",
-  "request": "Translate this paragraph from Portuguese into English: 'A chuva chegou cedo e ningu\u00e9m saiu de casa.'",
+  "request": "Translate this paragraph from Portuguese into English: 'A chuva chegou cedo e ninguém saiu de casa.'",
   "expect": "",
   "wording": "unsupported"
  },
@@ -2068,5 +2080,41 @@
   "request": "tell me a joke about productivity apps",
   "expect": "",
   "wording": "unsupported"
+ },
+ {
+  "id": "list_quest_outcomes-1",
+  "request": "Are we on pace for the goals the Garden Kitchen quest set out to hit? Give me the percentages.",
+  "expect": "list_quest_outcomes",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_quest_outcomes-2",
+  "request": "what percent done is each target on my reading quest",
+  "expect": "list_quest_outcomes",
+  "wording": "fresh"
+ },
+ {
+  "id": "list_quest_outcomes-3",
+  "request": "Could you show where every measured result of the pottery quest stands against its target?",
+  "expect": "list_quest_outcomes",
+  "wording": "fresh"
+ },
+ {
+  "id": "recent_changes-1",
+  "request": "What did we get done on the pottery quest over the past 5 days?",
+  "expect": "recent_changes",
+  "wording": "fresh"
+ },
+ {
+  "id": "recent_changes-2",
+  "request": "anything new on the kettle quest since monday, goals ticked off or notes added",
+  "expect": "recent_changes",
+  "wording": "fresh"
+ },
+ {
+  "id": "recent_changes-3",
+  "request": "Bring me up to speed on what shifted in the reading quest this past week.",
+  "expect": "recent_changes",
+  "wording": "fresh"
  }
 ]

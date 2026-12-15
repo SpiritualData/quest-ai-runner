@@ -13,7 +13,7 @@ def load_cases():
 def score_case(fn, case):
     got = str(fn(case["request"]) or "")
     want = str(case["expect"] or "")
-    ok = got == want
+    ok = got == want or (got != "" and got in case.get("also", ()))      # an entry that serves the same request too, with its reason in the case
     return dict(ok=ok, got=got or "(nothing)", wording=case.get("wording", ""),
                 note="ok" if ok else f"got {got or '(nothing)'}, wanted {want or '(nothing)'}")
 

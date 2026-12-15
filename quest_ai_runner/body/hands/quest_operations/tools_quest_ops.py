@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Mapping, Optional
 
 from quest_ai_runner.body.hands.quest_operations import goal_links
@@ -75,9 +75,27 @@ def ask_key(row: Mapping[str, Any]) -> str:
     return str(row.get("key") or "")
 
 
+def ask_days_open(row: Mapping[str, Any], now: Optional[datetime] = None) -> Optional[int]:
+    """How many whole days an ask has been open: counted from the moment it was first seen (else the moment it occurred, else its first state in the history) to
+    now, in elapsed days, so no time zone moves the count. None when none of them is dated."""
+    history = [h for h in (row.get("history") or []) if isinstance(h, Mapping)]
+    for value in (row.get("first_seen_at"), row.get("occurred_at"), history[0].get("at") if history else None):
+        try:
+            then = datetime.fromisoformat(str(value or "").strip().replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        then = then if then.tzinfo else then.replace(tzinfo=timezone.utc)
+        return max(0, ((now or datetime.now(timezone.utc)) - then).days)
+    return None
+
+
 def ask_line(row: Mapping[str, Any]) -> str:
+    """One ask: its key, state and kind, its words, how many days ago it was raised (counted here so no reply has to do the sum) and who it waits on."""
     kind = f" {row['kind']}" if row.get("kind") else ""
-    return f"- {ask_key(row)} [{row.get('state') or 'open'}{kind}] {trim(row.get('text'))}"
+    days = ask_days_open(row)
+    when = "" if days is None else " | raised today" if days == 0 else f" | raised {days} days ago"
+    who = f" | waiting on {row['assignee_id']}" if row.get("assignee_id") else ""
+    return f"- {ask_key(row)} [{row.get('state') or 'open'}{kind}] {trim(row.get('text'))}{when}{who}"
 
 
 def open_asks(client, quest_id: str, include_closed: bool = False) -> Optional[List[Dict[str, Any]]]:
@@ -768,12 +786,20 @@ def list_quest_notes_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
         if not quest_id:
             return NO_QUEST
         limit = max(1, min(int(args.get("limit") or 15), 50))
-        notes = list(factory().list_quest_notes(quest_id, limit=limit))
+        since_days = args.get("since_days")
+        since_days = since_days if str(since_days or "").strip().lstrip("-").isdigit() and int(since_days) > 0 else None      # 0, empty or left out: no window
+        notes = list(factory().list_quest_notes(quest_id, limit=50 if since_days is not None else limit))
+        window = ""
+        if since_days is not None:
+            # The window is applied here, by each note's own date, so the reply is never asked to filter by date itself.
+            first = today_date() - timedelta(days=max(0, int(since_days)))
+            notes = [n for n in notes if (day_of(n.get("created_at")) or first) >= first]
+            window = f" from the last {max(0, int(since_days))} days (since {first.isoformat()})"
         if not notes:
-            return ToolResult(ok=True, data=[], text=f"Quest {quest_id} has no notes.")
+            return ToolResult(ok=True, data=[], text=f"Quest {quest_id} has no notes{window}.")
         lines = [f"- {n.get('author_label') or n.get('author_kind') or 'someone'} "
                  f"({str(n.get('created_at') or '')[:10]}): {trim(n.get('text'), 220)}" for n in notes[-limit:]]
-        return ToolResult(ok=True, data=notes, text="Newest notes, oldest first:\n" + "\n".join(lines))
+        return ToolResult(ok=True, data=notes, text=f"Newest notes{window}, oldest first:\n" + "\n".join(lines))
 
     return ToolSpec(
         name="list_quest_notes",
@@ -783,9 +809,11 @@ def list_quest_notes_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
         when_not_to_use="The brief already lists them, or you need the asks (list_asks).",
         parameters={"type": "object", "properties": {
             "quest_id": QUEST_ID_PARAM,
-            "limit": {"type": "integer", "description": "How many newest notes (default 15, at most 50)."}}},
+            "limit": {"type": "integer", "description": "How many newest notes (default 15, at most 50)."},
+            "since_days": {"type": "integer",
+                           "description": "Only notes written in the last this many days (7 for \"this week\" or \"recently\", 2 for \"the last couple of days\"), already filtered by their dates; 0 or left out: the newest notes with no window."}}},
         mutates=False, workflow_step=False, origin="standard",
-        keywords=("notes", "thread", "replies", "said", "recent", "read"),
+        keywords=("notes", "thread", "replies", "said", "recent", "read", "recently", "lately", "week", "added"),
         context_args={"quest_id": "quest_id"})
 
 #: ``list_quest_goals`` output caps: a quest can hold hundreds of goals, so a call shows one page.
@@ -825,6 +853,7 @@ def goal_row(goal: Mapping[str, Any], names: Mapping[str, str]) -> Dict[str, Any
     return {"id": goal.get("id"), "title": goal.get("name") or "", "text": goal.get("description") or "",
             "assignee_user_id": assignee, "assignee_name": names.get(str(assignee or "")) or None,
             "completed": bool(goal.get("completed")), "abandoned": bool(goal.get("abandoned")),
+            "completed_on": (day_of(goal.get("completed_at")) or None) if goal.get("completed") else None, "added_on": day_of(goal.get("created_at")),
             "time_scope": goal.get("time_scope"), "period": goal.get("period"),
             "due": due.isoformat() if due else None, "parent_goal_id": goal.get("parent_goal_id"),
             "spec_solution_id": goal.get("spec_solution_id") or None, "spec_metric_id": goal.get("spec_metric_id") or None}
@@ -833,9 +862,12 @@ def goal_row(goal: Mapping[str, Any], names: Mapping[str, str]) -> Dict[str, Any
 def goal_line(row: Mapping[str, Any]) -> str:
     who = row.get("assignee_name") or row.get("assignee_user_id") or "unassigned"
     state = "done" if row.get("completed") else ("abandoned" if row.get("abandoned") else "open")
+    if state == "done" and row.get("completed_on"):
+        state += f" {row['completed_on'].isoformat()}"       # the day it was marked done: "what got done this week" is read from it
     text = f" | {trim(row['text'], GOAL_TEXT_CHARS)}" if row.get("text") else ""
+    added = f" (added {row['added_on'].isoformat()})" if row.get("added_on") else ""
     return (f"- {row['id']} [{state}] due {row.get('due') or 'no date'} ({row.get('time_scope')}) "
-            f"for {who}: {trim(row['title'], 120)}{text}")
+            f"for {who}: {trim(row['title'], 120)}{added}{text}")
 
 
 def read_failure_reason(client: Any) -> str:
@@ -866,7 +898,7 @@ def list_quest_goals_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
                  for m in (client.list_assignable_members(quest_id) or []) if m.get("user_id")}
         rows = [goal_row(g, names) for g in flat_goals(payload)]
         total = len(rows)
-        if args.get("open_only", True):
+        if args.get("open_only", True) and args.get("changed_within_days") is None:
             rows = [r for r in rows if not r["completed"] and not r["abandoned"]]
         if linked:
             rows = [r for r in rows if r["spec_solution_id"] == linked]
@@ -881,6 +913,10 @@ def list_quest_goals_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
             early = None if args.get("include_overdue") else first
             rows = [r for r in rows if r["due"] and day_of(r["due"]) <= last
                     and (early is None or day_of(r["due"]) >= early)]
+        if args.get("changed_within_days") is not None:
+            # Goals that moved in the window, by their own dates: marked done in it, or added in it. Done and abandoned ones are in the read whatever open_only says.
+            first = today_date() - timedelta(days=max(0, int(args["changed_within_days"])))
+            rows = [r for r in rows if (r["completed_on"] and r["completed_on"] >= first) or (r["added_on"] and r["added_on"] >= first)]
         rows.sort(key=lambda r: (r["due"] is None, r["due"] or "", str(r["id"])))
         everything = bool(args.get("everything"))      # one read, every matching goal (up to GOALS_ALL_MAX): paging re-reads the whole quest on every page
         limit = GOALS_ALL_MAX if everything else max(1, min(int(args.get("limit") or GOALS_DEFAULT_LIMIT), GOALS_MAX_LIMIT))
@@ -922,6 +958,8 @@ def list_quest_goals_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
                                 "description": "Only goals due from today through this many days ahead."},
             "include_overdue": {"type": "boolean",
                                 "description": "With due_within_days, also goals already past due."},
+            "changed_within_days": {"type": "integer",
+                                    "description": "Only goals marked done or added in the last this many days (7 for \"this week\"), done ones included; filtered by their dates, so no date work is left to the reply."},
             "text_contains": {"type": "string",
                               "description": "Only goals whose title or text contains this (case-insensitive), "
                                              "for example an owner line."},

@@ -109,10 +109,29 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "reply": "result",
     },
     {
+        "name": "recent_changes",
+        "property": "read",
+        "tools": ["list_quest_goals", "list_quest_notes"],
+        "when": "what changed, moved or happened on a quest over a stated period (this week, the last few days, since a day): the goals marked done or added and the notes written in it; this operation itself reads both, so a request for what changed is all of it",
+        "examples": ["what has moved on this quest over the last few days", "what got finished on the quest in the past week", "catch me up on what is new here since monday",
+                     "what happened on the fitness quest over the last seven days", "anything that changed on my launch quest lately",
+                     "which goals were completed and which notes were written this week", "what progress was made on this quest in the last couple of days",
+                     "what is different on the quest compared with a week ago"],
+        "call": ('action "tool", tool_calls [{"name": "list_quest_goals", "args": {"quest_id": "<the quest id>", "open_only": false, "changed_within_days": <days>}}, '
+                 '{"name": "list_quest_notes", "args": {"quest_id": "<the quest id>", "since_days": <days>}}]'),
+        "parameters": {"quest_id": "the quest's id (find_quest gives it from a name)", "days": "how many days the period spans (this week 7, the last few days 3, since monday the days since it)"},
+        "response": "the goals marked done or added in the period and the notes written in it, each with its date",
+        "read_only": True,
+        "steps": [{"call": "list_quest_goals", "arguments": {"quest_id": QUEST_ID, "open_only": "false", "changed_within_days": "the number of days the period spans: this week 7, the last few days 3, lately 7"}, "from": "request"},
+                  {"call": "list_quest_notes", "arguments": {"quest_id": QUEST_ID, "since_days": "the same number of days"}, "from": "request"}],
+        "needs": ["quests"],
+        "reply": "say",
+    },
+    {
         "name": "current_goals",
         "property": "read",
         "tools": ["find_quest", "list_quest_goals"],
-        "when": "what are my current, open or outstanding goals or tasks, with no one quest named (across every quest reached, not one); never asks, decisions, notes, habits or experiments",
+        "when": "what are my current, open or outstanding goals or tasks, with no one quest named (across every quest reached, not one); only goals and tasks: a request about asks, decisions, notes, habits or experiments is not this, even when it says open",
         "examples": ["what are my current goals", "what goals do I have", "what's on my plate right now", "what are my open goals",
                      "what do I still need to do", "list everything I have open", "what are my outstanding tasks across quests",
                      "what goals am I working on"],
@@ -221,6 +240,7 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
 #: Why each hand-declared entry has the property it has (a tool-named entry takes its tool's reason from its ToolSpec).
 HAND_REASONS: Mapping[str, str] = {
     "current_goals": "reads only: every quest's open goals, one find_quest then one list_quest_goals per quest",
+    "recent_changes": "reads only: the quest's goals marked done or added in the period and its notes written in it, two reads of one quest",
     "add_goal": "the person states the title, the day and the quest; one goal is created",
     "place_goal_at_time": "the person states the goals and the day; the times come from the day's schedule just read",
     "move_goal": "the person names the goal and where it goes; the new time comes from the schedules just read",

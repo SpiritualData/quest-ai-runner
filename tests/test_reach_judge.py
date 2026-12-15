@@ -291,6 +291,9 @@ ASKS_STATUS_PARAGRAPH = (
     'False for a request to do or change something, for a question about how something works, and for a count.\n'
     'False for a question whose answer is a figure or fact the person keeps in their own records (an amount spent,\n'
     'a total, a balance against a budget, an entry of a list): that needs the record itself read, not a progress summary.\n'
+    'False too for a question about one kind of record a quest keeps: its asks and requests (how many are open, how old\n'
+    'the oldest is), the decisions waiting on someone, its notes, the progress figures of its measurable outcomes, or\n'
+    'what changed in a period of time. Each of those needs that record read, and a summary of goals does not hold it.\n'
     'False for a worry or feeling about such a thing too. The language of the message never matters.\n'
 )
 

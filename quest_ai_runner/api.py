@@ -118,6 +118,7 @@ from quest_ai_runner.body.hands.quest_operations.tools_quest_experiments import 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import (
     add_quest_note_spec, find_quest_spec, list_asks_spec, list_open_decisions_spec, list_quest_notes_spec, update_goal_spec)
 from quest_ai_runner.body.hands.quest_operations.tools_quest_workflows import create_quest_workflow_spec, list_quest_workflows_spec
+from quest_ai_runner.body.hands.quest_operations.tools_quest_outcomes import list_quest_outcomes_spec
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.tools_metric_values import get_metric_card_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_work import complete_goal_spec, delete_quest_goal_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import create_quest_goal_spec
@@ -288,6 +289,7 @@ __all__ = [
     "list_asks_spec",
     "list_open_decisions_spec",
     "list_quest_notes_spec",
+    "list_quest_outcomes_spec",
     "get_metric_card_spec",
     "VectorContextAssembler",
     "apply_quest_data_ladder_guard",

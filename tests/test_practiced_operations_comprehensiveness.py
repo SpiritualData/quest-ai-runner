@@ -26,7 +26,7 @@ def test_the_catalog_holds_no_stale_row():
     specs = standard_specs()
     assert set(DECLARED) <= set(specs) and set(TEXT) <= set(specs)
     hand = {operation["name"] for operation in standard_operations()} - set(specs)
-    assert hand == {"current_goals", "add_goal", "place_goal_at_time", "move_goal"}
+    assert hand == {"current_goals", "recent_changes", "add_goal", "place_goal_at_time", "move_goal"}
 
 
 def test_a_read_is_derived_from_the_spec_and_a_mutating_tool_needs_a_declaration():

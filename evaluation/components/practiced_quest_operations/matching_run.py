@@ -94,10 +94,11 @@ def confirmed_numbers(cases: Sequence[Mapping[str, Any]], operations: Sequence[M
 
     def judge(case: Mapping[str, Any]) -> Dict[str, Any]:
         request, want = str(case["request"]), str(case.get("expect") or "")
+        also = [str(name) for name in case.get("also") or ()]      # another entry that serves the same request, with the reason beside the case in cases.json
         rows = candidates.candidates(request)
         shown = [dict(row, examples=list(by_name.get(str(row.get("name")), {}).get("examples") or ())) for row in rows]
         chosen = confirm(request, shown) if shown else ""
-        return {"request": request, "want": want, "got": chosen, "candidates": [row["name"] for row in rows]}
+        return {"request": request, "want": want, "got": chosen if chosen not in also else want, "chosen": chosen, "candidates": [row["name"] for row in rows]}
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         rows = list(pool.map(judge, cases))

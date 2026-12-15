@@ -772,6 +772,15 @@ class QuestsMixin:
         """
         return self._write("POST", f"/api/quests/{quest_id}/unarchive", label="Restoring the quest")
 
+    def list_quest_outcomes(self, quest_id: str) -> Optional[List[Dict[str, Any]]]:
+        """The quest's measurable outcomes with their progress (``measurable_outcomes`` of ``GET /api/quests/{id}/state``), or None when the quest could not be read."""
+        state = self.get_my_quest(quest_id)
+        quest = (state.get("state") if isinstance(state.get("state"), dict) else state) or {}
+        if not quest:
+            return None
+        found = quest.get("measurable_outcomes") or quest.get("measurableOutcomes") or []
+        return [o for o in found if isinstance(o, dict)]
+
     def list_quest_notes(self, quest_id: str, limit: int = DEFAULT_NOTES_LIMIT) -> List[Dict[str, Any]]:
         """GET /api/quests/{quest_id}/notes — the goal's freeform notes, oldest -> newest.
 
