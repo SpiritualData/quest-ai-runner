@@ -681,6 +681,12 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
         cfg.orchestrator.neural_pathways_enabled = False
     elif _np in ("1", "true", "on", "yes"):
         cfg.orchestrator.neural_pathways_enabled = True
+    # QAR_GATHER_AHEAD: before the first plan, run the read-only operations nearest the request in meaning (needs Neural Pathways on). "1"/"0" sets it.
+    _gather = (os.getenv("QAR_GATHER_AHEAD") or "").strip().lower()
+    if _gather in ("0", "false", "off", "no"):
+        cfg.orchestrator.gather_ahead_enabled = False
+    elif _gather in ("1", "true", "on", "yes"):
+        cfg.orchestrator.gather_ahead_enabled = True
     # QAR_ANTICIPATION: the anticipation engine (see core/anticipation.py) -- OFF by default.
     # "1"/"true" enables it: build_orchestrator's resolve_anticipator then wires an Anticipator
     # (file store under <cards_dir>/predictions, precompute via the resolved context assembler),

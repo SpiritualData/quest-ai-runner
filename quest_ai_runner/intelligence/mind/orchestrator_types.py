@@ -551,6 +551,12 @@ class OrchestratorConfig:
     pathway_log: Optional[Any] = None
     neural_pathways_enabled: bool = True
     pathway_prefetch_seconds: float = 8.0
+    # GATHERING AHEAD (Neural Pathways' ``MatchedPaths`` arm; ``neural_pathways/turn_pathways.py``): before the first plan of a person's turn that no practiced operation carried out,
+    # the read-only operations whose labeled examples lie nearest the request in meaning (and the log's steps nearest in meaning) run in parallel, so the planner starts with their
+    # results. Needs ``neural_pathways_enabled``; a log is not required (declared reads serve a first-day system). Env QAR_GATHER_AHEAD. ``gather_ahead_search_seconds`` bounds the
+    # embedding and search that choose the reads.
+    gather_ahead_enabled: bool = False
+    gather_ahead_search_seconds: float = 3.0
     # "EXPLAIN HOW I GOT THIS" (see core/answer_explanation.py), opt-in (default OFF -- with the
     # flag off the run is byte-for-byte what it was: zero extra calls, no extra event).
     # When ON, a turn that PASSES the model-free eligibility predicate (it read, executed, ran

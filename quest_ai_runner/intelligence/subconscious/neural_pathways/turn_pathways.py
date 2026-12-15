@@ -7,15 +7,23 @@ the planner's own read specs, the turn's tool registry (which tool mutates, whic
 context objects (``rs``, ``gathered``, ``emit``) and the config switches. Everything else (which steps may run ahead, running them inside a budget, shaping the
 record a finished turn writes, and recording it off the reply path) is the hub's ``read_ahead``, ``run_ahead``, ``entry_for`` and ``record_later``.
 Env: ``QAR_NEURAL_PATHWAYS=0`` turns it off (read in ``body/configuration/cli_config.py``); no log wired means off and prompts unchanged.
+
+Gathering ahead (``QAR_GATHER_AHEAD=1``, config ``gather_ahead_enabled``; needs Neural Pathways on, no log required): the hub's ``MatchedPaths`` is asked instead, with
+Quest's labeled-examples search (``body/muscle_memory/labeled_examples_store.py``) over the declared operations and the turn's embedder over the log, so the read-only
+operations nearest the request in MEANING (and the log's steps nearest in meaning) run in parallel before the first plan, through the same governed read path. A declared
+read whose arguments the turn does not give (which quest) is filled only from what the turn knows (``ToolContext``: the pinned quest) or skipped, never guessed, and no model
+call is added. What a declared read returned is marked ``fetched_ahead="declared"`` and is not recorded as a step the turn took (only what the planner itself used teaches).
 """
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import logging
+import threading
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from esoi import implementation
-from hubofhubs.api import StrengthenedPaths, as_tag_list, entry_for, read_ahead, record_later, run_ahead
+from hubofhubs.api import EVENT_READ, MatchedPaths, ProgressEvent, StrengthenedPaths, as_tag_list, entry_for, read_ahead, record_later, run_ahead
 
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import gathered_content
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import planner_note_observation, read_spec_key
@@ -107,26 +115,141 @@ def run_one_step(orch: Any, rs: Any, emit: Any, step: Mapping[str, Any]) -> Tupl
     return ("tool", call, (local, signatures))
 
 
+embedded_texts: Dict[str, Any] = {}      # text -> vector, once per process: an earlier request in the log is embedded one time, never again
+embedded_lock = threading.Lock()
+DECLARED_STEP = "declared"
+
+
+def cached_embed(embed: Any):
+    """``embed`` that asks the real embedder only for texts this process has not embedded yet."""
+    def run(texts: List[str]) -> List[Any]:
+        with embedded_lock:
+            missing = list(dict.fromkeys(text for text in texts if text not in embedded_texts))
+        if missing:
+            vectors = embed(missing)
+            with embedded_lock:
+                embedded_texts.update(zip(missing, vectors))
+        with embedded_lock:
+            return [embedded_texts[text] for text in texts]
+    return run
+
+
+def gather_ahead_active(orch: Any, rs: Any) -> bool:
+    """True for a person's turn when Neural Pathways is on and gathering ahead is on (a log is not needed)."""
+    cfg = orch.cfg
+    return bool(rs.message_is_user_turn and getattr(cfg, "neural_pathways_enabled", True) and getattr(cfg, "gather_ahead_enabled", False) and orch.tools is not None)
+
+
+def turn_operations(orch: Any) -> Sequence[Mapping[str, Any]]:
+    """The operations this turn declares: the config's own, else Quest's standard declaration."""
+    declared = getattr(orch.cfg, "practiced_operations", None)
+    if declared:
+        return declared
+    from quest_ai_runner.body.muscle_memory import standard_operations as standard
+    return standard.standard_operations() if hasattr(standard, "standard_operations") else standard.STANDARD_OPERATIONS
+
+
+def declared_operations(orch: Any) -> List[Dict[str, Any]]:
+    """The turn's declared operations in the shape ``MatchedPaths`` takes: ``name``, ``examples``, ``read_only`` (declared read-only AND no tool it uses mutates; an operation with a tool this turn's registry lacks is left out) and, for a read, its ``steps`` (one read per tool the operation uses, no arguments: the turn fills them later)."""
+    operations = turn_operations(orch)
+    out: List[Dict[str, Any]] = []
+    for operation in operations:
+        tools = list(dict.fromkeys(str(t) for t in (operation.get("tools") or [step.get("call") for step in operation.get("steps") or ()]) if t))
+        specs = [orch.tools.get(t) for t in tools]
+        if not tools or any(spec is None for spec in specs):
+            continue     # an operation whose tool this turn does not have is not one of its operations (never taken for a write that is nearer)
+        read_only = bool(operation.get("read_only")) and all(not spec.mutates and not spec.flow_owned for spec in specs)
+        out.append({"name": str(operation.get("name") or ""), "examples": [str(e) for e in operation.get("examples") or ()], "read_only": read_only,
+                    "steps": [{"kind": "read", "name": t, "args": {}} for t in tools] if read_only else []})
+    return out
+
+
+def declared_search(operations: Any):
+    """Quest's labeled-examples vector search in the shape ``MatchedPaths`` takes (``label`` for the operation's name)."""
+    from quest_ai_runner.body.muscle_memory.labeled_examples_store import build_search
+    inner = build_search(operations=operations)
+
+    def search(request: str, k: int) -> List[Dict[str, Any]]:
+        return [{"label": hit["operation"], "example": hit["example"], "score": hit["score"]} for hit in inner(request, k)]
+    return search
+
+
+def choose_steps(orch: Any, rs: Any, history: List[Mapping[str, Any]], scope_tags: List[str]) -> List[Mapping[str, Any]]:
+    """The steps ``MatchedPaths`` offers for this turn's request, inside ``gather_ahead_search_seconds`` (embedding and search are network calls); none when late."""
+    operations = turn_operations(orch)
+    embed = None
+    if history:
+        from quest_ai_runner.body.muscle_memory.labeled_examples_store import embedder_from_env
+        raw = embedder_from_env()[0]
+        embed = cached_embed(raw) if raw is not None else None
+
+    def work() -> List[Mapping[str, Any]]:
+        arm = MatchedPaths(history, scope_tags=scope_tags, search=declared_search(operations), embed=embed, declared=declared_operations(orch))
+        return list(arm.pathway(rs.user_message, PATHWAY_LIMIT))
+
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    try:
+        return pool.submit(work).result(timeout=float(getattr(orch.cfg, "gather_ahead_search_seconds", 3.0)))
+    except Exception:  # noqa: BLE001 -- late or failed: nothing is gathered ahead
+        return []
+    finally:
+        pool.shutdown(wait=False)
+
+
+def known_quest(rs: Any) -> str:
+    """The one quest the turn is about: the turn's own quest id, else the single quest the conversation is pinned to (``quest_ids`` of the turn's meta); empty when it
+    is about none or about several."""
+    pinned = [str(q) for q in ((rs._ctx_meta or {}).get("quest_ids") or []) if q]
+    return str(rs.quest_id or "") or (pinned[0] if len(pinned) == 1 else "")
+
+
+def fill_declared(orch: Any, rs: Any, step: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
+    """A declared read with the arguments the turn can give, or None when it needs one the turn does not have. Only what the turn already knows is given: the quest
+    it is about (where the tool takes the turn's quest) and the person; a required argument anything else would have to supply skips the read, never a guess."""
+    spec = orch.tools.get(str(step.get("name") or "")) if orch.tools is not None else None
+    if spec is None:
+        return None
+    meta = rs._ctx_meta or {}
+    known = {"quest_id": known_quest(rs), "user_id": str(meta.get("user_id") or ""), "task_id": str(meta.get("task_id") or "")}
+    args: Dict[str, Any] = {}
+    for arg, key in (spec.context_args or {}).items():
+        value = known.get(key) or str(meta.get(key) or "")
+        if not value:
+            return None
+        args[arg] = value
+    given = set(args) | set(spec.defaults or {})
+    if any(str(p) not in given for p in (spec.parameters or {}).get("required", ())):
+        return None
+    return {**step, "args": args}
+
+
 def prefetch(orch: Any, rs: Any, gathered: List[Dict[str, Any]], emit: Any) -> None:
     """Run the learned reads before the first plan and add what they returned (and one note) to ``gathered``. Never raises, never fails the turn."""
     try:
         port = active_log(orch, rs)
-        if port is None:
+        gather = gather_ahead_active(orch, rs)
+        if port is None and not gather:
             return
         meta = rs._ctx_meta or {}
-        history = port.load(scope_of(meta))
-        learned = StrengthenedPaths(history, scope_tags=as_tag_list(meta.get("scope_tags"))).pathway(rs.user_message, PATHWAY_LIMIT)
+        history = port.load(scope_of(meta)) if port is not None else []
+        tags = as_tag_list(meta.get("scope_tags"))
+        if gather:
+            learned = choose_steps(orch, rs, history, tags)
+        else:
+            learned = StrengthenedPaths(history, scope_tags=tags).pathway(rs.user_message, PATHWAY_LIMIT)
         if not learned:
             return
         ahead, listed_all = read_ahead(list(learned), MAX_PREFETCH, lambda step: is_read_only(orch, step))
         listed = [step for step in listed_all
                   if str(step.get("kind") or "") == "tool" and orch.tools is not None and orch.tools.get(str(step.get("name") or "")) is not None]
+        ahead = [filled for filled in (fill_declared(orch, rs, step) if int(step.get("seen") or 0) == 0 else step for step in ahead) if filled is not None]
         fetched: List[str] = []
         if ahead:
             fetched = apply_ahead(orch, rs, gathered, emit, ahead)
         if fetched:
+            emit.emit(ProgressEvent(type=EVENT_READ, step=0, data={"reads": len(fetched), "sources": [], "locators": [f"ahead:{label}"[:100] for label in fetched[:12]]}))
             gathered.append(planner_note_observation(
-                "Fetched ahead because similar earlier requests needed it (already in what you were given, with these exact arguments; do not read it again, "
+                "Fetched ahead because similar earlier requests, or the operations kept for requests like this one, needed it (already in what you were given, with these exact arguments; do not read it again, "
                 "and call it again with other arguments only if this request needs different ones): " + "; ".join(fetched) + ".", "pathway_prefetch"))
         if listed:
             gathered.append(planner_note_observation(
@@ -145,6 +268,7 @@ def apply_ahead(orch: Any, rs: Any, gathered: List[Dict[str, Any]], emit: Any, a
     content_before = len(gathered_content(gathered))
     taken = 0
     for step, (kind, payload, result) in outcomes:
+        declared = int(step.get("seen") or 0) == 0
         if kind == "read":
             spec, observation = payload, result
             gathered.append(observation)
@@ -156,7 +280,7 @@ def apply_ahead(orch: Any, rs: Any, gathered: List[Dict[str, Any]], emit: Any, a
             call = payload
             local, signatures = result
             for entry in local:
-                entry["fetched_ahead"] = True
+                entry["fetched_ahead"] = DECLARED_STEP if declared else True
             gathered.extend(local)
             rs.tool_ok_signatures.update(signatures)
             labels.append(f"{call['name']} {json.dumps(call['args'], default=str, sort_keys=True)[:200]}")
@@ -171,7 +295,7 @@ def steps_of_turn(orch: Any, rs: Any, gathered: List[Dict[str, Any]]) -> List[Di
     seen = set()
     for entry in gathered:
         call = entry.get("call")
-        if not isinstance(call, dict) or str(entry.get("tool_status")) not in DONE_VALUES:
+        if not isinstance(call, dict) or str(entry.get("tool_status")) not in DONE_VALUES or entry.get("fetched_ahead") == DECLARED_STEP:
             continue
         name, args = str(call.get("name") or ""), call.get("args") if isinstance(call.get("args"), dict) else {}
         spec = orch.tools.get(name) if orch.tools is not None else None
