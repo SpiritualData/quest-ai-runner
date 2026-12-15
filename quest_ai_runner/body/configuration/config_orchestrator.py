@@ -14,7 +14,7 @@ from hubofhubs.api import AnthropicProvider
 from hubofhubs.api import GeminiProvider
 from hubofhubs.api import OpenAIProvider
 
-from quest_ai_runner.self.assembler.hub import make_provider
+from quest_ai_runner.self.assembler.hub import providers_that_can_run
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.providers import failover_models, routed, route_extra_model_prefixes
 from quest_ai_runner.body.configuration.config_retrieval import _retrieval_has_web_search, build_registry, fold_into_retrieval
 from quest_ai_runner.body.configuration.config_resolvers import register_deepseek
@@ -25,7 +25,7 @@ def wire_providers(cfg: Any) -> None:
     """Register the vendors as providers and wrap the primary (and the vision provider) in the hub's router, which sends each call to
     the provider that serves its model id by prefix. DeepSeek is opt-in: registered only when its key is set, and never bucketed into
     a tier (a deployment pins QAR_MODEL_<TIER>=deepseek-... to use it)."""
-    all_providers = {name: make_provider(name) for name in ("anthropic", "gemini", "openai")}
+    all_providers = providers_that_can_run(("anthropic", "gemini", "openai"))     # a vendor with no key is left out; the others still serve
     route_extra_model_prefixes("openai", os.environ)
     register_deepseek(all_providers)
     # Only when the primary is a known real vendor provider, so stub and custom providers stay offline in tests.

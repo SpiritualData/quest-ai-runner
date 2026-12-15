@@ -244,5 +244,229 @@
   "request": "who won the game last night",
   "expect": "",
   "wording": "unsupported"
+ },
+ {
+  "id": "heldout-1",
+  "request": "anything on for me tmrw morning?",
+  "expect": "get_schedule",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-2",
+  "request": "how busy is thursday for me",
+  "expect": "get_schedule",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-3",
+  "request": "do i have any gaps between meetings on friday",
+  "expect": "get_schedule",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-4",
+  "request": "whats my day look like on the 3rd",
+  "expect": "get_schedule",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-5",
+  "request": "got any open time after lunch today?",
+  "expect": "get_schedule",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-6",
+  "request": "run me through tuesday, whats booked",
+  "expect": "get_schedule",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-7",
+  "request": "put 'call the dentist' on my schedule at 2pm today",
+  "expect": "place_goal_at_time",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-8",
+  "request": "slot a 30 min review of my budget right after my standup",
+  "expect": "place_goal_at_time",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-9",
+  "request": "can you drop 'water the plants' into an open hour tomorrow",
+  "expect": "place_goal_at_time",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-10",
+  "request": "add read chapter 4 to monday at 9",
+  "expect": "place_goal_at_time",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-11",
+  "request": "insert a gym session right after lunch",
+  "expect": "place_goal_at_time",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-12",
+  "request": "stick 'email Maria the draft' in the first empty spot this afternoon",
+  "expect": "place_goal_at_time",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-13",
+  "request": "which steps are still left on my marathon quest?",
+  "expect": "list_quest_goals",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-14",
+  "request": "any tasks slipping past their deadline on the house renovation?",
+  "expect": "list_quest_goals",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-15",
+  "request": "remaining items for the Spanish quest pls",
+  "expect": "list_quest_goals",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-16",
+  "request": "give me the tasks with deadlines this week on my launch quest",
+  "expect": "list_quest_goals",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-17",
+  "request": "how many goals are still undone in the garden project",
+  "expect": "list_quest_goals",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-18",
+  "request": "whats left on the thesis quest",
+  "expect": "list_quest_goals",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-19",
+  "request": "which of my quests has the budget spreadsheet stuff",
+  "expect": "find_quest",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-20",
+  "request": "pull up the quest where I'm training for the 10k",
+  "expect": "find_quest",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-21",
+  "request": "that plan I made for moving apartments, which one is it",
+  "expect": "find_quest",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-22",
+  "request": "where's my reading project",
+  "expect": "find_quest",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-23",
+  "request": "match 'garden redesign' to one of my quests",
+  "expect": "find_quest",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-24",
+  "request": "I think I named a quest something about the wedding, which one",
+  "expect": "find_quest",
+  "wording": "paraphrase",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-25",
+  "request": "write a note saying I'm running late to Sam",
+  "expect": "",
+  "wording": "unsupported",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-26",
+  "request": "change my notification sound to something quieter",
+  "expect": "",
+  "wording": "unsupported",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-27",
+  "request": "delete the meditation habit streak",
+  "expect": "",
+  "wording": "unsupported",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-28",
+  "request": "how's my meditation streak looking this month",
+  "expect": "",
+  "wording": "unsupported",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-29",
+  "request": "what's a good way to plan a week when I have three kids",
+  "expect": "",
+  "wording": "unsupported",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-30",
+  "request": "what even is a quest in this app?",
+  "expect": "",
+  "wording": "unsupported",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-31",
+  "request": "give me tips on sticking with goals when I keep quitting",
+  "expect": "",
+  "wording": "unsupported",
+  "heldout": "yes"
+ },
+ {
+  "id": "heldout-32",
+  "request": "tell me a joke about productivity apps",
+  "expect": "",
+  "wording": "unsupported",
+  "heldout": "yes"
  }
 ]

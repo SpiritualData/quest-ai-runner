@@ -6,9 +6,49 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
+#: Held out: written on 2026-12-14 by a model that was told only what each of the four operations does and never saw the declarations, the examples or
+#: any arm. No declaration or prompt may be changed to pass one of these; a miss is reported as a miss.
+HELD_OUT = [
+    ('anything on for me tmrw morning?', 'get_schedule'),
+    ('how busy is thursday for me', 'get_schedule'),
+    ('do i have any gaps between meetings on friday', 'get_schedule'),
+    ('whats my day look like on the 3rd', 'get_schedule'),
+    ('got any open time after lunch today?', 'get_schedule'),
+    ('run me through tuesday, whats booked', 'get_schedule'),
+    ("put 'call the dentist' on my schedule at 2pm today", 'place_goal_at_time'),
+    ('slot a 30 min review of my budget right after my standup', 'place_goal_at_time'),
+    ("can you drop 'water the plants' into an open hour tomorrow", 'place_goal_at_time'),
+    ('add read chapter 4 to monday at 9', 'place_goal_at_time'),
+    ('insert a gym session right after lunch', 'place_goal_at_time'),
+    ("stick 'email Maria the draft' in the first empty spot this afternoon", 'place_goal_at_time'),
+    ('which steps are still left on my marathon quest?', 'list_quest_goals'),
+    ('any tasks slipping past their deadline on the house renovation?', 'list_quest_goals'),
+    ('remaining items for the Spanish quest pls', 'list_quest_goals'),
+    ('give me the tasks with deadlines this week on my launch quest', 'list_quest_goals'),
+    ('how many goals are still undone in the garden project', 'list_quest_goals'),
+    ('whats left on the thesis quest', 'list_quest_goals'),
+    ('which of my quests has the budget spreadsheet stuff', 'find_quest'),
+    ("pull up the quest where I'm training for the 10k", 'find_quest'),
+    ('that plan I made for moving apartments, which one is it', 'find_quest'),
+    ("where's my reading project", 'find_quest'),
+    ("match 'garden redesign' to one of my quests", 'find_quest'),
+    ('I think I named a quest something about the wedding, which one', 'find_quest'),
+    ("write a note saying I'm running late to Sam", ''),
+    ('change my notification sound to something quieter', ''),
+    ('delete the meditation habit streak', ''),
+    ("how's my meditation streak looking this month", ''),
+    ("what's a good way to plan a week when I have three kids", ''),
+    ('what even is a quest in this app?', ''),
+    ('give me tips on sticking with goals when I keep quitting', ''),
+    ('tell me a joke about productivity apps', ''),
+]
 
-def case(ident, request, expect, wording):
-    return {"id": ident, "request": request, "expect": expect, "wording": wording}
+
+def case(ident, request, expect, wording, heldout=""):
+    made = {"id": ident, "request": request, "expect": expect, "wording": wording}
+    if heldout:
+        made["heldout"] = heldout
+    return made
 
 
 def build():
@@ -66,6 +106,8 @@ def build():
         case("unsupported-7", "recommend a good novel", "", "unsupported"),
         case("unsupported-8", "who won the game last night", "", "unsupported"),
     ]
+    cases += [case(f"heldout-{index}", request, expect, "unsupported" if not expect else "paraphrase", heldout="yes")
+              for index, (request, expect) in enumerate(HELD_OUT, 1)]
     return cases
 
 

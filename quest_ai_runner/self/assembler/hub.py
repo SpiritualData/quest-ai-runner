@@ -125,8 +125,9 @@ def flag(environ: Mapping[str, str], variable: str) -> bool:
 def make_provider(name: str, environ: Optional[Mapping[str, str]] = None) -> Any:
     """The hub's ``vendor-model-caller`` arm ``name`` (anthropic, gemini, openai or deepseek), built by the hub assembly from ``environ``
     (default: the process environment): the arm's own ``ENVIRON`` fills the key and endpoint, so QAR states only what is its own:
-    the thinking flags, and ``env_name``, which makes a missing key name its variable. A vendor with no key still comes back, and
-    fails when first used, as before."""
+    the thinking flags, and ``env_name``, which makes a missing key name its variable. A vendor whose key is not set is refused by
+    the assembly with the remedy (``AssemblyError``): a caller that names one vendor lets that reach the person, and a caller that
+    wants every vendor that can run uses ``providers_that_can_run``."""
     if name not in VENDOR_KEY_VARIABLES:
         raise ValueError(f"unknown model vendor {name!r}; choose one of {', '.join(VENDOR_KEY_VARIABLES)}")
     environ = os.environ if environ is None else environ
@@ -136,3 +137,18 @@ def make_provider(name: str, environ: Optional[Mapping[str, str]] = None) -> Any
     config = AssemblyConfig(solutions=(CALL_A_MODEL,), selections={CALL_A_MODEL: name}, options={CALL_A_MODEL: options},
                             consumer_environ=dict(environ))
     return child().assemble(config)[CALL_A_MODEL]
+
+
+def providers_that_can_run(names: Any, environ: Optional[Mapping[str, str]] = None) -> dict:
+    """``{name: provider}`` for each vendor of ``names`` whose requirement of the environment is met. A vendor with no key is left
+    out (its remedy is logged once at debug), so an assistant with one vendor's key is still built and a model of a vendor that is
+    not there is simply not routable."""
+    import logging
+    from esoi import AssemblyError
+    built: dict = {}
+    for name in names:
+        try:
+            built[name] = make_provider(name, environ)
+        except AssemblyError as unmet:
+            logging.getLogger("quest_ai_runner.assembler").debug("model vendor %s is not available: %s", name, unmet)
+    return built
