@@ -5,8 +5,14 @@ Role: the hub's ``LabeledExamples`` ranks a consumer's declared operations by th
 ``when`` and per ``examples`` entry); this arm supplies the ``search`` the hub asks for, backed by QAR's existing Qdrant connection and embedder factory
 (``qdrant_card_repository``'s client connect, ``qdrant_embedders``' Voyage/OpenAI/fastembed callables), the same ones the card store's vector arm uses, with
 one dedicated collection (``QAR_LABELED_EXAMPLES_COLLECTION``, default ``practiced_operation_examples``). Env: ``QAR_QDRANT_URL`` / ``QAR_QDRANT_API_KEY``
-(falling back to ``QAR_VECTOR_QDRANT_URL`` / ``QAR_VECTOR_QDRANT_API_KEY``, the card store's own names) and ``QAR_EMBEDDER_BACKEND`` select the connection and
-the embedder; an embedded local Qdrant under ``<cards_dir>/labeled-examples-qdrant`` is used when no url is set. ``QAR_MUSCLE_MEMORY=0`` turns Muscle Memory
+(falling back to ``QAR_VECTOR_QDRANT_URL`` / ``QAR_VECTOR_QDRANT_API_KEY``, the card store's own names, then to the host's plain ``QDRANT_URL`` /
+``QDRANT_API_KEY``) and ``QAR_EMBEDDER_BACKEND`` select the connection and the embedder; an embedded local Qdrant under
+``<cards_dir>/labeled-examples-qdrant`` is used when no url is set.
+
+A request and a labeled example are the same kind of text (both are what a person types), so both are embedded the same way, with the embedder's query
+role: an embedder that has separate document and query roles (Voyage) separates supported from unsupported requests worse when the examples are embedded
+as documents (measured on Quest's cases, 2026-12-14). Each embedder gets its own collection (the collection name carries the embedder and its size), so a
+change of embedder never mixes vectors of two kinds. The connection and the embedder are built once per process. ``QAR_MUSCLE_MEMORY=0`` turns Muscle Memory
 off; which arm offers operations in a turn is the config field ``practiced_operations_recall`` (``wording``, the default, or ``labeled_examples``).
 
 Nearness alone cannot tell a supported request from an unsupported one (with Quest's real embedder an unrelated request scores about as close as a loose
@@ -14,8 +20,8 @@ paraphrase), so this arm accepts an optional ``confirm`` (the hub's ``confirm_by
 through to the hub's ``LabeledExamples``: with it, ``recall`` returns only the one candidate the confirmation names, or nothing. ``standard_operations.py``
 is what decides when this arm is consulted at all, and never offers its nearness-only ranking unconfirmed.
 
-The store is unreachable, or empty, as often as it is reachable: a construction or search failure recalls nothing and the planner plans as before, never an
-error. The declaration is synced into the collection idempotently (a point id derived from the operation and its example text), only when the declaration's
+A construction or search failure recalls nothing and the planner plans as before, never an error; it is logged once as a warning and
+``store_state()`` reports it, so a deployment that believes it searches by meaning and does not can be seen. The declaration is synced into the collection idempotently (a point id derived from the operation and its example text), only when the declaration's
 own set of examples has changed since this process last synced it, and a point whose example is no longer declared is removed.
 """
 from __future__ import annotations
@@ -31,17 +37,44 @@ from hubofhubs.api import LabeledExamples, available_operations, examples_of
 
 log = logging.getLogger("quest_ai_runner.muscle_memory")
 
-#: The collection Quest's labeled examples live in, unless ``QAR_LABELED_EXAMPLES_COLLECTION`` names another.
+#: The collection Quest's labeled examples live in, unless ``QAR_LABELED_EXAMPLES_COLLECTION`` names another. The embedder's id and size are appended.
 DEFAULT_COLLECTION = "practiced_operation_examples"
 #: How many hits ``search`` asks the store for per request, before the hub's arm narrows to its limit.
 SEARCH_K = 20
+#: A point's ``source``: declared by the product (kept in step with the declaration) or learned from use (kept until removed on purpose).
+DECLARED, LEARNED = "declared", "use"
 
-_sync_lock = threading.Lock()
-_synced_digest: Dict[str, str] = {}     # collection -> the digest of the example set last synced into it
+state_lock = threading.Lock()
+synced_digest: Dict[str, str] = {}      # collection -> the digest of the example set last synced into it
+connections: Dict[str, Any] = {}        # url or path -> the client built for it, once per process
+embedders: Dict[str, Tuple[Any, int, str]] = {}   # backend -> (embed, vector_size, embedder id), once per process
+state: Dict[str, Any] = {"searched": 0, "answered": 0, "problem": ""}
+
+
+def store_state() -> Dict[str, Any]:
+    """What this process has seen of the store: searches made, searches the store answered, and the last problem (``""`` when none). A check reads it to
+    prove that requests are matched by meaning in a deployment, since every failure here is otherwise silent by design."""
+    with state_lock:
+        return dict(state)
+
+
+def problem(text: str) -> None:
+    """Records a store problem and logs it as a warning the first time it is seen."""
+    with state_lock:
+        first = state["problem"] != text
+        state["problem"] = text
+    if first:
+        log.warning("labeled examples are not searched by meaning: %s", text)
 
 
 def collection_name() -> str:
     return (os.getenv("QAR_LABELED_EXAMPLES_COLLECTION") or "").strip() or DEFAULT_COLLECTION
+
+
+def collection_for(base: str, embedder_id: str, vector_size: int) -> str:
+    """The collection one embedder's vectors live in: ``base`` with the embedder and its size, so two embedders never share a collection."""
+    slug = "".join(ch if ch.isalnum() else "_" for ch in embedder_id.lower()).strip("_")
+    return f"{base}_{slug}_{vector_size}" if slug else f"{base}_{vector_size}"
 
 
 def point_id_for(operation: str, example: str) -> int:
@@ -51,30 +84,47 @@ def point_id_for(operation: str, example: str) -> int:
 
 
 def client_from_env(cards_dir: Optional[str] = None) -> Optional[Any]:
-    """QAR's existing Qdrant connection: a remote server (``QAR_QDRANT_URL`` / ``QAR_QDRANT_API_KEY``, falling back to the card store's own
-    ``QAR_VECTOR_QDRANT_URL`` / ``QAR_VECTOR_QDRANT_API_KEY``) or an embedded local Qdrant when no url is set. Reuses the card store's own connect helper
-    (no second client). None on any failure (``qdrant-client`` not installed, a bad url)."""
+    """QAR's existing Qdrant connection, built once per process: a remote server (``QAR_QDRANT_URL`` / ``QAR_QDRANT_API_KEY``, falling back to the card
+    store's own ``QAR_VECTOR_QDRANT_URL`` / ``QAR_VECTOR_QDRANT_API_KEY``, then to the host's ``QDRANT_URL`` / ``QDRANT_API_KEY``) or an embedded local
+    Qdrant when no url is set. Reuses the card store's own connect helper. None on any failure (``qdrant-client`` not installed, a bad url)."""
+    url = (os.getenv("QAR_QDRANT_URL") or os.getenv("QAR_VECTOR_QDRANT_URL") or os.getenv("QDRANT_URL") or "").strip() or None
+    api_key = (os.getenv("QAR_QDRANT_API_KEY") or os.getenv("QAR_VECTOR_QDRANT_API_KEY") or os.getenv("QDRANT_API_KEY") or "").strip() or None
+    path = None if url else os.path.join(cards_dir or ".quest-context", "labeled-examples-qdrant")
+    key = url or path or ""
+    with state_lock:
+        if key in connections:
+            return connections[key]
     try:
         from quest_ai_runner.body.internal_context.card_store.qdrant_card_repository import _connect
-        url = (os.getenv("QAR_QDRANT_URL") or os.getenv("QAR_VECTOR_QDRANT_URL") or "").strip() or None
-        api_key = (os.getenv("QAR_QDRANT_API_KEY") or os.getenv("QAR_VECTOR_QDRANT_API_KEY") or "").strip() or None
-        path = None if url else os.path.join(cards_dir or ".quest-context", "labeled-examples-qdrant")
-        return _connect(url=url, api_key=api_key, path=path)
-    except Exception:  # noqa: BLE001 -- the store is a supporting step, never an error the caller must handle
-        log.debug("labeled examples: no qdrant client available", exc_info=True)
+        client = _connect(url=url, api_key=api_key, path=path)
+    except Exception as exc:  # noqa: BLE001 -- the store is a supporting step, never an error the caller must handle
+        problem(f"no vector store connection ({type(exc).__name__})")
         return None
+    with state_lock:
+        return connections.setdefault(key, client)
 
 
-def embedders_from_env() -> Tuple[Optional[Callable[[List[str]], List[List[float]]]], Optional[Callable[[List[str]], List[List[float]]]], int]:
-    """``(doc_embedder, query_embedder, vector_size)`` for ``QAR_EMBEDDER_BACKEND``, reusing QAR's own embedder factory (the same one the card store's
-    vector arm resolves from the same env). ``(None, None, 0)`` on any failure so the caller degrades to recalling nothing."""
+def embedder_from_env() -> Tuple[Optional[Callable[[List[str]], List[List[float]]]], int, str]:
+    """``(embed, vector_size, embedder id)`` for ``QAR_EMBEDDER_BACKEND``, built once per process from QAR's own embedder factory (the one the card
+    store's vector arm resolves from the same env). One callable embeds both the labeled examples and the request: the embedder's query role, since both
+    are a person's request. ``(None, 0, "")`` on any failure so the caller recalls nothing."""
+    backend = (os.getenv("QAR_EMBEDDER_BACKEND") or "").strip().lower()
+    with state_lock:
+        if backend in embedders:
+            return embedders[backend]
     try:
         from quest_ai_runner.body.configuration.config_context_index import _qar_embedders
-        backend = (os.getenv("QAR_EMBEDDER_BACKEND") or "").strip().lower()
-        return _qar_embedders(backend)
-    except Exception:  # noqa: BLE001
-        log.debug("labeled examples: no embedder available", exc_info=True)
-        return None, None, 0
+        from quest_ai_runner.body.internal_context.card_store.qdrant_embedders import embedder_id_from_env
+        _documents, as_request, vector_size = _qar_embedders(backend)
+        built = (as_request, vector_size, str(embedder_id_from_env() or backend or "local")) if as_request is not None else (None, 0, "")
+    except Exception as exc:  # noqa: BLE001
+        built = (None, 0, "")
+        problem(f"no embedder ({type(exc).__name__})")
+    if built[0] is None:
+        problem(f"no embedder for QAR_EMBEDDER_BACKEND={backend or 'unset'}")
+        return built
+    with state_lock:
+        return embedders.setdefault(backend, built)
 
 
 def ensure_collection(client: Any, collection: str, vector_size: int) -> bool:
@@ -83,8 +133,8 @@ def ensure_collection(client: Any, collection: str, vector_size: int) -> bool:
         if not client.collection_exists(collection_name=collection):
             client.create_collection(collection_name=collection, vectors_config=VectorParams(size=vector_size, distance=Distance.COSINE))
         return True
-    except Exception:  # noqa: BLE001
-        log.debug("labeled examples: collection setup failed", exc_info=True)
+    except Exception as exc:  # noqa: BLE001
+        problem(f"collection {collection} could not be prepared ({type(exc).__name__})")
         return False
 
 
@@ -94,79 +144,120 @@ def examples_digest(operations: Sequence[Mapping[str, Any]]) -> str:
 
 
 def sync_examples(client: Any, collection: str, operations: Sequence[Mapping[str, Any]], embed: Callable[[List[str]], List[List[float]]],
-                   vector_size: int) -> None:
-    """Upserts one point per declared example, idempotently (unchanged examples keep their point, nothing is re-embedded for them), and removes a point
-    whose example is no longer declared. Never raises."""
+                   vector_size: int) -> bool:
+    """Upserts one point per declared example, idempotently (unchanged examples keep their point, nothing is re-embedded for them), and removes a
+    declared point whose example is no longer declared. Points learned from use are left alone. Never raises; False when the store was not brought in
+    step."""
     try:
         from qdrant_client.models import PointStruct
         if not ensure_collection(client, collection, vector_size):
-            return
+            return False
         wanted = {point_id_for(item["operation"], item["example"]): item for item in examples_of(operations)}
-        existing_ids: set = set()
+        existing: Dict[Any, str] = {}
         offset = None
         while True:
-            points, offset = client.scroll(collection_name=collection, limit=256, offset=offset, with_payload=False, with_vectors=False)
-            existing_ids.update(point.id for point in points)
+            points, offset = client.scroll(collection_name=collection, limit=256, offset=offset, with_payload=["source"], with_vectors=False)
+            existing.update({point.id: str((point.payload or {}).get("source") or DECLARED) for point in points})
             if offset is None:
                 break
-        stale = existing_ids - set(wanted)
+        stale = [pid for pid, source in existing.items() if source == DECLARED and pid not in wanted]
         if stale:
-            client.delete(collection_name=collection, points_selector=list(stale))
-        missing = [pid for pid in wanted if pid not in existing_ids]
+            client.delete(collection_name=collection, points_selector=stale)
+        missing = [pid for pid in wanted if pid not in existing]
         if missing:
-            texts = [wanted[pid]["example"] for pid in missing]
-            vectors = embed(texts)
-            if vectors and len(vectors) == len(missing):
-                written = [PointStruct(id=pid, vector=vector, payload={"operation": wanted[pid]["operation"], "example": wanted[pid]["example"]})
-                           for pid, vector in zip(missing, vectors)]
-                client.upsert(collection_name=collection, points=written)
-    except Exception:  # noqa: BLE001 -- a sync failure leaves search over whatever was already indexed, never an error
-        log.debug("labeled examples: sync failed", exc_info=True)
+            vectors = embed([wanted[pid]["example"] for pid in missing])
+            if not vectors or len(vectors) != len(missing):
+                problem("the embedder returned no vectors for the labeled examples")
+                return False
+            written = [PointStruct(id=pid, vector=list(vector), payload={"operation": wanted[pid]["operation"], "example": wanted[pid]["example"],
+                                                                           "source": DECLARED})
+                       for pid, vector in zip(missing, vectors)]
+            client.upsert(collection_name=collection, points=written)
+        return True
+    except Exception as exc:  # noqa: BLE001 -- a sync failure leaves search over whatever was already indexed, never an error
+        problem(f"labeled examples could not be synced ({type(exc).__name__})")
+        return False
 
 
 def sync_once(client: Any, collection: str, operations: Sequence[Mapping[str, Any]], embed: Callable[[List[str]], List[List[float]]], vector_size: int) -> None:
-    """Syncs ``operations`` into ``collection`` only when the declaration's own set of examples has changed since this process last synced it there."""
+    """Syncs ``operations`` into ``collection`` only when the declaration's own set of examples has changed since this process last synced it there. A
+    failed sync is tried again on the next search."""
     digest = examples_digest(operations)
-    with _sync_lock:
-        if _synced_digest.get(collection) == digest:
+    with state_lock:
+        if synced_digest.get(collection) == digest:
             return
-        sync_examples(client, collection, operations, embed, vector_size)
-        _synced_digest[collection] = digest
+    if sync_examples(client, collection, operations, embed, vector_size):
+        with state_lock:
+            synced_digest[collection] = digest
 
 
-def search_store(client: Any, collection: str, query_embed: Callable[[List[str]], List[List[float]]], request: str, k: int) -> List[Dict[str, Any]]:
-    """Nearest labeled examples for ``request``, each ``{"operation", "example", "score"}`` (``score`` 0..1, higher is closer). ``[]`` on any failure."""
+def search_store(client: Any, collection: str, embed: Callable[[List[str]], List[List[float]]], request: str, k: int) -> List[Dict[str, Any]]:
+    """Nearest labeled examples for ``request``, each ``{"operation", "example", "score"}`` (``score`` is the cosine similarity, held to 0..1, higher is
+    closer). ``[]`` on any failure."""
+    with state_lock:
+        state["searched"] += 1
     try:
-        vectors = query_embed([request])
+        vectors = embed([request])
         if not vectors:
+            problem("the embedder returned no vector for the request")
             return []
-        response = client.query_points(collection_name=collection, query=vectors[0], limit=max(k, 0), with_payload=True)
+        response = client.query_points(collection_name=collection, query=list(vectors[0]), limit=max(k, 0), with_payload=True)
         hits: List[Dict[str, Any]] = []
         for point in response.points:
             payload = point.payload or {}
-            cosine = float(point.score)
             hits.append({"operation": str(payload.get("operation") or ""), "example": str(payload.get("example") or ""),
-                         "score": max(0.0, min(1.0, (cosine + 1.0) / 2.0))})
+                         "score": max(0.0, min(1.0, float(point.score)))})
+        with state_lock:
+            state["answered"] += 1
+            state["problem"] = ""
         return hits
-    except Exception:  # noqa: BLE001 -- a supporting step: the planner plans as before when the store cannot be searched
-        log.debug("labeled examples: search failed", exc_info=True)
+    except Exception as exc:  # noqa: BLE001 -- a supporting step: the planner plans as before when the store cannot be searched
+        problem(f"search failed ({type(exc).__name__})")
         return []
 
 
-def build_search(collection: Optional[str] = None, cards_dir: Optional[str] = None) -> Callable[[str, int], Sequence[Mapping[str, Any]]]:
-    """The ``search(request, k)`` the hub's ``LabeledExamples`` calls: connects once (``client_from_env``, ``embedders_from_env``), syncs the live
-    declaration in on first use and whenever it changes, then searches. Returns ``[]`` for every call when the store or the embedder is not available,
-    so the hub's arm recalls nothing and the turn is unaffected."""
-    name = collection or collection_name()
+def add_example(operation: str, example: str, collection: Optional[str] = None, cards_dir: Optional[str] = None) -> bool:
+    """Learning from use: one more labeled example for ``operation`` (a request a person made that the operation served rightly), kept beside the
+    declared ones and found by the next search. The caller decides what is worth learning and never passes private text it may not keep. False when
+    the store is not available."""
+    operation, example = str(operation or "").strip(), " ".join(str(example or "").split())
+    client = client_from_env(cards_dir)
+    embed, vector_size, embedder_id = embedder_from_env()
+    if not operation or not example or client is None or embed is None:
+        return False
+    name = collection_for(collection or collection_name(), embedder_id, vector_size)
+    try:
+        from qdrant_client.models import PointStruct
+        if not ensure_collection(client, name, vector_size):
+            return False
+        vectors = embed([example])
+        client.upsert(collection_name=name, points=[PointStruct(id=point_id_for(operation, example), vector=list(vectors[0]),
+                                                                 payload={"operation": operation, "example": example, "source": LEARNED})])
+        return True
+    except Exception as exc:  # noqa: BLE001
+        problem(f"a learned example could not be kept ({type(exc).__name__})")
+        return False
+
+
+def build_search(collection: Optional[str] = None, cards_dir: Optional[str] = None,
+                 operations: Optional[Sequence[Mapping[str, Any]]] = None) -> Callable[[str, int], Sequence[Mapping[str, Any]]]:
+    """The ``search(request, k)`` the hub's ``LabeledExamples`` calls: connects once per process, brings the store in step with ``operations`` (the same
+    declaration recall is run over; QAR's standard one when None) on first use and whenever it changes, then searches. Returns ``[]`` for every call when
+    the store or the embedder is not available, so the hub's arm recalls nothing and the turn is unaffected."""
+    base = collection or collection_name()
 
     def search(request: str, k: int) -> Sequence[Mapping[str, Any]]:
         client = client_from_env(cards_dir)
-        doc_embed, query_embed, vector_size = embedders_from_env()
-        if client is None or doc_embed is None or query_embed is None:
+        embed, vector_size, embedder_id = embedder_from_env()
+        if client is None or embed is None:
             return []
-        from quest_ai_runner.body.muscle_memory.standard_operations import STANDARD_OPERATIONS
-        sync_once(client, name, STANDARD_OPERATIONS, doc_embed, vector_size)
-        return search_store(client, name, query_embed, request, k)
+        declared = operations
+        if declared is None:
+            from quest_ai_runner.body.muscle_memory.standard_operations import STANDARD_OPERATIONS
+            declared = STANDARD_OPERATIONS
+        name = collection_for(base, embedder_id, vector_size)
+        sync_once(client, name, declared, embed, vector_size)
+        return search_store(client, name, embed, request, max(k, SEARCH_K))
 
     return search
 
@@ -181,4 +272,4 @@ class QuestLabeledExamples(LabeledExamples):
                  confirm: Optional[Callable[[str, Sequence[Mapping[str, Any]]], str]] = None):
         from quest_ai_runner.body.muscle_memory.standard_operations import STANDARD_OPERATIONS
         declared = STANDARD_OPERATIONS if operations is None else operations
-        super().__init__(available_operations(declared, tool_names), search=search if search is not None else build_search(collection), confirm=confirm)
+        super().__init__(available_operations(declared, tool_names), search=search if search is not None else build_search(collection, operations=declared), confirm=confirm)
