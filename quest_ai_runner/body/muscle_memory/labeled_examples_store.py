@@ -239,6 +239,27 @@ def add_example(operation: str, example: str, collection: Optional[str] = None, 
         return False
 
 
+def remove_example(operation: str, example: str, collection: Optional[str] = None, cards_dir: Optional[str] = None) -> bool:
+    """Unlearning: take away the example ``add_example`` kept for ``operation`` (a request a person then corrected or undid). Only a point learned from use is
+    removed, never a declared one. False when the store is not available or nothing learned was there."""
+    operation, example = str(operation or "").strip(), " ".join(str(example or "").split())
+    client = client_from_env(cards_dir)
+    embed, vector_size, embedder_id = embedder_from_env()
+    if not operation or not example or client is None or embed is None:
+        return False
+    name = collection_for(collection or collection_name(), embedder_id, vector_size)
+    point = point_id_for(operation, example)
+    try:
+        found = client.retrieve(collection_name=name, ids=[point], with_payload=["source"], with_vectors=False)
+        if not found or str((found[0].payload or {}).get("source") or DECLARED) != LEARNED:
+            return False
+        client.delete(collection_name=name, points_selector=[point])
+        return True
+    except Exception as exc:  # noqa: BLE001
+        problem(f"a learned example could not be removed ({type(exc).__name__})")
+        return False
+
+
 def build_search(collection: Optional[str] = None, cards_dir: Optional[str] = None,
                  operations: Optional[Sequence[Mapping[str, Any]]] = None) -> Callable[[str, int], Sequence[Mapping[str, Any]]]:
     """The ``search(request, k)`` the hub's ``LabeledExamples`` calls: connects once per process, brings the store in step with ``operations`` (the same

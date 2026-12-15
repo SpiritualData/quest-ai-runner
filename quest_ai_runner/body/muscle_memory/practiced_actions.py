@@ -1,0 +1,130 @@
+"""Muscle Memory, what a person does with a direct operation after it ran or while it waits: see it, run it with edited values, correct it, undo it, cancel it.
+
+Role: QAR's side of the hub's ``operation_records`` (``hubofhubs.api``): it supplies what knows Quest, the names of quests and goals shown for their ids (``Names``), the
+options of a quest or goal parameter (the quests and open goals the person has, at most 25), the record of a move's original day and time, and the counters and
+unlearning a correction or an undo owes (``practiced_outcomes``, ``labeled_examples_store.remove_example``). The Quest backend calls these functions from the routes
+that run, correct, undo and cancel a message's operation, handing in the same governed ``run_step`` the chat uses, as the chatting person. Every function works from the
+JSON record the hub's ``operation_record`` made and never raises: a failure is ``{"ok": False, "why": <plain words>}`` and the record is unchanged.
+"""
+from __future__ import annotations
+
+import logging
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
+
+from hubofhubs.api import correct_operation, practiced_view, run_proposed, undo_operation, cancel_record
+
+from quest_ai_runner.body.muscle_memory import practiced_outcomes
+from datetime import date
+
+from quest_ai_runner.body.muscle_memory.operation_actions import defaults_for, original_of
+from quest_ai_runner.body.muscle_memory.reply_presentation import Names, has_internal_id, plain_text
+
+log = logging.getLogger("quest_ai_runner.muscle_memory")
+OPTIONS_LIMIT = 25
+QUESTS_READ_FOR_GOALS = 5
+RunStep = Callable[[str, Mapping[str, Any]], Mapping[str, Any]]
+
+
+class Kit:
+    """The names and options for one record's view, from what ``run_step`` reads (``find_quest``, ``list_quest_goals``): nothing is read unless the record has a quest or
+    goal parameter, and nothing twice."""
+
+    def __init__(self, run_step: RunStep, names: Optional[Names] = None, context: str = ""):
+        self.names = names or Names(context)
+        self.base = run_step
+        self.read_quests = bool(self.names.quests)
+        self.read_goals = bool(self.names.goals)
+
+    def run(self, call: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
+        result = self.base(call, arguments)
+        self.names.note(call, (result or {}).get("data"), str((result or {}).get("text") or ""))
+        return result
+
+    def prime(self, record: Mapping[str, Any]) -> "Kit":
+        return self.ensure({str(field.get("type")) for field in (record.get("declared") or {}).get("fields") or () if isinstance(field, Mapping)})
+
+    def ensure(self, kinds: Any) -> "Kit":
+        """Read the quests (and for goal parameters the open goals) once, when a parameter of these ``kinds`` needs them."""
+        try:
+            if ("quest" in kinds or "goal" in kinds) and not self.read_quests:
+                self.read_quests = True
+                self.run("find_quest", {})
+            if "goal" in kinds and not self.read_goals:
+                self.read_goals = True
+                for quest_id in list(self.names.quests)[:QUESTS_READ_FOR_GOALS]:
+                    self.run("list_quest_goals", {"quest_id": quest_id, "open_only": True})
+        except Exception:  # noqa: BLE001 -- names and options are a convenience; the view stands without them
+            log.debug("could not read names for a practiced view", exc_info=True)
+        return self
+
+    def show(self, name: str, value: Any) -> Optional[str]:
+        return self.names.show(name, value)
+
+    def choices(self, name: str, field: Mapping[str, Any]) -> List[Dict[str, str]]:
+        self.ensure({str(field.get("type"))})
+        rows = self.names.quests if field.get("type") == "quest" else self.names.goals
+        return [{"value": key, "label": label} for key, label in list(rows.items())[:OPTIONS_LIMIT]]
+
+
+def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names: Optional[Names] = None, context: str = "") -> Dict[str, Any]:
+    """The ``practiced`` object (the contract of the screen) for a record; with ``run_step`` the quest and goal names and options are read first."""
+    kit = Kit(run_step, names, context) if run_step is not None else Kit(lambda call, arguments: {}, names, context)
+    if run_step is not None:
+        kit.prime(record)
+    return practiced_view(record, kit.show, kit.choices)
+
+
+def finished(operation: str, kind: str) -> None:
+    try:
+        practiced_outcomes.record(kind, operation)
+    except Exception:  # noqa: BLE001
+        log.debug("could not count a practiced outcome", exc_info=True)
+
+
+def run_waiting(record: Mapping[str, Any], parameters: Mapping[str, Any], run_step: RunStep, ask: Optional[Callable[[str], str]] = None, context: str = "") -> Dict[str, Any]:
+    """Run an operation that waited (``awaiting_approval``, or ``asking`` with the values now given) with the person's possibly edited ``parameters``."""
+    if record.get("state") not in ("awaiting_approval", "asking"):
+        return {"ok": False, "why": "nothing is waiting to run"}
+    kit = Kit(run_step, context=context).prime(record)
+    out = run_proposed(record, dict(parameters or {}), kit.run, ask, kit.show, plain_text, has_internal_id, approve="never", capture=original_of, defaults=defaults_for(date.today()))
+    if not out.get("direct"):
+        return {"ok": False, "why": str(out.get("why") or "it could not run"), "missing": out.get("missing") or [], "done": out.get("done") or []}
+    finished(str(out.get("operation", "")), "direct")
+    return {"ok": True, "reply": out["reply"], "record": out["record"], "view": view_of(out["record"], run_step, kit.names), "model_calls": out.get("model_calls", 0)}
+
+
+def correct_item(record: Mapping[str, Any], parameters: Mapping[str, Any], run_step: RunStep, ask: Optional[Callable[[str], str]] = None, context: str = "") -> Dict[str, Any]:
+    """Apply changed parameters to the same item (never a second one)."""
+    kit = Kit(run_step, context=context).prime(record)
+    out = correct_operation(record, dict(parameters or {}), kit.run, ask, kit.show, plain_text, has_internal_id)
+    if not out.get("ok"):
+        return {"ok": False, "why": str(out.get("why") or "it could not be corrected")}
+    if not out.get("unchanged"):
+        finished(str(record.get("operation", "")), "corrected")
+    return {"ok": True, "reply": out["reply"], "record": out["record"], "view": view_of(out["record"], run_step, kit.names), "unchanged": bool(out.get("unchanged"))}
+
+
+def undo_item(record: Mapping[str, Any], run_step: RunStep, context: str = "") -> Dict[str, Any]:
+    """Reverse the operation; unlearns the wording that made it."""
+    kit = Kit(run_step, context=context).prime(record)
+    out = undo_operation(record, kit.run, kit.show)
+    if not out.get("ok"):
+        return {"ok": False, "why": str(out.get("why") or "it could not be undone")}
+    if not out.get("unchanged"):
+        finished(str(record.get("operation", "")), "undone")
+        unlearn(record)
+    return {"ok": True, "reply": out["reply"], "record": out["record"], "view": view_of(out["record"], run_step, kit.names), "unchanged": bool(out.get("unchanged"))}
+
+
+def cancel_item(record: Mapping[str, Any]) -> Dict[str, Any]:
+    """Cancel an operation that waited: nothing ran."""
+    if record.get("state") not in ("awaiting_approval", "asking"):
+        return {"ok": False, "why": "only an operation that is waiting can be cancelled"}
+    cancelled = cancel_record(record)
+    return {"ok": True, "reply": "Cancelled. Nothing was changed.", "record": cancelled, "view": view_of(cancelled)}
+
+
+def unlearn(record: Mapping[str, Any]) -> None:
+    """An undo says the wording it was carried out for was not a request for that operation: the learned example of that request is removed (off the reply path)."""
+    from quest_ai_runner.body.muscle_memory.standard_operations import unlearn_from_direct_turn
+    unlearn_from_direct_turn(str(record.get("request", "")), {"direct": True, "operation": record.get("operation"), "steps": [dict(s, ok=True) for s in record.get("steps") or ()]})

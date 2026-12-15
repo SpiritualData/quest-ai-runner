@@ -119,8 +119,11 @@ from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import (
     add_quest_note_spec, find_quest_spec, list_asks_spec, list_open_decisions_spec, list_quest_notes_spec, update_goal_spec)
 from quest_ai_runner.body.hands.quest_operations.tools_quest_workflows import create_quest_workflow_spec, list_quest_workflows_spec
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.tools_metric_values import get_metric_card_spec
-from quest_ai_runner.body.hands.quest_operations.tools_quest_work import complete_goal_spec
+from quest_ai_runner.body.hands.quest_operations.tools_quest_work import complete_goal_spec, delete_quest_goal_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import create_quest_goal_spec
+from quest_ai_runner.body.muscle_memory.practiced_actions import (
+    cancel_item as practiced_cancel, correct_item as practiced_correct, run_waiting as practiced_run, undo_item as practiced_undo, view_of as practiced_view)
+from quest_ai_runner.body.muscle_memory.practiced_outcomes import counts as practiced_counts
 from quest_ai_runner.body.hands.quest_operations.tools_quest_schedule import get_schedule_spec
 # The investigation tools over a host's own Quest client (look into a question through the hub's Learning solution and record it on the quest)
 from quest_ai_runner.body.hands.quest_operations.tools_quest_investigations import (
@@ -264,6 +267,13 @@ __all__ = [
     "create_quest_goal_spec",
     "update_goal_spec",
     "complete_goal_spec",
+    "delete_quest_goal_spec",
+    "practiced_cancel",
+    "practiced_correct",
+    "practiced_counts",
+    "practiced_run",
+    "practiced_undo",
+    "practiced_view",
     "get_schedule_spec",
     "create_quest_experiment_spec",
     "find_quest_experiments_spec",

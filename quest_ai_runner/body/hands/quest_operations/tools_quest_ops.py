@@ -1092,7 +1092,7 @@ def create_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
 
 def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
     factory = client_factory or (lambda: quest_client_from_env(env))
-    editable = ("outcome_id", "parent_goal_id", "criteria", "description")
+    editable = ("outcome_id", "parent_goal_id", "criteria", "description", "title")
 
     def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
         goal_id = str(args.get("goal_id") or "").strip()
@@ -1137,12 +1137,12 @@ def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         name="update_goal",
         handler=handler,
         description=("Link an existing goal to the measurable outcome it moves, fix its parent goal, "
-                     "completion criterion, description or target date, or move it to a new day and/or time. Never its title or its done state."),
+                     "completion criterion, description, title or target date, or move it to a new day and/or time. Never its done state."),
         when_to_use=("A goal in the plan has no outcome link, or points at the wrong one; a milestone goal's date has passed "
                      "and the plan gives it a new one (keeping dates current is the AI's job, never an ask to the person); or the person asks "
                      "to move, reschedule or retime an existing goal (due_date moves the day, start_time also moves the time; read the day with "
                      "get_schedule first so the new time starts after the item it follows or in a free gap)."),
-        when_not_to_use="Completing a goal (goals stay the person's), renaming one, or creating one.",
+        when_not_to_use="Completing a goal (goals stay the person's), renaming one the person did not ask to rename, or creating one.",
         parameters={"type": "object", "required": ["goal_id"], "properties": {
             "quest_id": QUEST_ID_PARAM,
             "goal_id": {"type": "string", "description": "The goal to change."},
@@ -1151,6 +1151,7 @@ def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
             "parent_goal_id": {"type": "string", "description": "The longer-period goal it serves."},
             "criteria": {"type": "string", "description": "How anyone can check it is done."},
             "description": {"type": "string", "description": "Detail."},
+            "title": {"type": "string", "description": "The goal's new title (only when the person asked to rename it)."},
             "target_date": {"type": "string", "description": "YYYY-MM-DD: the goal's new target date. It becomes a custom-period goal ending that day, scheduled on that day."},
             "due_date": {"type": "string", "description": "YYYY-MM-DD: move the goal to this day, without changing its period or target date."},
             "start_time": {"type": "string",

@@ -151,12 +151,15 @@ class RecipesMixin:
             started = time.monotonic()
             outcome = carry_out_request(user_message, self.cfg.practiced_operations, self.tools.names(), ask, run_step,
                                         context=str(getattr(self.provider, "live_context", "") or "")[:800],
-                                        recall=self.cfg.practiced_operations_recall, quest_id=quest_id)
+                                        recall=self.cfg.practiced_operations_recall, quest_id=quest_id,
+                                        approve="writes" if str(ctx_meta.get("practiced_approve") or "never") == "writes" else "never",
+                                        last_operation=ctx_meta.get("last_practiced") or None, pending=ctx_meta.get("pending_practiced") or None)
             if not outcome.get("direct"):
                 log.info("Practiced operation direct path did not take the turn: %s (candidate %s, steps run before it stopped: %s)",
                          outcome.get("why"), outcome.get("candidate") or "none", [step.get("call") for step in outcome.get("done") or []])
                 return None, outcome
-            if self.cfg.practiced_operations_recall == "labeled_examples":       # the vector store is only touched where it is searched
+            finished = outcome.get("state", "done") == "done" and not outcome.get("follow_up")
+            if finished and self.cfg.practiced_operations_recall == "labeled_examples":       # the vector store is only touched where it is searched
                 learn_from_direct_turn(user_message, outcome)                  # off the reply path: a thread keeps the wording of a turn that finished well
             record = ExecutionRecord()
             for step in outcome.get("steps") or []:
@@ -179,14 +182,23 @@ class RecipesMixin:
             # in the shape the hub's ``entry_for`` wants ({kind, name, args}), so this calls the hub's ``turn_support`` directly rather
             # than ``turn_pathways.record_turn`` (which rebuilds steps from planner-shaped observations this turn never produced).
             try:
-                self._record_practiced_pathway(user_message, outcome, met=True, ctx_meta=ctx_meta)
+                if finished:
+                    self._record_practiced_pathway(user_message, outcome, met=True, ctx_meta=ctx_meta)
             except Exception:  # noqa: BLE001
                 pass
+            # WHAT THE PERSON CAN DO WITH IT: the screen's object (``practiced``) for the operation this turn made, the record the server keeps to correct or undo it, and
+            # for a follow-up (a correction, an undo, an answer) the earlier operation's updated record and view.
+            practiced_data: Dict[str, Any] = {}
+            if outcome.get("practiced"):
+                practiced_data["practiced"] = outcome["practiced"]
+                practiced_data["practiced_record"] = outcome.get("record")
+            if outcome.get("practiced_target"):
+                practiced_data["practiced_target"] = outcome["practiced_target"]
             emit.emit(ProgressEvent(type=EVENT_EXEC, step=0, text=f"practiced operation {outcome.get('operation')}",
                                     data={"phase": "done", "operation": outcome.get("operation")}))
             emit.emit(ProgressEvent(type=EVENT_RESULT, text=res.text, result_kind="answer",
                                     data={"exit_reason": "practiced", "operation": outcome.get("operation"),
-                                          "llm_calls": outcome.get("model_calls")}))
+                                          "llm_calls": outcome.get("model_calls"), **practiced_data}))
             emit.emit(ProgressEvent(type=EVENT_DONE, result_kind="answer", step=0))
             log.info("Practiced operation fast path: %s in %.2fs (%d model call(s))",
                      outcome.get("operation"), time.monotonic() - started, outcome.get("model_calls") or 0)

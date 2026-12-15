@@ -31,11 +31,13 @@ import threading
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence
 
 from esoi import implementation
-from hubofhubs.api import DeclaredOperations, available_operations, offer_note
+from hubofhubs.api import DeclaredOperations, available_operations, elicit, follow_up_operations, offer_note
 
 from quest_ai_runner.body.muscle_memory.operation_catalog import ASK_FIRST, COMPOSED, READ, WRITE_STATED
 from quest_ai_runner.body.muscle_memory.operation_examples import EXTRA_EXAMPLES
 from quest_ai_runner.body.muscle_memory.operation_wordings import REAL_ASK_WORDINGS
+from quest_ai_runner.body.muscle_memory.operation_actions import defaults_for, original_of
+from quest_ai_runner.body.muscle_memory.practiced_actions import Kit
 from quest_ai_runner.body.muscle_memory.reply_presentation import Names, has_internal_id, plain_text
 from quest_ai_runner.body.muscle_memory.tool_entries import (
     FIND_QUEST, NEEDS_GOALS, NEEDS_QUESTS, QUEST_ID_FROM_KNOWN, QUEST_IDS_FOR_READ, ROUTE_STEP, generated_entries, is_direct, property_of, standard_specs)
@@ -128,10 +130,11 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "name": "add_goal",
         "property": "write_stated",
         "tools": ["find_quest", "create_quest_goal"],
-        "when": "add, create or make a one-off goal or task with no time of day, no position among the day's items and no request for a free or non-clashing time stated (a quest is named by words, or the turn already has one pinned)",
+        "when": "add, create or make a one-off goal or task with no time of day, no position among the day's items and no request for a free or non-clashing time stated (a quest is named by words, or the turn already has one pinned); a request that gives no title for the goal is still this operation, and the title is then asked of the person",
         "examples": ["add 'call the dentist' to my Spanish quest today", "create a goal on the fitness quest to run 5k",
                      "add a task to the launch quest", "put 'book the flights' on my travel quest", "make a goal to read chapter 4 on my reading quest",
-                     "add a goal to pay rent this week", "add a reminder to renew my passport on the admin quest", "create a one-off goal for tomorrow"],
+                     "add a goal to pay rent this week", "add a reminder to renew my passport on the admin quest", "create a one-off goal for tomorrow",
+                     "add a goal to my Spanish quest", "make a new goal on my fitness quest", "I want to add a goal to the launch quest", "create a goal on this quest"],
         "call": ('two tool steps, never as a background task: first action "tool", tool_calls [{"name": "find_quest", "args": {"name": "<words from the '
                  'quest\'s name, or empty when the turn already has one pinned>"}}]; then action "tool", tool_calls with ONE {"name": "create_quest_goal", '
                  '"args": {"quest_id": "<found quest id>", "title": "<verb-first title>", "period": "<YYYY-MM-DD or this week>", '
@@ -140,7 +143,7 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "response": "the goal named with its quest and period",
         "read_only": False,
         "steps": [{"call": "create_quest_goal",
-                   "arguments": {"quest_id": QUEST_ID, "title": "verb-first goal title from the request",
+                   "arguments": {"quest_id": QUEST_ID, "title": "the goal's title in the person's own words, verb first; EMPTY when the person did not say what the goal is (the words \"a goal\" are not a title)",
                                  "period": "the day named as YYYY-MM-DD, else the week as YYYY_W## (its ISO week number)",
                                  "user_asked_for_this_field": "true, because the person asked for this goal"},
                    "from": "request"}],
@@ -169,7 +172,7 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "steps": [
             {"call": "get_schedule", "arguments": {"day": "the day named"}, "from": "request"},
             {"call": "create_quest_goal",
-             "arguments": {"quest_id": QUEST_ID, "title": "verb-first goal title", "period": "the day named as YYYY-MM-DD",
+             "arguments": {"quest_id": QUEST_ID, "title": "the goal's title in the person's own words, verb first; EMPTY when the person did not say what the goal is", "period": "the day named as YYYY-MM-DD",
                           "due_date": "the day named as YYYY-MM-DD", "start_time": "HH:MM, 24-hour, right after the named item or in a free gap",
                           "duration_minutes": "the length given, else 30", "user_asked_for_this_field": "true, because the person asked for this goal"},
              "from": "results"},
@@ -196,11 +199,12 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "response": "the goal named with its new day and time",
         "read_only": False,
         "steps": [
-            {"call": "get_schedule", "arguments": {"day": "the day the goal is on now, as YYYY-MM-DD"}, "from": "request"},
+            {"call": "get_schedule", "arguments": {"day": "the day the goal is on now as YYYY-MM-DD (the day the request says it is on; when it does not say, the day it moves to)"}, "from": "request"},
             {"call": "get_schedule", "arguments": {"day": "the day it moves to, as YYYY-MM-DD"}, "from": "request"},
             {"call": "update_goal",
              "arguments": {"goal_id": "the id (the first word of its line) of the one goal listed as already known that the person named",
-                          "due_date": "the new day as YYYY-MM-DD", "start_time": "HH:MM, 24-hour: right after the named item's end, or in a free gap on the new day "
+                          "due_date": "the new day as YYYY-MM-DD", "start_time": "HH:MM, 24-hour: right after the named item's end, or in a free gap on the new day, within the part of the day the "
+                                                                                   "request names (morning before 12:00, afternoon 12:00 to 17:00, evening after 17:00) "
                                                                                    "(never overlapping an item on that day's schedule)",
                           "duration_minutes": "kept the same as the goal's own length unless the person gave a new length"},
              "from": "results"},
@@ -237,7 +241,9 @@ def standard_operations() -> List[Dict[str, Any]]:
             made["reason"] = HAND_REASONS.get(str(made["name"])) or property_of(str(made["name"]), specs[str(made["name"])])["reason"]
             hand.append(made)
         entries = hand + generated_entries(skip={name: True for name in HAND_TOOLS})
+        from quest_ai_runner.body.muscle_memory.operation_actions import decorate
         for made in entries:
+            decorate(made, specs.get(str(made["name"])))
             made["examples"] = list(made["examples"]) + list(EXTRA_EXAMPLES.get(str(made["name"]), ())) + list(REAL_ASK_WORDINGS.get(str(made["name"]), ()))
         cache["entries"] = entries
     return cache["entries"]
@@ -419,12 +425,16 @@ def known_goals(run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]],
 def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]],
                       ask: Optional[Callable[[str], str]], run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]],
                       context: str = "", recall: str = RECALL_WORDING,
-                      search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None, quest_id: Optional[str] = None) -> Dict[str, Any]:
+                      search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None, quest_id: Optional[str] = None,
+                      approve: str = "never", last_operation: Optional[Mapping[str, Any]] = None, pending: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     """Carry a request out directly through the hub's ``carry_out``, over ``PracticedCandidates`` (``recall``: ``labeled_examples`` adds the vector arm,
     ``wording`` is the wording arm alone). ``carry_out`` pays for its own confirming call, so nearness only proposes. When a candidate needs the person's
     quests (``needs``) is the best candidate, the list of quests is read once first (``find_quest``, no model call) and given to that call as what is already known, so a quest
     named in the request is filled with its id in the same call. ``context`` is what the caller already knows (the date and time). ``run_step`` is the caller's
-    governed tool path. An entry that is ``ask_first`` or ``composed`` is recognised but never run: the result is ``{"direct": False, "candidate": <entry>,
+    governed tool path. ``approve`` (``never`` or ``writes``) says whether a change waits for the person's yes first (the conversation's "Allow all" is off);
+    ``last_operation`` is the record of the conversation's last direct operation (the two follow-up entries, correct and undo, then act on it) and ``pending`` the
+    record of one that waits for a value or a yes (the person's message may answer it); the result carries ``practiced`` (the screen's object) and, for a follow-up,
+    ``practiced_target`` (the earlier operation's updated record and view). An entry that is ``ask_first`` or ``composed`` is recognised but never run: the result is ``{"direct": False, "candidate": <entry>,
     "route": <its property>}`` so the normal path offers it to the planner at once. Never raises; see ``hubofhubs.api.carry_out`` for the result shape."""
     from hubofhubs.api import carry_out
     routed: Dict[str, str] = {}
@@ -452,18 +462,29 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
         # Every declared entry is a candidate, offered in this chat or not: when the entry a request really asks for is missing here, the confirming call
         # must say "this one, not available" (which stops the direct path) rather than take the nearest entry that is available.
         rows = PracticedCandidates(operations, None, recall, search).candidates(request)
-        if not rows:
+        if last_operation and last_operation.get("state") in ("done", "corrected"):      # a short follow-up may be a correction or an undo of it
+            rows = list(rows) + [dict(row) for row in follow_up_operations() if not any(row["name"] == kept.get("name") for kept in rows)]
+        if not rows and not pending:
             return {"direct": False, "why": "no practiced operation close enough", "candidate": ""}
         declared = {str(op.get("name", "")): op for op in (standard_operations() if operations is None else operations)}
-        known = ""
+        known, goals_read = "", False
         if any(NEEDS_QUESTS in (declared.get(str(row.get("name")), {}).get("needs") or ()) for row in rows[:KNOWN_QUESTS_FOR]):
             known = known_quests(noting, quest_id)
             if known is None:
                 return {"direct": False, "why": "the person's quests could not be listed", "candidate": ""}
             if NEEDS_GOALS in (declared.get(str(rows[0].get("name")), {}).get("needs") or ()):
                 known += "\n" + known_goals(noting, known, request)
+                goals_read = True
+        kit = Kit(noting, names)
+        kit.read_quests, kit.read_goals = bool(known), goals_read          # what this turn already read is not read again for the screen's names and options
         outcome = carry_out(request, FixedCandidates(rows), ask, guarded, context="\n".join(part for part in (context.strip(), known) if part),
-                            show=names.show, plain=plain_text, unfit=has_internal_id)
+                            show=names.show, plain=plain_text, unfit=has_internal_id, approve=approve, last_operation=last_operation, pending=pending,
+                            choices=kit.choices, elicit=elicit, capture=original_of, defaults=defaults_for(names.today))
+        if outcome.get("direct"):
+            outcome["practiced"] = practiced_of(outcome, kit) if outcome.get("record") else None
+            if outcome.get("target"):
+                outcome["practiced_target"] = {"record": outcome["target"], "view": practiced_of({"record": outcome["target"]}, kit)}
+            count_outcome(outcome)
         if routed:
             kind = str((declared.get(routed["entry"]) or {}).get("property") or COMPOSED)
             return {"direct": False, "why": f"recognised as {kind} work: the normal path takes it", "candidate": routed["entry"], "route": kind}
@@ -471,6 +492,26 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
     except Exception as error:  # noqa: BLE001 -- the direct path never breaks a turn
         log.debug("carry_out_request failed", exc_info=True)
         return {"direct": False, "why": f"carry_out failed: {error}", "candidate": ""}
+
+
+def practiced_of(outcome: Mapping[str, Any], kit: Kit) -> Dict[str, Any]:
+    """The screen's object for the record a direct result carries (``kit`` reads a quest or goal list only when it was not read this turn)."""
+    from hubofhubs.api import practiced_view
+    return practiced_view(outcome["record"], kit.prime(outcome["record"]).show, kit.choices)
+
+
+def count_outcome(outcome: Mapping[str, Any]) -> None:
+    """Count what a direct result is (an action carried out, a correction, an undo) for the metric, and unlearn the wording an undone operation was carried out for."""
+    from quest_ai_runner.body.muscle_memory.practiced_actions import finished, unlearn
+    kind = outcome.get("follow_up")
+    target = outcome.get("target") or {}
+    if kind == "correct":
+        finished(str(target.get("operation", "")), "corrected")
+    elif kind == "undo":
+        finished(str(target.get("operation", "")), "undone")
+        unlearn(target)
+    elif not kind and outcome.get("state") in ("done",):
+        finished(str(outcome.get("operation", "")), "direct")
 
 
 def learnable_wording(request: str, outcome: Mapping[str, Any]) -> str:
@@ -510,6 +551,29 @@ def learn_from_direct_turn(request: str, outcome: Mapping[str, Any]) -> Optional
                 log.debug("learning a practiced example failed", exc_info=True)
 
         thread = threading.Thread(target=keep, name="practiced-example-learning", daemon=True)
+        thread.start()
+        return thread
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def unlearn_from_direct_turn(request: str, outcome: Mapping[str, Any]) -> Optional[threading.Thread]:
+    """The reverse of ``learn_from_direct_turn``: a person undid the operation, so the wording it was carried out for is removed from the learned examples, in a
+    background thread. Returns the thread (a test joins it), or ``None`` when nothing was learned for it. Never raises."""
+    try:
+        wording = learnable_wording(request, outcome)
+        operation = str(outcome.get("operation") or "")
+        if not wording or not operation:
+            return None
+        from quest_ai_runner.body.muscle_memory.labeled_examples_store import remove_example
+
+        def drop() -> None:
+            try:
+                remove_example(operation, wording)
+            except Exception:  # noqa: BLE001
+                log.debug("unlearning a practiced example failed", exc_info=True)
+
+        thread = threading.Thread(target=drop, name="practiced-example-unlearning", daemon=True)
         thread.start()
         return thread
     except Exception:  # noqa: BLE001

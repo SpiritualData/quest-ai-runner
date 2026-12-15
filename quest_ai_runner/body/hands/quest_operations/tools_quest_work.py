@@ -294,6 +294,38 @@ def complete_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         timeout_seconds=45.0)
 
 
+def delete_quest_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
+    """Remove one goal. Offered only where a person's own undo needs it (the chat's practiced-operation undo of a goal it just made); it is not a standard
+    catalog tool, so no practiced operation carries a "delete a goal" request out directly."""
+    factory = client_factory or (lambda: quest_client_from_env(env))
+
+    def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        goal_id = str(args.get("goal_id") or "").strip()
+        if not goal_id:
+            return ToolResult(ok=False, text="Needs goal_id.")
+        if not args.get("user_asked_for_this_field"):
+            return ToolResult(ok=False, text="Not removed: the person did not ask for the goal to be removed.")
+        try:
+            removed = factory().delete_goal(goal_id)
+        except Exception as e:  # noqa: BLE001 -- QuestWriteError: the message carries Quest's reason
+            return write_failed(e, "Quest did not remove the goal")
+        return result_of_write(removed, "Removed the goal.", held="Not removed yet: the removal is waiting for a person to approve it.",
+                               empty="Quest refused the removal (the runner log has the reason).")
+
+    return ToolSpec(
+        name="delete_quest_goal",
+        handler=handler,
+        description="Permanently remove one goal. Only because the person asked, for example to undo a goal just added for them.",
+        when_to_use="The person asked to take back or remove a goal.",
+        when_not_to_use="Any goal the person did not ask to remove; finishing a goal (complete_goal).",
+        parameters={"type": "object", "required": ["goal_id"], "properties": {
+            "goal_id": {"type": "string", "description": "The goal to remove."},
+            "user_asked_for_this_field": {"type": "boolean", "description": "True, because the person asked for this removal."}}},
+        mutates=True, workflow_step=False, origin="standard", on_request_only=True,
+        keywords=("remove", "delete", "undo", "goal", "take", "back"),
+        timeout_seconds=45.0)
+
+
 def with_credentials(build):
     return lambda env: build(env) if quest_credentials_present(env) else None
 

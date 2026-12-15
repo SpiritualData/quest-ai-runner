@@ -1,0 +1,169 @@
+"""Muscle Memory, QAR's declaration of what a person can do with a practiced operation after it ran: see its parameters, correct them, undo it.
+
+Role: the hub's ``operation_records`` reads, on each operation, ``title``, ``fields`` (the parameters a person sees and edits), ``will`` (what is about to happen,
+when approval comes first), ``question`` (what to ask when a value is missing), ``correct`` (steps that apply changed values to the item the operation made) and
+``undo`` (steps that reverse it). The fields of every generated entry are READ from its tool's own ToolSpec here (name, type, required), so they cannot drift from
+it; what a spec cannot say (a correction, an undo, the sentence for "about to") is the table ``ACTIONS`` below, by hand and only for the operations that can honestly
+be corrected or undone with the standard tools:
+
+``add_goal`` and ``place_goal_at_time``: correct renames or retimes the goal in place (``update_goal``); undo removes it (``delete_quest_goal``). ``move_goal``:
+correct moves it again, undo moves it back to the day and time it had (recorded before the move: ``original_of``). ``complete_goal``: undo reopens it. ``update_goal``:
+correct changes it again; it has no undo (its earlier values are not recorded). ``add_quest_note``: neither (the note tools can neither edit nor remove a note).
+A read is corrected by running it again with the new values. Every other write has fields and nothing else: it is neither correctable nor undoable, and says so.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any, Dict, List, Mapping, Optional, Sequence
+
+#: Arguments a person never sees: the governed ones (the person's own request is the authority) and plumbing.
+HIDDEN = frozenset({"user_asked_for_this_field", "human_statement", "open_only", "rep_id", "everything", "limit", "offset"})
+DATE_NAMES = frozenset({"due_date", "date", "start_date", "end_date", "target_date", "scheduled_date", "new_day"})
+LABELS = {"quest_id": "Quest", "goal_id": "Goal", "period": "Day or week", "due_date": "Day", "start_time": "Start time", "duration_minutes": "Length in minutes",
+          "title": "Title", "text": "Text", "day": "Day", "description": "Details", "criteria": "How to tell it is done"}
+
+
+def humanize(name: str) -> str:
+    return LABELS.get(name) or str(name).replace("_", " ").strip().capitalize()
+
+
+def type_of(name: str, schema: Mapping[str, Any]) -> str:
+    """The field type of an argument: from its name (a quest, a goal, a day, a time) and then its schema type."""
+    if name == "quest_id":
+        return "quest"
+    if name.endswith("goal_id") and name != "parent_goal_id":
+        return "goal"
+    if name in DATE_NAMES or name.endswith("_date"):
+        return "date"
+    if name in ("start_time", "time") or name.endswith("_time"):
+        return "time"
+    kind = str(schema.get("type") or "string")
+    if kind == "boolean":
+        return "boolean"
+    if kind in ("integer", "number"):
+        return "number"
+    return "text"
+
+
+def fields_for(spec: Any, arguments: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """The editable parameters of an entry: its request-filled arguments that a person may see, typed from the tool's own parameter schema."""
+    properties = (spec.parameters or {}).get("properties", {}) if spec is not None else {}
+    required = set((spec.parameters or {}).get("required", [])) if spec is not None else set()
+    out: List[Dict[str, Any]] = []
+    for name in arguments:
+        if name in HIDDEN:
+            continue
+        schema = properties.get(name) or {}
+        out.append({"name": name, "label": humanize(name), "type": type_of(name, schema), "required": name in required or name == "quest_id"})
+    return out
+
+
+QUEST_AND_TITLE = [{"name": "title", "label": "Title", "type": "text", "required": True}, {"name": "quest_id", "label": "Quest", "type": "quest", "required": True}]
+UNDO_GOAL = {"for_each": "create_quest_goal", "template": "Removed '{title}' from {quest_id}.",
+             "steps": [{"call": "delete_quest_goal", "arguments": {"goal_id": "{id}", "user_asked_for_this_field": True}}]}
+
+#: What a person can do after each hand-declared or generated operation that supports more than "see".
+ACTIONS: Mapping[str, Dict[str, Any]] = {
+    "add_goal": {
+        "title": "Add a goal", "question": "What should the goal be called? Which quest is it on?",
+        "questions": {"title": "What should the goal be called?", "quest_id": "Which quest is it on?"},
+        "fields": QUEST_AND_TITLE + [{"name": "period", "label": "Day or week", "type": "text", "required": False}],
+        "will": "I will add '{title}' to {quest_id} for {period}.",
+        "correct": {"for_each": "create_quest_goal", "changes": ["title"], "template": "Renamed the goal to '{title}'.",
+                    "steps": [{"call": "update_goal", "arguments": {"goal_id": "{id}", "title": "{title}"}}]},
+        "undo": UNDO_GOAL},
+    "place_goal_at_time": {
+        "title": "Place a goal at a time", "question": "What should the goal be called? Which quest is it on? What time should it start?",
+        "questions": {"title": "What should the goal be called?", "quest_id": "Which quest is it on?", "start_time": "What time should it start?", "due_date": "Which day is it for?"},
+        "fields": QUEST_AND_TITLE + [{"name": "due_date", "label": "Day", "type": "date", "required": True},
+                                     {"name": "start_time", "label": "Start time", "type": "time", "required": True},
+                                     {"name": "duration_minutes", "label": "Length in minutes", "type": "number", "required": False}],
+        "will": "I will add '{title}' to {quest_id} for {due_date}[ at {start_time}].",
+        "correct": {"for_each": "create_quest_goal", "changes": ["title", "due_date", "start_time", "duration_minutes"],
+                    "template": "Changed '{title}' to {due_date}[ at {start_time}].",
+                    "steps": [{"call": "update_goal", "arguments": {"goal_id": "{id}", "title": "{title}", "due_date": "{due_date}", "start_time": "{start_time}",
+                                                                   "duration_minutes": "{duration_minutes}"}}]},
+        "undo": UNDO_GOAL},
+    "move_goal": {
+        "title": "Move a goal", "question": "Which goal should move? To which day should it move?",
+        "questions": {"goal_id": "Which goal should move?", "due_date": "To which day should it move?"},
+        "fields": [{"name": "goal_id", "label": "Goal", "type": "goal", "required": True}, {"name": "due_date", "label": "New day", "type": "date", "required": True},
+                   {"name": "start_time", "label": "New start time", "type": "time", "required": False},
+                   {"name": "duration_minutes", "label": "Length in minutes", "type": "number", "required": False}],
+        "will": "I will move '{goal_id}' to {due_date}[ at {start_time}].",
+        "correct": {"for_each": "update_goal", "changes": ["due_date", "start_time", "duration_minutes"], "template": "Moved '{goal_id}' to {due_date}[ at {start_time}].",
+                    "steps": [{"call": "update_goal", "arguments": {"goal_id": "{goal_id}", "due_date": "{due_date}", "start_time": "{start_time}",
+                                                                   "duration_minutes": "{duration_minutes}"}}]},
+        "undo": {"for_each": "update_goal", "requires": ["before.due_date"], "template": "Moved '{goal_id}' back to where it was.",
+                 "steps": [{"call": "update_goal", "arguments": {"goal_id": "{goal_id}", "due_date": "{before.due_date}", "start_time": "{before.start_time}",
+                                                                "duration_minutes": "{before.duration_minutes}"}}]}},
+    "complete_goal": {
+        "title": "Mark a goal done", "question": "Which goal should be marked done?", "fields": [{"name": "goal_id", "label": "Goal", "type": "goal", "required": True}],
+        "will": "I will mark '{goal_id}' done.",
+        "undo": {"for_each": "complete_goal", "template": "Reopened '{goal_id}'.",
+                 "steps": [{"call": "complete_goal", "arguments": {"goal_id": "{goal_id}", "completed": False}}]}},
+    "update_goal": {
+        "title": "Change a goal", "question": "Which goal should change? What should it say?",
+        "fields": [{"name": "goal_id", "label": "Goal", "type": "goal", "required": True}, {"name": "due_date", "label": "Day", "type": "date", "required": False},
+                   {"name": "description", "label": "Details", "type": "text", "required": False}, {"name": "criteria", "label": "How to tell it is done", "type": "text", "required": False}],
+        "will": "I will change '{goal_id}'.",
+        "correct": {"for_each": "update_goal", "template": "Changed '{goal_id}' again.",
+                    "steps": [{"call": "update_goal", "arguments": {"goal_id": "{goal_id}", "due_date": "{due_date}", "description": "{description}", "criteria": "{criteria}"}}]}},
+    "add_quest_note": {
+        "title": "Add a note", "question": "What should the note say? Which quest is it for?",
+        "fields": [{"name": "quest_id", "label": "Quest", "type": "quest", "required": True}, {"name": "text", "label": "Note", "type": "text", "required": True}],
+        "will": "I will add a note to {quest_id}: {text}"},
+}
+
+
+def defaults_for(today: Any):
+    """The ``defaults(name, field)`` the hub asks for a value a person did not give: a goal with no day is a goal for this week (``YYYY_W##``), never a question."""
+    def default(name: str, field: Mapping[str, Any]) -> Any:
+        if name == "period":
+            iso = today.isocalendar()
+            return f"{iso[0]}_W{iso[1]:02d}"
+        return None
+    return default
+
+
+def decorate(entry: Dict[str, Any], spec: Any = None) -> Dict[str, Any]:
+    """``entry`` with the fields, title and (where declared) the question, will, correct and undo of its operation. A declared ``ACTIONS`` row wins; otherwise
+    the fields come from the tool's spec. An entry that is routed to the Mind (ask first, composed) is left as it is."""
+    if str(entry.get("property")) in ("ask_first", "composed"):
+        return entry
+    row = ACTIONS.get(str(entry.get("name")))
+    if row:
+        entry.update({key: value for key, value in row.items()})
+        return entry
+    request_arguments: Dict[str, Any] = {}
+    for step in entry.get("steps") or ():
+        if str(step.get("from", "request")) == "request":
+            request_arguments.update(step.get("arguments") or {})
+    entry["title"] = str(entry.get("title") or humanize(str(entry.get("name", ""))).capitalize())
+    entry["fields"] = fields_for(spec, request_arguments) if spec is not None else [{"name": n, "label": humanize(n), "type": "text"} for n in request_arguments if n not in HIDDEN]
+    return entry
+
+
+# ---------------------------------------------------------------- what the move recorded before it moved
+
+def original_of(operation: str, arguments: Mapping[str, Any], done: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """What to remember from before a change, for an undo that restores it. For a move: the day and time the goal had, read from the schedule step that ran before the
+    move (the item with the goal's id: its day, start and length). Nothing for another operation, or when the goal is not in what was read (the undo is then
+    withheld: it declares ``requires``)."""
+    if operation != "move_goal":
+        return {}
+    goal_id = next((str((entry.get("arguments") or {}).get("goal_id") or "") for entry in done if entry.get("call") == "update_goal"), "")
+    if not goal_id:
+        return {}
+    for entry in done:
+        data = entry.get("data")
+        if entry.get("call") != "get_schedule" or not isinstance(data, Mapping):
+            continue
+        for item in data.get("scheduled") or ():
+            if isinstance(item, Mapping) and str(item.get("id")) == goal_id:
+                return {key: value for key, value in {"due_date": data.get("day"), "start_time": item.get("start"), "duration_minutes": item.get("duration_minutes")}.items()
+                        if value not in (None, "")}
+        for item in data.get("unscheduled") or ():
+            if isinstance(item, Mapping) and str(item.get("id")) == goal_id:
+                return {"due_date": data.get("day")} if data.get("day") else {}
+    return {}
