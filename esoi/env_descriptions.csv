@@ -25,7 +25,7 @@ QAR_INDEX_LLM_MAX_CARDS,Context index pass over a store already holding more car
 QAR_INDEX_LLM_MAX_FILES,Context index pass with more unanalysed files than this skips every model stage and writes a marker (default 3000; 0 means no rule).
 QAR_INDEX_MAX_NEW_FILES_PER_RUN,New files one context index pass sends to topic discovery; the rest carry over to the next pass (default 300; 0 means no cap).
 QAR_INDEX_MAX_STALE_CARDS_PER_RUN,Stale cards one context index pass regenerates with the model; the rest carry over to the next pass (default 100; 0 means no cap).
-QAR_KEYLESS,"1: the process never uses an API key; a model call served by an API vendor is refused with KeyedCallRefused and only the Claude Code login path runs (default 0)."
+QAR_KEYLESS,1: the process never uses an API key; a model call served by an API vendor is refused with KeyedCallRefused and only the Claude Code login path runs (default 0).
 QAR_NEVER_MODELS,"Comma list of words; a model id containing one is refused with ModelNotAllowed, except the best tier's model when a person asked for best (default none)."
 QAR_MAX_LLM_CALLS_PER_HOUR,"Model calls the whole process may make in any rolling hour, in or out of a job, before the hub call guard raises CallBudgetExceeded (default 600; 0 or off disables)."
 QAR_MAX_LLM_CALLS_PER_JOB,"Model calls one named job (context index, digests) may make before the hub call guard raises CallBudgetExceeded (default 200; 0 or off disables). After 20 calls in a job, requests above the balanced tier run on balanced."
@@ -128,6 +128,7 @@ QAR_SCREEN,"Which terminal screen quest-ai-runner chat opens (opencode, chat or 
 QAR_STARTUP_REQUIREMENTS_CHECK,"1/true/yes/on runs the hub requirements check at interactive-session startup and shows what is unmet, instead of skipping it."
 QAR_TOOL_AUTOPILOT_ID,"The autopilot run id, carried into a child process's environment so a tool it calls can attribute its work to that run."
 QAR_TOOL_DOWNLOAD_LOG,"Path to the log a tool download writes to, else tool_downloads.log in the runner's state folder."
-QAR_WEB_BLOCKED_HOSTS,"Comma separated hosts (and their subdomains) whose web search results are dropped and whose pages are never read."
+QAR_WEB_BLOCKED_HOSTS,Comma separated hosts (and their subdomains) whose web search results are dropped and whose pages are never read.
 QAR_GATHER_AHEAD,"1 or true runs the read entries nearest a request in meaning before the first plan (default off: measured on the dev backend, it did not make analytical requests faster). Needs Neural Pathways on."
 QDRANT_API_KEY,"Plain Qdrant API key, the last fallback after QAR_QDRANT_API_KEY, for the labeled examples of practiced operations."
+QAR_PATH_EXAMPLES_FILE,"A JSON lines file of the deployment's labelled requests for the one-call path choice (Route a Request, examples_classifier): each line has label (one of the nine path names), example (the request) and optionally context (the card text shown for it). Without it a small invented starter set shipped with the library is used. Keep a deployment's real requests in its own file, never in a repository."

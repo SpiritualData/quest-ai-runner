@@ -1,5 +1,9 @@
 """The path a turn would take, decided without carrying anything out (decision only: no write, no deep run, no queued task).
 
+When the selected implementation of Route a Request is ``examples_classifier`` (the default), ``decide_path`` decides the path ONCE: the labelled requests nearest in meaning to the message
+are recalled and one cheap call names the path from them, the table of paths, where the message came from (``facts``) and the message before it (``before``); nothing else decides it. The chain below is the
+selection ``planner_derived`` and the arm the measure compares against.
+
 ``decide_path`` runs the same steps the real turn runs before it commits to a path, in the same order, and stops at the decision:
 
 1. the practiced-operation direct path: the model-free candidate lookup, then the hub's ``carry_out`` with a step runner that runs
@@ -119,10 +123,19 @@ def practiced_decision(orch: Any, message: str, quest_id: Optional[str], context
     return outcome
 
 
+def examples_decision(orch: Any, message: str, ctx: Mapping[str, Any], started: float, calls: Any) -> Dict[str, Any]:
+    """The one-call arm's decision: the path the nearest labelled requests and one cheap call give (``RouteError`` when the reply names no path, which ``decide_path`` reports as an error)."""
+    from quest_ai_runner.intelligence.mind.request_router.examples_path import ExamplesPath, ModelPlumbing
+    before = str(ctx.get("before") or "").strip() or str(ctx.get("transcript") or "").strip()[-250:]
+    got = ExamplesPath(ModelPlumbing(orch), ctx.get("labelled")).route(message, {"facts": str(ctx.get("facts") or ""), "before": before})
+    return decision(got["path"], "", f"one call over the nearest labelled requests: {got['reason']}", started, calls())
+
+
 def decide_path(orch: Any, message: str, context: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
     """The decision for ``message``: ``{"path", "operation", "reason", "seconds", "model_calls"}``. Nothing is written and nothing is started.
 
-    ``context`` may carry ``context_view`` and ``transcript`` (what the planner is shown), ``quest_id`` and ``meta`` (the turn's context meta, with ``user_id``).
+    ``context`` may carry ``context_view`` and ``transcript`` (what the planner is shown), ``quest_id`` and ``meta`` (the turn's context meta, with ``user_id``), and for the one-call arm
+    ``facts`` (where the message came from), ``before`` (the message before it; the end of the transcript when absent) and ``labelled`` (the labelled requests to recall from, else the deployment's own).
     ``model_calls`` is the provider's own call counter over the decision (None when the provider keeps none). Never raises: a failure is
     ``{"path": "error", ...}`` with the error class in ``reason``."""
     ctx = dict(context or {})
@@ -133,6 +146,9 @@ def decide_path(orch: Any, message: str, context: Optional[Mapping[str, Any]] = 
         now = calls_of(orch.provider)
         return None if before is None or now is None else now - before
     try:
+        from quest_ai_runner.self.assembler.resolve import chosen_name
+        if chosen_name("route-a-request") == "examples_classifier":
+            return examples_decision(orch, message, ctx, started, calls)
         outcome = practiced_decision(orch, message, ctx.get("quest_id"), ctx.get("meta") or {})
         if outcome and outcome.get("direct"):
             return decision("quick_operation", str(outcome.get("operation") or ""), "practiced direct path", started, calls())

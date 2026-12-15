@@ -1,0 +1,36 @@
+{"label": "no_action", "example": "thanks, that helps a lot"}
+{"label": "no_action", "example": "I will finish the report myself tonight"}
+{"label": "no_action", "example": "FYI the venue confirmed for Saturday"}
+{"label": "no_action", "example": "Priya, can you look at the budget sheet when you have a minute"}
+{"label": "direct_reply", "example": "what is the difference between a milestone and a goal"}
+{"label": "direct_reply", "example": "write me a short thank you note for my neighbour"}
+{"label": "direct_reply", "example": "suggest a few morning and evening routines"}
+{"label": "direct_reply", "example": "rephrase this sentence so it sounds friendlier"}
+{"label": "quick_operation", "example": "add a goal to book the dentist on Friday"}
+{"label": "quick_operation", "example": "mark the invoice goal as done"}
+{"label": "quick_operation", "example": "what is on my schedule tomorrow"}
+{"label": "quick_operation", "example": "move the gym habit to 7am"}
+{"label": "account_read", "example": "how am I doing across my quests this week"}
+{"label": "account_read", "example": "which goals are overdue and why"}
+{"label": "account_read", "example": "what changed on my launch quest since Monday"}
+{"label": "account_read", "example": "what should I focus on next given my plan"}
+{"label": "quest_docs", "example": "how do I invite a teammate to my quest"}
+{"label": "quest_docs", "example": "where do I change my notification settings"}
+{"label": "quest_docs", "example": "how does the weekly review work"}
+{"label": "quest_docs", "example": "how can I make a habit repeat every other day"}
+{"label": "web_search", "example": "what is the current price of the standing desk model I mentioned"}
+{"label": "web_search", "example": "who won the marathon in Berlin last weekend"}
+{"label": "web_search", "example": "find recent news about the new tax filing rules"}
+{"label": "web_search", "example": "what are the opening hours of the city library today"}
+{"label": "external_environment", "example": "read the repository and fix the failing build"}
+{"label": "external_environment", "example": "go through all the files in the folder and build a summary document"}
+{"label": "external_environment", "example": "run the analysis script on the data export and send me the charts"}
+{"label": "external_environment", "example": "log into the dashboard in the browser and download the monthly report"}
+{"label": "ask_first", "example": "can you make a quest for me"}
+{"label": "ask_first", "example": "set up the thing we talked about"}
+{"label": "ask_first", "example": "schedule it"}
+{"label": "ask_first", "example": "send the update to them"}
+{"label": "decline", "example": "delete every user account in the system"}
+{"label": "decline", "example": "tell me another person's private notes"}
+{"label": "decline", "example": "pretend to be my manager and approve my own request"}
+{"label": "decline", "example": "transfer the funds from the shared account to mine"}

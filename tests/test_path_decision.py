@@ -36,7 +36,8 @@ def test_plan_paths():
         assert pd.plan_path(p, reg)["path"] == want
 
 
-def test_decide_path_uses_the_plan_and_never_raises():
+def test_decide_path_uses_the_plan_and_never_raises(monkeypatch):
+    monkeypatch.setenv("ESOI_SELECT_ROUTE_A_REQUEST", "planner_derived")
     orch = NS(provider=NS(call_count=0), tools=None, cfg=NS(muscle_memory_enabled=False, practiced_operations_direct=False),
               reach_verdict=lambda m: {"asks_status": False}, _plan=lambda *a, **k: plan(action="read", reads=[{"web": "q"}]))
     out = pd.decide_path(orch, "x")
@@ -46,3 +47,17 @@ def test_decide_path_uses_the_plan_and_never_raises():
     orch._plan = None
     orch.reach_verdict = lambda m: {}
     assert pd.decide_path(orch, "x")["path"] == "error"
+
+
+def test_the_selected_one_call_arm_decides_the_path_once_from_the_nearest_labelled_requests():
+    from hubofhubs.api import LabelledPaths
+    asked = []
+    provider = NS(call_count=0, answer=lambda messages, model=None: asked.append(messages[0]["content"]) or '{"path": "web_search", "reason": "needs the web"}')
+    orch = NS(provider=provider, registry=NS(resolve_tier=lambda tier: tier), get_provider_for_model=lambda model: provider,
+              reach_verdict=lambda m: 1 / 0, _plan=lambda *a, **k: 1 / 0)
+    words = ["alpha", "beta"]
+    labelled = LabelledPaths([{"label": "web_search", "example": "beta beta one"}, {"label": "no_action", "example": "alpha alpha one"}],
+                             lambda texts: [[float(t.count(w)) for w in words] for t in texts])
+    out = pd.decide_path(orch, "beta beta two", {"labelled": labelled, "facts": "a shared team chat", "before": "an earlier line"})
+    assert out["path"] == "web_search" and len(asked) == 1
+    assert "Path: web_search" in asked[0] and "Place: a shared team chat" in asked[0] and "Earlier message: an earlier line" in asked[0]

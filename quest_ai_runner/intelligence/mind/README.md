@@ -33,7 +33,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 | Replay Known Operations: Recognises a repeated request by its match to a recorded successful operation and replays it, filling only the arguments. | `replay-known-operations` | `quest_ai_runner.run("replay-known-operations", 'Add a note that the launch moves to Friday')` | The recipe store of the loop (`stored_recipes`) | Fast-path hit rate and parity with the planner-only path |
 | Reply In Steps: A pure decision over structural inputs (enum verdict, whether the loop runs again, an open ask, receipts and coverage, a clock and two counters); nothing reads the wording of model output. | `reply-in-steps` | `quest_ai_runner.run("reply-in-steps")` | The structural gate of core/interim_policy.py (`gated`) | Interim messages and asks that are true, not repeated and only where a person is needed |
 | Show Progress: Chooses which events of a run reach a person, according to whether they are watching live or in the background. | `show-progress` | `quest_ai_runner.run("show-progress", {'event': 'milestone', 'mode': 'background'})` | Stream, milestone and fan-out sinks (`stream`) | Surfaced-event policy by mode, Progress shown while the work runs |
-| Route a Request | `route-a-request` | no entry declared | Route read off the planner decision (`planner_derived`) | Requests routed to what they ask for |
+| Route a Request | `route-a-request` | no entry declared | One call over the nearest labelled requests (`examples_classifier`) | Requests routed to what they ask for |
 | Resolve a Reference | `resolve-a-reference` | no entry declared | none selected | none yet |
 
 ### Top implementations of Context Intake
@@ -114,7 +114,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | Always information (`majority_floor`) | 25% (26 of 104 cases) | free |  |
-| 2 | Route read off the planner decision (`planner_derived`) | 0% (0 of 41 cases) | n/a | selected |
+| 2 | Route read off the planner decision (`planner_derived`) | 0% (0 of 41 cases) | n/a |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
@@ -129,7 +129,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - [Planner](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`replay-known-operations`): Breaks a request into pieces, each with the sub-goal it must meet and the worker category that fits it; on a replan it plans again only what failed. Specializes the library `hub`.
 - [Response Writer](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`reply-in-steps`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.
 - [Response Writer](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`show-progress`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.
-- [Route a Request](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`route-a-request`): Decides once what a request asks of the system: to be told something (information), to have something done or changed (act), to have text written and handed back in the reply (draft), or that it cannot be acted on yet (clarify). Adopted from the library `hub`.
+- [Route a Request](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`route-a-request`): Decides once which way a request is served: the cheapest path that fully serves it (no action, a direct reply, one practiced operation, a read of the person's own data, the product's documentation, a web search, an external environment, one question first, or a decline), and from it the coarse route (information, act, draft or clarify). Adopted from the library `hub`.
 - [Resolve a Reference](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`resolve-a-reference`): Says which one of a list of candidates a phrase refers to (a person for an owner's name, a goal for a draft's title, a post for a version of it), or abstains. Adopted from the library `hub`.
 
 ## Problems and ideals
@@ -191,7 +191,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Replay Known Operations: Recognises a repeated request by its match to a recorded successful operation and replays it, filling only the arguments. | `replay-known-operations` | The recipe store of the loop (`stored_recipes`) | Fast-path hit rate and parity with the planner-only path |
 | Reply In Steps: A pure decision over structural inputs (enum verdict, whether the loop runs again, an open ask, receipts and coverage, a clock and two counters); nothing reads the wording of model output. | `reply-in-steps` | The structural gate of core/interim_policy.py (`gated`) | Interim messages and asks that are true, not repeated and only where a person is needed |
 | Show Progress: Chooses which events of a run reach a person, according to whether they are watching live or in the background. | `show-progress` | Stream, milestone and fan-out sinks (`stream`) | Surfaced-event policy by mode, Progress shown while the work runs |
-| Route a Request | `route-a-request` | Route read off the planner decision (`planner_derived`) | Requests routed to what they ask for |
+| Route a Request | `route-a-request` | One call over the nearest labelled requests (`examples_classifier`) | Requests routed to what they ask for |
 | Resolve a Reference | `resolve-a-reference` | none selected | none yet |
 
 ### Implementations
@@ -228,6 +228,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | Always information | `route-a-request:majority_floor` | [evaluation/components/route_a_request/impls/majority_floor.py](../../../evaluation/components/route_a_request/impls/majority_floor.py) |  |
 | Run facts relay over the hub's data form (producer of the run-state ticks) | `quest-work-shown:run_facts` | [quest_ai_runner/intelligence/mind/delegation/run_facts.py](delegation/run_facts.py) |  |
 | Resume the stored session (the person's short message) | `receive-input-mid-run:resume_session` | [quest_ai_runner/intelligence/mind/delegation/resume_request.py](delegation/resume_request.py) |  |
+| One call over the nearest labelled requests | `route-a-request:examples_classifier` | [quest_ai_runner/intelligence/mind/request_router/examples_path.py](request_router/examples_path.py) |  |
+| Vote of the nearest labelled requests | `route-a-request:nearest_vote` | [quest_ai_runner/intelligence/mind/request_router/examples_path.py](request_router/examples_path.py) |  |
 | The loop planner decides the route | `planner:planner_route` | [quest_ai_runner/intelligence/mind/planner/message_routing.py](planner/message_routing.py) |  |
 | One cheap model call per turn writes the beat (today) | `quest-work-shown:model_beat` | [quest_ai_runner/intelligence/mind/response_writer/orchestrator_turn.py](response_writer/orchestrator_turn.py) |  |
 | The Trail (live line, one summary line, expandable groups) | `quest-work-shown:trail` | [quest_ai_runner/intelligence/mind/response_writer/work_trace.py](response_writer/work_trace.py) |  |

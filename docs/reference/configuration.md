@@ -8,7 +8,7 @@ list cannot drift from the code. Configuration enters through `RunnerConfig` (se
 A variable that is also a `RunnerConfig` field or a config-file key follows the rule in that
 document: the environment wins over the file.
 
-272 variables. "Read in" lists the modules that name the variable; "Explained in" lists
+273 variables. "Read in" lists the modules that name the variable; "Explained in" lists
 the docs and `.env.example` that describe what it does.
 
 | Variable | What it does | Read in | Explained in |
@@ -177,6 +177,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_OVERSEER` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/explanation/overseer.md` |
 | `QAR_OVERSEER_MAX_SIGNALS` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/explanation/overseer.md` |
 | `QAR_OVERSEER_TIER` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/explanation/overseer.md` |
+| `QAR_PATH_EXAMPLES_FILE` | A JSON lines file of the deployment's labelled requests for the one-call path choice (Route a Request, examples_classifier): each line has label (one of the nine path names), example (the request) and optionally context (the card text shown for it). Without it a small invented starter set shipped with the library is used. Keep a deployment's real requests in its own file, never in a repository. | `intelligence/mind/request_router/examples_path.py` | - |
 | `QAR_PLANNER_MODEL` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
 | `QAR_PLANNER_PROMPT_PROFILE` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
 | `QAR_PLANNER_REACH_JUDGE` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |

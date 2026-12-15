@@ -795,13 +795,15 @@
   }
  },
  "route-a-request": {
-  "default": "planner_derived",
+  "default": "examples_classifier",
   "evidence": {
    "detail": "beaten by majority_floor: majority_floor is better than planner_derived (two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.000191, majority_floor passed 12 of 41, planner_derived 0 of 41)",
    "p": 0.000191,
    "verdict": "LOSS"
   },
   "modules": {
+   "examples_classifier": "quest_ai_runner.intelligence.mind.request_router.examples_path",
+   "nearest_vote": "quest_ai_runner.intelligence.mind.request_router.examples_path",
    "planner_derived": "quest_ai_runner.intelligence.mind.request_router.planner_derived"
   }
  },

@@ -152,7 +152,7 @@
 > - [replay-known-operations](#replay-known-operations): Recognises a repeated request by its match to a recorded successful operation and replays it, filling only the arguments. Chosen now: [The recipe store of the loop](#replay-known-operationsstored_recipes) (it is the one selected). [Offline planner-only baseline](#replay-known-operationsplanner_only_offline) is a challenger at live.
 > - [reply-in-steps](#reply-in-steps): A pure decision over structural inputs (enum verdict, whether the loop runs again, an open ask, receipts and coverage, a clock and two counters); nothing reads the wording of model output. Chosen now: [The structural gate of core/interim_policy.py](response_writer/SPECS.md#reply-in-stepsgated) (it is the one selected and the metric determines it best, 24 of 24 cases).
 > - [show-progress](#show-progress): Chooses which events of a run reach a person, according to whether they are watching live or in the background. Chosen now: [Stream, milestone and fan-out sinks](#show-progressstream) (it is the one selected). [Sink policy cases](#show-progressprogress_sinks) is a challenger at offline.
-> - [route-a-request](#route-a-request) Chosen now: [Route read off the planner decision](#route-a-requestplanner_derived) (it is the one selected and the metric determines it best, 0 of 41 cases).
+> - [route-a-request](#route-a-request) Chosen now: [One call over the nearest labelled requests](#route-a-requestexamples_classifier) (it is the one selected). [Route read off the planner decision](#route-a-requestplanner_derived) is a challenger at whole.
 > - [resolve-a-reference](#resolve-a-reference) No implementation is selected yet.
 
 ### context-intake
@@ -523,9 +523,9 @@
 
 ### route-a-request
 
-<!-- esoi-base: name=9aec2b96 metric_ids=61b05dbc implementations=974eb9d9 interface_name=c5341f85 selected=db000005 authoritative_metric_id=61b05dbc adopts=51a6e41e -->
+<!-- esoi-base: name=9aec2b96 metric_ids=61b05dbc implementations=b1b4f4ad interface_name=c5341f85 selected=7c56aa13 authoritative_metric_id=61b05dbc adopts=51a6e41e -->
 
-> Chosen now: [Route read off the planner decision](#route-a-requestplanner_derived) (it is the one selected and the metric determines it best, 0 of 41 cases).
+> Chosen now: [One call over the nearest labelled requests](#route-a-requestexamples_classifier) (it is the one selected). [Route read off the planner decision](#route-a-requestplanner_derived) is a challenger at whole.
 
 **Name**: Route a Request
 
@@ -546,10 +546,12 @@
 - [planner_derived](#route-a-requestplanner_derived) (Route read off the planner decision)
 - [single_classifier](#route-a-requestsingle_classifier) (One cheap classifier call)
 - [majority_floor](#route-a-requestmajority_floor) (Always information)
+- [examples_classifier](#route-a-requestexamples_classifier) (One call over the nearest labelled requests)
+- [nearest_vote](#route-a-requestnearest_vote) (Vote of the nearest labelled requests)
 
 **Interface name**: RequestRouting
 
-**Selected**: [planner_derived](#route-a-requestplanner_derived) (Route read off the planner decision)
+**Selected**: [examples_classifier](#route-a-requestexamples_classifier) (One call over the nearest labelled requests)
 
 **Authoritative metric id**: [metric-route-a-request](#metric-route-a-request) (Requests routed to what they ask for)
 
@@ -1145,6 +1147,44 @@
 
 **Artifacts**:
 - [quest_ai_runner/intelligence/mind/delegation/resume_request.py](delegation/resume_request.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### route-a-request:examples_classifier
+
+<!-- esoi-base: solution_id=961e9dfe name=b98b4ba0 description=ded47795 advantages=f0744c0b disadvantages=a67a8172 artifacts=bd3a267f -->
+
+**Solution id**: [route-a-request](#route-a-request) (Route a Request)
+
+**Name [human]**: One call over the nearest labelled requests
+
+**Description [human]**: The hub's examples classifier over the deployment's labelled requests: the nearest in meaning (Voyage embeddings) are shown with the table of paths, where the message came from and the message before it, and one cheap call names the path. Replaces the chain of judges that each decided a part of the path. Measured by 5-fold cross-validation over the tagged real requests (no case is an example for itself or its fold), against the chain on the same cases; the results are private to the deployment.
+
+**Advantages [human]**: One decision in one place; improves by adding labelled requests, not wording; about 1 to 3 seconds and one call.
+
+**Disadvantages [human]**: Needs the deployment's labelled requests (a small invented starter set ships); the labels are one reader's judgment, so the ceiling is the label agreement.
+
+**Artifacts**:
+- [quest_ai_runner/intelligence/mind/request_router/examples_path.py](request_router/examples_path.py)
+
+> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+
+### route-a-request:nearest_vote
+
+<!-- esoi-base: solution_id=961e9dfe name=a8bfed66 description=4f1d30da advantages=7a756c8b disadvantages=9ec18deb artifacts=bd3a267f -->
+
+**Solution id**: [route-a-request](#route-a-request) (Route a Request)
+
+**Name [human]**: Vote of the nearest labelled requests
+
+**Description [human]**: No model call: the labelled requests nearest in meaning vote for their paths, each by its closeness. Measured on the same folds, it does not beat the chain.
+
+**Advantages [human]**: No model call, instant.
+
+**Disadvantages [human]**: Cannot tell requests apart that are close in meaning but ask different things.
+
+**Artifacts**:
+- [quest_ai_runner/intelligence/mind/request_router/examples_path.py](request_router/examples_path.py)
 
 > Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
 
