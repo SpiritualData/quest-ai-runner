@@ -484,7 +484,6 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
             outcome["practiced"] = practiced_of(outcome, kit) if outcome.get("record") else None
             if outcome.get("target"):
                 outcome["practiced_target"] = {"record": outcome["target"], "view": practiced_of({"record": outcome["target"]}, kit)}
-            count_outcome(outcome)
         if routed:
             kind = str((declared.get(routed["entry"]) or {}).get("property") or COMPOSED)
             return {"direct": False, "why": f"recognised as {kind} work: the normal path takes it", "candidate": routed["entry"], "route": kind}

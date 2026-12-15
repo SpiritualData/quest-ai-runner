@@ -5,7 +5,7 @@ import pytest
 
 from quest_ai_runner.body.muscle_memory import practiced_actions, practiced_outcomes
 from quest_ai_runner.body.muscle_memory.operation_actions import original_of
-from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_request, standard_operations
+from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_request, count_outcome, standard_operations
 
 QUESTS = "- q-spa: Reach B1 Spanish (learn)\n- q-news: Launch the weekly newsletter (publish)"
 CONFIRM_ADD = ('{"operation": "add_goal", "confidence": 0.95, "whole_request": true, "calls": [{"call": "create_quest_goal", "arguments": '
@@ -91,6 +91,8 @@ def test_a_follow_up_corrects_the_last_operation_with_two_model_calls():
                             '{"action": "correct", "confidence": 0.95, "changes": {"title": "Buy envelopes"}}'])
     run_step2, log2 = world()
     out = carry_out_request("actually call it Buy envelopes", None, None, ask2, run_step2, last_operation=first["record"])
+    count_outcome(out)
+    assert practiced_outcomes.counts()["corrected"] == 1
     assert out["direct"] and out["state"] == "corrected" and out["model_calls"] == 2 and len(calls) == 2
     assert out["practiced_target"]["view"]["state"] == "corrected" and "practiced" not in out or not out.get("practiced")
     assert ("update_goal", {"goal_id": "goal-1", "title": "Buy envelopes"}) in log2

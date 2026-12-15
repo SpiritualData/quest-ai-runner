@@ -20,7 +20,7 @@ from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import 
 from quest_ai_runner.intelligence.mind.orchestrator_constants import log
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import provider_call_accepts_tier
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
-from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_request, learn_from_direct_turn
+from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_request, count_outcome, learn_from_direct_turn
 from hubofhubs.api import remove_em_dashes
 
 
@@ -158,6 +158,7 @@ class RecipesMixin:
                 log.info("Practiced operation direct path did not take the turn: %s (candidate %s, steps run before it stopped: %s)",
                          outcome.get("why"), outcome.get("candidate") or "none", [step.get("call") for step in outcome.get("done") or []])
                 return None, outcome
+            count_outcome(outcome)          # what the metric reads: operations carried out, corrected, undone
             finished = outcome.get("state", "done") == "done" and not outcome.get("follow_up")
             if finished and self.cfg.practiced_operations_recall == "labeled_examples":       # the vector store is only touched where it is searched
                 learn_from_direct_turn(user_message, outcome)                  # off the reply path: a thread keeps the wording of a turn that finished well
