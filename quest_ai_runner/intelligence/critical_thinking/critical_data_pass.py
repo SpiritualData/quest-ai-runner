@@ -121,12 +121,13 @@ def check(orchestrator: Any, rs: SimpleNamespace, emit: Any = None) -> Optional[
     ask = getattr(orchestrator, "careful_decision", None) or orchestrator.cheap_decision      # the judgement the goal rests on runs at the verify tier
     request = (getattr(rs, "goal_condition", "") or rs.user_message or "").strip()
     began, passes = time.monotonic(), 0
+    limit = max(0, int(getattr(getattr(orchestrator, "cfg", None), "critical_data_max_passes", MAX_PASSES)))
     while True:
         judged = judge_answer(request, rs.text, ask)
         outcome = outcome_of(rs, judged)
         verdict = dict(checker(rs.user_message, "", outcome))
         verdict.update(answers_request=judged.get("answers_request"), critical_data=[dict(i) for i in getattr(rs, "critical_data", [])], checked_by="critical-data")
-        if verdict.get("met") or decider is None or passes >= MAX_PASSES:
+        if verdict.get("met") or decider is None or passes >= limit:
             break
         decision = dict(decider(history_of(rs, outcome, began, passes + 1)))
         verdict["stop_decision"] = decision.get("decision")

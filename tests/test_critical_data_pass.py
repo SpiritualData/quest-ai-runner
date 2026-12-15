@@ -112,6 +112,21 @@ def test_a_reply_that_never_addresses_the_request_ends_not_met():
     assert verdict["met"] is False and "does not answer" in verdict["reason"]
 
 
+def test_the_number_of_rewrites_is_the_configured_one_and_a_reply_that_keeps_failing_is_not_rewritten_past_it():
+    judged = lambda prompt: {"answers_request": False, "missing": "who is blocking the work"}
+    for passes, rewrites in ((0, 0), (1, 1), (2, 2)):
+        orch = orchestrator(Store(), judge=judged)
+        orch.cfg = SimpleNamespace(critical_data_max_passes=passes)
+        rs = turn("What is the primary human blocker?", text="Goals: 85 done.")
+        done = []
+        rs._gen_answer = lambda steer, done=done: done.append(steer) or "Rewritten from the asks."
+        verdict = critical_data_pass.check(orch, rs)
+        assert len(done) == rewrites and verdict["met"] is False
+        assert len([m for m in orch.asked if "WHAT THE REQUEST ASKS FOR" in m]) == rewrites + 1     # each rewrite is judged once more, and no more than that
+    from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
+    assert OrchestratorConfig().critical_data_max_passes == 1
+
+
 def test_an_unread_declared_source_leaves_the_turn_open_whatever_the_reply_says():
     store = Store()
     quest_ask_cards.sync_open_asks_card(store, Client(ASKS), QUEST, "Growth", force=True)

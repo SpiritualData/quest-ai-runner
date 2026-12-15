@@ -260,6 +260,10 @@ class OrchestratorConfig:
     research_turn_seconds: float = DEFAULT_MAX_RESEARCH_SECONDS
     # Rounds of reading the closing goal check may start when it finds the answer unmet (a source unread, figures missing), before the answer is rewritten.
     verify_read_rounds: int = 2
+    # The most times the closing critical-data check rewrites a reply it judged not to answer the request (``critical_data_pass.check``). One: a second rewrite by the same
+    # writer, from the same reads and the same steering, did not change the judgment in any of the traced turns (it cost a rewrite and a judgment, about 2.5 seconds),
+    # which is the stall the hub's stop decision exists to end. 2 restores the earlier two rewrites; 0 judges the reply and never rewrites it.
+    critical_data_max_passes: int = 1
     max_remediations: int = 1
     # SUPPORT CHECK, folded into the SAME verdict as ``verify_claims`` (no extra call): the verdict
     # also flags factual claims or advice the reply states as certain that nothing this turn

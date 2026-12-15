@@ -504,7 +504,7 @@ class ReadsMixin:
                 composed = tool_guards.research_note_text(gathered)
                 if composed:
                     args["text"] = composed      # the findings come from the record, not from the planner's wording
-            sig = (name, json.dumps(args, sort_keys=True, default=str))
+            sig = (name, json.dumps(self.tools.effective_args(spec, args, ctx) if spec is not None else args, sort_keys=True, default=str))     # the same call however its arguments were written
             if sig in tool_ok_signatures:
                 settled = as_status(tool_ok_signatures[sig] if isinstance(tool_ok_signatures, dict) else None,
                                     ToolStatus.APPLIED)

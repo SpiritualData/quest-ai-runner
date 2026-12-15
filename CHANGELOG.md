@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A read gathered ahead is not read again, and two calls on the turn's path end. (1) Gathering ahead gives a declared read the arguments the direct path's one confirming call already filled
+  from the request (the hub's `carry_out` now returns them as `calls` when the operation is the right one and the request asks for more than it does), so the schedule
+  read ahead is the day asked for, not today's; no model call is added. (2) Two calls of a read tool with the same effective arguments are one call: the settled signature of
+  `run_tool_calls` is built from `ToolRegistry.effective_args` (turn context, configured defaults, the schema's own `default`, no argument the tool does not take, text
+  trimmed), and `get_schedule` declares `day` as `today` by default. (3) `_leans_on_conversation` makes no call when the conversation's slice holds only the message just
+  stored (it said "no earlier exchange, no call" and called anyway on every first message). (4) The closing critical-data check rewrites a reply it judged not answering at
+  most `critical_data_max_passes` times (default 1; was a fixed 2): in the seven traced turns that reached a second rewrite it never changed the judgment. Tests:
+  `tests/test_gather_ahead.py`, `tests/test_conversation_understanding.py`, `tests/test_critical_data_pass.py`.
 - A direct reply reads as a person says it. The hub's `carry_out` takes the reply as part of the operation: a stated write fills a declared `template` sentence from the arguments and the structured results of its steps (no model call), a read that asks for less than it returns (`narrow`) is worded by one small call, and a reply that still carries an internal id is worded again from id-free texts (`muscle_memory/reply_presentation.py`: quest and goal ids become names, dates read "today, Monday, December 14", times a 12-hour clock). `place_goal_at_time` also carries goals asked at a time that clashes with nothing and several goals each placed differently; Quest ranks its operations by the nearest single example (`ranking=NearestExample`, measured 2026-12-14: 230 of 269 against 221 of 269 for the vote of three). The workflow tools moved from `tools_quest_ops` to `tools_quest_workflows`, and `api` exports `list_asks_spec`, `list_open_decisions_spec`, `list_quest_notes_spec` and `get_metric_card_spec` for a host to offer in its chat.
 - Every one of Quest's standard tools is now a practiced-operation entry, generated from the tool's own ToolSpec (`muscle_memory/tool_entries.py`) with the hand-written
   text of `operation_catalog.py` (what is asked, eight examples, and for a write the declared property and its reason), so an entry cannot drift from its tool.

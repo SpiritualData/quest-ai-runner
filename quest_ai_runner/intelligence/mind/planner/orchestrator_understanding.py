@@ -193,6 +193,9 @@ class UnderstandingMixin:
             text = (getattr(last, "text", "") or "").strip()
             if not text:
                 return False
+            turns = getattr(last, "turns", None)
+            if isinstance(turns, (list, tuple)) and len(turns) == 1:
+                return False     # the slice always holds the message just stored: with nothing before it there is no exchange to lean on, and no call to make
             prompt = (
                 "Below is the last exchange of a conversation, then the person's new message. Decide whether the new message can be understood and acted on "
                 "with no knowledge of the exchange, or whether it adds to, amends, narrows or points back at what was asked or answered there (an extra "

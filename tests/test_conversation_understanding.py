@@ -402,6 +402,29 @@ def test_the_first_message_of_a_conversation_makes_no_dependence_call():
     assert provider._answers                                            # no model call was spent on it
 
 
+def test_a_slice_holding_only_the_message_just_stored_makes_no_dependence_call_and_an_earlier_turn_does():
+    """The store's slice always holds the message just stored (the last user turn): with one turn in it there is no earlier exchange, so no call; with an
+    earlier turn the one fast judgment still runs."""
+    message = "Please update the onboarding guide to add the SSO setup section"
+
+    class OneTurnStore(_FakeStore):
+        def __init__(self, turns, text):
+            super().__init__(current_text=text)
+            self._turns = turns
+
+        def current_slice(self, conv_id, query, *, recent_turns=6, max_chars=6000):
+            self.current_calls.append((conv_id, query))
+            return ConversationContext(text=self._current_text, turns=self._turns, scanned=len(self._turns))
+
+    provider = _ScriptedProvider(answers=["STANDALONE"], decisions=[{"action": "answer", "rationale": "ok"}])
+    assert _orch(provider, conversation_store=OneTurnStore([{"role": "user"}], "USER: " + message))._leans_on_conversation(message, "conv1") is False
+    assert provider._answers                                            # no call was spent on a first message
+    again = _ScriptedProvider(answers=["DEPENDS"], decisions=[{"action": "answer", "rationale": "ok"}])
+    earlier = OneTurnStore([{"role": "user"}, {"role": "assistant"}, {"role": "user"}], "USER: a\nASSISTANT: b\nUSER: " + message)
+    assert _orch(again, conversation_store=earlier)._leans_on_conversation(message, "conv1") is True
+    assert not again._answers
+
+
 def test_no_conversation_store_means_no_context_fetch_but_goal_condition_still_derived():
     """With no store wired, Step 1's context-FETCH is inert even for an ambiguous message
     (back-compat: the conversation is never consulted, unchanged by Fix 13). Fix 13's cheap

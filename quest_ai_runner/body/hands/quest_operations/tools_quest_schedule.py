@@ -37,7 +37,7 @@ def get_schedule_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
                      "the item the person named, or in a gap long enough for it, and pass that start_time to create_quest_goal."),
         when_not_to_use="A quest's whole goal list with due days (use list_quest_goals).",
         parameters={"type": "object", "properties": {
-            "day": {"type": "string",
+            "day": {"type": "string", "default": "today",
                     "description": "today (the default), tomorrow, yesterday, or a date written YYYY-MM-DD, in the person's own time zone."}}},
         mutates=False, workflow_step=False, origin="standard",
         keywords=("schedule", "calendar", "agenda", "today", "tomorrow", "yesterday", "free", "busy", "time", "slot", "when", "morning", "afternoon",

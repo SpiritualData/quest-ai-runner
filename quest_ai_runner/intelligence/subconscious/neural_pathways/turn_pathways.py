@@ -203,24 +203,46 @@ def known_quest(rs: Any) -> str:
     return str(rs.quest_id or "") or (pinned[0] if len(pinned) == 1 else "")
 
 
-def fill_declared(orch: Any, rs: Any, step: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
-    """A declared read with the arguments the turn can give, or None when it needs one the turn does not have. Only what the turn already knows is given: the quest
-    it is about (where the tool takes the turn's quest) and the person; a required argument anything else would have to supply skips the read, never a guess."""
-    spec = orch.tools.get(str(step.get("name") or "")) if orch.tools is not None else None
+def confirmed_arguments(rs: Any, name: str) -> List[Dict[str, Any]]:
+    """The arguments the direct path's one confirming call already filled for the tool ``name`` this turn (the operation was the right one, only the rest of the
+    request went beyond it): ``rs.practiced_direct_outcome["calls"]``. Nothing when the direct path did not run or confirmed another operation. No model call."""
+    outcome = getattr(rs, "practiced_direct_outcome", None)
+    calls = outcome.get("calls") if isinstance(outcome, dict) else None
+    return [dict(call["arguments"]) for call in calls or ()
+            if isinstance(call, dict) and str(call.get("call") or "") == name and isinstance(call.get("arguments"), dict)]
+
+
+def fill_declared(orch: Any, rs: Any, step: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """A declared read with the arguments the turn can give, one per call the direct path's confirming call filled for it (or one with none of those), or nothing
+    when it needs an argument the turn does not have. Only what the turn already knows is given: the quest it is about (where the tool takes the turn's quest),
+    the person, and the arguments the confirming call filled from the request (only parameters the tool has; the turn's own values win). A required argument
+    nothing here supplies skips the read, never a guess."""
+    name = str(step.get("name") or "")
+    spec = orch.tools.get(name) if orch.tools is not None else None
     if spec is None:
-        return None
+        return []
     meta = rs._ctx_meta or {}
     known = {"quest_id": known_quest(rs), "user_id": str(meta.get("user_id") or ""), "task_id": str(meta.get("task_id") or "")}
     args: Dict[str, Any] = {}
     for arg, key in (spec.context_args or {}).items():
         value = known.get(key) or str(meta.get(key) or "")
         if not value:
-            return None
+            return []
         args[arg] = value
-    given = set(args) | set(spec.defaults or {})
-    if any(str(p) not in given for p in (spec.parameters or {}).get("required", ())):
-        return None
-    return {**step, "args": args}
+    props = spec.properties()
+    filled: List[Dict[str, Any]] = []
+    seen_calls = set()
+    for stated in confirmed_arguments(rs, name) or [{}]:
+        merged = {**{k: v for k, v in stated.items() if k in props and v not in (None, "")}, **args}
+        key = json.dumps(merged, sort_keys=True, default=str)
+        if key in seen_calls:
+            continue
+        seen_calls.add(key)
+        given = set(merged) | set(spec.defaults or {})
+        if any(str(p) not in given for p in (spec.parameters or {}).get("required", ())):
+            continue
+        filled.append({**step, "args": merged})
+    return filled
 
 
 def prefetch(orch: Any, rs: Any, gathered: List[Dict[str, Any]], emit: Any) -> None:
@@ -242,7 +264,7 @@ def prefetch(orch: Any, rs: Any, gathered: List[Dict[str, Any]], emit: Any) -> N
         ahead, listed_all = read_ahead(list(learned), MAX_PREFETCH, lambda step: is_read_only(orch, step))
         listed = [step for step in listed_all
                   if str(step.get("kind") or "") == "tool" and orch.tools is not None and orch.tools.get(str(step.get("name") or "")) is not None]
-        ahead = [filled for filled in (fill_declared(orch, rs, step) if int(step.get("seen") or 0) == 0 else step for step in ahead) if filled is not None]
+        ahead = [filled for step in ahead for filled in (fill_declared(orch, rs, step) if int(step.get("seen") or 0) == 0 else [step])][:MAX_PREFETCH]
         fetched: List[str] = []
         if ahead:
             fetched = apply_ahead(orch, rs, gathered, emit, ahead)
