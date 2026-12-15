@@ -1,7 +1,7 @@
 """The documentation-mode rules a Free-plan Quest AI turn is given, copied VERBATIM from the Quest backend so the evaluation
 measures the real product prompt and not a private paraphrase of it.
 
-Provenance: the Quest backend, app/prompts/quest_ai_prompts.py, commit dd2f6431 (``QUEST_QUESTION_STANDARD``,
+Provenance: the Quest backend, app/prompts/quest_ai_prompts.py, commit b18e28f0 (``QUEST_QUESTION_STANDARD``,
 ``_DOCS_ONLY_ADDENDUM``, ``DOCS_ONLY_SUBSCRIBE_MARKER`` and ``_DOCS_ONLY_SUBSCRIBE_CTA``). The backend builds the Free-plan system
 prompt as its base prompt, then the addendum (which ends with the standard), then the subscribe text on the text channel. The base
 prompt needs the live backend and is left out. This repository is public and generic and never imports the backend: when a
@@ -31,7 +31,7 @@ QUEST_QUESTION_STANDARD = (
     "described in the documentation and where to ask support; never state that Quest cannot do it. "
     "Quest is free forever, AI features are free for the first 31 days, data is "
     "never lost; never say \"free to start\".\n"
-    "- Do not use em dashes."
+    "- Do not use em dashes. When you write in English, use American spelling (for example practice, color, organize)."
 )
 
 DOCS_ONLY_ADDENDUM = (
