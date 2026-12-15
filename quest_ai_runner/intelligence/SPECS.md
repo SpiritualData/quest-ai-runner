@@ -241,7 +241,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Parameters, Inputs, Effects, Problem ids, Ideal ids, Usage notes, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Parameters, Inputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ### the-mind
 
@@ -278,7 +278,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ### critical-thinking
 
@@ -317,7 +317,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ### nervous-system
 
@@ -358,11 +358,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ### quest-autopilot
 
-<!-- esoi-base: name=9909b729 description=fa7be44d purpose=a446250c approach=ecca59d5 out_of_scope=63019619 measures_of_success=680775b0 milestones=c3220402 knowledge=6d959f05 tags=3619981d parameters=0b54cbbc inputs=4b1afc64 outputs=dcfeee55 effects=68924d0b problem_ids=b4b31daf ideal_ids=0bf16db0 metric_ids=f0f197ba implementations=6e8010a8 usage_notes=d7ca22b2 interface_name=70163bfe selected=b334bca1 authoritative_metric_id=2dbeb0d4 delegates_to=8deea7ce specializes=95ab4384 milestones_sentence=d00d045b -->
+<!-- esoi-base: name=9909b729 description=fa7be44d purpose=a446250c approach=ecca59d5 out_of_scope=63019619 measures_of_success=680775b0 milestones=c3220402 knowledge=6d959f05 tags=3619981d parameters=0b54cbbc inputs=4b1afc64 outputs=dcfeee55 effects=68924d0b usage_notes=d7ca22b2 application_question=e60818fc problem_ids=b4b31daf ideal_ids=0bf16db0 metric_ids=f0f197ba implementations=6e8010a8 interface_name=70163bfe selected=b334bca1 authoritative_metric_id=2dbeb0d4 delegates_to=8deea7ce specializes=95ab4384 milestones_sentence=d00d045b -->
 
 > Chosen now: [Scripted-client gate evaluation arm](#quest-autopilotlive_pass) (it is the one selected and the metric determines it best, 12 of 12 cases).
 
@@ -394,6 +394,10 @@
 
 **Effects**: None: the decision is read only.
 
+**Usage notes**: Called before any goal is read or model is called. Due comes from quest_ai_runner.run("proactivity", ...) and the order of waiting work from quest_ai_runner.run("prioritization", ...); nothing here restates either. A quest may also carry named single-purpose autopilots (routines, `autopilot_routines.py`): each does one kind of work on its own days and hour with its own gate, built on the same Proactivity and never on goals, tasks or planning. The brief of every run carries the evolvable-structure skill's own text as a required section before the rules (`autopilot_briefs.esoi_skill_section`, loaded from the ESOI library with `esoi.skill_text`, else the packaged file of an older esoi, else the QAR_SKILLS_ROOT path line, else left out with a logged warning); the skill stays the one home, read from the library each time and never copied into this repository.
+
+**Application question**: How much may your assistant do on this quest without being asked each day, how often, and who is on its roster?
+
 **Problem ids**:
 - [prob-autopilot-works-when-unwanted](#prob-autopilot-works-when-unwanted) (Unwanted Background Work)
 
@@ -412,8 +416,6 @@
 - [quest_ai_latest](proactivity/SPECS.md#quest-autopilotquest_ai_latest) (Quest AI latest look (no autopilot))
 - [structure_watch_binding](proactivity/SPECS.md#quest-autopilotstructure_watch_binding) (Structure watch binding)
 
-**Usage notes**: Called before any goal is read or model is called. Due comes from quest_ai_runner.run("proactivity", ...) and the order of waiting work from quest_ai_runner.run("prioritization", ...); nothing here restates either. A quest may also carry named single-purpose autopilots (routines, `autopilot_routines.py`): each does one kind of work on its own days and hour with its own gate, built on the same Proactivity and never on goals, tasks or planning. The brief of every run carries the evolvable-structure skill's own text as a required section before the rules (`autopilot_briefs.esoi_skill_section`, loaded from the ESOI library with `esoi.skill_text`, else the packaged file of an older esoi, else the QAR_SKILLS_ROOT path line, else left out with a logged warning); the skill stays the one home, read from the library each time and never copied into this repository.
-
 **Interface name**: PassGating
 
 **Selected**: [live_pass](#quest-autopilotlive_pass) (Scripted-client gate evaluation arm)
@@ -430,11 +432,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Application answer, Certainty, Change driver, Adopts.
 
 ### quest-intents
 
-<!-- esoi-base: name=83397d88 description=ea39d17c purpose=906cabea approach=ca7cd5ee out_of_scope=e4ce97ac measures_of_success=dafc5fbd milestones=e7dd3af7 tags=98f47878 parameters=4e4ec2c9 inputs=a41cb719 outputs=199131e7 effects=0d18f745 problem_ids=07cb1b64 ideal_ids=2ed6c94b metric_ids=580ab68f implementations=fee4dbf0 usage_notes=a7b38427 interface_name=daf4769f selected=ea2e8f19 change_driver=59e094f3 delegates_to=456056fe specializes=b9e29600 milestones_sentence=67dfb5b9 -->
+<!-- esoi-base: name=83397d88 description=ea39d17c purpose=906cabea approach=ca7cd5ee out_of_scope=e4ce97ac measures_of_success=dafc5fbd milestones=e7dd3af7 tags=98f47878 parameters=4e4ec2c9 inputs=a41cb719 outputs=199131e7 effects=0d18f745 usage_notes=a7b38427 application_question=e7d564fc problem_ids=07cb1b64 ideal_ids=2ed6c94b metric_ids=580ab68f implementations=fee4dbf0 interface_name=daf4769f selected=ea2e8f19 change_driver=59e094f3 delegates_to=456056fe specializes=b9e29600 milestones_sentence=67dfb5b9 -->
 
 > Chosen now: [Quest Intents](higher_mind/objectives/SPECS.md#objectives) (it is the one selected and the metric determines it best, 13 of 15 cases).
 
@@ -464,6 +466,10 @@
 
 **Effects**: Reads of quests and conversation notes.
 
+**Usage notes**: Reached by the flow before context is chosen.
+
+**Application question**: What quests should your assistant hold and work from?
+
 **Problem ids**:
 - [prob-work-misses-its-why](#prob-work-misses-its-why) (Work Cut Off From Its Purpose)
 - [prob-quest-answer-not-tied-to-my-goal](#prob-quest-answer-not-tied-to-my-goal) (Answers Not Tied To The Person's Goal)
@@ -483,8 +489,6 @@
 - [objectives](higher_mind/objectives/SPECS.md#objectives) (Quest Intents)
 - [repository_sync_adapter](#quest-intentsrepository_sync_adapter) (Keep a repository's specification files and Quest's in step through the esoi...)
 
-**Usage notes**: Reached by the flow before context is chosen.
-
 **Interface name**: IntentHolding
 
 **Selected**: [objectives](higher_mind/objectives/SPECS.md#objectives) (Quest Intents)
@@ -501,7 +505,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Authoritative metric id, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Application answer, Certainty, Authoritative metric id, Adopts.
 
 ### proactivity
 
@@ -529,7 +533,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Effects, Problem ids, Ideal ids, Metric ids, Implementations, Usage notes, Selected, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Metric ids, Implementations, Certainty, Selected, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ## Implementations
 

@@ -141,11 +141,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Delegates to, Specializes.
 
 ### feed-context-sources
 
-<!-- esoi-base: name=215cb2da description=dcc7bc61 purpose=fa87a1d9 approach=8eae9800 out_of_scope=8be3ee72 measures_of_success=b22adf77 milestones=16a51e0a knowledge=169a78c4 parameters=17074576 inputs=76688a8f outputs=939ccfed effects=117343e7 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=df7f5898 implementations=bcf6eeed usage_notes=5fcf1fa6 interface_name=91655d0c selected=51e31a53 authoritative_metric_id=df7f5898 delegates_to=4e098af0 specializes=9564e16e milestones_sentence=23760c2e -->
+<!-- esoi-base: name=215cb2da description=dcc7bc61 purpose=fa87a1d9 approach=8eae9800 out_of_scope=8be3ee72 measures_of_success=b22adf77 milestones=16a51e0a knowledge=169a78c4 parameters=89c76700 inputs=e53b4dc9 outputs=939ccfed effects=117343e7 usage_notes=5fcf1fa6 application_question=49705fc0 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=df7f5898 implementations=bcf6eeed interface_name=91655d0c selected=51e31a53 authoritative_metric_id=df7f5898 delegates_to=4e098af0 specializes=9564e16e milestones_sentence=23760c2e -->
 
 > Chosen now: [The update engine over its built-in channels](#feed-context-sourcesquest_channels) (it is the one selected and the metric determines it best, 20 of 20 cases).
 
@@ -169,13 +169,17 @@
 
 **Knowledge**: A live run once treated a habit log and a daily reflection as asks and later reported them as still owed, so channels declare whether they carry asks. A reply written after a note is not proof the note was handled, and an assistant hearing its own words echoed back wastes budget. Card-scoped channels are relevant by where they were written, while user-scoped ones need a relevance judgment.
 
-**Parameters**: A source declares a name, a one-line description, and flags for whether its items need a relevance judgment, an admission judgment, tracking as asks, or relaying onto the work item. The engine takes the sources to watch, the channels always checked, and a clock; a collect call takes the item, an optional since time and the delivered-run history.
+**Parameters**: The sources to watch and the channels always checked; each source declares a name, a one-line description, and flags for whether its items need a relevance judgment, an admission judgment, tracking as asks, or relaying onto the work item.
 
-**Inputs**: A collect request naming the work item and the time of the last look, plus whatever the channel's client returns (notes, goal updates, decisions, and similar).
+**Inputs**: The work item, the time of the last look (optional) and the history of what was already delivered, plus whatever each channel's client returns (notes, goal updates, decisions, and similar).
 
 **Outputs**: A bundle of context updates, each with an item id, its text and author, and whether it needs a response, plus the set of open asks.
 
 **Effects**: Advances the consumer's watermark of what has been seen (for an autopilot run, only after the run is reported done) and may record asks for later tracking; writes CONTEXT_UPDATES.md in the quest folder when one is known. Sources never raise: a source that fails reports an empty result and says why.
+
+**Usage notes**: Call at the start of a turn or task for a work item and render the bundle into the prompt. Add a channel by implementing the source interface and setting its flags honestly, since a wrong asks flag turns a person's diary into owed answers.
+
+**Application question**: Where do your updates come from (notes, goal updates, decisions, other channels), and what should always be checked?
 
 **Problem ids**:
 - [prob-private-data-crosses-scope](#prob-private-data-crosses-scope) (Private Data Crossing Scope)
@@ -194,8 +198,6 @@
 - [folder_files](#feed-context-sourcesfolder_files) (Files added to the quest folder's human_context)
 - [context_file](#feed-context-sourcescontext_file) (One rolling CONTEXT_UPDATES file per quest folder, per-consumer watermarks)
 
-**Usage notes**: Call at the start of a turn or task for a work item and render the bundle into the prompt. Add a channel by implementing the source interface and setting its flags honestly, since a wrong asks flag turns a person's diary into owed answers.
-
 **Interface name**: ContextFeeding;ContextSource
 
 **Selected**: [quest_channels](#feed-context-sourcesquest_channels) (The update engine over its built-in channels)
@@ -210,11 +212,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ### cache-cards
 
-<!-- esoi-base: name=ab313111 description=ef2ca9d9 purpose=b28ae7a2 approach=212a8572 out_of_scope=08dc82d5 measures_of_success=4ee7ec32 milestones=bf7d5642 knowledge=8196116e parameters=cf848a6a inputs=987238c3 outputs=904ef098 effects=bc4ed905 problem_ids=2ef331ed ideal_ids=7a8dcd91 metric_ids=bd16730c implementations=7191c4b6 usage_notes=a50e6556 interface_name=651b3c4d selected=3b9c358f authoritative_metric_id=bd16730c delegates_to=2d0cdb74 specializes=5fd31fef milestones_sentence=85505bc6 -->
+<!-- esoi-base: name=ab313111 description=ef2ca9d9 purpose=b28ae7a2 approach=212a8572 out_of_scope=08dc82d5 measures_of_success=4ee7ec32 milestones=bf7d5642 knowledge=8196116e parameters=025de030 inputs=987238c3 outputs=904ef098 effects=bc4ed905 usage_notes=a50e6556 application_question=56366309 problem_ids=2ef331ed ideal_ids=7a8dcd91 metric_ids=bd16730c implementations=7191c4b6 interface_name=651b3c4d selected=3b9c358f authoritative_metric_id=bd16730c delegates_to=2d0cdb74 specializes=5fd31fef milestones_sentence=85505bc6 -->
 
 > Chosen now: [Durable file cache](card_store/SPECS.md#cache-cardsfile) (it is the one selected). [Durable file cache under outage scenarios](#cache-cardsfile_cache) is a challenger at offline.
 
@@ -238,13 +240,17 @@
 
 **Knowledge**: The repository never depends on a cache for correctness, and every backend failure is logged, counted and surfaced as a degraded status. A cold start during an outage is the case that separates a durable cache from a memory one. A file cache is single-host.
 
-**Parameters**: A cache is passed to the repository as an optional argument; the file cache takes a directory. The seam has no tuning parameters.
+**Parameters**: The folder where the cache is kept (memory only when none is given). The seam has no tuning parameters.
 
 **Inputs**: A full or delta listing with its latest update time, and failed writes as card id, card and team id.
 
 **Outputs**: The stored listing with its update time, or none, and the queued writes oldest first.
 
 **Effects**: Stores the listing and an outbox on each call; the durable cache writes files atomically and swallows its own I/O errors.
+
+**Usage notes**: Choose the durable cache for any lane that must survive an outage across restarts; keep the null cache where failing loudly is wanted. Check the repository's health status to see degradation.
+
+**Application question**: Where should your assistant keep a copy of your cards so it can keep working when Quest cannot be reached?
 
 **Problem ids**:
 - [prob-account-state-contradicts](../SPECS.md#prob-account-state-contradicts) (Contradictory Account State)
@@ -262,8 +268,6 @@
 - [memory_cache](#cache-cardsmemory_cache) (In-process memory cache)
 - [file_cache](#cache-cardsfile_cache) (Durable file cache under outage scenarios)
 
-**Usage notes**: Choose the durable cache for any lane that must survive an outage across restarts; keep the null cache where failing loudly is wanted. Check the repository's health status to see degradation.
-
 **Interface name**: CardCache
 
 **Selected**: [file](card_store/SPECS.md#cache-cardsfile) (Durable file cache)
@@ -277,11 +281,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ### persist-cards
 
-<!-- esoi-base: name=9e647c51 description=c0067f16 purpose=53a4718b approach=6bde005e out_of_scope=49cf2130 measures_of_success=1c4a9ef0 milestones=1e534627 knowledge=38e5e4d9 parameters=9b3ef4ee inputs=2ce862e2 outputs=5fa8080e effects=1e25f56a problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f859e483 implementations=fb4ede94 usage_notes=421cfe61 interface_name=fa1a5b28 selected=ab21907b authoritative_metric_id=f859e483 delegates_to=07851360 specializes=5fd31fef milestones_sentence=4b2b798a -->
+<!-- esoi-base: name=9e647c51 description=c0067f16 purpose=53a4718b approach=6bde005e out_of_scope=49cf2130 measures_of_success=1c4a9ef0 milestones=1e534627 knowledge=38e5e4d9 parameters=9b3ef4ee inputs=2ce862e2 outputs=5fa8080e effects=1e25f56a usage_notes=421cfe61 application_question=cd74dccf problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f859e483 implementations=fb4ede94 interface_name=fa1a5b28 selected=ab21907b authoritative_metric_id=f859e483 delegates_to=07851360 specializes=5fd31fef milestones_sentence=4b2b798a -->
 
 > Chosen now: [Hosted card API repository](card_store/SPECS.md#persist-cardsquest_api) (it is the one selected). [Atomic JSON file repository](#persist-cardsfilesystem) is a challenger at offline.
 
@@ -313,6 +317,10 @@
 
 **Effects**: Durable writes to the chosen store (atomic files, vector points embedded at write time, or API calls), and for the API backend logged and counted errors.
 
+**Usage notes**: Pick the backend by where the cards must live and inject it into the card store; every backend must pass the same conformance cases, so none is better when it conforms. Add a backend by implementing the protocol and a harness. A card's fields, its id rules and what is not a card are defined once in docs/explanation/context-assembly.md, What a context card is; docs/how-to/context-card-stores.md covers stores, mounts and copies.
+
+**Application question**: Where do you want your context cards kept, and who may see them?
+
 **Problem ids**:
 - [prob-private-data-crosses-scope](#prob-private-data-crosses-scope) (Private Data Crossing Scope)
 
@@ -326,8 +334,6 @@
 - [filesystem](#persist-cardsfilesystem) (Atomic JSON file repository)
 - [qdrant](card_store/SPECS.md#persist-cardsqdrant) (Vector database repository)
 - [quest_api](card_store/SPECS.md#persist-cardsquest_api) (Hosted card API repository)
-
-**Usage notes**: Pick the backend by where the cards must live and inject it into the card store; every backend must pass the same conformance cases, so none is better when it conforms. Add a backend by implementing the protocol and a harness. A card's fields, its id rules and what is not a card are defined once in docs/explanation/context-assembly.md, What a context card is; docs/how-to/context-card-stores.md covers stores, mounts and copies.
 
 **Interface name**: CardPersisting
 
@@ -343,7 +349,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ## Implementations
 

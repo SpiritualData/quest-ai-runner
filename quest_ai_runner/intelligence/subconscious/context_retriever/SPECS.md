@@ -163,11 +163,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Delegates to, Specializes.
 
 ### index-by-meaning
 
-<!-- esoi-base: name=df489bd6 description=8fe3d2b3 purpose=7717844d approach=a298b2df out_of_scope=7e993075 measures_of_success=23a43eb3 milestones=0ec92cca knowledge=6acc11b7 parameters=92d087f1 inputs=04fdf420 outputs=92247f2d effects=04940e5e problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=8dcb4f31 implementations=cfc35d18 usage_notes=94b62295 interface_name=c547afb8 selected=cfc35d18 authoritative_metric_id=8dcb4f31 delegates_to=b32fec73 specializes=ac242b91 milestones_sentence=19263dbf -->
+<!-- esoi-base: name=df489bd6 description=8fe3d2b3 purpose=7717844d approach=a298b2df out_of_scope=7e993075 measures_of_success=23a43eb3 milestones=0ec92cca knowledge=6acc11b7 parameters=92d087f1 inputs=04fdf420 outputs=92247f2d effects=04940e5e usage_notes=94b62295 application_question=8656b43e problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=8dcb4f31 implementations=cfc35d18 interface_name=c547afb8 selected=cfc35d18 authoritative_metric_id=8dcb4f31 delegates_to=b32fec73 specializes=ac242b91 milestones_sentence=19263dbf -->
 
 > Chosen now: [Qdrant-backed vector store](#index-by-meaningqdrant) (it is the one selected).
 
@@ -197,6 +197,10 @@
 
 **Effects**: Writes embedded points to the collection and re-embeds only items whose fingerprint changed; never raises, returning empty or zero on error.
 
+**Usage notes**: Call sync on every run to keep the index fresh, pass a scope so private points stay private, and treat unscoped points as shared. Add a second store by implementing the protocol.
+
+**Application question**: What do you want to find by meaning, and how many results do you want back?
+
 **Problem ids**:
 - [QP2](../../../body/SPECS.md#qp2) (Help That Does Not Know The Person)
 
@@ -208,8 +212,6 @@
 
 **Implementations**:
 - [qdrant](#index-by-meaningqdrant) (Qdrant-backed vector store)
-
-**Usage notes**: Call sync on every run to keep the index fresh, pass a scope so private points stay private, and treat unscoped points as shared. Add a second store by implementing the protocol.
 
 **Interface name**: MeaningIndexing
 
@@ -225,11 +227,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ### spec-selection
 
-<!-- esoi-base: name=c0c42a89 description=6d62ef8d purpose=8fddd66f approach=72a4b314 out_of_scope=b177169a measures_of_success=b0cf1122 milestones=a92e45eb knowledge=25406145 parameters=e331291b inputs=1e35e8f4 outputs=f8aadd64 effects=226ec637 problem_ids=ba819c74 ideal_ids=11a2e27c metric_ids=38ca078b implementations=a0d0c561 usage_notes=a84e9b70 interface_name=68e876b9 selected=969b3a17 authoritative_metric_id=38ca078b delegates_to=21aff281 specializes=ac242b91 milestones_sentence=b302b610 -->
+<!-- esoi-base: name=c0c42a89 description=6d62ef8d purpose=8fddd66f approach=72a4b314 out_of_scope=b177169a measures_of_success=b0cf1122 milestones=a92e45eb knowledge=25406145 parameters=e331291b inputs=1e35e8f4 outputs=f8aadd64 effects=226ec637 usage_notes=a84e9b70 application_question=b1a4f385 problem_ids=ba819c74 ideal_ids=11a2e27c metric_ids=38ca078b implementations=a0d0c561 interface_name=68e876b9 selected=969b3a17 authoritative_metric_id=38ca078b delegates_to=21aff281 specializes=ac242b91 milestones_sentence=b302b610 -->
 
 > Chosen now: [Lexical vector gated](#spec-selectionlexical-vector-gated) (it is the one selected and it leads the metric, 70 of 76 cases).
 
@@ -259,6 +261,10 @@
 
 **Effects**: One cheap model call per batch of candidates; none without a provider.
 
+**Usage notes**: Load the index with load_spec_index (write it with `esoi spec index --out FILE`; its digest says when it is stale), pass the run's provider and the consumer's own vector search over the same entries, then read in full only the returned ids.
+
+**Application question**: What are you trying to do, and how widely should the search reach for matching specification records?
+
 **Problem ids**:
 - [prob-app-help-unreliable](#prob-app-help-unreliable) (Unreliable Help With The App)
 
@@ -274,8 +280,6 @@
 - [lexical-vector-gated](#spec-selectionlexical-vector-gated) (Lexical vector gated)
 - [quest-records-idf](#spec-selectionquest-records-idf) (Rarity-weighted overlap for one quest's milestones)
 
-**Usage notes**: Load the index with load_spec_index (write it with `esoi spec index --out FILE`; its digest says when it is stale), pass the run's provider and the consumer's own vector search over the same entries, then read in full only the returned ids.
-
 **Interface name**: select_specs
 
 **Selected**: [lexical-vector-gated](#spec-selectionlexical-vector-gated) (Lexical vector gated)
@@ -289,11 +293,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ### search-cards-and-specs
 
-<!-- esoi-base: name=df7037e2 description=4c70ae34 purpose=51aa0a8a approach=572ce00f out_of_scope=615ed786 measures_of_success=00c7119a milestones=6766e83c knowledge=1e9fd727 parameters=4a4aeaf1 inputs=1c016871 outputs=6d535e48 effects=13b7b9a6 problem_ids=ba819c74 ideal_ids=11a2e27c metric_ids=4bc179e8 implementations=a50696f0 usage_notes=9e0fb827 interface_name=14dfa75c selected=2d3d0b58 authoritative_metric_id=4bc179e8 delegates_to=34b131bf specializes=ac242b91 milestones_sentence=cf4de355 -->
+<!-- esoi-base: name=df7037e2 description=4c70ae34 purpose=51aa0a8a approach=572ce00f out_of_scope=615ed786 measures_of_success=00c7119a milestones=6766e83c knowledge=1e9fd727 parameters=4a4aeaf1 inputs=1c016871 outputs=6d535e48 effects=13b7b9a6 usage_notes=9e0fb827 application_question=4e845b7e problem_ids=ba819c74 ideal_ids=11a2e27c metric_ids=4bc179e8 implementations=a50696f0 interface_name=14dfa75c selected=2d3d0b58 authoritative_metric_id=4bc179e8 delegates_to=34b131bf specializes=ac242b91 milestones_sentence=cf4de355 -->
 
 > Chosen now: [Cards, solutions and problems ranked; intents, ideals and metrics reached thr...](#search-cards-and-specssolutions_and_problems_with_links) (it is the one selected and the metric determines it best, 14 of 17 cases).
 
@@ -325,6 +329,10 @@
 
 **Effects**: Reads cards and records and writes neither; at most one cheap model call, none for a clear or an empty case.
 
+**Usage notes**: Built: solutions_and_problems_with_links (core/unified_search.py, with adapters/card_views.py for a card store) answers the read-only tool search_cards_and_specs beside find_specs. A run's context is still assembled by the two pipelines side by side (two_pipelines), and what is selected follows the metric: on 2026-10-22 the merged arm led the mixed cases but held neither half against the best free arm on its own cases (spec_selection, context_selection; numbers in the results log), so two_pipelines stays selected. every_record_a_view stays recorded as the alternative and is not built. A "no solution yet" result is the trigger for the run to define a solution, recorded through track-runs-on-records.
+
+**Application question**: What do you want to find in your cards and specification, and how much text may come back?
+
 **Problem ids**:
 - [prob-app-help-unreliable](#prob-app-help-unreliable) (Unreliable Help With The App)
 
@@ -338,8 +346,6 @@
 - [two_pipelines](#search-cards-and-specstwo_pipelines) (Two pipelines side by side (today))
 - [every_record_a_view](#search-cards-and-specsevery_record_a_view) (Every record kind ranked beside cards (planned))
 - [solutions_and_problems_with_links](#search-cards-and-specssolutions_and_problems_with_links) (Cards, solutions and problems ranked; intents, ideals and metrics reached thr...)
-
-**Usage notes**: Built: solutions_and_problems_with_links (core/unified_search.py, with adapters/card_views.py for a card store) answers the read-only tool search_cards_and_specs beside find_specs. A run's context is still assembled by the two pipelines side by side (two_pipelines), and what is selected follows the metric: on 2026-10-22 the merged arm led the mixed cases but held neither half against the best free arm on its own cases (spec_selection, context_selection; numbers in the results log), so two_pipelines stays selected. every_record_a_view stays recorded as the alternative and is not built. A "no solution yet" result is the trigger for the run to define a solution, recorded through track-runs-on-records.
 
 **Interface name**: search_cards_and_specs
 
@@ -356,7 +362,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ## Implementations
 

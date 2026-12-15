@@ -256,7 +256,7 @@
 
 ### quest-requests
 
-<!-- esoi-base: name=d9efeb15 description=617d1813 purpose=5cf3b35f approach=57132e27 out_of_scope=7c628e15 measures_of_success=10057c96 milestones=708f3fb8 knowledge=d86ab228 tags=3619981d parameters=efda23b3 inputs=4461c207 outputs=27bd8174 effects=2afb8a0f problem_ids=5c51d082 ideal_ids=56bbb67c metric_ids=e5844abe implementations=5ec22dce usage_notes=65b80eb9 interface_name=84d69dab selected=feeed9f6 authoritative_metric_id=e5844abe change_driver=82edf9a2 delegates_to=dd6db800 specializes=dd42a63b milestones_sentence=91a3d9d0 -->
+<!-- esoi-base: name=d9efeb15 description=617d1813 purpose=5cf3b35f approach=57132e27 out_of_scope=7c628e15 measures_of_success=10057c96 milestones=708f3fb8 knowledge=d86ab228 tags=3619981d parameters=0d0ffb16 inputs=4461c207 outputs=27bd8174 effects=2afb8a0f usage_notes=65b80eb9 application_question=7ff0e52e problem_ids=5c51d082 ideal_ids=56bbb67c metric_ids=e5844abe implementations=5ec22dce interface_name=84d69dab selected=feeed9f6 authoritative_metric_id=e5844abe change_driver=82edf9a2 delegates_to=dd6db800 specializes=dd42a63b milestones_sentence=91a3d9d0 -->
 
 > Chosen now: [Offline lifecycle harness](#quest-requestsqar_runner) (it is the one selected and it leads the metric, 43 of 43 cases).
 
@@ -280,13 +280,17 @@
 
 **Tags**: [{"tag": "unattended", "risk_ids": []}]
 
-**Parameters**: The queue, the schedule and the team.
+**Parameters**: The team whose queue is scanned, the schedule of scans and the queue.
 
 **Inputs**: A chat message, a queued task, input sent mid-run or an attachment.
 
 **Outputs**: The request taken in once and its outcome reported.
 
 **Effects**: Claims on tasks; messages and notes to the person.
+
+**Usage notes**: Run by the lane entry point of the host.
+
+**Application question**: Whose requests should your assistant take in, and how often should it look for new ones?
 
 **Problem ids**:
 - [QP1](request_intake/SPECS.md#qp1) (Lost Or Unreported Tasks)
@@ -308,8 +312,6 @@
 - [quest_folder_sync](#quest-requestsquest_folder_sync) (Work-folder sync)
 - [quest_folder_bind](#quest-requestsquest_folder_bind) (Folder binding for a quest with no folder)
 
-**Usage notes**: Run by the lane entry point of the host.
-
 **Interface name**: QueueRunning
 
 **Selected**: [qar_runner](#quest-requestsqar_runner) (Offline lifecycle harness)
@@ -327,11 +329,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Application answer, Certainty, Adopts.
 
 ### quest-representatives
 
-<!-- esoi-base: name=9782dfc2 description=877f832e purpose=bcb6a548 approach=216351a6 out_of_scope=2abd57ce measures_of_success=5a96197a milestones=6eec3b84 tags=9f25e11a parameters=3c056115 inputs=98fdfa99 outputs=1c99ae0c effects=e2c12f8e problem_ids=8b8c13af ideal_ids=b9e46a1b metric_ids=059e2dfa implementations=df96394f usage_notes=74436f00 interface_name=d095904c selected=8e64ed9d authoritative_metric_id=059e2dfa delegates_to=176bf2da specializes=3dd28398 milestones_sentence=734d4a57 -->
+<!-- esoi-base: name=9782dfc2 description=877f832e purpose=bcb6a548 approach=216351a6 out_of_scope=2abd57ce measures_of_success=5a96197a milestones=6eec3b84 tags=9f25e11a parameters=3c056115 inputs=98fdfa99 outputs=1c99ae0c effects=e2c12f8e usage_notes=74436f00 application_question=c8f69ca7 problem_ids=8b8c13af ideal_ids=b9e46a1b metric_ids=059e2dfa implementations=df96394f interface_name=d095904c selected=8e64ed9d authoritative_metric_id=059e2dfa delegates_to=176bf2da specializes=3dd28398 milestones_sentence=734d4a57 -->
 
 > Chosen now: [Persona resolver precedence for queued tasks (today)](representatives/SPECS.md#quest-representativespersona_resolver_precedence) (it is the one selected and the metric determines it best, 14 of 16 cases).
 
@@ -361,6 +363,10 @@
 
 **Effects**: None beyond recording who holds the work.
 
+**Usage notes**: Reached by the host before the request is planned. What the person stated about their priorities lives in the representative's preferences and is passed to Prioritization as `stated`, so the order of work, asks and goals follows the representative the work is for.
+
+**Application question**: What should each of your AI representatives be responsible for, and who may see their work?
+
 **Problem ids**:
 - [prob-wrong-or-inconsistent-rep](#prob-wrong-or-inconsistent-rep) (Wrong Or Inconsistent Representative)
 
@@ -378,8 +384,6 @@
 - [fit_by_role_and_quests](#quest-representativesfit_by_role_and_quests) (Fit by role, assigned quests and intent branch (proposed))
 - [ask_the_person](#quest-representativesask_the_person) (Ask the person on an equal fit (proposed))
 
-**Usage notes**: Reached by the host before the request is planned. What the person stated about their priorities lives in the representative's preferences and is passed to Prioritization as `stated`, so the order of work, asks and goals follows the representative the work is for.
-
 **Interface name**: RepSelecting
 
 **Selected**: [persona_resolver_precedence](representatives/SPECS.md#quest-representativespersona_resolver_precedence) (Persona resolver precedence for queued tasks (today))
@@ -394,11 +398,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Application answer, Certainty, Change driver, Adopts.
 
 ### quest-decision-requests
 
-<!-- esoi-base: name=17f4cbca description=91786e77 purpose=dbf087d9 approach=467de600 out_of_scope=36c33bd6 measures_of_success=416f4df9 milestones=99c535e7 tags=a1fbed91 parameters=345e425d inputs=d4143982 outputs=59c35abc effects=5683200c problem_ids=7c37f46d ideal_ids=5d98769f metric_ids=38fdbde0 implementations=574317fd usage_notes=e98dc89d interface_name=25105813 selected=7a23e18b delegates_to=64faaf9f specializes=67142a4d milestones_sentence=1c1cc473 -->
+<!-- esoi-base: name=17f4cbca description=91786e77 purpose=dbf087d9 approach=467de600 out_of_scope=36c33bd6 measures_of_success=416f4df9 milestones=99c535e7 tags=a1fbed91 parameters=345e425d inputs=d4143982 outputs=59c35abc effects=5683200c usage_notes=e98dc89d application_question=9a645d83 problem_ids=7c37f46d ideal_ids=5d98769f metric_ids=38fdbde0 implementations=574317fd interface_name=25105813 selected=7a23e18b delegates_to=64faaf9f specializes=67142a4d milestones_sentence=1c1cc473 -->
 
 > Chosen now: [Decision-request sink](#quest-decision-requestsquest_decision) (it is the one selected). [Fake-backend delivery check](#quest-decision-requestsquest_decision_sink) is a challenger at offline.
 
@@ -428,6 +432,10 @@
 
 **Effects**: A record on the quest and a notice to the person.
 
+**Usage notes**: Reached when a run or a person needs a decision answered. The order the person sees their asks in, and which ones a run is told are already waiting, is the hub's Prioritization (quest_ai_runner.run("prioritization", ...), Quest's ordering arm, which calls the hub's arm and adds only Quest's own rules: the undated newest first); whether to ask at all, and whether the ask blocks the run or waits, is Judgment Calls', which the decision sink consults before it files every ask. Standing rule (Joshua, 2026-12-02): only an LLM decides a person is needed; code verifies structure (an ask row exists, is open, was filed by this run). The worker is told to raise an ask through create_decision or say plainly what is needed; the QAR-ESCALATED marker is no longer read.
+
+**Application question**: Who should decide when your assistant needs a person, and who comes next if they do not answer?
+
 **Problem ids**:
 - [QP3](#qp3) (Decisions Not Reaching The Person)
 
@@ -441,8 +449,6 @@
 - [quest_decision](#quest-decision-requestsquest_decision) (Decision-request sink)
 - [quest_decision_sink](#quest-decision-requestsquest_decision_sink) (Fake-backend delivery check)
 
-**Usage notes**: Reached when a run or a person needs a decision answered. The order the person sees their asks in, and which ones a run is told are already waiting, is the hub's Prioritization (quest_ai_runner.run("prioritization", ...), Quest's ordering arm, which calls the hub's arm and adds only Quest's own rules: the undated newest first); whether to ask at all, and whether the ask blocks the run or waits, is Judgment Calls', which the decision sink consults before it files every ask. Standing rule (Joshua, 2026-12-02): only an LLM decides a person is needed; code verifies structure (an ask row exists, is open, was filed by this run). The worker is told to raise an ask through create_decision or say plainly what is needed; the QAR-ESCALATED marker is no longer read.
-
 **Interface name**: EscalationSink
 
 **Selected**: [quest_decision](#quest-decision-requestsquest_decision) (Decision-request sink)
@@ -455,11 +461,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Authoritative metric id, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Application answer, Certainty, Authoritative metric id, Change driver, Adopts.
 
 ### intent-evolution
 
-<!-- esoi-base: name=c1d4bebe description=663f7405 purpose=1462da06 approach=24659478 out_of_scope=b66bdef7 measures_of_success=a272adb5 milestones=eb422379 knowledge=bc359843 parameters=fca4c2a5 inputs=85e81972 outputs=5adae650 effects=aaae98a9 problem_ids=9c1d1bc5 ideal_ids=be39bd36 metric_ids=95c08a4d implementations=8ec745fa usage_notes=b6ff7817 interface_name=ad06fac9 selected=8ec745fa authoritative_metric_id=95c08a4d delegates_to=a28ff476 milestones_sentence=1b7c51ce -->
+<!-- esoi-base: name=c1d4bebe description=663f7405 purpose=1462da06 approach=24659478 out_of_scope=b66bdef7 measures_of_success=a272adb5 milestones=eb422379 knowledge=bc359843 parameters=fca4c2a5 inputs=85e81972 outputs=5adae650 effects=aaae98a9 usage_notes=b6ff7817 application_question=c14a4b9f problem_ids=9c1d1bc5 ideal_ids=be39bd36 metric_ids=95c08a4d implementations=8ec745fa interface_name=ad06fac9 selected=8ec745fa authoritative_metric_id=95c08a4d delegates_to=a28ff476 milestones_sentence=1b7c51ce -->
 
 > Chosen now: [History floor](intent_evolution/SPECS.md#intent-evolutionhistory_floor) (it is the one selected).
 
@@ -489,6 +495,10 @@
 
 **Effects**: None until the person accepts a proposal, which is then made through the Quest Change Executor.
 
+**Usage notes**: Called from the flow in self/respond.py and from Quest Autopilot.
+
+**Application question**: How often may a goal of yours be nudged, and what measure shows you the quest is working?
+
 **Problem ids**:
 - [prob-experiments-not-proposed](#prob-experiments-not-proposed) (Advice Without A Way To Check It)
 - [prob-long-term-goal-goes-quiet](#prob-long-term-goal-goes-quiet) (Long-Term Goal Goes Quiet)
@@ -502,8 +512,6 @@
 
 **Implementations**:
 - [history_floor](intent_evolution/SPECS.md#intent-evolutionhistory_floor) (History floor)
-
-**Usage notes**: Called from the flow in self/respond.py and from Quest Autopilot.
 
 **Interface name**: IntentEvolving
 
@@ -519,11 +527,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts, Specializes.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts, Specializes.
 
 ### hand-off-a-goal
 
-<!-- esoi-base: name=7116ca0a description=82d0bc67 purpose=bb4b8b91 approach=be2b3eaa out_of_scope=2201845a measures_of_success=d1fd9513 milestones=cee6c481 knowledge=2f24696f parameters=10fdb158 inputs=d4dcbe11 outputs=d1d61aac effects=b71834d6 problem_ids=8b8c13af ideal_ids=b9e46a1b metric_ids=6a5eb340 implementations=6ebc3937 usage_notes=d11e3130 interface_name=a5abf38d selected=6ebc3937 authoritative_metric_id=6a5eb340 delegates_to=1c19c9d0 specializes=3dd28398 milestones_sentence=bfbfcdcf -->
+<!-- esoi-base: name=7116ca0a description=82d0bc67 purpose=bb4b8b91 approach=be2b3eaa out_of_scope=2201845a measures_of_success=d1fd9513 milestones=cee6c481 knowledge=2f24696f parameters=10fdb158 inputs=d4dcbe11 outputs=d1d61aac effects=b71834d6 usage_notes=d11e3130 application_question=feef898b problem_ids=8b8c13af ideal_ids=b9e46a1b metric_ids=6a5eb340 implementations=6ebc3937 interface_name=a5abf38d selected=6ebc3937 authoritative_metric_id=6a5eb340 delegates_to=1c19c9d0 specializes=3dd28398 milestones_sentence=bfbfcdcf -->
 
 > Chosen now: [Two small model verdicts when a goal is created (today)](#hand-off-a-goalmodel_judge) (it is the one selected and it leads the metric, 17 of 18 cases).
 
@@ -555,6 +563,10 @@
 
 **Effects**: One model call; no write beyond the text it returns.
 
+**Usage notes**: Selected today: model_judge. The floor is a proposed arm with no model call. Decision teamdec_f95b130faacd (cases relabelled).
+
+**Application question**: What is the new goal, and who on the quest could own it?
+
 **Problem ids**:
 - [prob-wrong-or-inconsistent-rep](#prob-wrong-or-inconsistent-rep) (Wrong Or Inconsistent Representative)
 
@@ -566,8 +578,6 @@
 
 **Implementations**:
 - [model_judge](#hand-off-a-goalmodel_judge) (Two small model verdicts when a goal is created (today))
-
-**Usage notes**: Selected today: model_judge. The floor is a proposed arm with no model call. Decision teamdec_f95b130faacd (cases relabelled).
 
 **Interface name**: GoalHandingOff
 
@@ -582,11 +592,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ### guide-by-feedback
 
-<!-- esoi-base: name=e8cfb1f7 description=ec12d75e purpose=4f96e8f1 approach=09829bb0 out_of_scope=fe9404aa measures_of_success=267ef5c9 milestones=d9474aa5 knowledge=3958f60c parameters=f6e62344 inputs=04db3cad outputs=75dc9d3b effects=7d14073e problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=a6ba9c1e implementations=902a4c39 usage_notes=41e0b3b5 interface_name=78d65d75 selected=a9fd0785 authoritative_metric_id=a6ba9c1e delegates_to=8876dfda specializes=08c6d1d7 milestones_sentence=5c1d0093 -->
+<!-- esoi-base: name=e8cfb1f7 description=ec12d75e purpose=4f96e8f1 approach=09829bb0 out_of_scope=fe9404aa measures_of_success=267ef5c9 milestones=d9474aa5 knowledge=3958f60c parameters=86ecb489 inputs=04db3cad outputs=75dc9d3b effects=7d14073e usage_notes=41e0b3b5 application_question=61b3618b problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=a6ba9c1e implementations=902a4c39 interface_name=78d65d75 selected=a9fd0785 authoritative_metric_id=a6ba9c1e delegates_to=8876dfda specializes=08c6d1d7 milestones_sentence=5c1d0093 -->
 
 > Chosen now: [Universal guidance provider](#guide-by-feedbackuniversal) (it is the one selected). [Live ledger and provider arm](#guide-by-feedbackledger_guidance) is a challenger at offline.
 
@@ -608,13 +618,17 @@
 
 **Knowledge**: Remembering everything gives perfect recall but turns one-time requests into permanent rules and crowds every prompt, so a ledger separating standing from one-off corrections is needed. The current weakness is precision: with no relevance cut below the card limit, an unrelated rule is shown while room remains. Guidance enters the system prompt as behaviour to follow, not optional context.
 
-**Parameters**: Cards directory, optional dynamic guidance loader, vector store, provider and model for relevance filtering, a card manager factory, and the number of cards selected per turn.
+**Parameters**: Where correction cards are kept, how many cards are selected per turn, and the provider and model used to filter them for relevance; a dynamic guidance loader, a vector store and a card manager factory are optional.
 
 **Inputs**: A user message and caller scope metadata for selection; correction text, author, location and run dispositions for the ledger.
 
 **Outputs**: A list of guidance cards with bodies for the applicable-guidance block; a catalog and single card reads on demand.
 
 **Effects**: The ledger records observations and writes guidance cards on standing corrections; selection itself is read-only; never raises.
+
+**Usage notes**: Wire the provider into the orchestrator so selection runs once before planning; rank by relevance when the card limit has room, add a vector or model filter where precision matters.
+
+**Application question**: What have you corrected before that your assistant should remember, and how many of those corrections should it bring to each reply?
 
 **Problem ids**:
 - [prob-long-term-goal-goes-quiet](#prob-long-term-goal-goes-quiet) (Long-Term Goal Goes Quiet)
@@ -631,8 +645,6 @@
 - [no_memory](#guide-by-feedbackno_memory) (No-feedback floor)
 - [dump_all](#guide-by-feedbackdump_all) (Show-everything baseline)
 
-**Usage notes**: Wire the provider into the orchestrator so selection runs once before planning; rank by relevance when the card limit has room, add a vector or model filter where precision matters.
-
 **Interface name**: GuidanceProvider
 
 **Selected**: [universal](#guide-by-feedbackuniversal) (Universal guidance provider)
@@ -646,7 +658,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ### prioritization
 
@@ -680,7 +692,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ### terminal-session
 
@@ -714,7 +726,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Interface name, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Interface name, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ## Implementations
 

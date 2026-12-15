@@ -191,11 +191,11 @@
 > - [quest-context](#quest-context): Gather evidence from the Quest account through its sources, keep those sources current with the account's activity, and resolve references to the person's quests. Chosen now: [Parallel multi-source composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 19 of 21 cases).
 > - [quest-account-truth](#quest-account-truth): Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match. Chosen now: [Managed quest card plus optional live reads (today)](#quest-account-truthcard_and_reads) (it is the one selected and the metric determines it best, 8 of 9 cases).
 > - [intake-sources](#intake-sources) Chosen now: [MCP gateway bridge transport](#intake-sourcesopenclaw) (it is the one selected). [Fake-gateway conformance arm](../../evaluation/components/talk_over_a_channel/impls/SPECS.md#intake-sourcesopenclaw_bridge) is a challenger at offline.
-> - [muscle-memory](#muscle-memory) Chosen now: [Quest wording first, then labeled examples confirmed by a model](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (it is the one selected and the metric determines it best, 73 of 73 cases).
+> - [muscle-memory](#muscle-memory) Chosen now: [Quest wording first, then labeled examples confirmed by a model](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (it is the one selected and it leads the metric, 73 of 73 cases).
 
 ### quest-context
 
-<!-- esoi-base: name=ae78bb0c description=ef44e394 purpose=b92bdc0a approach=b390a597 out_of_scope=7a097680 measures_of_success=5181afd1 milestones=c422066d parameters=f9a9ede7 inputs=070043b3 outputs=034821a4 effects=d2ef528c problem_ids=fb5ed01e ideal_ids=3af19def metric_ids=c0ab9294 implementations=9820eaba usage_notes=42355b89 interface_name=362c1e92 selected=ad1e2606 authoritative_metric_id=a752b9e6 change_driver=82edf9a2 delegates_to=75ae4e8f specializes=9564e16e milestones_sentence=289d98c8 -->
+<!-- esoi-base: name=ae78bb0c description=ef44e394 purpose=b92bdc0a approach=b390a597 out_of_scope=7a097680 measures_of_success=5181afd1 milestones=c422066d parameters=5432f187 inputs=070043b3 outputs=034821a4 effects=d2ef528c usage_notes=42355b89 application_question=90cd2ec7 problem_ids=fb5ed01e ideal_ids=3af19def metric_ids=c0ab9294 implementations=9820eaba interface_name=362c1e92 selected=ad1e2606 authoritative_metric_id=a752b9e6 change_driver=82edf9a2 delegates_to=75ae4e8f specializes=9564e16e milestones_sentence=289d98c8 -->
 
 > Chosen now: [Parallel multi-source composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 19 of 21 cases).
 
@@ -215,13 +215,17 @@
 - cross-scope-probes [metric=metric-gather-evidence@tier-3]
   - **Sentence**: Cross-scope probes, Quest documentation questions and catch-up after updates pass on cases from Quest.
 
-**Parameters**: The sources a quest reads, their credentials and the scope key.
+**Parameters**: The Quest sources a request may read, and the scope key that limits them to one person.
 
 **Inputs**: A request, the person and the quest it concerns.
 
 **Outputs**: Evidence from the person's own sources, with where each item came from.
 
 **Effects**: Reads of the Quest account and of connected sources; no writes.
+
+**Usage notes**: Reached through the evidence retriever the host registers.
+
+**Application question**: What parts of your Quest (quests, goals, notes, decisions) may your assistant read for you?
 
 **Problem ids**:
 - [QP2](#qp2) (Help That Does Not Know The Person)
@@ -251,8 +255,6 @@
 - [remote_files_adapter](#quest-contextremote_files_adapter) (Remote file server reader)
 - [quest_client_empty_id](#quest-contextquest_client_empty_id) (QuestClient refuses a path with an empty id before sending)
 
-**Usage notes**: Reached through the evidence retriever the host registers.
-
 **Interface name**: RetrievalAdapter;ReferenceSource;ReferenceResolver
 
 **Selected**: [composite](#quest-contextcomposite) (Parallel multi-source composite)
@@ -270,11 +272,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Tags, Application answer, Certainty, Adopts.
 
 ### quest-account-truth
 
-<!-- esoi-base: name=f4bfa6f7 description=af4247d2 purpose=dba3bc66 approach=49aa18a4 out_of_scope=2ea06dc3 measures_of_success=dd238dbf milestones=026b1fff tags=bbddca7b parameters=5cc5bb4a inputs=737252b3 outputs=6a964f49 effects=1c11c69e problem_ids=2ef331ed ideal_ids=7a8dcd91 metric_ids=ef4b8824 implementations=f683f359 usage_notes=e54c9c17 interface_name=a8b21b06 selected=5328d0d8 delegates_to=a12d383e specializes=6405cbab milestones_sentence=c3a76053 -->
+<!-- esoi-base: name=f4bfa6f7 description=af4247d2 purpose=dba3bc66 approach=49aa18a4 out_of_scope=2ea06dc3 measures_of_success=dd238dbf milestones=026b1fff tags=bbddca7b parameters=5cc5bb4a inputs=5fbb9791 outputs=6a964f49 effects=1c11c69e usage_notes=e54c9c17 application_question=b924d739 problem_ids=2ef331ed ideal_ids=7a8dcd91 metric_ids=ef4b8824 implementations=f683f359 interface_name=a8b21b06 selected=5328d0d8 delegates_to=a12d383e specializes=6405cbab milestones_sentence=c3a76053 -->
 
 > Chosen now: [Managed quest card plus optional live reads (today)](#quest-account-truthcard_and_reads) (it is the one selected and the metric determines it best, 8 of 9 cases).
 
@@ -298,11 +300,15 @@
 
 **Parameters**: Which reads count as the account's state.
 
-**Inputs**: A reply and the account it speaks about.
+**Inputs**: The account a reply speaks about and the reply to check, both supplied by the assistant.
 
 **Outputs**: The reply with its account claims checked.
 
 **Effects**: Reads of the Quest account.
+
+**Usage notes**: Runs on each reply that states account state.
+
+**Application question**: What do you want to know about your account as it is right now?
 
 **Problem ids**:
 - [prob-account-state-contradicts](#prob-account-state-contradicts) (Contradictory Account State)
@@ -318,8 +324,6 @@
 - [live_read_only](#quest-account-truthlive_read_only) (A live read behind every state claim (proposed))
 - [card_and_reads](#quest-account-truthcard_and_reads) (Managed quest card plus optional live reads (today))
 
-**Usage notes**: Runs on each reply that states account state.
-
 **Interface name**: BodyActing
 
 **Selected**: [card_and_reads](#quest-account-truthcard_and_reads) (Managed quest card plus optional live reads (today))
@@ -332,7 +336,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Authoritative metric id, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Application answer, Certainty, Authoritative metric id, Change driver, Adopts.
 
 ### intake-sources
 
@@ -371,13 +375,13 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ### muscle-memory
 
-<!-- esoi-base: name=bd166263 milestones=53bb4d2c metric_ids=110f7fa7 implementations=4c6c95df interface_name=1767e417 selected=41e1ce06 authoritative_metric_id=110f7fa7 adopts=4251a908 milestones_sentence=2dc7a2cc -->
+<!-- esoi-base: name=bd166263 milestones=62b6745c metric_ids=110f7fa7 implementations=4c6c95df interface_name=1767e417 selected=41e1ce06 authoritative_metric_id=110f7fa7 adopts=4251a908 milestones_sentence=bd308e4c -->
 
-> Chosen now: [Quest wording first, then labeled examples confirmed by a model](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (it is the one selected and the metric determines it best, 73 of 73 cases).
+> Chosen now: [Quest wording first, then labeled examples confirmed by a model](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (it is the one selected and it leads the metric, 73 of 73 cases).
 
 **Name**: Muscle Memory
 
@@ -392,13 +396,13 @@
 **Milestones**:
 - quest-wordings-recalled [metric=metric-practiced-quest-operations@tier-2 | met=2026-12-14]
   - **Sentence**: With no model call, a Quest request worded as its operation is declared recalls that operation, and an unsupported request recalls nothing.
-- first-call-is-practiced [metric=metric-practiced-quest-operations@tier-3]
-  - **Sentence**: On a real turn against a dev account, a schedule question is answered by get_schedule at the planner's first step.
 - real-wordings-confirmed [metric=metric-practiced-quest-operations@tier-4 | met=2026-12-14]
   - **Sentence**: On Quest's labelled wordings, with Quest's real embedder and a real fast model, requests worded unlike any declaration reach their operation and unsupported requests reach none.
+- everyday-requests-in-seconds [metric=metric-practiced-quest-operations@tier-3]
+  - **Sentence**: Live on a dev account, adding a goal, listing current goals, reading a day and moving a goal each finish within seconds and a handful of model calls, with no wrong action, and a request that asks for more still goes to the planner.
 
 **Metric ids**:
-- [metric-practiced-quest-operations](muscle_memory/SPECS.md#metric-practiced-quest-operations) (Quest requests reach their practiced operation)
+- [metric-practiced-quest-operations](muscle_memory/SPECS.md#metric-practiced-quest-operations) (Everyday Quest requests carried out directly, rightly and fast)
 
 **Implementations**:
 - [quest_standard_tools](muscle_memory/SPECS.md#muscle-memoryquest_standard_tools) (Quest's standard tools as practiced operations)
@@ -409,13 +413,13 @@
 
 **Selected**: [quest_wording_then_confirmed](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (Quest wording first, then labeled examples confirmed by a model)
 
-**Authoritative metric id**: [metric-practiced-quest-operations](muscle_memory/SPECS.md#metric-practiced-quest-operations) (Quest requests reach their practiced operation)
+**Authoritative metric id**: [metric-practiced-quest-operations](muscle_memory/SPECS.md#metric-practiced-quest-operations) (Everyday Quest requests carried out directly, rightly and fast)
 
 **Adopts**: @hub/muscle-memory
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Delegates to, Specializes.
 
 ## Implementations
 

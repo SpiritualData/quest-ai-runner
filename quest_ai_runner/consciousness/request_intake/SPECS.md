@@ -94,7 +94,7 @@
 
 ### take-in-the-world
 
-<!-- esoi-base: name=5f3cd464 description=18b07375 purpose=a027633d approach=ec904fa8 out_of_scope=2ea98f4e measures_of_success=2c4268bc milestones=dc014f94 inputs=870842d5 outputs=e5229ebb problem_ids=afa0cf13 ideal_ids=34c09ad5 metric_ids=c7b389da implementations=b4c5eb5a usage_notes=97d5290e interface_name=c50eb83f selected=b4c5eb5a authoritative_metric_id=c7b389da delegates_to=60822aee specializes=dd42a63b milestones_sentence=f5b40a0b -->
+<!-- esoi-base: name=5f3cd464 description=18b07375 purpose=a027633d approach=ec904fa8 out_of_scope=2ea98f4e measures_of_success=2c4268bc milestones=dc014f94 parameters=903ea500 inputs=870842d5 outputs=e5229ebb usage_notes=97d5290e application_question=e4986317 problem_ids=afa0cf13 ideal_ids=34c09ad5 metric_ids=c7b389da implementations=b4c5eb5a interface_name=c50eb83f selected=b4c5eb5a authoritative_metric_id=c7b389da delegates_to=60822aee specializes=dd42a63b milestones_sentence=f5b40a0b -->
 
 > Chosen now: [Channels, terminal and package as ways in](#take-in-the-worldways_in) (it is the one selected).
 
@@ -114,9 +114,15 @@
 - way-measured-solution [metric=metric-take-in-the-world@tier-2]
   - **Sentence**: Every way in is a measured solution beneath this one (each with its own metric).
 
+**Parameters**: None.
+
 **Inputs**: A message, a terminal command, an attachment or a library call.
 
 **Outputs**: One routed turn with its context sources.
+
+**Usage notes**: A container: its parts are measured, not the whole.
+
+**Application question**: What do you want to ask or hand over, in a message, command or attachment?
 
 **Problem ids**:
 - [QP4](../../SPECS.md#qp4) (Different Answers On Different Surfaces)
@@ -129,8 +135,6 @@
 
 **Implementations**:
 - [ways_in](#take-in-the-worldways_in) (Channels, terminal and package as ways in)
-
-**Usage notes**: A container: its parts are measured, not the whole.
 
 **Interface name**: RequestTakingIn
 
@@ -146,11 +150,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Parameters, Effects, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Tags, Effects, Application answer, Certainty, Change driver, Adopts.
 
 ### receive-input-mid-run
 
-<!-- esoi-base: name=043b7dff description=37da64c1 purpose=18bf4bef approach=59c5cf66 out_of_scope=45a26f6d measures_of_success=0dddeeeb milestones=415de229 knowledge=21aea859 parameters=543c69d0 inputs=dadbac7e outputs=c6a888dc effects=27995366 problem_ids=d0488842 ideal_ids=9ca4276a metric_ids=d9276340 implementations=f16d854a usage_notes=45c490e5 interface_name=ac249f13 selected=f35aacd3 authoritative_metric_id=d9276340 delegates_to=da50551a specializes=dd42a63b milestones_sentence=1d11481b -->
+<!-- esoi-base: name=043b7dff description=37da64c1 purpose=18bf4bef approach=59c5cf66 out_of_scope=45a26f6d measures_of_success=0dddeeeb milestones=415de229 knowledge=21aea859 parameters=543c69d0 inputs=dadbac7e outputs=c6a888dc effects=27995366 usage_notes=45c490e5 application_question=14584393 problem_ids=d0488842 ideal_ids=9ca4276a metric_ids=d9276340 implementations=f16d854a interface_name=ac249f13 selected=f35aacd3 authoritative_metric_id=d9276340 delegates_to=da50551a specializes=dd42a63b milestones_sentence=1d11481b -->
 
 > Chosen now: [In-memory thread-safe inbox](#receive-input-mid-runin_memory) (it is the one selected and the metric determines it best, 13 of 13 cases).
 
@@ -180,6 +184,10 @@
 
 **Effects**: Drain empties that conversation's queue. The orchestrator drains between goal-loop steps when an inbox is wired.
 
+**Usage notes**: Push once per incoming message from whatever interface receives it and wire the same inbox into the orchestrator. Supply a shared implementation when several processes serve one conversation.
+
+**Application question**: What do you want to change, pause or stop while your assistant is working?
+
 **Problem ids**:
 - [QP1](#qp1) (Lost Or Unreported Tasks)
 
@@ -192,8 +200,6 @@
 **Implementations**:
 - [in_memory](#receive-input-mid-runin_memory) (In-memory thread-safe inbox)
 - [resume_session](../../intelligence/mind/SPECS.md#receive-input-mid-runresume_session) (Resume the stored session (the person's short message))
-
-**Usage notes**: Push once per incoming message from whatever interface receives it and wire the same inbox into the orchestrator. Supply a shared implementation when several processes serve one conversation.
 
 **Interface name**: InputInbox
 
@@ -209,11 +215,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ### describe-an-attachment
 
-<!-- esoi-base: name=4a00478b description=362fd40f purpose=e01c95b0 approach=187c8e48 out_of_scope=6e6e9fe8 measures_of_success=d1fd9513 milestones=15f06979 knowledge=2f24696f parameters=10fdb158 inputs=8b4c2c4c outputs=5f15010f effects=b71834d6 problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=576a04cc implementations=2e502b53 usage_notes=43b49aaf interface_name=8df2668d selected=f33aa046 authoritative_metric_id=576a04cc delegates_to=990b1151 specializes=dd42a63b milestones_sentence=bfbfcdcf -->
+<!-- esoi-base: name=4a00478b description=362fd40f purpose=e01c95b0 approach=187c8e48 out_of_scope=6e6e9fe8 measures_of_success=d1fd9513 milestones=15f06979 knowledge=2f24696f parameters=10fdb158 inputs=8b4c2c4c outputs=5f15010f effects=b71834d6 usage_notes=43b49aaf application_question=0c974b69 problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=576a04cc implementations=2e502b53 interface_name=8df2668d selected=f33aa046 authoritative_metric_id=576a04cc delegates_to=990b1151 specializes=dd42a63b milestones_sentence=bfbfcdcf -->
 
 > Chosen now: [One vision-model call per image (today)](#describe-an-attachmentvision_description) (it is the one selected). The metric's leader is [No description, the image is named only (proposed)](#describe-an-attachmentskip_images).
 
@@ -245,6 +251,10 @@
 
 **Effects**: One model call; no write beyond the text it returns.
 
+**Usage notes**: Selected today: vision_description. The floor is a proposed arm with no model call.
+
+**Application question**: What images have you attached, and how much cost or waiting will you accept to have them described?
+
 **Problem ids**:
 - [QP2](../../body/SPECS.md#qp2) (Help That Does Not Know The Person)
 
@@ -257,8 +267,6 @@
 **Implementations**:
 - [vision_description](#describe-an-attachmentvision_description) (One vision-model call per image (today))
 - [skip_images](#describe-an-attachmentskip_images) (No description, the image is named only (proposed))
-
-**Usage notes**: Selected today: vision_description. The floor is a proposed arm with no model call.
 
 **Interface name**: AttachmentPreparing
 
@@ -274,7 +282,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ## Implementations
 

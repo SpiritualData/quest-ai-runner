@@ -59,7 +59,7 @@
 
 ### place-on-a-quest
 
-<!-- esoi-base: name=53f777da description=085b5cd4 purpose=56cc63a2 approach=206b380a out_of_scope=7897a69e measures_of_success=cf7104bc milestones=c66a96c0 knowledge=2a7cb821 tags=98f47878 parameters=c60cc838 inputs=96c2fa9d outputs=c1fd4662 effects=a329c85b problem_ids=1c6fe568 ideal_ids=010bccfe metric_ids=c3c3e07b implementations=28bca719 usage_notes=1ecbdfec interface_name=f2975019 selected=35685451 authoritative_metric_id=c3c3e07b change_driver=59e094f3 delegates_to=c4805990 specializes=b9e29600 milestones_sentence=ecfe54cb -->
+<!-- esoi-base: name=53f777da description=085b5cd4 purpose=56cc63a2 approach=206b380a out_of_scope=7897a69e measures_of_success=cf7104bc milestones=c66a96c0 knowledge=2a7cb821 tags=98f47878 parameters=b23f1b88 inputs=94ed9a52 outputs=c1fd4662 effects=a329c85b usage_notes=1ecbdfec application_question=eb8979c9 problem_ids=1c6fe568 ideal_ids=010bccfe metric_ids=c3c3e07b implementations=28bca719 interface_name=f2975019 selected=35685451 authoritative_metric_id=c3c3e07b change_driver=59e094f3 delegates_to=c4805990 specializes=b9e29600 milestones_sentence=ecfe54cb -->
 
 > Chosen now: [Words and meaning candidates, the model picks](#place-on-a-questhybrid-candidate-ranker) (it is the one selected).
 
@@ -83,13 +83,17 @@
 
 **Tags**: [{"tag": "private-data", "risk_ids": []}]
 
-**Parameters**: The person's quests (title, vision statement, purpose, category, state, scope, open outcomes), the previous message, the quest the person is working in (home) and how many quests a text may be placed on.
+**Parameters**: How many quests a text may be placed on (default one).
 
-**Inputs**: A message, the previous message and the person's quests.
+**Inputs**: A message, the previous message, the person's quests (title, vision statement, purpose, category, state, scope, open outcomes) and the quest the person is working in, if any.
 
 **Outputs**: The quests the message is about (empty when none fits) and every quest ranked best first.
 
 **Effects**: One model call per message; reads the person's quests.
+
+**Usage notes**: Every surface that picks a quest from text calls the host function: the daily plan, reflection notes, insights, the AI task form, chat task pickup, task delegation and the runner's own turns. When the answer is none, ask one short question rather than guess.
+
+**Application question**: What is your message about, what quest are you working in, and may it belong to more than one quest?
 
 **Problem ids**:
 - [prob-message-lands-on-no-quest](#prob-message-lands-on-no-quest) (Messages Not Placed On The Quest They Belong To)
@@ -108,8 +112,6 @@
 - [learned-quest-prior](#place-on-a-questlearned-quest-prior) (A small learned prior over generic signals)
 - [scope-verify](#place-on-a-questscope-verify) (Check the pick against the picked quest's own scope)
 
-**Usage notes**: Every surface that picks a quest from text calls the host function: the daily plan, reflection notes, insights, the AI task form, chat task pickup, task delegation and the runner's own turns. When the answer is none, ask one short question rather than guess.
-
 **Interface name**: QuestPlacing
 
 **Selected**: [hybrid-candidate-ranker](#place-on-a-questhybrid-candidate-ranker) (Words and meaning candidates, the model picks)
@@ -125,7 +127,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Application answer, Certainty, Adopts.
 
 ## Implementations
 

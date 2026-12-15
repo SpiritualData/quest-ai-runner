@@ -51,7 +51,7 @@
 
 ### run-applies-esoi
 
-<!-- esoi-base: name=463322f4 description=ec5dc095 purpose=1494d50c approach=efceccbc out_of_scope=a3923f43 measures_of_success=2b0b9b9b milestones=ac550423 parameters=a315c783 inputs=224fb938 outputs=dccf6259 effects=4639fdf7 metric_ids=a1b9ca9e implementations=365dae1b usage_notes=e76bd3b9 interface_name=d9cb9310 selected=3fd6fbe0 authoritative_metric_id=95f5d7b7 delegates_to=7a4d47e3 milestones_sentence=425dc43a -->
+<!-- esoi-base: name=463322f4 description=ec5dc095 purpose=1494d50c approach=efceccbc out_of_scope=a3923f43 measures_of_success=2b0b9b9b milestones=ac550423 parameters=a315c783 inputs=224fb938 outputs=dccf6259 effects=4639fdf7 usage_notes=e76bd3b9 application_question=ed912072 metric_ids=a1b9ca9e implementations=365dae1b interface_name=d9cb9310 selected=3fd6fbe0 authoritative_metric_id=95f5d7b7 delegates_to=7a4d47e3 milestones_sentence=425dc43a -->
 
 > Chosen now: [Slice before and write-back after](#run-applies-esoislice-and-writeback) (it is the one selected).
 
@@ -81,6 +81,10 @@
 
 **Effects**: Runs the meters around a deep goal and appends the readings to the metric ledger; no model call of its own.
 
+**Usage notes**: Distinct from esoi-application (the hub's job: apply a proposed edit to ESOI records), from metric-translation (turns a request into a metric with a target and reads it) and from goal-completion (judges whether a decision or goal is done): this one is only how a run behaves around its own goal. A lane turns the code's part off with ESOI_SELECT_QUEST_AI_RUNNER_ITERATE_BY_SPEC=generic-doctrine.
+
+**Application question**: What goal should the run work on, in what folder, and what measure should it read before and after?
+
 **Metric ids**:
 - [metric-iterate-by-spec](#metric-iterate-by-spec) (First-pass acceptance and exploration before the first edit)
 - [metric-track-runs-on-records](#metric-track-runs-on-records) (Runs that leave a durable, attributed record of what they changed)
@@ -96,8 +100,6 @@
 - [standing_instructions](#run-applies-esoistanding_instructions) (Chat-completion ablation with instructions)
 - [plain](#run-applies-esoiplain) (Chat-completion baseline without instructions)
 
-**Usage notes**: Distinct from esoi-application (the hub's job: apply a proposed edit to ESOI records), from metric-translation (turns a request into a metric with a target and reads it) and from goal-completion (judges whether a decision or goal is done): this one is only how a run behaves around its own goal. A lane turns the code's part off with ESOI_SELECT_QUEST_AI_RUNNER_ITERATE_BY_SPEC=generic-doctrine.
-
 **Interface name**: GoalIteration
 
 **Selected**: [slice-and-writeback](#run-applies-esoislice-and-writeback) (Slice before and write-back after)
@@ -111,7 +113,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Tags, Problem ids, Ideal ids, Change driver, Adopts, Specializes.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Tags, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Adopts, Specializes.
 
 ### esoi-application
 
@@ -146,7 +148,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Metric ids, Usage notes, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Metric ids, Certainty, Change driver, Delegates to, Specializes.
 
 ### metric-translation
 
@@ -181,7 +183,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ### goal-completion
 
@@ -217,7 +219,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ### response-quality
 
@@ -256,7 +258,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Delegates to, Specializes.
 
 ### decision-check
 
@@ -283,7 +285,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Metric ids, Usage notes, Interface name, Selected, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Metric ids, Certainty, Interface name, Selected, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ## Implementations
 

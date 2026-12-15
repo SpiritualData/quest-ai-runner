@@ -72,11 +72,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ### vendor-model-caller
 
-<!-- esoi-base: name=9ae99b4f metric_ids=8ee2aef7 implementations=75546843 usage_notes=e4432ad5 interface_name=73b29271 selected=775e17be authoritative_metric_id=8ee2aef7 adopts=d4e6ae35 -->
+<!-- esoi-base: name=9ae99b4f usage_notes=e4432ad5 metric_ids=8ee2aef7 implementations=75546843 interface_name=73b29271 selected=775e17be authoritative_metric_id=8ee2aef7 adopts=d4e6ae35 -->
 
 > Chosen now: [Prefix-routing multi-provider](vendor_model_caller/SPECS.md#vendor-model-callermulti_provider) (it is the one selected and the metric determines it best, 56 of 56 cases).
 
@@ -92,6 +92,8 @@
 
 **Milestones**:
 
+**Usage notes**: Call budget (spend/llm_budget.py): QAR_MAX_LLM_CALLS_PER_JOB (200) and QAR_MAX_LLM_CALLS_PER_HOUR (600) are applied by the hub call guard (hubofhubs.api.CallGuard), built from QAR_* variables in spend/llm_budget.py.
+
 **Metric ids**:
 - [metric-call-a-model](../../../esoi/SPECS.md#metric-call-a-model) (Provider routing, fallback, retry and cost correctness)
 
@@ -99,8 +101,6 @@
 - [single_provider](../../../evaluation/components/model_providers/impls/SPECS.md#vendor-model-callersingle_provider) (Single flat provider floor)
 - [multi_provider](vendor_model_caller/SPECS.md#vendor-model-callermulti_provider) (Prefix-routing multi-provider)
 - [claude_cli](vendor_model_caller/SPECS.md#vendor-model-callerclaude_cli) (Keyless command-line provider)
-
-**Usage notes**: Call budget (spend/llm_budget.py): QAR_MAX_LLM_CALLS_PER_JOB (200) and QAR_MAX_LLM_CALLS_PER_HOUR (600) are applied by the hub call guard (hubofhubs.api.CallGuard), built from QAR_* variables in spend/llm_budget.py.
 
 **Interface name**: RoutedModelCalling
 
@@ -112,7 +112,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Application question, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Delegates to, Specializes.
 
 ## Metrics
 

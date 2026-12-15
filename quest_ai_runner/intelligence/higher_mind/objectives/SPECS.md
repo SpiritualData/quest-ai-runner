@@ -86,7 +86,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Delegates to, Specializes.
 
 ### guidance
 
@@ -125,11 +125,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Delegates to, Specializes.
 
 ### recall-recent-context
 
-<!-- esoi-base: name=169414f0 description=42fe8a91 purpose=730c1d80 approach=70d778f3 out_of_scope=e81de08a measures_of_success=80151db3 milestones=30e6cee5 knowledge=ea883bdb parameters=0efa9050 inputs=6cbc37d9 outputs=1f9aa5ba effects=492d52a8 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f0eae231 implementations=3b9c358f usage_notes=5d7d03ba interface_name=420a243c selected=3b9c358f authoritative_metric_id=f0eae231 delegates_to=779f9cfe specializes=fb13802f milestones_sentence=af2f0952 -->
+<!-- esoi-base: name=169414f0 description=42fe8a91 purpose=730c1d80 approach=70d778f3 out_of_scope=e81de08a measures_of_success=80151db3 milestones=30e6cee5 knowledge=ea883bdb parameters=0efa9050 inputs=6cbc37d9 outputs=1f9aa5ba effects=492d52a8 usage_notes=5d7d03ba application_question=5b8db2d4 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f0eae231 implementations=3b9c358f interface_name=420a243c selected=3b9c358f authoritative_metric_id=f0eae231 delegates_to=779f9cfe specializes=fb13802f milestones_sentence=af2f0952 -->
 
 > Chosen now: [Lexical-gated scoped file store](#recall-recent-contextfile) (it is the one selected).
 
@@ -159,6 +159,10 @@
 
 **Effects**: Writes small per-scope files atomically. Both calls are best effort and never raise.
 
+**Usage notes**: Record after each turn that selected cards and load at the start of the next. Always pass the work item's key so the fence applies, and treat the result as a warm fallback beside, not instead of, normal retrieval.
+
+**Application question**: Where should recent turns be remembered, and how many turns and cards should carry into your next message?
+
 **Problem ids**:
 - [prob-private-data-crosses-scope](../../../body/internal_context/SPECS.md#prob-private-data-crosses-scope) (Private Data Crossing Scope)
 
@@ -170,8 +174,6 @@
 
 **Implementations**:
 - [file](#recall-recent-contextfile) (Lexical-gated scoped file store)
-
-**Usage notes**: Record after each turn that selected cards and load at the start of the next. Always pass the work item's key so the fence applies, and treat the result as a warm fallback beside, not instead of, normal retrieval.
 
 **Interface name**: RecentContextStore
 
@@ -187,11 +189,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ### guide-toward-the-long-term-goal
 
-<!-- esoi-base: name=c2c44f17 description=0089c95d purpose=d045581d approach=d0698a67 out_of_scope=b8c132b2 measures_of_success=19acff6b milestones=6612ca6c knowledge=c38cce30 parameters=d983b169 inputs=cac0835c outputs=2502c515 effects=7f06bf81 problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=f25ab502 implementations=8be0c17c usage_notes=5ae00178 interface_name=b20ef487 selected=6d20c1d9 authoritative_metric_id=f25ab502 delegates_to=8473e326 specializes=20044dbd milestones_sentence=f131d976 -->
+<!-- esoi-base: name=c2c44f17 description=0089c95d purpose=d045581d approach=d0698a67 out_of_scope=b8c132b2 measures_of_success=19acff6b milestones=6612ca6c knowledge=c38cce30 parameters=d983b169 inputs=cac0835c outputs=2502c515 effects=7f06bf81 usage_notes=5ae00178 application_question=e09d4093 problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=f25ab502 implementations=8be0c17c interface_name=b20ef487 selected=6d20c1d9 authoritative_metric_id=f25ab502 delegates_to=8473e326 specializes=20044dbd milestones_sentence=f131d976 -->
 
 > Chosen now: [Long-term guidance section in the reply voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 9 of 10 cases).
 
@@ -223,6 +225,10 @@
 
 **Effects**: None beyond the reply text; no added call.
 
+**Usage notes**: Selected: guided_v2 (the LONG_TERM_GUIDANCE section of REPLY_VOICE_SYSTEM). reply_voice is the reply voice before it, guided the first candidate directive, no_nudge the floor.
+
+**Application question**: What long-term goal are you working toward, and how short should the reminder of it be?
+
 **Problem ids**:
 - [prob-long-term-goal-goes-quiet](../../../consciousness/SPECS.md#prob-long-term-goal-goes-quiet) (Long-Term Goal Goes Quiet)
 
@@ -238,8 +244,6 @@
 - [no_nudge](#guide-toward-the-long-term-goalno_nudge) (Plain answer only (floor))
 - [guided_v2](#guide-toward-the-long-term-goalguided_v2) (Long-term guidance section in the reply voice)
 
-**Usage notes**: Selected: guided_v2 (the LONG_TERM_GUIDANCE section of REPLY_VOICE_SYSTEM). reply_voice is the reply voice before it, guided the first candidate directive, no_nudge the floor.
-
 **Interface name**: LongTermGuiding
 
 **Selected**: [guided_v2](#guide-toward-the-long-term-goalguided_v2) (Long-term guidance section in the reply voice)
@@ -254,7 +258,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ## Implementations
 

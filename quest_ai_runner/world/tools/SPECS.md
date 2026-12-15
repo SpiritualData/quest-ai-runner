@@ -200,7 +200,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Delegates to, Specializes.
 
 ### file-editing
 
@@ -237,11 +237,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ### quest-change-executor
 
-<!-- esoi-base: name=a21c2ba5 description=6d8f0036 purpose=59e45fa8 approach=472448a6 out_of_scope=72fe1a1b measures_of_success=e6222e15 milestones=89930fc1 tags=1b390617 parameters=040b7511 inputs=15cf287e outputs=b69a3ca5 effects=6b57d5d4 problem_ids=9547fbbe ideal_ids=204e0a94 metric_ids=c6705e5d implementations=637fca2d usage_notes=0036ccc0 interface_name=65e9b55b selected=911a61f2 authoritative_metric_id=c6705e5d delegates_to=16e56cd0 specializes=85c357d5 milestones_sentence=c1d9bb16 -->
+<!-- esoi-base: name=a21c2ba5 description=6d8f0036 purpose=59e45fa8 approach=472448a6 out_of_scope=72fe1a1b measures_of_success=e6222e15 milestones=89930fc1 tags=1b390617 parameters=040b7511 inputs=15cf287e outputs=b69a3ca5 effects=6b57d5d4 usage_notes=0036ccc0 application_question=ccf2332c problem_ids=9547fbbe ideal_ids=204e0a94 metric_ids=c6705e5d implementations=637fca2d interface_name=65e9b55b selected=911a61f2 authoritative_metric_id=c6705e5d delegates_to=16e56cd0 specializes=85c357d5 milestones_sentence=c1d9bb16 -->
 
 > Chosen now: [Planner-only orchestration](#quest-change-executorqar_orchestrator) (it is the one selected).
 
@@ -271,6 +271,10 @@
 
 **Effects**: Writes to the person's quest through the Quest client or an allowlisted tool server.
 
+**Usage notes**: A change that needs the person goes to Quest Decision Requests first.
+
+**Application question**: What change do you want to your quest, and what kinds of change may your assistant make?
+
 **Problem ids**:
 - [prob-unrequested-or-partial-changes](#prob-unrequested-or-partial-changes) (Unrequested Or Partial Changes)
 - [prob-habit-weekdays-ignored](../../body/SPECS.md#prob-habit-weekdays-ignored) (Habit Weekdays Ignored By The Frequency Word)
@@ -285,8 +289,6 @@
 - [direct_tool_call](../../../evaluation/components/quest_ops/impls/SPECS.md#quest-change-executordirect_tool_call) (Direct tool-call ablation)
 - [allowlist_writer](../../../evaluation/components/write_through_mcp/impls/SPECS.md#quest-change-executorallowlist_writer) (Fake-client allowlist check)
 - [qar_orchestrator](#quest-change-executorqar_orchestrator) (Planner-only orchestration)
-
-**Usage notes**: A change that needs the person goes to Quest Decision Requests first.
 
 **Interface name**: QuestOperating;OperationWriter
 
@@ -303,11 +305,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Application answer, Certainty, Change driver, Adopts.
 
 ### detect-a-stalled-run
 
-<!-- esoi-base: name=1f0f308c description=0fd149ab purpose=09d3a964 approach=298560b5 out_of_scope=08a4c13f measures_of_success=35e97b96 milestones=99f81ddd knowledge=fd480f9e parameters=10fb9153 inputs=7e668d48 outputs=0d5f2386 effects=645a4626 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=d0f40b3f implementations=fd988ad9 usage_notes=e0c20d60 interface_name=1ae859f2 selected=4b156c28 authoritative_metric_id=d0f40b3f delegates_to=2129ff3a specializes=f651dc4d milestones_sentence=1f01b504 -->
+<!-- esoi-base: name=1f0f308c description=0fd149ab purpose=09d3a964 approach=298560b5 out_of_scope=08a4c13f measures_of_success=35e97b96 milestones=99f81ddd knowledge=fd480f9e parameters=10fb9153 inputs=7e668d48 outputs=0d5f2386 effects=645a4626 usage_notes=e0c20d60 application_question=8d74c1d5 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=d0f40b3f implementations=fd988ad9 interface_name=1ae859f2 selected=4b156c28 authoritative_metric_id=d0f40b3f delegates_to=2129ff3a specializes=f651dc4d milestones_sentence=1f01b504 -->
 
 > Chosen now: [Live model reviewer arm](#detect-a-stalled-runlive_reviewer) (it is the one selected). [Keyword and threshold rule floor](#detect-a-stalled-runrule_floor) is a challenger at live.
 
@@ -337,6 +339,10 @@
 
 **Effects**: One small model call per review for a model-based reviewer; the verdict triggers a stop of the worker.
 
+**Usage notes**: Review periodically, skip the model when a subagent is plainly working, and treat an unreadable verdict as keep running. Re-score with held-out logs whenever the prompt changes.
+
+**Application question**: How often should a long-running job be checked for being stuck?
+
 **Problem ids**:
 - [prob-progress-unreadable](../../intelligence/mind/SPECS.md#prob-progress-unreadable) (Unreadable Work)
 
@@ -351,8 +357,6 @@
 - [live_reviewer](#detect-a-stalled-runlive_reviewer) (Live model reviewer arm)
 - [rule_floor](#detect-a-stalled-runrule_floor) (Keyword and threshold rule floor)
 
-**Usage notes**: Review periodically, skip the model when a subagent is plainly working, and treat an unreadable verdict as keep running. Re-score with held-out logs whenever the prompt changes.
-
 **Interface name**: StallDetecting
 
 **Selected**: [live_reviewer](#detect-a-stalled-runlive_reviewer) (Live model reviewer arm)
@@ -366,11 +370,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ### write-in-names
 
-<!-- esoi-base: name=b574fa2a description=abd8023c purpose=7ee71457 approach=49327128 out_of_scope=ac780e97 measures_of_success=41e6236c milestones=3af4499e tags=4f53cda1 parameters=43a1679b inputs=97c34ecc outputs=cb04e137 effects=537e4196 problem_ids=4efe7481 ideal_ids=42d4a05b metric_ids=755e0d7c implementations=482788f6 usage_notes=85a6598a selected=482788f6 authoritative_metric_id=755e0d7c milestones_sentence=e3033192 -->
+<!-- esoi-base: name=b574fa2a description=abd8023c purpose=7ee71457 approach=49327128 out_of_scope=ac780e97 measures_of_success=41e6236c milestones=3af4499e tags=4f53cda1 parameters=756b6ca2 inputs=97c34ecc outputs=cb04e137 effects=537e4196 usage_notes=85a6598a application_question=4fad5907 problem_ids=4efe7481 ideal_ids=42d4a05b metric_ids=755e0d7c implementations=482788f6 selected=482788f6 authoritative_metric_id=755e0d7c milestones_sentence=e3033192 -->
 
 > Chosen now: [Id and machine-header refusal](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (it is the one selected and the metric determines it best, 9 of 9 cases).
 
@@ -392,13 +396,17 @@
 
 **Tags**: []
 
-**Parameters**: The id shapes and the machine header labels, fixed in code.
+**Parameters**: The id shapes and machine header labels to keep out of text a person reads (defaults built in).
 
 **Inputs**: The texts one outward write would send.
 
 **Outputs**: Whether the write may go and the machine strings found.
 
 **Effects**: None; a write that fails the check is refused before anything is sent.
+
+**Usage notes**: A new id prefix or header label needs a case in the component and a pattern in readable_guard.py.
+
+**Application question**: What text is about to go to a person, and what codes or labels must never appear in it?
 
 **Problem ids**:
 - [prob-unreadable-outward-text](#prob-unreadable-outward-text) (Unreadable Outward Text)
@@ -412,15 +420,13 @@
 **Implementations**:
 - [readable_guard](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (Id and machine-header refusal)
 
-**Usage notes**: A new id prefix or header label needs a case in the component and a pattern in readable_guard.py.
-
 **Selected**: [readable_guard](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (Id and machine-header refusal)
 
 **Authoritative metric id**: [metric-write-in-names](#metric-write-in-names) (Machine text refused over the outward-text cases)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Interface name, Change driver, Delegates to, Adopts, Specializes.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Application answer, Certainty, Interface name, Change driver, Delegates to, Adopts, Specializes.
 
 ## Implementations
 

@@ -8,7 +8,7 @@
 
 ### write-through-mcp
 
-<!-- esoi-base: name=6a1ddcca description=e28ebe2b purpose=35a767eb approach=3f8c61e5 out_of_scope=6cd9d092 measures_of_success=b56ec19c milestones=9fc7012d knowledge=03e938eb parameters=96dfe6f9 inputs=270cfa75 outputs=d468e037 effects=53a5eecc problem_ids=01210caf ideal_ids=204e0a94 metric_ids=dca4eb78 implementations=10182ab8 usage_notes=f92219c3 interface_name=215d282c selected=10182ab8 authoritative_metric_id=dca4eb78 delegates_to=d6ae2c00 specializes=85c357d5 milestones_sentence=88605323 -->
+<!-- esoi-base: name=6a1ddcca description=e28ebe2b purpose=35a767eb approach=3f8c61e5 out_of_scope=6cd9d092 measures_of_success=b56ec19c milestones=9fc7012d knowledge=03e938eb parameters=96dfe6f9 inputs=270cfa75 outputs=d468e037 effects=53a5eecc usage_notes=f92219c3 application_question=e70f87a0 problem_ids=01210caf ideal_ids=204e0a94 metric_ids=dca4eb78 implementations=10182ab8 interface_name=215d282c selected=10182ab8 authoritative_metric_id=dca4eb78 delegates_to=d6ae2c00 specializes=85c357d5 milestones_sentence=88605323 -->
 
 > Chosen now: [MCP operation writer](#write-through-mcpmcp) (it is the one selected).
 
@@ -40,6 +40,10 @@
 
 **Effects**: One mutating call on the external server when allowed; no effect when refused.
 
+**Usage notes**: List writable operations first, pick at most one, and escalate when refused or failed. Keep the write allowlist narrower than the read one.
+
+**Application question**: What change do you want made on your connected tool, and what changes may it make at all?
+
 **Problem ids**:
 - [prob-unrequested-or-partial-changes](../SPECS.md#prob-unrequested-or-partial-changes) (Unrequested Or Partial Changes)
 
@@ -51,8 +55,6 @@
 
 **Implementations**:
 - [mcp](#write-through-mcpmcp) (MCP operation writer)
-
-**Usage notes**: List writable operations first, pick at most one, and escalate when refused or failed. Keep the write allowlist narrower than the read one.
 
 **Interface name**: OperationWriting
 
@@ -68,7 +70,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ## Implementations
 

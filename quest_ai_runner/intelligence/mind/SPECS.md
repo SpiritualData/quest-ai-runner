@@ -192,7 +192,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Delegates to, Specializes.
 
 ### planner
 
@@ -241,11 +241,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Certainty, Change driver, Delegates to, Specializes.
 
 ### quest-work-shown
 
-<!-- esoi-base: name=40eef73c description=cb3a81d6 purpose=2d748c62 approach=3b75201a out_of_scope=3c2b5c1d measures_of_success=990c597d milestones=0cafc107 tags=45d5f3ca parameters=4f74cb62 inputs=f555b262 outputs=e0128e52 effects=e94cbeea problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=8e280628 implementations=cc1246cc usage_notes=7a3a9468 interface_name=997b2c59 selected=897abbb1 authoritative_metric_id=c102baf0 delegates_to=aed21820 specializes=c6630e98 -->
+<!-- esoi-base: name=40eef73c description=cb3a81d6 purpose=2d748c62 approach=3b75201a out_of_scope=3c2b5c1d measures_of_success=990c597d milestones=0cafc107 tags=45d5f3ca parameters=4f74cb62 inputs=f555b262 outputs=e0128e52 effects=e94cbeea usage_notes=7a3a9468 application_question=d2e0f6ba problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=8e280628 implementations=cc1246cc interface_name=997b2c59 selected=897abbb1 authoritative_metric_id=c102baf0 delegates_to=aed21820 specializes=c6630e98 -->
 
 > Chosen now: [The Trail (live line, one summary line, expandable groups)](response_writer/SPECS.md#quest-work-showntrail) (it is the one selected). [One model call writes the explanation from the trace (today)](#quest-work-shownmodel_explanation) is a challenger at review.
 
@@ -275,6 +275,10 @@
 
 **Effects**: Messages to the person; one model call for narration and one for an explanation.
 
+**Usage notes**: Shown beside the reply in chat and as milestones in the background.
+
+**Application question**: How much of your assistant's work do you want to see, and how soon should the first sign of progress appear?
+
 **Problem ids**:
 - [prob-progress-unreadable](#prob-progress-unreadable) (Unreadable Work)
 
@@ -298,8 +302,6 @@
 - [trail](response_writer/SPECS.md#quest-work-showntrail) (The Trail (live line, one summary line, expandable groups))
 - [run_facts](#quest-work-shownrun_facts) (Run facts relay over the hub's data form (producer of the run-state ticks))
 
-**Usage notes**: Shown beside the reply in chat and as milestones in the background.
-
 **Interface name**: ProgressSink;WorkShowing
 
 **Selected**: [trail](response_writer/SPECS.md#quest-work-showntrail) (The Trail (live line, one summary line, expandable groups))
@@ -314,11 +316,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Knowledge, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Knowledge, Application answer, Certainty, Change driver, Adopts.
 
 ### replay-known-operations
 
-<!-- esoi-base: name=a0a583c8 description=6eba9183 purpose=2dc96b5a approach=58d4d725 out_of_scope=6508e377 measures_of_success=8cd9aeb0 milestones=58567590 knowledge=e563a4b8 parameters=c7423021 inputs=5d0353ee outputs=d5f3411c effects=d91e15f7 problem_ids=01210caf ideal_ids=204e0a94 metric_ids=0e3e015b implementations=6f773687 usage_notes=298a121e interface_name=cc6d6c8d selected=2cb200de authoritative_metric_id=0e3e015b delegates_to=f8318473 specializes=d0f9a305 milestones_sentence=509778fb -->
+<!-- esoi-base: name=a0a583c8 description=6eba9183 purpose=2dc96b5a approach=58d4d725 out_of_scope=6508e377 measures_of_success=8cd9aeb0 milestones=58567590 knowledge=e563a4b8 parameters=c7423021 inputs=5d0353ee outputs=d5f3411c effects=d91e15f7 usage_notes=298a121e application_question=01839680 problem_ids=01210caf ideal_ids=204e0a94 metric_ids=0e3e015b implementations=6f773687 interface_name=cc6d6c8d selected=2cb200de authoritative_metric_id=0e3e015b delegates_to=f8318473 specializes=d0f9a305 milestones_sentence=509778fb -->
 
 > Chosen now: [The recipe store of the loop](#replay-known-operationsstored_recipes) (it is the one selected). [Offline planner-only baseline](#replay-known-operationsplanner_only_offline) is a challenger at live.
 
@@ -348,6 +350,10 @@
 
 **Effects**: Learns a new recipe after a successful operation and rewrites the recipe file atomically under a lock; may execute a tool.
 
+**Usage notes**: Enable by configuring a recipe store on the orchestrator; compare against a planner-only run on the same tasks before trusting it, and keep mutating operations behind the guard.
+
+**Application question**: Where should repeated operations be remembered, and how closely must a new request match one before it is replayed?
+
 **Problem ids**:
 - [prob-unrequested-or-partial-changes](../../world/tools/SPECS.md#prob-unrequested-or-partial-changes) (Unrequested Or Partial Changes)
 
@@ -364,8 +370,6 @@
 - [planner_only_offline](#replay-known-operationsplanner_only_offline) (Offline planner-only baseline)
 - [stored_recipes](#replay-known-operationsstored_recipes) (The recipe store of the loop)
 
-**Usage notes**: Enable by configuring a recipe store on the orchestrator; compare against a planner-only run on the same tasks before trusting it, and keep mutating operations behind the guard.
-
 **Interface name**: OperationReplaying
 
 **Selected**: [stored_recipes](#replay-known-operationsstored_recipes) (The recipe store of the loop)
@@ -379,11 +383,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ### reply-in-steps
 
-<!-- esoi-base: name=273dbfac description=996c9e06 purpose=335e57cc approach=76338001 out_of_scope=56da66b6 measures_of_success=f9f0c84c milestones=b713e85d knowledge=da311551 parameters=eeba146a inputs=cd0c3509 outputs=143d8ca8 effects=41a5687d problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=1360c657 implementations=cb78da1b usage_notes=0a0223ee interface_name=20e24220 selected=8f998dfb authoritative_metric_id=1360c657 delegates_to=4b4c299e specializes=c6630e98 milestones_sentence=1752fb2c -->
+<!-- esoi-base: name=273dbfac description=996c9e06 purpose=335e57cc approach=76338001 out_of_scope=56da66b6 measures_of_success=f9f0c84c milestones=b713e85d knowledge=da311551 parameters=eeba146a inputs=cd0c3509 outputs=143d8ca8 effects=41a5687d usage_notes=0a0223ee application_question=d4e7d68c problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=1360c657 implementations=cb78da1b interface_name=20e24220 selected=8f998dfb authoritative_metric_id=1360c657 delegates_to=4b4c299e specializes=c6630e98 milestones_sentence=1752fb2c -->
 
 > Chosen now: [The structural gate of core/interim_policy.py](response_writer/SPECS.md#reply-in-stepsgated) (it is the one selected and the metric determines it best, 24 of 24 cases).
 
@@ -415,6 +419,10 @@
 
 **Effects**: None; the caller emits the event.
 
+**Usage notes**: Selected today: gated (code exists; the switch is off, so the live behaviour is the incumbent until it is turned on). The incumbent today and the spam baseline are measurement arms only.
+
+**Application question**: How many progress updates may a long answer give, and how many seconds apart at least?
+
 **Problem ids**:
 - [prob-progress-unreadable](#prob-progress-unreadable) (Unreadable Work)
 
@@ -430,8 +438,6 @@
 - [gated](response_writer/SPECS.md#reply-in-stepsgated) (The structural gate of core/interim_policy.py)
 - [plain-status-from-records](response_writer/SPECS.md#reply-in-stepsplain-status-from-records) (First message in plain words, read from goal and milestone records only)
 
-**Usage notes**: Selected today: gated (code exists; the switch is off, so the live behaviour is the incumbent until it is turned on). The incumbent today and the spam baseline are measurement arms only.
-
 **Interface name**: InterimPolicy
 
 **Selected**: [gated](response_writer/SPECS.md#reply-in-stepsgated) (The structural gate of core/interim_policy.py)
@@ -446,11 +452,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ### show-progress
 
-<!-- esoi-base: name=fba9b270 description=6d901c5d purpose=ecd933bc approach=42197748 out_of_scope=9c778a31 measures_of_success=90f5e1de milestones=41b7d2de knowledge=79154a82 parameters=ab320f75 inputs=9a097d78 outputs=109a943c effects=19b834f5 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=554a7269 implementations=dfe1c8f2 usage_notes=f85c460d interface_name=1b73f3d1 selected=dca83e71 authoritative_metric_id=638d1a2b delegates_to=71ae36a7 specializes=c6630e98 milestones_sentence=7a780e19 -->
+<!-- esoi-base: name=fba9b270 description=6d901c5d purpose=ecd933bc approach=42197748 out_of_scope=9c778a31 measures_of_success=90f5e1de milestones=41b7d2de knowledge=79154a82 parameters=d702422c inputs=9a097d78 outputs=109a943c effects=19b834f5 usage_notes=f85c460d application_question=1d805a03 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=554a7269 implementations=dfe1c8f2 interface_name=1b73f3d1 selected=dca83e71 authoritative_metric_id=638d1a2b delegates_to=71ae36a7 specializes=c6630e98 milestones_sentence=7a780e19 -->
 
 > Chosen now: [Stream, milestone and fan-out sinks](#show-progressstream) (it is the one selected). [Sink policy cases](#show-progressprogress_sinks) is a challenger at offline.
 
@@ -472,13 +478,17 @@
 
 **Knowledge**: Messaging policy lives in one place, the sinks, so the orchestrator only emits. Chatter such as planning and reading is dropped in the background so users are not spammed. A detach hands a live run to the background sink. This scores the sinks, not what the orchestrator emits.
 
-**Parameters**: The mode, the forward function for the live stream, and the per-event callbacks for the background sink.
+**Parameters**: The mode (watching or away); the live-stream forward function and the per-event callbacks for the background sink are supplied by the host.
 
 **Inputs**: A progress event with a type and text, and the current mode.
 
 **Outputs**: None returned; surfaced events reach the consumer's stream or callbacks.
 
 **Effects**: Calls consumer callbacks or pushes to a stream; swallows their failures.
+
+**Usage notes**: Pick the sink by mode, fan out when a live run may detach, and keep sinks free of side effects beyond forwarding.
+
+**Application question**: How much of a run do you want to follow while you watch, and how much once you step away?
 
 **Problem ids**:
 - [prob-progress-unreadable](#prob-progress-unreadable) (Unreadable Work)
@@ -495,8 +505,6 @@
 - [progress_sinks](#show-progressprogress_sinks) (Sink policy cases)
 - [milestone](#show-progressmilestone) (Milestone sink)
 
-**Usage notes**: Pick the sink by mode, fan out when a live run may detach, and keep sinks free of side effects beyond forwarding.
-
 **Interface name**: ProgressShowing
 
 **Selected**: [stream](#show-progressstream) (Stream, milestone and fan-out sinks)
@@ -511,7 +519,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Change driver, Adopts.
 
 ### route-a-request
 
@@ -549,7 +557,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Delegates to, Specializes.
 
 ### resolve-a-reference
 
@@ -575,7 +583,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Metric ids, Implementations, Usage notes, Selected, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Metric ids, Implementations, Certainty, Selected, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ## Implementations
 

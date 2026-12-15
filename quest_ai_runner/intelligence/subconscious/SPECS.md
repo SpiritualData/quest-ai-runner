@@ -134,11 +134,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Authoritative metric id, Change driver, Delegates to, Specializes.
 
 ### cards-from-files
 
-<!-- esoi-base: name=933c1d5a metric_ids=6aa289ed implementations=34973afb usage_notes=ba7fd0b4 interface_name=e61486f9 selected=bf59d077 authoritative_metric_id=8eb822ab adopts=95012418 -->
+<!-- esoi-base: name=933c1d5a usage_notes=ba7fd0b4 metric_ids=6aa289ed implementations=34973afb interface_name=e61486f9 selected=bf59d077 authoritative_metric_id=8eb822ab adopts=95012418 -->
 
 > Chosen now: [QAR topic bootstrap](cards_from_files/SPECS.md#cards-from-filesqar_topic_bootstrap) (it is the one selected). [Bootstrap guards against re-import](#cards-from-filesbootstrap_guards) is a challenger at offline.
 
@@ -153,6 +153,8 @@
 **Measures of success**:
 
 **Milestones**:
+
+**Usage notes**: Volume guard (index_llm_guard.py): a pass with over 3000 files to analyse or over 3000 stored cards skips every model stage, warns once and writes llm_stages_skipped.json; otherwise at most 300 new files and 100 stale cards go to the model per run, the rest carry over (QAR_INDEX_LLM_MAX_FILES, QAR_INDEX_LLM_MAX_CARDS, QAR_INDEX_MAX_NEW_FILES_PER_RUN, QAR_INDEX_MAX_STALE_CARDS_PER_RUN).
 
 **Metric ids**:
 - [metric-bound-card-growth](#metric-bound-card-growth) (Cards per source-file group after repeated passes, for the guards that preven...)
@@ -169,8 +171,6 @@
 - [index_everything](#cards-from-filesindex_everything) (Index everything (broken baseline))
 - [path_rules](#cards-from-filespath_rules) (Path and title rules, no model call (floor, proposed))
 
-**Usage notes**: Volume guard (index_llm_guard.py): a pass with over 3000 files to analyse or over 3000 stored cards skips every model stage, warns once and writes llm_stages_skipped.json; otherwise at most 300 new files and 100 stale cards go to the model per run, the rest carry over (QAR_INDEX_LLM_MAX_FILES, QAR_INDEX_LLM_MAX_CARDS, QAR_INDEX_MAX_NEW_FILES_PER_RUN, QAR_INDEX_MAX_STALE_CARDS_PER_RUN).
-
 **Interface name**: CardBuilding;FolderGate
 
 **Selected**: [qar_topic_bootstrap](cards_from_files/SPECS.md#cards-from-filesqar_topic_bootstrap) (QAR topic bootstrap)
@@ -181,11 +181,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Application question, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Delegates to, Specializes.
 
 ### choose-the-context
 
-<!-- esoi-base: name=112ba8f5 description=e2f8aad6 purpose=c4295f0f approach=adf2668c out_of_scope=b0cf8e63 measures_of_success=1619fdc7 milestones=90ce538e knowledge=0747868b parameters=4d784a21 inputs=1d213252 outputs=f7e40c4e effects=a8e33ea5 problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=cdd87dc1 implementations=3cb18a44 usage_notes=792e2801 interface_name=58683a5f selected=3cb18a44 authoritative_metric_id=cdd87dc1 change_driver=fdf9ba08 delegates_to=b529f05b specializes=ac242b91 milestones_sentence=27fb7007 -->
+<!-- esoi-base: name=112ba8f5 description=e2f8aad6 purpose=c4295f0f approach=adf2668c out_of_scope=b0cf8e63 measures_of_success=1619fdc7 milestones=90ce538e knowledge=0747868b parameters=4d784a21 inputs=1d213252 outputs=f7e40c4e effects=a8e33ea5 usage_notes=792e2801 application_question=f36ab21e problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=cdd87dc1 implementations=3cb18a44 interface_name=58683a5f selected=3cb18a44 authoritative_metric_id=cdd87dc1 change_driver=fdf9ba08 delegates_to=b529f05b specializes=ac242b91 milestones_sentence=27fb7007 -->
 
 > Chosen now: [Chosen Context](context_retriever/SPECS.md#context_retriever) (it is the one selected and the metric determines it best, 2 of 2 cases).
 
@@ -215,6 +215,10 @@
 
 **Effects**: Reads only; no writes.
 
+**Usage notes**: Selected today: context_retriever.
+
+**Application question**: What do you want to work on, and what stores of your own knowledge may it draw from?
+
 **Problem ids**:
 - [QP2](../../body/SPECS.md#qp2) (Help That Does Not Know The Person)
 
@@ -226,8 +230,6 @@
 
 **Implementations**:
 - [context_retriever](context_retriever/SPECS.md#context_retriever) (Chosen Context)
-
-**Usage notes**: Selected today: context_retriever.
 
 **Interface name**: ContextChoosing
 
@@ -247,11 +249,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Adopts.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Adopts.
 
 ### digest-records-for-a-need
 
-<!-- esoi-base: name=220d0ffb description=fe437f5d purpose=b65e96c6 approach=4dc91ac4 out_of_scope=513c269b measures_of_success=ffb589e9 milestones=5e0fdd57 knowledge=38806798 parameters=1cefacd1 inputs=c6fbe5c8 outputs=318f7d00 effects=a9b2c1de problem_ids=2ee1dc1d ideal_ids=dfd19013 metric_ids=eeabad2f implementations=d6b4cc39 usage_notes=a1301c6b interface_name=9df40770 selected=91ee61eb authoritative_metric_id=eeabad2f change_driver=fdf9ba08 delegates_to=9f13165c milestones_sentence=9cd1df8c -->
+<!-- esoi-base: name=220d0ffb description=fe437f5d purpose=b65e96c6 approach=4dc91ac4 out_of_scope=513c269b measures_of_success=ffb589e9 milestones=5e0fdd57 knowledge=38806798 parameters=1cefacd1 inputs=c6fbe5c8 outputs=318f7d00 effects=a9b2c1de usage_notes=a1301c6b application_question=1d2b1c1c problem_ids=2ee1dc1d ideal_ids=dfd19013 metric_ids=eeabad2f implementations=d6b4cc39 interface_name=9df40770 selected=91ee61eb authoritative_metric_id=eeabad2f change_driver=fdf9ba08 delegates_to=9f13165c milestones_sentence=9cd1df8c -->
 
 > Chosen now: [Digest by need (sub-analyses over source groups)](#digest-records-for-a-needdigest_by_need) (it is the one selected and the metric determines it best, 3 of 3 cases).
 
@@ -283,6 +285,10 @@
 
 **Effects**: Model calls on the fast tier only for groups not already cached; reads only otherwise.
 
+**Usage notes**: Selected today: digest_by_need. Reached with quest_ai_runner.run('digest-records-for-a-need', ...); a model caller is provided by the host.
+
+**Application question**: What do you need to know from your records, from what sources, and what is the most you will spend on it?
+
 **Problem ids**:
 - [prob-records-too-large-to-read](#prob-records-too-large-to-read) (Records Too Large To Read Whole)
 
@@ -295,8 +301,6 @@
 **Implementations**:
 - [digest_by_need](#digest-records-for-a-needdigest_by_need) (Digest by need (sub-analyses over source groups))
 - [whole_collection](#digest-records-for-a-needwhole_collection) (Whole collection in one prompt (broken baseline))
-
-**Usage notes**: Selected today: digest_by_need. Reached with quest_ai_runner.run('digest-records-for-a-need', ...); a model caller is provided by the host.
 
 **Interface name**: NeedDigesting
 
@@ -311,7 +315,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Tags, Adopts, Specializes.
+> Not filled in (add a line such as `**Research question**: text` to fill one): Research question, Tags, Application answer, Certainty, Adopts, Specializes.
 
 ### neural-pathways
 
@@ -351,7 +355,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Application question**: text` to fill one): Application question, Application answer, Certainty, Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Problem ids, Ideal ids, Usage notes, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Research question, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Application answer, Problem ids, Ideal ids, Certainty, Change driver, Delegates to, Specializes.
 
 ## Implementations
 

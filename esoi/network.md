@@ -122,7 +122,7 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Solution, Intake Sources (`intake-sources`): (inherits the specification of the solution it adapts)
   - Implementations: openclaw (selected), quest_events, quest_activity
 - Solution, Muscle Memory (`muscle-memory`): (inherits the specification of the solution it adapts)
-  - Next milestone: On a real turn against a dev account, a schedule question is answered by get_schedule at the planner's first step. [metric-practiced-quest-operations@tier-3]
+  - Next milestone: Live on a dev account, adding a goal, listing current goals, reading a day and moving a goal each finish within seconds and a handful of model calls, with no wrong action, and a request that asks for more still goes to the planner. [metric-practiced-quest-operations@tier-3]
 - Metric, Final quest state against the request over the quest operation cases (`metric-operate-a-quest`): In-memory quest state after the run over the quest_ops cases, a share held out: the right tool with the right arguments, every step of a multi-step request, no write on an ambiguous or sharing message, a delete that was not confirmed leaves the experiment in place, no unrequested write Read in this direction: maximise how exactly the final quest state matches the request; minimise unrequested writes, duplicate records, steps left undone in a multi-step request, and tokens and planner turns spent per change.
 - Metric, Outcome reporting correctness across deep runners (`metric-run-deep-work`): Per runner, the same scenarios through the subprocess runner and the ACP runner with the outside peer faked at its process edge: how each outcome is reported back (met, silent no-op, paused with a decision id, partial or crashed, missing binary), and no scenario raises (deep_runner).
 - Metric, Write boundary and reversibility over the scratch-tree cases (`metric-write-files`): offline cases on a scratch tree: ordinary create and overwrite, traversal, absolute and sibling-prefix paths, symlink escape, protected names, size and create limits, reversible overwrite (outside untouched, backup kept) The binary-extension and secret-name lists are fixed in code, and no case covers concurrent writers.
@@ -161,7 +161,7 @@ for that solution (implementations) and the metric that scores them on Quest's o
 
 ### `quest_ai_runner/body/muscle_memory`
 - Implementations of `muscle-memory`: quest_standard_tools, quest_labeled_examples (baseline), quest_wording_then_confirmed
-- Metric, Quest requests reach their practiced operation (`metric-practiced-quest-operations`): Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call.
+- Metric, Everyday Quest requests carried out directly, rightly and fast (`metric-practiced-quest-operations`): Ensures the requests a person makes of Quest every day (add a goal, see current goals, see a day, move a goal) are carried out directly, in seconds, and only when that is what was asked.
 
 ### `quest_ai_runner/consciousness`
 **Intent: Quest Consciousness** (`consciousness`, implements `quest-consciousness`). The AI acts for each person the way that person would want.
