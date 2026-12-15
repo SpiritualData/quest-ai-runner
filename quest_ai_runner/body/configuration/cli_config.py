@@ -667,6 +667,13 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
     _recall = (os.getenv("QAR_PRACTICED_OPERATIONS_RECALL") or "").strip().lower()
     if _recall in ("wording", "labeled_examples"):
         cfg.orchestrator.practiced_operations_recall = _recall
+    # QAR_PRACTICED_OPERATIONS_DIRECT: the direct path (a confirmed practiced operation is carried out itself, before the planner) is ON by default.
+    # "0"/"false" turns it off: a practiced operation is only ever offered to the planner, never carried out directly.
+    _direct = (os.getenv("QAR_PRACTICED_OPERATIONS_DIRECT") or "").strip().lower()
+    if _direct in ("0", "false", "off", "no"):
+        cfg.orchestrator.practiced_operations_direct = False
+    elif _direct in ("1", "true", "on", "yes"):
+        cfg.orchestrator.practiced_operations_direct = True
     # QAR_NEURAL_PATHWAYS: reading ahead what similar earlier requests needed (Neural Pathways, intelligence/subconscious/neural_pathways/) is ON by default
     # wherever a pathway log is wired. "0"/"false" turns it off: nothing is read ahead and nothing is recorded.
     _np = (os.getenv("QAR_NEURAL_PATHWAYS") or "").strip().lower()

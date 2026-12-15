@@ -30,6 +30,7 @@ import datetime as dt
 from datetime import date, timedelta
 from typing import Any, Dict, List, Mapping, Optional
 
+from quest_ai_runner.body.hands.quest_operations import goal_links
 from quest_ai_runner.world.tools.tools import (
     STANDARD_TOOL_BUILDERS, ToolContext, ToolResult, ToolSpec, data_of, quest_client_from_env, quest_credentials_present, result_of_write,
     write_failed)
@@ -1454,8 +1455,17 @@ def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
             except ValueError:
                 return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"Not changed: target_date {target!r} is not YYYY-MM-DD.")
             fields.update(period=target, time_scope="custom", scheduled_date=target)    # the day the app shows moves with it
+        # Moving a goal to a new day and/or time (practiced operation "move_goal"): the same placement the create tools accept,
+        # written onto this existing goal instead of a new one. due_date alone moves the day; start_time also moves the time.
+        placed, why_not = goal_links.placement(args, target or None)
+        if why_not:
+            return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"Not moved: {why_not}.")
+        if placed:
+            fields.update({k: v for k, v in placed.items() if k != "period"})
+        elif args.get("due_date"):
+            fields["scheduled_date"] = str(args["due_date"]).strip()
         if not goal_id or not fields:
-            return ToolResult(ok=False, text=f"Needs goal_id and at least one of {', '.join(editable)} or target_date.")
+            return ToolResult(ok=False, text=f"Needs goal_id and at least one of {', '.join(editable)}, target_date, due_date or start_time.")
         client = factory()
         if "outcome_id" in fields and quest_id:
             resolved, problem = client.resolve_outcome_id(quest_id, str(fields["outcome_id"]))
@@ -1474,10 +1484,12 @@ def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
     return ToolSpec(
         name="update_goal",
         handler=handler,
-        description=("Link an existing goal to the measurable outcome it moves, or fix its parent goal, "
-                     "completion criterion, description or target date. Never its title or its done state."),
-        when_to_use=("A goal in the plan has no outcome link, or points at the wrong one; or a milestone goal's date has passed "
-                     "and the plan gives it a new one (keeping dates current is the AI's job, never an ask to the person)."),
+        description=("Link an existing goal to the measurable outcome it moves, fix its parent goal, "
+                     "completion criterion, description or target date, or move it to a new day and/or time. Never its title or its done state."),
+        when_to_use=("A goal in the plan has no outcome link, or points at the wrong one; a milestone goal's date has passed "
+                     "and the plan gives it a new one (keeping dates current is the AI's job, never an ask to the person); or the person asks "
+                     "to move, reschedule or retime an existing goal (due_date moves the day, start_time also moves the time; read the day with "
+                     "get_schedule first so the new time starts after the item it follows or in a free gap)."),
         when_not_to_use="Completing a goal (goals stay the person's), renaming one, or creating one.",
         parameters={"type": "object", "required": ["goal_id"], "properties": {
             "quest_id": QUEST_ID_PARAM,
@@ -1487,9 +1499,15 @@ def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
             "parent_goal_id": {"type": "string", "description": "The longer-period goal it serves."},
             "criteria": {"type": "string", "description": "How anyone can check it is done."},
             "description": {"type": "string", "description": "Detail."},
-            "target_date": {"type": "string", "description": "YYYY-MM-DD: the goal's new target date. It becomes a custom-period goal ending that day, scheduled on that day."}}},
+            "target_date": {"type": "string", "description": "YYYY-MM-DD: the goal's new target date. It becomes a custom-period goal ending that day, scheduled on that day."},
+            "due_date": {"type": "string", "description": "YYYY-MM-DD: move the goal to this day, without changing its period or target date."},
+            "start_time": {"type": "string",
+                           "description": ("Move the goal to this time of day, HH:MM 24-hour, the person's own local time. Needs due_date "
+                                           "(or target_date) for which day. Read the day with get_schedule first.")},
+            "duration_minutes": {"type": "integer", "description": "How long the goal lasts after the move, 5 to 1440 minutes (default 30). Needs start_time."}}},
         mutates=True, workflow_step=False, origin="standard", on_request_only=True,
-        keywords=("goal", "goals", "link", "outcome", "parent", "criteria", "relink", "plan", "date", "deadline", "redate", "milestone"),
+        keywords=("goal", "goals", "link", "outcome", "parent", "criteria", "relink", "plan", "date", "deadline", "redate", "milestone",
+                  "move", "moved", "reschedule", "retime"),
         context_args={"quest_id": "quest_id"}, timeout_seconds=45.0)
 
 

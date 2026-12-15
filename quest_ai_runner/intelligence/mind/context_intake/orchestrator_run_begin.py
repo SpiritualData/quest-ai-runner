@@ -288,6 +288,21 @@ class RunBeginMixin:
                                            context_meta=context_meta, emit=emit)
             if _fast is not None:
                 return _fast
+        # --- PRACTICED OPERATION, DIRECT PATH (the hub's ``carry_out``; body/muscle_memory/): a request that names exactly one practiced
+        # operation is carried out itself, one or two small fast-tier model calls, with no planner call at all. Placed exactly where the
+        # recipe fast path sits (before context search, understanding and the planner) and, like it, costs nothing ahead of a normal turn:
+        # ``carry_out_request``'s own candidate lookup is model-free. A request beyond one operation, an unsupported request, a missing
+        # argument, a tool that needs the person's consent, or a failing step all return "not direct" and the normal path runs unchanged;
+        # its confirmed candidate (if any) rides on ``rs.practiced_direct_outcome`` so the planner note below never recalls and confirms twice.
+        rs.practiced_direct_outcome: Optional[Dict[str, Any]] = None
+        if (self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct
+                and mode is Mode.LIVE and message_is_user_turn and not attachments
+                and not (rs.deep_goal or "").strip()):
+            _direct, _outcome = self._practiced_operation_fast_path(rs.user_message, quest_id=quest_id,
+                                                                     context_meta=context_meta, emit=emit)
+            if _direct is not None:
+                return _direct
+            rs.practiced_direct_outcome = _outcome
         # DEEP RECIPE: a request that repeats a saved quest-data operation gets a ready plan, so the
         # planner call and the turn-start context search below never run for it.
         rs._forced_plan: Optional[PlanDecision] = None

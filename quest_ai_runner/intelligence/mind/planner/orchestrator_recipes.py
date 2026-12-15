@@ -4,7 +4,8 @@ A mixin of ``Orchestrator`` (see ``orchestrator.py``): methods only, state lives
 """
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Optional
+import time
+from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 
 from quest_ai_runner.intelligence.mind.planner.recipes import DEEP_PREFIX, RECIPE_ARGS_TOOL, RecipeRunner
 from hubofhubs.api import STEP_JUDGE, plan_with_step
@@ -19,6 +20,8 @@ from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import 
 from quest_ai_runner.intelligence.mind.orchestrator_constants import log
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import provider_call_accepts_tier
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_request
+from hubofhubs.api import remove_em_dashes
 
 
 class RecipesMixin:
@@ -107,6 +110,105 @@ class RecipesMixin:
         except Exception as e:  # noqa: BLE001 -- the fast path must never break a turn
             log.warning("Recipe fast path skipped: %s: %s", type(e).__name__, e, exc_info=True)
             return None
+
+    def _practiced_operation_fast_path(self, user_message: str, *, quest_id: Optional[str],
+                                       context_meta: Optional[Dict[str, Any]],
+                                       emit: "_Emitter") -> Tuple[Optional[OrchestratorResult], Optional[Dict[str, Any]]]:
+        """Carry a request out directly (the hub's ``carry_out``) when it names exactly one practiced operation, or ``(None, result)`` to take
+        the normal path with ``result`` (``carry_out_request``'s own not-direct result, or ``None`` on an early exit) handed back so the caller
+        can offer its ``candidate`` to the planner instead of recalling and confirming a second time. Never raises. A step that needs the
+        person's consent (``ToolStatus.HELD``) is reported to ``carry_out`` as a failed step, so it is never run directly: the normal path runs
+        and asks."""
+        try:
+            if self.tools is None:
+                return None, None
+            tags = self._recipe_scope_tags(quest_id, context_meta)
+            ctx_meta = {**(context_meta or {})}
+            if quest_id is not None:
+                ctx_meta.setdefault("quest_id", quest_id)
+            if tags:
+                ctx_meta.setdefault("scope_tags", tags)
+            tool_ctx = ToolContext(quest_id=quest_id, user_id=ctx_meta.get("user_id"), task_id=ctx_meta.get("task_id"), meta=ctx_meta)
+
+            def run_step(call: str, arguments: Mapping[str, Any]) -> Dict[str, Any]:
+                result = self.tools.invoke(call, dict(arguments), tool_ctx)
+                if result.status is ToolStatus.HELD:
+                    return {"ok": False, "text": result.text}      # needs a person: the direct path falls back, the normal path asks
+                return {"ok": bool(result.ok), "text": result.text}
+
+            model = self.registry.resolve_role("practiced-operation.carry-out")
+            provider = self.get_provider_for_model(model)
+
+            def ask(prompt: str) -> str:
+                return str(provider.answer([{"role": "user", "content": prompt}], model=model) or "")
+
+            try:
+                if hasattr(self.provider, "tokens_in"):
+                    self.provider.tokens_in = 0
+                    self.provider.tokens_out = 0
+            except Exception:  # noqa: BLE001
+                pass
+            started = time.monotonic()
+            outcome = carry_out_request(user_message, self.cfg.practiced_operations, self.tools.names(), ask, run_step)
+            if not outcome.get("direct"):
+                return None, outcome
+            record = ExecutionRecord()
+            for step in outcome.get("steps") or []:
+                record.facts.append(ExecutionFact(
+                    goal=f"tool {step['call']}: {step['text'][:200]}" if step["ok"] else f"tool {step['call']}",
+                    succeeded=bool(step["ok"]), failed=not step["ok"],
+                    error=None if step["ok"] else step["text"][:280],
+                    phases=["tool_call", "done" if step["ok"] else "failed"]))
+            res = OrchestratorResult(kind="answer", text=remove_em_dashes(str(outcome.get("reply") or "")), steps=0,
+                                     rationale=f"practiced operation {outcome.get('operation')}", exit_reason="practiced",
+                                     execution_record=record)
+            try:
+                res.tokens_in = int(getattr(self.provider, "tokens_in", 0) or 0)
+                res.tokens_out = int(getattr(self.provider, "tokens_out", 0) or 0)
+                res.llm_calls = int(outcome.get("model_calls") or 0)
+            except Exception:  # noqa: BLE001
+                pass
+            res.gathered = []
+            # NEURAL PATHWAYS, TURN END: the direct path owes the same record a planned turn does. ``carry_out``'s own steps are already
+            # in the shape the hub's ``entry_for`` wants ({kind, name, args}), so this calls the hub's ``turn_support`` directly rather
+            # than ``turn_pathways.record_turn`` (which rebuilds steps from planner-shaped observations this turn never produced).
+            try:
+                self._record_practiced_pathway(user_message, outcome, met=True, ctx_meta=ctx_meta)
+            except Exception:  # noqa: BLE001
+                pass
+            emit.emit(ProgressEvent(type=EVENT_EXEC, step=0, text=f"practiced operation {outcome.get('operation')}",
+                                    data={"phase": "done", "operation": outcome.get("operation")}))
+            emit.emit(ProgressEvent(type=EVENT_RESULT, text=res.text, result_kind="answer",
+                                    data={"exit_reason": "practiced", "operation": outcome.get("operation"),
+                                          "llm_calls": outcome.get("model_calls")}))
+            emit.emit(ProgressEvent(type=EVENT_DONE, result_kind="answer", step=0))
+            log.info("Practiced operation fast path: %s in %.2fs (%d model call(s))",
+                     outcome.get("operation"), time.monotonic() - started, outcome.get("model_calls") or 0)
+            return res, outcome
+        except Exception as e:  # noqa: BLE001 -- the direct path must never break a turn
+            log.warning("Practiced operation fast path skipped: %s: %s", type(e).__name__, e, exc_info=True)
+            return None, None
+
+    def _record_practiced_pathway(self, user_message: str, outcome: Dict[str, Any], *, met: bool, ctx_meta: Dict[str, Any]) -> None:
+        """Neural Pathways, turn end, for a direct-path turn: the same record a planned turn's ``turn_pathways.record_turn`` writes, built
+        straight from ``carry_out``'s own steps (never raises; no log wired or no scope means nothing is written)."""
+        from quest_ai_runner.intelligence.subconscious.neural_pathways.turn_pathways import active_log, scope_of
+        from hubofhubs.api import as_tag_list, entry_for, record_later
+        log_port = getattr(self.cfg, "pathway_log", None)
+        if log_port is None or not getattr(self.cfg, "neural_pathways_enabled", True):
+            return
+        scope = scope_of(ctx_meta)
+        if not scope:
+            return
+        steps = [{"kind": "tool", "name": step.get("call", ""), "args": step.get("arguments") or {}} for step in outcome.get("steps") or []]
+        if not steps:
+            return
+        entry = entry_for(user_message, steps, met, as_tag_list(ctx_meta.get("scope_tags")))
+        previous = getattr(self, "pathway_thread", None)
+        started = record_later(log_port, scope, entry, previous=previous,
+                               on_error=lambda error: log.debug("practiced pathway record failed", exc_info=error))
+        if started is not None or previous is None or not previous.is_alive():
+            self.pathway_thread = started
 
     def _recipe_deep_plan(self, user_message: str, *, quest_id: Optional[str],
                           context_meta: Optional[Dict[str, Any]],

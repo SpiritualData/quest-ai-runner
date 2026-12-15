@@ -107,6 +107,9 @@ CALL_ROLES: Dict[str, str] = {
     "autopilot.work": "main_session",
     "quest-autopilot.route-goals": "request_classification",
     "muscle-memory.confirm": "request_classification",
+    # the direct path (hub's carry_out): one injected fast-tier call, used for confirm-and-fill, a step's fill from earlier results, and the
+    # "say" reply alike (carry_out decides how many times to call it; the role and tier are the same for all of them).
+    "practiced-operation.carry-out": "request_classification",
     # the one role that may resolve to best without the person asking: bound by the hub's structure watch, one small call per autopilot run
     STRUCTURE_WATCH_CALL: STRUCTURE_WATCH_ROLE,
 }
@@ -186,6 +189,7 @@ CALL_OWNERS: Dict[str, "tuple[str, bool]"] = {
     "autopilot.work": ("quest", False),
     "quest-autopilot.route-goals": ("quest", False),             # which of a quest's named autopilots takes each goal                          # the autopilot pass's own work on Quest goals and content
     "muscle-memory.confirm": ("hub:muscle-memory", True),         # confirm_ask_for_muscle_memory calls the hub's confirm_by_model directly
+    "practiced-operation.carry-out": ("hub:muscle-memory", True),        # the hub's carry_out confirms, fills and words the reply with this call
     STRUCTURE_WATCH_CALL: ("hub:structure-watch", True),         # "bound by the hub's structure watch, one small call per autopilot run" (module docstring)
 }
 

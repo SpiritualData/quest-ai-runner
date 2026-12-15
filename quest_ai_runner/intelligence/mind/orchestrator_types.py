@@ -537,6 +537,13 @@ class OrchestratorConfig:
     # labeled-examples arm is measured at the same tier) or "labeled_examples" (the hub's LabeledExamples, searched by meaning in the vector store Quest
     # hosts; recalls nothing when that store is unreachable, never an error). Env: QAR_PRACTICED_OPERATIONS_RECALL.
     practiced_operations_recall: str = "labeled_examples"
+    # THE DIRECT PATH (the hub's ``carry_out``): at the top of a live typed turn, before understanding, context search and the planner, a confirmed
+    # practiced operation is carried out itself (one or two small model calls through the turn's own governed tool path), and the turn ends there
+    # with exit_reason "practiced". A request beyond one operation, an unsupported request, a missing argument, a tool needing the person's consent,
+    # or a failing step all fall through to the normal path unchanged (and the confirmed candidate, if any, is still offered to the planner so the
+    # confirming call is not paid twice). ``practiced_operations_direct`` False (env QAR_PRACTICED_OPERATIONS_DIRECT=0) turns the direct path off; the
+    # offer-only behaviour above is unaffected either way.
+    practiced_operations_direct: bool = True
     # NEURAL PATHWAYS (the hub's Pathing; ``intelligence/subconscious/neural_pathways/``): a ``PathwayLog`` the consumer supplies (None, the default, means off and
     # prompts unchanged). The turn's scope is ``context_meta["pathway_scope"]`` (the consumer passes its user id). Reads that at least two similar earlier requests
     # that met their goal needed run before the first plan within ``pathway_prefetch_seconds``; the turn's executed steps are recorded after the reply.

@@ -480,9 +480,24 @@ class RunLoopMixin:
         # labeled-examples recall mode needs a fast-tier model call to confirm its nearness candidate; built only for that mode, never for the
         # default wording mode (which calls no model).
         if message_is_user_turn and cfg.muscle_memory_enabled and self.tools is not None:
-            confirm_ask = self.confirm_ask_for_muscle_memory() if cfg.practiced_operations_recall == RECALL_LABELED_EXAMPLES else None
-            practiced = practiced_operations_note(cfg.practiced_operations, self.tools.names(), rs.user_message, cfg.practiced_operations_recall,
-                                                   confirm_ask)
+            # The direct path already confirmed (or ruled out) a candidate before this turn's first plan; reuse it so the confirming
+            # model call is never paid twice. Its own ``why`` explains the miss, never shown to the planner, but the candidate (when
+            # the direct path named one) is still worth offering: it is close, just not the whole of this request.
+            _direct_outcome = getattr(rs, "practiced_direct_outcome", None)
+            _direct_candidate = str((_direct_outcome or {}).get("candidate") or "")
+            _direct_why = str((_direct_outcome or {}).get("why") or "")
+            if _direct_outcome is not None and not _direct_candidate and _direct_why == "no practiced operation close enough":
+                practiced = ""        # the wording candidates search itself found nothing: a full recall would find the same nothing
+            elif _direct_outcome is not None and _direct_candidate:
+                from quest_ai_runner.body.muscle_memory.standard_operations import QuestPracticedOperations, OFFER_LIMIT
+                from hubofhubs.api import offer_note
+                declared = QuestPracticedOperations(cfg.practiced_operations, self.tools.names()).operations()
+                fits = [op for op in declared if str(op.get("name", "")) == _direct_candidate][:OFFER_LIMIT]
+                practiced = offer_note(fits, call_label="Call")
+            else:
+                confirm_ask = self.confirm_ask_for_muscle_memory() if cfg.practiced_operations_recall == RECALL_LABELED_EXAMPLES else None
+                practiced = practiced_operations_note(cfg.practiced_operations, self.tools.names(), rs.user_message, cfg.practiced_operations_recall,
+                                                       confirm_ask)
             if practiced:
                 gathered.append(planner_note_observation(practiced, "practiced_operations"))
         # NEURAL PATHWAYS: the reads similar earlier requests needed run before the first plan (a supporting step; a failure is skipped).

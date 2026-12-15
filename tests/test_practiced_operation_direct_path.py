@@ -1,0 +1,104 @@
+"""The direct path (hub's ``carry_out``, wired at the top of a turn): a confirmed practiced operation is carried out itself, with the
+turn's own governed tool path, and the Neural Pathways turn-end record runs for it too. Nothing here calls a model or the network."""
+from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
+
+from .conftest import StubRetrieval
+from .test_muscle_memory_and_neural_pathways import ANSWER, MemoryLog, registry
+
+CONFIRM_SCHEDULE = ('{"operation": "get_schedule", "confidence": 0.95, "whole_request": true, '
+                   '"calls": [{"call": "get_schedule", "arguments": {"day": "tomorrow"}}]}')
+CONFIRM_ADD_GOAL = ('{"operation": "add_goal", "confidence": 0.95, "whole_request": true, '
+                    '"calls": [{"call": "find_quest", "arguments": {"name": "fitness"}}]}')
+FILL_CREATE_GOAL = ('{"confidence": 0.9, "calls": [{"arguments": {"title": "run 5k", "period": "this week"}}]}')
+NONE = '{"operation": "", "confidence": 0.9, "whole_request": false, "calls": []}'
+
+
+class ScriptedProvider:
+    """A model provider whose ``answer`` replays scripted replies in order for carry_out's ``ask``, and plans with a scripted planner
+    decision when the direct path does not take the turn."""
+
+    def __init__(self, ask_replies, plan_decisions=(ANSWER,)):
+        self.ask_replies = list(ask_replies)
+        self.plan_decisions = list(plan_decisions)
+        self.tokens_in = 0
+        self.tokens_out = 0
+        self.call_count = 0
+        self.plan_calls = 0
+        self.plan_prompts = []
+
+    def answer(self, messages, *, model, system=None):
+        self.call_count += 1
+        if self.ask_replies:
+            return self.ask_replies.pop(0)
+        return "STUB ANSWER"
+
+    def plan(self, prompt, *, model, tool_schema):
+        self.plan_calls += 1
+        self.plan_prompts.append(prompt)
+        if self.plan_decisions:
+            return self.plan_decisions.pop(0)
+        return {"action": "answer", "rationale": "fallback"}
+
+
+def build(ask_replies, plan_decisions=(ANSWER,), tools=None, pathway_log=None, **config):
+    provider = ScriptedProvider(ask_replies, plan_decisions)
+    cfg = OrchestratorConfig(**config)
+    cfg.overseer = False
+    cfg.pathway_log = pathway_log
+    orch = Orchestrator(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider), config=cfg, tools=tools or registry())
+    return orch, provider
+
+
+def test_a_direct_read_takes_one_model_call_and_never_reaches_the_planner():
+    orch, provider = build([CONFIRM_SCHEDULE])
+    res = orch.run("what's on my schedule tomorrow?", context_meta={"user_id": "u1"})
+    assert res.exit_reason == "practiced"
+    assert provider.plan_calls == 0
+    assert provider.call_count == 1
+
+
+def test_a_direct_write_with_a_choice_takes_at_most_two_model_calls():
+    orch, provider = build([CONFIRM_ADD_GOAL, FILL_CREATE_GOAL])
+    res = orch.run("add a goal to run 5k on my fitness quest", context_meta={"user_id": "u1"})
+    assert res.exit_reason == "practiced"
+    assert provider.plan_calls == 0
+    assert provider.call_count <= 2
+
+
+def test_a_general_question_takes_the_normal_path():
+    orch, provider = build([NONE], plan_decisions=[ANSWER])
+    res = orch.run("how should I plan a week with three kids?", context_meta={"user_id": "u1"})
+    assert res.exit_reason != "practiced"
+    assert provider.plan_calls >= 1
+
+
+def test_an_unreadable_confirmation_falls_back_to_the_normal_path():
+    orch, provider = build(["not json"], plan_decisions=[ANSWER])
+    res = orch.run("what's on my schedule tomorrow?", context_meta={"user_id": "u1"})
+    assert res.exit_reason != "practiced"
+    assert provider.plan_calls >= 1
+
+
+def test_a_failing_tool_falls_back_to_the_normal_path():
+    broken = registry(ToolSpec(name="get_schedule", description="d",
+                               handler=lambda args, ctx: ToolResult(ok=False, text="down")))
+    orch, provider = build([CONFIRM_SCHEDULE], plan_decisions=[ANSWER], tools=broken)
+    res = orch.run("what's on my schedule tomorrow?", context_meta={"user_id": "u1"})
+    assert res.exit_reason != "practiced"
+    assert provider.plan_calls >= 1
+
+
+def test_a_direct_turn_still_records_the_neural_pathways_turn_end_entry():
+    log = MemoryLog()
+    orch, provider = build([CONFIRM_SCHEDULE], pathway_log=log)
+    res = orch.run("what's on my schedule tomorrow?", context_meta={"user_id": "u1", "pathway_scope": "u1"})
+    assert res.exit_reason == "practiced"
+    thread = getattr(orch, "pathway_thread", None)
+    if thread is not None:
+        thread.join(timeout=5)
+    assert log.recorded, "the direct turn's steps were never recorded to the pathway log"
+    scope, entry = log.recorded[0]
+    assert scope == "u1"
+    assert entry["steps"] == [{"kind": "tool", "name": "get_schedule", "args": {"day": "tomorrow"}}]
