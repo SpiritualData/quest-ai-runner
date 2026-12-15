@@ -64,9 +64,9 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Quest wording first, then labeled examples confirmed by a model (`quest_wording_then_confirmed`) | 100% (41 of 41 cases) | $0.0000 | selected |
+| 1 | Quest wording first, then labeled examples confirmed by a model (`quest_wording_then_confirmed`) | 100% (73 of 73 cases) | $0.0001 | selected |
 | 2 | Quest's labeled examples in its hosted vector store (`quest_labeled_examples`) | 70% (28 of 40 cases) | free |  |
-| 3 | Quest's standard tools as practiced operations (`quest_standard_tools`) | 66% (27 of 41 cases) | free |  |
+| 3 | Quest's standard tools as practiced operations (`quest_standard_tools`) | 55% (40 of 73 cases) | free |  |
 
 **How it is scored:** Quest requests reach their practiced operation. Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
@@ -102,7 +102,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - Goal loop outcomes against the done-standard (`metric-goal-met-by-evidence-and-coverage`): Ensures a goal is reported met only when the verifier finds its done-standard met, and that the loop keeps going while it is unmet and reports the limit when it stops short.: leader `goal_contract`, 53 of 53 cases
 - Deep worker launch settings ranked by cost per goal met (`metric-harness-context-subagents-recursion-ranked`): Ensures the deep worker is launched with the cheapest harness settings and context that still meet goals, chosen by tokens per goal actually met instead of by habit.: leader `acp_runner`, 11 of 11 cases
 - Account-state consistency across scripted sessions (`metric-act-as-the-body`): Measures whether what the AI says about the person's account is true when said and consistent across a session. Read in this direction: maximise state claims that match the store at reply time; allow no contradiction and no repeated or re-proposed change; minimise reads per turn. Its cases include questions about how to use the app, answered from the product documentation, and claims about what the AI can do in the app.: leader `card_and_reads`, 8 of 9 cases
-- Quest requests reach their practiced operation (`metric-practiced-quest-operations`): Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call.: leader `quest_wording_then_confirmed`, 41 of 41 cases
+- Quest requests reach their practiced operation (`metric-practiced-quest-operations`): Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call.: leader `quest_wording_then_confirmed`, 73 of 73 cases
 
 ## Where to go next
 

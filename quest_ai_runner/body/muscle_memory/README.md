@@ -8,9 +8,9 @@ Part of [Quest Body](../README.md)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Quest wording first, then labeled examples confirmed by a model (`quest_wording_then_confirmed`) | 100% (41 of 41 cases) | $0.0000 | selected |
+| 1 | Quest wording first, then labeled examples confirmed by a model (`quest_wording_then_confirmed`) | 100% (73 of 73 cases) | $0.0001 | selected |
 | 2 | Quest's labeled examples in its hosted vector store (`quest_labeled_examples`) | 70% (28 of 40 cases) | free |  |
-| 3 | Quest's standard tools as practiced operations (`quest_standard_tools`) | 66% (27 of 41 cases) | free |  |
+| 3 | Quest's standard tools as practiced operations (`quest_standard_tools`) | 55% (40 of 73 cases) | free |  |
 
 **How it is scored:** Quest requests reach their practiced operation. Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
@@ -25,7 +25,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics
 
-- Quest requests reach their practiced operation (`metric-practiced-quest-operations`): Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call. (leader `quest_wording_then_confirmed`, 41 of 41 cases)
+- Quest requests reach their practiced operation (`metric-practiced-quest-operations`): Ensures a request Quest supports reaches the operation Quest practices for it, however the person words it, so the first step is the right call. (leader `quest_wording_then_confirmed`, 73 of 73 cases)
 
 ## Where to go next
 
