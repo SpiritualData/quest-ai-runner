@@ -1,0 +1,1304 @@
+[
+ {
+  "id": "heldout-get_schedule-1",
+  "request": "hey what does my day look like today, any gaps where I could squeeze something in?",
+  "expect": "get_schedule",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-get_schedule-2",
+  "request": "Show me my agenda for tomorrow, including free time and any items that overlap.",
+  "expect": "get_schedule",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-get_schedule-3",
+  "request": "What was on my schedule yesterday, and did any of my items clash?",
+  "expect": "get_schedule",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-find_quest-1",
+  "request": "Find the quest id for the quest about migrating the reporting dashboard.",
+  "expect": "find_quest",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-find_quest-2",
+  "request": "Which quest is about planning the spring community garden build?",
+  "expect": "find_quest",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-find_quest-3",
+  "request": "quest named weekly budget review",
+  "expect": "find_quest",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-list_quest_goals-1",
+  "request": "quest goals due this week",
+  "expect": "list_quest_goals",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-list_quest_goals-2",
+  "request": "hey what's still open on my quest over there?",
+  "expect": "list_quest_goals",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-list_quest_goals-3",
+  "request": "Which goals on the Lantern Garden quest are still left for Thursday?",
+  "expect": "list_quest_goals",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-current_goals-1",
+  "request": "What goals or tasks do I still have open across all my quests?",
+  "expect": "current_goals",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-current_goals-2",
+  "request": "hey what stuff do I still have left to do across all my quests, anything not finished yet?",
+  "expect": "current_goals",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-current_goals-3",
+  "request": "List every open task and goal I have outstanding across all my quests.",
+  "expect": "current_goals",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-add_goal-1",
+  "request": "Which quest has the outcome about learning to bake sourdough?",
+  "expect": "add_goal",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-add_goal-2",
+  "request": "quest about fixing the garden fence",
+  "expect": "add_goal",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-add_goal-3",
+  "request": "hey do you know which of my quests is about training for the spring run?",
+  "expect": "add_goal",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-place_goal_at_time-1",
+  "request": "Could you add a journaling goal in a free gap later today and also put a stretch goal right after my team sync?",
+  "expect": "place_goal_at_time",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-place_goal_at_time-2",
+  "request": "hey can u drop a journaling thing into an open slot today and also a quick stretch right after my standup, thx",
+  "expect": "place_goal_at_time",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-place_goal_at_time-3",
+  "request": "stretch goal right after morning standup, plus reading in a free gap",
+  "expect": "place_goal_at_time",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-move_goal-1",
+  "request": "Move my morning run goal to Thursday at 7am.",
+  "expect": "move_goal",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-move_goal-2",
+  "request": "Can you find a different time for my reading goal tomorrow so it doesn't clash with anything?",
+  "expect": "move_goal",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-move_goal-3",
+  "request": "hey so my pottery goal is kinda stepping on my lunch stuff, could you shift it to a later slot on Saturday? thanks!",
+  "expect": "move_goal",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-send_quest_email-1",
+  "request": "Hey, could you shoot an email out to my quest team right now about the schedule change? Thanks a bunch!",
+  "expect": "send_quest_email",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-send_quest_email-2",
+  "request": "Send an email now to the quest's organizer and copy Dana on it.",
+  "expect": "send_quest_email",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-send_quest_email-3",
+  "request": "email team now reminder",
+  "expect": "send_quest_email",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-file_email_draft-1",
+  "request": "Draft an email to the vendor about the delayed shipment and save it for my review.",
+  "expect": "file_email_draft",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-file_email_draft-2",
+  "request": "Can you write a note to the outside contractor asking for an update and queue it up for me to check?",
+  "expect": "file_email_draft",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-file_email_draft-3",
+  "request": "email draft for partner, review first",
+  "expect": "file_email_draft",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-update_quest_outcome-1",
+  "request": "Hey, can you change my quest's outcome to say I want to finish the garden fence before the rain season starts?",
+  "expect": "update_quest_outcome",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-update_quest_outcome-2",
+  "request": "Could you set the outcome of my quest to \"learn to bake a simple loaf of bread at home\"?",
+  "expect": "update_quest_outcome",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-update_quest_outcome-3",
+  "request": "Update the outcome on my quest to read through the whole cookbook collection by next season.",
+  "expect": "update_quest_outcome",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-update_quest_name-1",
+  "request": "hey can you rename my quest to Morning Walks, it sounds better lol",
+  "expect": "update_quest_name",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-update_quest_name-2",
+  "request": "rename quest to Garden Plan",
+  "expect": "update_quest_name",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-update_quest_name-3",
+  "request": "Rename this quest to Weekend Reading List.",
+  "expect": "update_quest_name",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-update_quest_purpose-1",
+  "request": "hey can you change my quest's purpose to say we're doing this so the whole team can finally breathe easier",
+  "expect": "update_quest_purpose",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-update_quest_purpose-2",
+  "request": "Could you set this quest's purpose to: help the neighborhood garden grow healthier and more welcoming?",
+  "expect": "update_quest_purpose",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-update_quest_purpose-3",
+  "request": "set purpose to keep the community kitchen open for everyone",
+  "expect": "update_quest_purpose",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-update_quest_current_state-1",
+  "request": "What problems have I already tried on the quest, and what fixes did I attempt?",
+  "expect": "update_quest_current_state",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-update_quest_current_state-2",
+  "request": "Update the quest's current state: the sink keeps leaking, I tried replacing the washer and tightening the pipe.",
+  "expect": "update_quest_current_state",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-update_quest_current_state-3",
+  "request": "tried replacing the washer",
+  "expect": "update_quest_current_state",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-update_quest_preferences-1",
+  "request": "hey can you set this quest up to prefer the queue-based approach and pull its metric ideas from the rollup tracker style?",
+  "expect": "update_quest_preferences",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-update_quest_preferences-2",
+  "request": "Could you update this quest's preferences so it favors the queue-based implementation and takes metric inspiration from the rollup tracker?",
+  "expect": "update_quest_preferences",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-update_quest_preferences-3",
+  "request": "quest preferences: queue-based implementation, rollup tracker metrics",
+  "expect": "update_quest_preferences",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-update_quest_acceptance_criteria-1",
+  "request": "Hey, I think my reading quest is kind of vague right now. Could you set its acceptance criteria to say I've finished three chapters and written a short summary of each?",
+  "expect": "update_quest_acceptance_criteria",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-update_quest_acceptance_criteria-2",
+  "request": "How would I know my garden quest is actually done? Can you update its acceptance criteria to say the beds are weeded and the tomatoes are staked?",
+  "expect": "update_quest_acceptance_criteria",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-update_quest_acceptance_criteria-3",
+  "request": "Set the acceptance criteria for my running quest to: complete five kilometers without stopping and log the time in the journal.",
+  "expect": "update_quest_acceptance_criteria",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-update_quest_scope-1",
+  "request": "quest scope: include the wiring, skip the enclosure",
+  "expect": "update_quest_scope",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-update_quest_scope-2",
+  "request": "Can you set this quest's scope so it covers the north ledger but leaves out the archive?",
+  "expect": "update_quest_scope",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-update_quest_scope-3",
+  "request": "hey so for the blue sprout quest, can you make the scope just cover the garden beds and not the greenhouse stuff? thanks!",
+  "expect": "update_quest_scope",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-add_quest_measurable_outcome-1",
+  "request": "Can you add a goal to my quest that I need to hit, like reading 12 books by the end?",
+  "expect": "add_quest_measurable_outcome",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-add_quest_measurable_outcome-2",
+  "request": "add a measurable target to my quest, say 30 workouts logged",
+  "expect": "add_quest_measurable_outcome",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-add_quest_measurable_outcome-3",
+  "request": "hey so could you tack on another checkable outcome for my quest, something like saving 500 bucks this year?",
+  "expect": "add_quest_measurable_outcome",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-add_quest_strategy-1",
+  "request": "Add a strategy called batch the weekly reviews into one sitting to my quest",
+  "expect": "add_quest_strategy",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-add_quest_strategy-2",
+  "request": "add strategy: walk the dog before breakfast",
+  "expect": "add_quest_strategy",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-add_quest_strategy-3",
+  "request": "hey can you toss in a idea about trying a standing desk to the quest, like a strategy",
+  "expect": "add_quest_strategy",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-create_quest_habit-1",
+  "request": "Add a habit to my quest that I do every Monday, Wednesday and Friday.",
+  "expect": "create_quest_habit",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-create_quest_habit-2",
+  "request": "daily stretching habit each morning",
+  "expect": "create_quest_habit",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-create_quest_habit-3",
+  "request": "hey can u set up a thing where i drink water like every couple hours on my quest",
+  "expect": "create_quest_habit",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-create_decision-1",
+  "request": "Can you raise a Quest ask asking whether the team should move the review meeting to a different day?",
+  "expect": "create_decision",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-create_decision-2",
+  "request": "Raise a Quest ask for approval to switch the project milestone from draft to final.",
+  "expect": "create_decision",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-create_decision-3",
+  "request": "Quest ask: pick the blue or green layout",
+  "expect": "create_decision",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-list_open_decisions_for_quest-1",
+  "request": "open approvals on the lantern quest",
+  "expect": "list_open_decisions_for_quest",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-list_open_decisions_for_quest-2",
+  "request": "which decisions are still waiting on answers across my quests?",
+  "expect": "list_open_decisions_for_quest",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-list_open_decisions_for_quest-3",
+  "request": "hey, what asks are just sitting there waiting on someone on my quests lol",
+  "expect": "list_open_decisions_for_quest",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-list_asks-1",
+  "request": "hey what did I ask you to do on this quest again? show me the open ones first",
+  "expect": "list_asks",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-list_asks-2",
+  "request": "open asks",
+  "expect": "list_asks",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-list_asks-3",
+  "request": "Which requests have I made to you on this quest that are still open?",
+  "expect": "list_asks",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-record_ask-1",
+  "request": "Hey, can you save what I just asked you to the What You Asked ledger word for word?",
+  "expect": "record_ask",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-record_ask-2",
+  "request": "Could you record my last request in the What You Asked ledger exactly as I wrote it?",
+  "expect": "record_ask",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-record_ask-3",
+  "request": "Log my exact message in What You Asked",
+  "expect": "record_ask",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-update_ask-1",
+  "request": "hey, I finished the pantry reorganizing thing, can you mark it done?",
+  "expect": "update_ask",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-update_ask-2",
+  "request": "mark ask as blocked",
+  "expect": "update_ask",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-update_ask-3",
+  "request": "Can you update my lantern-repair ask to say it's in progress?",
+  "expect": "update_ask",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-mark_insight_acted_on-1",
+  "request": "Did I already act on the insight about morning walks?",
+  "expect": "mark_insight_acted_on",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-mark_insight_acted_on-2",
+  "request": "Mark the insight about reviewing my budget weekly as acted on: I called my bank and set up alerts.",
+  "expect": "mark_insight_acted_on",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-mark_insight_acted_on-3",
+  "request": "marked as acted on",
+  "expect": "mark_insight_acted_on",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-update_outcome_progress-1",
+  "request": "progress on my reading goal",
+  "expect": "update_outcome_progress",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-update_outcome_progress-2",
+  "request": "Log 40% on the water-bottle habit goal, I finished two weeks of logs.",
+  "expect": "update_outcome_progress",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-update_outcome_progress-3",
+  "request": "hey so I think I'm about halfway through the sketching target, can you note that down with what I've done so far?",
+  "expect": "update_outcome_progress",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-add_quest_note-1",
+  "request": "hey can you jot down on my quest that I finally finished the first draft of the proposal today",
+  "expect": "add_quest_note",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-add_quest_note-2",
+  "request": "Save a note to this quest: meeting moved to the blue room, bring the spare charger",
+  "expect": "add_quest_note",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-add_quest_note-3",
+  "request": "Note on the quest: picked up the trail map",
+  "expect": "add_quest_note",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-list_quest_notes-1",
+  "request": "What did I write in my last reply on the quest, and what did the earlier runs note about it?",
+  "expect": "list_quest_notes",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-list_quest_notes-2",
+  "request": "yo what's the latest on my quest? like what did I say last and what did the past runs jot down",
+  "expect": "list_quest_notes",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-list_quest_notes-3",
+  "request": "Show me the newest notes on this quest, including my replies and the notes from earlier runs.",
+  "expect": "list_quest_notes",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-create_goal-1",
+  "request": "Hey, my plan has a hole in the middle where nothing is pushing the reading habit forward. Could you add a goal for this month that moves the pages-read count and give me a clear way to tell when it's done?",
+  "expect": "create_goal",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-create_goal-2",
+  "request": "Add a one-month goal under my parent goal that drives the weekly workout count, and make sure it has a checkable completion criterion.",
+  "expect": "create_goal",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-create_goal-3",
+  "request": "Can you fill the empty spot in my quest plan with a goal for this period that's tied to the number of client calls I make, with something I can check off when it's met?",
+  "expect": "create_goal",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-update_goal-1",
+  "request": "move the gym goal to next week",
+  "expect": "update_goal",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-update_goal-2",
+  "request": "hey can you push back the reading goal's deadline a bit, it's getting too tight",
+  "expect": "update_goal",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-update_goal-3",
+  "request": "Change the description of my water intake goal to drink two liters daily",
+  "expect": "update_goal",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-list_quest_workflows-1",
+  "request": "What steps are in the workflows on my Harvest quest, who is responsible for each one, and which ones are running late?",
+  "expect": "list_quest_workflows",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-list_quest_workflows-2",
+  "request": "yo what's still on the Trail quest workflows? who's on each step and when's it due lol",
+  "expect": "list_quest_workflows",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-list_quest_workflows-3",
+  "request": "List every step in the workflows on the Moon Walk quest with its owner, due time, repeat schedule and status.",
+  "expect": "list_quest_workflows",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-create_quest_workflow-1",
+  "request": "Set up a workflow on my Sunrise Garden quest: first Maya reviews the seed list between 9 and 11, then the AI rep drafts the planting schedule at noon, repeating every week.",
+  "expect": "create_quest_workflow",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-create_quest_workflow-2",
+  "request": "hey can you make me a little routine for my Lantern Trail quest? Like Dev checks the supplies in the morning, then Priya walks the route after lunch, and it should repeat every day lol",
+  "expect": "create_quest_workflow",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-create_quest_workflow-3",
+  "request": "How would I set up a recurring reminder on my Harbor Notes quest so Sam gets pinged every Monday to update the logbook?",
+  "expect": "create_quest_workflow",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-create_task-1",
+  "request": "Can you start a follow-up task on my kettle quest and tie it to the goal about keeping a daily brewing log?",
+  "expect": "create_task",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-create_task-2",
+  "request": "hey can you kick off a follow-up on my pottery quest and hook it up to the goal about finishing one glaze a week?",
+  "expect": "create_task",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-create_task-3",
+  "request": "follow-up task for my hiking quest, tied to a new goal",
+  "expect": "create_task",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-assign_goal-1",
+  "request": "Can you pass the Morning Run goal over to Priya so she can pick it up from here?",
+  "expect": "assign_goal",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-assign_goal-2",
+  "request": "hand off the reading list goal to sam, he's taking it from now",
+  "expect": "assign_goal",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-assign_goal-3",
+  "request": "hey could you give the garden project to Dana and tell her where to start? I'm swamped",
+  "expect": "assign_goal",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-complete_goal-1",
+  "request": "mark ran 5k as done",
+  "expect": "complete_goal",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-complete_goal-2",
+  "request": "hey can you tick off my read 12 books goal? finished it last night lol",
+  "expect": "complete_goal",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-complete_goal-3",
+  "request": "Can you mark the goal about learning guitar as complete?",
+  "expect": "complete_goal",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-create_or_update_quest_goal-1",
+  "request": "Can you make sure there's only one goal titled \"Water the fern collection\" on my Garden Quest, creating it if it's missing?",
+  "expect": "create_or_update_quest_goal",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-create_or_update_quest_goal-2",
+  "request": "hey can u just make sure the goal \"Call the plumber\" is on my Kitchen Quest once, no dupes pls",
+  "expect": "create_or_update_quest_goal",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-create_or_update_quest_goal-3",
+  "request": "ensure one \"Read chapter four\" goal on the Reading quest",
+  "expect": "create_or_update_quest_goal",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-list_intents-1",
+  "request": "How many quests are under each of my intents, and how many are still unsorted?",
+  "expect": "list_intents",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-list_intents-2",
+  "request": "List my intents with their quest counts and show how many quests have no intent yet.",
+  "expect": "list_intents",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-list_intents-3",
+  "request": "intents and quest counts",
+  "expect": "list_intents",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-get_spec-1",
+  "request": "full ESOI spec for the Harbor Garden quest",
+  "expect": "get_spec",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-get_spec-2",
+  "request": "Can you pull up the whole ESOI breakdown for my top intent, including problems, ideals, solutions and metrics?",
+  "expect": "get_spec",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-get_spec-3",
+  "request": "hey so what's everything in the ESOI for the Lantern Project quest, like all its problems and metrics and stuff?",
+  "expect": "get_spec",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-refresh_spec-1",
+  "request": "Refresh the spec for my Garden Trail quest",
+  "expect": "refresh_spec",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-refresh_spec-2",
+  "request": "Can you update the specification for my top intent based on what you know now?",
+  "expect": "refresh_spec",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-refresh_spec-3",
+  "request": "update quest spec",
+  "expect": "refresh_spec",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-edit_spec_record-1",
+  "request": "Update the description of the Garden Tracker spec so it mentions weekly watering logs instead of daily ones.",
+  "expect": "edit_spec_record",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-edit_spec_record-2",
+  "request": "Could you reword the acceptance criteria in the lantern spec so they say the timer resets after each cycle?",
+  "expect": "edit_spec_record",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-edit_spec_record-3",
+  "request": "hey so the packing list spec's description is kinda rough, can you tidy up the wording a bit?",
+  "expect": "edit_spec_record",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-read_spec_records-1",
+  "request": "Show me the filled columns for quest spec record 4471 in the problems table.",
+  "expect": "read_spec_records",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-read_spec_records-2",
+  "request": "hey can you pull up what's filled in for that metric record in the solutions table? the one with id 88",
+  "expect": "read_spec_records",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-read_spec_records-3",
+  "request": "spec record details for implementations 1203",
+  "expect": "read_spec_records",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-apply_spec_edit-1",
+  "request": "Set the description of the Lantern Shelf problem to read: stock the upper rack first.",
+  "expect": "apply_spec_edit",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-apply_spec_edit-2",
+  "request": "rename lantern shelf problem notes",
+  "expect": "apply_spec_edit",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-apply_spec_edit-3",
+  "request": "Can you update the ideal field on the Harbor Quest spec to say the crew meets at dawn?",
+  "expect": "apply_spec_edit",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-place_quest-1",
+  "request": "move quest to health intent",
+  "expect": "place_quest",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-place_quest-2",
+  "request": "Put the reading quest under my learning intent.",
+  "expect": "place_quest",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-place_quest-3",
+  "request": "Which intent should the cooking quest go under?",
+  "expect": "place_quest",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-create_sub_intent-1",
+  "request": "make a sub-intent for this",
+  "expect": "create_sub_intent",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-create_sub_intent-2",
+  "request": "Turn the reading goal into its own intent with a vision and why it matters",
+  "expect": "create_sub_intent",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-create_sub_intent-3",
+  "request": "hey can you spin off the cooking practice part of my fitness goal into its own intent? i think it deserves its own space",
+  "expect": "create_sub_intent",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-read_metric_source-1",
+  "request": "current funnel conversion rate",
+  "expect": "read_metric_source",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-read_metric_source-2",
+  "request": "Show me the current value of the signup conversion metric from the funnel source.",
+  "expect": "read_metric_source",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-read_metric_source-3",
+  "request": "What is the current value of our checkout completion rate in the funnel?",
+  "expect": "read_metric_source",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-keep_milestone_deliverable-1",
+  "request": "Save the deliverable from my milestone progress turn to the goal with this exact title, and record how much it moved.",
+  "expect": "keep_milestone_deliverable",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-keep_milestone_deliverable-2",
+  "request": "milestone deliverable keep with increment",
+  "expect": "keep_milestone_deliverable",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-keep_milestone_deliverable-3",
+  "request": "Hey, can you stash what I just finished for the milestone on my goal and note how much progress that added?",
+  "expect": "keep_milestone_deliverable",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-find_specs-1",
+  "request": "Which problems and metrics relate to the lantern route delays?",
+  "expect": "find_specs",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-find_specs-2",
+  "request": "stalled bridge crew schedule",
+  "expect": "find_specs",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-find_specs-3",
+  "request": "Find the specification records for the orchard irrigation backlog.",
+  "expect": "find_specs",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-related_specs-1",
+  "request": "hey, what's hooked up to the lantern problem record? like its solutions and ideals",
+  "expect": "related_specs",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-related_specs-2",
+  "request": "linked records for the harbor spec, direct ones only",
+  "expect": "related_specs",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-related_specs-3",
+  "request": "Which solutions and ideals are directly tied to the garden problem record?",
+  "expect": "related_specs",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-intent_specs-1",
+  "request": "specs for the orchard intent, problems first",
+  "expect": "intent_specs",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-intent_specs-2",
+  "request": "hey can you pull up all the specs for the orchard goal, problems at the top pls, just one line each",
+  "expect": "intent_specs",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-intent_specs-3",
+  "request": "Could you list every spec tied to the orchard intent with the problem ones showing first?",
+  "expect": "intent_specs",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-show_spec-1",
+  "request": "Show me the full spec for record esr_7k2m9x.",
+  "expect": "show_spec",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-show_spec-2",
+  "request": "hey can u pull up that spec record esr_4fj8qa? just the whole thing is fine",
+  "expect": "show_spec",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-show_spec-3",
+  "request": "spec esr_b3n6wd full record",
+  "expect": "show_spec",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-search_cards_and_specs-1",
+  "request": "cards and specs for glow garden",
+  "expect": "search_cards_and_specs",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-search_cards_and_specs-2",
+  "request": "Which context cards and specs cover the river lantern topic?",
+  "expect": "search_cards_and_specs",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-search_cards_and_specs-3",
+  "request": "List the cards and specs for quiet orchard, ranked",
+  "expect": "search_cards_and_specs",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-record_metric_result-1",
+  "request": "metric before and after on this run",
+  "expect": "record_metric_result",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-record_metric_result-2",
+  "request": "Can you record the before and after metric values for my change?",
+  "expect": "record_metric_result",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-record_metric_result-3",
+  "request": "hey can you just log the metric numbers, like it went from 40 to 52, for this run?",
+  "expect": "record_metric_result",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-get_metric_card-1",
+  "request": "sleep metric card",
+  "expect": "get_metric_card",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-get_metric_card-2",
+  "request": "Show me the card for my water intake metric",
+  "expect": "get_metric_card",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-get_metric_card-3",
+  "request": "How is my morning run metric trending and what outcome is it tied to?",
+  "expect": "get_metric_card",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-propose_metric_value-1",
+  "request": "Can you suggest what my reading target should be for this month, based on how my quest has gone so far?",
+  "expect": "propose_metric_value",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-propose_metric_value-2",
+  "request": "hey what should my workout count be for this week? like what's it been looking like",
+  "expect": "propose_metric_value",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-propose_metric_value-3",
+  "request": "suggest weekly reading target",
+  "expect": "propose_metric_value",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-find_quest_experiments-1",
+  "request": "What experiments do I have for my reading quest, and which of them have conclusions yet?",
+  "expect": "find_quest_experiments",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-find_quest_experiments-2",
+  "request": "hey can u pull up all the tests im running for my garden quest? lol want to see what's done",
+  "expect": "find_quest_experiments",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-find_quest_experiments-3",
+  "request": "experiments about the cold brew trial",
+  "expect": "find_quest_experiments",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-create_quest_experiment-1",
+  "request": "hey, I've been wondering if waking up earlier would actually make my afternoons less foggy, can you set up an experiment for that?",
+  "expect": "create_quest_experiment",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-create_quest_experiment-2",
+  "request": "test whether a daily walk improves my focus",
+  "expect": "create_quest_experiment",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-create_quest_experiment-3",
+  "request": "Create an experiment: does drinking water before meals reduce my snacking?",
+  "expect": "create_quest_experiment",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-update_quest_experiment-1",
+  "request": "Could you mark the water-intake experiment as concluded and add that the results were mixed?",
+  "expect": "update_quest_experiment",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-update_quest_experiment-2",
+  "request": "hey can you push back the end date on my morning journaling test a bit, it's taking longer than I thought lol",
+  "expect": "update_quest_experiment",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-update_quest_experiment-3",
+  "request": "Change the status of the reading-streak experiment to experimenting.",
+  "expect": "update_quest_experiment",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-delete_quest_experiment-1",
+  "request": "hey can you get rid of the experiment called Blue Kite in my Garden quest? I don't need it anymore",
+  "expect": "delete_quest_experiment",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-delete_quest_experiment-2",
+  "request": "Delete experiment \"Mango Trial\" from the Harbor quest",
+  "expect": "delete_quest_experiment",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-delete_quest_experiment-3",
+  "request": "remove the Silver Lantern experiment from my quest",
+  "expect": "delete_quest_experiment",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-investigate_for_quest-1",
+  "request": "hey, been wondering if cold showers actually help with mood or if it's just hype. can you dig into the research on that for my quest and grade how sure we can be?",
+  "expect": "investigate_for_quest",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-investigate_for_quest-2",
+  "request": "Could you look into what the studies say about whether a 20-minute morning walk improves focus for my quest, and rate how confident the findings are?",
+  "expect": "investigate_for_quest",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-investigate_for_quest-3",
+  "request": "Research whether daily journaling reduces stress for my quest. Grade each finding by how sure it is and note what is still unknown.",
+  "expect": "investigate_for_quest",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-find_earlier_quest_investigations-1",
+  "request": "Show me what we already looked into on the Q3 onboarding quest, including the earlier investigations on each strategy above this one.",
+  "expect": "find_earlier_quest_investigations",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-find_earlier_quest_investigations-2",
+  "request": "Which earlier investigations on the pricing-page strategy are still fresh enough to use?",
+  "expect": "find_earlier_quest_investigations",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-find_earlier_quest_investigations-3",
+  "request": "earlier research on this experiment",
+  "expect": "find_earlier_quest_investigations",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-mark_quest_investigation_item-1",
+  "request": "Mark the finding about the evening journaling habit as applied, since I added it to my schedule.",
+  "expect": "mark_quest_investigation_item",
+  "wording": "heldout",
+  "form": "a command"
+ },
+ {
+  "id": "heldout-mark_quest_investigation_item-2",
+  "request": "Hey, I skipped the finding about the gratitude list because it didn't fit my week, so can you note that down?",
+  "expect": "mark_quest_investigation_item",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-mark_quest_investigation_item-3",
+  "request": "Can you record why the finding about the reading pace didn't change anything in the investigation?",
+  "expect": "mark_quest_investigation_item",
+  "wording": "heldout",
+  "form": "a question"
+ },
+ {
+  "id": "heldout-search_scientific_literature-1",
+  "request": "research papers on sleep and memory",
+  "expect": "search_scientific_literature",
+  "wording": "heldout",
+  "form": "a short fragment of a few words"
+ },
+ {
+  "id": "heldout-search_scientific_literature-2",
+  "request": "hey can you find some studies about urban gardening and mental health? nothing too old if possible, I'm curious what the science says",
+  "expect": "search_scientific_literature",
+  "wording": "heldout",
+  "form": "casual, chatty phrasing"
+ },
+ {
+  "id": "heldout-search_scientific_literature-3",
+  "request": "Search published papers on coral reef recovery and list the citations with abstracts",
+  "expect": "search_scientific_literature",
+  "wording": "heldout",
+  "form": "a command"
+ }
+]

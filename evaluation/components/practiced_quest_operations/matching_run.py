@@ -74,7 +74,7 @@ def matching_numbers(cases: Sequence[Mapping[str, Any]], operations: Sequence[Ma
     examples = declared_examples(operations)
     out: Dict[str, Any] = {}
     for label, arm in (("NearestExample", NearestExample(examples, search=search)), ("VotedExamples", VotedExamples(examples, search=search))):
-        report = matching_report(cases, arm, k=k)
+        report = matching_report(cases, arm, k=k, leave_out=True)      # leave-one-out: a request that is also an example, grown or learned from use, never answers for itself
         out[label] = {key: report[key] for key in ("supported", "first", "among", "share_among", "unsupported", "separation", "copies", "seconds_median", "thin")}
         out[label]["confused"] = report["confused"][:8]
         out[label]["misses"] = report["misses"]

@@ -378,3 +378,30 @@ TEXT: Mapping[str, Dict[str, Any]] = {
          "place the fitness quest under my wellbeing intent", "which intent does this quest belong to, put it there", "move the quest back to unsorted",
          "file the writing quest under the creative intent", "sort this quest under the right intent"]),
 }
+
+
+# ---- Grown examples (one marked addition) -------------------------------------------------------------------------------------------------------------
+# ``grown_examples.json`` (beside this file) holds the further example wordings the example-growing loop added from the mistakes of the evaluation
+# (``evaluation/components/practiced_quest_operations/grow_run.py``): entry name to ``[{"wording", "source"}]``, ``source`` being "from a miss" or
+# "generated". They are merged into ``operation_examples.EXTRA_EXAMPLES``, the one list ``standard_operations`` appends to every entry's examples (the
+# hand-declared entries as well as the generated ones), so no other file changes. A wording already among an entry's examples is not added twice.
+def grown_examples() -> Dict[str, list]:
+    """The wordings in ``grown_examples.json`` per entry name (``{}`` when the file is missing or unreadable)."""
+    import json
+    import os
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "grown_examples.json"), encoding="utf-8") as handle:
+            data = json.load(handle)
+        return {str(name): [str(row["wording"] if isinstance(row, dict) else row) for row in rows] for name, rows in dict(data).items()}
+    except (OSError, ValueError, TypeError, KeyError):
+        return {}
+
+
+def merge_grown_examples() -> None:
+    from quest_ai_runner.body.muscle_memory import operation_examples
+    for name, wordings in grown_examples().items():
+        have = list(operation_examples.EXTRA_EXAMPLES.get(name, ()))
+        operation_examples.EXTRA_EXAMPLES[name] = have + [w for w in wordings if w not in have]
+
+
+merge_grown_examples()
