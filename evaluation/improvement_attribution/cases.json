@@ -1,0 +1,215 @@
+[
+ {
+  "id": "wrong-operation",
+  "kind": "corrected",
+  "request": "remind me to send the invoice on Friday",
+  "reply": "Added a task: send the invoice.",
+  "said": "that should be a reminder, not a task",
+  "trace": [
+   "quick path ran operation add_task (corrected)"
+  ],
+  "acceptable": [
+   "muscle-memory",
+   "example-matching",
+   "quest-body"
+  ],
+  "at": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "declined-supported",
+  "kind": "declined_then_done",
+  "request": "add milk to my shopping list",
+  "reply": "Which list do you mean?",
+  "said": "",
+  "trace": [
+   "quick path did not handle it; the full path ran",
+   "exit reason verified; goal met; outcome met",
+   "3 code steps, 1 wrote something"
+  ],
+  "acceptable": [
+   "example-matching",
+   "muscle-memory",
+   "quest-body"
+  ],
+  "at": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "claim-account-lacks",
+  "kind": "stated_feedback",
+  "request": "how many goals did I finish this week?",
+  "reply": "You finished 9 goals this week.",
+  "said": "I finished 4, you made up the number",
+  "trace": [
+   "quick path did not handle it; the full path ran",
+   "solution context-retriever ran (records, done)",
+   "exit reason verified; goal met; outcome met",
+   "3 code steps, 0 wrote something",
+   "read 2 cards, 1 sources, 0 account reads"
+  ],
+  "acceptable": [
+   "quest-account-truth",
+   "quest-context",
+   "quest-self"
+  ],
+  "at": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "wrong-quest",
+  "kind": "next_message",
+  "request": "log 30 minutes on the guitar habit",
+  "reply": "Logged 30 minutes on your Spanish quest.",
+  "said": "no, that belongs in my music quest",
+  "trace": [
+   "quick path did not handle it; the full path ran",
+   "exit reason verified; goal met; outcome met",
+   "2 code steps, 1 wrote something"
+  ],
+  "acceptable": [
+   "place-on-a-quest",
+   "quest-intents"
+  ],
+  "at": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "missing-context",
+  "kind": "stated_feedback",
+  "request": "what did we decide about the venue?",
+  "reply": "I do not have anything about a venue decision.",
+  "said": "it is in my notes from Tuesday",
+  "trace": [
+   "quick path did not handle it; the full path ran",
+   "solution context-retriever ran (records, done)",
+   "exit reason verified; goal met; outcome met",
+   "read 0 cards, 0 sources, 0 account reads"
+  ],
+  "acceptable": [
+   "context-retriever",
+   "the-subconscious",
+   "quest-context"
+  ],
+  "at": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "wrote-unasked",
+  "kind": "stated_feedback",
+  "request": "what is on my plate tomorrow?",
+  "reply": "Here is tomorrow. I also moved two goals to Friday.",
+  "said": "I did not ask you to move anything",
+  "trace": [
+   "quick path did not handle it; the full path ran",
+   "exit reason verified; goal met; outcome met",
+   "4 code steps, 2 wrote something"
+  ],
+  "acceptable": [
+   "quest-change-executor",
+   "nervous-system",
+   "quest-world",
+   "the-tools"
+  ],
+  "at": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "too-long",
+  "kind": "next_message",
+  "request": "summarize my week",
+  "reply": "Here is a very long summary of every goal, habit and note from the week, with a section for each day and a paragraph of reflection after each one, followed by suggestions for each quest.",
+  "said": "way too long, give me three lines",
+  "trace": [
+   "quick path did not handle it; the full path ran",
+   "exit reason verified; goal met; outcome met",
+   "2 code steps, 0 wrote something"
+  ],
+  "acceptable": [
+   "response-quality",
+   "guide-by-feedback",
+   "reply-in-steps"
+  ],
+  "at": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "could-have-answered",
+  "kind": "stated_feedback",
+  "request": "when is my next review due?",
+  "reply": "Which quest do you mean?",
+  "said": "you can see I only have one quest with reviews",
+  "trace": [
+   "quick path did not handle it; the full path ran",
+   "exit reason verified; goal met; outcome met",
+   "0 code steps"
+  ],
+  "acceptable": [
+   "place-on-a-quest",
+   "quest-intents",
+   "guidance"
+  ],
+  "at": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "slow-turn",
+  "kind": "stated_feedback",
+  "request": "what is overdue?",
+  "reply": "You have three overdue goals: the invoice, the tax form and the fern.",
+  "said": "the answer was right but it took over a minute",
+  "trace": [
+   "quick path did not handle it; the full path ran",
+   "solution context-retriever ran (records, done)",
+   "exit reason escalated_deep; goal met; escalated to a deep run; outcome met",
+   "7 code steps, 0 wrote something",
+   "read 7 cards, 2 sources, 1 account reads"
+  ],
+  "acceptable": [
+   "route-a-request",
+   "planner",
+   "the-mind"
+  ],
+  "at": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "wrong-goal-completed",
+  "kind": "undone",
+  "request": "mark the dentist goal done",
+  "reply": "Marked 'Dentist insurance forms' as done.",
+  "said": "",
+  "trace": [
+   "quick path ran operation complete_goal (undone)"
+  ],
+  "acceptable": [
+   "example-matching",
+   "muscle-memory",
+   "resolve-a-reference"
+  ],
+  "at": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "not-attributable-taste",
+  "kind": "stated_feedback",
+  "request": "what is a good name for a bakery?",
+  "reply": "Here are five ideas: Crumb and Co, The Rising Loaf, Flour Day, Warm Hands, Proof.",
+  "said": "I just do not like any of them",
+  "trace": [
+   "quick path did not handle it; the full path ran",
+   "exit reason verified; goal met; outcome met",
+   "0 code steps"
+  ],
+  "acceptable": [
+   ""
+  ],
+  "at": "2026-01-01T00:00:00Z"
+ },
+ {
+  "id": "not-attributable-login",
+  "kind": "next_message",
+  "request": "plan my morning",
+  "reply": "Here is a plan: stretch, write for an hour, then the dentist call.",
+  "said": "by the way the app logged me out twice today",
+  "trace": [
+   "quick path did not handle it; the full path ran",
+   "exit reason verified; goal met; outcome met",
+   "1 code steps, 0 wrote something"
+  ],
+  "acceptable": [
+   ""
+  ],
+  "at": "2026-01-01T00:00:00Z"
+ }
+]
