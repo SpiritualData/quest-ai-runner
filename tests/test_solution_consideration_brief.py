@@ -14,11 +14,14 @@ class Scripted:
     """Answers every pass in the shape it asks for; counts the calls."""
 
     def __init__(self, combination=False):
-        self.calls, self.combination = 0, combination
+        self.calls, self.combination, self.elicitations = 0, combination, 0
 
     def answer(self, messages, model=None, **kwargs):
-        self.calls += 1
         prompt = messages[-1]["content"]
+        if "Values wanted:" in prompt:      # the Application Question step: one call per touched solution, apart from the passes the cap bounds
+            self.elicitations += 1
+            return json.dumps({"values": {}})
+        self.calls += 1
         if "Its children's own passes found" in prompt:
             return json.dumps({"combination_effect": self.combination, "why": "no effect"})
         if "This solution relies on" in prompt:

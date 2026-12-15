@@ -22,6 +22,8 @@ import threading
 import time
 from typing import Any, Callable, Dict, List, Mapping, Optional
 
+from quest_ai_runner.intelligence.critical_thinking.esoi_application.application_answers import applications_for, needs_block
+
 log = logging.getLogger("quest-ai-runner.solution-consideration")
 
 TIMEOUT_SECONDS = 120.0      # a deep goal's consideration: the passes run in parallel, so this bounds the slowest level of passes
@@ -108,7 +110,7 @@ def finding_lines(finding: Mapping[str, Any]) -> List[str]:
     return lines
 
 
-def render(briefs: Mapping[str, Any], considered: Mapping[str, Any]) -> str:
+def render(briefs: Mapping[str, Any], considered: Mapping[str, Any], applied: Optional[Mapping[str, Any]] = None) -> str:
     """The brief block: each touched solution's generated prompt and its finding, then the scopes above, the dependents and what was cut."""
     findings = {f["solution_id"]: f for f in considered.get("findings") or []}
     parts = ["## Each ESOI solution this goal touches, with its own records\n"
@@ -128,15 +130,15 @@ def render(briefs: Mapping[str, Any], considered: Mapping[str, Any]) -> str:
         parts.append("### Solutions relying on these\n" + "\n".join(relying))
     if considered.get("cut"):
         parts.append("### Not considered (cap)\n" + "\n".join(f"- {c['solution_id']}: {c['why']}" for c in considered["cut"]))
-    return "\n\n" + "\n\n".join(parts) + "\n"
+    return "\n\n" + "\n\n".join(parts) + "\n" + (needs_block(applied) if applied else "")
 
 
 def consider(request: str, root: Any, ask: Callable[[str], str], found: Optional[List[Mapping[str, Any]]] = None,
              own_passes: Optional[Mapping[str, Callable[..., Mapping[str, Any]]]] = None,
              on_finding: Optional[Callable[[Mapping[str, Any], Mapping[str, Any]], Any]] = None,
-             limits: Optional[Mapping[str, int]] = None) -> Dict[str, Any]:
+             limits: Optional[Mapping[str, int]] = None, with_values: bool = False) -> Dict[str, Any]:
     """The hub's flow for one request over the records at ``root``: relevant solutions (or ``found``), their briefs, their passes.
-    ``on_finding(finding, brief)`` is called for each relevant solution as soon as its own pass returns, before the parent passes."""
+    ``with_values`` also asks, per touched solution, for the Interface values the request leaves out (``applied``). ``on_finding(finding, brief)`` is called for each relevant solution as soon as its own pass returns, before the parent passes."""
     from hubofhubs.api import NetworkPasses, RecordsIndex, briefs, network_of
     records = root if hasattr(root, "classify") else str(root)
     solutions = list(found) if found is not None else list(RecordsIndex().relevant(request, records)["solutions"])
@@ -145,8 +147,14 @@ def consider(request: str, root: Any, ask: Callable[[str], str], found: Optional
     prepared = briefs(network_of(records), solutions, request)
     by_id = {b["solution_id"]: b for b in prepared.get("solutions") or []}
     hook = (lambda finding: on_finding(finding, by_id.get(finding["solution_id"], {}))) if on_finding is not None else None
-    return {"briefs": prepared, "considered": dict(NetworkPasses(None).consider(request, prepared, own_passes=own_passes, ask=ask, on_finding=hook,
-                                                                                  limits=limits))}
+    considered = dict(NetworkPasses(None).consider(request, prepared, own_passes=own_passes, ask=ask, on_finding=hook, limits=limits))
+    out = {"briefs": prepared, "considered": considered}
+    if with_values:      # what each touched solution's Interface still needs from the person, asked with its own Application Question
+        try:
+            out["applied"] = applications_for(request, prepared, considered, ask)
+        except Exception:      # noqa: BLE001  never fails the consideration
+            log.exception("application values failed")
+    return out
 
 
 def chosen_for(request: str, root: Any, min_score: float = 0.0) -> List[Mapping[str, Any]]:
@@ -209,8 +217,8 @@ def brief_block(request: str, working_dir: Optional[str], provider: Any, status:
             return define_block(request, root)
         if status is not None:
             status("Reading what each part of the design this touches already knows.")
-        got = bounded(lambda: consider(request, root, ask, chosen, limits={"depth": 1, "calls": len(chosen) + 1}), seconds)
-        return render(got["briefs"], got["considered"]) if got else ""
+        got = bounded(lambda: consider(request, root, ask, chosen, limits={"depth": 1, "calls": len(chosen) + 1}, with_values=True), seconds)
+        return render(got["briefs"], got["considered"], got.get("applied")) if got else ""
     except Exception as error:      # noqa: BLE001
         failed({}, error)
         return ""
