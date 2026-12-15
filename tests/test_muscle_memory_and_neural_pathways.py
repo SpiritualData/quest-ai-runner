@@ -62,6 +62,7 @@ HISTORY = [earlier("what is on my schedule tomorrow", [SCHEDULE_STEP]), earlier(
 
 def build(decisions, tools=None, **config):
     provider = StubProvider(decisions)
+    config.setdefault("practiced_operations_direct", False)         # these tests are about the note and Neural Pathways; the direct path has its own test below
     config.setdefault("practiced_operations_recall", "wording")     # these turns use a scripted planner model, which cannot play the confirming model too
     cfg = OrchestratorConfig(**config)
     cfg.overseer = False
@@ -184,6 +185,19 @@ def test_an_ask_that_raises_offers_nothing():
     assert arm.recall("point me to my writing project", 3) == []
 
 
+def test_quest_ranks_its_operations_by_the_single_nearest_example_not_the_hub_default_vote():
+    from quest_ai_runner.body.muscle_memory.labeled_examples_store import QuestLabeledExamples
+    hits = [{"operation": "get_schedule", "example": "a", "score": 0.9}, {"operation": "get_schedule", "example": "b", "score": 0.2},
+            {"operation": "get_schedule", "example": "c", "score": 0.2},
+            {"operation": "find_quest", "example": "d", "score": 0.7}, {"operation": "find_quest", "example": "e", "score": 0.7},
+            {"operation": "find_quest", "example": "f", "score": 0.7}]
+    arm = QuestLabeledExamples(None, ["get_schedule", "find_quest"], search=lambda request, k: hits)
+    assert [row["name"] for row in arm.recall("anything", 2)] == ["get_schedule", "find_quest"]      # a vote of three would put find_quest first
+    from hubofhubs.api import LabeledExamples
+    hub_default = LabeledExamples(arm.declared, search=lambda request, k: hits)
+    assert [row["name"] for row in hub_default.recall("anything", 2)] == ["find_quest", "get_schedule"]
+
+
 def test_with_no_ask_the_labeled_examples_arm_is_never_consulted():
     arm = recall_arm(None, NO_CALL, RECALL_LABELED_EXAMPLES, None, one_candidate("find_quest"))
     assert isinstance(arm, QuestPracticedOperations)
@@ -216,6 +230,14 @@ def test_a_mutating_step_is_listed_never_run():
     orch.run("add a stretch goal tomorrow please", context_meta={"pathway_scope": "u1"})
     assert CALLED == []
     assert "Similar requests usually went on to call" in provider.plan_prompts[0]
+
+
+def test_the_direct_path_reads_the_quest_list_before_its_confirming_call_and_runs_no_write():
+    """A read made before the model confirms an operation is acceptable only when it is read-only and cheap: the quest list is both (no model call)."""
+    CALLED.clear()
+    orch, _ = build([ANSWER], practiced_operations_direct=True)
+    orch.run("add a stretch goal tomorrow please")
+    assert CALLED == [("find_quest", {})]       # the one read; the write is never run before a model has confirmed the operation
 
 
 def test_scope_tags_fence_what_is_learned():

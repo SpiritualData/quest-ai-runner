@@ -167,7 +167,7 @@ def planned_reads(plan: Any) -> str:
 
 def schedule_phrase(data: Mapping[str, Any]) -> str:
     """How often a recorded routine repeats, from its steps' own timing, in the words the workflow listing uses ("weekly on Thursday"); "" when it does not repeat."""
-    from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import repeat_words
+    from quest_ai_runner.body.hands.quest_operations.tools_quest_workflows import repeat_words
     for step in data.get("steps") or []:
         repeat = ((step.get("timing") or {}).get("repeat")) if isinstance(step, Mapping) else None
         if repeat and repeat.get("freq"):

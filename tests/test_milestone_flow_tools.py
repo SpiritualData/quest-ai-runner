@@ -233,7 +233,7 @@ def test_a_write_that_reads_first_runs_its_read_in_its_place_and_runs_once_the_r
 
 
 def test_a_workflow_worded_nearly_the_same_on_the_same_schedule_is_already_there():
-    from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import workflow_already_there
+    from quest_ai_runner.body.hands.quest_operations.tools_quest_workflows import workflow_already_there
     weekly_monday = {"repeat": {"freq": "weekly", "interval": 1, "byWeekday": [0], "tz": "UTC"}}
     existing = [{"workflowId": "w1", "title": "Monday check: how the 1000 subscribers are doing",
                  "steps": [{"title": "Check how the 1000 subscribers are doing", "timing": weekly_monday}]}]

@@ -228,8 +228,14 @@ def _not_applied_text(what: str, quest_id: str, result: Mapping[str, Any]) -> st
             f"for the owner to approve, so the quest reads exactly as it did.")
 
 
+NO_ID_WORDS = frozenset({"none", "null", "nil", "undefined", "n/a", "unknown"})
+
+
 def _quest_id(args: Mapping[str, Any], ctx: ToolContext) -> Optional[str]:
-    return str(args.get("quest_id") or ctx.quest_id or "") or None
+    """The quest a write goes to: the argument, else the turn's own quest; None when both are blank or say "none" (a model's way of leaving it empty)."""
+    given = str(args.get("quest_id") or "").strip()
+    chosen = given if given and given.lower() not in NO_ID_WORDS else str(ctx.quest_id or "").strip()
+    return chosen or None
 
 
 def quest_field_tool_spec(field_name: str, env: Mapping[str, str],

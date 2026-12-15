@@ -70,7 +70,8 @@ def test_every_entry_has_enough_varied_examples_and_a_well_formed_declaration():
         name = operation["name"]
         assert len(operation["examples"]) >= MIN_EXAMPLES, f"{name} has fewer than {MIN_EXAMPLES} examples"
         assert operation["when"].strip() and operation["call"].strip() and operation["response"].strip()
-        assert operation["reply"] in ("result", "say")
+        assert operation["reply"] in ("result", "say", "template")
+        assert operation["reply"] != "template" or operation["template"].strip()
         steps = operation["steps"]
         assert steps and steps[0].get("from", "request") == "request", f"{name} has no first step the request fills"
         for step in steps:

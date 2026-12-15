@@ -78,8 +78,8 @@ def entry(when: str, examples: Sequence[str], **extra: Any) -> Dict[str, Any]:
 #: ``standard_operations.py``'s ``HAND_ENTRIES``, which wins over this table.
 TEXT: Mapping[str, Dict[str, Any]] = {
     "list_open_decisions_for_quest": entry(
-        "which asks or decision requests are still waiting on a person on a quest",
-        ["which decisions are waiting on someone", "what approvals are still open on this quest", "are there any open decision requests",
+        "which decisions, approvals or asks are still waiting on a person (the person asking or someone else), on one quest or across all of their quests, one read per quest",
+        ["what decisions are waiting on me", "do I owe anyone an answer", "which approvals still need my yes", "which decisions are waiting on someone", "what approvals are still open on this quest", "are there any open decision requests",
          "what is waiting for an answer from a person", "show me the pending asks for people on the quest",
          "who still has to answer something on this quest", "list the decisions nobody has answered yet", "anything blocked on a human answer here"]),
     "list_asks": entry(
@@ -239,12 +239,13 @@ TEXT: Mapping[str, Dict[str, Any]] = {
         ["add a note to the fitness quest that the knee felt fine today", "note on the Spanish quest: the tutor moved to Thursdays",
          "jot down on this quest that the budget review is next Monday", "save a note that the landlord agreed to fix the sink",
          "add a note: ideas for the garden include raised beds", "put a note on the launch quest saying the logo is final",
-         "remember on the writing quest that chapter three needs a rewrite", "leave a note that I ran 5k in 31 minutes"]),
+         "remember on the writing quest that chapter three needs a rewrite", "leave a note that I ran 5k in 31 minutes"],
+        reply="template", template="Noted on {quest_id}: {text}"),
     "complete_goal": entry(
         "mark a goal the person names as done (finding the goal by its words is part of this)",
         ["mark call the dentist done", "I finished the passport task, tick it off", "complete the goal book the flights", "mark read chapter 4 as done",
          "close my goal about paying rent", "check off the groceries goal", "the long run goal is done", "set the standup prep goal to done"],
-        goal_lookup=True),
+        goal_lookup=True, reply="template", template="Marked '{goal_id}' done."),
     "update_goal": entry(
         "change an existing goal's description, completion criterion or due date to what the person states (never its title or done state); finding the goal by its words is part of this",
         ["change the description of my reading goal to include the second book", "set the due date of the dentist goal to next Friday",

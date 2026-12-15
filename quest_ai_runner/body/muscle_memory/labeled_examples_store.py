@@ -33,7 +33,7 @@ import threading
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from esoi import implementation
-from hubofhubs.api import LabeledExamples, available_operations, examples_of
+from hubofhubs.api import LabeledExamples, NearestExample, available_operations, examples_of
 
 log = logging.getLogger("quest_ai_runner.muscle_memory")
 
@@ -262,6 +262,12 @@ def build_search(collection: Optional[str] = None, cards_dir: Optional[str] = No
     return search
 
 
+# Which Example Matching arm ranks Quest's operations: the nearest single example, not the hub's default (the vote of the nearest three). Measured on
+# 2026-12-14: on the hub's small catalogs the vote won, but on Quest's 62 entries the nearest example put the right entry among the top 5 in 230 of 269
+# requests against 221 of 269 for the vote.
+RANKING = NearestExample
+
+
 @implementation("muscle-memory", "quest_labeled_examples")
 class QuestLabeledExamples(LabeledExamples):
     """The hub's labeled-examples arm over Quest's declared operations, with the examples kept and searched in the vector store Quest hosts."""
@@ -272,4 +278,5 @@ class QuestLabeledExamples(LabeledExamples):
                  confirm: Optional[Callable[[str, Sequence[Mapping[str, Any]]], str]] = None):
         from quest_ai_runner.body.muscle_memory.standard_operations import standard_operations
         declared = standard_operations() if operations is None else operations
-        super().__init__(available_operations(declared, tool_names), search=search if search is not None else build_search(collection, operations=declared), confirm=confirm)
+        super().__init__(available_operations(declared, tool_names), search=search if search is not None else build_search(collection, operations=declared), confirm=confirm,
+                         ranking=RANKING)

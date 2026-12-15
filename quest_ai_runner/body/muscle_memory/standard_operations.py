@@ -36,6 +36,7 @@ from hubofhubs.api import DeclaredOperations, available_operations, offer_note
 from quest_ai_runner.body.muscle_memory.operation_catalog import ASK_FIRST, COMPOSED, READ, WRITE_STATED
 from quest_ai_runner.body.muscle_memory.operation_examples import EXTRA_EXAMPLES
 from quest_ai_runner.body.muscle_memory.operation_wordings import REAL_ASK_WORDINGS
+from quest_ai_runner.body.muscle_memory.reply_presentation import Names, has_internal_id, plain_text
 from quest_ai_runner.body.muscle_memory.tool_entries import (
     FIND_QUEST, NEEDS_GOALS, NEEDS_QUESTS, QUEST_ID_FROM_KNOWN, QUEST_IDS_FOR_READ, ROUTE_STEP, generated_entries, is_direct, property_of, standard_specs)
 
@@ -127,7 +128,7 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "name": "add_goal",
         "property": "write_stated",
         "tools": ["find_quest", "create_quest_goal"],
-        "when": "add, create or make a one-off goal or task with no time of day and no position among the day's items stated (a quest is named by words, or the turn already has one pinned)",
+        "when": "add, create or make a one-off goal or task with no time of day, no position among the day's items and no request for a free or non-clashing time stated (a quest is named by words, or the turn already has one pinned)",
         "examples": ["add 'call the dentist' to my Spanish quest today", "create a goal on the fitness quest to run 5k",
                      "add a task to the launch quest", "put 'book the flights' on my travel quest", "make a goal to read chapter 4 on my reading quest",
                      "add a goal to pay rent this week", "add a reminder to renew my passport on the admin quest", "create a one-off goal for tomorrow"],
@@ -144,14 +145,17 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
                                  "user_asked_for_this_field": "true, because the person asked for this goal"},
                    "from": "request"}],
         "needs": ["quests"],
-        "reply": "result",
+        "reply": "template",
+        "template": "Added '{title}' to {quest_id} for {period}.",
     },
     {
         "name": "place_goal_at_time",
         "property": "write_stated",
         "tools": ["get_schedule", "create_quest_goal"],
-        "when": "add or schedule one or more goals when the request gives a time of day, a free slot, or a place right after another item on a day (a goal with none of these is add_goal); this operation itself reads the day, picks each time and creates each goal, so a request to place goals at times is all of it",
-        "examples": ["add a goal after my standup tomorrow", "schedule a 30 minute goal at 3pm", "put a goal in my free slot on friday",
+        "when": "add or schedule one or more goals when the request gives a time of day, a free slot, a place right after another item on a day, or asks for a time that clashes with nothing already on the day (a goal with none of these is add_goal); several goals in one request, each with its own placement (one right after a named item, another at a free time), are all this one operation; this operation itself reads the day, picks each time and creates each goal, so a request to place goals at times is all of it",
+        "examples": ["add a goal after my standup tomorrow", "for today, put 'sort the receipts' on my taxes quest and 'water the ferns' on my plants quest, each at a time that does not overlap anything I already have", "put 'water the ferns' on my plants quest right after my pottery class, and 'sort the receipts' on my taxes quest at a free time that afternoon",
+                     "schedule a 30 minute goal at 3pm", "tomorrow put 'plan the picnic menu' straight after the farmers market and 'label the jam jars' wherever I am free that evening",
+                     "put a goal in my free slot on friday",
                      "create a goal right after lunch", "block time for a goal tomorrow morning", "add 'read chapter 4' to monday at 9",
                      "put 'call the dentist' on my schedule at 2pm today", "schedule two goals tomorrow after my run"],
         "call": ('two tool steps, never as a background task: first action "tool", tool_calls [{"name": "get_schedule", "args": {"day": "<the day>"}}]; '
@@ -172,7 +176,8 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         ],
         "needs": ["quests"],
         "repeat": True,
-        "reply": "say",
+        "reply": "template",
+        "template": "Added '{title}' to {quest_id} for {due_date}[ at {start_time}].",
     },
     {
         "name": "move_goal",
@@ -201,7 +206,8 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
              "from": "results"},
         ],
         "needs": ["quests", "goals"],
-        "reply": "say",
+        "reply": "template",
+        "template": "Moved '{goal_id}' to {due_date}[ at {start_time}].",
     },
 )
 
@@ -424,6 +430,13 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
     routed: Dict[str, str] = {}
 
     offered = None if tool_names is None else set(tool_names)
+    names = Names(context)
+
+    def noting(call: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
+        """``run_step`` that keeps the names (quests, goals) in each structured result, to word the reply with."""
+        result = run_step(call, arguments)
+        names.note(call, (result or {}).get("data"), str((result or {}).get("text") or ""))
+        return result
 
     def guarded(call: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
         if call.startswith(ROUTE_STEP):
@@ -431,7 +444,7 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
             return {"ok": False, "text": "recognised, not carried out directly"}
         if offered is not None and call not in offered:
             return {"ok": False, "text": f"{call} is not offered in this chat"}      # nothing is run for an entry whose tool this chat lacks
-        return run_step(call, arguments)
+        return noting(call, arguments)
 
     try:
         if not str(request or "").strip():
@@ -444,12 +457,13 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
         declared = {str(op.get("name", "")): op for op in (standard_operations() if operations is None else operations)}
         known = ""
         if any(NEEDS_QUESTS in (declared.get(str(row.get("name")), {}).get("needs") or ()) for row in rows[:KNOWN_QUESTS_FOR]):
-            known = known_quests(run_step, quest_id)
+            known = known_quests(noting, quest_id)
             if known is None:
                 return {"direct": False, "why": "the person's quests could not be listed", "candidate": ""}
             if NEEDS_GOALS in (declared.get(str(rows[0].get("name")), {}).get("needs") or ()):
-                known += "\n" + known_goals(run_step, known, request)
-        outcome = carry_out(request, FixedCandidates(rows), ask, guarded, context="\n".join(part for part in (context.strip(), known) if part))
+                known += "\n" + known_goals(noting, known, request)
+        outcome = carry_out(request, FixedCandidates(rows), ask, guarded, context="\n".join(part for part in (context.strip(), known) if part),
+                            show=names.show, plain=plain_text, unfit=has_internal_id)
         if routed:
             kind = str((declared.get(routed["entry"]) or {}).get("property") or COMPOSED)
             return {"direct": False, "why": f"recognised as {kind} work: the normal path takes it", "candidate": routed["entry"], "route": kind}

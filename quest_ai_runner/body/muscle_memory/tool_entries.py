@@ -143,6 +143,7 @@ def entry_for_tool(name: str, spec: Any, text: Optional[Mapping[str, Any]] = Non
         "response": first_sentence(spec.description, 150),
         "read_only": prop == READ,
         "steps": made["steps"], "reply": text.get("reply") or made["reply"],
+        **({"template": text["template"]} if text.get("template") else {}),
         **({"repeat": True} if made.get("repeat") else {}),
         **({"needs": list(made["needs"])} if made.get("needs") else {}),
     }

@@ -556,6 +556,21 @@ class ToolRegistry:
                 resolved[arg] = val
         return resolved
 
+    def effective_args(self, spec: ToolSpec, args: Mapping[str, Any], ctx: ToolContext) -> Dict[str, Any]:
+        """The arguments a call takes effect with, for telling two calls apart: ``resolve_args`` (turn context and configured defaults), and for a read tool also
+        the schema's own ``default`` of a parameter left out and no argument the tool does not take (``invoke`` drops those too), with text trimmed. Two calls with
+        the same effective arguments read the same thing, however the planner wrote them (a parameter left out, or given as its default); the handler still gets
+        what ``invoke`` builds, never this."""
+        resolved = self.resolve_args(spec, args or {}, ctx)
+        if not spec.mutates:
+            props = spec.properties()
+            resolved = {a: v for a, v in resolved.items() if not props or a in props}
+            for pname, prop in props.items():
+                default = (prop or {}).get("default") if isinstance(prop, dict) else None
+                if pname not in resolved and default not in (None, ""):
+                    resolved[pname] = default
+        return {a: (v.strip() if isinstance(v, str) else v) for a, v in resolved.items()}
+
     def invoke(self, name: str, args: Optional[Mapping[str, Any]] = None,
                ctx: Optional[ToolContext] = None) -> ToolResult:
         spec = self.get(name)
@@ -897,6 +912,7 @@ def build_tool_registry(env: Optional[Mapping[str, str]] = None) -> ToolRegistry
 # size limit and to give each operation area one place. Order here is the catalog order.
 from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import _ASKED_PARAM, _NEVER_CODE, _QUEST_ID_PARAM, _quest_id
 from quest_ai_runner.body.hands.quest_operations import tools_quest_ops  # noqa: E402,F401
+from quest_ai_runner.body.hands.quest_operations import tools_quest_workflows  # noqa: E402,F401
 from quest_ai_runner.body.hands.quest_operations import tools_quest_work  # noqa: E402,F401
 from quest_ai_runner.body.hands.quest_operations import tools_quest_goals  # noqa: E402,F401
 from quest_ai_runner.body.hands.quest_operations import tools_quest_schedule  # noqa: E402,F401

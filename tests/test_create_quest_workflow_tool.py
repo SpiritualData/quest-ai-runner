@@ -1,6 +1,6 @@
 """The ``create_quest_workflow`` tool: people resolved by name, the wire body, refusals reported
 honestly, and that it is a registered write."""
-from quest_ai_runner.body.hands.quest_operations import tools_quest_ops as ops
+from quest_ai_runner.body.hands.quest_operations import tools_quest_workflows as ops
 from quest_ai_runner.world.tools.tools import ToolContext, build_tool_registry
 
 CREDS = {"QUEST_BASE_URL": "https://example.invalid", "QUEST_API_KEY": "key"}

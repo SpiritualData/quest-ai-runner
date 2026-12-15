@@ -259,7 +259,7 @@ def test_the_already_set_sentence_says_where_it_is_with_the_quests_name_and_no_i
 
 
 def test_the_workflow_listing_rows_carry_the_quests_plain_name():
-    from quest_ai_runner.body.hands.quest_operations import tools_quest_ops as ops
+    from quest_ai_runner.body.hands.quest_operations import tools_quest_workflows as ops
     from quest_ai_runner.world.tools.tools import ToolContext
     from .test_create_quest_workflow_tool import PRODUCTION_SHAPED, ListingClient
 

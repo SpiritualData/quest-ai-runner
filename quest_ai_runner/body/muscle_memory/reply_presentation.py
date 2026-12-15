@@ -1,0 +1,117 @@
+"""Muscle Memory, how a direct reply reads to a person: names instead of ids, dates and times as people say them, and a guard for identifiers.
+
+Role: the consumer's side of the hub's ``carry_out`` reply (its ``show``, ``plain`` and ``unfit`` hooks). A quest id becomes the quest's name and a goal id the goal's
+title (from what the turn already read: ``find_quest`` and ``list_quest_goals`` results), a date reads "today, Monday, December 14", a time reads on a 12-hour clock,
+and no reply a person sees may carry an internal id (a quest, task or goal id, a UUID or a database id): ``unfit`` says one does, and ``plain`` takes ids out of a text a
+model words a reply from. No model call here.
+"""
+from __future__ import annotations
+
+import re
+from datetime import date, datetime, timedelta
+from typing import Any, Dict, Iterable, Mapping, Optional
+
+#: An internal identifier: a prefixed id (quest_..., task_..., goal_..., atask_...), a UUID, or a 24-character database id.
+INTERNAL_ID = re.compile(r"\b(?:[a-z]*(?:quest|task|goal|dec|col|note|user)_[0-9a-zA-Z]{6,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{24})\b")
+LONG_DATE = re.compile(r"(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday),? (January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}),? (\d{4})")
+ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
+WEEK_PERIOD = re.compile(r"^(\d{4})_W(\d{2})$")
+DATE_KEYS = frozenset({"period", "due_date", "day", "date", "scheduled_date", "new_day"})
+TIME_KEYS = frozenset({"start_time", "time", "start"})
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+
+
+def has_internal_id(text: str) -> bool:
+    """Whether ``text`` carries an internal identifier, which no reply a person reads may."""
+    return INTERNAL_ID.search(str(text or "")) is not None
+
+
+def plain_text(text: str) -> str:
+    """``text`` with internal identifiers taken out (a list line's leading id included), for a model to word a reply from."""
+    cleaned = re.sub(r"^(\s*- )" + INTERNAL_ID.pattern + r" ", r"\1", str(text or ""), flags=re.MULTILINE)
+    return re.sub(r"[ \t]{2,}", " ", INTERNAL_ID.sub("", cleaned))
+
+
+def today_from(context: str) -> date:
+    """The day a turn's own context names (its ``Month D, YYYY`` or ISO date), else the system's."""
+    found = LONG_DATE.search(context or "")
+    if found:
+        return date(int(found.group(3)), MONTHS.index(found.group(1)) + 1, int(found.group(2)))
+    found = ISO_DATE.search(context or "")
+    if found:
+        try:
+            return date(int(found.group(1)), int(found.group(2)), int(found.group(3)))
+        except ValueError:
+            pass
+    return date.today()
+
+
+def day_words(day: date, today: date) -> str:
+    """A day as a person says it: ``today, Monday, December 14`` (or ``tomorrow``, ``yesterday``), the weekday and date alone for any other."""
+    stem = f"{day.strftime('%A')}, {MONTHS[day.month - 1]} {day.day}" + ("" if day.year == today.year else f", {day.year}")
+    relative = {0: "today", 1: "tomorrow", -1: "yesterday"}.get((day - today).days)
+    return f"{relative}, {stem}" if relative else stem
+
+
+def clock_words(value: str) -> str:
+    """``14:30`` as ``2:30 PM``; a value that is not a time is returned as it is."""
+    try:
+        moment = datetime.strptime(str(value).strip()[-5:], "%H:%M")
+    except ValueError:
+        return str(value)
+    return f"{moment.hour % 12 or 12}:{moment.minute:02d} {'AM' if moment.hour < 12 else 'PM'}"
+
+
+class Names:
+    """What a turn has already read, kept to name things in its reply: the quests (``find_quest`` rows) and the goals (``list_quest_goals`` rows)."""
+
+    def __init__(self, context: str = ""):
+        self.quests: Dict[str, str] = {}
+        self.goals: Dict[str, str] = {}
+        self.today = today_from(context)
+
+    def note(self, call: str, data: Any, text: str = "") -> None:
+        """Keep the names in a step's result: its structured rows, else the lines of its text (``- <quest id>: <name> (<outcome>)`` and
+        ``- <goal id> [<state>] due ... for <who>: <title> | <text>``)."""
+        rows = [row for row in (data if isinstance(data, list) else []) if isinstance(row, Mapping)]
+        for row in rows:
+            if call == "find_quest" and (row.get("quest_id") or row.get("id")):
+                name = str(row.get("name") or row.get("outcome") or "").strip()
+                if name:
+                    self.quests[str(row.get("quest_id") or row.get("id"))] = name
+            elif call == "list_quest_goals" and row.get("id") and row.get("title"):
+                self.goals[str(row["id"])] = str(row["title"]).strip()
+        if rows:
+            return
+        for line in str(text or "").splitlines():
+            if call == "find_quest":
+                found = re.match(r"^- (\S+?)(?: \(completed\))?: (.+)$", line)
+                if found:
+                    self.quests[found.group(1)] = found.group(2).split(" (")[0].strip()
+            elif call == "list_quest_goals":
+                found = re.match(r"^- (\S+) \[[^\]]*\] .*? for [^:]*: (.+?)(?: \| .*)?$", line)
+                if found:
+                    self.goals[found.group(1)] = found.group(2).strip()
+
+    def show(self, key: str, value: Any) -> Optional[str]:
+        """What a person reads for argument ``key`` with ``value``, or None to show the value as it is."""
+        text = str(value)
+        if key == "quest_id":
+            return self.quests.get(text)
+        if key == "goal_id":
+            return self.goals.get(text)
+        if key in DATE_KEYS:
+            found = ISO_DATE.search(text)
+            if found:
+                try:
+                    return day_words(date(int(found.group(1)), int(found.group(2)), int(found.group(3))), self.today)
+                except ValueError:
+                    return None
+            week = WEEK_PERIOD.match(text)
+            if week:
+                this = self.today.isocalendar()
+                return "this week" if (int(week.group(1)), int(week.group(2))) == (this[0], this[1]) else f"week {int(week.group(2))} of {week.group(1)}"
+            return None
+        if key in TIME_KEYS:
+            return clock_words(text)
+        return None

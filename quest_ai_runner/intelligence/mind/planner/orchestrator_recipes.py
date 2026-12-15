@@ -134,7 +134,7 @@ class RecipesMixin:
                 result = self.tools.invoke(call, dict(arguments), tool_ctx)
                 if result.status is ToolStatus.HELD:
                     return {"ok": False, "text": result.text}      # needs a person: the direct path falls back, the normal path asks
-                return {"ok": bool(result.ok), "text": result.text}
+                return {"ok": bool(result.ok), "text": result.text, "data": result.data}      # the structured result too: a reply names things by it
 
             model = self.registry.resolve_role("practiced-operation.carry-out")
             provider = self.get_provider_for_model(model)
