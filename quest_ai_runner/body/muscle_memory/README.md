@@ -8,7 +8,7 @@ Part of [Quest Body](../README.md)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Quest wording first, then labeled examples confirmed by a model (`quest_wording_then_confirmed`) | 100% (41 of 41 cases) | $0.0002 | selected |
+| 1 | Quest wording first, then labeled examples confirmed by a model (`quest_wording_then_confirmed`) | 100% (41 of 41 cases) | $0.0000 | selected |
 | 2 | Quest's labeled examples in its hosted vector store (`quest_labeled_examples`) | 70% (28 of 40 cases) | free |  |
 | 3 | Quest's standard tools as practiced operations (`quest_standard_tools`) | 66% (27 of 41 cases) | free |  |
 

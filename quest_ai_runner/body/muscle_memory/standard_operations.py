@@ -44,7 +44,7 @@ STANDARD_OPERATIONS: Sequence[Mapping[str, Any]] = (
         "when": "add or schedule a goal or task at a time, right after another item, or in a free slot on a day",
         "examples": ["add a goal after my standup tomorrow", "schedule a 30 minute goal at 3pm", "put a goal in my free slot on friday",
                      "create a goal right after lunch", "block time for a goal tomorrow morning"],
-        "call": ('first action "tool", tool_calls [{"name": "get_schedule", "args": {"day": "<the day>"}}]; then action "tool", tool_calls with ONE '
+        "call": ('in this turn, never as a background task (two tool steps finish it): first action "tool", tool_calls [{"name": "get_schedule", "args": {"day": "<the day>"}}]; then action "tool", tool_calls with ONE '
                  '{"name": "create_quest_goal", "args": {"quest_id": "<that goal\'s own quest>", "title": "<verb-first title>", "period": "<YYYY-MM-DD>", '
                  '"due_date": "<YYYY-MM-DD>", "start_time": "<HH:MM, 24-hour>", "duration_minutes": <minutes>}} per goal'),
         "parameters": {"start_time": "right after the end of the item the person named, or inside a free gap long enough for the goal",

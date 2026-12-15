@@ -324,7 +324,7 @@
 
 ### quest-self
 
-<!-- esoi-base: name=8cf04260 description=64a1692d purpose=b292eb5e approach=6c1faf68 out_of_scope=abe6e037 measures_of_success=a96aebbe milestones=8179b8d1 parameters=c55d8612 inputs=33b41ff8 outputs=49249896 effects=d4008826 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=e76f295a implementations=7f4786f4 interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb change_driver=8f3296ea delegates_to=12c7b398 specializes=efe115d4 milestones_sentence=5e381573 -->
+<!-- esoi-base: name=8cf04260 description=64a1692d purpose=b292eb5e approach=6c1faf68 out_of_scope=abe6e037 measures_of_success=a96aebbe milestones=9b72ad83 parameters=c55d8612 inputs=33b41ff8 outputs=49249896 effects=d4008826 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=e76f295a implementations=7f4786f4 interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb change_driver=8f3296ea delegates_to=12c7b398 specializes=efe115d4 milestones_sentence=5e381573 -->
 
 > Chosen now: [Quest Self](self/SPECS.md#self) (it is the one selected). The metric's leader is [Offline metric validity check](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies).
 
@@ -349,7 +349,7 @@
   - **Sentence**: 95 to 99 percent of the agreed subset of Quest operations, Quest docs, web search and AI tasks pass with no external environment, at a steady cost for each passed request.
 - only-quests-own-kept [metric=metric-quests-own-share@tier-2]
   - **Sentence**: Every model call and judgement kept here names a Quest object, surface, permission or wording, and each general one has moved to the hub with its cases.
-- top-level-specifications-sound [metric=metric-specification-quality@tier-2]
+- top-level-specifications-sound [metric=metric-specification-quality@tier-2 | met=2026-12-14]
   - **Sentence**: Every specification of the top intent and of each of its five solutions is rated Sound or Full in all three areas by a rater that did not write it.
 
 **Parameters**: The written cases of a day with the assistant, and their weights.

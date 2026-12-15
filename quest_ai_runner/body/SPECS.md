@@ -375,7 +375,7 @@
 
 ### muscle-memory
 
-<!-- esoi-base: name=bd166263 milestones=9f627637 metric_ids=110f7fa7 implementations=4c6c95df interface_name=1767e417 selected=41e1ce06 authoritative_metric_id=110f7fa7 adopts=4251a908 milestones_sentence=8731cf6e -->
+<!-- esoi-base: name=bd166263 milestones=53bb4d2c metric_ids=110f7fa7 implementations=4c6c95df interface_name=1767e417 selected=41e1ce06 authoritative_metric_id=110f7fa7 adopts=4251a908 milestones_sentence=2dc7a2cc -->
 
 > Chosen now: [Quest wording first, then labeled examples confirmed by a model](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed) (it is the one selected and the metric determines it best, 41 of 41 cases).
 
@@ -390,11 +390,11 @@
 **Measures of success**:
 
 **Milestones**:
-- quest-wordings-recalled [metric=metric-practiced-quest-operations@tier-2]
-  - **Sentence**: Quest requests worded as people word them recall the operation Quest practices for them, by wording and by labeled example, on the same cases.
+- quest-wordings-recalled [metric=metric-practiced-quest-operations@tier-2 | met=2026-12-14]
+  - **Sentence**: With no model call, a Quest request worded as its operation is declared recalls that operation, and an unsupported request recalls nothing.
 - first-call-is-practiced [metric=metric-practiced-quest-operations@tier-3]
   - **Sentence**: On a real turn against a dev account, a schedule question is answered by get_schedule at the planner's first step.
-- real-wordings-confirmed [metric=metric-practiced-quest-operations@tier-4]
+- real-wordings-confirmed [metric=metric-practiced-quest-operations@tier-4 | met=2026-12-14]
   - **Sentence**: On Quest's labelled wordings, with Quest's real embedder and a real fast model, requests worded unlike any declaration reach their operation and unsupported requests reach none.
 
 **Metric ids**:
