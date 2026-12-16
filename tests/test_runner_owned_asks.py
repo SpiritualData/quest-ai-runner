@@ -89,23 +89,31 @@ def test_the_judge_input_accepts_a_list_of_gathered_reads():
 def test_the_tool_files_under_the_turns_key_and_notes_the_ask_in_the_turn_ledger():
     client, ledger = Client(), []
     spec = create_decision_spec({}, client_factory=lambda: client)
+    result = spec.handler({"summary": "Please approve 350 USD"}, ToolContext(user_id="u1", meta=dict(META, turn_asks=ledger)))
+    assert result.ok
+    assert client.calls[0]["dedupe_key"] == "turn-ask:t1" and client.calls[0]["assignee_user_id"] == "u1"   # no one named: the asker
+    assert ledger == [{"decision_id": "d-1", "assignee_user_id": "u1", "summary": "Please approve 350 USD"}]
+
+
+def test_a_named_assignee_who_is_no_teammate_is_refused_and_never_filed_to_the_asker():
+    client, ledger = Client(), []
+    spec = create_decision_spec({}, client_factory=lambda: client)
     result = spec.handler({"summary": "Please approve 350 USD", "assignee": "Chidi Eze"},
                           ToolContext(user_id="u1", meta=dict(META, turn_asks=ledger)))
-    assert result.ok
-    assert client.calls[0]["dedupe_key"] == "turn-ask:t1" and client.calls[0]["assignee_user_id"] == "u1"   # a stranger: the asker
-    assert ledger == [{"decision_id": "d-1", "assignee_user_id": "u1", "summary": "Please approve 350 USD"}]
+    assert not result.ok and "no one has been contacted" in result.text.lower()
+    assert client.calls == [] and ledger == []
 
 
 def test_a_worker_raised_ask_becomes_the_turns_one_shown_ask_and_the_reply_claims_nothing_else():
     client = Client()
     tools = ToolRegistry([create_decision_spec({}, client_factory=lambda: client)])
     provider = RecordingProvider([
-        {"action": "tool", "rationale": "ask", "tool_calls": [{"name": "create_decision", "args": {"summary": "Please approve 350 USD", "assignee": "Chidi Eze"}}]},
+        {"action": "tool", "rationale": "ask", "tool_calls": [{"name": "create_decision", "args": {"summary": "Please approve 350 USD"}}]},
         dict(LOOKUP)], verdicts=[{"met": True}])
     events = run(build(provider, tools, interim_replies=True, answer_goal_max_iterations=3))
     asks = [e for e in events if e["type"] == EVENT_DECISION]
     assert len(asks) == 1 and asks[0]["decision_id"] == "d-1"
-    assert asks[0]["data"]["assigned_to"] == "u1" and asks[0]["data"]["asker_user_id"] == "u1"   # Chidi is no participant: the asker
+    assert asks[0]["data"]["assigned_to"] == "u1" and asks[0]["data"]["asker_user_id"] == "u1"   # no one named: the asker
     final = [e for e in events if e["type"] == EVENT_RESULT][-1]["text"]
     assert "sent Chidi Eze a request" not in final and "Please approve 350 USD" in final and "Chidi" not in final
     assert len(client.calls) == 1

@@ -188,12 +188,16 @@ def create_decision_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
         if args.get("assignee"):
             # A teammate, only when code can resolve the name against the conversation's people (a list the consumer
             # supplies in the turn's meta) or, failing that, the quest's members; otherwise the asker is asked.
-            people = [dict(p) for p in (ctx.value("participants") or []) if isinstance(p, dict)]
+            people = [dict(p) for p in (ctx.value("ask_roster") or ctx.value("participants") or []) if isinstance(p, dict)]
             if not people and quest_id:
                 people = client.list_assignable_members(quest_id) or []
-            member, _why = resolve_member(args["assignee"], people)
-            if member:
-                kwargs["assignee_user_id"] = member
+            member, why = resolve_member(args["assignee"], people)
+            if not member:
+                # A named teammate that does not resolve is never filed to the asker in their place: nothing is sent, and the reason (who fits, or that nobody does) comes back.
+                return ToolResult(ok=False, status=ToolStatus.REFUSED, text=(
+                    f"Nothing was sent and no one has been contacted: {why or 'that name does not match one teammate.'} "
+                    "Tell the person which teammate is meant, then ask again."))
+            kwargs["assignee_user_id"] = member
         if "assignee_user_id" not in kwargs and asker:
             kwargs["assignee_user_id"] = asker
         # The ask is for a person, never this runner's own account: a task or autopilot run has the AI account as its asker (or none),

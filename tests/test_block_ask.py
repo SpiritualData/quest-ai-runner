@@ -296,3 +296,22 @@ def test_a_block_is_filed_only_for_the_goal_owner_the_ask_resolved_to():
     assert client.expected == []
     assert blocked_ask(client, args, "q1", "Need the login", "", OWNER).status is ToolStatus.APPLIED
     assert client.expected == [OWNER]                                         # the backend is told whose goal it must be
+
+
+def test_the_create_decision_tool_refuses_a_named_teammate_it_cannot_resolve_and_files_nothing(monkeypatch):
+    """A named assignee that fits nobody or two people was filed to the asker with "Raised ask": now it is refused with the reason."""
+    seen = routed(monkeypatch, base_routes(STATE, (200, BLOCK)))
+    client = QuestClient("https://quest.example", "key", team_id="team_a")
+    spec = create_decision_spec({}, client_factory=lambda: client)
+    people = [{"user_id": "u1", "name": "Sam Sender"}, {"user_id": "u2", "name": "Pat Test"}, {"user_id": "u3", "name": "Pat Other"}]
+    for who in ("Pat", "Nobody Here"):
+        seen.clear()
+        result = spec.handler({"summary": "Review the budget", "quest_id": "q1", "assignee": who},
+                              ToolContext(user_id="u1", meta={"asker_user_id": "u1", "participants": people}))
+        assert result.status is ToolStatus.REFUSED and "no one has been contacted" in result.text.lower()
+        assert not [r for r in seen if r[0] == "POST" and r[1].endswith("/decisions")]
+    seen.clear()
+    result = spec.handler({"summary": "Review the budget", "quest_id": "q1", "assignee": "Pat Test"},
+                          ToolContext(user_id="u1", meta={"asker_user_id": "u1", "participants": people}))
+    assert result.status is ToolStatus.APPLIED
+    assert [r for r in seen if r[0] == "POST" and r[1].endswith("/decisions")][0][2]["assigned_to_user_id"] == "u2"

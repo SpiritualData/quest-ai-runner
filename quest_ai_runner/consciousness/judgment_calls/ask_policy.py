@@ -225,6 +225,13 @@ def record_turn_ask(ledger: Any, *, decision_id: str, assignee_user_id: str, sum
         ledger.append({"decision_id": str(decision_id), "assignee_user_id": str(assignee_user_id or ""), "summary": str(summary or "")})
 
 
+def ask_people(meta: Mapping[str, Any]) -> Sequence[Mapping[str, Any]]:
+    """Who a worker-raised ask may be addressed to: the consumer's ``ask_roster`` (the quest's team) when it supplies one, else the thread's
+    ``participants``. The roster is read ONLY here, by the code that adopts a create_decision ask: the verifier's needs_person blocker still
+    sees ``participants``, so it can never file an ask to a teammate the sender did not name."""
+    return (meta or {}).get("ask_roster") or (meta or {}).get("participants") or []
+
+
 def adopted_assignee(entry: Mapping[str, Any], participants: Sequence[Mapping[str, Any]], asker_user_id: str) -> Assignee:
     """Who a worker-raised ask is for, validated against the thread's participants: a participant other than the asker is a teammate;
     the asker, a stranger or nobody is the asker (the tool already filed it to the asker in that case, so nothing is claimed that is not so)."""

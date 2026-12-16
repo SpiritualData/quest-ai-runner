@@ -18,7 +18,7 @@ from hubofhubs.api import ProgressEvent, evidence_text
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles import tier_for_call
 from quest_ai_runner.world.tools import tool_guards
 from quest_ai_runner.intelligence.mind.context_intake import shared_thread
-from quest_ai_runner.consciousness.judgment_calls.ask_policy import ask_state_block
+from quest_ai_runner.consciousness.judgment_calls.ask_policy import ask_people, ask_state_block
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.intelligence.mind.context_intake.context_doctrine import CARD_LIFECYCLE_GATE
 from quest_ai_runner.intelligence.mind.orchestrator_constants import log
@@ -305,7 +305,7 @@ class RunAnswerMixin:
             # something it is left to guess. Only for a thread turn (the asker is known) with the incremental replies switched on.
             if getattr(cfg, "interim_replies", False) and (rs._ctx_meta or {}).get("asker_user_id"):
                 meta = rs._ctx_meta
-                facts = ask_state_block(getattr(rs, "turn_asks", None), meta.get("participants") or [], str(meta.get("asker_user_id")))
+                facts = ask_state_block(getattr(rs, "turn_asks", None), ask_people(meta), str(meta.get("asker_user_id")))
                 if shared_thread.is_shared_thread(meta):
                     facts = shared_thread.SHARED_THREAD_RULE + "\n\n" + facts
                 cv = (cv + "\n\n" + facts) if cv else facts

@@ -21,7 +21,7 @@ from quest_ai_runner.intelligence.subconscious.context_retriever.card_filter imp
 from quest_ai_runner.self.integrity.prompts.prompt_specs import render_prompt
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import found_constraint_head, turn_holds_records
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import (
-    Assignee, STOP_NEEDS_ANSWER, adopted_assignee, ask_event_data, ask_text, block_type_of, blocked_goal_of, blocks_on_person, file_ask, resolve_assignee, rep_id_of, run_for_of, why_only_you_of)
+    Assignee, STOP_NEEDS_ANSWER, adopted_assignee, ask_event_data, ask_people, ask_text, block_type_of, blocked_goal_of, blocks_on_person, file_ask, resolve_assignee, rep_id_of, run_for_of, why_only_you_of)
 from quest_ai_runner.intelligence.mind.response_writer.interim_policy import (
     InterimLedger, InterimState, SEND, SKIP_NO_WHY, decide, done_text, interim_event_data, interim_text_of, progress_signature, ungrounded_terms)
 
@@ -217,7 +217,7 @@ def adopt_turn_ask(orch: Any, emit: Any, ctx_meta: Optional[Dict[str, Any]], res
         return False
     meta = ctx_meta or {}
     asker = str(meta.get("asker_user_id") or meta.get("requester_user_id") or meta.get("user_id") or "")
-    participants = meta.get("participants") or []
+    participants = ask_people(meta)
     first = entries[0]
     assignee = adopted_assignee(first, participants, asker)
     teammate = next((str(p.get("name") or "").strip() for p in participants if isinstance(p, dict)

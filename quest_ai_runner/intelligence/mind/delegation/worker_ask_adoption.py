@@ -13,7 +13,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, FrozenSet, List, Mapping, Optional
 
-from quest_ai_runner.consciousness.judgment_calls.ask_policy import ask_dedupe_key, adopted_assignee, file_ask, record_turn_ask, rep_id_of, run_for_of, why_only_you_of
+from quest_ai_runner.consciousness.judgment_calls.ask_policy import ask_dedupe_key, adopted_assignee, ask_people, file_ask, record_turn_ask, rep_id_of, run_for_of, why_only_you_of
 
 log = logging.getLogger(__name__)
 
@@ -40,7 +40,7 @@ def adopt_worker_asks(sink: Any, *, quest_id: Optional[str], before: FrozenSet[s
     if not fresh:
         return []
     asker = str(context.get("asker_user_id") or context.get("requester_user_id") or context.get("user_id") or "")
-    participants = context.get("participants") or []
+    participants = ask_people(context)
     added: List[Dict[str, Any]] = []
     for row in fresh:
         who = str(row.get("assigned_to") or row.get("assigned_to_user_id") or "")

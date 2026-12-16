@@ -420,3 +420,32 @@ def test_a_worker_on_standing_work_is_told_to_raise_its_own_ask_and_keep_working
     brief = runner.briefs[0].lower()
     assert "do not raise a decision-request yourself" not in brief
     assert "raise one ask for it yourself with the create_decision operation" in brief and "does not depend on the answer" in brief
+
+
+def test_a_needs_person_verdict_never_files_to_a_teammate_the_sender_did_not_name():
+    """The consumer's ``ask_roster`` (the quest's team) is for adopting an ask the sender named. The verifier's needs_person blocker sees
+    ``participants`` only, so "only Bram knows" files nothing to Bram; the person in the chat is asked in the reply."""
+    verdict = {"met": False, "reason": "only Bram knows the budget", "blocker": "needs_person", "asked_of": "member",
+               "member_ref": "u2", "question": "What is the ad budget?"}
+    sink = Sink()
+    orch = build(Provider([dict(LOOKUP)], verdicts=[dict(verdict), dict(verdict)]), Runner([DeepResult(met=False, output="")]), sink=sink,
+                 answer_goal_max_iterations=3)
+    meta = {"asker_user_id": "u1", "conv_id": "c1", "turn_id": "t1", "participants": [{"user_id": "u1", "name": "Ana"}],
+            "ask_roster": [{"user_id": "u1", "name": "Ana"}, {"user_id": "u2", "name": "Bram"}]}
+    run(orch, meta=meta)
+    assert [s.assignee for s in sink.sent if s.assignee == "u2"] == []
+
+
+def test_an_ask_the_sender_named_is_adopted_for_the_teammate_from_the_roster():
+    from types import SimpleNamespace
+    from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import adopt_turn_ask
+    meta = {"asker_user_id": "u1", "participants": [{"user_id": "u1", "name": "Ana"}],
+            "ask_roster": [{"user_id": "u1", "name": "Ana"}, {"user_id": "u2", "name": "Bram"}]}
+    res = SimpleNamespace(output="", decision_id=None, observations=[], observations_reported=False, coverage=None)
+    assert adopt_turn_ask(SimpleNamespace(), None, meta, res, [{"decision_id": "d9", "assignee_user_id": "u2", "summary": "Review the budget"}])
+    assert res.decision_id == "d9" and "Bram" in res.output
+    # without a roster the teammate is not a participant: the ask reads as the asker's own
+    res2 = SimpleNamespace(output="", decision_id=None, observations=[], observations_reported=False, coverage=None)
+    adopt_turn_ask(SimpleNamespace(), None, {k: v for k, v in meta.items() if k != "ask_roster"}, res2,
+                   [{"decision_id": "d9", "assignee_user_id": "u2", "summary": "Review the budget"}])
+    assert "Bram" not in res2.output
