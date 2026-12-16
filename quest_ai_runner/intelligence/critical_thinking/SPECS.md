@@ -223,7 +223,7 @@
 
 ### response-quality
 
-<!-- esoi-base: name=d76061a6 metric_ids=17e16786 implementations=ec6b107c interface_name=1440da8a selected=a1e6a4ef authoritative_metric_id=094481a2 adopts=6405cbab -->
+<!-- esoi-base: name=d76061a6 knowledge=fb31aac9 metric_ids=17e16786 implementations=ec6b107c interface_name=1440da8a selected=a1e6a4ef authoritative_metric_id=094481a2 adopts=6405cbab -->
 
 > Chosen now: [Production guard engines under test](#response-qualityqar_guards) (it is the one selected and the metric determines it best, 54 of 54 cases).
 
@@ -238,6 +238,8 @@
 **Measures of success**:
 
 **Milestones**:
+
+**Knowledge**: 2026-12-15, measured on real-shaped cases and read by a person: a reply cut a true due date because the date check counted the 50 and 10 inside a quest's own name (Sub-50 10K) as readings the date was carried from; numbers inside names the evidence holds are not figures. A question about one named thing (a supplier, a purchase) answered through the quest-wide status snapshot got the quest's counts and the next goal of another part of it; it is answered from only the goals it is about. A how-does-it-stand sentence written from goals alone ignored the quest's state and notes in context; the sentence is now given them. Detail-read gate read the notes of tool names listed like quests. A conditional order whose condition is false (add a goal if over the cap) must be declared act_declined, else the act-without-write gate replans it as tool steps and the planner hunts for entries the context already holds (23 calls, now 9 to 13). 2026-12-15 (later, read by a person on 30 production-shaped cases): a request for one day's plan (the analyser's plans_one_day, beside plans_period) is answered from today alone with a one-day directive, no counts line and no week layout, with assumptions in one short sentence after the plan, since a week-shaped snapshot spread a day's blocks over several days and opened with a status line; clock times in a plan are its own proposal and need no source; an order's reply (user_intent act) is held to the settled standard whatever default-like shape the planner named (brief, readback), since a brief shape let a write turn add unasked next-up lines about other goals; an empty schedule read says nothing is scheduled (the end-to-end world now answers get_schedule in production's shape, so the placeholder that made the reply say the lookup returned nothing is gone); the detail-read gate no longer reads a practiced operation's name (place_goal_at_time) as a quest, which cost two planner steps and lost the plan shape on every plan turn.
 
 **Metric ids**:
 - [metric-guard-a-reply](#metric-guard-a-reply) (Reply guard correctness over link, recipe and anticipation cases)
@@ -258,7 +260,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Change driver, Delegates to, Specializes.
 
 ### decision-check
 
