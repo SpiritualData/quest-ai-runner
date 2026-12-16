@@ -1395,7 +1395,8 @@
       "score"
      ],
      [
-      "switched on"
+      "switched on",
+            "payouts on"
      ],
      [
       "full price",
@@ -2862,7 +2863,8 @@
      "just that",
      "only the quest",
      "just the quest",
-     "quest only"
+     "quest only",
+          "quest alone"
     ],
     [
      "private"
