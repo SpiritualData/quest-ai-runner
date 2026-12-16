@@ -1,6 +1,8 @@
 # Quickstart
 
-This tutorial takes you from install to a running executor lane. It assumes Python 3.10+.
+This tutorial takes you from install to a running executor lane. It needs Python 3.11+ (no Python that new?
+`uv tool install git+https://github.com/SpiritualData/quest-ai-runner` installs one for you; see
+[Run a lane on another machine](../how-to/run-a-lane-on-another-machine.md)).
 
 ## 1. Install
 
@@ -63,6 +65,9 @@ quest-ai-runner --check    # validate the key + identity
 quest-ai-runner --once     # one scan then exit (good for cron)
 quest-ai-runner            # loop forever (good for a service)
 ```
+
+To keep it running across logins and reboots, `quest-ai-runner lane install --config qar.toml` makes the
+lane a macOS LaunchAgent or a systemd user unit.
 
 Prefer to see the wiring in code, or drive it from a config file instead of env vars? Copy
 [`examples/minimal_lane.py`](../../examples/minimal_lane.py) + [`examples/qar.toml`](../../examples/qar.toml)

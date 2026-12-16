@@ -23,6 +23,7 @@ Steps for a task you already know you want to do.
   conversation is about, and the full list of commands and keys.
 
 ## How-to guides
+- **[Run a lane on another machine](how-to/run-a-lane-on-another-machine.md)**: a second machine (a laptop beside a server) as its own environment: install with uv, describe when to pick it, take only the work routed to it, and `lane install` it as a login service.
 - **[Writing a consumer](how-to/writing-a-consumer.md)**: wire the generic library to *your* Quest
   backend, corpus, and persona via `RunnerConfig`; also covers `decision_assignees` (named
   decision-routing roles) and `load_client`, the lightweight sibling of `load_config` for a

@@ -69,8 +69,8 @@ if TYPE_CHECKING:
 # deep inside whatever first calls that field. ``RunnerConfig.from_file`` rejects those BY NAME,
 # loudly, instead. Keep this in sync when a new plain-data field is added to ``RunnerConfig``.
 _FILE_SCALAR_FIELDS = {
-    "quest_base_url", "quest_api_key", "team_id", "discovery_team_id", "team_ids", "claim_teams", "pinned_only_teams", "claim_pinned_only", "org_id",
-    "runner_label", "env_id", "lane_user_id",
+    "quest_base_url", "quest_api_key", "team_id", "discovery_team_id", "team_ids", "claim_teams", "pinned_only_teams", "claim_unpinned", "org_id",
+    "runner_label", "env_name", "env_description", "env_id", "lane_user_id",
     "model_fallback", "model_provider_overrides",
     "context_cards_dir", "card_tidy",
     "channel_allowed_senders", "channel_ack_after_seconds", "channel_progress_min_seconds",
@@ -146,12 +146,15 @@ class RunnerConfig:
     # unpinned task. A team listed here must also be in ``claim_teams`` (when that is set); an unpinned
     # task, or one pinned to another environment, stays queued for the runner it belongs to.
     pinned_only_teams: List[str] = field(default_factory=list)
-    # Claim ONLY tasks pinned to this lane's own ``env_id``, on every team and teamless ones too. For a
-    # second machine that shares an account and teams with a main lane (e.g. a laptop beside an always-on
-    # server): it serves what a person or the router sends to it by environment and leaves every unpinned
-    # task to the main lane, so the two never race. Needs ``env_id``. Best paired with
-    # ``autopilot_ensure_pass_task = false`` so the main lane alone owns autopilot passes.
-    claim_pinned_only: bool = False
+    # Whether this lane also takes UNPINNED tasks: the ones Quest did not route to a particular environment.
+    # A task pinned to an environment is always that environment's alone (every lane skips a task pinned
+    # elsewhere), so with one machine nothing changes. With several machines on one account, exactly ONE of
+    # them should be the catch-all for unpinned work, or they race for it: leave this True on the main
+    # (always-on) lane and set it False on every other machine (a laptop, a second server), which then takes
+    # only what Quest routes to it by its environment description. Needs ``env_id``. A machine with
+    # ``claim_unpinned = false`` should also set ``autopilot_ensure_pass_task = false``: the catch-all owns the
+    # autopilot passes.
+    claim_unpinned: bool = True
     # Optional org-scoped registration for the environment heartbeat, loaded from QUEST_ORG_ID.
     # When set, the poller's heartbeat POSTs to /api/orgs/{org_id}/environment/heartbeat instead
     # of the team-scoped endpoint, registering this runner as available to EVERY team in that
@@ -160,6 +163,14 @@ class RunnerConfig:
     # where the environment heartbeat/registration lands.
     org_id: str = ""
     runner_label: Optional[str] = None       # human-readable tag sent on the env heartbeat (optional)
+    # How this environment appears in Quest, sent on the heartbeat. Both only SEED the environment (at its
+    # first heartbeat, or while the stored value is empty): what the owner sets in the app always wins.
+    # ``env_name`` is its display name (e.g. "Dana's MacBook"; default: runner_label, then env_id).
+    # ``env_description`` says WHEN to pick it: the work only this machine can do (its files, apps, signed-in
+    # browser, servers it reaches) and its limits (asleep at night, no production access). Quest's router
+    # reads it to choose between environments, so with more than one machine it is what routes work here.
+    env_name: Optional[str] = None
+    env_description: Optional[str] = None
     # The Quest user id this lane's API key authenticates AS (the app/service account behind
     # QUEST_API_KEY), from QAR_LANE_USER_ID. Unset = every behaviour below is exactly as before.
     #

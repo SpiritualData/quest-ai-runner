@@ -22,11 +22,27 @@ def lane_spec_from_args(args) -> LaneSpec:
 
 
 def run_lane_command(args, log) -> int:
-    """Run `lane <start|stop|restart|status|ensure>`; `status` exits 1 when the lane is down."""
+    """Run `lane <start|stop|restart|status|ensure|install|uninstall>`; `status` exits 1 when the lane is down."""
     if not args.config and not args.name and not args.state_dir:
         log.error("lane needs --config, or --name (a lane with no config file polls from its environment)")
         return 2
     spec = lane_spec_from_args(args)
+    if args.lane_op in ("install", "uninstall"):
+        from quest_ai_runner.consciousness.request_intake.lane_service import install_service, uninstall_service
+        if args.lane_op == "uninstall":
+            removed = uninstall_service(spec.name)
+            print(f"{spec.name}: service removed" if removed else f"{spec.name}: no service installed")
+            return 0
+        if spec.env_file:
+            log.error("lane install does not take --env-file: name the file in the config's env_files instead")
+            return 2
+        try:
+            path = install_service(spec.name, spec.command, spec.state_dir)
+        except RuntimeError as e:
+            log.error("%s", e)
+            return 1
+        print(f"{spec.name}: installed {path}; it starts at login and restarts on exit. Log: {spec.log_path}")
+        return 0
     if args.lane_op == "status":
         running, pid = lane_status(spec)
         print(f"{spec.name}: running (pid {pid}), log {spec.log_path}" if running else f"{spec.name}: DOWN")

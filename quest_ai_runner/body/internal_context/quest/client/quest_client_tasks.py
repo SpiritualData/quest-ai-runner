@@ -629,7 +629,9 @@ class TasksMixin:
                                    env_id: Optional[str] = None,
                                    team_id: Optional[str] = None,
                                    org_id: Optional[str] = None,
-                                   listing: bool = True) -> Dict[str, Any]:
+                                   listing: bool = True,
+                                   env_name: Optional[str] = None,
+                                   env_description: Optional[str] = None) -> Dict[str, Any]:
         """Tell the backend this runner is ALIVE and what it can do (the env heartbeat).
 
         ``listing=False`` leaves the models and tools listing out of the body (the backend keeps the last report when they are
@@ -667,6 +669,13 @@ class TasksMixin:
                 body["runner_label"] = runner_label
             if env_id:
                 body["env_id"] = env_id
+            # The environment's display name and when-to-pick-me description. The backend uses them only to
+            # seed an environment (first contact, or an empty stored value), never over what the owner set;
+            # a backend that predates them ignores the fields.
+            if env_name:
+                body["env_name"] = env_name
+            if env_description:
+                body["task_description"] = env_description
             if org_id:
                 path = f"/api/orgs/{org_id}/environment/heartbeat"
             else:

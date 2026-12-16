@@ -215,10 +215,19 @@ def test_pinned_only_team_claims_only_tasks_pinned_to_this_env():
     assert lane._claimable_team({"task_id": "d", "team_id": "mine"})   # other teams unaffected
 
 
-def test_claim_pinned_only_claims_just_this_envs_tasks():
+
+def test_task_pinned_to_another_environment_is_never_claimed():
+    lane = _lane(MockQuestClient([]), team_id="mine", discovery_team_id="", env_id="server")
+    assert lane._claimable_team({"task_id": "a", "team_id": "mine", "env_id": "server"})
+    assert lane._claimable_team({"task_id": "b", "team_id": "mine"})              # catch-all by default
+    assert not lane._claimable_team({"task_id": "c", "team_id": "mine", "env_id": "mac"})
+    assert not lane._claimable_team({"task_id": "d", "team_id": None, "env_id": "mac"})
+
+
+def test_claim_unpinned_false_takes_only_tasks_routed_to_this_env():
     """A second machine beside a main lane: only tasks pinned to its env, teamless ones included."""
     lane = _lane(MockQuestClient([]), team_id="mine", discovery_team_id="", env_id="mac",
-                 claim_teams=["mine"], claim_pinned_only=True)
+                 claim_teams=["mine"], claim_unpinned=False)
     assert lane._claimable_team({"task_id": "a", "team_id": "mine", "env_id": "mac"})
     assert lane._claimable_team({"task_id": "b", "team_id": None, "env_id": "mac"})
     assert not lane._claimable_team({"task_id": "c", "team_id": "mine"})

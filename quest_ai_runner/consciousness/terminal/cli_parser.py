@@ -331,8 +331,10 @@ def add_poll_command(sub) -> None:
 def add_lane_command(sub) -> None:
     """The `lane` subcommand."""
     lane_p = sub.add_parser(
-        "lane", help="run a lane under the built-in supervisor: start|stop|restart|status|ensure (no systemd, no root)")
-    lane_p.add_argument("lane_op", choices=["start", "stop", "restart", "status", "ensure"])
+        "lane", help="run a lane: `install` makes it a login service (macOS LaunchAgent or systemd user unit; "
+                     "recommended), `uninstall` removes it; start|stop|restart|status|ensure run it under the built-in "
+                     "supervisor instead (no service manager, no root)")
+    lane_p.add_argument("lane_op", choices=["start", "stop", "restart", "status", "ensure", "install", "uninstall"])
     lane_p.add_argument("--config", default=None, metavar="PATH",
                         help="the lane's TOML config (the lane runs `poll --config PATH`)")
     lane_p.add_argument("--env-file", default=None, metavar="PATH",

@@ -611,7 +611,8 @@ class Poller(PassesMixin, SyncMixin):
         # changed (capabilities, tools, teams), or every ``heartbeat_min_seconds``; never more often.
         import json as _json
         fingerprint = _json.dumps([self._capabilities, getattr(self.client, "available_tools", None) or [],
-                                   list(self.configured_teams()), self.cfg.org_id, self.cfg.env_id, self.cfg.runner_label],
+                                   list(self.configured_teams()), self.cfg.org_id, self.cfg.env_id, self.cfg.runner_label,
+                                   getattr(self.cfg, "env_name", None), getattr(self.cfg, "env_description", None)],
                                   sort_keys=True, default=str)
         gap = max(0, int(getattr(self.cfg, "heartbeat_min_seconds", 900) or 0))
         last = getattr(self, "_last_heartbeat", None)
@@ -622,6 +623,10 @@ class Poller(PassesMixin, SyncMixin):
         # the last report), so repeat beats are a few hundred bytes each way.
         keepalive = {} if (last is None or last[0] != fingerprint) else {"listing": False}
         self._last_heartbeat = (fingerprint, now)
+        # The environment's name and when-to-pick-me description, sent only when the lane sets them, so a
+        # client written before these fields existed keeps working.
+        seed = {k: v for k, v in (("env_name", getattr(self.cfg, "env_name", None)),
+                                  ("env_description", getattr(self.cfg, "env_description", None))) if v}
         for team in self.configured_teams():
             try:
                 self.client.post_environment_heartbeat(
@@ -629,6 +634,7 @@ class Poller(PassesMixin, SyncMixin):
                     runner_label=self.cfg.runner_label,
                     env_id=self.cfg.env_id,
                     team_id=team,
+                    **seed,
                     **keepalive,
                 )
             except Exception as e:  # noqa: BLE001 — heartbeat is best-effort, never breaks the scan
@@ -640,6 +646,7 @@ class Poller(PassesMixin, SyncMixin):
                     runner_label=self.cfg.runner_label,
                     env_id=self.cfg.env_id,
                     org_id=self.cfg.org_id,
+                    **seed,
                     **keepalive,
                 )
             except Exception as e:  # noqa: BLE001 — heartbeat is best-effort, never breaks the scan
@@ -900,16 +907,18 @@ class Poller(PassesMixin, SyncMixin):
 
     def _claimable_team(self, task: Dict[str, Any]) -> bool:
         """False for a task on a team outside ``cfg.claim_teams`` (see that field), and for a task on
-        a ``cfg.pinned_only_teams`` team that is not pinned to this lane's env, and for every task not
-        pinned to this lane's env when ``cfg.claim_pinned_only`` is set. Otherwise teamless tasks and an
-        empty allowlist always pass."""
+        a ``cfg.pinned_only_teams`` team that is not pinned to this lane's env, for a task pinned to another
+        environment, and for an unpinned task when ``cfg.claim_unpinned`` is False. Otherwise teamless tasks
+        and an empty allowlist always pass."""
         allowed = self.cfg.claim_teams
         team = task.get("team_id")
-        if getattr(self.cfg, "claim_pinned_only", False):
-            pinned = str(task.get("env_id") or "")
-            if pinned and pinned == str(self.cfg.env_id or ""):
-                return True
-            log.debug("skipping task %s: this lane claims only tasks pinned to env %s",
+        pinned = str(task.get("env_id") or "")
+        if pinned and pinned != str(self.cfg.env_id or ""):
+            log.debug("skipping task %s: pinned to environment %s, not this lane's %s",
+                      task.get("task_id") or task.get("id"), pinned, self.cfg.env_id)
+            return False
+        if not pinned and not getattr(self.cfg, "claim_unpinned", True):
+            log.debug("skipping task %s: unpinned, and this lane takes only tasks routed to env %s",
                       task.get("task_id") or task.get("id"), self.cfg.env_id)
             return False
         if team and team in self.cfg.pinned_only_teams:
