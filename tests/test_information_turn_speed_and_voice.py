@@ -82,6 +82,22 @@ def test_a_general_question_assembles_no_context_runs_no_planner_and_is_written_
     assert provider.writer_prompts and "overdue goals" not in "\n".join(provider.writer_prompts)
 
 
+def test_a_records_free_question_is_still_answered_from_documentation_the_caller_supplied():
+    """The request analyser calls a how-to question records-free; documentation in the caller's context is not the person's records and reaches the writer."""
+    provider = GeneralProvider()
+    orch = Orchestrator(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider),
+                        config=OrchestratorConfig(overseer=True))
+    view = "Today is 2026-12-15.\n\nDocumentation excerpt (Account settings):\nQuest ships in English and Espanol. Pick the language in Settings."
+    orch.run("can I use it in another language?", mode=Mode.LIVE, sink=RecordingSink(), context_view=view)
+    assert any("Pick the language in Settings" in prompt for prompt in provider.writer_prompts)
+
+
+def test_documentation_is_recognised_in_a_context_view_and_only_there():
+    from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import holds_documentation
+    assert holds_documentation("x\nDocumentation excerpt (Guide):\ntext")
+    assert not holds_documentation("GOALS: you have two overdue goals") and not holds_documentation("") and not holds_documentation(None)
+
+
 def test_the_other_arm_still_assembles_context_for_the_same_question():
     provider = GeneralProvider()
     assembler = CountingAssembler()

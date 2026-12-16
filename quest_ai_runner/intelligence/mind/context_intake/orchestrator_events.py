@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from hubofhubs.api import worth_a_look
 
@@ -58,6 +58,19 @@ def _is_orchestrator_command(text: str) -> bool:
         return any(k in obj for k in orchestrator_keys)
     except (json.JSONDecodeError, ValueError, TypeError):
         return False
+
+
+DOCUMENTATION_IN_VIEW = re.compile(r"\bdocumentation excerpts?\b", re.I)
+
+
+def holds_documentation(context_view: Optional[str]) -> bool:
+    """True when the context the caller supplied holds documentation excerpts (the product's own documentation, read for this turn).
+
+    Documentation is not the person's records: a how-to question the request analyser calls records-free is still answered from the documentation it was
+    given. A turn that is written from the question alone would drop it, and the reply would then say the documentation does not cover a point it was never
+    shown (measured 2026-12-15: "Can I use Quest in Spanish?" and "which AI features take admin off my plate?" were declined with the documentation in view).
+    """
+    return bool(context_view) and bool(DOCUMENTATION_IN_VIEW.search(str(context_view)))
 
 
 def _strip_discovery_section(context_view: str) -> str:

@@ -30,7 +30,7 @@ from quest_ai_runner.body.muscle_memory.standard_operations import practiced_can
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _truncate_goal, is_small_talk, message_forbids_new_task, restates_meaningfully, take_information_only, take_needs_records, take_status_flags
 from quest_ai_runner.intelligence.mind.response_writer import work_trace
 from quest_ai_runner.intelligence.mind.response_writer.structure_reply import open_offer_for
-from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import _project_card_metadata_for_event, _project_sources_for_event
+from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import _project_card_metadata_for_event, _project_sources_for_event, holds_documentation
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import Narrator, TurnCardCache, _Emitter
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import (
@@ -879,8 +879,8 @@ class RunBeginMixin:
             if is_small_talk(rs.user_message):
                 rs.turn_needs_records = False      # a greeting needs none of the person's records
             if (rs.turn_needs_records is False and not rs.quest_id and not self._meta_quest_ids(_ctx_meta) and getattr(cfg, "cheap_information_turns", True) and rs._forced_plan is None
-                    and not attachments and rs.message_is_user_turn and not _ctx_meta.get("pre_reads")):
-                # (A turn whose caller already read material for it, ``pre_reads``, is never records-free: the reply rests on that material.)
+                    and not attachments and rs.message_is_user_turn and not _ctx_meta.get("pre_reads") and not holds_documentation(rs.context_view)):
+                # (A turn whose caller already read material for it, ``pre_reads``, or supplied documentation excerpts is never records-free: the reply rests on that material.)
                 # A definition, a how-to or a greeting needs nothing of the person's: no context is assembled, no planner step runs,
                 # and the reply is written from the question alone (``records_free``).
                 rs.records_free = True
