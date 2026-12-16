@@ -338,9 +338,10 @@ class RunBeginMixin:
                 and rs.caller_deep_plan is None and self._has_deep_execution_capability()):
             rs._forced_plan = self._recipe_deep_plan(rs.user_message, quest_id=quest_id,
                                                   context_meta=context_meta, emit=emit)
-        # ROUTE BY PATH: one cheap call over the nearest labelled requests says which path serves the turn; a question about how the product works reads the documentation
-        # and is answered from it (``route_to_documentation``), before any planner step can detour through the person's records.
-        if (rs._forced_plan is None and live_typed and getattr(cfg, "route_by_path", True) and not (rs.deep_goal or "").strip()):
+        # ROUTE BY PATH: when the selected Route a Request arm decides the path in one call (``DECIDES_PATH``), that call says which path serves the turn; a question about how the
+        # product works reads the documentation and is answered from it (``route_to_documentation``), before any planner step can detour through the person's records.
+        # Whether it runs at all is the selection cascade's answer, not a flag of this library's.
+        if (rs._forced_plan is None and live_typed and not (rs.deep_goal or "").strip()):
             self.route_to_documentation(rs, emit)
 
         # --- INSTANT ACK (Feature 1): best-effort, no latency impact -------------------------
@@ -467,15 +468,17 @@ class RunBeginMixin:
                 rs.pending_inputs = _drain_conversation
 
     def route_to_documentation(self, rs: SimpleNamespace, emit: Any) -> None:
-        """Ask the selected Route a Request arm for the turn's path; when it is ``quest_docs``, read the documentation now (the retrieval's own query, the same read a planner step
-        would make) and set the turn's plan to answer from it. Any other path, an arm that is not the one-call arm, or a failure leaves the turn to the planner, exactly as before.
-        The path is kept on ``rs.chosen_path``."""
+        """Ask the selected Route a Request arm for the turn's path, when that arm decides the path in one call (it declares ``DECIDES_PATH``); when the path is ``quest_docs``, read
+        the documentation now (the retrieval's own query, the same read a planner step would make) and set the turn's plan to answer from it. Any other path, an arm that does not decide
+        the path in one call (``planner_derived`` and the rest: the planner decides), or a failure leaves the turn to the planner, exactly as before. The path is kept on ``rs.chosen_path``."""
         try:
-            from quest_ai_runner.self.assembler.resolve import chosen_name
-            if chosen_name("route-a-request") != "examples_classifier":
+            from quest_ai_runner.self.assembler.resolve import resolve
+            from quest_ai_runner.intelligence.mind.request_router.examples_path import ModelPlumbing
+            arm = resolve("route-a-request")
+            if not getattr(getattr(arm, "func", arm), "DECIDES_PATH", False):      # a variant comes back as a partial over the class
                 return
-            from quest_ai_runner.intelligence.mind.request_router.examples_path import ExamplesPath, ModelPlumbing
-            got = ExamplesPath(ModelPlumbing(self)).route(rs.user_message, {"before": str(getattr(rs, "transcript", "") or "").strip()[-250:]})
+            context = {"before": str(getattr(rs, "transcript", "") or "").strip()[-250:]}
+            got = (arm(ModelPlumbing(self)) if getattr(arm, "PAID", False) else arm()).route(rs.user_message, context)
         except Exception:  # noqa: BLE001 -- routing only informs; the planner decides when it cannot
             log.warning("route by path skipped", exc_info=True)
             return

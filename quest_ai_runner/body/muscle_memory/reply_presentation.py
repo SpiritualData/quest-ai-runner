@@ -32,9 +32,14 @@ def has_internal_id(text: str) -> bool:
 RAW_TOOL_LINE = re.compile(r"^\s*(?:ok:\s*)?[a-z]+(?:_[a-z0-9]+)+\b\s*(?::|$)", re.IGNORECASE)
 
 
+#: The line a read tool opens its list of quests with, addressed to the model that calls it ("Quests you can reach (pass the id as quest_id): ..."): never a reply, whatever the ids look like.
+RAW_QUEST_LIST_HEADER = re.compile(r"\(pass the id as quest_id\)", re.IGNORECASE)
+
+
 def not_for_a_person(text: str) -> bool:
     """Whether ``text`` must not be shown as a reply: it carries an internal identifier or is a tool's own lines, not words said to a person."""
-    return has_internal_id(text) or RAW_LIST_LINE.search(str(text or "")) is not None or RAW_TOOL_LINE.match(str(text or "").strip()) is not None
+    return (has_internal_id(text) or RAW_LIST_LINE.search(str(text or "")) is not None or RAW_TOOL_LINE.match(str(text or "").strip()) is not None
+            or RAW_QUEST_LIST_HEADER.search(str(text or "")) is not None)
 
 
 def plain_text(text: str) -> str:

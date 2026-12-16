@@ -221,7 +221,6 @@ the docs and `.env.example` that describe what it does.
 | `QAR_RESOURCE_CHECK_INTERVAL` |  | `body/host/resources.py` | `.env.example`, `docs/how-to/deployment.md` |
 | `QAR_RESOURCE_RESUME_MARGIN` |  | `body/host/resources.py` | `.env.example`, `docs/how-to/deployment.md` |
 | `QAR_REUSE_NESTED_CARDS` |  | `body/internal_context/card_store/file_context_store.py` | `docs/how-to/context-card-stores.md` |
-| `QAR_ROUTE_BY_PATH` | 1 or true: a live typed turn first asks the selected Route a Request arm which path serves it (one cheap call over the nearest labelled requests); a question about how the product works then reads the documentation and answers from it, with no detour through the person's records. Off by default. | `body/configuration/cli_config.py` | - |
 | `QAR_RUNNER_ENV_ID` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_RUNNER_LABEL` |  | `body/configuration/cli_config.py` | `.env.example` |
 | `QAR_SCIENCE_DAILY_LIMIT` | Real scholarly searches one process may make per UTC day (default 300, 0 for no cap). OpenAlex bills about $1 per 1,000 searches against a $1 a day free allowance. | `world/science/tools_science.py` | `docs/how-to/tools.md` |

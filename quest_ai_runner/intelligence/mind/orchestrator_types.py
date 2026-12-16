@@ -252,10 +252,6 @@ class OrchestratorConfig:
     # escalate to the full assembly only when the cheap result is weak or empty; the goal-verifier loop is skipped; the "how I got
     # this" panel is built from the turn's record without its prose call. False is the other arm: every turn takes the full path.
     cheap_information_turns: bool = True
-    # ROUTE BY PATH: a live typed turn first asks the selected Route a Request arm (one cheap call over the nearest labelled requests) which path serves it.
-    # A question about how the product works (``quest_docs``) then reads the documentation and answers from it, with no detour through the person's records.
-    # False (the default, so a stand-in model sees only the calls it scripts) leaves every turn to the planner alone; a deployment turns it on with QAR_ROUTE_BY_PATH=1.
-    route_by_path: bool = False
     # RESEARCH TURNS: an information turn that has read the live web (a ``web`` or ``web_page`` read ran this turn) is research, and a
     # question that needs several searches (a count to estimate, sources to compare) cannot be answered after one re-plan. It keeps the
     # plain two-step budget of an information turn until it has searched, then up to this many steps (never above ``max_steps``).

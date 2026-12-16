@@ -674,11 +674,6 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
         cfg.orchestrator.practiced_operations_direct = False
     elif _direct in ("1", "true", "on", "yes"):
         cfg.orchestrator.practiced_operations_direct = True
-    # QAR_ROUTE_BY_PATH: a live typed turn first asks the selected Route a Request arm which path serves it, and a question about how the product works reads
-    # the documentation and answers from it. "1" turns it on; off by default.
-    _rbp = (os.getenv("QAR_ROUTE_BY_PATH") or "").strip().lower()
-    if _rbp in ("1", "true", "on", "yes"):
-        cfg.orchestrator.route_by_path = True
     # QAR_NEURAL_PATHWAYS: reading ahead what similar earlier requests needed (Neural Pathways, intelligence/subconscious/neural_pathways/) is ON by default
     # wherever a pathway log is wired. "0"/"false" turns it off: nothing is read ahead and nothing is recorded.
     _np = (os.getenv("QAR_NEURAL_PATHWAYS") or "").strip().lower()

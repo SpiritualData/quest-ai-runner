@@ -71,6 +71,8 @@ def facts_of(context: Mapping[str, Any]) -> str:
 class ExamplesPath(ExamplesClassifier):
     """One call over the nearest labelled requests: the arm ``decide_path`` uses when it is the selected implementation of Route a Request."""
     REQUIRES = ()     # the model it is handed
+    PAID = True       # one model call per request
+    DECIDES_PATH = True      # it names the turn's path in one call, so a live typed turn asks it first (``route_to_documentation``)
 
     def __init__(self, plumbing: Any, labelled: Optional[LabelledPaths] = None, k: int = NEAREST) -> None:
         super().__init__(plumbing, labelled if labelled is not None else labelled_paths(), k=k)
@@ -80,6 +82,8 @@ class ExamplesPath(ExamplesClassifier):
 class NearestPath(NearestVote):
     """The vote of the nearest labelled requests, with no model call."""
     REQUIRES = ()
+    PAID = False
+    DECIDES_PATH = True      # it names the turn's path in one step, so a live typed turn asks it first
 
     def __init__(self, labelled: Optional[LabelledPaths] = None, k: int = NEAREST) -> None:
         super().__init__(labelled if labelled is not None else labelled_paths(), k=k)

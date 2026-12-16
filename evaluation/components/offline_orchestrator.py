@@ -21,6 +21,7 @@ def build_offline_orchestrator(meter, registry=None, planner_tier="haiku", recip
                       QAR_MODEL_BACKEND=os.environ.get("QAR_MODEL_BACKEND", "claude_cli"),
                       QAR_PLANNER_TIER=planner_tier, QUEST_AI_RECENT_CONTEXT_DISABLED="1",
                       QUEST_AI_ANTICIPATION="off")
+    os.environ.setdefault("ESOI_SELECT_ROUTE_A_REQUEST", "planner_derived")       # a component measures its own part; the path-first call is the end_to_end arm's variant (qar_live@route_arm=...)
     for k in common.SCRUB:
         os.environ.pop(k, None)
     from quest_ai_runner.consciousness.terminal.cli import _config_from_env

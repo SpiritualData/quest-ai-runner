@@ -233,3 +233,22 @@ def test_a_request_that_asks_for_more_than_the_operation_hands_on_what_was_read(
     assert not out["direct"] and out["candidate"] == "list_quest_goals"
     assert out["reads"] and "q-spa" in out["reads"][0]["text"] and out["reads"][0]["locator"]
     assert "add_quest_note" not in [name for name, _ in log]
+
+
+def test_a_practiced_reads_raw_tool_text_is_never_the_reply():
+    """A quest lookup the confirming call took for the whole of a wider request ("do I have a quest about the bathroom, and what is its deadline") is worded from what it read: the
+    tool's own list (short ids, an instruction to the calling model) is not the reply."""
+    raw = ("Quests you can reach (pass the id as quest_id):\n- q_fit: Sub-50 10K (Run a sub-50 10K by 8 Jan 2027.)\n"
+           "- q_home: Bathroom renovation (Finish the bathroom retile by 5 Feb 2027.)")
+    asked = []
+
+    def ask(prompt):
+        asked.append(prompt)
+        if len(asked) == 1:
+            return '{"operation": "find_quest", "confidence": 0.9, "whole_request": true, "calls": [{"call": "find_quest", "arguments": {"name": "bathroom"}}]}'
+        return "Yes, the Bathroom renovation quest is due 5 Feb 2027."
+
+    out = carry_out_request("Do I have a quest about the bathroom, and what is its deadline?", None, None, ask,
+                            lambda name, arguments: {"ok": True, "text": raw, "data": [{"quest_id": "q_fit", "name": "Sub-50 10K"}, {"quest_id": "q_home", "name": "Bathroom renovation"}]},
+                            context="")
+    assert out["direct"] and "q_fit" not in out["reply"] and "pass the id" not in out["reply"] and "5 Feb 2027" in out["reply"]

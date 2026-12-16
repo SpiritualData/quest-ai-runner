@@ -1,6 +1,7 @@
 """A live turn asks the selected Route a Request arm for its path first; a documentation path reads the documentation and answers from it, any other path leaves the planner alone."""
 from types import SimpleNamespace as NS
 
+import esoi
 import pytest
 
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_run_begin import RunBeginMixin as Begin
@@ -21,6 +22,13 @@ class Read:
 
 def turn(retrieval):
     return NS(route_to_documentation=Begin.route_to_documentation, retrieval=retrieval, registry=None)
+
+
+@pytest.fixture(autouse=True)
+def classifier_arm_selected():
+    """The turn follows the selection cascade: here the one-call arm is selected through ``esoi.override``, as a caller choosing it would."""
+    with esoi.override("route-a-request", "examples_classifier", scope="quest_ai_runner"):
+        yield
 
 
 def route_returning(path, monkeypatch):
@@ -52,3 +60,20 @@ def test_a_failure_of_the_arm_leaves_the_turn_to_the_planner(monkeypatch):
     rs = NS(user_message="x", transcript="", gathered=[], _forced_plan=None)
     Begin.route_to_documentation(turn(None), rs, Emit())
     assert rs._forced_plan is None and not hasattr(rs, "chosen_path")
+
+
+def test_an_arm_that_does_not_decide_the_path_leaves_every_turn_to_the_planner(monkeypatch):
+    route_returning("quest_docs", monkeypatch)
+    rs = NS(user_message="how does a workflow start", transcript="", gathered=[], _forced_plan=None)
+    with esoi.override("route-a-request", "planner_derived", scope="quest_ai_runner"):
+        Begin.route_to_documentation(turn(NS(query=lambda spec: 1 / 0)), rs, Emit())
+    assert rs._forced_plan is None and not hasattr(rs, "chosen_path")
+
+
+def test_the_no_model_vote_arm_also_decides_the_path_first(monkeypatch):
+    monkeypatch.setattr(examples_path.NearestPath, "__init__", lambda self, labelled=None, k=8: None)
+    monkeypatch.setattr(examples_path.NearestPath, "route", lambda self, request, context=None: {"path": "quest_docs", "route": "information", "reason": "vote"})
+    rs = NS(user_message="how does a workflow start", transcript="", gathered=[], _forced_plan=None)
+    with esoi.override("route-a-request", "nearest_vote", scope="quest_ai_runner"):
+        Begin.route_to_documentation(turn(NS(query=lambda spec: Read())), rs, Emit())
+    assert rs.chosen_path == "quest_docs" and rs._forced_plan.action == "answer"

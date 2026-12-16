@@ -32,6 +32,13 @@ def hermetic_qar_environment(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def route_a_request_is_the_planner(monkeypatch):
+    """A stand-in model sees only the calls a test scripts, so Route a Request is pinned to the arm that adds none (``planner_derived``) through ESOI's selection environment variable,
+    the same cascade a deployment's choice goes through. A test of the path-first turn selects its own arm with ``esoi.override``."""
+    monkeypatch.setenv("ESOI_SELECT_ROUTE_A_REQUEST", "planner_derived")
+
+
+@pytest.fixture(autouse=True)
 def quest_capability_cache_starts_empty():
     """The Quest client remembers what a backend said about itself for the whole process; no test inherits another's answer."""
     from quest_ai_runner.body.internal_context.quest.client.quest_client_transport import PROBE_CACHE

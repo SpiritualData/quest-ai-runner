@@ -41,11 +41,13 @@ def digest_part(environ=None):
 
 
 def publish_digest(environ=None):
-    part = digest_part(environ)
-    if part == ABSENT:
+    """Write the digest of every private source present (this one and ``private_paths``) into the untracked file the case files are hashed with; none present removes it."""
+    from route_a_request import private_paths
+    parts = {name: part for name, part in ((SOURCE, digest_part(environ)), (private_paths.SOURCE, private_paths.digest_part(environ))) if part != ABSENT}
+    if not parts:
         SOURCES_FILE.unlink(missing_ok=True)
         return
-    text = json.dumps({SOURCE: part}) + "\n"
+    text = json.dumps(parts) + "\n"
     if not SOURCES_FILE.exists() or SOURCES_FILE.read_text(encoding="utf-8") != text:
         SOURCES_FILE.write_text(text, encoding="utf-8")
 
