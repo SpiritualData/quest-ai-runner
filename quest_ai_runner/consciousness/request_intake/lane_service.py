@@ -104,6 +104,11 @@ def _default_run(argv: Sequence[str]) -> int:
     return subprocess.run(list(argv), check=False).returncode
 
 
+def _quiet_run(argv: Sequence[str]) -> int:
+    """For a call whose failure is expected and harmless (unloading a lane that is not loaded yet)."""
+    return subprocess.run(list(argv), check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
+
+
 def install_service(name: str, command: Sequence[str], state_dir: Path, *, platform: str = sys.platform,
                     home: Optional[Path] = None, environ: Optional[Dict[str, str]] = None,
                     run: Run = _default_run) -> Path:
@@ -120,7 +125,8 @@ def install_service(name: str, command: Sequence[str], state_dir: Path, *, platf
         log_path = state_dir / "lane.log"
         path.write_bytes(render_launch_agent(name, command, log_path, state_dir, path_env))
         domain = f"gui/{os.getuid()}"
-        run(["launchctl", "bootout", f"{domain}/{service_label(name)}"])      # not loaded yet is fine
+        unload = _quiet_run if run is _default_run else run                  # not loaded yet is fine, and silent
+        unload(["launchctl", "bootout", f"{domain}/{service_label(name)}"])
         if run(["launchctl", "bootstrap", domain, str(path)]) != 0:
             raise RuntimeError(f"launchctl could not load {path}")
         run(["launchctl", "kickstart", "-k", f"{domain}/{service_label(name)}"])
