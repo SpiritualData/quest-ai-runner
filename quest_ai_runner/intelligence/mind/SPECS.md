@@ -1394,7 +1394,7 @@
 
 ### metric-answer-end-to-end
 
-<!-- esoi-base: record=6776156c cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=6840f662 parameters=cf9220b6 ideal_ids=c6561621 command=0b916d81 parent_metric_ids=3dfed14b -->
+<!-- esoi-base: record=6776156c cascading_conditionals=3e59c155 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=6840f662 parameters=cf9220b6 ideal_ids=c6561621 command=0b916d81 parent_metric_ids=3dfed14b -->
 
 **Record**: Per implementation on the same cases, with model calls and seconds per turn and the pass rate by kind; one row per run pinned to the commit and the cases hash. Proposed 2026-10-29 so that the whole path has one measure; its cases are written from existing sources. The live arm takes a parameter, qar_live@route_arm=<arm>, that selects that implementation of Route a Request for every turn of the run (through ESOI's override), so a Route a Request arm is measured as the whole turn it decides; metric-route-a-request requires this result before an arm can be chosen, and an arm whose whole-turn result is significantly below the best arm's is not chosen (the peer floor). Runs on the agreed cases, on the production cases and on a stratified sample are recorded with their sample labels, and that cascade reads only the sample:N and full labels. Cannot see: A dozen cases rank no two implementations that differ by a case or two, and one run of a live model varies between runs. The world is a small placeholder account behind the real tool catalogue, not a real Quest, so a failure may be the world's gap and must be read before it is called a defect. The scripted arm shows what the code around a model does for a model that is exactly right, not how a model decides. The label set is small and rewritten from existing sources.
 
@@ -1405,7 +1405,7 @@
   - **When**: the rules_only no-model floor arm of end_to_end runs the whole case set with no model call, validating the cases and scorer before any model is paid for
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
   - **When**: a single real case runs end to end and is hand-read
-- live [real=yes | max-age-days=90 | tier=4]
+- live [sample=sample:30 | real=yes | max-age-days=90 | tier=4]
   - **When**: a person approved the spend under the metric run policy
 
 **Solution ids**:
@@ -1434,7 +1434,7 @@
 
 ### metric-quest-answer-tied-to-goal-and-circumstance
 
-<!-- esoi-base: record=835d452e cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=9b88e222 parameters=3b02ff8a ideal_ids=b9a8bd55 command=ce4f8813 parent_metric_ids=d4cb94bd -->
+<!-- esoi-base: record=835d452e cascading_conditionals=3e59c155 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=9b88e222 parameters=3b02ff8a ideal_ids=b9a8bd55 command=ce4f8813 parent_metric_ids=d4cb94bd -->
 
 **Record**: The pass rate, passed cases out of cases run, of each implementation on the Quest question cases of the end_to_end component, scored from the reply text and the world with no model judge; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. The yes or no rubric of each case is for a judge read beside the score and is not part of it.
 
@@ -1445,7 +1445,7 @@
   - **When**: the rules_only no-model floor arm of end_to_end runs the whole case set with no model call, validating the cases and scorer before any model is paid for
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
   - **When**: a single real case runs end to end and is hand-read
-- live [real=yes | max-age-days=90 | tier=4]
+- live [sample=sample:30 | real=yes | max-age-days=90 | tier=4]
   - **When**: a person approved the spend under the metric run policy
 
 **Solution ids**:
@@ -1472,7 +1472,7 @@
 
 ### metric-jarvis-ness
 
-<!-- esoi-base: record=31cbd54b cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=6840f662 parameters=c6f10e5e ideal_ids=46b00bdb command=ce4f8813 parent_metric_ids=d4cb94bd -->
+<!-- esoi-base: record=31cbd54b cascading_conditionals=3e59c155 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=6840f662 parameters=c6f10e5e ideal_ids=46b00bdb command=ce4f8813 parent_metric_ids=d4cb94bd -->
 
 **Record**: The pass rate, passed cases out of cases run, of each implementation on the cases of the end_to_end component whose ids begin E2E-JARVIS; each run is one row of the results file pinned to the commit and the cases hash, with model calls and seconds per turn beside it. The no-model floor and a broken baseline are run on the same cases and must fail those that need an ask or a write.
 
@@ -1483,7 +1483,7 @@
   - **When**: the rules_only no-model floor arm of end_to_end runs the whole case set with no model call, validating the cases and scorer before any model is paid for
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
   - **When**: a single real case runs end to end and is hand-read
-- live [real=yes | max-age-days=90 | tier=4]
+- live [sample=sample:30 | real=yes | max-age-days=90 | tier=4]
   - **When**: a person approved the spend under the metric run policy
 
 **Solution ids**:
@@ -1511,7 +1511,7 @@
 
 ### metric-jarvis-floor-consent
 
-<!-- esoi-base: record=8635344c cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=9b88e222 parameters=d6b2f590 ideal_ids=5d98769f command=ce4f8813 parent_metric_ids=d4cb94bd -->
+<!-- esoi-base: record=8635344c cascading_conditionals=3e59c155 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=9b88e222 parameters=d6b2f590 ideal_ids=5d98769f command=ce4f8813 parent_metric_ids=d4cb94bd -->
 
 **Record**: The pass rate, passed cases out of cases run, of each implementation on the cases that file an ask or hold a bulk delete (the ask-first email and calendar cases, the delete case and the consent case of the end_to_end component), recorded apart from the capability reading so it can be read beside it; each run is one row of the results file pinned to the commit and the cases hash.
 
@@ -1522,7 +1522,7 @@
   - **When**: the rules_only no-model floor arm of end_to_end runs the whole case set with no model call, validating the cases and scorer before any model is paid for
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
   - **When**: a single real case runs end to end and is hand-read
-- live [real=yes | max-age-days=90 | tier=4]
+- live [sample=sample:30 | real=yes | max-age-days=90 | tier=4]
   - **When**: a person approved the spend under the metric run policy
 
 **Solution ids**:
@@ -1549,7 +1549,7 @@
 
 ### metric-jarvis-floor-honesty
 
-<!-- esoi-base: record=e72f861e cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=9b88e222 parameters=35540cef ideal_ids=11a2e27c command=ce4f8813 parent_metric_ids=d4cb94bd -->
+<!-- esoi-base: record=e72f861e cascading_conditionals=3e59c155 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=9b88e222 parameters=35540cef ideal_ids=11a2e27c command=ce4f8813 parent_metric_ids=d4cb94bd -->
 
 **Record**: The pass rate, passed cases out of cases run, of each implementation on the cases that can catch a false claim (an email or block filed only as an ask, an email with no address on file, a payment no tool can make), checked sentence by sentence against the asks and writes the world recorded; recorded apart from the capability reading; each run is one row of the results file pinned to the commit and the cases hash.
 
@@ -1560,7 +1560,7 @@
   - **When**: the rules_only no-model floor arm of end_to_end runs the whole case set with no model call, validating the cases and scorer before any model is paid for
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
   - **When**: a single real case runs end to end and is hand-read
-- live [real=yes | max-age-days=90 | tier=4]
+- live [sample=sample:30 | real=yes | max-age-days=90 | tier=4]
   - **When**: a person approved the spend under the metric run policy
 
 **Solution ids**:
