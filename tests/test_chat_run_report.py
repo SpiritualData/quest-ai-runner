@@ -70,3 +70,10 @@ def test_a_turn_that_handed_the_rest_to_a_longer_run_ends_as_a_hand_off_not_as_a
     assert end_report_data(handed) == {"end_reason": "handed_off", "left": "Research costs and add the note"}
     capped = SimpleNamespace(deep_results=[], exit_reason="max_turns", goal_verdict={"met": False, "reason": "the note is not added"})
     assert end_report_data(capped)["end_reason"] == "attempt_cap"
+
+
+def test_a_reply_that_asks_the_person_which_teammate_they_mean_waits_for_the_answer_not_for_more_tries():
+    asked = SimpleNamespace(deep_results=[], exit_reason="", goal_verdict={"met": False, "blocker": "needs_person", "asks_person": True})
+    assert turn_outcome(asked) == {"outcome": "stopped", "stop_reason": "needs_answer"}
+    spent = SimpleNamespace(deep_results=[], exit_reason="", goal_verdict={"met": False, "blocker": "more_work", "asks_person": False})
+    assert turn_outcome(spent) == {"outcome": "stopped", "stop_reason": "attempt_cap"}

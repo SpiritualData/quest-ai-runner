@@ -294,3 +294,13 @@ def test_the_note_and_record_ask_tools_say_they_contact_no_one_and_create_decisi
         assert "create_decision with assignee" in specs[name].description and "—" not in specs[name].description, name
     when = specs["create_decision"].when_to_use
     assert "assignee" in when and "no one was contacted" in when and "—" not in when
+
+
+def test_a_host_can_build_the_ask_tool_over_its_own_logic():
+    """The chat host registers ``create_decision`` with its own handler, so the library hands out the spec and the turn-ledger note."""
+    import dataclasses
+    from quest_ai_runner.api import create_decision_spec, record_turn_ask
+    spec = dataclasses.replace(create_decision_spec({}, lambda: None), handler=lambda args, ctx: None)
+    ledger = []
+    record_turn_ask(ledger, decision_id="d1", assignee_user_id="u2", summary="Approve")
+    assert spec.name == "create_decision" and "assignee" in spec.parameters["properties"] and ledger[0]["decision_id"] == "d1"

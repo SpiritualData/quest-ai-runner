@@ -116,7 +116,8 @@ from quest_ai_runner.body.hands.quest_operations.tools_milestone_flow import mil
 # The workflow tools over a host's own Quest client (list first; create reports an existing workflow as already there)
 from quest_ai_runner.body.hands.quest_operations.tools_quest_experiments import create_quest_experiment_spec, find_quest_experiments_spec, update_quest_experiment_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import (
-    add_quest_note_spec, find_quest_spec, list_asks_spec, list_open_decisions_spec, list_quest_notes_spec, update_goal_spec)
+    add_quest_note_spec, create_decision_spec, find_quest_spec, list_asks_spec, list_open_decisions_spec, list_quest_notes_spec, update_goal_spec)
+from quest_ai_runner.consciousness.judgment_calls.ask_policy import record_turn_ask
 from quest_ai_runner.body.hands.quest_operations.tools_quest_workflows import create_quest_workflow_spec, list_quest_workflows_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_outcomes import list_quest_outcomes_spec
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.tools_metric_values import get_metric_card_spec
@@ -265,6 +266,8 @@ __all__ = [
     "checked_reading",
     "milestone_flow_tools",
     "add_quest_note_spec",
+    "create_decision_spec",
+    "record_turn_ask",
     "create_quest_goal_spec",
     "update_goal_spec",
     "complete_goal_spec",

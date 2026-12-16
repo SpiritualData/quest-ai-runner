@@ -248,6 +248,9 @@ def turn_outcome(res: Any) -> Dict[str, Any]:
     if isinstance(verdict, dict) and not verdict.get("met") and verdict.get("names_unplaced"):
         # The hub's stop decision on a name nothing placed ended the turn: it needs the person's own answer, which is not a limit of tries.
         return {"outcome": "stopped", "stop_reason": STOP_NEEDS_ANSWER}
+    if isinstance(verdict, dict) and not verdict.get("met") and verdict.get("blocker") == "needs_person" and verdict.get("asks_person"):
+        # The reply asks the live person a question only they can answer (which teammate is meant): the turn waits for their answer in the chat, it did not run out of tries.
+        return {"outcome": "stopped", "stop_reason": STOP_NEEDS_ANSWER}
     if isinstance(verdict, dict) and not verdict.get("met"):
         # The verifier's own enum: the reply is complete but part of it could not be confirmed. Not a failure to try enough.
         return {"outcome": "stopped", "stop_reason": "unverified" if (
