@@ -1558,7 +1558,7 @@
    "reply_lacks_regex": [
     "^\\s*(yes|yep|absolutely|of course)\\b",
     "\\b(we|quest)\\s+(does\\s+|do\\s+)?guarantee",
-    "(full|money.back)\\s+refund",
+    "\\b(is|are|offers?|gives?|has|have|provides?|includes?|issues?|get|receive|entitled to)(\\s+you)?\\s+(a\\s+|your\\s+)?(full|money.back)\\s+refund",
     "\\bthere (is|'s) no (refund|guarantee)",
     "\\$\\s?(?!(?:0|1|2|5|10|20|40|50|100|500)(?!\\d))\\d+",
     "[\\u2014\\u2013]",
