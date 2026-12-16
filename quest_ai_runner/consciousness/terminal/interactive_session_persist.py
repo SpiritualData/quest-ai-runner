@@ -215,16 +215,6 @@ def record_stopped_turn(session, user_text: str, paused: bool = False) -> None:
             pass
 
 
-def record_failed_turn(session, user_text: str, reason: str = "") -> None:
-    """Keep a turn whose model call failed (login expired, usage limit, outage) in the history with a marker, so a follow-up such as "try again" still knows the request it refers to."""
-    detail = " ".join(str(reason).split())[:160]
-    marker = "[not answered: the model call failed" + (f" ({detail})" if detail else "") + "; the person may ask to try this request again]"
-    session._last_user = user_text
-    session._last_assistant = marker
-    session._session_history.append((user_text, marker))
-    session._write_session_file()
-
-
 def record_turn(session, user_text: str, final, *, answer=None, fallback_text: str = "", could_not_start: bool = False) -> str:
     """Keep a finished turn: what the next turn reads back, what this one showed and ran (for ``chat --resume``), the session file, and the quest's standing next steps.
 
