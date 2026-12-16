@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.13] - 2026-12-16
+
+Pins hubofhubs v0.7.11 (released first: it carries `ExamplesClassifier`, `LabelledPaths`, `NearestVote` and `Remembered`) and esoi v0.16.0. Adds the `create_decision` ask tool and `record_turn_ask` that quest-backend's Quest AI uses to ask a named teammate. Carries everything listed below.
+
 - A live typed turn follows the selected Route a Request arm: when the arm decides the path in one call (`examples_classifier`, `nearest_vote`; each declares `DECIDES_PATH`), the turn asks it for the path first and a question about how the product works (`quest_docs`) reads the documentation and is answered from it, with no detour through the person's records. The `route_by_path` config field and `QAR_ROUTE_BY_PATH` are removed: whether the arm runs is the selection cascade's answer (`esoi select route-a-request`, a caller's `override()`, `ESOI_SELECT_ROUTE_A_REQUEST` or `[selection]`), not a flag of this library's.
 - A practiced read's raw tool text is never the reply: the quest lookup's own list ("Quests you can reach (pass the id as quest_id): ...", short ids included) is reworded from what it read before a person sees it, so a request wider than the lookup ("do I have a quest about the bathroom, and what is its deadline") that the confirming call took for the whole of it is still answered in words.
 - Route a Request is measured on tagged real requests: a private case source (`QAR_PRIVATE_PATH_TAGS_DATASET`, digest-tracked, no case when absent), `examples_classifier` and `nearest_vote` harness arms cross-validated over five fixed folds (a case is never an example for itself or its fold), the scoring rule (expected, also-needed or adjudicated acceptable path), and `planner_derived` scored through `decide_path`. The Route a Request cascade holds its stages to the whole turn: `requires=end_to_end@route_arm:0.95:1` (`qar_live` takes a `route_arm` parameter that selects that arm through ESOI's `override`).
