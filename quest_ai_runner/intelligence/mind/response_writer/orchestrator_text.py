@@ -9,6 +9,7 @@ from typing import Any, List, Optional
 from hubofhubs.api import clip_head_and_tail, ellipsize, sentence  # noqa: F401  (the hub's)
 from hubofhubs.api import DeepResult, FUTURE_CONTEXT_VIA_FIELD, FUTURE_CONTEXT_VIA_OUTPUT
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import FUTURE_CONTEXT_DELIMITER
+from quest_ai_runner.world.tools.tools_status import HELD_PHASE
 
 
 # NOTE (do not reintroduce): there was once a `_confirm_is_redundant` gate here, keyed on a
@@ -235,9 +236,16 @@ def tool_landed_account(exec_record: Any) -> str:
     planner-tool turn gets the same guard a deferred run has: the reply may not deny a change this record shows was made. It reads
     no prose of the model. Never raises."""
     try:
-        lines = [str(f.goal).strip() for f in (getattr(exec_record, "facts", None) or [])
-                 if getattr(f, "succeeded", False) and str(getattr(f, "goal", "")).startswith("tool ")]
-        return "Changes made this turn:\n" + "\n".join(f"- {line}" for line in lines) if lines else ""
+        facts = getattr(exec_record, "facts", None) or []
+        lines = [str(f.goal).strip() for f in facts if getattr(f, "succeeded", False) and str(getattr(f, "goal", "")).startswith("tool ")]
+        if not lines:
+            return ""
+        # A write raised for a person's approval is not landed work, and a reply that says it is still waiting is telling the truth: the account lists it apart, so a check
+        # of the reply against the account never reads that sentence as a denial of what landed, and a reply written from the account alone still says it.
+        held = [str(f.goal).strip() for f in facts if HELD_PHASE in (getattr(f, "phases", None) or []) and str(getattr(f, "goal", "")).startswith("tool ")]
+        waiting = ("\n\nAlso asked for, raised for the person's approval and NOT done yet (a reply that says these are waiting is correct):\n"
+                   + "\n".join(f"- {line}" for line in held)) if held else ""
+        return "Changes made this turn:\n" + "\n".join(f"- {line}" for line in lines) + waiting
     except Exception:  # noqa: BLE001 -- the account is a guard's input and must never break the reply
         return ""
 

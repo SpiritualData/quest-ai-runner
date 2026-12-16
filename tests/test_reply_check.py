@@ -122,3 +122,15 @@ def test_a_run_account_without_a_write_receipt_is_not_executed_evidence(monkeypa
     V.checked_reply(orch, rs, "Stretch is on your calendar at 08:30.")
     actions = [p for p in ask.seen if "must be supported by an executed action" in p]
     assert actions and "Stretch" not in actions[0].split("Executed actions this turn:", 1)[-1]
+
+
+def test_the_account_of_landed_work_lists_a_write_raised_for_approval_apart_so_a_reply_saying_it_waits_is_not_a_denial():
+    from hubofhubs.api import ExecutionFact, ExecutionRecord
+    from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import tool_landed_account
+    record = ExecutionRecord()
+    record.facts += [ExecutionFact(goal="tool create_quest_goal: ok", succeeded=True, phases=["tool_call", "done"]),
+                     ExecutionFact(goal="tool draft_email_for_approval: raised for approval, not yet done", phases=["tool_call", "held"])]
+    account = tool_landed_account(record)
+    landed, _, waiting = account.partition("NOT done yet")
+    assert "create_quest_goal" in landed and "draft_email_for_approval" not in landed and "draft_email_for_approval" in waiting
+    assert tool_landed_account(ExecutionRecord()) == ""

@@ -311,3 +311,32 @@ def test_the_requested_figures_check_turns_an_unknown_figure_with_numbers_in_the
     assert out and not out["met"] and out["arithmetic_only"] is False and "15 to 27" in out["next_action"]
     rs2 = NS(plan=NS(done_evidence=[]), text="x", web_read_ran=False)
     assert Close.requested_figures_check(me, rs2, "estimate", gathered) is None        # a turn that did no research and wrote no requirements is not checked
+
+
+class LiveFactProvider(GeneralProvider):
+    def answer(self, messages, *, model=None, system=None):
+        text = "\n".join(str(m.get("content")) for m in messages) + (system or "")
+        if "request analyser" in text:
+            return 'The current price.\n{"needs_records": false, "needs_live_facts": true}'
+        return super().answer(messages, model=model, system=system)
+
+
+def test_the_analyser_reports_needs_live_facts_and_the_flag_is_taken_out_of_the_filters():
+    from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import take_status_flags
+    _, constraints = parse_goal_condition_reply('The price now.\n{"needs_records": false, "needs_live_facts": true}')
+    flags, rest = take_status_flags(constraints)
+    assert flags["needs_live_facts"] is True and rest == {"needs_records": False}
+    assert take_status_flags({"needs_live_facts": "yes"})[0]["needs_live_facts"] is False
+
+
+def test_a_question_needing_a_live_fact_goes_to_the_planner_when_a_web_read_is_wired_and_is_records_free_otherwise():
+    class Web:
+        def describe(self):
+            return "web search"
+
+    for web, planner_runs in ((Web(), True), (None, False)):
+        provider = LiveFactProvider()
+        orch = Orchestrator(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), web=web,
+                            config=OrchestratorConfig(overseer=False))
+        orch.run("how much does the subscription cost right now?", mode=Mode.LIVE, sink=RecordingSink())
+        assert (provider.planner_calls > 0) is planner_runs

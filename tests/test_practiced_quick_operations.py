@@ -252,3 +252,11 @@ def test_a_practiced_reads_raw_tool_text_is_never_the_reply():
                             lambda name, arguments: {"ok": True, "text": raw, "data": [{"quest_id": "q_fit", "name": "Sub-50 10K"}, {"quest_id": "q_home", "name": "Bathroom renovation"}]},
                             context="")
     assert out["direct"] and "q_fit" not in out["reply"] and "pass the id" not in out["reply"] and "5 Feb 2027" in out["reply"]
+
+
+def test_a_goal_sharing_the_requests_words_hands_the_turn_on_to_place_the_quest_instead_of_asking_which_quest():
+    ask, calls = scripted([READ_GOALS % "", READ_GOALS % "", READ_GOALS % ""])
+    run_step, log = goals_world()
+    out = carry_out_request("what is next for the newsletter stickers?", None, None, ask, run_step, context=CONTEXT, found=goals_entry())
+    assert out["direct"] is False and "places the request" in out["why"]
+    assert "stickers" in out["reads"][0]["text"]

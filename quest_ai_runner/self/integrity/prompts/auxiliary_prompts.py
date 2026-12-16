@@ -958,6 +958,10 @@ Reply with ONE OR TWO LINES, nothing else:
         a quest?"), a how-to-use-the-product question, or a greeting. Omit it for anything about
         their own work, plans, people, numbers, counts or status, for any message that names or implies
         one of their quests, goals, teams or projects (a named quest, "our", "we", "my"), and whenever unsure.
+      "needs_live_facts": true -- ONLY when a good answer depends on a public fact that changes over time and
+        must be looked up now (a current price, today's news, the weather, a score, opening hours, a
+        release or availability today). Omit it for a definition or general knowledge, for anything about
+        the person's own work, and whenever unsure.
       "information_only": true -- ONLY when the message just asks to be told something (a question,
         a status, a count, a priority) and asks for nothing to be created, changed, written, drafted,
         scheduled or sent. Omit it for any request to do or produce something, and whenever unsure.

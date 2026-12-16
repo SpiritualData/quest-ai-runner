@@ -574,6 +574,11 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
                 outcome = carry(f"{known}\n{named}")
                 outcome["model_calls"] = int(outcome.get("model_calls") or 0) + extra
                 known = f"{known}\n{named}"
+        if asks_for_quest(outcome) and known and "may be the one named" in known and not pending and not quest_id:
+            # A goal that shares the request's words was found among the person's quests, yet the confirming call named no quest: asking "which quest?" here is asking what the
+            # person's own records may already settle. The normal path places the request on a quest from what it holds (the reads are handed to it, not made twice) and asks only
+            # when it cannot.
+            return with_reads({"direct": False, "why": "no quest is named: the normal path places the request on one", "candidate": str(outcome.get("operation") or "")}, known)
         if outcome.get("direct"):
             kit.prime(outcome.get("record") or {})       # the quests are read once, for the names the labels compare with and the screen shows
             apply_to_outcome(outcome, request, names, quest_id, last_operation, pending)        # where each argument came from, decided by comparing it with the request
