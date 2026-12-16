@@ -12,7 +12,7 @@ extra call and is kept as it was if the rewrite does no better.
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, Iterable, List, Sequence
+from typing import Any, Dict, Iterable, List, Sequence, Tuple
 
 #: Most parts the planner's list is held to, and the fewest that make a request more than one ask.
 MAX_PARTS = 6
@@ -47,20 +47,31 @@ def clean_parts(raw: Any) -> List[str]:
 
 
 PARTS_PROMPT = (
-    "List every separate thing the message below asks for or asks about, a few words each, in the order asked. Reply with only a JSON array of strings, "
-    "and [] when it asks one thing. Write no em dashes.\n\nMESSAGE:\n{message}")
+    "Read the message below. Reply with only a JSON object with two keys. \"parts\": an array of strings, one for every separate thing it asks for or asks about, a few words "
+    "each, in the order asked ([] when it asks one thing). \"wish_only\": true only when it states a wish or a situation with no goal in it that a plan could be built "
+    "toward (an aspiration put in general terms, such as being healthier or more organised, or getting one's life in order; so a good reply asks which goal first), and false when it names a goal, a target or a task, or asks something answerable as it stands. Write no em dashes.\n\n"
+    "MESSAGE:\n{message}")
 
 
-def ask_parts(ask: Any, message: str) -> List[str]:
-    """The parts of a request, from one cheap call (``ask(prompt)`` returns text), for a turn whose path never went through the planner (a documentation answer).
-    Anything unreadable is no parts. Never raises."""
+def ask_parts_and_wish(ask: Any, message: str) -> Tuple[List[str], bool]:
+    """``(the parts of a request, whether it is a wish with no goal named)`` from one cheap call (``ask(prompt)`` returns text), for a turn whose path never went
+    through the planner (a documentation answer). Anything unreadable is no parts and no wish. Never raises."""
     try:
         import json
         raw = str(ask(PARTS_PROMPT.format(message=str(message)[:1500])) or "")
-        start, end = raw.find("["), raw.rfind("]")
-        return clean_parts(json.loads(raw[start:end + 1])) if 0 <= start < end else []
+        start, end = raw.find("{"), raw.rfind("}")
+        if 0 <= start < end:
+            data = json.loads(raw[start:end + 1])
+            return clean_parts(data.get("parts")), data.get("wish_only") is True
+        start, end = raw.find("["), raw.rfind("]")      # an array alone is the parts, as before
+        return (clean_parts(json.loads(raw[start:end + 1])), False) if 0 <= start < end else ([], False)
     except Exception:  # noqa: BLE001 -- parts only add a check; the turn goes on without them
-        return []
+        return [], False
+
+
+def ask_parts(ask: Any, message: str) -> List[str]:
+    """The parts of a request (see ``ask_parts_and_wish``)."""
+    return ask_parts_and_wish(ask, message)[0]
 
 
 def uncovered_parts(reply: str, parts: Sequence[str]) -> List[str]:

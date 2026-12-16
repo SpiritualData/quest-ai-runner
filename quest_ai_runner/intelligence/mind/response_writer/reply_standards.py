@@ -188,6 +188,7 @@ FIGURE = re.compile(
 MAX_FIGURES_COMPARED = 250
 MAX_WINDOW_LINES = 20000
 QUOTED_NAME = re.compile(r"[\"“](?P<name>[^\"“”\n]{3,80})[\"”]")
+QUOTED_SPAN = re.compile(r"[\"“](?P<name>[^\"“”\n]{3,240})[\"”]")      # a quoted sentence (a sample request the documentation shows), longer than a name
 LIST_LINE = re.compile(r"^\s*(?:[-*•]|\d{1,2}[.)])\s+\S", re.MULTILINE)
 SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"“(*\[])|\n+")
 
@@ -392,9 +393,10 @@ def unsupported_values(draft: str, evidence: EvidenceIndex) -> List[str]:
     for text, key in clocks_in(draft):
         if key not in evidence.clocks and key.rstrip("ap") not in evidence.clocks and clock_moment(text) not in evidence.moments:
             out.append(text)
+    documented = " documentation excerpt" in evidence.squashed      # a turn answered from the product's documentation: a quoted phrase is the writer's own sample ("Run 3 times per week" as a habit), not a record's name
     for m in QUOTED_NAME.finditer(draft or ""):
         name = squash(m.group("name"))
-        if len(name.split()) >= 2 and f" {name} " not in evidence.squashed:
+        if len(name.split()) >= 2 and f" {name} " not in evidence.squashed and not documented:
             out.append(m.group("name"))
     out.extend(unsupported_figures(draft, evidence))
     out.extend(misdated_figures(draft, evidence))
@@ -639,7 +641,7 @@ def copied_first_person(draft: str, evidence_texts: List[str]) -> List[str]:
     held = " " + " ".join(squash(t) for t in evidence_texts if t) + " "
     # Words inside quotation marks are a name or a quote the reader sees as one ("i want to become self reliant" is a quest's own name): quoted, they are
     # attributed, not spoken in the assistant's voice (measured 2026-11-11: naming that quest was flagged, and its repair garbled the reply's opening).
-    words = re.findall(r"[A-Za-z']+", QUOTED_NAME.sub(" ", draft or ""))
+    words = re.findall(r"[A-Za-z']+", QUOTED_SPAN.sub(" ", draft or ""))   # a quoted sample sentence counts like a quoted name (measured 2026-12-15: a quoted 82 character example request was flagged and its repair dropped the lines before it)
     out: List[str] = []
     for i, word in enumerate(words):
         if word.lower() in FIRST_PERSON and i + 2 < len(words):

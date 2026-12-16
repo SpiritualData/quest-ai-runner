@@ -496,8 +496,11 @@ class RunBeginMixin:
         rs._forced_plan = PlanDecision(action="answer", user_intent="ask", needs_records=False,
                                        rationale="A question about how the product works: answered from the documentation read for this turn.")
         from quest_ai_runner.intelligence.mind.request_router.examples_path import ModelPlumbing
-        from quest_ai_runner.intelligence.mind.response_writer.reply_coverage import ask_parts
-        rs._forced_plan.request_parts = ask_parts(ModelPlumbing(self).ask, rs.user_message)      # no planner call on this path: the parts are listed by one cheap call, so the reply is held to every one
+        from quest_ai_runner.intelligence.mind.response_writer.reply_coverage import ask_parts_and_wish
+        rs._forced_plan.request_parts, wish_only = ask_parts_and_wish(ModelPlumbing(self).ask, rs.user_message)      # no planner call on this path: the parts are listed by one cheap call, so the reply is held to every one
+        if wish_only:       # the same call reports a wish with no goal named: the reply asks which goal first, as the planner's ask-first rule does on its path
+            rs._forced_plan.asks_first = True
+            rs._forced_plan.rationale = "A wish with no goal named, put to the product: the reply asks the one question that names the goal, with at most one sentence on what the product is for."
 
     def answer_from_snapshot(self, rs: SimpleNamespace, status_flags: Dict[str, bool], *, conv_id: Any, ctx_meta: Dict[str, Any], emit: Any,
                              attachments: Any) -> None:
@@ -576,6 +579,9 @@ class RunBeginMixin:
                                                  held=quest_state_lines(getattr(rs, "context_view", "") or ""))
             if snapshot is not None and rs.trace is not None:
                 rs.trace.records_read(snapshot.get("records"))     # what the snapshot read, shown under the reply when the reply draws on it
+            if snapshot is not None and status_flags.get("plans_period") and not one_day and status_snapshot.plan_turns_on_person(rs.user_message, snapshot, self.cheap_decision):
+                log.info("Status turn: the plan turns on a fact only the person holds; left to the planner, which asks")
+                snapshot = None
             if snapshot is not None and status_flags.get("plans_period"):
                 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_PLAN
                 rs.gathered.append(snapshot)

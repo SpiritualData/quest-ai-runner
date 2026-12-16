@@ -9,7 +9,7 @@ import re
 from types import SimpleNamespace
 from typing import Any, Dict, Optional
 
-from quest_ai_runner.self.role_understanding.terms import open_names as open_names_of, view_block
+from quest_ai_runner.self.role_understanding.terms import open_names as open_names_of, open_names_unless_documented, view_block
 from quest_ai_runner.intelligence.critical_thinking.names_pass import ask_line, iterate_on_names
 from quest_ai_runner.intelligence.critical_thinking.names_deep import names_deep_search
 from quest_ai_runner.intelligence.critical_thinking.critical_data_pass import check as critical_check
@@ -521,7 +521,7 @@ class RunCloseMixin:
                         gathered=gathered,
                         check_support=bool(self.cfg.verify_claims and self.cfg.verify_support),
                         participants=(_ctx_meta or {}).get("participants"))
-                    open_names = open_names_of(getattr(rs, "terms", ()))
+                    open_names = open_names_unless_documented(getattr(rs, "terms", ()), getattr(rs, "context_view", None), getattr(rs, "chosen_path", ""))
                     if verdict is not None and open_names and verdict.get("met"):
                         # A name the request holds that no glossary or readable file placed: the reply guessed it or never said so, whatever the verifier thought
                         # of its prose. The structured fact outranks the reading (the same rule as a declared coverage gap).
@@ -944,7 +944,7 @@ class RunCloseMixin:
             rs.text = f"{lead}{chr(10) * 2 if apart else ' '}{rest}".strip()
         else:
             rs.text = checked_reply(self, rs, rs.text)       # Decision Check: independent views hold the reply to the reads and executed actions (off unless cfg.reply_check)
-        unplaced = open_names_of(getattr(rs, "terms", ()))
+        unplaced = open_names_unless_documented(getattr(rs, "terms", ()), getattr(rs, "context_view", None), getattr(rs, "chosen_path", ""))
         rs.names_decision = None
         if unplaced and not rs._deferred_handoff_confirmed and not rs._decision_parked and not rs.brainstorm_active:
             # The hub's stop decision, not a count, decides whether another pass runs on a name nothing placed: each pass tries a route the run had not used (a wider file

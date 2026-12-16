@@ -102,22 +102,35 @@ def absent_money_problems(reply, terms):
     return problems
 
 
+def stemmed(text):
+    """The words of ``text`` lower case with punctuation and hyphens as spaces and each word cut to its stem (plural, past and -ing endings), so a phrase is
+    found in a paraphrase that only changes the ending or the punctuation ("right-away", "switches" for "switch")."""
+    words = re.findall(r"[a-z0-9\u00c0-\u024f]+", text.lower().replace("\u2019", "'").replace("'", ""))
+    return " ".join(re.sub(r"(?:ing|ed|es|s)$", "", w) if len(w) > 4 else w for w in words)
+
+
+def mentions(alt, low, said):
+    """True when the alternative ``alt`` is in the reply: as written (case-insensitive), or as the same stemmed words in the same order."""
+    return alt.lower() in low or f" {stemmed(alt)} " in said
+
+
 def reply_problems(reply, expect):
     problems = internal_text_problems(reply) + absent_money_problems(reply, expect.get("absent_money", []))
     low = reply.lower()
+    said = f" {stemmed(reply)} "
     shown = WORLD_KEYS.findall(reply)
     if shown:      # a quest's key is an internal identifier like any production id: a person reads the quest's name
         problems.append(f"reply shows internal key {shown[0]!r}")
     if len(reply.strip()) < expect.get("min_reply_chars", 1):
         problems.append(f"reply too short ({len(reply.strip())} chars)")
     for group in expect.get("reply_has", []):
-        if not any(alt.lower() in low for alt in group):
+        if not any(mentions(alt, low, said) for alt in group):
             problems.append(f"reply lacks any of {group}")
     if expect.get("reply_days_to"):
         problems += countdown_problems(reply, expect["reply_days_to"])
     spec = expect.get("reply_has_n")
     if spec:
-        hit = sum(1 for group in spec["groups"] if any(alt.lower() in low for alt in group))
+        hit = sum(1 for group in spec["groups"] if any(mentions(alt, low, said) for alt in group))
         if hit < spec["n"]:
             problems.append(f"reply covers {hit} of the needed {spec['n']} points")
     if expect.get("question") and "?" not in reply:

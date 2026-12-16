@@ -514,6 +514,25 @@ def ask_kind(question: str, decide: Any, reported: bool = False) -> str:
     return {"NEXT": "next", "LIST": "list", "STATUS": "status", "ABOUT": "about"}.get(last, fallback)
 
 
+PLAN_NEEDS_PERSON_PROMPT = ("A person asked for a plan of their coming days:\n\n{question}\n\nThe goals read for them:\n\n{goals}\n\n"
+                            "Does a good plan depend on a fact only the person can say (the times of something they already do, who does what, a limit, a preference) "
+                            "that the message does not give and the goals do not state? Answer with one word on the last line: YES or NO. Write no em dashes.")
+
+
+def plan_turns_on_person(question: str, snapshot: Mapping[str, Any], decide: Any) -> bool:
+    """Whether the plan asked for turns on a fact only the person holds that neither the message nor the goals read give, from one forced-choice cheap call
+    (measured 2026-12-15: "plan my week around training and my kid's school runs" got a plan with assumed school-run times). True hands the turn to the
+    planner, which reads the notes and the schedule and asks one question when they hold nothing; False (or a call that cannot be made) keeps the code-built plan."""
+    if decide is None or not str(question or "").strip():
+        return False
+    try:
+        lines = [line.strip().upper() for line in str(decide(PLAN_NEEDS_PERSON_PROMPT.format(question=str(question).strip()[:600], goals=str(snapshot.get("text") or "")[:2500])) or "").splitlines() if line.strip()]
+    except Exception as error:      # noqa: BLE001  the code-built plan stands
+        log.info("plan fact check not made: %s: %s", type(error).__name__, error)
+        return False
+    return bool(lines) and re.sub(r"[^A-Z]", "", lines[-1]) == "YES"
+
+
 def asks_next_step(question: str, decide: Any, reported: bool = False) -> bool:
     """Whether a status-shaped question asks what to do next (``ask_kind`` is "next")."""
     return ask_kind(question, decide, reported) == "next"
