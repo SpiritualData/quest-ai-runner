@@ -30,7 +30,7 @@ from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import 
 from quest_ai_runner.world.science.investigate import research_reply
 from quest_ai_runner.world.tools import tool_guards
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import (
-    adopt_turn_ask, ensure_found_constraint_head, file_blocked_ask, records_text)
+    adopt_turn_ask, ensure_found_constraint_head, file_blocked_ask, records_text, reply_question_verdict)
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import turn_holds_records
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import gathered_content
@@ -546,7 +546,7 @@ class RunCloseMixin:
                     if (verdict is not None and verdict.get("asks_person") and str(verdict.get("question") or "").strip()
                             and getattr(self, "escalation", None) is not None and not rs._decision_parked):
                         asked = SimpleNamespace(output="", decision_id=None, observations=[], observations_reported=False, coverage=None)
-                        if file_blocked_ask(self, emit, _ctx_meta, asked, dict(verdict, blocker="needs_person"),
+                        if file_blocked_ask(self, emit, _ctx_meta, asked, reply_question_verdict(verdict),
                                             question=str(verdict.get("question") or "").strip()):
                             rs._parked_decision_id = asked.decision_id
                             rs._decision_parked = True

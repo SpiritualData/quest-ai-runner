@@ -134,6 +134,14 @@ def ensure_found_constraint_head(orch: Any, ctx_meta: Optional[Dict[str, Any]], 
         pass
 
 
+def reply_question_verdict(verdict: Mapping[str, Any]) -> Dict[str, Any]:
+    """The verdict as the filing of an ``asks_person`` question reads it: the reply already puts the question to the person who is
+    talking to us, so it is addressed to the asker, never to a teammate the question merely names (a reply that asks "should the ask go to
+    Sam?" is for the sender; the verifier's ``member_ref`` there is the person the question is ABOUT, and filing it would put a blocker in that
+    teammate's inbox). A teammate is asked only by the ``needs_person`` blocker, whose ``member_ref`` is the one only they can answer."""
+    return dict(verdict, blocker="needs_person", asked_of="asker", member_ref="")
+
+
 def file_blocked_ask(orch: Any, emit: Any, ctx_meta: Optional[Dict[str, Any]], res: Any, verdict: Mapping[str, Any], *,
                      question: str, failures: Sequence[Any] = ()) -> bool:
     """A block only a person can lift becomes ONE deduplicated decision-request, shown as an ask.

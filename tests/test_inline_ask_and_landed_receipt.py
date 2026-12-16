@@ -117,3 +117,31 @@ def test_instruction_is_left_out_of_the_brief_of_a_rung_that_declares_it_has_no_
         assert apply_quest_data_ladder_guard([texty], "BRIEF", deliberate_choice=deliberate)[1] == "BRIEF"
         assert apply_quest_data_ladder_guard([agent], "BRIEF", deliberate_choice=deliberate)[1] == "BRIEF" + QUEST_DATA_WRITE_SURFACE_INSTRUCTION
     assert rung_offers_quest_data_tools(None) is True
+
+
+def test_reply_question_naming_a_teammate_is_for_the_sender_and_files_nothing():
+    """A refused ask-a-teammate turn: the reply asks the sender which teammate is meant. The verifier's asks_person verdict named the
+    teammate (member_ref), and it filed a blocker into that teammate's inbox. The question is the sender's to answer in the chat."""
+    sink = RecordingSink()
+    orch = SimpleNamespace(escalation=sink, _concise_decision_summary=lambda q: q)
+    res = SimpleNamespace(output="", decision_id=None, observations=[], observations_reported=False, coverage=None)
+    meta = {"live_user_turn": True, "asker_user_id": "u1",
+            "participants": [{"user_id": "u1", "name": "Sender"}, {"user_id": "u2", "name": "Sam"}], "turn_asks": []}
+    verdict = {"asks_person": True, "blocker": "needs_person", "asked_of": "member", "member_ref": "u2",
+               "question": 'Should the test ask go to the team member "Sam"?'}
+    filed = messages.file_blocked_ask(orch, None, meta, res, messages.reply_question_verdict(verdict), question=verdict["question"])
+    assert filed is False
+    assert sink.filed == []
+    assert res.decision_id is None
+    assert meta["turn_asks"] == []
+
+
+def test_reply_question_with_nobody_attending_is_addressed_to_the_asker_not_the_named_teammate():
+    sink = RecordingSink()
+    orch = SimpleNamespace(escalation=sink, _concise_decision_summary=lambda q: q)
+    res = SimpleNamespace(output="", decision_id=None, observations=[], observations_reported=False, coverage=None)
+    meta = {"live_user_turn": False, "asker_user_id": "u1",
+            "participants": [{"user_id": "u1", "name": "Sender"}, {"user_id": "u2", "name": "Sam"}]}
+    verdict = {"asks_person": True, "asked_of": "member", "member_ref": "u2", "question": "Which one?"}
+    assert messages.file_blocked_ask(orch, None, meta, res, messages.reply_question_verdict(verdict), question="Which one?") is True
+    assert sink.filed[0].assignee == "u1"

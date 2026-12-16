@@ -49,7 +49,7 @@ from quest_ai_runner.intelligence.mind.delegation.worker_ask_adoption import ado
 from quest_ai_runner.consciousness.judgment_calls.run_asks import mark as run_asks_mark
 from types import SimpleNamespace
 
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import adopt_turn_ask, file_blocked_ask, maybe_send_interim
+from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import adopt_turn_ask, file_blocked_ask, maybe_send_interim, reply_question_verdict
 
 
 def interim_text(output: str, coverage: Any, next_step: str) -> str:
@@ -1086,7 +1086,7 @@ class DeepRunMixin:
                 asked_q = str(verdict.get("question") or "").strip()
                 if (verdict.get("asks_person") and asked_q and getattr(self, "escalation", None) is not None and not res.decision_id):
                     asked = SimpleNamespace(output="", decision_id=None, observations=[], observations_reported=False, coverage=None)
-                    if file_blocked_ask(self, emit, ctx_meta, asked, dict(verdict, blocker="needs_person"), question=asked_q):
+                    if file_blocked_ask(self, emit, ctx_meta, asked, reply_question_verdict(verdict), question=asked_q):
                         res.decision_id = asked.decision_id
                         res.needs_person = asked_q
                         if not verdict.get("met"):
