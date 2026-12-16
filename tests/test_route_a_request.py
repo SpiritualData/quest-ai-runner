@@ -84,3 +84,35 @@ def test_the_private_path_tags_become_cross_validated_cases_without_leaving_the_
     assert gated["got"] == "no_action" and gated["gated"]
     assert score.score_case(lambda kind, args: "information", by["private-path-chat_04"])["ok"]            # a route-only arm: information is what quest_docs implies
     assert "invented request" not in json.dumps(score.score_case(lambda kind, args: "decline", by["private-path-chat_04"]))
+
+
+def test_copies_of_a_request_become_one_case_and_share_one_fold():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evaluation" / "components"))
+    from route_a_request import private_paths
+
+    def row(sample, text, path):
+        return {"id": sample, "input": text, "tag": {"expected_path": path}}
+    rows = [row("s09", "Show me my goals, please!", "account_read"), row("s02", "please show me my GOALS", "account_read"),        # same words, another order and case
+            row("s05", "what is on my calendar for the next three days this week", "account_read"),
+            row("s07", "what is on my calendar for the next three days this week please", "account_read"),                        # near copy, same path
+            row("s11", "what is on my calendar for the next three days this week please", "web_search"),                          # same words as s07: a copy whatever its path
+            row("s03", "what is on my calendar for the next three days this week sir", "quest_docs"),                             # near but another path: its own case
+            row("s04", "write a poem about rivers", "direct_reply")]
+    groups = private_paths.groups_of(rows)
+    assert sorted(sorted(r["id"] for r in g) for g in groups) == [["s02", "s09"], ["s03"], ["s04"], ["s05", "s07", "s11"]]
+    assert all(g[0]["id"] == min(r["id"] for r in g) for g in groups)                      # the smallest id leads each group
+    assert private_paths.jaccard(private_paths.wording_of("a b c"), private_paths.wording_of("c b a")) == 1.0
+    assert private_paths.NEAR_COPY == 0.7
+
+
+def test_every_member_of_a_group_takes_the_fold_of_its_smallest_id(monkeypatch):
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "evaluation" / "components"))
+    from route_a_request import private_paths
+    rows = [{"id": f"c{n:02d}", "input": "show my goals now" if n % 2 else "show my goals now please", "tag": {"expected_path": "account_read"}} for n in range(1, 9)]
+    monkeypatch.setattr(private_paths, "eligible", lambda environ=None: rows)
+    kept, folds = private_paths.distinct()
+    assert [r["id"] for r in kept] == ["c01"] and set(folds.values()) == {private_paths.fold_of("c01")} and len(folds) == 8
