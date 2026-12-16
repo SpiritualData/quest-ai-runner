@@ -22,6 +22,7 @@ def build(meter):
         world = drive.new_world(case)
         orch = offline_orchestrator.build_offline_orchestrator(meter, registry=world.registry, planner_tier=tier)
         orch.web = world.web
+        orch.cfg.route_by_path = os.environ.get("QAR_E2E_ROUTE_BY_PATH", "1") != "0"      # a deployment runs with QAR_ROUTE_BY_PATH=1: the path is asked first and a documentation question reads the documentation
         where = transcript.target_dir()
         if where is None:
             return drive.run_with(case, world, orch)

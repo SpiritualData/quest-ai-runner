@@ -338,6 +338,10 @@ class RunBeginMixin:
                 and rs.caller_deep_plan is None and self._has_deep_execution_capability()):
             rs._forced_plan = self._recipe_deep_plan(rs.user_message, quest_id=quest_id,
                                                   context_meta=context_meta, emit=emit)
+        # ROUTE BY PATH: one cheap call over the nearest labelled requests says which path serves the turn; a question about how the product works reads the documentation
+        # and is answered from it (``route_to_documentation``), before any planner step can detour through the person's records.
+        if (rs._forced_plan is None and live_typed and getattr(cfg, "route_by_path", True) and not (rs.deep_goal or "").strip()):
+            self.route_to_documentation(rs, emit)
 
         # --- INSTANT ACK (Feature 1): best-effort, no latency impact -------------------------
         # When cfg.instant_ack is True:
@@ -461,6 +465,33 @@ class RunBeginMixin:
                     return drained
 
                 rs.pending_inputs = _drain_conversation
+
+    def route_to_documentation(self, rs: SimpleNamespace, emit: Any) -> None:
+        """Ask the selected Route a Request arm for the turn's path; when it is ``quest_docs``, read the documentation now (the retrieval's own query, the same read a planner step
+        would make) and set the turn's plan to answer from it. Any other path, an arm that is not the one-call arm, or a failure leaves the turn to the planner, exactly as before.
+        The path is kept on ``rs.chosen_path``."""
+        try:
+            from quest_ai_runner.self.assembler.resolve import chosen_name
+            if chosen_name("route-a-request") != "examples_classifier":
+                return
+            from quest_ai_runner.intelligence.mind.request_router.examples_path import ExamplesPath, ModelPlumbing
+            got = ExamplesPath(ModelPlumbing(self)).route(rs.user_message, {"before": str(getattr(rs, "transcript", "") or "").strip()[-250:]})
+        except Exception:  # noqa: BLE001 -- routing only informs; the planner decides when it cannot
+            log.warning("route by path skipped", exc_info=True)
+            return
+        rs.chosen_path = got["path"]
+        log.info("Route by path: %s (%s)", got["path"], got["reason"])
+        if got["path"] != "quest_docs":
+            return
+        emit.status("Reading the documentation…")
+        try:
+            read = self.retrieval.query({"text": rs.user_message}) if self.retrieval is not None else None
+            if read is not None and getattr(read, "kind", "") != "error":
+                rs.gathered.append(read.to_dict())
+        except Exception:  # noqa: BLE001 -- the documentation may already be in the turn's view; the answer is still written from what the turn holds
+            log.warning("documentation read failed", exc_info=True)
+        rs._forced_plan = PlanDecision(action="answer", user_intent="ask", needs_records=False,
+                                       rationale="A question about how the product works: answered from the documentation read for this turn.")
 
     def answer_from_snapshot(self, rs: SimpleNamespace, status_flags: Dict[str, bool], *, conv_id: Any, ctx_meta: Dict[str, Any], emit: Any,
                              attachments: Any) -> None:
