@@ -276,7 +276,10 @@ def create_decision_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
         description=("Raise something you need from a person as a Quest ask: a question, an "
                      "approval, a choice or an action only they can do. It appears in their asks "
                      "with an Approve/Decline answer."),
-        when_to_use=("You need anything from a person. One call per ask. Make it doable without "
+        when_to_use=("You need anything from a person, and the person you are chatting with asks you to ask a named teammate to do, review, "
+                     "approve or decide something (pass the name as assignee; a name that fits two people is refused with the candidates, so "
+                     "tell the person who they are and ask which one). Only a successful call means the teammate was asked; when it fails, "
+                     "say plainly that no one was contacted. One call per ask. Make it doable without "
                      "thinking: the link to open, the command to paste, the message to send and to "
                      "whom, and the options when it is a choice. When you are stuck on one specific goal because "
                      "of a person (a step only they can do, access, a decision or a fact), also pass that goal's "
@@ -427,7 +430,8 @@ def record_ask_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         name="record_ask",
         handler=handler,
         description=("Record a request a person made of the AI (in a note, reply, chat message or "
-                     "email) in the What You Asked ledger, in their exact words."),
+                     "email) in the What You Asked ledger, in their exact words. It sends nothing to anyone: asking a teammate to do, "
+                     "review, approve or decide something is create_decision with assignee, never this."),
         when_to_use=("You see a request that list_asks does not show. Record it BEFORE working on it, "
                      "so the person can see it was heard and later accept the result."),
         when_not_to_use=("Your own ideas or tasks (they are not requests). Something already listed. "
@@ -763,7 +767,8 @@ def add_quest_note_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec
     return ToolSpec(
         name="add_quest_note",
         handler=handler,
-        description="Add a note to the quest's thread, written as the AI (never as the person).",
+        description=("Add a note to the quest's thread, written as the AI (never as the person). A note contacts no one: it is never the way "
+                     "to ask a teammate to do, review, approve or decide something, which is create_decision with assignee."),
         when_to_use=("The person asks you to save, remember or jot something on the quest; where an outcome "
                      "stands when its progress write was refused, a finding the person should see on the "
                      "quest, or a hand-off to the next run."),

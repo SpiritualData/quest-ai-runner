@@ -286,3 +286,11 @@ def test_a_request_whose_chosen_entry_needs_a_quest_the_best_candidate_did_not_i
     out = carry_out_request("Add a goal to run three times this week.", None, None, ask, run_step, found=rows, quest_id="q_fit")
     assert out["direct"] is True and out["state"] == "done" and out["operation"] == "add_goal"
     assert ran == ["find_quest", "create_quest_goal"] and len(prompts) >= 2 and out["model_calls"] >= 2
+
+
+def test_the_note_and_record_ask_tools_say_they_contact_no_one_and_create_decision_takes_the_named_teammate():
+    specs = standard_specs()
+    for name in ("add_quest_note", "record_ask"):
+        assert "create_decision with assignee" in specs[name].description and "—" not in specs[name].description, name
+    when = specs["create_decision"].when_to_use
+    assert "assignee" in when and "no one was contacted" in when and "—" not in when
