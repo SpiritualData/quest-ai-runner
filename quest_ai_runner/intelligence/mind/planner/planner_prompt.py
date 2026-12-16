@@ -481,6 +481,9 @@ DEEP_ACTION = """\
     (which item to cut, what the total is), is NOT "deep": a "deep" hand-off carries the whole message
     to the queue and the reply is only a receipt. Read the records, then "answer" WITH deferred_deep
     for the work alone, so the reply carries the figures and the recommendation now.
+    WORK THE PERSON PUTS AFTER THIS TURN IS "deep", NOT A READ. When the message asks you to dig into, research or work through something AND to tell them when
+    you have it (a result to be reported back later, not an answer to give in this reply), the request itself says the work outlasts this turn: do not run
+    searches and answer in-line; hand it off as "deep" (or answer with deferred_deep) so the finding arrives when it is ready.
     TOOL-SIZED QUEST WRITES ARE NOT "deep". When a TOOLS block is shown and a registered tool performs the step (set up a
     reminder or routine, add or update a goal, record a value, edit a specification record), choose action="tool", never
     "deep": a deep run is for work that needs files, code, long research or many steps (and when you do choose deep for a change to their quest records, set deep_target to "quest_data"). Plan it inline: first read what

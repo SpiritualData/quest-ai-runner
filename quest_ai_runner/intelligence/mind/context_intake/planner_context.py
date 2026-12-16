@@ -58,6 +58,8 @@ PLANNER_WEB_HEAD = (
     "query yourself: key terms, names, and a year or date for anything time-sensitive. Several "
     "{{\"web\": ...}} in one step run in parallel; use more than one only for genuinely separate "
     "parts.\n"
+    "Not for work the person puts after this turn: a request to dig into or research something AND to tell them when you have it is background work, so choose \"deep\" "
+    "(or answer with deferred_deep) and do not search in this turn.\n"
     "{{\"web_page\": \"<url from the results>\", \"focus\": \"<what you need>\"}} -> the relevant "
     "passages of ONE page, only when the snippets don't already answer. A URL the user "
     "pasted is a web_page read (see LINKS IN THIS MESSAGE), not a hand-off. web_page also reads "

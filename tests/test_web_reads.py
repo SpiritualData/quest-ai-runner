@@ -425,3 +425,11 @@ def test_web_search_enabled_false_leaves_web_research_unset_and_skips_legacy_too
     assert cfg.web_research is None
     assert orch.web is None
     assert not _has_legacy_native_fold_in(orch.retrieval)
+
+
+def test_the_web_block_and_the_deep_rules_send_work_put_after_this_turn_to_deep_not_to_a_search():
+    """A request to dig into something and to be told when it is ready is background work: the planner's web block and its deep rules both say so."""
+    from quest_ai_runner.intelligence.mind.context_intake.planner_context import PLANNER_WEB_HEAD
+    from quest_ai_runner.intelligence.mind.planner.planner_prompt import DEEP_ACTION
+    assert "tell them when you have it is background work" in PLANNER_WEB_HEAD
+    assert "WORK THE PERSON PUTS AFTER THIS TURN" in DEEP_ACTION
