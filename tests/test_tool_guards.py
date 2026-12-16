@@ -382,7 +382,7 @@ def research_registry():
 
 
 def test_a_web_read_for_an_order_about_a_quest_is_handed_back_to_the_research_tool_once_and_only_when_it_is_listed():
-    plan = SimpleNamespace(action="read", reads=[{"web": "research on practice length"}])
+    plan = SimpleNamespace(action="read", reads=[{"web": "research on practice length", "purpose": "research"}])
     reg = research_registry()
     assert tool_guards.research_by_tool_owed(plan, "act", reg, [], "quest_1")
     assert not tool_guards.research_by_tool_owed(plan, "ask", reg, [], "quest_1")                      # a question is answered
@@ -390,6 +390,8 @@ def test_a_web_read_for_an_order_about_a_quest_is_handed_back_to_the_research_to
     assert not tool_guards.research_by_tool_owed(plan, "act", ToolRegistry([]), [], "quest_1")         # no research tool listed
     assert not tool_guards.research_by_tool_owed(SimpleNamespace(action="read", reads=[{"entries": "q"}]), "act", reg, [], "quest_1")
     assert not tool_guards.research_by_tool_owed(plan, "act", reg, [{"rel_path": "web_search:x"}], "quest_1")
+    for plain in ({"web": "when registration closes"}, {"web": "when registration closes", "purpose": "fact"}):   # a lookup feeding an order is no investigation
+        assert not tool_guards.research_by_tool_owed(SimpleNamespace(action="read", reads=[plain]), "act", reg, [], "quest_1")
 
 
 def test_an_investigation_that_ran_counts_as_the_turns_web_research_and_a_refused_one_does_not():
@@ -403,7 +405,7 @@ def test_a_planner_that_keeps_choosing_a_web_read_has_the_investigation_called_f
     calls = []
     spec = ToolSpec(name="investigate_for_quest", handler=lambda a, c: (calls.append(dict(a)), ToolResult(ok=True, text="Looked into it."))[1], description="d", when_to_use="w",
                     parameters={"type": "object", "properties": {"quest_id": {"type": "string"}, "question": {"type": "string"}, "informs": {"type": "string"}}}, mutates=True)
-    web = {"action": "read", "reads": [{"web": "research on practice length"}], "rationale": "search", "user_intent": "act"}
+    web = {"action": "read", "reads": [{"web": "research on practice length", "purpose": "research"}], "rationale": "search", "user_intent": "act"}
     provider = StubProvider(decisions=[web, web, {"action": "answer", "rationale": "done", "user_intent": "act"}])
     from .test_web_reads import FakeWeb
     orch = Orchestrator(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider), tools=ToolRegistry([spec]),

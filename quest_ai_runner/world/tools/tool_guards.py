@@ -280,6 +280,11 @@ WEB_QUERY_CHARS = 200
 #: Tools that search and open web pages themselves: a run of one (not refused or failed) is the turn's web research.
 RESEARCH_TOOLS = ("investigate_for_quest",)
 
+#: The planner's own declaration on a web read (its ``purpose`` field): ``fact`` is a plain public fact the turn needs (a date, a price) and nothing is recorded for it,
+#: ``research`` is a question about what evidence says, which is the investigation tool's work. Only an explicit ``research`` hands the read to the tool: a lookup that
+#: feeds an order (find the date, then add a goal) must never become a recorded investigation nobody asked for.
+WEB_PURPOSE_RESEARCH = "research"
+
 
 def web_was_read(gathered: Iterable[Mapping[str, Any]]) -> bool:
     """Whether this turn already ran a web search or fetched a web page (a failed one counts: it was tried), or ran an investigation, which does its own searching."""
@@ -293,13 +298,13 @@ def web_was_read(gathered: Iterable[Mapping[str, Any]]) -> bool:
 
 
 def research_by_tool_owed(plan: Any, user_intent: Optional[str], registry: Any, gathered: Iterable[Mapping[str, Any]], quest_id: Optional[str]) -> bool:
-    """True when the planner, on an order about a quest, chose its own web read while a research tool is listed and no web read or investigation has run this turn. Facts about
+    """True when the planner, on an order about a quest, chose its own web read, declared as research, while a research tool is listed and no web read or investigation has run this turn. Facts about
     the plan and the tool set only: the code hands the choice back once, with a note, so research is carried out and recorded by the tool, not left as a snippet search."""
     if registry is None or not quest_id or user_intent != "act" or getattr(plan, "action", None) != "read" or web_was_read(gathered):
         return False
     if not any(registry.get(name) is not None for name in RESEARCH_TOOLS):
         return False
-    return any(isinstance(r, Mapping) and r.get("web") is not None for r in (getattr(plan, "reads", None) or []))
+    return any(isinstance(r, Mapping) and r.get("web") is not None and r.get("purpose") == WEB_PURPOSE_RESEARCH for r in (getattr(plan, "reads", None) or []))
 
 
 def research_note_text(gathered: Iterable[Mapping[str, Any]]) -> str:
