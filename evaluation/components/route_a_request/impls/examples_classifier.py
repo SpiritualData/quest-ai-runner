@@ -1,4 +1,4 @@
-"""ALTERNATIVE: Quest's arm of Route a Request that decides the path in one call (``quest_ai_runner.intelligence.mind.request_router.examples_path.ExamplesPath``): the hub's ``ExamplesClassifier``
+"""CURRENT: Quest's arm of Route a Request that decides the path in one call (``quest_ai_runner.intelligence.mind.request_router.examples_path.ExamplesPath``): the hub's ``ExamplesClassifier``
 over the labelled requests nearest in meaning (Voyage embeddings), the table of paths, where the message came from, the message before it and one cheap model call.
 
 On a private path case it learns only from the other folds of the tagged set (``fold_arms.py``: five folds, a fixed hash, a case is never an example for itself or its fold) and names a path. On the

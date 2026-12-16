@@ -152,7 +152,7 @@
 > - [replay-known-operations](#replay-known-operations): Recognises a repeated request by its match to a recorded successful operation and replays it, filling only the arguments. Chosen now: [The recipe store of the loop](#replay-known-operationsstored_recipes) (it is the one selected). [Offline planner-only baseline](#replay-known-operationsplanner_only_offline) is a challenger at live.
 > - [reply-in-steps](#reply-in-steps): A pure decision over structural inputs (enum verdict, whether the loop runs again, an open ask, receipts and coverage, a clock and two counters); nothing reads the wording of model output. Chosen now: [The structural gate of core/interim_policy.py](response_writer/SPECS.md#reply-in-stepsgated) (it is the one selected and the metric determines it best, 24 of 24 cases).
 > - [show-progress](#show-progress): Chooses which events of a run reach a person, according to whether they are watching live or in the background. Chosen now: [Stream, milestone and fan-out sinks](#show-progressstream) (it is the one selected). [Sink policy cases](#show-progressprogress_sinks) is a challenger at offline.
-> - [route-a-request](#route-a-request) Chosen now: [One call over the nearest labelled requests](#route-a-requestexamples_classifier) (it is the one selected). [Route read off the planner decision](#route-a-requestplanner_derived) is a challenger at whole.
+> - [route-a-request](#route-a-request) Chosen now: [One call over the nearest labelled requests](#route-a-requestexamples_classifier) (it is the one selected). The metric's leader is [Route read off the planner decision](#route-a-requestplanner_derived).
 > - [resolve-a-reference](#resolve-a-reference) No implementation is selected yet.
 
 ### context-intake
@@ -523,9 +523,9 @@
 
 ### route-a-request
 
-<!-- esoi-base: name=9aec2b96 metric_ids=61b05dbc implementations=b1b4f4ad interface_name=c5341f85 selected=7c56aa13 authoritative_metric_id=61b05dbc adopts=51a6e41e -->
+<!-- esoi-base: name=9aec2b96 knowledge=3ac996ae metric_ids=61b05dbc implementations=b1b4f4ad interface_name=c5341f85 selected=7c56aa13 authoritative_metric_id=61b05dbc adopts=51a6e41e -->
 
-> Chosen now: [One call over the nearest labelled requests](#route-a-requestexamples_classifier) (it is the one selected). [Route read off the planner decision](#route-a-requestplanner_derived) is a challenger at whole.
+> Chosen now: [One call over the nearest labelled requests](#route-a-requestexamples_classifier) (it is the one selected). The metric's leader is [Route read off the planner decision](#route-a-requestplanner_derived).
 
 **Name**: Route a Request
 
@@ -538,6 +538,8 @@
 **Measures of success**:
 
 **Milestones**:
+
+**Knowledge**: Measured on 2026-12-15, counts in the results log and none of the private requests or labels in this repository. On the tagged real requests, cross-validated, the one-call arm over the nearest labelled requests names an accepted path far more often than the vote of the nearest or the commonest-path floor, and on a staged sample it led the planner-derived chain. A live typed turn asks the selected arm for the path first when the arm decides it in one call (DECIDES_PATH); no flag does this. Held to the whole turn (end_to_end with the arm as the route) neither arm met the 0.95 the cascade requires at its staged stage on a stratified sample, and the failures were the same in both except one wording check (a multi-part add that did only one goal, a web question answered without a search, a latency limit on a goal add), so they are not the path call's. The metric therefore does not yet choose between the arms; the shared failures are what to fix next.
 
 **Metric ids**:
 - [metric-route-a-request](#metric-route-a-request) (Requests routed to what they ask for)
@@ -559,7 +561,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Change driver, Delegates to, Specializes.
 
 ### resolve-a-reference
 
@@ -1057,13 +1059,13 @@
 
 ### route-a-request:planner_derived
 
-<!-- esoi-base: solution_id=961e9dfe name=cc8ad629 description=3bbc504b advantages=8369651f disadvantages=fd815e82 artifacts=2a534f0e -->
+<!-- esoi-base: solution_id=961e9dfe name=cc8ad629 description=d5627e67 advantages=8369651f disadvantages=fd815e82 artifacts=2a534f0e -->
 
 **Solution id**: [route-a-request](#route-a-request) (Route a Request)
 
 **Name**: Route read off the planner decision
 
-**Description**: The loop's planner makes its one planning call and the route is read off three fields of its decision by structure: a clarify action is clarify, a draft in the chat is draft, an act intent or a tool, deep or confirm action is act, anything else is information. Nothing is executed.
+**Description**: The loop's planner makes its one planning call and the route is read off three fields of its decision by structure: a clarify action is clarify, a draft in the chat is draft, an act intent or a tool, deep or confirm action is act, anything else is information. Nothing is executed. On the tagged real requests the same chain is read as a path (the practiced direct path, the reach judge, then the planner's decision: decide_path) over the end-to-end fixture world with no conversation context; it costs several model calls a case against one, so it is run on staged samples, not the whole set. Held to the whole turn by end_to_end run with it as the route. The counts are in the results log.
 
 **Advantages**: No extra call and the route cannot disagree with the plan; it is the route the loop has today.
 
@@ -1152,13 +1154,13 @@
 
 ### route-a-request:examples_classifier
 
-<!-- esoi-base: solution_id=961e9dfe name=b98b4ba0 description=ded47795 advantages=f0744c0b disadvantages=a67a8172 artifacts=bd3a267f -->
+<!-- esoi-base: solution_id=961e9dfe name=b98b4ba0 description=c58b08d7 advantages=f0744c0b disadvantages=a67a8172 artifacts=bd3a267f -->
 
 **Solution id**: [route-a-request](#route-a-request) (Route a Request)
 
 **Name [human]**: One call over the nearest labelled requests
 
-**Description [human]**: The hub's examples classifier over the deployment's labelled requests: the nearest in meaning (Voyage embeddings) are shown with the table of paths, where the message came from and the message before it, and one cheap call names the path. Replaces the chain of judges that each decided a part of the path. Measured by 5-fold cross-validation over the tagged real requests (no case is an example for itself or its fold), against the chain on the same cases; the results are private to the deployment.
+**Description**: The hub's examples classifier over the deployment's labelled requests: the nearest in meaning (Voyage embeddings) are shown with the table of paths, where the message came from and the message before it, and one cheap call names the path. Replaces the chain of judges that each decided a part of the path. When it is the selected arm a live typed turn asks it for the path first (it declares DECIDES_PATH), and a how-the-product-works path reads the documentation and answers. Measured by metric-route-a-request on the private tagged real requests, cross-validated over fixed folds (a case is never an example for itself or its fold; the requests and labels stay private), against the vote of the nearest, the commonest-path floor and, on staged samples, the planner-derived chain; and held to the whole turn by end_to_end run with this arm as the route. The counts are in the results log.
 
 **Advantages [human]**: One decision in one place; improves by adding labelled requests, not wording; about 1 to 3 seconds and one call.
 
@@ -1171,13 +1173,13 @@
 
 ### route-a-request:nearest_vote
 
-<!-- esoi-base: solution_id=961e9dfe name=a8bfed66 description=4f1d30da advantages=7a756c8b disadvantages=9ec18deb artifacts=bd3a267f -->
+<!-- esoi-base: solution_id=961e9dfe name=a8bfed66 description=7528816e advantages=7a756c8b disadvantages=9ec18deb artifacts=bd3a267f -->
 
 **Solution id**: [route-a-request](#route-a-request) (Route a Request)
 
 **Name [human]**: Vote of the nearest labelled requests
 
-**Description [human]**: No model call: the labelled requests nearest in meaning vote for their paths, each by its closeness. Measured on the same folds, it does not beat the chain.
+**Description**: No model call: the labelled requests nearest in meaning vote for their paths, each by its closeness. Measured on the same folds of the tagged real requests as the one-call arm, it does not beat it (results log); it adds no model call but still needs the embeddings of the request.
 
 **Advantages [human]**: No model call, instant.
 
@@ -1376,13 +1378,13 @@
 
 ### metric-answer-end-to-end
 
-<!-- esoi-base: name=fefd8175 purpose=72705edb record=463dd1f3 limitations=0701e135 cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 ideal_ids=c6561621 command=0b916d81 parent_metric_ids=3dfed14b -->
+<!-- esoi-base: name=fefd8175 purpose=72705edb record=a89a7f48 limitations=0701e135 cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 ideal_ids=c6561621 command=0b916d81 parent_metric_ids=3dfed14b -->
 
 **Name**: Whole-path turns right on a small mixed set
 
 **Purpose**: a dozen labelled messages spread over the kinds of request QAR serves (a question about the person's own data, an absent fact, a note, a goal, a conditional multi-step ask, an unpinned quest named only by its content, a web question, a queued hand-off, a terminal request, a request it cannot do, a bulk delete that needs a yes): maximise the share of turns that are right end to end (route, context, plan, act, answer) by the world afterwards and the reply, at a cost in model calls and time per turn that a person accepts, with no write nobody asked for.
 
-**Record**: Per implementation on the same cases, with model calls and seconds per turn and the pass rate by kind; one row per run pinned to the commit and the cases hash. Proposed 2026-10-29 so that the whole path has one measure; the label set is small and rewritten from existing sources.
+**Record**: Per implementation on the same cases, with model calls and seconds per turn and the pass rate by kind; one row per run pinned to the commit and the cases hash. Proposed 2026-10-29 so that the whole path has one measure; the label set is small and rewritten from existing sources. The live arm takes a parameter, qar_live@route_arm=<arm>, that selects that implementation of Route a Request for every turn of the run (through ESOI's override), so a Route a Request arm is measured as the whole turn it decides; metric-route-a-request requires this result (0.95, the whole-turn target of this phase) before an arm can be chosen. Runs on the agreed cases, on the production cases and on a stratified sample are recorded with their sample labels, and that cascade reads only the sample:N and full labels.
 
 **Limitations**: A dozen cases rank no two implementations that differ by a case or two, and one run of a live model varies between runs. The world is a small placeholder account behind the real tool catalogue, not a real Quest, so a failure may be the world's gap and must be read before it is called a defect. The scripted arm shows what the code around a model does for a model that is exactly right, not how a model decides.
 
@@ -1730,15 +1732,15 @@
 
 ### metric-route-a-request
 
-<!-- esoi-base: name=d62f6fd7 purpose=cadd7db4 record=341a7b3c limitations=63b418c4 cascading_conditionals=9d63bfe0 cascading_conditionals_when=66a2b722 solution_ids=961e9dfe command=e24ed40b parent_metric_ids=e29b3852 -->
+<!-- esoi-base: name=d62f6fd7 purpose=cadd7db4 record=367b7cf3 limitations=1ca73b43 cascading_conditionals=dd02a671 cascading_conditionals_when=76edb0b3 solution_ids=961e9dfe command=ec535925 parent_metric_ids=e29b3852 -->
 
 **Name**: Requests routed to what they ask for
 
 **Purpose**: Each request goes to the route a reader says it asks for: information, act, draft or clarify. Read in this direction: maximise the share routed to the labelled route; minimise status questions that start a deep run, counts answered without a read, and milestone cues described instead of acted on.
 
-**Record**: Invented public requests (evaluation/components/route_a_request/build_cases.py, 41) and, on a machine that holds them, the private chat-quality requests with a route label kept beside the data (route_labels.jsonl; labelled by task shape and by a reader of what the reply should have done). One number: the share routed to the labelled route; per route beside it. No request text is recorded in a row or a log.
+**Record**: Invented public requests (evaluation/components/route_a_request/build_cases.py, 41); on a machine that holds them, the private chat-quality requests with a route label kept beside the data (route_labels.jsonl); and the private real requests tagged with the path that serves each (QAR_PRIVATE_PATH_TAGS_DATASET; 323 of nine paths). A tagged request is right when the path chosen is its expected path, one of its also-needed paths or an adjudicated acceptable path; arms that learn from labelled requests are cross-validated over five fixed folds, so a case is never an example for itself or its fold; a team-chat message the chat's own gate stops before any arm is no_action for every arm. An arm that names only a route is right on a path case when its route is the one an accepted path implies, and the row says so. One number: the share routed to what the request asks for. No request text is recorded in a row or a log.
 
-**Limitations**: The labels are a reader's judgment; a request that asks two things has one label. The private set is small and skewed to work requests. The paid arms are measured only by decision, staged 3, 10, 30.
+**Limitations**: The labels are a reader's judgment; the ceiling is their agreement. The private path set is skewed to work requests (one request tagged web_search, none decline). The arms that name a path cannot say draft, so they lose the draft cases of the invented set. planner_derived is read through decide_path over the end-to-end fixture world with no conversation context, and costs many calls per case, so it is run on staged samples only. The staged stage holds an arm to the whole turn (end_to_end at 0.95 with the arm as the route) and reads only end_to_end rows labelled sample:N or full.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1747,15 +1749,15 @@
   - **When**: the majority_floor no-model arm runs the whole case set, validating the cases and the scorer before any model is paid for
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
   - **When**: a single real case runs end to end through the paid arm and is hand-read
-- staged [sample=sample | real=yes | gate=competitive | max-age-days=90 | tier=4]
-  - **When**: a call budget is set and the spend is approved
-- whole [sample=full | real=yes | max-age-days=90 | tier=5]
-  - **When**: the staged sample did not decide
+- staged [sample=sample | real=yes | gate=competitive | max-age-days=90 | requires=end_to_end@route_arm:0.95:1 | sufficient=yes | tier=4]
+  - **When**: a call budget is set and the spend is approved. An arm is selectable here only when the whole-turn end_to_end component, run with it as the Route a Request arm (qar_live@route_arm=<arm>), passed at least 95 percent of its cases in one counting run: 0.95 is the whole-turn milestone target of this phase, so a path arm is held to the turn it decides.
+- whole [sample=full | real=yes | max-age-days=90 | requires=end_to_end@route_arm:0.95:1 | tier=5]
+  - **When**: the staged sample did not decide. The same whole-turn requirement as the staged stage holds: end_to_end at 0.95 with the arm, in one counting run.
 
 **Solution ids**:
 - [route-a-request](#route-a-request) (Route a Request)
 
-**Command**: esoi run route_a_request --impl planner_derived --sample 3 --max-calls 3; esoi run route_a_request --impl single_classifier --sample 3 --max-calls 3; esoi run route_a_request --impl majority_floor
+**Command**: esoi run route_a_request --impl examples_classifier --sample 10 --max-calls 60 --record; esoi run route_a_request --impl nearest_vote --record; esoi run route_a_request --impl planner_derived --sample 30 --max-calls 500 --record; esoi run end_to_end --impl qar_live@route_arm=examples_classifier --sample 30 --max-calls 500 --record; esoi run end_to_end --impl qar_live@route_arm=planner_derived --sample 30 --max-calls 500 --record
 
 **Parent metric ids**:
 - [metric-core-ml-tasks](#metric-core-ml-tasks) (Accuracy of core ML tasks over labelled cases)
