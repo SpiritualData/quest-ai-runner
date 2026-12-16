@@ -55,7 +55,7 @@
 **Milestones**:
 
 **Metric ids**:
-- [metric-choose-a-model-tier](#metric-choose-a-model-tier) (Model tier selection and limit-recognition correctness)
+- [metric-choose-a-model-tier](#metric-choose-a-model-tier)
 
 **Implementations**:
 - [qar_selection](../../../evaluation/components/choose_a_model_tier/impls/SPECS.md#model-tier-chooserqar_selection) (Live selection evaluation arm)
@@ -95,7 +95,7 @@
 **Usage notes**: Call budget (spend/llm_budget.py): QAR_MAX_LLM_CALLS_PER_JOB (200) and QAR_MAX_LLM_CALLS_PER_HOUR (600) are applied by the hub call guard (hubofhubs.api.CallGuard), built from QAR_* variables in spend/llm_budget.py.
 
 **Metric ids**:
-- [metric-call-a-model](../../../esoi/SPECS.md#metric-call-a-model) (Provider routing, fallback, retry and cost correctness)
+- [metric-call-a-model](../../../esoi/SPECS.md#metric-call-a-model)
 
 **Implementations**:
 - [single_provider](../../../evaluation/components/model_providers/impls/SPECS.md#vendor-model-callersingle_provider) (Single flat provider floor)
@@ -106,7 +106,7 @@
 
 **Selected**: [multi_provider](vendor_model_caller/SPECS.md#vendor-model-callermulti_provider) (Prefix-routing multi-provider)
 
-**Authoritative metric id**: [metric-call-a-model](../../../esoi/SPECS.md#metric-call-a-model) (Provider routing, fallback, retry and cost correctness)
+**Authoritative metric id**: [metric-call-a-model](../../../esoi/SPECS.md#metric-call-a-model)
 
 **Adopts**: @hub/vendor-model-caller
 
@@ -118,13 +118,9 @@
 
 ### metric-choose-a-model-tier
 
-<!-- esoi-base: name=12cd4e72 purpose=8fcba26c record=3188f911 cascading_conditionals=4a64665a cascading_conditionals_when=baf05e46 solution_ids=1c19c9d0 command=cbefa8b1 parent_metric_ids=3dfed14b -->
+<!-- esoi-base: record=c73f2844 cascading_conditionals=4a64665a cascading_conditionals_when=baf05e46 solution_ids=1c19c9d0 measuring_solution_ids=ef3edf3e parameters=9cd2c147 command=cbefa8b1 parent_metric_ids=3dfed14b -->
 
-**Name**: Model tier selection and limit-recognition correctness
-
-**Purpose**: offline cases: deep starting rung per difficulty and ladder (synonyms, unknown rating, off-ladder start, operator mapping), family resolution to the newest live id, tier resolution with and without live models and pins, lower-tier fallback, vision capability, outage wording, usage-limit detection and reset parsing; zero model calls Read in this direction: maximise the share of work started on the cheapest adequate rung; maximise correct resolution of names to live models with operator pins always winning; maximise correct recognition of outages and allowance limits and of their reset time. Measures that the right model is chosen, not that it was the cheapest one that still succeeded, which needs live runs.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Measures that the right model is chosen, not that it was the cheapest one that still succeeded, which needs live runs.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -133,11 +129,17 @@
 **Solution ids**:
 - [model-tier-chooser](#model-tier-chooser) (Model Tier Chooser)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases, zero model calls: deep starting rung per difficulty and ladder (synonyms, unknown rating, off-ladder start, operator mapping), family resolution to the newest live id, tier resolution with and without live models and pins, lower-tier fallback, vision capability, outage wording, usage-limit detection and reset parsing. A case passes when the chosen rung, resolved model or recognised limit equals the expected one. Better means: maximise the share of work started on the cheapest adequate rung; maximise correct resolution of names to live models with operator pins always winning; maximise correct recognition of outages and allowance limits and of their reset time. Gate: every case passing, and a deliberately broken baseline must fail the same cases.", "scripted-check": "The promises are that work starts on the cheapest adequate rung, that a name resolves to the newest live model, that an operator pin always wins, and that an outage or usage limit and its reset time are recognised. The situations that would break whoever relies on them are an unknown rating or off-ladder start picking a wrong rung, a pin being overridden, a missing live model with no lower-tier fallback, and a usage limit not recognised."}
+
 **Command**: esoi run choose_a_model_tier --impl qar_selection
 
 **Parent metric ids**:
-- [metric-keep-a-working-stream](../../intelligence/SPECS.md#metric-keep-a-working-stream) (Step continuity at cost over multi-step requests)
+- [metric-keep-a-working-stream](../../intelligence/SPECS.md#metric-keep-a-working-stream)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.

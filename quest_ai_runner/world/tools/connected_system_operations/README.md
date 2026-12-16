@@ -12,7 +12,7 @@ Part of [Tools](../README.md)
 - Delegates to: quest-context, quest-change-executor
 - Entry call: `quest_ai_runner.run("write-through-mcp", ...)`
 - Selected implementation: MCP operation writer (`mcp`)
-- Metric: Allowlist enforcement and exactly-once execution
+- Metric: none yet
 - Implemented by: [`quest_ai_runner/world/tools/__init__.py`](../__init__.py), [`quest_ai_runner/world/tools/connected_system_operations/__init__.py`](__init__.py), [`quest_ai_runner/world/tools/connected_system_operations/composite_retrieval_adapter.py`](composite_retrieval_adapter.py), [`quest_ai_runner/world/tools/connected_system_operations/google_chat_adapter.py`](google_chat_adapter.py), [`quest_ai_runner/world/tools/connected_system_operations/google_drive_adapter.py`](google_drive_adapter.py), [`quest_ai_runner/world/tools/connected_system_operations/interface.py`](interface.py), [`quest_ai_runner/world/tools/connected_system_operations/mcp_retrieval_adapter.py`](mcp_retrieval_adapter.py), [`quest_ai_runner/world/tools/connected_system_operations/mcp_write_adapter.py`](mcp_write_adapter.py) and 8 more
 
 ### Top implementations of Write Through MCP
@@ -24,7 +24,7 @@ Part of [Tools](../README.md)
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Allowlist enforcement and exactly-once execution. offline cases with a fake MCP client: exact tool and args once, aliased and bare names, write allowlist refusals with zero server calls, server error and dead connection, discovery Real MCP servers are not exercised; the fake is at the client seam.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

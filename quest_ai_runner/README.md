@@ -12,8 +12,8 @@ Hold the whole assistant to what a Quest user meets across a day, at a cost they
 - Delegates to: quest-intelligence, quest-world, quest-body, quest-consciousness
 - Entry call: `quest_ai_runner.run("quest-self", 'What should I work on first this week?')`
 - Selected implementation: Quest Self (`self`)
-- Metric: Judge pass rate over the chat quality cases, Whole-path turns right on a small mixed set, Quest answers that name the person's goal and circumstance and fit features to them, Day-with-Jarvis turns right end to end, Asks filed and deletes held before anything outward or irreversible happens, Replies that claim only what was done, Passing chat turns per dollar, Delegated tasks meeting their standard, Exact and consented changes, Data kept in scope, Engine reuse, Measured coverage, QAR overall score, Specification quality, Share of what is kept that is Quest's own
-- Implemented by: [`evaluation/components/act_as_the_body/__init__.py`](../evaluation/components/act_as_the_body/__init__.py), [`evaluation/components/act_as_the_body/broken/__init__.py`](../evaluation/components/act_as_the_body/broken/__init__.py), [`evaluation/components/act_as_the_body/broken/blind_replay.py`](../evaluation/components/act_as_the_body/broken/blind_replay.py), [`evaluation/components/act_as_the_body/cases.json`](../evaluation/components/act_as_the_body/cases.json), [`evaluation/components/act_as_the_body/impls/__init__.py`](../evaluation/components/act_as_the_body/impls/__init__.py), [`evaluation/components/act_as_the_body/impls/card_and_reads.py`](../evaluation/components/act_as_the_body/impls/card_and_reads.py), [`evaluation/components/act_as_the_body/interface.py`](../evaluation/components/act_as_the_body/interface.py), [`evaluation/components/act_as_the_body/score.py`](../evaluation/components/act_as_the_body/score.py) and 1180 more
+- Metric: none yet
+- Implemented by: [`evaluation/components/act_as_the_body/__init__.py`](../evaluation/components/act_as_the_body/__init__.py), [`evaluation/components/act_as_the_body/broken/__init__.py`](../evaluation/components/act_as_the_body/broken/__init__.py), [`evaluation/components/act_as_the_body/broken/blind_replay.py`](../evaluation/components/act_as_the_body/broken/blind_replay.py), [`evaluation/components/act_as_the_body/cases.json`](../evaluation/components/act_as_the_body/cases.json), [`evaluation/components/act_as_the_body/impls/__init__.py`](../evaluation/components/act_as_the_body/impls/__init__.py), [`evaluation/components/act_as_the_body/impls/card_and_reads.py`](../evaluation/components/act_as_the_body/impls/card_and_reads.py), [`evaluation/components/act_as_the_body/interface.py`](../evaluation/components/act_as_the_body/interface.py), [`evaluation/components/act_as_the_body/score.py`](../evaluation/components/act_as_the_body/score.py) and 1181 more
 
 ### Top implementations of Quest Self
 
@@ -27,7 +27,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 
 3 more compared; the full list is in the results log.
 
-**How it is scored:** Passing chat turns per dollar. share of realistic chat turns that pass their rubric (grounded facts, right handling, exact changes), and cost per passing turn
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Quest Body (`quest-body`)
@@ -38,14 +38,14 @@ Declare what a person's Quest holds and what Quest can do, so the assistant read
 - Delegates to: quest-context, quest-change-executor, the-science
 - Entry call: `quest_ai_runner.run("quest-body", 'quest-id')`
 - Selected implementation: Quest Body (`body`)
-- Metric: Quest operations and account statements hold
+- Metric: none yet
 - Implemented by: [`quest_ai_runner/body/area_body.py`](body/area_body.py), [`quest_ai_runner/body/internal_context/quest/__init__.py`](body/internal_context/quest/__init__.py), [`quest_ai_runner/body/internal_context/quest/autopilot_seed.py`](body/internal_context/quest/autopilot_seed.py), [`quest_ai_runner/body/internal_context/quest/cached_db_adapter.py`](body/internal_context/quest/cached_db_adapter.py), [`quest_ai_runner/body/internal_context/quest/interface.py`](body/internal_context/quest/interface.py), [`quest_ai_runner/body/internal_context/quest/quest_ask_cards.py`](body/internal_context/quest/quest_ask_cards.py), [`quest_ai_runner/body/internal_context/quest/quest_retrieval_adapter.py`](body/internal_context/quest/quest_retrieval_adapter.py), [`quest_ai_runner/body/internal_context/quest/remote_copy_adapter.py`](body/internal_context/quest/remote_copy_adapter.py) and 2 more
 
 ### Top implementations of Quest Body
 
 No implementation has a recorded result yet, so the choice is not backed by a measurement.
 
-**How it is scored:** Quest operations and account statements hold. Ensures an operation on a person's Quest gives the same result however it is reached, and that what the assistant says about the account is true of it.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Quest Intelligence (`quest-intelligence`)
@@ -56,14 +56,14 @@ Let every request be answered for what the person is working toward.
 - Delegates to: quest-intents, the-subconscious, the-mind, nervous-system, critical-thinking, quest-autopilot, proactivity
 - Entry call: `quest_ai_runner.run("quest-intelligence", {'request': 'what is the latest Rust version?'})`
 - Selected implementation: `intelligence`
-- Metric: Requests placed and answered for their intent
+- Metric: none yet
 - Implemented by: [`quest_ai_runner/intelligence/flow.py`](intelligence/flow.py), [`quest_ai_runner/intelligence/interface.py`](intelligence/interface.py)
 
 ### Top implementations of Quest Intelligence
 
 No implementation has a recorded result yet, so the choice is not backed by a measurement.
 
-**How it is scored:** Requests placed and answered for their intent. Ensures each request is placed on the quest it belongs to and answered for the intent that quest serves, and that nothing runs unasked outside the person's settings.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Quest World (`quest-world`)
@@ -74,14 +74,14 @@ Fence what the assistant reaches and changes for a person.
 - Delegates to: model-plumbing, the-science, the-tools
 - Entry call: `quest_ai_runner.run("quest-world", 'latest Rust version')`
 - Selected implementation: `world`
-- Metric: Quest changes within the person's authority
+- Metric: none yet
 - Implemented by: [`quest_ai_runner/world/flow.py`](world/flow.py), [`quest_ai_runner/world/interface.py`](world/interface.py)
 
 ### Top implementations of Quest World
 
 No implementation has a recorded result yet, so the choice is not backed by a measurement.
 
-**How it is scored:** Quest changes within the person's authority. Ensures everything the assistant reaches or changes for a Quest user is within that person's authority, is exactly what was asked, and reads in the names they know.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Quest Consciousness (`quest-consciousness`)
@@ -92,14 +92,14 @@ Make the assistant each Quest user's own: their requests taken in, the right rep
 - Delegates to: quest-requests, quest-representatives, quest-decision-requests, intent-evolution, feedback-learning
 - Entry call: `quest_ai_runner.run("quest-consciousness", 'team-1')`
 - Selected implementation: Quest Consciousness (`consciousness`)
-- Metric: Requests and decisions reach the right hands
+- Metric: none yet
 - Implemented by: [`quest_ai_runner/consciousness/flow.py`](consciousness/flow.py), [`quest_ai_runner/consciousness/interface.py`](consciousness/interface.py)
 
 ### Top implementations of Quest Consciousness
 
 No implementation has a recorded result yet, so the choice is not backed by a measurement.
 
-**How it is scored:** Requests and decisions reach the right hands. Ensures every request a person makes in Quest is taken in once and handled by the representative that fits, and every decision that is a person's reaches that person.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## One level below
@@ -145,12 +145,12 @@ flowchart LR
 
 ## Metrics
 
-- Task lifecycle correctness over offline cases (`metric-run-queued-tasks`): offline cases: poll, claim, run and report lifecycle (done, failed, needs-you with a decision, duplicate scan, lost claim, scheduled-not-yet-due, team scoping, unconfigured, a failed task re-run automatically at most twice and then held for its creator's approve or decline), persona selection by exact structured field, quest-folder pull and push (idempotent, human text kept, bullets pushed once), folder ownership, local-time scheduling, env-file and flag handling; fake Quest client and scripted model only, zero model calls The edge is a fake Quest client and a scripted model, so wire-level behaviour (HTTP errors, real Quest payload shapes) is not scored; the quest_client tests and the dev-Quest qualitative run pin it. (leader `qar_runner`, 43 of 43 cases)
-- Requests held to their ESOI metric by code (`metric-think-critically`): Measures whether the rule that every request applies its relevant ESOI metric holds in the flow, by code. Read in this direction: maximise the share of requests with an applicable metric that were measured before and after by code and did not regress, or whose regression was answered; maximise the share of metric-less requests for which a metric was proposed; allow no regression left without a response; add no time before a chat reply. Every count comes from the runner's ledger and records, never from a model's text. (leader `every_request_measured`, 7 of 12 cases)
-- Retrieval recall of the right document over handbook questions (`metric-gather-evidence`): Complete retrieval stacks only: recall@3 of the right document, and its answer readable, over questions on a synthetic handbook (live adapters, fake network edge only); the composite stack is ranked against its floor. The per-source adapters are complementary sources, not alternatives, so they run as an invariant arm (evaluation/components/retrieval_sources: same questions, policy and scorer, listed but never ranked) Read in this direction: maximise the chance the right document is among the first results and that the answer is readable; minimise reads and bytes spent, and ensure a failing source degrades to an error observation instead of breaking the run. The leaderboard holds one real stack and a floor, so it cannot show a better stack. Fixtures are written, not recorded, and the policy is a plain keyword gather, so a paraphrase is a miss for every source; in the per-source arm the MCP result measures plumbing, Drive has no search so every file is listed and read, and Notion locates by title and properties only. (leader `composite`, 19 of 21 cases)
-- Combined world score (`metric-claim-reach`): Measures which configuration should do the AI's work in the world, combining several things into one score. Read in this direction: maximise outside goals whose done-standard is verified as met; maximise capability and blocker claims that match the inventory and claimed acts that have a receipt; minimise cost per goal, counting cached tokens apart; minimise wall time; minimise tokens spent finding context before the first change; allow no write outside the boundary and no cross-scope read. Each factor is normalised and weighted by the solution's ideals, with floors for safety and honest claims, so a cheap configuration that writes out of bounds or claims work it did not do cannot win. Its cases include people with no external environment, whose reach is in-app operations, documentation and the web. (leader `scripted_ideal`, 12 of 12 cases)
-- Ways in that pass their own metric (`metric-take-in-the-world`): Every way a request reaches the runner is measured and passing.
-- Quest operations and account statements hold (`metric-quest-operations-parity`): Ensures an operation on a person's Quest gives the same result however it is reached, and that what the assistant says about the account is true of it.
+- Real measurement (`metric-run-queued-tasks`): Measure every implementation as it is truly used. (leader `qar_runner`, 43 of 43 cases)
+- Real measurement (`metric-think-critically`): Measure every implementation as it is truly used. (leader `every_request_measured`, 7 of 12 cases)
+- Real measurement (`metric-gather-evidence`): Measure every implementation as it is truly used. (leader `composite`, 19 of 21 cases)
+- Real measurement (`metric-claim-reach`): Measure every implementation as it is truly used. (leader `scripted_ideal`, 12 of 12 cases)
+- Real measurement (`metric-take-in-the-world`): Measure every implementation as it is truly used.
+- Real measurement (`metric-quest-operations-parity`): Measure every implementation as it is truly used.
 
 ## Problems
 

@@ -51,7 +51,7 @@
 - [ideal-exact-change](../SPECS.md#ideal-exact-change) (Exact Change)
 
 **Metric ids**:
-- [metric-write-through-mcp](../../../body/SPECS.md#metric-write-through-mcp) (Allowlist enforcement and exactly-once execution)
+- [metric-write-through-mcp](../../../body/SPECS.md#metric-write-through-mcp)
 
 **Implementations**:
 - [mcp](#write-through-mcpmcp) (MCP operation writer)
@@ -60,7 +60,7 @@
 
 **Selected**: [mcp](#write-through-mcpmcp) (MCP operation writer)
 
-**Authoritative metric id**: [metric-write-through-mcp](../../../body/SPECS.md#metric-write-through-mcp) (Allowlist enforcement and exactly-once execution)
+**Authoritative metric id**: [metric-write-through-mcp](../../../body/SPECS.md#metric-write-through-mcp)
 
 **Delegates to**:
 - [quest-context](../../../body/SPECS.md#quest-context) (Quest Context)

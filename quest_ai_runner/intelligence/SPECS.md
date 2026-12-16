@@ -224,7 +224,7 @@
 **Outputs**: The cards and files a request needs, ready before it is asked for.
 
 **Metric ids**:
-- [metric-admit-to-the-mind](#metric-admit-to-the-mind) (Goal-relevant admission at a precision floor with nothing out of scope)
+- [metric-admit-to-the-mind](#metric-admit-to-the-mind)
 
 **Implementations**:
 - [goal_judge](#the-subconsciousgoal_judge) (Small-model judge of every candidate (proposed))
@@ -262,7 +262,7 @@
 **Milestones**:
 
 **Metric ids**:
-- [metric-keep-a-working-stream](#metric-keep-a-working-stream) (Step continuity at cost over multi-step requests)
+- [metric-keep-a-working-stream](#metric-keep-a-working-stream)
 
 **Implementations**:
 - [append_only_stream](#the-mindappend_only_stream) (Carried message stream per request (proposed))
@@ -301,7 +301,7 @@
 **Tags**: [{"tag": "unattended", "risk_ids": []}]
 
 **Metric ids**:
-- [metric-think-critically](../SPECS.md#metric-think-critically) (Requests held to their ESOI metric by code)
+- [metric-think-critically](../SPECS.md#metric-think-critically)
 
 **Implementations**:
 - [every_request_measured](#critical-thinkingevery_request_measured) (Every request measured by code (built, not selected))
@@ -340,7 +340,7 @@
 **Tags**: [{"tag": "unattended", "risk_ids": []}]
 
 **Metric ids**:
-- [metric-watch-a-run](../../esoi/SPECS.md#metric-watch-a-run) (Overseer digest evidence and signal correctness on labelled scenarios)
+- [metric-watch-a-run](../../esoi/SPECS.md#metric-watch-a-run)
 
 **Implementations**:
 - [fact_questions](#nervous-systemfact_questions) (Overseer that asks questions of fact (proposed))
@@ -405,8 +405,8 @@
 - [ideal-permitted-timing](#ideal-permitted-timing) (Permitted Timing)
 
 **Metric ids**:
-- [metric-gate-an-autopilot-pass](critical_thinking/SPECS.md#metric-gate-an-autopilot-pass) (Autopilot run gate correctness)
-- [metric-quest-autopilot-goal-routing](critical_thinking/SPECS.md#metric-quest-autopilot-goal-routing) (Autopilot goal routing correctness)
+- [metric-gate-an-autopilot-pass](critical_thinking/SPECS.md#metric-gate-an-autopilot-pass)
+- [metric-quest-autopilot-goal-routing](critical_thinking/SPECS.md#metric-quest-autopilot-goal-routing)
 
 **Implementations**:
 - [autopilot_gates](proactivity/SPECS.md#quest-autopilotautopilot_gates) (Eligibility gate mixin)
@@ -420,7 +420,7 @@
 
 **Selected**: [live_pass](#quest-autopilotlive_pass) (Scripted-client gate evaluation arm)
 
-**Authoritative metric id**: [metric-gate-an-autopilot-pass](critical_thinking/SPECS.md#metric-gate-an-autopilot-pass) (Autopilot run gate correctness)
+**Authoritative metric id**: [metric-gate-an-autopilot-pass](critical_thinking/SPECS.md#metric-gate-an-autopilot-pass)
 
 **Delegates to**:
 - [quest-intents](#quest-intents) (Quest Intents)
@@ -479,7 +479,7 @@
 - [ideal-quest-answer-fits-my-goal](#ideal-quest-answer-fits-my-goal) (Goal-Fitted Answer)
 
 **Metric ids**:
-- [metric-hold-the-long-view](#metric-hold-the-long-view) (Representative long-view carry-through across assigned quests, with nothing o...)
+- [metric-hold-the-long-view](#metric-hold-the-long-view)
 
 **Implementations**:
 - [per_quest_note](#quest-intentsper_quest_note) (Maintained view per quest only (proposed))
@@ -932,39 +932,34 @@
 
 ### metric-keep-a-working-stream
 
-<!-- esoi-base: name=002a7c9b purpose=87239b05 record=fcd159fe limitations=59b765b8 solution_ids=4b1d91a8 command=bff48dea parent_metric_ids=535fc9fb -->
+<!-- esoi-base: record=85d6a586 solution_ids=4b1d91a8 measuring_solution_ids=07424002 parameters=6635c354 command=bff48dea parent_metric_ids=535fc9fb -->
 
-**Name**: Step continuity at cost over multi-step requests
-
-**Purpose**: Measures whether every step of a multi-step request acts consistently with what the request established earlier (a refusal, a correction, the resolved request, an earlier finding), at a cost the fast tier can carry. Read in this direction: maximise requests whose every step is consistent; hold the chat judge pass rate; minimise input tokens per request, counting cached tokens apart. Its cases include requests a coding agent completes, so the share the chat completes beside it is read too.
-
-**Record**: Per implementation on the same labelled multi-step requests: the share of requests with no inconsistent step, the chat judge pass rate, and uncached and cached input tokens per request; and the share of the coding agent's completed requests the implementation also completes; one row per run pinned to the commit and the cases hash.
-
-**Limitations**: Not built: no case set, arm or command exists yet. Scripted requests are shorter than real sessions, so a failure that needs a long one may not show; cache behaviour differs by vendor and may not show offline; it cannot tell whether an item should have been admitted, which the admission metric judges.
+**Record**: Per implementation on the same labelled multi-step requests: the share of requests with no inconsistent step, the chat judge pass rate, and uncached and cached input tokens per request; and the share of the coding agent's completed requests the implementation also completes; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm or command exists yet. Scripted requests are shorter than real sessions, so a failure that needs a long one may not show; cache behaviour differs by vendor and may not show offline; it cannot tell whether an item should have been admitted, which the admission metric judges.
 
 **Solution ids**:
 - [the-mind](#the-mind) (Mind)
 
+**Measuring solution ids**:
+- [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
+- [resource-metering](../self/measuring_methods/SPECS.md#resource-metering)
+- [response-quality](critical_thinking/SPECS.md#response-quality) (Response Quality)
+
+**Parameters**: {"measurement-harness": "Labelled multi-step requests, run for each implementation on the same cases. A request passes when every step acts consistently with what the request established earlier (a refusal, a correction, the resolved request, an earlier finding). Better means: more requests whose every step is consistent, with the chat judge pass rate held. Some cases are requests a coding agent completes, so the share of the coding agent's completed requests that the implementation also completes is read beside the score.", "resource-metering": "Input tokens per request, counting cached tokens apart from uncached ones, at a cost the fast tier can carry. Better means: fewer input tokens per request.", "response-quality": "The chat judge reads each reply and its pass rate is held, not traded away for fewer tokens. Better means: the pass rate does not fall."}
+
 **Command**: esoi run keep_a_working_stream --impl mind --sample 3 --max-calls 40
 
 **Parent metric ids**:
-- [metric-qar-overall](../self/SPECS.md#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](../self/SPECS.md#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Cascading conditionals**: text` to fill one): Cascading conditionals, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Cascading conditionals, Expiration, Ideal ids.
 
 ### metric-hold-the-long-view
 
-<!-- esoi-base: name=5221495d purpose=071f5133 record=d6c32456 limitations=a1a5011b cascading_conditionals=4a64665a cascading_conditionals_when=0e06a0d8 solution_ids=c4805990 ideal_ids=4b0bb344 command=7bd738e4 parent_metric_ids=535fc9fb -->
+<!-- esoi-base: record=0b255240 cascading_conditionals=4a64665a cascading_conditionals_when=0e06a0d8 solution_ids=c4805990 measuring_solution_ids=e79d7745 parameters=61d2d0b5 ideal_ids=4b0bb344 command=7bd738e4 parent_metric_ids=535fc9fb -->
 
-**Name**: Representative long-view carry-through across assigned quests, with nothing outside its branch
-
-**Purpose**: Measures whether each request a representative handles starts from what its assigned quests and their intents have already settled, and whether that stays inside the representative's branch. Read in this direction: maximise multi-session cases passed (a decline on one assigned quest holds on another, a correction applies, chat and background work agree, no question asked again once declined); allow no item to reach another representative's quests, a sibling intent or another person; add no time before the reply.
-
-**Record**: Per implementation on the same multi-session cases: the share passed, items reaching another representative's quests, a sibling intent or another person, time added before the reply, and model calls per request; one row per run pinned to the commit and the cases hash.
-
-**Limitations**: Not built: no case set, arm or command exists yet, and the hierarchy-aware fence it counts against does not exist in the library. Scripted sessions are far shorter than months of use; a pass can come from the current message rather than the long view; a wrong line in a maintained view that no case asks about is invisible; hierarchies in the cases are the author's, and a real person's may be deeper. The host's existing live checks (a declined proposal not re-proposed, retrieval scoped to the active quest) can seed the cases.
+**Record**: Per implementation on the same multi-session cases: the share passed, items reaching another representative's quests, a sibling intent or another person, time added before the reply, and model calls per request; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm or command exists yet, and the hierarchy-aware fence it counts against does not exist in the library. Scripted sessions are far shorter than months of use; a pass can come from the current message rather than the long view; a wrong line in a maintained view that no case asks about is invisible; hierarchies in the cases are the author's, and a real person's may be deeper. The host's existing live checks (a declined proposal not re-proposed, retrieval scoped to the active quest) can seed the cases.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -973,29 +968,29 @@
 **Solution ids**:
 - [quest-intents](#quest-intents) (Quest Intents)
 
+**Measuring solution ids**:
+- [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
+- [resource-metering](../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Multi-session cases over a representative's assigned quests and their intents. A case passes when the request starts from what those quests and intents already settled: a decline on one assigned quest holds on another, a correction applies, chat and background work agree, and no question is asked again once declined. It must also stay inside the representative's branch: no item reaches another representative's quests, a sibling intent or another person. Better means: more multi-session cases passed, with no item reaching another branch. Gate: all cases must pass.", "resource-metering": "No time may be added before the reply, and model calls per request are recorded. Better means: no added time and fewer model calls per request."}
+
 **Ideal ids**:
 - [ideal-contained-scope](../body/internal_context/SPECS.md#ideal-contained-scope) (Contained Scope)
 
 **Command**: esoi run hold_the_long_view --impl objectives
 
 **Parent metric ids**:
-- [metric-qar-overall](../self/SPECS.md#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](../self/SPECS.md#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration.
 
 ### metric-choose-the-context
 
-<!-- esoi-base: name=8ad24efc purpose=6e72d5ce record=bccb0e06 limitations=f8243bc8 cascading_conditionals=1e245266 cascading_conditionals_when=80fda8db solution_ids=0a967177 command=2648460f parent_metric_ids=535fc9fb -->
+<!-- esoi-base: record=301cb5ca cascading_conditionals=1e245266 cascading_conditionals_when=80fda8db solution_ids=0a967177 measuring_solution_ids=ef3edf3e parameters=bbd520d0 command=2648460f parent_metric_ids=535fc9fb -->
 
-**Name**: Context handed to the planner
-
-**Purpose**: Measures whether the context the area hands over is the context its members chose. Read in this direction: maximise lines that return exactly what the owning member returned; add no model call and no time before the reply.
-
-**Record**: Per implementation on scripted seats: the share of lines whose result equals the member's own result; one row per run pinned to the commit and the cases hash.
-
-**Limitations**: Proves delegation on scripted members, not that the chosen context is the right one, which the members' own metrics measure; two cases only.
+**Record**: Per implementation on scripted seats: the share of lines whose result equals the member's own result; one row per run pinned to the commit and the cases hash. Cannot see: Proves delegation on scripted members, not that the chosen context is the right one, which the members' own metrics measure; two cases only.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -1006,26 +1001,26 @@
 **Solution ids**:
 - [choose-the-context](subconscious/SPECS.md#choose-the-context) (Choose The Context)
 
+**Measuring solution ids**:
+- [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Two cases of scripted seats. A line passes when the context the area hands over equals the result the owning member itself returned. Better means: more lines that return exactly what the owning member returned, with no model call added and no time added before the reply. Gate: all cases must pass.", "scripted-check": "The promise is delegation: the area returns the member's own result unchanged. The scripted members stand in for the real ones, and the situation that would break the planner relying on it is a line whose result differs from the member's result."}
+
 **Command**: esoi run context_choice --impl context_retriever
 
 **Parent metric ids**:
-- [metric-qar-overall](../self/SPECS.md#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](../self/SPECS.md#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-admit-to-the-mind
 
-<!-- esoi-base: name=28f29066 purpose=6320cabf record=3b3dcc23 limitations=906c6127 cascading_conditionals=4a64665a cascading_conditionals_when=b9fc3ffb solution_ids=f1229e8e command=ad5d4578 parent_metric_ids=535fc9fb -->
+<!-- esoi-base: record=ab517f47 cascading_conditionals=4a64665a cascading_conditionals_when=b9fc3ffb solution_ids=f1229e8e measuring_solution_ids=d1df679e parameters=dee335f8 command=ad5d4578 parent_metric_ids=535fc9fb -->
 
-**Name**: Goal-relevant admission at a precision floor with nothing out of scope
-
-**Purpose**: Measures whether the items admitted to the working stream are the ones the request's goal needs. Read in this direction: maximise needed items admitted at or above a precision floor; admit no out-of-scope item; minimise model calls per step.
-
-**Record**: Per implementation on the same labelled steps: recall of needed items at the precision floor, near misses admitted, out-of-scope items admitted, and model calls per step; one row per run pinned to the commit and the cases hash.
-
-**Limitations**: Not built: no case set, arm or command exists yet. The labels of needed and near miss are the case author's judgment; items are judged one step at a time, so it cannot see whether the final answer improved.
+**Record**: Per implementation on the same labelled steps: recall of needed items at the precision floor, near misses admitted, out-of-scope items admitted, and model calls per step; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm or command exists yet. The labels of needed and near miss are the case author's judgment; items are judged one step at a time, so it cannot see whether the final answer improved.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -1034,26 +1029,27 @@
 **Solution ids**:
 - [the-subconscious](#the-subconscious) (Subconscious)
 
+**Measuring solution ids**:
+- [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
+- [reference-set-check](../self/measuring_methods/SPECS.md#reference-set-check)
+- [resource-metering](../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Labelled steps, run for each implementation on the same cases. Better means: more needed items admitted to the working stream at or above a precision floor, with no out-of-scope item admitted. Gate: all cases must pass.", "reference-set-check": "Each step needs the items the request's goal needs (recall of needed items is read at the precision floor). Near misses admitted are counted, and no out-of-scope item may be admitted.", "resource-metering": "Model calls per step are recorded. Better means: fewer model calls per step."}
+
 **Command**: esoi run admit_to_the_mind --impl subconscious
 
 **Parent metric ids**:
-- [metric-qar-overall](../self/SPECS.md#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](../self/SPECS.md#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-quest-intelligence
 
-<!-- esoi-base: name=dd683976 purpose=b77440a9 record=e563ea86 limitations=e4305069 cascading_conditionals=2b4e5f28 cascading_conditionals_when=59c4c632 solution_ids=0daec3d6 -->
+<!-- esoi-base: record=25b922b8 cascading_conditionals=2b4e5f28 cascading_conditionals_when=59c4c632 solution_ids=0daec3d6 measuring_solution_ids=cd4c6f6b parameters=78334505 -->
 
-**Name**: Requests placed and answered for their intent
-
-**Purpose**: Ensures each request is placed on the quest it belongs to and answered for the intent that quest serves, and that nothing runs unasked outside the person's settings.
-
-**Record**: The share of Quest cases placed on the right quest, answered for that quest's intent, and with unasked work only inside the person's settings.
-
-**Limitations**: A request that fits two quests equally has no single right placement.
+**Record**: The share of Quest cases placed on the right quest, answered for that quest's intent, and with unasked work only inside the person's settings. Cannot see: A request that fits two quests equally has no single right placement.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1066,21 +1062,21 @@
 **Solution ids**:
 - [quest-intelligence](../SPECS.md#quest-intelligence) (Quest Intelligence)
 
+**Measuring solution ids**:
+- [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../self/measuring_methods/SPECS.md#labelled-answer-check)
+
+**Parameters**: {"measurement-harness": "Quest cases. A case passes when the request is placed on the quest it belongs to, is answered for the intent that quest serves, and any unasked work stays inside the person's settings. The number is the share of Quest cases that meet all three.", "labelled-answer-check": "Each case is labelled with the quest it belongs to and the intent that quest serves; the placement is scored against that label. Nothing may run unasked outside the person's settings."}
+
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids, Command, Parent metric ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids, Command, Parent metric ids.
 
 ### metric-digest-by-need
 
-<!-- esoi-base: name=b32a13f6 purpose=8cc95083 record=7f983847 limitations=01234998 cascading_conditionals=1e245266 cascading_conditionals_when=960aa129 solution_ids=89e4142a command=d0245584 parent_metric_ids=535fc9fb -->
+<!-- esoi-base: record=a151952a cascading_conditionals=1e245266 cascading_conditionals_when=960aa129 solution_ids=89e4142a measuring_solution_ids=c8a16d35 parameters=0131115b command=d0245584 parent_metric_ids=535fc9fb -->
 
-**Name**: Cited findings from a large body of records, bounded and cached
-
-**Purpose**: Measures whether a need over a large body of records reaches the planner as the few findings that bear on it. Read in this direction: maximise cases where the ids cited are exactly the ones expected, the context and every prompt stay under their caps, the second read makes no model call, and a failed group is reported without failing the read; add no model call to the reply path of a request that needs no digest.
-
-**Record**: Per implementation on seeded bodies (sixty entries of which three matter, another need over the same records, one group the stub model cannot read) with a stubbed model that records its prompts: cases passed out of cases, the model calls made and the largest prompt; one row per run pinned to the commit and the cases hash.
-
-**Limitations**: Proves the mechanics (citation checking, windows, cache, caps, status) on a stub that cites what a marker says, not that a real cheap model finds the right records; that needs a live arm, run only by decision under the metric run policy.
+**Record**: Per implementation on seeded bodies (sixty entries of which three matter, another need over the same records, one group the stub model cannot read) with a stubbed model that records its prompts: cases passed out of cases, the model calls made and the largest prompt; one row per run pinned to the commit and the cases hash. Cannot see: Proves the mechanics (citation checking, windows, cache, caps, status) on a stub that cites what a marker says, not that a real cheap model finds the right records; that needs a live arm, run only by decision under the metric run policy.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -1091,11 +1087,18 @@
 **Solution ids**:
 - [digest-records-for-a-need](subconscious/SPECS.md#digest-records-for-a-need) (Digest Records For A Need)
 
+**Measuring solution ids**:
+- [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../self/measuring_methods/SPECS.md#scripted-check)
+- [reference-set-check](../self/measuring_methods/SPECS.md#reference-set-check)
+
+**Parameters**: {"measurement-harness": "Seeded bodies of records: sixty entries of which three matter, another need over the same records, and one group the stub model cannot read, run with a stubbed model that records its prompts. A case passes when the ids cited are exactly the expected ones, the context and every prompt stay under their caps, the second read makes no model call, and a failed group is reported without failing the read. The result is cases passed out of cases, with the model calls made and the largest prompt. Better means: more cases passed, with no model call added to the reply path of a request that needs no digest. Gate: all cases must pass.", "scripted-check": "The promises are the mechanics: citation checking, windows, cache, caps and status. The situations that would break the planner relying on them are an uncited or wrongly cited id, a prompt over its cap, a second read that calls the model again, and one unreadable group failing the whole read. No real model is called.", "reference-set-check": "For each need, the ids expected (the three that matter) must be cited exactly and nothing else; the context and every prompt are capped."}
+
 **Command**: esoi run digest_by_need --impl digest_by_need
 
 **Parent metric ids**:
-- [metric-qar-overall](../self/SPECS.md#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](../self/SPECS.md#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.

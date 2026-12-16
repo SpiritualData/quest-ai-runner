@@ -172,9 +172,9 @@
 **Tags**: [{"tag": "unattended", "risk_ids": []}]
 
 **Metric ids**:
-- [metric-run-deep-work](../../body/SPECS.md#metric-run-deep-work) (Outcome reporting correctness across deep runners)
-- [metric-goal-met-by-evidence-and-coverage](../../body/SPECS.md#metric-goal-met-by-evidence-and-coverage) (Goal loop outcomes against the done-standard)
-- [metric-harness-context-subagents-recursion-ranked](../../body/SPECS.md#metric-harness-context-subagents-recursion-ranked) (Deep worker launch settings ranked by cost per goal met)
+- [metric-run-deep-work](../../body/SPECS.md#metric-run-deep-work)
+- [metric-goal-met-by-evidence-and-coverage](../../body/SPECS.md#metric-goal-met-by-evidence-and-coverage)
+- [metric-harness-context-subagents-recursion-ranked](../../body/SPECS.md#metric-harness-context-subagents-recursion-ranked)
 
 **Implementations**:
 - [goal_contract](../../../evaluation/components/deep_run/impls/SPECS.md#delegated-agent-sessionsgoal_contract) (Goal contract rules check)
@@ -194,7 +194,7 @@
 
 **Selected**: [subprocess](#delegated-agent-sessionssubprocess) (Subprocess goal runner)
 
-**Authoritative metric id**: [metric-run-deep-work](../../body/SPECS.md#metric-run-deep-work) (Outcome reporting correctness across deep runners)
+**Authoritative metric id**: [metric-run-deep-work](../../body/SPECS.md#metric-run-deep-work)
 
 **Adopts**: @hub/delegated-agent-sessions
 
@@ -223,7 +223,7 @@
 **Tags**: [{"tag": "irreversible", "risk_ids": []}]
 
 **Metric ids**:
-- [metric-write-files](../../body/SPECS.md#metric-write-files) (Write boundary and reversibility over the scratch-tree cases)
+- [metric-write-files](../../body/SPECS.md#metric-write-files)
 
 **Implementations**:
 - [bounded_writer](../../../evaluation/components/write_files/impls/SPECS.md#file-editingbounded_writer) (Scratch-tree boundary check)
@@ -283,7 +283,7 @@
 - [ideal-exact-change](#ideal-exact-change) (Exact Change)
 
 **Metric ids**:
-- [metric-operate-a-quest](../../body/SPECS.md#metric-operate-a-quest) (Final quest state against the request over the quest operation cases)
+- [metric-operate-a-quest](../../body/SPECS.md#metric-operate-a-quest)
 
 **Implementations**:
 - [direct_tool_call](../../../evaluation/components/quest_ops/impls/SPECS.md#quest-change-executordirect_tool_call) (Direct tool-call ablation)
@@ -294,7 +294,7 @@
 
 **Selected**: [qar_orchestrator](#quest-change-executorqar_orchestrator) (Planner-only orchestration)
 
-**Authoritative metric id**: [metric-operate-a-quest](../../body/SPECS.md#metric-operate-a-quest) (Final quest state against the request over the quest operation cases)
+**Authoritative metric id**: [metric-operate-a-quest](../../body/SPECS.md#metric-operate-a-quest)
 
 **Delegates to**:
 - [quest-body](../../SPECS.md#quest-body) (Quest Body)
@@ -350,7 +350,7 @@
 - [ideal-legible-progress](../../intelligence/mind/SPECS.md#ideal-legible-progress) (Legible Work)
 
 **Metric ids**:
-- [metric-detect-a-stalled-run](../../intelligence/critical_thinking/SPECS.md#metric-detect-a-stalled-run) (Stop-or-continue verdict accuracy with false stops counted apart)
+- [metric-detect-a-stalled-run](../../intelligence/critical_thinking/SPECS.md#metric-detect-a-stalled-run)
 
 **Implementations**:
 - [goal_runner](#detect-a-stalled-rungoal_runner) (Production liveness review in the goal runner)
@@ -361,7 +361,7 @@
 
 **Selected**: [live_reviewer](#detect-a-stalled-runlive_reviewer) (Live model reviewer arm)
 
-**Authoritative metric id**: [metric-detect-a-stalled-run](../../intelligence/critical_thinking/SPECS.md#metric-detect-a-stalled-run) (Stop-or-continue verdict accuracy with false stops counted apart)
+**Authoritative metric id**: [metric-detect-a-stalled-run](../../intelligence/critical_thinking/SPECS.md#metric-detect-a-stalled-run)
 
 **Delegates to**:
 - [delegated-agent-sessions](#delegated-agent-sessions) (Delegated Agent Sessions)
@@ -415,14 +415,14 @@
 - [ideal-names-not-keys](#ideal-names-not-keys) (Names, Not Keys)
 
 **Metric ids**:
-- [metric-write-in-names](#metric-write-in-names) (Machine text refused over the outward-text cases)
+- [metric-write-in-names](#metric-write-in-names)
 
 **Implementations**:
 - [readable_guard](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (Id and machine-header refusal)
 
 **Selected**: [readable_guard](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (Id and machine-header refusal)
 
-**Authoritative metric id**: [metric-write-in-names](#metric-write-in-names) (Machine text refused over the outward-text cases)
+**Authoritative metric id**: [metric-write-in-names](#metric-write-in-names)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
@@ -590,13 +590,9 @@
 
 ### metric-write-in-names
 
-<!-- esoi-base: name=d000ecf6 purpose=cd649859 record=01687ee4 cascading_conditionals=2b4e5f28 cascading_conditionals_when=ffa122d7 solution_ids=4e2c225d ideal_ids=42d4a05b command=81e0508b parent_metric_ids=95f0295e -->
+<!-- esoi-base: record=25182a17 cascading_conditionals=2b4e5f28 cascading_conditionals_when=ffa122d7 solution_ids=4e2c225d measuring_solution_ids=ef3edf3e parameters=bc528310 ideal_ids=42d4a05b command=81e0508b parent_metric_ids=95f0295e -->
 
-**Name**: Machine text refused over the outward-text cases
-
-**Purpose**: offline cases of texts one outward write would send: the 2026-11-16 subject (a header label and an id), a header on its own line, ids in a body, one id repeated, a persona id, and readable texts including links that carry ids. The id shapes and header labels are fixed in code, and no case checks that a name written in place of an id is the right one.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked. Cannot see: No case checks that a name written in place of an id is the right one.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -609,14 +605,20 @@
 **Solution ids**:
 - [write-in-names](#write-in-names) (Write In Names)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases of texts one outward write would send: the 2026-11-16 subject (a header label and an id), a header on its own line, ids in a body, one id repeated, a persona id, and readable texts including links that carry ids. A case passes when machine text is refused and readable text is let through. Gate: every case passing.", "scripted-check": "The promise is that an outward write never sends machine text (a header label, an id, a persona id) to a person, while readable texts, including links that carry ids, still go out. The situation that would break the reader is an id or header label reaching a subject or body, as on 2026-11-16. The id shapes and header labels are fixed in code."}
+
 **Ideal ids**:
 - [ideal-names-not-keys](#ideal-names-not-keys) (Names, Not Keys)
 
 **Command**: esoi run write_in_names --impl readable_guard
 
 **Parent metric ids**:
-- [metric-quest-world](../SPECS.md#metric-quest-world) (Quest changes within the person's authority)
+- [metric-quest-world](../SPECS.md#metric-quest-world)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration.

@@ -71,15 +71,9 @@
 
 ### metric-practiced-quest-operations
 
-<!-- esoi-base: name=2136f6e9 purpose=ebb3c50b record=9915e0fc limitations=1d37beec cascading_conditionals=db65248a cascading_conditionals_when=b5d1a51b solution_ids=c817b631 command=df22126b -->
+<!-- esoi-base: record=bf5152ac cascading_conditionals=db65248a cascading_conditionals_when=b5d1a51b solution_ids=c817b631 measuring_solution_ids=df7138e5 parameters=248050b3 command=df22126b -->
 
-**Name**: Everyday Quest requests carried out directly, rightly and fast
-
-**Purpose**: Ensures the requests a person makes of Quest every day (add a goal, see current goals, see a day, move a goal) are carried out directly, in seconds, and only when that is what was asked.
-
-**Record**: On labelled Quest requests: the count of operations carried out that the request did not ask for (none is the bar), the share of supported requests carried out directly, and the seconds and model calls of each.
-
-**Limitations**: Wordings nobody labelled are not represented. Seconds are measured on the dev backend and differ in production.
+**Record**: On labelled Quest requests: the count of operations carried out that the request did not ask for (none is the bar), the share of supported requests carried out directly, and the seconds and model calls of each. Cannot see: Wordings nobody labelled are not represented. Seconds are measured on the dev backend and differ in production.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -94,8 +88,15 @@
 **Solution ids**:
 - [muscle-memory](../SPECS.md#muscle-memory) (Muscle Memory)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Labelled Quest requests (add a goal, see current goals, see a day, move a goal), run offline in full, then one sampled real run, then a full real run (competitive gate). Three arms compare: the standard tools, labelled examples, and wording-then-confirmed (capped at 60 model calls per run). A request passes when it is carried out directly and only when that is what was asked. Recorded: the count of operations carried out that the request did not ask for (none is the bar), the share of supported requests carried out directly, and the seconds and model calls of each.", "labelled-answer-check": "The cases are everyday Quest requests labelled with the operation each one asks for, or none. Each arm's carried-out operations are scored against those labels: an operation the request did not ask for counts against it, and none is the bar.", "resource-metering": "Seconds and model calls are recorded for each request, because the requests must be carried out in seconds. Seconds are measured on the dev backend."}
+
 **Command**: esoi run practiced_quest_operations --impl quest_standard_tools; esoi run practiced_quest_operations --impl quest_labeled_examples; esoi run practiced_quest_operations --impl quest_wording_then_confirmed --max-calls 60
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids, Parent metric ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids, Parent metric ids.

@@ -13,7 +13,7 @@ Part of [Quest Context](../README.md)
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Staleness detection precision and recall over mutation cases. precision and recall over synthetic mutation cases, zero model calls An edit that restores the mtime and size is trusted as unchanged, a deliberate speed trade for the mtime fast path.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### Top implementations of Cache Cards
@@ -26,7 +26,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Outage resilience of the card repository. Offline cases on the live QuestApiCardRepository against an in-process card API that can go down: caller-visible behaviour, stored listing, failed-write outbox, cold start during an outage The shipped null cache and an in-process double lose the listing and the outbox, and the file cache is single-host, so a card backend shared by several hosts has no shared cache.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### Top implementations of Persist Cards
@@ -39,7 +39,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Card repository conformance across backends. One conformance case set through the CardRepository port on the filesystem, embedded Qdrant and Quest API (fake card API) backends: roundtrip, overwrite, no loss at volume and across pages, no duplicate, delete (also after restart), concurrent writers, restart, change stamp, tolerance.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

@@ -118,8 +118,8 @@
 **Milestones**:
 
 **Metric ids**:
-- [metric-detect-stale-cards](../../intelligence/subconscious/SPECS.md#metric-detect-stale-cards) (Staleness detection precision and recall over mutation cases)
-- [metric-repair-a-card-store](../../intelligence/subconscious/SPECS.md#metric-repair-a-card-store) (Cards per source-file group and duplicate share after a repair of an inflated...)
+- [metric-detect-stale-cards](../../intelligence/subconscious/SPECS.md#metric-detect-stale-cards)
+- [metric-repair-a-card-store](../../intelligence/subconscious/SPECS.md#metric-repair-a-card-store)
 
 **Implementations**:
 - [store_sha256](#card-storestore_sha256) (Content-hash fingerprint check)
@@ -135,7 +135,7 @@
 
 **Selected**: [quest-api-cards](card_store/SPECS.md#card-storequest-api-cards) (Quest backend card API from the environment)
 
-**Authoritative metric id**: [metric-detect-stale-cards](../../intelligence/subconscious/SPECS.md#metric-detect-stale-cards) (Staleness detection precision and recall over mutation cases)
+**Authoritative metric id**: [metric-detect-stale-cards](../../intelligence/subconscious/SPECS.md#metric-detect-stale-cards)
 
 **Adopts**: @hub/card-store
 
@@ -188,7 +188,7 @@
 - [ideal-contained-scope](#ideal-contained-scope) (Contained Scope)
 
 **Metric ids**:
-- [metric-feed-context-sources](../../consciousness/request_intake/SPECS.md#metric-feed-context-sources) (Update-offering correctness over synthetic quest channels)
+- [metric-feed-context-sources](../../consciousness/request_intake/SPECS.md#metric-feed-context-sources)
 
 **Implementations**:
 - [base](#feed-context-sourcesbase) (Source interface with shared channel flags)
@@ -202,7 +202,7 @@
 
 **Selected**: [quest_channels](#feed-context-sourcesquest_channels) (The update engine over its built-in channels)
 
-**Authoritative metric id**: [metric-feed-context-sources](../../consciousness/request_intake/SPECS.md#metric-feed-context-sources) (Update-offering correctness over synthetic quest channels)
+**Authoritative metric id**: [metric-feed-context-sources](../../consciousness/request_intake/SPECS.md#metric-feed-context-sources)
 
 **Delegates to**:
 - [proactivity](../../intelligence/SPECS.md#proactivity) (Proactivity)
@@ -259,7 +259,7 @@
 - [ideal-consistent-account-state](../SPECS.md#ideal-consistent-account-state) (Consistent Account State)
 
 **Metric ids**:
-- [metric-cache-cards](../../intelligence/subconscious/SPECS.md#metric-cache-cards) (Outage resilience of the card repository)
+- [metric-cache-cards](../../intelligence/subconscious/SPECS.md#metric-cache-cards)
 
 **Implementations**:
 - [null](card_store/SPECS.md#cache-cardsnull) (Card repository with a cache seam and a null cache)
@@ -272,7 +272,7 @@
 
 **Selected**: [file](card_store/SPECS.md#cache-cardsfile) (Durable file cache)
 
-**Authoritative metric id**: [metric-cache-cards](../../intelligence/subconscious/SPECS.md#metric-cache-cards) (Outage resilience of the card repository)
+**Authoritative metric id**: [metric-cache-cards](../../intelligence/subconscious/SPECS.md#metric-cache-cards)
 
 **Delegates to**:
 - [persist-cards](#persist-cards) (Persist Cards)
@@ -328,7 +328,7 @@
 - [ideal-contained-scope](#ideal-contained-scope) (Contained Scope)
 
 **Metric ids**:
-- [metric-persist-cards](../../intelligence/subconscious/SPECS.md#metric-persist-cards) (Card repository conformance across backends)
+- [metric-persist-cards](../../intelligence/subconscious/SPECS.md#metric-persist-cards)
 
 **Implementations**:
 - [filesystem](#persist-cardsfilesystem) (Atomic JSON file repository)
@@ -339,7 +339,7 @@
 
 **Selected**: [quest_api](card_store/SPECS.md#persist-cardsquest_api) (Hosted card API repository)
 
-**Authoritative metric id**: [metric-persist-cards](../../intelligence/subconscious/SPECS.md#metric-persist-cards) (Card repository conformance across backends)
+**Authoritative metric id**: [metric-persist-cards](../../intelligence/subconscious/SPECS.md#metric-persist-cards)
 
 **Delegates to**:
 - [cache-cards](#cache-cards) (Cache Cards)

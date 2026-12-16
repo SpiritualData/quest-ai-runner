@@ -21,8 +21,8 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 | Solution | Handle | Entry call | Selected implementation | Metric |
 |---|---|---|---|---|
-| Model Tier Chooser | `model-tier-chooser` | `quest_ai_runner.run("model-tier-chooser", {'available': ['anthropic']})` | Live tier registry (`model_registry`) | Model tier selection and limit-recognition correctness |
-| Vendor Model Caller | `vendor-model-caller` | `quest_ai_runner.run("vendor-model-caller", ...)` | Prefix-routing multi-provider (`multi_provider`) | Provider routing, fallback, retry and cost correctness |
+| Model Tier Chooser | `model-tier-chooser` | `quest_ai_runner.run("model-tier-chooser", {'available': ['anthropic']})` | Live tier registry (`model_registry`) | none yet |
+| Vendor Model Caller | `vendor-model-caller` | `quest_ai_runner.run("vendor-model-caller", ...)` | Prefix-routing multi-provider (`multi_provider`) | none yet |
 
 ### Top implementations of Model Tier Chooser
 
@@ -32,7 +32,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Model tier selection and limit-recognition correctness. offline cases: deep starting rung per difficulty and ladder (synonyms, unknown rating, off-ladder start, operator mapping), family resolution to the newest live id, tier resolution with and without live models and pins, lower-tier fallback, vision capability, outage wording, usage-limit detection and reset parsing; zero model calls Read in this direction: maximise the share of work started on the cheapest adequate rung; maximise correct resolution of names to live models with operator pins always winning; maximise correct recognition of outages and allowance limits and of their reset time.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### Top implementations of Vendor Model Caller
@@ -42,7 +42,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 1 | Prefix-routing multi-provider (`multi_provider`) | 100% (56 of 56 cases) | free | selected |
 | 2 | Single flat provider floor (`single_provider`) | 29% (16 of 56 cases) | free |  |
 
-**How it is scored:** Provider routing, fallback, retry and cost correctness. routing, tier fallback, retry, cost and pricing arithmetic on offline cases (fake and dry-run providers) Read in this direction: minimise cost per passing task by using the cheapest tier that passes; maximise availability through retry and tier fallback, and keep vendors swappable by configuration alone.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Solutions from a library
@@ -52,7 +52,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics and their leaders
 
-- Model tier selection and limit-recognition correctness (`metric-choose-a-model-tier`): offline cases: deep starting rung per difficulty and ladder (synonyms, unknown rating, off-ladder start, operator mapping), family resolution to the newest live id, tier resolution with and without live models and pins, lower-tier fallback, vision capability, outage wording, usage-limit detection and reset parsing; zero model calls Read in this direction: maximise the share of work started on the cheapest adequate rung; maximise correct resolution of names to live models with operator pins always winning; maximise correct recognition of outages and allowance limits and of their reset time. Measures that the right model is chosen, not that it was the cheapest one that still succeeded, which needs live runs.: leader `qar_selection`, 42 of 42 cases
+- Real measurement (`metric-choose-a-model-tier`): Measure every implementation as it is truly used.: leader `qar_selection`, 42 of 42 cases
 
 ## Where to go next
 
@@ -71,8 +71,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Solution | Handle | Selected | Metric |
 |---|---|---|---|
-| Model Tier Chooser | `model-tier-chooser` | Live tier registry (`model_registry`) | Model tier selection and limit-recognition correctness |
-| Vendor Model Caller | `vendor-model-caller` | Prefix-routing multi-provider (`multi_provider`) | Provider routing, fallback, retry and cost correctness |
+| Model Tier Chooser | `model-tier-chooser` | Live tier registry (`model_registry`) | none yet |
+| Vendor Model Caller | `vendor-model-caller` | Prefix-routing multi-provider (`multi_provider`) | none yet |
 
 ### Implementations
 
@@ -87,7 +87,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Metrics
 
-- Model tier selection and limit-recognition correctness (`metric-choose-a-model-tier`): offline cases: deep starting rung per difficulty and ladder (synonyms, unknown rating, off-ladder start, operator mapping), family resolution to the newest live id, tier resolution with and without live models and pins, lower-tier fallback, vision capability, outage wording, usage-limit detection and reset parsing; zero model calls Read in this direction: maximise the share of work started on the cheapest adequate rung; maximise correct resolution of names to live models with operator pins always winning; maximise correct recognition of outages and allowance limits and of their reset time. Measures that the right model is chosen, not that it was the cheapest one that still succeeded, which needs live runs.; `esoi run choose_a_model_tier --impl qar_selection`
+- Real measurement (`metric-choose-a-model-tier`): Measure every implementation as it is truly used.; `esoi run choose_a_model_tier --impl qar_selection`
 
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

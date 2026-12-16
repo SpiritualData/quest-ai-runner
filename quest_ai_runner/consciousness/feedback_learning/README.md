@@ -8,7 +8,7 @@ Part of [Quest Consciousness](../README.md)
 
 - Entry call: `quest_ai_runner.run("feedback-learning", 'quest-id')`
 - Selected implementation: File-backed feedback ledger (`ledger`)
-- Metric: Correction carry-through over the feedback-loop cases
+- Metric: none yet
 - Implemented by: [`quest_ai_runner/body/internal_context/card_store/__init__.py`](../../body/internal_context/card_store/__init__.py), [`quest_ai_runner/body/internal_context/card_store/card_cache_file.py`](../../body/internal_context/card_store/card_cache_file.py), [`quest_ai_runner/body/internal_context/card_store/card_limit_report.py`](../../body/internal_context/card_store/card_limit_report.py), [`quest_ai_runner/body/internal_context/card_store/card_store_fence.py`](../../body/internal_context/card_store/card_store_fence.py), [`quest_ai_runner/body/internal_context/card_store/card_store_merge.py`](../../body/internal_context/card_store/card_store_merge.py), [`quest_ai_runner/body/internal_context/card_store/card_store_migrate.py`](../../body/internal_context/card_store/card_store_migrate.py), [`quest_ai_runner/body/internal_context/card_store/card_store_tidy.py`](../../body/internal_context/card_store/card_store_tidy.py), [`quest_ai_runner/body/internal_context/card_store/card_store_upload.py`](../../body/internal_context/card_store/card_store_upload.py) and 104 more
 
 ### Top implementations of Feedback Learning
@@ -21,7 +21,7 @@ Part of [Quest Consciousness](../README.md)
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Correction carry-through over the feedback-loop cases. the same feedback_loop component as guide-by-feedback (many-to-one): a correction recorded in the FeedbackLedger, a standing rule turned into a guidance card, a one-time request and an uncarded half of a mixed note kept out of guidance Read in this direction: lower the rate at which a person must repeat a correction.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

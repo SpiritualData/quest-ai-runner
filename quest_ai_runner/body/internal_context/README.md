@@ -23,10 +23,10 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 | Solution | Handle | Entry call | Selected implementation | Metric |
 |---|---|---|---|---|
-| Card Store | `card-store` | `quest_ai_runner.run("card-store", 'rust release')` | Quest backend card API from the environment (`quest-api-cards`) | Staleness detection precision and recall over mutation cases, Cards per source-file group and duplicate share after a repair of an inflated store |
-| Feed Context Sources: Collect the items added to a work item since the assistant last looked and mark which of them ask for something. | `feed-context-sources` | `quest_ai_runner.run("feed-context-sources", {'quest_id': 'quest-id'})` | The update engine over its built-in channels (`quest_channels`) | Update-offering correctness over synthetic quest channels |
-| Cache Cards: Serve the last known card listing and hold every failed write for replay whenever the card backend is unreachable. | `cache-cards` | `quest_ai_runner.run("cache-cards")` | Durable file cache (`file`) | Outage resilience of the card repository |
-| Persist Cards: Writes, reads, lists and deletes context cards in the chosen store, with no card lost and none duplicated. | `persist-cards` | `quest_ai_runner.run("persist-cards", 'card-1')` | Hosted card API repository (`quest_api`) | Card repository conformance across backends |
+| Card Store | `card-store` | `quest_ai_runner.run("card-store", 'rust release')` | Quest backend card API from the environment (`quest-api-cards`) | none yet |
+| Feed Context Sources: Collect the items added to a work item since the assistant last looked and mark which of them ask for something. | `feed-context-sources` | `quest_ai_runner.run("feed-context-sources", {'quest_id': 'quest-id'})` | The update engine over its built-in channels (`quest_channels`) | none yet |
+| Cache Cards: Serve the last known card listing and hold every failed write for replay whenever the card backend is unreachable. | `cache-cards` | `quest_ai_runner.run("cache-cards")` | Durable file cache (`file`) | none yet |
+| Persist Cards: Writes, reads, lists and deletes context cards in the chosen store, with no card lost and none duplicated. | `persist-cards` | `quest_ai_runner.run("persist-cards", 'card-1')` | Hosted card API repository (`quest_api`) | none yet |
 
 ### Top implementations of Card Store
 
@@ -37,7 +37,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Staleness detection precision and recall over mutation cases. precision and recall over synthetic mutation cases, zero model calls An edit that restores the mtime and size is trusted as unchanged, a deliberate speed trade for the mtime fast path.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### Top implementations of Feed Context Sources
@@ -47,7 +47,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 1 | The update engine over its built-in channels (`quest_channels`) | 100% (20 of 20 cases) | free | selected |
 | 2 | Live engine over fake quest channels (`update_engine`) | 100% (20 of 20 cases) | free |  |
 
-**How it is scored:** Update-offering correctness over synthetic quest channels. synthetic quests across the quest channels (notes, goal updates, decisions): the exact set of items offered and of open asks (own words offered, assistant echoes and unattributed notes left out, answered and already-seen items not repeated, age and count bounds) Read in this direction: raise the share of new human-authored items offered exactly once; lower the count of repeated, already-answered, self-echoed or unattributed items offered.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### Top implementations of Cache Cards
@@ -60,7 +60,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Outage resilience of the card repository. Offline cases on the live QuestApiCardRepository against an in-process card API that can go down: caller-visible behaviour, stored listing, failed-write outbox, cold start during an outage The shipped null cache and an in-process double lose the listing and the outbox, and the file cache is single-host, so a card backend shared by several hosts has no shared cache.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### Top implementations of Persist Cards
@@ -73,7 +73,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Card repository conformance across backends. One conformance case set through the CardRepository port on the filesystem, embedded Qdrant and Quest API (fake card API) backends: roundtrip, overwrite, no loss at volume and across pages, no duplicate, delete (also after restart), concurrent writers, restart, change stamp, tolerance.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Solutions from a library
@@ -118,10 +118,10 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Solution | Handle | Selected | Metric |
 |---|---|---|---|
-| Card Store | `card-store` | Quest backend card API from the environment (`quest-api-cards`) | Staleness detection precision and recall over mutation cases, Cards per source-file group and duplicate share after a repair of an inflated store |
-| Feed Context Sources: Collect the items added to a work item since the assistant last looked and mark which of them ask for something. | `feed-context-sources` | The update engine over its built-in channels (`quest_channels`) | Update-offering correctness over synthetic quest channels |
-| Cache Cards: Serve the last known card listing and hold every failed write for replay whenever the card backend is unreachable. | `cache-cards` | Durable file cache (`file`) | Outage resilience of the card repository |
-| Persist Cards: Writes, reads, lists and deletes context cards in the chosen store, with no card lost and none duplicated. | `persist-cards` | Hosted card API repository (`quest_api`) | Card repository conformance across backends |
+| Card Store | `card-store` | Quest backend card API from the environment (`quest-api-cards`) | none yet |
+| Feed Context Sources: Collect the items added to a work item since the assistant last looked and mark which of them ask for something. | `feed-context-sources` | The update engine over its built-in channels (`quest_channels`) | none yet |
+| Cache Cards: Serve the last known card listing and hold every failed write for replay whenever the card backend is unreachable. | `cache-cards` | Durable file cache (`file`) | none yet |
+| Persist Cards: Writes, reads, lists and deletes context cards in the chosen store, with no card lost and none duplicated. | `persist-cards` | Hosted card API repository (`quest_api`) | none yet |
 
 ### Implementations
 

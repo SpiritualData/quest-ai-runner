@@ -13,7 +13,7 @@ Part of [Mind](../README.md)
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Faithful explanations per unit of cost and time. offline cases of a turn's trace with the explanation a model wrote: maximise the share of explanations whose every step is in the trace and which omit no step that changed the answer (value), at a cost per explanation below a stated share of the turn's cost and with no time added before the reply.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### Top implementations of Reply In Steps
@@ -24,7 +24,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 2 | Behaviour before the build (no interim for an unmet attempt) (`today`) | 58% (14 of 24 cases) | free |  |
 | 3 | An interim on every unmet attempt (spam baseline) (`every_attempt`) | 8% (2 of 24 cases) | free |  |
 
-**How it is scored:** Interim messages and asks that are true, not repeated and only where a person is needed. from a turn's record (events, ledger, decision rows), never from reply wording: every interim is followed by another attempt and a later message (more-coming truth), every turn ends with exactly one final or one ask (no dangling end), an ask exists exactly when the case is blocked on a person (precision and recall), no two consecutive messages are alike and count and spacing stay within bounds (delta and bounds); met turns must not get worse (no harm).
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

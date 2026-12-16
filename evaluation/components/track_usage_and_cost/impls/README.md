@@ -13,7 +13,7 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Justified share of model spend. share of AVERAGE model spend on prompts that are registered, whose owner metric has a current row on production-shaped cases, and whose call beats its ablation on average while its MAXIMUM cost, tokens and latency stay within that prompt's own budget (bar 0.8).
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

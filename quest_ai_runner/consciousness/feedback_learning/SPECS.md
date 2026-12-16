@@ -27,7 +27,7 @@
 **Outputs**: The corrections a person made, kept as standing guidance.
 
 **Metric ids**:
-- [metric-store-feedback](../../intelligence/higher_mind/objectives/SPECS.md#metric-store-feedback) (Correction carry-through over the feedback-loop cases)
+- [metric-store-feedback](../../intelligence/higher_mind/objectives/SPECS.md#metric-store-feedback)
 
 **Implementations**:
 - [ledger](#feedback-learningledger) (File-backed feedback ledger)
@@ -36,7 +36,7 @@
 
 **Selected**: [ledger](#feedback-learningledger) (File-backed feedback ledger)
 
-**Authoritative metric id**: [metric-store-feedback](../../intelligence/higher_mind/objectives/SPECS.md#metric-store-feedback) (Correction carry-through over the feedback-loop cases)
+**Authoritative metric id**: [metric-store-feedback](../../intelligence/higher_mind/objectives/SPECS.md#metric-store-feedback)
 
 **Adopts**: @hub/feedback-learning
 

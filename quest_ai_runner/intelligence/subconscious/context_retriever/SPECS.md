@@ -119,7 +119,7 @@
 **Milestones**:
 
 **Metric ids**:
-- [metric-select-context](#metric-select-context) (Context selection ranking accuracy and card-quality outcome)
+- [metric-select-context](#metric-select-context)
 
 **Implementations**:
 - [idf_docstrings](#context-retrieveridf_docstrings) (Field-weighted keyword arm)
@@ -157,7 +157,7 @@
 
 **Selected**: [blind_grep](#context-retrieverblind_grep) (Blind text search)
 
-**Authoritative metric id**: [metric-select-context](#metric-select-context) (Context selection ranking accuracy and card-quality outcome)
+**Authoritative metric id**: [metric-select-context](#metric-select-context)
 
 **Adopts**: @hub/context-retriever
 
@@ -208,7 +208,7 @@
 - [QI2](../../../body/SPECS.md#qi2) (Personally Grounded Help)
 
 **Metric ids**:
-- [metric-index-by-meaning](#metric-index-by-meaning) (Semantic recall and query latency on the synthetic handbook)
+- [metric-index-by-meaning](#metric-index-by-meaning)
 
 **Implementations**:
 - [qdrant](#index-by-meaningqdrant) (Qdrant-backed vector store)
@@ -217,7 +217,7 @@
 
 **Selected**: [qdrant](#index-by-meaningqdrant) (Qdrant-backed vector store)
 
-**Authoritative metric id**: [metric-index-by-meaning](#metric-index-by-meaning) (Semantic recall and query latency on the synthetic handbook)
+**Authoritative metric id**: [metric-index-by-meaning](#metric-index-by-meaning)
 
 **Delegates to**:
 - [persist-cards](../../../body/internal_context/SPECS.md#persist-cards) (Persist Cards)
@@ -272,7 +272,7 @@
 - [ideal-self-explaining-app](#ideal-self-explaining-app) (Self-Explaining App)
 
 **Metric ids**:
-- [metric-spec-selection](../../critical_thinking/esoi_application/SPECS.md#metric-spec-selection) (Specification selection pass rate)
+- [metric-spec-selection](../../critical_thinking/esoi_application/SPECS.md#metric-spec-selection)
 
 **Implementations**:
 - [lexical-vector-llm](#spec-selectionlexical-vector-llm) (Lexical TF-IDF, optional vector search, parallel batched model judging)
@@ -284,7 +284,7 @@
 
 **Selected**: [lexical-vector-gated](#spec-selectionlexical-vector-gated) (Lexical vector gated)
 
-**Authoritative metric id**: [metric-spec-selection](../../critical_thinking/esoi_application/SPECS.md#metric-spec-selection) (Specification selection pass rate)
+**Authoritative metric id**: [metric-spec-selection](../../critical_thinking/esoi_application/SPECS.md#metric-spec-selection)
 
 **Delegates to**:
 - [esoi-application](../../critical_thinking/SPECS.md#esoi-application) (ESOI Application)
@@ -340,7 +340,7 @@
 - [ideal-self-explaining-app](#ideal-self-explaining-app) (Self-Explaining App)
 
 **Metric ids**:
-- [metric-search-cards-and-specs](#metric-search-cards-and-specs) (Mixed card and specification selection, with both existing selection metrics...)
+- [metric-search-cards-and-specs](#metric-search-cards-and-specs)
 
 **Implementations**:
 - [two_pipelines](#search-cards-and-specstwo_pipelines) (Two pipelines side by side (today))
@@ -351,7 +351,7 @@
 
 **Selected**: [solutions_and_problems_with_links](#search-cards-and-specssolutions_and_problems_with_links) (Cards, solutions and problems ranked; intents, ideals and metrics reached thr...)
 
-**Authoritative metric id**: [metric-search-cards-and-specs](#metric-search-cards-and-specs) (Mixed card and specification selection, with both existing selection metrics...)
+**Authoritative metric id**: [metric-search-cards-and-specs](#metric-search-cards-and-specs)
 
 **Delegates to**:
 - [spec-selection](#spec-selection) (Spec Selection)
@@ -1089,13 +1089,9 @@
 
 ### metric-select-context
 
-<!-- esoi-base: name=4ddddf2d purpose=990c801d record=aa3b1149 cascading_conditionals=9ee05a53 cascading_conditionals_when=13b1654c solution_ids=6362c6e4 command=8aac1295 parent_metric_ids=5eac7e06 -->
+<!-- esoi-base: record=092160f7 cascading_conditionals=9ee05a53 cascading_conditionals_when=13b1654c solution_ids=6362c6e4 measuring_solution_ids=90140f72 parameters=59a3c0c3 command=8aac1295 parent_metric_ids=5eac7e06 -->
 
-**Name**: Context selection ranking accuracy and card-quality outcome
-
-**Purpose**: One balanced number per arm (accuracy, cost and time, with weights fixed before any arm was scored in esoi.toml [balance.context_selection]) that BUILDS ON the hub's metrics and does not re-run them: the hub's context_retrieval metric (file, topic, orientation and no-context requests over the pinned corpus, with the hub's cases and scorer) and, as its own solution, the hub's cards_from_files metric (building a store from source files), each at the share esoi.toml [builds_on.context_selection.*] states. An arm named hub_<x> IS the hub's arm <x> and reuses the hub's recorded per-case results while they are current (same arm, same cases digest, unchanged code); any other arm is run through the hub's own scorer by evaluation/components/context_selection/foundation_adapter.py; a stale hub result is never mixed in, so a new hub case kind or a scorer fix reaches this number the next time it is run. QAR keeps no copy of those cases or scorers. What QAR adds is what only QAR can measure: when the private dataset named by QAR_PRIVATE_CONTEXT_DATASET is present, real inputs with labelled candidate items (QAR_PRIVATE_CONTEXT_DATASET may name several folders separated by the path separator, each loaded when it holds cases; items carry source, author, channel, recency, quest-relation and quest-title metadata that is rendered at the start of the item's card, items with a path are given that path in the throwaway corpus, and the request's quest and goal titles lead the task text; scored as an arm's cards over the case's own items; accuracy is the harmonic mean of needed-item recall and one minus noise; the size of what is selected is charged as cost; the row note also reports edit_recall, the share of needed edit-target items selected, and cross_quest_recall, the share of needed items from outside the request's own quest or goal selected, so a selector that fences items by quest scope scores 0 there). The real inputs carry the share the hub's metrics leave (about a third) and follow the dataset manifest's proportions of self-contained, single-item and several-item needs. Reading the candidate items from the Quest server is source access: metered per request, priced at the constants of [balance.context_selection.source_access], and bounded by gates (no full scan of a source, a per-request read budget, nothing read outside the Quest scope) that may tighten the hub's and never loosen them (esoi rule S47). Cost is model dollars plus a store charge that grows with the share of the card limit the arm's store fills. Every arm makes zero model calls. A row states in its details how many cases of each source were present, never case text, and its cases digest covers the private files when present (private:absent otherwise). Outcome arm (evaluation/components/card_quality): after cards are learned from three finished tasks, a new query selects the right collection with its references resolved fresh, without spraying every card or leaking an unrelated one. Second outcome arm (evaluation/components/claude_code_ab): does the warm hint help an agent find the file? Claude Code with the hint against Claude Code alone, on the same which-file tasks; the offline arm scores what the hint would contain Read in this direction: raise the rate at which the right file or card is ranked first and within the first few, lower the tokens spent on context, keep unrelated cards out, and keep the rendered view stable between identical selections so prompt caches hold. On the grown task set the hybrid ties the keyword arm alone on strict top 3 and the vector arm adds recall only past the third card, never rank, so a tie is not a win. The embedder is the small local one and the tasks are synthetic; whether the hint helps an agent (the claude_code_ab live arms) is unmeasured.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The embedder is the small local one and the tasks are synthetic; whether the hint helps an agent (the claude_code_ab live arms) is unmeasured.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1110,22 +1106,27 @@
 **Solution ids**:
 - [context-retriever](#context-retriever) (Context Retriever)
 
+**Measuring solution ids**:
+- [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
+- [reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check)
+- [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
+- [real-use-replay](../../../self/measuring_methods/SPECS.md#real-use-replay)
+- [parent-confirmation](../../../self/measuring_methods/SPECS.md#parent-confirmation)
+
+**Parameters**: {"measurement-harness": "One balanced number per arm (accuracy, cost and time, weights fixed before any arm was scored in [balance.context_selection]: accuracy 0.70, cost 0.15, time 0.15). Kinds of case: the hub's context_retrieval cases (file, topic, orientation and no-context requests over the pinned corpus, with the hub's cases and scorer) at share 0.50; the hub's cards_from_files cases (building a store from source files) at share 0.17; and what only QAR can measure, real inputs with labelled candidate items, which carry the share the hub's metrics leave (about a third) and follow the dataset manifest's proportions of self-contained, single-item and several-item needs. Two outcome arms: card_quality (after cards are learned from three finished tasks, a new query selects the right collection with its references resolved fresh, without spraying every card or leaking an unrelated one) and claude_code_ab (does the warm hint help an agent find the file: Claude Code with the hint against Claude Code alone on the same which-file tasks; the offline arm scores what the hint would contain). Every arm makes zero model calls. A row states in its details how many cases of each source were present, never case text, and its cases digest covers the private files when present (private:absent otherwise). Rows are compared only when the cases hash matches. Better means: raise the rate at which the right file or card is ranked first and within the first few, lower the tokens spent on context, keep unrelated cards out, and keep the rendered view stable between identical selections so prompt caches hold. On the grown task set the hybrid ties the keyword arm alone on strict top 3 and the vector arm adds recall only past the third card, never rank, so a tie is not a win. Cascade: idea, offline, one, live (rows no older than 90 days).", "reference-set-check": "Needed: the labelled needed items of each case (accuracy is the harmonic mean of needed-item recall and one minus noise; the row note also reports edit_recall, the share of needed edit-target items selected, and cross_quest_recall, the share of needed items from outside the request's own quest or goal selected, so a selector that fences items by quest scope scores 0 there). Never returned: unrelated items (noise), and nothing read outside the Quest scope. Cap: the size of what is selected is charged as cost, and the card limit bounds what a store fills.", "resource-metering": "Cost is model dollars plus a store charge that grows with the share of the card limit the arm's store fills; every arm makes zero model calls. Reading the candidate items from the Quest server is source access: metered per request and priced at 0.00001 dollars per record, 0.01 per MB and 0.0001 per call, bounded by gates (no full scan of a source, at most 200 records per request, nothing read outside the Quest scope) that may tighten the hub's and never loosen them (esoi rule S47). Cost per case 0.02 dollars and 12 seconds per case ([balance.context_selection]).", "real-use-replay": "When the private dataset named by QAR_PRIVATE_CONTEXT_DATASET is present (it may name several folders separated by the path separator, each loaded when it holds cases), real inputs with labelled candidate items are replayed: items carry source, author, channel, recency, quest-relation and quest-title metadata rendered at the start of the item's card, items with a path are given that path in the throwaway corpus, the request's quest and goal titles lead the task text, and each is scored as an arm's cards over the case's own items.", "parent-confirmation": "The metric BUILDS ON the hub's metrics and does not re-run them: the hub's context_retrieval metric (file, topic, orientation and no-context requests) at share 0.50 and, as its own solution, the hub's cards_from_files metric at share 0.17 ([builds_on.context_selection.*]). An arm named hub_<x> IS the hub's arm <x> and reuses the hub's recorded per-case results while they are current (same arm, same cases digest, unchanged code); any other arm is run through the hub's own scorer by the foundation adapter; a stale hub result is never mixed in, so a new hub case kind or a scorer fix reaches this number the next time it is run. QAR keeps no copy of those cases or scorers."}
+
 **Command**: esoi run context_selection --impl hybrid_union; esoi run card_quality --impl seeded_keyword_store; esoi run claude_code_ab --impl idf_hint
 
 **Parent metric ids**:
-- [metric-admit-to-the-mind](../../SPECS.md#metric-admit-to-the-mind) (Goal-relevant admission at a precision floor with nothing out of scope)
+- [metric-admit-to-the-mind](../../SPECS.md#metric-admit-to-the-mind)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-resolve-references
 
-<!-- esoi-base: name=2fc90664 purpose=d26e6274 record=3188f911 cascading_conditionals=4a64665a cascading_conditionals_when=981ba6c0 solution_ids=6643fd32 command=f7becf86 parent_metric_ids=a34a6638 -->
-
-**Name**: Pointer-resolution safety over offline cases
-
-**Purpose**: offline cases: built-in note and file resolvers, consumer resolvers (object and callable, override), unresolved-pointer lines for every type, one failing resolver costs nothing else, abridged summaries, character budget, item cap, pointer only for files Consumer data layers are scripted fakes.
+<!-- esoi-base: record=3188f911 cascading_conditionals=4a64665a cascading_conditionals_when=981ba6c0 solution_ids=6643fd32 measuring_solution_ids=ef3edf3e parameters=98d81490 command=f7becf86 parent_metric_ids=a34a6638 -->
 
 **Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
 
@@ -1136,22 +1137,24 @@
 **Solution ids**:
 - [quest-context](../../../body/SPECS.md#quest-context) (Quest Context)
 
+**Measuring solution ids**:
+- [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "One kind of case: offline cases with scripted fake consumer data layers, no model; pass rate (passed cases out of cases run) of the live implementation, gate: all pass. A rule holds or does not, so implementations are never ranked and a deliberately broken baseline must fail the same cases.", "scripted-check": "The promises: built-in note and file resolvers, consumer resolvers (object and callable, override), unresolved-pointer lines for every type, one failing resolver costs nothing else, abridged summaries, character budget, item cap, pointer only for files. Consumer data layers are scripted fakes. The situation that would break a reader: one failing resolver taking the other items down, or a budget or cap overrun."}
+
 **Command**: esoi run resolve_references --impl card_resolvers
 
 **Parent metric ids**:
-- [metric-select-context](#metric-select-context) (Context selection ranking accuracy and card-quality outcome)
+- [metric-select-context](#metric-select-context)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-search-cards-and-specs
 
-<!-- esoi-base: name=5e3ccd67 purpose=7aa7ea70 record=b842840f cascading_conditionals=4a64665a cascading_conditionals_when=621e97c0 solution_ids=7eb45251 command=fd5fe8c4 parent_metric_ids=a34a6638 -->
-
-**Name**: Mixed card and specification selection, with both existing selection metrics held
-
-**Purpose**: Measures whether one search puts the right cards and the right records in view together. Runs on a combined labelled set of requests and on the existing context_selection and spec_selection cases as its two halves, so a merged pipeline is compared with the two separate ones on the same cases. The combined set is evaluation/components/context_and_specs (generic fixture cards beside the spec_selection fixture index, with a problem and an intent that no solution serves and a fixture tag), with three kinds of request: ones whose right answer mixes a source (a file, a note, a conversation) and the solution, problem or metric it served; ones whose best match is a problem or an intent with no solution yet, labelled with that record and "no solution yet"; and ones that match only an ideal or a metric, labelled with the record a link should bring. The mixed set also holds a card alone, a solution alone, a runbook, a file with a failing metric, paraphrases, a past conversation, a change named by a tag (R3), two overlapping solutions (R1), an unrelated request, a note with its problem and an implementation's name; an ambiguous request is live only. The offline arms call no model. The merged arm runs on the two halves as esoi run spec_selection --impl solutions_and_problems_with_links and esoi run context_selection --impl solutions_and_problems_with_links, free arms only, compared with the best free arm already recorded there (lexical_vector and hybrid_union or idf_docstrings); the gated paid spec arm is not re-run for it.
+<!-- esoi-base: record=b842840f cascading_conditionals=4a64665a cascading_conditionals_when=621e97c0 solution_ids=7eb45251 measuring_solution_ids=8ae96da0 parameters=2d978ffd command=fd5fe8c4 parent_metric_ids=a34a6638 -->
 
 **Record**: Per arm on the same cases: the mixed-case pass rate (every expected card and record present, no more than the ceiling returned, the "no solution yet" mark where expected), the spec_selection balanced score and the context_selection pass rate on their own cases, and model calls per assembly; one row per run pinned to the commit and the cases hash. An arm that drops either existing metric does not win.
 
@@ -1162,26 +1165,28 @@
 **Solution ids**:
 - [search-cards-and-specs](#search-cards-and-specs) (Search Cards And Specs)
 
+**Measuring solution ids**:
+- [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
+- [reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check)
+- [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
+- [parent-confirmation](../../../self/measuring_methods/SPECS.md#parent-confirmation)
+
+**Parameters**: {"measurement-harness": "Kinds of case: the combined labelled set (generic fixture cards beside the spec_selection fixture index, with a problem and an intent that no solution serves and a fixture tag) with three kinds of request: ones whose right answer mixes a source (a file, a note, a conversation) and the solution, problem or metric it served; ones whose best match is a problem or an intent with no solution yet, labelled with that record and the mark no solution yet; and ones that match only an ideal or a metric, labelled with the record a link should bring. The mixed set also holds a card alone, a solution alone, a runbook, a file with a failing metric, paraphrases, a past conversation, a change named by a tag (R3), two overlapping solutions (R1), an unrelated request, a note with its problem and an implementation's name; an ambiguous request is live only. Plus the existing context_selection and spec_selection cases as the two halves. A case passes when every expected card and record is present, no more than the ceiling is returned, and the no solution yet mark is present where expected. Offline arms call no model; gate: all pass. An arm that drops either existing metric does not win.", "reference-set-check": "Needed: every expected card and record, and the no solution yet mark where expected. Never returned: unrelated items and records. Cap: no more than the ceiling returned.", "resource-metering": "Model calls per assembly are recorded for each arm. The merged arm is run on the free arms only and compared with the best free arm already recorded (lexical_vector and hybrid_union or idf_docstrings); the gated paid spec arm is not re-run for it.", "parent-confirmation": "The merged pipeline feeds the context selection metric and is held against both existing selection metrics on their own cases: the spec_selection balanced score and the context_selection pass rate, run as esoi run spec_selection and esoi run context_selection with the same arm, so a merged pipeline is compared with the two separate ones on the same cases."}
+
 **Command**: esoi run context_and_specs --impl solutions_and_problems_with_links; esoi run spec_selection --impl solutions_and_problems_with_links; esoi run context_selection --impl solutions_and_problems_with_links
 
 **Parent metric ids**:
-- [metric-select-context](#metric-select-context) (Context selection ranking accuracy and card-quality outcome)
+- [metric-select-context](#metric-select-context)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-index-by-meaning
 
-<!-- esoi-base: name=761d24cf purpose=3414673e record=aa3b1149 limitations=29ffa785 cascading_conditionals=2b4e5f28 cascading_conditionals_when=9c92375c solution_ids=d838e880 command=efb17e89 parent_metric_ids=5eac7e06 -->
+<!-- esoi-base: record=87c9fb48 cascading_conditionals=2b4e5f28 cascading_conditionals_when=9c92375c solution_ids=d838e880 measuring_solution_ids=d1df679e parameters=5f173bc5 command=efb17e89 parent_metric_ids=5eac7e06 -->
 
-**Name**: Semantic recall and query latency on the synthetic handbook
-
-**Purpose**: Labelled card in the top three over the questions (most of them paraphrases) on the synthetic handbook, live embedded QdrantVectorStore, and query latency (p50 and p95 milliseconds, each within the cap written in the case data) at a fixed corpus size with deterministic filler cards; the query is embedded by the model for real Read in this direction: raise recall of the labelled item within the first few results, hold query latency inside an interactive budget at a fixed corpus size, and avoid re-embedding unchanged items. The embedder is the local bge-small, not the deployed one, and latency is of the embedded local store on this host, not a Qdrant server over a network.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
-
-**Limitations**: A card is embedded from its first 2000 characters, so VEC-012 (answer at the end of a long card) misses.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: A card is embedded from its first 2000 characters, so VEC-012 (answer at the end of a long card) misses.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1194,11 +1199,18 @@
 **Solution ids**:
 - [index-by-meaning](#index-by-meaning) (Index By Meaning)
 
+**Measuring solution ids**:
+- [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
+- [reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check)
+- [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Kinds of case: questions (most of them paraphrases) on the synthetic handbook, run on the live embedded QdrantVectorStore with the query embedded by the model for real, plus latency cases at a fixed corpus size with deterministic filler cards. A case passes when the labelled card is in the top three (and latency p50 and p95 each within the cap written in the case data). Gate: all pass. Rows compared only when the cases hash matches. Better means: raise recall of the labelled item within the first few results, hold query latency inside an interactive budget at a fixed corpus size, and avoid re-embedding unchanged items. Cascade: idea, offline, one. The embedder is the local bge-small, not the deployed one, and latency is of the embedded local store on this host, not a Qdrant server over a network.", "reference-set-check": "Needed: the labelled card, within the top three results. Never returned: not scored. Cap: top three.", "resource-metering": "Query latency at a fixed corpus size, p50 and p95 in milliseconds, each within the cap written in the case data; recorded cost is the tie-break between implementations."}
+
 **Command**: esoi run vector_recall --impl qdrant_embedded
 
 **Parent metric ids**:
-- [metric-admit-to-the-mind](../../SPECS.md#metric-admit-to-the-mind) (Goal-relevant admission at a precision floor with nothing out of scope)
+- [metric-admit-to-the-mind](../../SPECS.md#metric-admit-to-the-mind)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.

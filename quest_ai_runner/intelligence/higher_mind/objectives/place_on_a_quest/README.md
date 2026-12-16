@@ -12,7 +12,7 @@ Part of [Quest Intents](../README.md)
 - Delegates to: quest-intents
 - Entry call: `quest_ai_runner.run("place-on-a-quest", ...)`
 - Selected implementation: Words and meaning candidates, the model picks (`hybrid-candidate-ranker`)
-- Metric: Quest placement accuracy over labelled messages, balanced with cost and time
+- Metric: none yet
 - Implemented by: [`evaluation/components/place_on_a_quest/impls/example_vote_ranker.py`](../../../../../evaluation/components/place_on_a_quest/impls/example_vote_ranker.py), [`evaluation/components/place_on_a_quest/impls/scope_verify_ranker_model.py`](../../../../../evaluation/components/place_on_a_quest/impls/scope_verify_ranker_model.py), [`evaluation/components/place_on_a_quest/impls/shared_quest_ranker.py`](../../../../../evaluation/components/place_on_a_quest/impls/shared_quest_ranker.py), [`quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/__init__.py`](__init__.py), [`quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/interface.py`](interface.py), [`quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/quest_placement.py`](quest_placement.py)
 
 ### Top implementations of Place On A Quest
@@ -27,7 +27,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 
 3 more compared; the full list is in the results log.
 
-**How it is scored:** Quest placement accuracy over labelled messages, balanced with cost and time. Measures whether a message is placed on exactly the quests it is about, or on none when no quest fits.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
@@ -43,7 +43,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics
 
-- Quest placement accuracy over labelled messages, balanced with cost and time (`metric-place-on-a-quest`): Measures whether a message is placed on exactly the quests it is about, or on none when no quest fits. Read in this direction: maximise the share of messages placed on exactly the labelled quests (none included) while a placement stays within its cost and time budgets. One number at every stage: accuracy, cost and time at the weights and budgets of [balance.place_on_a_quest], fixed before any arm was scored; an arm that spends the whole of a budget gets zero for it, so a model call has to buy its price in accuracy, and the library's judge, which sees only the quests in the order given, pays for that in accuracy on a large account. Case sources of the one number (none a stage, none with a pass test of its own): named quests, topics implied without the quest's words, vague cues resolved only by a milestone phrase, distractors that share words with the wrong quest, messages no quest fits, messages about two quests, and follow-ups that name nothing; plus real labelled messages where a machine holds them (QAR_PRIVATE_PLACEMENT_DATASET, at the share fixed in esoi.toml, absent means no case). The account is invented, a long list of quests of which a few are the ones the cases are about, with no Spiritual Data name. (leader `example_vote_ranker_model`, 50 of 50 cases)
+- Real measurement (`metric-place-on-a-quest`): Measure every implementation as it is truly used. (leader `example_vote_ranker_model`, 50 of 50 cases)
 
 ## Problems
 

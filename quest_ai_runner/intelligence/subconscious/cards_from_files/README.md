@@ -16,7 +16,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 
 2 more compared; the full list is in the results log.
 
-**How it is scored:** Cards per source-file group after repeated passes, for the guards that prevent growth. Measures, offline, whether a card store stays at one card per distinct topic of its source files as the runner builds and opens it.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

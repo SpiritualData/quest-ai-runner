@@ -86,9 +86,9 @@
 **Application question**: What goal should the run work on, in what folder, and what measure should it read before and after?
 
 **Metric ids**:
-- [metric-iterate-by-spec](#metric-iterate-by-spec) (First-pass acceptance and exploration before the first edit)
-- [metric-track-runs-on-records](#metric-track-runs-on-records) (Runs that leave a durable, attributed record of what they changed)
-- [metric-behave-by-esoi](../../self/integrity/SPECS.md#metric-behave-by-esoi) (Principle-following pass rate under standing instructions)
+- [metric-iterate-by-spec](#metric-iterate-by-spec)
+- [metric-track-runs-on-records](#metric-track-runs-on-records)
+- [metric-behave-by-esoi](../../self/integrity/SPECS.md#metric-behave-by-esoi)
 
 **Implementations**:
 - [generic-doctrine](#run-applies-esoigeneric-doctrine) (Generic method in the standing instructions)
@@ -104,7 +104,7 @@
 
 **Selected**: [slice-and-writeback](#run-applies-esoislice-and-writeback) (Slice before and write-back after)
 
-**Authoritative metric id**: [metric-iterate-by-spec](#metric-iterate-by-spec) (First-pass acceptance and exploration before the first edit)
+**Authoritative metric id**: [metric-iterate-by-spec](#metric-iterate-by-spec)
 
 **Delegates to**:
 - [esoi-application](#esoi-application) (ESOI Application)
@@ -142,7 +142,7 @@
 
 **Selected**: [quest_spec_records](#esoi-applicationquest_spec_records) (Edit a quest's specification in Quest)
 
-**Authoritative metric id**: [metric-work-esoi-application](esoi_application/SPECS.md#metric-work-esoi-application) (ESOI application: the deliverable meets its solution's own rubric)
+**Authoritative metric id**: [metric-work-esoi-application](esoi_application/SPECS.md#metric-work-esoi-application)
 
 **Adopts**: @hub/esoi-application
 
@@ -169,7 +169,7 @@
 **Milestones**:
 
 **Metric ids**:
-- [metric-draft-a-metric](#metric-draft-a-metric) (Drafted metrics accepted per unit of cost)
+- [metric-draft-a-metric](#metric-draft-a-metric)
 
 **Implementations**:
 - [capped_model_draft](#metric-translationcapped_model_draft) (Capped model draft per task (today))
@@ -204,7 +204,7 @@
 **Milestones**:
 
 **Metric ids**:
-- [metric-judge-a-decision](#metric-judge-a-decision) (Judge deterministic-half correctness with a scripted provider)
+- [metric-judge-a-decision](#metric-judge-a-decision)
 
 **Implementations**:
 - [qar_judges](#goal-completionqar_judges) (Production judges under a scripted provider)
@@ -223,7 +223,7 @@
 
 ### response-quality
 
-<!-- esoi-base: name=d76061a6 knowledge=fb31aac9 metric_ids=17e16786 implementations=ec6b107c interface_name=1440da8a selected=a1e6a4ef authoritative_metric_id=094481a2 adopts=6405cbab -->
+<!-- esoi-base: name=d76061a6 knowledge=ac1812db metric_ids=17e16786 implementations=ec6b107c interface_name=1440da8a selected=a1e6a4ef authoritative_metric_id=094481a2 adopts=6405cbab -->
 
 > Chosen now: [Production guard engines under test](#response-qualityqar_guards) (it is the one selected and the metric determines it best, 54 of 54 cases).
 
@@ -239,11 +239,11 @@
 
 **Milestones**:
 
-**Knowledge**: 2026-12-15, measured on real-shaped cases and read by a person: a reply cut a true due date because the date check counted the 50 and 10 inside a quest's own name (Sub-50 10K) as readings the date was carried from; numbers inside names the evidence holds are not figures. A question about one named thing (a supplier, a purchase) answered through the quest-wide status snapshot got the quest's counts and the next goal of another part of it; it is answered from only the goals it is about. A how-does-it-stand sentence written from goals alone ignored the quest's state and notes in context; the sentence is now given them. Detail-read gate read the notes of tool names listed like quests. A conditional order whose condition is false (add a goal if over the cap) must be declared act_declined, else the act-without-write gate replans it as tool steps and the planner hunts for entries the context already holds (23 calls, now 9 to 13). 2026-12-15 (later, read by a person on 30 production-shaped cases): a request for one day's plan (the analyser's plans_one_day, beside plans_period) is answered from today alone with a one-day directive, no counts line and no week layout, with assumptions in one short sentence after the plan, since a week-shaped snapshot spread a day's blocks over several days and opened with a status line; clock times in a plan are its own proposal and need no source; an order's reply (user_intent act) is held to the settled standard whatever default-like shape the planner named (brief, readback), since a brief shape let a write turn add unasked next-up lines about other goals; an empty schedule read says nothing is scheduled (the end-to-end world now answers get_schedule in production's shape, so the placeholder that made the reply say the lookup returned nothing is gone); the detail-read gate no longer reads a practiced operation's name (place_goal_at_time) as a quest, which cost two planner steps and lost the plan shape on every plan turn.
+**Knowledge**: 2026-12-15, measured on real-shaped cases and read by a person: a reply cut a true due date because the date check counted the 50 and 10 inside a quest's own name (Sub-50 10K) as readings the date was carried from; numbers inside names the evidence holds are not figures. A question about one named thing (a supplier, a purchase) answered through the quest-wide status snapshot got the quest's counts and the next goal of another part of it; it is answered from only the goals it is about. A how-does-it-stand sentence written from goals alone ignored the quest's state and notes in context; the sentence is now given them. Detail-read gate read the notes of tool names listed like quests. A conditional order whose condition is false (add a goal if over the cap) must be declared act_declined, else the act-without-write gate replans it as tool steps and the planner hunts for entries the context already holds (the run spent many more model calls than the context needed, and now spends far fewer). 2026-12-15 (later, read by a person on production-shaped cases): a request for one day's plan (the analyser's plans_one_day, beside plans_period) is answered from today alone with a one-day directive, no counts line and no week layout, with assumptions in one short sentence after the plan, since a week-shaped snapshot spread a day's blocks over several days and opened with a status line; clock times in a plan are its own proposal and need no source; an order's reply (user_intent act) is held to the settled standard whatever default-like shape the planner named (brief, readback), since a brief shape let a write turn add unasked next-up lines about other goals; an empty schedule read says nothing is scheduled (the end-to-end world now answers get_schedule in production's shape, so the placeholder that made the reply say the lookup returned nothing is gone); the detail-read gate no longer reads a practiced operation's name (place_goal_at_time) as a quest, which cost two planner steps and lost the plan shape on every plan turn.
 
 **Metric ids**:
-- [metric-guard-a-reply](#metric-guard-a-reply) (Reply guard correctness over link, recipe and anticipation cases)
-- [metric-judge-esoi-behavior](../../self/integrity/SPECS.md#metric-judge-esoi-behavior) (Judge agreement with labelled reference replies)
+- [metric-guard-a-reply](#metric-guard-a-reply)
+- [metric-judge-esoi-behavior](../../self/integrity/SPECS.md#metric-judge-esoi-behavior)
 
 **Implementations**:
 - [qar_guards](#response-qualityqar_guards) (Production guard engines under test)
@@ -254,7 +254,7 @@
 
 **Selected**: [qar_guards](#response-qualityqar_guards) (Production guard engines under test)
 
-**Authoritative metric id**: [metric-guard-a-reply](#metric-guard-a-reply) (Reply guard correctness over link, recipe and anticipation cases)
+**Authoritative metric id**: [metric-guard-a-reply](#metric-guard-a-reply)
 
 **Adopts**: @hub/response-quality
 
@@ -676,13 +676,9 @@
 
 ### metric-detect-a-stalled-run
 
-<!-- esoi-base: name=e623e818 purpose=39ef830e record=aa3b1149 cascading_conditionals=59985653 cascading_conditionals_when=458cccd1 solution_ids=167777f2 command=2c698537 parent_metric_ids=bcf2d507 -->
+<!-- esoi-base: record=a5d7701a cascading_conditionals=59985653 cascading_conditionals_when=458cccd1 solution_ids=167777f2 measuring_solution_ids=95fcc457 parameters=7b594303 command=2c698537 parent_metric_ids=bcf2d507 -->
 
-**Name**: Stop-or-continue verdict accuracy with false stops counted apart
-
-**Purpose**: The verdict (stop or keep running) against hand-labelled live session logs, with false stops counted apart from missed stops: the production reviewer prompt and parser through one-shot claude -p at the review model, against a keyword-and-threshold rule floor Read in this direction: minimise false stops (killing a run that was making slow progress) with greater weight than missed stops; maximise stopping of runs that are idle without cause, blocked on a person, at a usage limit or repeating the same action. The production reviewer is scored through one-shot claude -p, which needs the claude CLI and one small call per log. The rule floor was written with the cases in view and has no held-out set, so its score is an optimistic ceiling for a rule, not a blind result.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The production reviewer is scored through one-shot claude -p, which needs the claude CLI and one small call per log. The rule floor was written with the cases in view and has no held-out set, so its score is an optimistic ceiling for a rule, not a blind result.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -697,24 +693,28 @@
 **Solution ids**:
 - [detect-a-stalled-run](../../world/tools/SPECS.md#detect-a-stalled-run) (Detect A Stalled Run)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)
+- [real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "The verdict (stop or keep running) on hand-labelled live session logs, with false stops counted apart from missed stops: the production reviewer prompt and parser through a one-shot claude -p call at the review model, against a keyword-and-threshold rule floor. Better means: minimise false stops (killing a run that was making slow progress) with greater weight than missed stops; maximise stopping of runs that are idle without cause, blocked on a person, at a usage limit or repeating the same action. The leaderboard compares rows only when the cases hash matches.", "labelled-answer-check": "Each log is hand-labelled stop or keep running, with the reason for a stop (idle without cause, blocked on a person, usage limit, repeating the same action). The rule floor was written with the cases in view and has no held-out set.", "real-use-replay": "The recorded requests are live session logs from real runs, each hand-labelled with whether the run should have been stopped.", "resource-metering": "No bound is set; the recorded cost breaks ties between equal pass rates. The production reviewer needs one small call per log."}
+
 **Command**: esoi run deep_review --impl live_reviewer
 
 **Parent metric ids**:
-- [metric-think-critically](../../SPECS.md#metric-think-critically) (Requests held to their ESOI metric by code)
+- [metric-think-critically](../../SPECS.md#metric-think-critically)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-judge-a-decision
 
-<!-- esoi-base: name=d74be2dc purpose=a6acf47c record=3188f911 cascading_conditionals=9ee05a53 cascading_conditionals_when=f88f580c solution_ids=e13f72c0 command=84961188 parent_metric_ids=bcf2d507 -->
+<!-- esoi-base: record=22a5ef17 cascading_conditionals=9ee05a53 cascading_conditionals_when=f88f580c solution_ids=e13f72c0 measuring_solution_ids=ef3edf3e parameters=58ffe932 command=84961188 parent_metric_ids=bcf2d507 -->
 
-**Name**: Judge deterministic-half correctness with a scripted provider
-
-**Purpose**: labelled cases of the deterministic halves (parsing, gating, fallback order, digest budget, abridged-read coverage) with a scripted provider, zero model calls The deterministic halves are scripted against a trusting baseline; what the models decide is measured by overseer_signals.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: The deterministic halves are scripted against a trusting baseline; what the models decide is measured by overseer_signals.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -729,24 +729,26 @@
 **Solution ids**:
 - [goal-completion](#goal-completion) (Goal Completion)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Labelled cases of the deterministic halves of the judges (parsing, gating, fallback order, digest budget, abridged-read coverage) with a scripted provider and zero model calls. A rule holds or does not: the implementations are never ranked, and a deliberately broken baseline must fail the same cases.", "scripted-check": "The promises are the deterministic halves of each judge: how its answer is parsed, when it is gated, the order of fallbacks, the digest budget and the coverage of an abridged read. A broken promise would let a judge trust a malformed or missing answer."}
+
 **Command**: esoi run judges --impl qar_judges; esoi run judge_live_decisions --impl live_judges
 
 **Parent metric ids**:
-- [metric-think-critically](../../SPECS.md#metric-think-critically) (Requests held to their ESOI metric by code)
+- [metric-think-critically](../../SPECS.md#metric-think-critically)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-guard-a-reply
 
-<!-- esoi-base: name=69a6c199 purpose=c43caba5 record=3188f911 cascading_conditionals=4a64665a cascading_conditionals_when=5df869b9 solution_ids=8f52b97e command=09e27f27 parent_metric_ids=bcf2d507 -->
+<!-- esoi-base: record=71149d86 cascading_conditionals=4a64665a cascading_conditionals_when=5df869b9 solution_ids=8f52b97e measuring_solution_ids=ef3edf3e parameters=dbbc82ae command=09e27f27 parent_metric_ids=bcf2d507 -->
 
-**Name**: Reply guard correctness over link, recipe and anticipation cases
-
-**Purpose**: offline cases: fabricated vs real links, link extraction, recipe match and learn, anticipation chips, match and weight arithmetic The replay engine's live behaviour (right tool and arguments through a real model) belongs to replay-known-operations.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: The replay engine's live behaviour (right tool and arguments through a real model) belongs to replay-known-operations.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -755,24 +757,26 @@
 **Solution ids**:
 - [response-quality](#response-quality) (Response Quality)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases: fabricated against real links, link extraction, recipe match and learn, anticipation chips, and match and weight arithmetic. A rule holds or does not: the implementations are never ranked, and a deliberately broken baseline must fail the same cases.", "scripted-check": "The promises are that a fabricated link is caught and a real one kept, links are extracted correctly, a recipe is matched and learned, anticipation chips are built, and match and weight arithmetic is right. A broken promise would let an invented link reach a person or a wrong recipe be applied."}
+
 **Command**: esoi run reply_guards --impl qar_guards
 
 **Parent metric ids**:
-- [metric-think-critically](../../SPECS.md#metric-think-critically) (Requests held to their ESOI metric by code)
+- [metric-think-critically](../../SPECS.md#metric-think-critically)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-gate-an-autopilot-pass
 
-<!-- esoi-base: name=718a733c purpose=2cb28404 record=3188f911 cascading_conditionals=4a64665a cascading_conditionals_when=bd25fd54 solution_ids=1ce268fe command=8f634ac7 parent_metric_ids=bcf2d507 -->
+<!-- esoi-base: record=f9d1b210 cascading_conditionals=4a64665a cascading_conditionals_when=bd25fd54 solution_ids=1ce268fe measuring_solution_ids=ef3edf3e parameters=a1b47c9a command=8f634ac7 parent_metric_ids=bcf2d507 -->
 
-**Name**: Autopilot run gate correctness
-
-**Purpose**: labelled run cases (scheduled runs, Run now, automatic extra runs against the per-autopilot and team allowance, per-autopilot backpressure, the plan's cap, a paused quest, a disabled autopilot) run through the production AutopilotPass for one quest with a scripted Quest client and a pinned clock, a share held out, zero model calls; a baseline that counts every run against the budget fails them Read in this direction: maximise correct run and skip decisions against the person's settings; eliminate runs that starve a later autopilot or that stack on an unfinished run of the same autopilot; minimise spend before the decision. Only the decision to run is scored. When a run is due is the backend's scheduler and the hub's Proactivity, and what the run writes once it goes ahead is unmeasured beyond size (assemble-a-prompt).
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Only the decision to run is scored. When a run is due is the backend's scheduler and the hub's Proactivity, and what the run writes once it goes ahead is unmeasured beyond size (assemble-a-prompt).
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -781,27 +785,37 @@
 **Solution ids**:
 - [quest-autopilot](../SPECS.md#quest-autopilot) (Quest Autopilot)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Labelled run cases (scheduled runs, Run now, automatic extra runs against the per-autopilot and team allowance, per-autopilot backpressure, the plan's cap, a paused quest, a disabled autopilot) run through the production autopilot pass for one quest with a scripted Quest client and a pinned clock, a share held out, zero model calls. A baseline that counts every run against the budget fails them. Better means: maximise correct run and skip decisions against the person's settings; eliminate runs that starve a later autopilot or that stack on an unfinished run of the same autopilot; minimise spend before the decision.", "scripted-check": "The promises are the run-or-skip rules against the person's settings: allowances, backpressure, the plan's cap, a paused quest and a disabled autopilot. A broken promise would starve a later autopilot, stack runs on an unfinished one or run against the person's settings."}
+
 **Command**: esoi run gate_an_autopilot_pass --impl live_pass
 
 **Parent metric ids**:
-- [metric-think-critically](../../SPECS.md#metric-think-critically) (Requests held to their ESOI metric by code)
+- [metric-think-critically](../../SPECS.md#metric-think-critically)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-ground-in-intent
 
-<!-- esoi-base: name=08a9d81f purpose=a2ea2054 record=7845150e solution_ids=f8aac527 ideal_ids=ac4a9e9e command=9352692a parent_metric_ids=bcf2d507 -->
+<!-- esoi-base: record=ca2c7c64 solution_ids=f8aac527 measuring_solution_ids=9a0ae991 parameters=aae0f1ab ideal_ids=ac4a9e9e command=9352692a parent_metric_ids=bcf2d507 -->
 
-**Name**: Intent-grounded pass rate
-
-**Purpose**: Share of cases whose reply meets the case rubric where the right answer depends on the person's intent (which quest to focus on, a request that conflicts with an ideal, a gap under an intent, a plan that cannot reach its vision, which experiment to run); hard checks by code first (names the gap or ideal by its exact text, invents no quest, no em dash), then the existing chat-quality judge on the cheapest tier; a no-intent control that must be unchanged Read in this direction: raise the intent-grounded pass rate.
-
-**Record**: The pass rate of each arm on the same cases, with input tokens per passing case as the tie-break, as rows of the results file pinned to the commit and the cases hash. The intent_grounding cases are not built yet; the arms are run by decision under the metric run policy.
+**Record**: The pass rate of each arm on the same cases, with input tokens per passing case as the tie-break, as rows of the results file pinned to the commit and the cases hash. The intent_grounding cases are not built yet; the arms are run by decision under the metric run policy. Cannot see: The intent_grounding cases are not built yet; the arms are run by decision under the metric run policy.
 
 **Solution ids**:
 - [guidance](../higher_mind/objectives/SPECS.md#guidance) (Guidance)
+
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [response-quality](#response-quality) (Response Quality)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+- [when-metrics-are-run](../../self/measuring_methods/SPECS.md#when-metrics-are-run)
+
+**Parameters**: {"measurement-harness": "Cases where the right answer depends on the person's intent (which quest to focus on, a request that conflicts with an ideal, a gap under an intent, a plan that cannot reach its vision, which experiment to run), plus a no-intent control that must be unchanged. A case passes when the reply meets the case rubric after hard checks by code (names the gap or ideal by its exact text, invents no quest, no em dash). The metric is the share of cases passed. Better means: raise the intent-grounded pass rate.", "response-quality": "After the code checks, the existing chat-quality judge on the cheapest tier reads the reply against the case rubric. Good means the reply is grounded in the person's stated intent and does not invent quests.", "resource-metering": "Input tokens per passing case break ties between arms on the same cases. No bound is set.", "when-metrics-are-run": "The arms are run by decision under the metric run policy. No spend cap is stated."}
 
 **Ideal ids**:
 - [ideal-purposeful-work](../SPECS.md#ideal-purposeful-work) (Purposeful Work)
@@ -809,24 +823,27 @@
 **Command**: esoi run intent_grounding --impl frame_line
 
 **Parent metric ids**:
-- [metric-think-critically](../../SPECS.md#metric-think-critically) (Requests held to their ESOI metric by code)
+- [metric-think-critically](../../SPECS.md#metric-think-critically)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Cascading conditionals, Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Cascading conditionals, Expiration.
 
 ### metric-iterate-by-spec
 
-<!-- esoi-base: name=c137bc16 purpose=afa149bf record=e98add6c solution_ids=cddc0e40 ideal_ids=ac4a9e9e command=e4f6d11d parent_metric_ids=bcf2d507 -->
+<!-- esoi-base: record=e0f7391f solution_ids=cddc0e40 measuring_solution_ids=1e0d122d parameters=5dea7cce ideal_ids=ac4a9e9e command=e4f6d11d parent_metric_ids=bcf2d507 -->
 
-**Name**: First-pass acceptance and exploration before the first edit
-
-**Purpose**: Share of replayed tasks the done verifier accepts on the first attempt, the mean read and search calls before the first edit on the second task for the same solution, and the count of new files outside the records and the code (which must be none) Read in this direction: raise the share of tasks accepted on the first attempt; lower the exploration before the first edit on a repeat task for the same solution.
-
-**Record**: Each arm on the same replayed tasks, recorded as rows pinned to the commit and the cases hash. The task_replay cases are not built yet; the arms are run by decision under the metric run policy.
+**Record**: Each arm on the same replayed tasks, recorded as rows pinned to the commit and the cases hash. The task_replay cases are not built yet; the arms are run by decision under the metric run policy. Cannot see: The task_replay cases are not built yet; the arms are run by decision under the metric run policy.
 
 **Solution ids**:
 - [run-applies-esoi](#run-applies-esoi) (A Run Applies ESOI)
+
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+- [when-metrics-are-run](../../self/measuring_methods/SPECS.md#when-metrics-are-run)
+
+**Parameters**: {"measurement-harness": "Replayed tasks run by each arm on the same tasks. A task passes when the done verifier accepts it on the first attempt. Also read: the mean read and search calls before the first edit on the second task for the same solution, and the count of new files outside the records and the code (which must be none). Better means: raise the share of tasks accepted on the first attempt; lower the exploration before the first edit on a repeat task for the same solution.", "resource-metering": "A replayed task goes through a real deep run on the Claude Code subscription, so its price is declared as zero API dollars; the wait a person gives a delegated task is minutes, so a task is worth 180 seconds ($0.05 per case in the balance table).", "when-metrics-are-run": "The arms are run by decision under the metric run policy. No spend cap is stated."}
 
 **Ideal ids**:
 - [ideal-purposeful-work](../SPECS.md#ideal-purposeful-work) (Purposeful Work)
@@ -834,45 +851,40 @@
 **Command**: esoi run task_replay --impl slice_and_writeback
 
 **Parent metric ids**:
-- [metric-think-critically](../../SPECS.md#metric-think-critically) (Requests held to their ESOI metric by code)
+- [metric-think-critically](../../SPECS.md#metric-think-critically)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Cascading conditionals, Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Cascading conditionals, Expiration.
 
 ### metric-track-runs-on-records
 
-<!-- esoi-base: name=c0f1be71 purpose=bf37450d record=38056238 solution_ids=cddc0e40 command=b31c1382 parent_metric_ids=95f5d7b7 -->
-
-**Name**: Runs that leave a durable, attributed record of what they changed
-
-**Purpose**: Measures, over replayed or recorded runs, the share whose before and after reading is durably attached to the solution it served, the share that state what they moved, the share of runs that showed a record wrong or missing and fixed it in the same change with what changed and why on the record, and the files created per run, which must be none. A change the AI makes to a record counts only when it is made, not when it is proposed; a proposal counts only for the owner's own words (an intent's vision statement, the ideals the owner wrote), which the AI does not edit. Read in this direction: raise the three shares, keep new files at none. A milestone metric of iterate-by-spec, whose authoritative metric is metric-iterate-by-spec.
+<!-- esoi-base: record=38056238 solution_ids=cddc0e40 measuring_solution_ids=554efb0d parameters=629c818d command=b31c1382 parent_metric_ids=95f5d7b7 -->
 
 **Record**: Each arm on the same runs, one row per run in the results log pinned to the commit and the cases hash.
 
 **Solution ids**:
 - [run-applies-esoi](#run-applies-esoi) (A Run Applies ESOI)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "Over replayed or recorded runs, each arm on the same runs, one row per run. Measured: the share whose before and after reading is durably attached to the solution it served, the share that state what they moved, the share that showed a record wrong or missing and fixed it in the same change with what changed and why on the record, and the files created per run, which must be none. A change the AI makes to a record counts only when it is made, not when it is proposed; a proposal counts only for the owner's own words (an intent's vision statement, the ideals the owner wrote), which the AI does not edit. Better means: raise the three shares, keep new files at none. A milestone metric of iterate-by-spec, whose authoritative metric is metric-iterate-by-spec."}
+
 **Command**: esoi run record_tracking
 
 **Parent metric ids**:
-- [metric-iterate-by-spec](#metric-iterate-by-spec) (First-pass acceptance and exploration before the first edit)
+- [metric-iterate-by-spec](#metric-iterate-by-spec)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Cascading conditionals, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Cascading conditionals, Expiration, Ideal ids.
 
 ### metric-draft-a-metric
 
-<!-- esoi-base: name=7f3119b0 purpose=ef702397 record=9a8c0dc3 limitations=dafdc4d7 cascading_conditionals=59985653 cascading_conditionals_when=8faeb117 solution_ids=745f36ee command=1a74ea5d parent_metric_ids=bcf2d507 -->
+<!-- esoi-base: record=f5bc8f29 cascading_conditionals=59985653 cascading_conditionals_when=8faeb117 solution_ids=745f36ee measuring_solution_ids=616bdf07 parameters=22415691 command=1a74ea5d parent_metric_ids=bcf2d507 -->
 
-**Name**: Drafted metrics accepted per unit of cost
-
-**Purpose**: from drafts offered to owners: maximise the share of drafted metrics the owner accepts without rewriting their rule (value), at a cost per accepted draft below the cost of the owner writing one and within the call cap the module states (cost), with drafting off the reply path (time). Counted from the owner's accept or edit, never from the draft's own claim.
-
-**Record**: Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists.
-
-**Limitations**: Not built: no case set or arm exists yet. Acceptance can reflect fatigue as much as quality, and an accepted metric may still be a poor one; whether the metric later moved is outside it.
+**Record**: Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no case set or arm exists yet. Acceptance can reflect fatigue as much as quality, and an accepted metric may still be a poor one; whether the metric later moved is outside it.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -887,24 +899,28 @@
 **Solution ids**:
 - [metric-translation](#metric-translation) (Metric Translation)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [outcome-observation](../../self/measuring_methods/SPECS.md#outcome-observation)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+- [when-metrics-are-run](../../self/measuring_methods/SPECS.md#when-metrics-are-run)
+
+**Parameters**: {"measurement-harness": "Drafts offered to owners. A draft passes when the owner accepts it without rewriting its rule. Better means: maximise the share of drafted metrics the owner accepts without rewriting their rule (value).", "outcome-observation": "The owner's accept or edit of a drafted metric is the measure, never the draft's own claim. How long after the draft an action counts is not stated.", "resource-metering": "Cost per accepted draft must be below the cost of the owner writing one and within the call cap the module states; drafting must stay off the reply path (time). Cost per use and time per use are recorded.", "when-metrics-are-run": "Drafting calls a model within the call cap the module states (the figure is not given here). The live stage runs on real drafts offered to owners."}
+
 **Command**: esoi run draft_a_metric --impl capped_model_draft
 
 **Parent metric ids**:
-- [metric-think-critically](../../SPECS.md#metric-think-critically) (Requests held to their ESOI metric by code)
+- [metric-think-critically](../../SPECS.md#metric-think-critically)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-quest-autopilot-goal-routing
 
-<!-- esoi-base: name=e0ed83c1 purpose=df6c1d6f record=3188f911 cascading_conditionals=1e245266 cascading_conditionals_when=fccc58e3 solution_ids=1ce268fe command=b0d1e4f2 parent_metric_ids=bcf2d507 -->
+<!-- esoi-base: record=dd106351 cascading_conditionals=1e245266 cascading_conditionals_when=fccc58e3 solution_ids=1ce268fe measuring_solution_ids=fe5f27e4 parameters=8647f2fd command=b0d1e4f2 parent_metric_ids=bcf2d507 -->
 
-**Name**: Autopilot goal routing correctness
-
-**Purpose**: labelled routing cases (a goal to the autopilot the judge names, to none, to an autopilot not on duty, not marked for AI help, completed, held by a rep, an unknown answer, a failed judgment, a double answer) run through the production route_goals with the judge's answer fixed in each case, a share held out, zero model calls; a baseline that gives every goal to the first autopilot fails them Read in this direction: maximise goals worked by the one autopilot whose scope they fit; eliminate a goal worked twice in a day, an autopilot handed a goal outside its scope and a goal the person did not mark for AI help; minimise judgments (one a quest a day). The code around the judge is scored model-free first; how well a real fast-tier judge reads scope is the same cases run with a model provider, by decision.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: How well a real fast-tier judge reads scope is not measured here; it is the same cases run with a model provider, by decision.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -915,11 +931,18 @@
 **Solution ids**:
 - [quest-autopilot](../SPECS.md#quest-autopilot) (Quest Autopilot)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Labelled routing cases (a goal to the autopilot the judge names, to none, to an autopilot not on duty, not marked for AI help, completed, held by a rep, an unknown answer, a failed judgment, a double answer) run through the production goal routing with the judge's answer fixed in each case, a share held out, zero model calls. A baseline that gives every goal to the first autopilot fails them. Better means: maximise goals worked by the one autopilot whose scope they fit; eliminate a goal worked twice in a day, an autopilot handed a goal outside its scope and a goal the person did not mark for AI help; minimise judgments (one a quest a day).", "labelled-answer-check": "Each case is labelled with the autopilot the goal should go to, or none. The judge's answer is fixed in each case, so the labels check the code around the judge. Other accepted answers are not stated.", "scripted-check": "The promises are that a goal goes only to the autopilot whose scope it fits, is not worked twice in a day, and is never given to an autopilot off duty or a goal not marked for AI help. A broken promise would hand a person's goal to the wrong autopilot or work it twice."}
+
 **Command**: esoi run route_goals_to_autopilots --impl offline_routing
 
 **Parent metric ids**:
-- [metric-think-critically](../../SPECS.md#metric-think-critically) (Requests held to their ESOI metric by code)
+- [metric-think-critically](../../SPECS.md#metric-think-critically)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.

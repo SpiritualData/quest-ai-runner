@@ -38,13 +38,9 @@
 
 ### metric-call-a-model
 
-<!-- esoi-base: name=d1ad483d purpose=9f1626ca record=aa3b1149 cascading_conditionals=4a64665a cascading_conditionals_when=dcc66891 solution_ids=9f13165c command=96ae66a1 parent_metric_ids=3dfed14b -->
+<!-- esoi-base: record=81d9e130 cascading_conditionals=4a64665a cascading_conditionals_when=dcc66891 solution_ids=9f13165c measuring_solution_ids=ef3edf3e parameters=4de84d73 command=96ae66a1 parent_metric_ids=3dfed14b -->
 
-**Name**: Provider routing, fallback, retry and cost correctness
-
-**Purpose**: routing, tier fallback, retry, cost and pricing arithmetic on offline cases (fake and dry-run providers) Read in this direction: minimise cost per passing task by using the cheapest tier that passes; maximise availability through retry and tier fallback, and keep vendors swappable by configuration alone. The price table covers input tokens only, and no live latency or pass rate per tier is seen, which needs real calls at each tier.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The price table covers input tokens only, and no live latency or pass rate per tier is seen, which needs real calls at each tier.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -53,24 +49,26 @@
 **Solution ids**:
 - [vendor-model-caller](../quest_ai_runner/world/model_plumbing/SPECS.md#vendor-model-caller) (Vendor Model Caller)
 
+**Measuring solution ids**:
+- [measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../quest_ai_runner/self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases only (fake and dry-run providers), run in full with no model call: routing, tier fallback, retry, cost and pricing arithmetic. A case passes when the component produces the expected routing, fallback, retry or cost figure. All cases must pass. Better means: minimise cost per passing task by using the cheapest tier that passes; maximise availability through retry and tier fallback, and keep vendors swappable by configuration alone.", "scripted-check": "Promises are written as offline cases with fake and dry-run providers: which tier a task is routed to, how fallback and retry proceed when a provider fails, and that cost and price arithmetic is exact. Breaking any of these would cost whoever relies on the router more money or lose them availability."}
+
 **Command**: esoi run model_providers --impl multi_provider
 
 **Parent metric ids**:
-- [metric-keep-a-working-stream](../quest_ai_runner/intelligence/SPECS.md#metric-keep-a-working-stream) (Step continuity at cost over multi-step requests)
+- [metric-keep-a-working-stream](../quest_ai_runner/intelligence/SPECS.md#metric-keep-a-working-stream)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-talk-over-a-channel
 
-<!-- esoi-base: name=01a8b836 purpose=1099336a record=3188f911 cascading_conditionals=2b4e5f28 cascading_conditionals_when=8860a8ad solution_ids=1fa9d92a command=3e102f1b parent_metric_ids=d7651570 -->
+<!-- esoi-base: record=eeda0558 cascading_conditionals=2b4e5f28 cascading_conditionals_when=8860a8ad solution_ids=1fa9d92a measuring_solution_ids=ef3edf3e parameters=422449fa command=3e102f1b parent_metric_ids=d7651570 -->
 
-**Name**: Channel transport conformance to the gateway wire contract
-
-**Purpose**: offline cases with a fake MCP gateway: ordered inbound messages, key-spelling drift, non-message and malformed events, wire failure and dead gateway, long-poll clamp, attachments, send args and ids, allowed tools only, close The payload shapes are tolerant guesses (no live gateway was available), so the result is conformance to those shapes, and there is only one channel.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: The payload shapes are tolerant guesses (no live gateway was available), so the result is conformance to those shapes, and there is only one channel.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -83,27 +81,27 @@
 **Solution ids**:
 - [intake-sources](../quest_ai_runner/body/SPECS.md#intake-sources) (Intake Sources)
 
+**Measuring solution ids**:
+- [measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../quest_ai_runner/self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases against a fake MCP gateway, run in full, then one sampled real run: ordered inbound messages, key-spelling drift, non-message and malformed events, wire failure and dead gateway, long-poll clamp, attachments, send args and ids, allowed tools only, close. A case passes when the channel behaves as the wire contract says; all cases must pass.", "scripted-check": "The promises are the gateway wire contract rules above, written as offline cases with a fake gateway. A rule holds or does not, so implementations are never ranked, and a deliberately broken baseline must fail the same cases. Breaking a rule would lose or reorder a person's messages or let a disallowed tool be called."}
+
 **Command**: esoi run talk_over_a_channel --impl openclaw_bridge
 
 **Parent metric ids**:
-- [metric-claim-reach](../quest_ai_runner/SPECS.md#metric-claim-reach) (Combined world score)
-- [metric-take-in-the-world](../quest_ai_runner/SPECS.md#metric-take-in-the-world) (Ways in that pass their own metric)
+- [metric-claim-reach](../quest_ai_runner/SPECS.md#metric-claim-reach)
+- [metric-take-in-the-world](../quest_ai_runner/SPECS.md#metric-take-in-the-world)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-watch-a-run
 
-<!-- esoi-base: name=8f9ede08 purpose=d17a333c record=aa3b1149 limitations=124df176 cascading_conditionals=cea83311 cascading_conditionals_when=b4e0d0be solution_ids=8c247693 command=9bbf6068 parent_metric_ids=535fc9fb -->
+<!-- esoi-base: record=a531a5ea cascading_conditionals=cea83311 cascading_conditionals_when=b4e0d0be solution_ids=8c247693 measuring_solution_ids=fe5f27e4 parameters=45a6f132 command=9bbf6068 parent_metric_ids=535fc9fb -->
 
-**Name**: Overseer digest evidence and signal correctness on labelled scenarios
-
-**Purpose**: digest evidence on hand-labelled scenarios (contrast pairs), offline; signal match in a live arm; signal parsing and degrade-to-proceed in judges The signal match itself needs a model and is not seen offline. The digest sheds history operations first and prior escalations last, so the refusal rule keeps its evidence.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
-
-**Limitations**: It cannot see whether a signal improved a run: the offline arm checks only that the digest holds the evidence a label turns on, the live signal arm has never been recorded, and no run with the overseer is compared with the same run without it, so the overseer's value net of its cost is unknown while it runs by default. The measure the owner's definition needs (per risk category, the selected response against no response with a significance test, and its effect on the overall QAR metric) is not built.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: It cannot see whether a signal improved a run: the offline arm checks only that the digest holds the evidence a label turns on, the live signal arm has never been recorded, and no run with the overseer is compared with the same run without it, so the overseer's value net of its cost is unknown while it runs by default. The measure the owner's definition needs (per risk category, the selected response against no response with a significance test, and its effect on the overall QAR metric) is not built. The signal match itself needs a model and is not seen offline.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -118,22 +116,25 @@
 **Solution ids**:
 - [nervous-system](../quest_ai_runner/intelligence/SPECS.md#nervous-system) (Nervous System)
 
+**Measuring solution ids**:
+- [measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../quest_ai_runner/self/measuring_methods/SPECS.md#labelled-answer-check)
+- [scripted-check](../quest_ai_runner/self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Hand-labelled overseer scenarios in contrast pairs, run offline in full, plus a live arm for the signal match and a sampled real run. A case passes when the digest holds the evidence its label turns on, or when the signal is parsed and degrades to proceed as expected. All offline cases must pass. The digest sheds history operations first and prior escalations last, so the refusal rule keeps its evidence.", "labelled-answer-check": "The cases are hand-labelled scenarios, each in a contrast pair, labelled with the evidence the digest must hold. The offline arm scores the digest against those labels; the live signal arm scores the signal match.", "scripted-check": "Signal parsing and degrade-to-proceed in the judges are checked offline with scripted inputs, with no model call."}
+
 **Command**: esoi run overseer_signals --impl live_model; esoi run overseer_signals --impl digest_probe
 
 **Parent metric ids**:
-- [metric-qar-overall](../quest_ai_runner/self/SPECS.md#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](../quest_ai_runner/self/SPECS.md#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### QME7
 
-<!-- esoi-base: name=358b59db purpose=aee3d5e0 record=97936f4c cascading_conditionals=4a64665a cascading_conditionals_when=b35a3af7 solution_ids=8509050a command=a99830df parent_metric_ids=535fc9fb -->
-
-**Name**: Parts selected by measurement
-
-**Purpose**: share of solutions whose selected implementation has a recorded result on the committed code and is not beaten by a rival on the same cases
+<!-- esoi-base: record=97936f4c cascading_conditionals=4a64665a cascading_conditionals_when=b35a3af7 solution_ids=8509050a measuring_solution_ids=554efb0d parameters=6ba18b05 command=a99830df parent_metric_ids=535fc9fb -->
 
 **Record**: share of solutions whose selected implementation has a recorded result on the committed code and is not beaten by a rival on the same cases, from esoi check --strict
 
@@ -144,26 +145,25 @@
 **Solution ids**:
 - [system-integrity](../quest_ai_runner/self/SPECS.md#system-integrity) (Integrity)
 
+**Measuring solution ids**:
+- [measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "Offline, no model call, read from esoi check --strict. The measure is the share of solutions whose selected implementation has a recorded result on the committed code and is not beaten by a rival on the same cases. Better means: a higher share."}
+
 **Command**: esoi run evolve_by_metric --impl structure_library
 
 **Parent metric ids**:
-- [metric-qar-overall](../quest_ai_runner/self/SPECS.md#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](../quest_ai_runner/self/SPECS.md#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-know-the-world
 
-<!-- esoi-base: name=85aac8c6 purpose=33e0f617 record=14fc513a limitations=1c454247 cascading_conditionals=4a64665a cascading_conditionals_when=916387c3 solution_ids=ba4f5e73 command=5cf1bddf parent_metric_ids=535fc9fb -->
+<!-- esoi-base: record=952819f0 cascading_conditionals=4a64665a cascading_conditionals_when=916387c3 solution_ids=ba4f5e73 measuring_solution_ids=cd4c6f6b parameters=20c11e02 command=5cf1bddf parent_metric_ids=535fc9fb -->
 
-**Name**: Supported and calibrated answers to world questions
-
-**Purpose**: Measures whether claims about the world are supported by a cited source and stated with a confidence that matches the evidence. Read in this direction: maximise supported claims; minimise the gap between stated confidence and how often claims hold; minimise cost per answer.
-
-**Record**: Per implementation on the same labelled world questions: the share of claims supported by a cited source, a calibration error over stated confidence, and cost per answer; one row per run pinned to the commit and the cases hash.
-
-**Limitations**: Not built: no case set, arm or command exists yet. Reference evidence strength is set by the case author; a supported claim can still be the wrong advice for the person; a live research source makes runs differ over time.
+**Record**: Per implementation on the same labelled world questions: the share of claims supported by a cited source, a calibration error over stated confidence, and cost per answer; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm or command exists yet. Reference evidence strength is set by the case author; a supported claim can still be the wrong advice for the person; a live research source makes runs differ over time.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -172,26 +172,26 @@
 **Solution ids**:
 - [the-science](../quest_ai_runner/world/SPECS.md#the-science) (Science)
 
+**Measuring solution ids**:
+- [measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../quest_ai_runner/self/measuring_methods/SPECS.md#labelled-answer-check)
+
+**Parameters**: {"measurement-harness": "Labelled world questions, the same for every implementation, run offline in full. Per claim, a case passes when the claim is supported by a cited source and stated with a confidence that matches the evidence. Better means: maximise supported claims; minimise the gap between stated confidence and how often claims hold; minimise cost per answer. Recorded per implementation: the share of claims supported by a cited source, a calibration error over stated confidence, and cost per answer.", "labelled-answer-check": "The cases are world questions labelled with reference evidence and its strength, set by the case author. Answers are scored against those labels: supported by a cited source, and stated confidence against how often claims hold."}
+
 **Command**: esoi run know_the_world --impl science
 
 **Parent metric ids**:
-- [metric-qar-overall](../quest_ai_runner/self/SPECS.md#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](../quest_ai_runner/self/SPECS.md#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-hub-of-hubs
 
-<!-- esoi-base: name=9637e5d6 purpose=ad035e83 record=6bd1829e limitations=81da5093 cascading_conditionals=4a64665a cascading_conditionals_when=6242489c solution_ids=8509050a ideal_ids=34c09ad5 command=62808515 parent_metric_ids=7c5fcde7 -->
+<!-- esoi-base: record=e0e55542 cascading_conditionals=4a64665a cascading_conditionals_when=6242489c solution_ids=8509050a measuring_solution_ids=ef3edf3e parameters=a5a44e3c ideal_ids=34c09ad5 command=62808515 parent_metric_ids=7c5fcde7 -->
 
-**Name**: Hub of hubs
-
-**Purpose**: Measures, offline, how far QAR is a hub of hubs. Per area of the hub registry eight checks hold or not: a hub is registered or none is recorded as existing, at least half the wired hub connections (a connection is a class gained through one hub, never one service) need no code, no single-service integration is hand-wired where a hub covers it unless waived with a reason, research is within 90 days, the area has one seam in code, its hub is selectable by metric, core holds no vendor branch for it, and a fake hub added through its configuration entry works with zero library edits. Read in this direction: coverage, integration by configuration and freshness up, vendor branches down.
-
-**Record**: Per area and check pass or fail with the reason; coverage; the share of capabilities needing no code per integration; days since research per area (oldest and mean); the vendor branches found in core with file and line; the combined score; one row per run pinned to the commit and cases hash, no model call. The floor is run by hand (esoi run hub_of_hubs --impl hub_of_hubs.broken.vendor_grep:build).
-
-**Limitations**: Freshness is the date a person or the autopilot recorded, not proof that the research was good; findings are from secondary web results; a probe exists for four of ten areas; the capability list is hand-kept.
+**Record**: Per area and check pass or fail with the reason; coverage; the share of capabilities needing no code per integration; days since research per area (oldest and mean); the vendor branches found in core with file and line; the combined score; one row per run pinned to the commit and cases hash, no model call. The floor is run by hand (esoi run hub_of_hubs --impl hub_of_hubs.broken.vendor_grep:build). Cannot see: Freshness is the date a person or the autopilot recorded, not proof that the research was good; findings are from secondary web results; a probe exists for four of ten areas; the capability list is hand-kept.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -200,25 +200,27 @@
 **Solution ids**:
 - [system-integrity](../quest_ai_runner/self/SPECS.md#system-integrity) (Integrity)
 
+**Measuring solution ids**:
+- [measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../quest_ai_runner/self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline, no model call, one scan per area of the hub registry; the same eight checks run for every area. A check passes or fails with its reason, all must pass. The eight checks: a hub is registered or none is recorded as existing; at least half the wired hub connections (a connection is a class gained through one hub, never one service) need no code; no single-service integration is hand-wired where a hub covers it unless waived with a reason; research is within 90 days; the area has one seam in code; its hub is selectable by metric; core holds no vendor branch for it; a fake hub added through its configuration entry works with zero library edits. Better means: coverage, integration by configuration and freshness up, vendor branches down. Recorded: per area and check pass or fail with the reason; coverage; the share of capabilities needing no code per integration; days since research per area (oldest and mean); the vendor branches found in core with file and line; the combined score. The floor is run by hand (esoi run hub_of_hubs --impl hub_of_hubs.broken.vendor_grep:build).", "scripted-check": "The promises are the eight registry checks above, read from the hub registry and the code with no model call. Breaking one would leave a hub unregistered, a vendor branch in core, or a new hub needing library edits, so whoever adds a hub by configuration would be let down."}
+
 **Ideal ids**:
 - [QI4](../quest_ai_runner/SPECS.md#qi4) (Same Assistant Everywhere)
 
 **Command**: esoi run hub_of_hubs --impl registry_scan
 
 **Parent metric ids**:
-- [QME7](#qme7) (Parts selected by measurement)
+- [QME7](#qme7)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration.
 
 ### QME9
 
-<!-- esoi-base: name=9637e5d6 purpose=7e143363 record=e5c27878 cascading_conditionals=4a64665a cascading_conditionals_when=6242489c solution_ids=8509050a ideal_ids=34c09ad5 command=62808515 parent_metric_ids=6da6444b -->
-
-**Name**: Hub of hubs
-
-**Purpose**: share of the hub-of-hubs checks that hold: hubs registered, built on by configuration, researched within 90 days, one seam per area, no vendor branch in core, a fake hub accepted by configuration
+<!-- esoi-base: record=e5c27878 cascading_conditionals=4a64665a cascading_conditionals_when=6242489c solution_ids=8509050a measuring_solution_ids=cc45e746 parameters=ab12184b ideal_ids=34c09ad5 command=62808515 parent_metric_ids=6da6444b -->
 
 **Record**: share of the hub-of-hubs checks that hold: hubs registered, built on by configuration, researched within 90 days, one seam per area, no vendor branch in core, a fake hub accepted by configuration. Read from metric-hub-of-hubs; offline.
 
@@ -229,25 +231,27 @@
 **Solution ids**:
 - [system-integrity](../quest_ai_runner/self/SPECS.md#system-integrity) (Integrity)
 
+**Measuring solution ids**:
+- [measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)
+- [parent-confirmation](../quest_ai_runner/self/measuring_methods/SPECS.md#parent-confirmation)
+
+**Parameters**: {"measurement-harness": "Offline, no model call. The measure is the share of the hub-of-hubs checks that hold: hubs registered, built on by configuration, researched within 90 days, one seam per area, no vendor branch in core, a fake hub accepted by configuration. Better means: a higher share.", "parent-confirmation": "The parent metric is metric-hub-of-hubs, which this number is read from. It is run with esoi run hub_of_hubs --impl registry_scan."}
+
 **Ideal ids**:
 - [QI4](../quest_ai_runner/SPECS.md#qi4) (Same Assistant Everywhere)
 
 **Command**: esoi run hub_of_hubs --impl registry_scan
 
 **Parent metric ids**:
-- [metric-hub-of-hubs](#metric-hub-of-hubs) (Hub of hubs)
+- [metric-hub-of-hubs](#metric-hub-of-hubs)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration.
 
 ### metric-metric-earns-its-run
 
-<!-- esoi-base: name=562fb0c7 purpose=37d75b4b record=0684da14 cascading_conditionals=4a64665a cascading_conditionals_when=b35a3af7 solution_ids=8509050a command=a99830df parent_metric_ids=7c5fcde7 -->
-
-**Name**: Correct selection decisions over the evolve-by-metric cases
-
-**Purpose**: Ensures a better part replaces the current one only on a statistically significant gain on the same cases, and that the running system's selection follows the records.
+<!-- esoi-base: record=0684da14 cascading_conditionals=4a64665a cascading_conditionals_when=b35a3af7 solution_ids=8509050a measuring_solution_ids=ef3edf3e parameters=10ed6539 command=a99830df parent_metric_ids=7c5fcde7 -->
 
 **Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases (switch or keep decisions on leaderboards, first selections, snapshot drift and the repository's own committed selection); each run is one row of the results file pinned to the commit and the cases hash.
 
@@ -258,26 +262,26 @@
 **Solution ids**:
 - [system-integrity](../quest_ai_runner/self/SPECS.md#system-integrity) (Integrity)
 
+**Measuring solution ids**:
+- [measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../quest_ai_runner/self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases over the evolve-by-metric rules, run in full, the same for each implementation: switch or keep decisions on leaderboards, first selections, snapshot drift and the repository's own committed selection. A case passes when the decision is the right one; all must pass. The aim is that a better part replaces the current one only on a statistically significant gain on the same cases, and that the running system's selection follows the records.", "scripted-check": "The promise is written as the decision rules above: a better part replaces the current one only on a statistically significant gain on the same cases, and the running selection matches the records. If a rule were not kept, a part could be swapped on noise, or the system could run a part the records do not support."}
+
 **Command**: esoi run evolve_by_metric --impl structure_library
 
 **Parent metric ids**:
-- [QME7](#qme7) (Parts selected by measurement)
+- [QME7](#qme7)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-solution-coherence
 
-<!-- esoi-base: name=cdc3c64d purpose=0e1a8ed7 record=d1a6fa5b limitations=fa72cf3b cascading_conditionals=4a64665a cascading_conditionals_when=bb7f7e57 solution_ids=8509050a command=3c4131ac parent_metric_ids=7c5fcde7 -->
+<!-- esoi-base: record=816f495e cascading_conditionals=4a64665a cascading_conditionals_when=bb7f7e57 solution_ids=8509050a measuring_solution_ids=ef3edf3e parameters=ccb7521e command=3c4131ac parent_metric_ids=7c5fcde7 -->
 
-**Name**: Intents whose solutions one paragraph and one diagram explain as the code builds them
-
-**Purpose**: Every intent's solutions are explained by one coherent paragraph and one diagram that match how they relate in the records and in the code, in a hierarchy a reader can take in.
-
-**Record**: Per intent, from `python3 -m esoi.structure.structure_check.coherence --json`: whether solution_coherence names every solution and states every uses edge in one sentence, the roots and the solutions no edge reaches, whether solution_diagram draws exactly the uses edges with what each passes, the share of uses edges with both ends in code that the code shows, the share of import edges between the intent's solutions that a uses path covers, the largest fan-out and the depth.
-
-**Limitations**: Reads the selected implementation's uses only; the code evidence is an import, a named id or interface, or an Assembler over declared seats, not a proof that one part calls the other; QAR composes many parts through its configuration modules, which this stage counts only where the user's own module names the part.
+**Record**: Per intent, from `python3 -m esoi.structure.structure_check.coherence --json`: whether solution_coherence names every solution and states every uses edge in one sentence, the roots and the solutions no edge reaches, whether solution_diagram draws exactly the uses edges with what each passes, the share of uses edges with both ends in code that the code shows, the share of import edges between the intent's solutions that a uses path covers, the largest fan-out and the depth. Cannot see: Reads the selected implementation's uses only; the code evidence is an import, a named id or interface, or an Assembler over declared seats, not a proof that one part calls the other; QAR composes many parts through its configuration modules, which this stage counts only where the user's own module names the part.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -286,11 +290,17 @@
 **Solution ids**:
 - [system-integrity](../quest_ai_runner/self/SPECS.md#system-integrity) (Integrity)
 
+**Measuring solution ids**:
+- [measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../quest_ai_runner/self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline over every intent, run in full with no model call, read from the structure coherence check (python3 -m esoi.structure.structure_check.coherence --json). An intent passes when its solutions are explained by one coherent paragraph and one diagram that match how they relate in the records and in the code, in a hierarchy a reader can take in. Recorded per intent: whether the paragraph names every solution and states every uses edge in one sentence; the roots and the solutions no edge reaches; whether the diagram draws exactly the uses edges with what each passes; the share of uses edges with both ends in code that the code shows; the share of import edges between the intent's solutions that a uses path covers; the largest fan-out and the depth.", "scripted-check": "The promise is that each intent's paragraph and diagram state exactly the uses edges that the records declare and the code shows. If it were broken, a reader would be misled about how the solutions relate."}
+
 **Command**: python3 -m esoi.structure.structure_check.coherence --gate
 
 **Parent metric ids**:
-- [QME7](#qme7) (Parts selected by measurement)
+- [QME7](#qme7)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.

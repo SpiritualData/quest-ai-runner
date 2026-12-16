@@ -256,7 +256,7 @@
 
 ### quest-requests
 
-<!-- esoi-base: name=d9efeb15 description=617d1813 purpose=5cf3b35f approach=57132e27 out_of_scope=7c628e15 measures_of_success=10057c96 milestones=708f3fb8 knowledge=d86ab228 tags=3619981d parameters=0d0ffb16 inputs=4461c207 outputs=27bd8174 effects=2afb8a0f usage_notes=65b80eb9 application_question=7ff0e52e problem_ids=5c51d082 ideal_ids=56bbb67c metric_ids=e5844abe implementations=5ec22dce interface_name=84d69dab selected=feeed9f6 authoritative_metric_id=e5844abe change_driver=82edf9a2 delegates_to=dd6db800 specializes=dd42a63b milestones_sentence=91a3d9d0 -->
+<!-- esoi-base: name=d9efeb15 description=617d1813 purpose=5cf3b35f approach=57132e27 out_of_scope=7c628e15 measures_of_success=10057c96 milestones=708f3fb8 knowledge=d86ab228 tags=3619981d parameters=0d0ffb16 inputs=4461c207 outputs=27bd8174 effects=2afb8a0f usage_notes=65b80eb9 application_question=7ff0e52e problem_ids=5c51d082 ideal_ids=56bbb67c metric_ids=0a191b82 implementations=5ec22dce interface_name=84d69dab selected=feeed9f6 authoritative_metric_id=e5844abe change_driver=82edf9a2 delegates_to=dd6db800 specializes=dd42a63b milestones_sentence=91a3d9d0 -->
 
 > Chosen now: [Offline lifecycle harness](#quest-requestsqar_runner) (it is the one selected and it leads the metric, 43 of 43 cases).
 
@@ -301,7 +301,8 @@
 - [QI4](../SPECS.md#qi4) (Same Assistant Everywhere)
 
 **Metric ids**:
-- [metric-run-queued-tasks](../SPECS.md#metric-run-queued-tasks) (Task lifecycle correctness over offline cases)
+- [metric-run-queued-tasks](../SPECS.md#metric-run-queued-tasks)
+- [metric-configure-a-lane](request_intake/SPECS.md#metric-configure-a-lane)
 
 **Implementations**:
 - [qar_runner](#quest-requestsqar_runner) (Offline lifecycle harness)
@@ -316,7 +317,7 @@
 
 **Selected**: [qar_runner](#quest-requestsqar_runner) (Offline lifecycle harness)
 
-**Authoritative metric id**: [metric-run-queued-tasks](../SPECS.md#metric-run-queued-tasks) (Task lifecycle correctness over offline cases)
+**Authoritative metric id**: [metric-run-queued-tasks](../SPECS.md#metric-run-queued-tasks)
 
 **Change driver**: outside systems
 
@@ -374,7 +375,7 @@
 - [ideal-right-rep](#ideal-right-rep) (Right Representative)
 
 **Metric ids**:
-- [metric-select-a-rep](../intelligence/higher_mind/objectives/SPECS.md#metric-select-a-rep) (Representative choice accuracy and thread consistency)
+- [metric-select-a-rep](../intelligence/higher_mind/objectives/SPECS.md#metric-select-a-rep)
 
 **Implementations**:
 - [creator_keeps_it](../../evaluation/components/hand_off_a_goal/impls/SPECS.md#quest-representativescreator_keeps_it) (Creator keeps the goal, no model call (floor, proposed))
@@ -388,7 +389,7 @@
 
 **Selected**: [persona_resolver_precedence](representatives/SPECS.md#quest-representativespersona_resolver_precedence) (Persona resolver precedence for queued tasks (today))
 
-**Authoritative metric id**: [metric-select-a-rep](../intelligence/higher_mind/objectives/SPECS.md#metric-select-a-rep) (Representative choice accuracy and thread consistency)
+**Authoritative metric id**: [metric-select-a-rep](../intelligence/higher_mind/objectives/SPECS.md#metric-select-a-rep)
 
 **Delegates to**:
 - [quest-intents](../intelligence/SPECS.md#quest-intents) (Quest Intents)
@@ -443,7 +444,7 @@
 - [QI3](#qi3) (Trusted Autonomy)
 
 **Metric ids**:
-- [metric-escalate-to-a-human](../intelligence/nervous_system/SPECS.md#metric-escalate-to-a-human) (Escalation delivery and detail completeness)
+- [metric-escalate-to-a-human](../intelligence/nervous_system/SPECS.md#metric-escalate-to-a-human)
 
 **Implementations**:
 - [quest_decision](#quest-decision-requestsquest_decision) (Decision-request sink)
@@ -508,7 +509,7 @@
 - [ideal-moves-me-forward](#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
 
 **Metric ids**:
-- [metric-intent-evolution](#metric-intent-evolution) (Intent evolution: the most likely option or a checkable experiment)
+- [metric-intent-evolution](#metric-intent-evolution)
 
 **Implementations**:
 - [history_floor](intent_evolution/SPECS.md#intent-evolutionhistory_floor) (History floor)
@@ -517,7 +518,7 @@
 
 **Selected**: [history_floor](intent_evolution/SPECS.md#intent-evolutionhistory_floor) (History floor)
 
-**Authoritative metric id**: [metric-intent-evolution](#metric-intent-evolution) (Intent evolution: the most likely option or a checkable experiment)
+**Authoritative metric id**: [metric-intent-evolution](#metric-intent-evolution)
 
 **Delegates to**:
 - [quest-intents](../intelligence/SPECS.md#quest-intents) (Quest Intents)
@@ -574,7 +575,7 @@
 - [ideal-right-rep](#ideal-right-rep) (Right Representative)
 
 **Metric ids**:
-- [metric-hand-off-a-goal](../body/SPECS.md#metric-hand-off-a-goal) (Hand-offs a person keeps per unit of cost and time)
+- [metric-hand-off-a-goal](../body/SPECS.md#metric-hand-off-a-goal)
 
 **Implementations**:
 - [model_judge](#hand-off-a-goalmodel_judge) (Two small model verdicts when a goal is created (today))
@@ -583,7 +584,7 @@
 
 **Selected**: [model_judge](#hand-off-a-goalmodel_judge) (Two small model verdicts when a goal is created (today))
 
-**Authoritative metric id**: [metric-hand-off-a-goal](../body/SPECS.md#metric-hand-off-a-goal) (Hand-offs a person keeps per unit of cost and time)
+**Authoritative metric id**: [metric-hand-off-a-goal](../body/SPECS.md#metric-hand-off-a-goal)
 
 **Delegates to**:
 - [model-tier-chooser](../world/model_plumbing/SPECS.md#model-tier-chooser) (Model Tier Chooser)
@@ -637,7 +638,7 @@
 - [ideal-moves-me-forward](#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
 
 **Metric ids**:
-- [metric-guide-by-feedback](../intelligence/higher_mind/objectives/SPECS.md#metric-guide-by-feedback) (Repeat-correction recall and precision over feedback sequences)
+- [metric-guide-by-feedback](../intelligence/higher_mind/objectives/SPECS.md#metric-guide-by-feedback)
 
 **Implementations**:
 - [universal](#guide-by-feedbackuniversal) (Universal guidance provider)
@@ -649,7 +650,7 @@
 
 **Selected**: [universal](#guide-by-feedbackuniversal) (Universal guidance provider)
 
-**Authoritative metric id**: [metric-guide-by-feedback](../intelligence/higher_mind/objectives/SPECS.md#metric-guide-by-feedback) (Repeat-correction recall and precision over feedback sequences)
+**Authoritative metric id**: [metric-guide-by-feedback](../intelligence/higher_mind/objectives/SPECS.md#metric-guide-by-feedback)
 
 **Delegates to**:
 - [guide-toward-the-long-term-goal](../intelligence/higher_mind/objectives/SPECS.md#guide-toward-the-long-term-goal) (Guide Toward The Long-Term Goal)
@@ -679,7 +680,7 @@
 **Milestones**:
 
 **Metric ids**:
-- [metric-order-quest-work](#metric-order-quest-work) (Quest's work in the order Quest's rules give)
+- [metric-order-quest-work](#metric-order-quest-work)
 
 **Implementations**:
 - [quest_ordering](prioritization/SPECS.md#prioritizationquest_ordering) (Quest ordering)
@@ -696,7 +697,7 @@
 
 ### terminal-session
 
-<!-- esoi-base: name=8660b4b4 metric_ids=4bcfa7f2 implementations=990fd3a0 selected=b6b19bb2 adopts=d77a4f96 -->
+<!-- esoi-base: name=8660b4b4 metric_ids=3edc5c64 implementations=990fd3a0 selected=b6b19bb2 authoritative_metric_id=4bcfa7f2 adopts=d77a4f96 -->
 
 > Chosen now: [Conversation in the hub's selected terminal (opencode)](#terminal-sessionopencode_terminal) (it is the one selected).
 
@@ -713,7 +714,9 @@
 **Milestones**:
 
 **Metric ids**:
-- [metric-terminal-requirements](../intelligence/mind/SPECS.md#metric-terminal-requirements) (The terminal meets the requirements of working with the AI while it works)
+- [metric-terminal-requirements](../intelligence/mind/SPECS.md#metric-terminal-requirements)
+- [metric-assist-a-terminal-session](request_intake/SPECS.md#metric-assist-a-terminal-session)
+- [metric-terminal-uses-hub-renderers](../intelligence/mind/SPECS.md#metric-terminal-uses-hub-renderers)
 
 **Implementations**:
 - [textual_screen](#terminal-sessiontextual_screen) (Conversation screen (Textual))
@@ -722,11 +725,13 @@
 
 **Selected**: [opencode_terminal](#terminal-sessionopencode_terminal) (Conversation in the hub's selected terminal (opencode))
 
+**Authoritative metric id**: [metric-terminal-requirements](../intelligence/mind/SPECS.md#metric-terminal-requirements)
+
 **Adopts**: @hub/terminal-session
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Interface name, Authoritative metric id, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Interface name, Change driver, Delegates to, Specializes.
 
 ## Implementations
 
@@ -1105,15 +1110,9 @@
 
 ### metric-intent-evolution
 
-<!-- esoi-base: name=1af426e2 purpose=d83251cc record=418f860f limitations=5c6ef8bd cascading_conditionals=2b4e5f28 cascading_conditionals_when=c6202eb3 solution_ids=3bf4ba80 ideal_ids=be39bd36 -->
+<!-- esoi-base: record=31a404fa cascading_conditionals=2b4e5f28 cascading_conditionals_when=c6202eb3 solution_ids=3bf4ba80 measuring_solution_ids=554efb0d parameters=cad45656 ideal_ids=be39bd36 -->
 
-**Name**: Intent evolution: the most likely option or a checkable experiment
-
-**Purpose**: One balanced number (accuracy, cost and time, weights fixed in esoi.toml before any arm is scored) over Quest quests with experiments and outcomes: the reply proposes the option most likely to work with a metric that checks it, or an experiment when the best option is unknown, without nagging. The balance is the one number at every stage; the stages differ only in fidelity.
-
-**Record**: The balanced score of each implementation on the same Quest cases, one row per run pinned to the commit and the cases hash.
-
-**Limitations**: Quest cases with a known outcome are few, so the rated first stage carries most of the early signal until real quests accumulate.
+**Record**: The balanced score of each implementation on the same Quest cases, one row per run pinned to the commit and the cases hash. Cannot see: Quest cases with a known outcome are few, so the rated first stage carries most of the early signal until real quests accumulate.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1126,25 +1125,24 @@
 **Solution ids**:
 - [intent-evolution](#intent-evolution) (Intent Evolution)
 
+**Measuring solution ids**:
+- [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "Quest quests with experiments and outcomes, the same cases for each implementation, run through a rated first stage (idea), a full offline stage and a sampled real run. A case passes when the reply proposes the option most likely to work with a metric that checks it, or an experiment when the best option is unknown, without nagging. The result is one balanced number (accuracy, cost and time, weights fixed in esoi.toml before any arm is scored). The balance is the one number at every stage; the stages differ only in fidelity."}
+
 **Ideal ids**:
 - [ideal-most-likely-path](#ideal-most-likely-path) (Most-Likely Path)
 - [ideal-moves-me-forward](#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Command, Parent metric ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Command, Parent metric ids.
 
 ### metric-quest-consciousness
 
-<!-- esoi-base: name=3e9e5dc2 purpose=c552335f record=7476c2dc limitations=2f127067 cascading_conditionals=2b4e5f28 cascading_conditionals_when=e9e89627 solution_ids=0de25098 -->
+<!-- esoi-base: record=2316363c cascading_conditionals=2b4e5f28 cascading_conditionals_when=e9e89627 solution_ids=0de25098 measuring_solution_ids=554efb0d parameters=29986407 -->
 
-**Name**: Requests and decisions reach the right hands
-
-**Purpose**: Ensures every request a person makes in Quest is taken in once and handled by the representative that fits, and every decision that is a person's reaches that person.
-
-**Record**: The share of Quest cases where the request is taken in once, the representative that fits handles it, and each decision reaches the person it belongs to before it is settled.
-
-**Limitations**: A case with one person on a quest does not show a decision reaching the wrong teammate.
+**Record**: The share of Quest cases where the request is taken in once, the representative that fits handles it, and each decision reaches the person it belongs to before it is settled. Cannot see: A case with one person on a quest does not show a decision reaching the wrong teammate.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1157,21 +1155,20 @@
 **Solution ids**:
 - [quest-consciousness](../SPECS.md#quest-consciousness) (Quest Consciousness)
 
+**Measuring solution ids**:
+- [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "Quest cases, run through an idea stage, a full offline stage and a sampled real run. A case passes when the request is taken in once, the representative that fits handles it, and each decision reaches the person it belongs to before it is settled. Reported as the share of Quest cases that pass."}
+
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids, Command, Parent metric ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids, Command, Parent metric ids.
 
 ### metric-order-quest-work
 
-<!-- esoi-base: name=b117c6c8 purpose=3c4fa5fe record=c823467f limitations=634286a9 cascading_conditionals=a80f474d cascading_conditionals_when=7d0aed33 solution_ids=c7dbbdcb ideal_ids=da3d8476 command=7eb80a4e parent_metric_ids=6cddd6e3 -->
+<!-- esoi-base: record=cdf84c71 cascading_conditionals=a80f474d cascading_conditionals_when=7d0aed33 solution_ids=c7dbbdcb measuring_solution_ids=df7138e5 parameters=004238d9 ideal_ids=da3d8476 command=7eb80a4e parent_metric_ids=6cddd6e3 -->
 
-**Name**: Quest's work in the order Quest's rules give
-
-**Purpose**: The work that competes for a person's attention comes back in the order Quest's own rules give, in three uses of Prioritization: the standing work the autopilot starts (open asks before goals before ideas, the shorter goal horizon first, then the nearest deadline: the hub's rules with Quest's added), the asks put to the person (the overdue and nearer deadline first, the undated newest first, open asks oldest first) and the person's goals (their own rank first with the creator's legacy rank counting only for the creator, completed goals last). One balanced number (accuracy, cost and time, weights fixed in esoi.toml before any arm is scored) over the hub's Prioritization cases and Quest's own.
-
-**Record**: BUILDS ON the hub's prioritization metric (esoi.toml [builds_on.order_quest_work.hub_cases], half of the number): the hub's invented, neutral cases each exercise one generic rule and are not copied here; an arm answers all of them and inherits the hub's gates, and Quest's cases add only Quest's own rules. Quest's own twenty cases carry the other half, each tagged with its use (work, asks or goals), for goals with its level (quest, solution milestone, period goal, the day's tasks) and with the Quest test or rule it came from (a quest list with a person's rank map, the autopilot's order of asks, goals and ideas, the goal horizons and ladder, open asks oldest first, the asks-for-you digest order, goals by deadline with completed last, solutions by milestone and metric age, a period goal with no metric value as its milestone, the day's goals with the AI rep's last). The day's scheduling (time blocks, sustained focus) has no Quest rule or case yet, so none is scored. Accuracy is the share of cases whose whole order equals the reviewed order, balanced with cost and time by [balance.order_quest_work]; mean pairwise agreement is in the details. The expected orders were written by hand from the rules, never by an arm. The number is not split by use: a use that fails lowers the same number.
-
-**Limitations**: Twenty Quest cases, each taken from one Quest test or rule, so an ordering that only a live quest's data shows is not measured; whether the order is the one a person would choose is not scored, only that Quest's written rules are followed. The daily-task level has one case; how a day is scheduled for sustained focus is unmeasured until Quest has a written rule to take cases from.
+**Record**: BUILDS ON the hub's prioritization metric (esoi.toml [builds_on.order_quest_work.hub_cases], half of the number): the hub's invented, neutral cases each exercise one generic rule and are not copied here; an arm answers all of them and inherits the hub's gates, and Quest's cases add only Quest's own rules. Quest's own twenty cases carry the other half, each tagged with its use (work, asks or goals), for goals with its level (quest, solution milestone, period goal, the day's tasks) and with the Quest test or rule it came from (a quest list with a person's rank map, the autopilot's order of asks, goals and ideas, the goal horizons and ladder, open asks oldest first, the asks-for-you digest order, goals by deadline with completed last, solutions by milestone and metric age, a period goal with no metric value as its milestone, the day's goals with the AI rep's last). The day's scheduling (time blocks, sustained focus) has no Quest rule or case yet, so none is scored. Accuracy is the share of cases whose whole order equals the reviewed order, balanced with cost and time by [balance.order_quest_work]; mean pairwise agreement is in the details. The expected orders were written by hand from the rules, never by an arm. The number is not split by use: a use that fails lowers the same number. Cannot see: Twenty Quest cases, each taken from one Quest test or rule, so an ordering that only a live quest's data shows is not measured; whether the order is the one a person would choose is not scored, only that Quest's written rules are followed. The daily-task level has one case; how a day is scheduled for sustained focus is unmeasured until Quest has a written rule to take cases from. The day's scheduling (time blocks, sustained focus) has no Quest rule or case yet, so none is scored.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=competitive | tier=2]
@@ -1180,14 +1177,21 @@
 **Solution ids**:
 - [prioritization](#prioritization) (Prioritization)
 
+**Measuring solution ids**:
+- [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../self/measuring_methods/SPECS.md#labelled-answer-check)
+- [resource-metering](../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Three uses of Prioritization, run offline in full with a competitive gate. Quest's own twenty cases carry half of the number, each tagged with its use (work, asks or goals), for goals with its level (quest, solution milestone, period goal, the day's tasks) and with the Quest test or rule it came from (a quest list with a person's rank map, the autopilot's order of asks, goals and ideas, the goal horizons and ladder, open asks oldest first, the asks-for-you digest order, goals by deadline with completed last, solutions by milestone and metric age, a period goal with no metric value as its milestone, the day's goals with the AI rep's last). The hub's Prioritization cases carry the other half (esoi.toml, builds-on hub cases, share 0.50): they are the hub's invented, neutral cases that each exercise one generic rule and are not copied here; an arm answers all of them and inherits the hub's gates. The three uses: the standing work the autopilot starts (open asks before goals before ideas, the shorter goal horizon first, then the nearest deadline: the hub's rules with Quest's added), the asks put to the person (the overdue and nearer deadline first, the undated newest first, open asks oldest first) and the person's goals (their own rank first with the creator's legacy rank counting only for the creator, completed goals last). A case passes when the whole order equals the reviewed order. Accuracy is the share of cases that pass, balanced with cost and time at weights accuracy 0.70, cost 0.15, time 0.15; mean pairwise agreement is in the details. The number is not split by use: a use that fails lowers the same number.", "labelled-answer-check": "The expected orders were written by hand from Quest's rules, never by an arm. Only the reviewed order is accepted for a case; an arm does not learn from them.", "resource-metering": "Cost and time are balanced into the one number at a reference of 0.001 dollars and 1 second per case (esoi.toml, balance for order quest work)."}
+
 **Ideal ids**:
 - [ideal-moves-me-forward](#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
 
 **Command**: esoi run order_quest_work --impl quest_ordering; esoi run order_quest_work --impl hub_stated_fields; esoi run order_quest_work --impl hub_as_given
 
 **Parent metric ids**:
-- [metric-quest-consciousness](#metric-quest-consciousness) (Requests and decisions reach the right hands)
+- [metric-quest-consciousness](#metric-quest-consciousness)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration.

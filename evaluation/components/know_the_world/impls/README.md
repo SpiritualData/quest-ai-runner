@@ -11,7 +11,7 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 | 1 | `science` | 100% (9 of 9 cases) | free | selected |
 | 2 | Memory only, no research (floor) (`memory_only`) | 0% (0 of 9 cases) | n/a |  |
 
-**How it is scored:** Supported and calibrated answers to world questions. Measures whether claims about the world are supported by a cited source and stated with a confidence that matches the evidence.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

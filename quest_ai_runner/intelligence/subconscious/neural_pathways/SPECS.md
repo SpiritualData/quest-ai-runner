@@ -29,15 +29,9 @@
 
 ### metric-quest-reads-ready
 
-<!-- esoi-base: name=1faec180 purpose=4ddde87e record=4e9ad258 limitations=36b1db30 cascading_conditionals=2b4e5f28 cascading_conditionals_when=316e4b9b solution_ids=507c4b23 command=b4327622 -->
+<!-- esoi-base: record=930c10ec cascading_conditionals=2b4e5f28 cascading_conditionals_when=316e4b9b solution_ids=507c4b23 measuring_solution_ids=ef3edf3e parameters=77f8f7ca command=b4327622 -->
 
-**Name**: Reads a Quest request always needs are ready at the first plan
-
-**Purpose**: Ensures the reads a person's similar requests always needed are done before the first plan, and that nothing which changes the account runs ahead.
-
-**Record**: The share of scripted turns passed: the learned reads run before the first plan inside the time budget, a step that changes the account never runs ahead, and one person's log never reaches another's turn.
-
-**Limitations**: Whether the planner then needs fewer calls is seen only on a real turn.
+**Record**: The share of scripted turns passed: the learned reads run before the first plan inside the time budget, a step that changes the account never runs ahead, and one person's log never reaches another's turn. Cannot see: Whether the planner then needs fewer calls is seen only on a real turn.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -50,8 +44,14 @@
 **Solution ids**:
 - [neural-pathways](../SPECS.md#neural-pathways) (Neural Pathways)
 
+**Measuring solution ids**:
+- [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "One kind of case: scripted turns, offline then one real run. A turn passes when the learned reads run before the first plan inside the time budget, a step that changes the account never runs ahead, and one person's log never reaches another's turn. Better means: the share of scripted turns passed rises (gate: all pass). The purpose: the reads a person's similar requests always needed are done before the first plan, and nothing which changes the account runs ahead. Cascade: idea, offline, one.", "scripted-check": "The promises: the learned reads run before the first plan inside the time budget; a step that changes the account never runs ahead; one person's log never reaches another's turn. The situations that would break a person: a write step run early, or another person's reads leaking into their turn."}
+
 **Command**: esoi run quest_reads_ready --impl quest_turn
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids, Parent metric ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids, Parent metric ids.

@@ -59,7 +59,7 @@
 **Tags**: [{"tag": "private-data", "risk_ids": []}]
 
 **Metric ids**:
-- [metric-search-the-web](#metric-search-the-web) (Right-passage rate and search spend over public factual questions)
+- [metric-search-the-web](#metric-search-the-web)
 
 **Implementations**:
 - [provider_web_search](#web-searchprovider_web_search) (Model-native search)
@@ -75,7 +75,7 @@
 
 **Selected**: [gemini](#web-searchgemini) (Gemini grounded search backend)
 
-**Authoritative metric id**: [metric-search-the-web](#metric-search-the-web) (Right-passage rate and search spend over public factual questions)
+**Authoritative metric id**: [metric-search-the-web](#metric-search-the-web)
 
 **Adopts**: @hub/web-search
 
@@ -222,13 +222,9 @@
 
 ### metric-search-the-web
 
-<!-- esoi-base: name=85c80940 purpose=476d088d record=aa3b1149 cascading_conditionals=9ee05a53 cascading_conditionals_when=8d147c51 solution_ids=c3242295 command=1b729b05 parent_metric_ids=0aa2928d -->
+<!-- esoi-base: record=9910a6b1 cascading_conditionals=9ee05a53 cascading_conditionals_when=8d147c51 solution_ids=c3242295 measuring_solution_ids=3fbb6d3b parameters=2f7700d6 command=1b729b05 parent_metric_ids=0aa2928d -->
 
-**Name**: Right-passage rate and search spend over public factual questions
-
-**Purpose**: Live run of scripts/web_search_bench.py through the production adapter built from the environment (evaluation/components/web_search_live): an answer phrase in the observation the planner would see over public factual questions, real backend calls, latency and tokens added, with search spend at the list price per call. Invariant arm (evaluation/components/web_search): fixture queries through each backend (serper, brave, tavily, searxng) and the fallback chain prove identical handling offline Read in this direction: maximise the chance the right passage appears in what the planner sees; minimise search spend per right answer, latency, and tokens added to the prompt. The live arm exercises only the backends configured in the environment, and the list price per call is an assumption to confirm with the vendor. The fixture payloads are written in each vendor's response shape, not recorded, so they prove handling, not relevance or freshness.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The live arm exercises only the backends configured in the environment, and the list price per call is an assumption to confirm with the vendor. The fixture payloads are written in each vendor's response shape, not recorded, so they prove handling, not relevance or freshness.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -243,11 +239,18 @@
 **Solution ids**:
 - [web-search](#web-search) (Web Search)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Live run of scripts/web_search_bench.py through the production adapter built from the environment (evaluation/components/web_search_live) over public factual questions, with real backend calls. A case passes when an answer phrase is in the observation the planner would see. Better means: maximise the chance the right passage appears in what the planner sees; minimise search spend per right answer, latency, and tokens added to the prompt. The recorded cost is the tie-break, and rows compare only when the cases hash matches.", "scripted-check": "Invariant arm (evaluation/components/web_search): fixture queries through each backend (serper, brave, tavily, searxng) and the fallback chain prove identical handling offline. The promise is that every backend's response shape is handled the same way and that the chain falls back when a backend fails; the situation that would break a caller is a backend whose payload is handled differently or a failure that is not passed on to the next backend.", "resource-metering": "Latency and tokens added to the prompt are recorded for each case, with search spend at the list price per call; spend per right answer, latency and tokens added are each to be minimised."}
+
 **Command**: esoi run web_search_live --impl web_research; esoi run web_search --impl fallback_chain
 
 **Parent metric ids**:
-- [metric-know-the-world](../../../esoi/SPECS.md#metric-know-the-world) (Supported and calibrated answers to world questions)
+- [metric-know-the-world](../../../esoi/SPECS.md#metric-know-the-world)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.

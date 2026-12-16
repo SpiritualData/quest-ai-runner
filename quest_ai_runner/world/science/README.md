@@ -20,7 +20,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 | Solution | Handle | Entry call | Selected implementation | Metric |
 |---|---|---|---|---|
-| Web Search | `web-search` | `quest_ai_runner.run("web-search", 'latest Rust release')` | Gemini grounded search backend (`gemini`) | Right-passage rate and search spend over public factual questions |
+| Web Search | `web-search` | `quest_ai_runner.run("web-search", 'latest Rust release')` | Gemini grounded search backend (`gemini`) | none yet |
 
 ### Top implementations of Web Search
 
@@ -30,7 +30,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Right-passage rate and search spend over public factual questions. Live run of scripts/web_search_bench.py through the production adapter built from the environment (evaluation/components/web_search_live): an answer phrase in the observation the planner would see over public factual questions, real backend calls, latency and tokens added, with search spend at the list price per call.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Solutions from a library
@@ -39,7 +39,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics and their leaders
 
-- Right-passage rate and search spend over public factual questions (`metric-search-the-web`): Live run of scripts/web_search_bench.py through the production adapter built from the environment (evaluation/components/web_search_live): an answer phrase in the observation the planner would see over public factual questions, real backend calls, latency and tokens added, with search spend at the list price per call. Invariant arm (evaluation/components/web_search): fixture queries through each backend (serper, brave, tavily, searxng) and the fallback chain prove identical handling offline Read in this direction: maximise the chance the right passage appears in what the planner sees; minimise search spend per right answer, latency, and tokens added to the prompt. The live arm exercises only the backends configured in the environment, and the list price per call is an assumption to confirm with the vendor. The fixture payloads are written in each vendor's response shape, not recorded, so they prove handling, not relevance or freshness.: leader `web_research`, 10 of 10 cases
+- Real measurement (`metric-search-the-web`): Measure every implementation as it is truly used.: leader `web_research`, 10 of 10 cases
 
 ## Where to go next
 
@@ -56,7 +56,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Solution | Handle | Selected | Metric |
 |---|---|---|---|
-| Web Search | `web-search` | Gemini grounded search backend (`gemini`) | Right-passage rate and search spend over public factual questions |
+| Web Search | `web-search` | Gemini grounded search backend (`gemini`) | none yet |
 
 ### Implementations
 
@@ -72,7 +72,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Metrics
 
-- Right-passage rate and search spend over public factual questions (`metric-search-the-web`): Live run of scripts/web_search_bench.py through the production adapter built from the environment (evaluation/components/web_search_live): an answer phrase in the observation the planner would see over public factual questions, real backend calls, latency and tokens added, with search spend at the list price per call. Invariant arm (evaluation/components/web_search): fixture queries through each backend (serper, brave, tavily, searxng) and the fallback chain prove identical handling offline Read in this direction: maximise the chance the right passage appears in what the planner sees; minimise search spend per right answer, latency, and tokens added to the prompt. The live arm exercises only the backends configured in the environment, and the list price per call is an assumption to confirm with the vendor. The fixture payloads are written in each vendor's response shape, not recorded, so they prove handling, not relevance or freshness.; `esoi run web_search_live --impl web_research; esoi run web_search --impl fallback_chain`
+- Real measurement (`metric-search-the-web`): Measure every implementation as it is truly used.; `esoi run web_search_live --impl web_research; esoi run web_search --impl fallback_chain`
 
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

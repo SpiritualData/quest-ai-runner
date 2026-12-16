@@ -8,7 +8,7 @@ Part of [Quest Consciousness](../README.md)
 
 No implementation has a recorded result yet, so the choice is not backed by a measurement.
 
-**How it is scored:** Intent evolution: the most likely option or a checkable experiment. One balanced number (accuracy, cost and time, weights fixed in esoi.toml before any arm is scored) over Quest quests with experiments and outcomes: the reply proposes the option most likely to work with a metric that checks it, or an experiment when the best option is unknown, without nagging.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

@@ -102,7 +102,7 @@
 - [ideal-message-served-by-its-quest](#ideal-message-served-by-its-quest) (Message Served By Its Quest)
 
 **Metric ids**:
-- [metric-place-on-a-quest](#metric-place-on-a-quest) (Quest placement accuracy over labelled messages, balanced with cost and time)
+- [metric-place-on-a-quest](#metric-place-on-a-quest)
 
 **Implementations**:
 - [shared-quest-ranker](#place-on-a-questshared-quest-ranker) (Embedding-led candidates, the model picks)
@@ -116,7 +116,7 @@
 
 **Selected**: [hybrid-candidate-ranker](#place-on-a-questhybrid-candidate-ranker) (Words and meaning candidates, the model picks)
 
-**Authoritative metric id**: [metric-place-on-a-quest](#metric-place-on-a-quest) (Quest placement accuracy over labelled messages, balanced with cost and time)
+**Authoritative metric id**: [metric-place-on-a-quest](#metric-place-on-a-quest)
 
 **Change driver**: alignment with humans or policies
 
@@ -249,15 +249,9 @@
 
 ### metric-place-on-a-quest
 
-<!-- esoi-base: name=2bea3761 purpose=c32af874 record=dd4c2a52 limitations=457b3c5f cascading_conditionals=7b13e743 cascading_conditionals_when=279267fc solution_ids=158af92e ideal_ids=010bccfe command=5ea48e1c parent_metric_ids=580ab68f -->
+<!-- esoi-base: record=1b57877b cascading_conditionals=7b13e743 cascading_conditionals_when=279267fc solution_ids=158af92e measuring_solution_ids=f32dd09d parameters=a09067ad ideal_ids=010bccfe command=5ea48e1c parent_metric_ids=580ab68f -->
 
-**Name**: Quest placement accuracy over labelled messages, balanced with cost and time
-
-**Purpose**: Measures whether a message is placed on exactly the quests it is about, or on none when no quest fits. Read in this direction: maximise the share of messages placed on exactly the labelled quests (none included) while a placement stays within its cost and time budgets. One number at every stage: accuracy, cost and time at the weights and budgets of [balance.place_on_a_quest], fixed before any arm was scored; an arm that spends the whole of a budget gets zero for it, so a model call has to buy its price in accuracy, and the library's judge, which sees only the quests in the order given, pays for that in accuracy on a large account. Case sources of the one number (none a stage, none with a pass test of its own): named quests, topics implied without the quest's words, vague cues resolved only by a milestone phrase, distractors that share words with the wrong quest, messages no quest fits, messages about two quests, and follow-ups that name nothing; plus real labelled messages where a machine holds them (QAR_PRIVATE_PLACEMENT_DATASET, at the share fixed in esoi.toml, absent means no case). The account is invented, a long list of quests of which a few are the ones the cases are about, with no Spiritual Data name.
-
-**Record**: Per implementation on the same cases: the exact-match rate, the right quest within the first three candidates, model calls, dollars and seconds per case, and the balanced number; one row per run pinned to the commit and the cases hash. Idea ratings of the descriptions (0 to 4 on the five questions of esoi/idea-rating-scale.md): shared-quest-ranker 3,3,3,4,4 (an embedding of the title alone cannot see milestones); hybrid-candidate-ranker 4,4,3,2,4 (costs an index read); library-quest-judge 2,2,3,4,4 (sees only the first quests it is given). The results are in evaluation/components/results.csv and the leaderboard of the cascade. The account-replay stage is the production function on real data: quest-backend scripts/checks/quest_placement_replay.py runs select_and_rank_quests_for_text over one person's hand-created tasks of the last N days (the label is the quest each task sits on), with every database and vector write blocked, and prints per case and in a summary the exact match of the pick, the judge's own exact pick, the label within the first three, the judge's abstentions and the wrong picks that cross a team or an organization; its --arm overlay runs the repository's own placement code in-process on a deployed image before a release (the quest embeddings, and the earlier placed items a case may learn from, computed in memory; for each case only items placed strictly before it count, a temporal split) and --task-ids restricts the cases to a labelled set. Public cases may carry optional examples (earlier placed items); the example-vote arms read them. Its rows and case text are kept in a private folder outside every repository, never in evaluation/components/results.csv.
-
-**Limitations**: The first stage uses a local embedding model (bge-small) in place of the production embedding service, so its absolute numbers describe the ranking's shape, not production's. The public account is small and invented and the two model arms tie within noise, so the selection is a best guess, not significant; more cases with near-duplicate quests are the next thing to add. The index read the hybrid ranking needs per placement is not in the fixtures' time. The public quests carry no vision statement or purpose, so the fields that say what a quest is for are measured only on real cases and the account replay. The fixtures stand in for the database, so what the real data adds (notes, goals, entries) is only measured on the real source.
+**Record**: Per implementation on the same cases: the exact-match rate, the right quest within the first three candidates, model calls, dollars and seconds per case, and the balanced number; one row per run pinned to the commit and the cases hash. Idea ratings of the descriptions (0 to 4 on the five questions of esoi/idea-rating-scale.md): shared-quest-ranker 3,3,3,4,4 (an embedding of the title alone cannot see milestones); hybrid-candidate-ranker 4,4,3,2,4 (costs an index read); library-quest-judge 2,2,3,4,4 (sees only the first quests it is given). The results are in evaluation/components/results.csv and the leaderboard of the cascade. The account-replay stage is the production function on real data: quest-backend scripts/checks/quest_placement_replay.py runs select_and_rank_quests_for_text over one person's hand-created tasks of the last N days (the label is the quest each task sits on), with every database and vector write blocked, and prints per case and in a summary the exact match of the pick, the judge's own exact pick, the label within the first three, the judge's abstentions and the wrong picks that cross a team or an organization; its --arm overlay runs the repository's own placement code in-process on a deployed image before a release (the quest embeddings, and the earlier placed items a case may learn from, computed in memory; for each case only items placed strictly before it count, a temporal split) and --task-ids restricts the cases to a labelled set. Public cases may carry optional examples (earlier placed items); the example-vote arms read them. Its rows and case text are kept in a private folder outside every repository, never in evaluation/components/results.csv. Cannot see: The first stage uses a local embedding model (bge-small) in place of the production embedding service, so its absolute numbers describe the ranking's shape, not production's. The public account is small and invented and the two model arms tie within noise, so the selection is a best guess, not significant; more cases with near-duplicate quests are the next thing to add. The index read the hybrid ranking needs per placement is not in the fixtures' time. The public quests carry no vision statement or purpose, so the fields that say what a quest is for are measured only on real cases and the account replay. The fixtures stand in for the database, so what the real data adds (notes, goals, entries) is only measured on the real source.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -278,14 +272,23 @@
 **Solution ids**:
 - [place-on-a-quest](#place-on-a-quest) (Place On A Quest)
 
+**Measuring solution ids**:
+- [measurement-harness](../../../../self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../../../../self/measuring_methods/SPECS.md#labelled-answer-check)
+- [real-use-replay](../../../../self/measuring_methods/SPECS.md#real-use-replay)
+- [resource-metering](../../../../self/measuring_methods/SPECS.md#resource-metering)
+- [when-metrics-are-run](../../../../self/measuring_methods/SPECS.md#when-metrics-are-run)
+
+**Parameters**: {"measurement-harness": "Case sources of the one number (none a stage, none with a pass test of its own): named quests, topics implied without the quest's words, vague cues resolved only by a milestone phrase, distractors that share words with the wrong quest, messages no quest fits, messages about two quests, and follow-ups that name nothing; plus real labelled messages where a machine holds them, at the share fixed in esoi.toml (20% of the accuracy; absent means no case). A case passes when the message is placed on exactly the labelled quests, or on none when no quest fits. The account is invented: a long list of quests of which a few are the ones the cases are about, with no Spiritual Data name. One number at every stage: accuracy 70%, cost 15% and time 15%, fixed before any arm was scored. Better means: maximise the share of messages placed on exactly the labelled quests (none included) while a placement stays within its cost and time budgets. Public cases may carry optional examples (earlier placed items); the example-vote arms read them.", "labelled-answer-check": "Each message is labelled with the exact set of quests it is about, or the empty set. Also recorded: the right quest within the first three candidates. The library's judge sees only the quests in the order given, so it pays for that in accuracy on a large account. Other accepted answers are not stated.", "real-use-replay": "Real labelled messages, kept in a private folder outside every repository (never in the public results file), where a machine holds them. The account-replay stage is the production function on real data: it runs the placement over one person's hand-created tasks of the last N days (the label is the quest each task sits on) with every database and vector write blocked. It prints per case and in a summary the exact match of the pick, the judge's own exact pick, the label within the first three, the judge's abstentions and the wrong picks that cross a team or an organization. Its overlay runs the repository's own placement code in-process on a deployed image before a release (quest embeddings and earlier placed items computed in memory; for each case only items placed strictly before it count, a temporal split), and a task-id list restricts the cases to a labelled set.", "resource-metering": "A placement is worth at most half a cent ($0.005) and 10 seconds, the wait of a chat turn or a form that picks a quest first; an arm that spends the whole of either gets zero for it, so a model call has to buy its price in accuracy. Model calls, dollars and seconds per case are recorded.", "when-metrics-are-run": "The cascade runs a free stage, then one, three and ten cases with real calls, then the whole set, and finally the account replay (re-run within 30 days). A budget per case is fixed in the balance table; no spend cap per run and no approver is stated."}
+
 **Ideal ids**:
 - [ideal-message-served-by-its-quest](#ideal-message-served-by-its-quest) (Message Served By Its Quest)
 
 **Command**: esoi run place_on_a_quest --impl hybrid_candidate_ranker_model
 
 **Parent metric ids**:
-- [metric-hold-the-long-view](../../../SPECS.md#metric-hold-the-long-view) (Representative long-view carry-through across assigned quests, with nothing o...)
+- [metric-hold-the-long-view](../../../SPECS.md#metric-hold-the-long-view)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration.

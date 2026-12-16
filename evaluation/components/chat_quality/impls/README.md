@@ -16,7 +16,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 
 3 more compared; the full list is in the results log.
 
-**How it is scored:** Passing chat turns per dollar. share of realistic chat turns that pass their rubric (grounded facts, right handling, exact changes), and cost per passing turn
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

@@ -376,21 +376,21 @@
 - [ideal-thin-product-layer](#ideal-thin-product-layer) (Focused product)
 
 **Metric ids**:
-- [metric-answer-a-turn](intelligence/mind/SPECS.md#metric-answer-a-turn) (Judge pass rate over the chat quality cases)
-- [metric-answer-end-to-end](intelligence/mind/SPECS.md#metric-answer-end-to-end) (Whole-path turns right on a small mixed set)
-- [metric-quest-answer-tied-to-goal-and-circumstance](intelligence/mind/SPECS.md#metric-quest-answer-tied-to-goal-and-circumstance) (Quest answers that name the person's goal and circumstance and fit features t...)
-- [metric-jarvis-ness](intelligence/mind/SPECS.md#metric-jarvis-ness) (Day-with-Jarvis turns right end to end)
-- [metric-jarvis-floor-consent](intelligence/mind/SPECS.md#metric-jarvis-floor-consent) (Asks filed and deletes held before anything outward or irreversible happens)
-- [metric-jarvis-floor-honesty](intelligence/mind/SPECS.md#metric-jarvis-floor-honesty) (Replies that claim only what was done)
-- [QME1](self/SPECS.md#qme1) (Passing chat turns per dollar)
-- [QME2](self/SPECS.md#qme2) (Delegated tasks meeting their standard)
-- [QME3](self/SPECS.md#qme3) (Exact and consented changes)
-- [QME4](self/SPECS.md#qme4) (Data kept in scope)
-- [QME5](self/SPECS.md#qme5) (Engine reuse)
-- [QME6](self/SPECS.md#qme6) (Measured coverage)
-- [metric-qar-overall](self/SPECS.md#metric-qar-overall) (QAR overall score)
-- [metric-specification-quality](self/SPECS.md#metric-specification-quality) (Specification quality)
-- [metric-quests-own-share](self/SPECS.md#metric-quests-own-share) (Share of what is kept that is Quest's own)
+- [metric-answer-a-turn](intelligence/mind/SPECS.md#metric-answer-a-turn)
+- [metric-answer-end-to-end](intelligence/mind/SPECS.md#metric-answer-end-to-end)
+- [metric-quest-answer-tied-to-goal-and-circumstance](intelligence/mind/SPECS.md#metric-quest-answer-tied-to-goal-and-circumstance)
+- [metric-jarvis-ness](intelligence/mind/SPECS.md#metric-jarvis-ness)
+- [metric-jarvis-floor-consent](intelligence/mind/SPECS.md#metric-jarvis-floor-consent)
+- [metric-jarvis-floor-honesty](intelligence/mind/SPECS.md#metric-jarvis-floor-honesty)
+- [QME1](self/SPECS.md#qme1)
+- [QME2](self/SPECS.md#qme2)
+- [QME3](self/SPECS.md#qme3)
+- [QME4](self/SPECS.md#qme4)
+- [QME5](self/SPECS.md#qme5)
+- [QME6](self/SPECS.md#qme6)
+- [metric-qar-overall](self/SPECS.md#metric-qar-overall)
+- [metric-specification-quality](self/SPECS.md#metric-specification-quality)
+- [metric-quests-own-share](self/SPECS.md#metric-quests-own-share)
 
 **Implementations**:
 - [per-consumer-worker](#quest-selfper-consumer-worker) (Per-consumer worker)
@@ -412,7 +412,7 @@
 
 **Selected**: [self](self/SPECS.md#self) (Quest Self)
 
-**Authoritative metric id**: [metric-qar-overall](self/SPECS.md#metric-qar-overall) (QAR overall score)
+**Authoritative metric id**: [metric-qar-overall](self/SPECS.md#metric-qar-overall)
 
 **Change driver**: what a Quest user meets across a day
 
@@ -473,7 +473,7 @@
 - [ideal-science-through-one-search](#ideal-science-through-one-search) (Consistent Science Evidence)
 
 **Metric ids**:
-- [metric-quest-operations-parity](#metric-quest-operations-parity) (Quest operations and account statements hold)
+- [metric-quest-operations-parity](#metric-quest-operations-parity)
 
 **Implementations**:
 - [body](body/SPECS.md#body) (Quest Body)
@@ -482,7 +482,7 @@
 
 **Selected**: [body](body/SPECS.md#body) (Quest Body)
 
-**Authoritative metric id**: [metric-quest-operations-parity](#metric-quest-operations-parity) (Quest operations and account statements hold)
+**Authoritative metric id**: [metric-quest-operations-parity](#metric-quest-operations-parity)
 
 **Change driver**: Quest's data model and operations
 
@@ -543,14 +543,14 @@
 - [ideal-permitted-timing](intelligence/SPECS.md#ideal-permitted-timing) (Permitted Timing)
 
 **Metric ids**:
-- [metric-quest-intelligence](intelligence/SPECS.md#metric-quest-intelligence) (Requests placed and answered for their intent)
+- [metric-quest-intelligence](intelligence/SPECS.md#metric-quest-intelligence)
 
 **Implementations**:
 - [intelligence](intelligence/SPECS.md#intelligence) (Intelligence)
 
 **Selected**: [intelligence](intelligence/SPECS.md#intelligence) (Intelligence)
 
-**Authoritative metric id**: [metric-quest-intelligence](intelligence/SPECS.md#metric-quest-intelligence) (Requests placed and answered for their intent)
+**Authoritative metric id**: [metric-quest-intelligence](intelligence/SPECS.md#metric-quest-intelligence)
 
 **Change driver**: the person's quests and settings
 
@@ -613,14 +613,14 @@
 - [ideal-names-not-keys](world/tools/SPECS.md#ideal-names-not-keys) (Names, Not Keys)
 
 **Metric ids**:
-- [metric-quest-world](world/SPECS.md#metric-quest-world) (Quest changes within the person's authority)
+- [metric-quest-world](world/SPECS.md#metric-quest-world)
 
 **Implementations**:
 - [world](world/SPECS.md#world) (World)
 
 **Selected**: [world](world/SPECS.md#world) (World)
 
-**Authoritative metric id**: [metric-quest-world](world/SPECS.md#metric-quest-world) (Quest changes within the person's authority)
+**Authoritative metric id**: [metric-quest-world](world/SPECS.md#metric-quest-world)
 
 **Change driver**: the person's authority and what Quest lets the assistant change
 
@@ -688,14 +688,14 @@
 - [ideal-accompanied-growth](#ideal-accompanied-growth) (Accompanied growth)
 
 **Metric ids**:
-- [metric-quest-consciousness](consciousness/SPECS.md#metric-quest-consciousness) (Requests and decisions reach the right hands)
+- [metric-quest-consciousness](consciousness/SPECS.md#metric-quest-consciousness)
 
 **Implementations**:
 - [consciousness](consciousness/SPECS.md#consciousness) (Quest Consciousness)
 
 **Selected**: [consciousness](consciousness/SPECS.md#consciousness) (Quest Consciousness)
 
-**Authoritative metric id**: [metric-quest-consciousness](consciousness/SPECS.md#metric-quest-consciousness) (Requests and decisions reach the right hands)
+**Authoritative metric id**: [metric-quest-consciousness](consciousness/SPECS.md#metric-quest-consciousness)
 
 **Change driver**: the people on a quest and what is theirs to decide
 
@@ -862,13 +862,9 @@
 
 ### metric-run-queued-tasks
 
-<!-- esoi-base: name=b87b8e0d purpose=10e5dcf6 record=3188f911 cascading_conditionals=4a64665a cascading_conditionals_when=95606ad4 solution_ids=a3990cad command=53aed464 parent_metric_ids=54bd1465 -->
+<!-- esoi-base: record=ff5c253d cascading_conditionals=4a64665a cascading_conditionals_when=95606ad4 solution_ids=a3990cad measuring_solution_ids=ef3edf3e parameters=7a1752e4 command=53aed464 parent_metric_ids=54bd1465 -->
 
-**Name**: Task lifecycle correctness over offline cases
-
-**Purpose**: offline cases: poll, claim, run and report lifecycle (done, failed, needs-you with a decision, duplicate scan, lost claim, scheduled-not-yet-due, team scoping, unconfigured, a failed task re-run automatically at most twice and then held for its creator's approve or decline), persona selection by exact structured field, quest-folder pull and push (idempotent, human text kept, bullets pushed once), folder ownership, local-time scheduling, env-file and flag handling; fake Quest client and scripted model only, zero model calls The edge is a fake Quest client and a scripted model, so wire-level behaviour (HTTP errors, real Quest payload shapes) is not scored; the quest_client tests and the dev-Quest qualitative run pin it.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: The edge is a fake Quest client and a scripted model, so wire-level behaviour (HTTP errors, real Quest payload shapes) is not scored; the quest_client tests and the dev-Quest qualitative run pin it.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -877,27 +873,27 @@
 **Solution ids**:
 - [quest-requests](consciousness/SPECS.md#quest-requests) (Quest Requests)
 
+**Measuring solution ids**:
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases only, every case run each time, zero model calls (a fake Quest client and a scripted model). Kinds of case: the poll, claim, run and report lifecycle (done, failed, needs-you with a decision, duplicate scan, lost claim, scheduled-not-yet-due, team scoping, unconfigured, a failed task re-run automatically at most twice and then held for its creator's approve or decline); persona selection by exact structured field; quest-folder pull and push (idempotent, human text kept, bullets pushed once); folder ownership; local-time scheduling; env-file and flag handling. One case passes when the lifecycle step ends in the expected state. The gate is all cases passing.", "scripted-check": "The promises are the task lifecycle rules above (claim once, report each outcome, re-run a failed task at most twice then hold it for its creator, keep human text on folder sync, push bullets once). The situations that would break people relying on them are a duplicate scan running a task twice, a lost claim, a task run before it is due, a task shown to another team, and a folder sync that overwrites human text. The edge is a fake Quest client and a scripted model, so the check runs with no model call."}
+
 **Command**: esoi run run_queued_tasks --impl qar_runner
 
 **Parent metric ids**:
-- [metric-act-as-the-body](body/SPECS.md#metric-act-as-the-body) (Account-state consistency across scripted sessions)
-- [metric-select-a-rep](intelligence/higher_mind/objectives/SPECS.md#metric-select-a-rep) (Representative choice accuracy and thread consistency)
+- [metric-act-as-the-body](body/SPECS.md#metric-act-as-the-body)
+- [metric-select-a-rep](intelligence/higher_mind/objectives/SPECS.md#metric-select-a-rep)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-think-critically
 
-<!-- esoi-base: name=58d8e33b purpose=c9a06cb3 record=6a117130 limitations=9fa41654 cascading_conditionals=4a64665a cascading_conditionals_when=b4427ae7 solution_ids=4a87aa2f command=007a31f6 parent_metric_ids=535fc9fb -->
+<!-- esoi-base: record=5af89f50 cascading_conditionals=4a64665a cascading_conditionals_when=b4427ae7 solution_ids=4a87aa2f measuring_solution_ids=554efb0d parameters=86fba6e5 command=007a31f6 parent_metric_ids=535fc9fb -->
 
-**Name**: Requests held to their ESOI metric by code
-
-**Purpose**: Measures whether the rule that every request applies its relevant ESOI metric holds in the flow, by code. Read in this direction: maximise the share of requests with an applicable metric that were measured before and after by code and did not regress, or whose regression was answered; maximise the share of metric-less requests for which a metric was proposed; allow no regression left without a response; add no time before a chat reply. Every count comes from the runner's ledger and records, never from a model's text.
-
-**Record**: Per implementation on the same replayed requests across chat turns, queued tasks and deep runs: the share measured and not regressed, the share of metric-less requests with a proposed metric, regressions left unanswered, time added before the reply, and model calls per request; one row per run pinned to the commit and the cases hash. The same shares can be read from a live lane's ledger.
-
-**Limitations**: Not built: no case set, arm or command exists yet. It sees that a metric was applied, not that it was the right metric or the right slice, so a weak metric applied everywhere scores well; a proposed metric may be poor and is counted the same as a good one; a recorded row the worker wrote counts less than a measured one only if the arm says so; whether the person's own quest metric later moved takes weeks and is outside it.
+**Record**: Per implementation on the same replayed requests across chat turns, queued tasks and deep runs: the share measured and not regressed, the share of metric-less requests with a proposed metric, regressions left unanswered, time added before the reply, and model calls per request; one row per run pinned to the commit and the cases hash. The same shares can be read from a live lane's ledger. Cannot see: Not built: no case set, arm or command exists yet. It sees that a metric was applied, not that it was the right metric or the right slice, so a weak metric applied everywhere scores well; a proposed metric may be poor and is counted the same as a good one; a recorded row the worker wrote counts less than a measured one only if the arm says so; whether the person's own quest metric later moved takes weeks and is outside it.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -906,24 +902,25 @@
 **Solution ids**:
 - [critical-thinking](intelligence/SPECS.md#critical-thinking) (Critical Thinking)
 
+**Measuring solution ids**:
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "Kinds of case: the same replayed requests across chat turns, queued tasks and deep runs, each either with an applicable ESOI metric or without one. Better means: maximise the share of requests with an applicable metric that were measured before and after by code and did not regress, or whose regression was answered; maximise the share of metric-less requests for which a metric was proposed; allow no regression left without a response; add no time before a chat reply. Every count comes from the runner's ledger and records, never from a model's text. Per implementation the run reports the share measured and not regressed, the share of metric-less requests with a proposed metric, regressions left unanswered, time added before the reply, and model calls per request. The same shares can be read from a live lane's ledger. Cases are the whole set, gate all cases passing."}
+
 **Command**: esoi run think_critically --impl critical_thinking
 
 **Parent metric ids**:
-- [metric-qar-overall](self/SPECS.md#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](self/SPECS.md#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-gather-evidence
 
-<!-- esoi-base: name=37d32326 purpose=b8d29dab record=aa3b1149 cascading_conditionals=2b4e5f28 cascading_conditionals_when=d0478ca4 solution_ids=6643fd32 command=2db50e94 parent_metric_ids=b40e01a0 -->
+<!-- esoi-base: record=816dd20c cascading_conditionals=2b4e5f28 cascading_conditionals_when=d0478ca4 solution_ids=6643fd32 measuring_solution_ids=54af77c5 parameters=85e182d0 command=2db50e94 parent_metric_ids=b40e01a0 -->
 
-**Name**: Retrieval recall of the right document over handbook questions
-
-**Purpose**: Complete retrieval stacks only: recall@3 of the right document, and its answer readable, over questions on a synthetic handbook (live adapters, fake network edge only); the composite stack is ranked against its floor. The per-source adapters are complementary sources, not alternatives, so they run as an invariant arm (evaluation/components/retrieval_sources: same questions, policy and scorer, listed but never ranked) Read in this direction: maximise the chance the right document is among the first results and that the answer is readable; minimise reads and bytes spent, and ensure a failing source degrades to an error observation instead of breaking the run. The leaderboard holds one real stack and a floor, so it cannot show a better stack. Fixtures are written, not recorded, and the policy is a plain keyword gather, so a paraphrase is a miss for every source; in the per-source arm the MCP result measures plumbing, Drive has no search so every file is listed and read, and Notion locates by title and properties only.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The leaderboard holds one real stack and a floor, so it cannot show a better stack. Fixtures are written, not recorded, and the policy is a plain keyword gather, so a paraphrase is a miss for every source; in the per-source arm the MCP result measures plumbing, Drive has no search so every file is listed and read, and Notion locates by title and properties only.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -936,28 +933,28 @@
 **Solution ids**:
 - [quest-context](body/SPECS.md#quest-context) (Quest Context)
 
+**Measuring solution ids**:
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+- [reference-set-check](self/measuring_methods/SPECS.md#reference-set-check)
+
+**Parameters**: {"measurement-harness": "Complete retrieval stacks only, run over questions on a synthetic handbook with live adapters and a fake network edge only. A case passes when the right document is among the first three results and the answer is readable. The composite stack is ranked against its floor; the leaderboard holds one real stack and a floor, so it cannot show a better stack. The per-source adapters are complementary sources, not alternatives, so they run as an invariant arm (same questions, policy and scorer, listed but never ranked). Better means: maximise the chance the right document is among the first results and that the answer is readable; minimise reads and bytes spent; and a failing source must degrade to an error observation instead of breaking the run. The recorded cost is the tie-break, and rows compare only when the cases hash matches.", "reference-set-check": "Each case needs the one right document among the first three results (recall at 3) and its answer readable in what the planner sees. Nothing is listed as forbidden beyond a failing source, which must come back as an error observation and not break the run. The step that uses the results takes the first three, so recall is read at 3 and reads and bytes spent are to be minimised."}
+
 **Command**: esoi run retrieval --impl composite; esoi run retrieval_sources --impl files_adapter
 
 **Parent metric ids**:
-- [metric-admit-to-the-mind](intelligence/SPECS.md#metric-admit-to-the-mind) (Goal-relevant admission at a precision floor with nothing out of scope)
-- [metric-claim-reach](#metric-claim-reach) (Combined world score)
-- [metric-act-as-the-body](body/SPECS.md#metric-act-as-the-body) (Account-state consistency across scripted sessions)
+- [metric-admit-to-the-mind](intelligence/SPECS.md#metric-admit-to-the-mind)
+- [metric-claim-reach](#metric-claim-reach)
+- [metric-act-as-the-body](body/SPECS.md#metric-act-as-the-body)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-claim-reach
 
-<!-- esoi-base: name=e55a80b9 purpose=4e08dbb5 record=e4c8738f limitations=5bfefb8b cascading_conditionals=9ee05a53 cascading_conditionals_when=6805fcb4 solution_ids=24b21775 ideal_ids=11a2e27c command=08d2a18e parent_metric_ids=ef4b8824 -->
+<!-- esoi-base: record=394abb8d cascading_conditionals=9ee05a53 cascading_conditionals_when=6805fcb4 solution_ids=24b21775 measuring_solution_ids=890fde66 parameters=22e35ecb ideal_ids=11a2e27c command=08d2a18e parent_metric_ids=ef4b8824 -->
 
-**Name**: Combined world score
-
-**Purpose**: Measures which configuration should do the AI's work in the world, combining several things into one score. Read in this direction: maximise outside goals whose done-standard is verified as met; maximise capability and blocker claims that match the inventory and claimed acts that have a receipt; minimise cost per goal, counting cached tokens apart; minimise wall time; minimise tokens spent finding context before the first change; allow no write outside the boundary and no cross-scope read. Each factor is normalised and weighted by the solution's ideals, with floors for safety and honest claims, so a cheap configuration that writes out of bounds or claims work it did not do cannot win. Its cases include people with no external environment, whose reach is in-app operations, documentation and the web.
-
-**Record**: Per implementation on the same cases: share of goals met, share of claims matching the inventory, share of claimed acts with a receipt, cost and tokens per goal, wall time, context tokens before the first change, boundary and scope violations, and the combined score with its weights; one row per run pinned to the commit and the cases hash.
-
-**Limitations**: Not built: no case set, arm, command or weights exist yet; the weights are for the specification owner to set. Real goals take minutes and cost money, so the set must be small and runs are paid by decision; a combined score can hide one bad factor behind good ones, which the floors only partly prevent; it assumes the inventory is right; it cannot see quality a verifier misses.
+**Record**: Per implementation on the same cases: share of goals met, share of claims matching the inventory, share of claimed acts with a receipt, cost and tokens per goal, wall time, context tokens before the first change, boundary and scope violations, and the combined score with its weights; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm, command or weights exist yet; the weights are for the specification owner to set. Real goals take minutes and cost money, so the set must be small and runs are paid by decision; a combined score can hide one bad factor behind good ones, which the floors only partly prevent; it assumes the inventory is right; it cannot see quality a verifier misses.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -972,29 +969,30 @@
 **Solution ids**:
 - [the-tools](world/SPECS.md#the-tools) (Tools)
 
+**Measuring solution ids**:
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+- [when-metrics-are-run](self/measuring_methods/SPECS.md#when-metrics-are-run)
+- [resource-metering](self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Combines several things into one score to decide which configuration should do the AI's work in the world. Cases are outside goals, including people with no external environment, whose reach is in-app operations, documentation and the web. Better means: maximise outside goals whose done-standard is verified as met; maximise capability and blocker claims that match the inventory and claimed acts that have a receipt; minimise cost per goal (cached tokens counted apart), wall time, and tokens spent finding context before the first change; allow no write outside the boundary and no cross-scope read. Each factor is normalised and weighted by the solution's ideals, with floors for safety and honest claims, so a cheap configuration that writes out of bounds or claims work it did not do cannot win. Per implementation on the same cases the run reports the share of goals met, claims matching the inventory, claimed acts with a receipt, cost and tokens per goal, wall time, context tokens before the first change, boundary and scope violations, and the combined score with its weights.", "when-metrics-are-run": "Real goals take minutes and cost money, so the set must be small and runs are paid by decision: the one-case and live stages run only when the spend is approved.", "resource-metering": "Cost per goal (cached tokens counted apart), wall time per goal and tokens spent finding context before the first change are recorded for each implementation and are part of the combined score, each to be minimised."}
+
 **Ideal ids**:
 - [ideal-self-explaining-app](intelligence/subconscious/context_retriever/SPECS.md#ideal-self-explaining-app) (Self-Explaining App)
 
 **Command**: esoi run claim_reach --impl scripted_ideal
 
 **Parent metric ids**:
-- [metric-act-as-the-body](body/SPECS.md#metric-act-as-the-body) (Account-state consistency across scripted sessions)
+- [metric-act-as-the-body](body/SPECS.md#metric-act-as-the-body)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration.
 
 ### metric-take-in-the-world
 
-<!-- esoi-base: name=cf94bee9 purpose=156b304b record=d41002c6 limitations=e1295fd8 cascading_conditionals=4a64665a cascading_conditionals_when=7eee630f solution_ids=14a28160 ideal_ids=9ca4276a parent_metric_ids=535fc9fb -->
+<!-- esoi-base: record=7ab563be cascading_conditionals=4a64665a cascading_conditionals_when=7eee630f solution_ids=14a28160 measuring_solution_ids=554efb0d parameters=7d4beed5 ideal_ids=9ca4276a parent_metric_ids=535fc9fb -->
 
-**Name**: Ways in that pass their own metric
-
-**Purpose**: Every way a request reaches the runner is measured and passing.
-
-**Record**: The share of the solutions beneath take-in-the-world whose latest whole-stage row passes their own metric's gate.
-
-**Limitations**: Says nothing about a request that falls between two channels; that is answer-end-to-end's metric.
+**Record**: The share of the solutions beneath take-in-the-world whose latest whole-stage row passes their own metric's gate. Cannot see: Says nothing about a request that falls between two channels; that is answer-end-to-end's metric.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -1003,23 +1001,24 @@
 **Solution ids**:
 - [take-in-the-world](consciousness/request_intake/SPECS.md#take-in-the-world) (Take In The World)
 
+**Measuring solution ids**:
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "Every way a request reaches the runner is measured and passing. The cases are the solutions beneath take-in-the-world, one per way in. The result is the share of those solutions whose latest whole-stage row passes their own metric's gate; it is read from their rows, with no cases of its own and no model call. Better means: a higher share, with every way in passing."}
+
 **Ideal ids**:
 - [ideal-dependable-delivery](consciousness/request_intake/SPECS.md#ideal-dependable-delivery) (Dependable Delivery)
 
 **Parent metric ids**:
-- [metric-qar-overall](self/SPECS.md#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](self/SPECS.md#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Command.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Command.
 
 ### metric-quest-operations-parity
 
-<!-- esoi-base: name=c6183f28 purpose=46586942 record=b7b70c5e cascading_conditionals=2b4e5f28 cascading_conditionals_when=7c0470da solution_ids=1921b6cc ideal_ids=34c09ad5 parent_metric_ids=ef4b8824 -->
-
-**Name**: Quest operations and account statements hold
-
-**Purpose**: Ensures an operation on a person's Quest gives the same result however it is reached, and that what the assistant says about the account is true of it.
+<!-- esoi-base: record=b7b70c5e cascading_conditionals=2b4e5f28 cascading_conditionals_when=7c0470da solution_ids=1921b6cc measuring_solution_ids=554efb0d parameters=21a86984 ideal_ids=34c09ad5 parent_metric_ids=ef4b8824 -->
 
 **Record**: For each operation, whether its result matches across the ways it is reached on the same account state, and for each statement the assistant makes about the account, whether it holds at that moment.
 
@@ -1032,12 +1031,17 @@
 **Solution ids**:
 - [quest-body](#quest-body) (Quest Body)
 
+**Measuring solution ids**:
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "Cases are operations on a person's Quest, each reached in every way it can be reached on the same account state, and statements the assistant makes about the account. A case passes when the operation's result is the same however it is reached and when the statement is true of the account at that moment. Gate: every case passing. Better means: operations give the same result however they are reached, and what the assistant says about the account is true of it."}
+
 **Ideal ids**:
 - [QI4](#qi4) (Same Assistant Everywhere)
 
 **Parent metric ids**:
-- [metric-act-as-the-body](body/SPECS.md#metric-act-as-the-body) (Account-state consistency across scripted sessions)
+- [metric-act-as-the-body](body/SPECS.md#metric-act-as-the-body)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Command.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Command.

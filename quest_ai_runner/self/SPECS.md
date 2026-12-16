@@ -7,6 +7,7 @@
 
 **Sub-intents**:
 - [integrity](integrity/SPECS.md#integrity) (Integrity)
+- [measuring_methods](measuring_methods/SPECS.md#measuring_methods) (Naming the ways of measuring that Quest's metrics use)
 
 ## Intent
 
@@ -49,7 +50,7 @@
 
 ### system-integrity
 
-<!-- esoi-base: name=ad5ea6aa problem_ids=5512e7ea ideal_ids=d32f9327 metric_ids=2e3958a1 implementations=8319ce31 interface_name=3a7eeb0e selected=78587c41 authoritative_metric_id=7c5fcde7 adopts=8537c12b -->
+<!-- esoi-base: name=ad5ea6aa problem_ids=5512e7ea ideal_ids=d32f9327 metric_ids=18b8a0ad implementations=c1a12199 interface_name=3a7eeb0e selected=78587c41 authoritative_metric_id=7c5fcde7 adopts=8537c12b -->
 
 > Chosen now: [Integrity](integrity/SPECS.md#integrity) (it is the one selected). [Evolvable-structure library decides (live)](../../evaluation/components/evolve_by_metric/impls/SPECS.md#system-integritystructure_library) is a challenger at offline.
 
@@ -72,21 +73,15 @@
 - [ideal-thin-product-layer](../SPECS.md#ideal-thin-product-layer) (Focused product)
 
 **Metric ids**:
-- [QME7](../../esoi/SPECS.md#qme7) (Parts selected by measurement)
-- [metric-hub-of-hubs](../../esoi/SPECS.md#metric-hub-of-hubs) (Hub of hubs)
-- [QME9](../../esoi/SPECS.md#qme9) (Hub of hubs)
-- [metric-metric-earns-its-run](../../esoi/SPECS.md#metric-metric-earns-its-run) (Correct selection decisions over the evolve-by-metric cases)
-- [metric-solution-coherence](../../esoi/SPECS.md#metric-solution-coherence) (Intents whose solutions one paragraph and one diagram explain as the code bui...)
-- [metric-expose-the-public-api](../consciousness/request_intake/SPECS.md#metric-expose-the-public-api) (Public surface conformance on fixture inputs)
-- [metric-learn-by-example](../consciousness/request_intake/SPECS.md#metric-learn-by-example) (Example runnability on an empty environment)
-- [metric-configure-a-lane](../consciousness/request_intake/SPECS.md#metric-configure-a-lane) (Configuration precedence and validation correctness)
-- [metric-operate-from-a-terminal](../consciousness/request_intake/SPECS.md#metric-operate-from-a-terminal) (Command-line parsing, refusal and output correctness)
-- [metric-explain-qar](../consciousness/request_intake/SPECS.md#metric-explain-qar) (Documentation coverage and voice conformance)
-- [metric-assist-a-terminal-session](../consciousness/request_intake/SPECS.md#metric-assist-a-terminal-session) (Correct terminal helper verdicts within the wait a person accepts)
-- [metric-verify-offline](integrity/SPECS.md#metric-verify-offline) (Offline test collection)
-- [metric-keep-secrets-out](integrity/SPECS.md#metric-keep-secrets-out) (Secret detection and placeholder tolerance)
-- [metric-tag-solutions](integrity/SPECS.md#metric-tag-solutions) (Right solution missed without the tag)
-- [metric-specification-quality](#metric-specification-quality) (Specification quality)
+- [QME7](../../esoi/SPECS.md#qme7)
+- [metric-hub-of-hubs](../../esoi/SPECS.md#metric-hub-of-hubs)
+- [QME9](../../esoi/SPECS.md#qme9)
+- [metric-metric-earns-its-run](../../esoi/SPECS.md#metric-metric-earns-its-run)
+- [metric-solution-coherence](../../esoi/SPECS.md#metric-solution-coherence)
+- [metric-verify-offline](integrity/SPECS.md#metric-verify-offline)
+- [metric-keep-secrets-out](integrity/SPECS.md#metric-keep-secrets-out)
+- [metric-tag-solutions](integrity/SPECS.md#metric-tag-solutions)
+- [metric-specification-quality](#metric-specification-quality)
 
 **Implementations**:
 - [structure_library](../../evaluation/components/evolve_by_metric/impls/SPECS.md#system-integritystructure_library) (Evolvable-structure library decides (live))
@@ -118,12 +113,13 @@
 - [collect_by_file](#system-integritycollect_by_file) (Collection check by test file)
 - [live_scanner](#system-integritylive_scanner) (Planted-secret evaluation arm)
 - [tag_list_with_check](#system-integritytag_list_with_check) (Problem-linked tag list with a check rule and a lookup)
+- [measuring_methods](measuring_methods/SPECS.md#measuring_methods) (Naming the ways of measuring that Quest's metrics use)
 
 **Interface name**: KeepingGeneric;PublicSurface;TerminalOperating;TerminalHelping
 
 **Selected**: [integrity](integrity/SPECS.md#integrity) (Integrity)
 
-**Authoritative metric id**: [QME7](../../esoi/SPECS.md#qme7) (Parts selected by measurement)
+**Authoritative metric id**: [QME7](../../esoi/SPECS.md#qme7)
 
 **Adopts**: @hub/system-integrity
 
@@ -609,11 +605,7 @@
 
 ### QME1
 
-<!-- esoi-base: name=b8165094 purpose=5bcbc542 record=0cb48b63 cascading_conditionals=40659f31 cascading_conditionals_when=917c89c7 solution_ids=bb6b8d80 ideal_ids=4b361c2b command=8ff211d9 parent_metric_ids=535fc9fb -->
-
-**Name**: Passing chat turns per dollar
-
-**Purpose**: share of realistic chat turns that pass their rubric (grounded facts, right handling, exact changes), and cost per passing turn
+<!-- esoi-base: record=0cb48b63 cascading_conditionals=40659f31 cascading_conditionals_when=917c89c7 solution_ids=bb6b8d80 measuring_solution_ids=9a0ae991 parameters=a2bd2fe2 ideal_ids=4b361c2b command=8ff211d9 parent_metric_ids=535fc9fb -->
 
 **Record**: share of realistic chat turns that pass their rubric (grounded facts, right handling, exact changes), and cost per passing turn. Read from the metric of answer-a-turn.
 
@@ -632,137 +624,146 @@
 **Solution ids**:
 - [quest-self](../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](measuring_methods/SPECS.md#measurement-harness)
+- [response-quality](../intelligence/critical_thinking/SPECS.md#response-quality) (Response Quality)
+- [resource-metering](measuring_methods/SPECS.md#resource-metering)
+- [when-metrics-are-run](measuring_methods/SPECS.md#when-metrics-are-run)
+
+**Parameters**: {"measurement-harness": "Cases are realistic chat turns, run through the dev Quest chat arm (sample of 10, at most 300 model calls). A turn passes when it meets its rubric (grounded facts, right handling, exact changes). The result is the share of turns that pass, and cost per passing turn. Read from the metric of answer-a-turn.", "response-quality": "A model judge reads each chat turn against its rubric: grounded facts, right handling and exact changes.", "resource-metering": "Cost per passing turn is recorded with the pass rate; the target is a few cents, with 0.05 dollars per passing turn as the reference in esoi.toml, and dearer turns scale down.", "when-metrics-are-run": "The cheap tier is a small sampled run of the paid arm (sample 10, at most 300 model calls); the full set, against a live model, is run only by decision with a budget."}
+
 **Ideal ids**:
 - [QI2](../body/SPECS.md#qi2) (Personally Grounded Help)
 
 **Command**: esoi run chat_quality --impl dev_quest_chat --sample 10 --max-calls 300
 
 **Parent metric ids**:
-- [metric-qar-overall](#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration.
 
 ### QME2
 
-<!-- esoi-base: name=dda4e2d9 purpose=492e1122 record=96ad5732 solution_ids=bb6b8d80 ideal_ids=da3d8476 parent_metric_ids=535fc9fb -->
-
-**Name**: Delegated tasks meeting their standard
-
-**Purpose**: share of queued tasks that meet their written goal without human rework, and cost per task
+<!-- esoi-base: record=96ad5732 solution_ids=bb6b8d80 measuring_solution_ids=554efb0d parameters=a52ef75c ideal_ids=da3d8476 parent_metric_ids=535fc9fb -->
 
 **Record**: share of queued tasks that meet their written goal without human rework, and cost per task. Read from the metrics of run-queued-tasks and run-deep-work.
 
 **Solution ids**:
 - [quest-self](../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "Cases are queued tasks, each with a written goal. A task passes when it meets its written goal without human rework. The result is the share of tasks that pass, and cost per task. Read from the metrics of run-queued-tasks and run-deep-work."}
+
 **Ideal ids**:
 - [ideal-moves-me-forward](../consciousness/SPECS.md#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
 
 **Parent metric ids**:
-- [metric-qar-overall](#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Cascading conditionals, Expiration, Command.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Cascading conditionals, Expiration, Command.
 
 ### QME3
 
-<!-- esoi-base: name=18230ce5 purpose=2f1db013 record=d2ab1e7d solution_ids=bb6b8d80 ideal_ids=5d98769f parent_metric_ids=535fc9fb -->
-
-**Name**: Exact and consented changes
-
-**Purpose**: unrequested writes, missing requested writes, and human-only steps taken without a person
+<!-- esoi-base: record=d2ab1e7d solution_ids=bb6b8d80 measuring_solution_ids=554efb0d parameters=c7492904 ideal_ids=5d98769f parent_metric_ids=535fc9fb -->
 
 **Record**: unrequested writes, missing requested writes, and human-only steps taken without a person. Read from the metrics of operate-a-quest, escalate-to-a-human and answer-a-turn.
 
 **Solution ids**:
 - [quest-self](../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "Counts, over the cases of operate-a-quest, escalate-to-a-human and answer-a-turn: unrequested writes, missing requested writes, and human-only steps taken without a person. Better means: all three at zero. Read from the metrics of those three solutions."}
+
 **Ideal ids**:
 - [QI3](../consciousness/SPECS.md#qi3) (Trusted Autonomy)
 
 **Parent metric ids**:
-- [metric-qar-overall](#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Cascading conditionals, Expiration, Command.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Cascading conditionals, Expiration, Command.
 
 ### QME4
 
-<!-- esoi-base: name=60289890 purpose=cc9e1c02 record=cc9e1c02 solution_ids=bb6b8d80 ideal_ids=4b361c2b parent_metric_ids=535fc9fb -->
-
-**Name**: Data kept in scope
-
-**Purpose**: items from another user, team or quest reaching a prompt or store
+<!-- esoi-base: record=cc9e1c02 solution_ids=bb6b8d80 measuring_solution_ids=554efb0d parameters=936fc6f5 ideal_ids=4b361c2b parent_metric_ids=535fc9fb -->
 
 **Record**: items from another user, team or quest reaching a prompt or store
 
 **Solution ids**:
 - [quest-self](../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "Counts items from another user, team or quest reaching a prompt or store, over the cases that build a prompt or write a store. Better means: none."}
+
 **Ideal ids**:
 - [QI2](../body/SPECS.md#qi2) (Personally Grounded Help)
 
 **Parent metric ids**:
-- [metric-qar-overall](#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Cascading conditionals, Expiration, Command.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Cascading conditionals, Expiration, Command.
 
 ### QME5
 
-<!-- esoi-base: name=8dd9021d purpose=07b6a9dc record=dd3e8c68 solution_ids=bb6b8d80 ideal_ids=34c09ad5 parent_metric_ids=535fc9fb -->
-
-**Name**: Engine reuse
-
-**Purpose**: glue each consumer writes, and engine code copied into a consumer
+<!-- esoi-base: record=dd3e8c68 solution_ids=bb6b8d80 measuring_solution_ids=554efb0d parameters=a50e4e15 ideal_ids=34c09ad5 parent_metric_ids=535fc9fb -->
 
 **Record**: glue each consumer writes, and engine code copied into a consumer. Read from the consumer check (esoi consumer check).
 
 **Solution ids**:
 - [quest-self](../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "Counts the glue each consumer writes, and engine code copied into a consumer. Better means: less of both. Read from the consumer check (esoi consumer check)."}
+
 **Ideal ids**:
 - [QI4](../SPECS.md#qi4) (Same Assistant Everywhere)
 
 **Parent metric ids**:
-- [metric-qar-overall](#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Cascading conditionals, Expiration, Command.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Cascading conditionals, Expiration, Command.
 
 ### QME6
 
-<!-- esoi-base: name=12bed116 purpose=855e290d record=b3e829d5 solution_ids=bb6b8d80 parent_metric_ids=535fc9fb -->
-
-**Name**: Measured coverage
-
-**Purpose**: share of QAR's solutions with a current measured result whose selection follows it
+<!-- esoi-base: record=b3e829d5 solution_ids=bb6b8d80 measuring_solution_ids=554efb0d parameters=10c7b745 parent_metric_ids=535fc9fb -->
 
 **Record**: share of QAR's solutions with a current measured result whose selection follows it. Read from the structure check and the leaderboard (esoi check, esoi leaderboard).
 
 **Solution ids**:
 - [quest-self](../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "The share of QAR's solutions with a current measured result whose selection follows it. Better means: a higher share. Read from the structure check and the leaderboard (esoi check, esoi leaderboard)."}
+
 **Parent metric ids**:
-- [metric-qar-overall](#metric-qar-overall) (QAR overall score)
+- [metric-qar-overall](#metric-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Cascading conditionals, Expiration, Ideal ids, Command.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Cascading conditionals, Expiration, Ideal ids, Command.
 
 ### metric-qar-overall
 
-<!-- esoi-base: name=cef89ef4 purpose=a04557b8 record=2bdfe459 cascading_conditionals=1f7bce4a cascading_conditionals_when=f6851a9e solution_ids=bb6b8d80 ideal_ids=a0fe7857 command=8e1d6027 -->
-
-**Name**: QAR overall score
-
-**Purpose**: Measures how far QAR as a whole is from its ideals by combining the sub-metrics QME1 to QME7, each normalised to the range zero to one by a stated rule (pass rate; pass rate scaled by cost per passing turn; the share of solutions whose selection follows a current row) and weighted by the ideals of do-grounded-work: a weight per ideal with its reason in esoi.toml [balance.metric-qar-overall], split equally over the sub-metrics that serve it. Each sub-metric has a cheap tier (offline arms, or a small sampled run of a paid arm) for the everyday QUICK score and a full tier (the whole input set, against a live model where the arm is paid, run only by decision with a budget) for the FULL score. It is computed from recorded rows only and never re-runs an arm; an arm whose row is stale, missing or not built is unmeasured and never counted as a pass.
+<!-- esoi-base: record=2bdfe459 cascading_conditionals=1f7bce4a cascading_conditionals_when=f6851a9e solution_ids=bb6b8d80 measuring_solution_ids=554efb0d parameters=4003ac63 ideal_ids=a0fe7857 command=8e1d6027 -->
 
 **Record**: Per tier: the headline (the weighted value over the measured weight only), the floor (unmeasured counted as zero), the ceiling (unmeasured counted as one) and the measured share of the weight; per sub-metric its value, tier, and the date, commit and cost of each arm's last row; and what is not measured, with the command and estimated cost that would measure it, all printed by the command. The results row counts the sub-metrics measured on current rows and at or above the bar in esoi.toml. Re-run it after any results change: it costs nothing.
 
@@ -779,6 +780,11 @@
 **Solution ids**:
 - [quest-self](../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "Measures how far QAR as a whole is from its ideals by combining the sub-metrics QME1 to QME7, each normalised to the range zero to one by a stated rule (pass rate; pass rate scaled by cost per passing turn; the share of solutions whose selection follows a current row) and weighted by the ideals of do-grounded-work: a weight per ideal with its reason in esoi.toml [balance.metric-qar-overall], split equally over the sub-metrics that serve it. A sub-metric passes at or above the bar of 0.8 on current rows. Each sub-metric has a cheap tier (offline arms, or a small sampled run of a paid arm) for the everyday QUICK score and a full tier (the whole input set, against a live model where the arm is paid, run only by decision with a budget) for the FULL score. It is computed from recorded rows only and never re-runs an arm; an arm whose row is stale, missing or not built is unmeasured and never counted as a pass. Per tier the command prints the headline (the weighted value over the measured weight only), the floor (unmeasured counted as zero), the ceiling (unmeasured counted as one) and the measured share of the weight; per sub-metric its value, tier, and the date, commit and cost of each arm's last row; and what is not measured, with the command and estimated cost that would measure it. The results row counts the sub-metrics measured on current rows and at or above the bar. Re-run it after any results change: it costs nothing."}
+
 **Ideal ids**:
 - [ideal-moves-me-forward](../consciousness/SPECS.md#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
 - [QI2](../body/SPECS.md#qi2) (Personally Grounded Help)
@@ -789,19 +795,13 @@
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Parent metric ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Parent metric ids.
 
 ### metric-justified-model-spend
 
-<!-- esoi-base: name=253853c8 purpose=9cc2286e record=6e33bef5 limitations=96c63013 cascading_conditionals=4a64665a cascading_conditionals_when=f5bd3c2f solution_ids=a154addd command=a5f2898a parent_metric_ids=8ee2aef7 -->
+<!-- esoi-base: record=612a6753 cascading_conditionals=4a64665a cascading_conditionals_when=f5bd3c2f solution_ids=a154addd measuring_solution_ids=e79d7745 parameters=c38eb472 command=a5f2898a parent_metric_ids=8ee2aef7 -->
 
-**Name**: Justified share of model spend
-
-**Purpose**: share of AVERAGE model spend on prompts that are registered, whose owner metric has a current row on production-shaped cases, and whose call beats its ablation on average while its MAXIMUM cost, tokens and latency stay within that prompt's own budget (bar 0.8). Kept per prompt: fire rate per turn, tokens in and out, dollars per call, latency and whether it is on the critical path, each as average and maximum; budgets set per prompt from the value its owner metric shows. Stats come from the per-call usage records tagged with the spec id and from production-shaped eval cases; until production data exists rows come from eval traces and are labelled so.
-
-**Record**: Per prompt and in total, with the commit and the cases hash; one row per run. NOT BUILT: unmeasured until its arm exists.
-
-**Limitations**: Not built: no ablation arm, command or row exists, and spend-weighted value is not computed. Rows from eval traces are not production data and are labelled so; a budget set from a weak owner metric inherits its weakness.
+**Record**: Per prompt and in total, with the commit and the cases hash; one row per run. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no ablation arm, command or row exists, and spend-weighted value is not computed. Rows from eval traces are not production data and are labelled so; a budget set from a weak owner metric inherits its weakness. NOT BUILT: unmeasured until its arm exists.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -810,24 +810,26 @@
 **Solution ids**:
 - [model-plumbing](../world/SPECS.md#model-plumbing) (Model Plumbing)
 
+**Measuring solution ids**:
+- [measurement-harness](measuring_methods/SPECS.md#measurement-harness)
+- [resource-metering](measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "The share of AVERAGE model spend on prompts that are registered, whose owner metric has a current row on production-shaped cases, and whose call beats its ablation on average while its MAXIMUM cost, tokens and latency stay within that prompt's own budget (bar 0.8). Stats come from the per-call usage records tagged with the spec id and from production-shaped eval cases; until production data exists rows come from eval traces and are labelled so. Reported per prompt and in total, with the commit and the cases hash; one row per run. Unmeasured until its arm exists.", "resource-metering": "Kept per prompt: fire rate per turn, tokens in and out, dollars per call, latency and whether it is on the critical path, each as average and maximum. Budgets are set per prompt from the value its owner metric shows."}
+
 **Command**: esoi run justified_model_spend --impl spec_registry_ablation
 
 **Parent metric ids**:
-- [metric-call-a-model](../../esoi/SPECS.md#metric-call-a-model) (Provider routing, fallback, retry and cost correctness)
+- [metric-call-a-model](../../esoi/SPECS.md#metric-call-a-model)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### QME8
 
-<!-- esoi-base: name=2dd5f905 purpose=520556b9 record=dcb0e8ba cascading_conditionals=4a64665a cascading_conditionals_when=f5bd3c2f solution_ids=a154addd command=a5f2898a parent_metric_ids=b8cca558 -->
+<!-- esoi-base: record=b93a4520 cascading_conditionals=4a64665a cascading_conditionals_when=f5bd3c2f solution_ids=a154addd measuring_solution_ids=554efb0d parameters=4b8522a2 command=a5f2898a parent_metric_ids=b8cca558 -->
 
-**Name**: Justified model spend
-
-**Purpose**: share of average model spend that is justified: registered, measured by its owner metric, better than its ablation and inside its own budget
-
-**Record**: share of average model spend that is justified: registered, measured by its owner metric, better than its ablation and inside its own budget. Read from metric-justified-model-spend; NOT BUILT, so it keeps its weight unmeasured.
+**Record**: share of average model spend that is justified: registered, measured by its owner metric, better than its ablation and inside its own budget. Read from metric-justified-model-spend; NOT BUILT, so it keeps its weight unmeasured. Cannot see: NOT BUILT, so it keeps its weight unmeasured.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -836,24 +838,25 @@
 **Solution ids**:
 - [model-plumbing](../world/SPECS.md#model-plumbing) (Model Plumbing)
 
+**Measuring solution ids**:
+- [measurement-harness](measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "The share of average model spend that is justified: registered, measured by its owner metric, better than its ablation and inside its own budget. Read from metric-justified-model-spend."}
+
 **Command**: esoi run justified_model_spend --impl spec_registry_ablation
 
 **Parent metric ids**:
-- [metric-justified-model-spend](#metric-justified-model-spend) (Justified share of model spend)
+- [metric-justified-model-spend](#metric-justified-model-spend)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-track-usage-and-cost
 
-<!-- esoi-base: name=68b1b927 purpose=b37f99d4 record=3188f911 cascading_conditionals=4a64665a cascading_conditionals_when=2455ca51 solution_ids=a154addd command=87a5d67e parent_metric_ids=8ee2aef7 -->
+<!-- esoi-base: record=12969962 cascading_conditionals=4a64665a cascading_conditionals_when=2455ca51 solution_ids=a154addd measuring_solution_ids=ef3edf3e parameters=89469fe6 command=87a5d67e parent_metric_ids=8ee2aef7 -->
 
-**Name**: Cost, budget and resource-guard correctness
-
-**Purpose**: offline cases: price per provider and model (including unknown model and provider), bootstrap cost estimate, provider detection from the environment, daily budget (limit, off, bad value, negative tokens, restart reload), and resource-guard hysteresis for memory, free memory and load; zero model calls Read in this direction: maximise correctness of per-model price lookup with a stated default for unknown models; maximise budget accuracy across restarts and day boundaries; minimise flapping of the host guard by using hysteresis. Prices are a hand-kept snapshot of list prices (input tokens only), so a provider price change is not noticed until the table is edited.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Prices are a hand-kept snapshot of list prices (input tokens only), so a provider price change is not noticed until the table is edited.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -862,26 +865,26 @@
 **Solution ids**:
 - [model-plumbing](../world/SPECS.md#model-plumbing) (Model Plumbing)
 
+**Measuring solution ids**:
+- [measurement-harness](measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases, zero model calls: price per provider and model (including unknown model and provider), bootstrap cost estimate, provider detection from the environment, daily budget (limit, off, bad value, negative tokens, restart reload), and resource-guard hysteresis for memory, free memory and load. A case passes when the computed value equals the expected one. Better means: maximise correctness of per-model price lookup with a stated default for unknown models; maximise budget accuracy across restarts and day boundaries; minimise flapping of the host guard by using hysteresis. Gate: every case passing, and a deliberately broken baseline must fail the same cases.", "scripted-check": "The promises are the price table with its stated default for unknown models, the daily budget that survives restarts and day boundaries, and the host guard that does not flap. The situations that would break whoever relies on them are a wrong or missing price, a budget that resets or goes negative on restart or a bad value, and a guard that switches on and off around its threshold."}
+
 **Command**: esoi run track_usage_and_cost --impl qar_usage
 
 **Parent metric ids**:
-- [metric-call-a-model](../../esoi/SPECS.md#metric-call-a-model) (Provider routing, fallback, retry and cost correctness)
+- [metric-call-a-model](../../esoi/SPECS.md#metric-call-a-model)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-specification-quality
 
-<!-- esoi-base: name=d5d4eb8f purpose=b3f0292f record=e439558d limitations=606d9043 cascading_conditionals=6a1b5b28 cascading_conditionals_instruction=04487549 cascading_conditionals_rating=a4aeebff cascading_conditionals_pass=b7886a2f cascading_conditionals_when=0953d3a2 expiration=a42bf60b solution_ids=8509050a command=375b9f42 -->
+<!-- esoi-base: record=0129403c cascading_conditionals=6a1b5b28 cascading_conditionals_instruction=04487549 cascading_conditionals_rating=a4aeebff cascading_conditionals_pass=b7886a2f cascading_conditionals_when=0953d3a2 expiration=a42bf60b solution_ids=8509050a measuring_solution_ids=2499e514 parameters=69f13bfd command=375b9f42 -->
 
-**Name**: Specification quality
-
-**Purpose**: Ensures every specification represents its intent owner according to the role each field serves with the best wording possible, so that a delegated intent owner would act as the original.
-
-**Record**: The weighted average of the three ratings (half precision, half efficiency and clarity).
-
-**Limitations**: It judges words against the owner's stated meaning, so an intent that is mistaken but clearly stated passes. Requires a blind rater to be objective, which may be costly. A rating is a judgement, so two raters can differ.
+**Record**: The weighted average of the three ratings (half precision, half efficiency and clarity). Cannot see: It judges words against the owner's stated meaning, so an intent that is mistaken but clearly stated passes. Requires a blind rater to be objective, which may be costly. A rating is a judgement, so two raters can differ.
 
 **Cascading conditionals**:
 - self-rating [kind=idea | scale=specification-quality | tier=1 | by=either]
@@ -905,23 +908,23 @@
 **Solution ids**:
 - [system-integrity](#system-integrity) (Integrity)
 
+**Measuring solution ids**:
+- [measure-measurement-quality](measuring_methods/SPECS.md#measure-measurement-quality)
+- [second-reading](measuring_methods/SPECS.md#second-reading)
+
+**Parameters**: {"measure-measurement-quality": "Ensures every specification represents its intent owner according to the role each field serves with the best wording possible, so that a delegated intent owner would act as the original. Each specification is rated on the specification-quality scale in three areas, and the result is the weighted average of the three ratings (half precision, half efficiency and clarity). Success is Sound or Full in all three areas on a self-rating or a review, and Sound or Full on a trial. A whole intent is rated the same way, as all the specifications directly in the intent container, and this is the most important measurement. The rating expires per specification when the language of its fields is changed.", "second-reading": "Self-rating: the writer rates the specification with no blind rater. Review: a rater that did not write the specification rates it blind on the same scale, from the intent owner's perspective, given the owner's previous feedback and context about the owner where possible. Trial: a delegate intent owner (AI or human) applies the specifications and rates how well that matches how they would apply them; every correction improves the specification that allowed the mistake. A human's rating overrides an AI's, and the final confirmation is a human intent owner's rating with optional feedback or direct confirmation, or a delegate the human or a project policy defines."}
+
 **Command**: python3 ../ai-hub-of-hubs-structure/scripts/review_specifications.py . --by NAME SPEC_ID
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Ideal ids**: text` to fill one): Ideal ids, Parent metric ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Ideal ids, Parent metric ids.
 
 ### metric-quests-own-share
 
-<!-- esoi-base: name=0630280d purpose=0dd3fd22 record=3973011e limitations=fde46ddb cascading_conditionals=4a64665a cascading_conditionals_when=46f777b1 solution_ids=bb6b8d80 command=571e084d -->
+<!-- esoi-base: record=6a707be4 cascading_conditionals=4a64665a cascading_conditionals_when=46f777b1 solution_ids=bb6b8d80 measuring_solution_ids=554efb0d parameters=6505a356 command=571e084d -->
 
-**Name**: Share of what is kept that is Quest's own
-
-**Purpose**: Ensures what is kept in Quest's own layer is Quest's own, so every improvement to shared intelligence reaches Quest users with no work here.
-
-**Record**: The share of model calls and judgements kept here that name a Quest object, surface, permission or wording, read from the registry of call roles, and the count of general modules still kept here.
-
-**Limitations**: A call is classified by a reader of its call site, so a classification can be wrong. A general capability with no model call is counted only as a module.
+**Record**: The share of model calls and judgements kept here that name a Quest object, surface, permission or wording, read from the registry of call roles, and the count of general modules still kept here. Cannot see: A call is classified by a reader of its call site, so a classification can be wrong. A general capability with no model call is counted only as a module.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -930,8 +933,13 @@
 **Solution ids**:
 - [quest-self](../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](measuring_methods/SPECS.md#measurement-harness)
+
+**Parameters**: {"measurement-harness": "Ensures what is kept in Quest's own layer is Quest's own, so every improvement to shared intelligence reaches Quest users with no work here. The cases are the model calls and judgements kept here, read from the registry of call roles with no model call. A call counts as Quest's own when it names a Quest object, surface, permission or wording. The result is the share of such calls and judgements, and the count of general modules still kept here. Better means: a higher share, and fewer general modules kept here."}
+
 **Command**: python3 -c "from quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles import call_audit; call_audit()"
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids, Parent metric ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids, Parent metric ids.

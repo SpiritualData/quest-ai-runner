@@ -94,7 +94,7 @@
 
 ### take-in-the-world
 
-<!-- esoi-base: name=5f3cd464 description=18b07375 purpose=a027633d approach=ec904fa8 out_of_scope=2ea98f4e measures_of_success=2c4268bc milestones=dc014f94 parameters=903ea500 inputs=870842d5 outputs=e5229ebb usage_notes=97d5290e application_question=e4986317 problem_ids=afa0cf13 ideal_ids=34c09ad5 metric_ids=c7b389da implementations=b4c5eb5a interface_name=c50eb83f selected=b4c5eb5a authoritative_metric_id=c7b389da delegates_to=60822aee specializes=dd42a63b milestones_sentence=f5b40a0b -->
+<!-- esoi-base: name=5f3cd464 description=18b07375 purpose=a027633d approach=ec904fa8 out_of_scope=2ea98f4e measures_of_success=2c4268bc milestones=dc014f94 parameters=903ea500 inputs=870842d5 outputs=e5229ebb usage_notes=97d5290e application_question=e4986317 problem_ids=afa0cf13 ideal_ids=34c09ad5 metric_ids=02229d07 implementations=b4c5eb5a interface_name=c50eb83f selected=b4c5eb5a authoritative_metric_id=c7b389da delegates_to=60822aee specializes=dd42a63b milestones_sentence=f5b40a0b -->
 
 > Chosen now: [Channels, terminal and package as ways in](#take-in-the-worldways_in) (it is the one selected).
 
@@ -131,7 +131,11 @@
 - [QI4](../../SPECS.md#qi4) (Same Assistant Everywhere)
 
 **Metric ids**:
-- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world) (Ways in that pass their own metric)
+- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world)
+- [metric-expose-the-public-api](#metric-expose-the-public-api)
+- [metric-learn-by-example](#metric-learn-by-example)
+- [metric-operate-from-a-terminal](#metric-operate-from-a-terminal)
+- [metric-explain-qar](#metric-explain-qar)
 
 **Implementations**:
 - [ways_in](#take-in-the-worldways_in) (Channels, terminal and package as ways in)
@@ -140,7 +144,7 @@
 
 **Selected**: [ways_in](#take-in-the-worldways_in) (Channels, terminal and package as ways in)
 
-**Authoritative metric id**: [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world) (Ways in that pass their own metric)
+**Authoritative metric id**: [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world)
 
 **Delegates to**:
 - [planner](../../intelligence/mind/SPECS.md#planner) (Planner)
@@ -195,7 +199,7 @@
 - [ideal-dependable-delivery](#ideal-dependable-delivery) (Dependable Delivery)
 
 **Metric ids**:
-- [metric-receive-input-mid-run](#metric-receive-input-mid-run) (Exactly-once mid-run delivery per run, and how fast it is seen)
+- [metric-receive-input-mid-run](#metric-receive-input-mid-run)
 
 **Implementations**:
 - [in_memory](#receive-input-mid-runin_memory) (In-memory thread-safe inbox)
@@ -205,7 +209,7 @@
 
 **Selected**: [in_memory](#receive-input-mid-runin_memory) (In-memory thread-safe inbox)
 
-**Authoritative metric id**: [metric-receive-input-mid-run](#metric-receive-input-mid-run) (Exactly-once mid-run delivery per run, and how fast it is seen)
+**Authoritative metric id**: [metric-receive-input-mid-run](#metric-receive-input-mid-run)
 
 **Delegates to**:
 - [quest-requests](../SPECS.md#quest-requests) (Quest Requests)
@@ -262,7 +266,7 @@
 - [QI2](../../body/SPECS.md#qi2) (Personally Grounded Help)
 
 **Metric ids**:
-- [metric-describe-an-attachment](#metric-describe-an-attachment) (Answer pass rate gained per image described)
+- [metric-describe-an-attachment](#metric-describe-an-attachment)
 
 **Implementations**:
 - [vision_description](#describe-an-attachmentvision_description) (One vision-model call per image (today))
@@ -272,7 +276,7 @@
 
 **Selected**: [vision_description](#describe-an-attachmentvision_description) (One vision-model call per image (today))
 
-**Authoritative metric id**: [metric-describe-an-attachment](#metric-describe-an-attachment) (Answer pass rate gained per image described)
+**Authoritative metric id**: [metric-describe-an-attachment](#metric-describe-an-attachment)
 
 **Delegates to**:
 - [model-tier-chooser](../../world/model_plumbing/SPECS.md#model-tier-chooser) (Model Tier Chooser)
@@ -372,13 +376,9 @@
 
 ### metric-route-a-message
 
-<!-- esoi-base: name=fef34196 purpose=3fe4b80d record=aa3b1149 cascading_conditionals=e6508a87 cascading_conditionals_when=ee6a3ffd solution_ids=244b8435 command=d91a8075 parent_metric_ids=3dd2632d -->
+<!-- esoi-base: record=db31edd7 cascading_conditionals=e6508a87 cascading_conditionals_when=ee6a3ffd solution_ids=244b8435 measuring_solution_ids=2fda3bfd parameters=73ea9c83 command=d91a8075 parent_metric_ids=3dd2632d -->
 
-**Name**: Routing correctness over the classification cases
-
-**Purpose**: The router's whole job over the classification cases, a share held out: route (answer, tool, deep, confirm, clarify), the tool, the arguments it fills in, every tool of a multi-step request, no confirming argument on a first destructive ask, no tool call where no change was asked Read in this direction: maximise correct route, tool and argument choice over labelled cases; minimise deep runs launched for plain questions, destructive requests sent without confirmation, and tool calls made where no change was asked; minimise model spend per routed message. Measured planner failures: a paraphrased current-state update sent to deep or answered, and a mass destructive request sent to deep without a confirm. The pre-route is not decided here (pre_route_then_planner is the operate-a-quest stack measured on routing only and ties the planner at no lower cost).
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The pre-route is not decided here (pre_route_then_planner is the operate-a-quest stack measured on routing only and ties the planner at no lower cost).
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -395,25 +395,28 @@
 **Solution ids**:
 - [planner](../../intelligence/mind/SPECS.md#planner) (Planner)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [when-metrics-are-run](../../self/measuring_methods/SPECS.md#when-metrics-are-run)
+- [labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)
+
+**Parameters**: {"measurement-harness": "The classification cases, a share held out, the same cases for each implementation. A case passes when the route (answer, tool, deep, confirm, clarify), the tool, the arguments it fills in, and every tool of a multi-step request are right, with no confirming argument on a first destructive ask and no tool call where no change was asked. The recorded cost is the tie-break. Better means: maximise correct route, tool and argument choice over labelled cases; minimise deep runs launched for plain questions, destructive requests sent without confirmation, and tool calls made where no change was asked; minimise model spend per routed message. Measured planner failures: a paraphrased current-state update sent to deep or answered, and a mass destructive request sent to deep without a confirm.", "when-metrics-are-run": "Stages run in order of rising spend: an idea stage, a full offline stage (competitive gate), then real samples of 1, 3, 10 and 30 cases, the last two needing results no older than 30 days. The text states no spend cap or approver for the real stages.", "labelled-answer-check": "The cases are labelled with the right route, tool, arguments and, for a multi-step request, every tool; implementations are scored against those labels."}
+
 **Command**: esoi run classification --impl qar_planner
 
 **Parent metric ids**:
-- [metric-core-ml-tasks](../../intelligence/mind/SPECS.md#metric-core-ml-tasks) (Accuracy of core ML tasks over labelled cases)
-- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world) (Ways in that pass their own metric)
+- [metric-core-ml-tasks](../../intelligence/mind/SPECS.md#metric-core-ml-tasks)
+- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-feed-context-sources
 
-<!-- esoi-base: name=8cfa7487 purpose=f327dcc9 record=3188f911 cascading_conditionals=4a64665a cascading_conditionals_when=8c5fcb07 solution_ids=a830ae59 command=30b8092a parent_metric_ids=c7b389da -->
+<!-- esoi-base: record=b35f252b cascading_conditionals=4a64665a cascading_conditionals_when=8c5fcb07 solution_ids=a830ae59 measuring_solution_ids=fdabbdf9 parameters=abc61295 command=30b8092a parent_metric_ids=c7b389da -->
 
-**Name**: Update-offering correctness over synthetic quest channels
-
-**Purpose**: synthetic quests across the quest channels (notes, goal updates, decisions): the exact set of items offered and of open asks (own words offered, assistant echoes and unattributed notes left out, answered and already-seen items not repeated, age and count bounds) Read in this direction: raise the share of new human-authored items offered exactly once; lower the count of repeated, already-answered, self-echoed or unattributed items offered. Covers the quest channels only; Drive, inbound mail, Notion and chat sources need real accounts. The cases state rules the code already follows, so passing is a regression pin, not evidence a rule is right.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Covers the quest channels only; Drive, inbound mail, Notion and chat sources need real accounts. The cases state rules the code already follows, so passing is a regression pin, not evidence a rule is right.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -422,24 +425,26 @@
 **Solution ids**:
 - [feed-context-sources](../../body/internal_context/SPECS.md#feed-context-sources) (Feed Context Sources)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [built-world](../../self/measuring_methods/SPECS.md#built-world)
+
+**Parameters**: {"measurement-harness": "Offline cases, run in full, then one sampled real run: synthetic quests across the quest channels (notes, goal updates, decisions). A case passes when the exact set of items offered and of open asks is right: own words offered, assistant echoes and unattributed notes left out, answered and already-seen items not repeated, age and count bounds. All must pass. A rule holds or does not, so the implementations are never ranked, and a deliberately broken baseline must fail the same cases. Better means: raise the share of new human-authored items offered exactly once; lower the count of repeated, already-answered, self-echoed or unattributed items offered.", "built-world": "Each case builds a synthetic quest with notes, goal updates and decisions across the quest channels, then runs the update offering and checks what was offered. Required: new human-authored items offered exactly once, and the open asks. Must not be offered: assistant echoes, unattributed notes, items already answered or already seen."}
+
 **Command**: esoi run feed_context_sources --impl quest_channels
 
 **Parent metric ids**:
-- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world) (Ways in that pass their own metric)
+- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-receive-input-mid-run
 
-<!-- esoi-base: name=ddd37797 purpose=b478a105 record=08feedfc cascading_conditionals=4a64665a cascading_conditionals_when=203b97d8 solution_ids=ad082a92 command=d908bf90 parent_metric_ids=c7b389da -->
+<!-- esoi-base: record=04ba96ed cascading_conditionals=4a64665a cascading_conditionals_when=203b97d8 solution_ids=ad082a92 measuring_solution_ids=3fbb6d3b parameters=94493fa2 command=d908bf90 parent_metric_ids=c7b389da -->
 
-**Name**: Exactly-once mid-run delivery per run, and how fast it is seen
-
-**Purpose**: synthetic cases: a message pushed before or during a run reaches the next planner decision once, only for its own conversation, and is never silently lost (through a real Orchestrator), plus the inbox port contract. For a deep worker with a live session, offline against a scripted stand-in for Claude Code: each message is written once and only to its own run (two concurrent runs never cross), a message landing as the run finishes is delivered once or left unclaimed, a message written but not confirmed seen is handed back as unseen, an ignored interrupt ends in terminate then kill, and work finished before a stop or pause is present when the session resumes. Measured on top, with real runs: send-to-seen latency, acted-on share, stop-to-quiet time and cost per run Read in this direction: cut the time from send to seen. A distributed inbox (for example Redis) is a consumer's and is not compared, and the loop cases cover the planner's drain points only. The live deep-worker session is pinned offline against a scripted stand-in, which cannot show latency, acted-on share, stop-to-quiet time or cost; the task and chat surfaces still claim through a 15 s throttle outside a live session.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. The measured part is recorded per arm (the one-shot subprocess runner and the stream_json runner on the same cases) as one row each: pass rate on the floor cases, send-to-seen latency p50 and p90 in seconds (from the push to the model receiving the message: the planner prompt, or the worker's replay of it), acted-on share (steer cases whose required change happened, checked by a deterministic file or command check, no judge), stop-to-quiet time p90 (stop request to the last tool event), lost-work incidents (must be zero) and cost per run in dollars. The one-shot arm scores its latency as the end of the run by construction.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. The measured part is recorded per arm (the one-shot subprocess runner and the stream_json runner on the same cases) as one row each: pass rate on the floor cases, send-to-seen latency p50 and p90 in seconds (from the push to the model receiving the message: the planner prompt, or the worker's replay of it), acted-on share (steer cases whose required change happened, checked by a deterministic file or command check, no judge), stop-to-quiet time p90 (stop request to the last tool event), lost-work incidents (must be zero) and cost per run in dollars. The one-shot arm scores its latency as the end of the run by construction. Cannot see: A distributed inbox (for example Redis) is a consumer's and is not compared, and the loop cases cover the planner's drain points only. The live deep-worker session is pinned offline against a scripted stand-in, which cannot show latency, acted-on share, stop-to-quiet time or cost; the task and chat surfaces still claim through a 15 s throttle outside a live session.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -448,24 +453,27 @@
 **Solution ids**:
 - [receive-input-mid-run](#receive-input-mid-run) (Receive Input Mid Run)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Synthetic cases, run offline in full: a message pushed before or during a run reaches the next planner decision once, only for its own conversation, and is never silently lost (through a real Orchestrator), plus the inbox port contract. A rule holds or does not, so the implementations are never ranked, and a deliberately broken baseline must fail the same cases. On top, real runs measure two arms on the same cases, the one-shot subprocess runner and the stream_json runner, as one row each: pass rate on the floor cases, acted-on share (steer cases whose required change happened, checked by a deterministic file or command check, no judge) and lost-work incidents (must be zero).", "scripted-check": "For a deep worker with a live session, offline against a scripted stand-in for Claude Code: each message is written once and only to its own run (two concurrent runs never cross), a message landing as the run finishes is delivered once or left unclaimed, a message written but not confirmed seen is handed back as unseen, an ignored interrupt ends in terminate then kill, and work finished before a stop or pause is present when the session resumes. Breaking one would lose or misroute a person's message to a running worker.", "resource-metering": "Recorded per arm on real runs: send-to-seen latency p50 and p90 in seconds (from the push to the model receiving the message: the planner prompt, or the worker's replay of it), stop-to-quiet time p90 (stop request to the last tool event), and cost per run in dollars. Better means: cut the time from send to seen. The one-shot arm scores its latency as the end of the run by construction."}
+
 **Command**: esoi run receive_input_mid_run --impl in_memory
 
 **Parent metric ids**:
-- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world) (Ways in that pass their own metric)
+- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-expose-the-public-api
 
-<!-- esoi-base: name=a80d7529 purpose=86484deb record=3188f911 cascading_conditionals=2b4e5f28 cascading_conditionals_when=4f5835c3 solution_ids=8509050a command=836e28a8 parent_metric_ids=c7b389da -->
+<!-- esoi-base: record=89798c1e cascading_conditionals=2b4e5f28 cascading_conditionals_when=4f5835c3 solution_ids=14a28160 measuring_solution_ids=ef3edf3e parameters=531cddf0 command=836e28a8 parent_metric_ids=c7b389da -->
 
-**Name**: Public surface conformance on fixture inputs
-
-**Purpose**: offline cases: public names, version, registrations, front-door outcomes, async bridge, signature probes, reply-boundary strippers, bootstrap report builders, imports with sockets refusing, vendored edit cases; zero model calls The name list is hand-written from the docs, so a new public name is covered only once someone adds a case.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: The name list is hand-written from the docs, so a new public name is covered only once someone adds a case.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -476,26 +484,28 @@
   - **When**: a single real case runs end to end and is hand-read: esoi run expose_the_public_api --impl live_surface --only API-001 --max-calls 0
 
 **Solution ids**:
-- [system-integrity](../../self/SPECS.md#system-integrity) (Integrity)
+- [take-in-the-world](#take-in-the-world) (Take In The World)
+
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases on fixture inputs, run in full with zero model calls, then one sampled real run: public names, version, registrations, front-door outcomes, async bridge, signature probes, reply-boundary strippers, bootstrap report builders, imports with sockets refusing, vendored edit cases. A case passes when the public surface behaves as documented; all must pass. A rule holds or does not, so the implementations are never ranked, and a deliberately broken baseline must fail the same cases.", "scripted-check": "The promises are the public names and behaviours written in the documentation, checked as offline cases. Breaking one would break the code of whoever imports the library."}
 
 **Command**: esoi run expose_the_public_api --impl live_surface
 
 **Parent metric ids**:
-- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world) (Ways in that pass their own metric)
+- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-learn-by-example
 
-<!-- esoi-base: name=dbe9bd7a purpose=36e959c7 record=3188f911 cascading_conditionals=2b4e5f28 cascading_conditionals_when=0b3a8423 solution_ids=8509050a command=62751dc1 parent_metric_ids=65c7d678 -->
+<!-- esoi-base: record=82fcdfe1 cascading_conditionals=2b4e5f28 cascading_conditionals_when=0b3a8423 solution_ids=14a28160 measuring_solution_ids=ef3edf3e parameters=274482e7 command=62751dc1 parent_metric_ids=65c7d678 -->
 
-**Name**: Example runnability on an empty environment
-
-**Purpose**: offline cases over the example scripts and qar.toml: compile, import, run to its help or not-configured exit in a scrubbed environment, the stub provider, README coverage, secret and machine-path scan; zero model calls e2e_demo.py and textual_demo.py need a live Quest backend and a terminal, so only their import, refusal-to-start and stub behaviour are scored, not a full run.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: e2e_demo.py and textual_demo.py need a live Quest backend and a terminal, so only their import, refusal-to-start and stub behaviour are scored, not a full run.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -506,26 +516,28 @@
   - **When**: a single real case runs end to end and is hand-read: esoi run learn_by_example --impl live_examples --only EXM-001 --max-calls 0
 
 **Solution ids**:
-- [system-integrity](../../self/SPECS.md#system-integrity) (Integrity)
+- [take-in-the-world](#take-in-the-world) (Take In The World)
+
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases over the example scripts and qar.toml, run in full with zero model calls, then one sampled real run: compile, import, run to its help or not-configured exit in a scrubbed environment, the stub provider, README coverage, secret and machine-path scan. A case passes when the example behaves as stated on an empty environment; all must pass. A rule holds or does not, so the implementations are never ranked, and a deliberately broken baseline must fail the same cases.", "scripted-check": "The promises are that each example compiles, imports and exits cleanly to help or a not-configured message in a scrubbed environment, that the README covers it, and that no secret or machine path is shipped. Breaking one would fail a newcomer on their first try or leak a secret."}
 
 **Command**: esoi run learn_by_example --impl live_examples
 
 **Parent metric ids**:
-- [metric-expose-the-public-api](#metric-expose-the-public-api) (Public surface conformance on fixture inputs)
+- [metric-expose-the-public-api](#metric-expose-the-public-api)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-configure-a-lane
 
-<!-- esoi-base: name=60796882 purpose=7a2ae8ce record=3188f911 cascading_conditionals=2b4e5f28 cascading_conditionals_when=1d155587 solution_ids=8509050a command=987f2004 parent_metric_ids=7c5fcde7 -->
+<!-- esoi-base: record=e79cd2f6 cascading_conditionals=2b4e5f28 cascading_conditionals_when=1d155587 solution_ids=a3990cad measuring_solution_ids=ef3edf3e parameters=5b60b3ce command=987f2004 parent_metric_ids=7c5fcde7 -->
 
-**Name**: Configuration precedence and validation correctness
-
-**Purpose**: offline cases: file fields and the [personas] table, loud rejection of unknown, adapter-only and malformed keys, env beats file, process beats env_files beats env table, earlier env file wins, alias outranks a shared file, blank placeholders do not block defaults, tuning values (bad value falls back to default, zero turns deep review off); zero model calls Read in this direction: maximise correct precedence across file, environment and process sources; maximise the share of typos, unsupported keys and malformed values that are rejected or defaulted as specified; keep model calls at zero. Covers the scalar fields a lane commonly sets, not every one of the roughly 100 RunnerConfig fields.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Covers the scalar fields a lane commonly sets, not every one of the roughly 100 RunnerConfig fields.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -536,26 +548,28 @@
   - **When**: a single real case runs end to end and is hand-read: esoi run configure_a_lane --impl qar_config --only CFG-001 --max-calls 0
 
 **Solution ids**:
-- [system-integrity](../../self/SPECS.md#system-integrity) (Integrity)
+- [quest-requests](../SPECS.md#quest-requests) (Quest Requests)
+
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases with zero model calls: file fields and the personas table, loud rejection of unknown, adapter-only and malformed keys, environment beats file, process beats environment files beats the environment table, an earlier environment file wins, an alias outranks a shared file, blank placeholders do not block defaults, and tuning values (a bad value falls back to the default, zero turns deep review off). A case passes when the configuration comes out as specified. Better means: maximise correct precedence across file, environment and process sources; maximise the share of typos, unsupported keys and malformed values that are rejected or defaulted as specified; keep model calls at zero. A rule holds or does not: the implementations are never ranked, and a deliberately broken baseline must fail the same cases.", "scripted-check": "The promises are the precedence and validation rules for lane configuration. A broken promise would let a typo, an unsupported key or the wrong source silently change how a lane runs."}
 
 **Command**: esoi run configure_a_lane --impl qar_config
 
 **Parent metric ids**:
-- [QME7](../../../esoi/SPECS.md#qme7) (Parts selected by measurement)
+- [QME7](../../../esoi/SPECS.md#qme7)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-operate-from-a-terminal
 
-<!-- esoi-base: name=f18c0ba1 purpose=a3eb7b57 record=3188f911 cascading_conditionals=2b4e5f28 cascading_conditionals_when=fbf085a0 solution_ids=8509050a command=922406c4 parent_metric_ids=c7b389da -->
+<!-- esoi-base: record=4a50dbbe cascading_conditionals=2b4e5f28 cascading_conditionals_when=fbf085a0 solution_ids=14a28160 measuring_solution_ids=ef3edf3e parameters=3ec63bc3 command=922406c4 parent_metric_ids=c7b389da -->
 
-**Name**: Command-line parsing, refusal and output correctness
-
-**Purpose**: offline cases through the real cli main() and tools main(): --help for every subcommand, unknown command and flag, missing and malformed arguments, write methods refused without --write, no-credentials messages, the context store commands on a scratch folder, and the tool catalog list, show and call with a custom tool; zero model calls Read in this direction: maximise the share of subcommands that parse and print what a person needs to act; maximise bad invocations refused with the usage exit code before any action; keep model calls at zero. The interactive surfaces (chat TUI, poll loop, channel, serve-files) need a terminal or a server and are pinned only by their own tests.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: The interactive surfaces (chat TUI, poll loop, channel, serve-files) need a terminal or a server and are pinned only by their own tests.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -566,24 +580,26 @@
   - **When**: a single real case runs end to end and is hand-read: esoi run operate_from_a_terminal --impl real_console_script --only CLI-001 --max-calls 0
 
 **Solution ids**:
-- [system-integrity](../../self/SPECS.md#system-integrity) (Integrity)
+- [take-in-the-world](#take-in-the-world) (Take In The World)
+
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases through the real command-line entry points and the tools entry point, with zero model calls: help for every subcommand, unknown command and flag, missing and malformed arguments, write methods refused without the write flag, no-credentials messages, the context store commands on a scratch folder, and the tool catalog list, show and call with a custom tool. Better means: maximise the share of subcommands that parse and print what a person needs to act; maximise bad invocations refused with the usage exit code before any action; keep model calls at zero. A rule holds or does not: the implementations are never ranked, and a deliberately broken baseline must fail the same cases.", "scripted-check": "The promises are what each command accepts, refuses and prints. A broken promise would let a bad invocation act before it is refused, or leave a person without the output they need to act."}
 
 **Command**: esoi run operate_from_a_terminal --impl cli_commands
 
 **Parent metric ids**:
-- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world) (Ways in that pass their own metric)
+- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-explain-qar
 
-<!-- esoi-base: name=5ea07c7e purpose=e847a2f5 record=3188f911 cascading_conditionals=4a64665a cascading_conditionals_when=5e32d613 solution_ids=8509050a command=2a6535bb parent_metric_ids=65c7d678 -->
-
-**Name**: Documentation coverage and voice conformance
-
-**Purpose**: offline cases generated from the repo by generate_cases.py: relative links and em dashes per document, index coverage, docs named by each component row, a described row per environment variable, each CLI subcommand and public name documented, and a coverage case that fails when a document or variable has no case; zero model calls Read in this direction: minimise broken links and orphan documents; maximise coverage of every environment variable, subcommand and public name; eliminate disallowed punctuation from documents. Some documents still contain em dashes, against the house voice rule; the failing cases name each one.
+<!-- esoi-base: record=3188f911 cascading_conditionals=4a64665a cascading_conditionals_when=5e32d613 solution_ids=14a28160 measuring_solution_ids=ef3edf3e parameters=98dc1836 command=2a6535bb parent_metric_ids=65c7d678 -->
 
 **Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
 
@@ -592,31 +608,38 @@
   - **When**: the shipped_docs offline arm of explain_qar runs the whole case set with no model call
 
 **Solution ids**:
-- [system-integrity](../../self/SPECS.md#system-integrity) (Integrity)
+- [take-in-the-world](#take-in-the-world) (Take In The World)
+
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases generated from the repository, with zero model calls: relative links and disallowed dashes per document, index coverage, the documents named by each component row, a described row per environment variable, each command-line subcommand and public name documented, and a coverage case that fails when a document or variable has no case. Better means: minimise broken links and orphan documents; maximise coverage of every environment variable, subcommand and public name; eliminate disallowed punctuation from documents. Known today: some documents still contain disallowed dashes, against the house voice rule; the failing cases name each one. A rule holds or does not: the implementations are never ranked, and a deliberately broken baseline must fail the same cases.", "scripted-check": "The promises are the documentation rules: links resolve, every document is indexed, every variable, subcommand and public name is described, and the house voice rule on punctuation holds. A broken promise would send a reader to a dead link or leave a setting undocumented."}
 
 **Command**: esoi run explain_qar --impl shipped_docs
 
 **Parent metric ids**:
-- [metric-expose-the-public-api](#metric-expose-the-public-api) (Public surface conformance on fixture inputs)
+- [metric-expose-the-public-api](#metric-expose-the-public-api)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-describe-an-attachment
 
-<!-- esoi-base: name=e0b9904c purpose=adfb7988 record=9a8c0dc3 limitations=57f94082 solution_ids=1701af71 ideal_ids=4b361c2b command=c5a244ed parent_metric_ids=c7b389da -->
+<!-- esoi-base: record=9c6445ab solution_ids=1701af71 measuring_solution_ids=890fde66 parameters=1d572e45 ideal_ids=4b361c2b command=c5a244ed parent_metric_ids=c7b389da -->
 
-**Name**: Answer pass rate gained per image described
-
-**Purpose**: offline cases of image-bearing requests answered with and without the description: maximise the pass-rate gain the description gives on those cases (value), at a cost per image below the cost of the answer it informs and a description time that does not hold the turn longer than the person would wait; an image whose description changes no verdict is cost without value and counts against it.
-
-**Record**: Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists.
-
-**Limitations**: Not built: no image cases, arm or command exist yet, and a live arm needs a vision model call, so it runs only by decision. Pass rate depends on the answering model as much as on the description.
+**Record**: Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no image cases, arm or command exist yet, and a live arm needs a vision model call, so it runs only by decision. Pass rate depends on the answering model as much as on the description.
 
 **Solution ids**:
 - [describe-an-attachment](#describe-an-attachment) (Describe An Attachment)
+
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [when-metrics-are-run](../../self/measuring_methods/SPECS.md#when-metrics-are-run)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Offline cases of image-bearing requests answered with and without the description. A case passes when the answer passes. Better means: maximise the pass-rate gain the description gives on those cases (value); an image whose description changes no verdict is cost without value and counts against it.", "when-metrics-are-run": "A live arm needs a vision model call, so it runs only by decision. No spend cap is stated.", "resource-metering": "A description must cost less per image than the answer it informs (declared at about $0.044 per case in the balance table, the audited average production request) and must not hold the turn longer than the person would wait (10 seconds per case, a declared assumption pending a decision, not a measured figure). Cost per use and time per use are recorded with each run."}
 
 **Ideal ids**:
 - [QI2](../../body/SPECS.md#qi2) (Personally Grounded Help)
@@ -624,23 +647,17 @@
 **Command**: esoi run describe_an_attachment --impl vision_description
 
 **Parent metric ids**:
-- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world) (Ways in that pass their own metric)
+- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Cascading conditionals**: text` to fill one): Cascading conditionals, Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Cascading conditionals, Expiration.
 
 ### metric-assist-a-terminal-session
 
-<!-- esoi-base: name=85627aa0 purpose=16299ca2 record=9a8c0dc3 limitations=92f6b8bd cascading_conditionals=9ee05a53 cascading_conditionals_when=69c03413 solution_ids=8509050a command=16d600a6 parent_metric_ids=c7b389da -->
+<!-- esoi-base: record=d781cf84 cascading_conditionals=9ee05a53 cascading_conditionals_when=69c03413 solution_ids=980100a5 measuring_solution_ids=9b2692c4 parameters=b07733b0 command=16d600a6 parent_metric_ids=c7b389da -->
 
-**Name**: Correct terminal helper verdicts within the wait a person accepts
-
-**Purpose**: offline cases of labelled terminal commands and asks: maximise the share classified and judged as labelled (value), at a latency per command that a person at a prompt does not notice (time) and a cost per command below the cost of a wrong route; a helper call whose verdict a rule could give is cost without value, and an acknowledgement that adds latency without information counts against it.
-
-**Record**: Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists.
-
-**Limitations**: Not built: no case set or arm exists yet. Labelled commands are few; the acknowledgement's usefulness to a person is a judgement the cases cannot make, so removing the call is an open option.
+**Record**: Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no case set or arm exists yet. Labelled commands are few; the acknowledgement's usefulness to a person is a judgement the cases cannot make, so removing the call is an open option.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -653,13 +670,21 @@
   - **When**: a person approved the spend under the metric run policy
 
 **Solution ids**:
-- [system-integrity](../../self/SPECS.md#system-integrity) (Integrity)
+- [terminal-session](../SPECS.md#terminal-session) (Terminal Experience)
+
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+- [when-metrics-are-run](../../self/measuring_methods/SPECS.md#when-metrics-are-run)
+
+**Parameters**: {"measurement-harness": "Offline cases of labelled terminal commands and asks, run by an arm with the live fast-model helpers and one without. A case passes when the command is classified and judged as labelled. Better means: maximise the share classified and judged as labelled (value); a helper call whose verdict a rule could give is cost without value, and an acknowledgement that adds latency without information counts against it.", "labelled-answer-check": "The labelled cases are terminal commands and asks, each with the verdict (class and judgment) a person would expect. The other answers the labellers accept are not stated. Whether the implementation learns from the labelled cases is not stated.", "resource-metering": "A person at a prompt does not notice 2 seconds per command, and a command is worth at most a tenth of a cent ($0.001 per case); an arm that spends the whole of either gets zero for it, so a model call has to buy its price in accuracy. Cost per use and time per use are recorded.", "when-metrics-are-run": "The stages with real model calls (a single case, then live) are the only ones that spend. No spend cap is stated."}
 
 **Command**: esoi run assist_a_terminal_session --impl fast_model_helpers_live; esoi run assist_a_terminal_session --impl fast_model_helpers
 
 **Parent metric ids**:
-- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world) (Ways in that pass their own metric)
+- [metric-take-in-the-world](../../SPECS.md#metric-take-in-the-world)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.

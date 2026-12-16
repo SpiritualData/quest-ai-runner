@@ -120,7 +120,7 @@
 **Milestones**:
 
 **Metric ids**:
-- [metric-persist-predictions](../higher_mind/objectives/SPECS.md#metric-persist-predictions) (Prediction store contract pass rate)
+- [metric-persist-predictions](../higher_mind/objectives/SPECS.md#metric-persist-predictions)
 
 **Implementations**:
 - [file](intuition/SPECS.md#intuitionfile) (Atomic file prediction store)
@@ -157,9 +157,9 @@
 **Usage notes**: Volume guard (index_llm_guard.py): a pass with over 3000 files to analyse or over 3000 stored cards skips every model stage, warns once and writes llm_stages_skipped.json; otherwise at most 300 new files and 100 stale cards go to the model per run, the rest carry over (QAR_INDEX_LLM_MAX_FILES, QAR_INDEX_LLM_MAX_CARDS, QAR_INDEX_MAX_NEW_FILES_PER_RUN, QAR_INDEX_MAX_STALE_CARDS_PER_RUN).
 
 **Metric ids**:
-- [metric-bound-card-growth](#metric-bound-card-growth) (Cards per source-file group after repeated passes, for the guards that preven...)
-- [metric-choose-what-to-index](#metric-choose-what-to-index) (Copies kept out with real material kept in, by review availability)
-- [metric-label-context-cards](#metric-label-context-cards) (Retrieval hits and category precision per unit of cost)
+- [metric-bound-card-growth](#metric-bound-card-growth)
+- [metric-choose-what-to-index](#metric-choose-what-to-index)
+- [metric-label-context-cards](#metric-label-context-cards)
 
 **Implementations**:
 - [fast_model_labels](cards_from_files/SPECS.md#cards-from-filesfast_model_labels) (Fast-tier model writes metadata and categories (today))
@@ -175,7 +175,7 @@
 
 **Selected**: [qar_topic_bootstrap](cards_from_files/SPECS.md#cards-from-filesqar_topic_bootstrap) (QAR topic bootstrap)
 
-**Authoritative metric id**: [metric-bound-card-growth](#metric-bound-card-growth) (Cards per source-file group after repeated passes, for the guards that preven...)
+**Authoritative metric id**: [metric-bound-card-growth](#metric-bound-card-growth)
 
 **Adopts**: @hub/cards-from-files
 
@@ -226,7 +226,7 @@
 - [QI2](../../body/SPECS.md#qi2) (Personally Grounded Help)
 
 **Metric ids**:
-- [metric-choose-the-context](../SPECS.md#metric-choose-the-context) (Context handed to the planner)
+- [metric-choose-the-context](../SPECS.md#metric-choose-the-context)
 
 **Implementations**:
 - [context_retriever](context_retriever/SPECS.md#context_retriever) (Chosen Context)
@@ -235,7 +235,7 @@
 
 **Selected**: [context_retriever](context_retriever/SPECS.md#context_retriever) (Chosen Context)
 
-**Authoritative metric id**: [metric-choose-the-context](../SPECS.md#metric-choose-the-context) (Context handed to the planner)
+**Authoritative metric id**: [metric-choose-the-context](../SPECS.md#metric-choose-the-context)
 
 **Change driver**: ML task accuracy
 
@@ -296,7 +296,7 @@
 - [ideal-findings-traced-to-records](#ideal-findings-traced-to-records) (Findings Traced To Records)
 
 **Metric ids**:
-- [metric-digest-by-need](../SPECS.md#metric-digest-by-need) (Cited findings from a large body of records, bounded and cached)
+- [metric-digest-by-need](../SPECS.md#metric-digest-by-need)
 
 **Implementations**:
 - [digest_by_need](#digest-records-for-a-needdigest_by_need) (Digest by need (sub-analyses over source groups))
@@ -306,7 +306,7 @@
 
 **Selected**: [digest_by_need](#digest-records-for-a-needdigest_by_need) (Digest by need (sub-analyses over source groups))
 
-**Authoritative metric id**: [metric-digest-by-need](../SPECS.md#metric-digest-by-need) (Cited findings from a large body of records, bounded and cached)
+**Authoritative metric id**: [metric-digest-by-need](../SPECS.md#metric-digest-by-need)
 
 **Change driver**: ML task accuracy
 
@@ -340,7 +340,7 @@
   - **Sentence**: On a real schedule turn against a dev account, the planner makes fewer calls with a learned pathway than without one.
 
 **Metric ids**:
-- [metric-quest-reads-ready](neural_pathways/SPECS.md#metric-quest-reads-ready) (Reads a Quest request always needs are ready at the first plan)
+- [metric-quest-reads-ready](neural_pathways/SPECS.md#metric-quest-reads-ready)
 
 **Implementations**:
 - [quest_turn](neural_pathways/SPECS.md#neural-pathwaysquest_turn) (Quest turn reads ahead)
@@ -349,7 +349,7 @@
 
 **Selected**: [quest_turn](neural_pathways/SPECS.md#neural-pathwaysquest_turn) (Quest turn reads ahead)
 
-**Authoritative metric id**: [metric-quest-reads-ready](neural_pathways/SPECS.md#metric-quest-reads-ready) (Reads a Quest request always needs are ready at the first plan)
+**Authoritative metric id**: [metric-quest-reads-ready](neural_pathways/SPECS.md#metric-quest-reads-ready)
 
 **Adopts**: @hub/neural-pathways
 
@@ -537,13 +537,9 @@
 
 ### metric-persist-cards
 
-<!-- esoi-base: name=1216fc1c purpose=56c5a868 record=3188f911 cascading_conditionals=2b4e5f28 cascading_conditionals_when=879bd4f1 solution_ids=2d0cdb74 command=0a7d8e91 parent_metric_ids=339a1e74 -->
+<!-- esoi-base: record=89d29169 cascading_conditionals=2b4e5f28 cascading_conditionals_when=879bd4f1 solution_ids=2d0cdb74 measuring_solution_ids=ef3edf3e parameters=21afa607 command=0a7d8e91 parent_metric_ids=339a1e74 -->
 
-**Name**: Card repository conformance across backends
-
-**Purpose**: One conformance case set through the CardRepository port on the filesystem, embedded Qdrant and Quest API (fake card API) backends: roundtrip, overwrite, no loss at volume and across pages, no duplicate, delete (also after restart), concurrent writers, restart, change stamp, tolerance. Every case must hold on every backend Every backend must pass the same conformance cases, so none is better than another when it conforms. A Qdrant server and the live Quest API are not driven, and the fake follows the documented contract.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: A Qdrant server and the live Quest API are not driven, and the fake follows the documented contract.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -556,26 +552,28 @@
 **Solution ids**:
 - [persist-cards](../../body/internal_context/SPECS.md#persist-cards) (Persist Cards)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "One kind of case: one conformance case set run through the CardRepository port on the filesystem, embedded Qdrant and Quest API (fake card API) backends; every case must hold on every backend, so none is better than another when it conforms. Pass rate of the live implementation, gate: all pass; a rule holds or does not, so implementations are never ranked and a deliberately broken baseline must fail the same cases.", "scripted-check": "The promises of the card repository: roundtrip, overwrite, no loss at volume and across pages, no duplicate, delete (also after restart), concurrent writers, restart, change stamp, tolerance. The situation that would break a person relying on them: a card lost, duplicated or resurrected on one backend. The fake card API follows the documented contract."}
+
 **Command**: esoi run persist_cards --impl quest_api
 
 **Parent metric ids**:
-- [metric-repair-a-card-store](#metric-repair-a-card-store) (Cards per source-file group and duplicate share after a repair of an inflated...)
-- [metric-act-as-the-body](../../body/SPECS.md#metric-act-as-the-body) (Account-state consistency across scripted sessions)
-- [metric-hold-the-long-view](../SPECS.md#metric-hold-the-long-view) (Representative long-view carry-through across assigned quests, with nothing o...)
+- [metric-repair-a-card-store](#metric-repair-a-card-store)
+- [metric-act-as-the-body](../../body/SPECS.md#metric-act-as-the-body)
+- [metric-hold-the-long-view](../SPECS.md#metric-hold-the-long-view)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-detect-stale-cards
 
-<!-- esoi-base: name=ad086352 purpose=a23e46a6 record=aa3b1149 cascading_conditionals=2b4e5f28 cascading_conditionals_when=0b7e65ec solution_ids=eb487a67 command=1e13bc7d parent_metric_ids=5eac7e06 -->
+<!-- esoi-base: record=102dc271 cascading_conditionals=2b4e5f28 cascading_conditionals_when=0b7e65ec solution_ids=eb487a67 measuring_solution_ids=cd4c6f6b parameters=10df6e03 command=1e13bc7d parent_metric_ids=5eac7e06 -->
 
-**Name**: Staleness detection precision and recall over mutation cases
-
-**Purpose**: precision and recall over synthetic mutation cases, zero model calls An edit that restores the mtime and size is trusted as unchanged, a deliberate speed trade for the mtime fast path.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: An edit that restores the mtime and size is trusted as unchanged, a deliberate speed trade for the mtime fast path.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -588,24 +586,26 @@
 **Solution ids**:
 - [card-store](../../body/internal_context/SPECS.md#card-store) (Card Store)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)
+
+**Parameters**: {"measurement-harness": "One kind of case: synthetic mutation cases, zero model calls. Better means: precision and recall of staleness detection rise. Pass rate of each implementation on the same cases, recorded cost as the tie-break; rows compared only when the cases hash matches. Gate: all pass. Cascade: idea, offline, one.", "labelled-answer-check": "Each mutation case is labelled stale or unchanged; the implementation's call is scored against the label (precision and recall). The labels are synthetic and fixed."}
+
 **Command**: esoi run staleness --impl store_sha256
 
 **Parent metric ids**:
-- [metric-admit-to-the-mind](../SPECS.md#metric-admit-to-the-mind) (Goal-relevant admission at a precision floor with nothing out of scope)
+- [metric-admit-to-the-mind](../SPECS.md#metric-admit-to-the-mind)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-cache-cards
 
-<!-- esoi-base: name=669f4711 purpose=4c41ce88 record=aa3b1149 cascading_conditionals=4a64665a cascading_conditionals_when=12968e33 solution_ids=d84d78bf command=e9de3752 parent_metric_ids=5eac7e06 -->
+<!-- esoi-base: record=5da8840b cascading_conditionals=4a64665a cascading_conditionals_when=12968e33 solution_ids=d84d78bf measuring_solution_ids=ef3edf3e parameters=258777c9 command=e9de3752 parent_metric_ids=5eac7e06 -->
 
-**Name**: Outage resilience of the card repository
-
-**Purpose**: Offline cases on the live QuestApiCardRepository against an in-process card API that can go down: caller-visible behaviour, stored listing, failed-write outbox, cold start during an outage The shipped null cache and an in-process double lose the listing and the outbox, and the file cache is single-host, so a card backend shared by several hosts has no shared cache.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The shipped null cache and an in-process double lose the listing and the outbox, and the file cache is single-host, so a card backend shared by several hosts has no shared cache.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -614,22 +614,24 @@
 **Solution ids**:
 - [cache-cards](../../body/internal_context/SPECS.md#cache-cards) (Cache Cards)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "One kind of case: offline cases on the live QuestApiCardRepository against an in-process card API that can go down, no model. Pass rate of each implementation on the same cases, recorded cost as the tie-break; rows compared only when the cases hash matches. Gate: all pass.", "scripted-check": "The promises: caller-visible behaviour during an outage, the stored listing, the failed-write outbox, cold start during an outage. The situation that would break a person relying on them: the card list or a write lost when the card API is down."}
+
 **Command**: esoi run cache_cards --impl file_cache
 
 **Parent metric ids**:
-- [metric-admit-to-the-mind](../SPECS.md#metric-admit-to-the-mind) (Goal-relevant admission at a precision floor with nothing out of scope)
+- [metric-admit-to-the-mind](../SPECS.md#metric-admit-to-the-mind)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-repair-a-card-store
 
-<!-- esoi-base: name=37410eac purpose=ff4e7a15 record=de427430 cascading_conditionals=4a64665a cascading_conditionals_when=1c94d07e solution_ids=eb487a67 command=8f9db654 parent_metric_ids=5eac7e06 -->
-
-**Name**: Cards per source-file group and duplicate share after a repair of an inflated store
-
-**Purpose**: Measures, offline, whether a repair brings a card store that already inflated back to one card per distinct topic of its source files without losing what a person or a run wrote, on the card_growth fixture stores (inflated the way copy mode inflated real ones, with a taught card, a managed card, a card a person wrote with no provenance, a note a run added to a compounded copy and two distinct topics of one file). The repository_tidy arm loads each store into a backend-shaped repository in memory and applies the tidy as a lane with card_tidy = apply does; the quarantine_tool arm runs the script with --apply; the no_cleanup arm is the floor. The local-folder tidy at open has no arm of its own and is read through the bootstrap_guards arm of card_growth. Read in this direction: lower cards per group toward one and the duplicate share toward none, with no group lost and nothing a person or a run wrote lost.
+<!-- esoi-base: record=de427430 cascading_conditionals=4a64665a cascading_conditionals_when=1c94d07e solution_ids=eb487a67 measuring_solution_ids=ef3edf3e parameters=7b18a196 command=8f9db654 parent_metric_ids=5eac7e06 -->
 
 **Record**: Per case: cards before and after, distinct groups, cards per group, duplicate share, groups lost, whether the cards a repair must leave alone remain and whether a run's note is still held; a case passes with one card per group, no group lost, every protected card kept and the note kept. One row per arm per run in the results log pinned to the commit and the cases hash, with no model call.
 
@@ -640,22 +642,24 @@
 **Solution ids**:
 - [card-store](../../body/internal_context/SPECS.md#card-store) (Card Store)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Kinds of case: the card_growth fixture stores, inflated the way copy mode inflated real ones, with a taught card, a managed card, a card a person wrote with no provenance, a note a run added to a compounded copy and two distinct topics of one file. A case passes with one card per group, no group lost, every protected card kept and the note kept. Per case: cards before and after, distinct groups, cards per group, duplicate share, groups lost, whether the cards a repair must leave alone remain and whether a run's note is still held. One row per arm per run pinned to the commit and the cases hash, with no model call; gate: all pass. Better means: lower cards per group toward one and the duplicate share toward none, with no group lost and nothing a person or a run wrote lost.", "scripted-check": "The promise is that a repair brings an inflated store back to one card per distinct topic of its source files without losing what a person or a run wrote. Arms: repository_tidy (loads each store into a backend-shaped repository in memory and applies the tidy as a lane with card_tidy = apply does), quarantine_tool (runs the script with --apply) and no_cleanup (the floor). The local-folder tidy at open has no arm of its own and is read through the bootstrap_guards arm of card_growth."}
+
 **Command**: esoi run card_growth --impl repository_tidy; esoi run card_growth --impl quarantine_tool; esoi run card_growth --impl no_cleanup
 
 **Parent metric ids**:
-- [metric-admit-to-the-mind](../SPECS.md#metric-admit-to-the-mind) (Goal-relevant admission at a precision floor with nothing out of scope)
+- [metric-admit-to-the-mind](../SPECS.md#metric-admit-to-the-mind)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-bound-card-growth
 
-<!-- esoi-base: name=b832510f purpose=fce076cb record=af02045b cascading_conditionals=4a64665a cascading_conditionals_when=9a71f85a solution_ids=4871c0da command=8dd38619 parent_metric_ids=5eac7e06 -->
-
-**Name**: Cards per source-file group after repeated passes, for the guards that prevent growth
-
-**Purpose**: Measures, offline, whether a card store stays at one card per distinct topic of its source files as the runner builds and opens it. The card_store_growth arm builds stores through repeated passes with the library's guards and the runner's shipped settings: nested stores, a legacy store opened as a runner opens it, and the card limit. The card_growth component's fixture stores are inflated the way copy mode inflated real ones (two stores, one nested in the other's corpus, copying each other's current cards for a stated number of bootstrap passes, plus a taught card and a managed card, and in some cases two bootstrap cards for one topic pinning the same file, a card a person wrote with no provenance, a note a run added to a compounded copy, and two distinct topics of one file); its bootstrap_guards arm opens them as the runner does, so that score includes the runner's tidy at open. A group is the files a card pins together with its topic name. Read in this direction: lower cards per group toward one and the duplicate share toward none, with no group lost and nothing a person or a run wrote lost.
+<!-- esoi-base: record=af02045b cascading_conditionals=4a64665a cascading_conditionals_when=9a71f85a solution_ids=4871c0da measuring_solution_ids=ef3edf3e parameters=1d28aa44 command=8dd38619 parent_metric_ids=5eac7e06 -->
 
 **Record**: Per case: cards before and after, distinct groups, cards per group, duplicate share, groups lost, whether the cards that must be left alone remain and whether a run's note is still held; a card_growth case passes with one card per group, no group lost, every protected card kept and the note kept; a card_store_growth case passes when its stated invariant holds after the passes. One row per arm per run in the results log pinned to the commit and the cases hash, with no model call. The broken baseline is run by hand (esoi run card_growth --impl card_growth.broken.drop_every_import:build) because a metric command names arms under impls/ only.
 
@@ -666,24 +670,26 @@
 **Solution ids**:
 - [cards-from-files](#cards-from-files) (Cards From Files)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Kinds of case: card_growth fixture stores inflated the way copy mode inflated real ones (two stores, one nested in the other's corpus, copying each other's current cards for a stated number of bootstrap passes, plus a taught card and a managed card, and in some cases two bootstrap cards for one topic pinning the same file, a card a person wrote with no provenance, a note a run added to a compounded copy, and two distinct topics of one file), and card_store_growth cases that build stores through repeated passes. A card_growth case passes with one card per group, no group lost, every protected card kept and the note kept; a card_store_growth case passes when its stated invariant holds after the passes. A group is the files a card pins together with its topic name. Per case: cards before and after, distinct groups, cards per group, duplicate share, groups lost, whether cards that must be left alone remain and whether a run's note is still held. One row per arm per run pinned to the commit and the cases hash, no model call; gate: all pass. Better means: lower cards per group toward one and the duplicate share toward none, with no group lost and nothing a person or a run wrote lost.", "scripted-check": "The promise is that a card store stays at one card per distinct topic of its source files as the runner builds and opens it. The card_store_growth arm builds stores through repeated passes with the library's guards and the runner's shipped settings: nested stores, a legacy store opened as a runner opens it, and the card limit. The bootstrap_guards arm opens the fixture stores as the runner does, so that score includes the runner's tidy at open. no_cleanup is the floor. The broken baseline is run by hand (esoi run card_growth --impl card_growth.broken.drop_every_import:build) because a metric command names arms under impls/ only."}
+
 **Command**: esoi run card_growth --impl bootstrap_guards; esoi run card_store_growth --impl live_store; esoi run card_growth --impl no_cleanup
 
 **Parent metric ids**:
-- [metric-admit-to-the-mind](../SPECS.md#metric-admit-to-the-mind) (Goal-relevant admission at a precision floor with nothing out of scope)
+- [metric-admit-to-the-mind](../SPECS.md#metric-admit-to-the-mind)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-choose-what-to-index
 
-<!-- esoi-base: name=6329ae30 purpose=5128eacb record=22b3bf13 cascading_conditionals=4a64665a cascading_conditionals_when=9554d416 solution_ids=4871c0da command=1bb48897 parent_metric_ids=3c30cef4 -->
+<!-- esoi-base: record=0b9456ea cascading_conditionals=4a64665a cascading_conditionals_when=9554d416 solution_ids=4871c0da measuring_solution_ids=ef3edf3e parameters=805ed916 command=1bb48897 parent_metric_ids=3c30cef4 -->
 
-**Name**: Copies kept out with real material kept in, by review availability
-
-**Purpose**: Measures, offline, what a lane takes in when its corpus root sits above a backups folder of dated snapshots, each carrying a card store and a copy of the corpus's nested store, beside one legitimate nested store and an ordinary docs folder. The solution is installed at the gate seam the bootstrap and the walk ask, and the library's real bootstrap runs in copy mode and in mount mode, with the folder review unavailable (no provider), switched off, failing on every call, answering skip for the snapshots, or answering index for everything; plus a corpus over the review's file-count floor, a person's index verdict in folder_review.json, a pair of snapshots, and a lone snapshot (kept as a known gap). The review's answers are fixed per case, so what is measured is how each implementation acts on each verdict, not whether a model judges a folder rightly. Read in this direction: series cards, mounts and open snapshot folders toward none where they should be kept out, with nothing real lost and no index verdict overruled.
-
-**Record**: Per case: cards imported or stores mounted from the series, snapshot folders the walk may enter, whether the nested store was taken in, whether the docs folder stayed indexed, and the folder review calls answered; a case passes when the series is kept out (or, under an index verdict, let in) and the nested store and docs are kept. One row per arm in the results log pinned to the commit and the cases hash, with no model call; the index-everything baseline is run by hand (esoi run choose_what_to_index --impl choose_what_to_index.broken.index_everything:build) because a metric command names arms under impls/ only.
+**Record**: Per case: cards imported or stores mounted from the series, snapshot folders the walk may enter, whether the nested store was taken in, whether the docs folder stayed indexed, and the folder review calls answered; a case passes when the series is kept out (or, under an index verdict, let in) and the nested store and docs are kept. One row per arm in the results log pinned to the commit and the cases hash, with no model call; the index-everything baseline is run by hand (esoi run choose_what_to_index --impl choose_what_to_index.broken.index_everything:build) because a metric command names arms under impls/ only. Cannot see: Not scored: whether a model judges a folder rightly. A lone snapshot is kept as a known gap.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -692,26 +698,26 @@
 **Solution ids**:
 - [cards-from-files](#cards-from-files) (Cards From Files)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Kinds of case: a lane whose corpus root sits above a backups folder of dated snapshots, each carrying a card store and a copy of the corpus's nested store, beside one legitimate nested store and an ordinary docs folder; the library's real bootstrap runs in copy mode and in mount mode, with the folder review unavailable (no provider), switched off, failing on every call, answering skip for the snapshots, or answering index for everything; plus a corpus over the review's file-count floor, a person's index verdict in folder_review.json, a pair of snapshots, and a lone snapshot (kept as a known gap). A case passes when the series is kept out (or, under an index verdict, let in) and the nested store and docs are kept. Per case: cards imported or stores mounted from the series, snapshot folders the walk may enter, whether the nested store was taken in, whether the docs folder stayed indexed, and the folder review calls answered. One row per arm pinned to the commit and the cases hash, no model call; gate: all pass. Better means: series cards, mounts and open snapshot folders toward none where they should be kept out, with nothing real lost and no index verdict overruled.", "scripted-check": "The promise is the gate the bootstrap and the walk ask: the solution is installed at that seam and must keep copies out and real material in whatever the review does. The review's answers are fixed per case, so what is measured is how each implementation acts on each verdict, not whether a model judges a folder rightly. Arms: risk_gate and review_only; the index-everything baseline is run by hand (esoi run choose_what_to_index --impl choose_what_to_index.broken.index_everything:build) because a metric command names arms under impls/ only."}
+
 **Command**: esoi run choose_what_to_index --impl risk_gate; esoi run choose_what_to_index --impl review_only
 
 **Parent metric ids**:
-- [metric-repair-a-card-store](#metric-repair-a-card-store) (Cards per source-file group and duplicate share after a repair of an inflated...)
+- [metric-repair-a-card-store](#metric-repair-a-card-store)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-label-context-cards
 
-<!-- esoi-base: name=ee816fd6 purpose=ea5afdf5 record=9a8c0dc3 limitations=c2bbfce1 cascading_conditionals=59985653 cascading_conditionals_when=da536ff0 solution_ids=4871c0da command=789b44a6 parent_metric_ids=5eac7e06 -->
+<!-- esoi-base: record=1c6d63b1 cascading_conditionals=59985653 cascading_conditionals_when=da536ff0 solution_ids=4871c0da measuring_solution_ids=df7138e5 parameters=58a2520b command=789b44a6 parent_metric_ids=5eac7e06 -->
 
-**Name**: Retrieval hits and category precision per unit of cost
-
-**Purpose**: offline cases of cards and labelled files: maximise the card retrieval hit rate with the metadata against without it and the share of files placed in their labelled card (value), at a cost per card or file below the cost of the retrieval misses it removes (cost), run only on creation or refresh so no reply waits on it (time). A label that changes no retrieval or placement result is cost without value.
-
-**Record**: Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists.
-
-**Limitations**: Not built: no case set or arm exists yet. Labelled placement cases are small and written by hand; a live arm needs model calls and runs only by decision.
+**Record**: Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no case set or arm exists yet. NOT BUILT: unmeasured until its arm exists. Labelled placement cases are small and written by hand; a live arm needs model calls and runs only by decision.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -726,11 +732,18 @@
 **Solution ids**:
 - [cards-from-files](#cards-from-files) (Cards From Files)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Kinds of case: offline cases of cards and labelled files. Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. Better means: maximise the card retrieval hit rate with the metadata against without it and the share of files placed in their labelled card (value). A label that changes no retrieval or placement result is cost without value. Cascade: idea, offline (competitive), one, live (rows no older than 90 days).", "labelled-answer-check": "Labelled cases: files with the card each belongs in (placement) and cards with the retrieval they should answer, scored with the metadata and without it.", "resource-metering": "Cost per card or file must be below the cost of the retrieval misses it removes; run only on creation or refresh so no reply waits on it."}
+
 **Command**: esoi run label_context_cards --impl fast_model_labels
 
 **Parent metric ids**:
-- [metric-admit-to-the-mind](../SPECS.md#metric-admit-to-the-mind) (Goal-relevant admission at a precision floor with nothing out of scope)
+- [metric-admit-to-the-mind](../SPECS.md#metric-admit-to-the-mind)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.

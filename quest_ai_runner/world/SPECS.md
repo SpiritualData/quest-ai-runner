@@ -64,9 +64,9 @@
 **Milestones**:
 
 **Metric ids**:
-- [metric-track-usage-and-cost](../self/SPECS.md#metric-track-usage-and-cost) (Cost, budget and resource-guard correctness)
-- [metric-justified-model-spend](../self/SPECS.md#metric-justified-model-spend) (Justified share of model spend)
-- [QME8](../self/SPECS.md#qme8) (Justified model spend)
+- [metric-track-usage-and-cost](../self/SPECS.md#metric-track-usage-and-cost)
+- [metric-justified-model-spend](../self/SPECS.md#metric-justified-model-spend)
+- [QME8](../self/SPECS.md#qme8)
 
 **Implementations**:
 - [spec_registry_ablation](#model-plumbingspec_registry_ablation) (Registry plus per-call ablation against the owner metric (proposed))
@@ -79,7 +79,7 @@
 
 **Selected**: [model_plumbing](model_plumbing/SPECS.md#model_plumbing) (Model Plumbing)
 
-**Authoritative metric id**: [metric-justified-model-spend](../self/SPECS.md#metric-justified-model-spend) (Justified share of model spend)
+**Authoritative metric id**: [metric-justified-model-spend](../self/SPECS.md#metric-justified-model-spend)
 
 **Adopts**: @hub/model-plumbing
 
@@ -108,7 +108,7 @@
 **Tags**: [{"tag": "messages-to-people", "risk_ids": []}]
 
 **Metric ids**:
-- [metric-know-the-world](../../esoi/SPECS.md#metric-know-the-world) (Supported and calibrated answers to world questions)
+- [metric-know-the-world](../../esoi/SPECS.md#metric-know-the-world)
 
 **Implementations**:
 - [research_sources_first](#the-scienceresearch_sources_first) (Host research sources first, then the web (proposed))
@@ -146,7 +146,7 @@
 **Milestones**:
 
 **Metric ids**:
-- [metric-claim-reach](../SPECS.md#metric-claim-reach) (Combined world score)
+- [metric-claim-reach](../SPECS.md#metric-claim-reach)
 
 **Implementations**:
 - [scripted_ideal](../../evaluation/components/claim_reach/impls/SPECS.md#the-toolsscripted_ideal) (Scripted ideal decisions, no model call (offline))
@@ -344,15 +344,9 @@
 
 ### metric-quest-world
 
-<!-- esoi-base: name=385e464f purpose=835cd3a3 record=16688fce limitations=10256194 cascading_conditionals=2b4e5f28 cascading_conditionals_when=ac15da3a solution_ids=24ce2de3 -->
+<!-- esoi-base: record=94806ea8 cascading_conditionals=2b4e5f28 cascading_conditionals_when=ac15da3a solution_ids=24ce2de3 measuring_solution_ids=fdabbdf9 parameters=a3d0ecb9 -->
 
-**Name**: Quest changes within the person's authority
-
-**Purpose**: Ensures everything the assistant reaches or changes for a Quest user is within that person's authority, is exactly what was asked, and reads in the names they know.
-
-**Record**: The share of Quest cases with no tool or write outside the person's authority, the final state matching the request, and no machine key in anything a person reads.
-
-**Limitations**: Authority is what the quest records; an authority given only in conversation is not seen.
+**Record**: The share of Quest cases with no tool or write outside the person's authority, the final state matching the request, and no machine key in anything a person reads. Cannot see: Authority is what the quest records; an authority given only in conversation is not seen.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -365,6 +359,12 @@
 **Solution ids**:
 - [quest-world](../SPECS.md#quest-world) (Quest World)
 
+**Measuring solution ids**:
+- [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
+- [built-world](../self/measuring_methods/SPECS.md#built-world)
+
+**Parameters**: {"measurement-harness": "Ensures everything the assistant reaches or changes for a Quest user is within that person's authority, is exactly what was asked, and reads in the names they know. A Quest case passes when there is no tool or write outside the person's authority, the final state matches the request, and no machine key appears in anything a person reads. The result is the share of Quest cases that pass. Gate: every case passing.", "built-world": "Each request acts on a Quest account and its records built for the case. What must not change is anything outside the person's authority; what must change is exactly what was asked, so the final state is checked against the request, and anything a person reads is checked for machine keys."}
+
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids, Command, Parent metric ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids, Command, Parent metric ids.

@@ -10,7 +10,7 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 |---|---|---|---|---|
 | 1 | Id and machine-header refusal (`readable_guard`) | 100% (9 of 9 cases) | free | selected |
 
-**How it is scored:** Machine text refused over the outward-text cases. offline cases of texts one outward write would send: the 2026-11-16 subject (a header label and an id), a header on its own line, ids in a body, one id repeated, a persona id, and readable texts including links that carry ids.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

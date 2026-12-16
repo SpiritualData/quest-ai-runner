@@ -6,10 +6,10 @@ Part of [Critical Thinking](../README.md)
 
 ## Metrics
 
-- Specification selection pass rate (`metric-spec-selection`): Measures whether a request is answered with the records it concerns (and with nothing when no record concerns it) without returning a crowd, over the real index of the ESOI repository's records, with a real cheap-model judge and a real local vector search. (leader `lexical_vector_gated`, 70 of 76 cases)
-- Work classification: the deliverable filed under the right solution (`metric-work-classification`): Part 1 of work quality: the work a milestone needs is classified to the solution it belongs to (picked among the quest's records, or created when none fits), so the deliverable has its own records, metric and rubric.
-- ESOI application: the deliverable meets its solution's own rubric (`metric-work-esoi-application`): Part 2 of work quality: the agent carrying out ESOI on the solution produces a deliverable that meets the solution's own rubric, measured by a separate check before and after.
-- Harness: the work ran to a deliverable within its budget (`metric-work-harness`): Part 3 of work quality: the harness the work runs on (the deep agent the cascade selected, or the in-turn writer when none is wired) finishes with a deliverable within its budget.
+- Real measurement (`metric-spec-selection`): Measure every implementation as it is truly used. (leader `lexical_vector_gated`, 70 of 76 cases)
+- Real measurement (`metric-work-classification`): Measure every implementation as it is truly used.
+- Real measurement (`metric-work-esoi-application`): Measure every implementation as it is truly used.
+- Real measurement (`metric-work-harness`): Measure every implementation as it is truly used.
 
 ## Where to go next
 

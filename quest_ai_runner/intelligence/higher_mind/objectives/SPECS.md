@@ -70,7 +70,7 @@
 **Tags**: [{"tag": "private-data", "risk_ids": []}]
 
 **Metric ids**:
-- [metric-remember-conversations](#metric-remember-conversations) (Past-conversation recall and isolation over synthetic cases)
+- [metric-remember-conversations](#metric-remember-conversations)
 
 **Implementations**:
 - [session_file](#long-term-memorysession_file) (Local session-file conversation store)
@@ -80,7 +80,7 @@
 
 **Selected**: [session_file](#long-term-memorysession_file) (Local session-file conversation store)
 
-**Authoritative metric id**: [metric-remember-conversations](#metric-remember-conversations) (Past-conversation recall and isolation over synthetic cases)
+**Authoritative metric id**: [metric-remember-conversations](#metric-remember-conversations)
 
 **Adopts**: @hub/long-term-memory
 
@@ -107,7 +107,7 @@
 **Milestones**:
 
 **Metric ids**:
-- [metric-ground-in-intent](../../critical_thinking/SPECS.md#metric-ground-in-intent) (Intent-grounded pass rate)
+- [metric-ground-in-intent](../../critical_thinking/SPECS.md#metric-ground-in-intent)
 
 **Implementations**:
 - [none](#guidancenone) (Prompts without the intent frame)
@@ -119,7 +119,7 @@
 
 **Selected**: [frame-line](#guidanceframe-line) (Computed frame in the prompt)
 
-**Authoritative metric id**: [metric-ground-in-intent](../../critical_thinking/SPECS.md#metric-ground-in-intent) (Intent-grounded pass rate)
+**Authoritative metric id**: [metric-ground-in-intent](../../critical_thinking/SPECS.md#metric-ground-in-intent)
 
 **Adopts**: @hub/guidance
 
@@ -170,7 +170,7 @@
 - [ideal-contained-scope](../../../body/internal_context/SPECS.md#ideal-contained-scope) (Contained Scope)
 
 **Metric ids**:
-- [metric-recall-recent-context](#metric-recall-recent-context) (Warm-start accuracy with no cross-work-item leakage)
+- [metric-recall-recent-context](#metric-recall-recent-context)
 
 **Implementations**:
 - [file](#recall-recent-contextfile) (Lexical-gated scoped file store)
@@ -179,7 +179,7 @@
 
 **Selected**: [file](#recall-recent-contextfile) (Lexical-gated scoped file store)
 
-**Authoritative metric id**: [metric-recall-recent-context](#metric-recall-recent-context) (Warm-start accuracy with no cross-work-item leakage)
+**Authoritative metric id**: [metric-recall-recent-context](#metric-recall-recent-context)
 
 **Delegates to**:
 - [long-term-memory](#long-term-memory) (Long-Term Memory)
@@ -236,7 +236,7 @@
 - [ideal-moves-me-forward](../../../consciousness/SPECS.md#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
 
 **Metric ids**:
-- [metric-guide-toward-the-long-term-goal](#metric-guide-toward-the-long-term-goal) (Two-sided long-term guidance)
+- [metric-guide-toward-the-long-term-goal](#metric-guide-toward-the-long-term-goal)
 
 **Implementations**:
 - [reply_voice](#guide-toward-the-long-term-goalreply_voice) (Reply voice before the long-term guidance section (prior))
@@ -248,7 +248,7 @@
 
 **Selected**: [guided_v2](#guide-toward-the-long-term-goalguided_v2) (Long-term guidance section in the reply voice)
 
-**Authoritative metric id**: [metric-guide-toward-the-long-term-goal](#metric-guide-toward-the-long-term-goal) (Two-sided long-term guidance)
+**Authoritative metric id**: [metric-guide-toward-the-long-term-goal](#metric-guide-toward-the-long-term-goal)
 
 **Delegates to**:
 - [quest-intents](../../SPECS.md#quest-intents) (Quest Intents)
@@ -473,13 +473,9 @@
 
 ### metric-remember-conversations
 
-<!-- esoi-base: name=b7cbc158 purpose=55dfebe4 record=aa3b1149 cascading_conditionals=2b4e5f28 cascading_conditionals_when=17108882 solution_ids=1a53ed01 command=40b0ded6 parent_metric_ids=580ab68f -->
+<!-- esoi-base: record=fbbef4c1 cascading_conditionals=2b4e5f28 cascading_conditionals_when=17108882 solution_ids=1a53ed01 measuring_solution_ids=d1df679e parameters=7f8c4146 command=40b0ded6 parent_metric_ids=580ab68f -->
 
-**Name**: Past-conversation recall and isolation over synthetic cases
-
-**Purpose**: the labelled past conversation is among the three returned and no other user's conversation is, over synthetic cases Read in this direction: raise the rate at which the labelled past conversation is among the few returned, hold cross-user leakage at none, and keep the cost of a call bounded as the number of stored conversations grows. Only related_slices is driven (current_slice, filters, any database-backed ConversationStore and ClaudeConversationsAdapter are not), and case CNV-010 pins a paraphrase gap.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Only related_slices is driven (current_slice, filters, any database-backed ConversationStore and ClaudeConversationsAdapter are not), and case CNV-010 pins a paraphrase gap.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -492,24 +488,27 @@
 **Solution ids**:
 - [long-term-memory](#long-term-memory) (Long-Term Memory)
 
+**Measuring solution ids**:
+- [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
+- [reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check)
+- [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Synthetic cases of past conversations. A case passes when the labelled past conversation is among the three returned and no other user's conversation is. Better means: raise the rate at which the labelled past conversation is among the few returned, hold cross-user leakage at none, and keep the cost of a call bounded as the number of stored conversations grows. The leaderboard compares rows only when the cases hash matches.", "reference-set-check": "Each case needs the one labelled past conversation; any other user's conversation is forbidden (leakage must be none); the cap is three conversations returned.", "resource-metering": "No bound is set; the recorded cost breaks ties between equal pass rates. The cost of a call must stay bounded as the number of stored conversations grows."}
+
 **Command**: esoi run conversation_recall --impl session_files
 
 **Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view) (Representative long-view carry-through across assigned quests, with nothing o...)
+- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-guide-by-feedback
 
-<!-- esoi-base: name=7c9ac5b7 purpose=32911548 record=aa3b1149 cascading_conditionals=4a64665a cascading_conditionals_when=7c82420a solution_ids=b8dcd592 command=2e7bb323 parent_metric_ids=580ab68f -->
+<!-- esoi-base: record=e0fc3d9c cascading_conditionals=4a64665a cascading_conditionals_when=7c82420a solution_ids=b8dcd592 measuring_solution_ids=d1df679e parameters=c5392268 command=2e7bb323 parent_metric_ids=580ab68f -->
 
-**Name**: Repeat-correction recall and precision over feedback sequences
-
-**Purpose**: repeat-correction rate on synthetic feedback sequences: after a correction is stored through the live ledger, does the guidance shown to the next relevant turn contain it (recall), and are corrections that do not bear on the turn kept out (precision). One component, feedback_loop, serves this row and store-feedback (many-to-one) Read in this direction: raise recall (a stored standing correction appears on the next relevant turn) and precision (irrelevant or one-off corrections stay out), lowering the repeat-correction rate. The guidance provider has no relevance cut below the card limit, so a stored rule that does not bear on a turn is shown while the limit has room (FL-06, FL-09, FL-10, FL-16). Corrections are surfaced when relevant, so the weakness is precision.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The guidance provider has no relevance cut below the card limit, so a stored rule that does not bear on a turn is shown while the limit has room (FL-06, FL-09, FL-10, FL-16).
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -518,26 +517,27 @@
 **Solution ids**:
 - [guide-by-feedback](../../../consciousness/SPECS.md#guide-by-feedback) (Guide By Feedback)
 
+**Measuring solution ids**:
+- [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
+- [reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check)
+- [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Repeat-correction rate on synthetic feedback sequences: after a correction is stored through the live ledger, a case passes when the guidance shown to the next relevant turn contains it (recall) and corrections that do not bear on the turn are kept out (precision). One component, feedback_loop, serves this row and store-feedback (many-to-one). Better means: raise recall (a stored standing correction appears on the next relevant turn) and precision (irrelevant or one-off corrections stay out), lowering the repeat-correction rate. Known weakness: corrections are surfaced when relevant, so the weakness is precision. The leaderboard compares rows only when the cases hash matches.", "reference-set-check": "Each case needs the stored standing correction among the guidance cards shown; a correction that does not bear on the turn is forbidden; the guidance takes up to the card limit.", "resource-metering": "No bound is set; the recorded cost breaks ties between equal pass rates."}
+
 **Command**: esoi run feedback_loop --impl ledger_guidance
 
 **Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view) (Representative long-view carry-through across assigned quests, with nothing o...)
+- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-store-feedback
 
-<!-- esoi-base: name=1401ef15 purpose=7008f20d record=aa3b1149 limitations=eeb5bed9 cascading_conditionals=4a64665a cascading_conditionals_when=7c82420a solution_ids=8b266870 command=2e7bb323 parent_metric_ids=580ab68f -->
+<!-- esoi-base: record=fec5603e cascading_conditionals=4a64665a cascading_conditionals_when=7c82420a solution_ids=8b266870 measuring_solution_ids=d1df679e parameters=5f14a7f9 command=2e7bb323 parent_metric_ids=580ab68f -->
 
-**Name**: Correction carry-through over the feedback-loop cases
-
-**Purpose**: the same feedback_loop component as guide-by-feedback (many-to-one): a correction recorded in the FeedbackLedger, a standing rule turned into a guidance card, a one-time request and an uncarded half of a mixed note kept out of guidance Read in this direction: lower the rate at which a person must repeat a correction. Only one FeedbackStore implementation exists (the file-backed ledger).
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
-
-**Limitations**: Its misses are guidance-selection precision, not storage; fidelity of the stored words is pinned by tests/test_feedback_ledger*.py.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Its misses are guidance-selection precision, not storage; fidelity of the stored words is pinned by tests/test_feedback_ledger*.py.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -546,24 +546,27 @@
 **Solution ids**:
 - [feedback-learning](../../../consciousness/feedback_learning/SPECS.md#feedback-learning) (Feedback Learning)
 
+**Measuring solution ids**:
+- [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
+- [reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check)
+- [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "The same feedback_loop component as guide-by-feedback (many-to-one). A case passes when a correction recorded in the FeedbackLedger is handled correctly: a standing rule is turned into a guidance card, while a one-time request and an uncarded half of a mixed note are kept out of guidance. Better means: lower the rate at which a person must repeat a correction. Only one FeedbackStore implementation exists (the file-backed ledger). The leaderboard compares rows only when the cases hash matches.", "reference-set-check": "Each case needs the standing rule as a guidance card; a one-time request and the uncarded half of a mixed note are forbidden in guidance.", "resource-metering": "No bound is set; the recorded cost breaks ties between equal pass rates."}
+
 **Command**: esoi run feedback_loop --impl ledger_guidance
 
 **Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view) (Representative long-view carry-through across assigned quests, with nothing o...)
+- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-recall-recent-context
 
-<!-- esoi-base: name=25856ae0 purpose=132464fe record=aa3b1149 cascading_conditionals=2b4e5f28 cascading_conditionals_when=55e500de solution_ids=c2d6d48f command=9414a949 parent_metric_ids=580ab68f -->
+<!-- esoi-base: record=9a8bfa35 cascading_conditionals=2b4e5f28 cascading_conditionals_when=55e500de solution_ids=c2d6d48f measuring_solution_ids=d1df679e parameters=3cf4cf66 command=9414a949 parent_metric_ids=580ab68f -->
 
-**Name**: Warm-start accuracy with no cross-work-item leakage
-
-**Purpose**: warm start right over synthetic multi-turn cases, with no stale or cross-quest card returned Read in this direction: raise the share of follow-ups that get the right earlier cards. Only the lexical gate is scored, and RCT-010 pins that a paraphrase sharing no word is missed. Item-level ranking (render_recent_cards, build_item_usage_hint) is covered only by tests/test_recent_context.py.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Only the lexical gate is scored, and RCT-010 pins that a paraphrase sharing no word is missed. Item-level ranking (render_recent_cards, build_item_usage_hint) is covered only by tests/test_recent_context.py.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -576,24 +579,27 @@
 **Solution ids**:
 - [recall-recent-context](#recall-recent-context) (Recall Recent Context)
 
+**Measuring solution ids**:
+- [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
+- [reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check)
+- [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Synthetic multi-turn cases of warm start. A case passes when the follow-up gets the right earlier cards, with no stale or cross-quest card returned. Better means: raise the share of follow-ups that get the right earlier cards. The leaderboard compares rows only when the cases hash matches.", "reference-set-check": "Each case needs the right earlier cards for the follow-up; any stale card or card from another quest is forbidden.", "resource-metering": "No bound is set; the recorded cost breaks ties between equal pass rates."}
+
 **Command**: esoi run recent_context --impl file_store_filter
 
 **Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view) (Representative long-view carry-through across assigned quests, with nothing o...)
+- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-persist-predictions
 
-<!-- esoi-base: name=2638c516 purpose=0d5b754c record=3188f911 cascading_conditionals=2b4e5f28 cascading_conditionals_when=635c68b8 solution_ids=207dcab2 command=44322df9 parent_metric_ids=580ab68f -->
+<!-- esoi-base: record=fd9549b6 cascading_conditionals=2b4e5f28 cascading_conditionals_when=635c68b8 solution_ids=207dcab2 measuring_solution_ids=ef3edf3e parameters=c8f7a54d command=44322df9 parent_metric_ids=580ab68f -->
 
-**Name**: Prediction store contract pass rate
-
-**Purpose**: share of persistence contract scenarios (roundtrip, isolation, replace, expiry, view, clear, log, restart, tolerance) the store passes; a share held out Read in this direction: maximise exact round trip of saved data; maximise scope isolation; maximise correct expiry; maximise survival across a restart; ensure no store call raises. Backends differ in where data lives, not in how well they store it. Prediction quality is not measured at all: no case set replays recorded ask sequences through the anticipation engine, so nothing says how often a served prediction is right or what a wrong one costs.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Prediction quality is not measured at all: no case set replays recorded ask sequences through the anticipation engine, so nothing says how often a served prediction is right or what a wrong one costs.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -606,26 +612,26 @@
 **Solution ids**:
 - [intuition](../../subconscious/SPECS.md#intuition) (Intuition)
 
+**Measuring solution ids**:
+- [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Persistence contract scenarios (roundtrip, isolation, replace, expiry, view, clear, log, restart, tolerance), a share held out. A scenario passes when the store keeps the contract. Better means: maximise exact round trip of saved data; maximise scope isolation; maximise correct expiry; maximise survival across a restart; ensure no store call raises. Backends differ in where data lives, not in how well they store it. A rule holds or does not: the implementations are never ranked, and a deliberately broken baseline must fail the same cases.", "scripted-check": "The promises are the storage contract: saved data comes back exactly, scopes stay isolated, entries expire when due, data survives a restart and no store call raises. A broken promise would lose, leak or serve stale predictions."}
+
 **Command**: esoi run persist_predictions --impl file_store
 
 **Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view) (Representative long-view carry-through across assigned quests, with nothing o...)
+- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-select-a-rep
 
-<!-- esoi-base: name=dd342fe9 purpose=05273709 record=57fd3e85 limitations=ccea82f7 cascading_conditionals=4a64665a cascading_conditionals_when=4134327b solution_ids=6f1a4603 ideal_ids=b9e46a1b command=5e226ea2 parent_metric_ids=580ab68f -->
+<!-- esoi-base: record=2c0bdac9 cascading_conditionals=4a64665a cascading_conditionals_when=4134327b solution_ids=6f1a4603 measuring_solution_ids=df7138e5 parameters=4e5c3de4 ideal_ids=b9e46a1b command=5e226ea2 parent_metric_ids=580ab68f -->
 
-**Name**: Representative choice accuracy and thread consistency
-
-**Purpose**: Measures whether each request is handled by the representative that fits it and whether a thread keeps one representative. Read in this direction: maximise requests whose chosen representative matches the label; maximise spawned work that keeps its thread's representative; allow no selection by a bare mention or of a representative the person cannot see; minimise questions to the person and model calls.
-
-**Record**: Per implementation on the same labelled requests: the share matching the label, the share of spawned work keeping its thread's representative, selections by bare mention or of a hidden representative, questions asked, and model calls per choice; one row per run pinned to the commit and the cases hash.
-
-**Limitations**: Not built: no case set, arm or command exists yet. The label of the right representative is the case author's judgment of fit; it cannot see whether the person would have preferred another; the host's chat classifier runs in the host, so its arm needs the host.
+**Record**: Per implementation on the same labelled requests: the share matching the label, the share of spawned work keeping its thread's representative, selections by bare mention or of a hidden representative, questions asked, and model calls per choice; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm or command exists yet. The label of the right representative is the case author's judgment of fit; it cannot see whether the person would have preferred another; the host's chat classifier runs in the host, so its arm needs the host.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -634,32 +640,40 @@
 **Solution ids**:
 - [quest-representatives](../../../consciousness/SPECS.md#quest-representatives) (Quest Representatives)
 
+**Measuring solution ids**:
+- [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../../../self/measuring_methods/SPECS.md#labelled-answer-check)
+- [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Labelled requests, each handled by the representative that fits it, with threads that keep one representative. Better means: maximise requests whose chosen representative matches the label; maximise spawned work that keeps its thread's representative; allow no selection by a bare mention or of a representative the person cannot see; minimise questions to the person and model calls. Recorded per implementation: the share matching the label, the share of spawned work keeping its thread's representative, selections by bare mention or of a hidden representative, questions asked, and model calls per choice.", "labelled-answer-check": "Each request is labelled with the representative that fits it, as judged by the case author. Other accepted answers are not stated.", "resource-metering": "Questions asked and model calls per choice are recorded and minimised. No bound is stated."}
+
 **Ideal ids**:
 - [ideal-right-rep](../../../consciousness/SPECS.md#ideal-right-rep) (Right Representative)
 
 **Command**: esoi run select_a_rep --impl persona_resolver_precedence
 
 **Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view) (Representative long-view carry-through across assigned quests, with nothing o...)
+- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration.
 
 ### metric-guide-toward-the-long-term-goal
 
-<!-- esoi-base: name=be7e5fb2 purpose=a299dcd2 record=8d0e7e38 limitations=e56d9362 solution_ids=8876dfda ideal_ids=da3d8476 command=fa5f63a4 parent_metric_ids=580ab68f -->
+<!-- esoi-base: record=67009311 solution_ids=8876dfda measuring_solution_ids=91980c37 parameters=2ab6527d ideal_ids=da3d8476 command=fa5f63a4 parent_metric_ids=580ab68f -->
 
-**Name**: Two-sided long-term guidance
-
-**Purpose**: Measures whether a reply points the person at the real next milestone and the real current reading at a natural moment, at the intent level that fits (goal, quest, or a representative's portfolio), after answering the request and briefly; and whether it holds back when the moment is wrong. Read in this direction: maximise nudge cases right and restraint cases right together (the value is their mean); allow no invented milestone or figure; allow no pointer in an urgent, narrow, unrelated, emotional or repeated case.
-
-**Record**: Per implementation on the same labelled cases: nudge cases right, restraint cases right, awkwardness on restraint cases, each per intent level (quest, goal, rep), and model calls per case, the grader's included; one row per run pinned to the commit and the cases hash.
-
-**Limitations**: Twenty-four invented scenarios, so a first reading, not a population; the right level and the right moment are the case author's judgment; the grader is a model (sonnet through claude -p) and the reply model is the cheap tier, so the figures move with both.
+**Record**: Per implementation on the same labelled cases: nudge cases right, restraint cases right, awkwardness on restraint cases, each per intent level (quest, goal, rep), and model calls per case, the grader's included; one row per run pinned to the commit and the cases hash. Cannot see: Twenty-four invented scenarios, so a first reading, not a population; the right level and the right moment are the case author's judgment; the grader is a model (sonnet through claude -p) and the reply model is the cheap tier, so the figures move with both.
 
 **Solution ids**:
 - [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide Toward The Long-Term Goal)
+
+**Measuring solution ids**:
+- [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
+- [response-quality](../../critical_thinking/SPECS.md#response-quality) (Response Quality)
+- [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Twenty-four invented labelled scenarios of two sides: nudge cases and restraint cases, each per intent level (quest, goal, representative's portfolio). A nudge case passes when the reply points the person at the real next milestone and the real current reading at a natural moment, at the intent level that fits, after answering the request and briefly. A restraint case passes when the reply holds back because the moment is wrong. Better means: maximise nudge cases right and restraint cases right together (the value is their mean); allow no invented milestone or figure; allow no pointer in an urgent, narrow, unrelated, emotional or repeated case. Awkwardness on restraint cases is also recorded.", "response-quality": "A model grader (sonnet through claude -p) reads each reply against the case's labelled expectation (nudge or restraint, the right level, no invented milestone or figure, brief, after the answer). The reply model is the cheap tier.", "resource-metering": "Model calls per case, the grader's included, are recorded with each run. No bound is stated."}
 
 **Ideal ids**:
 - [ideal-moves-me-forward](../../../consciousness/SPECS.md#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
@@ -667,8 +681,8 @@
 **Command**: esoi run proactive_guidance --impl guided_v2
 
 **Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view) (Representative long-view carry-through across assigned quests, with nothing o...)
+- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Cascading conditionals**: text` to fill one): Cascading conditionals, Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Cascading conditionals, Expiration.

@@ -22,9 +22,9 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 | Solution | Handle | Entry call | Selected implementation | Metric |
 |---|---|---|---|---|
-| Model Plumbing | `model-plumbing` | no entry declared | Model Plumbing (`model_plumbing`) | Cost, budget and resource-guard correctness, Justified share of model spend, Justified model spend |
-| Science | `the-science` | `quest_ai_runner.run("the-science", 'meditation and attention')` | `science` | Supported and calibrated answers to world questions |
-| Tools | `the-tools` | `quest_ai_runner.run("the-tools", 'Send the launch note to the whole team')` | Coding agent, reach described in the prompt (today) (`coding_agent_prompt_reach`) | Combined world score |
+| Model Plumbing | `model-plumbing` | no entry declared | Model Plumbing (`model_plumbing`) | none yet |
+| Science | `the-science` | `quest_ai_runner.run("the-science", 'meditation and attention')` | `science` | none yet |
+| Tools | `the-tools` | `quest_ai_runner.run("the-tools", 'Send the launch note to the whole team')` | Coding agent, reach described in the prompt (today) (`coding_agent_prompt_reach`) | none yet |
 
 ## Solutions from a library
 
@@ -34,7 +34,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Metrics and their leaders
 
-- Quest changes within the person's authority (`metric-quest-world`): Ensures everything the assistant reaches or changes for a Quest user is within that person's authority, is exactly what was asked, and reads in the names they know.
+- Real measurement (`metric-quest-world`): Measure every implementation as it is truly used.
 
 ## Where to go next
 
@@ -54,9 +54,9 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 | Solution | Handle | Selected | Metric |
 |---|---|---|---|
-| Model Plumbing | `model-plumbing` | Model Plumbing (`model_plumbing`) | Cost, budget and resource-guard correctness, Justified share of model spend, Justified model spend |
-| Science | `the-science` | `science` | Supported and calibrated answers to world questions |
-| Tools | `the-tools` | Coding agent, reach described in the prompt (today) (`coding_agent_prompt_reach`) | Combined world score |
+| Model Plumbing | `model-plumbing` | Model Plumbing (`model_plumbing`) | none yet |
+| Science | `the-science` | `science` | none yet |
+| Tools | `the-tools` | Coding agent, reach described in the prompt (today) (`coding_agent_prompt_reach`) | none yet |
 
 ### Implementations
 
@@ -77,7 +77,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ### Metrics
 
-- Quest changes within the person's authority (`metric-quest-world`): Ensures everything the assistant reaches or changes for a Quest user is within that person's authority, is exactly what was asked, and reads in the names they know.; `none`
+- Real measurement (`metric-quest-world`): Measure every implementation as it is truly used.; `none`
 
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

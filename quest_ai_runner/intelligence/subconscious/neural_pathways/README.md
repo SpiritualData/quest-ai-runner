@@ -10,7 +10,7 @@ Part of [Subconscious](../README.md)
 |---|---|---|---|---|
 | 1 | Quest turn reads ahead (`quest_turn`) | 100% (6 of 6 cases) | free | selected |
 
-**How it is scored:** Reads a Quest request always needs are ready at the first plan. Ensures the reads a person's similar requests always needed are done before the first plan, and that nothing which changes the account runs ahead.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
@@ -21,7 +21,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics
 
-- Reads a Quest request always needs are ready at the first plan (`metric-quest-reads-ready`): Ensures the reads a person's similar requests always needed are done before the first plan, and that nothing which changes the account runs ahead. (leader `quest_turn`, 6 of 6 cases)
+- Real measurement (`metric-quest-reads-ready`): Measure every implementation as it is truly used. (leader `quest_turn`, 6 of 6 cases)
 
 ## Where to go next
 

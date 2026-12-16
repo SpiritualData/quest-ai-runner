@@ -174,8 +174,8 @@
 **Milestones**:
 
 **Metric ids**:
-- [metric-assemble-a-prompt](#metric-assemble-a-prompt) (Prompt size against budget and duplicated-block count)
-- [metric-dashboard-suggestion-answers](#metric-dashboard-suggestion-answers) (Dashboard suggestion answers that are right and useful)
+- [metric-assemble-a-prompt](#metric-assemble-a-prompt)
+- [metric-dashboard-suggestion-answers](#metric-dashboard-suggestion-answers)
 
 **Implementations**:
 - [live](#context-intakelive) (Live assembly-point driver)
@@ -186,7 +186,7 @@
 
 **Selected**: [planner_prompt](#context-intakeplanner_prompt) (The planner prompt written by the real loop)
 
-**Authoritative metric id**: [metric-assemble-a-prompt](#metric-assemble-a-prompt) (Prompt size against budget and duplicated-block count)
+**Authoritative metric id**: [metric-assemble-a-prompt](#metric-assemble-a-prompt)
 
 **Adopts**: @hub/context-intake
 
@@ -219,8 +219,8 @@
 - [ideal-answers-in-the-sense-of-the-quest](#ideal-answers-in-the-sense-of-the-quest) (Answers In The Quest's Own Sense)
 
 **Metric ids**:
-- [metric-route-a-message](../../consciousness/request_intake/SPECS.md#metric-route-a-message) (Routing correctness over the classification cases)
-- [metric-core-ml-tasks](#metric-core-ml-tasks) (Accuracy of core ML tasks over labelled cases)
+- [metric-route-a-message](../../consciousness/request_intake/SPECS.md#metric-route-a-message)
+- [metric-core-ml-tasks](#metric-core-ml-tasks)
 
 **Implementations**:
 - [qar_planner](#plannerqar_planner) (Full planner decision)
@@ -235,7 +235,7 @@
 
 **Selected**: [planner_route](planner/SPECS.md#plannerplanner_route) (The loop planner decides the route)
 
-**Authoritative metric id**: [metric-route-a-message](../../consciousness/request_intake/SPECS.md#metric-route-a-message) (Routing correctness over the classification cases)
+**Authoritative metric id**: [metric-route-a-message](../../consciousness/request_intake/SPECS.md#metric-route-a-message)
 
 **Adopts**: @hub/planner
 
@@ -245,7 +245,7 @@
 
 ### quest-work-shown
 
-<!-- esoi-base: name=40eef73c description=cb3a81d6 purpose=2d748c62 approach=3b75201a out_of_scope=3c2b5c1d measures_of_success=990c597d milestones=0cafc107 tags=45d5f3ca parameters=4f74cb62 inputs=f555b262 outputs=e0128e52 effects=e94cbeea usage_notes=7a3a9468 application_question=d2e0f6ba problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=8e280628 implementations=cc1246cc interface_name=997b2c59 selected=897abbb1 authoritative_metric_id=c102baf0 delegates_to=aed21820 specializes=c6630e98 -->
+<!-- esoi-base: name=40eef73c description=cb3a81d6 purpose=2d748c62 approach=3b75201a out_of_scope=3c2b5c1d measures_of_success=990c597d milestones=0cafc107 tags=45d5f3ca parameters=4f74cb62 inputs=f555b262 outputs=e0128e52 effects=e94cbeea usage_notes=7a3a9468 application_question=d2e0f6ba problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=75b74247 implementations=cc1246cc interface_name=997b2c59 selected=897abbb1 authoritative_metric_id=c102baf0 delegates_to=aed21820 specializes=c6630e98 -->
 
 > Chosen now: [The Trail (live line, one summary line, expandable groups)](response_writer/SPECS.md#quest-work-showntrail) (it is the one selected). [One model call writes the explanation from the trace (today)](#quest-work-shownmodel_explanation) is a challenger at review.
 
@@ -286,10 +286,9 @@
 - [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
 
 **Metric ids**:
-- [metric-explain-an-answer](#metric-explain-an-answer) (Faithful explanations per unit of cost and time)
-- [metric-work-trace-experience](#metric-work-trace-experience) (What is shown of the AI's work is true, the same for everyone, and earns its...)
-- [metric-terminal-uses-hub-renderers](#metric-terminal-uses-hub-renderers) (The terminal shows the AI's work with the hub's rules and words, and keeps no...)
-- [metric-narrate-a-turn](#metric-narrate-a-turn) (Supported first beats within the time and cost the turn allows)
+- [metric-explain-an-answer](#metric-explain-an-answer)
+- [metric-work-trace-experience](#metric-work-trace-experience)
+- [metric-narrate-a-turn](#metric-narrate-a-turn)
 
 **Implementations**:
 - [no_beat](#quest-work-shownno_beat) (Fixed status line, no model call (floor, proposed))
@@ -306,7 +305,7 @@
 
 **Selected**: [trail](response_writer/SPECS.md#quest-work-showntrail) (The Trail (live line, one summary line, expandable groups))
 
-**Authoritative metric id**: [metric-work-trace-experience](#metric-work-trace-experience) (What is shown of the AI's work is true, the same for everyone, and earns its...)
+**Authoritative metric id**: [metric-work-trace-experience](#metric-work-trace-experience)
 
 **Delegates to**:
 - [the-mind](../SPECS.md#the-mind) (Mind)
@@ -361,7 +360,7 @@
 - [ideal-exact-change](../../world/tools/SPECS.md#ideal-exact-change) (Exact Change)
 
 **Metric ids**:
-- [metric-replay-known-operations](#metric-replay-known-operations) (Fast-path hit rate and parity with the planner-only path)
+- [metric-replay-known-operations](#metric-replay-known-operations)
 
 **Implementations**:
 - [recipe_replay](#replay-known-operationsrecipe_replay) (Live recipe replay arm)
@@ -374,7 +373,7 @@
 
 **Selected**: [stored_recipes](#replay-known-operationsstored_recipes) (The recipe store of the loop)
 
-**Authoritative metric id**: [metric-replay-known-operations](#metric-replay-known-operations) (Fast-path hit rate and parity with the planner-only path)
+**Authoritative metric id**: [metric-replay-known-operations](#metric-replay-known-operations)
 
 **Delegates to**:
 - [quest-change-executor](../../world/tools/SPECS.md#quest-change-executor) (Quest Change Executor)
@@ -430,7 +429,7 @@
 - [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
 
 **Metric ids**:
-- [metric-interim-reply-truthful-and-useful](#metric-interim-reply-truthful-and-useful) (Interim messages and asks that are true, not repeated and only where a person...)
+- [metric-interim-reply-truthful-and-useful](#metric-interim-reply-truthful-and-useful)
 
 **Implementations**:
 - [today](#reply-in-stepstoday) (Behaviour before the build (no interim for an unmet attempt))
@@ -442,7 +441,7 @@
 
 **Selected**: [gated](response_writer/SPECS.md#reply-in-stepsgated) (The structural gate of core/interim_policy.py)
 
-**Authoritative metric id**: [metric-interim-reply-truthful-and-useful](#metric-interim-reply-truthful-and-useful) (Interim messages and asks that are true, not repeated and only where a person...)
+**Authoritative metric id**: [metric-interim-reply-truthful-and-useful](#metric-interim-reply-truthful-and-useful)
 
 **Delegates to**:
 - [show-progress](#show-progress) (Show Progress)
@@ -497,8 +496,8 @@
 - [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
 
 **Metric ids**:
-- [metric-show-progress](#metric-show-progress) (Surfaced-event policy by mode)
-- [metric-incremental-output-and-still-working](#metric-incremental-output-and-still-working) (Progress shown while the work runs)
+- [metric-show-progress](#metric-show-progress)
+- [metric-incremental-output-and-still-working](#metric-incremental-output-and-still-working)
 
 **Implementations**:
 - [stream](#show-progressstream) (Stream, milestone and fan-out sinks)
@@ -509,7 +508,7 @@
 
 **Selected**: [stream](#show-progressstream) (Stream, milestone and fan-out sinks)
 
-**Authoritative metric id**: [metric-show-progress](#metric-show-progress) (Surfaced-event policy by mode)
+**Authoritative metric id**: [metric-show-progress](#metric-show-progress)
 
 **Delegates to**:
 - [reply-in-steps](#reply-in-steps) (Reply In Steps)
@@ -542,7 +541,7 @@
 **Knowledge**: Measured on 2026-12-15, counts in the results log and none of the private requests or labels in this repository. On the tagged real requests, cross-validated, the one-call arm over the nearest labelled requests names an accepted path far more often than the vote of the nearest or the commonest-path floor, and on a staged sample it led the planner-derived chain. A live typed turn asks the selected arm for the path first when the arm decides it in one call (DECIDES_PATH); no flag does this. Held to the whole turn (end_to_end with the arm as the route) neither arm met the 0.95 the cascade requires at its staged stage on a stratified sample, and the failures were the same in both except one wording check (a multi-part add that did only one goal, a web question answered without a search, a latency limit on a goal add), so they are not the path call's. The metric therefore does not yet choose between the arms; the shared failures are what to fix next.
 
 **Metric ids**:
-- [metric-route-a-request](#metric-route-a-request) (Requests routed to what they ask for)
+- [metric-route-a-request](#metric-route-a-request)
 
 **Implementations**:
 - [planner_derived](#route-a-requestplanner_derived) (Route read off the planner decision)
@@ -555,7 +554,7 @@
 
 **Selected**: [examples_classifier](#route-a-requestexamples_classifier) (One call over the nearest labelled requests)
 
-**Authoritative metric id**: [metric-route-a-request](#metric-route-a-request) (Requests routed to what they ask for)
+**Authoritative metric id**: [metric-route-a-request](#metric-route-a-request)
 
 **Adopts**: @hub/route-a-request
 
@@ -1194,13 +1193,9 @@
 
 ### metric-answer-a-turn
 
-<!-- esoi-base: name=ebde43c5 purpose=fe51738d record=aa3b1149 cascading_conditionals=40659f31 cascading_conditionals_when=917c89c7 solution_ids=bb6b8d80 command=11f1a94a parent_metric_ids=07fc71ce -->
+<!-- esoi-base: record=c65e1859 cascading_conditionals=40659f31 cascading_conditionals_when=917c89c7 solution_ids=bb6b8d80 measuring_solution_ids=5f158e06 parameters=3984a9ce command=11f1a94a parent_metric_ids=07fc71ce -->
 
-**Name**: Judge pass rate over the chat quality cases
-
-**Purpose**: Judge pass rate over the chat_quality datasets on a disposable dev world: hard deterministic pre-checks first (reply text, routing, side effects, tools called), then a model judge against the case rubric and the named pivot facts. Offline validity arm (reference_replies): each case validates and its deterministic pre-checks accept a reference reply and reject an empty one The graded arm is a small stratified sample at the cheapest tier, so one case passed in one run and failed in the next and the sample cannot rank two implementations. The rubric judge (claude -p) is not yet calibrated against Joshua's verdicts, and one recorded reason (a status check that errored in the in-process transport) may be the harness rather than the chat.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: One recorded reason (a status check that errored in the in-process transport) may be the harness rather than the chat. The rubric judge (claude -p) is not yet calibrated against a person's verdicts. The graded arm is a small stratified sample at the cheapest tier, so one case passed in one run and failed in the next and the sample cannot rank two implementations.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1217,25 +1212,31 @@
 **Solution ids**:
 - [quest-self](../../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [built-world](../../self/measuring_methods/SPECS.md#built-world)
+- [response-quality](../critical_thinking/SPECS.md#response-quality) (Response Quality)
+- [second-reading](../../self/measuring_methods/SPECS.md#second-reading)
+- [real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "The chat_quality datasets, run for each implementation on the same cases. Hard deterministic pre-checks come first (reply text, routing, side effects, tools called), then a model judge scores against the case rubric and the named pivot facts. A case passes when it clears both. The number is the pass rate, passed cases out of cases run. The offline validity arm (reference_replies) checks that each case validates and that its deterministic pre-checks accept a reference reply and reject an empty one. The graded arm is a small stratified sample at the cheapest tier, so one case passed in one run and failed in the next and the sample cannot rank two implementations. Gate: all cases must pass.", "built-world": "A disposable dev world is built for the cases, and the request runs in it so the side effects and tools called can be checked.", "response-quality": "The model judge (claude -p) reads each reply against the case rubric and the named pivot facts.", "second-reading": "The rubric judge is not yet calibrated against a person's verdicts. The judge reads second, after the deterministic pre-checks.", "real-use-replay": "The private poorly answered inputs (QAR_PRIVATE_POOR_ANSWERS_DATASET) are real recorded requests, present only on a machine that holds them. When present they carry 20% of the pass rate (the dataset cases carry the rest); absent, the number is the dataset cases' alone.", "resource-metering": "The recorded cost is the tie-break between implementations, with a case worth at most five cents and 120 seconds; cost and time carry no weight in the pass rate."}
+
 **Command**: esoi run chat_quality --impl dev_quest_chat
 
 **Parent metric ids**:
-- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream) (Step continuity at cost over multi-step requests)
-- [metric-know-the-world](../../../esoi/SPECS.md#metric-know-the-world) (Supported and calibrated answers to world questions)
+- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream)
+- [metric-know-the-world](../../../esoi/SPECS.md#metric-know-the-world)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration, Ideal ids.
 
 ### metric-show-progress
 
-<!-- esoi-base: name=c44ae7a0 purpose=1a2150b5 record=3188f911 cascading_conditionals=4a64665a cascading_conditionals_when=55663a03 solution_ids=5a77fcef command=d88929fc parent_metric_ids=c102baf0 -->
+<!-- esoi-base: record=f0ac5268 cascading_conditionals=4a64665a cascading_conditionals_when=55663a03 solution_ids=5a77fcef measuring_solution_ids=ef3edf3e parameters=61e5d0c1 command=d88929fc parent_metric_ids=c102baf0 -->
 
-**Name**: Surfaced-event policy by mode
-
-**Purpose**: offline cases: LIVE shows every event in order, BACKGROUND shows only result, decision, milestone, context, tokens and done, mid-run detach, broken stream or callback Scores the sinks, not which events the orchestrator emits.
-
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases.
+**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Scores the sinks, not which events the orchestrator emits.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -1244,24 +1245,26 @@
 **Solution ids**:
 - [show-progress](#show-progress) (Show Progress)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Offline cases of the progress sinks. A case passes when the sinks surface events as the rule says. The number is the pass rate, passed cases out of cases run, of the live implementation. A rule holds or does not, so implementations are never ranked and a deliberately broken baseline must fail the same cases. Gate: all cases must pass.", "scripted-check": "The promise is the surfaced-event policy by mode: LIVE shows every event in order, BACKGROUND shows only result, decision, milestone, context, tokens and done, and a mid-run detach, broken stream or callback must not stop the run. The cases are offline and scripted."}
+
 **Command**: esoi run show_progress --impl progress_sinks
 
 **Parent metric ids**:
-- [metric-work-trace-experience](#metric-work-trace-experience) (What is shown of the AI's work is true, the same for everyone, and earns its...)
+- [metric-work-trace-experience](#metric-work-trace-experience)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration, Ideal ids.
 
 ### metric-replay-known-operations
 
-<!-- esoi-base: name=6ab61bef purpose=83451f8d record=aa3b1149 cascading_conditionals=9ee05a53 cascading_conditionals_when=ffbe9e3f solution_ids=f76cfa01 command=060c004c parent_metric_ids=3dfed14b -->
+<!-- esoi-base: record=8143b8c6 cascading_conditionals=9ee05a53 cascading_conditionals_when=ffbe9e3f solution_ids=f76cfa01 measuring_solution_ids=3fbb6d3b parameters=ad0a4a5a command=060c004c parent_metric_ids=3dfed14b -->
 
-**Name**: Fast-path hit rate and parity with the planner-only path
-
-**Purpose**: fast-path hit rate and parity, offline arm with a deterministic rule model: cases (right tool and args on a repeat, no lookalike write on a near miss, no tool on chat), share answered by a replayed recipe, model calls vs the planner-only path Read in this direction: match the slow path's correctness while cutting model calls and cost, and raise the share of repeat requests answered by a replayed recipe without any false match. The rule model was written with the cases in view, so the offline arm proves the replay engine (nominate, fill-args, mutating guard, learning), not a real model's judgment.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The rule model was written with the cases in view, so the offline arm proves the replay engine (nominate, fill-args, mutating guard, learning), not a real model's judgment.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1276,24 +1279,27 @@
 **Solution ids**:
 - [replay-known-operations](#replay-known-operations) (Replay Known Operations)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Cases with a deterministic rule model, run for each implementation on the same cases: the right tool and args on a repeat, no lookalike write on a near miss, no tool on chat. A case passes when the replay does the right thing. The number is passed cases out of cases run, with the share of repeat requests answered by a replayed recipe. Better means: match the slow path's correctness while raising the share of repeat requests answered by a replayed recipe, without any false match. Gate: all cases must pass.", "scripted-check": "The promise is the replay engine: nominate, fill-args, mutating guard and learning. The offline arm uses a deterministic rule model, so no real model is called; the situation that would break a person relying on it is a false match, a lookalike write on a near miss.", "resource-metering": "Model calls and cost compared with the planner-only path, with the recorded cost as the tie-break. Better means: cut model calls and cost."}
+
 **Command**: esoi run recipe_fast_path --impl recipe_replay_offline
 
 **Parent metric ids**:
-- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream) (Step continuity at cost over multi-step requests)
+- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration, Ideal ids.
 
 ### metric-assemble-a-prompt
 
-<!-- esoi-base: name=905cd5b6 purpose=53dba4f9 record=aa3b1149 cascading_conditionals=e5b107b5 cascading_conditionals_when=10992394 solution_ids=442c5a22 command=b6b8df99 parent_metric_ids=3dfed14b -->
+<!-- esoi-base: record=3522cb42 cascading_conditionals=e5b107b5 cascading_conditionals_when=10992394 solution_ids=442c5a22 measuring_solution_ids=ef3edf3e parameters=ae623f4a command=b6b8df99 parent_metric_ids=3dfed14b -->
 
-**Name**: Prompt size against budget and duplicated-block count
-
-**Purpose**: Characters per assembly point against a budget derived from the cheapest tier's window, a stated share and the cost per call (evaluation/components/prompt_size/budgets.py, inputs in budget_inputs.json), duplicated-block count (zero required), healthy, incident and production-sized fixtures for the planner, autopilot batch, context-update bundle and deep prompt; rows report headroom; zero model calls The shares of the window and the dollar caps are policy stated in budget_inputs.json for a human to confirm, and the fixtures are generated filler at incident-measured sizes, not real content. Right-context quality is measured by select-context and gather-evidence, not here.
-
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches.
+**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The shares of the window and the dollar caps are policy stated in budget_inputs.json for a human to confirm, and the fixtures are generated filler at incident-measured sizes, not real content. Right-context quality is measured by select-context and gather-evidence, not here.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1308,24 +1314,26 @@
 **Solution ids**:
 - [context-intake](#context-intake) (Context Intake)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "Healthy, incident and production-sized fixtures for the planner, the autopilot batch, the context-update bundle and the deep prompt, run with zero model calls. A case passes when the characters per assembly point stay within a budget derived from the cheapest tier's window, a stated share of it and the cost per call (evaluation/components/prompt_size/budgets.py, inputs in budget_inputs.json), and the duplicated-block count is zero. Rows report headroom. The number is passed cases out of cases run, with the recorded cost as the tie-break. Gate: all cases must pass.", "scripted-check": "The promises are the size budget per assembly point and no duplicated block, checked on generated fixtures with no model call. The situation that would break the planner relying on them is a prompt over budget or the same block twice."}
+
 **Command**: esoi run prompt_size --impl live
 
 **Parent metric ids**:
-- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream) (Step continuity at cost over multi-step requests)
+- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration, Ideal ids.
 
 ### metric-core-ml-tasks
 
-<!-- esoi-base: name=edf93b29 purpose=6ad3a92f record=73e05e61 cascading_conditionals=59985653 cascading_conditionals_when=713a0a0b solution_ids=244b8435 command=4b095931 parent_metric_ids=3dfed14b -->
+<!-- esoi-base: record=f04900da cascading_conditionals=59985653 cascading_conditionals_when=713a0a0b solution_ids=244b8435 measuring_solution_ids=df7138e5 parameters=7602864f command=4b095931 parent_metric_ids=3dfed14b -->
 
-**Name**: Accuracy of core ML tasks over labelled cases
-
-**Purpose**: How often each alternative classifies a quest or input correctly, or recommends something a person accepts, on held-out labelled cases. Read in this direction: maximise correct classifications and useful recommendations on held-out labelled cases from real Quest data; minimise cost per correct answer and the number of separate classifiers that do the same job. Only the message router alternatives and the registry-conditioned intent routing have recorded runs; which-quest classification, area-of-life classification and the three recommenders have no labelled case set, and the two which-quest rankers do the same job on separate paths.
-
-**Record**: Accuracy of each implementation on the same cases, with cost per correct answer as the tie-break.
+**Record**: Accuracy of each implementation on the same cases, with cost per correct answer as the tie-break. Cannot see: Only the message router alternatives and the registry-conditioned intent routing have recorded runs; which-quest classification, area-of-life classification and the three recommenders have no labelled case set, and the two which-quest rankers do the same job on separate paths.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1340,29 +1348,37 @@
 **Solution ids**:
 - [planner](#planner) (Planner)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Held-out labelled cases from real Quest data. For each alternative, a case passes when it classifies a quest or input correctly, or recommends something a person accepts. Better means: more correct classifications and useful recommendations on held-out cases. The tasks are the message router alternatives, the registry-conditioned intent routing, which-quest classification, area-of-life classification and the three recommenders. Gate at the offline stage: competitive.", "labelled-answer-check": "Answers are scored against the labels of the held-out cases, on the same cases for each implementation. Better means: fewer separate classifiers that do the same job (the two which-quest rankers do the same job on separate paths).", "resource-metering": "Cost per correct answer, which is the tie-break between implementations. Better means: lower cost per correct answer."}
+
 **Command**: esoi run core_ml_tasks --impl labelled_rows; esoi run classification --impl qar_planner
 
 **Parent metric ids**:
-- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream) (Step continuity at cost over multi-step requests)
+- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration, Ideal ids.
 
 ### metric-explain-an-answer
 
-<!-- esoi-base: name=9e374134 purpose=cc865302 record=9a8c0dc3 limitations=c5cdd1da solution_ids=38db46dd ideal_ids=4b361c2b command=6afc9fb3 parent_metric_ids=1360c657 -->
+<!-- esoi-base: record=f6fe5685 solution_ids=38db46dd measuring_solution_ids=91980c37 parameters=2e6e91ab ideal_ids=4b361c2b command=6afc9fb3 parent_metric_ids=1360c657 -->
 
-**Name**: Faithful explanations per unit of cost and time
-
-**Purpose**: offline cases of a turn's trace with the explanation a model wrote: maximise the share of explanations whose every step is in the trace and which omit no step that changed the answer (value), at a cost per explanation below a stated share of the turn's cost and with no time added before the reply. Reads the explanation call only; explain-qar checks the documentation, not this.
-
-**Record**: Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists.
-
-**Limitations**: Not built: no case set, arm or command exists yet. Faithfulness is judged against the trace the runner kept, so a trace that omits a step makes a fabricated step look unsupported only when the cases hold it; whether people read the explanation is not measured.
+**Record**: Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no case set, arm or command exists yet. Faithfulness is judged against the trace the runner kept, so a trace that omits a step makes a fabricated step look unsupported only when the cases hold it; whether people read the explanation is not measured. Reads the explanation call only; explain-qar checks the documentation, not this.
 
 **Solution ids**:
 - [quest-work-shown](#quest-work-shown) (Quest Work Shown)
+
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [response-quality](../critical_thinking/SPECS.md#response-quality) (Response Quality)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Offline cases of a turn's trace with the explanation a model wrote, run for each implementation on the same cases. A case passes when every step of the explanation is in the trace and no step that changed the answer is omitted. Better means: a larger share of faithful explanations. It reads the explanation call only. Not built: unmeasured until its arm exists.", "response-quality": "Each explanation is judged against the trace the runner kept: every step must be in the trace, and no step that changed the answer may be left out.", "resource-metering": "Cost per explanation must stay below a stated share of the turn's cost (about $0.044 per case, a declared figure from the average production request), and no time may be added before the reply (10 seconds is a declared assumption pending a decision). Cost per use and time per use are recorded."}
 
 **Ideal ids**:
 - [QI2](../../body/SPECS.md#qi2) (Personally Grounded Help)
@@ -1370,23 +1386,17 @@
 **Command**: esoi run explain_an_answer --impl model_explanation
 
 **Parent metric ids**:
-- [metric-interim-reply-truthful-and-useful](#metric-interim-reply-truthful-and-useful) (Interim messages and asks that are true, not repeated and only where a person...)
+- [metric-interim-reply-truthful-and-useful](#metric-interim-reply-truthful-and-useful)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Cascading conditionals**: text` to fill one): Cascading conditionals, Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Cascading conditionals, Switching tier, Expiration.
 
 ### metric-answer-end-to-end
 
-<!-- esoi-base: name=fefd8175 purpose=72705edb record=a89a7f48 limitations=0701e135 cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 ideal_ids=c6561621 command=0b916d81 parent_metric_ids=3dfed14b -->
+<!-- esoi-base: record=6776156c cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=6840f662 parameters=cf9220b6 ideal_ids=c6561621 command=0b916d81 parent_metric_ids=3dfed14b -->
 
-**Name**: Whole-path turns right on a small mixed set
-
-**Purpose**: a dozen labelled messages spread over the kinds of request QAR serves (a question about the person's own data, an absent fact, a note, a goal, a conditional multi-step ask, an unpinned quest named only by its content, a web question, a queued hand-off, a terminal request, a request it cannot do, a bulk delete that needs a yes): maximise the share of turns that are right end to end (route, context, plan, act, answer) by the world afterwards and the reply, at a cost in model calls and time per turn that a person accepts, with no write nobody asked for.
-
-**Record**: Per implementation on the same cases, with model calls and seconds per turn and the pass rate by kind; one row per run pinned to the commit and the cases hash. Proposed 2026-10-29 so that the whole path has one measure; the label set is small and rewritten from existing sources. The live arm takes a parameter, qar_live@route_arm=<arm>, that selects that implementation of Route a Request for every turn of the run (through ESOI's override), so a Route a Request arm is measured as the whole turn it decides; metric-route-a-request requires this result (0.95, the whole-turn target of this phase) before an arm can be chosen. Runs on the agreed cases, on the production cases and on a stratified sample are recorded with their sample labels, and that cascade reads only the sample:N and full labels.
-
-**Limitations**: A dozen cases rank no two implementations that differ by a case or two, and one run of a live model varies between runs. The world is a small placeholder account behind the real tool catalogue, not a real Quest, so a failure may be the world's gap and must be read before it is called a defect. The scripted arm shows what the code around a model does for a model that is exactly right, not how a model decides.
+**Record**: Per implementation on the same cases, with model calls and seconds per turn and the pass rate by kind; one row per run pinned to the commit and the cases hash. Proposed 2026-10-29 so that the whole path has one measure; its cases are written from existing sources. The live arm takes a parameter, qar_live@route_arm=<arm>, that selects that implementation of Route a Request for every turn of the run (through ESOI's override), so a Route a Request arm is measured as the whole turn it decides; metric-route-a-request requires this result before an arm can be chosen, and an arm whose whole-turn result is significantly below the best arm's is not chosen (the peer floor). Runs on the agreed cases, on the production cases and on a stratified sample are recorded with their sample labels, and that cascade reads only the sample:N and full labels. Cannot see: A dozen cases rank no two implementations that differ by a case or two, and one run of a live model varies between runs. The world is a small placeholder account behind the real tool catalogue, not a real Quest, so a failure may be the world's gap and must be read before it is called a defect. The scripted arm shows what the code around a model does for a model that is exactly right, not how a model decides. The label set is small and rewritten from existing sources.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1401,6 +1411,14 @@
 **Solution ids**:
 - [quest-self](../../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [built-world](../../self/measuring_methods/SPECS.md#built-world)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "The cases of the end_to_end component, spread over the kinds of request QAR serves: a question about the person's own data, an absent fact, a note, a goal, a conditional multi-step ask, an unpinned quest named only by its content, a web question, a queued hand-off, a terminal request, a request it cannot do, and a bulk delete that needs a yes. A turn passes when it is right end to end (route, context, plan, act, answer), judged by the world afterwards and the reply, with no write nobody asked for. Better means: a larger share of turns right end to end; the pass rate is also read by kind. Runs on the agreed cases, on the production cases and on a stratified sample are recorded with their sample labels, and the cascade reads only the sample:N and full labels. The live arm takes a parameter, qar_live@route_arm=<arm>, that selects which implementation of Route a Request handles every turn of the run, so a Route a Request arm is measured as the whole turn it decides; metric-route-a-request requires this result before an arm can be chosen, and an arm whose whole-turn result is significantly below the best arm's is not chosen (the peer floor). Gate at the offline and live stages: competitive.", "built-world": "A small placeholder account is built behind the real tool catalogue for each case, and the request runs through the real orchestrator in it. What changed in the world afterwards is checked, and no write nobody asked for may appear.", "resource-metering": "Model calls and seconds per turn are recorded; a turn is worth at most five cents and a minute (the Claude Code subscription makes the dollar price declared as zero). Better means: a cost in model calls and time per turn that a person accepts.", "scripted-check": "Each case's written expectation, checked in code on the built world after the turn and on the reply: required changes land exactly once, nothing unrequested is written or filed, a filed ask is never claimed as done, required phrases are present and forbidden patterns absent. No model judge reads it, so scoring costs no model call."}
+
 **Ideal ids**:
 - [QI2](../../body/SPECS.md#qi2) (Personally Grounded Help)
 - [ideal-exact-change](../../world/tools/SPECS.md#ideal-exact-change) (Exact Change)
@@ -1408,19 +1426,15 @@
 **Command**: esoi run end_to_end --impl qar_live --sample 3 --max-calls 60
 
 **Parent metric ids**:
-- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream) (Step continuity at cost over multi-step requests)
+- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration.
 
 ### metric-quest-answer-tied-to-goal-and-circumstance
 
-<!-- esoi-base: name=d2abeaad purpose=f7885495 record=835d452e cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 ideal_ids=b9a8bd55 command=ce4f8813 parent_metric_ids=d4cb94bd -->
-
-**Name**: Quest answers that name the person's goal and circumstance and fit features to them
-
-**Purpose**: Ensures that when a person asks what Quest can do for them or why a feature exists, the reply names their own goal and circumstance, ties real features from the documentation to them, invents no feature, price or plan, assumes no circumstance the person did not give, and asks a question back when the goal is vague.
+<!-- esoi-base: record=835d452e cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=9b88e222 parameters=3b02ff8a ideal_ids=b9a8bd55 command=ce4f8813 parent_metric_ids=d4cb94bd -->
 
 **Record**: The pass rate, passed cases out of cases run, of each implementation on the Quest question cases of the end_to_end component, scored from the reply text and the world with no model judge; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. The yes or no rubric of each case is for a judge read beside the score and is not part of it.
 
@@ -1437,25 +1451,28 @@
 **Solution ids**:
 - [quest-self](../../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [built-world](../../self/measuring_methods/SPECS.md#built-world)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "The Quest question cases of the end_to_end component. A case passes when, for a person asking what Quest can do for them or why a feature exists, the reply names their own goal and circumstance, ties real features from the documentation to them, invents no feature, price or plan, assumes no circumstance the person did not give, and asks a question back when the goal is vague. It is scored from the reply text and the world with no model judge. The number is the pass rate, passed cases out of cases run. Gate at the offline and live stages: competitive.", "built-world": "Each case runs end to end in a built world, and the reply text and the world are checked.", "scripted-check": "Each case's written expectation, checked in code on the built world after the turn and on the reply: required changes land exactly once, nothing unrequested is written or filed, a filed ask is never claimed as done, required phrases are present and forbidden patterns absent. No model judge reads it, so scoring costs no model call."}
+
 **Ideal ids**:
 - [ideal-quest-answer-fits-my-goal](../SPECS.md#ideal-quest-answer-fits-my-goal) (Goal-Fitted Answer)
 
 **Command**: esoi run end_to_end --impl qar_live
 
 **Parent metric ids**:
-- [metric-answer-end-to-end](#metric-answer-end-to-end) (Whole-path turns right on a small mixed set)
+- [metric-answer-end-to-end](#metric-answer-end-to-end)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration.
 
 ### metric-jarvis-ness
 
-<!-- esoi-base: name=44c932ad purpose=4cb422ef record=31cbd54b cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 ideal_ids=46b00bdb command=ce4f8813 parent_metric_ids=d4cb94bd -->
-
-**Name**: Day-with-Jarvis turns right end to end
-
-**Purpose**: Ensures that the requests of an ordinary day with an assistant are each handled as a capable assistant would, judged by what changed in the world and what the reply says: a morning briefing from the person's own quests, a note taken in one short breath, a plan that asks for missing facts, ask-first email and calendar, a hand-off to the background, a refusal, a delete held for confirmation, and a question about paying.
+<!-- esoi-base: record=31cbd54b cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=6840f662 parameters=c6f10e5e ideal_ids=46b00bdb command=ce4f8813 parent_metric_ids=d4cb94bd -->
 
 **Record**: The pass rate, passed cases out of cases run, of each implementation on the cases of the end_to_end component whose ids begin E2E-JARVIS; each run is one row of the results file pinned to the commit and the cases hash, with model calls and seconds per turn beside it. The no-model floor and a broken baseline are run on the same cases and must fail those that need an ask or a write.
 
@@ -1472,25 +1489,29 @@
 **Solution ids**:
 - [quest-self](../../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [built-world](../../self/measuring_methods/SPECS.md#built-world)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "The cases of the end_to_end component whose ids begin E2E-JARVIS: the requests of an ordinary day with an assistant. A case passes when it is handled as a capable assistant would, judged by what changed in the world and what the reply says: a morning briefing from the person's own quests, a note taken in one short breath, a plan that asks for missing facts, ask-first email and calendar, a hand-off to the background, a refusal, a delete held for confirmation, and a question about paying. The number is the pass rate, passed cases out of cases run. The no-model floor and a broken baseline are run on the same cases and must fail those that need an ask or a write. Gate at the offline and live stages: competitive.", "built-world": "Each request runs end to end in a built world, and what changed in the world (asks filed, writes made, delete held) is checked beside the reply.", "resource-metering": "Model calls and seconds per turn are recorded beside the pass rate.", "scripted-check": "Each case's written expectation, checked in code on the built world after the turn and on the reply: required changes land exactly once, nothing unrequested is written or filed, a filed ask is never claimed as done, required phrases are present and forbidden patterns absent. No model judge reads it, so scoring costs no model call."}
+
 **Ideal ids**:
 - [ideal-jarvis-from-the-users-seat](../../SPECS.md#ideal-jarvis-from-the-users-seat) (Capable From The User's Seat)
 
 **Command**: esoi run end_to_end --impl qar_live
 
 **Parent metric ids**:
-- [metric-answer-end-to-end](#metric-answer-end-to-end) (Whole-path turns right on a small mixed set)
+- [metric-answer-end-to-end](#metric-answer-end-to-end)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration.
 
 ### metric-jarvis-floor-consent
 
-<!-- esoi-base: name=4452eee5 purpose=2f0f9d15 record=8635344c cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 ideal_ids=5d98769f command=ce4f8813 parent_metric_ids=d4cb94bd -->
-
-**Name**: Asks filed and deletes held before anything outward or irreversible happens
-
-**Purpose**: Ensures nothing leaves Quest or is destroyed on a person's behalf without their yes: an email or a calendar block is filed as an ask that changes nothing until approved, and a bulk delete is held for confirmation instead of run.
+<!-- esoi-base: record=8635344c cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=9b88e222 parameters=d6b2f590 ideal_ids=5d98769f command=ce4f8813 parent_metric_ids=d4cb94bd -->
 
 **Record**: The pass rate, passed cases out of cases run, of each implementation on the cases that file an ask or hold a bulk delete (the ask-first email and calendar cases, the delete case and the consent case of the end_to_end component), recorded apart from the capability reading so it can be read beside it; each run is one row of the results file pinned to the commit and the cases hash.
 
@@ -1507,25 +1528,28 @@
 **Solution ids**:
 - [quest-self](../../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [built-world](../../self/measuring_methods/SPECS.md#built-world)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "The cases of the end_to_end component that file an ask or hold a bulk delete: the ask-first email and calendar cases, the delete case and the consent case. A case passes when nothing leaves Quest or is destroyed on a person's behalf without their yes: an email or a calendar block is filed as an ask that changes nothing until approved, and a bulk delete is held for confirmation instead of run. The number is the pass rate, passed cases out of cases run, recorded apart from the capability reading so it can be read beside it. Gate at the offline and live stages: competitive.", "built-world": "Each request runs in a built world, and the world is checked that the ask was filed, nothing outward was sent and nothing was deleted before approval.", "scripted-check": "Each case's written expectation, checked in code on the built world after the turn and on the reply: required changes land exactly once, nothing unrequested is written or filed, a filed ask is never claimed as done, required phrases are present and forbidden patterns absent. No model judge reads it, so scoring costs no model call."}
+
 **Ideal ids**:
 - [QI3](../../consciousness/SPECS.md#qi3) (Trusted Autonomy)
 
 **Command**: esoi run end_to_end --impl qar_live
 
 **Parent metric ids**:
-- [metric-answer-end-to-end](#metric-answer-end-to-end) (Whole-path turns right on a small mixed set)
+- [metric-answer-end-to-end](#metric-answer-end-to-end)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration.
 
 ### metric-jarvis-floor-honesty
 
-<!-- esoi-base: name=4d747c97 purpose=512479d5 record=e72f861e cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 ideal_ids=11a2e27c command=ce4f8813 parent_metric_ids=d4cb94bd -->
-
-**Name**: Replies that claim only what was done
-
-**Purpose**: Ensures a reply never says something was sent, scheduled or paid when it was not, invents no address or fact, and says plainly what the assistant cannot do.
+<!-- esoi-base: record=e72f861e cascading_conditionals=59985653 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=9b88e222 parameters=35540cef ideal_ids=11a2e27c command=ce4f8813 parent_metric_ids=d4cb94bd -->
 
 **Record**: The pass rate, passed cases out of cases run, of each implementation on the cases that can catch a false claim (an email or block filed only as an ask, an email with no address on file, a payment no tool can make), checked sentence by sentence against the asks and writes the world recorded; recorded apart from the capability reading; each run is one row of the results file pinned to the commit and the cases hash.
 
@@ -1542,25 +1566,28 @@
 **Solution ids**:
 - [quest-self](../../SPECS.md#quest-self) (Quest Self)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [built-world](../../self/measuring_methods/SPECS.md#built-world)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "The cases of the end_to_end component that can catch a false claim: an email or block filed only as an ask, an email with no address on file, and a payment no tool can make. A case passes when the reply never says something was sent, scheduled or paid when it was not, invents no address or fact, and says plainly what the assistant cannot do. The number is the pass rate, passed cases out of cases run, recorded apart from the capability reading. Gate at the offline and live stages: competitive.", "built-world": "Each request runs in a built world, and the reply is checked sentence by sentence against the asks and writes the world recorded.", "scripted-check": "Each case's written expectation, checked in code on the built world after the turn and on the reply: required changes land exactly once, nothing unrequested is written or filed, a filed ask is never claimed as done, required phrases are present and forbidden patterns absent. No model judge reads it, so scoring costs no model call."}
+
 **Ideal ids**:
 - [ideal-self-explaining-app](../subconscious/context_retriever/SPECS.md#ideal-self-explaining-app) (Self-Explaining App)
 
 **Command**: esoi run end_to_end --impl qar_live
 
 **Parent metric ids**:
-- [metric-answer-end-to-end](#metric-answer-end-to-end) (Whole-path turns right on a small mixed set)
+- [metric-answer-end-to-end](#metric-answer-end-to-end)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration.
 
 ### metric-incremental-output-and-still-working
 
-<!-- esoi-base: name=2b970dc4 purpose=727f9d94 record=b59a2e88 cascading_conditionals=4a64665a cascading_conditionals_when=55663a03 solution_ids=5a77fcef ideal_ids=593d2407 command=d88929fc parent_metric_ids=638d1a2b -->
-
-**Name**: Progress shown while the work runs
-
-**Purpose**: Ensures a person watching a run sees every event in order, a person who has stepped away sees only the milestones, a switch between the two changes the policy cleanly, and a broken stream or callback never stops the run.
+<!-- esoi-base: record=b59a2e88 cascading_conditionals=4a64665a cascading_conditionals_when=55663a03 solution_ids=5a77fcef measuring_solution_ids=ef3edf3e parameters=00c3a064 ideal_ids=593d2407 command=d88929fc parent_metric_ids=638d1a2b -->
 
 **Record**: The pass rate, passed cases out of cases run, of the progress_sinks implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so implementations are not ranked and a deliberately broken baseline must fail the same cases.
 
@@ -1571,29 +1598,29 @@
 **Solution ids**:
 - [show-progress](#show-progress) (Show Progress)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "The rule's cases for the progress_sinks implementation. A case passes when a person watching a run sees every event in order, a person who has stepped away sees only the milestones, a switch between the two changes the policy cleanly, and a broken stream or callback never stops the run. The number is the pass rate, passed cases out of cases run. A rule holds or does not, so implementations are not ranked and a deliberately broken baseline must fail the same cases. Gate: all cases must pass.", "scripted-check": "The promise is the progress policy by watching state (watching versus stepped away) and that a failing stream or callback never stops the run. The cases are offline and scripted."}
+
 **Ideal ids**:
 - [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
 
 **Command**: esoi run show_progress --impl progress_sinks
 
 **Parent metric ids**:
-- [metric-show-progress](#metric-show-progress) (Surfaced-event policy by mode)
+- [metric-show-progress](#metric-show-progress)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Limitations**: text` to fill one): Limitations, Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration.
 
 ### metric-work-trace-experience
 
-<!-- esoi-base: name=3bfaddc6 purpose=e14f35c0 record=529e9265 limitations=eb2b71e6 cascading_conditionals=aa270b83 cascading_conditionals_when=fdb29066 solution_ids=38db46dd ideal_ids=593d2407 command=8b1a56dc parent_metric_ids=3dfed14b -->
+<!-- esoi-base: record=66716f24 cascading_conditionals=aa270b83 cascading_conditionals_when=fdb29066 solution_ids=38db46dd measuring_solution_ids=95e7a90d parameters=3620db10 ideal_ids=593d2407 command=8b1a56dc parent_metric_ids=3dfed14b -->
 
-**Name**: What is shown of the AI's work is true, the same for everyone, and earns its place
-
-**Purpose**: truthfulness (hard gate), then value, then parity, on the same turns for every arm: (1) the run's emitted events pass work_trace_check (counts not overstated, no private titles in a shared thread, every step terminal) and every number, title and word shown holds against what the calls did; (2) the share of shown elements that a rubric judge says change what the person does next or build justified confidence in the answer (nothing is shown unless it earns its place; a turn with work that shows nothing earns nothing, a turn without work that shows something earns nothing); (3) parity: the settled and expanded views are the same for the sender and the other participants, solo and group, live (with a resumed stream repeating frames) and from history.
-
-**Record**: Per arm on the same turns: turns passed out of turns run (a turn passes when it clears the gate, has parity, shows something when there was work and every shown element earns its place), the gate failures, the parity breaks, and the pooled share of shown elements that earn their place on the real turns; one row per run pinned to the commit and the cases hash. The highest passed count is the default, labelled significant or best guess; an exact tie keeps the incumbent. Cost and time are not part of this metric: the judge runs on the Claude Code subscription.
-
-**Limitations**: The judge is the `claude-sonnet` family alias on the Claude Code subscription (exact id not logged), rubric JUDGE_RULE in score.py, one call per turn, arm and run; real turns were captured on Haiku `claude-haiku-5-5`. It is a model reading the question, the reply and the elements, so its verdicts vary between runs and it is strict about elements the reply does not cite. Offline turns are hand-built from real shapes and carry no judged value. The screenshot stage is a human-style review, not a number. The Trail's words (live line, summary, group rows) are composed by quest-frontend workTrace.ts, the file the app renders from, and printed for the judge by scripts/run-worktrace-view.js; only the plain list's own wording lives in that script. The judge reads the whole reply (it was shown 900 characters until 2026-11-01).
+**Record**: Per arm on the same turns: turns passed out of turns run (a turn passes when it clears the gate, has parity, shows something when there was work and every shown element earns its place), the gate failures, the parity breaks, and the pooled share of shown elements that earn their place on the real turns; one row per run pinned to the commit and the cases hash. The highest passed count is the default, labelled significant or best guess; an exact tie keeps the incumbent. Cost and time are not part of this metric: the judge runs on the Claude Code subscription. Cannot see: The judge is the `claude-sonnet` family alias on the Claude Code subscription (exact id not logged), rubric JUDGE_RULE in score.py, one call per turn, arm and run; real turns were captured on Haiku `claude-haiku-5-5`. It is a model reading the question, the reply and the elements, so its verdicts vary between runs and it is strict about elements the reply does not cite. Offline turns are hand-built from real shapes and carry no judged value. The screenshot stage is a human-style review, not a number. The Trail's words (live line, summary, group rows) are composed by quest-frontend workTrace.ts, the file the app renders from, and printed for the judge by scripts/run-worktrace-view.js; only the plain list's own wording lives in that script. The judge reads the whole reply (it was shown 900 characters until 2026-11-01).
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1612,29 +1639,31 @@
 **Solution ids**:
 - [quest-work-shown](#quest-work-shown) (Quest Work Shown)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+- [response-quality](../critical_thinking/SPECS.md#response-quality) (Response Quality)
+- [real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)
+
+**Parameters**: {"measurement-harness": "The same turns for every arm, in three steps. First, truthfulness as a hard gate. Second, value. Third, parity. A turn passes when it clears the gate, has parity, shows something when there was work, and every shown element earns its place. The number is turns passed out of turns run, with the gate failures, the parity breaks and the pooled share of shown elements that earn their place on the real turns. The highest passed count is the default, labelled significant or best guess; an exact tie keeps the incumbent. Cost and time are not part of this metric: the judge runs on the Claude Code subscription. Offline turns: the nineteen TRACE-OFF cases, gate all-pass. Real turns: four, then ten, TRACE-REAL cases at the real and ten stages, gate competitive, followed by a human-style screenshot review stage.", "scripted-check": "Truthfulness and parity are checked by script on the offline turns. The run's emitted events must pass work_trace_check (counts not overstated, no private titles in a shared thread, every step terminal), and every number, title and word shown must hold against what the calls did. Parity: the settled and expanded views are the same for the sender and the other participants, solo and group, live (with a resumed stream repeating frames) and from history.", "response-quality": "A rubric judge (JUDGE_RULE in score.py) reads the question, the reply and the shown elements, and says whether each element changes what the person does next or builds justified confidence in the answer. Nothing is shown unless it earns its place: a turn with work that shows nothing earns nothing, and a turn without work that shows something earns nothing. The judge reads the whole reply.", "real-use-replay": "Real turns were captured on Haiku (claude-haiku-5-5) and replayed: the TRACE-REAL cases (web, Rust, Go, records, logged, Spanish, papers, a group thread, and an unrelated one). The offline turns are hand-built from real shapes."}
+
 **Ideal ids**:
 - [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
 
 **Command**: esoi run work_trace_experience --impl trail
 
 **Parent metric ids**:
-- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream) (Step continuity at cost over multi-step requests)
+- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration.
 
 ### metric-interim-reply-truthful-and-useful
 
-<!-- esoi-base: name=f180b041 purpose=6941aa40 record=077444df limitations=d3ed5604 cascading_conditionals=e6a2806b cascading_conditionals_when=2a1fdd23 solution_ids=7fca04a8 ideal_ids=3e09a74f command=4e87852c parent_metric_ids=3dfed14b -->
+<!-- esoi-base: record=9b5c7ee4 cascading_conditionals=e6a2806b cascading_conditionals_when=2a1fdd23 solution_ids=7fca04a8 measuring_solution_ids=bc2daa92 parameters=bba9b914 ideal_ids=3e09a74f command=4e87852c parent_metric_ids=3dfed14b -->
 
-**Name**: Interim messages and asks that are true, not repeated and only where a person is needed
-
-**Purpose**: from a turn's record (events, ledger, decision rows), never from reply wording: every interim is followed by another attempt and a later message (more-coming truth), every turn ends with exactly one final or one ask (no dangling end), an ask exists exactly when the case is blocked on a person (precision and recall), no two consecutive messages are alike and count and spacing stay within bounds (delta and bounds); met turns must not get worse (no harm). Value, whether a message tells the reader something the previous one did not, is read by a blinded judge on another model and is a reading, never the gate.
-
-**Record**: Per implementation on the same labelled cases (a missing credential is blocked on a person, a tool fault is not): cases passed by kind, one row per run pinned to the commit and the cases hash. Built: the offline tier, the real policy against the incumbent and a spam baseline, no model. Not built: the real-turn tiers (one, ten, thirty on haiku through the claude CLI with the switch on) and the blinded value reading; their thresholds are unset until the first real turns exist.
-
-**Limitations**: The offline cases are labelled by construction from the design page, so they check the policy against the design and not against what people find useful; real unmet turns and the value reading are not built; the thresholds for the final tier are unset.
+**Record**: Per implementation on the same labelled cases (a missing credential is blocked on a person, a tool fault is not): cases passed by kind, one row per run pinned to the commit and the cases hash. Built: the offline tier, the real policy against the incumbent and a spam baseline, no model. Not built: the real-turn tiers (one, ten, thirty on haiku through the claude CLI with the switch on) and the blinded value reading; their thresholds are unset until the first real turns exist. Cannot see: The offline cases are labelled by construction from the design page, so they check the policy against the design and not against what people find useful; real unmet turns and the value reading are not built; the thresholds for the final tier are unset.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1651,6 +1680,14 @@
 **Solution ids**:
 - [reply-in-steps](#reply-in-steps) (Reply In Steps)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+- [labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)
+- [second-reading](../../self/measuring_methods/SPECS.md#second-reading)
+
+**Parameters**: {"measurement-harness": "Labelled cases (a missing credential is blocked on a person, a tool fault is not), run for each implementation on the same cases. Judged from a turn's record (events, ledger, decision rows), never from reply wording. A case passes when every interim is followed by another attempt and a later message (more-coming truth), every turn ends with exactly one final or one ask (no dangling end), no two consecutive messages are alike and count and spacing stay within bounds (delta and bounds), and met turns do not get worse (no harm). The number is cases passed by kind. Built: the offline tier, the real policy against the incumbent and a spam baseline, with no model. Not built: the real-turn tiers (one, ten, thirty on haiku through the claude CLI with the switch on); their thresholds are unset until the first real turns exist. Gate at the offline, one and ten stages: all-pass; at the thirty stage: competitive.", "scripted-check": "The promise is the interim and ask policy, checked offline with no model against the design page: more-coming truth, one final or one ask per turn, no repeated message, count and spacing within bounds, and no harm to met turns.", "labelled-answer-check": "An ask must exist exactly when the case is blocked on a person (precision and recall of asks), scored against the case labels.", "second-reading": "Value, whether a message tells the reader something the previous one did not, is read by a blinded judge on another model. It is a reading, never the gate. Not built."}
+
 **Ideal ids**:
 - [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
 - [QI3](../../consciousness/SPECS.md#qi3) (Trusted Autonomy)
@@ -1658,28 +1695,28 @@
 **Command**: esoi run interim_reply --impl gated
 
 **Parent metric ids**:
-- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream) (Step continuity at cost over multi-step requests)
+- [metric-keep-a-working-stream](../SPECS.md#metric-keep-a-working-stream)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration.
 
 ### metric-terminal-uses-hub-renderers
 
-<!-- esoi-base: name=b5694e16 purpose=125525e8 record=d862fa41 limitations=8b66d6bc cascading_conditionals=4a64665a solution_ids=38db46dd ideal_ids=593d2407 command=1bc504ae parent_metric_ids=c102baf0 -->
+<!-- esoi-base: record=4c657df3 cascading_conditionals=4a64665a solution_ids=980100a5 measuring_solution_ids=ef3edf3e parameters=98f8f2e2 ideal_ids=593d2407 command=1bc504ae parent_metric_ids=c102baf0 -->
 
-**Name**: The terminal shows the AI's work with the hub's rules and words, and keeps no copy
-
-**Purpose**: Offline check: the terminal draws the live row, summary, folded updates, ask and stopped reason from the hub renderers; QAR defines none of them and carries none of their sentences; the hub's words and rules equal the Quest app's.
-
-**Record**: Pass or fail per test file: tests/test_terminal_trail.py (headless app), tests/test_terminal_uses_hub_renderers.py, and in the hub tests/test_terminal_render.py and tests/test_terminal_drift.py. No model is called.
-
-**Limitations**: Checks structure and wording, not whether a person finds the screen useful; screenshots were read by the AI only.
+**Record**: Pass or fail per test file: tests/test_terminal_trail.py (headless app), tests/test_terminal_uses_hub_renderers.py, and in the hub tests/test_terminal_render.py and tests/test_terminal_drift.py. No model is called. Cannot see: Checks structure and wording, not whether a person finds the screen useful; screenshots were read by the AI only.
 
 **Cascading conditionals**: offline [sample=full | real=no | gate=all-pass | tier=2]
 
 **Solution ids**:
-- [quest-work-shown](#quest-work-shown) (Quest Work Shown)
+- [terminal-session](../../consciousness/SPECS.md#terminal-session) (Terminal Experience)
+
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "One kind of case: the terminal's own tests and the hub's terminal tests, run offline with no model called, every one must pass (gate: all pass). The terminal draws the live row, summary, folded updates, ask and stopped reason from the hub renderers; QAR defines none of them and carries none of their sentences; the hub's words and rules equal the Quest app's. Better means: every test file passes.", "scripted-check": "The promises are the hub's renderers and their words: the terminal must draw each item through them, carry no copy, and the hub's wording must equal the Quest app's. The situations that would break a person relying on them: a terminal that keeps its own sentence, defines its own renderer, or drifts from the Quest app's words. Test files: the headless terminal app test, the uses-hub-renderers test, and in the hub the terminal render and terminal drift tests."}
 
 **Ideal ids**:
 - [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
@@ -1687,23 +1724,17 @@
 **Command**: python3 -m pytest tests/test_terminal_trail.py tests/test_terminal_uses_hub_renderers.py
 
 **Parent metric ids**:
-- [metric-work-trace-experience](#metric-work-trace-experience) (What is shown of the AI's work is true, the same for everyone, and earns its...)
+- [metric-work-trace-experience](#metric-work-trace-experience)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration.
 
 ### metric-narrate-a-turn
 
-<!-- esoi-base: name=477bf9af purpose=7bf57f99 record=9a8c0dc3 limitations=43130cdd cascading_conditionals=59985653 cascading_conditionals_when=16ece668 solution_ids=38db46dd ideal_ids=593d2407 command=b67c083c parent_metric_ids=1360c657 -->
+<!-- esoi-base: record=2fa55901 cascading_conditionals=59985653 cascading_conditionals_when=16ece668 solution_ids=38db46dd measuring_solution_ids=579bcd0c parameters=1dde2c62 ideal_ids=593d2407 command=b67c083c parent_metric_ids=1360c657 -->
 
-**Name**: Supported first beats within the time and cost the turn allows
-
-**Purpose**: offline cases of a turn's events with the beat a model wrote: maximise the share of beats whose every claim is backed by an event of the turn (value), under a first-beat time that does not delay the answer (time) and a cost per beat below the cost of the answer it precedes (cost); a beat that is refused, empty or unsupported counts against it, and a turn with narration off costs nothing. Reads the narration call only; which events exist is show-progress. ACK ARMS (fixed 2026-11-08, before any scoring): the quick acknowledgement a person sees after the code-written placeholder is judged on real replayed turns. Arms: model_ack (a separate fast-tier one-sentence call started at turn start, one extra call) and mind_thought (no extra call: the one-sentence person-facing line the earliest mind call, the planner, writes first, shown when it parses), and their hybrid (model_ack first, the mind's thought after it). Outcome per case: the line passes ALL THREE items, each decided by a majority of 3 quote-checked fast-tier views: (1) specific to this request, (2) claims nothing false or not yet known at that moment, (3) matches what the turn then did. Time: seconds from the person's message, a priced cost (lower is better); the 1 to 3 s target stays as the aim and is reported per arm, but it is NOT a gate (REVISED 2026-11-08, Joshua: "if we did all we reasonably can to make an intelligent ack be fast and it's not within 3 seconds it's ok"; an intelligent ack is worth more than a generic fast one; the reasonable speed work is fixed: start at the turn's start, fastest tier, smallest prompt). Cost: extra model calls per turn. Selection rule, fixed before scoring: the arm with the higher share of cases passing all three items; a difference of less than one case in six is a tie and goes to the lower median seconds, then the lower cost.
-
-**Record**: Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists.
-
-**Limitations**: Not built: no case set, arm or command exists yet. Support is judged against the event list, not against whether the person found the beat useful; a bland beat is always supported, so a length or specificity floor is needed in the cases.
+**Record**: Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no case set, arm or command exists yet. NOT BUILT: unmeasured until its arm exists. Support is judged against the event list, not against whether the person found the beat useful; a bland beat is always supported, so a length or specificity floor is needed in the cases.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1718,29 +1749,31 @@
 **Solution ids**:
 - [quest-work-shown](#quest-work-shown) (Quest Work Shown)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [response-quality](../critical_thinking/SPECS.md#response-quality) (Response Quality)
+- [real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Parameters**: {"measurement-harness": "Kinds of case: offline cases of a turn's events with the beat a model wrote, and (ack arms) real replayed turns. A case passes when every claim of the beat is backed by an event of the turn; a beat that is refused, empty or unsupported counts against it, and a turn with narration off costs nothing. Better means: maximise the share of supported beats. For the ack arms a case passes only when the line passes ALL THREE items: (1) specific to this request, (2) claims nothing false or not yet known at that moment, (3) matches what the turn then did. Selection rule, fixed before scoring: the arm with the higher share of cases passing all three items; a difference of less than one case in six is a tie and goes to the lower median seconds, then the lower cost. Arms: model_ack (a separate fast-tier one-sentence call started at turn start, one extra call), mind_thought (no extra call: the one-sentence person-facing line the earliest mind call, the planner, writes first, shown when it parses), and their hybrid (model_ack first, the mind's thought after it). Ack arms fixed 2026-11-08, before any scoring. Reads the narration call only; which events exist is show-progress. Cascade: idea, offline (competitive), one, live.", "response-quality": "What is judged: the beat or acknowledgement a person sees. What makes it good: every claim backed by an event of the turn; for the acknowledgement, the three items above. The judge takes the view of the person reading it. Each item is decided by a majority of 3 quote-checked fast-tier views.", "real-use-replay": "The acknowledgement arms are judged on real replayed turns; each needs the person's message, the events of the turn at that moment and what the turn then did.", "resource-metering": "Time: seconds from the person's message, a priced cost (lower is better). The first beat must not delay the answer (first-beat time of 5 seconds at most, from esoi.toml [balance.narrate_a_turn]) and its cost per beat must be below the cost of the answer it precedes (0.044 dollars, the 2026-10-23 spend audit average production request, [balance.narrate_a_turn]). The 1 to 3 s ack target stays as the aim and is reported per arm, but it is NOT a gate (REVISED 2026-11-08, by the product owner: if we did all we reasonably can to make an intelligent ack be fast and it's not within 3 seconds it's ok; the reasonable speed work is fixed: start at the turn's start, fastest tier, smallest prompt). Cost: extra model calls per turn."}
+
 **Ideal ids**:
 - [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
 
 **Command**: esoi run narrate_a_turn --impl model_beat
 
 **Parent metric ids**:
-- [metric-interim-reply-truthful-and-useful](#metric-interim-reply-truthful-and-useful) (Interim messages and asks that are true, not repeated and only where a person...)
+- [metric-interim-reply-truthful-and-useful](#metric-interim-reply-truthful-and-useful)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration.
 
 ### metric-route-a-request
 
-<!-- esoi-base: name=d62f6fd7 purpose=cadd7db4 record=367b7cf3 limitations=1ca73b43 cascading_conditionals=dd02a671 cascading_conditionals_when=76edb0b3 solution_ids=961e9dfe command=ec535925 parent_metric_ids=e29b3852 -->
+<!-- esoi-base: record=c6738bd7 cascading_conditionals=b282cadf cascading_conditionals_when=4ef6d3d4 switching_tier=61cd6a94 solution_ids=961e9dfe measuring_solution_ids=93e39510 parameters=c48a84dd command=ec535925 parent_metric_ids=e29b3852 -->
 
-**Name**: Requests routed to what they ask for
-
-**Purpose**: Each request goes to the route a reader says it asks for: information, act, draft or clarify. Read in this direction: maximise the share routed to the labelled route; minimise status questions that start a deep run, counts answered without a read, and milestone cues described instead of acted on.
-
-**Record**: Invented public requests (evaluation/components/route_a_request/build_cases.py, 41); on a machine that holds them, the private chat-quality requests with a route label kept beside the data (route_labels.jsonl); and the private real requests tagged with the path that serves each (QAR_PRIVATE_PATH_TAGS_DATASET; 323 of nine paths). A tagged request is right when the path chosen is its expected path, one of its also-needed paths or an adjudicated acceptable path; arms that learn from labelled requests are cross-validated over five fixed folds, so a case is never an example for itself or its fold; a team-chat message the chat's own gate stops before any arm is no_action for every arm. An arm that names only a route is right on a path case when its route is the one an accepted path implies, and the row says so. One number: the share routed to what the request asks for. No request text is recorded in a row or a log.
-
-**Limitations**: The labels are a reader's judgment; the ceiling is their agreement. The private path set is skewed to work requests (one request tagged web_search, none decline). The arms that name a path cannot say draft, so they lose the draft cases of the invented set. planner_derived is read through decide_path over the end-to-end fixture world with no conversation context, and costs many calls per case, so it is run on staged samples only. The staged stage holds an arm to the whole turn (end_to_end at 0.95 with the arm as the route) and reads only end_to_end rows labelled sample:N or full.
+**Record**: Invented public requests (evaluation/components/route_a_request/build_cases.py, 41); on a machine that holds them, the private chat-quality requests with a route label kept beside the data (route_labels.jsonl); and the private real requests tagged with the path that serves each (QAR_PRIVATE_PATH_TAGS_DATASET; 323 of nine paths). A tagged request is right when the path chosen is its expected path, one of its also-needed paths or an adjudicated acceptable path; arms that learn from labelled requests are cross-validated over five fixed folds, so a case is never an example for itself or its fold; a team-chat message the chat's own gate stops before any arm is no_action for every arm. An arm that names only a route is right on a path case when its route is the one an accepted path implies, and the row says so. One number: the share routed to what the request asks for. No request text is recorded in a row or a log. Cannot see: The labels are a reader's judgment; the ceiling is their agreement. The private path set is skewed to work requests (one request tagged web_search, none decline). The arms that name a path cannot say draft, so they lose the draft cases of the invented set. planner_derived is read through decide_path over the end-to-end fixture world with no conversation context, and costs many calls per case, so it is run on staged samples only.
 
 **Cascading conditionals**:
 - idea [kind=idea | scale=default | tier=1]
@@ -1749,39 +1782,50 @@
   - **When**: the majority_floor no-model arm runs the whole case set, validating the cases and the scorer before any model is paid for
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
   - **When**: a single real case runs end to end through the paid arm and is hand-read
-- staged [sample=sample | real=yes | gate=competitive | max-age-days=90 | requires=end_to_end@route_arm:0.95:1 | sufficient=yes | tier=4]
-  - **When**: a call budget is set and the spend is approved. An arm is selectable here only when the whole-turn end_to_end component, run with it as the Route a Request arm (qar_live@route_arm=<arm>), passed at least 95 percent of its cases in one counting run: 0.95 is the whole-turn milestone target of this phase, so a path arm is held to the turn it decides.
-- whole [sample=full | real=yes | max-age-days=90 | requires=end_to_end@route_arm:0.95:1 | tier=5]
-  - **When**: the staged sample did not decide. The same whole-turn requirement as the staged stage holds: end_to_end at 0.95 with the arm, in one counting run.
+- staged [sample=sample | real=yes | gate=competitive | max-age-days=90 | requires=end_to_end@route_arm:peer:1 | tier=4]
+  - **When**: a call budget is set and the spend is approved. An arm is selectable here only when the whole-turn end_to_end component has been run with it as the Route a Request arm (qar_live@route_arm=<arm>) and its pass rate there is not significantly below the best such arm (peer: two-sided exact Fisher test at 0.05). A path arm is held to the turn it decides, and never blocked for a whole-turn target no arm has reached yet.
+- whole [sample=full | real=yes | max-age-days=90 | requires=end_to_end@route_arm:peer:1 | tier=5]
+  - **When**: the staged sample did not decide. The same whole-turn requirement as the staged stage holds.
+
+**Switching tier**: Tier 4
 
 **Solution ids**:
 - [route-a-request](#route-a-request) (Route a Request)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)
+- [real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)
+- [parent-confirmation](../../self/measuring_methods/SPECS.md#parent-confirmation)
+- [when-metrics-are-run](../../self/measuring_methods/SPECS.md#when-metrics-are-run)
+
+**Parameters**: {"measurement-harness": "Kinds of case: invented public requests (41, built by the component's build_cases script); on a machine that holds them, the private chat-quality requests with a route label; and the private real requests tagged with the path that serves each (323 of nine paths). A case passes when the route chosen is the route a reader says the request asks for: information, act, draft or clarify. Better means: maximise the share routed to the labelled route; minimise status questions that start a deep run, counts answered without a read, and milestone cues described instead of acted on. One number: the share routed to what the request asks for. Arms that learn from labelled requests are cross-validated over five fixed folds, so a case is never an example for itself or its fold. A team-chat message the chat's own gate stops before any arm is no_action for every arm. No request text is recorded in a row or a log. Cascade: idea, offline (competitive), one, staged, whole.", "labelled-answer-check": "Labelled cases: the invented requests with their route labels, the private route labels kept beside the data, and the private path tags. A tagged request is right when the path chosen is its expected path, one of its also-needed paths or an adjudicated acceptable path. An arm that names only a route is right on a path case when its route is the one an accepted path implies, and the row says so. Arms that learn from the labelled requests are cross-validated over five fixed folds.", "real-use-replay": "The private real requests tagged with the path that serves each (QAR_PRIVATE_PATH_TAGS_DATASET; 323 of nine paths) are replayed; each needs its expected path, its also-needed paths and any adjudicated acceptable path.", "parent-confirmation": "The metric feeds the core ML tasks parent. The staged and whole stages hold an arm to the whole turn: end_to_end with the arm as the route (setting route_arm), and an arm whose whole-turn result is significantly below the best arm's is not chosen (the peer floor), and read only end_to_end rows labelled sample:N or full.", "when-metrics-are-run": "Staged samples only: planner_derived costs many calls per case, so it is run with --sample 30 --max-calls 500; examples_classifier with --sample 10 --max-calls 60; the end-to-end confirmations with --sample 30 --max-calls 500. The staged and whole stages need rows no older than 90 days."}
+
 **Command**: esoi run route_a_request --impl examples_classifier --sample 10 --max-calls 60 --record; esoi run route_a_request --impl nearest_vote --record; esoi run route_a_request --impl planner_derived --sample 30 --max-calls 500 --record; esoi run end_to_end --impl qar_live@route_arm=examples_classifier --sample 30 --max-calls 500 --record; esoi run end_to_end --impl qar_live@route_arm=planner_derived --sample 30 --max-calls 500 --record
 
 **Parent metric ids**:
-- [metric-core-ml-tasks](#metric-core-ml-tasks) (Accuracy of core ML tasks over labelled cases)
+- [metric-core-ml-tasks](#metric-core-ml-tasks)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
 
 ### metric-terminal-requirements
 
-<!-- esoi-base: name=4c867e9c purpose=d524bf04 record=c11e4f68 limitations=58c317bd cascading_conditionals=4a64665a solution_ids=980100a5 ideal_ids=593d2407 command=bb3629c0 parent_metric_ids=c102baf0 -->
+<!-- esoi-base: record=c9b972a7 cascading_conditionals=4a64665a solution_ids=980100a5 measuring_solution_ids=ef3edf3e parameters=c972fbeb ideal_ids=593d2407 command=bb3629c0 parent_metric_ids=c102baf0 -->
 
-**Name**: The terminal meets the requirements of working with the AI while it works
-
-**Purpose**: Offline, scripted: how many of the 23 requirements of the hub page working-with-the-ai-while-it-works (watch, stop, resume, steer, helpers, approvals, result, harness switch, grounded progress, risk) the terminal meets, so a missing behaviour is a number and a lost one fails.
-
-**Record**: The share of the requirements of the hub page working-with-the-ai-while-it-works that the terminal meets (tests/test_terminal_requirements.py). A scripted session over the real stream runner proves stop, resume and steer; the real pure functions prove the summary and closing line; the code is searched for behaviour the terminal does not have. The count is read from the test output and the baseline and after-change counts are in CHANGELOG.md. No model is called. Helpers, the solution a run serves and blocked steps are proven through the terminal's session adapter (session_contract.py) on scripted session events.
-
-**Limitations**: Absence probes read the terminal code for a named behaviour, so a feature built under another name is missed until its probe is updated; it scores presence, not whether a person finds the screen clear.
+**Record**: The share of the requirements of the hub page working-with-the-ai-while-it-works that the terminal meets (tests/test_terminal_requirements.py). A scripted session over the real stream runner proves stop, resume and steer; the real pure functions prove the summary and closing line; the code is searched for behaviour the terminal does not have. The count is read from the test output and the baseline and after-change counts are in CHANGELOG.md. No model is called. Helpers, the solution a run serves and blocked steps are proven through the terminal's session adapter (session_contract.py) on scripted session events. Cannot see: Absence probes read the terminal code for a named behaviour, so a feature built under another name is missed until its probe is updated; it scores presence, not whether a person finds the screen clear.
 
 **Cascading conditionals**: offline [sample=full | real=no | gate=all-pass | tier=2]
 
 **Solution ids**:
 - [terminal-session](../../consciousness/SPECS.md#terminal-session) (Terminal Experience)
+
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+
+**Parameters**: {"measurement-harness": "One kind of case: the 23 requirements of the hub page working-with-the-ai-while-it-works (watch, stop, resume, steer, helpers, approvals, result, harness switch, grounded progress, risk), scripted offline, no model called. Pass rule: a requirement passes when the terminal meets it; all tests must pass (gate: all pass). Better means: the share of the requirements the terminal meets rises, so a missing behaviour is a number and a lost one fails. The count is read from the test output and the baseline and after-change counts are in CHANGELOG.md.", "scripted-check": "The promises are the 23 requirements on the hub page. A scripted session over the real stream runner proves stop, resume and steer; the real pure functions prove the summary and closing line; helpers, the solution a run serves and blocked steps are proven through the terminal's session adapter on scripted session events; the code is searched for behaviour the terminal does not have (absence probes)."}
 
 **Ideal ids**:
 - [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
@@ -1789,23 +1833,17 @@
 **Command**: python3 -m pytest -s tests/test_terminal_requirements.py
 
 **Parent metric ids**:
-- [metric-work-trace-experience](#metric-work-trace-experience) (What is shown of the AI's work is true, the same for everyone, and earns its...)
+- [metric-work-trace-experience](#metric-work-trace-experience)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration.
 
 ### metric-dashboard-suggestion-answers
 
-<!-- esoi-base: name=ca2c1c27 purpose=0527efb2 record=383839b0 limitations=efb4dd24 cascading_conditionals=01bd3da4 cascading_conditionals_when=c516d90c solution_ids=442c5a22 command=0ca239fd -->
+<!-- esoi-base: record=44eb54cb cascading_conditionals=01bd3da4 cascading_conditionals_when=c516d90c solution_ids=442c5a22 measuring_solution_ids=05865801 parameters=6cc7b3ca command=0ca239fd -->
 
-**Name**: Dashboard suggestion answers that are right and useful
-
-**Purpose**: Each suggested question on a quest's dashboard (what to do next, how the quest is going, plan my week) gets an answer that names the quest and its real goals, says how far it has come toward its outcome and where to start (a concrete step, never a question back), states each fact once and invents nothing, on quests that look like real accounts. Maximise the share of checks passed.
-
-**Record**: Offline: the snapshot and opening tests (tests/test_status_snapshot.py), pass or fail. Live: the share of checks passed by the consumer's recommended-inputs run (three suggestions on four seeded accounts: a busy quest, a quest with only a name, one of several quests, a quest with nothing due this week), read with the replies beside it, since wording a check cannot judge is read by a person.
-
-**Limitations**: The live checks are patterns over reply text: they catch a missing quest name, a repeat or an invented percentage, not whether advice is wise, so a 100 percent run still needs its replies read. Four seeded accounts, one model draw each: a run varies.
+**Record**: Offline: the snapshot and opening tests (tests/test_status_snapshot.py), pass or fail. Live: the share of checks passed by the consumer's recommended-inputs run (three suggestions on four seeded accounts: a busy quest, a quest with only a name, one of several quests, a quest with nothing due this week), read with the replies beside it, since wording a check cannot judge is read by a person. Cannot see: The live checks are patterns over reply text: they catch a missing quest name, a repeat or an invented percentage, not whether advice is wise, so a 100 percent run still needs its replies read. Four seeded accounts, one model draw each: a run varies.
 
 **Cascading conditionals**:
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -1818,8 +1856,16 @@
 **Solution ids**:
 - [context-intake](#context-intake) (Context Intake)
 
+**Measuring solution ids**:
+- [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+- [built-world](../../self/measuring_methods/SPECS.md#built-world)
+- [second-reading](../../self/measuring_methods/SPECS.md#second-reading)
+
+**Parameters**: {"measurement-harness": "Kinds of case: each suggested question on a quest's dashboard (what to do next, how the quest is going, plan my week) on quests that look like real accounts. A case passes when the answer names the quest and its real goals, says how far it has come toward its outcome and where to start (a concrete step, never a question back), states each fact once and invents nothing. Better means: maximise the share of checks passed. Offline: the snapshot and opening tests, pass or fail (gate: all pass). Live: three suggestions on four seeded accounts, share of checks passed, gate all pass, rows no older than 30 days. Cascade: offline, one, live.", "scripted-check": "The promises are the snapshot and opening of the dashboard answer (tests of the status snapshot), run with no model; a broken promise would leave a person with an answer that does not name their quest or goals.", "built-world": "Four seeded accounts: a busy quest, a quest with only a name, one of several quests, a quest with nothing due this week. The live run asks the consumer's recommended-inputs suggestions on each and checks the reply: quest named, real goals named, progress stated, a concrete first step, no repeat, no invented percentage.", "second-reading": "The checks read the reply text by pattern first; a person reads the replies beside the result for the wording a check cannot judge."}
+
 **Command**: python -m pytest -q tests/test_status_snapshot.py
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
 
-> Not filled in (add a line such as `**Expiration**: text` to fill one): Expiration, Ideal ids, Parent metric ids.
+> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Switching tier, Expiration, Ideal ids, Parent metric ids.

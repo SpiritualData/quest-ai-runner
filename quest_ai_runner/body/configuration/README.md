@@ -11,7 +11,7 @@ Part of [Quest Body](../README.md)
 | 1 | Parallel multi-source composite (`composite`) | 90% (19 of 21 cases) | free | selected |
 | 2 | `first_three` | 0% (0 of 21 cases) | n/a |  |
 
-**How it is scored:** Retrieval recall of the right document over handbook questions. Complete retrieval stacks only: recall@3 of the right document, and its answer readable, over questions on a synthetic handbook (live adapters, fake network edge only); the composite stack is ranked against its floor.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

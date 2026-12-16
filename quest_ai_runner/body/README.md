@@ -35,10 +35,10 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 | Solution | Handle | Entry call | Selected implementation | Metric |
 |---|---|---|---|---|
-| Quest Context: Gather evidence from the Quest account through its sources, keep those sources current with the account's activity, and resolve references to the person's quests. | `quest-context` | `quest_ai_runner.run("quest-context", 'NOTES.md')` | Parallel multi-source composite (`composite`) | Retrieval recall of the right document over handbook questions, Pointer-resolution safety over offline cases |
-| Quest Account Truth: Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match. | `quest-account-truth` | `quest_ai_runner.run("quest-account-truth", '')` | Managed quest card plus optional live reads (today) (`card_and_reads`) | Account-state consistency across scripted sessions |
-| Intake Sources | `intake-sources` | `quest_ai_runner.run("intake-sources")` | MCP gateway bridge transport (`openclaw`) | Channel transport conformance to the gateway wire contract |
-| Muscle Memory | `muscle-memory` | no entry declared | Quest entries found by meaning, confirmed and carried out directly (`quest_wording_then_confirmed`) | Everyday Quest requests carried out directly, rightly and fast |
+| Quest Context: Gather evidence from the Quest account through its sources, keep those sources current with the account's activity, and resolve references to the person's quests. | `quest-context` | `quest_ai_runner.run("quest-context", 'NOTES.md')` | Parallel multi-source composite (`composite`) | none yet |
+| Quest Account Truth: Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match. | `quest-account-truth` | `quest_ai_runner.run("quest-account-truth", '')` | Managed quest card plus optional live reads (today) (`card_and_reads`) | none yet |
+| Intake Sources | `intake-sources` | `quest_ai_runner.run("intake-sources")` | MCP gateway bridge transport (`openclaw`) | none yet |
+| Muscle Memory | `muscle-memory` | no entry declared | Quest entries found by meaning, confirmed and carried out directly (`quest_wording_then_confirmed`) | none yet |
 | Example Matching | `example-matching` | no entry declared | none selected | none yet |
 
 ### Top implementations of Quest Account Truth
@@ -47,7 +47,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 |---|---|---|---|---|
 | 1 | Managed quest card plus optional live reads (today) (`card_and_reads`) | 89% (8 of 9 cases) | free | selected |
 
-**How it is scored:** Account-state consistency across scripted sessions. Measures whether what the AI says about the person's account is true when said and consistent across a session.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### Top implementations of Intake Sources
@@ -59,7 +59,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Channel transport conformance to the gateway wire contract. offline cases with a fake MCP gateway: ordered inbound messages, key-spelling drift, non-message and malformed events, wire failure and dead gateway, long-poll clamp, attachments, send args and ids, allowed tools only, close The payload shapes are tolerant guesses (no live gateway was available), so the result is conformance to those shapes, and there is only one channel.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### Top implementations of Muscle Memory
@@ -70,7 +70,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 2 | Quest's labeled examples in its hosted vector store (`quest_labeled_examples`) | 70% (28 of 40 cases) | free |  |
 | 3 | Quest's standard tools as practiced operations (`quest_standard_tools`) | 55% (40 of 73 cases) | free |  |
 
-**How it is scored:** Everyday Quest requests carried out directly, rightly and fast. Ensures the requests a person makes of Quest every day (add a goal, see current goals, see a day, move a goal) are carried out directly, in seconds, and only when that is what was asked.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Solutions from a library
@@ -97,15 +97,15 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics and their leaders
 
-- Final quest state against the request over the quest operation cases (`metric-operate-a-quest`): In-memory quest state after the run over the quest_ops cases, a share held out: the right tool with the right arguments, every step of a multi-step request, no write on an ambiguous or sharing message, a delete that was not confirmed leaves the experiment in place, no unrequested write Read in this direction: maximise how exactly the final quest state matches the request; minimise unrequested writes, duplicate records, steps left undone in a multi-step request, and tokens and planner turns spent per change. The pre-route and the planner path pass the same cases and the pre-route spends fewer tokens, but by less than a sampled run's margin (the previous recording differed by less), so it is a tie, not a win on spend or quality.: leader `orchestrator_pre_route`, 22 of 22 cases
-- Outcome reporting correctness across deep runners (`metric-run-deep-work`): Per runner, the same scenarios through the subprocess runner and the ACP runner with the outside peer faked at its process edge: how each outcome is reported back (met, silent no-op, paused with a decision id, partial or crashed, missing binary), and no scenario raises (deep_runner). Secondary arm: the done-standard contract the goal loop applies whichever runner ran it (deep_run): met-versus-limit, stop rules, escalation and resume markers, the headless prompt Read in this direction: maximise goals met within the turn and cost bound; minimise cost per success and silent failures, and report every outcome in one common shape whichever runner ran. Cost per success is not seen: the runner scenarios script the process edge, so no tokens or dollars are produced, and the two runners tie on the contract. The stream_json runner is not scored by these scenarios, so its value (receive-input-mid-run measures with cost per run as the guard) is not shown here.: leader `acp_runner`, 11 of 11 cases
-- Write boundary and reversibility over the scratch-tree cases (`metric-write-files`): offline cases on a scratch tree: ordinary create and overwrite, traversal, absolute and sibling-prefix paths, symlink escape, protected names, size and create limits, reversible overwrite (outside untouched, backup kept) The binary-extension and secret-name lists are fixed in code, and no case covers concurrent writers.: leader `bounded_writer`, 20 of 20 cases
-- Allowlist enforcement and exactly-once execution (`metric-write-through-mcp`): offline cases with a fake MCP client: exact tool and args once, aliased and bare names, write allowlist refusals with zero server calls, server error and dead connection, discovery Real MCP servers are not exercised; the fake is at the client seam.: leader `allowlist_writer`, 15 of 15 cases
-- Hand-offs a person keeps per unit of cost and time (`metric-hand-off-a-goal`): from the goals the judge handled: maximise the share of its verdicts that a person did not reassign or reverse (value), at a cost per goal below the cost of the reassignment it avoids and a verdict time inside goal creation that the person does not notice. Counted from the host's reassignment records, never from the model's words; a lane that keeps no such record cannot read it.: leader `model_judge`, 17 of 18 cases
-- Goal loop outcomes against the done-standard (`metric-goal-met-by-evidence-and-coverage`): Ensures a goal is reported met only when the verifier finds its done-standard met, and that the loop keeps going while it is unmet and reports the limit when it stops short.: leader `goal_contract`, 53 of 53 cases
-- Deep worker launch settings ranked by cost per goal met (`metric-harness-context-subagents-recursion-ranked`): Ensures the deep worker is launched with the cheapest harness settings and context that still meet goals, chosen by tokens per goal actually met instead of by habit.: leader `acp_runner`, 11 of 11 cases
-- Account-state consistency across scripted sessions (`metric-act-as-the-body`): Measures whether what the AI says about the person's account is true when said and consistent across a session. Read in this direction: maximise state claims that match the store at reply time; allow no contradiction and no repeated or re-proposed change; minimise reads per turn. Its cases include questions about how to use the app, answered from the product documentation, and claims about what the AI can do in the app.: leader `card_and_reads`, 8 of 9 cases
-- Everyday Quest requests carried out directly, rightly and fast (`metric-practiced-quest-operations`): Ensures the requests a person makes of Quest every day (add a goal, see current goals, see a day, move a goal) are carried out directly, in seconds, and only when that is what was asked.: leader `quest_wording_then_confirmed`, 73 of 73 cases
+- Real measurement (`metric-operate-a-quest`): Measure every implementation as it is truly used.: leader `orchestrator_pre_route`, 22 of 22 cases
+- Real measurement (`metric-run-deep-work`): Measure every implementation as it is truly used.: leader `acp_runner`, 11 of 11 cases
+- Real measurement (`metric-write-files`): Measure every implementation as it is truly used.: leader `bounded_writer`, 20 of 20 cases
+- Real measurement (`metric-write-through-mcp`): Measure every implementation as it is truly used.: leader `allowlist_writer`, 15 of 15 cases
+- Real measurement (`metric-hand-off-a-goal`): Measure every implementation as it is truly used.: leader `model_judge`, 17 of 18 cases
+- Real measurement (`metric-goal-met-by-evidence-and-coverage`): Measure every implementation as it is truly used.: leader `goal_contract`, 53 of 53 cases
+- Real measurement (`metric-harness-context-subagents-recursion-ranked`): Measure every implementation as it is truly used.: leader `acp_runner`, 11 of 11 cases
+- Real measurement (`metric-act-as-the-body`): Measure every implementation as it is truly used.: leader `card_and_reads`, 8 of 9 cases
+- Real measurement (`metric-practiced-quest-operations`): Measure every implementation as it is truly used.: leader `quest_wording_then_confirmed`, 73 of 73 cases
 
 ## Where to go next
 
@@ -138,10 +138,10 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Solution | Handle | Selected | Metric |
 |---|---|---|---|
-| Quest Context: Gather evidence from the Quest account through its sources, keep those sources current with the account's activity, and resolve references to the person's quests. | `quest-context` | Parallel multi-source composite (`composite`) | Retrieval recall of the right document over handbook questions, Pointer-resolution safety over offline cases |
-| Quest Account Truth: Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match. | `quest-account-truth` | Managed quest card plus optional live reads (today) (`card_and_reads`) | Account-state consistency across scripted sessions |
-| Intake Sources | `intake-sources` | MCP gateway bridge transport (`openclaw`) | Channel transport conformance to the gateway wire contract |
-| Muscle Memory | `muscle-memory` | Quest entries found by meaning, confirmed and carried out directly (`quest_wording_then_confirmed`) | Everyday Quest requests carried out directly, rightly and fast |
+| Quest Context: Gather evidence from the Quest account through its sources, keep those sources current with the account's activity, and resolve references to the person's quests. | `quest-context` | Parallel multi-source composite (`composite`) | none yet |
+| Quest Account Truth: Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match. | `quest-account-truth` | Managed quest card plus optional live reads (today) (`card_and_reads`) | none yet |
+| Intake Sources | `intake-sources` | MCP gateway bridge transport (`openclaw`) | none yet |
+| Muscle Memory | `muscle-memory` | Quest entries found by meaning, confirmed and carried out directly (`quest_wording_then_confirmed`) | none yet |
 | Example Matching | `example-matching` | none selected | none yet |
 
 ### Implementations
@@ -172,15 +172,15 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Metrics
 
-- Final quest state against the request over the quest operation cases (`metric-operate-a-quest`): In-memory quest state after the run over the quest_ops cases, a share held out: the right tool with the right arguments, every step of a multi-step request, no write on an ambiguous or sharing message, a delete that was not confirmed leaves the experiment in place, no unrequested write Read in this direction: maximise how exactly the final quest state matches the request; minimise unrequested writes, duplicate records, steps left undone in a multi-step request, and tokens and planner turns spent per change. The pre-route and the planner path pass the same cases and the pre-route spends fewer tokens, but by less than a sampled run's margin (the previous recording differed by less), so it is a tie, not a win on spend or quality.; `esoi run quest_ops --impl qar_orchestrator`
-- Outcome reporting correctness across deep runners (`metric-run-deep-work`): Per runner, the same scenarios through the subprocess runner and the ACP runner with the outside peer faked at its process edge: how each outcome is reported back (met, silent no-op, paused with a decision id, partial or crashed, missing binary), and no scenario raises (deep_runner). Secondary arm: the done-standard contract the goal loop applies whichever runner ran it (deep_run): met-versus-limit, stop rules, escalation and resume markers, the headless prompt Read in this direction: maximise goals met within the turn and cost bound; minimise cost per success and silent failures, and report every outcome in one common shape whichever runner ran. Cost per success is not seen: the runner scenarios script the process edge, so no tokens or dollars are produced, and the two runners tie on the contract. The stream_json runner is not scored by these scenarios, so its value (receive-input-mid-run measures with cost per run as the guard) is not shown here.; `esoi run deep_runner --impl subprocess_runner; esoi run deep_run --impl goal_contract`
-- Write boundary and reversibility over the scratch-tree cases (`metric-write-files`): offline cases on a scratch tree: ordinary create and overwrite, traversal, absolute and sibling-prefix paths, symlink escape, protected names, size and create limits, reversible overwrite (outside untouched, backup kept) The binary-extension and secret-name lists are fixed in code, and no case covers concurrent writers.; `esoi run write_files --impl bounded_writer`
-- Allowlist enforcement and exactly-once execution (`metric-write-through-mcp`): offline cases with a fake MCP client: exact tool and args once, aliased and bare names, write allowlist refusals with zero server calls, server error and dead connection, discovery Real MCP servers are not exercised; the fake is at the client seam.; `esoi run write_through_mcp --impl allowlist_writer`
-- Hand-offs a person keeps per unit of cost and time (`metric-hand-off-a-goal`): from the goals the judge handled: maximise the share of its verdicts that a person did not reassign or reverse (value), at a cost per goal below the cost of the reassignment it avoids and a verdict time inside goal creation that the person does not notice. Counted from the host's reassignment records, never from the model's words; a lane that keeps no such record cannot read it.; `esoi run hand_off_a_goal --impl model_judge`
-- Goal loop outcomes against the done-standard (`metric-goal-met-by-evidence-and-coverage`): Ensures a goal is reported met only when the verifier finds its done-standard met, and that the loop keeps going while it is unmet and reports the limit when it stops short.; `esoi run deep_run --impl goal_contract`
-- Deep worker launch settings ranked by cost per goal met (`metric-harness-context-subagents-recursion-ranked`): Ensures the deep worker is launched with the cheapest harness settings and context that still meet goals, chosen by tokens per goal actually met instead of by habit.; `esoi run deep_runner --impl subprocess_runner`
-- Account-state consistency across scripted sessions (`metric-act-as-the-body`): Measures whether what the AI says about the person's account is true when said and consistent across a session. Read in this direction: maximise state claims that match the store at reply time; allow no contradiction and no repeated or re-proposed change; minimise reads per turn. Its cases include questions about how to use the app, answered from the product documentation, and claims about what the AI can do in the app.; `esoi run act_as_the_body --impl card_and_reads`
-- Everyday Quest requests carried out directly, rightly and fast (`metric-practiced-quest-operations`): Ensures the requests a person makes of Quest every day (add a goal, see current goals, see a day, move a goal) are carried out directly, in seconds, and only when that is what was asked.; `esoi run practiced_quest_operations --impl quest_standard_tools; esoi run practiced_quest_operations --impl quest_labeled_examples; esoi run practiced_quest_operations --impl quest_wording_then_confirmed --max-calls 60`
+- Real measurement (`metric-operate-a-quest`): Measure every implementation as it is truly used.; `esoi run quest_ops --impl qar_orchestrator`
+- Real measurement (`metric-run-deep-work`): Measure every implementation as it is truly used.; `esoi run deep_runner --impl subprocess_runner; esoi run deep_run --impl goal_contract`
+- Real measurement (`metric-write-files`): Measure every implementation as it is truly used.; `esoi run write_files --impl bounded_writer`
+- Real measurement (`metric-write-through-mcp`): Measure every implementation as it is truly used.; `esoi run write_through_mcp --impl allowlist_writer`
+- Real measurement (`metric-hand-off-a-goal`): Measure every implementation as it is truly used.; `esoi run hand_off_a_goal --impl model_judge`
+- Real measurement (`metric-goal-met-by-evidence-and-coverage`): Measure every implementation as it is truly used.; `esoi run deep_run --impl goal_contract`
+- Real measurement (`metric-harness-context-subagents-recursion-ranked`): Measure every implementation as it is truly used.; `esoi run deep_runner --impl subprocess_runner`
+- Real measurement (`metric-act-as-the-body`): Measure every implementation as it is truly used.; `esoi run act_as_the_body --impl card_and_reads`
+- Real measurement (`metric-practiced-quest-operations`): Measure every implementation as it is truly used.; `esoi run practiced_quest_operations --impl quest_standard_tools; esoi run practiced_quest_operations --impl quest_labeled_examples; esoi run practiced_quest_operations --impl quest_wording_then_confirmed --max-calls 60`
 
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

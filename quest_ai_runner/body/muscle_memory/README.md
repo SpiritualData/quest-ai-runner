@@ -12,7 +12,7 @@ Part of [Quest Body](../README.md)
 | 2 | Quest's labeled examples in its hosted vector store (`quest_labeled_examples`) | 70% (28 of 40 cases) | free |  |
 | 3 | Quest's standard tools as practiced operations (`quest_standard_tools`) | 55% (40 of 73 cases) | free |  |
 
-**How it is scored:** Everyday Quest requests carried out directly, rightly and fast. Ensures the requests a person makes of Quest every day (add a goal, see current goals, see a day, move a goal) are carried out directly, in seconds, and only when that is what was asked.
+**How it is scored:** Real measurement. Measure every implementation as it is truly used.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
@@ -25,7 +25,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## Metrics
 
-- Everyday Quest requests carried out directly, rightly and fast (`metric-practiced-quest-operations`): Ensures the requests a person makes of Quest every day (add a goal, see current goals, see a day, move a goal) are carried out directly, in seconds, and only when that is what was asked. (leader `quest_wording_then_confirmed`, 73 of 73 cases)
+- Real measurement (`metric-practiced-quest-operations`): Measure every implementation as it is truly used. (leader `quest_wording_then_confirmed`, 73 of 73 cases)
 
 ## Where to go next
 
