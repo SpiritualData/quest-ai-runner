@@ -216,7 +216,7 @@ DECIDE_TOOL: Dict[str, Any] = {
             # Each thing the message asks for, a few words apiece, in the order asked; the reply is written to cover every one and the code checks it did.
             # Empty for a single ask.
             "request_parts": {"type": "array", "items": {"type": "string"},
-                              "description": "Every separate thing the message asks for or asks about, a few words each, in the order asked. Empty when it asks one thing."},
+                              "description": "Every separate thing the message asks for or asks about, a few words each, in the order asked. One sentence naming several items (two things to track, two people) is one part per item, each with its own words. Empty when it asks one thing."},
             "deep_subtasks": {
                 "type": "array",
                 "items": {

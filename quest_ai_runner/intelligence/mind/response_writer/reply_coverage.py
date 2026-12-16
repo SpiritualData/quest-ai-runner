@@ -48,7 +48,8 @@ def clean_parts(raw: Any) -> List[str]:
 
 PARTS_PROMPT = (
     "Read the message below. Reply with only a JSON object with two keys. \"parts\": an array of strings, one for every separate thing it asks for or asks about, a few words "
-    "each, in the order asked ([] when it asks one thing). \"wish_only\": true only when it states a wish or a situation with no goal in it that a plan could be built "
+    "each, in the order asked ([] when it asks one thing). One sentence that names several items (two things to track, two people, two options) is one part per item, "
+    "each with its own distinguishing words, never one part for the whole sentence. \"wish_only\": true only when it states a wish or a situation with no goal in it that a plan could be built "
     "toward (an aspiration put in general terms, such as being healthier or more organised, or getting one's life in order; so a good reply asks which goal first), and false when it names a goal, a target or a task, or asks something answerable as it stands. Write no em dashes.\n\n"
     "MESSAGE:\n{message}")
 

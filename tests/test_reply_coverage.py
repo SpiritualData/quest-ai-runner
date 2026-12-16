@@ -66,3 +66,12 @@ def test_parts_listed_by_one_cheap_call_are_cleaned_and_a_bad_reply_is_no_parts(
     def broken(prompt):
         raise RuntimeError("down")
     assert cov.ask_parts(broken, "m") == []
+
+
+def test_a_reply_that_covers_one_of_two_items_named_in_one_sentence_leaves_the_other_uncovered():
+    """Parts split per item, as the prompts now ask, so a reply about reading alone misses the piano part; one part for the whole sentence would pass it."""
+    from quest_ai_runner.intelligence.mind.response_writer.reply_coverage import PARTS_PROMPT, uncovered_parts
+    assert "one part per item" in PARTS_PROMPT
+    reply = "Yes. Choose the Quantity type with a target of 30 pages and log how many pages you read each time."
+    assert uncovered_parts(reply, ["track reading 30 pages a day", "track how long I practice piano"]) == ["track how long I practice piano"]
+    assert uncovered_parts(reply, ["track reading 30 pages a day and how long I practice piano"]) == []
