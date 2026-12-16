@@ -180,6 +180,18 @@ def test_an_ask_first_or_composed_entry_is_recognised_and_never_run(request_text
     assert ran == [] and out["direct"] is False and out["candidate"] == entry and out["route"] == route
 
 
+@pytest.mark.parametrize("request_text,entry,route", [("Ask Priya Test to approve a $400 ad spend for the mentorship launch by Friday.", "create_decision", ASK_FIRST),
+                                                       ("refresh the specification for this quest", "refresh_spec", COMPOSED)])
+def test_a_routed_entry_is_never_held_as_a_ready_to_run_card_when_writes_wait_for_a_yes(request_text, entry, route):
+    ran = []
+
+    def ask(prompt):
+        return '{"operation": "%s", "confidence": 0.97, "whole_request": true, "calls": []}' % entry
+
+    out = carry_out_request(request_text, None, None, ask, lambda name, arguments: ran.append(name) or {"ok": True, "text": "done"}, approve="writes")
+    assert set(ran) <= {"find_quest"} and out["direct"] is False and out.get("state") != "awaiting_approval" and out["candidate"] == entry and out["route"] == route
+
+
 def test_carry_out_request_falls_back_on_a_general_question():
     def ask(prompt):
         return '{"operation": "", "confidence": 0.9, "whole_request": false, "calls": []}'

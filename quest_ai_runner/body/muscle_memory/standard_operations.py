@@ -554,7 +554,7 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
 
         def carry(known_text: str) -> Dict[str, Any]:
             kit.read_quests, kit.read_goals = bool(known_text), goals_read          # what this turn already read is not read again for the screen's names and options
-            return carry_out(request, FixedCandidates(rows), ask, guarded, context="\n".join(part for part in (context.strip(), known_text) if part),
+            return carry_out(request, FixedCandidates(unheld(rows, declared)), ask, guarded, context="\n".join(part for part in (context.strip(), known_text) if part),
                              show=kit.show, plain=plain_text, unfit=not_for_a_person, approve=approve, last_operation=last_operation, pending=pending,
                              choices=kit.choices, elicit=elicit, capture=original_of, defaults=defaults_for(names.today))
 
@@ -603,6 +603,13 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
     except Exception as error:  # noqa: BLE001 -- the direct path never breaks a turn
         log.debug("carry_out_request failed", exc_info=True)
         return {"direct": False, "why": f"carry_out failed: {error}", "candidate": ""}
+
+
+def unheld(rows: Sequence[Mapping[str, Any]], declared: Mapping[str, Mapping[str, Any]]) -> List[Dict[str, Any]]:
+    """The candidates for the hub's ``carry_out``, with an entry that is only routed to the Mind (``ask_first``, ``composed``) marked read only, so the hub's approval hold
+    (``approve="writes"``) never turns its route step into a "Ready to run" card the person could press: that step runs nothing, it only names the entry, and the
+    normal path then takes the request with the entry offered to the planner."""
+    return [dict(row, read_only=True) if str((declared.get(str(row.get("name"))) or {}).get("property")) in (ASK_FIRST, COMPOSED) else dict(row) for row in rows]
 
 
 def follow_up_confirmation(outcome: Mapping[str, Any], last_operation: Optional[Mapping[str, Any]], view: Mapping[str, Any]) -> str:
