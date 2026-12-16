@@ -746,3 +746,51 @@ def test_an_order_answered_on_a_brief_or_readback_shape_is_still_reported_as_set
     assert standard_for(Plan()).shape == "readback"
     plan_draft = "- 8:00 am: Commute\n- 9:00 am to 6:00 pm: Work"
     assert measure(plan_draft, STANDARDS["plan"], "Today is 2026-12-15.").unsupported == []
+
+
+DOC_EVIDENCE = ("Documentation excerpt: Deleting a goal is irreversible and permanent. Open the goal, tap Delete. Push reminders are on by default; "
+                "turn them off in Settings, Notifications, which also silences habit alarms.")
+
+
+def test_a_documentation_question_gets_the_documentation_standard_and_a_record_question_keeps_three_sentences():
+    from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import PlanDecision
+    plan = PlanDecision(action="answer", user_intent="ask")
+    doc = standard_for(plan, documentation=True)
+    assert doc.shape == "documentation" and doc.max_sentences is None and doc.max_list_lines is None and doc.keeps_items
+    record = standard_for(plan)
+    assert record.shape == "information" and record.max_sentences == 3 and record.max_list_lines == 0
+    five = "One. Two. Three. Four. Five."
+    assert "length" in kinds(measure(five, record, EVIDENCE))
+    assert not measure(five, doc, EVIDENCE).failed
+    assert "Current state:" in record.text
+
+
+def test_a_documentation_reply_keeps_its_warning_and_announced_items_through_repair():
+    doc = STANDARDS["documentation"]
+    draft = ("Deleting a goal is irreversible and permanent. There are two other ways to stop the reminders:\n"
+             "- Turn off push in Settings, Notifications, which also silences habit alarms.\n"
+             "- Pause the goal instead of deleting it.\n"
+             "Is it the reminders or the goal you want gone? Or both? Or neither?")
+    m = measure(draft, doc, DOC_EVIDENCE)
+    fixed = repair(draft, doc, m, DOC_EVIDENCE)
+    assert "irreversible and permanent" in fixed and "- Turn off push" in fixed and "- Pause the goal" in fixed
+    # an announced count is kept even on a standard that trims sentences
+    short = STANDARDS["information"]
+    many = "Deleting is permanent. Here are two ways. Note one. Note two.\n- Way one.\n- Way two."
+    trimmed = repair(many, short, measure(many, short, EVIDENCE), EVIDENCE)
+    assert "- Way one." in trimmed and "- Way two." in trimmed
+
+
+def test_the_ask_first_selection_fires_for_a_vague_wish_on_both_paths():
+    from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import PlanDecision
+    from quest_ai_runner.intelligence.mind.response_writer.reply_coverage import ask_first_for_wish
+    routed = PlanDecision(action="answer", user_intent="ask", rationale="A question about how the product works: answered from the documentation read for this turn.")
+    planned = PlanDecision(action="answer", user_intent="ask", rationale="planner's own")
+    for plan in (routed, planned):
+        assert ask_first_for_wish(plan, True) and plan.asks_first
+        assert standard_for(plan, documentation=True).shape == "ask_first"
+    specific = PlanDecision(action="answer", user_intent="ask")
+    assert not ask_first_for_wish(specific, False)
+    assert standard_for(specific, documentation=True).shape == "documentation"
+    act = PlanDecision(action="answer", user_intent="act")
+    assert not ask_first_for_wish(act, True)

@@ -867,11 +867,22 @@ guidelines or closing target sentence. Never use an em dash.
 
 INFORMATION_ANSWER_DIRECTIVE = """\
 --- THIS REPLY GIVES INFORMATION (set by the planner) ---
-The person asked a question to be answered from their records. Answer it first, in at most three short sentences: for a status, the current value
+The person asked a question to be answered from their own records (not from the product documentation). Answer it first, in at most three short sentences: for a status, the current value
 of the key measure the records hold, with its date, then at most one fact about what moved or is stuck; for a count, the count; for a priority, the one item.
 Only what was asked: no unrelated blockers, no list of other items, no extra readings, no suggestion of what to do next, no offer or question at the end.
+When the context carries a "Current state:" line for the quest asked about, a status answer states it (it is what moved or is stuck) within the three sentences.
 A definition or how-to question is answered in one or two sentences in general terms, with nothing drawn from their goals, dates or counts and no list of its fields, parts or options. Never use an em dash. Records may be written in the first person by whoever authored them: never copy
 I, my, me or our from a record, say whose it is by name ("waiting for Sam's preview"); use "I" only for what you yourself did or could not do this turn.
+"""
+
+DOCUMENTATION_ANSWER_DIRECTIVE = """\
+--- THIS REPLY IS ANSWERED FROM THE PRODUCT DOCUMENTATION (set by the system) ---
+The person asked a question the documentation excerpts in the context answer. Answer it fully from those excerpts, in plain words, the answer first, and keep it
+under 800 characters unless the excerpts hold more that the answer needs (every item below outranks the limit).
+Give the steps in order, one per line, with any warning (irreversible, permanent, off by default) FIRST, before the steps. Name EACH option the excerpt lists:
+when you say how many ways or steps there are, give exactly that many. When the person wants to keep one thing and cut another, name any setting
+that would also silence what they want to keep, and say how to keep it. Add nothing the excerpts do not state, and when they do not cover a point, say so.
+A closing offer is not needed. Never use an em dash.
 """
 
 STATUS_SNAPSHOT_DIRECTIVE = """\

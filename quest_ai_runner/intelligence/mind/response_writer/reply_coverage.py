@@ -70,6 +70,22 @@ def ask_parts_and_wish(ask: Any, message: str) -> Tuple[List[str], bool]:
         return [], False
 
 
+WISH_ASK_FIRST_RATIONALE = ("A wish with no goal named, put to the product: the reply asks the one question that names the goal, with at most one sentence on what the "
+                            "product is for.")
+
+
+def ask_first_for_wish(plan: Any, wish_only: bool) -> bool:
+    """Make a documentation-grounded answer to a wish with no goal named ask first (``asks_first``), whichever path planned the turn: the documentation route
+    (``route_to_documentation``) and the planner path (the answer stage) both call this with the one ``wish_only`` signal ``ask_parts_and_wish`` reports, so the two agree.
+    Only a plan that answers a question (``user_intent`` ask) is changed; returns whether it now asks first."""
+    if not wish_only or getattr(plan, "action", None) != "answer" or getattr(plan, "user_intent", None) != "ask":
+        return bool(getattr(plan, "asks_first", False))
+    plan.asks_first = True
+    if not getattr(plan, "rationale", None) or getattr(plan, "rationale", "").startswith("A question about how the product works"):
+        plan.rationale = WISH_ASK_FIRST_RATIONALE
+    return True
+
+
 def ask_parts(ask: Any, message: str) -> List[str]:
     """The parts of a request (see ``ask_parts_and_wish``)."""
     return ask_parts_and_wish(ask, message)[0]

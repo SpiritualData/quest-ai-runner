@@ -29,7 +29,8 @@ from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import (
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _answer_describes_unexecuted_work, tool_landed_account
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
 from quest_ai_runner.intelligence.mind.delegation.overseer import OverseerSignal
-from quest_ai_runner.intelligence.mind.response_writer.reply_coverage import clean_parts, cover_every_part, coverage_directive
+from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import holds_documentation
+from quest_ai_runner.intelligence.mind.response_writer.reply_coverage import ask_first_for_wish, ask_parts_and_wish, clean_parts, cover_every_part, coverage_directive
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import (
     deliverable_texts,
     stated_length_of,
@@ -46,8 +47,13 @@ from quest_ai_runner.intelligence.critical_thinking.esoi_application.solution_co
 from quest_ai_runner.intelligence.mind.response_writer.structure_reply import handle_offer, structure_reply
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import (
     ADVICE_ANSWER_DIRECTIVE, BRAINSTORM_CLARIFY_ACK_PREFIX, BRAINSTORM_HELD_WORK_ACK_NOTE, BRAINSTORM_NO_ACTION_ACK_NOTE, HOLD_OFF_HELD_WORK_ACK_NOTE,
-    HOLD_OFF_NO_ACTION_ACK_NOTE, ASK_FIRST_DIRECTIVE, DRAFT_ANSWER_DIRECTIVE, HANDOFF_ANSWER_NOW_DIRECTIVE, INFORMATION_ANSWER_DIRECTIVE, NO_ATTACHMENT_DIRECTIVE, SETTLED_ANSWER_DIRECTIVE, STATUS_SNAPSHOT_DIRECTIVE, NEXT_STEP_SNAPSHOT_DIRECTIVE, PLAN_SNAPSHOT_DIRECTIVE, PLAN_DAY_DIRECTIVE, NO_ATTACHMENT_LINE,
+    HOLD_OFF_NO_ACTION_ACK_NOTE, ASK_FIRST_DIRECTIVE, DRAFT_ANSWER_DIRECTIVE, HANDOFF_ANSWER_NOW_DIRECTIVE, INFORMATION_ANSWER_DIRECTIVE, DOCUMENTATION_ANSWER_DIRECTIVE, NO_ATTACHMENT_DIRECTIVE, SETTLED_ANSWER_DIRECTIVE, STATUS_SNAPSHOT_DIRECTIVE, NEXT_STEP_SNAPSHOT_DIRECTIVE, PLAN_SNAPSHOT_DIRECTIVE, PLAN_DAY_DIRECTIVE, NO_ATTACHMENT_LINE,
     READ_BUDGET_WRAPUP_HONESTY_NOTE)
+
+
+def documentation_grounded(rs: SimpleNamespace) -> bool:
+    """True when the turn's answer rests on documentation excerpts (``holds_documentation`` over the context the turn holds)."""
+    return holds_documentation(getattr(rs, "context_view", None))
 
 
 class RunAnswerMixin:
@@ -60,6 +66,25 @@ class RunAnswerMixin:
         return resolve_facts(evidence_text(rs.user_message, getattr(rs, "transcript", ""),
                                            (getattr(rs, "context_view", "") or "").replace(recent, ""), gathered))
 
+    def settle_wish_ask_first(self, rs: SimpleNamespace) -> None:
+        """A documentation-grounded question the planner answered on a default shape, from a person who states a wish with no goal, asks first, as the documentation
+        route does (``route_to_documentation``): the same one-call signal (``ask_parts_and_wish``) and the same ``ask_first_for_wish``. Checked once per turn
+        (the documentation route has already done it). Never raises."""
+        plan = rs.plan
+        if (plan is None or getattr(rs, "wish_checked", False) or plan.action != "answer" or getattr(plan, "asks_first", False)
+                or (rs.turn_user_intent or plan.user_intent) != "ask" or getattr(plan, "reply_shape", None) not in (None, "default")
+                or getattr(plan, "deferred_deep", False) or not documentation_grounded(rs)):
+            return
+        rs.wish_checked = True
+        try:
+            from quest_ai_runner.intelligence.mind.request_router.examples_path import ModelPlumbing
+            parts, wish_only = ask_parts_and_wish(ModelPlumbing(self).ask, rs.user_message)
+            if not getattr(plan, "request_parts", None):
+                plan.request_parts = parts
+            ask_first_for_wish(plan, wish_only)
+        except Exception:  # noqa: BLE001 -- the check only adds a question; the turn goes on without it
+            log.warning("wish check skipped", exc_info=True)
+
     def hold_to_standard(self, rs: SimpleNamespace, text: str, gathered: Any, write: Any) -> str:
         """Hold a reply written outside the answer stage (the read-budget wrap-up) to its situation standard: measure it against the
         turn's reads, regenerate with the measurement's own hint up to ``reply_standard_max_repairs`` times, then the deterministic repair.
@@ -68,7 +93,7 @@ class RunAnswerMixin:
         if not getattr(cfg, "reply_standards", False) or rs.plan is None or not (text or "").strip():
             return text
         try:
-            standard = listing_for(standard_for(rs.plan, user_intent=rs.turn_user_intent, delivery=rs.turn_delivery), gathered)
+            standard = listing_for(standard_for(rs.plan, user_intent=rs.turn_user_intent, delivery=rs.turn_delivery, documentation=documentation_grounded(rs)), gathered)
             exec_record = rs.exec_record
             record = exec_record.summary() if exec_record is not None else ""
             pool = evidence_text(rs.user_message, gathered) + "\n" + record
@@ -221,6 +246,7 @@ class RunAnswerMixin:
         #     turn. Without this the assistant reads it as live work and starts proposing how to do
         #     it. The gate says: treat finished work as knowledge you may cite and build on, never
         #     as open work, unless the user explicitly reopens it.
+        self.settle_wish_ask_first(rs)
         reply_directive: Optional[str] = brainstorm_ack_note
         if cfg.card_thread_enabled:
             reply_directive = (CARD_LIFECYCLE_GATE + "\n\n" + brainstorm_ack_note
@@ -231,7 +257,9 @@ class RunAnswerMixin:
         if (rs.plan is not None and rs.plan.action == "answer" and not getattr(rs.plan, "asks_first", False)
                 and is_information_turn(rs.turn_user_intent, rs.plan)
                 and getattr(rs.plan, "reply_shape", None) in (None, "default") and rs.turn_delivery != "spoken"):
-            reply_directive = INFORMATION_ANSWER_DIRECTIVE + ("\n\n" + reply_directive if reply_directive else "")      # short by default
+            # short by default; a question the documentation answers is answered fully (steps, warnings, every option), never under the record-question limits
+            reply_directive = ((DOCUMENTATION_ANSWER_DIRECTIVE if documentation_grounded(rs) else INFORMATION_ANSWER_DIRECTIVE)
+                               + ("\n\n" + reply_directive if reply_directive else ""))
         if (rs.plan is not None and rs.plan.action == "answer" and not getattr(rs.plan, "asks_first", False)
                 and standard_for(rs.plan, user_intent=rs.turn_user_intent, delivery=rs.turn_delivery).shape == SHAPE_ADVICE):
             reply_directive = ADVICE_ANSWER_DIRECTIVE + ("\n\n" + reply_directive if reply_directive else "")      # general advice: a full, concrete answer
@@ -610,7 +638,7 @@ class RunAnswerMixin:
             try:
                 standard_evidence = (self.link_evidence_for(rs, SimpleNamespace(deep_results=[]))
                                      + "\n" + (exec_record.summary() if exec_record is not None else ""))
-                standard = listing_for(standard_for(rs.plan, user_intent=rs.turn_user_intent, delivery=rs.turn_delivery), gathered)
+                standard = listing_for(standard_for(rs.plan, user_intent=rs.turn_user_intent, delivery=rs.turn_delivery, documentation=documentation_grounded(rs)), gathered)
                 turn_resolved = self.resolved_facts_of(rs, gathered)
                 # what the turn READ (the operands a derived figure may use): the person's message, the reads and the execution record
                 figure_pool = evidence_text(rs.user_message, gathered) + "\n" + (exec_record.summary() if exec_record is not None else "")

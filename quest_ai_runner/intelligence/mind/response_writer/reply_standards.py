@@ -40,6 +40,7 @@ SHAPE_ADVICE = "advice"            # a general how-to or "what can I do to impro
 SHAPE_DEFAULT = "default"
 SHAPE_SPOKEN = "spoken"            # selected from the planner's ``delivery`` field, not offered as a ``reply_shape``
 SHAPE_INFORMATION = "information"  # selected from the planner's ``user_intent`` (ask) on a default shape
+SHAPE_DOCUMENTATION = "documentation"  # selected from the planner's ``user_intent`` (ask) on a default shape when the turn holds documentation excerpts (``standard_for(documentation=True)``)
 SHAPE_PLAN = "plan"                # selected only by code (a ``plans_period`` turn answered from the planning snapshot), never offered to the planner
 SHAPE_SETTLED = "settled"          # selected from the planner's ``user_intent`` (act) when it answers on a default shape without a deliverable written in the reply
 SHAPE_LISTING = "listing"          # selected by code from SHAPE_INFORMATION when the turn's reads hold several items (``listing_for``); not offered as a ``reply_shape``
@@ -61,6 +62,7 @@ class Standard:
     max_figures: Optional[int] = None    # at most this many figures (dates excluded) in the reply
     voice_check: bool = False            # no first-person words copied from a record; every sentence with a figure or date traces to what was asked
     states_a_fact_date: bool = False     # when the planner's own ``facts_read`` hold a date, the reply states at least one of them
+    keeps_items: bool = False            # every option, step and warning the grounding states is kept: a repair never drops a list line, and never trims the items a reply announced a count of
     list_is_content: bool = False        # the reply's list lines ARE the answer (the items the person asked for): the sentence limit counts the prose around them, never a list line
 
 
@@ -109,9 +111,15 @@ STANDARDS: Dict[str, Standard] = {s.shape: s for s in (
              max_questions=0, max_list_lines=0, max_sentences=3, forbid_markup=True, max_figures=2, voice_check=True),
     Standard(SHAPE_INFORMATION,
              "A question answered from the person's records: the answer first (for a status, the current value of its key measure with the date it was "
-             "read; for a count, the count), at most three plain sentences, only what was asked, every figure with the date it was read. No list, no "
+             "read, and the context's \"Current state:\" line for the quest when it carries one, since that line is what moved or is stuck; for a count, the count), at most three plain sentences, only what was asked, every figure with the date it was read. No list, no "
              "offer, no question back, no extra readings or suggestions.",
              max_sentences=3, max_list_lines=0, voice_check=True),
+    Standard(SHAPE_DOCUMENTATION,
+             "A question answered from the product documentation excerpts the turn holds: the answer first, in plain words, under 800 characters unless the excerpts need more. "
+             "Steps in order, one per line, with any warning the excerpt states (irreversible, permanent, off by default) before them; every option, step and warning the excerpt "
+             "the answer relies on states is kept; a count the reply announces (\"two other ways\") matches the items it gives. When the person wants to keep one thing and cut "
+             "another, name any setting that would also silence what they want to keep. Nothing the excerpts do not state. At most two questions, no em dash.",
+             max_questions=2, max_chars=800, keeps_items=True),
     Standard(SHAPE_LISTING,
              "A question whose answer is several items the person's records hold (a day's schedule, open goals across quests): the answer first in one sentence, then one "
              "list line per item (a dash, then the item exactly as the records name it, with its time or date and its quest), then at most one closing sentence. "
@@ -479,9 +487,11 @@ def is_clarify(plan: Any) -> bool:
     return getattr(plan, "action", None) == "answer" and getattr(plan, "reply_shape", None) == SHAPE_CLARIFY
 
 
-def standard_for(plan: Any, *, user_intent: Optional[str] = None, delivery: Optional[str] = None) -> Standard:
+def standard_for(plan: Any, *, user_intent: Optional[str] = None, delivery: Optional[str] = None, documentation: bool = False) -> Standard:
     """The standard that applies to this reply, from the planner's structured fields only. ``user_intent`` and ``delivery`` are the turn's
-    latest reports from any planner step (the last step may be a read that did not repeat them); they default to the plan's own."""
+    latest reports from any planner step (the last step may be a read that did not repeat them); they default to the plan's own. ``documentation`` is True when the
+    turn holds documentation excerpts (``holds_documentation``): a question on a default shape is then answered from them under the documentation standard, not the record-question one.
+    A wish with no goal (``asks_first``) is selected above, so both paths that plan the turn reach the ask-first standard."""
     user_intent = user_intent or getattr(plan, "user_intent", None)
     delivery = delivery or getattr(plan, "delivery", None)
     shape = getattr(plan, "reply_shape", None)
@@ -490,7 +500,7 @@ def standard_for(plan: Any, *, user_intent: Optional[str] = None, delivery: Opti
     if delivery == "spoken" and shape not in (SHAPE_ASK_FIRST, SHAPE_CLARIFY, SHAPE_DECLINE, SHAPE_SUPPORT):
         shape = SHAPE_SPOKEN
     if shape in (None, SHAPE_DEFAULT) and user_intent == "ask":
-        shape = SHAPE_INFORMATION
+        shape = SHAPE_DOCUMENTATION if documentation else SHAPE_INFORMATION
     elif (shape in (None, SHAPE_DEFAULT, SHAPE_BRIEF, SHAPE_READBACK) and user_intent == "act" and getattr(plan, "action", None) == "answer"       # an order's reply confirms it and stops, whichever of these the planner named
           and getattr(plan, "deep_target", None) != "draft_in_chat" and not getattr(plan, "deferred_deep", None)):
         shape = SHAPE_SETTLED
@@ -593,7 +603,8 @@ def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] 
                     "stated_length", f"the person asked for {phrase} {unit}{'s' if (stated_length[3] if mode == 'range' else wanted) != 1 else ''} and it has {have}: write the piece at that length, "
                     "with no subject line, greeting, sign-off or placeholder inside it (one short line outside the piece is allowed)"))
         if standard.max_chars is not None and m.chars > standard.max_chars:
-            m.violations.append(Violation("length", f"cut it to under {standard.max_chars} characters (it is {m.chars})"))
+            m.violations.append(Violation("length", f"cut it to under {standard.max_chars} characters (it is {m.chars})"
+                                          + ("; cut wording only, keep every warning, step and option the documentation states" if standard.keeps_items else "")))
         if standard.voice_check:
             copied = copied_first_person(text, [evidence, figure_basis or ""])
             if copied:
@@ -839,6 +850,36 @@ def drop_orphans(before: str, after: str, question: str = "") -> str:
     return joined(units) or after
 
 
+NUMBER_WORD = re.compile(r"\b(?:two|three|four|five|six|seven|eight|nine|ten|\d{1,2})\b", re.I)
+
+
+def protect_announced_items(units: List[Unit], standard: Standard) -> None:
+    """Mark as protected (kept, and not counted by ``shorten``) the list lines a repair must not trim. A standard that ``keeps_items`` keeps every list line. Any standard keeps the
+    run of list lines that follows a sentence announcing a count (a number in the sentence just before the run), when the run holds at least that many: a stated count must
+    match the items kept (measured live: a reply promising \"two other ways\" lost one in the trim). Reads layout and a number token only."""
+    i = 0
+    while i < len(units):
+        if not LIST_LINE.match(units[i].text) or not units[i].kept:
+            i += 1
+            continue
+        j = i
+        while j < len(units) and LIST_LINE.match(units[j].text):
+            j += 1
+        run = [u for u in units[i:j] if u.kept]
+        announcer = units[i - 1] if i > 0 and not LIST_LINE.match(units[i - 1].text) else None
+        found = NUMBER_WORD.search(announcer.text) if announcer is not None else None
+        announced = None
+        if found:
+            token = found.group(0).lower()
+            announced = int(token) if token.isdigit() else ["two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"].index(token) + 2
+        if standard.keeps_items or (announced is not None and len(run) >= announced):
+            for u in run:
+                u.protected = True
+            if announcer is not None and (standard.keeps_items or announced is not None):
+                announcer.protected = True
+        i = j
+
+
 def repair(draft: str, standard: Standard, measurements: Measurements, evidence: str, reads: Optional[str] = None,
            figure_basis: Optional[str] = None, question: str = "", facts: Optional[List[str]] = None, drafted: Any = ()) -> str:
     """The cheapest deterministic repair that is safe, for a draft that still breaks a measurement after the repair rounds.
@@ -890,6 +931,7 @@ def repair(draft: str, standard: Standard, measurements: Measurements, evidence:
             relation = computed_sentence(draft, evidence_index)
             if relation:
                 units.append(Unit(relation))
+        protect_announced_items(units, standard)
         if standard.max_sentences is not None:
             units = shorten(units, standard.max_sentences, question, " ".join(facts or []))
         units, _ = cohere(units, question)      # a reference whose sentence the repair removed is not left pointing at nothing
@@ -905,7 +947,7 @@ def repair_limit(cfg: Any, standard: Standard) -> int:
     """How many regeneration rounds a reply may spend on its measurements: an information, listing, settled or spoken reply is rewritten once (each rewrite is a
     full model call on the person's wait), the other situations keep the configured number. ``cheap_information_turns`` False keeps it for all."""
     configured = int(getattr(cfg, "reply_standard_max_repairs", 2))
-    if getattr(cfg, "cheap_information_turns", True) and standard.shape in (SHAPE_INFORMATION, SHAPE_LISTING, SHAPE_SPOKEN, SHAPE_SETTLED):
+    if getattr(cfg, "cheap_information_turns", True) and standard.shape in (SHAPE_INFORMATION, SHAPE_DOCUMENTATION, SHAPE_LISTING, SHAPE_SPOKEN, SHAPE_SETTLED):
         return min(configured, 1)
     return configured
 

@@ -496,11 +496,10 @@ class RunBeginMixin:
         rs._forced_plan = PlanDecision(action="answer", user_intent="ask", needs_records=False,
                                        rationale="A question about how the product works: answered from the documentation read for this turn.")
         from quest_ai_runner.intelligence.mind.request_router.examples_path import ModelPlumbing
-        from quest_ai_runner.intelligence.mind.response_writer.reply_coverage import ask_parts_and_wish
+        from quest_ai_runner.intelligence.mind.response_writer.reply_coverage import ask_first_for_wish, ask_parts_and_wish
         rs._forced_plan.request_parts, wish_only = ask_parts_and_wish(ModelPlumbing(self).ask, rs.user_message)      # no planner call on this path: the parts are listed by one cheap call, so the reply is held to every one
-        if wish_only:       # the same call reports a wish with no goal named: the reply asks which goal first, as the planner's ask-first rule does on its path
-            rs._forced_plan.asks_first = True
-            rs._forced_plan.rationale = "A wish with no goal named, put to the product: the reply asks the one question that names the goal, with at most one sentence on what the product is for."
+        rs.wish_checked = True
+        ask_first_for_wish(rs._forced_plan, wish_only)      # the same call reports a wish with no goal named: the reply asks which goal first (the planner path calls the same function)
 
     def answer_from_snapshot(self, rs: SimpleNamespace, status_flags: Dict[str, bool], *, conv_id: Any, ctx_meta: Dict[str, Any], emit: Any,
                              attachments: Any) -> None:
