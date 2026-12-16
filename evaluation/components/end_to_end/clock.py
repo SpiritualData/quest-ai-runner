@@ -148,8 +148,12 @@ def shift_json(obj, delta=None, skip_keys=frozenset({"source"})):
 
 
 def world_today():
+    """``E2E_TODAY`` when set, else the real date, read once and then held for the rest of the process (written back to ``E2E_TODAY``,
+    so a run that crosses midnight scores against the same day its cases and worlds were built for, and any child process agrees)."""
     pinned = os.environ.get("E2E_TODAY")
-    return datetime.date.fromisoformat(pinned) if pinned else datetime.date.today()
+    if not pinned:
+        pinned = os.environ["E2E_TODAY"] = datetime.date.today().isoformat()
+    return datetime.date.fromisoformat(pinned)
 
 
 def days_until(iso_date, today=None):
