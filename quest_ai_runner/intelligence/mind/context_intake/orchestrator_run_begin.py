@@ -495,6 +495,9 @@ class RunBeginMixin:
             log.warning("documentation read failed", exc_info=True)
         rs._forced_plan = PlanDecision(action="answer", user_intent="ask", needs_records=False,
                                        rationale="A question about how the product works: answered from the documentation read for this turn.")
+        from quest_ai_runner.intelligence.mind.request_router.examples_path import ModelPlumbing
+        from quest_ai_runner.intelligence.mind.response_writer.reply_coverage import ask_parts
+        rs._forced_plan.request_parts = ask_parts(ModelPlumbing(self).ask, rs.user_message)      # no planner call on this path: the parts are listed by one cheap call, so the reply is held to every one
 
     def answer_from_snapshot(self, rs: SimpleNamespace, status_flags: Dict[str, bool], *, conv_id: Any, ctx_meta: Dict[str, Any], emit: Any,
                              attachments: Any) -> None:

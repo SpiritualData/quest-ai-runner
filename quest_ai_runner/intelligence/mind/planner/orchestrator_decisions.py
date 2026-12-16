@@ -19,6 +19,7 @@ from hubofhubs.api import normalize_staged_subtasks
 from quest_ai_runner.intelligence.mind.orchestrator_constants import log
 from hubofhubs.api import MOVES
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import REPLY_SHAPES
+from quest_ai_runner.intelligence.mind.response_writer.reply_coverage import clean_parts
 from hubofhubs.api import clean_requirements
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import (
     USER_INTENT_ACT, WORK_SHAPE_ANALYSIS, normalize_user_intent, normalize_work_shape)
@@ -261,7 +262,7 @@ def normalize_decision(raw: Dict[str, Any], cfg: OrchestratorConfig, *,
     done_evidence = (clean_requirements(raw.get("done_evidence"))
                      if work_shape == WORK_SHAPE_ANALYSIS else [])
 
-    return PlanDecision(
+    plan = PlanDecision(
         action=action,
         reads=clean_reads,
         goal=raw.get("goal") or None,
@@ -308,6 +309,8 @@ def normalize_decision(raw: Dict[str, Any], cfg: OrchestratorConfig, *,
         work_shape=work_shape,
         done_evidence=done_evidence,
     )
+    plan.request_parts = clean_parts(raw.get("request_parts"))      # what the reply is checked against by code (``reply_coverage``)
+    return plan
 
 
 # ---------------------------------------------------------------------------

@@ -29,6 +29,7 @@ from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import (
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _answer_describes_unexecuted_work, tool_landed_account
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
 from quest_ai_runner.intelligence.mind.delegation.overseer import OverseerSignal
+from quest_ai_runner.intelligence.mind.response_writer.reply_coverage import clean_parts, cover_every_part, coverage_directive
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import (
     deliverable_texts,
     stated_length_of,
@@ -260,6 +261,9 @@ class RunAnswerMixin:
             reply_directive = (reply_directive + "\n\n" if reply_directive else "") + rs.structure.directive      # last, so it is the instruction closest to the writing
         if offer_directive:
             reply_directive = (reply_directive + "\n\n" if reply_directive else "") + offer_directive
+        parts_directive = coverage_directive(clean_parts(getattr(rs.plan, "request_parts", None))) if rs.plan is not None and rs.plan.action == "answer" else ""
+        if parts_directive:
+            reply_directive = parts_directive + ("\n\n" + reply_directive if reply_directive else "")      # every part the planner listed is the reply's to cover
         if rs.plan is not None and rs.plan.action == "answer" and getattr(rs, "no_attachment", False):
             reply_directive = NO_ATTACHMENT_DIRECTIVE + ("\n\n" + reply_directive if reply_directive else "")
         if (rs.plan is not None and rs.plan.action == "answer" and rs.plan.deferred_deep and not rs.brainstorm_active
@@ -807,6 +811,7 @@ class RunAnswerMixin:
         # A reply may not deny a change this turn's own tool calls made. The account is code-written from the execution facts, and
         # the judge (one structured contradiction verdict, no keywords) swaps in the account when the reply denies it. Set before
         # the nets below, which would otherwise read a denial ("I can't add it") as work still to execute.
+        rs.text = cover_every_part(rs, rs.text, steering)       # a part of the request, or a change the tools made, that the reply never touches is written in once
         rs.landed_account = tool_landed_account(exec_record)
         rs.landed_receipt = False
         rs.keep_landed = lambda text: self.keep_landed_work_reported(rs, text)    # the final rewrites (the figure pass) hold their output to the same account

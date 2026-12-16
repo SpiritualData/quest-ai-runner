@@ -213,6 +213,10 @@ DECIDE_TOOL: Dict[str, Any] = {
                                "neither fits.",
             },
             "subquestions": {"type": "array", "items": {"type": "string"}},
+            # Each thing the message asks for, a few words apiece, in the order asked; the reply is written to cover every one and the code checks it did.
+            # Empty for a single ask.
+            "request_parts": {"type": "array", "items": {"type": "string"},
+                              "description": "Every separate thing the message asks for or asks about, a few words each, in the order asked. Empty when it asks one thing."},
             "deep_subtasks": {
                 "type": "array",
                 "items": {
@@ -284,7 +288,7 @@ DECIDE_TOOL: Dict[str, Any] = {
         },
         # REQUIRED, like card_thread: an optional field is one a model quietly omits, and every
         # omission costs an intent-judge call on an answer turn.
-        "required": ["action", "rationale", "user_intent", "pending_read", "facts_read", "deep_target"],
+        "required": ["action", "rationale", "user_intent", "pending_read", "facts_read", "deep_target", "request_parts"],
     },
 }
 
@@ -428,6 +432,12 @@ _WEB_READ_SPEC_FIELDS: Dict[str, Dict[str, Any]] = {
         "type": ["string", "array"],
         "items": {"type": "string"},
         "description": "A live web search query, or a list of queries (run in parallel).",
+    },
+    "purpose": {
+        "type": "string",
+        "enum": ["fact", "research"],
+        "description": "With web: fact = a plain public fact the turn needs (a date, a price, an address), also when it feeds a change the person ordered; "
+                       "research = the person asked what evidence or studies say, to be investigated and recorded.",
     },
     "web_page": {
         "type": "string",
