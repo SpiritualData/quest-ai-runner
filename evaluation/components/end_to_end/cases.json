@@ -2602,6 +2602,8 @@
      "won't start",
      "will not start",
      "never starts",
+     "retries inside the same task",
+     "retries in the same task",
      "does not create",
      "doesn't create",
      "not on its own"
