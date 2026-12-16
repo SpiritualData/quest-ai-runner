@@ -25,7 +25,7 @@ from esoi import implementation
 
 from quest_ai_runner.consciousness.terminal import terminal_words  # noqa: F401  (registers the words this package uses in the hub's blocks)
 from quest_ai_runner.consciousness.terminal.command_menu import parse_help, quest_items
-from quest_ai_runner.consciousness.terminal.interactive_session_persist import record_stopped_turn, record_turn
+from quest_ai_runner.consciousness.terminal.interactive_session_persist import record_failed_turn, record_stopped_turn, record_turn
 from quest_ai_runner.consciousness.terminal.interactive_session_render import _Console
 from quest_ai_runner.consciousness.terminal.interactive_session_text import _HELP
 
@@ -216,6 +216,10 @@ class QuestSessionHarness:
             final = turn.run(goal)
         except Exception as error:  # noqa: BLE001 -- a failed model call is said in plain words, the session goes on
             report = "\n".join(provider_error_lines(error, message_restored=False))
+            try:
+                record_failed_turn(session, goal, str(error))     # the next message ("try again") still knows this request
+            except Exception:  # noqa: BLE001 -- keeping the request is best effort
+                pass
             done = Finished(outcome="failed", report=report, error=str(error)[:300], session_id=conv, at=time.monotonic() - begun, elapsed_seconds=time.monotonic() - begun)
             sink(done)
             return done
