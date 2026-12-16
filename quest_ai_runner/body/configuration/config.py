@@ -69,7 +69,7 @@ if TYPE_CHECKING:
 # deep inside whatever first calls that field. ``RunnerConfig.from_file`` rejects those BY NAME,
 # loudly, instead. Keep this in sync when a new plain-data field is added to ``RunnerConfig``.
 _FILE_SCALAR_FIELDS = {
-    "quest_base_url", "quest_api_key", "team_id", "discovery_team_id", "team_ids", "claim_teams", "pinned_only_teams", "org_id",
+    "quest_base_url", "quest_api_key", "team_id", "discovery_team_id", "team_ids", "claim_teams", "pinned_only_teams", "claim_pinned_only", "org_id",
     "runner_label", "env_id", "lane_user_id",
     "model_fallback", "model_provider_overrides",
     "context_cards_dir", "card_tidy",
@@ -146,6 +146,12 @@ class RunnerConfig:
     # unpinned task. A team listed here must also be in ``claim_teams`` (when that is set); an unpinned
     # task, or one pinned to another environment, stays queued for the runner it belongs to.
     pinned_only_teams: List[str] = field(default_factory=list)
+    # Claim ONLY tasks pinned to this lane's own ``env_id``, on every team and teamless ones too. For a
+    # second machine that shares an account and teams with a main lane (e.g. a laptop beside an always-on
+    # server): it serves what a person or the router sends to it by environment and leaves every unpinned
+    # task to the main lane, so the two never race. Needs ``env_id``. Best paired with
+    # ``autopilot_ensure_pass_task = false`` so the main lane alone owns autopilot passes.
+    claim_pinned_only: bool = False
     # Optional org-scoped registration for the environment heartbeat, loaded from QUEST_ORG_ID.
     # When set, the poller's heartbeat POSTs to /api/orgs/{org_id}/environment/heartbeat instead
     # of the team-scoped endpoint, registering this runner as available to EVERY team in that
