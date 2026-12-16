@@ -71,7 +71,8 @@ def sourced_tools(calls, reads, goals=(), value="73.8 percent", label="the cover
         reads.append(dict(args))
         return ToolResult(ok=True, data={"value": value, "as_of": "2026-11-07", "source": label, "detail": ""}, text="read")
     registry = ToolRegistry([base.get("read_spec_records"), base.get("list_quest_goals"), base.get("create_or_update_quest_goal"),
-                             ToolSpec(name="read_metric_source", description="d", mutates=False, handler=read)])
+                             ToolSpec(name="read_metric_source", description="d", mutates=False, handler=read),
+                             ToolSpec(name="keep_milestone_deliverable", description="d", mutates=True, handler=lambda a, c: ToolResult(ok=True, data={}, text="kept"))])      # the lane's own keep tool (a lane that lacks it is a LaneGap)
     registry.get("read_spec_records").handler = lambda a, c: ToolResult(ok=True, data={"records": SOURCED, "time_zone": "UTC"}, text="r")
     return registry
 
@@ -106,7 +107,7 @@ def test_the_first_message_never_carries_the_planners_fact_text_even_when_the_pl
     events = []
     orch.run("get the partner users moving", sink=StreamSink(events.append), quest_id="q1")
     first = next(e for e in events if e["type"] == EVENT_INTERIM)["text"]
-    assert "CUE FACTS" not in first and "esr_" not in first and "read_metric_source" not in first and "Current value" in first
+    assert "CUE FACTS" not in first and "esr_" not in first and "read_metric_source" not in first and "Where it stands now" in first      # the progress message states the value in plain words (act_status), never the fact text
 
 
 def test_record_text_is_never_cut_inside_a_word_or_an_identifier():
