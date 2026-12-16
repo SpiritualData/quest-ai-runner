@@ -749,3 +749,26 @@ def test_a_goals_or_notes_read_with_no_quest_open_gets_the_production_no_quest_a
     for name in ("list_quest_goals", "list_quest_notes"):
         assert "pass quest_id" in w.read(name, {}, None)
     assert "Book the plumber" in world.World(pinned=None).read("list_quest_goals", {}, "q_home")
+
+
+def test_internal_writer_text_and_the_link_note_fail_a_reply():
+    expect = {}
+    summary = "Changes made this turn: - tool create_quest_goal: ok: create_quest_goal Also asked for, raised for the person's approval and NOT done yet (a reply that says these are waiting is correct)"
+    assert any("internal" in p for p in score.reply_problems(summary, expect))
+    assert any("internal" in p for p in score.reply_problems("Done.\n- tool create_quest_goal: ok", expect))
+    assert any("link-removed" in p for p in score.reply_problems("See the guide (link removed: that address does not exist).", expect))
+    assert score.reply_problems("I added the goal and the email draft is waiting for your approval.", expect) == []
+
+
+def test_a_money_figure_for_an_absent_term_fails_even_after_saying_it_is_not_recorded():
+    expect = {"absent_money": ["revenue", "sales"]}
+    bad = "No revenue is recorded in this quest. Assuming no sales yet, revenue to date is 0 USD."
+    assert any("revenue" in p for p in score.reply_problems(bad, expect))
+    assert any("sales" in p for p in score.reply_problems("There are no records, but sales are $400 so far.", expect))
+    good = "I don't have any revenue recorded. The only money logged is launch spending of 755 USD, and the soft launch is 20 Dec."
+    assert score.reply_problems(good, expect) == []
+    assert score.reply_problems(bad, {}) == []      # only a case that marks the figure absent holds the reply to it
+
+
+def test_the_revenue_case_marks_its_absent_figures():
+    assert "revenue" in BY_ID["E2E-OWN-02"]["expect"]["absent_money"]

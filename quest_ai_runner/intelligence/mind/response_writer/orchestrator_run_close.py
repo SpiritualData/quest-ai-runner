@@ -26,7 +26,7 @@ from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import (
     DEFERRED_RUNNER_KEY, OWN_ESCALATION_KEPT_STATUS, own_escalation_adds_nothing)
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _truncate_goal, is_information_turn, user_ordered_work
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import grounding_context_layer
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _strip_future_context, receipts_reply, unconfirmed_no_change_text
+from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _strip_future_context, plain_landed_reply, receipts_reply, unconfirmed_no_change_text
 from quest_ai_runner.world.science.investigate import research_reply
 from quest_ai_runner.world.tools import tool_guards
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import (
@@ -167,7 +167,7 @@ class RunCloseMixin:
             if self.reply_denies_landed_work(rs.user_message, text, account) is True:
                 log.warning("reply denied work the execution record proves landed; "
                             "reporting the run's own account instead")
-                return account
+                return plain_landed_reply(account)    # the code-written account is a note for the writer, so a person reads it in plain words
         except Exception:  # noqa: BLE001 — a guard must never break the turn
             log.warning("landed-work guard failed", exc_info=True)
         return text
@@ -842,8 +842,8 @@ class RunCloseMixin:
                             emit.status("Answering again with what was just read…")
                         rs.text = self.keep_landed_work_reported(rs, _gen_answer(
                             f"Why your previous answer fell short: {verdict.get('reason') or 'it did not meet the goal'}. Do this now: "
-                            f"{verdict.get('next_action') or 'address the gap and answer fully.'} New reads were just added to what you have: use them, and state as an "
-                            f"assumption, not a finding, any figure they do not give.\n\n--- YOUR PREVIOUS ANSWER ---\n{rs.text}"))
+                            f"{verdict.get('next_action') or 'address the gap and answer fully.'} New reads were just added to what you have: use them. A figure they do not give "
+                            f"is not recorded: say so, and never state it as a value or as an assumption (a choice the person makes, such as a time, may be a labelled assumption).\n\n--- YOUR PREVIOUS ANSWER ---\n{rs.text}"))
                         continue
                     # Goal not met: surface the current answer as a milestone so the user sees
                     # progress while we continue iterating toward the goal.

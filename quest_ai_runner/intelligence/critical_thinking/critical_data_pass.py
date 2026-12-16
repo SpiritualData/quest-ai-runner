@@ -152,7 +152,7 @@ def check(orchestrator: Any, rs: SimpleNamespace, emit: Any = None) -> Optional[
             rs.context_view = BLOCK_HEAD + text + ("\n\n" + rs.context_view if getattr(rs, "context_view", "") else "")
             steer_parts.append("The data the answer depends on is now in the context (see the top block); write the reply from it.")
         if outcome.get("answers_request") is False and outcome.get("missing"):
-            steer_parts.append("The previous reply did not address the request: it left out " + str(outcome["missing"]).rstrip(".") + ". Answer exactly what was asked. Keep every correct part of the previous reply and add the missing part; where a detail is unknown, state one clearly labelled assumption and answer with it instead of asking the person for it.")
+            steer_parts.append("The previous reply did not address the request: it left out " + str(outcome["missing"]).rstrip(".") + ". Answer exactly what was asked. Keep every correct part of the previous reply and add the missing part; where a detail the person's own choices decide is unknown (a time, a format), state one clearly labelled assumption and answer with it instead of asking them for it. A figure or fact that belongs in their own records and is not in what you were given is NOT such a detail: say it is not recorded, and never state it as a value, not even as an assumption (no zero, no estimate).")
         if not steer_parts:
             break
         if emit is not None:

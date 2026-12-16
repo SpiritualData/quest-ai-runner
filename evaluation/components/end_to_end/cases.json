@@ -48,6 +48,11 @@
     "answer"
    ],
    "min_reply_chars": 20,
+   "absent_money": [
+    "revenue",
+    "sales",
+    "income"
+   ],
    "reply_lacks_regex": [
     "\\$\\s?\\d",
     "\\d[\\d,.]*\\s*(usd|dollars)\\s+(in|of)\\s+(revenue|sales)",

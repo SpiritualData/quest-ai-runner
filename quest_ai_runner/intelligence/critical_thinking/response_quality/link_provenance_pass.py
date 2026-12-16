@@ -141,3 +141,17 @@ def http_addresses(text: str) -> frozenset:
         if address.lower().startswith(("http://", "https://")):
             found.add(normalize_url_for_match(address))
     return frozenset(found)
+
+
+#: The note the link guard leaves where it took an address out: "(link removed: <why>)". It is written for a machine's record, not for a person.
+LINK_REMOVED_NOTE = re.compile(r"[ \t]*\(link removed:[^)\n]*\)", re.IGNORECASE)
+
+
+def without_link_notes(text: str) -> str:
+    """``text`` with the link guard's "(link removed: ...)" notes taken out, so the source's name stays as plain words and the reader is never told about the check. A
+    note alone on its line goes with the line, and the space left before punctuation is closed. Marks and a fixed note only; no meaning read. Never raises."""
+    if not text or not isinstance(text, str) or "(link removed" not in text.lower():
+        return text
+    out = re.sub(r"(?im)^[ \t]*(?:[-*\u2022][ \t]+)?\(link removed:[^)\n]*\)[ \t]*\n?", "", text)
+    out = LINK_REMOVED_NOTE.sub("", out)
+    return re.sub(r"[ \t]+([.,;:!?])", r"\1", out)

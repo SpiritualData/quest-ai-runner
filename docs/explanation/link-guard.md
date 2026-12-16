@@ -19,8 +19,8 @@ sanitized text. It applies to both terminal kinds that carry prose (`answer` and
 | verdict | what it means | what happens |
 | --- | --- | --- |
 | `ok` | proven to exist | the link is left exactly as written |
-| `dead` | proven not to exist | stripped, with "(link removed: that address does not exist)" |
-| `unknown` | could not be settled | stripped, with "(link removed: could not verify it)" |
+| `dead` | proven not to exist | stripped to its label; the guard's "(link removed: ...)" note is dropped before the reply is shown |
+| `unknown` | could not be settled | stripped to its label, no note shown |
 
 A link is `ok` when it is an external URL that answered (2xx/3xx, or a 401/403 that is itself a
 PAGE: an HTML sign-in wall or a private document a person can open), a host on the configured trusted list, an in-app

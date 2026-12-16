@@ -166,3 +166,14 @@ def test_each_decision_of_the_hub_is_one_stop_decision_event_for_the_chat():
     critical_data_pass.surface(orch, rs, META)
     critical_data_pass.check(orch, rs, sink)
     assert [e.type for e in sink.events] == ["stop_decision"] and sink.events[0].data["continue"] is True and sink.events[0].data["left"] == "who is blocking the work"
+
+
+def test_the_rewrite_never_invites_a_figure_from_the_persons_records_to_be_assumed():
+    """A figure that belongs in the person's records and was not read is said as not recorded: the steer must forbid stating it, as an assumption too."""
+    orch = orchestrator(Store(), judge=lambda prompt: {"answers_request": False, "missing": "the revenue figure"})
+    rs = turn("What is my revenue to date?", text="Revenue to date is 0 USD.")
+    steers = []
+    rs._gen_answer = lambda steer: steers.append(steer) or "Revenue is not recorded."
+    critical_data_pass.check(orch, rs)
+    assert steers and "not recorded" in steers[0] and "never state it as a value" in steers[0]
+    assert "answer with it" not in steers[0].split("A figure or fact")[1]

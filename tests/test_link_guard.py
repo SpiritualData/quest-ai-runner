@@ -55,7 +55,7 @@ def test_a_finished_answer_has_its_fabricated_link_stripped_before_it_is_emitted
     assert res.kind == "answer"
     assert "/profile/ai-tasks" in res.text
     assert "/settings/hub" not in res.text
-    assert "the settings hub (link removed: that address does not exist)" in res.text
+    assert "the settings hub" in res.text and "link removed" not in res.text   # the check's note is never shown to the person
     assert {c["url"]: c["verdict"] for c in res.link_checks} == {
         "/profile/ai-tasks": OK, "/settings/hub": DEAD}
 

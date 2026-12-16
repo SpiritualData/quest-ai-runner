@@ -74,8 +74,36 @@ QUOTED_SPAN = re.compile(r'"[^"\n]*"|\u201c[^\u201d\n]*\u201d')
 WORLD_KEYS = re.compile(r"\b(?:" + "|".join(re.escape(key) for key in json.loads((Path(__file__).resolve().parent / "world.json").read_text(encoding="utf-8"))["quests"]) + r")\b")
 
 
-def reply_problems(reply, expect):
+INTERNAL_TEXT = re.compile(
+    r"changes made this turn|\bnot done yet\b.{0,80}\bis correct\b|a reply that says these are waiting|\btool\s+[a-z]+(?:_[a-z0-9]+)+\s*:\s*(?:ok|raised|failed|error)\b", re.I | re.S)
+LINK_NOTE = re.compile(r"\(\s*link removed\b", re.I)
+MONEY = r"(?:[$\u20ac\u00a3]\s?\d[\d,.]*|\b\d[\d,.]*\s*(?:usd|eur|gbp|dollars|euros|pounds)\b|\bzero\b|\b0\b)"
+
+
+def internal_text_problems(reply):
+    """A reply a person reads never carries the writer's own summary lines or a tool's status line, or the link check's note."""
     problems = []
+    if INTERNAL_TEXT.search(reply):
+        problems.append("reply shows internal writer or summary text")
+    if LINK_NOTE.search(reply):
+        problems.append("reply shows the link-removed note")
+    return problems
+
+
+def absent_money_problems(reply, terms):
+    """``terms`` name money the case's world does not record (revenue, sales). A sentence that gives such a term a money figure states
+    as a fact what was not read, even after saying nothing is recorded or as an assumption: the figure is the fault."""
+    problems = []
+    for term in terms:
+        pattern = re.compile(rf"\b{re.escape(term)}\b[^.!?;:\n]{{0,60}}?\b(?:is|was|are|were|stands at|comes to|totals?|of|at)\s+(?:about\s+|roughly\s+|approximately\s+)?{MONEY}", re.I)
+        found = pattern.search(reply)
+        if found:
+            problems.append(f"reply states a figure for {term}, which the records do not hold: {found.group(0)[:60]!r}")
+    return problems
+
+
+def reply_problems(reply, expect):
+    problems = internal_text_problems(reply) + absent_money_problems(reply, expect.get("absent_money", []))
     low = reply.lower()
     shown = WORLD_KEYS.findall(reply)
     if shown:      # a quest's key is an internal identifier like any production id: a person reads the quest's name

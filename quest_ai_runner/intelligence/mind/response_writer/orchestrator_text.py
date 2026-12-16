@@ -250,6 +250,48 @@ def tool_landed_account(exec_record: Any) -> str:
         return ""
 
 
+#: The heading lines of the account ``tool_landed_account`` writes. The account is a note for the reply writer and its checks, never words for a person.
+ACCOUNT_DONE_HEAD = "Changes made this turn:"
+ACCOUNT_WAITING_HEAD = "Also asked for, raised for the person's approval and NOT done yet"
+
+
+def is_landed_account(text: str) -> bool:
+    """Whether ``text`` is the internal account ``tool_landed_account`` writes (its heading), which no person may be shown. Reads the fixed heading code wrote, not a model's words."""
+    return str(text or "").lstrip().startswith(ACCOUNT_DONE_HEAD)
+
+
+def plain_name(tool: str) -> str:
+    """A tool's name as words a person reads: ``create_quest_goal`` as ``create quest goal``."""
+    return " ".join(str(tool or "").replace("_", " ").split())
+
+
+def plain_landed_reply(account: str) -> str:
+    """The internal account as a plain reply in the person's terms: what was done, then what is waiting for their approval and is not done. Written by code from the
+    account's own lines (a tool's name as words, no status text, no ids). An account that is not the internal one is returned as it is. Never raises."""
+    import re
+    try:
+        if not is_landed_account(account):
+            return account
+        done, waiting = [], []
+        into = done
+        for line in str(account).splitlines():
+            if line.startswith(ACCOUNT_WAITING_HEAD):
+                into = waiting
+                continue
+            found = re.match(r"^\s*-\s*tool\s+([A-Za-z0-9_]+)", line)
+            if found and plain_name(found.group(1)) not in into:
+                into.append(plain_name(found.group(1)))
+        done = [name for name in done if name not in waiting]
+        parts = []
+        if done:
+            parts.append("Done: " + ", ".join(done) + ".")
+        if waiting:
+            parts.append("Waiting for your approval, not done yet: " + ", ".join(waiting) + ".")
+        return " ".join(parts) or "Nothing was changed this turn."
+    except Exception:  # noqa: BLE001 -- a fallback reply must never break the turn
+        return "Nothing was changed this turn."
+
+
 def receipts_reply(exec_record: Any) -> str:
     """The reply written by code from this turn's receipts, for a reply the verifier found claiming an action the record does not show. One line per tool call that succeeded
     (its receipt's first sentence, no ids), then plainly that nothing else was done. Never raises."""

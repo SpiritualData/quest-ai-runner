@@ -39,7 +39,7 @@ from quest_ai_runner.intelligence.mind.orchestrator_constants import PENDING_REA
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _clarify_question_text
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import ACT_WITHOUT_TOOL_NOTE, DEEP_FOR_CODE_CHECK_NOTE, DEEP_FOR_TOOL_WORK_NOTE, RECORDS_NOT_READ_NOTE, RESEARCH_WITH_TOOL_NOTE
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import _is_orchestrator_command
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _future_context_for_display, unconfirmed_no_change_text
+from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _future_context_for_display, is_landed_account, plain_landed_reply, unconfirmed_no_change_text
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import answer_evidence, gathered_content
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import scope_fence_block
@@ -48,6 +48,7 @@ from quest_ai_runner.intelligence.mind.planner import handoff_gate
 from quest_ai_runner.intelligence.mind.planner.handoff_gate import HANDOFF_NOTE, must_hand_off
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import ensure_from_read, milestone_cue
 from hubofhubs.api import relativize, remove_em_dashes
+from quest_ai_runner.intelligence.critical_thinking.response_quality.link_provenance_pass import without_link_notes
 from quest_ai_runner.intelligence.mind.response_writer.unsupported_rewrite import figure_evidence, without_unsupported
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_ADVICE, standard_for, turn_holds_records
 from quest_ai_runner.world.tools.tools import ToolContext
@@ -197,6 +198,8 @@ class RunLoopMixin:
             # host app's route table) over several passes, and anything that does not come back
             # verified is stripped to plain words. A fabricated address that reads perfectly is the
             # failure mode here, so "could not verify" is treated like "does not exist".
+            if res.kind == "answer" and is_landed_account(res.text):
+                res.text = plain_landed_reply(res.text)   # the writer's internal account is never a reply: a last net for any path that lets it through
             if cfg.link_provenance and res.kind in ("answer", "deep"):
                 self.strip_unseen_links_from(rs, res)   # core/link_provenance_pass.py: an address the turn never held goes first
             if cfg.link_guard and res.kind in ("answer", "deep"):
@@ -213,6 +216,7 @@ class RunLoopMixin:
                             _evidence = (self.link_evidence_for(rs, res)
                                          if guard.policy.require_provenance else None)
                             res.text, _lv = guard.sanitize(res.text, evidence=_evidence)
+                            res.text = without_link_notes(res.text)   # the check's note is a record, never words for the person
                             res.link_checks.extend(v.to_dict() for v in _lv)
                         for _d in res.deep_results:
                             if getattr(_d, "output", None):
@@ -224,6 +228,7 @@ class RunLoopMixin:
                                 if getattr(_d, "model_written", False) and guard.policy.require_provenance:
                                     _d_evidence = self.link_evidence_for(rs, res)
                                 _d.output, _lv = guard.sanitize(_d.output, evidence=_d_evidence)
+                                _d.output = without_link_notes(_d.output)
                                 res.link_checks.extend(v.to_dict() for v in _lv)
                         _stripped = [v for v in res.link_checks if v.get("verdict") != "ok"]
                         if _stripped:
