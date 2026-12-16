@@ -657,10 +657,10 @@ class OpencodeTerminal:
               persona_specified: bool = True, resume: Any = None, verbosity: int = 0, client: str = "", mode: str = "", folder: str = ".",
               environ: Optional[Dict[str, str]] = None, say: Callable[[str], None] = print) -> Optional[str]:
         """Open the client on this terminal and return the id of the conversation the session wrote to (for the resume hint), or None when nothing was saved."""
-        from hubofhubs.api import default_tier, host_in_opencode, offered_choices
+        from hubofhubs.api import Remembered, default_tier, host_in_opencode, offered_choices
         from quest_ai_runner.intelligence.higher_mind.long_term_memory.chat_conversations import chat_log_path
         owner = Owner(config, rep_name=rep_name, persona=persona, goal_id=goal_id, rep_specified=rep_specified, persona_specified=persona_specified, resume=resume, verbosity=verbosity)
-        harness = QuestSessionHarness(owner)
+        harness = Remembered(QuestSessionHarness(owner))      # a failed run's request is kept for the next message (hub level)
         tiers = (AUTO,) + tuple(offered_choices())
 
         def build(where: str, tier: str = "") -> QuestSessionHarness:
