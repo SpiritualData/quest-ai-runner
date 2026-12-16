@@ -237,6 +237,11 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
 
 
 
+#: Declared scope of every stated write: it changes the one thing its tools write inside Quest, so a request that names another place or recipient for the
+#: item (a calendar, an email, a message) asks for something beyond it. The confirming call reads this with the entry, so the decision stays structured.
+WRITE_SCOPE = ("It writes only inside the person's quests, through the tools it lists: a request that names another target for the item (a calendar, "
+               "an email or a message to someone) asks for something beyond it, and is none of these operations")
+
 #: Why each hand-declared entry has the property it has (a tool-named entry takes its tool's reason from its ToolSpec).
 HAND_REASONS: Mapping[str, str] = {
     "current_goals": "reads only: every quest's open goals, one find_quest then one list_quest_goals per quest",
@@ -265,6 +270,8 @@ def standard_operations() -> List[Dict[str, Any]]:
         from quest_ai_runner.body.muscle_memory.operation_actions import decorate
         for made in entries:
             decorate(made, specs.get(str(made["name"])))
+            if str(made.get("property")) == WRITE_STATED:
+                made["when"] = f"{str(made['when']).rstrip('. ')}. {WRITE_SCOPE}"
             made["examples"] = list(made["examples"]) + list(EXTRA_EXAMPLES.get(str(made["name"]), ())) + list(REAL_ASK_WORDINGS.get(str(made["name"]), ()))
         cache["entries"] = entries
     return cache["entries"]

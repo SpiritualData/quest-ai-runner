@@ -142,3 +142,27 @@ def test_a_multi_part_request_shows_the_planner_the_tools_of_the_operations_it_i
              context_meta={"user_id": "u1", "quest_ids": ["quest_1"]})
     assert provider.plan_prompts and "- update_goal (" in provider.plan_prompts[0]
     assert "update_goal" not in [s.name for s in registry_all.select("tell me what is left on my plate")]      # the pin is what shows it
+
+
+def test_every_stated_write_declares_it_writes_only_inside_quests_and_the_confirming_call_reads_that():
+    """A request that puts an item on a calendar or in an email is beyond a write that only creates a goal: the declared scope is in the text the
+    confirming call is shown for each stated write, and a confirmation that says the request goes beyond it stops the direct path with nothing run."""
+    from quest_ai_runner.body.muscle_memory.standard_operations import WRITE_SCOPE, carry_out_request, standard_operations
+    writes = [op for op in standard_operations() if op["property"] == "write_stated"]
+    assert writes and all(WRITE_SCOPE in op["when"] for op in writes)
+    prompts, ran = [], []
+
+    def ask(prompt):
+        prompts.append(prompt)
+        if len(prompts) == 1:
+            return ('{"operation": "place_goal_at_time", "confidence": 0.9, "whole_request": false, "calls": []}')
+        return '{"beyond": "a calendar block"}'
+
+    def run_step(call, arguments):
+        ran.append(call)
+        return {"ok": True, "text": "- q_fit: Sub-50 10K", "data": {}}
+
+    outcome = carry_out_request("Put a 30 minute check-in on my calendar for Friday at 5pm.", None, None, ask, run_step, recall="wording")
+    assert outcome["direct"] is False
+    assert "another target for the item (a calendar" in prompts[0]
+    assert "create_quest_goal" not in ran
