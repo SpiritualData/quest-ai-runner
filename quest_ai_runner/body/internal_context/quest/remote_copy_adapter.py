@@ -23,6 +23,10 @@ Mapping decisions (the column lists are computed, see ``columns``):
   ``1. <sentence> [met: DATE] 2. ...``. A read renders the entries as that text; a push turns the text back into entries, keeping every entry whose
   sentence is unchanged with all its Quest-only attributes, and giving a new sentence default attributes (no target, not final). A met marker typed in
   the repository is applied only if Quest lets this caller mark the milestone met; otherwise the record is skipped with a note.
+* Structured ``milestones`` (the library's keyed list, ESOI 0.17: a list of ``{key, metrics, met, target, archived}`` in priority order, the owner's words in the
+  ``milestones_sentence`` edge column) are held as Quest entries whose ``id`` is the key, the sentence the sentence and ``met`` the met date. Quest has no
+  field for a target date, an archived date or a metric tier, so those stay in the repository and are neither sent nor read back. A ladder whose entry ids
+  are not all keys (one written as prose, or by an older server) is read as the numbered text above, so prose still round-trips.
 * ``cascading_conditionals`` is text in both places. A list of text stages is joined ``" > "``; a structured list this reader does not know is left
   out of that read, so it is never overwritten with a guess.
 * Left local (never read or written): the library's ``implementations``, ``selected``, ``sub_intent`` and ``implements`` (they name keys, not ids a
@@ -93,6 +97,56 @@ def milestone_cell(record: Mapping[str, Any]) -> str:
     if not entries:
         return str((record.get("fields") or {}).get("milestones") or "")
     return format_milestones([{"text": e.get("sentence", ""), "met": bool(e.get("metAt")), "met_on": str(e.get("metAt") or "")[:10]} for e in entries])
+
+
+#: What Quest generates for an entry converted from prose (``m1``, ``m2``) or that this adapter hashed from a sentence (``m`` and ten hex digits).
+GENERATED_ENTRY_ID = re.compile(r"^m(\d+|[0-9a-f]{10})$")
+MILESTONE_SENTENCES = "milestones_sentence"
+
+
+class StructuredCell(tuple):
+    """The library's structured ``milestones`` value and the owner's words (key to text) that go with it."""
+    def __new__(cls, items: List[Any], sentences: Dict[str, Any]):
+        return super().__new__(cls, (items, sentences))
+
+
+def entries_for(cell: Any, existing: List[Mapping[str, Any]]) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """Quest entries for either form of the library's ``milestones`` value: the structured list or the numbered text."""
+    if isinstance(cell, StructuredCell):
+        return entries_from_structured(cell[0], cell[1], existing)
+    return entries_from_cell(cell, existing)
+
+
+def is_structured_ladder(entries: List[Mapping[str, Any]]) -> bool:
+    """Whether every entry of a ladder is held under a milestone key (so it reads back as the library's structured list)."""
+    from esoi.structure.intent_registry.milestones import KEY
+    ids = [str(e.get("id") or "") for e in entries]
+    return bool(ids) and len(set(ids)) == len(ids) and all(KEY.match(i) and not GENERATED_ENTRY_ID.match(i) for i in ids)
+
+
+def structured_from_entries(entries: List[Mapping[str, Any]]) -> Tuple[List[Dict[str, Any]], Dict[str, str]]:
+    """The library's structured list for a ladder held under keys, and the sentence of each key."""
+    items = [{"key": str(e["id"]), "metrics": [], "met": str(e.get("metAt") or "")[:10], "target": "", "archived": ""} for e in entries]
+    return items, {str(e["id"]): str(e.get("sentence") or "") for e in entries}
+
+
+def entries_from_structured(items: List[Mapping[str, Any]], sentences: Mapping[str, Any], existing: List[Mapping[str, Any]]) -> Tuple[List[Dict[str, Any]], List[str]]:
+    """Quest entries for the library's structured list (id = key, in the list's order) and the ids of those the list marks met that Quest does not hold as met.
+
+    An entry already held under the key keeps every Quest-only attribute; a key with no words of its own keeps the sentence Quest holds, else stands for itself."""
+    held = {str(e.get("id")): dict(e) for e in existing}
+    out: List[Dict[str, Any]] = []
+    to_mark: List[str] = []
+    for item in items:
+        key = str(item.get("key") or "")
+        entry = held.get(key) or {"id": key, "sentence": key, "strategy": "", "metricId": None, "direction": "up", "final": False, "optional": False}
+        words = str(sentences.get(key) or "").strip()
+        if words:
+            entry["sentence"] = words
+        if item.get("met") and not entry.get("metAt"):
+            to_mark.append(key)
+        out.append(entry)
+    return out, to_mark
 
 
 def entries_from_cell(cell: str, existing: List[Mapping[str, Any]]) -> Tuple[List[Dict[str, Any]], List[str]]:
@@ -181,6 +235,8 @@ class QuestRemoteAdapter:
                     held.append(name)
         if record_type in EDGE_COLUMNS and (entry.get("edgeColumns") or not entry):
             held += [library_name for quest_name, library_name in EDGE_COLUMNS[record_type].items() if not entry or quest_name in (entry.get("edgeColumns") or [])]
+        if record_type == "solution" and "milestones" in held and MILESTONE_SENTENCES not in held:
+            held.append(MILESTONE_SENTENCES)
         return held
 
     def derived_columns(self, record_type: str) -> List[str]:
@@ -223,7 +279,11 @@ class QuestRemoteAdapter:
             if isinstance(value, Mapping) and value:
                 out[library_name] = {str(k): str(v) for k, v in value.items() if str(v).strip()}
         if rtype == "solution":
-            out["milestones"] = milestone_cell(record)
+            ladder = record.get("milestoneEntries") or []
+            if is_structured_ladder(ladder):
+                out["milestones"], out[MILESTONE_SENTENCES] = structured_from_entries(ladder)
+            else:
+                out["milestones"] = milestone_cell(record)
         return out
 
     def read(self) -> Dict[str, Any]:
@@ -245,10 +305,12 @@ class QuestRemoteAdapter:
     def quest_fields(self, record_type: str, fields: Mapping[str, Any], stored: Optional[Mapping[str, Any]] = None) -> Tuple[Dict[str, Any], Optional[str]]:
         """Quest's columns for the library's changed fields, and the milestones cell when it is among them (it travels as entries, not a field)."""
         out: Dict[str, Any] = {}
-        cell: Optional[str] = None
+        cell: Optional[Any] = None
         for column, value in fields.items():
+            if column == MILESTONE_SENTENCES and record_type == "solution":
+                continue                                    # the owner's words travel with the list, never as a Quest field
             if column == "milestones" and record_type == "solution":
-                cell = str(value or "")
+                cell = StructuredCell(list(value), dict(fields.get(MILESTONE_SENTENCES) or {})) if isinstance(value, (list, tuple)) else str(value or "")
             elif record_type == "metric" and column in ("limitations", "disadvantages"):
                 out[spec_shape.metric_limitations_key(self.spec, stored)] = value
             elif column in EDGE_OF_LIBRARY and record_type in EDGE_COLUMNS:
@@ -304,7 +366,7 @@ class QuestRemoteAdapter:
             written[name] = {k: v for k, v in written[name].items() if k in self.known}
             if not written[name]:
                 written.pop(name)
-        entries = entries_from_cell(cell, [])[0] if cell else None
+        entries = entries_for(cell, [])[0] if cell else None
         answer = self.client.create_spec_record(self.subject_type, self.subject_id, record_type, written, repo_id=local_id or None, milestone_entries=entries)
         data = getattr(answer, "data", answer) or {}
         if not answer or data.get("pending"):
@@ -348,12 +410,15 @@ class QuestRemoteAdapter:
         rtype = str(record.get("type"))
         written, cell = self.quest_fields(rtype, changed_fields, record.get("fields"))
         what = f"{rtype} {remote_id}"
+        held_ladder = record.get("milestoneEntries") or []
+        if cell is None and rtype == "solution" and MILESTONE_SENTENCES in changed_fields and is_structured_ladder(held_ladder):
+            cell = StructuredCell(structured_from_entries(held_ladder)[0], dict(changed_fields[MILESTONE_SENTENCES] or {}))     # only the words changed
         if self.unresolved_edges(written):
             self.note(f"{what} was not changed: a limitation text names a record Quest does not hold yet; run again once it exists")
             raise RevisionChanged(remote_id)
         entries: Optional[List[Dict[str, Any]]] = None
         if cell is not None:
-            entries, to_mark = entries_from_cell(cell, record.get("milestoneEntries") or [])
+            entries, to_mark = entries_for(cell, record.get("milestoneEntries") or [])
             held_ids = {str(e.get("id")) for e in record.get("milestoneEntries") or []}
             for entry_id in [m for m in to_mark if m in held_ids]:
                 marked = self.client.set_milestone_met(remote_id, entry_id, True)

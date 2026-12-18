@@ -29,6 +29,10 @@
     "arm": "internal_context",
     "root": "quest-context"
    },
+   "measuring_methods": {
+    "arm": "measuring_methods",
+    "root": "system-integrity"
+   },
    "mind": {
     "arm": "mind",
     "root": "the-mind"
@@ -128,7 +132,6 @@
    "replay-known-operations": "quest_ai_runner",
    "reply-in-steps": "quest_ai_runner",
    "resolve-a-reference": "quest_ai_runner",
-   "response-quality": "quest_ai_runner",
    "route-a-request": "quest_ai_runner",
    "run-applies-esoi": "quest_ai_runner",
    "search-cards-and-specs": "quest_ai_runner",
@@ -381,7 +384,7 @@
  "guide-toward-the-long-term-goal": {
   "default": "guided_v2",
   "evidence": {
-   "detail": "guided_v2 leads guided (guided 0.667 against guided_v2 0.833; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.318, guided passed 16 of 24, guided_v2 20 of 24); guided_v2 leads no_nudge (no_nudge 0.5 against guided_v2 0.833; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.0914, no_nudge passed 12 of 24, guided_v2 20 of 24); guided_v2 is better than proactive_guidance.broken.nudge_every_time:build (two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.000476, proactive_guidance.broken.nudge_every_time:build passed 0 of 10, guided_v2 9 of 10; one of 2 looks, alpha 0.025); guided_v2 leads reply_voice (reply_voice 0.5 against guided_v2 0.833; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.0914, reply_voice passed 12 of 24, guided_v2 20 of 24)",
+   "detail": "guided_v2 leads guided (guided 0.667 against guided_v2 0.833; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.318, guided passed 16 of 24, guided_v2 20 of 24); guided_v2 leads no_nudge (no_nudge 0.5 against guided_v2 0.833; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.0914, no_nudge passed 12 of 24, guided_v2 20 of 24); guided_v2 is better than proactive_guidance.broken.nudge_every_time:build (two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.000476, proactive_guidance.broken.nudge_every_time:build passed 0 of 10, guided_v2 9 of 10; look 2, alpha 0.0076); guided_v2 leads reply_voice (reply_voice 0.5 against guided_v2 0.833; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.0914, reply_voice passed 12 of 24, guided_v2 20 of 24)",
    "p": 0.000476,
    "verdict": "WIN"
   },
@@ -556,7 +559,7 @@
  "planner": {
   "default": "planner_route",
   "evidence": {
-   "detail": "beaten by single_prompt: qar_planner is better than keyword_rules (two-sided exact McNemar test, Holm-adjusted p=0.00549, 14 of 54 cases disagree; one of 3 looks, alpha 0.0167); qar_planner leads pre_route_then_planner (pre_route_then_planner 0.889 against qar_planner 0.907; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=1, pre_route_then_planner passed 48 of 54, qar_planner 49 of 54); best guess, not yet significant: single_prompt leads qar_planner (single_prompt 0.963 against qar_planner 0.907; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.875, single_prompt passed 52 of 54, qar_planner 49 of 54); more cases would settle it",
+   "detail": "beaten by single_prompt: qar_planner leads keyword_rules (keyword_rules 0.685 against qar_planner 0.907; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.00549, 14 of 54 cases disagree; look 3, alpha 0.00338); qar_planner leads pre_route_then_planner (pre_route_then_planner 0.889 against qar_planner 0.907; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=1, pre_route_then_planner passed 48 of 54, qar_planner 49 of 54); best guess, not yet significant: single_prompt leads qar_planner (single_prompt 0.963 against qar_planner 0.907; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.875, single_prompt passed 52 of 54, qar_planner 49 of 54); more cases would settle it",
    "p": 0.005493,
    "verdict": "LOSS"
   },
@@ -666,7 +669,7 @@
  "quest-intents": {
   "default": "objectives",
   "evidence": {
-   "detail": "objectives is better than no_carry (two-sided exact McNemar test, Holm-adjusted p=0.0391, 9 of 15 cases disagree)",
+   "detail": "objectives leads no_carry (no_carry 0.4 against objectives 0.867; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0391, 9 of 15 cases disagree)",
    "p": 0.039062,
    "verdict": "WIN"
   },
@@ -705,7 +708,7 @@
  "quest-self": {
   "default": "self",
   "evidence": {
-   "detail": "beaten by planner_route: best guess, not yet significant: planner_route leads dev_quest_chat (planner_route 1 against dev_quest_chat 0.8; two-sided exact McNemar test, Holm-adjusted p=0.5, 2 of 10 cases disagree; one of 2 looks, alpha 0.025); more cases would settle it",
+   "detail": "beaten by planner_route: best guess, not yet significant: planner_route leads dev_quest_chat (planner_route 1 against dev_quest_chat 0.8; two-sided exact McNemar test, Holm-adjusted p=0.5, 2 of 10 cases disagree; look 2, alpha 0.0076); more cases would settle it",
    "p": 0.5,
    "verdict": "LOSS"
   },
@@ -797,9 +800,9 @@
  "route-a-request": {
   "default": "examples_classifier",
   "evidence": {
-   "detail": "beaten by majority_floor: majority_floor is better than planner_derived (two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.000191, majority_floor passed 12 of 41, planner_derived 0 of 41)",
-   "p": 0.000191,
-   "verdict": "LOSS"
+   "detail": "examples_classifier is better than majority_floor (two-sided exact McNemar test, Holm-adjusted p=2.14e-37, 177 of 364 cases disagree; look 3, alpha 0.00338); examples_classifier is better than nearest_vote (two-sided exact McNemar test, Holm-adjusted p=5.34e-19, 119 of 364 cases disagree; look 3, alpha 0.00338); examples_classifier leads planner_derived (planner_derived 0.9 against examples_classifier 1; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=1, 1 of 10 cases disagree; look 2, alpha 0.0076)",
+   "p": 0.0,
+   "verdict": "WIN"
   },
   "modules": {
    "examples_classifier": "quest_ai_runner.intelligence.mind.request_router.examples_path",
@@ -847,7 +850,7 @@
  "spec-selection": {
   "default": "lexical-vector-gated",
   "evidence": {
-   "detail": "lexical_vector_gated leads lexical_only (lexical_only 0.788 against lexical_vector_gated 0.903; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.203, 50 of 76 cases disagree); lexical_vector_gated leads lexical_vector (lexical_vector 0.816 against lexical_vector_gated 0.903; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.0888, 49 of 76 cases disagree; one of 2 looks, alpha 0.025); best guess, not yet significant: lexical_vector_llm 0.486 against lexical_vector_gated 0.903 on the point estimate; no case counts or per-case rows allow a test; lexical_vector_gated is better than solutions_and_problems_with_links (two-sided exact sign test on per-case balanced scores, Holm-adjusted p=4.42e-05, 51 of 76 cases disagree)",
+   "detail": "lexical_vector_gated leads lexical_only (lexical_only 0.788 against lexical_vector_gated 0.903; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.203, 50 of 76 cases disagree); lexical_vector_gated leads lexical_vector (lexical_vector 0.816 against lexical_vector_gated 0.903; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.0888, 49 of 76 cases disagree; look 2, alpha 0.0076); best guess, not yet significant: lexical_vector_llm 0.486 against lexical_vector_gated 0.903 on the point estimate; no case counts or per-case rows allow a test; lexical_vector_gated is better than solutions_and_problems_with_links (two-sided exact sign test on per-case balanced scores, Holm-adjusted p=4.42e-05, 51 of 76 cases disagree)",
    "p": 4.4e-05,
    "verdict": "WIN"
   },
@@ -887,12 +890,22 @@
  },
  "take-in-the-world": {
   "default": "ways_in",
+  "evidence": {
+   "detail": "no rival implementation was measured on the same cases",
+   "p": null,
+   "verdict": "UNMEASURED"
+  },
   "modules": {
    "ways_in": "quest_ai_runner.consciousness.ways_in"
   }
  },
  "terminal-session": {
   "default": "opencode_terminal",
+  "evidence": {
+   "detail": "no rival implementation was measured on the same cases",
+   "p": null,
+   "verdict": "UNMEASURED"
+  },
   "modules": {
    "hub_terminal": "quest_ai_runner.consciousness.terminal.hub_terminal",
    "opencode_terminal": "quest_ai_runner.consciousness.terminal.opencode_terminal",

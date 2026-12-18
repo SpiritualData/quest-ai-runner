@@ -29,11 +29,13 @@ SpecSelection = search_lib.Selection   # ids, candidates, linked, calls, failed_
 # solution and they would crowd the candidates).
 CANDIDATE_KINDS = search_lib.RECORD_CANDIDATE_KINDS
 # The gate (documented in docs/explanation/spec-selection.md): the vector thresholds were tuned on the dev split of the evaluation cases only.
-# The first search is now the hub's finder of applicable solutions (ESOI 0.17), whose score is a likelihood from 0 to 1 relative to the other
-# candidates (the best is always near 1), not an absolute word-overlap score. It is therefore no evidence that a request is clear or empty: the
-# lexical thresholds sit outside 0 to 1 (sure above any likelihood, nothing below any), so only the vector search can answer alone and every
-# other request goes to the judge. Re-tune on the dev split with the eval ladder before relying on the old call rate.
-GATE = search_lib.Gate(sure_vector=0.72, sure_lexical=2.0, nothing_vector=0.52, nothing_lexical=0.0, agree_rank=3, pool=20)
+# The lexical thresholds are OFF, on purpose. The first search is the hub's finder of applicable solutions (ESOI 0.17), whose score is a likelihood
+# relative to its best candidate, so the top score is exactly 1.0 in every one of the 76 labelled cases and no threshold separates a clear request from
+# an empty one (knowledge k-spec-selection-1; the rule that fixed Relevant Solutions' threshold, threshold_from_cases, returns its lowest cut). Off means
+# a lexical threshold outside 0 to 1: sure needs a score above any likelihood and nothing needs one below any, so only the vector search answers without
+# the judge and every other request costs the one judging call (68% of the 76 cases). Turn it on only with a score that varies across requests.
+LEXICAL_SURE_OFF, LEXICAL_NOTHING_OFF = 2.0, 0.0
+GATE = search_lib.Gate(sure_vector=0.72, sure_lexical=LEXICAL_SURE_OFF, nothing_vector=0.52, nothing_lexical=LEXICAL_NOTHING_OFF, agree_rank=3, pool=20)
 
 SELECT_PROMPT = """You choose which project specifications a new request concerns.
 

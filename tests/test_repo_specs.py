@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-pytest.importorskip("esoi.spec_index")
+pytest.importorskip("esoi.understanding.spec_search.spec_index")
 from esoi import spec_index  # noqa: E402
 
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import repo_specs, tools_repo_specs  # noqa: E402
@@ -81,7 +81,7 @@ def worker_shell(repo, tmp_path, tmp_path_factory, *args):
     env = {**os.environ, "QAR_STANDARD_TOOLS": "1", "QAR_SPEC_CACHE": str(tmp_path / "cache")}
     env.pop("QAR_SPEC_ROOT", None)
     env["PYTHONPATH"] = os.pathsep.join([str(REPO), env.get("PYTHONPATH", "")])
-    return subprocess.run([sys.executable, "-m", "quest_ai_runner.tools", *args], cwd=elsewhere, env=env,
+    return subprocess.run([sys.executable, "-m", "quest_ai_runner", "tools", *args], cwd=elsewhere, env=env,
                           capture_output=True, text=True, timeout=120)
 
 

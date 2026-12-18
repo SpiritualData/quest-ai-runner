@@ -167,7 +167,7 @@ def test_vector_store_class_is_resolved_through_the_declarations():
 # --- the project default is written once, in the records ------------------------------------------------
 
 def test_every_declaration_has_a_record_and_the_default_is_one_of_them():
-    registry = pytest.importorskip("esoi.registry").load(CONFIG)
+    registry = pytest.importorskip("esoi.structure.intent_registry.registry").load(CONFIG)
     assert declarations.drift(CONFIG, registry, DECLARED) == []
     by_solution = {}
     for sid, name in DECLARED.implementations:

@@ -346,6 +346,14 @@ def recall_arm(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Op
     return ConfirmedRecall([wording, labeled], confirm_by_model(ask), operations=available_operations(declared, tool_names))
 
 
+@implementation("muscle-memory", "quest_wording_then_confirmed")
+def quest_wording_then_confirmed(operations: Optional[Sequence[Mapping[str, Any]]] = None, tool_names: Optional[Iterable[str]] = None, *,
+                                 ask: Optional[Callable[[str], str]] = None, search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None) -> Any:
+    """The practiced operations found by wording and by meaning, one fast model call confirming which the request asks for (``recall_arm`` in its
+    ``labeled_examples`` mode): the implementation the records select. With no ``ask`` the wording arm alone answers."""
+    return recall_arm(operations, tool_names, RECALL_LABELED_EXAMPLES, ask, search)
+
+
 def practiced_operations_offer(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]], request: str,
                                recall: str = RECALL_WORDING, ask: Optional[Callable[[str], str]] = None) -> Tuple[str, List[str]]:
     """What the planner is offered for a request: ``(the note, the tools those operations call)``. The note is one line per practiced operation that fits (the hub's

@@ -333,3 +333,16 @@ def test_nothing_is_ever_archived_and_the_factory_reads_no_key_from_the_options(
         QuestRemoteAdapter(FakeQuest())
     with pytest.raises(ValueError):
         QuestRemoteAdapter(FakeQuest(), quest_id="a", intent_id="b")
+
+
+def test_a_structured_ladder_is_held_under_its_keys_and_reads_back_as_the_same_list_while_a_prose_ladder_stays_text():
+    from quest_ai_runner.body.internal_context.quest import remote_copy_adapter as rca
+    items = [{"key": "tier-two", "metrics": [], "met": "2026-10-26", "target": "", "archived": ""}, {"key": "people", "metrics": [], "met": "", "target": "", "archived": ""}]
+    entries, to_mark = rca.entries_from_structured(items, {"tier-two": "Faults are caught.", "people": "People use it."}, [])
+    assert [e["id"] for e in entries] == ["tier-two", "people"] and [e["sentence"] for e in entries] == ["Faults are caught.", "People use it."] and to_mark == ["tier-two"]
+    assert rca.is_structured_ladder(entries)
+    entries[0]["metAt"] = "2026-10-26T00:00:00Z"
+    again, words = rca.structured_from_entries(entries)
+    assert again == items and words == {"tier-two": "Faults are caught.", "people": "People use it."}
+    prose, _ = rca.entries_from_cell("1. First thing. 2. Second thing.", [])
+    assert not rca.is_structured_ladder(prose) and not rca.is_structured_ladder([{"id": "m1"}, {"id": "m2"}])
