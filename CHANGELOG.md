@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.14] - 2026-12-17
+
+Pins esoi v0.18.0 and hubofhubs v0.7.13 (the hub's only change is its esoi pin), so every consumer installs one tag of each.
+
 - Pins esoi v0.17.0. The guidance provider ranks its cards with the finder of applicable solutions the hub adopts (the ranking hook is gone from the library); the spec-selection gate no longer reads the first search's score as absolute evidence (it is now a likelihood relative to the best candidate), so only the vector search answers alone and other requests go to the judge; the tests of the remote copy adapter, unified search and spec selection follow the library's new module paths and index shape.
 
 ### Changed
