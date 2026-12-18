@@ -101,7 +101,8 @@ class UniversalGuidanceProvider(GuidanceProviderBase):
         3. Function-level guidance (function:list_goals, function:create_quest, etc.)
         4. Task-type matching (task:*)
         5. Semantic similarity to user message (if vector store available)
-        6. Keyword matches in title/description
+        6. The hub's ranking of the cards against the message (the ranking ESOI's Specification search calls;
+           it fails visibly when the hub is not importable, and nothing else ranks by words)
 
         Args:
             user_message: The user's input (for semantic/keyword matching).
@@ -130,6 +131,7 @@ class UniversalGuidanceProvider(GuidanceProviderBase):
             return []
 
         scored = []
+        ranked = self._hub_ranking(all_cards, user_message) if user_message else {}
 
         for card in all_cards:
             score = 0
@@ -202,12 +204,12 @@ class UniversalGuidanceProvider(GuidanceProviderBase):
                 except Exception:  # noqa: BLE001
                     pass
 
-            # Factor 7: Keyword matching
-            if user_message:
-                keyword_score = self._keyword_score(card, user_message)
-                score += keyword_score
-                if keyword_score > 0:
-                    reasons.append(f"keyword:{keyword_score}")
+            # Factor 7: the hub's ranking (problems first, then ideals), through ESOI's ranking hook
+            if card.id in ranked:
+                points = int(ranked[card.id] * 100)
+                score += points
+                if points > 0:
+                    reasons.append(f"ranked:{points}")
 
             # Include card if it has any relevance
             if score > 0:
@@ -317,16 +319,16 @@ class UniversalGuidanceProvider(GuidanceProviderBase):
             pass
         return 0.0
 
-    def _keyword_score(self, card: CoreGuidanceCard, query: str) -> int:
-        """Score card by keyword overlap with query."""
-        query_words = set(query.lower().split())
-        if not query_words:
-            return 0
+    def _hub_ranking(self, cards: List[CoreGuidanceCard], query: str) -> Dict[str, float]:
+        """Rank the cards against the message with the ranking the AI hub of hubs structure adopts for ESOI's Specification search.
 
-        searchable = f"{card.title} {card.relevance}".lower()
-        card_words = set(searchable.split())
-        matches = len(query_words & card_words)
-        return matches * 10  # Each match worth 10 points
+        There is no fallback: importing ``hubofhubs`` adopts its ranking, so a hub that cannot be imported raises ``ImportError`` and a hook with no
+        ranking raises ``RankingNotAdopted``, and the caller sees either. Returns each ranked card's score; a card the ranking finds nothing in is absent."""
+        import hubofhubs  # noqa: F401  adopts the hub's ranking when imported
+        from esoi.understanding.spec_search import ranking_hook
+
+        entries = [{"id": c.id, "kind": "guidance", "title": c.title, "summary": c.relevance or "", "refs": [], "intent": ""} for c in cards]
+        return dict(ranking_hook.rank(entries, query, len(entries)))
 
     @staticmethod
     def _get_operation_family(operation: str) -> Optional[str]:
