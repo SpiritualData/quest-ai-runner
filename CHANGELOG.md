@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.16] - 2026-12-18
+
+Pins esoi v0.18.1 and hubofhubs v0.7.15: esoi v0.18.0 left `author_framework.json` out of the wheel, so Apply philosophy raised FileNotFoundError in production.
+
 ## [0.7.15] - 2026-12-18
 
 Pins hubofhubs v0.7.14 (Elicit's sufficiency check and `elicit_together`, Judge whether context is sufficient), so every consumer installs one tag of the hub.
