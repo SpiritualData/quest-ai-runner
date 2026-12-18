@@ -145,7 +145,7 @@
 
 ### feed-context-sources
 
-<!-- esoi-base: name=57653dda approach=8eae9800 purpose=fa87a1d9 description=dcc7bc61 out_of_scope=8be3ee72 measures_of_success=b22adf77 milestones=16a51e0a knowledge=169a78c4 parameters=c81f0860 inputs=15d2d432 outputs=68d3a48a effects=0ff2bbc2 usage_notes=5fcf1fa6 application_question=49705fc0 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=df7f5898 implementations=bcf6eeed interface_name=91655d0c selected=51e31a53 authoritative_metric_id=df7f5898 specializes=9564e16e milestones_sentence=23760c2e -->
+<!-- esoi-base: name=57653dda approach=8eae9800 purpose=fa87a1d9 description=dcc7bc61 out_of_scope=8be3ee72 measures_of_success=b22adf77 milestones=16a51e0a knowledge=61e52e07 parameters=c81f0860 inputs=15d2d432 outputs=68d3a48a effects=0ff2bbc2 usage_notes=5fcf1fa6 application_question=49705fc0 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=df7f5898 implementations=bcf6eeed interface_name=91655d0c selected=51e31a53 authoritative_metric_id=df7f5898 specializes=9564e16e milestones_sentence=23760c2e -->
 
 > Chosen now: [The Update Engine over Its Built-in Channels](#feed-context-sourcesquest_channels) (it is the one selected and the metric determines it best, 20 of 20 cases).
 
@@ -167,7 +167,7 @@
 - consumer-quest-autopilot [metric=metric-feed-context-sources@tier-2]
   - **Sentence:** Every consumer of a quest (an autopilot pass, an interactive session, a chat run) sees what is new since it last looked, from the quest's linked and category collections, goal updates, notes, context entries and human_context files, written in full to CONTEXT_UPDATES.md in the quest folder with only an index in the prompt, and a failed run does not consume the news.
 
-**Knowledge:** A live run once treated a habit log and a daily reflection as asks and later reported them as still owed, so channels declare whether they carry asks. A reply written after a note is not proof the note was handled, and an assistant hearing its own words echoed back wastes budget. Card-scoped channels are relevant by where they were written, while user-scoped ones need a relevance judgment.
+**Knowledge:** A live run once treated a habit log and a daily reflection as asks and later reported them as still owed, so channels declare whether they carry asks. A reply written after a note is not proof the note was handled, and an assistant hearing its own words echoed back wastes budget. Card-scoped channels are relevant by where they were written, while user-scoped ones need a relevance judgment.;Owner feedback, said once (2026-09-18): an email that matters to a quest is kept as a note so the AI has the latest context;Owner feedback, said 3 times (2026-05-15, 2026-11-16, 2026-11-27): a file or document a person adds becomes context automatically, stored for later use, usable by prompts and by context assembly right after it is added (not only after a delay), tied to the quests of the conversation, and a person may add context that is global and searched whatever quest is selected
 
 **Parameters:** sources (the sources to watch; each declares a name, a one-line description, and flags for whether its items need a relevance judgment, an admission judgment, tracking as asks, or relaying onto the work item), always_checked_channels (the channels always checked)
 

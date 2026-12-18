@@ -10,7 +10,7 @@ Opportunities: Aligning an AI to a person is half of helping them; the other hal
 
 ## How the solutions fit together
 
-Quest Consciousness keeps the assistant aligned with the person it serves and helps their own intents move. Quest Requests takes each request in once, from every Quest surface. Quest Representatives resolves the representative a task is for from what Quest Requests took in. Hand Off A Goal says who a new goal belongs to and whether an AI can carry it. Quest Decision Requests carries a decision only a person can make to the person it belongs to. Feedback Learning keeps what the person corrected. Guide By Feedback shows the corrections that apply on the turns where they matter. Prioritization puts the work that competes for attention in order for the person: Quest's arm calls the hub's for everything generic and adds only Quest's own rules, in three uses: the standing work to start, the asks to put to the person and the person's goals at three levels (solution milestones, a quest's period goals, each one milestone of a solution, and the day's tasks). Intent Evolution suggests the option most likely to work for their intents.
+Quest Consciousness keeps the assistant aligned with the person it serves and helps their own intents move. Quest Requests takes each request in once, from every Quest surface. Quest Representatives resolves the representative a task is for from what Quest Requests took in. Hand Off A Goal says who a new goal belongs to and whether an AI can carry it. Act When Addressed makes an AI do the work when a mention or a reply addresses it and not when a chat that waits to be addressed was not. Quest Decision Requests carries a decision only a person can make to the person it belongs to. Feedback Learning keeps what the person corrected. Guide By Feedback shows the corrections that apply on the turns where they matter. Prioritization puts the work that competes for attention in order for the person: Quest's arm calls the hub's for everything generic and adds only Quest's own rules, in three uses: the standing work to start, the asks to put to the person and the person's goals at three levels (solution milestones, a quest's period goals, each one milestone of a solution, and the day's tasks). Intent Evolution suggests the option most likely to work for their intents.
 
 ## Diagram
 
@@ -40,6 +40,7 @@ assignee, ai_can_do = hand_off_a_goal(new_goal, model_tier=model_tier, module_ca
 guidance_cards, on_demand_reads = guide_by_feedback(selection_input, ledger_input, correction_card_location=correction_card_location, cards_per_turn=cards_per_turn, relevance_filter_model=relevance_filter_model, optional_components=optional_components)
 prioritization()
 terminal_session()
+acts = act_when_addressed(message, act_setting=act_setting)
 standing_guidance = feedback_learning()
 ```
 
@@ -51,6 +52,7 @@ standing_guidance = feedback_learning()
 - **[Wrong Or Inconsistent Representative](SPECS.md#prob-wrong-or-inconsistent-rep):** Which AI representative handles a message, a queued task, a newly assigned goal or an autopilot pass is decided in several places by different rules, with no shared definition of the right representative, no labelled measure of how often it is right, and no rule that work spawned from a thread keeps that thread's representative. A quest can have several representatives, each with its own higher mind, so a wrong choice also grounds the request in the wrong view.
 - **[Long-Term Goal Goes Quiet](SPECS.md#prob-long-term-goal-goes-quiet):** The AI answers the request in front of it and lets the person's long-term goal go quiet, so each small task is done without the end in sight; a pointer to the goal in every reply nags, hijacks a simple question or lands on a person who is in a hurry or upset.
 - **[Decisions Not Reaching The Person](SPECS.md#qp3):** A step only a person on the quest may decide can be taken without them, reach the wrong teammate, or be dropped before they answer.
+- **[An AI Acts When Not Addressed Or Ignores When Addressed](SPECS.md#prob-ai-acts-unaddressed-or-ignores):** In a chat set to act only when mentioned an AI sometimes acts on a message that did not address it, and sometimes does not act on a reply to its own message or on a plain mention.
 
 **Ideals**
 
@@ -58,6 +60,7 @@ standing_guidance = feedback_learning()
 - **[Right Representative](SPECS.md#ideal-right-rep):** Each request is handled by the representative whose role and assigned quests fit it, and work spawned from a thread keeps that thread's representative unless the person chooses another.
 - **[Moves Me Forward Without Nagging](SPECS.md#ideal-moves-me-forward):** From the call: every reply answers what was asked first and, at a natural moment, keeps the person's next milestone in view, at the intent level they are working at.
 - **[Trusted Autonomy](SPECS.md#qi3):** The AI acts first on what it may decide and brings the person exactly the decisions that are theirs.
+- **[Acts When Addressed](SPECS.md#ideal-acts-when-addressed):** An AI acts when it is addressed and not otherwise.
 
 ## Solutions
 
@@ -318,6 +321,26 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](request_intake/SPECS.md#metric-for-run-an-ai-session-in-a-terminal-assist-a)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
+### [Act when addressed](SPECS.md#act-when-addressed) (`act-when-addressed`)
+
+**Purpose:** Have each AI do the work when a person addresses it, and only then in a chat that waits to be addressed.
+
+**Approach:** Treat a mention of an AI, or a reply to one of its messages, as addressing it, act on what was said to it, and do not act on a message in a chat set to act only when mentioned unless it was addressed.
+
+**Application question:** In which chats should your AI act only when you mention it, and in which always?
+
+**Out of scope:** Which representative fits a request (quest-representatives does that), and work an autopilot starts on its own schedule (quest-autopilot does that).
+
+- **Problems:**
+  - **[An AI Acts When Not Addressed Or Ignores When Addressed](SPECS.md#prob-ai-acts-unaddressed-or-ignores):** In a chat set to act only when mentioned an AI sometimes acts on a message that did not address it, and sometimes does not act on a reply to its own message or on a plain mention.
+- **Ideals:**
+  - **[Acts When Addressed](SPECS.md#ideal-acts-when-addressed):** An AI acts when it is addressed and not otherwise.
+- **Used by:** [Make the assistant each Quest user's own](../README.md)
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+- **Metric:** **[Acts When Addressed](SPECS.md#metric-for-act-when-addressed)**
+  - **Formula:** [(scripted-check, 1)]
+
 ### [Learn from feedback](feedback_learning/README.md) (`feedback-learning`)
 
 - **Used by:** [Put each request with its fitting representative](SPECS.md#quest-representatives), [Work from the person's quests](../intelligence/SPECS.md#quest-intents), [Remember across requests](../intelligence/higher_mind/objectives/SPECS.md#long-term-memory), [Make the assistant each Quest user's own](../README.md)
@@ -332,7 +355,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Not yet measured
 
-*No implementation of Help users discover what works for their intents has a recorded result yet, so those choices are not backed by a measurement.*
+*No implementation of Help users discover what works for their intents, Act when addressed has a recorded result yet, so those choices are not backed by a measurement.*
 
 ## One level below
 
@@ -346,6 +369,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Guide by feedback](SPECS.md#guide-by-feedback)**: Help the assistant stop repeating a mistake a person has already corrected, so they only have to say it once.
 - **[Prioritize what competes for attention](SPECS.md#prioritization)**
 - **[Run an AI session in a terminal](SPECS.md#terminal-session)**
+- **[Act when addressed](SPECS.md#act-when-addressed)**: Have each AI do the work when a person addresses it, and only then in a chat that waits to be addressed.
 - **[Learn from feedback](feedback_learning/README.md)** (solution with implementations)
 
 ## Solutions from a library
