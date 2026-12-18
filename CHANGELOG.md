@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.15] - 2026-12-18
+
+Pins hubofhubs v0.7.14 (Elicit's sufficiency check and `elicit_together`, Judge whether context is sufficient), so every consumer installs one tag of the hub.
+
 ## [0.7.14] - 2026-12-17
 
 Pins esoi v0.18.0 and hubofhubs v0.7.13 (the hub's only change is its esoi pin), so every consumer installs one tag of each.
