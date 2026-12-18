@@ -75,6 +75,7 @@
    }
   },
   "scopes": {
+   "act-when-addressed": "quest_ai_runner",
    "cache-cards": "quest_ai_runner",
    "card-store": "quest_ai_runner",
    "cards-from-files": "quest_ai_runner",
