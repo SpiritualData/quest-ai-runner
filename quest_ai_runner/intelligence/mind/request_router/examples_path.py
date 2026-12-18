@@ -8,14 +8,17 @@ Nothing here names a person or an organisation, and a deployment's real requests
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import sqlite3
+import struct
 import threading
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 from esoi import implementation
-from hubofhubs.api import ExamplesClassifier, LabelledPaths, NearestVote
+from hubofhubs.api import ExamplesClassifier, LabelledPaths, NearestVote, answer_with_reasoning
 
 from quest_ai_runner.body.internal_context.card_store.qdrant_embedders import make_voyage_embedder
 
@@ -41,18 +44,73 @@ def read_examples(path: Path) -> List[Dict[str, Any]]:
     return rows
 
 
+class StableEmbedder:
+    """An embedder that gives one text one vector for good. The same texts embedded in two batches came back with cosines that differ by about 0.002 (Voyage, measured 2026-12-17),
+    enough to reorder near-equal neighbours and so to change the labelled requests a prompt shows, and with them the path. A vector is kept per (embedder id, text hash): in memory,
+    and in the sqlite file ``cache_file`` when one is named (vectors only, never the text). ``embed`` is the embedder handed in; ``name`` says which embedder made the vectors."""
+
+    def __init__(self, embed: Callable[[List[str]], Sequence[Sequence[float]]], name: str, cache_file: Optional[Path] = None) -> None:
+        self.embed, self.name, self.lock = embed, name, threading.Lock()
+        self.memory: Dict[str, List[float]] = {}
+        self.db: Optional[sqlite3.Connection] = None
+        if cache_file is not None:
+            self.db = sqlite3.connect(str(cache_file), check_same_thread=False)
+            self.db.execute("CREATE TABLE IF NOT EXISTS vectors (key TEXT PRIMARY KEY, dims INTEGER, blob BLOB)")
+            self.db.commit()
+
+    def key(self, text: str) -> str:
+        return hashlib.sha256(f"{self.name}\n{text}".encode("utf-8")).hexdigest()
+
+    def stored(self, key: str) -> Optional[List[float]]:
+        if key in self.memory:
+            return self.memory[key]
+        row = self.db.execute("SELECT dims, blob FROM vectors WHERE key = ?", (key,)).fetchone() if self.db is not None else None
+        if row is None:
+            return None
+        vector = list(struct.unpack(f"<{row[0]}d", row[1]))
+        self.memory[key] = vector
+        return vector
+
+    def __call__(self, texts: List[str]) -> List[List[float]]:
+        with self.lock:
+            keys = [self.key(t) for t in texts]
+            missing = list(dict.fromkeys(t for t, k in zip(texts, keys) if self.stored(k) is None))
+            if missing:
+                for text, vector in zip(missing, self.embed(missing)):
+                    vector = [float(x) for x in vector]
+                    self.memory[self.key(text)] = vector
+                    if self.db is not None:
+                        self.db.execute("INSERT OR REPLACE INTO vectors VALUES (?, ?, ?)", (self.key(text), len(vector), struct.pack(f"<{len(vector)}d", *vector)))
+                if self.db is not None:
+                    self.db.commit()
+            return [list(self.memory[k]) for k in keys]
+
+
+def stable_voyage_embedder(cache_file: Optional[Path] = None) -> StableEmbedder:
+    """The Voyage document embedder behind a ``StableEmbedder``; ``cache_file`` keeps the vectors across processes."""
+    from quest_ai_runner.body.internal_context.card_store.qdrant_embedders import voyage_embedder_id
+    return StableEmbedder(make_voyage_embedder(input_type="document"), voyage_embedder_id(), cache_file)
+
+
 def labelled_paths(path: Optional[Path] = None) -> LabelledPaths:
-    """The labelled requests of ``path`` (default: ``examples_file()``), embedded once per process and file."""
+    """The labelled requests of ``path`` (default: ``examples_file()``), embedded once per process and file, with vectors kept next to a deployment's own file (``<file>.vectors.sqlite``;
+    the starter set stays in memory) so a restart recalls the same neighbours."""
     where = path or examples_file()
     key = str(where)
     with _lock:
         if key not in _labelled:
-            _labelled[key] = LabelledPaths(read_examples(where), make_voyage_embedder(input_type="document"))
+            kept = None if where == STARTER else Path(f"{where}.vectors.sqlite")
+            _labelled[key] = LabelledPaths(read_examples(where), stable_voyage_embedder(kept))
         return _labelled[key]
 
 
+STEP = "route"      # the call's role: a provider that declares ``step`` can pin the model and a temperature of 0 for a decision, and run it without the chat persona or the clock
+SYSTEM = "You choose the cheapest path that fully serves a request. Reply with JSON only."
+
+
 class ModelPlumbing:
-    """The hub's model plumbing seat over a turn's own provider: ``ask(prompt, tier)`` is one call at the named tier, never a hard-coded model."""
+    """The hub's model plumbing seat over a turn's own provider: ``ask(prompt, tier)`` is one call at the named tier, never a hard-coded model. The call is a decision, so it names its
+    ``STEP`` and carries its own short system prompt: the same request must get the same path, which a persona, a live clock or a fallback to another model would not give."""
 
     def __init__(self, orch: Any) -> None:
         self.orch = orch
@@ -60,7 +118,7 @@ class ModelPlumbing:
     def ask(self, prompt: str, tier: str = "cheap") -> str:
         model = self.orch.registry.resolve_tier("fast" if tier == "cheap" else tier)
         provider = self.orch.get_provider_for_model(model)
-        return str(provider.answer([{"role": "user", "content": prompt}], model=model) or "")
+        return str(answer_with_reasoning(provider, [{"role": "user", "content": prompt}], model=model, step=STEP, system=SYSTEM) or "")
 
 
 def facts_of(context: Mapping[str, Any]) -> str:
