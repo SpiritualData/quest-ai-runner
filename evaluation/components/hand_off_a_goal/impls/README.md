@@ -4,21 +4,21 @@ Breadcrumb: [Top](../../../../esoi/README.md) > impls
 
 Part of [Quest AI Runner](../../../../esoi/README.md)
 
-### Top implementations of Quest Representatives
+### Top implementations of Put each request with its fitting representative
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Persona resolver precedence for queued tasks (today) (`persona_resolver_precedence`) | 88% (14 of 16 cases) | free | selected |
+| 1 | Persona Resolver Precedence for Queued Tasks (Today) (`persona_resolver_precedence`) | 88% (14 of 16 cases) | free | selected |
 | 2 | `first_registered` | 25% (4 of 16 cases) | free |  |
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-put-each-request-with-its-fitting-representative)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Creator keeps the goal, no model call (floor, proposed) | `quest-representatives:creator_keeps_it` | Proposed. A new goal stays with its creator unless the person assigns it. | [`creator_keeps_it.py`](creator_keeps_it.py) |  |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Creator Keeps the Goal, No Model Call (Floor, Proposed)](SPECS.md#quest-representativescreator_keeps_it)** | `quest-representatives:creator_keeps_it` | Proposed. A new goal stays with its creator unless the person assigns it. | [`creator_keeps_it.py`](creator_keeps_it.py) |  | none |
 
 ## Where to go next
 

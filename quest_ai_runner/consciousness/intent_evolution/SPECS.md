@@ -8,19 +8,19 @@
 
 ### intent-evolution:history_floor
 
-<!-- esoi-base: solution_id=3bf4ba80 name=77525d45 description=d334a5c1 advantages=72e82774 disadvantages=24257b23 artifacts=051e7917 -->
+<!-- esoi-base: name=0cc3377b description=d334a5c1 advantages=72e82774 disadvantages=24257b23 artifacts=051e7917 solution_id=3bf4ba80 -->
 
-**Solution id**: [intent-evolution](../SPECS.md#intent-evolution) (Intent Evolution)
+**Name:** History Floor
 
-**Name**: History floor
+**Description:** Reads only the quest it is handed and asks no model: no intents or an experiment already running means no suggestion; otherwise a past history entry that worked is offered again with the metric it was checked by; otherwise one small experiment on the first intent, checked by the quest's first metric.
 
-**Description**: Reads only the quest it is handed and asks no model: no intents or an experiment already running means no suggestion; otherwise a past history entry that worked is offered again with the metric it was checked by; otherwise one small experiment on the first intent, checked by the quest's first metric.
+**Advantages:** Free and deterministic, so it is the floor every model-backed arm has to beat on the same Quest cases, and it never nags a person whose experiment is running.
 
-**Advantages**: Free and deterministic, so it is the floor every model-backed arm has to beat on the same Quest cases, and it never nags a person whose experiment is running.
+**Disadvantages:** It does not judge whether what worked before still fits, and the experiment text is one fixed shape, so it cannot say which option is most likely to work.
 
-**Disadvantages**: It does not judge whether what worked before still fits, and the experiment text is one fixed shape, so it cannot say which option is most likely to work.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/consciousness/intent_evolution/history_floor.py](history_floor.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [intent-evolution](../SPECS.md#intent-evolution) (Help users discover what works for their intents)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

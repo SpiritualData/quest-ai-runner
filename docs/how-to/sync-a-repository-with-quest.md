@@ -60,7 +60,7 @@ is skipped with a note and the marker is set in Quest.
 ## What stays in the files
 
 Never read or written: `implementations`, `selected`, `sub_intent` and `implements` (they name keys a map cannot translate), a solution's `tags` (risk ids sit
-inside a JSON text), the stage columns of `cascading_conditionals`, `reviewed_by`, `delegates_to` and `change_driver`, columns only Quest has, a sub-intent's
+inside a JSON text), the stage columns of `cascading_conditionals`, `reviewed_by`, columns only Quest has, a sub-intent's
 implementation fields, and a quest's own context (purpose, acceptance criteria, current state, preferences), which are quest fields and never specifications.
 
 ## Who wrote it

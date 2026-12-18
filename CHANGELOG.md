@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Changed
+- ESOI template 12: the records follow the library's restructured template. `delegates_to` and `change_driver` are gone from every `solutions.csv` (what a part uses is read from its implementations' `uses_solution_ids`), the metric `record` text sits in the metric's `purpose` and every metric has a `formula` derived from the measuring solutions it names with ESOI's Weighing rules (equal shares among siblings, D1 to D7).
+- Names: 74 solutions are sentence-case verb phrases (a solution that adopts a library or hub solution takes its name), 315 implementations and the intents are title case; ids unchanged (`renames_qar.md` in the migration folder, recorded in `esoi/corrections.csv`). Interface fields are `name (description)` items.
+- `UniversalGuidanceProvider` ranks guidance cards with the ranking the hub adopts for ESOI's Specification search (problems first, then ideals) through the library's ranking hook. The word-overlap score is gone, with no fallback: an unimportable hub or an empty hook raises.
+- Measuring Solutions (`self/measuring_methods`) is the runner's measuring hierarchy: it adopts by reference and holds no measuring solution of its own.
+
 ## [0.7.13] - 2026-12-16
 
 Pins hubofhubs v0.7.11 (released first: it carries `ExamplesClassifier`, `LabelledPaths`, `NearestVote` and `Remembered`) and esoi v0.16.0. Adds the `create_decision` ask tool and `record_turn_ask` that quest-backend's Quest AI uses to ask a named teammate. Carries everything listed below.

@@ -8,19 +8,19 @@
 
 ### file-editing:bounded_writer
 
-<!-- esoi-base: solution_id=9c299107 name=c1573eee description=849657b6 advantages=0cadfffc disadvantages=6f36fd12 artifacts=01be3041 -->
+<!-- esoi-base: name=f30bc072 description=849657b6 advantages=0cadfffc disadvantages=6f36fd12 artifacts=01be3041 solution_id=9c299107 -->
 
-**Solution id**: [file-editing](../../../../quest_ai_runner/world/tools/SPECS.md#file-editing) (File Editing)
+**Name:** Scratch-Tree Boundary Check
 
-**Name**: Scratch-tree boundary check
+**Description:** Drives the production writer on temporary trees with an outside file as a sentinel, and observes whether the write succeeded, whether the outside stayed intact, the final content and whether a backup was kept.
 
-**Description**: Drives the production writer on temporary trees with an outside file as a sentinel, and observes whether the write succeeded, whether the outside stayed intact, the final content and whether a backup was kept.
+**Advantages:** Offline and exact, proving the boundary with real file operations and no mocks beyond the directories.
 
-**Advantages**: Offline and exact, proving the boundary with real file operations and no mocks beyond the directories.
+**Disadvantages:** Covers the cases written down only, and does not test concurrency or very large trees.
 
-**Disadvantages**: Covers the cases written down only, and does not test concurrency or very large trees.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/write_files/impls/bounded_writer.py](bounded_writer.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [file-editing](../../../../quest_ai_runner/world/tools/SPECS.md#file-editing) (Edit files as asked)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

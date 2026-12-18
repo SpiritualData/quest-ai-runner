@@ -4,33 +4,50 @@
 
 Breadcrumb: [Top](../../../esoi/README.md) > [Intelligence](../README.md) > Subconscious
 
-This sub-intent is an implementation of the solution `the-subconscious` of its parent intent [`intelligence`](../README.md). Opportunities: The cards a person's work leaves behind are copies of what lives elsewhere, so the store itself raises questions the parent solution does not ask: when a card has drifted from its source file, how an assistant keeps serving the last known listing while a backend is down and replays the writes that failed, how a store is kept proportionate to its sources instead of inflating with copies from a backups folder, which folders a corpus may index at all, and how a card is found by meaning when the person asks in other words. Each has alternatives that can be measured against each other.
+This sub-intent is an implementation of the solution `the-subconscious` of its parent intent [`intelligence`](../README.md).
+
+Opportunities: The cards a person's work leaves behind are copies of what lives elsewhere, so the store itself raises questions the parent solution does not ask: when a card has drifted from its source file, how an assistant keeps serving the last known listing while a backend is down and replays the writes that failed, how a store is kept proportionate to its sources instead of inflating with copies from a backups folder, which folders a corpus may index at all, and how a card is found by meaning when the person asks in other words. Each has alternatives that can be measured against each other.
 
 ## How the solutions fit together
 
 Subconscious has the right part of a person's own knowledge ready before they ask. Intuition remembers what the AI expected to happen so a surprise can be noticed. Cards From Files builds topic cards from a person's own files and history, so no card is made for every file. Choose The Context picks the cards, files and conversations the request concerns.
 
-## One level below
+## Code view
 
-This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper.
+Each solution as a function call: inputs by position, parameters by name, outputs on the left.
 
-- [Chosen Context](context_retriever/README.md) (sub-intent): The planner reads the material the request concerns, however the request is worded.
-- Intuition (solution with no page of its own, its implementations are in this intent's specifications)
-- Cards From Files (solution with no page of its own, its implementations are in this intent's specifications)
-- Digest Records For A Need (solution with no page of its own, its implementations are in this intent's specifications): Lets a step that needs something from hundreds of records read all of them without a prompt that holds them, so cost and prompt size stay bounded and every finding can be traced to a record the person can open.
-- Neural Pathways (solution with no page of its own, its implementations are in this intent's specifications)
+```python
+intuition()
+cards_from_files()
+context_result = choose_the_context(request_and_stores, assembler_choice=assembler_choice)
+findings, source_ids, group_status = digest_records_for_a_need(need, meta, sizes_and_concurrency=sizes_and_concurrency)
+neural_pathways()
+```
 
-## Solutions at a glance
+## Problems and ideals
 
-| Solution | Handle | Entry call | Selected implementation | Metric |
-|---|---|---|---|---|
-| Intuition | `intuition` | `quest_ai_runner.run("intuition", 'quest-id')` | Atomic file prediction store (`file`) | none yet |
-| Cards From Files | `cards-from-files` | `quest_ai_runner.run("cards-from-files", {'root': '.', 'files': [], 'existing': {}})` | QAR topic bootstrap (`qar_topic_bootstrap`) | none yet |
-| Choose The Context: Composes the lane's context assembler, the resolver that follows a card's pointer to current text, the one ranking over cards and specification records, and the meaning index, each handed in as a seat and built on first use; a request that brings source groups is handed to digest-records-for-a-need. | `choose-the-context` | `quest_ai_runner.run("choose-the-context", 'What should I work on first this week?')` | Chosen Context (`context_retriever`) | none yet |
-| Digest Records For A Need: One cheap-tier sub-analysis per window of one source group returns the findings that bear on the need with the ids they rest on; an id not in the window is dropped in code; the reduce step is code; digests are cached under the need, the background and the window's content. | `digest-records-for-a-need` | `quest_ai_runner.run("digest-records-for-a-need", 'What do my notes say about why I sleep badly?')` | Digest by need (sub-analyses over source groups) (`digest_by_need`) | none yet |
-| Neural Pathways | `neural-pathways` | no entry declared | Quest turn reads ahead (`quest_turn`) | none yet |
+**Problems**
 
-### Top implementations of Intuition
+- **[Records Too Large To Read Whole](SPECS.md#prob-records-too-large-to-read):** A step that needs something from hundreds of the person's records either puts them all in one prompt, which costs more with every entry and buries what matters, or reads a few and misses the rest, and nothing says which record a statement rests on.
+
+**Ideals**
+
+- **[Findings Traced To Records](SPECS.md#ideal-findings-traced-to-records):** What a step is told about the person's records is the part that bears on its need, and every statement names the record it rests on.
+
+## Solutions
+
+### [Surface useful information unasked](SPECS.md#intuition) (`intuition`)
+
+- **Used by:** [Prepare information for the Mind](../SPECS.md#the-subconscious), [Work from the person's quests](../SPECS.md#quest-intents)
+- **Entry call:** `quest_ai_runner.run("intuition", 'quest-id')`
+- **Selected implementation:** **[Atomic File Prediction Store](intuition/SPECS.md#intuitionfile):** Keeps one JSON file per scope, written atomically, plus an append-only outcome log, drops expired predictions on load and swallows storage errors so a failure never reaches a turn.
+- **Metric:** **[Measure implementations on real cases](../higher_mind/objectives/SPECS.md#metric-for-surface-useful-information-unasked):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+
+#### Top implementations of Surface useful information unasked
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
@@ -38,14 +55,36 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../higher_mind/objectives/SPECS.md#metric-for-surface-useful-information-unasked)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### Top implementations of Cards From Files
+### [Propose cards from files](SPECS.md#cards-from-files) (`cards-from-files`)
+
+- **Used by:** [Store and find cards](../../body/internal_context/SPECS.md#card-store), [Prepare information for the Mind](../SPECS.md#the-subconscious)
+- **Entry call:** `quest_ai_runner.run("cards-from-files", {'root': '.', 'files': [], 'existing': {}})`
+- **Selected implementation:** **[QAR Topic Bootstrap](cards_from_files/SPECS.md#cards-from-filesqar_topic_bootstrap):** The topic cards QAR's bootstrap proposes for files no card covers: areas discovered, topics written per area, duplicates folded into the cards ``existing`` holds. Returns ``{id, name, keywords, summary, files}`` (files as paths); the bootstrap stamps, limits and writes them. With no model nothing can be identified and the answer is an empty list.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-propose-cards-from-files-bound-card-growth):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-propose-cards-from-files-choose-what-to-index):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-propose-cards-from-files-label-context-cards):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (resource-metering, 0.3333)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)**
+    - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
+
+#### Top implementations of Propose cards from files
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Bootstrap guards against re-import (`bootstrap_guards`) | 100% (12 of 12 cases) | free |  |
+| 1 | Bootstrap Guards against Re-Import (`bootstrap_guards`) | 100% (12 of 12 cases) | free |  |
 | 2 | `repository_tidy` | 100% (12 of 12 cases) | free |  |
 | 3 | `quarantine_tool` | 83% (10 of 12 cases) | free |  |
 
@@ -53,116 +92,116 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 
 2 more compared; the full list is in the results log.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-propose-cards-from-files-bound-card-growth)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### Top implementations of Digest Records For A Need
+### [Choose the context](SPECS.md#choose-the-context) (`choose-the-context`)
+
+**Purpose:** Gives the planner the right material at little cost, so a run starts grounded in the person's own knowledge without re-discovering it.
+
+**Approach:** Composes the lane's context assembler, the resolver that follows a card's pointer to current text, the one ranking over cards and specification records, and the meaning index, each handed in as a seat and built on first use; a request that brings source groups is handed to digest-records-for-a-need.
+
+**Application question:** What do you want to work on, and what stores of your own knowledge may it draw from?
+
+**Out of scope:** Reading a large body of records for one need (digest-records-for-a-need), keeping and refreshing the cards themselves (Subconscious), ranking which cards a request needs (context-retriever does that), and acting on what was chosen.
+
+- **Problems:**
+  - **[Help That Does Not Know The Person](../../body/SPECS.md#qp2):** A general assistant answers from general knowledge. It does not know the person's quests, notes, decisions, past conversations, team or preferences, so its help is plausible but not theirs, and it can state things about their account that are not true.
+- **Ideals:**
+  - **[Personally Grounded Help](../../body/SPECS.md#qi2):** Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
+- **Uses:** [Give each request the person's own Quest context](../../body/SPECS.md#quest-context), [Retrieve context within a token budget](context_retriever/SPECS.md#context-retriever), [Index by meaning](context_retriever/SPECS.md#index-by-meaning), [Select specifications for a request](context_retriever/SPECS.md#spec-selection), [Search cards and specifications together](context_retriever/SPECS.md#search-cards-and-specs)
+- **Used by:** [Prepare information for the Mind](../SPECS.md#the-subconscious)
+- **Entry call:** `quest_ai_runner.run("choose-the-context", 'What should I work on first this week?')`
+- **Selected implementation:** **Chosen Context:** The lane's context assembler, reference resolver, mixed card and specification search and vector index, each handed in as a seat and built on first use; each line delegates to the member that owns it.
+- **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-choose-the-context):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+
+### [Digest records for a need](SPECS.md#digest-records-for-a-need) (`digest-records-for-a-need`)
+
+**Purpose:** Lets a step that needs something from hundreds of records read all of them without a prompt that holds them, so cost and prompt size stay bounded and every finding can be traced to a record the person can open.
+
+**Approach:** One cheap-tier sub-analysis per window of one source group returns the findings that bear on the need with the ids they rest on; an id not in the window is dropped in code; the reduce step is code; digests are cached under the need, the background and the window's content.
+
+**Application question:** What do you need to know from your records, from what sources, and what is the most you will spend on it?
+
+**Out of scope:** Choosing which cards a request reads (choose-the-context), ranking cards (context-retriever), building the source groups (the host that owns the records), and any claim a record does not support.
+
+- **Problems:**
+  - **[Records Too Large To Read Whole](SPECS.md#prob-records-too-large-to-read):** A step that needs something from hundreds of the person's records either puts them all in one prompt, which costs more with every entry and buries what matters, or reads a few and misses the rest, and nothing says which record a statement rests on.
+- **Ideals:**
+  - **[Findings Traced To Records](SPECS.md#ideal-findings-traced-to-records):** What a step is told about the person's records is the part that bears on its need, and every statement names the record it rests on.
+- **Uses:** [Call a vendor's model](../../world/model_plumbing/SPECS.md#vendor-model-caller)
+- **Used by:** [Prepare information for the Mind](../SPECS.md#the-subconscious)
+- **Entry call:** `quest_ai_runner.run("digest-records-for-a-need", 'What do my notes say about why I sleep badly?')`
+- **Selected implementation:** **[Digest by Need (Sub-Analyses over Source Groups)](SPECS.md#digest-records-for-a-needdigest_by_need):** Reads a large body of records one source group at a time for one need. Each window of one group goes to a cheap-tier sub-analysis that returns the findings bearing on the need with the ids it rests on (an id not in the window is dropped in code); the reduce step is code (findings merged by group id, clipped to a cap). Digests are cached under the need, the background and the window's content, so an unchanged window is never read again and another need makes another digest. Windows, concurrency and the number of sub-analyses per call are capped; a group that cannot be read or answered is reported failed or skipped with its reason; a body small enough to read whole is handed on as it is. The prompts are built with PromptLayers (rules, need and background as the cached head, the group as the tail).
+- **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-digest-records-for-a-need):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.3333), (scripted-check, 0.3333), (reference-set-check, 0.3333)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+    - **[reference-set-check](../../self/measuring_methods/SPECS.md#reference-set-check)**
+
+#### Top implementations of Digest records for a need
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Digest by need (sub-analyses over source groups) (`digest_by_need`) | 100% (3 of 3 cases) | free | selected |
+| 1 | Digest by Need (Sub-Analyses over Source Groups) (`digest_by_need`) | 100% (3 of 3 cases) | free | selected |
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-digest-records-for-a-need)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### Top implementations of Neural Pathways
+### [Offer steps that similar requests needed](SPECS.md#neural-pathways) (`neural-pathways`)
+
+- **Used by:** [Prepare information for the Mind](../SPECS.md#the-subconscious)
+- **Entry call:** No entry declared
+- **Selected implementation:** **[Quest Turn Reads Ahead](neural_pathways/SPECS.md#neural-pathwaysquest_turn):** Runs the hub's read-ahead inside a Quest turn: the steps a person's similar requests took are read from the log the host supplies, the ones that change nothing run through the planner's own reads and tools before the first plan, and the turn's steps are recorded when it ends.
+- **Metric:** **[Measure implementations on real cases](neural_pathways/SPECS.md#metric-for-offer-steps-that-similar-requests-needed):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+
+#### Top implementations of Offer steps that similar requests needed
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Quest turn reads ahead (`quest_turn`) | 100% (6 of 6 cases) | free | selected |
+| 1 | Quest Turn Reads Ahead (`quest_turn`) | 100% (6 of 6 cases) | free | selected |
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](neural_pathways/SPECS.md#metric-for-offer-steps-that-similar-requests-needed)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+## One level below
+
+This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
+
+- **[Chosen Context](context_retriever/README.md)** (sub-intent): The planner reads the material the request concerns, however the request is worded.
+- **[Surface useful information unasked](SPECS.md#intuition)**
+- **[Propose cards from files](SPECS.md#cards-from-files)**
+- **[Digest records for a need](SPECS.md#digest-records-for-a-need)**: Lets a step that needs something from hundreds of records read all of them without a prompt that holds them, so cost and prompt size stay bounded and every finding can be traced to a record the person can open.
+- **[Offer steps that similar requests needed](SPECS.md#neural-pathways)**
 
 ## Solutions from a library
 
-- [Intuition](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`intuition`): What comes to mind for a request without being asked for: cards and facts the Subconscious offers because they are close to the request, which the Mind may take or ignore. Adopted from the library `hub`.
-- [Cards From Files](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`cards-from-files`): Proposes a proportionate, current set of cards for material a consumer already keeps in files, without writing them. Adopted from the library `hub`.
-- [Context Retriever](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`choose-the-context`): Cuts a corpus (files, the text of cards, or the turns of a conversation) into units at natural boundaries and returns, for a request, the units that answer it best first within a token budget, or nothing when the request needs no context. Specializes the library `hub`.
-- [Neural Pathways](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`neural-pathways`): Before the Mind plans, the information a request needs is already gathered: the reads that earlier requests like it needed, and the reads a system declares for requests like it, found by nearness in meaning and run ahead because they change nothing. Adopted from the library `hub`.
+- [Surface useful information unasked](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`intuition`): What comes to mind for a request without being asked for: cards and facts the Subconscious offers because they are close to the request, which the Mind may take or ignore. Adopted from the library `hub`.
+- [Propose cards from files](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`cards-from-files`): Proposes a proportionate, current set of cards for material a consumer already keeps in files, without writing them. Adopted from the library `hub`.
+- [Retrieve context within a token budget](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`choose-the-context`): Cuts a corpus (files, the text of cards, or the turns of a conversation) into units at natural boundaries and returns, for a request, the units that answer it best first within a token budget, or nothing when the request needs no context. Specializes the library `hub`.
+- [Offer steps that similar requests needed](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`neural-pathways`): Before the Mind plans, the information a request needs is already gathered: the reads that earlier requests like it needed, and the reads a system declares for requests like it, found by nearness in meaning and run ahead because they change nothing. Adopted from the library `hub`.
 
-## Problems and ideals
+## Metrics
 
-**Problems**
+- **[Measure implementations on real cases](SPECS.md#metric-for-persist-cards):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `filesystem`, 14 of 14 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-store-and-find-cards-detect-stale-cards):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `store_sha256`, 5 of 6 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-cache-cards):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `file_cache`, 12 of 12 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-store-and-find-cards-repair-a):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `bootstrap_guards`, 12 of 12 cases)
 
-- Records Too Large To Read Whole (`prob-records-too-large-to-read`): A step that needs something from hundreds of the person's records either puts them all in one prompt, which costs more with every entry and buries what matters, or reads a few and misses the rest, and nothing says which record a statement rests on.
+## Specification files
 
-**Ideals**
-
-- Findings Traced To Records (`ideal-findings-traced-to-records`): What a step is told about the person's records is the part that bears on its need, and every statement names the record it rests on.
-
-## Metrics and their leaders
-
-- Real measurement (`metric-persist-cards`): Measure every implementation as it is truly used.: leader `filesystem`, 14 of 14 cases
-- Real measurement (`metric-detect-stale-cards`): Measure every implementation as it is truly used.: leader `store_sha256`, 5 of 6 cases
-- Real measurement (`metric-cache-cards`): Measure every implementation as it is truly used.: leader `file_cache`, 12 of 12 cases
-- Real measurement (`metric-repair-a-card-store`): Measure every implementation as it is truly used.: leader `bootstrap_guards`, 12 of 12 cases
-- Real measurement (`metric-bound-card-growth`): Measure every implementation as it is truly used.: leader `bootstrap_guards`, 12 of 12 cases
-- Real measurement (`metric-choose-what-to-index`): Measure every implementation as it is truly used.: leader `risk_gate`, 16 of 16 cases
-- Real measurement (`metric-label-context-cards`): Measure every implementation as it is truly used.: leader `fast_model_labels_fast`, 10 of 11 cases
-- Real measurement (`metric-quest-reads-ready`): Measure every implementation as it is truly used.: leader `quest_turn`, 6 of 6 cases
-
-## Where to go next
-
-- Sub-intent: [Chosen Context](context_retriever/README.md): The planner reads the material the request concerns, however the request is worded.
-- Parent intent: [Intelligence](../README.md)
-- Repository: [top README](../../../README.md)
 - Specifications beside the code: [quest_ai_runner/intelligence/subconscious/cards_from_files](cards_from_files/README.md), [quest_ai_runner/intelligence/subconscious/intuition](intuition/README.md), [quest_ai_runner/intelligence/subconscious/neural_pathways](neural_pathways/README.md)
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 - Specifications: [intent.csv](intent.csv), [problems.csv](problems.csv), [ideals.csv](ideals.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
 - This intent's solutions, problems and ideals are kept in the folders beside the code listed above; `esoi specs where ID` names the file of any specification
-
----
-
-## The full specifications
-
-### Problems
-
-- Records Too Large To Read Whole (`prob-records-too-large-to-read`): A step that needs something from hundreds of the person's records either puts them all in one prompt, which costs more with every entry and buries what matters, or reads a few and misses the rest, and nothing says which record a statement rests on.
-
-### Ideals
-
-- Findings Traced To Records (`ideal-findings-traced-to-records`): What a step is told about the person's records is the part that bears on its need, and every statement names the record it rests on.
-
-### Solutions
-
-| Solution | Handle | Selected | Metric |
-|---|---|---|---|
-| Intuition | `intuition` | Atomic file prediction store (`file`) | none yet |
-| Cards From Files | `cards-from-files` | QAR topic bootstrap (`qar_topic_bootstrap`) | none yet |
-| Choose The Context: Composes the lane's context assembler, the resolver that follows a card's pointer to current text, the one ranking over cards and specification records, and the meaning index, each handed in as a seat and built on first use; a request that brings source groups is handed to digest-records-for-a-need. | `choose-the-context` | Chosen Context (`context_retriever`) | none yet |
-| Digest Records For A Need: One cheap-tier sub-analysis per window of one source group returns the findings that bear on the need with the ids they rest on; an id not in the window is dropped in code; the reduce step is code; digests are cached under the need, the background and the window's content. | `digest-records-for-a-need` | Digest by need (sub-analyses over source groups) (`digest_by_need`) | none yet |
-| Neural Pathways | `neural-pathways` | Quest turn reads ahead (`quest_turn`) | none yet |
-
-### Implementations
-
-| Implementation | Handle | Where | Sub-intent |
-|---|---|---|---|
-| In-memory reference store | `intuition:memory_store` | [evaluation/components/persist_predictions/impls/memory_store.py](../../../evaluation/components/persist_predictions/impls/memory_store.py) |  |
-| Copy mode with no guard | `cards-from-files:no_cleanup` | [evaluation/components/card_growth/impls/no_cleanup.py](../../../evaluation/components/card_growth/impls/no_cleanup.py) |  |
-| Bootstrap guards against re-import | `cards-from-files:bootstrap_guards` | [evaluation/components/card_growth/impls/bootstrap_guards.py](../../../evaluation/components/card_growth/impls/bootstrap_guards.py) |  |
-| Risk-gated folder review | `cards-from-files:risk_gate` | [evaluation/components/choose_what_to_index/impls/risk_gate.py](../../../evaluation/components/choose_what_to_index/impls/risk_gate.py) |  |
-| Model-judged folder review before the gate | `cards-from-files:review_only` | [evaluation/components/choose_what_to_index/impls/review_only.py](../../../evaluation/components/choose_what_to_index/impls/review_only.py) |  |
-| Index everything (broken baseline) | `cards-from-files:index_everything` | [evaluation/components/choose_what_to_index/broken/index_everything.py](../../../evaluation/components/choose_what_to_index/broken/index_everything.py) |  |
-| Path and title rules, no model call (floor, proposed) | `cards-from-files:path_rules` | [evaluation/components/label_context_cards/impls/path_rules.py](../../../evaluation/components/label_context_cards/impls/path_rules.py) |  |
-| Digest by need (sub-analyses over source groups) | `digest-records-for-a-need:digest_by_need` | [quest_ai_runner/intelligence/subconscious/digest_by_need.py](digest_by_need.py) |  |
-| Whole collection in one prompt (broken baseline) | `digest-records-for-a-need:whole_collection` | [evaluation/components/digest_by_need/broken/whole_collection.py](../../../evaluation/components/digest_by_need/broken/whole_collection.py) |  |
-| Fast-tier model writes metadata and categories (today) | `cards-from-files:fast_model_labels` | [quest_ai_runner/intelligence/subconscious/cards_from_files/card_metadata_generator.py](cards_from_files/card_metadata_generator.py) |  |
-| QAR topic bootstrap | `cards-from-files:qar_topic_bootstrap` | [quest_ai_runner/intelligence/subconscious/cards_from_files/qar_topic_bootstrap.py](cards_from_files/qar_topic_bootstrap.py) |  |
-| Atomic file prediction store | `intuition:file` | [quest_ai_runner/intelligence/subconscious/intuition/anticipation_store.py](intuition/anticipation_store.py) |  |
-| Quest turn reads ahead | `neural-pathways:quest_turn` | [quest_ai_runner/intelligence/subconscious/neural_pathways/turn_pathways.py](neural_pathways/turn_pathways.py) |  |
-| Chosen Context | `choose-the-context:context_retriever` | [quest_ai_runner/intelligence/subconscious/area_context_retriever.py](area_context_retriever.py) | [context_retriever](context_retriever/README.md) |
-
-### Metrics
-
-- Real measurement (`metric-persist-cards`): Measure every implementation as it is truly used.; `esoi run persist_cards --impl quest_api`
-- Real measurement (`metric-detect-stale-cards`): Measure every implementation as it is truly used.; `esoi run staleness --impl store_sha256`
-- Real measurement (`metric-cache-cards`): Measure every implementation as it is truly used.; `esoi run cache_cards --impl file_cache`
-- Real measurement (`metric-repair-a-card-store`): Measure every implementation as it is truly used.; `esoi run card_growth --impl repository_tidy; esoi run card_growth --impl quarantine_tool; esoi run card_growth --impl no_cleanup`
-- Real measurement (`metric-bound-card-growth`): Measure every implementation as it is truly used.; `esoi run card_growth --impl bootstrap_guards; esoi run card_store_growth --impl live_store; esoi run card_growth --impl no_cleanup`
-- Real measurement (`metric-choose-what-to-index`): Measure every implementation as it is truly used.; `esoi run choose_what_to_index --impl risk_gate; esoi run choose_what_to_index --impl review_only`
-- Real measurement (`metric-label-context-cards`): Measure every implementation as it is truly used.; `esoi run label_context_cards --impl fast_model_labels`
-- Real measurement (`metric-quest-reads-ready`): Measure every implementation as it is truly used.; `esoi run quest_reads_ready --impl quest_turn`
-
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

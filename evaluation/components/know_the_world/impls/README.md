@@ -4,21 +4,21 @@ Breadcrumb: [Top](../../../../esoi/README.md) > impls
 
 Part of [Quest AI Runner](../../../../esoi/README.md)
 
-### Top implementations of Science
+### Top implementations of Bring in public science
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | `science` | 100% (9 of 9 cases) | free | selected |
-| 2 | Memory only, no research (floor) (`memory_only`) | 0% (0 of 9 cases) | n/a |  |
+| 2 | Memory Only, No Research (Floor) (`memory_only`) | 0% (0 of 9 cases) | n/a |  |
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../../../esoi/SPECS.md#metric-for-bring-in-public-science)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Memory only, no research (floor) | `the-science:memory_only` | States the claim the case labels from what the model remembers, with no source and no retrieved page, whether or not any page supports it. | [`memory_only.py`](memory_only.py) |  |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Memory Only, No Research (Floor)](SPECS.md#the-sciencememory_only)** | `the-science:memory_only` | States the claim the case labels from what the model remembers, with no source and no retrieved page, whether or not any page supports it. | [`memory_only.py`](memory_only.py) |  | none |
 
 ## Where to go next
 

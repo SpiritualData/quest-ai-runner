@@ -8,19 +8,19 @@
 
 ### write-in-names:readable_guard
 
-<!-- esoi-base: solution_id=4e2c225d name=2c4cc069 description=b7e90492 advantages=9288ee6e disadvantages=8da2fad5 artifacts=16032912 -->
+<!-- esoi-base: name=571d4581 description=b7e90492 advantages=9288ee6e disadvantages=8da2fad5 artifacts=16032912 solution_id=4e2c225d -->
 
-**Solution id**: [write-in-names](../../../../quest_ai_runner/world/tools/SPECS.md#write-in-names) (Write In Names)
+**Name:** Id and Machine-Header Refusal
 
-**Name**: Id and machine-header refusal
+**Description:** Runs the production check that the outward write tools call on each text a write would send, and reports whether the write is refused and which ids or header labels it named.
 
-**Description**: Runs the production check that the outward write tools call on each text a write would send, and reports whether the write is refused and which ids or header labels it named.
+**Advantages:** Offline and exact, on the same code the tools run, and the writer is told which strings to replace.
 
-**Advantages**: Offline and exact, on the same code the tools run, and the writer is told which strings to replace.
+**Disadvantages:** Covers the id shapes and header labels written down only; a new id prefix or header label needs a case and a pattern.
 
-**Disadvantages**: Covers the id shapes and header labels written down only; a new id prefix or header label needs a case and a pattern.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/write_in_names/impls/readable_guard.py](readable_guard.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [write-in-names](../../../../quest_ai_runner/world/tools/SPECS.md#write-in-names) (Write in names)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

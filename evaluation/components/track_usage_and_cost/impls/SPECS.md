@@ -8,19 +8,19 @@
 
 ### model-plumbing:qar_usage
 
-<!-- esoi-base: solution_id=a154addd name=dfebcdcc description=c6eceb29 advantages=70bfb9e1 disadvantages=cf201e53 artifacts=b34c316e -->
+<!-- esoi-base: name=7cc9d79c description=c6eceb29 advantages=70bfb9e1 disadvantages=cf201e53 artifacts=b34c316e solution_id=a154addd -->
 
-**Solution id**: [model-plumbing](../../../../quest_ai_runner/world/SPECS.md#model-plumbing) (Model Plumbing)
+**Name:** Live Usage Evaluation Arm
 
-**Name**: Live usage evaluation arm
+**Description:** Drives the live price, estimate, tracker and guard code, with a real usage file in a scratch folder and scripted host samples as the only fake. Backed at run time by the arms pricing, usage and resources; this arm measures them and stays selected as the measured one.
 
-**Description**: Drives the live price, estimate, tracker and guard code, with a real usage file in a scratch folder and scripted host samples as the only fake. Backed at run time by the arms pricing, usage and resources; this arm measures them and stays selected as the measured one.
+**Advantages:** Verifies arithmetic and persistence against real code with no model calls. Selected because: runner/poller.py (ResourceGuard, DailyUsageTracker) and cli_context bootstrap estimate
 
-**Advantages**: Verifies arithmetic and persistence against real code with no model calls. Selected because: runner/poller.py (ResourceGuard, DailyUsageTracker) and cli_context bootstrap estimate
+**Disadvantages:** Cannot notice that real prices have changed, only that the table is internally right.
 
-**Disadvantages**: Cannot notice that real prices have changed, only that the table is internally right.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/track_usage_and_cost/impls/qar_usage.py](qar_usage.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [model-plumbing](../../../../quest_ai_runner/world/SPECS.md#model-plumbing) (Send model calls through one path)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

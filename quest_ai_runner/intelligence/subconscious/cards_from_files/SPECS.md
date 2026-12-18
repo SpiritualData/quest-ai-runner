@@ -8,38 +8,38 @@
 
 ### cards-from-files:fast_model_labels
 
-<!-- esoi-base: solution_id=4871c0da name=39010072 description=1dded519 advantages=f06b30ba disadvantages=b793e7d9 artifacts=7dcd7959 -->
+<!-- esoi-base: name=28748b03 description=1dded519 advantages=f06b30ba disadvantages=b793e7d9 artifacts=7dcd7959 solution_id=4871c0da -->
 
-**Solution id**: [cards-from-files](../SPECS.md#cards-from-files) (Cards From Files)
+**Name:** Fast-Tier Model Writes Metadata and Categories (Today)
 
-**Name**: Fast-tier model writes metadata and categories (today)
+**Description:** On card creation or refresh a fast-tier model writes the metadata, and after a run it places modified files into cards.
 
-**Description**: On card creation or refresh a fast-tier model writes the metadata, and after a run it places modified files into cards.
+**Advantages:** Built; the only arm that makes the model call.
 
-**Advantages**: Built; the only arm that makes the model call.
+**Disadvantages:** Not measured; its cost, time and value are unknown until the metric is built.
 
-**Disadvantages**: Not measured; its cost, time and value are unknown until the metric is built.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/cards_from_files/card_metadata_generator.py](card_metadata_generator.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [cards-from-files](../SPECS.md#cards-from-files) (Propose cards from files)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
 ### cards-from-files:qar_topic_bootstrap
 
-<!-- esoi-base: solution_id=4871c0da name=5f633fe2 description=ba233613 advantages=a2db9e81 disadvantages=4b530322 artifacts=758c2182 -->
+<!-- esoi-base: name=24f5992b description=ba233613 advantages=a2db9e81 disadvantages=4b530322 artifacts=758c2182 solution_id=4871c0da -->
 
-**Solution id**: [cards-from-files](../SPECS.md#cards-from-files) (Cards From Files)
+**Name:** QAR Topic Bootstrap
 
-**Name**: QAR topic bootstrap
+**Description:** The topic cards QAR's bootstrap proposes for files no card covers: areas discovered, topics written per area, duplicates folded into the cards ``existing`` holds. Returns ``{id, name, keywords, summary, files}`` (files as paths); the bootstrap stamps, limits and writes them. With no model nothing can be identified and the answer is an empty list.
 
-**Description**: The topic cards QAR's bootstrap proposes for files no card covers: areas discovered, topics written per area, duplicates folded into the cards ``existing`` holds. Returns ``{id, name, keywords, summary, files}`` (files as paths); the bootstrap stamps, limits and writes them. With no model nothing can be identified and the answer is an empty list.
+**Advantages:** It is what production runs today: topic cards that join information from many files, so the store stays proportionate to its topics.
 
-**Advantages**: It is what production runs today: topic cards that join information from many files, so the store stays proportionate to its topics.
+**Disadvantages:** Every build spends model calls, and the cards cost more to refresh than a file index does.
 
-**Disadvantages**: Every build spends model calls, and the cards cost more to refresh than a file index does.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/cards_from_files/qar_topic_bootstrap.py](qar_topic_bootstrap.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [cards-from-files](../SPECS.md#cards-from-files) (Propose cards from files)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

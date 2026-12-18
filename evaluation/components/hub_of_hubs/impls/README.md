@@ -4,23 +4,23 @@ Breadcrumb: [Top](../../../../esoi/README.md) > impls
 
 Part of [Quest AI Runner](../../../../esoi/README.md)
 
-### Top implementations of Integrity
+### Top implementations of Verify system integrity
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Evolvable-structure library decides (live) (`structure_library`) | 76% (13 of 17 cases) | free |  |
-| 2 | Keep the selection as written (floor) (`keep_current`) | 59% (10 of 17 cases) | free |  |
+| 1 | Evolvable-Structure Library Decides (Live) (`structure_library`) | 76% (13 of 17 cases) | free |  |
+| 2 | Keep the Selection as Written (Floor) (`keep_current`) | 59% (10 of 17 cases) | free |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../../../esoi/SPECS.md#metric-for-verify-system-integrity-qme7)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Registry read together with the code (today) | `system-integrity:registry_scan` | Reads the hub registry and the code: declared implementations, solution records, a static scan of core for vendor branches, and a fake hub registered through each area configuration entry. | [`registry_scan.py`](registry_scan.py) |  |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Registry Read Together with the Code (Today)](SPECS.md#system-integrityregistry_scan)** | `system-integrity:registry_scan` | Reads the hub registry and the code: declared implementations, solution records, a static scan of core for vendor branches, and a fake hub registered through each area configuration entry. | [`registry_scan.py`](registry_scan.py) |  | `@hub-of-hubs/score-hub-connections` |
 
 ## Where to go next
 

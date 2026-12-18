@@ -8,22 +8,22 @@
 
 ### planner:planner_route
 
-<!-- esoi-base: solution_id=244b8435 name=4343e06f description=d993f005 advantages=402ed7d3 disadvantages=c32a08d9 artifacts=dedd0eaf uses_solution_ids=9f13165c -->
+<!-- esoi-base: name=80fd6ce3 description=d993f005 advantages=402ed7d3 disadvantages=c32a08d9 artifacts=dedd0eaf solution_id=244b8435 uses_solution_ids=9f13165c -->
 
-**Solution id**: [planner](../SPECS.md#planner) (Planner)
+**Name:** The Loop Planner Decides the Route
 
-**Name**: The loop planner decides the route
+**Description:** The loop makes one planning call over the model and its decision is the route, returned as data; no tool runs and no worker starts.
 
-**Description**: The loop makes one planning call over the model and its decision is the route, returned as data; no tool runs and no worker starts.
+**Advantages:** Returns the real decision with arguments, confirm and clarify handling.
 
-**Advantages**: Returns the real decision with arguments, confirm and clarify handling.
+**Disadvantages:** Costs one planning call per message.
 
-**Disadvantages**: Costs one planning call per message.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/intelligence/mind/planner/message_routing.py](message_routing.py)
 
-**Uses solution ids**:
-- [vendor-model-caller](../../../world/model_plumbing/SPECS.md#vendor-model-caller) (Vendor Model Caller)
+**Solution id:** [planner](../SPECS.md#planner) (Plan a request into pieces)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent.
+**Uses solution ids:**
+- [vendor-model-caller](../../../world/model_plumbing/SPECS.md#vendor-model-caller) (Call a vendor's model)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

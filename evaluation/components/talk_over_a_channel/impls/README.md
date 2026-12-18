@@ -4,23 +4,23 @@ Breadcrumb: [Top](../../../../esoi/README.md) > impls
 
 Part of [Quest AI Runner](../../../../esoi/README.md)
 
-### Top implementations of Intake Sources
+### Top implementations of Declare and read request sources
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Fake-gateway conformance arm (`openclaw_bridge`) | 100% (20 of 20 cases) | free |  |
+| 1 | Fake-Gateway Conformance Arm (`openclaw_bridge`) | 100% (20 of 20 cases) | free |  |
 | 2 | `real_gateway` | 30% (6 of 20 cases) | free |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../../../esoi/SPECS.md#metric-for-declare-and-read-request-sources)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Fake-gateway conformance arm | `intake-sources:openclaw_bridge` | Drives the production channel with a fake MCP client injected at the process edge and records ids, texts, health, poll timeout, attachment sizes and whether only allowed tools were called. | [`openclaw_bridge.py`](openclaw_bridge.py) |  |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Fake-Gateway Conformance Arm](SPECS.md#intake-sourcesopenclaw_bridge)** | `intake-sources:openclaw_bridge` | Drives the production channel with a fake MCP client injected at the process edge and records ids, texts, health, poll timeout, attachment sizes and whether only allowed tools were called. | [`openclaw_bridge.py`](openclaw_bridge.py) |  | none |
 
 ## Where to go next
 

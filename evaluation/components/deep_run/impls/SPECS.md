@@ -8,19 +8,19 @@
 
 ### delegated-agent-sessions:goal_contract
 
-<!-- esoi-base: solution_id=2129ff3a name=31cb3206 description=3287aef6 advantages=1aa9429b disadvantages=c6c221fc artifacts=a23ab04c -->
+<!-- esoi-base: name=126455bc description=3287aef6 advantages=1aa9429b disadvantages=c6c221fc artifacts=a23ab04c solution_id=2129ff3a -->
 
-**Solution id**: [delegated-agent-sessions](../../../../quest_ai_runner/world/tools/SPECS.md#delegated-agent-sessions) (Delegated Agent Sessions)
+**Name:** Goal Contract Rules Check
 
-**Name**: Goal contract rules check
+**Description:** Calls the deterministic rules of the done-standard directly: review parsing, liveness helpers, escalation, resume and envelope markers, prompt composition, met-versus-limit normalisation, and the orchestrator goal loop with a scripted runner and verifier, with the environment pinned.
 
-**Description**: Calls the deterministic rules of the done-standard directly: review parsing, liveness helpers, escalation, resume and envelope markers, prompt composition, met-versus-limit normalisation, and the orchestrator goal loop with a scripted runner and verifier, with the environment pinned.
+**Advantages:** Covers the logic every runner shares, with no model calls and no worker started.
 
-**Advantages**: Covers the logic every runner shares, with no model calls and no worker started.
+**Disadvantages:** Tests the contract, not any worker's ability to do the job, and relies on scripted runners that follow the cases.
 
-**Disadvantages**: Tests the contract, not any worker's ability to do the job, and relies on scripted runners that follow the cases.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/deep_run/impls/goal_contract.py](goal_contract.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [delegated-agent-sessions](../../../../quest_ai_runner/world/tools/SPECS.md#delegated-agent-sessions) (Delegate work to agent sessions)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

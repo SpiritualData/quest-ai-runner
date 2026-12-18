@@ -1,17 +1,23 @@
-# Feedback Learning
+# Learn from feedback
 
-Breadcrumb: [Top](../../../esoi/README.md) > [Quest Consciousness](../README.md) > Feedback Learning
+Breadcrumb: [Top](../../../esoi/README.md) > [Quest Consciousness](../README.md) > Learn from feedback
 
 Part of [Quest Consciousness](../README.md)
 
-## Feedback Learning (`feedback-learning`)
+## [Learn from feedback](README.md) (`feedback-learning`)
 
-- Entry call: `quest_ai_runner.run("feedback-learning", 'quest-id')`
-- Selected implementation: File-backed feedback ledger (`ledger`)
-- Metric: none yet
+- **Used by:** [Put each request with its fitting representative](../SPECS.md#quest-representatives), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents), [Remember across requests](../../intelligence/higher_mind/objectives/SPECS.md#long-term-memory), [Make the assistant each Quest user's own](../../README.md)
+- **Entry call:** `quest_ai_runner.run("feedback-learning", 'quest-id')`
+- **Selected implementation:** **[File-Backed Feedback Ledger](SPECS.md#feedback-learningledger):** Keeps every tracked item in one small JSON document beside the lane's state, locked across threads and processes and written atomically, with a state machine of open, in progress, partially applied, needs reapplying and done. It exposes a two-method store seam so another store can replace the file, and offers standing rules to a guidance writer.
+- **Metric:** **[Measure implementations on real cases](../../intelligence/higher_mind/objectives/SPECS.md#metric-for-learn-from-feedback):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[reference-set-check](../../self/measuring_methods/SPECS.md#reference-set-check)**
+    - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
 - Implemented by: [`quest_ai_runner/body/internal_context/card_store/__init__.py`](../../body/internal_context/card_store/__init__.py), [`quest_ai_runner/body/internal_context/card_store/card_cache_file.py`](../../body/internal_context/card_store/card_cache_file.py), [`quest_ai_runner/body/internal_context/card_store/card_limit_report.py`](../../body/internal_context/card_store/card_limit_report.py), [`quest_ai_runner/body/internal_context/card_store/card_store_fence.py`](../../body/internal_context/card_store/card_store_fence.py), [`quest_ai_runner/body/internal_context/card_store/card_store_merge.py`](../../body/internal_context/card_store/card_store_merge.py), [`quest_ai_runner/body/internal_context/card_store/card_store_migrate.py`](../../body/internal_context/card_store/card_store_migrate.py), [`quest_ai_runner/body/internal_context/card_store/card_store_tidy.py`](../../body/internal_context/card_store/card_store_tidy.py), [`quest_ai_runner/body/internal_context/card_store/card_store_upload.py`](../../body/internal_context/card_store/card_store_upload.py) and 104 more
 
-### Top implementations of Feedback Learning
+### Top implementations of Learn from feedback
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
@@ -21,14 +27,14 @@ Part of [Quest Consciousness](../README.md)
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../intelligence/higher_mind/objectives/SPECS.md#metric-for-learn-from-feedback)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| File-backed feedback ledger | `feedback-learning:ledger` | Keeps every tracked item in one small JSON document beside the lane's state, locked across threads and processes and written atomically, with a state machine of open, in progress, partially applied, needs reapplying and done. It exposes a two-method store seam so another store can replace the file, and offers standing rules to a guidance writer. | [`feedback_ledger.py`](feedback_ledger.py) | selected |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[File-Backed Feedback Ledger](SPECS.md#feedback-learningledger)** | `feedback-learning:ledger` | Keeps every tracked item in one small JSON document beside the lane's state, locked across threads and processes and written atomically, with a state machine of open, in progress, partially applied, needs reapplying and done. It exposes a two-method store seam so another store can replace the file, and offers standing rules to a guidance writer. | [`feedback_ledger.py`](feedback_ledger.py) | selected | none |
 
 ## Where to go next
 

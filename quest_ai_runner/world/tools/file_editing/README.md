@@ -4,22 +4,22 @@ Breadcrumb: [Top](../../../../esoi/README.md) > [World](../../README.md) > [Tool
 
 Part of [Tools](../README.md)
 
-### Top implementations of File Editing
+### Top implementations of Edit files as asked
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Scratch-tree boundary check (`bounded_writer`) | 100% (20 of 20 cases) | free |  |
+| 1 | Scratch-Tree Boundary Check (`bounded_writer`) | 100% (20 of 20 cases) | free |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../../body/SPECS.md#metric-for-edit-files-as-asked)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Contained backed-up writer | `file-editing:files` | Resolves every path through the same containment function the reader uses, refuses secret-like names, binary files and oversize payloads, copies the previous content to a backup outside the corpus before replacing it, and returns a result value instead of raising. | [`files_writer.py`](files_writer.py) | selected |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Contained Backed-Up Writer](SPECS.md#file-editingfiles)** | `file-editing:files` | Resolves every path through the same containment function the reader uses, refuses secret-like names, binary files and oversize payloads, copies the previous content to a backup outside the corpus before replacing it, and returns a result value instead of raising. | [`files_writer.py`](files_writer.py) | selected | none |
 
 ## Where to go next
 

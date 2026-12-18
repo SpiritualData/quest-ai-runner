@@ -6,7 +6,7 @@ Claude Code session of ``native_loop`` (same ``lane_note`` for the lane's own op
 * ``skills_dir``: the lane's skills folder (``skills_folder``), so the frame carries a real skills index (name, what it is for, path) and not the plain sentence
   ``native_loop`` writes (``skills_note`` is not used here: the index replaces it);
 * ``solutions``: the solutions of the task's own quest specification, read from Quest at run time, per run. The sub-agents of a task are then the solutions of that
-  task's quest (id, name, purpose, approach, out of scope, next unmet milestone, children by ``delegates_to``, role ``gather``, ``work`` or ``review`` when the record
+  task's quest (id, name, purpose, approach, out of scope, next unmet milestone, role ``gather``, ``work`` or ``review`` when the record
   names one). A quest with no solutions, a run whose quest is not known, or a specification that cannot be read gives nothing, and the hub's own fallback applies
   (the working folder's records, else its small fixed set of work solutions);
 * no ``recall``: the deep run's brief already carries the lane's retrieved context (the run's context preamble is part of the frame), so a second retrieval would

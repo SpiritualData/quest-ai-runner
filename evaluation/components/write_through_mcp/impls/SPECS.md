@@ -8,19 +8,19 @@
 
 ### quest-change-executor:allowlist_writer
 
-<!-- esoi-base: solution_id=f8318473 name=f0b87aa7 description=5f93e50b advantages=f6dedad3 disadvantages=2f17c8b6 artifacts=3d7aecb8 -->
+<!-- esoi-base: name=48391b10 description=5f93e50b advantages=f6dedad3 disadvantages=2f17c8b6 artifacts=3d7aecb8 solution_id=f8318473 -->
 
-**Solution id**: [quest-change-executor](../../../../quest_ai_runner/world/tools/SPECS.md#quest-change-executor) (Quest Change Executor)
+**Name:** Fake-Client Allowlist Check
 
-**Name**: Fake-client allowlist check
+**Description:** Runs the production writer against a fake client at the process edge to check listing, exact tool and arguments once, aliased and bare names, refusals with zero calls, server error and dead connection.
 
-**Description**: Runs the production writer against a fake client at the process edge to check listing, exact tool and arguments once, aliased and bare names, refusals with zero calls, server error and dead connection.
+**Advantages:** Offline, fast and precise about what reached the client.
 
-**Advantages**: Offline, fast and precise about what reached the client.
+**Disadvantages:** A fake client cannot show how real servers behave, so protocol quirks are untested.
 
-**Disadvantages**: A fake client cannot show how real servers behave, so protocol quirks are untested.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/write_through_mcp/impls/allowlist_writer.py](allowlist_writer.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [quest-change-executor](../../../../quest_ai_runner/world/tools/SPECS.md#quest-change-executor) (Change a quest as asked, once)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

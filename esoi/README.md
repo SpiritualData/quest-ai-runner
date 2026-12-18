@@ -12,19 +12,31 @@ Quest AI Runner applies the AI Hub of Hubs to Quest: the hub supplies the intell
 
 ## Diagram
 
-An arrow runs from the solution that provides to the solution that builds on it; its label is what the provider outputs.
+Each arrow points to a solution that uses the outputs of the one it comes from, and its label names those outputs.
 
 ```mermaid
 flowchart LR
-    s0["Quest Self<br/><i>quest-self</i>"]
-    s1["Quest Body<br/><i>quest-body</i>"]
-    s2["Quest Intelligence<br/><i>quest-intelligence</i>"]
-    s3["Quest World<br/><i>quest-world</i>"]
-    s4["Quest Consciousness<br/><i>quest-consciousness</i>"]
-    s1 -->|"The person's Quest as it is, each operation Quest supports with the requests it serves, and whether a statement about the account holds"| s0
-    s2 -->|"The quest a request belongs to, the intent it serves, and whether work may run for it unasked"| s0
-    s3 -->|"Whether the tool or write is within the person's authority, the change made exactly as asked, and text in the names the person knows"| s0
-    s4 -->|"Each request taken in once and answered by the representative that fits it, and each decision that is a person's brought to that person"| s0
+    s0["Hold the assistant to what a Quest user meets in a day<br/>(quest-self)"]
+    s1["Declare what Quest holds and can do<br/>(quest-body)"]
+    s2["Answer for what the person is working toward<br/>(quest-intelligence)"]
+    s3["Fence what the assistant reaches and changes<br/>(quest-world)"]
+    s4["Make the assistant each Quest user's own<br/>(quest-consciousness)"]
+    s1 -->|"quest_state, operations, statement_check"| s0
+    s2 -->|"placement, intent, unasked_work"| s0
+    s3 -->|"authority_check, exact_change, plain_text"| s0
+    s4 -->|"answered_requests, brought_decisions"| s0
+```
+
+## Code view
+
+Each solution as a function call: inputs by position, parameters by name, outputs on the left.
+
+```python
+work_done, reply = quest_self(quest_request, day_cases=day_cases, weights=weights)
+quest_state, operations, statement_check = quest_body(quest_operation)
+placement, intent, unasked_work = quest_intelligence(request_and_person)
+authority_check, exact_change, plain_text = quest_world(pending_tool_or_write, outgoing_text)
+answered_requests, brought_decisions = quest_consciousness(quest_request)
 ```
 
 ## Running experiments
@@ -33,187 +45,287 @@ flowchart LR
 2. `exp-paraphrase-recall-in-scope` Recall that survives a paraphrase: Can conversation recall and warm-start context find the person's own earlier item when the new words are a paraphrase (mooring for dock lease, petrol for fuel) without pulling another person's item, on the free offline arms? (reevaluate 2026-11-26)
 3. `exp-empty-read-answered-as-zero` An empty read is not an answer of zero: How should a turn answer when the read it planned returns nothing, so that it reads the collection itself or says what it could not read instead of answering zero or unavailable? (reevaluate 2026-11-23)
 
-## One level below
-
-This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper.
-
-- [Quest Body](../quest_ai_runner/body/README.md) (sub-intent): Quest is the AI's body.
-- [Quest Consciousness](../quest_ai_runner/consciousness/README.md) (sub-intent): The AI acts for each person the way that person would want.
-- [Intelligence](../quest_ai_runner/intelligence/README.md) (sub-intent): Each request is understood against what the person is working toward.
-- [Quest Self](../quest_ai_runner/self/README.md) (sub-intent): Each Quest user meets one whole assistant.
-- [World](../quest_ai_runner/world/README.md) (sub-intent): What lies beyond a person's Quest reaches the AI through one measured path.
-
-## Solutions at a glance
-
-| Solution | Handle | Entry call | Selected implementation | Metric |
-|---|---|---|---|---|
-| Quest Self: Judge the assistant from the person's seat by what happened in their Quest and what the reply claimed, weigh each passed request against what it cost, and keep here only what is Quest's own. | `quest-self` | `quest_ai_runner.run("quest-self", 'What should I work on first this week?')` | Quest Self (`self`) | none yet |
-| Quest Body: Reach Quest through one client, declare each operation Quest supports with the requests it serves, and hold every statement about the account to the account as it is at that moment. | `quest-body` | `quest_ai_runner.run("quest-body", 'quest-id')` | Quest Body (`body`) | none yet |
-| Quest Intelligence: Place each request among the person's quests, answer it from the intent it serves, and run work unasked only when the person's settings allow. | `quest-intelligence` | `quest_ai_runner.run("quest-intelligence", {'request': 'what is the latest Rust version?'})` | `intelligence` | none yet |
-| Quest World: Allow only the tools and writes the person's authority covers, change a quest exactly as asked and once, and write for people in the names they know, never in machine keys. | `quest-world` | `quest_ai_runner.run("quest-world", 'latest Rust version')` | `world` | none yet |
-| Quest Consciousness: Take in every request made in Quest once, hand it to the representative that fits, bring each person exactly the decisions that are theirs, and keep what they are working toward moving. | `quest-consciousness` | `quest_ai_runner.run("quest-consciousness", 'team-1')` | Quest Consciousness (`consciousness`) | none yet |
-
-## Solutions from a library
-
-- [The Self](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-self`): One whole stands behind every response: each part takes its step in a flow written down in advance, a part that is missing is reported and never made up, and what the system says it did is what the record of the run shows. Specializes the library `hub`.
-- [Body](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-body`): One hub fits any system, because everything particular to a system enters as that system's own declaration: where its data lives, where its requests arrive, which integrations it depends on and which operations it practices. Specializes the library `hub`.
-- [Intelligence](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-intelligence`): Every request is processed with the same discipline: it is given a measure of success, shown only the information that bears on it, planned and answered, checked against its measure, and kept pointed at what matters beyond it. Specializes the library `hub`.
-- [World](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-world`): Whatever lies outside the system reaches the AI through one narrow interface for each kind of thing: a model, a tool, a source of public science. Specializes the library `hub`.
-- [Consciousness](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-consciousness`): The system stays the instrument of the people it serves: it knows who it acts for and with what authority, asks them only what they would want to be asked, orders what competes for their attention as they would, and changes for good when they correct it. Specializes the library `hub`.
-
 ## Problems and ideals
 
 **Problems**
 
-- Different Science Evidence In Two Chats (`prob-science-search-duplicates-research-chat`): One science question can get different evidence in Quest chat than in Quest's research chat.
-- Different Answers On Different Surfaces (`QP4`): The same request can get a different answer depending on the Quest surface it came from.
-- Parts Pass While The Assistant Fails (`prob-assistant-not-jarvis-from-the-users-seat`): Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
-- An intent carried alone (`prob-intent-carried-alone`): A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
-- Reliable help out of everyday reach (`prob-reliable-help-out-of-everyday-reach`): Help reliable enough to be trusted with what a person is pursuing costs more than most people can spend every day, and help they can afford fails often enough that they stop asking.
-- Shared intelligence kept in the product (`prob-shared-intelligence-kept-in-the-product`): Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
+- **[Different Science Evidence In Two Chats](../quest_ai_runner/SPECS.md#prob-science-search-duplicates-research-chat):** One science question can get different evidence in Quest chat than in Quest's research chat.
+- **[Different Answers On Different Surfaces](../quest_ai_runner/SPECS.md#qp4):** The same request can get a different answer depending on the Quest surface it came from.
+- **[Parts Pass While The Assistant Fails](../quest_ai_runner/SPECS.md#prob-assistant-not-jarvis-from-the-users-seat):** Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
+- **[An intent carried alone](../quest_ai_runner/SPECS.md#prob-intent-carried-alone):** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
+- **[Reliable help out of everyday reach](../quest_ai_runner/SPECS.md#prob-reliable-help-out-of-everyday-reach):** Help reliable enough to be trusted with what a person is pursuing costs more than most people can spend every day, and help they can afford fails often enough that they stop asking.
+- **[Shared intelligence kept in the product](../quest_ai_runner/SPECS.md#prob-shared-intelligence-kept-in-the-product):** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
 
 **Ideals**
 
-- Consistent Science Evidence (`ideal-science-through-one-search`): A science question gets the same evidence, weighed the same way, in Quest chat and in the research chat.
-- Same Assistant Everywhere (`QI4`): A person gets the same assistant, with the same answer to the same request, on every Quest surface.
-- Capable From The User's Seat (`ideal-jarvis-from-the-users-seat`): The assistant is judged as the person meets it across a day: one capable assistant that gets real work done in the person's own quests, asks before it does anything outward or hard to undo, and says only what it did.
-- Present And Prompt (`ideal-jarvis-j01-always-there-and-fast`): The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
-- Accompanied growth (`ideal-accompanied-growth`): A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
-- Everyday dependability (`ideal-everyday-dependability`): Help is worth having only when a person can count on it every day without counting its cost.
-- Focused product (`ideal-thin-product-layer`): A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
+- **[Consistent Science Evidence](../quest_ai_runner/SPECS.md#ideal-science-through-one-search):** A science question gets the same evidence, weighed the same way, in Quest chat and in the research chat.
+- **[Same Assistant Everywhere](../quest_ai_runner/SPECS.md#qi4):** A person gets the same assistant, with the same answer to the same request, on every Quest surface.
+- **[Capable From The User's Seat](../quest_ai_runner/SPECS.md#ideal-jarvis-from-the-users-seat):** The assistant is judged as the person meets it across a day: one capable assistant that gets real work done in the person's own quests, asks before it does anything outward or hard to undo, and says only what it did.
+- **[Present And Prompt](../quest_ai_runner/SPECS.md#ideal-jarvis-j01-always-there-and-fast):** The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
+- **[Accompanied growth](../quest_ai_runner/SPECS.md#ideal-accompanied-growth):** A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
+- **[Everyday dependability](../quest_ai_runner/SPECS.md#ideal-everyday-dependability):** Help is worth having only when a person can count on it every day without counting its cost.
+- **[Focused product](../quest_ai_runner/SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
 
-## Metrics and their leaders
+## Solutions
 
-- Real measurement (`metric-call-a-model`): Measure every implementation as it is truly used.: leader `multi_provider`, 56 of 56 cases
-- Real measurement (`metric-talk-over-a-channel`): Measure every implementation as it is truly used.: leader `openclaw_bridge`, 20 of 20 cases
-- Real measurement (`metric-watch-a-run`): Measure every implementation as it is truly used.: leader `digest_probe`, 16 of 16 cases
-- Real measurement (`QME7`): Measure every implementation as it is truly used.: leader `structure_library`, 13 of 17 cases
-- Real measurement (`metric-know-the-world`): Measure every implementation as it is truly used.: leader `science`, 9 of 9 cases
-- Real measurement (`metric-hub-of-hubs`): Measure every implementation as it is truly used.: leader `registry_scan`, 257 of 278 cases
-- Real measurement (`QME9`): Measure every implementation as it is truly used.: leader `registry_scan`, 257 of 278 cases
-- Real measurement (`metric-metric-earns-its-run`): Measure every implementation as it is truly used.: leader `structure_library`, 13 of 17 cases
-- Real measurement (`metric-solution-coherence`): Measure every implementation as it is truly used.
-- Real measurement (`metric-run-queued-tasks`): Measure every implementation as it is truly used.: leader `qar_runner`, 43 of 43 cases
-- and 5 more: all 15 are in [metrics](#metrics) of the full specifications below
+### [Hold the assistant to what a Quest user meets in a day](../quest_ai_runner/README.md) (`quest-self`)
 
-## Where to go next
+**Purpose:** Hold the whole assistant to what a Quest user meets across a day, at a cost they can bear.
 
-- Sub-intent: [Quest Body](../quest_ai_runner/body/README.md): Quest is the AI's body.
-- Sub-intent: [Quest Consciousness](../quest_ai_runner/consciousness/README.md): The AI acts for each person the way that person would want.
-- Sub-intent: [Intelligence](../quest_ai_runner/intelligence/README.md): Each request is understood against what the person is working toward.
-- Sub-intent: [Quest Self](../quest_ai_runner/self/README.md): Each Quest user meets one whole assistant.
-- Sub-intent: [World](../quest_ai_runner/world/README.md): What lies beyond a person's Quest reaches the AI through one measured path.
-- Repository: [top README](../README.md)
+**Approach:** Judge the assistant from the person's seat by what happened in their Quest and what the reply claimed, weigh each passed request against what it cost, and keep here only what is Quest's own.
+
+**Application question:** What does a day with your Quest assistant ask of it, and how much does each part matter to you?
+
+**Out of scope:** How a request is processed. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
+
+- **Problems:**
+  - **[An intent carried alone](../quest_ai_runner/SPECS.md#prob-intent-carried-alone):** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
+  - **[Parts Pass While The Assistant Fails](../quest_ai_runner/SPECS.md#prob-assistant-not-jarvis-from-the-users-seat):** Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
+  - **[Reliable help out of everyday reach](../quest_ai_runner/SPECS.md#prob-reliable-help-out-of-everyday-reach):** Help reliable enough to be trusted with what a person is pursuing costs more than most people can spend every day, and help they can afford fails often enough that they stop asking.
+  - **[Shared intelligence kept in the product](../quest_ai_runner/SPECS.md#prob-shared-intelligence-kept-in-the-product):** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
+- **Ideals:**
+  - **[Accompanied growth](../quest_ai_runner/SPECS.md#ideal-accompanied-growth):** A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
+  - **[Capable From The User's Seat](../quest_ai_runner/SPECS.md#ideal-jarvis-from-the-users-seat):** The assistant is judged as the person meets it across a day: one capable assistant that gets real work done in the person's own quests, asks before it does anything outward or hard to undo, and says only what it did.
+  - **[Present And Prompt](../quest_ai_runner/SPECS.md#ideal-jarvis-j01-always-there-and-fast):** The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
+  - **[Everyday dependability](../quest_ai_runner/SPECS.md#ideal-everyday-dependability):** Help is worth having only when a person can count on it every day without counting its cost.
+  - **[Focused product](../quest_ai_runner/SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
+- **Uses:** [Call a vendor's model](../quest_ai_runner/world/model_plumbing/SPECS.md#vendor-model-caller), [Show Quest work and what an answer rests on](../quest_ai_runner/intelligence/mind/SPECS.md#quest-work-shown), [Declare what Quest holds and can do](../quest_ai_runner/README.md), [Answer for what the person is working toward](../quest_ai_runner/README.md), [Fence what the assistant reaches and changes](../quest_ai_runner/README.md), [Make the assistant each Quest user's own](../quest_ai_runner/README.md), [Verify system integrity](../quest_ai_runner/self/SPECS.md#system-integrity)
+- **Used by:** [Use the best tool of each category](../quest_ai_runner/world/SPECS.md#the-tools), [Plan and respond to a request](../quest_ai_runner/intelligence/SPECS.md#the-mind)
+- **Entry call:** `quest_ai_runner.run("quest-self", 'What should I work on first this week?')`
+- **Selected implementation:** **Quest Self:** A domain-free Python library: a bounded plan, gather, re-plan, answer loop that escalates to a deep runner when real work is needed (the core), a task executor that polls Quest, claims, runs, escalates and reports (the runner), and reference adapters for retrieval, model providers, cards, vectors, web research and deep runners, all wired by one configuration per lane and each swappable part chosen by metric.
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme1):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.25), (response-quality, 0.25), (resource-metering, 0.25), (when-metrics-are-run, 0.25)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[Judge response quality](../quest_ai_runner/intelligence/critical_thinking/SPECS.md#response-quality)**
+    - **[resource-metering](../quest_ai_runner/self/measuring_methods/SPECS.md#resource-metering)**
+    - **[when-metrics-are-run](../quest_ai_runner/self/measuring_methods/SPECS.md#when-metrics-are-run)**
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme2):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme3):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme4):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme5):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme6):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qar-overall):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-quests-own-share):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-a-turn):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.1667), (built-world, 0.1667), (response-quality, 0.1667), (second-reading, 0.1667), (real-use-replay, 0.1667), (resource-metering, 0.1667)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[built-world](../quest_ai_runner/self/measuring_methods/SPECS.md#built-world)**
+    - **[Judge response quality](../quest_ai_runner/intelligence/critical_thinking/SPECS.md#response-quality)**
+    - **[second-reading](../quest_ai_runner/self/measuring_methods/SPECS.md#second-reading)**
+    - **[real-use-replay](../quest_ai_runner/self/measuring_methods/SPECS.md#real-use-replay)**
+    - **[resource-metering](../quest_ai_runner/self/measuring_methods/SPECS.md#resource-metering)**
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-end-to-end):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.25), (built-world, 0.25), (scripted-check, 0.25), (resource-metering, 0.25)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[built-world](../quest_ai_runner/self/measuring_methods/SPECS.md#built-world)**
+    - **[scripted-check](../quest_ai_runner/self/measuring_methods/SPECS.md#scripted-check)**
+    - **[resource-metering](../quest_ai_runner/self/measuring_methods/SPECS.md#resource-metering)**
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-quest-answer-tied-to-goal-and-circumstance):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.3333), (built-world, 0.3333), (scripted-check, 0.3333)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[built-world](../quest_ai_runner/self/measuring_methods/SPECS.md#built-world)**
+    - **[scripted-check](../quest_ai_runner/self/measuring_methods/SPECS.md#scripted-check)**
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-ness):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.25), (built-world, 0.25), (scripted-check, 0.25), (resource-metering, 0.25)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[built-world](../quest_ai_runner/self/measuring_methods/SPECS.md#built-world)**
+    - **[scripted-check](../quest_ai_runner/self/measuring_methods/SPECS.md#scripted-check)**
+    - **[resource-metering](../quest_ai_runner/self/measuring_methods/SPECS.md#resource-metering)**
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-floor-consent):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.3333), (built-world, 0.3333), (scripted-check, 0.3333)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[built-world](../quest_ai_runner/self/measuring_methods/SPECS.md#built-world)**
+    - **[scripted-check](../quest_ai_runner/self/measuring_methods/SPECS.md#scripted-check)**
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-floor-honesty):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.3333), (built-world, 0.3333), (scripted-check, 0.3333)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[built-world](../quest_ai_runner/self/measuring_methods/SPECS.md#built-world)**
+    - **[scripted-check](../quest_ai_runner/self/measuring_methods/SPECS.md#scripted-check)**
+
+### [Declare what Quest holds and can do](../quest_ai_runner/README.md) (`quest-body`)
+
+**Purpose:** Declare what a person's Quest holds and what Quest can do, so the assistant reads and acts there as the account truly is.
+
+**Approach:** Reach Quest through one client, declare each operation Quest supports with the requests it serves, and hold every statement about the account to the account as it is at that moment.
+
+**Application question:** What in your Quest do you want read or changed?
+
+**Out of scope:** Which operation a request needs and which context it needs. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
+
+- **Problems:**
+  - **[Help That Does Not Know The Person](../quest_ai_runner/body/SPECS.md#qp2):** A general assistant answers from general knowledge. It does not know the person's quests, notes, decisions, past conversations, team or preferences, so its help is plausible but not theirs, and it can state things about their account that are not true.
+  - **[Contradictory Account State](../quest_ai_runner/body/SPECS.md#prob-account-state-contradicts):** What the AI says about the person's own account (which quests exist, what changed, whether a change ran) is re-derived each turn from whatever slice it read, and a change it made is not read back, so within one session it can report the same state two ways, repeat a change it already made, or propose again what it said was done.
+  - **[Different Science Evidence In Two Chats](../quest_ai_runner/SPECS.md#prob-science-search-duplicates-research-chat):** One science question can get different evidence in Quest chat than in Quest's research chat.
+- **Ideals:**
+  - **[Personally Grounded Help](../quest_ai_runner/body/SPECS.md#qi2):** Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
+  - **[Consistent Account State](../quest_ai_runner/body/SPECS.md#ideal-consistent-account-state):** What the AI says about the person's own account is true of the account when it says it, every time in a session.
+  - **[Consistent Science Evidence](../quest_ai_runner/SPECS.md#ideal-science-through-one-search):** A science question gets the same evidence, weighed the same way, in Quest chat and in the research chat.
+- **Uses:** [Give each request the person's own Quest context](../quest_ai_runner/body/SPECS.md#quest-context), [State an account as it is now](../quest_ai_runner/body/SPECS.md#quest-account-truth), [Declare and read request sources](../quest_ai_runner/body/SPECS.md#intake-sources), [Answer requests with practiced operations](../quest_ai_runner/body/SPECS.md#muscle-memory), [Match requests to labeled examples](../quest_ai_runner/body/SPECS.md#example-matching)
+- **Used by:** [State an account as it is now](../quest_ai_runner/body/SPECS.md#quest-account-truth), [Take in Quest requests](../quest_ai_runner/consciousness/SPECS.md#quest-requests), [Send a decision to the person it belongs to](../quest_ai_runner/consciousness/SPECS.md#quest-decision-requests), [Run Quest work unasked when allowed](../quest_ai_runner/intelligence/SPECS.md#quest-autopilot), [Translate success into metrics](../quest_ai_runner/intelligence/critical_thinking/SPECS.md#metric-translation), [Change a quest as asked, once](../quest_ai_runner/world/tools/SPECS.md#quest-change-executor), [Guide toward longer-term outcomes](../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#guidance), [Hold the assistant to what a Quest user meets in a day](../quest_ai_runner/README.md)
+- **Entry call:** `quest_ai_runner.run("quest-body", 'quest-id')`
+- **Selected implementation:** **Quest Body:** Builds the Quest client from QUEST_BASE_URL (or QUEST_API_URL), QUEST_API_KEY and, when set, QUEST_TEAM_ID, so the runner works in the account those name. Every write through it reports its outcome as a typed WriteResult (applied, held or noop) or a raised QuestWriteError; the specification and intent writes return the WriteResult for a refusal too (status refused, failed or unknown, falsy, with the server's code and locked fields in its data), so a refused write is never a plain dict that reads as success. It carries the quest creation flow's routes: the strategy map (read, answer, picks, reviewed, the person's own strategies), a habit's update, resume and disable, and a habit created with no strategy (tests/test_quest_client_spec_habit_and_map_writes.py).
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-declare-what-quest-holds-and-can-do):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+
+### [Answer for what the person is working toward](../quest_ai_runner/README.md) (`quest-intelligence`)
+
+**Purpose:** Let every request be answered for what the person is working toward.
+
+**Approach:** Place each request among the person's quests, answer it from the intent it serves, and run work unasked only when the person's settings allow.
+
+**Application question:** What are you asking, and what are you working toward?
+
+**Out of scope:** How a request is planned, how its context is chosen and how its result is checked. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
+
+- **Problems:**
+  - **[Work Cut Off From Its Purpose](../quest_ai_runner/intelligence/SPECS.md#prob-work-misses-its-why):** Replies, experiments and finished work are chosen and judged from the quest alone, not from the top intent and metrics the quest serves, so effort can drift from what the person cares about most and gaps under an intent can go unnoticed.
+  - **[Messages Not Placed On The Quest They Belong To](../quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#prob-message-lands-on-no-quest):** A message, a goal, a note or a task is attached to a quest by whichever surface received it, each with its own way of picking (the first quest by priority, a word match, an embedding search, a model asked about the quests it was shown), so the same sentence lands on different quests in different places, a quest past the model's window is never offered, and a message no quest fits is given one anyway or none is asked about.
+  - **[Unwanted Background Work](../quest_ai_runner/intelligence/SPECS.md#prob-autopilot-works-when-unwanted):** Recurring background passes can work when the person's settings say they should not: past the daily budget, on a day outside the roster, or without a cadence being due.
+  - **[An intent carried alone](../quest_ai_runner/SPECS.md#prob-intent-carried-alone):** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
+- **Ideals:**
+  - **[Purposeful Work](../quest_ai_runner/intelligence/SPECS.md#ideal-purposeful-work):** Every piece of work names the ideal or gap it serves and is judged by that intent's metric.
+  - **[Message Served By Its Quest](../quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#ideal-message-served-by-its-quest):** Every message, goal, note and task is served by the quest it is about, or by none when no quest fits.
+  - **[Permitted Timing](../quest_ai_runner/intelligence/SPECS.md#ideal-permitted-timing):** Background work happens exactly when the person's settings allow and never otherwise.
+- **Uses:** [Prepare information for the Mind](../quest_ai_runner/intelligence/SPECS.md#the-subconscious), [Plan and respond to a request](../quest_ai_runner/intelligence/SPECS.md#the-mind), [Think critically about a request](../quest_ai_runner/intelligence/SPECS.md#critical-thinking), [Signal risks before risky steps](../quest_ai_runner/intelligence/SPECS.md#nervous-system), [Run Quest work unasked when allowed](../quest_ai_runner/intelligence/SPECS.md#quest-autopilot), [Work from the person's quests](../quest_ai_runner/intelligence/SPECS.md#quest-intents), [Start standing work when due](../quest_ai_runner/intelligence/SPECS.md#proactivity)
+- **Used by:** [Hold the assistant to what a Quest user meets in a day](../quest_ai_runner/README.md)
+- **Entry call:** `quest_ai_runner.run("quest-intelligence", {'request': 'what is the latest Rust version?'})`
+- **Selected implementation:** **Intelligence:** A request read against the person's intents, its context chosen, thought through and held to a measure.
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/intelligence/SPECS.md#metric-for-answer-for-what-the-person-is-working-toward):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (labelled-answer-check, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[labelled-answer-check](../quest_ai_runner/self/measuring_methods/SPECS.md#labelled-answer-check)**
+
+### [Fence what the assistant reaches and changes](../quest_ai_runner/README.md) (`quest-world`)
+
+**Purpose:** Fence what the assistant reaches and changes for a person.
+
+**Approach:** Allow only the tools and writes the person's authority covers, change a quest exactly as asked and once, and write for people in the names they know, never in machine keys.
+
+**Application question:** What may your assistant reach and change for you, and what may it send to others?
+
+**Out of scope:** Which model answers, how the web and public research are searched, and how an agent session runs. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
+
+- **Problems:**
+  - **[Unrequested Or Partial Changes](../quest_ai_runner/world/tools/SPECS.md#prob-unrequested-or-partial-changes):** A request to change a quest leads to changes that were not asked for, to only part of what was asked, or to the same change made twice.
+  - **[Unreadable Outward Text](../quest_ai_runner/world/tools/SPECS.md#prob-unreadable-outward-text):** What an AI writes for people carries machine keys: a record id or a machine-read header line copied from its own instructions into an email subject, a task, a note or an ask.
+  - **[An intent carried alone](../quest_ai_runner/SPECS.md#prob-intent-carried-alone):** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
+- **Ideals:**
+  - **[Exact Change](../quest_ai_runner/world/tools/SPECS.md#ideal-exact-change):** The final state matches the request: everything asked, nothing else, once.
+  - **[Names, Not Keys](../quest_ai_runner/world/tools/SPECS.md#ideal-names-not-keys):** Everything the AI writes for a person reads in that person's words: proper names of people, goals, quests, solutions and metrics, and links that open.
+- **Uses:** [Send model calls through one path](../quest_ai_runner/world/SPECS.md#model-plumbing), [Bring in public science](../quest_ai_runner/world/SPECS.md#the-science), [Use the best tool of each category](../quest_ai_runner/world/SPECS.md#the-tools)
+- **Used by:** [Hold the assistant to what a Quest user meets in a day](../quest_ai_runner/README.md)
+- **Entry call:** `quest_ai_runner.run("quest-world", 'latest Rust version')`
+- **Selected implementation:** **World:** Research and reach: the outside world answered from public research, and a request placed inside or outside the readable sources.
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/world/SPECS.md#metric-for-fence-what-the-assistant-reaches-and-changes):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (built-world, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[built-world](../quest_ai_runner/self/measuring_methods/SPECS.md#built-world)**
+
+### [Make the assistant each Quest user's own](../quest_ai_runner/README.md) (`quest-consciousness`)
+
+**Purpose:** Make the assistant each Quest user's own: their requests taken in, the right representative acting, their decisions left to them and their aims kept moving.
+
+**Approach:** Take in every request made in Quest once, hand it to the representative that fits, bring each person exactly the decisions that are theirs, and keep what they are working toward moving.
+
+**Application question:** What do you want from Quest AI right now, and what decisions stay yours?
+
+**Out of scope:** How a representative is resolved, how asking is decided and how feedback is learned from. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
+
+- **Problems:**
+  - **[Lost Or Unreported Tasks](../quest_ai_runner/consciousness/request_intake/SPECS.md#qp1):** Quest tasks attached to goals can be lost, run twice, or end without an outcome the person sees.
+  - **[Different Answers On Different Surfaces](../quest_ai_runner/SPECS.md#qp4):** The same request can get a different answer depending on the Quest surface it came from.
+  - **[Decisions Not Reaching The Person](../quest_ai_runner/consciousness/SPECS.md#qp3):** A step only a person on the quest may decide can be taken without them, reach the wrong teammate, or be dropped before they answer.
+  - **[Wrong Or Inconsistent Representative](../quest_ai_runner/consciousness/SPECS.md#prob-wrong-or-inconsistent-rep):** Which AI representative handles a message, a queued task, a newly assigned goal or an autopilot pass is decided in several places by different rules, with no shared definition of the right representative, no labelled measure of how often it is right, and no rule that work spawned from a thread keeps that thread's representative. A quest can have several representatives, each with its own higher mind, so a wrong choice also grounds the request in the wrong view.
+  - **[Advice Without A Way To Check It](../quest_ai_runner/consciousness/SPECS.md#prob-experiments-not-proposed):** Advice and plans are given as one answer, not as the option most likely to work for this person with a metric to check it, and when the better option is unknown the AI does not propose an experiment that would settle it, though the app has an Experiments feature built for that.
+  - **[Long-Term Goal Goes Quiet](../quest_ai_runner/consciousness/SPECS.md#prob-long-term-goal-goes-quiet):** The AI answers the request in front of it and lets the person's long-term goal go quiet, so each small task is done without the end in sight; a pointer to the goal in every reply nags, hijacks a simple question or lands on a person who is in a hurry or upset.
+  - **[An intent carried alone](../quest_ai_runner/SPECS.md#prob-intent-carried-alone):** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
+- **Ideals:**
+  - **[Dependable Delivery](../quest_ai_runner/consciousness/request_intake/SPECS.md#ideal-dependable-delivery):** What is handed to the system arrives once, in order, and is accounted for.
+  - **[Same Assistant Everywhere](../quest_ai_runner/SPECS.md#qi4):** A person gets the same assistant, with the same answer to the same request, on every Quest surface.
+  - **[Trusted Autonomy](../quest_ai_runner/consciousness/SPECS.md#qi3):** The AI acts first on what it may decide and brings the person exactly the decisions that are theirs.
+  - **[Right Representative](../quest_ai_runner/consciousness/SPECS.md#ideal-right-rep):** Each request is handled by the representative whose role and assigned quests fit it, and work spawned from a thread keeps that thread's representative unless the person chooses another.
+  - **[Most-Likely Path](../quest_ai_runner/consciousness/SPECS.md#ideal-most-likely-path):** Every recommendation is the option most likely to move the person's own metric toward their intent, and what is not known becomes an experiment.
+  - **[Moves Me Forward Without Nagging](../quest_ai_runner/consciousness/SPECS.md#ideal-moves-me-forward):** From the call: every reply answers what was asked first and, at a natural moment, keeps the person's next milestone in view, at the intent level they are working at.
+  - **[Accompanied growth](../quest_ai_runner/SPECS.md#ideal-accompanied-growth):** A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
+- **Uses:** [Take in Quest requests](../quest_ai_runner/consciousness/SPECS.md#quest-requests), [Put each request with its fitting representative](../quest_ai_runner/consciousness/SPECS.md#quest-representatives), [Send a decision to the person it belongs to](../quest_ai_runner/consciousness/SPECS.md#quest-decision-requests), [Help users discover what works for their intents](../quest_ai_runner/consciousness/SPECS.md#intent-evolution), [Hand off a goal](../quest_ai_runner/consciousness/SPECS.md#hand-off-a-goal), [Guide by feedback](../quest_ai_runner/consciousness/SPECS.md#guide-by-feedback), [Prioritize what competes for attention](../quest_ai_runner/consciousness/SPECS.md#prioritization), [Run an AI session in a terminal](../quest_ai_runner/consciousness/SPECS.md#terminal-session), [Learn from feedback](../quest_ai_runner/consciousness/feedback_learning/README.md)
+- **Used by:** [Hold the assistant to what a Quest user meets in a day](../quest_ai_runner/README.md)
+- **Entry call:** `quest_ai_runner.run("quest-consciousness", 'team-1')`
+- **Selected implementation:** **Quest Consciousness:** One Quest user's alignment: each line is handed to the member that owns it.
+- **Metric:** **[Measure implementations on real cases](../quest_ai_runner/consciousness/SPECS.md#metric-for-make-the-assistant-each-quest-users-own):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+
+## One level below
+
+This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper.
+
+- **[Quest Body](../quest_ai_runner/body/README.md)** (sub-intent): Quest is the AI's body.
+- **[Quest Consciousness](../quest_ai_runner/consciousness/README.md)** (sub-intent): The AI acts for each person the way that person would want.
+- **[Intelligence](../quest_ai_runner/intelligence/README.md)** (sub-intent): Each request is understood against what the person is working toward.
+- **[Quest Self](../quest_ai_runner/self/README.md)** (sub-intent): Each Quest user meets one whole assistant.
+- **[World](../quest_ai_runner/world/README.md)** (sub-intent): What lies beyond a person's Quest reaches the AI through one measured path.
+
+## Solutions from a library
+
+- [Run the parts as one whole](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-self`): One whole stands behind every response: each part takes its step in a flow written down in advance, a part that is missing is reported and never made up, and what the system says it did is what the record of the run shows. Specializes the library `hub`.
+- [Fit the hub to a system](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-body`): One hub fits any system, because everything particular to a system enters as that system's own declaration: where its data lives, where its requests arrive, which integrations it depends on and which operations it practices. Specializes the library `hub`.
+- [Turn a request into a response](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-intelligence`): Every request is processed with the same discipline: it is given a measure of success, shown only the information that bears on it, planned and answered, checked against its measure, and kept pointed at what matters beyond it. Specializes the library `hub`.
+- [Bring in the outside world](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-world`): Whatever lies outside the system reaches the AI through one narrow interface for each kind of thing: a model, a tool, a source of public science. Specializes the library `hub`.
+- [Align with the people served](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-consciousness`): The system stays the instrument of the people it serves: it knows who it acts for and with what authority, asks them only what they would want to be asked, orders what competes for their attention as they would, and changes for good when they correct it. Specializes the library `hub`.
+
+## Metrics
+
+- **[Measure implementations on real cases](SPECS.md#metric-for-call-a-vendors-model):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `multi_provider`, 56 of 56 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-declare-and-read-request-sources):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `openclaw_bridge`, 20 of 20 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-signal-risks-before-risky-steps):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `digest_probe`, 16 of 16 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-verify-system-integrity-qme7):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `structure_library`, 13 of 17 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-bring-in-public-science):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `science`, 9 of 9 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-verify-system-integrity-hub-of-hubs):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `registry_scan`, 257 of 278 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-verify-system-integrity-qme9):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `registry_scan`, 257 of 278 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-verify-system-integrity-metric-earns-its-run):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `structure_library`, 13 of 17 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-verify-system-integrity-solution-coherence):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-take-in-quest-requests-run-queued-tasks):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `qar_runner`, 43 of 43 cases)
+- and 4 more: all 14 are in [../quest_ai_runner/SPECS.md](../quest_ai_runner/SPECS.md#metrics)
+
+## Specification files
+
 - Specifications beside the code: [quest_ai_runner](../quest_ai_runner/README.md), [evaluation/components/chat_quality/impls](../evaluation/components/chat_quality/impls/README.md), [evaluation/components/choose_a_model_tier/impls](../evaluation/components/choose_a_model_tier/impls/README.md), [evaluation/components/claim_reach/impls](../evaluation/components/claim_reach/impls/README.md), [evaluation/components/deep_run/impls](../evaluation/components/deep_run/impls/README.md), [evaluation/components/deep_runner/impls](../evaluation/components/deep_runner/impls/README.md), [evaluation/components/evolve_by_metric/impls](../evaluation/components/evolve_by_metric/impls/README.md), [evaluation/components/hand_off_a_goal/impls](../evaluation/components/hand_off_a_goal/impls/README.md), [evaluation/components/hub_of_hubs/impls](../evaluation/components/hub_of_hubs/impls/README.md), [evaluation/components/know_the_world/impls](../evaluation/components/know_the_world/impls/README.md), [evaluation/components/model_providers/impls](../evaluation/components/model_providers/impls/README.md), [evaluation/components/overseer_signals/impls](../evaluation/components/overseer_signals/impls/README.md), [evaluation/components/quest_ops/impls](../evaluation/components/quest_ops/impls/README.md), [evaluation/components/talk_over_a_channel/impls](../evaluation/components/talk_over_a_channel/impls/README.md), [evaluation/components/track_usage_and_cost/impls](../evaluation/components/track_usage_and_cost/impls/README.md), [evaluation/components/write_files/impls](../evaluation/components/write_files/impls/README.md), [evaluation/components/write_in_names/impls](../evaluation/components/write_in_names/impls/README.md), [evaluation/components/write_through_mcp/impls](../evaluation/components/write_through_mcp/impls/README.md)
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 - Specifications: [intent.csv](intent.csv), [metrics.csv](metrics.csv)
 - This intent's solutions, problems and ideals are kept in the folders beside the code listed above; `esoi specs where ID` names the file of any specification
 - Diagram page: [diagram.md](diagram.md)
-
----
-
-## The full specifications
-
-### Problems
-
-- Different Science Evidence In Two Chats (`prob-science-search-duplicates-research-chat`): One science question can get different evidence in Quest chat than in Quest's research chat.
-- Different Answers On Different Surfaces (`QP4`): The same request can get a different answer depending on the Quest surface it came from.
-- Parts Pass While The Assistant Fails (`prob-assistant-not-jarvis-from-the-users-seat`): Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
-- An intent carried alone (`prob-intent-carried-alone`): A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
-- Reliable help out of everyday reach (`prob-reliable-help-out-of-everyday-reach`): Help reliable enough to be trusted with what a person is pursuing costs more than most people can spend every day, and help they can afford fails often enough that they stop asking.
-- Shared intelligence kept in the product (`prob-shared-intelligence-kept-in-the-product`): Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
-
-### Ideals
-
-- Consistent Science Evidence (`ideal-science-through-one-search`): A science question gets the same evidence, weighed the same way, in Quest chat and in the research chat.
-- Same Assistant Everywhere (`QI4`): A person gets the same assistant, with the same answer to the same request, on every Quest surface.
-- Capable From The User's Seat (`ideal-jarvis-from-the-users-seat`): The assistant is judged as the person meets it across a day: one capable assistant that gets real work done in the person's own quests, asks before it does anything outward or hard to undo, and says only what it did.
-- Present And Prompt (`ideal-jarvis-j01-always-there-and-fast`): The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
-- Accompanied growth (`ideal-accompanied-growth`): A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
-- Everyday dependability (`ideal-everyday-dependability`): Help is worth having only when a person can count on it every day without counting its cost.
-- Focused product (`ideal-thin-product-layer`): A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
-
-### Solutions
-
-| Solution | Handle | Selected | Metric |
-|---|---|---|---|
-| Quest Self: Judge the assistant from the person's seat by what happened in their Quest and what the reply claimed, weigh each passed request against what it cost, and keep here only what is Quest's own. | `quest-self` | Quest Self (`self`) | none yet |
-| Quest Body: Reach Quest through one client, declare each operation Quest supports with the requests it serves, and hold every statement about the account to the account as it is at that moment. | `quest-body` | Quest Body (`body`) | none yet |
-| Quest Intelligence: Place each request among the person's quests, answer it from the intent it serves, and run work unasked only when the person's settings allow. | `quest-intelligence` | `intelligence` | none yet |
-| Quest World: Allow only the tools and writes the person's authority covers, change a quest exactly as asked and once, and write for people in the names they know, never in machine keys. | `quest-world` | `world` | none yet |
-| Quest Consciousness: Take in every request made in Quest once, hand it to the representative that fits, bring each person exactly the decisions that are theirs, and keep what they are working toward moving. | `quest-consciousness` | Quest Consciousness (`consciousness`) | none yet |
-
-### Implementations
-
-| Implementation | Handle | Where | Sub-intent |
-|---|---|---|---|
-| Per-consumer worker | `quest-self:per-consumer-worker` |  |  |
-| Agent framework with Quest glue | `quest-self:agent-framework-with-quest-glue` |  |  |
-| Deep runner only | `quest-self:deep-runner-only` |  |  |
-| QAR as shipped, live on the subscription (today) | `quest-self:qar_live` | [quest_ai_runner/intelligence/mind/orchestrator.py](../quest_ai_runner/intelligence/mind/orchestrator.py) |  |
-| Scripted ideal planner (offline) | `quest-self:reference_script` |  |  |
-| Rules only, no model (floor) | `quest-self:rules_only` |  |  |
-| One turn of the orchestrator over the model | `quest-self:orchestrator_turn` | [quest_ai_runner/intelligence/mind/area_mind.py](../quest_ai_runner/intelligence/mind/area_mind.py) |  |
-| The shipped path as one call | `quest-self:shipped_path` | [quest_ai_runner/intelligence/mind/area_mind.py](../quest_ai_runner/intelligence/mind/area_mind.py) |  |
-| Live chat on a disposable world | `quest-self:dev_quest_chat` | [evaluation/components/chat_quality/impls/dev_quest_chat.py](../evaluation/components/chat_quality/impls/dev_quest_chat.py) |  |
-| Offline metric validity check | `quest-self:reference_replies` | [evaluation/components/chat_quality/impls/reference_replies.py](../evaluation/components/chat_quality/impls/reference_replies.py) |  |
-| Planner-only route check on the chat dataset | `quest-self:planner_route` | [evaluation/components/chat_quality/impls/planner_route.py](../evaluation/components/chat_quality/impls/planner_route.py) |  |
-| Production brain, writes blocked | `quest-self:prod_qar_readonly` | [evaluation/components/chat_quality/impls/prod_qar_readonly.py](../evaluation/components/chat_quality/impls/prod_qar_readonly.py) |  |
-| Production brain, bounded writes | `quest-self:prod_qar` | [evaluation/components/chat_quality/impls/prod_qar.py](../evaluation/components/chat_quality/impls/prod_qar.py) |  |
-| Production Quest AI chat over HTTP | `quest-self:prod_quest_chat` | [evaluation/components/chat_quality/impls/prod_quest_chat.py](../evaluation/components/chat_quality/impls/prod_quest_chat.py) |  |
-| Live selection evaluation arm | `model-tier-chooser:qar_selection` | [evaluation/components/choose_a_model_tier/impls/qar_selection.py](../evaluation/components/choose_a_model_tier/impls/qar_selection.py) |  |
-| Scripted ideal decisions, no model call (offline) | `the-tools:scripted_ideal` | [evaluation/components/claim_reach/impls/scripted_ideal.py](../evaluation/components/claim_reach/impls/scripted_ideal.py) |  |
-| Rules only, no model (floor) | `the-tools:rules_only` | [evaluation/components/claim_reach/impls/rules_only.py](../evaluation/components/claim_reach/impls/rules_only.py) |  |
-| Goal contract rules check | `delegated-agent-sessions:goal_contract` | [evaluation/components/deep_run/impls/goal_contract.py](../evaluation/components/deep_run/impls/goal_contract.py) |  |
-| Subprocess runner scenarios | `delegated-agent-sessions:subprocess_runner` | [evaluation/components/deep_runner/impls/subprocess_runner.py](../evaluation/components/deep_runner/impls/subprocess_runner.py) |  |
-| Agent-protocol runner scenarios | `delegated-agent-sessions:acp_runner` | [evaluation/components/deep_runner/impls/acp_runner.py](../evaluation/components/deep_runner/impls/acp_runner.py) |  |
-| Evolvable-structure library decides (live) | `system-integrity:structure_library` | [evaluation/components/evolve_by_metric/impls/structure_library.py](../evaluation/components/evolve_by_metric/impls/structure_library.py) |  |
-| Keep the selection as written (floor) | `system-integrity:keep_current` | [evaluation/components/evolve_by_metric/impls/keep_current.py](../evaluation/components/evolve_by_metric/impls/keep_current.py) |  |
-| Creator keeps the goal, no model call (floor, proposed) | `quest-representatives:creator_keeps_it` | [evaluation/components/hand_off_a_goal/impls/creator_keeps_it.py](../evaluation/components/hand_off_a_goal/impls/creator_keeps_it.py) |  |
-| Registry read together with the code (today) | `system-integrity:registry_scan` | [evaluation/components/hub_of_hubs/impls/registry_scan.py](../evaluation/components/hub_of_hubs/impls/registry_scan.py) |  |
-| Memory only, no research (floor) | `the-science:memory_only` | [evaluation/components/know_the_world/impls/memory_only.py](../evaluation/components/know_the_world/impls/memory_only.py) |  |
-| Single flat provider floor | `vendor-model-caller:single_provider` | [evaluation/components/model_providers/impls/single_provider.py](../evaluation/components/model_providers/impls/single_provider.py) |  |
-| No-judgement digest probe | `nervous-system:digest_probe` | [evaluation/components/overseer_signals/impls/digest_probe.py](../evaluation/components/overseer_signals/impls/digest_probe.py) |  |
-| Live overseer model arm | `nervous-system:live_model` | [evaluation/components/overseer_signals/impls/live_model.py](../evaluation/components/overseer_signals/impls/live_model.py) |  |
-| Direct tool-call ablation | `quest-change-executor:direct_tool_call` | [evaluation/components/quest_ops/impls/direct_tool_call.py](../evaluation/components/quest_ops/impls/direct_tool_call.py) |  |
-| Fake-gateway conformance arm | `intake-sources:openclaw_bridge` | [evaluation/components/talk_over_a_channel/impls/openclaw_bridge.py](../evaluation/components/talk_over_a_channel/impls/openclaw_bridge.py) |  |
-| Live usage evaluation arm | `model-plumbing:qar_usage` | [evaluation/components/track_usage_and_cost/impls/qar_usage.py](../evaluation/components/track_usage_and_cost/impls/qar_usage.py) |  |
-| Scratch-tree boundary check | `file-editing:bounded_writer` | [evaluation/components/write_files/impls/bounded_writer.py](../evaluation/components/write_files/impls/bounded_writer.py) |  |
-| Id and machine-header refusal | `write-in-names:readable_guard` | [evaluation/components/write_in_names/impls/readable_guard.py](../evaluation/components/write_in_names/impls/readable_guard.py) |  |
-| Fake-client allowlist check | `quest-change-executor:allowlist_writer` | [evaluation/components/write_through_mcp/impls/allowlist_writer.py](../evaluation/components/write_through_mcp/impls/allowlist_writer.py) |  |
-| Quest Body | `quest-body:body` | [quest_ai_runner/body/area_body.py](../quest_ai_runner/body/area_body.py) | [body](../quest_ai_runner/body/README.md) |
-| Quest Consciousness | `quest-consciousness:consciousness` | [quest_ai_runner/consciousness/flow.py](../quest_ai_runner/consciousness/flow.py) | [consciousness](../quest_ai_runner/consciousness/README.md) |
-| Intelligence | `quest-intelligence:intelligence` | [quest_ai_runner/intelligence/flow.py](../quest_ai_runner/intelligence/flow.py) | [intelligence](../quest_ai_runner/intelligence/README.md) |
-| Quest Self | `quest-self:self` | [quest_ai_runner/self/respond.py](../quest_ai_runner/self/respond.py) | [self](../quest_ai_runner/self/README.md) |
-| World | `quest-world:world` | [quest_ai_runner/world/flow.py](../quest_ai_runner/world/flow.py) | [world](../quest_ai_runner/world/README.md) |
-
-### Experiments
-
-- `exp-free-arms-read-on-current-code` (running, from 2026-11-16, reevaluate 2026-11-24): Do the free offline arms behind delegated tasks, exact changes, data kept in scope, engine reuse and the hub checks still pass on the current code, and should their rows be recorded so 83 percent of the quick weight stops reading as unmeasured? Held fixed: zero model calls; a row is recorded only on a clean committed tree; paid arms stay under the hold on repeated paid evaluations.
-- `exp-empty-read-answered-as-zero` (running, from 2026-11-16, reevaluate 2026-11-23): How should a turn answer when the read it planned returns nothing, so that it reads the collection itself or says what it could not read instead of answering zero or unavailable? Held fixed: cheap tiers; the fix is generic, never keyed to a case.
-- `exp-current-rows-on-cheap-arms` (planned, from 2026-11-16, reevaluate 2026-11-23): What do the cheap chat and end to end arms read on the current code, on the staged ladder of 3 then 10 cases, each hand-read? Held fixed: staged ladder 1, 3, 10; a call cap on every run; clean committed tree.
-- `exp-ask-when-a-plan-needs-personal-facts` (planned, from 2026-11-16, reevaluate 2026-11-30): Does a small generic planner guidance make a turn ask first when a plan depends on facts the records do not hold, without over-confirming elsewhere? Held fixed: verified live on the named case and four guard cases before any commit.
-- `exp-labels-for-unlabelled-core-ml-cases` (planned, from 2026-11-16, reevaluate 2026-11-30): Which class of unlabelled core ML cases gains the most from a labelled set, one class per run? Held fixed: labelled rows are confirmed by the platform owner before they count.
-- `exp-sub-metrics-for-unserved-ideals` (ended, from 2026-11-16, reevaluate 2026-11-16): Which readings that are already recorded and free to read can serve as sub-metrics of the three ideals that hold 67 percent of the overall weight and have no sub-metric, so the floor can rise above one third? Held fixed: weights per ideal in the balance table; recorded rows only, nothing re-recorded to move the number.
-- `exp-paraphrase-recall-in-scope` (running, from 2026-11-19, reevaluate 2026-11-26): Can conversation recall and warm-start context find the person's own earlier item when the new words are a paraphrase (mooring for dock lease, petrol for fuel) without pulling another person's item, on the free offline arms? Held fixed: no paid model call; the fix is generic, never a synonym list keyed to a case; isolation cases still pass.
-
-### Metrics
-
-- Real measurement (`metric-call-a-model`): Measure every implementation as it is truly used.; `esoi run model_providers --impl multi_provider`
-- Real measurement (`metric-talk-over-a-channel`): Measure every implementation as it is truly used.; `esoi run talk_over_a_channel --impl openclaw_bridge`
-- Real measurement (`metric-watch-a-run`): Measure every implementation as it is truly used.; `esoi run overseer_signals --impl live_model; esoi run overseer_signals --impl digest_probe`
-- Real measurement (`QME7`): Measure every implementation as it is truly used.; `esoi run evolve_by_metric --impl structure_library`
-- Real measurement (`metric-know-the-world`): Measure every implementation as it is truly used.; `esoi run know_the_world --impl science`
-- Real measurement (`metric-hub-of-hubs`): Measure every implementation as it is truly used.; `esoi run hub_of_hubs --impl registry_scan`
-- Real measurement (`QME9`): Measure every implementation as it is truly used.; `esoi run hub_of_hubs --impl registry_scan`
-- Real measurement (`metric-metric-earns-its-run`): Measure every implementation as it is truly used.; `esoi run evolve_by_metric --impl structure_library`
-- Real measurement (`metric-solution-coherence`): Measure every implementation as it is truly used.; `python3 -m esoi.structure.structure_check.coherence --gate`
-- Real measurement (`metric-run-queued-tasks`): Measure every implementation as it is truly used.; `esoi run run_queued_tasks --impl qar_runner`
-- Real measurement (`metric-think-critically`): Measure every implementation as it is truly used.; `esoi run think_critically --impl critical_thinking`
-- Real measurement (`metric-gather-evidence`): Measure every implementation as it is truly used.; `esoi run retrieval --impl composite; esoi run retrieval_sources --impl files_adapter`
-- Real measurement (`metric-claim-reach`): Measure every implementation as it is truly used.; `esoi run claim_reach --impl scripted_ideal`
-- Real measurement (`metric-take-in-the-world`): Measure every implementation as it is truly used.; `none`
-- Real measurement (`metric-quest-operations-parity`): Measure every implementation as it is truly used.; `none`
-
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

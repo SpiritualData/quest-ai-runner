@@ -4,37 +4,37 @@ Breadcrumb: [Top](../../../../esoi/README.md) > [Intelligence](../../README.md) 
 
 Part of [Mind](../README.md)
 
-### Top implementations of Quest Work Shown
+### Top implementations of Show Quest work and what an answer rests on
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | One model call writes the explanation from the trace (today) (`model_explanation`) | score 0.79 (9 of 10 cases) | $0.0095 |  |
-| 2 | Template over the trace, no model call (floor, proposed) (`trace_template`) | score 0.72 (7 of 10 cases) | $0.0080 |  |
+| 1 | One Model Call Writes the Explanation from the Trace (Today) (`model_explanation`) | score 0.79 (9 of 10 cases) | $0.0095 |  |
+| 2 | Template over the Trace, No Model Call (Floor, Proposed) (`trace_template`) | score 0.72 (7 of 10 cases) | $0.0080 |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-explain-an-answer)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### Top implementations of Reply In Steps
+### Top implementations of Reply in steps
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | The structural gate of core/interim_policy.py (`gated`) | 100% (24 of 24 cases) | free | selected |
-| 2 | Behaviour before the build (no interim for an unmet attempt) (`today`) | 58% (14 of 24 cases) | free |  |
-| 3 | An interim on every unmet attempt (spam baseline) (`every_attempt`) | 8% (2 of 24 cases) | free |  |
+| 1 | The Structural Gate of core/interim_policy.py (`gated`) | 100% (24 of 24 cases) | free | selected |
+| 2 | Behaviour Before the Build (No Interim for an Unmet Attempt) (`today`) | 58% (14 of 24 cases) | free |  |
+| 3 | An Interim on Every Unmet Attempt (Spam Baseline) (`every_attempt`) | 8% (2 of 24 cases) | free |  |
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-reply-in-steps)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| One cheap model call per turn writes the beat (today) | `quest-work-shown:model_beat` | The narrator asks the turn's model for one short line from the events so far; a refusal or error is dropped and never fails the turn. | [`orchestrator_turn.py`](orchestrator_turn.py) |  |
-| The Trail (live line, one summary line, expandable groups) | `quest-work-shown:trail` | A live line (the newest active kind) while working, one summary line after (records first, then sites, then papers, at most three clauses), and groups behind a tap with five rows each; the same reduced form for every viewer of a shared thread. | [`work_trace.py`](work_trace.py) | selected |
-| The structural gate of core/interim_policy.py | `reply-in-steps:gated` | Sends only when the verdict is more work, the loop runs again, no ask is open, there is a reason and something to show, something new since the last message, and the cap and spacing allow. The same arm files the one ask a person-only block needs (core/ask_policy.py): it asks when the verdict needs a person with a question, or a tool fails on an access refusal, resolves the teammate or falls back to the asker, and keeps one key per turn and gap. It also sends the status-first message of an act request (act_status.py): when the planner's user_intent is act and the plan changes something or escalates to deep work, one interim message says where things stand (the milestone's measure and its current value, or not recorded yet) and what happens now; the closing reply ends with the metric before and after, read again by code, and with anything already in place. | [`interim_policy.py`](interim_policy.py) | selected |
-| First message in plain words, read from goal and milestone records only | `reply-in-steps:plain-status-from-records` | act_status.py: readings_in takes only a goal or milestone record line (never a Done when inside a task brief or a recalled message), and status_texts says the milestone, when it is done and where it stands now in plain words; the stored labels are never shown. | [`act_status.py`](act_status.py) |  |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[One Cheap Model Call per Turn Writes the Beat (Today)](SPECS.md#quest-work-shownmodel_beat)** | `quest-work-shown:model_beat` | The narrator asks the turn's model for one short line from the events so far; a refusal or error is dropped and never fails the turn. | [`orchestrator_turn.py`](orchestrator_turn.py) |  | none |
+| **[The Trail (Live Line, One Summary Line, Expandable Groups)](SPECS.md#quest-work-showntrail)** | `quest-work-shown:trail` | A live line (the newest active kind) while working, one summary line after (records first, then sites, then papers, at most three clauses), and groups behind a tap with five rows each; the same reduced form for every viewer of a shared thread. | [`work_trace.py`](work_trace.py) | selected | none |
+| **[The Structural Gate of core/interim_policy.py](SPECS.md#reply-in-stepsgated)** | `reply-in-steps:gated` | Sends only when the verdict is more work, the loop runs again, no ask is open, there is a reason and something to show, something new since the last message, and the cap and spacing allow. The same arm files the one ask a person-only block needs (core/ask_policy.py): it asks when the verdict needs a person with a question, or a tool fails on an access refusal, resolves the teammate or falls back to the asker, and keeps one key per turn and gap. It also sends the status-first message of an act request (act_status.py): when the planner's user_intent is act and the plan changes something or escalates to deep work, one interim message says where things stand (the milestone's measure and its current value, or not recorded yet) and what happens now; the closing reply ends with the metric before and after, read again by code, and with anything already in place. | [`interim_policy.py`](interim_policy.py) | selected | none |
+| **[First Message in Plain Words, Read from Goal and Milestone Records Only](SPECS.md#reply-in-stepsplain-status-from-records)** | `reply-in-steps:plain-status-from-records` | act_status.py: readings_in takes only a goal or milestone record line (never a Done when inside a task brief or a recalled message), and status_texts says the milestone, when it is done and where it stands now in plain words; the stored labels are never shown. | [`act_status.py`](act_status.py) |  | none |
 
 ## Where to go next
 

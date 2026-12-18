@@ -4,24 +4,24 @@ Breadcrumb: [Top](../../../../esoi/README.md) > impls
 
 Part of [Quest AI Runner](../../../../esoi/README.md)
 
-### Top implementations of Quest Change Executor
+### Top implementations of Change a quest as asked, once
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | `orchestrator_pre_route` | 100% (22 of 22 cases) | $0.0500 |  |
-| 2 | Direct tool-call ablation (`direct_tool_call`) | 95% (21 of 22 cases) | $0.0027 |  |
-| 3 | Planner-only orchestration (`qar_orchestrator`) | 86% (19 of 22 cases) | $0.0679 | selected |
+| 2 | Direct Tool-Call Ablation (`direct_tool_call`) | 95% (21 of 22 cases) | $0.0027 |  |
+| 3 | Planner-Only Orchestration (`qar_orchestrator`) | 86% (19 of 22 cases) | $0.0679 | selected |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/body/SPECS.md#metric-for-change-a-quest-as-asked-once)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Fake-client allowlist check | `quest-change-executor:allowlist_writer` | Runs the production writer against a fake client at the process edge to check listing, exact tool and arguments once, aliased and bare names, refusals with zero calls, server error and dead connection. | [`allowlist_writer.py`](allowlist_writer.py) |  |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Fake-Client Allowlist Check](SPECS.md#quest-change-executorallowlist_writer)** | `quest-change-executor:allowlist_writer` | Runs the production writer against a fake client at the process edge to check listing, exact tool and arguments once, aliased and bare names, refusals with zero calls, server error and dead connection. | [`allowlist_writer.py`](allowlist_writer.py) |  | none |
 
 ## Where to go next
 

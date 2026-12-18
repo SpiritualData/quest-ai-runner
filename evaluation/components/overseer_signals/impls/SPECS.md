@@ -8,38 +8,38 @@
 
 ### nervous-system:digest_probe
 
-<!-- esoi-base: solution_id=8c247693 name=03c60d03 description=6b0c3353 advantages=c46dff14 disadvantages=bcf40dee artifacts=e8f16c52 -->
+<!-- esoi-base: name=be71b132 description=6b0c3353 advantages=c46dff14 disadvantages=bcf40dee artifacts=e8f16c52 solution_id=8c247693 -->
 
-**Solution id**: [nervous-system](../../../../quest_ai_runner/intelligence/SPECS.md#nervous-system) (Nervous System)
+**Name:** No-Judgement Digest Probe
 
-**Name**: No-judgement digest probe
+**Description:** A floor arm that always returns no signal, so the scorer measures only whether the digest shows the evidence each label turns on.
 
-**Description**: A floor arm that always returns no signal, so the scorer measures only whether the digest shows the evidence each label turns on.
+**Advantages:** Free, offline and isolates the digest from model judgment.
 
-**Advantages**: Free, offline and isolates the digest from model judgment.
+**Disadvantages:** Says nothing about whether the model reads the evidence correctly.
 
-**Disadvantages**: Says nothing about whether the model reads the evidence correctly.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/overseer_signals/impls/digest_probe.py](digest_probe.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [nervous-system](../../../../quest_ai_runner/intelligence/SPECS.md#nervous-system) (Signal risks before risky steps)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
 ### nervous-system:live_model
 
-<!-- esoi-base: solution_id=8c247693 name=1e36ffa3 description=4b2f8c1e advantages=271660e5 disadvantages=b5708275 artifacts=0e0725f1 -->
+<!-- esoi-base: name=954e55bb description=4b2f8c1e advantages=271660e5 disadvantages=b5708275 artifacts=0e0725f1 solution_id=8c247693 -->
 
-**Solution id**: [nervous-system](../../../../quest_ai_runner/intelligence/SPECS.md#nervous-system) (Nervous System)
+**Name:** Live Overseer Model Arm
 
-**Name**: Live overseer model arm
+**Description:** Calls the production overseer function against the real provider, one small call per scenario, and fails if the overseer degraded.
 
-**Description**: Calls the production overseer function against the real provider, one small call per scenario, and fails if the overseer degraded.
+**Advantages:** Measures actual signal correctness with the production prompt.
 
-**Advantages**: Measures actual signal correctness with the production prompt.
+**Disadvantages:** Needs a model backend and spend, and has not been recorded.
 
-**Disadvantages**: Needs a model backend and spend, and has not been recorded.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/overseer_signals/impls/live_model.py](live_model.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [nervous-system](../../../../quest_ai_runner/intelligence/SPECS.md#nervous-system) (Signal risks before risky steps)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

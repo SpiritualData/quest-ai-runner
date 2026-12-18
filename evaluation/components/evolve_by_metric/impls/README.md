@@ -4,24 +4,24 @@ Breadcrumb: [Top](../../../../esoi/README.md) > impls
 
 Part of [Quest AI Runner](../../../../esoi/README.md)
 
-### Top implementations of Integrity
+### Top implementations of Verify system integrity
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Evolvable-structure library decides (live) (`structure_library`) | 76% (13 of 17 cases) | free |  |
-| 2 | Keep the selection as written (floor) (`keep_current`) | 59% (10 of 17 cases) | free |  |
+| 1 | Evolvable-Structure Library Decides (Live) (`structure_library`) | 76% (13 of 17 cases) | free |  |
+| 2 | Keep the Selection as Written (Floor) (`keep_current`) | 59% (10 of 17 cases) | free |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../../../esoi/SPECS.md#metric-for-verify-system-integrity-qme7)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Evolvable-structure library decides (live) | `system-integrity:structure_library` | Lets the esoi library's own leaderboard decide: a rival on the same cases replaces the selected part only on a statistically significant gain, tested paired per case when per-case outcomes exist and by Fisher's exact test on the pass counts otherwise, and the repository's committed selection is read the way production reads it. | [`structure_library.py`](structure_library.py) |  |
-| Keep the selection as written (floor) | `system-integrity:keep_current` | Never switches to a rival and never reads the committed selection, so the selection stays whatever someone last wrote, however the metric reads. | [`keep_current.py`](keep_current.py) |  |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Evolvable-Structure Library Decides (Live)](SPECS.md#system-integritystructure_library)** | `system-integrity:structure_library` | Lets the esoi library's own leaderboard decide: a rival on the same cases replaces the selected part only on a statistically significant gain, tested paired per case when per-case outcomes exist and by Fisher's exact test on the pass counts otherwise, and the repository's committed selection is read the way production reads it. | [`structure_library.py`](structure_library.py) |  | none |
+| **[Keep the Selection as Written (Floor)](SPECS.md#system-integritykeep_current)** | `system-integrity:keep_current` | Never switches to a rival and never reads the committed selection, so the selection stays whatever someone last wrote, however the metric reads. | [`keep_current.py`](keep_current.py) |  | none |
 
 ## Where to go next
 

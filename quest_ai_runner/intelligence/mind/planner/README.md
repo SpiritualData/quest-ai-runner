@@ -4,26 +4,26 @@ Breadcrumb: [Top](../../../../esoi/README.md) > [Intelligence](../../README.md) 
 
 Part of [Mind](../README.md)
 
-### Top implementations of Planner
+### Top implementations of Plan a request into pieces
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | `single_prompt` | 96% (52 of 54 cases) | $0.0011 |  |
-| 2 | Full planner decision (`qar_planner`) | 91% (49 of 54 cases) | $0.0051 |  |
+| 2 | Full Planner Decision (`qar_planner`) | 91% (49 of 54 cases) | $0.0051 |  |
 | 3 | `pre_route_then_planner` | 89% (48 of 54 cases) | $0.0015 |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 1 more compared; the full list is in the results log.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| The loop planner decides the route | `planner:planner_route` | The loop makes one planning call over the model and its decision is the route, returned as data; no tool runs and no worker starts. | [`message_routing.py`](message_routing.py) | selected |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[The Loop Planner Decides the Route](SPECS.md#plannerplanner_route)** | `planner:planner_route` | The loop makes one planning call over the model and its decision is the route, returned as data; no tool runs and no worker starts. | [`message_routing.py`](message_routing.py) | selected | [Call a vendor's model](../../../world/model_plumbing/SPECS.md#vendor-model-caller) |
 
 ## Where to go next
 

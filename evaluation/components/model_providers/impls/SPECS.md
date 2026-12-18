@@ -8,19 +8,19 @@
 
 ### vendor-model-caller:single_provider
 
-<!-- esoi-base: solution_id=9f13165c name=ad29c88b description=ea803834 advantages=f04c887a disadvantages=6b95782e artifacts=d559d4a6 -->
+<!-- esoi-base: name=2fb8bed5 description=ea803834 advantages=f04c887a disadvantages=6b95782e artifacts=d559d4a6 solution_id=9f13165c -->
 
-**Solution id**: [vendor-model-caller](../../../../quest_ai_runner/world/model_plumbing/SPECS.md#vendor-model-caller) (Vendor Model Caller)
+**Name:** Single Flat Provider Floor
 
-**Name**: Single flat provider floor
+**Description:** A baseline in which every model name goes to one provider, a quota error is final, transient errors are not retried, the dry run counts input only and every model has the same price. It is the floor the multi-provider stack must beat.
 
-**Description**: A baseline in which every model name goes to one provider, a quota error is final, transient errors are not retried, the dry run counts input only and every model has the same price. It is the floor the multi-provider stack must beat.
+**Advantages:** Trivially simple and predictable, and it shows the value of each added capability by removal.
 
-**Advantages**: Trivially simple and predictable, and it shows the value of each added capability by removal.
+**Disadvantages:** No resilience, no tier-aware cost, and one vendor outage stops everything.
 
-**Disadvantages**: No resilience, no tier-aware cost, and one vendor outage stops everything.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/model_providers/impls/single_provider.py](single_provider.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [vendor-model-caller](../../../../quest_ai_runner/world/model_plumbing/SPECS.md#vendor-model-caller) (Call a vendor's model)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

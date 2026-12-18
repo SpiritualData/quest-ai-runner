@@ -4,7 +4,7 @@ Breadcrumb: [Top](../../../../esoi/README.md) > [World](../../README.md) > [Tool
 
 Part of [Tools](../README.md)
 
-### Top implementations of Web Search
+### Top implementations of Search the web
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
@@ -12,14 +12,14 @@ Part of [Tools](../README.md)
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../science/SPECS.md#metric-for-search-the-web)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Claude Code login search | `web-search:claude_login` | The hub's keyless search through the Claude Code login: one headless Claude call allowed only the CLI's own web search tool. Chosen by name (QAR_WEB_SEARCH_BACKEND=claude_login), by the hub loop when the lane has no search backend, and by the orchestrator's own wiring when no backend is configured and the Claude Code binary is present (a plain install keeps the live web). | [`web_search_backends.py`](web_search_backends.py) |  |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Claude Code Login Search](SPECS.md#web-searchclaude_login)** | `web-search:claude_login` | The hub's keyless search through the Claude Code login: one headless Claude call allowed only the CLI's own web search tool. Chosen by name (QAR_WEB_SEARCH_BACKEND=claude_login), by the hub loop when the lane has no search backend, and by the orchestrator's own wiring when no backend is configured and the Claude Code binary is present (a plain install keeps the live web). | [`web_search_backends.py`](web_search_backends.py) |  | none |
 
 ## Where to go next
 

@@ -8,19 +8,19 @@
 
 ### model-tier-chooser:qar_selection
 
-<!-- esoi-base: solution_id=1c19c9d0 name=b624771b description=04805d1b advantages=0e96dad0 disadvantages=0d69961a artifacts=c18a6344 -->
+<!-- esoi-base: name=2fed92f2 description=04805d1b advantages=0e96dad0 disadvantages=0d69961a artifacts=c18a6344 solution_id=1c19c9d0 -->
 
-**Solution id**: [model-tier-chooser](../../../../quest_ai_runner/world/model_plumbing/SPECS.md#model-tier-chooser) (Model Tier Chooser)
+**Name:** Live Selection Evaluation Arm
 
-**Name**: Live selection evaluation arm
+**Description:** Calls the live selection, family, registry, fallback, outage and limit functions with a provider fake that only lists models. It is the measured arm for the rules above.
 
-**Description**: Calls the live selection, family, registry, fallback, outage and limit functions with a provider fake that only lists models. It is the measured arm for the rules above.
+**Advantages:** Checks every rule against real code offline, with zero model calls. Selected because: core/selection_table.py via ModelRegistry and orchestrator_deep_models
 
-**Advantages**: Checks every rule against real code offline, with zero model calls. Selected because: core/selection_table.py via ModelRegistry and orchestrator_deep_models
+**Disadvantages:** Proves the chosen model follows the rules, not that it was the cheapest that still succeeded.
 
-**Disadvantages**: Proves the chosen model follows the rules, not that it was the cheapest that still succeeded.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/choose_a_model_tier/impls/qar_selection.py](qar_selection.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [model-tier-chooser](../../../../quest_ai_runner/world/model_plumbing/SPECS.md#model-tier-chooser) (Choose a model for each tier)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

@@ -4,21 +4,21 @@ Breadcrumb: [Top](../../../esoi/README.md) > [Quest Body](../README.md) > config
 
 Part of [Quest Body](../README.md)
 
-### Top implementations of Quest Context
+### Top implementations of Give each request the person's own Quest context
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Parallel multi-source composite (`composite`) | 90% (19 of 21 cases) | free | selected |
+| 1 | Parallel Multi-Source Composite (`composite`) | 90% (19 of 21 cases) | free | selected |
 | 2 | `first_three` | 0% (0 of 21 cases) | n/a |  |
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../SPECS.md#metric-for-give-each-request-the-persons-own-quest-context-gather-evidence)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Registry of built-in and host resolvers | `quest-context:note` | A small protocol plus a registry mapping item type to resolver, with built-in note and file resolvers, coercion of plain callables into resolvers, and host entries overriding built-ins. Missing types render an unresolved-pointer line and errors return empty text. | [`config_assembler.py`](config_assembler.py) |  |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Registry of Built-in and Host Resolvers](SPECS.md#quest-contextnote)** | `quest-context:note` | A small protocol plus a registry mapping item type to resolver, with built-in note and file resolvers, coercion of plain callables into resolvers, and host entries overriding built-ins. Missing types render an unresolved-pointer line and errors return empty text. | [`config_assembler.py`](config_assembler.py) |  | none |
 
 ## Where to go next
 

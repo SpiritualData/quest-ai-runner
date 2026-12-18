@@ -4,28 +4,28 @@ Breadcrumb: [Top](../../../esoi/README.md) > [Quest Body](../README.md) > muscle
 
 Part of [Quest Body](../README.md)
 
-### Top implementations of Muscle Memory
+### Top implementations of Answer requests with practiced operations
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Quest entries found by meaning, confirmed and carried out directly (`quest_wording_then_confirmed`) | 100% (73 of 73 cases) | $0.0001 | selected |
-| 2 | Quest's labeled examples in its hosted vector store (`quest_labeled_examples`) | 70% (28 of 40 cases) | free |  |
-| 3 | Quest's standard tools as practiced operations (`quest_standard_tools`) | 55% (40 of 73 cases) | free |  |
+| 1 | Quest Entries Found by Meaning, Confirmed and Carried Out Directly (`quest_wording_then_confirmed`) | 100% (73 of 73 cases) | $0.0001 | selected |
+| 2 | Quest's Labeled Examples in Its Hosted Vector Store (`quest_labeled_examples`) | 70% (28 of 40 cases) | free |  |
+| 3 | Quest's Standard Tools as Practiced Operations (`quest_standard_tools`) | 55% (40 of 73 cases) | free |  |
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-answer-requests-with-practiced-operations)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Quest's standard tools as practiced operations | `muscle-memory:quest_standard_tools` | Every one of Quest's standard functions is a practiced-operation entry generated from the function's own definition, with example requests, steps, the reply and its kind: a read, a change whose details the person states, a change that needs another person or cannot be undone, or work whose content must be written. Composite entries cover adding a goal, placing a goal at a time, moving a goal and current goals across quests. Recalled by shared words alone, with no model call. | [`standard_operations.py`](standard_operations.py) |  |
-| Quest's labeled examples in its hosted vector store | `muscle-memory:quest_labeled_examples` | The hub's nearest-labeled-examples arm over Quest's declared operations with no confirmation: whatever lies nearest is recalled. | [`labeled_examples_store.py`](labeled_examples_store.py) |  |
-| Quest entries found by meaning, confirmed and carried out directly | `muscle-memory:quest_wording_then_confirmed` | The entries nearest the request in meaning (Quest's vector store) and by wording are the candidates; one fast model call confirms which the request asks for and fills its values; reads and stated changes are then carried out directly with the declared reply, held for approval when the conversation requires it, asked about when a value is missing, and correctable or undoable afterwards by a form or a follow-up message. Everything else goes to the planner. | [`standard_operations.py`](standard_operations.py) | selected |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Quest's Standard Tools as Practiced Operations](SPECS.md#muscle-memoryquest_standard_tools)** | `muscle-memory:quest_standard_tools` | Every one of Quest's standard functions is a practiced-operation entry generated from the function's own definition, with example requests, steps, the reply and its kind: a read, a change whose details the person states, a change that needs another person or cannot be undone, or work whose content must be written. Composite entries cover adding a goal, placing a goal at a time, moving a goal and current goals across quests. Recalled by shared words alone, with no model call. | [`standard_operations.py`](standard_operations.py) |  | none |
+| **[Quest's Labeled Examples in Its Hosted Vector Store](SPECS.md#muscle-memoryquest_labeled_examples)** | `muscle-memory:quest_labeled_examples` | The hub's nearest-labeled-examples arm over Quest's declared operations with no confirmation: whatever lies nearest is recalled. | [`labeled_examples_store.py`](labeled_examples_store.py) |  | none |
+| **[Quest Entries Found by Meaning, Confirmed and Carried Out Directly](SPECS.md#muscle-memoryquest_wording_then_confirmed)** | `muscle-memory:quest_wording_then_confirmed` | The entries nearest the request in meaning (Quest's vector store) and by wording are the candidates; one fast model call confirms which the request asks for and fills its values; reads and stated changes are then carried out directly with the declared reply, held for approval when the conversation requires it, asked about when a value is missing, and correctable or undoable afterwards by a form or a follow-up message. Everything else goes to the planner. | [`standard_operations.py`](standard_operations.py) | selected | none |
 
 ## Metrics
 
-- Real measurement (`metric-practiced-quest-operations`): Measure every implementation as it is truly used. (leader `quest_wording_then_confirmed`, 73 of 73 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-answer-requests-with-practiced-operations):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `quest_wording_then_confirmed`, 73 of 73 cases)
 
 ## Where to go next
 

@@ -8,19 +8,19 @@
 
 ### web-search:claude_login
 
-<!-- esoi-base: solution_id=c3242295 name=d260a09c description=5b5f68e9 advantages=a040cb8c disadvantages=23ce8e99 artifacts=8ac55598 -->
+<!-- esoi-base: name=97963f00 description=5b5f68e9 advantages=a040cb8c disadvantages=23ce8e99 artifacts=8ac55598 solution_id=c3242295 -->
 
-**Solution id**: [web-search](../../science/SPECS.md#web-search) (Web Search)
+**Name:** Claude Code Login Search
 
-**Name**: Claude Code login search
+**Description:** The hub's keyless search through the Claude Code login: one headless Claude call allowed only the CLI's own web search tool. Chosen by name (QAR_WEB_SEARCH_BACKEND=claude_login), by the hub loop when the lane has no search backend, and by the orchestrator's own wiring when no backend is configured and the Claude Code binary is present (a plain install keeps the live web).
 
-**Description**: The hub's keyless search through the Claude Code login: one headless Claude call allowed only the CLI's own web search tool. Chosen by name (QAR_WEB_SEARCH_BACKEND=claude_login), by the hub loop when the lane has no search backend, and by the orchestrator's own wiring when no backend is configured and the Claude Code binary is present (a plain install keeps the live web).
+**Advantages:** No search key: it uses the login the lane already holds.
 
-**Advantages**: No search key: it uses the login the lane already holds.
+**Disadvantages:** One agent process per search, slower than a search API; links are the model's transcription of the tool's results; subject to the login's usage limits; every search is a model call.
 
-**Disadvantages**: One agent process per search, slower than a search API; links are the model's transcription of the tool's results; subject to the login's usage limits; every search is a model call.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/world/tools/web_search/web_search_backends.py](web_search_backends.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [web-search](../../science/SPECS.md#web-search) (Search the web)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

@@ -4,31 +4,31 @@ Breadcrumb: [Top](../../../esoi/README.md) > [Quest Consciousness](../README.md)
 
 Part of [Quest Consciousness](../README.md)
 
-### Top implementations of Quest Requests
+### Top implementations of Take in Quest requests
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Offline lifecycle harness (`qar_runner`) | 100% (43 of 43 cases) | free | selected |
+| 1 | Offline Lifecycle Harness (`qar_runner`) | 100% (43 of 43 cases) | free | selected |
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../SPECS.md#metric-for-take-in-quest-requests-run-queued-tasks)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### Top implementations of Quest Representatives
+### Top implementations of Put each request with its fitting representative
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Persona resolver precedence for queued tasks (today) (`persona_resolver_precedence`) | 88% (14 of 16 cases) | free | selected |
+| 1 | Persona Resolver Precedence for Queued Tasks (Today) (`persona_resolver_precedence`) | 88% (14 of 16 cases) | free | selected |
 | 2 | `first_registered` | 25% (4 of 16 cases) | free |  |
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../intelligence/higher_mind/objectives/SPECS.md#metric-for-put-each-request-with-its-fitting-representative)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Configured persona resolver | `quest-requests:personas` | Chooses who runs a task from configuration, in order: a structured assignment field matching the registry, an optional model-judged explicit ask, then domain dominance, with optional auto-registration of unknown ids. | [`personas.py`](personas.py) |  |
-| Persona resolver precedence for queued tasks (today) | `quest-representatives:persona_resolver_precedence` | A structured assignment field first, then a model-judged explicit ask, then domain-card dominance with names excluded, then a structural fallback; a bare mention never selects. | [`personas.py`](personas.py) | selected |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Configured Persona Resolver](SPECS.md#quest-requestspersonas)** | `quest-requests:personas` | Chooses who runs a task from configuration, in order: a structured assignment field matching the registry, an optional model-judged explicit ask, then domain dominance, with optional auto-registration of unknown ids. | [`personas.py`](personas.py) |  | none |
+| **[Persona Resolver Precedence for Queued Tasks (Today)](SPECS.md#quest-representativespersona_resolver_precedence)** | `quest-representatives:persona_resolver_precedence` | A structured assignment field first, then a model-judged explicit ask, then domain-card dominance with names excluded, then a structural fallback; a bare mention never selects. | [`personas.py`](personas.py) | selected | [Take in Quest requests](../SPECS.md#quest-requests) |
 
 ## Where to go next
 

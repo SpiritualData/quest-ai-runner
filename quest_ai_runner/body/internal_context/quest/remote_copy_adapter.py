@@ -27,7 +27,7 @@ Mapping decisions (the column lists are computed, see ``columns``):
   out of that read, so it is never overwritten with a guess.
 * Left local (never read or written): the library's ``implementations``, ``selected``, ``sub_intent`` and ``implements`` (they name keys, not ids a
   map can translate), a solution's ``tags`` (risk ids sit inside a JSON text), the stage columns of ``cascading_conditionals`` (``..._instruction`` and
-  the like), the library's ``reviewed_by``, ``delegates_to`` and ``change_driver``, Quest-only columns, a sub-intent's implementation fields, and a quest's
+  the like), the library's ``reviewed_by``, Quest-only columns, a sub-intent's implementation fields, and a quest's
   own context (purpose, acceptance criteria, current state, preferences), which are quest fields and never specifications.
 
 Authorship. The library gives an adapter no author for a push, so every write here is the AI's: no ``humanStatement`` is ever sent (a person's words are
@@ -58,7 +58,7 @@ RECORD_TYPES = ("problem", "ideal", "solution", "implementation", "metric")
 INTENT_COLUMNS = ("name", "vision_statement", "opportunities", "solution_coherence", "solution_diagram")
 NEWER_INTENT_COLUMNS = ("owner", "background")
 #: Library columns this adapter never holds (see the module docstring).
-LOCAL_ONLY = frozenset({"implementations", "selected", "sub_intent", "implements", "tags", "reviewed_by", "delegates_to", "change_driver"})
+LOCAL_ONLY = frozenset({"implementations", "selected", "sub_intent", "implements", "tags", "reviewed_by"})
 #: Quest edge column -> the library column that holds it (``<link column>_<field>``).
 EDGE_COLUMNS = {"solution": {"ideal_limitations": "ideal_ids_limitations", "metric_limitations": "metric_ids_limitations"}}
 EDGE_OF_LIBRARY = {library: quest for per_type in EDGE_COLUMNS.values() for quest, library in per_type.items()}

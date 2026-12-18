@@ -4,25 +4,37 @@
 
 Breadcrumb: [Top](../../../esoi/README.md) > [World](../README.md) > Science
 
-This sub-intent is an implementation of the solution `the-science` of its parent intent [`world`](../README.md). Opportunities: Facts about the world arrive with a source and a strength the person can weigh, which the parent solution leaves aside: a low search spend per correct answer through snippet-first research, a check that a claim is supported by the page it cites, and how an answer is weighed when sources disagree or the model's own memory is the only source.
+This sub-intent is an implementation of the solution `the-science` of its parent intent [`world`](../README.md).
+
+Opportunities: Facts about the world arrive with a source and a strength the person can weigh, which the parent solution leaves aside: a low search spend per correct answer through snippet-first research, a check that a claim is supported by the page it cites, and how an answer is weighed when sources disagree or the model's own memory is the only source.
 
 ## How the solutions fit together
 
 Science answers what lies beyond a person's own material from public research, with the source shown. Web Search brings in the live web when the research sources do not answer.
 
-## One level below
+## Code view
 
-This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper.
+Each solution as a function call: inputs by position, parameters by name, outputs on the left.
 
-- Web Search (solution with no page of its own, its implementations are in this intent's specifications)
+```python
+web_search()
+```
 
-## Solutions at a glance
+## Solutions
 
-| Solution | Handle | Entry call | Selected implementation | Metric |
-|---|---|---|---|---|
-| Web Search | `web-search` | `quest_ai_runner.run("web-search", 'latest Rust release')` | Gemini grounded search backend (`gemini`) | none yet |
+### [Search the web](SPECS.md#web-search) (`web-search`)
 
-### Top implementations of Web Search
+- **Used by:** [Bring in public science](../SPECS.md#the-science)
+- **Entry call:** `quest_ai_runner.run("web-search", 'latest Rust release')`
+- **Selected implementation:** **[Gemini Grounded Search Backend](SPECS.md#web-searchgemini):** Searches via Gemini's native Google Search grounding tool (google.genai) with its own client and resolves redirect links to the real source pages.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-search-the-web):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.3333), (scripted-check, 0.3333), (resource-metering, 0.3333)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+    - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
+
+#### Top implementations of Search the web
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
@@ -30,49 +42,22 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-search-the-web)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+## One level below
+
+This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
+
+- **[Search the web](SPECS.md#web-search)**
 
 ## Solutions from a library
 
-- [Web Search](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`web-search`): One narrow call: a query in, a response of hits out. Adopted from the library `hub`.
+- [Search the web](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`web-search`): One narrow call: a query in, a response of hits out. Adopted from the library `hub`.
 
-## Metrics and their leaders
+## Specification files
 
-- Real measurement (`metric-search-the-web`): Measure every implementation as it is truly used.: leader `web_research`, 10 of 10 cases
-
-## Where to go next
-
-- Parent intent: [World](../README.md)
-- Repository: [top README](../../../README.md)
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 - Specifications: [intent.csv](intent.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
-
----
-
-## The full specifications
-
-### Solutions
-
-| Solution | Handle | Selected | Metric |
-|---|---|---|---|
-| Web Search | `web-search` | Gemini grounded search backend (`gemini`) | none yet |
-
-### Implementations
-
-| Implementation | Handle | Where | Sub-intent |
-|---|---|---|---|
-| Model-native search | `web-search:provider_web_search` | [quest_ai_runner/world/tools/web_search/provider_web_search_adapter.py](../tools/web_search/provider_web_search_adapter.py) |  |
-| Pluggable search backends with fallback | `web-search:serper` | [quest_ai_runner/world/tools/web_search/web_search_backends.py](../tools/web_search/web_search_backends.py) |  |
-| Brave search backend | `web-search:brave` | [quest_ai_runner/world/tools/web_search/web_search_backends.py](../tools/web_search/web_search_backends.py) |  |
-| Gemini grounded search backend | `web-search:gemini` | [quest_ai_runner/world/tools/web_search/web_search_backends.py](../tools/web_search/web_search_backends.py) |  |
-| Provider-native search backend | `web-search:provider` | [quest_ai_runner/world/tools/web_search/web_search_backends.py](../tools/web_search/web_search_backends.py) |  |
-| SearXNG search backend | `web-search:searxng` | [quest_ai_runner/world/tools/web_search/web_search_backends.py](../tools/web_search/web_search_backends.py) |  |
-| Tavily search backend | `web-search:tavily` | [quest_ai_runner/world/tools/web_search/web_search_backends.py](../tools/web_search/web_search_backends.py) |  |
-
-### Metrics
-
-- Real measurement (`metric-search-the-web`): Measure every implementation as it is truly used.; `esoi run web_search_live --impl web_research; esoi run web_search --impl fallback_chain`
-
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

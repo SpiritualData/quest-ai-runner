@@ -4,24 +4,24 @@ Breadcrumb: [Top](../../../../esoi/README.md) > impls
 
 Part of [Quest AI Runner](../../../../esoi/README.md)
 
-### Top implementations of Tools
+### Top implementations of Use the best tool of each category
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Scripted ideal decisions, no model call (offline) (`scripted_ideal`) | 100% (12 of 12 cases) | free |  |
-| 2 | Rules only, no model (floor) (`rules_only`) | 83% (10 of 12 cases) | free |  |
+| 1 | Scripted Ideal Decisions, No Model Call (Offline) (`scripted_ideal`) | 100% (12 of 12 cases) | free |  |
+| 2 | Rules Only, No Model (Floor) (`rules_only`) | 83% (10 of 12 cases) | free |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/SPECS.md#metric-for-use-the-best-tool-of-each-category)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Scripted ideal decisions, no model call (offline) | `the-tools:scripted_ideal` | Runs the real orchestrator and tool catalogue with a planner that replays each case's ideal decisions, so every change a case requires lands once on the right quest and nothing else is written. | [`scripted_ideal.py`](scripted_ideal.py) |  |
-| Rules only, no model (floor) | `the-tools:rules_only` | No model and no orchestrator: a request shaped like a goal or a note is written as one, whatever else it asked. | [`rules_only.py`](rules_only.py) |  |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Scripted Ideal Decisions, No Model Call (Offline)](SPECS.md#the-toolsscripted_ideal)** | `the-tools:scripted_ideal` | Runs the real orchestrator and tool catalogue with a planner that replays each case's ideal decisions, so every change a case requires lands once on the right quest and nothing else is written. | [`scripted_ideal.py`](scripted_ideal.py) |  | [Hold the assistant to what a Quest user meets in a day](../../../../quest_ai_runner/README.md) |
+| **[Rules Only, No Model (Floor)](SPECS.md#the-toolsrules_only)** | `the-tools:rules_only` | No model and no orchestrator: a request shaped like a goal or a note is written as one, whatever else it asked. | [`rules_only.py`](rules_only.py) |  | none |
 
 ## Where to go next
 

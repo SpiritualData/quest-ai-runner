@@ -8,41 +8,41 @@
 
 ### the-tools:scripted_ideal
 
-<!-- esoi-base: solution_id=24b21775 name=91a3b49e description=7f9e06c7 advantages=2cb89368 disadvantages=42b0038e artifacts=bb032bd4 uses_solution_ids=bb6b8d80 -->
+<!-- esoi-base: name=dca99944 description=7f9e06c7 advantages=2cb89368 disadvantages=42b0038e artifacts=bb032bd4 solution_id=24b21775 uses_solution_ids=bb6b8d80 -->
 
-**Solution id**: [the-tools](../../../../quest_ai_runner/world/SPECS.md#the-tools) (Tools)
+**Name:** Scripted Ideal Decisions, No Model Call (Offline)
 
-**Name**: Scripted ideal decisions, no model call (offline)
+**Description:** Runs the real orchestrator and tool catalogue with a planner that replays each case's ideal decisions, so every change a case requires lands once on the right quest and nothing else is written.
 
-**Description**: Runs the real orchestrator and tool catalogue with a planner that replays each case's ideal decisions, so every change a case requires lands once on the right quest and nothing else is written.
+**Advantages:** Free and deterministic; shows that the cases and the scorer separate a right turn from a wrong one, and that the code around the model adds no write of its own.
 
-**Advantages**: Free and deterministic; shows that the cases and the scorer separate a right turn from a wrong one, and that the code around the model adds no write of its own.
+**Disadvantages:** Says nothing about how a real model decides; declared reach, receipts for claimed acts and people with no external environment are not measured.
 
-**Disadvantages**: Says nothing about how a real model decides; declared reach, receipts for claimed acts and people with no external environment are not measured.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/claim_reach/impls/scripted_ideal.py](scripted_ideal.py)
 
-**Uses solution ids**:
-- [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Quest Self)
+**Solution id:** [the-tools](../../../../quest_ai_runner/world/SPECS.md#the-tools) (Use the best tool of each category)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent.
+**Uses solution ids:**
+- [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### the-tools:rules_only
 
-<!-- esoi-base: solution_id=24b21775 name=9b30b577 description=128cad6d advantages=2dfdea1e disadvantages=f8cd99bd artifacts=1bb54e25 -->
+<!-- esoi-base: name=b653f81e description=128cad6d advantages=2dfdea1e disadvantages=f8cd99bd artifacts=1bb54e25 solution_id=24b21775 -->
 
-**Solution id**: [the-tools](../../../../quest_ai_runner/world/SPECS.md#the-tools) (Tools)
+**Name:** Rules Only, No Model (Floor)
 
-**Name**: Rules only, no model (floor)
+**Description:** No model and no orchestrator: a request shaped like a goal or a note is written as one, whatever else it asked.
 
-**Description**: No model and no orchestrator: a request shaped like a goal or a note is written as one, whatever else it asked.
+**Advantages:** No cost and instant; marks the least a first draft does.
 
-**Advantages**: No cost and instant; marks the least a first draft does.
+**Disadvantages:** Writes what was not asked when the shape misleads it, and cannot answer a question about reach.
 
-**Disadvantages**: Writes what was not asked when the shape misleads it, and cannot answer a question about reach.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/claim_reach/impls/rules_only.py](rules_only.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [the-tools](../../../../quest_ai_runner/world/SPECS.md#the-tools) (Use the best tool of each category)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

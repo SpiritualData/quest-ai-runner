@@ -8,19 +8,19 @@
 
 ### quest-change-executor:direct_tool_call
 
-<!-- esoi-base: solution_id=f8318473 name=d4fd24c4 description=f3f246f4 advantages=3ad61306 disadvantages=a3b9fca0 artifacts=5988e411 -->
+<!-- esoi-base: name=52b93023 description=f3f246f4 advantages=3ad61306 disadvantages=a3b9fca0 artifacts=5988e411 solution_id=f8318473 -->
 
-**Solution id**: [quest-change-executor](../../../../quest_ai_runner/world/tools/SPECS.md#quest-change-executor) (Quest Change Executor)
+**Name:** Direct Tool-Call Ablation
 
-**Name**: Direct tool-call ablation
+**Description:** One model call is given the quest record and the tool schemas and returns the tool calls as JSON, which the registry then executes. There is no planner and no answer step, so it is the upper bound on what the direct path alone can do for a plain edit.
 
-**Description**: One model call is given the quest record and the tool schemas and returns the tool calls as JSON, which the registry then executes. There is no planner and no answer step, so it is the upper bound on what the direct path alone can do for a plain edit.
+**Advantages:** The cheapest model path: a single call, no scaffolding. It shows how far plain edits can go without a planner.
 
-**Advantages**: The cheapest model path: a single call, no scaffolding. It shows how far plain edits can go without a planner.
+**Disadvantages:** It cannot read, answer, confirm or start a deep run, and it struggles with multi-step or ambiguous requests. It trusts one unchecked call to write, so it is not a replacement for the brain. Cheaper but cannot carry out multi-step or ambiguous requests.
 
-**Disadvantages**: It cannot read, answer, confirm or start a deep run, and it struggles with multi-step or ambiguous requests. It trusts one unchecked call to write, so it is not a replacement for the brain. Cheaper but cannot carry out multi-step or ambiguous requests.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/quest_ops/impls/direct_tool_call.py](direct_tool_call.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [quest-change-executor](../../../../quest_ai_runner/world/tools/SPECS.md#quest-change-executor) (Change a quest as asked, once)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

@@ -8,7 +8,7 @@ from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessC
 SPEC = {"records": [
     {"type": "problem", "recordId": "p1", "fields": {"description": "x"}},
     {"type": "solution", "recordId": "sol-reading", "fields": {"name": "Reading", "purpose": "Read the sources", "approach": "Read each one", "out_of_scope": "Writing",
-                                                               "role": "gather", "delegates_to": "sol-notes"},
+                                                               "role": "gather"},
      "milestoneEntries": [{"sentence": "All sources read", "met_at": "2026-01-01"}, {"sentence": "Summaries written", "met_at": None}]},
     {"type": "solution", "recordId": "sol-notes", "fields": {"name": "Notes", "purpose": "Keep notes", "approach": "One page each", "milestones": "1. Notes started"}},
 ]}
@@ -31,7 +31,7 @@ def test_the_brief_names_the_quest():
 def test_rows_carry_the_next_unmet_milestone_and_every_field():
     rows = quest_solution_rows(SPEC)
     assert set(rows) == {"sol-reading", "sol-notes"}
-    assert rows["sol-reading"]["milestones"] == "1. Summaries written" and rows["sol-reading"]["delegates_to"] == "sol-notes"
+    assert rows["sol-reading"]["milestones"] == "1. Summaries written"
     assert rows["sol-notes"]["milestones"] == "1. Notes started"
 
 

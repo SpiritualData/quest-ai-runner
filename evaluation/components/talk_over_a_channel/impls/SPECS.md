@@ -8,19 +8,19 @@
 
 ### intake-sources:openclaw_bridge
 
-<!-- esoi-base: solution_id=1fa9d92a name=8dc4e0f2 description=78f813ea advantages=38a22817 disadvantages=1b397273 artifacts=ccfdba7d -->
+<!-- esoi-base: name=05b5714b description=78f813ea advantages=38a22817 disadvantages=1b397273 artifacts=ccfdba7d solution_id=1fa9d92a -->
 
-**Solution id**: [intake-sources](../../../../quest_ai_runner/body/SPECS.md#intake-sources) (Intake Sources)
+**Name:** Fake-Gateway Conformance Arm
 
-**Name**: Fake-gateway conformance arm
+**Description:** Drives the production channel with a fake MCP client injected at the process edge and records ids, texts, health, poll timeout, attachment sizes and whether only allowed tools were called.
 
-**Description**: Drives the production channel with a fake MCP client injected at the process edge and records ids, texts, health, poll timeout, attachment sizes and whether only allowed tools were called.
+**Advantages:** Offline, fast and deterministic, with the real production class under test.
 
-**Advantages**: Offline, fast and deterministic, with the real production class under test.
+**Disadvantages:** Proves agreement with the assumed wire shapes, not with a real gateway, until a recorded fixture exists.
 
-**Disadvantages**: Proves agreement with the assumed wire shapes, not with a real gateway, until a recorded fixture exists.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/talk_over_a_channel/impls/openclaw_bridge.py](openclaw_bridge.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [intake-sources](../../../../quest_ai_runner/body/SPECS.md#intake-sources) (Declare and read request sources)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

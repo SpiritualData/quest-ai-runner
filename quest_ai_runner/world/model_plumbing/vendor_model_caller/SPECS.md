@@ -8,41 +8,41 @@
 
 ### vendor-model-caller:multi_provider
 
-<!-- esoi-base: solution_id=9f13165c name=ff1b1872 description=8c6622d8 advantages=e71820de disadvantages=1e2ee71d artifacts=5b58484d uses_solution_ids=a154addd -->
+<!-- esoi-base: name=d451f1ac description=8c6622d8 advantages=e71820de disadvantages=1e2ee71d artifacts=5b58484d solution_id=9f13165c uses_solution_ids=a154addd -->
 
-**Solution id**: [vendor-model-caller](../SPECS.md#vendor-model-caller) (Vendor Model Caller)
+**Name:** Prefix-Routing Multi-Provider
 
-**Name**: Prefix-routing multi-provider
+**Description:** Wraps a primary provider and a set of vendor providers, routes each call by model-name prefix, steps down a tier when a quota error occurs, and applies shared retry for transient errors. Callers see one provider.
 
-**Description**: Wraps a primary provider and a set of vendor providers, routes each call by model-name prefix, steps down a tier when a quota error occurs, and applies shared retry for transient errors. Callers see one provider.
+**Advantages:** Vendor and tier changes are configuration, and quota exhaustion degrades service instead of failing. It beats a single flat provider on the offline cases. Selected because: QAR_MODEL_BACKEND and ModelRegistry tiers
 
-**Advantages**: Vendor and tier changes are configuration, and quota exhaustion degrades service instead of failing. It beats a single flat provider on the offline cases. Selected because: QAR_MODEL_BACKEND and ModelRegistry tiers
+**Disadvantages:** More moving parts and a per-call routing decision. Fallback hides a degraded tier unless logged, and price knowledge is input-only.
 
-**Disadvantages**: More moving parts and a per-call routing decision. Fallback hides a degraded tier unless logged, and price knowledge is input-only.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/world/model_plumbing/vendor_model_caller/providers.py](providers.py)
 
-**Uses solution ids**:
-- [model-plumbing](../../SPECS.md#model-plumbing) (Model Plumbing)
+**Solution id:** [vendor-model-caller](../SPECS.md#vendor-model-caller) (Call a vendor's model)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent.
+**Uses solution ids:**
+- [model-plumbing](../../SPECS.md#model-plumbing) (Send model calls through one path)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### vendor-model-caller:claude_cli
 
-<!-- esoi-base: solution_id=9f13165c name=f25b95cb description=b6c2066a advantages=a125b63c disadvantages=ca784884 artifacts=f750bc09 -->
+<!-- esoi-base: name=c89f7a90 description=b6c2066a advantages=a125b63c disadvantages=ca784884 artifacts=f750bc09 solution_id=9f13165c -->
 
-**Solution id**: [vendor-model-caller](../SPECS.md#vendor-model-caller) (Vendor Model Caller)
+**Name:** Keyless Command-Line Provider
 
-**Name**: Keyless command-line provider
+**Description:** Drives the local Claude command-line tool in print mode so planning and answering run on the operator's subscription login. Planning asks for only the decision JSON and parses leniently, and the spawned process has API credentials stripped from its environment.
 
-**Description**: Drives the local Claude command-line tool in print mode so planning and answering run on the operator's subscription login. Planning asks for only the decision JSON and parses leniently, and the spawned process has API credentials stripped from its environment.
+**Advantages:** No API key and no per-token billing, so a whole runner can operate on a subscription alone.
 
-**Advantages**: No API key and no per-token billing, so a whole runner can operate on a subscription alone.
+**Disadvantages:** Spawning a process adds latency, the tool cannot force a tool choice, and tiers are limited to the model families the tool can run.
 
-**Disadvantages**: Spawning a process adds latency, the tool cannot force a tool choice, and tiers are limited to the model families the tool can run.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/world/model_plumbing/vendor_model_caller/claude_cli_provider.py](claude_cli_provider.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [vendor-model-caller](../SPECS.md#vendor-model-caller) (Call a vendor's model)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

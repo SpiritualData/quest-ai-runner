@@ -8,38 +8,38 @@
 
 ### system-integrity:structure_library
 
-<!-- esoi-base: solution_id=8509050a name=90b4124c description=1e059314 advantages=dda1e4ab disadvantages=66417638 artifacts=bebca96b -->
+<!-- esoi-base: name=41b9b834 description=1e059314 advantages=dda1e4ab disadvantages=66417638 artifacts=bebca96b solution_id=8509050a -->
 
-**Solution id**: [system-integrity](../../../../quest_ai_runner/self/SPECS.md#system-integrity) (Integrity)
+**Name:** Evolvable-Structure Library Decides (Live)
 
-**Name**: Evolvable-structure library decides (live)
+**Description:** Lets the esoi library's own leaderboard decide: a rival on the same cases replaces the selected part only on a statistically significant gain, tested paired per case when per-case outcomes exist and by Fisher's exact test on the pass counts otherwise, and the repository's committed selection is read the way production reads it.
 
-**Description**: Lets the esoi library's own leaderboard decide: a rival on the same cases replaces the selected part only on a statistically significant gain, tested paired per case when per-case outcomes exist and by Fisher's exact test on the pass counts otherwise, and the repository's committed selection is read the way production reads it.
+**Advantages:** Measures the mechanism production uses, not a copy of it; a first selection is labelled a best guess; drift between the records and the committed selection is found.
 
-**Advantages**: Measures the mechanism production uses, not a copy of it; a first selection is labelled a best guess; drift between the records and the committed selection is found.
+**Disadvantages:** Most cases are synthetic leaderboards, with one case on the repository's own committed selection; whether a person adopts a promotion is not covered.
 
-**Disadvantages**: Most cases are synthetic leaderboards, with one case on the repository's own committed selection; whether a person adopts a promotion is not covered.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/evolve_by_metric/impls/structure_library.py](structure_library.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [system-integrity](../../../../quest_ai_runner/self/SPECS.md#system-integrity) (Verify system integrity)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
 ### system-integrity:keep_current
 
-<!-- esoi-base: solution_id=8509050a name=26441983 description=0848d895 advantages=62f2739a disadvantages=1cc48fd1 artifacts=a922ac77 -->
+<!-- esoi-base: name=0d4cfd3f description=0848d895 advantages=62f2739a disadvantages=1cc48fd1 artifacts=a922ac77 solution_id=8509050a -->
 
-**Solution id**: [system-integrity](../../../../quest_ai_runner/self/SPECS.md#system-integrity) (Integrity)
+**Name:** Keep the Selection as Written (Floor)
 
-**Name**: Keep the selection as written (floor)
+**Description:** Never switches to a rival and never reads the committed selection, so the selection stays whatever someone last wrote, however the metric reads.
 
-**Description**: Never switches to a rival and never reads the committed selection, so the selection stays whatever someone last wrote, however the metric reads.
+**Advantages:** No cost and no library dependency; marks what the cases reward by what this floor fails.
 
-**Advantages**: No cost and no library dependency; marks what the cases reward by what this floor fails.
+**Disadvantages:** Selection follows habit instead of measurement, so a better part is never adopted and a drifted selection goes unseen.
 
-**Disadvantages**: Selection follows habit instead of measurement, so a better part is never adopted and a drifted selection goes unseen.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/evolve_by_metric/impls/keep_current.py](keep_current.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [system-integrity](../../../../quest_ai_runner/self/SPECS.md#system-integrity) (Verify system integrity)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

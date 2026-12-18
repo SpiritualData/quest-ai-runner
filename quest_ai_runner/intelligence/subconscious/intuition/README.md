@@ -4,7 +4,7 @@ Breadcrumb: [Top](../../../../esoi/README.md) > [Intelligence](../../README.md) 
 
 Part of [Subconscious](../README.md)
 
-### Top implementations of Intuition
+### Top implementations of Surface useful information unasked
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
@@ -12,14 +12,14 @@ Part of [Subconscious](../README.md)
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../higher_mind/objectives/SPECS.md#metric-for-surface-useful-information-unasked)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Atomic file prediction store | `intuition:file` | Keeps one JSON file per scope, written atomically, plus an append-only outcome log, drops expired predictions on load and swallows storage errors so a failure never reaches a turn. | [`anticipation_store.py`](anticipation_store.py) | selected |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Atomic File Prediction Store](SPECS.md#intuitionfile)** | `intuition:file` | Keeps one JSON file per scope, written atomically, plus an append-only outcome log, drops expired predictions on load and swallows storage errors so a failure never reaches a turn. | [`anticipation_store.py`](anticipation_store.py) | selected | none |
 
 ## Where to go next
 

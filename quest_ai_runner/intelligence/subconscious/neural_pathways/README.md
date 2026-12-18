@@ -4,24 +4,24 @@ Breadcrumb: [Top](../../../../esoi/README.md) > [Intelligence](../../README.md) 
 
 Part of [Subconscious](../README.md)
 
-### Top implementations of Neural Pathways
+### Top implementations of Offer steps that similar requests needed
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Quest turn reads ahead (`quest_turn`) | 100% (6 of 6 cases) | free | selected |
+| 1 | Quest Turn Reads Ahead (`quest_turn`) | 100% (6 of 6 cases) | free | selected |
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-offer-steps-that-similar-requests-needed)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Quest turn reads ahead | `neural-pathways:quest_turn` | Runs the hub's read-ahead inside a Quest turn: the steps a person's similar requests took are read from the log the host supplies, the ones that change nothing run through the planner's own reads and tools before the first plan, and the turn's steps are recorded when it ends. | [`turn_pathways.py`](turn_pathways.py) | selected |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Quest Turn Reads Ahead](SPECS.md#neural-pathwaysquest_turn)** | `neural-pathways:quest_turn` | Runs the hub's read-ahead inside a Quest turn: the steps a person's similar requests took are read from the log the host supplies, the ones that change nothing run through the planner's own reads and tools before the first plan, and the turn's steps are recorded when it ends. | [`turn_pathways.py`](turn_pathways.py) | selected | none |
 
 ## Metrics
 
-- Real measurement (`metric-quest-reads-ready`): Measure every implementation as it is truly used. (leader `quest_turn`, 6 of 6 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-offer-steps-that-similar-requests-needed):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `quest_turn`, 6 of 6 cases)
 
 ## Where to go next
 

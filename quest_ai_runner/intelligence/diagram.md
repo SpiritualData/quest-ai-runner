@@ -4,18 +4,18 @@ These are ESOI specifications rendered as a diagram (evolvable structure that op
 
 Intelligence turns one request into a response. Quest Intents says which of the person's quests the request serves and what the work is for, and in what order its goals come, each period goal being one milestone of a solution. Subconscious prepares what the request needs before it is asked for. Mind thinks the request through step by step. Nervous System watches the run and brings in a person only where only a person can decide. Critical Thinking holds the work to the measure that serves the person's goals, and hands work nobody asked for to Quest Autopilot, which starts it only when the person allows. Quest Autopilot asks Proactivity what standing work is due, from the schedule a quest states and the events Quest reports.
 
-An arrow runs from the solution that provides to the solution that builds on it; its label is what the provider outputs.
+Each arrow points to a solution that uses the outputs of the one it comes from, and its label names those outputs.
 
 ```mermaid
 flowchart LR
-    s0["Subconscious<br/><i>the-subconscious</i>"]
-    s1["Mind<br/><i>the-mind</i>"]
-    s2["Critical Thinking<br/><i>critical-thinking</i>"]
-    s3["Quest Autopilot<br/><i>quest-autopilot</i>"]
-    s4["Quest Intents<br/><i>quest-intents</i>"]
-    s5["proactivity"]
-    s0 -->|"The cards and files a request needs, ready before it is asked for"| s1
-    s3 -->|"Run or skip, with the reason"| s2
-    s4 -->|"The intent frame for the work"| s0
-    s5 -->|"The triggers that are due now, each with why it is due"| s3
+    s0["Prepare information for the Mind<br/>(the-subconscious)"]
+    s1["Plan and respond to a request<br/>(the-mind)"]
+    s2["Think critically about a request<br/>(critical-thinking)"]
+    s3["Run Quest work unasked when allowed<br/>(quest-autopilot)"]
+    s4["Work from the person's quests<br/>(quest-intents)"]
+    s5["Start standing work when due<br/>(proactivity)"]
+    s0 -->|"ready_context"| s1
+    s3 -->|"run_or_skip"| s2
+    s4 -->|"intent_frame"| s0
+    s5 -->|"due_triggers"| s3
 ```

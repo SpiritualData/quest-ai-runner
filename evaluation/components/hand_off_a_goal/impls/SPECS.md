@@ -8,19 +8,19 @@
 
 ### quest-representatives:creator_keeps_it
 
-<!-- esoi-base: solution_id=6f1a4603 name=5ef68a56 description=31189f23 advantages=7fcb90a5 disadvantages=f7796951 artifacts=79549844 -->
+<!-- esoi-base: name=f75f5c26 description=31189f23 advantages=7fcb90a5 disadvantages=f7796951 artifacts=79549844 solution_id=6f1a4603 -->
 
-**Solution id**: [quest-representatives](../../../../quest_ai_runner/consciousness/SPECS.md#quest-representatives) (Quest Representatives)
+**Name:** Creator Keeps the Goal, No Model Call (Floor, Proposed)
 
-**Name**: Creator keeps the goal, no model call (floor, proposed)
+**Description:** Proposed. A new goal stays with its creator unless the person assigns it.
 
-**Description**: Proposed. A new goal stays with its creator unless the person assigns it.
+**Advantages:** No cost, no surprise assignment.
 
-**Advantages**: No cost, no surprise assignment.
+**Disadvantages:** Goals an AI could have taken wait for a person; not built.
 
-**Disadvantages**: Goals an AI could have taken wait for a person; not built.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/hand_off_a_goal/impls/creator_keeps_it.py](creator_keeps_it.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [quest-representatives](../../../../quest_ai_runner/consciousness/SPECS.md#quest-representatives) (Put each request with its fitting representative)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

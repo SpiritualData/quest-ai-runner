@@ -8,19 +8,19 @@
 
 ### intuition:file
 
-<!-- esoi-base: solution_id=207dcab2 name=a7e2c4ab description=7209171e advantages=ec69830f disadvantages=82944a80 artifacts=2e50cbf6 -->
+<!-- esoi-base: name=2f3fb47a description=7209171e advantages=ec69830f disadvantages=82944a80 artifacts=2e50cbf6 solution_id=207dcab2 -->
 
-**Solution id**: [intuition](../SPECS.md#intuition) (Intuition)
+**Name:** Atomic File Prediction Store
 
-**Name**: Atomic file prediction store
+**Description:** Keeps one JSON file per scope, written atomically, plus an append-only outcome log, drops expired predictions on load and swallows storage errors so a failure never reaches a turn.
 
-**Description**: Keeps one JSON file per scope, written atomically, plus an append-only outcome log, drops expired predictions on load and swallows storage errors so a failure never reaches a turn.
+**Advantages:** Durable across restarts and isolated per scope, with no external service. Selected because: fixed in code
 
-**Advantages**: Durable across restarts and isolated per scope, with no external service. Selected because: fixed in code
+**Disadvantages:** Single-host files do not share across machines and need cleanup of old scope files; best-effort swallowing can hide a failing disk.
 
-**Disadvantages**: Single-host files do not share across machines and need cleanup of old scope files; best-effort swallowing can hide a failing disk.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/intuition/anticipation_store.py](anticipation_store.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [intuition](../SPECS.md#intuition) (Surface useful information unasked)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

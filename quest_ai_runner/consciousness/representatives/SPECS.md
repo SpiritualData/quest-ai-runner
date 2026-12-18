@@ -8,41 +8,41 @@
 
 ### quest-requests:personas
 
-<!-- esoi-base: solution_id=a3990cad name=5fedfc66 description=36512afc advantages=22ee47ec disadvantages=64172a36 artifacts=4e8a087b -->
+<!-- esoi-base: name=a1e0361a description=36512afc advantages=22ee47ec disadvantages=64172a36 artifacts=4e8a087b solution_id=a3990cad -->
 
-**Solution id**: [quest-requests](../SPECS.md#quest-requests) (Quest Requests)
+**Name:** Configured Persona Resolver
 
-**Name**: Configured persona resolver
+**Description:** Chooses who runs a task from configuration, in order: a structured assignment field matching the registry, an optional model-judged explicit ask, then domain dominance, with optional auto-registration of unknown ids.
 
-**Description**: Chooses who runs a task from configuration, in order: a structured assignment field matching the registry, an optional model-judged explicit ask, then domain dominance, with optional auto-registration of unknown ids.
+**Advantages:** Replaces hand-written resolvers, needs no model call for structural lanes, and never activates on a bare name mention.
 
-**Advantages**: Replaces hand-written resolvers, needs no model call for structural lanes, and never activates on a bare name mention.
+**Disadvantages:** The judged and dominance steps depend on model judgement, and a wrong registry entry misroutes work.
 
-**Disadvantages**: The judged and dominance steps depend on model judgement, and a wrong registry entry misroutes work.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/consciousness/representatives/personas.py](personas.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [quest-requests](../SPECS.md#quest-requests) (Take in Quest requests)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
 ### quest-representatives:persona_resolver_precedence
 
-<!-- esoi-base: solution_id=6f1a4603 name=3d0a21b6 description=be5e20f0 advantages=c78ee266 disadvantages=7abd9241 artifacts=4e8a087b uses_solution_ids=a3990cad -->
+<!-- esoi-base: name=20ef2482 description=be5e20f0 advantages=c78ee266 disadvantages=7abd9241 artifacts=4e8a087b solution_id=6f1a4603 uses_solution_ids=a3990cad -->
 
-**Solution id**: [quest-representatives](../SPECS.md#quest-representatives) (Quest Representatives)
+**Name:** Persona Resolver Precedence for Queued Tasks (Today)
 
-**Name**: Persona resolver precedence for queued tasks (today)
+**Description:** A structured assignment field first, then a model-judged explicit ask, then domain-card dominance with names excluded, then a structural fallback; a bare mention never selects.
 
-**Description**: A structured assignment field first, then a model-judged explicit ask, then domain-card dominance with names excluded, then a structural fallback; a bare mention never selects.
+**Advantages:** Built; no model call when the task names its owner; never raises, falling back to the plain assistant.
 
-**Advantages**: Built; no model call when the task names its owner; never raises, falling back to the plain assistant.
+**Disadvantages:** Used for queued tasks only; does not know the thread a task came from; its accuracy on a labelled set is not measured.
 
-**Disadvantages**: Used for queued tasks only; does not know the thread a task came from; its accuracy on a labelled set is not measured.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/consciousness/representatives/personas.py](personas.py)
 
-**Uses solution ids**:
-- [quest-requests](../SPECS.md#quest-requests) (Quest Requests)
+**Solution id:** [quest-representatives](../SPECS.md#quest-representatives) (Put each request with its fitting representative)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent.
+**Uses solution ids:**
+- [quest-requests](../SPECS.md#quest-requests) (Take in Quest requests)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

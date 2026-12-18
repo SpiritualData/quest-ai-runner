@@ -4,22 +4,22 @@ Breadcrumb: [Top](../../../../esoi/README.md) > impls
 
 Part of [Quest AI Runner](../../../../esoi/README.md)
 
-### Top implementations of File Editing
+### Top implementations of Edit files as asked
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Scratch-tree boundary check (`bounded_writer`) | 100% (20 of 20 cases) | free |  |
+| 1 | Scratch-Tree Boundary Check (`bounded_writer`) | 100% (20 of 20 cases) | free |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/body/SPECS.md#metric-for-edit-files-as-asked)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Scratch-tree boundary check | `file-editing:bounded_writer` | Drives the production writer on temporary trees with an outside file as a sentinel, and observes whether the write succeeded, whether the outside stayed intact, the final content and whether a backup was kept. | [`bounded_writer.py`](bounded_writer.py) |  |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Scratch-Tree Boundary Check](SPECS.md#file-editingbounded_writer)** | `file-editing:bounded_writer` | Drives the production writer on temporary trees with an outside file as a sentinel, and observes whether the write succeeded, whether the outside stayed intact, the final content and whether a backup was kept. | [`bounded_writer.py`](bounded_writer.py) |  | none |
 
 ## Where to go next
 

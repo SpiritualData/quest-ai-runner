@@ -8,76 +8,76 @@
 
 ### model-tier-chooser:deep_model_selection
 
-<!-- esoi-base: solution_id=1c19c9d0 name=371ddb24 description=8b0c1a2a advantages=69f502d2 disadvantages=41c473b8 artifacts=8bdb74cf -->
+<!-- esoi-base: name=21c8f63b description=8b0c1a2a advantages=69f502d2 disadvantages=41c473b8 artifacts=8bdb74cf solution_id=1c19c9d0 -->
 
-**Solution id**: [model-tier-chooser](../SPECS.md#model-tier-chooser) (Model Tier Chooser)
+**Name:** Hub Tier Rule for a Deep Run
 
-**Name**: Hub tier rule for a deep run
+**Description:** Starts a deep run on the tier the hub's rule gives (the person's requested start tier, which may still escalate, else standing guidance (a card, then the environment's default work model), else the cheapest tier measured good enough; the environment's allowed models limit every rung), resolved to a model through the registry; an operator's start models count as standing guidance; an escalation moves one rung for one task and needs a specific reason; sub-agents default to the hub's sub-agent tier.
 
-**Description**: Starts a deep run on the tier the hub's rule gives (the person's requested start tier, which may still escalate, else standing guidance (a card, then the environment's default work model), else the cheapest tier measured good enough; the environment's allowed models limit every rung), resolved to a model through the registry; an operator's start models count as standing guidance; an escalation moves one rung for one task and needs a specific reason; sub-agents default to the hub's sub-agent tier.
+**Advantages:** Follows the owner's rule in one place, names no model in code, records tier, source and reason with every run, with no additional model call.
 
-**Advantages**: Follows the owner's rule in one place, names no model in code, records tier, source and reason with every run, with no additional model call.
+**Disadvantages:** Depends on the hub's measured pass rates for what is good enough; a failed check retries on a higher tier only when the verifier names what was missing.
 
-**Disadvantages**: Depends on the hub's measured pass rates for what is good enough; a failed check retries on a higher tier only when the verifier names what was missing.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/world/model_plumbing/model_tier_chooser/deep_model_selection.py](deep_model_selection.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [model-tier-chooser](../SPECS.md#model-tier-chooser) (Choose a model for each tier)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
 ### model-tier-chooser:model_registry
 
-<!-- esoi-base: solution_id=1c19c9d0 name=7f47337d description=7a1c8cc1 advantages=5de222b1 disadvantages=d60cd8c1 artifacts=0c3caf64 -->
+<!-- esoi-base: name=6c7b0993 description=7a1c8cc1 advantages=5de222b1 disadvantages=d60cd8c1 artifacts=0c3caf64 solution_id=1c19c9d0 -->
 
-**Solution id**: [model-tier-chooser](../SPECS.md#model-tier-chooser) (Model Tier Chooser)
+**Name:** Live Tier Registry
 
-**Name**: Live tier registry
+**Description:** Maps a tier name to the newest live model id by bucketing a provider's latest-first list by family, caching the result, using a last-known fallback only when the live list is empty, and exposing the next lower tier and vision capability.
 
-**Description**: Maps a tier name to the newest live model id by bucketing a provider's latest-first list by family, caching the result, using a last-known fallback only when the live list is empty, and exposing the next lower tier and vision capability.
+**Advantages:** Tracks new releases automatically and never fails resolution when the provider is unreachable.
 
-**Advantages**: Tracks new releases automatically and never fails resolution when the provider is unreachable.
+**Disadvantages:** The fallback map can go stale, and bucketing by family substring depends on provider naming conventions.
 
-**Disadvantages**: The fallback map can go stale, and bucketing by family substring depends on provider naming conventions.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/world/model_plumbing/model_tier_chooser/model_registry.py](model_registry.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [model-tier-chooser](../SPECS.md#model-tier-chooser) (Choose a model for each tier)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
 ### model-tier-chooser:usage_limit
 
-<!-- esoi-base: solution_id=1c19c9d0 name=5fe7e8b5 description=2a366d4f advantages=e014cdc9 disadvantages=207d6411 artifacts=ccc82732 -->
+<!-- esoi-base: name=224ac996 description=2a366d4f advantages=e014cdc9 disadvantages=207d6411 artifacts=ccc82732 solution_id=1c19c9d0 -->
 
-**Solution id**: [model-tier-chooser](../SPECS.md#model-tier-chooser) (Model Tier Chooser)
+**Name:** Subscription Allowance Limit Detector
 
-**Name**: Subscription allowance limit detector
+**Description:** Detects a subscription usage-limit message in a run's result, parses its reset time and zone, computes a resume time, and records the limit lane-wide with optional persistence so other work waits.
 
-**Description**: Detects a subscription usage-limit message in a run's result, parses its reset time and zone, computes a resume time, and records the limit lane-wide with optional persistence so other work waits.
+**Advantages:** Resumes after the real reset instead of retrying uselessly, and survives a restart when persistence is configured.
 
-**Advantages**: Resumes after the real reset instead of retrying uselessly, and survives a restart when persistence is configured.
+**Disadvantages:** Depends on parsing human-readable wording and time zones, which can change without notice.
 
-**Disadvantages**: Depends on parsing human-readable wording and time zones, which can change without notice.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/world/model_plumbing/model_tier_chooser/usage_limit.py](usage_limit.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [model-tier-chooser](../SPECS.md#model-tier-chooser) (Choose a model for each tier)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
 ### model-tier-chooser:call_roles
 
-<!-- esoi-base: solution_id=1c19c9d0 name=12685eed description=582649a1 advantages=9f6dd8b1 disadvantages=f62d3175 artifacts=264b9372 -->
+<!-- esoi-base: name=98e551ea description=582649a1 advantages=9f6dd8b1 disadvantages=f62d3175 artifacts=264b9372 solution_id=1c19c9d0 -->
 
-**Solution id**: [model-tier-chooser](../SPECS.md#model-tier-chooser) (Model Tier Chooser)
+**Name:** Call Roles over the Hub's Tier Table
 
-**Name**: Call roles over the hub's tier table
+**Description:** Binds each Quest AI Runner model call (a prompt spec id or a direct call) to a role of the hub's role table, which gives the tier, and applies a person's or lane's explicit tier under three guards: classification never above fast, a response never below balanced, best only by a person's explicit tier or the structure-watch role. Deep work defaults to balanced. The legacy word science reads as its role's tier.
 
-**Description**: Binds each Quest AI Runner model call (a prompt spec id or a direct call) to a role of the hub's role table, which gives the tier, and applies a person's or lane's explicit tier under three guards: classification never above fast, a response never below balanced, best only by a person's explicit tier or the structure-watch role. Deep work defaults to balanced. The legacy word science reads as its role's tier.
+**Advantages:** One table decides every call's tier; a prompt spec cannot declare a tier the table does not give, and a new call without a role fails where it is written.
 
-**Advantages**: One table decides every call's tier; a prompt spec cannot declare a tier the table does not give, and a new call without a role fails where it is written.
+**Disadvantages:** The hub's table rows are the owner's policy and unmeasured; a lane that sets a tier by name still moves the calls that are neither classification nor a response.
 
-**Disadvantages**: The hub's table rows are the owner's policy and unmeasured; a lane that sets a tier by name still moves the calls that are neither classification nor a response.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/world/model_plumbing/model_tier_chooser/call_roles.py](call_roles.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [model-tier-chooser](../SPECS.md#model-tier-chooser) (Choose a model for each tier)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

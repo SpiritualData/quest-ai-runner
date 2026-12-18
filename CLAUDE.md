@@ -17,7 +17,7 @@ are moving into the hub seat by seat (`docs/explanation/hub-of-hubs.md`); QAR ke
   Quest is the interface: the Quest API client and card stores are Body arms, quests and goals are Objectives under Higher Mind, the task queue
   and terminal are Request Intake and Terminal under the Consciousness. There are no layer folders (`core/`, `adapters/`, `runner/` are gone).
 - **Interfaces first, one front door.** A solution declares its interface once, in the `interface.py` beside its code (five Protocols still sit in their implementation files because a value type or sibling port moves with them: `reply-in-steps`, `show-the-ais-work`, `describe-an-attachment`, `search-the-web`, `store-feedback`; a Protocol with `@solution(id, entry=...)`; an override of a
-  hub solution extends the hub's Protocol and never redeclares it), and its role (purpose, `out_of_scope`, `delegates_to`) in its `solutions.csv` row. `quest_ai_runner.run("<id>", input)` runs any
+  hub solution extends the hub's Protocol and never redeclares it), and its role (purpose, `out_of_scope`) in its `solutions.csv` row. `quest_ai_runner.run("<id>", input)` runs any
   solution through the entry its interface declares (beside `hubofhubs.run`); `quest_ai_runner/api.py` is the only surface a host application (the Quest backend) imports: `run` and the few
   names it implements or reads, grouped by solution, never underscore-prefixed, never a capability probe (the interface is the contract). A name is added there only when a consumer outside
   this repository imports it. `python -m quest_ai_runner <cli|tools|lane|requirements>` is the one stable command line (deep workers and lane scripts call it, never a module path).

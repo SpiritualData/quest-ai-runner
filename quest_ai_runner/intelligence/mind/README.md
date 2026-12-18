@@ -4,116 +4,291 @@
 
 Breadcrumb: [Top](../../../esoi/README.md) > [Intelligence](../README.md) > Mind
 
-This sub-intent is an implementation of the solution `the-mind` of its parent intent [`intelligence`](../README.md). Opportunities: The loop's prompt can be rebuilt for each step from a template, cached head and context layers, the newest observations in full and older ones in one line, so a step's input stays small while the final answer still sees everything. That opens questions the parent solution does not ask: how much of the earlier steps a planner must see to keep continuity (from the second step the selected arm replaces the transcript with a short note that refers to step one, and its continuity is unmeasured), how a person is kept informed while a turn works (a first line, interim replies, the trail of what was done) without paying a model call for every line, and how a request that worked before skips the loop by replaying its known steps.
+This sub-intent is an implementation of the solution `the-mind` of its parent intent [`intelligence`](../README.md).
+
+Opportunities: The loop's prompt can be rebuilt for each step from a template, cached head and context layers, the newest observations in full and older ones in one line, so a step's input stays small while the final answer still sees everything. That opens questions the parent solution does not ask: how much of the earlier steps a planner must see to keep continuity (from the second step the selected arm replaces the transcript with a short note that refers to step one, and its continuity is unmeasured), how a person is kept informed while a turn works (a first line, interim replies, the trail of what was done) without paying a model call for every line, and how a request that worked before skips the loop by replaying its known steps.
 
 ## How the solutions fit together
 
 Mind works one request in steps, each building on what the earlier ones established. Context Intake takes in what was prepared for the request and what workers brought back, as one view. Planner decides where the request goes, whether to answer it, use a tool or hand it to deep work. Replay Known Operations repeats a request that worked before without planning it again. Quest Work Shown tells the person what the assistant is doing. Reply In Steps sends an interim message when an attempt has not met the goal. Show Progress chooses what the person sees of a run by how they follow it.
 
-## One level below
+## Code view
 
-This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper.
+Each solution as a function call: inputs by position, parameters by name, outputs on the left.
 
-- Context Intake (solution with no page of its own, its implementations are in this intent's specifications)
-- Planner (solution with no page of its own, its implementations are in this intent's specifications)
-- Quest Work Shown (solution with no page of its own, its implementations are in this intent's specifications): Let a person see what their AI is doing for them and what an answer rests on.
-- Replay Known Operations (solution with no page of its own, its implementations are in this intent's specifications): Speeds up a quest's repeated operations by recognising a request that worked before and replaying the known steps.
-- Reply In Steps (solution with no page of its own, its implementations are in this intent's specifications): Lets a person see progress and the reason for more work during a long turn without being spammed.
-- Show Progress (solution with no page of its own, its implementations are in this intent's specifications): Lets a person follow a run at the level they want, every step while they watch and only milestones once they step away.
-- Route a Request (solution with no page of its own, its implementations are in this intent's specifications)
-- Resolve a Reference (solution with no page of its own, its implementations are in this intent's specifications)
+```python
+context_intake()
+planner()
+shown_work = quest_work_shown(turn_events, person_mode=person_mode, first_beat_length=first_beat_length)
+run_result = replay_known_operations(user_request, tool_registry, recipe_store=recipe_store, min_match_score=min_match_score, scope_tags=scope_tags, planner_model_tier=planner_model_tier)
+send_decision, interim_payload = reply_in_steps(attempt_state, max_interims_per_turn=max_interims_per_turn, min_seconds_between_interims=min_seconds_between_interims)
+no_return = show_progress(progress_event, current_mode, mode=mode, host_supplied=host_supplied)
+route_a_request()
+resolve_a_reference()
+```
 
-## Solutions at a glance
+## Problems and ideals
 
-| Solution | Handle | Entry call | Selected implementation | Metric |
-|---|---|---|---|---|
-| Context Intake | `context-intake` | `quest_ai_runner.run("context-intake", 'What should I work on first this week?')` | The planner prompt written by the real loop (`planner_prompt`) | none yet |
-| Planner | `planner` | `quest_ai_runner.run("planner", 'Save a note that the launch moves to Friday.')` | The loop planner decides the route (`planner_route`) | none yet |
-| Quest Work Shown: Show events by the mode the person is in, from the structure of the turn, and keep private titles out of shared team threads. | `quest-work-shown` | `quest_ai_runner.run("quest-work-shown")` | The Trail (live line, one summary line, expandable groups) (`trail`) | none yet |
-| Replay Known Operations: Recognises a repeated request by its match to a recorded successful operation and replays it, filling only the arguments. | `replay-known-operations` | `quest_ai_runner.run("replay-known-operations", 'Add a note that the launch moves to Friday')` | The recipe store of the loop (`stored_recipes`) | none yet |
-| Reply In Steps: A pure decision over structural inputs (enum verdict, whether the loop runs again, an open ask, receipts and coverage, a clock and two counters); nothing reads the wording of model output. | `reply-in-steps` | `quest_ai_runner.run("reply-in-steps")` | The structural gate of core/interim_policy.py (`gated`) | none yet |
-| Show Progress: Chooses which events of a run reach a person, according to whether they are watching live or in the background. | `show-progress` | `quest_ai_runner.run("show-progress", {'event': 'milestone', 'mode': 'background'})` | Stream, milestone and fan-out sinks (`stream`) | none yet |
-| Route a Request | `route-a-request` | no entry declared | One call over the nearest labelled requests (`examples_classifier`) | none yet |
-| Resolve a Reference | `resolve-a-reference` | no entry declared | none selected | none yet |
+**Problems**
 
-### Top implementations of Context Intake
+- **[Unreadable Work](SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
+- **[General Question Answered As A Records Question](SPECS.md#prob-general-question-answered-as-records-question):** A person asks a general question (how to practice, learn or improve something) inside a quest, and the answer is a decline ("your records do not cover this") or a thin line, or reads the question in an everyday sense instead of the quest's own subject.
+
+**Ideals**
+
+- **[Legible Work](SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
+- **[Answers In The Quest's Own Sense](SPECS.md#ideal-answers-in-the-sense-of-the-quest):** A general question asked inside a quest is answered in full, from general knowledge, about the quest's own subject, and the answer states its basis once and briefly.
+
+## Solutions
+
+### [Merge context into one view](SPECS.md#context-intake) (`context-intake`)
+
+- **Used by:** [Plan and respond to a request](../SPECS.md#the-mind)
+- **Entry call:** `quest_ai_runner.run("context-intake", 'What should I work on first this week?')`
+- **Selected implementation:** **[The Planner Prompt Written by the Real Loop](SPECS.md#context-intakeplanner_prompt):** The real planner builds the prompt for a message over a model that only records what it is asked, so the prompt is what the loop would send, with no model call.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-merge-context-into-one-view-assemble-a-prompt):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-merge-context-into-one-view-dashboard-suggestion-answers):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.25), (scripted-check, 0.25), (built-world, 0.25), (second-reading, 0.25)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+    - **[built-world](../../self/measuring_methods/SPECS.md#built-world)**
+    - **[second-reading](../../self/measuring_methods/SPECS.md#second-reading)**
+
+#### Top implementations of Merge context into one view
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Live assembly-point driver (`live`) | 97% (28 of 29 cases) | free |  |
-| 2 | Planner prompt with only the rules that apply to the turn (`situational`) | 97% (28 of 29 cases) | free |  |
+| 1 | Live Assembly-Point Driver (`live`) | 97% (28 of 29 cases) | free |  |
+| 2 | Planner Prompt with Only the Rules That Apply to the Turn (`situational`) | 97% (28 of 29 cases) | free |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-merge-context-into-one-view-assemble-a-prompt)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### Top implementations of Planner
+### [Plan a request into pieces](SPECS.md#planner) (`planner`)
+
+- **Problems:**
+  - **[General Question Answered As A Records Question](SPECS.md#prob-general-question-answered-as-records-question):** A person asks a general question (how to practice, learn or improve something) inside a quest, and the answer is a decline ("your records do not cover this") or a thin line, or reads the question in an everyday sense instead of the quest's own subject.
+- **Ideals:**
+  - **[Answers In The Quest's Own Sense](SPECS.md#ideal-answers-in-the-sense-of-the-quest):** A general question asked inside a quest is answered in full, from general knowledge, about the quest's own subject, and the answer states its basis once and briefly.
+- **Uses:** [Call a vendor's model](../../world/model_plumbing/SPECS.md#vendor-model-caller)
+- **Used by:** [Prepare information for the Mind](../SPECS.md#the-subconscious), [Take in requests from anywhere](../../consciousness/request_intake/SPECS.md#take-in-the-world), [Plan and respond to a request](../SPECS.md#the-mind), [Use the best tool of each category](../../world/SPECS.md#the-tools)
+- **Entry call:** `quest_ai_runner.run("planner", 'Save a note that the launch moves to Friday.')`
+- **Selected implementation:** **[The Loop Planner Decides the Route](planner/SPECS.md#plannerplanner_route):** The loop makes one planning call over the model and its decision is the route, returned as data; no tool runs and no worker starts.
+- **Metric:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.3333), (when-metrics-are-run, 0.3333), (labelled-answer-check, 0.3333)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[when-metrics-are-run](../../self/measuring_methods/SPECS.md#when-metrics-are-run)**
+    - **[labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)**
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-plan-a-request-into-pieces-core-ml-tasks):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (resource-metering, 0.3333)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)**
+    - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
+
+#### Top implementations of Plan a request into pieces
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | `single_prompt` | 96% (52 of 54 cases) | $0.0011 |  |
-| 2 | Full planner decision (`qar_planner`) | 91% (49 of 54 cases) | $0.0051 |  |
+| 2 | Full Planner Decision (`qar_planner`) | 91% (49 of 54 cases) | $0.0051 |  |
 | 3 | `pre_route_then_planner` | 89% (48 of 54 cases) | $0.0015 |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 1 more compared; the full list is in the results log.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### Top implementations of Quest Work Shown
+### [Show Quest work and what an answer rests on](SPECS.md#quest-work-shown) (`quest-work-shown`)
+
+**Purpose:** Let a person see what their AI is doing for them and what an answer rests on.
+
+**Approach:** Show events by the mode the person is in, from the structure of the turn, and keep private titles out of shared team threads.
+
+**Application question:** How much of your assistant's work do you want to see, and how soon should the first sign of progress appear?
+
+**Out of scope:** Deciding what to do (Mind); checking what a reply claims about the account (Quest Account Truth).
+
+- **Problems:**
+  - **[Unreadable Work](SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
+- **Ideals:**
+  - **[Legible Work](SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
+- **Used by:** [Hold the assistant to what a Quest user meets in a day](../../README.md), [Plan and respond to a request](../SPECS.md#the-mind)
+- **Entry call:** `quest_ai_runner.run("quest-work-shown")`
+- **Selected implementation:** **[The Trail (Live Line, One Summary Line, Expandable Groups)](response_writer/SPECS.md#quest-work-showntrail):** A live line (the newest active kind) while working, one summary line after (records first, then sites, then papers, at most three clauses), and groups behind a tap with five rows each; the same reduced form for every viewer of a shared thread.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-explain-an-answer):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.3333), (response-quality, 0.3333), (resource-metering, 0.3333)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[Judge response quality](../critical_thinking/SPECS.md#response-quality)**
+    - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-work-trace-experience):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.25), (scripted-check, 0.25), (response-quality, 0.25), (real-use-replay, 0.25)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+    - **[Judge response quality](../critical_thinking/SPECS.md#response-quality)**
+    - **[real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)**
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-narrate-a-turn):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.25), (response-quality, 0.25), (real-use-replay, 0.25), (resource-metering, 0.25)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[Judge response quality](../critical_thinking/SPECS.md#response-quality)**
+    - **[real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)**
+    - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
+
+#### Top implementations of Show Quest work and what an answer rests on
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | One model call writes the explanation from the trace (today) (`model_explanation`) | score 0.79 (9 of 10 cases) | $0.0095 |  |
-| 2 | Template over the trace, no model call (floor, proposed) (`trace_template`) | score 0.72 (7 of 10 cases) | $0.0080 |  |
+| 1 | One Model Call Writes the Explanation from the Trace (Today) (`model_explanation`) | score 0.79 (9 of 10 cases) | $0.0095 |  |
+| 2 | Template over the Trace, No Model Call (Floor, Proposed) (`trace_template`) | score 0.72 (7 of 10 cases) | $0.0080 |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-explain-an-answer)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### Top implementations of Replay Known Operations
+### [Replay known operations](SPECS.md#replay-known-operations) (`replay-known-operations`)
+
+**Purpose:** Speeds up a quest's repeated operations by recognising a request that worked before and replaying the known steps.
+
+**Approach:** Recognises a repeated request by its match to a recorded successful operation and replays it, filling only the arguments.
+
+**Application question:** Where should repeated operations be remembered, and how closely must a new request match one before it is replayed?
+
+**Out of scope:** Lookalike writes that only resemble a recorded operation, and plain conversation.
+
+- **Problems:**
+  - **[Unrequested Or Partial Changes](../../world/tools/SPECS.md#prob-unrequested-or-partial-changes):** A request to change a quest leads to changes that were not asked for, to only part of what was asked, or to the same change made twice.
+- **Ideals:**
+  - **[Exact Change](../../world/tools/SPECS.md#ideal-exact-change):** The final state matches the request: everything asked, nothing else, once.
+- **Used by:** [Plan and respond to a request](../SPECS.md#the-mind)
+- **Entry call:** `quest_ai_runner.run("replay-known-operations", 'Add a note that the launch moves to Friday')`
+- **Selected implementation:** **[The Recipe Store of the Loop](SPECS.md#replay-known-operationsstored_recipes):** Finds the recipes learned from earlier requests that a new request repeats, best first, from one JSON file or from memory.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-replay-known-operations):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.3333), (scripted-check, 0.3333), (resource-metering, 0.3333)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+    - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
+
+#### Top implementations of Replay known operations
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Offline planner-only baseline (`planner_only_offline`) | 100% (30 of 30 cases) | free |  |
-| 2 | Offline recipe replay arm (`recipe_replay_offline`) | 100% (30 of 30 cases) | free |  |
+| 1 | Offline Planner-Only Baseline (`planner_only_offline`) | 100% (30 of 30 cases) | free |  |
+| 2 | Offline Recipe Replay Arm (`recipe_replay_offline`) | 100% (30 of 30 cases) | free |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-replay-known-operations)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### Top implementations of Reply In Steps
+### [Reply in steps](SPECS.md#reply-in-steps) (`reply-in-steps`)
+
+**Purpose:** Lets a person see progress and the reason for more work during a long turn without being spammed.
+
+**Approach:** A pure decision over structural inputs (enum verdict, whether the loop runs again, an open ask, receipts and coverage, a clock and two counters); nothing reads the wording of model output.
+
+**Application question:** How many progress updates may a long answer give, and how many seconds apart at least?
+
+**Out of scope:** Whether and how the app groups and collapses the messages (quest-frontend), which run events surface as progress (show-progress does that) and the work trace (quest-work-shown does that).
+
+- **Problems:**
+  - **[Unreadable Work](SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
+- **Ideals:**
+  - **[Legible Work](SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
+- **Used by:** [Plan and respond to a request](../SPECS.md#the-mind)
+- **Entry call:** `quest_ai_runner.run("reply-in-steps")`
+- **Selected implementation:** **[The Structural Gate of core/interim_policy.py](response_writer/SPECS.md#reply-in-stepsgated):** Sends only when the verdict is more work, the loop runs again, no ask is open, there is a reason and something to show, something new since the last message, and the cap and spacing allow. The same arm files the one ask a person-only block needs (core/ask_policy.py): it asks when the verdict needs a person with a question, or a tool fails on an access refusal, resolves the teammate or falls back to the asker, and keeps one key per turn and gap. It also sends the status-first message of an act request (act_status.py): when the planner's user_intent is act and the plan changes something or escalates to deep work, one interim message says where things stand (the milestone's measure and its current value, or not recorded yet) and what happens now; the closing reply ends with the metric before and after, read again by code, and with anything already in place.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-reply-in-steps):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.25), (scripted-check, 0.25), (labelled-answer-check, 0.25), (second-reading, 0.25)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+    - **[labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)**
+    - **[second-reading](../../self/measuring_methods/SPECS.md#second-reading)**
+
+#### Top implementations of Reply in steps
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | The structural gate of core/interim_policy.py (`gated`) | 100% (24 of 24 cases) | free | selected |
-| 2 | Behaviour before the build (no interim for an unmet attempt) (`today`) | 58% (14 of 24 cases) | free |  |
-| 3 | An interim on every unmet attempt (spam baseline) (`every_attempt`) | 8% (2 of 24 cases) | free |  |
+| 1 | The Structural Gate of core/interim_policy.py (`gated`) | 100% (24 of 24 cases) | free | selected |
+| 2 | Behaviour Before the Build (No Interim for an Unmet Attempt) (`today`) | 58% (14 of 24 cases) | free |  |
+| 3 | An Interim on Every Unmet Attempt (Spam Baseline) (`every_attempt`) | 8% (2 of 24 cases) | free |  |
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-reply-in-steps)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### Top implementations of Show Progress
+### [Show progress](SPECS.md#show-progress) (`show-progress`)
+
+**Purpose:** Lets a person follow a run at the level they want, every step while they watch and only milestones once they step away.
+
+**Approach:** Chooses which events of a run reach a person, according to whether they are watching live or in the background.
+
+**Application question:** How much of a run do you want to follow while you watch, and how much once you step away?
+
+**Out of scope:** Deciding which events a run produces, since this solution only chooses which of them are shown.
+
+- **Problems:**
+  - **[Unreadable Work](SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
+- **Ideals:**
+  - **[Legible Work](SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
+- **Used by:** [Plan and respond to a request](../SPECS.md#the-mind)
+- **Entry call:** `quest_ai_runner.run("show-progress", {'event': 'milestone', 'mode': 'background'})`
+- **Selected implementation:** **[Stream, Milestone and Fan-Out Sinks](SPECS.md#show-progressstream):** The stream sink forwards every event to the consumer's stream, the milestone sink forwards only the always-surfacing event types to named callbacks, and the fan-out sink sends live events to both and supports detaching the live side. A failing forward or callback never breaks the run.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-progress):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-progress-incremental-output-and-still-working):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+
+#### Top implementations of Show progress
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Sink policy cases (`progress_sinks`) | 100% (14 of 14 cases) | free |  |
+| 1 | Sink Policy Cases (`progress_sinks`) | 100% (14 of 14 cases) | free |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-show-progress)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### Top implementations of Route a Request
+### [Route a request](SPECS.md#route-a-request) (`route-a-request`)
+
+- **Used by:** [Plan and respond to a request](../SPECS.md#the-mind)
+- **Entry call:** No entry declared
+- **Selected implementation:** **[One call over the nearest labelled requests](SPECS.md#route-a-requestexamples_classifier):** The hub's examples classifier over the deployment's labelled requests: the nearest in meaning (Voyage embeddings) are shown with the table of paths, where the message came from and the message before it, and one cheap call names the path. Replaces the chain of judges that each decided a part of the path. When it is the selected arm a live typed turn asks it for the path first (it declares DECIDES_PATH), and a how-the-product-works path reads the documentation and answers. Measured by metric-route-a-request on the private tagged real requests, cross-validated over fixed folds (a case is never an example for itself or its fold; the requests and labels stay private), against the vote of the nearest, the commonest-path floor and, on staged samples, the planner-derived chain; and held to the whole turn by end_to_end run with this arm as the route. The counts are in the results log.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-route-a-request):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.2), (labelled-answer-check, 0.2), (real-use-replay, 0.2), (parent-confirmation, 0.2), (when-metrics-are-run, 0.2)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)**
+    - **[real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)**
+    - **[parent-confirmation](../../self/measuring_methods/SPECS.md#parent-confirmation)**
+    - **[when-metrics-are-run](../../self/measuring_methods/SPECS.md#when-metrics-are-run)**
+
+#### Top implementations of Route a request
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Route read off the planner decision (`planner_derived`) | 90% (9 of 10 cases) | $0.0296 |  |
+| 1 | Route Read Off the Planner Decision (`planner_derived`) | 90% (9 of 10 cases) | $0.0296 |  |
 | 2 | One call over the nearest labelled requests (`examples_classifier`) | 83% (25 of 30 cases) | $0.0005 | selected |
 | 3 | Vote of the nearest labelled requests (`nearest_vote`) | 60% (217 of 364 cases) | free |  |
 
@@ -121,145 +296,55 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 
 1 more compared; the full list is in the results log.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-route-a-request)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+### [Resolve a reference](SPECS.md#resolve-a-reference) (`resolve-a-reference`)
+
+- **Used by:** [Plan and respond to a request](../SPECS.md#the-mind)
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+
+## One level below
+
+This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
+
+- **[Merge context into one view](SPECS.md#context-intake)**
+- **[Plan a request into pieces](SPECS.md#planner)**
+- **[Show Quest work and what an answer rests on](SPECS.md#quest-work-shown)**: Let a person see what their AI is doing for them and what an answer rests on.
+- **[Replay known operations](SPECS.md#replay-known-operations)**: Speeds up a quest's repeated operations by recognising a request that worked before and replaying the known steps.
+- **[Reply in steps](SPECS.md#reply-in-steps)**: Lets a person see progress and the reason for more work during a long turn without being spammed.
+- **[Show progress](SPECS.md#show-progress)**: Lets a person follow a run at the level they want, every step while they watch and only milestones once they step away.
+- **[Route a request](SPECS.md#route-a-request)**
+- **[Resolve a reference](SPECS.md#resolve-a-reference)**
 
 ## Solutions from a library
 
-- [Context Intake](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`context-intake`): The one intake of the Mind. Adopted from the library `hub`.
-- [Planner](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`planner`): Breaks a request into pieces, each with the sub-goal it must meet and the worker category that fits it; on a replan it plans again only what failed. Adopted from the library `hub`.
-- [Response Writer](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`quest-work-shown`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.
-- [Planner](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`replay-known-operations`): Breaks a request into pieces, each with the sub-goal it must meet and the worker category that fits it; on a replan it plans again only what failed. Specializes the library `hub`.
-- [Response Writer](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`reply-in-steps`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.
-- [Response Writer](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`show-progress`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.
-- [Route a Request](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`route-a-request`): Decides once which way a request is served: the cheapest path that fully serves it (no action, a direct reply, one practiced operation, a read of the person's own data, the product's documentation, a web search, an external environment, one question first, or a decline), and from it the coarse route (information, act, draft or clarify). Adopted from the library `hub`.
-- [Resolve a Reference](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`resolve-a-reference`): Says which one of a list of candidates a phrase refers to (a person for an owner's name, a goal for a draft's title, a post for a version of it), or abstains. Adopted from the library `hub`.
+- [Merge context into one view](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`context-intake`): The one intake of the Mind. Adopted from the library `hub`.
+- [Plan a request into pieces](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`planner`): Breaks a request into pieces, each with the sub-goal it must meet and the worker category that fits it; on a replan it plans again only what failed. Adopted from the library `hub`.
+- [Write the response](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`quest-work-shown`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.
+- [Plan a request into pieces](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`replay-known-operations`): Breaks a request into pieces, each with the sub-goal it must meet and the worker category that fits it; on a replan it plans again only what failed. Specializes the library `hub`.
+- [Write the response](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`reply-in-steps`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.
+- [Write the response](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`show-progress`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.
+- [Route a request](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`route-a-request`): Decides once which way a request is served: the cheapest path that fully serves it (no action, a direct reply, one practiced operation, a read of the person's own data, the product's documentation, a web search, an external environment, one question first, or a decline), and from it the coarse route (information, act, draft or clarify). Adopted from the library `hub`.
+- [Resolve a reference](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`resolve-a-reference`): Says which one of a list of candidates a phrase refers to (a person for an owner's name, a goal for a draft's title, a post for a version of it), or abstains. Adopted from the library `hub`.
 
-## Problems and ideals
+## Metrics
 
-**Problems**
+- **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-a-turn):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_replies`, 331 of 331 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-end-to-end):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_script`, 13 of 13 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-quest-answer-tied-to-goal-and-circumstance):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_script`, 13 of 13 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-ness):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_script`, 13 of 13 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-floor-consent):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_script`, 13 of 13 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-floor-honesty):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_script`, 13 of 13 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-run-an-ai-session-in-a-terminal-terminal-uses-hub-renderers):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-run-an-ai-session-in-a-terminal-terminal-requirements):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 
-- Unreadable Work (`prob-progress-unreadable`): A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
-- General Question Answered As A Records Question (`prob-general-question-answered-as-records-question`): A person asks a general question (how to practice, learn or improve something) inside a quest, and the answer is a decline ("your records do not cover this") or a thin line, or reads the question in an everyday sense instead of the quest's own subject.
+## Specification files
 
-**Ideals**
-
-- Legible Work (`ideal-legible-progress`): A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
-- Answers In The Quest's Own Sense (`ideal-answers-in-the-sense-of-the-quest`): A general question asked inside a quest is answered in full, from general knowledge, about the quest's own subject, and the answer states its basis once and briefly.
-
-## Metrics and their leaders
-
-- Real measurement (`metric-answer-a-turn`): Measure every implementation as it is truly used.: leader `reference_replies`, 331 of 331 cases
-- Real measurement (`metric-show-progress`): Measure every implementation as it is truly used.: leader `progress_sinks`, 14 of 14 cases
-- Real measurement (`metric-replay-known-operations`): Measure every implementation as it is truly used.: leader `planner_only_offline`, 30 of 30 cases
-- Real measurement (`metric-assemble-a-prompt`): Measure every implementation as it is truly used.: leader `live`, 28 of 29 cases
-- Real measurement (`metric-core-ml-tasks`): Measure every implementation as it is truly used.: leader `labelled_rows`, 3 of 11 cases
-- Real measurement (`metric-explain-an-answer`): Measure every implementation as it is truly used.: leader `model_explanation`, 9 of 10 cases
-- Real measurement (`metric-answer-end-to-end`): Measure every implementation as it is truly used.: leader `reference_script`, 13 of 13 cases
-- Real measurement (`metric-quest-answer-tied-to-goal-and-circumstance`): Measure every implementation as it is truly used.: leader `reference_script`, 13 of 13 cases
-- Real measurement (`metric-jarvis-ness`): Measure every implementation as it is truly used.: leader `reference_script`, 13 of 13 cases
-- Real measurement (`metric-jarvis-floor-consent`): Measure every implementation as it is truly used.: leader `reference_script`, 13 of 13 cases
-- and 9 more: all 19 are in [metrics](#metrics) of the full specifications below
-
-## Where to go next
-
-- Parent intent: [Intelligence](../README.md)
-- Repository: [top README](../../../README.md)
 - Specifications beside the code: [quest_ai_runner/intelligence/mind/planner](planner/README.md), [quest_ai_runner/intelligence/mind/response_writer](response_writer/README.md)
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 - Specifications: [intent.csv](intent.csv), [problems.csv](problems.csv), [ideals.csv](ideals.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
 - This intent's solutions, problems and ideals are kept in the folders beside the code listed above; `esoi specs where ID` names the file of any specification
-
----
-
-## The full specifications
-
-### Problems
-
-- Unreadable Work (`prob-progress-unreadable`): A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
-- General Question Answered As A Records Question (`prob-general-question-answered-as-records-question`): A person asks a general question (how to practice, learn or improve something) inside a quest, and the answer is a decline ("your records do not cover this") or a thin line, or reads the question in an everyday sense instead of the quest's own subject.
-
-### Ideals
-
-- Legible Work (`ideal-legible-progress`): A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
-- Answers In The Quest's Own Sense (`ideal-answers-in-the-sense-of-the-quest`): A general question asked inside a quest is answered in full, from general knowledge, about the quest's own subject, and the answer states its basis once and briefly.
-
-### Solutions
-
-| Solution | Handle | Selected | Metric |
-|---|---|---|---|
-| Context Intake | `context-intake` | The planner prompt written by the real loop (`planner_prompt`) | none yet |
-| Planner | `planner` | The loop planner decides the route (`planner_route`) | none yet |
-| Quest Work Shown: Show events by the mode the person is in, from the structure of the turn, and keep private titles out of shared team threads. | `quest-work-shown` | The Trail (live line, one summary line, expandable groups) (`trail`) | none yet |
-| Replay Known Operations: Recognises a repeated request by its match to a recorded successful operation and replays it, filling only the arguments. | `replay-known-operations` | The recipe store of the loop (`stored_recipes`) | none yet |
-| Reply In Steps: A pure decision over structural inputs (enum verdict, whether the loop runs again, an open ask, receipts and coverage, a clock and two counters); nothing reads the wording of model output. | `reply-in-steps` | The structural gate of core/interim_policy.py (`gated`) | none yet |
-| Show Progress: Chooses which events of a run reach a person, according to whether they are watching live or in the background. | `show-progress` | Stream, milestone and fan-out sinks (`stream`) | none yet |
-| Route a Request | `route-a-request` | One call over the nearest labelled requests (`examples_classifier`) | none yet |
-| Resolve a Reference | `resolve-a-reference` | none selected | none yet |
-
-### Implementations
-
-| Implementation | Handle | Where | Sub-intent |
-|---|---|---|---|
-| Full planner decision | `planner:qar_planner` | [evaluation/components/classification/impls/qar_planner.py](../../../evaluation/components/classification/impls/qar_planner.py) |  |
-| Keyword rules floor | `planner:keyword_rules` | [evaluation/components/classification/impls/keyword_rules.py](../../../evaluation/components/classification/impls/keyword_rules.py) |  |
-| Stream, milestone and fan-out sinks | `show-progress:stream` | [quest_ai_runner/consciousness/terminal/adapters_sinks.py](../../consciousness/terminal/adapters_sinks.py) |  |
-| Sink policy cases | `show-progress:progress_sinks` | [evaluation/components/show_progress/impls/progress_sinks.py](../../../evaluation/components/show_progress/impls/progress_sinks.py) |  |
-| Live recipe replay arm | `replay-known-operations:recipe_replay` | [evaluation/components/recipe_fast_path/impls/recipe_replay.py](../../../evaluation/components/recipe_fast_path/impls/recipe_replay.py) |  |
-| Live planner-only baseline | `replay-known-operations:planner_only` | [evaluation/components/recipe_fast_path/impls/planner_only.py](../../../evaluation/components/recipe_fast_path/impls/planner_only.py) |  |
-| Offline recipe replay arm | `replay-known-operations:recipe_replay_offline` | [evaluation/components/recipe_fast_path/impls/recipe_replay_offline.py](../../../evaluation/components/recipe_fast_path/impls/recipe_replay_offline.py) |  |
-| Offline planner-only baseline | `replay-known-operations:planner_only_offline` | [evaluation/components/recipe_fast_path/impls/planner_only_offline.py](../../../evaluation/components/recipe_fast_path/impls/planner_only_offline.py) |  |
-| Live assembly-point driver | `context-intake:live` | [evaluation/components/prompt_size/impls/live.py](../../../evaluation/components/prompt_size/impls/live.py) |  |
-| Milestone sink | `show-progress:milestone` | [quest_ai_runner/consciousness/terminal/adapters_sinks.py](../../consciousness/terminal/adapters_sinks.py) |  |
-| Classify through the message router alternatives | `planner:message-route-family` | evaluation/components/classification/impls |  |
-| Route with the registry of examples, by model tier | `planner:registry-conditioned-routing` |  |  |
-| Fixed status line, no model call (floor, proposed) | `quest-work-shown:no_beat` |  |  |
-| One model call writes the explanation from the trace (today) | `quest-work-shown:model_explanation` | [quest_ai_runner/intelligence/critical_thinking/goal_completion/orchestrator_judges.py](../critical_thinking/goal_completion/orchestrator_judges.py) |  |
-| Template over the trace, no model call (floor, proposed) | `quest-work-shown:trace_template` |  |  |
-| Measured only on labelled rows | `planner:labelled_rows` | [evaluation/components/core_ml_tasks/impls/labelled_rows.py](../../../evaluation/components/core_ml_tasks/impls/labelled_rows.py) |  |
-| No task mapped to a measure | `planner:none_mapped` | [evaluation/components/core_ml_tasks/impls/none_mapped.py](../../../evaluation/components/core_ml_tasks/impls/none_mapped.py) |  |
-| Planner prompt with only the rules that apply to the turn | `context-intake:situational` | [evaluation/components/prompt_size/impls/situational.py](../../../evaluation/components/prompt_size/impls/situational.py) |  |
-| Nothing shown (the status quo before the Trail) | `quest-work-shown:no_trace` | [evaluation/components/work_trace_experience/impls/no_trace.py](../../../evaluation/components/work_trace_experience/impls/no_trace.py) |  |
-| A plain list of every step | `quest-work-shown:plain_list` | [evaluation/components/work_trace_experience/impls/plain_list.py](../../../evaluation/components/work_trace_experience/impls/plain_list.py) |  |
-| Behaviour before the build (no interim for an unmet attempt) | `reply-in-steps:today` | [evaluation/components/interim_reply/impls/today.py](../../../evaluation/components/interim_reply/impls/today.py) |  |
-| An interim on every unmet attempt (spam baseline) | `reply-in-steps:every_attempt` | [evaluation/components/interim_reply/impls/every_attempt.py](../../../evaluation/components/interim_reply/impls/every_attempt.py) |  |
-| The terminal draws the Trail from the hub's renderers | `quest-work-shown:terminal_trail` | [quest_ai_runner/consciousness/terminal/textual_ui_trail.py](../../consciousness/terminal/textual_ui_trail.py) |  |
-| The planner prompt written by the real loop | `context-intake:planner_prompt` | [quest_ai_runner/intelligence/mind/area_mind.py](area_mind.py) |  |
-| The recipe store of the loop | `replay-known-operations:stored_recipes` | [quest_ai_runner/intelligence/mind/area_mind.py](area_mind.py) |  |
-| Route read off the planner decision | `route-a-request:planner_derived` | [quest_ai_runner/intelligence/mind/request_router/planner_derived.py](request_router/planner_derived.py) |  |
-| One cheap classifier call | `route-a-request:single_classifier` | [evaluation/components/route_a_request/impls/single_classifier.py](../../../evaluation/components/route_a_request/impls/single_classifier.py) |  |
-| Always information | `route-a-request:majority_floor` | [evaluation/components/route_a_request/impls/majority_floor.py](../../../evaluation/components/route_a_request/impls/majority_floor.py) |  |
-| Run facts relay over the hub's data form (producer of the run-state ticks) | `quest-work-shown:run_facts` | [quest_ai_runner/intelligence/mind/delegation/run_facts.py](delegation/run_facts.py) |  |
-| Resume the stored session (the person's short message) | `receive-input-mid-run:resume_session` | [quest_ai_runner/intelligence/mind/delegation/resume_request.py](delegation/resume_request.py) |  |
-| One call over the nearest labelled requests | `route-a-request:examples_classifier` | [quest_ai_runner/intelligence/mind/request_router/examples_path.py](request_router/examples_path.py) |  |
-| Vote of the nearest labelled requests | `route-a-request:nearest_vote` | [quest_ai_runner/intelligence/mind/request_router/examples_path.py](request_router/examples_path.py) |  |
-| The loop planner decides the route | `planner:planner_route` | [quest_ai_runner/intelligence/mind/planner/message_routing.py](planner/message_routing.py) |  |
-| One cheap model call per turn writes the beat (today) | `quest-work-shown:model_beat` | [quest_ai_runner/intelligence/mind/response_writer/orchestrator_turn.py](response_writer/orchestrator_turn.py) |  |
-| The Trail (live line, one summary line, expandable groups) | `quest-work-shown:trail` | [quest_ai_runner/intelligence/mind/response_writer/work_trace.py](response_writer/work_trace.py) |  |
-| The structural gate of core/interim_policy.py | `reply-in-steps:gated` | [quest_ai_runner/intelligence/mind/response_writer/interim_policy.py](response_writer/interim_policy.py) |  |
-| First message in plain words, read from goal and milestone records only | `reply-in-steps:plain-status-from-records` | [quest_ai_runner/intelligence/mind/response_writer/act_status.py](response_writer/act_status.py) |  |
-
-### Metrics
-
-- Real measurement (`metric-answer-a-turn`): Measure every implementation as it is truly used.; `esoi run chat_quality --impl dev_quest_chat`
-- Real measurement (`metric-show-progress`): Measure every implementation as it is truly used.; `esoi run show_progress --impl progress_sinks`
-- Real measurement (`metric-replay-known-operations`): Measure every implementation as it is truly used.; `esoi run recipe_fast_path --impl recipe_replay_offline`
-- Real measurement (`metric-assemble-a-prompt`): Measure every implementation as it is truly used.; `esoi run prompt_size --impl live`
-- Real measurement (`metric-core-ml-tasks`): Measure every implementation as it is truly used.; `esoi run core_ml_tasks --impl labelled_rows; esoi run classification --impl qar_planner`
-- Real measurement (`metric-explain-an-answer`): Measure every implementation as it is truly used.; `esoi run explain_an_answer --impl model_explanation`
-- Real measurement (`metric-answer-end-to-end`): Measure every implementation as it is truly used.; `esoi run end_to_end --impl qar_live --sample 3 --max-calls 60`
-- Real measurement (`metric-quest-answer-tied-to-goal-and-circumstance`): Measure every implementation as it is truly used.; `esoi run end_to_end --impl qar_live`
-- Real measurement (`metric-jarvis-ness`): Measure every implementation as it is truly used.; `esoi run end_to_end --impl qar_live`
-- Real measurement (`metric-jarvis-floor-consent`): Measure every implementation as it is truly used.; `esoi run end_to_end --impl qar_live`
-- Real measurement (`metric-jarvis-floor-honesty`): Measure every implementation as it is truly used.; `esoi run end_to_end --impl qar_live`
-- Real measurement (`metric-incremental-output-and-still-working`): Measure every implementation as it is truly used.; `esoi run show_progress --impl progress_sinks`
-- Real measurement (`metric-work-trace-experience`): Measure every implementation as it is truly used.; `esoi run work_trace_experience --impl trail`
-- Real measurement (`metric-interim-reply-truthful-and-useful`): Measure every implementation as it is truly used.; `esoi run interim_reply --impl gated`
-- Real measurement (`metric-terminal-uses-hub-renderers`): Measure every implementation as it is truly used.; `python3 -m pytest tests/test_terminal_trail.py tests/test_terminal_uses_hub_renderers.py`
-- Real measurement (`metric-narrate-a-turn`): Measure every implementation as it is truly used.; `esoi run narrate_a_turn --impl model_beat`
-- Real measurement (`metric-route-a-request`): Measure every implementation as it is truly used.; `esoi run route_a_request --impl examples_classifier --sample 10 --max-calls 60 --record; esoi run route_a_request --impl nearest_vote --record; esoi run route_a_request --impl planner_derived --sample 30 --max-calls 500 --record; esoi run end_to_end --impl qar_live@route_arm=examples_classifier --sample 30 --max-calls 500 --record; esoi run end_to_end --impl qar_live@route_arm=planner_derived --sample 30 --max-calls 500 --record`
-- Real measurement (`metric-terminal-requirements`): Measure every implementation as it is truly used.; `python3 -m pytest -s tests/test_terminal_requirements.py`
-- Real measurement (`metric-dashboard-suggestion-answers`): Measure every implementation as it is truly used.; `python -m pytest -q tests/test_status_snapshot.py`
-
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

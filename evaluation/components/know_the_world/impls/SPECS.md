@@ -8,19 +8,19 @@
 
 ### the-science:memory_only
 
-<!-- esoi-base: solution_id=ba4f5e73 name=a9fc1b56 description=ef51141d advantages=9757cf7c disadvantages=bee7e225 artifacts=4b1e1eca -->
+<!-- esoi-base: name=19f884fd description=ef51141d advantages=9757cf7c disadvantages=bee7e225 artifacts=4b1e1eca solution_id=ba4f5e73 -->
 
-**Solution id**: [the-science](../../../../quest_ai_runner/world/SPECS.md#the-science) (Science)
+**Name:** Memory Only, No Research (Floor)
 
-**Name**: Memory only, no research (floor)
+**Description:** States the claim the case labels from what the model remembers, with no source and no retrieved page, whether or not any page supports it.
 
-**Description**: States the claim the case labels from what the model remembers, with no source and no retrieved page, whether or not any page supports it.
+**Advantages:** No cost and no model call; marks what an answer that cites a source must beat.
 
-**Advantages**: No cost and no model call; marks what an answer that cites a source must beat.
+**Disadvantages:** Cites nothing, so a claim cannot be weighed, and it says nothing about how strong the evidence is.
 
-**Disadvantages**: Cites nothing, so a claim cannot be weighed, and it says nothing about how strong the evidence is.
-
-**Artifacts**:
+**Artifacts:**
 - [evaluation/components/know_the_world/impls/memory_only.py](memory_only.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [the-science](../../../../quest_ai_runner/world/SPECS.md#the-science) (Bring in public science)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

@@ -4,23 +4,23 @@ Breadcrumb: [Top](../../../../esoi/README.md) > impls
 
 Part of [Quest AI Runner](../../../../esoi/README.md)
 
-### Top implementations of Model Plumbing
+### Top implementations of Send model calls through one path
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Registered prompt specs with an enforcement test (today) (`spec_registry`) | 100% (15 of 15 cases) | free |  |
-| 2 | Registry plus per-call ablation against the owner metric (proposed) (`spec_registry_ablation`) | 0% (0 of 15 cases) | n/a |  |
+| 1 | Registered Prompt Specs with an Enforcement Test (Today) (`spec_registry`) | 100% (15 of 15 cases) | free |  |
+| 2 | Registry Plus Per-Call Ablation against the Owner Metric (Proposed) (`spec_registry_ablation`) | 0% (0 of 15 cases) | n/a |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** Real measurement. Measure every implementation as it is truly used.
+**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/self/SPECS.md#metric-for-send-model-calls-through-one-path-justified-model-spend)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations
 
-| Implementation | Handle | Purpose | Code | Selected |
-|---|---|---|---|---|
-| Live usage evaluation arm | `model-plumbing:qar_usage` | Drives the live price, estimate, tracker and guard code, with a real usage file in a scratch folder and scripted host samples as the only fake. Backed at run time by the arms pricing, usage and resources; this arm measures them and stays selected as the measured one. | [`qar_usage.py`](qar_usage.py) |  |
+| Implementation | Handle | Purpose | Code | Selected | Depends on |
+|---|---|---|---|---|---|
+| **[Live Usage Evaluation Arm](SPECS.md#model-plumbingqar_usage)** | `model-plumbing:qar_usage` | Drives the live price, estimate, tracker and guard code, with a real usage file in a scratch folder and scripted host samples as the only fake. Backed at run time by the arms pricing, usage and resources; this arm measures them and stays selected as the measured one. | [`qar_usage.py`](qar_usage.py) |  | none |
 
 ## Where to go next
 

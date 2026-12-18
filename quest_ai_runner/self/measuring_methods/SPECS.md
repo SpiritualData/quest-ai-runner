@@ -1,6 +1,6 @@
 # Specifications of measuring_methods
 
-**Naming the ways of measuring that Quest's metrics use**
+**Measuring Solutions**
 *Generated from the CSV files in this folder by `esoi check --write-docs` (or `esoi specs pages`). You may edit the fields below, here on GitHub or in an editor: write each field as `**Name**: text`, a list as bullets, a new specification as a `### new` heading with its fields under the kind it belongs to. A field written by a person carries `[human]` inside its bold name (generated; leave it as it is). Then run `esoi specs apply`, which writes your changes into the CSV files; `esoi check` reports a page with changes not yet applied. Lines that start with `>` are generated and are not read back.*
 
 **Go to**: [Overview of this folder](README.md) · Parent intent: [Quest Self](../SPECS.md#self)
@@ -9,25 +9,25 @@
 
 ### measuring_methods
 
-<!-- esoi-base: name=ddd2cacc vision_statement=06f2157b implements=8509050a opportunities=1e2268f3 disadvantages=8f056259 advantages=47868d99 description=93303baf solution_coherence=8743a401 -->
+<!-- esoi-base: name=410f0617 vision_statement=62a2d5e9 opportunities=1e2268f3 solution_coherence=eb78ec52 implements=8509050a disadvantages=8f056259 advantages=47868d99 description=953da313 -->
 
-**Name**: Naming the ways of measuring that Quest's metrics use
+**Name:** Measuring Solutions
 
-**Vision statement**: Each metric of the runner says how it is measured by naming the shared ways of measuring that carry it out and answering their questions, so no way of measuring is written again for each metric.
+**Vision statement:** Every metric of the runner applies a measuring solution with Quest's own parameters, and no measure is written twice.
 
-**Implements**: [system-integrity](../SPECS.md#system-integrity) (Integrity)
+**Opportunities:** A metric that scores cases, runs scripted checks, reads a set of returned items or replays real requests reuses the way of measuring that ESOI or the hub already defines for it, and a change to that way of measuring reaches every metric that names it.
 
-**Opportunities**: A metric that scores cases, runs scripted checks, reads a set of returned items or replays real requests reuses the way of measuring that ESOI or the hub already defines for it, and a change to that way of measuring reaches every metric that names it.
+**Solution coherence:** Measuring Solutions adopts, by reference, the ways of measuring that the runner's metrics name: Measure implementations on real cases runs a metric's cases, Check promises with scripts, Check answers against labels and Check returned sets against references decide each case, Build a world for a request to act on builds the accounts and records a request acts on, Meter case resources counts what a case costs, Replay real use, Observe outcomes of results and Compare second readings read what people really asked and did, Confirm against the parent metric holds a part to the whole it serves, Run metrics when they can change a decision bounds what a run may spend and Measure measurement quality rates a measure on a scale. Verify system integrity keeps them true to the metrics that name them.
 
-**Disadvantages**: The model judge (response quality) stays with the solution that adopts it in critical thinking, and the decision check is not named by any metric here, so this folder holds only the ways of measuring adopted from ESOI and the hub's built world.
+**Implements:** [system-integrity](../SPECS.md#system-integrity) (Verify system integrity)
 
-**Advantages**: One definition per way of measuring, with each metric's own answers beside it in the metric's parameters.
+**Disadvantages:** The model judge (response quality) stays with the solution that adopts it in critical thinking, and the decision check is not named by any metric here, so this folder holds only the ways of measuring adopted from ESOI and the hub's built world.
 
-**Description**: Adopts, by reference, each way of measuring that a metric of the runner names in measuring_solution_ids, from the library that defines it and keeping that library's id as the local id: ESOI for the measurement harness, measurement policy, scripted check, labelled-answer check, reference-set check, resource metering, real-use replay, second reading, outcome observation, parent confirmation and measurement quality, and the hub for the built world.
+**Advantages:** One definition per way of measuring, with each metric's own answers beside it in the metric's parameters.
 
-**Solution coherence**: Measuring Methods adopts, by reference, the ways of measuring that the runner's metrics name: Real measurement runs a metric's cases, Scripted check, Labelled-answer check and Reference-set check decide each case, Built World builds the accounts and records a request acts on, Resource metering counts what a case costs, Real-use replay, Outcome observation and Second reading read what people really asked and did, Parent confirmation holds a part to the whole it serves, Measurement policy bounds what a run may spend and Measurement quality rates a measure on a scale. Integrity keeps them true to the metrics that name them.
+**Description:** The runner's measuring hierarchy, mirroring ESOI's Measuring Solutions: it adopts, by reference, each measuring solution that a metric of the runner applies, from the library or the hub that defines it and keeping that id as the local id, and holds no measuring solution of its own. Each metric names the measuring solutions it applies in measuring_solution_ids and answers their questions in its parameters.
 
-> Not filled in (add a line such as `**Artifacts**: text` to fill one): Artifacts, Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Artifacts.
 
 ## Solutions
 
@@ -52,23 +52,23 @@
 
 > No implementation is selected yet.
 
-**Name**:
+**Name:**
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Adopts**: @esoi/measurement-harness
+**Adopts:** @esoi/measurement-harness
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id, Change driver, Delegates to.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
 
 ### when-metrics-are-run
 
@@ -76,23 +76,23 @@
 
 > No implementation is selected yet.
 
-**Name**:
+**Name:**
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Adopts**: @esoi/when-metrics-are-run
+**Adopts:** @esoi/when-metrics-are-run
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id, Change driver, Delegates to.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
 
 ### scripted-check
 
@@ -100,23 +100,23 @@
 
 > No implementation is selected yet.
 
-**Name**:
+**Name:**
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Adopts**: @esoi/scripted-check
+**Adopts:** @esoi/scripted-check
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id, Change driver, Delegates to.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
 
 ### labelled-answer-check
 
@@ -124,23 +124,23 @@
 
 > No implementation is selected yet.
 
-**Name**:
+**Name:**
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Adopts**: @esoi/labelled-answer-check
+**Adopts:** @esoi/labelled-answer-check
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id, Change driver, Delegates to.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
 
 ### reference-set-check
 
@@ -148,23 +148,23 @@
 
 > No implementation is selected yet.
 
-**Name**:
+**Name:**
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Adopts**: @esoi/reference-set-check
+**Adopts:** @esoi/reference-set-check
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id, Change driver, Delegates to.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
 
 ### resource-metering
 
@@ -172,23 +172,23 @@
 
 > No implementation is selected yet.
 
-**Name**:
+**Name:**
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Adopts**: @esoi/resource-metering
+**Adopts:** @esoi/resource-metering
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id, Change driver, Delegates to.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
 
 ### real-use-replay
 
@@ -196,23 +196,23 @@
 
 > No implementation is selected yet.
 
-**Name**:
+**Name:**
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Adopts**: @esoi/real-use-replay
+**Adopts:** @esoi/real-use-replay
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id, Change driver, Delegates to.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
 
 ### second-reading
 
@@ -220,23 +220,23 @@
 
 > No implementation is selected yet.
 
-**Name**:
+**Name:**
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Adopts**: @esoi/second-reading
+**Adopts:** @esoi/second-reading
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id, Change driver, Delegates to.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
 
 ### outcome-observation
 
@@ -244,23 +244,23 @@
 
 > No implementation is selected yet.
 
-**Name**:
+**Name:**
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Adopts**: @esoi/outcome-observation
+**Adopts:** @esoi/outcome-observation
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id, Change driver, Delegates to.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
 
 ### parent-confirmation
 
@@ -268,23 +268,23 @@
 
 > No implementation is selected yet.
 
-**Name**:
+**Name:**
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Adopts**: @esoi/parent-confirmation
+**Adopts:** @esoi/parent-confirmation
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id, Change driver, Delegates to.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
 
 ### measure-measurement-quality
 
@@ -292,23 +292,23 @@
 
 > No implementation is selected yet.
 
-**Name**:
+**Name:**
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Adopts**: @esoi/measure-measurement-quality
+**Adopts:** @esoi/measure-measurement-quality
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id, Change driver, Delegates to.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
 
 ### built-world
 
@@ -316,20 +316,20 @@
 
 > No implementation is selected yet.
 
-**Name**:
+**Name:**
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Adopts**: @hub/built-world
+**Adopts:** @hub/built-world
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id, Change driver, Delegates to.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
