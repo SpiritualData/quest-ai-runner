@@ -57,7 +57,7 @@ dependencies = [
     # Required, not an extra, and pinned to the release tag v0.7.7, the same tag in every consumer (pushed to the hub's remote before QAR's tag).
     # QAR imports the hub only through `hubofhubs.api` and `hubofhubs.run`. Its own dependency is `esoi` (bare), met by the esoi line above.
     # Dev and tests may use the sibling checkout `../ai-hub-of-hubs-structure` on the path (pytest `pythonpath` below) instead of installing it.
-    "hubofhubs[locks,science,web] @ git+https://github.com/SpiritualData/ai-hub-of-hubs-structure.git@v0.7.11",
+    "hubofhubs[locks,science,web] @ git+https://github.com/SpiritualData/ai-hub-of-hubs-structure.git@v0.7.12",
 ]
 
 [project.optional-dependencies]
