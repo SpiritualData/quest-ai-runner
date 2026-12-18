@@ -320,15 +320,16 @@ class UniversalGuidanceProvider(GuidanceProviderBase):
         return 0.0
 
     def _hub_ranking(self, cards: List[CoreGuidanceCard], query: str) -> Dict[str, float]:
-        """Rank the cards against the message with the ranking the AI hub of hubs structure adopts for ESOI's Specification search.
+        """Rank the cards against the message with the finder of applicable solutions the AI hub of hubs structure adopts for ESOI (Find an applicable solution).
 
-        There is no fallback: importing ``hubofhubs`` adopts its ranking, so a hub that cannot be imported raises ``ImportError`` and a hook with no
-        ranking raises ``RankingNotAdopted``, and the caller sees either. Returns each ranked card's score; a card the ranking finds nothing in is absent."""
-        import hubofhubs  # noqa: F401  adopts the hub's ranking when imported
-        from esoi.understanding.spec_search import ranking_hook
+        There is no fallback: importing ``hubofhubs`` adopts its finder, so a hub that cannot be imported raises ``ImportError`` and a hook with no
+        finder raises ``FinderNotAdopted``, and the caller sees either. Returns each ranked card's likelihood relative to the best; a card the finder
+        finds nothing in is absent."""
+        import hubofhubs  # noqa: F401  adopts the hub's finder when imported
+        from esoi.understanding.find_applicable_solution import find_applicable
 
         entries = [{"id": c.id, "kind": "guidance", "title": c.title, "summary": c.relevance or "", "refs": [], "intent": ""} for c in cards]
-        return dict(ranking_hook.rank(entries, query, len(entries)))
+        return dict(find_applicable.scored(entries, query, len(entries)))
 
     @staticmethod
     def _get_operation_family(operation: str) -> Optional[str]:

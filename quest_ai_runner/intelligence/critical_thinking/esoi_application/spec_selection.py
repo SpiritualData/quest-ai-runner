@@ -28,8 +28,12 @@ SpecSelection = search_lib.Selection   # ids, candidates, linked, calls, failed_
 # Records that state intent are candidates; implementations are reached through their solution's links (there are several per
 # solution and they would crowd the candidates).
 CANDIDATE_KINDS = search_lib.RECORD_CANDIDATE_KINDS
-# The gate (documented in docs/explanation/spec-selection.md): tuned on the dev split of the evaluation cases only.
-GATE = search_lib.Gate(sure_vector=0.72, sure_lexical=60.0, nothing_vector=0.52, nothing_lexical=12.0, agree_rank=3, pool=20)
+# The gate (documented in docs/explanation/spec-selection.md): the vector thresholds were tuned on the dev split of the evaluation cases only.
+# The first search is now the hub's finder of applicable solutions (ESOI 0.17), whose score is a likelihood from 0 to 1 relative to the other
+# candidates (the best is always near 1), not an absolute word-overlap score. It is therefore no evidence that a request is clear or empty: the
+# lexical thresholds sit outside 0 to 1 (sure above any likelihood, nothing below any), so only the vector search can answer alone and every
+# other request goes to the judge. Re-tune on the dev split with the eval ladder before relying on the old call rate.
+GATE = search_lib.Gate(sure_vector=0.72, sure_lexical=2.0, nothing_vector=0.52, nothing_lexical=0.0, agree_rank=3, pool=20)
 
 SELECT_PROMPT = """You choose which project specifications a new request concerns.
 

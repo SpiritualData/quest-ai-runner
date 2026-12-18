@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Pins esoi v0.17.0. The guidance provider ranks its cards with the finder of applicable solutions the hub adopts (the ranking hook is gone from the library); the spec-selection gate no longer reads the first search's score as absolute evidence (it is now a likelihood relative to the best candidate), so only the vector search answers alone and other requests go to the judge; the tests of the remote copy adapter, unified search and spec selection follow the library's new module paths and index shape.
+
 ### Changed
 - ESOI template 12: the records follow the library's restructured template. `delegates_to` and `change_driver` are gone from every `solutions.csv` (what a part uses is read from its implementations' `uses_solution_ids`), the metric `record` text sits in the metric's `purpose` and every metric has a `formula` derived from the measuring solutions it names with ESOI's Weighing rules (equal shares among siblings, D1 to D7).
 - Names: 74 solutions are sentence-case verb phrases (a solution that adopts a library or hub solution takes its name), 315 implementations and the intents are title case; ids unchanged (`renames_qar.md` in the migration folder, recorded in `esoi/corrections.csv`). Interface fields are `name (description)` items.

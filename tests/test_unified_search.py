@@ -15,12 +15,11 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def entry(kind, id_, title, summary="", refs=(), intent="demo"):
-    return {"id": id_, "kind": kind, "intent": intent, "title": title, "summary": summary, "refs": list(refs),
-            "terms": spec_search.terms_of(title, summary)}
+    return {"id": id_, "kind": kind, "intent": intent, "title": title, "summary": summary, "refs": list(refs)}
 
 
 # A tiny intent: one served problem with its solution, one problem nothing solves, and an intent with no solution at all.
-INDEX = {"version": 1, "n": 9, "df": {}, "entries": [
+INDEX = {"version": 1, "n": 9, "entries": [
     entry("intent", "demo", "Reliable nightly invoices for small shops", refs=()),
     entry("problem", "prob-invoices-late", "Invoices arrive late", "Nightly invoice batch finishes after shops open.",
           refs=("sol-invoice-queue", "ideal-on-time")),
@@ -65,15 +64,21 @@ class Judge:
         return json.dumps({"ids": [k for k in self.keep if f" {k}:" in messages[0]["content"]] + ["invented"]})
 
 
-def test_a_request_that_matches_only_a_card_returns_the_card_and_no_record():
+# The first search is the hub's finder of applicable solutions: its likelihood is relative to its own best candidate, so with no model the weaker
+# candidates still follow the right one, and only the judge (one call) drops them.
+def test_a_request_that_matches_only_a_card_returns_the_card_first_and_the_judge_drops_the_records():
     got = us.solutions_and_problems_with_links("rotate the backup encryption keys", views())
     assert got.items and got.items[0].key == "card:backup-keys" and got.items[0].kind == "card"
-    assert all(i.source == "cards" for i in got.items) and got.no_solution_yet == "" and got.calls == 0
+    assert got.no_solution_yet == "" and got.calls == 0
+    judged = us.solutions_and_problems_with_links("rotate the backup encryption keys", views(), provider=Judge(["card:backup-keys"]), model="fast")
+    assert [i.key for i in judged.items if not i.linked_from] == ["card:backup-keys"] and all(i.source == "cards" for i in judged.items)
 
 
 def test_a_request_that_matches_only_a_spec_brings_its_ideal_metric_intent_and_implementation_as_linked():
     got = us.solutions_and_problems_with_links("export quarterly tax totals spreadsheet", views(), expand=4)
-    assert got.items[0].key == "sol-tax-export" and not any(i.kind == "card" for i in got.items)
+    assert got.items[0].key == "sol-tax-export"
+    judged = us.solutions_and_problems_with_links("export quarterly tax totals spreadsheet", views(), expand=4, provider=Judge(["sol-tax-export"]), model="fast")
+    assert judged.items[0].key == "sol-tax-export" and not any(i.kind == "card" for i in judged.items)
     got = us.solutions_and_problems_with_links("queue invoice generation per shop", views(cards={}), expand=4)
     linked = {i.key: (i.kind, i.linked_from) for i in got.items if i.linked_from}
     assert linked["ideal-on-time"] == ("ideal", "sol-invoice-queue")
@@ -93,10 +98,10 @@ def test_a_mixed_request_ranks_the_card_and_the_record_together_each_labelled():
     assert all(line.split(" ", 1)[0] in us.RANKED_KINDS + us.LINKED_KINDS for line in text.splitlines())
 
 
-def test_a_request_that_matches_nothing_returns_nothing_and_spends_nothing():
-    judge = Judge(["card:backup-keys"])
+def test_a_request_that_matches_nothing_returns_nothing_and_the_judge_keeps_nothing():
+    judge = Judge([])
     got = us.solutions_and_problems_with_links("zebra quokka marmalade", views(), provider=judge, model="fast")
-    assert got.items == [] and got.route == "nothing" and got.calls == judge.calls == 0 and spec_search.render(got) == ""
+    assert got.items == [] and got.calls == judge.calls == 1 and spec_search.render(got) == ""
 
 
 def test_one_model_call_judges_the_pool_invented_keys_are_dropped_and_a_failed_call_keeps_the_best():
@@ -136,7 +141,7 @@ def test_card_views_come_from_a_card_repository_without_writing(tmp_path):
 
 @pytest.fixture
 def spec_repo(tmp_path, monkeypatch):
-    pytest.importorskip("esoi.spec_index")
+    pytest.importorskip("esoi.understanding.spec_search.spec_index")
     copy_records(tmp_path)
     monkeypatch.setenv("QAR_SPEC_CACHE", str(tmp_path / "cache"))
     monkeypatch.setenv("QAR_SPEC_ROOT", str(tmp_path))

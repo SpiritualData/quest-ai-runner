@@ -86,8 +86,11 @@ def test_the_gated_selection_spends_one_call_on_an_ambiguous_request_and_none_ot
     judge = Judge([])
     got = ss.lexical_vector_gated(RIVAL, INDEX, provider=judge, model="fast", vector_search=strong)
     assert got.route == "sure" and judge.calls == 0 and got.ids[0] == WANT
+    # The finder's likelihood is relative to its own best candidate (the best is always near 1), so a request that matches nothing is no longer
+    # recognised by a low lexical score: it costs the one judging call, which keeps nothing.
+    judge = Judge([])
     nothing = ss.lexical_vector_gated("zebra quokka marmalade", INDEX, provider=judge, model="fast", vector_search=lambda t, k: [("x", 0.1)])
-    assert nothing.route == "nothing" and nothing.ids == [] and judge.calls == 0
+    assert nothing.route == "judged" and nothing.ids == [] and nothing.calls == judge.calls == 1
 
 
 def test_a_failed_judging_call_keeps_the_best_few_candidates():

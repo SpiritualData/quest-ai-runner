@@ -1,4 +1,5 @@
 """The Quest adapter for ``esoi remote``, run through the library's own sync against a fake Quest client that models an older and a newer server. No network."""
+import csv
 import itertools
 import json
 import shutil
@@ -9,7 +10,7 @@ esoi = pytest.importorskip("esoi.understanding.remote_copy_sync.remote_sync")
 from esoi.structure.intent_registry import config as esoi_config
 from esoi.structure.intent_registry.tables import read_csv
 from esoi.understanding.remote_copy_sync import remote_sync
-from esoi.understanding.the_standard import scaffold
+from esoi.standards.the_standard import scaffold
 
 from quest_ai_runner.body.internal_context.quest.client.quest_client_support import WriteResult
 from quest_ai_runner.body.internal_context.quest.remote_copy_adapter import (
@@ -141,6 +142,23 @@ def repo(tmp_path):
     return root
 
 
+def with_metric_blind_spot(repo):
+    """A repository that still carries the metric's own ``limitations`` column. The library moved a metric's limitations to its
+    measuring solution, so a fresh scaffold has none; a repository written before that keeps the column, and the adapter writes it
+    under the name the server stores it by (``limitations`` on a newer server, ``disadvantages`` on an older one)."""
+    path = repo / "esoi" / "metrics.csv"
+    with path.open(newline="", encoding="utf-8") as handle:
+        table = list(csv.DictReader(handle))
+    names = list(table[0]) + ["limitations"]
+    for row in table:
+        row["limitations"] = "It cannot see tone."
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=names)
+        writer.writeheader()
+        writer.writerows(table)
+    return repo
+
+
 def run(repo, adapter, mode="sync", **options):
     return remote_sync.run(esoi_config.load(repo), adapter, "", mode, **options)
 
@@ -154,6 +172,7 @@ def adapter_for(server):
 
 
 def test_a_first_sync_to_a_newer_server_creates_every_record_with_the_repository_id_and_no_stated_person(repo):
+    with_metric_blind_spot(repo)
     server = FakeQuest()
     run(repo, adapter_for(server))
     created = [c for c in server.calls if c[0] == "create"]
@@ -168,6 +187,7 @@ def test_a_first_sync_to_a_newer_server_creates_every_record_with_the_repository
 
 
 def test_the_same_first_sync_against_an_older_server_writes_disadvantages_and_never_reads_the_pretend_rows(repo):
+    with_metric_blind_spot(repo)
     server = FakeQuest(newer=False)
     adapter = adapter_for(server)
     run(repo, adapter)

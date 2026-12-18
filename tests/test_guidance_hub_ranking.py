@@ -1,6 +1,6 @@
-"""The guidance provider ranks its cards with the ranking the hub adopts for ESOI's Specification search, and fails visibly without it.
+"""The guidance provider ranks its cards with the finder the hub adopts for ESOI's Find an applicable solution, and fails visibly without it.
 
-Offline and unmocked: the hub's ranking runs for real (lexical alone when no embedding model is on the machine)."""
+Offline and unmocked: the hub's finder runs for real (lexical alone when no embedding model is on the machine)."""
 import sys
 
 import pytest
@@ -41,9 +41,9 @@ def test_a_missing_hub_fails_visibly_and_nothing_falls_back_to_words(monkeypatch
 
 
 def test_a_hook_with_no_ranking_fails_visibly(monkeypatch):
-    from esoi.understanding.spec_search import ranking_hook
-    monkeypatch.setitem(ranking_hook.adopted_by_call, "ranking", None)
-    monkeypatch.delenv(ranking_hook.RANKING_ENV, raising=False)
+    from esoi.understanding.find_applicable_solution import find_applicable
+    monkeypatch.setitem(find_applicable.adopted_by_call, "finder", None)
+    monkeypatch.delenv(find_applicable.FINDER_ENV, raising=False)
     import hubofhubs  # noqa: F401  already imported: adoption happened once, so the hook is empty only because this test released it
-    with pytest.raises(ranking_hook.RankingNotAdopted):
+    with pytest.raises(find_applicable.FinderNotAdopted):
         provider().select("send an email", limit=3)
