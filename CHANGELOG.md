@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
-- ESOI next adapter (`intelligence/higher_mind/objectives/esoi_next.py`, dev lane): fetches `esoi next` acts, maps them to Quest decision requests with buttons that carry only an act id and a choice id, and applies an answer once by rebuilding the command from `esoi pending`. See `docs/how-to/esoi-next-decision-requests.md`.
+- ESOI next adapter (`intelligence/higher_mind/objectives/esoi_next.py`, dev lane): now a thin Quest consumer of the hub's Carry an ask to a person and the answer back (`hubofhubs.api.EsoiQueue`; needs a hubofhubs release that contains it, not yet released). The fetch, contract check, allowlist, answer-once store and reply routing moved to the hub; QAR keeps the `QAR_ESOI_*` environment to configuration, the Quest decision-request payload and the `create_decision` wiring. See `docs/how-to/esoi-next-decision-requests.md`.
 
 ## [0.7.16] - 2026-12-18
 

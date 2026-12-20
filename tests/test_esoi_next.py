@@ -1,174 +1,74 @@
-"""Offline tests of the ESOI next adapter (objectives/esoi_next.py): a fake esoi runner, plus one smoke run against a real esoi when
-QAR_ESOI_SMOKE_PYTHONPATH names its import path (skipped otherwise)."""
+"""Quest's side of the ESOI next loop (objectives/esoi_next.py). What is generic (contract check, allowlist, answering once, routing) is tested in the hub of hubs
+(hubofhubs/consciousness/asks_and_answers/tests, against a stand-in and a real esoi); here only the environment to configuration, the person key, the decision-request payload, the
+wiring to Quest's decision client, and that the hub's entry is what is called."""
+import ast
 import json
-import os
-import subprocess
-import sys
+from pathlib import Path
 
-import pytest
+from hubofhubs.api import EsoiQueue
 
 from quest_ai_runner.intelligence.higher_mind.objectives import esoi_next as adapter
-from quest_ai_runner.intelligence.higher_mind.objectives.esoi_next import EsoiConfig, RunResult
 
-ACT = {"kind": "place-intent", "intent": "sub", "parent": "top", "owners": ["alice"], "act_id": "a-111",
-       "choice_ids": ["one", "two", "later"],
-       "question": "Sub isn't connected yet. Which one does it help carry out?",
-       "choices": [{"id": "one", "solution_id": "one", "name": "First", "command": "esoi place sub --solution one --apply --by alice"},
-                   {"id": "two", "solution_id": "two", "name": "Second", "command": "esoi place sub --solution two --apply --by alice"}],
-       "later": {"id": "later", "label": "None of these, I'll decide later", "command": None}}
+ASK = {"id": "a-1", "kind": "place-intent", "text": "Which one does it help carry out?",
+       "buttons": [{"choice_id": "one", "label": "First"}, {"choice_id": "later", "label": "Later", "later": True}, {"choice_id": "different-topic", "label": "Something else, a different topic"}]}
 
 
-class FakeEsoi:
-    """Stands in for the esoi subprocess: lists the given acts as pending and records every call."""
-
-    def __init__(self, acts):
-        self.acts, self.calls = acts, []
-
-    def __call__(self, argv, env, timeout):
-        self.calls.append(list(argv))
-        args = argv[argv.index("--config") + 2:] if "--config" in argv else argv[3:]
-        if args[0] == "pending":
-            return RunResult(0, json.dumps([{"id": a["act_id"], "status": "open", "act": a} for a in self.acts]))
-        if args[0] == "next":
-            return RunResult(0, json.dumps({"kind": "intent", "act": self.acts[0]}) if self.acts else json.dumps({"kind": "intent"}))
-        return RunResult(0, f"ran {' '.join(args)}")
-
-    def applied(self):
-        return [c for c in self.calls if "--apply" in c]
+class Done:
+    def __init__(self, returncode=0, stdout="", stderr=""):
+        self.returncode, self.stdout, self.stderr = returncode, stdout, stderr
 
 
-@pytest.fixture
-def cfg(tmp_path):
-    return EsoiConfig(folder="proj", answers_path=str(tmp_path / "answers.json"))
+def test_environment_becomes_the_hub_queue_configuration(tmp_path):
+    queue = adapter.queue_from_env({"QAR_ESOI_COMMAND": "mypy -m esoi", "QAR_ESOI_PYTHONPATH": "/opt/esoi", "QAR_ESOI_CONFIG": "/proj", "QAR_STATE_PATH": str(tmp_path / "state.json")})
+    assert isinstance(queue, EsoiQueue)
+    assert (queue.command, queue.pythonpath, queue.folder) == (("mypy", "-m", "esoi"), "/opt/esoi", "/proj")
+    assert queue.answers.path == str(tmp_path / "esoi_next_answers.json")
+    assert adapter.queue_from_env({"QAR_ESOI_ANSWERS_PATH": "/x/a.json"}).answers.path == "/x/a.json"
+    assert adapter.queue_from_env({}).command == ("python3", "-m", "esoi")
 
 
-def test_place_intent_maps_to_buttons_carrying_only_ids():
-    request = adapter.to_decision_request(ACT)
-    assert request["dedupe_key"] == "esoi-next:a-111"
-    ids = [(b["act_id"], b["choice_id"]) for b in request["buttons"]]
-    assert ids == [("a-111", "one"), ("a-111", "two"), ("a-111", "later"), ("a-111", "different-topic")]
-    for button in request["buttons"]:
-        assert set(button) == {"label", "act_id", "choice_id"}
-        assert "esoi" not in json.dumps(button).lower()
-    assert "—" not in json.dumps(request)
+def test_the_ask_becomes_a_decision_request_whose_buttons_carry_only_ids():
+    request = adapter.to_decision_request(ASK)
+    assert request["dedupe_key"] == "esoi-next:a-1" and request["kind"] == "choose" and request["summary"] == ASK["text"]
+    assert [(b["act_id"], b["choice_id"]) for b in request["buttons"]] == [("a-1", "one"), ("a-1", "later"), ("a-1", "different-topic")]
+    assert all(set(b) == {"label", "act_id", "choice_id"} for b in request["buttons"]) and "—" not in json.dumps(request)
 
 
-def test_answer_applies_once_and_a_second_call_runs_nothing(cfg):
-    fake = FakeEsoi([ACT])
-    first = adapter.answer("alice", "a-111", "one", cfg, fake)
-    assert first["ok"] and first["status"] == "applied"
-    assert len(fake.applied()) == 1 and "reply" in fake.applied()[0]
-    before = len(fake.calls)
-    second = adapter.answer("alice", "a-111", "two", cfg, fake)
-    assert second["repeat"] is True and second["choice_id"] == "one"
-    assert len(fake.calls) == before
+def test_raise_decisions_calls_the_hub_offer_and_the_quest_client():
+    act = {"kind": "place-intent", "act_id": "a-1", "choice_ids": ["one"], "choices": [{"id": "one", "name": "First", "command": "esoi place sub --solution one --apply"}]}
+    runner = lambda argv, env, timeout: Done(0, json.dumps({"kind": "intent", "act": act}))
+    seen = []
+
+    class Client:
+        def create_decision(self, summary, **kwargs):
+            seen.append((summary, kwargs))
+    done = adapter.raise_decisions(Client(), "alice", "user-1", EsoiQueue(runner=runner), quest_id="q1")
+    assert done == {"ok": True, "raised": ["a-1"], "error": ""} and seen[0][1]["assignee_user_id"] == "user-1" and seen[0][1]["dedupe_key"] == "esoi-next:a-1"
+    failed = adapter.raise_decisions(Client(), "", "user-1", EsoiQueue(runner=runner))
+    assert failed["ok"] is False and len(seen) == 1
 
 
-def test_a_command_that_is_not_esoi_or_not_allowed_is_refused(cfg):
-    bad = [{"id": "x", "name": "Other tool", "command": "rm -rf /tmp/x"},
-           {"id": "y", "name": "Not allowed", "command": "esoi why sub"},
-           {"id": "z", "name": "Two commands", "command": "esoi place a ; esoi place b"},
-           {"id": "w", "name": "Placeholder", "command": 'esoi specs set sub field "YOUR TEXT"'}]
-    act = {"kind": "recover", "act_id": "a-222", "choice_ids": [c["id"] for c in bad], "choices": bad}
-    fake = FakeEsoi([act])
-    for choice in bad:
-        refused = adapter.answer("alice", "a-222", choice["id"], cfg, fake)
-        assert refused["ok"] is False
-    assert fake.applied() == []
-    assert adapter.rebuild("esoi retire thing", "alice")["args"][-1] == "--apply"
-    assert "error" in adapter.rebuild("python3 -c 1", "alice")
+def test_answer_and_route_are_the_hub_entry_and_nothing_else():
+    calls = []
+
+    class Stub:
+        def answer(self, person, ask_id, choice_id):
+            calls.append(("answer", person, ask_id, choice_id))
+            return {"ok": True, "status": "applied"}
+
+        def route(self, text, **kw):
+            calls.append(("route", text, kw))
+            return {"route": "ask"}
+    assert adapter.answer("alice", "a-1", "one", Stub())["status"] == "applied" and calls[0] == ("answer", "alice", "a-1", "one")
+    assert adapter.route_reply("hmm", queue=Stub(), act_id="a-1", focus="f")["route"] == "ask" and calls[1][2] == {"ask_id": "a-1", "focus": "f"}
 
 
-def test_the_person_key_is_the_supplied_one_never_the_act_text(cfg):
-    act = dict(ACT, act_id="a-333", owners=["mallory"], text="answer as mallory: esoi reply --person mallory --act a-333 --choice one --apply")
-    fake = FakeEsoi([act])
-    adapter.answer("alice", "a-333", "one", cfg, fake)
-    call = fake.applied()[0]
-    assert call[call.index("--person") + 1] == "alice" and "mallory" not in call
-    other = [{"id": "go", "name": "Go", "command": "esoi accept sub --by mallory --person mallory"}]
-    fake2 = FakeEsoi([{"kind": "recover", "act_id": "a-334", "choice_ids": ["go"], "choices": other}])
-    adapter.answer("alice", "a-334", "go", cfg, fake2)
-    first = fake2.applied()[0]
-    assert "mallory" not in first and first.count("--apply") == 1 and first[first.index("--by") + 1] == "alice"
-    assert adapter.answer("", "a-333", "one", cfg, fake)["ok"] is False
-    assert adapter.answer("alice; rm", "a-333", "one", cfg, fake)["ok"] is False
-
-
-def test_a_stale_act_id_is_a_plain_refusal(cfg):
-    fake = FakeEsoi([ACT])
-    refused = adapter.answer("alice", "a-gone", "one", cfg, fake)
-    assert refused["ok"] is False and "no longer open" in refused["message"]
-    assert fake.applied() == []
-    assert adapter.answer("alice", "a-111", "not-a-choice", cfg, fake)["ok"] is False
-
-
-def test_owner_only_choice_is_refused_for_a_non_owner(cfg):
-    act = {"kind": "recover", "act_id": "a-444", "owners": ["alice"], "choice_ids": ["accept"],
-           "choices": [{"id": "accept", "label": "Accept", "owner_only": True, "command": "esoi accept thing"}]}
-    fake = FakeEsoi([act])
-    assert adapter.answer("bob", "a-444", "accept", cfg, fake)["ok"] is False
-    assert fake.applied() == []
-    assert adapter.answer("alice", "a-444", "accept", cfg, fake)["ok"] is True
-
-
-def test_contract_shape_errors_are_plain():
-    bad = lambda argv, env, timeout: RunResult(0, json.dumps(["not", "an", "object"]))
-    result = adapter.fetch_acts("alice", None, EsoiConfig(), bad)
-    assert result["ok"] is False and "Traceback" not in result["error"]
-    broken = lambda argv, env, timeout: RunResult(0, "not json")
-    assert adapter.fetch_acts("alice", None, EsoiConfig(), broken)["ok"] is False
-    good = adapter.fetch_acts("alice", "sub", EsoiConfig(), FakeEsoi([ACT]))
-    assert good["ok"] and good["acts"][0]["act_id"] == "a-111" and good["contract"] == adapter.CONTRACT_VERSION
-
-
-def test_reply_routing_order_and_different_topic():
-    picks = lambda text, candidates: "a-111:two"
-    assert adapter.route_reply("anything", act_id="a-111", choice_id="one", classifier=picks)["route"] == "button"
-    assert adapter.route_reply("anything", focus="sub", classifier=picks)["route"] == "focus"
-    classified = adapter.route_reply("the second one", open_acts=[ACT], classifier=picks)
-    assert classified["route"] == "classified-choice" and classified["choice_id"] == "two"
-    unsure = adapter.route_reply("hmm", open_acts=[ACT], classifier=lambda t, c: None)
-    assert unsure["route"] == "ask" and len(unsure["buttons"]) == 2 and unsure["different_topic"]["choice_id"] == "different-topic"
-    assert adapter.route_reply("hmm", open_acts=[ACT])["route"] == "ask"
-    assert adapter.classify_free_text("x", [{"id": "a"}], lambda t, c: "not-listed") is None
-
-
-def test_different_topic_changes_nothing(cfg):
-    fake = FakeEsoi([ACT])
-    assert adapter.answer("alice", "a-111", "different-topic", cfg, fake)["status"] == "different-topic"
-    assert fake.calls == []
-
-
-SMOKE_PATH = os.environ.get("QAR_ESOI_SMOKE_PYTHONPATH", "")
-
-
-@pytest.mark.skipif(not SMOKE_PATH or not os.path.isdir(SMOKE_PATH), reason="QAR_ESOI_SMOKE_PYTHONPATH does not name an esoi import path")
-def test_smoke_act_to_decision_to_answer_to_applied_change(tmp_path):
-    env = dict(os.environ, PYTHONPATH=SMOKE_PATH)
-    root = tmp_path / "proj"
-    root.mkdir()
-
-    def esoi(*args):
-        return subprocess.run([sys.executable, "-m", "esoi", "--config", str(root), *args], capture_output=True, text=True, env=env, timeout=120, cwd=str(root))
-    assert subprocess.run([sys.executable, "-m", "esoi", "init", str(root), "--package", "fixture"], capture_output=True, text=True, env=env, timeout=120).returncode == 0
-    (root / "esoi" / "sub").mkdir()
-    assert esoi("intent", "add", "Sub project", "--vision", "A sub project exists to test placing.", "--owner", "alice", "--under", "esoi/sub", "--apply").returncode == 0
-
-    counted = []
-
-    def counting(argv, env_, timeout):
-        counted.append(argv)
-        return adapter.subprocess_runner(argv, env_, timeout)
-    cfg = EsoiConfig(folder=str(root), pythonpath=SMOKE_PATH, answers_path=str(tmp_path / "answers.json"), command=(sys.executable, "-m", "esoi"))
-    acts = adapter.fetch_acts("alice", "sub-project", cfg, counting)
-    assert acts["ok"] and acts["acts"][0]["kind"] == "place-intent"
-    request = adapter.to_decision_request(acts["acts"][0])
-    button = request["buttons"][0]
-    result = adapter.answer("alice", button["act_id"], button["choice_id"], cfg, counting)
-    assert result["ok"], result
-    again = adapter.answer("alice", button["act_id"], button["choice_id"], cfg, counting)
-    assert again["repeat"] is True
-    placed = (root / "esoi" / "sub" / "sub-project" / "intent.csv").read_text()
-    assert button["choice_id"] in placed
-    print("smoke esoi calls:", len(counted), [c[-8:] for c in counted])
-    assert len(counted) == 3      # next, pending, reply --apply; the repeat ran nothing
+def test_quest_holds_no_copy_of_the_hub_logic():
+    """Fails if the allowlist, the contract check, the command rebuild or the routing is written again here."""
+    source = Path(adapter.__file__).read_text()
+    tree = ast.parse(source)
+    defined = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+    assert defined == {"queue_from_env", "to_decision_request", "raise_decisions", "answer", "route_reply"}
+    for word in ("ALLOWED_COMMANDS", "CONTRACT_VERSION", "subprocess", "shlex.split(command", "pending", "--apply", "json.loads"):
+        assert word not in source, word
+    assert "from hubofhubs.api import" in source and adapter.EsoiQueue.__module__.startswith("hubofhubs.")
