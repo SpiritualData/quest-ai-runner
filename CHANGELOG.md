@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- ESOI next adapter (`intelligence/higher_mind/objectives/esoi_next.py`, dev lane): fetches `esoi next` acts, maps them to Quest decision requests with buttons that carry only an act id and a choice id, and applies an answer once by rebuilding the command from `esoi pending`. See `docs/how-to/esoi-next-decision-requests.md`.
+
 ## [0.7.16] - 2026-12-18
 
 Pins esoi v0.18.1 and hubofhubs v0.7.15: esoi v0.18.0 left `author_framework.json` out of the wheel, so Apply philosophy raised FileNotFoundError in production.

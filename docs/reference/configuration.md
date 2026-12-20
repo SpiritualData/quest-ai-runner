@@ -8,7 +8,7 @@ list cannot drift from the code. Configuration enters through `RunnerConfig` (se
 A variable that is also a `RunnerConfig` field or a config-file key follows the rule in that
 document: the environment wins over the file.
 
-273 variables. "Read in" lists the modules that name the variable; "Explained in" lists
+277 variables. "Read in" lists the modules that name the variable; "Explained in" lists
 the docs and `.env.example` that describe what it does.
 
 | Variable | What it does | Read in | Explained in |
@@ -109,6 +109,10 @@ the docs and `.env.example` that describe what it does.
 | `QAR_EMBED_BATCH` | Texts per embedding request (positive integer; shipped default in qdrant_vector_store). | `body/internal_context/card_store/qdrant_embedders.py` | - |
 | `QAR_EMBED_MAX_CHARS` | Characters of one text sent to the embedder before it is cut. | `body/internal_context/card_store/qdrant_embedders.py` | - |
 | `QAR_ENV_ID` |  | `body/configuration/cli_config.py`, `body/internal_context/card_store/quest_api_card_repository.py` | `.env.example`, `docs/how-to/context-card-stores.md` |
+| `QAR_ESOI_ANSWERS_PATH` | JSON file where the ESOI next adapter keeps the act ids already answered, so a second answer to the same act runs nothing; default esoi_next_answers.json beside QAR_STATE_PATH. | `intelligence/higher_mind/objectives/esoi_next.py` | - |
+| `QAR_ESOI_COMMAND` | The command that starts ESOI for the ESOI next adapter, as one line (default python3 -m esoi). | `intelligence/higher_mind/objectives/esoi_next.py` | - |
+| `QAR_ESOI_CONFIG` | Folder of the ESOI project (the one holding esoi.toml) the ESOI next adapter reads acts from and answers in. | `intelligence/higher_mind/objectives/esoi_next.py` | - |
+| `QAR_ESOI_PYTHONPATH` | Import path put first on PYTHONPATH when the ESOI next adapter runs ESOI, for a deployment that uses an ESOI checkout instead of the installed package. | `intelligence/higher_mind/objectives/esoi_next.py` | - |
 | `QAR_EXCLUDED_MODELS` |  | `world/model_plumbing/vendor_model_caller/providers.py` | `docs/how-to/writing-a-consumer.md` |
 | `QAR_EXPLAIN_ANSWER` |  | `body/configuration/cli_config.py` | `docs/explanation/answer-explanation.md` |
 | `QAR_EXPLAIN_TIER` |  | `body/configuration/cli_config.py` | `docs/explanation/answer-explanation.md` |
@@ -236,7 +240,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_STALL_NOTIFY_USER_ID` | User to notify when a reconciled goal stalls. | `consciousness/terminal/cli_quest.py` | - |
 | `QAR_STANDARD_TOOLS` |  | `world/tools/tools.py` | `docs/how-to/tools.md` |
 | `QAR_STARTUP_REQUIREMENTS_CHECK` | 1/true/yes/on runs the hub requirements check at interactive-session startup and shows what is unmet, instead of skipping it. | `consciousness/terminal/interactive_session.py` | - |
-| `QAR_STATE_PATH` |  | `consciousness/request_intake/lane.py`, `consciousness/terminal/cli_poll.py`, `consciousness/terminal/interactive_session_persist.py` +1 | `.env.example`, `docs/how-to/chat.md`, `docs/how-to/deployment.md` |
+| `QAR_STATE_PATH` |  | `consciousness/request_intake/lane.py`, `consciousness/terminal/cli_poll.py`, `consciousness/terminal/interactive_session_persist.py` +2 | `.env.example`, `docs/how-to/chat.md`, `docs/how-to/deployment.md` |
 | `QAR_TASK_DIRECT_DEEP` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
 | `QAR_TEAM_ID` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_TEAM_QUEST_ID` | Quest the bootstrap report is posted to. | `intelligence/subconscious/cards_from_files/bootstrap_reporter.py` | - |

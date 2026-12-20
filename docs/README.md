@@ -23,6 +23,7 @@ Steps for a task you already know you want to do.
   conversation is about, and the full list of commands and keys.
 
 ## How-to guides
+- **[Carry ESOI next acts to people as decision requests](how-to/esoi-next-decision-requests.md)**: fetch an act, raise it as a Quest decision request with id-only buttons, and apply the chosen answer once.
 - **[Run a lane on another machine](how-to/run-a-lane-on-another-machine.md)**: a second machine (a laptop beside a server) as its own environment: install with uv, describe when to pick it, take only the work routed to it, and `lane install` it as a login service.
 - **[Writing a consumer](how-to/writing-a-consumer.md)**: wire the generic library to *your* Quest
   backend, corpus, and persona via `RunnerConfig`; also covers `decision_assignees` (named
