@@ -1214,9 +1214,9 @@
 
 ### declare-what-quest-holds
 
-<!-- esoi-base: name=8e105547 approach=115e4057 purpose=2dd1ffe0 description=c1251778 measures_of_success=0c486f57 milestones=65585171 parameters=dc937b59 inputs=530bc274 outputs=587f4be1 effects=dc937b59 application_question=aefb79c9 problem_ids=0656737b ideal_ids=fb94a054 metric_ids=083ba856 interface_name=9cc4a65f authoritative_metric_id=083ba856 milestones_sentence=e78fc12c -->
+<!-- esoi-base: name=8e105547 approach=115e4057 purpose=2dd1ffe0 description=c1251778 measures_of_success=0c486f57 milestones=65585171 parameters=dc937b59 inputs=530bc274 outputs=587f4be1 effects=dc937b59 application_question=aefb79c9 problem_ids=0656737b ideal_ids=fb94a054 metric_ids=083ba856 implementations=3c2e0ce0 interface_name=9cc4a65f selected=3c2e0ce0 authoritative_metric_id=083ba856 milestones_sentence=e78fc12c -->
 
-> No implementation is selected yet.
+> Chosen now: [Quest Holdings Declaration](../esoi/quest-holdings-declaration/SPECS.md#quest-holdings-declaration) (it is the one selected).
 
 **Name:** Declare what Quest holds
 
@@ -1257,13 +1257,18 @@
 **Metric ids:**
 - [metric-declare-what-quest-holds](#metric-for-declare-what-quest-holds)
 
+**Implementations:**
+- [quest-holdings-declaration](../esoi/quest-holdings-declaration/SPECS.md#quest-holdings-declaration) (Quest Holdings Declaration)
+
 **Interface name:** HoldingsDeclaring
+
+**Selected:** [quest-holdings-declaration](../esoi/quest-holdings-declaration/SPECS.md#quest-holdings-declaration) (Quest Holdings Declaration)
 
 **Authoritative metric id:** [metric-declare-what-quest-holds](#metric-for-declare-what-quest-holds)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Adopts, Specializes.
 
 ### declare-what-quest-can-do
 

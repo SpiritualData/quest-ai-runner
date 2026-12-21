@@ -287,7 +287,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Account stated as it is](SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
   - **[Requests in their quest](SPECS.md#ideal-requests-in-their-quest):** Each request is answered from the quest and records it belongs to.
 - **Entry call:** No entry declared
-- **Selected implementation:** None selected
+- **Selected implementation:** **Quest Holdings Declaration:** Spec-only intent: the declarations of what a person's Quest holds (intents, quests, records and their scope) that Quest AI Runner hands the hub, with the code folders that hold them listed in its artifacts.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-holds):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -546,6 +546,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ## One level below
 
+- **[Quest Holdings Declaration](../esoi/quest-holdings-declaration/README.md)** (sub-intent): Quest tells the hub what a person holds, placed in its quest and scope.
 - **[Quest Body](body/README.md)** (sub-intent): Quest is the AI's body.
 - **[Quest Consciousness](consciousness/README.md)** (sub-intent): The AI acts for each person the way that person would want.
 - **[Intelligence](intelligence/README.md)** (sub-intent): Each request is understood against what the person is working toward.

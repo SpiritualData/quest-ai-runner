@@ -321,7 +321,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Account stated as it is](../quest_ai_runner/SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
   - **[Requests in their quest](../quest_ai_runner/SPECS.md#ideal-requests-in-their-quest):** Each request is answered from the quest and records it belongs to.
 - **Entry call:** No entry declared
-- **Selected implementation:** None selected
+- **Selected implementation:** **Quest Holdings Declaration:** Spec-only intent: the declarations of what a person's Quest holds (intents, quests, records and their scope) that Quest AI Runner hands the hub, with the code folders that hold them listed in its artifacts.
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-declare-what-quest-holds):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -517,12 +517,12 @@ reply, cases = fit_the_hub_to_quest(request, person)
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper.
 
+- **[Quest Holdings Declaration](quest-holdings-declaration/README.md)** (sub-intent): Quest tells the hub what a person holds, placed in its quest and scope.
 - **[Quest Body](../quest_ai_runner/body/README.md)** (sub-intent): Quest is the AI's body.
 - **[Quest Consciousness](../quest_ai_runner/consciousness/README.md)** (sub-intent): The AI acts for each person the way that person would want.
 - **[Intelligence](../quest_ai_runner/intelligence/README.md)** (sub-intent): Each request is understood against what the person is working toward.
 - **[Quest Self](../quest_ai_runner/self/README.md)** (sub-intent): Each Quest user meets one whole assistant.
 - **[World](../quest_ai_runner/world/README.md)** (sub-intent): What lies beyond a person's Quest reaches the AI through one measured path.
-- **[Declare what Quest holds](../quest_ai_runner/README.md)** (solution with implementations and parts below it): Tell the hub what a person's Quest holds right now, which quest and records each request belongs to, and whose material may be read for whom.
 - **[Declare what Quest can do](../quest_ai_runner/README.md)** (solution with implementations and parts below it): Tell the hub every operation Quest supports, which requests each serves, what each changes, and whether it is open to this person now.
 - **[Declare what the person allows](../quest_ai_runner/README.md)** (solution with implementations and parts below it): Tell the hub what the person allows read, changed and run unasked, by app and by quest, and what they have been given access to.
 - **[Declare where requests and decisions go](../quest_ai_runner/README.md)** (solution with implementations and parts below it): Tell the hub every Quest surface a request can come from, who may answer for the person, and whose each decision is.

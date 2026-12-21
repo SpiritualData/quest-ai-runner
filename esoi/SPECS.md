@@ -6,6 +6,7 @@
 **Go to**: [Overview of this folder](README.md)
 
 **Sub-intents**:
+- [quest-holdings-declaration](quest-holdings-declaration/SPECS.md#quest-holdings-declaration) (Quest Holdings Declaration)
 - [body](../quest_ai_runner/body/SPECS.md#body) (Quest Body)
 - [consciousness](../quest_ai_runner/consciousness/SPECS.md#consciousness) (Quest Consciousness)
 - [intelligence](../quest_ai_runner/intelligence/SPECS.md#intelligence) (Intelligence)
@@ -55,7 +56,7 @@ None yet.
 > - [quest-intelligence](../quest_ai_runner/SPECS.md#quest-intelligence): Place each request among the person's quests, answer it from the intent it serves, and run work unasked only when the person's settings allow. Chosen now: [Intelligence](../quest_ai_runner/intelligence/SPECS.md#intelligence) (it is the one selected).
 > - [quest-world](../quest_ai_runner/SPECS.md#quest-world): Allow only the tools and writes the person's authority covers, change a quest exactly as asked and once, and write for people in the names they know, never in machine keys. Chosen now: [World](../quest_ai_runner/world/SPECS.md#world) (it is the one selected).
 > - [quest-consciousness](../quest_ai_runner/SPECS.md#quest-consciousness): Take in every request made in Quest once, hand it to the representative that fits, bring each person exactly the decisions that are theirs, and keep what they are working toward moving. Chosen now: [Quest Consciousness](../quest_ai_runner/consciousness/SPECS.md#consciousness) (it is the one selected).
-> - [declare-what-quest-holds](../quest_ai_runner/SPECS.md#declare-what-quest-holds): Declare the person's intents, quests, records and scope as they are now, so the hub reads each request's records from the quest it belongs to. No implementation is selected yet.
+> - [declare-what-quest-holds](../quest_ai_runner/SPECS.md#declare-what-quest-holds): Declare the person's intents, quests, records and scope as they are now, so the hub reads each request's records from the quest it belongs to. Chosen now: [Quest Holdings Declaration](quest-holdings-declaration/SPECS.md#quest-holdings-declaration) (it is the one selected).
 > - [declare-what-quest-can-do](../quest_ai_runner/SPECS.md#declare-what-quest-can-do): Declare each operation Quest supports with the requests it serves, what it changes and whether it is open to this person now. No implementation is selected yet.
 > - [declare-what-the-person-allows](../quest_ai_runner/SPECS.md#declare-what-the-person-allows): Declare what the person chose and was granted, by app and by quest, as the consent classes and writer grant the hub applies. No implementation is selected yet.
 > - [declare-where-requests-and-decisions-go](../quest_ai_runner/SPECS.md#declare-where-requests-and-decisions-go): Declare each surface that takes requests, the representative who answers on it, and the decisions waiting with their owners. No implementation is selected yet.
