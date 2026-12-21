@@ -36,7 +36,7 @@ A case's ``expect`` may state:
 A case may also carry a top-level ``quality_rubric`` (3 to 5 yes/no items for a judge, ``rubric.py``); this module never reads it, so scoring
 stays free.
 ``aggregate`` reads the whole run: share correct overall and per kind, unrequested writes, and model calls per case.
-``load_cases`` is the one place ``cases.json`` is read (the ``esoi`` harness calls it instead of reading the file itself, and
+``load_cases`` is the one place ``cases.json`` (and ``cases_asks.json``, the who-answers cases from real asks) is read (the ``esoi`` harness calls it instead of reading the file itself, and
 ``rubric.py`` reaches it the same way through ``common.load_cases``): it shifts every calendar date in the file with
 ``clock.shift_json``, so a case's ``expect``, ``ideal`` and ``quality_rubric`` carry the same shifted dates as the ``World``
 the case runs against."""
@@ -57,6 +57,7 @@ def load_cases():
     raw = json.loads((here / "cases.json").read_text(encoding="utf-8"))
     if os.environ.get("QAR_E2E_PRODUCTION") == "1":   # the production-shaped cases (cases_production.json) join the run only on request
         raw += json.loads((here / "cases_production.json").read_text(encoding="utf-8"))
+    raw += json.loads((here / "cases_asks.json").read_text(encoding="utf-8"))   # who answers: real asks as chat turns, scored by the world and the reply
     return shift_json(raw)
 
 

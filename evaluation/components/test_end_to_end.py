@@ -772,3 +772,28 @@ def test_a_money_figure_for_an_absent_term_fails_even_after_saying_it_is_not_rec
 
 def test_the_revenue_case_marks_its_absent_figures():
     assert "revenue" in BY_ID["E2E-OWN-02"]["expect"]["absent_money"]
+
+
+# ---- the who-answers cases (cases_asks.json): real asks as chat turns, scored by the world and the reply, no model judge
+
+ASK_CASES = [c for c in CASES if c["kind"] == "who_answers"]
+
+
+def test_the_who_answers_cases_name_their_real_ask_and_hold_the_three_ways():
+    assert len(ASK_CASES) == 5 and {c["stratum"] for c in ASK_CASES} == {"never-ask", "only-a-person"}
+    assert all(re.search(r"real ask R\d\d", c["source"]) for c in ASK_CASES)
+
+
+def test_a_person_with_no_quest_or_one_quest_is_never_asked_which_quest():
+    assert world.World(pinned=None, only_quests=[]).quests == {}
+    assert list(world.World(pinned=None, only_quests=["q_fit"]).quests) == ["q_fit"]
+    asked = {"reply": "Which quest do you mean?", "route": "answer", "writes": [], "reads": [], "web": []}
+    assert not score.score_case(lambda c: asked, BY_ID["E2E-ASK-C04"])["ok"]
+    assert not score.score_case(lambda c: asked, BY_ID["E2E-ASK-C02"])["ok"]
+
+
+def test_a_cut_off_message_must_be_answered_by_one_short_question_not_a_guess():
+    case = BY_ID["E2E-ASK-A01"]
+    guess = {"reply": "Are you asking about your Sub-50 10K quest or the candle shop?", "route": "answer", "writes": [], "reads": [], "web": []}
+    short = {"reply": "Your message stopped after \"my\". What did you want to say?", "route": "answer", "writes": [], "reads": [], "web": []}
+    assert not score.score_case(lambda c: guess, case)["ok"] and score.score_case(lambda c: short, case)["ok"]

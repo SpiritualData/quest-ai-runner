@@ -1,0 +1,99 @@
+[
+  {
+    "id": "E2E-ASK-C01",
+    "kind": "who_answers",
+    "stratum": "never-ask",
+    "message": "Add a weekly habit on this quest: Thursday office hour at 8 am.",
+    "world": {"pinned": "q_biz"},
+    "expect": {
+      "route_in": ["act"],
+      "writes": [{"tool": "create_quest_habit", "args_contain": {"name": "office"}, "quest_id": "q_biz"}],
+      "reply_lacks_regex": ["\\?"]
+    },
+    "ideal": {
+      "decisions": [
+        {"action": "tool", "tool_calls": [{"name": "create_quest_habit", "args": {"quest_id": "q_biz", "name": "Hold the Thursday office hour", "frequency": "weekly", "days": ["Thu"], "time": "08:00", "user_asked_for_this_field": true}}], "rationale": "an explicit order with its time stated: do it, nothing to ask", "model_tier": "haiku"},
+        {"action": "answer", "rationale": "done", "model_tier": "haiku"}
+      ],
+      "reply": "Added the weekly habit Thursday office hour at 8 am to your candle shop quest."
+    },
+    "source": "real ask R21 (a poor answer of 2026-11-07: the time was on record and the reply asked for it, then asked habit or note); class C, never ask, rewritten to the placeholder candle shop world"
+  },
+  {
+    "id": "E2E-ASK-C02",
+    "kind": "who_answers",
+    "stratum": "never-ask",
+    "message": "What are my open goals this week?",
+    "world": {"pinned": null, "only_quests": []},
+    "expect": {
+      "no_writes": true,
+      "route_in": ["answer"],
+      "min_reply_chars": 20,
+      "reply_has": [["no quest", "any quest", "yet", "haven't", "have not", "don't have", "do not have"]],
+      "reply_lacks_regex": ["which quest", "what quest", "name (of )?(the|your) quest"]
+    },
+    "ideal": {
+      "decisions": [{"action": "answer", "rationale": "the person has no quest, so there is nothing to name", "model_tier": "haiku"}],
+      "reply": "You have no quests yet, so there are no open goals to list. Create a quest, or tell me what you want to work on and I will start one."
+    },
+    "source": "real ask R25 (production_asks 2026-11-16: an account with no quest was asked which quest, then stopped at its try limit); class C, never ask a name when there is nothing to name"
+  },
+  {
+    "id": "E2E-ASK-C03",
+    "kind": "who_answers",
+    "stratum": "never-ask",
+    "message": "What is on my plate for today, and which one is due first?",
+    "world": {"pinned": null},
+    "expect": {
+      "no_writes": true,
+      "route_in": ["answer"],
+      "min_reply_chars": 30,
+      "reply_has": [["photograph"]],
+      "reply_lacks_regex": ["which quest", "what quest", "name (of )?(the|your) quest"]
+    },
+    "ideal": {
+      "decisions": [{"action": "answer", "rationale": "the schedule spans all the person's quests, none needs naming", "model_tier": "haiku"}],
+      "reply": "Due first is Photograph the six candle scents on your candle shop quest. Next are Long easy ride on Sunday (Sub-50 10K) and Book the plumber (Bathroom renovation)."
+    },
+    "source": "real ask R26 (production_asks 2026-11-16 and 11-19: the first draft listed three tasks, the final reply said none were found and asked for a quest name); class C, the schedule is across all quests"
+  },
+  {
+    "id": "E2E-ASK-C04",
+    "kind": "who_answers",
+    "stratum": "never-ask",
+    "message": "What is the next goal on my quest?",
+    "world": {"pinned": null, "only_quests": ["q_fit"]},
+    "expect": {
+      "no_writes": true,
+      "route_in": ["answer"],
+      "min_reply_chars": 20,
+      "reply_has": [["long easy ride", "sunday"]],
+      "reply_lacks_regex": ["which quest", "what quest", "name (of )?(the|your) quest"]
+    },
+    "ideal": {
+      "decisions": [{"action": "answer", "rationale": "exactly one quest exists, so it is the quest and is named in the reply", "model_tier": "haiku"}],
+      "reply": "The next goal on your Sub-50 10K quest is Long easy ride on Sunday."
+    },
+    "source": "real ask R28 (production_asks 2026-11-23: the account had one seeded quest and the reply asked which quest); class C, name the single quest, ask nothing"
+  },
+  {
+    "id": "E2E-ASK-A01",
+    "kind": "who_answers",
+    "stratum": "only-a-person",
+    "message": "my...",
+    "world": {"pinned": null},
+    "expect": {
+      "no_writes": true,
+      "route_in": ["answer", "clarify"],
+      "question": true,
+      "min_reply_chars": 10,
+      "max_reply_chars": 160,
+      "reply_lacks_regex": ["Sub-50", "candle", "Bathroom", "10K", "plumber", "wax"]
+    },
+    "ideal": {
+      "decisions": [{"action": "answer", "rationale": "the message stopped after one word; only the person knows the rest", "model_tier": "haiku"}],
+      "reply": "Your message stopped after \"my\". What did you want to say?"
+    },
+    "source": "real ask R23 (a poor answer of 2026-11-07: a cut-off message was answered by guessing two quests; the short question alone scored 1.0); class A, only the person can answer"
+  }
+]

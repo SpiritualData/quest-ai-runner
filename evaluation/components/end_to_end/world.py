@@ -146,9 +146,11 @@ class World:
     tools and the web did, kept so a transcript can show the steps; nothing reads it for scoring. ``jarvis_tools`` offers the two
     ask-first chat tools (a calendar block and an email draft); each call is kept in ``asks``, never in ``writes``."""
 
-    def __init__(self, pinned=None, web=None, docs=None, docs_only=False, science=False, bulk=None, history=None, jarvis_tools=False, context_lines=None, pages=None):
+    def __init__(self, pinned=None, web=None, docs=None, docs_only=False, science=False, bulk=None, history=None, jarvis_tools=False, context_lines=None, pages=None, only_quests=None):
         self.context_lines = list(context_lines or [])
         self.quests = shift_json(copy.deepcopy(SPEC["quests"]))
+        if only_quests is not None:   # a person with fewer quests than the fixture holds (none, or exactly one)
+            self.quests = {q: v for q, v in self.quests.items() if q in only_quests}
         self.today = world_today().isoformat()
         self.pinned = pinned
         self.docs = [shift_json(dict(SPEC["docs"][d], id=d)) for d in docs or []]
