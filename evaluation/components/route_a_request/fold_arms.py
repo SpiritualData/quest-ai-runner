@@ -12,7 +12,7 @@ _vectors = {}
 
 def embedder():
     """The deployment's document embedder, cached by text for this process."""
-    from quest_ai_runner.body.internal_context.card_store.qdrant_embedders import make_voyage_embedder
+    from quest_ai_runner.body.configuration.embedder_settings import make_voyage_embedder
     base = make_voyage_embedder(input_type="document")
 
     def embed(texts):

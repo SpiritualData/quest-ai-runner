@@ -10,7 +10,7 @@ with QAR, so that points already stored keep being found:
 * the declaration that this class is the ``qdrant`` implementation of ``index-by-meaning``.
 
 Install the optional extra to use it: ``pip install 'quest-ai-runner[qdrant]'`` (``qdrant-client`` and ``fastembed``). The
-embedder factories (``make_voyage_embedder``, ``make_openai_embedder``) and the embedder ids live in ``qdrant_embedders``
+embedder factories (``make_voyage_embedder``, ``make_openai_embedder``) and the embedder ids live in ``body.configuration.embedder_settings``
 and are re-exported here.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ from hubofhubs.api import QdrantVectorStore as HubQdrantVectorStore
 from hubofhubs.api import SCOPE_KEY, STORE_KEY, point_id, scope_hash  # noqa: F401  (re-exported)
 
 from quest_ai_runner.body.internal_context.card_store.vector_scopes import CARD_SEED_SCOPE
-from quest_ai_runner.body.internal_context.card_store.qdrant_embedders import (
+from quest_ai_runner.body.configuration.embedder_settings import (
     EMBED_BATCH_DEFAULT, FASTEMBED_EMBEDDER_ID, embed_batch_size, embed_max_chars, embedder_id_from_env, make_openai_embedder,
     make_voyage_embedder, openai_embedder_id, voyage_embedder_id)
 

@@ -1,11 +1,9 @@
-"""Qdrant vector store, embedders: QAR's environment bindings of the hub's embedder factories and knobs.
+"""QAR's environment names for the hub's embedders: the one place the embedder and batch settings are read.
 
-The factories, the embedder id strings that name a model family (stored on card points) and the memory-bound defaults are the
-hub's (``hubofhubs.recall.embedders``) and read no environment. This module reads the names QAR owns: ``VOYAGE_MODEL``,
-``QAR_OPENAI_EMBEDDING_MODEL``, ``OPENAI_API_KEY``, ``QAR_EMBEDDER_BACKEND`` and the batch and length knobs
-(``QAR_EMBED_BATCH``, ``QAR_EMBED_MAX_CHARS``) every embedding call honours.
-
-``subconscious.qdrant_vector_store`` re-exports every name here.
+The factories, the embedder id strings that name a model family (stored on card points) and the memory-bound defaults are the hub's
+(``hubofhubs.api``: ``embedders``) and read no environment. This module reads the names QAR owns (``VOYAGE_MODEL``,
+``QAR_OPENAI_EMBEDDING_MODEL``, ``OPENAI_API_KEY``, ``QAR_EMBEDDER_BACKEND``, ``QAR_EMBED_BATCH``, ``QAR_EMBED_MAX_CHARS``) and hands the
+values to the hub as data, like ``file_reading_settings``. ``card_store.qdrant_vector_store`` re-exports every name here.
 """
 from __future__ import annotations
 
@@ -17,7 +15,7 @@ from typing import Callable, List, Optional
 from hubofhubs.api import embedders as hub_embedders
 from hubofhubs.api import EMBED_BATCH_DEFAULT, EMBED_MAX_CHARS_DEFAULT, FASTEMBED_EMBEDDER_ID
 
-logger = logging.getLogger("quest_ai_runner.body.internal_context.card_store.qdrant_vector_store")
+logger = logging.getLogger("quest_ai_runner.body.configuration.embedder_settings")
 
 
 def voyage_model_from_env() -> str:

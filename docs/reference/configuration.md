@@ -20,7 +20,7 @@ the docs and `.env.example` that describe what it does.
 | `GOOGLE_API_KEY` |  | `consciousness/terminal/cli_chat.py`, `consciousness/terminal/textual_ui_helpers.py` | `.env.example`, `docs/how-to/web-search.md` |
 | `HF_HUB_OFFLINE` | Set to 1 by the spec search (unless already set) so a cached embedding model loads without network calls. | `intelligence/critical_thinking/esoi_application/repo_specs.py` | - |
 | `HF_HUB_VERBOSITY` | Hugging Face hub log level; the CLI sets it to error (unless already set) so its unauthenticated-request warning never reaches the chat. | `consciousness/terminal/cli.py` | - |
-| `OPENAI_API_KEY` |  | `body/internal_context/card_store/qdrant_embedders.py`, `consciousness/terminal/cli_chat.py`, `consciousness/terminal/textual_ui_helpers.py` | `.env.example` |
+| `OPENAI_API_KEY` |  | `body/configuration/embedder_settings.py`, `consciousness/terminal/cli_chat.py`, `consciousness/terminal/textual_ui_helpers.py` | `.env.example` |
 | `OPENALEX_API_KEY` | OpenAlex API key (free; the account owner activates it from an emailed link). Set it and the standard tool search_scientific_literature is offered; unset (the default) the tool is absent and the planner is told it cannot search research papers. | `world/science/tools_science.py` | `docs/how-to/tools.md` |
 | `OPENALEX_MAILTO` | Contact address sent to OpenAlex with each scholarly search (optional, a courtesy; use a team address, not a person's). | `world/science/tools_science.py` | `docs/how-to/tools.md` |
 | `QAR_ACP_AGENT_COMMAND` |  | `body/configuration/acp_deep_runner_config.py` | `docs/explanation/hub-of-hubs.md`, `docs/how-to/acp-deep-runner.md` |
@@ -105,9 +105,9 @@ the docs and `.env.example` that describe what it does.
 | `QAR_DRY_RUN_RECORD_FILE` | A JSON-lines file every process of one dry run appends its refused tool writes to (the tool and its whole arguments), so a replay that started a deep worker can read what the worker's own tool processes would have written. Unset, nothing is appended. | `world/tools/dry_run_writes.py` | - |
 | `QAR_DRY_RUN_SCRATCH` | Folder a dry run (QAR_DRY_RUN_WRITES=1) redirects file writes into; default a new folder under the system temp folder. | `world/tools/dry_run_writes.py` | - |
 | `QAR_DRY_RUN_WRITES` | Set to 1 to run the real brain with every state change recorded and not made: Quest writes are answered with a stand-in, tools that mutate and the deep worker are stubbed, and other outward requests, file writes and processes are refused (world/tools/dry_run_writes.py). Unset (the default) changes nothing. | `world/tools/dry_run_writes.py` | `docs/how-to/run-a-priority-dataset.md`, `docs/how-to/tools.md` |
-| `QAR_EMBEDDER_BACKEND` |  | `body/configuration/config_assembler.py`, `body/configuration/config_context_index.py`, `body/internal_context/card_store/qdrant_embedders.py` +1 | `docs/how-to/context-card-stores.md` |
-| `QAR_EMBED_BATCH` | Texts per embedding request (positive integer; shipped default in qdrant_vector_store). | `body/internal_context/card_store/qdrant_embedders.py` | - |
-| `QAR_EMBED_MAX_CHARS` | Characters of one text sent to the embedder before it is cut. | `body/internal_context/card_store/qdrant_embedders.py` | - |
+| `QAR_EMBEDDER_BACKEND` |  | `body/configuration/config_assembler.py`, `body/configuration/config_context_index.py`, `body/configuration/embedder_settings.py` +1 | `docs/how-to/context-card-stores.md` |
+| `QAR_EMBED_BATCH` | Texts per embedding request (positive integer; shipped default in qdrant_vector_store). | `body/configuration/embedder_settings.py` | - |
+| `QAR_EMBED_MAX_CHARS` | Characters of one text sent to the embedder before it is cut. | `body/configuration/embedder_settings.py` | - |
 | `QAR_ENV_ID` |  | `body/configuration/cli_config.py`, `body/internal_context/card_store/quest_api_card_repository.py` | `.env.example`, `docs/how-to/context-card-stores.md` |
 | `QAR_ESOI_ANSWERS_PATH` | JSON file where the ESOI next adapter keeps the act ids already answered, so a second answer to the same act runs nothing; default esoi_next_answers.json beside QAR_STATE_PATH. | `intelligence/higher_mind/objectives/esoi_next.py` | `docs/how-to/esoi-next-decision-requests.md` |
 | `QAR_ESOI_COMMAND` | The command that starts ESOI for the ESOI next adapter, as one line (default python3 -m esoi). | `intelligence/higher_mind/objectives/esoi_next.py` | `docs/how-to/esoi-next-decision-requests.md` |
@@ -171,7 +171,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_NEVER_MODELS` | Comma list of words; a model id containing one is refused with ModelNotAllowed, except the best tier's model when a person asked for best (default none). | `world/model_plumbing/spend/llm_budget.py` | - |
 | `QAR_NOTE_FLOOR_FRESH_MINUTES` | A note learned within this many minutes bypasses the floor's relevance gate (default 5). CoreSettings.note_floor_fresh_minutes. | `body/configuration/config_core_settings.py` | `.env.example` |
 | `QAR_NOTE_FLOOR_RELEVANCE_GATED` | 0/false/no/off restores the unconditional always-recent notes floor (default gated). CoreSettings.note_floor_relevance_gated. | `body/configuration/config_core_settings.py` | `.env.example` |
-| `QAR_OPENAI_EMBEDDING_MODEL` | OpenAI embedding model id used by the OpenAI embedder. | `body/internal_context/card_store/qdrant_embedders.py` | - |
+| `QAR_OPENAI_EMBEDDING_MODEL` | OpenAI embedding model id used by the OpenAI embedder. | `body/configuration/embedder_settings.py` | - |
 | `QAR_OPENCLAW_ARGS` |  | `body/configuration/cli_config.py` | `docs/how-to/live-channels.md` |
 | `QAR_OPENCLAW_CALL_TIMEOUT` |  | `body/configuration/cli_config.py` | `docs/how-to/live-channels.md` |
 | `QAR_OPENCLAW_COMMAND` |  | `body/configuration/cli_config.py` | `docs/how-to/live-channels.md` |
@@ -284,7 +284,7 @@ the docs and `.env.example` that describe what it does.
 | `QUEST_TEAM_ID` |  | `body/configuration/cli_config.py`, `body/configuration/config_environment.py`, `body/configuration/config_resolvers.py` +2 | `README.md`, `.env.example`, `docs/how-to/a-lane-is-a-config-file.md` +6 |
 | `QUEST_TEAM_IDS` |  | `body/configuration/cli_config.py`, `consciousness/terminal/interactive_session_quests.py` | `.env.example`, `docs/how-to/chat.md`, `docs/how-to/deployment.md` +1 |
 | `VOYAGE_EMBEDDING_SIZE` | Vector size of the Voyage embedder (default 1024). | `body/configuration/config_assembler.py`, `body/configuration/config_context_index.py` | - |
-| `VOYAGE_MODEL` |  | `body/internal_context/card_store/qdrant_embedders.py` | `docs/explanation/vector-context.md` |
+| `VOYAGE_MODEL` |  | `body/configuration/embedder_settings.py` | `docs/explanation/vector-context.md` |
 | `VTE_VERSION` | Set by VTE terminals; the terminal UI reads it to pick key handling. Never set by hand. | `consciousness/terminal/textual_ui_widgets.py` | - |
 | `WEB_SEARCH_ENABLED` |  | `body/configuration/config_orchestrator.py` | `.env.example`, `docs/how-to/web-search.md` |
 | `WEB_SEARCH_MAX_RESULTS` |  | `body/configuration/config_orchestrator.py` | `.env.example`, `docs/how-to/web-search.md` |

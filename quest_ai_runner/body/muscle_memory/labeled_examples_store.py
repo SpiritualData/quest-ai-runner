@@ -3,7 +3,7 @@ Quest hosts.
 
 Role: the hub's ``LabeledExamples`` ranks a consumer's declared operations by the nearest labeled example (``hubofhubs.api.examples_of`` names them, one per
 ``when`` and per ``examples`` entry); this arm supplies the ``search`` the hub asks for, backed by QAR's existing Qdrant connection and embedder factory
-(``qdrant_card_repository``'s client connect, ``qdrant_embedders``' Voyage/OpenAI/fastembed callables), the same ones the card store's vector arm uses, with
+(``qdrant_card_repository``'s client connect, ``embedder_settings``' Voyage/OpenAI/fastembed callables), the same ones the card store's vector arm uses, with
 one dedicated collection (``QAR_LABELED_EXAMPLES_COLLECTION``, default ``practiced_operation_examples``). Env: ``QAR_QDRANT_URL`` / ``QAR_QDRANT_API_KEY``
 (falling back to ``QAR_VECTOR_QDRANT_URL`` / ``QAR_VECTOR_QDRANT_API_KEY``, the card store's own names, then to the host's plain ``QDRANT_URL`` /
 ``QDRANT_API_KEY``) and ``QAR_EMBEDDER_BACKEND`` select the connection and the embedder; an embedded local Qdrant under
@@ -136,7 +136,7 @@ def embedder_from_env() -> Tuple[Optional[Callable[[List[str]], List[List[float]
             return embedders[backend]
     try:
         from quest_ai_runner.body.configuration.config_context_index import _qar_embedders
-        from quest_ai_runner.body.internal_context.card_store.qdrant_embedders import embedder_id_from_env
+        from quest_ai_runner.body.configuration.embedder_settings import embedder_id_from_env
         _documents, as_request, vector_size = _qar_embedders(backend)
         built = (in_batches(as_request), vector_size, str(embedder_id_from_env() or backend or "local")) if as_request is not None else (None, 0, "")
     except Exception as exc:  # noqa: BLE001

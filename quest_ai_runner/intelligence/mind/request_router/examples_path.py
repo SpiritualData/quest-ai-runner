@@ -20,7 +20,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 from esoi import implementation
 from hubofhubs.api import ExamplesClassifier, LabelledPaths, NearestVote, answer_with_reasoning
 
-from quest_ai_runner.body.internal_context.card_store.qdrant_embedders import make_voyage_embedder
+from quest_ai_runner.body.configuration.embedder_settings import make_voyage_embedder
 
 STARTER = Path(__file__).with_name("path_examples.jsonl")
 NEAREST = 8
@@ -88,7 +88,7 @@ class StableEmbedder:
 
 def stable_voyage_embedder(cache_file: Optional[Path] = None) -> StableEmbedder:
     """The Voyage document embedder behind a ``StableEmbedder``; ``cache_file`` keeps the vectors across processes."""
-    from quest_ai_runner.body.internal_context.card_store.qdrant_embedders import voyage_embedder_id
+    from quest_ai_runner.body.configuration.embedder_settings import voyage_embedder_id
     return StableEmbedder(make_voyage_embedder(input_type="document"), voyage_embedder_id(), cache_file)
 
 
