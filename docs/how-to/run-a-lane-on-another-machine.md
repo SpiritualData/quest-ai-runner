@@ -37,7 +37,7 @@ env_description = """Dana's MacBook. Pick it for work that needs this laptop: fi
 the desktop apps, and the signed-in Chrome. It sleeps when closed, so do not pick it for scheduled or
 overnight work, and it has no access to the production servers. Everything else goes to the server."""
 org_id = "org_..."                     # make it available to every team in the org
-corpus_root = "/Users/dana/Documents"
+corpus_root = "/path/to/documents"
 
 # This machine takes only the work routed to it. The main lane takes unrouted work and runs autopilot.
 claim_unpinned = false

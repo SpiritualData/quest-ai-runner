@@ -11,7 +11,7 @@ Kinds and the dict a solution returns:
   review_parse      args {text}                        -> {"stop": bool|None, "reason"}   (watchdog reply)
   review_fail_open  args {reply}                       -> {"stop", "reason"}  (``review_liveness`` with a
                                                           scripted reviewer; "__raise__" makes it raise)
-  escalation_id     args {output}                      -> {"id": str|None}
+  run_asks          args {recorded, key, start, run_id?, text?} -> {"ids": [decision id], "mark": int}   (the asks a run's own tool recorded, never read from a worker's text)
   resume_missing    args {returncode, output, stderr}  -> {"missing": bool}
   envelope_no_work  args {raw}                         -> {"no_work": bool}
   worker_output     args {raw}                         -> {"text", "tokens", "cost", "is_error", "subtype"}

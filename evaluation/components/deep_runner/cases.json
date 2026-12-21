@@ -108,7 +108,7 @@
  {
   "id": "DPR-006",
   "kind": "run_worker",
-  "area": "escalated",
+  "area": "marker_text_not_read",
   "args": {
    "scenario": {
     "output": "Drafted it; sending needs approval.\nQAR-ESCALATED: dec_77",
@@ -118,9 +118,9 @@
   },
   "expect": {
    "eq": {
-    "met": false,
+    "met": true,
     "has_want": true,
-    "decision_id": "dec_77",
+    "decision_id": null,
     "error_kind": "none",
     "raised": false
    }
@@ -129,7 +129,7 @@
  {
   "id": "DPR-007",
   "kind": "run_worker",
-  "area": "escalated_other_id",
+  "area": "marker_text_not_read_other_id",
   "args": {
    "scenario": {
     "output": "Need a human.\nQAR-ESCALATED: dec_123\n",
@@ -139,9 +139,9 @@
   },
   "expect": {
    "eq": {
-    "met": false,
+    "met": true,
     "has_want": true,
-    "decision_id": "dec_123",
+    "decision_id": null,
     "error_kind": "none",
     "raised": false
    }

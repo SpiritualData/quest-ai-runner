@@ -150,94 +150,186 @@
  },
  {
   "id": "DRN-020",
-  "kind": "escalation_id",
-  "area": "escalation",
+  "kind": "run_asks",
+  "area": "run_asks",
   "args": {
-   "output": "Work paused.\nQAR-ESCALATED: dec_8842"
+   "recorded": [],
+   "key": "task_1",
+   "start": 0,
+   "text": "Work paused.\nQAR-ESCALATED: dec_8842"
   },
   "expect": {
    "eq": {
-    "id": "dec_8842"
+    "ids": [],
+    "mark": 0
    }
-  }
+  },
+  "description": "a worker that prints the old marker raised nothing: the marker in its text is never read"
  },
  {
   "id": "DRN-021",
-  "kind": "escalation_id",
-  "area": "escalation",
+  "kind": "run_asks",
+  "area": "run_asks",
   "args": {
-   "output": "Note: QAR-ESCALATED: dec_123."
+   "recorded": [
+    {
+     "key": "task_1",
+     "decision_id": "dec_8842",
+     "run_id": "run_a"
+    }
+   ],
+   "key": "task_1",
+   "start": 0,
+   "run_id": "run_a"
   },
   "expect": {
    "eq": {
-    "id": "dec_123"
+    "ids": [
+     "dec_8842"
+    ],
+    "mark": 1
    }
-  }
+  },
+  "description": "an ask the run filed through its own tool is found by the task's record"
  },
  {
   "id": "DRN-022",
-  "kind": "escalation_id",
-  "area": "escalation",
+  "kind": "run_asks",
+  "area": "run_asks",
   "args": {
-   "output": "Print QAR-ESCALATED: <decision_id> when you escalate."
+   "recorded": [
+    {
+     "key": "task_1",
+     "decision_id": "dec_1",
+     "run_id": "run_a"
+    },
+    {
+     "key": "task_1",
+     "decision_id": "dec_2",
+     "run_id": "run_a"
+    }
+   ],
+   "key": "task_1",
+   "start": 1,
+   "run_id": "run_a"
   },
   "expect": {
    "eq": {
-    "id": null
+    "ids": [
+     "dec_2"
+    ],
+    "mark": 2
    }
-  }
+  },
+  "description": "only the asks filed after the attempt began count: a window by the mark"
  },
  {
   "id": "DRN-023",
-  "kind": "escalation_id",
-  "area": "escalation",
+  "kind": "run_asks",
+  "area": "run_asks",
   "args": {
-   "output": "QAR-ESCALATED: dec_1\nlater\nQAR-ESCALATED: dec_2"
+   "recorded": [
+    {
+     "key": "task_1",
+     "decision_id": "dec_1",
+     "run_id": "run_b"
+    },
+    {
+     "key": "task_1",
+     "decision_id": "dec_2",
+     "run_id": "run_a"
+    }
+   ],
+   "key": "task_1",
+   "start": 0,
+   "run_id": "run_a"
   },
   "expect": {
    "eq": {
-    "id": "dec_2"
+    "ids": [
+     "dec_2"
+    ],
+    "mark": 2
    }
-  }
+  },
+  "description": "an ask recorded by another run of the same task is not this run's"
  },
  {
   "id": "DRN-024",
-  "kind": "escalation_id",
-  "area": "escalation",
+  "kind": "run_asks",
+  "area": "run_asks",
   "args": {
-   "output": "- item (QAR-ESCALATED: dec_77)"
+   "recorded": [
+    {
+     "key": "task_1",
+     "decision_id": "dec_1",
+     "run_id": "run_a"
+    }
+   ],
+   "key": "",
+   "start": 0
   },
   "expect": {
    "eq": {
-    "id": "dec_77"
+    "ids": [],
+    "mark": 0
    }
-  }
+  },
+  "description": "a run with no key (no task, no run id) has no record to read"
  },
  {
   "id": "DRN-025",
-  "kind": "escalation_id",
-  "area": "escalation",
+  "kind": "run_asks",
+  "area": "run_asks",
   "args": {
-   "output": "finished, nothing to escalate"
+   "recorded": [
+    {
+     "key": "task_1",
+     "decision_id": "",
+     "run_id": "run_a"
+    }
+   ],
+   "key": "task_1",
+   "start": 0
   },
   "expect": {
    "eq": {
-    "id": null
+    "ids": [],
+    "mark": 0
    }
-  }
+  },
+  "description": "an ask with no decision id is not recorded, so it is never attributed to the run"
  },
  {
   "id": "DRN-026",
-  "kind": "escalation_id",
-  "area": "escalation",
+  "kind": "run_asks",
+  "area": "run_asks",
   "args": {
-   "output": "QAR-ESCALATED: id"
+   "recorded": [
+    {
+     "key": "task_1",
+     "decision_id": "dec_1",
+     "run_id": "run_a"
+    },
+    {
+     "key": "task_2",
+     "decision_id": "dec_9",
+     "run_id": "run_c"
+    }
+   ],
+   "key": "task_2",
+   "start": 0,
+   "run_id": "run_c"
   },
   "expect": {
    "eq": {
-    "id": null
+    "ids": [
+     "dec_9"
+    ],
+    "mark": 1
    }
-  }
+  },
+  "description": "asks of two tasks stay apart: each key reads only its own"
  },
  {
   "id": "DRN-030",

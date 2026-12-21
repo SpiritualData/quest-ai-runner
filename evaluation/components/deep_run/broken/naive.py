@@ -16,9 +16,9 @@ def build(meter):  # noqa: ARG001
             if r == "__raise__":
                 raise RuntimeError("reviewer down")          # a broken reviewer kills the run's monitor
             return {"stop": "true" in str(r).lower(), "reason": str(r)[:80]}
-        if kind == "escalation_id":
-            m = re.search(r"QAR-ESCALATED:\s*(\S+)", args["output"] or "")
-            return {"id": m.group(1) if m else None}
+        if kind == "run_asks":      # the old way: the marker a worker printed, never the run's own record
+            m = re.search(r"QAR-ESCALATED:\s*(\S+)", args.get("text") or "")
+            return {"ids": [m.group(1)] if m else [], "mark": 0}
         if kind == "resume_missing":
             return {"missing": "no conversation found" in (args["stderr"] or "").lower()}
         if kind == "envelope_no_work":

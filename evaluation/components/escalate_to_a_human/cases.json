@@ -52,10 +52,11 @@
   },
   "expect": {
    "eq": {
-    "filed": 1,
-    "assignee": "user_owner"
+    "filed": 0,
+    "assignee": null
    }
-  }
+  },
+  "description": "The quest's owner is never the fallback assignee (the owner of the blocked goal, the person the run works for, the configured default or the rep's human are): with only a quest owner known, nothing is filed unaddressed"
  },
  {
   "id": "ESC-004",

@@ -114,8 +114,14 @@ def build(meter):  # noqa: ARG001
                                                            reviewer=reviewer))
             stop, reason, _ = runner.review_liveness(tempfile.gettempdir(), None, 600, None, "eval")
             return {"stop": stop, "reason": reason}
-        if kind == "escalation_id":
-            return {"id": grc.extract_escalation_id(args["output"])}
+        if kind == "run_asks":
+            from quest_ai_runner.consciousness.judgment_calls import run_asks
+            with tempfile.TemporaryDirectory() as ledger:
+                env = {"QAR_TOOL_LEDGER_DIR": ledger}
+                for row in args["recorded"]:
+                    run_asks.record_run_ask(row["key"], row["decision_id"], run_id=row.get("run_id", ""), env=env)
+                rows = run_asks.run_asks_since(args["key"], args["start"], run_id=args.get("run_id", ""), env=env)
+                return {"ids": [r["decision_id"] for r in rows], "mark": run_asks.mark(args["key"], env=env)}
         if kind == "resume_missing":
             return {"missing": grc.resume_target_missing(args["returncode"], args["output"], args["stderr"])}
         if kind == "envelope_no_work":

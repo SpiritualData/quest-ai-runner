@@ -105,9 +105,9 @@ def test_create_task_omits_deep_run_model_when_not_given():
 
 def test_send_quest_email_names_recipients_only_when_given():
     client, captured = client_capturing_body()
-    client.send_quest_email("quest_1", subject="s", body="b", recipients=["a@spiritualdata.org"])
+    client.send_quest_email("quest_1", subject="s", body="b", recipients=["a@example.test"])
     assert captured["path"] == "/api/quests/quest_1/email"
-    assert captured["body"]["recipients"] == ["a@spiritualdata.org"]
+    assert captured["body"]["recipients"] == ["a@example.test"]
 
     client, captured = client_capturing_body()
     client.send_quest_email("quest_1", subject="s", body="b")
