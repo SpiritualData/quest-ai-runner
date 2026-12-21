@@ -375,6 +375,13 @@ class ContextEntriesMixin:
         body = {"name": name, "customFields": list(custom_fields), **options}
         return self._write("POST", "/api/data/collections", body=body, label="Creating the collection")
 
+    def update_collection(self, collection_id: str, **fields: Any) -> WriteResult:
+        """PUT /api/data/collections/{id}: change only the keys given on one of the caller's collections (``name``, ``description``, ``icon``, ``linkedQuestIds``, ...).
+
+        Linking a quest (``linkedQuestIds``) gives that quest's members access to the collection.
+        """
+        return self._write("PUT", f"/api/data/collections/{collection_id}", body=dict(fields), label="Updating the collection")
+
     def convert_collection_to_habit(self, collection_id: str, **schedule: Any) -> WriteResult:
         """POST /api/data/collections/{id}/make-habit: make one of the caller's collections a habit, keeping every field and entry.
         Optional ``schedule`` keys, sent as given: habitType, frequency, days, time, times, startDate, questId, markExistingDone (default true)."""
