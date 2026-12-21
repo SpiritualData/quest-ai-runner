@@ -6,7 +6,14 @@
 **Go to**: [Overview of this folder](README.md)
 
 **Sub-intents**:
+- [answer-and-correction-ledger](answer-and-correction-ledger/SPECS.md#answer-and-correction-ledger) (Answer and Correction Ledger)
+- [cross-environment-context](cross-environment-context/SPECS.md#cross-environment-context) (Cross-Environment Context)
+- [person-allowance-declaration](person-allowance-declaration/SPECS.md#person-allowance-declaration) (Person Allowance Declaration)
 - [quest-holdings-declaration](quest-holdings-declaration/SPECS.md#quest-holdings-declaration) (Quest Holdings Declaration)
+- [quest-operations-declaration](quest-operations-declaration/SPECS.md#quest-operations-declaration) (Quest Operations Declaration)
+- [quest-usage-guide](quest-usage-guide/SPECS.md#quest-usage-guide) (Quest Usage Guide)
+- [request-and-decision-routing](request-and-decision-routing/SPECS.md#request-and-decision-routing) (Request and Decision Routing)
+- [run-and-cost-declaration](run-and-cost-declaration/SPECS.md#run-and-cost-declaration) (Run and Cost Declaration)
 - [body](../quest_ai_runner/body/SPECS.md#body) (Quest Body)
 - [consciousness](../quest_ai_runner/consciousness/SPECS.md#consciousness) (Quest Consciousness)
 - [intelligence](../quest_ai_runner/intelligence/SPECS.md#intelligence) (Intelligence)
@@ -57,13 +64,13 @@ None yet.
 > - [quest-world](../quest_ai_runner/SPECS.md#quest-world): Allow only the tools and writes the person's authority covers, change a quest exactly as asked and once, and write for people in the names they know, never in machine keys. Chosen now: [World](../quest_ai_runner/world/SPECS.md#world) (it is the one selected).
 > - [quest-consciousness](../quest_ai_runner/SPECS.md#quest-consciousness): Take in every request made in Quest once, hand it to the representative that fits, bring each person exactly the decisions that are theirs, and keep what they are working toward moving. Chosen now: [Quest Consciousness](../quest_ai_runner/consciousness/SPECS.md#consciousness) (it is the one selected).
 > - [declare-what-quest-holds](../quest_ai_runner/SPECS.md#declare-what-quest-holds): Declare the person's intents, quests, records and scope as they are now, so the hub reads each request's records from the quest it belongs to. Chosen now: [Quest Holdings Declaration](quest-holdings-declaration/SPECS.md#quest-holdings-declaration) (it is the one selected).
-> - [declare-what-quest-can-do](../quest_ai_runner/SPECS.md#declare-what-quest-can-do): Declare each operation Quest supports with the requests it serves, what it changes and whether it is open to this person now. No implementation is selected yet.
-> - [declare-what-the-person-allows](../quest_ai_runner/SPECS.md#declare-what-the-person-allows): Declare what the person chose and was granted, by app and by quest, as the consent classes and writer grant the hub applies. No implementation is selected yet.
-> - [declare-where-requests-and-decisions-go](../quest_ai_runner/SPECS.md#declare-where-requests-and-decisions-go): Declare each surface that takes requests, the representative who answers on it, and the decisions waiting with their owners. No implementation is selected yet.
-> - [declare-what-runs-and-what-it-costs](../quest_ai_runner/SPECS.md#declare-what-runs-and-what-it-costs): Declare the plan allowance, the spend so far, the state of each piece of work and the standing work with when it is due. No implementation is selected yet.
-> - [centralize-context-across-environments](../quest_ai_runner/SPECS.md#centralize-context-across-environments): Build the person's Quest context once for the environment an AI works in, within their scope. No implementation is selected yet.
-> - [help-people-use-quest](../quest_ai_runner/SPECS.md#help-people-use-quest): Answer how to do things in Quest from its public capabilities and its guide, the same way for everyone, so a person without a subscription learns about Quest. No implementation is selected yet.
-> - [declare-what-people-answer-and-correct](../quest_ai_runner/SPECS.md#declare-what-people-answer-and-correct): Declare each answer and correction with its person, quest scope, work and time, so it is remembered and learned from. No implementation is selected yet.
+> - [declare-what-quest-can-do](../quest_ai_runner/SPECS.md#declare-what-quest-can-do): Declare each operation Quest supports with the requests it serves, what it changes and whether it is open to this person now. Chosen now: [Quest Operations Declaration](quest-operations-declaration/SPECS.md#quest-operations-declaration) (it is the one selected).
+> - [declare-what-the-person-allows](../quest_ai_runner/SPECS.md#declare-what-the-person-allows): Declare what the person chose and was granted, by app and by quest, as the consent classes and writer grant the hub applies. Chosen now: [Person Allowance Declaration](person-allowance-declaration/SPECS.md#person-allowance-declaration) (it is the one selected).
+> - [declare-where-requests-and-decisions-go](../quest_ai_runner/SPECS.md#declare-where-requests-and-decisions-go): Declare each surface that takes requests, the representative who answers on it, and the decisions waiting with their owners. Chosen now: [Request and Decision Routing](request-and-decision-routing/SPECS.md#request-and-decision-routing) (it is the one selected).
+> - [declare-what-runs-and-what-it-costs](../quest_ai_runner/SPECS.md#declare-what-runs-and-what-it-costs): Declare the plan allowance, the spend so far, the state of each piece of work and the standing work with when it is due. Chosen now: [Run and Cost Declaration](run-and-cost-declaration/SPECS.md#run-and-cost-declaration) (it is the one selected).
+> - [centralize-context-across-environments](../quest_ai_runner/SPECS.md#centralize-context-across-environments): Build the person's Quest context once for the environment an AI works in, within their scope. Chosen now: [Cross-Environment Context](cross-environment-context/SPECS.md#cross-environment-context) (it is the one selected).
+> - [help-people-use-quest](../quest_ai_runner/SPECS.md#help-people-use-quest): Answer how to do things in Quest from its public capabilities and its guide, the same way for everyone, so a person without a subscription learns about Quest. Chosen now: [Quest Usage Guide](quest-usage-guide/SPECS.md#quest-usage-guide) (it is the one selected).
+> - [declare-what-people-answer-and-correct](../quest_ai_runner/SPECS.md#declare-what-people-answer-and-correct): Declare each answer and correction with its person, quest scope, work and time, so it is remembered and learned from. Chosen now: [Answer and Correction Ledger](answer-and-correction-ledger/SPECS.md#answer-and-correction-ledger) (it is the one selected).
 > - [fit-the-hub-to-quest](../quest_ai_runner/SPECS.md#fit-the-hub-to-quest): Hand each declaration to the hub input or parameter that takes it, then run the hub's own whole for each request, rebuilding none of its intelligence. No implementation is selected yet.
 
 ## Metrics

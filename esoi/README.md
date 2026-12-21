@@ -344,7 +344,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Requests carried out](../quest_ai_runner/SPECS.md#ideal-requests-carried-out):** A request to change a person's Quest ends with that change made once, as asked, and the person told what changed.
   - **[Knows its capability](../quest_ai_runner/SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
 - **Entry call:** No entry declared
-- **Selected implementation:** None selected
+- **Selected implementation:** **Quest Operations Declaration:** Spec-only intent: the operations Quest supports as the hub is told them, with the requests each serves, what each changes and who may use it now; its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-declare-what-quest-can-do):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -365,7 +365,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Exactly what was asked](../quest_ai_runner/SPECS.md#ideal-exactly-what-was-asked):** The assistant changes only what the person asked or allowed.
   - **[Access as granted](../quest_ai_runner/SPECS.md#ideal-access-as-granted):** The assistant reaches what the person was granted and nothing else.
 - **Entry call:** No entry declared
-- **Selected implementation:** None selected
+- **Selected implementation:** **Person Allowance Declaration:** Spec-only intent: what a person allows read, changed and run unasked, by app and by quest, as the hub applies it; its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-declare-what-the-person-allows):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -386,7 +386,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[One assistant](../quest_ai_runner/SPECS.md#ideal-one-assistant):** A person meets the same assistant on every surface, with the same answer to the same request, in a reply that fits the surface.
   - **[Decisions with their owner](../quest_ai_runner/SPECS.md#ideal-decisions-with-their-owner):** Each decision reaches the person it belongs to, is answered by them and is closed.
 - **Entry call:** `quest_ai_runner.run("declare-where-requests-and-decisions-go", ...)`
-- **Selected implementation:** None selected
+- **Selected implementation:** **Request and Decision Routing:** Spec-only intent: the surfaces that take requests, the representatives who answer on them and the decisions waiting with their owners; its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-declare-where-requests-and-decisions-go):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -407,7 +407,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Spend within the plan](../quest_ai_runner/SPECS.md#ideal-spend-within-the-plan):** What the assistant spends stays within what the person's plan allows and shows as it happens.
   - **[Work seen to its end](../quest_ai_runner/SPECS.md#ideal-work-seen-to-its-end):** Every piece of work started ends done or stopped with the reason, where the person can see it.
 - **Entry call:** No entry declared
-- **Selected implementation:** None selected
+- **Selected implementation:** **Run and Cost Declaration:** Spec-only intent: the plan allowance, the spend, the state of each piece of work and the standing work with when it is due; its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-declare-what-runs-and-what-it-costs):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -428,7 +428,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Context in one place](../quest_ai_runner/SPECS.md#ideal-context-in-one-place):** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
   - **[Requests in their quest](../quest_ai_runner/SPECS.md#ideal-requests-in-their-quest):** Each request is answered from the quest and records it belongs to.
 - **Entry call:** No entry declared
-- **Selected implementation:** None selected
+- **Selected implementation:** **Cross-Environment Context:** Spec-only intent: one copy of a person's Quest context in the form each environment reads, within their scope; its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-centralize-context-across-environments):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -447,7 +447,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
 - **Ideals:**
   - **[Knows its capability](../quest_ai_runner/SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
 - **Entry call:** No entry declared
-- **Selected implementation:** None selected
+- **Selected implementation:** **Quest Usage Guide:** Spec-only intent: the steps, screens and honest limits for what a person can do in Quest, answered the same way for everyone; its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-help-people-use-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -466,7 +466,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
 - **Ideals:**
   - **[Said once](../quest_ai_runner/SPECS.md#ideal-said-once):** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
 - **Entry call:** `quest_ai_runner.run("declare-what-people-answer-and-correct", {'person': 'p1', 'answered': {}})`
-- **Selected implementation:** None selected
+- **Selected implementation:** **Answer and Correction Ledger:** Spec-only intent: each answer and correction with its person, quest scope, work and time, returned to the hub as corrections; its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-declare-what-people-answer-and-correct):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -517,19 +517,19 @@ reply, cases = fit_the_hub_to_quest(request, person)
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper.
 
+- **[Answer and Correction Ledger](answer-and-correction-ledger/README.md)** (sub-intent): Quest tells the hub what each person answered or corrected, so it is learned from.
+- **[Cross-Environment Context](cross-environment-context/README.md)** (sub-intent): A person's Quest context is built once for each environment an AI works in.
+- **[Person Allowance Declaration](person-allowance-declaration/README.md)** (sub-intent): Quest tells the hub what the person allows read, changed and run unasked.
 - **[Quest Holdings Declaration](quest-holdings-declaration/README.md)** (sub-intent): Quest tells the hub what a person holds, placed in its quest and scope.
+- **[Quest Operations Declaration](quest-operations-declaration/README.md)** (sub-intent): Quest tells the hub every operation it supports, what each changes and who may use it now.
+- **[Quest Usage Guide](quest-usage-guide/README.md)** (sub-intent): A person without a subscription learns how to do things in Quest.
+- **[Request and Decision Routing](request-and-decision-routing/README.md)** (sub-intent): Quest tells the hub where each request comes from, who answers for the person and whose each decision is.
+- **[Run and Cost Declaration](run-and-cost-declaration/README.md)** (sub-intent): Quest tells the hub what a plan allows, what was spent and what work is due.
 - **[Quest Body](../quest_ai_runner/body/README.md)** (sub-intent): Quest is the AI's body.
 - **[Quest Consciousness](../quest_ai_runner/consciousness/README.md)** (sub-intent): The AI acts for each person the way that person would want.
 - **[Intelligence](../quest_ai_runner/intelligence/README.md)** (sub-intent): Each request is understood against what the person is working toward.
 - **[Quest Self](../quest_ai_runner/self/README.md)** (sub-intent): Each Quest user meets one whole assistant.
 - **[World](../quest_ai_runner/world/README.md)** (sub-intent): What lies beyond a person's Quest reaches the AI through one measured path.
-- **[Declare what Quest can do](../quest_ai_runner/README.md)** (solution with implementations and parts below it): Tell the hub every operation Quest supports, which requests each serves, what each changes, and whether it is open to this person now.
-- **[Declare what the person allows](../quest_ai_runner/README.md)** (solution with implementations and parts below it): Tell the hub what the person allows read, changed and run unasked, by app and by quest, and what they have been given access to.
-- **[Declare where requests and decisions go](../quest_ai_runner/README.md)** (solution with implementations and parts below it): Tell the hub every Quest surface a request can come from, who may answer for the person, and whose each decision is.
-- **[Declare what runs and what it costs](../quest_ai_runner/README.md)** (solution with implementations and parts below it): Tell the hub what the person's plan allows, what has been spent, what work is queued, running, stuck or failed, and what standing work is due when.
-- **[Centralize context across environments](../quest_ai_runner/README.md)** (solution with implementations and parts below it): Give an AI in any environment the person's context from Quest, once, in the form that environment reads, within their scope.
-- **[Help people use Quest](../quest_ai_runner/README.md)** (solution with implementations and parts below it): Show a person how to do what they want in Quest: the screen, the steps, and what is not possible and why. This is what Quest AI Runner does for people without a subscription: learning about Quest.
-- **[Declare what people answer and correct](../quest_ai_runner/README.md)** (solution with implementations and parts below it): Tell the hub what each person has answered or corrected in Quest, so it is remembered in every later run and learned from.
 - **[Fit the hub to Quest](../quest_ai_runner/README.md)** (solution with implementations and parts below it): Hand each of Quest's declarations to the hub input or parameter that takes it, then run the hub's own whole for each request, so the hub's intelligence serves Quest without Quest AI Runner rebuilding any of it.
 
 ## Solutions from a library

@@ -1272,9 +1272,9 @@
 
 ### declare-what-quest-can-do
 
-<!-- esoi-base: name=71036d8a approach=56e9b81f purpose=adec54d2 description=4385749b measures_of_success=b6df7e66 milestones=52952327 parameters=dc937b59 inputs=58565b0c outputs=3ab7ce1f effects=dc937b59 application_question=25b9a420 problem_ids=c1acd27a ideal_ids=94e818de metric_ids=f86a1291 interface_name=e1ddb17c authoritative_metric_id=f86a1291 milestones_sentence=18c94225 -->
+<!-- esoi-base: name=71036d8a approach=56e9b81f purpose=adec54d2 description=4385749b measures_of_success=b6df7e66 milestones=52952327 parameters=dc937b59 inputs=58565b0c outputs=3ab7ce1f effects=dc937b59 application_question=25b9a420 problem_ids=c1acd27a ideal_ids=94e818de metric_ids=f86a1291 implementations=dc3c5539 interface_name=e1ddb17c selected=dc3c5539 authoritative_metric_id=f86a1291 milestones_sentence=18c94225 -->
 
-> No implementation is selected yet.
+> Chosen now: [Quest Operations Declaration](../esoi/quest-operations-declaration/SPECS.md#quest-operations-declaration) (it is the one selected).
 
 **Name:** Declare what Quest can do
 
@@ -1317,19 +1317,24 @@
 **Metric ids:**
 - [metric-declare-what-quest-can-do](#metric-for-declare-what-quest-can-do)
 
+**Implementations:**
+- [quest-operations-declaration](../esoi/quest-operations-declaration/SPECS.md#quest-operations-declaration) (Quest Operations Declaration)
+
 **Interface name:** CapabilitiesDeclaring
+
+**Selected:** [quest-operations-declaration](../esoi/quest-operations-declaration/SPECS.md#quest-operations-declaration) (Quest Operations Declaration)
 
 **Authoritative metric id:** [metric-declare-what-quest-can-do](#metric-for-declare-what-quest-can-do)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Adopts, Specializes.
 
 ### declare-what-the-person-allows
 
-<!-- esoi-base: name=0afa342d approach=271e8581 purpose=d4795e47 description=0a913b09 measures_of_success=3cb4e0bf milestones=814808a0 parameters=dc937b59 inputs=8a4c2ce3 outputs=fc180686 effects=dc937b59 application_question=80b02941 problem_ids=f1818181 ideal_ids=30505f56 metric_ids=d89ea6ea interface_name=8c309a4e authoritative_metric_id=d89ea6ea milestones_sentence=55c03d30 -->
+<!-- esoi-base: name=0afa342d approach=271e8581 purpose=d4795e47 description=0a913b09 measures_of_success=3cb4e0bf milestones=814808a0 parameters=dc937b59 inputs=8a4c2ce3 outputs=fc180686 effects=dc937b59 application_question=80b02941 problem_ids=f1818181 ideal_ids=30505f56 metric_ids=d89ea6ea implementations=a3134318 interface_name=8c309a4e selected=a3134318 authoritative_metric_id=d89ea6ea milestones_sentence=55c03d30 -->
 
-> No implementation is selected yet.
+> Chosen now: [Person Allowance Declaration](../esoi/person-allowance-declaration/SPECS.md#person-allowance-declaration) (it is the one selected).
 
 **Name:** Declare what the person allows
 
@@ -1368,19 +1373,24 @@
 **Metric ids:**
 - [metric-declare-what-the-person-allows](#metric-for-declare-what-the-person-allows)
 
+**Implementations:**
+- [person-allowance-declaration](../esoi/person-allowance-declaration/SPECS.md#person-allowance-declaration) (Person Allowance Declaration)
+
 **Interface name:** AuthorityDeclaring
+
+**Selected:** [person-allowance-declaration](../esoi/person-allowance-declaration/SPECS.md#person-allowance-declaration) (Person Allowance Declaration)
 
 **Authoritative metric id:** [metric-declare-what-the-person-allows](#metric-for-declare-what-the-person-allows)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Adopts, Specializes.
 
 ### declare-where-requests-and-decisions-go
 
-<!-- esoi-base: name=dd0857f3 approach=9b1f8395 purpose=32ca62ea description=548cd923 measures_of_success=714c3e9c milestones=59dd28fd knowledge=95743cca parameters=dc937b59 inputs=df5af1f9 outputs=a91f8b4c effects=dc937b59 application_question=aebeb760 problem_ids=859ce1ba ideal_ids=3327ce70 metric_ids=6b64ef8a implementations=8333c221 interface_name=0d379035 authoritative_metric_id=6b64ef8a milestones_sentence=2acef1d8 -->
+<!-- esoi-base: name=dd0857f3 approach=9b1f8395 purpose=32ca62ea description=548cd923 measures_of_success=714c3e9c milestones=59dd28fd knowledge=95743cca parameters=dc937b59 inputs=df5af1f9 outputs=a91f8b4c effects=dc937b59 application_question=aebeb760 problem_ids=859ce1ba ideal_ids=3327ce70 metric_ids=6b64ef8a implementations=6a105628 interface_name=0d379035 selected=8991487b authoritative_metric_id=6b64ef8a milestones_sentence=2acef1d8 -->
 
-> No implementation is selected yet.
+> Chosen now: [Request and Decision Routing](../esoi/request-and-decision-routing/SPECS.md#request-and-decision-routing) (it is the one selected).
 
 **Name:** Declare where requests and decisions go
 
@@ -1426,20 +1436,23 @@
 
 **Implementations:**
 - [from_open_asks](consciousness/ask_declarations/SPECS.md#declare-where-requests-and-decisions-gofrom_open_asks) (From Open Asks)
+- [request-and-decision-routing](../esoi/request-and-decision-routing/SPECS.md#request-and-decision-routing) (Request and Decision Routing)
 
 **Interface name:** RoutesDeclaring
+
+**Selected:** [request-and-decision-routing](../esoi/request-and-decision-routing/SPECS.md#request-and-decision-routing) (Request and Decision Routing)
 
 **Authoritative metric id:** [metric-declare-where-requests-and-decisions-go](#metric-for-declare-where-requests-and-decisions-go)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Selected, Adopts, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Adopts, Specializes.
 
 ### declare-what-runs-and-what-it-costs
 
-<!-- esoi-base: name=1e078063 approach=68f02a0d purpose=75f78e85 description=800a1405 measures_of_success=7297349c milestones=9e641a4c parameters=dc937b59 inputs=8922ab06 outputs=7d45ef96 effects=dc937b59 application_question=c3c02274 problem_ids=29a1b627 ideal_ids=548995c4 metric_ids=1c7071b0 interface_name=c88bcf6b authoritative_metric_id=1c7071b0 milestones_sentence=950adf38 -->
+<!-- esoi-base: name=1e078063 approach=68f02a0d purpose=75f78e85 description=800a1405 measures_of_success=7297349c milestones=9e641a4c parameters=dc937b59 inputs=8922ab06 outputs=7d45ef96 effects=dc937b59 application_question=c3c02274 problem_ids=29a1b627 ideal_ids=548995c4 metric_ids=1c7071b0 implementations=1a86d073 interface_name=c88bcf6b selected=1a86d073 authoritative_metric_id=1c7071b0 milestones_sentence=950adf38 -->
 
-> No implementation is selected yet.
+> Chosen now: [Run and Cost Declaration](../esoi/run-and-cost-declaration/SPECS.md#run-and-cost-declaration) (it is the one selected).
 
 **Name:** Declare what runs and what it costs
 
@@ -1484,19 +1497,24 @@
 **Metric ids:**
 - [metric-declare-what-runs-and-what-it-costs](#metric-for-declare-what-runs-and-what-it-costs)
 
+**Implementations:**
+- [run-and-cost-declaration](../esoi/run-and-cost-declaration/SPECS.md#run-and-cost-declaration) (Run and Cost Declaration)
+
 **Interface name:** RunsDeclaring
+
+**Selected:** [run-and-cost-declaration](../esoi/run-and-cost-declaration/SPECS.md#run-and-cost-declaration) (Run and Cost Declaration)
 
 **Authoritative metric id:** [metric-declare-what-runs-and-what-it-costs](#metric-for-declare-what-runs-and-what-it-costs)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Adopts, Specializes.
 
 ### centralize-context-across-environments
 
-<!-- esoi-base: name=660a4155 approach=f445e22d purpose=fc52334d description=c6fe324e measures_of_success=3d7f2441 milestones=02a25314 parameters=dc937b59 inputs=bf52c7d2 outputs=2100db4e effects=78c564ae application_question=d342080a problem_ids=ef931853 ideal_ids=0a81e6a7 metric_ids=d7ff7a20 interface_name=ae1535c5 authoritative_metric_id=d7ff7a20 milestones_sentence=8ddd2948 -->
+<!-- esoi-base: name=660a4155 approach=f445e22d purpose=fc52334d description=c6fe324e measures_of_success=3d7f2441 milestones=02a25314 parameters=dc937b59 inputs=bf52c7d2 outputs=2100db4e effects=78c564ae application_question=d342080a problem_ids=ef931853 ideal_ids=0a81e6a7 metric_ids=d7ff7a20 implementations=57e21530 interface_name=ae1535c5 selected=57e21530 authoritative_metric_id=d7ff7a20 milestones_sentence=8ddd2948 -->
 
-> No implementation is selected yet.
+> Chosen now: [Cross-Environment Context](../esoi/cross-environment-context/SPECS.md#cross-environment-context) (it is the one selected).
 
 **Name:** Centralize context across environments
 
@@ -1538,19 +1556,24 @@
 **Metric ids:**
 - [metric-centralize-context-across-environments](#metric-for-centralize-context-across-environments)
 
+**Implementations:**
+- [cross-environment-context](../esoi/cross-environment-context/SPECS.md#cross-environment-context) (Cross-Environment Context)
+
 **Interface name:** ContextCentralizing
+
+**Selected:** [cross-environment-context](../esoi/cross-environment-context/SPECS.md#cross-environment-context) (Cross-Environment Context)
 
 **Authoritative metric id:** [metric-centralize-context-across-environments](#metric-for-centralize-context-across-environments)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Adopts, Specializes.
 
 ### help-people-use-quest
 
-<!-- esoi-base: name=1bd8b07d approach=07c2784b purpose=e9bf32db description=8feb030e measures_of_success=7ba8d83f milestones=b0408b96 parameters=dc937b59 inputs=db8b0999 outputs=1ab15ad1 effects=8a7c17db application_question=1e7bcfa2 problem_ids=b3b0f4e4 ideal_ids=e79d278c metric_ids=275bdc14 interface_name=cdb628b2 authoritative_metric_id=275bdc14 milestones_sentence=9010aaed -->
+<!-- esoi-base: name=1bd8b07d approach=07c2784b purpose=e9bf32db description=8feb030e measures_of_success=7ba8d83f milestones=b0408b96 parameters=dc937b59 inputs=db8b0999 outputs=1ab15ad1 effects=8a7c17db application_question=1e7bcfa2 problem_ids=b3b0f4e4 ideal_ids=e79d278c metric_ids=275bdc14 implementations=3c662d18 interface_name=cdb628b2 selected=3c662d18 authoritative_metric_id=275bdc14 milestones_sentence=9010aaed -->
 
-> No implementation is selected yet.
+> Chosen now: [Quest Usage Guide](../esoi/quest-usage-guide/SPECS.md#quest-usage-guide) (it is the one selected).
 
 **Name:** Help people use Quest
 
@@ -1589,19 +1612,24 @@
 **Metric ids:**
 - [metric-help-people-use-quest](#metric-for-help-people-use-quest)
 
+**Implementations:**
+- [quest-usage-guide](../esoi/quest-usage-guide/SPECS.md#quest-usage-guide) (Quest Usage Guide)
+
 **Interface name:** UseGuiding
+
+**Selected:** [quest-usage-guide](../esoi/quest-usage-guide/SPECS.md#quest-usage-guide) (Quest Usage Guide)
 
 **Authoritative metric id:** [metric-help-people-use-quest](#metric-for-help-people-use-quest)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Adopts, Specializes.
 
 ### declare-what-people-answer-and-correct
 
-<!-- esoi-base: name=33ee68b7 approach=ad1a9b4f purpose=206993a0 description=20167045 measures_of_success=010f8ded milestones=61bf0cf4 knowledge=3b790948 parameters=dc937b59 inputs=bfe2b5a0 outputs=f71b2910 effects=dc937b59 application_question=0fd7c4e1 problem_ids=d8d42ede ideal_ids=23d9a257 metric_ids=8ef87229 implementations=e61f4251 interface_name=593ee2db authoritative_metric_id=8ef87229 milestones_sentence=fb63304e -->
+<!-- esoi-base: name=33ee68b7 approach=ad1a9b4f purpose=206993a0 description=20167045 measures_of_success=010f8ded milestones=61bf0cf4 knowledge=3b790948 parameters=dc937b59 inputs=bfe2b5a0 outputs=f71b2910 effects=dc937b59 application_question=0fd7c4e1 problem_ids=d8d42ede ideal_ids=23d9a257 metric_ids=8ef87229 implementations=6f7bf5a7 interface_name=593ee2db selected=96c90f72 authoritative_metric_id=8ef87229 milestones_sentence=fb63304e -->
 
-> No implementation is selected yet.
+> Chosen now: [Answer and Correction Ledger](../esoi/answer-and-correction-ledger/SPECS.md#answer-and-correction-ledger) (it is the one selected).
 
 **Name:** Declare what people answer and correct
 
@@ -1645,14 +1673,17 @@
 
 **Implementations:**
 - [from_answered_asks](consciousness/ask_declarations/SPECS.md#declare-what-people-answer-and-correctfrom_answered_asks) (From Answered Asks)
+- [answer-and-correction-ledger](../esoi/answer-and-correction-ledger/SPECS.md#answer-and-correction-ledger) (Answer and Correction Ledger)
 
 **Interface name:** AnswersDeclaring
+
+**Selected:** [answer-and-correction-ledger](../esoi/answer-and-correction-ledger/SPECS.md#answer-and-correction-ledger) (Answer and Correction Ledger)
 
 **Authoritative metric id:** [metric-declare-what-people-answer-and-correct](#metric-for-declare-what-people-answer-and-correct)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Selected, Adopts, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Adopts, Specializes.
 
 ### fit-the-hub-to-quest
 
