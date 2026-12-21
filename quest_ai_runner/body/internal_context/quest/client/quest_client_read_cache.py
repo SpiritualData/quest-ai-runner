@@ -14,11 +14,16 @@ Every entry is dropped the moment this process writes to what it describes (``no
 quest's entries; a write that names none (a goal id, an intent record) drops every quest entry, because it may have touched any;
 a task create or status change drops the task lists only; a progress-only task patch drops nothing. Answers are deep-copied out, so a
 caller that edits one never edits the cache. ``QAR_QUEST_READ_CACHE=0`` turns the cache off.
+
+The account's quest list is also kept on disk in ``QAR_QUEST_CACHE_DIR`` (set for one-shot ``tools call`` processes) for
+``MY_QUESTS_TTL_SECONDS``, and dropped on any write that could change a quest.
 """
 from __future__ import annotations
 
 import copy
+import glob
 import hashlib
+import json
 import os
 import re
 import threading
@@ -32,6 +37,8 @@ TTL_SECONDS = 60.0
 TOKEN_ENTRY_MAX_AGE_SECONDS = 600.0
 MAX_ENTRIES = 48
 ENV_VAR = "QAR_QUEST_READ_CACHE"
+MY_QUESTS_PATH = "/api/quests/me"
+MY_QUESTS_TTL_SECONDS = 300.0
 
 _QUEST_ID = re.compile(r"quest_[0-9a-f]{6,}")
 _TOKEN_PATHS = (re.compile(r"^/api/teams/[^/]+/quests/(quest_[^/]+)/goals$"), re.compile(r"^/api/quests/(quest_[^/]+)/state$"))
@@ -47,6 +54,49 @@ def enabled() -> bool:
 
 def _clean(params: Optional[Mapping[str, Any]]) -> Tuple[Tuple[str, str], ...]:
     return tuple(sorted((str(k), str(v)) for k, v in (params or {}).items() if v is not None))
+
+
+def _my_quests_file(name: str) -> Optional[str]:
+    folder = os.environ.get("QAR_QUEST_CACHE_DIR")
+    return os.path.join(folder, f"my_quests_{name}.json") if folder else None
+
+
+def load_my_quests(client: Any) -> Optional[list]:
+    path = _my_quests_file(hashlib.sha1(ReadCache.scope_of(client).encode()).hexdigest()[:16])
+    try:
+        if not path or time.time() - os.path.getmtime(path) >= MY_QUESTS_TTL_SECONDS:
+            return None
+        with open(path) as f:
+            rows = json.load(f)
+    except (OSError, ValueError):
+        return None
+    return rows if isinstance(rows, list) else None
+
+
+def save_my_quests(client: Any, rows: Any) -> None:
+    path = _my_quests_file(hashlib.sha1(ReadCache.scope_of(client).encode()).hexdigest()[:16])
+    if not path or not isinstance(rows, list) or not rows:
+        return
+    tmp = f"{path}.{os.getpid()}.tmp"
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with os.fdopen(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+            json.dump(rows, f)
+        os.replace(tmp, path)
+    except OSError:
+        pass
+
+
+def drop_my_quests(path: str) -> None:
+    """Forget every saved quest list after a write, except writes that change no quest."""
+    if path.startswith(TASKS_PATH) or any(path.startswith(p) for p in _NEUTRAL_WRITES):
+        return
+    pattern = _my_quests_file("*")
+    for file in glob.glob(pattern) if pattern else []:
+        try:
+            os.remove(file)
+        except OSError:
+            pass
 
 
 class _Entry:

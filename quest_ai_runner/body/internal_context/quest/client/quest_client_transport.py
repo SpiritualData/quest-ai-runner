@@ -398,6 +398,8 @@ class TransportMixin:
                  body: Optional[Dict[str, Any]] = None, timeout_override: Optional[float] = None) -> Any:
         """One call to Quest. A repeat of a quest-scoped read is answered from the per-process read cache while it is still valid, and a
         write by this process drops what it may have changed first (``quest_client_read_cache``)."""
+        if method != "GET":
+            read_cache.drop_my_quests(path)
         if not read_cache.enabled() or timeout_override:
             return self.request_over_wire(method, path, params=params, body=body, timeout_override=timeout_override)
         cache = read_cache.READ_CACHE
@@ -407,6 +409,13 @@ class TransportMixin:
                 return self.request_over_wire(method, path, params=params, body=body, timeout_override=timeout_override)
             finally:
                 cache.note_write(method, path, body)     # a write that failed after being applied must not leave a stale read behind
+                read_cache.drop_my_quests(path)
+        if path == read_cache.MY_QUESTS_PATH and not params:
+            rows = read_cache.load_my_quests(self)
+            if rows is None:
+                rows = self.request_over_wire(method, path, timeout_override=timeout_override)
+                read_cache.save_my_quests(self, rows)
+            return rows
         kind = cache.classify(path, params)
         if kind is None or missing_id_segment(path) is not None:
             return self.request_over_wire(method, path, params=params, body=body, timeout_override=timeout_override)
