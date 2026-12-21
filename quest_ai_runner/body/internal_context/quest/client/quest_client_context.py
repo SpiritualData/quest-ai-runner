@@ -365,6 +365,16 @@ class ContextEntriesMixin:
                         collection_id, page, e)
             return {}
 
+    def create_collection(self, name: str, custom_fields: List[Dict[str, Any]], **options: Any) -> WriteResult:
+        """POST /api/data/collections: create one plain collection (not a habit) for the caller.
+
+        ``custom_fields`` are field definitions (``id``, ``name``, ``type`` such as ``multiline`` or
+        ``image_upload``, optional ``required``); ``options`` may carry ``description``, ``icon``,
+        ``quickEntryEnabled``, ``tags``, ``linkedQuestIds``. Check ``list_collections`` for an existing one first.
+        """
+        body = {"name": name, "customFields": list(custom_fields), **options}
+        return self._write("POST", "/api/data/collections", body=body, label="Creating the collection")
+
     def convert_collection_to_habit(self, collection_id: str, **schedule: Any) -> WriteResult:
         """POST /api/data/collections/{id}/make-habit: make one of the caller's collections a habit, keeping every field and entry.
         Optional ``schedule`` keys, sent as given: habitType, frequency, days, time, times, startDate, questId, markExistingDone (default true)."""
