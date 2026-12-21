@@ -39,6 +39,11 @@ approved.
     - Pending Joshua's decision: whether this 3, 10, 30 ladder matches his "3/10/30 to 100%" staging. Proposed default: the
       ladder as written.
   - Cost first: estimate calls and price before the first stage and write it in the task.
+  - Every call of a cheapest-tier run is on the cheapest tier: the hub's role table puts the routing planner and every reply on balanced, so `QAR_PLANNER_TIER=haiku` alone sent
+    them to Sonnet (measured 2026-12-21: two ~36k-token planner calls were 88% of a turn's list price, $0.34 a case against $0.025 once pinned).
+    `evaluation/components/offline_orchestrator.py` pins balanced, quality and best to the fast model for a fast-tier run; `QAR_EVAL_TIERS=real`
+    keeps the table's tiers for the one run that measures a stronger tier on purpose. The `chat_quality` dev arm runs on the Claude Code subscription
+    alone (`LLM_SUBSCRIPTION_ONLY`, API keys removed from the process); `QUAL_INPROCESS_API=1` is the cash route and needs the approval above.
 - **Inputs:** committed code, the component's case files, the model backend named by the environment, a disposable world for
   the dev arm (never real user data).
 - **Outputs:** a row in `results.csv` with `git_sha`, `cases_sha`, `model`, calls, tokens and cost.

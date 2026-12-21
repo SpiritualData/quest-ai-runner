@@ -12,7 +12,9 @@ Spend. With ``QUAL_INPROCESS=1`` (quest-backend's interpreter, the app served in
 by ``QUAL_INPROCESS_MODEL`` (default ``claude-haiku-5-5`` on the Anthropic API; a Gemini id is a candidate) and every model call is counted: ``model_calls``, tokens and an estimated list-price
 dollar figure are real, and ``--max-calls`` stops the run before the next case once the budget is passed. Over HTTP
 the server's own models answer and nothing is counted, so ``model_calls`` is one per case (a case is several calls).
-Either way the judge is ``claude -p`` on the subscription and is not in the dollar figure."""
+With ``QUAL_INPROCESS=1`` the calls run on the Claude Code subscription alone by default (quest-backend's ``LLM_SUBSCRIPTION_ONLY``: a call the
+subscription does not answer raises, and the provider API keys are removed from the process), and the row's model is ``claude-code-subscription``; the dollar
+figure is then the CLI's list-price equivalent, not money. ``QUAL_INPROCESS_API=1`` goes back to the API (cash). Either way the judge is ``claude -p`` on the subscription and is not in the dollar figure."""
 import atexit
 import os
 import sys
@@ -69,8 +71,12 @@ def build(meter):
             meter.record(after[0] - before[0])
             meter.tokens_in += after[1] - before[1]
             meter.tokens_out += after[2] - before[2]
-            meter.model = ",".join(inprocess.served_models()) or None
-            meter.cost_usd = list_price(inprocess.served_models(), meter.tokens_in, meter.tokens_out)
+            if inprocess.subscription_only():   # every call ran on the Claude Code subscription: the CLI's list-price equivalent, no cash
+                meter.model = "claude-code-subscription"
+                meter.cost_usd = inprocess.subscription_usage()["cost_usd"]
+            else:
+                meter.model = ",".join(inprocess.served_models()) or None
+                meter.cost_usd = list_price(inprocess.served_models(), meter.tokens_in, meter.tokens_out)
         else:
             meter.record()
         return record

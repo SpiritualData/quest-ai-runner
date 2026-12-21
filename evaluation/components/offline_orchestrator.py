@@ -9,6 +9,27 @@ import tempfile
 import common
 
 
+PIN_ALL_TIERS_ENV = "QAR_EVAL_TIERS"   # "cheapest" (the default for a fast-tier run) or "real" (the hub's role table decides each call's tier)
+FAST_WORDS = ("haiku", "fast")
+
+
+def pin_every_tier_to_the_cheapest(orch):
+    """A measured run on the cheapest tier runs EVERY call on it (Joshua, 2026-10-29: "Anthropic's cheap tier serves every tier of a measured run").
+
+    ``planner_tier=haiku`` alone never did that: the hub's role table puts the routing planner (``request_planning``) and every reply a person reads
+    (a response is never below balanced) on the balanced tier whatever the lane asks for, so a "haiku" run quietly sent its two ~36k-token planner calls
+    and its replies to Sonnet (measured 2026-12-21: 2 of 13 calls, 88% of a turn's list price). The fix is the registry's own pin (the effect of
+    ``QAR_MODEL_<TIER>``): the balanced, quality and best tiers resolve to the fast tier's model for this orchestrator only. Returns the pins made.
+    ``QAR_EVAL_TIERS=real`` keeps the role table's tiers, for the one run that measures a stronger tier on purpose."""
+    if os.environ.get(PIN_ALL_TIERS_ENV, "cheapest").strip().lower() == "real":
+        return {}
+    registry = orch.registry
+    fast = registry.resolve_tier("fast")
+    pins = {tier: fast for tier in ("balanced", "quality", "best") if registry.resolve_tier(tier) != fast}
+    registry._user_overrides.update(pins)
+    return pins
+
+
 def build_offline_orchestrator(meter, registry=None, planner_tier="haiku", recipe_store=None, selections=None):
     """Real Orchestrator, deep runner disabled, no Quest server. Refuses to return if a deep runner is wired.
     ``recipe_store`` wires a RecipeStore; None leaves recipes off (QAR_RECIPES is scrubbed).
@@ -36,6 +57,8 @@ def build_offline_orchestrator(meter, registry=None, planner_tier="haiku", recip
     orch = build_orchestrator(cfg)
     if getattr(orch, "deep_runner", None):
         raise SystemExit("deep runner is wired; refusing to run")
+    if str(planner_tier).strip().lower() in FAST_WORDS:
+        pin_every_tier_to_the_cheapest(orch)
     meter.wrap(orch.provider)
     for p in getattr(orch, "providers", {}).values() if isinstance(getattr(orch, "providers", None), dict) else []:
         meter.wrap(p)

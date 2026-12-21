@@ -106,18 +106,46 @@ def block_outbound_email():
     resend.Emails.send = record_instead_of_sending
 
 
+def subscription_only():
+    """Whether this run's model calls go to the Claude Code subscription alone (the default; ``QUAL_INPROCESS_API=1`` allows the API key, which spends cash)."""
+    return os.environ.get("QUAL_INPROCESS_API") != "1"
+
+
+API_KEY_VARIABLES = ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "OPENAI_API_KEY", "GOOGLE_GENAI_API_KEY")
+
+
+def keep_cash_out():
+    """Run on the subscription alone: ``LLM_SUBSCRIPTION_FIRST`` and ``LLM_SUBSCRIPTION_ONLY`` on (a call the subscription does not answer raises), and the
+    provider API keys removed from this process after the backend's .env was read, so no code path that bypasses the subscription layer can be billed."""
+    os.environ["LLM_SUBSCRIPTION_FIRST"] = "1"
+    os.environ["LLM_SUBSCRIPTION_ONLY"] = "1"
+    for name in API_KEY_VARIABLES:
+        os.environ.pop(name, None)
+
+
+def subscription_usage():
+    """What the Claude Code subscription answered so far (``calls``, ``tokens_in``, ``tokens_out``, ``cost_usd`` as the CLI's list-price equivalent, ``models``)."""
+    try:
+        from app.core import llm_subscription
+        return llm_subscription.usage()
+    except Exception:  # noqa: BLE001 - before the app is importable there is nothing to count
+        return {"calls": 0, "tokens_in": 0, "tokens_out": 0, "cost_usd": 0.0, "models": []}
+
+
 def usage_totals():
-    """``(calls, prompt_tokens, completion_tokens)`` of every LLM call this process has made so far."""
+    """``(calls, prompt_tokens, completion_tokens)`` of every LLM call this process has made so far, API calls and subscription calls."""
     with USAGE_LOCK:
         rows = list(STATE["usage"].values())
-    return (sum(r["calls"] for r in rows), sum(r["prompt_tokens"] for r in rows),
-            sum(r["completion_tokens"] for r in rows))
+    sub = subscription_usage()
+    return (sum(r["calls"] for r in rows) + sub["calls"], sum(r["prompt_tokens"] for r in rows) + sub["tokens_in"],
+            sum(r["completion_tokens"] for r in rows) + sub["tokens_out"])
 
 
 def served_models():
     """The model ids that actually served the run, from the usage counters (proof of the pin)."""
     with USAGE_LOCK:
-        return sorted(STATE["usage"])
+        api = sorted(STATE["usage"])
+    return api + [m for m in subscription_usage()["models"] if m not in api]
 
 
 def client():
@@ -130,6 +158,8 @@ def client():
         sys.path.insert(0, str(BACKEND_DIR))
         from dotenv import load_dotenv
         load_dotenv(BACKEND_DIR / ".env", override=True)
+        if subscription_only():
+            keep_cash_out()   # after the .env, which carries the dev API keys and would otherwise put them back
         # Cases must not see each other. QAR keeps a file-backed "recent turns" memory of the cards
         # earlier turns selected (quest and global scopes cross conversations), so EXPT-014's reply
         # ("I added the 90-minute experiment") was quoted back as fact in EXPT-019 and EXPT-023.
