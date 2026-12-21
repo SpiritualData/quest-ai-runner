@@ -37,35 +37,6 @@
 
 ## Problems
 
-### prob-account-state-contradicts
-
-<!-- esoi-base: name=6073dece description=fb953f63 who_has_it=0f0ca3b1 significance=8107c171 impediment=6da01a23 workarounds=606d7122 solution_ids=a0971bd7 ideal_ids=7a8dcd91 parent_problem_ids=4421a273 -->
-
-**Name:** Contradictory Account State
-
-**Description:** What the AI says about the person's own account (which quests exist, what changed, whether a change ran) is re-derived each turn from whatever slice it read, and a change it made is not read back, so within one session it can report the same state two ways, repeat a change it already made, or propose again what it said was done.
-
-**Who has it:** People who ask the AI to change their quests and then ask what state they are in.
-
-**Significance:** In production one account's quests were described as a single completed goal and then as four initialised quests within ten minutes, and the person asked what state the account was in four separate times. An assistant that cannot report its own state is hard to trust with changing it.
-
-**Impediment:** The host's data changes from many places (the app, other people, background work), a card or cache of it lags, a read on every turn costs time, and a library that serves any host cannot assume one data model.
-
-**Workarounds:** A managed card per quest rebuilt on sync, through which a turn is grounded in its quest; live reads through the host's retrieval adapter; the quest change executor and its final-state metric; the answer check that flags claims of unexecuted work.
-
-**Solution ids:**
-- [quest-account-truth](#quest-account-truth) (State an account as it is now)
-- [cache-cards](internal_context/SPECS.md#cache-cards) (Cache cards)
-- [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
-
-**Ideal ids:**
-- [ideal-consistent-account-state](#ideal-consistent-account-state) (Consistent Account State)
-
-**Parent problem ids:**
-- [QP2](#qp2) (Help That Does Not Know The Person)
-
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
-
 ### QP2
 
 <!-- esoi-base: name=7a1a97ae description=d3b2e959 who_has_it=ae252cd4 significance=19adaf4b impediment=4fcaa54a workarounds=1a3b6781 solution_ids=fb79f235 ideal_ids=4b361c2b -->
@@ -133,10 +104,10 @@
 **Hints of measurement:** State claims match the store at reply time across scripted sessions; no two answers in a session contradict; no change is repeated or re-proposed after it ran.
 
 **Problem ids:**
-- [prob-account-state-contradicts](#prob-account-state-contradicts) (Contradictory Account State)
+- [prob-account-state-contradicts](../../esoi/quest-holdings-declaration/SPECS.md#prob-account-state-contradicts) (Contradictory Account State)
 
 **Solution ids:**
-- [quest-account-truth](#quest-account-truth) (State an account as it is now)
+- [quest-account-truth](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth) (State an account as it is now)
 - [cache-cards](internal_context/SPECS.md#cache-cards) (Cache cards)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 
@@ -189,7 +160,6 @@
 > **Solutions of this intent at a glance** (generated)
 >
 > - [quest-context](#quest-context): Gather evidence from the Quest account through its sources, keep those sources current with the account's activity, and resolve references to the person's quests. Chosen now: [Parallel Multi-Source Composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 19 of 21 cases).
-> - [quest-account-truth](#quest-account-truth): Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match. Chosen now: [Managed Quest Card Plus Optional Live Reads (Today)](#quest-account-truthcard_and_reads) (it is the one selected and the metric determines it best, 8 of 9 cases).
 > - [declare-and-read-request-sources](#declare-and-read-request-sources) Chosen now: [MCP Gateway Bridge Transport](#declare-and-read-request-sourcesopenclaw) (it is the one selected). [Fake-Gateway Conformance Arm](../../evaluation/components/talk_over_a_channel/impls/SPECS.md#declare-and-read-request-sourcesopenclaw_bridge) is a challenger at offline.
 > - [answer-requests-with-practiced-operations](#answer-requests-with-practiced-operations) Chosen now: [Quest Entries Found by Meaning, Confirmed and Carried Out Directly](muscle_memory/SPECS.md#answer-requests-with-practiced-operationsquest_wording_then_confirmed) (it is the one selected and it leads the metric, 73 of 73 cases).
 > - [match-requests-to-labeled-examples](#match-requests-to-labeled-examples) No implementation is selected yet.
@@ -269,66 +239,6 @@
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
 > Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
-
-### quest-account-truth
-
-<!-- esoi-base: name=5018abfa approach=49aa18a4 purpose=dba3bc66 description=af4247d2 out_of_scope=2ea06dc3 measures_of_success=dd238dbf milestones=026b1fff tags=bbddca7b parameters=06f8afc5 inputs=f3e41859 outputs=eefedd35 effects=22342d06 usage_notes=e54c9c17 application_question=b924d739 problem_ids=2ef331ed ideal_ids=7a8dcd91 metric_ids=ef4b8824 implementations=f683f359 interface_name=a8b21b06 selected=5328d0d8 specializes=91c86fad milestones_sentence=c3a76053 -->
-
-> Chosen now: [Managed Quest Card Plus Optional Live Reads (Today)](#quest-account-truthcard_and_reads) (it is the one selected and the metric determines it best, 8 of 9 cases).
-
-**Name:** State an account as it is now
-
-**Approach:** Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match.
-
-**Purpose:** Make what the AI says about an account the account as it is now.
-
-**Description:** What the AI says about an account is the account as it is now.
-
-**Out of scope:** How a reply is shown (Quest Work Shown); general reply quality, which the hub's Response Quality owns.
-
-**Measures of success:** Account state claims match the account at reply time across scripted sessions, and no two answers in a session contradict.
-
-**Milestones:**
-- claims-about-account [metric=metric-act-as-the-body@tier-2]
-  - **Sentence:** Claims about account state are compared with the account at reply time on scripted sessions.
-
-**Tags:** [{"tag": "private-data", "risk_ids": []}, {"tag": "irreversible", "risk_ids": []}]
-
-**Parameters:** account_state_reads (which reads count as the account's state)
-
-**Inputs:** account_and_reply (the account a reply speaks about and the reply to check, both supplied by the assistant)
-
-**Outputs:** checked_reply (the reply with its account claims checked)
-
-**Effects:** account_reads (reads of the Quest account)
-
-**Usage notes:** Runs on each reply that states account state.
-
-**Application question:** What do you want to know about your account as it is right now?
-
-**Problem ids:**
-- [prob-account-state-contradicts](#prob-account-state-contradicts) (Contradictory Account State)
-
-**Ideal ids:**
-- [ideal-consistent-account-state](#ideal-consistent-account-state) (Consistent Account State)
-
-**Metric ids:**
-- [metric-act-as-the-body](#metric-for-state-an-account-as-it-is-now)
-
-**Implementations:**
-- [read_after_write](#quest-account-truthread_after_write) (Read Back What a Change Touched (Proposed))
-- [live_read_only](#quest-account-truthlive_read_only) (A Live Read Behind Every State Claim (Proposed))
-- [card_and_reads](#quest-account-truthcard_and_reads) (Managed Quest Card Plus Optional Live Reads (Today))
-
-**Interface name:** BodyActing
-
-**Selected:** [card_and_reads](#quest-account-truthcard_and_reads) (Managed Quest Card Plus Optional Live Reads (Today))
-
-**Specializes:** @hub/judge-response-quality
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Authoritative metric id, Adopts.
 
 ### declare-and-read-request-sources
 
@@ -455,7 +365,7 @@
 
 **Disadvantages:** Changes made by others still lag until the next read; not built.
 
-**Solution id:** [quest-account-truth](#quest-account-truth) (State an account as it is now)
+**Solution id:** [quest-account-truth](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth) (State an account as it is now)
 
 **Uses solution ids:**
 - [quest-change-executor](../world/tools/SPECS.md#quest-change-executor) (Change a quest as asked, once)
@@ -476,7 +386,7 @@
 
 **Disadvantages:** A read on every state question costs time on the reply path; not built.
 
-**Solution id:** [quest-account-truth](#quest-account-truth) (State an account as it is now)
+**Solution id:** [quest-account-truth](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth) (State an account as it is now)
 
 **Uses solution ids:**
 - [quest-context](#quest-context) (Give each request the person's own Quest context)
@@ -499,7 +409,7 @@
 **Artifacts:**
 - [quest_ai_runner/body/area_body.py](area_body.py)
 
-**Solution id:** [quest-account-truth](#quest-account-truth) (State an account as it is now)
+**Solution id:** [quest-account-truth](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth) (State an account as it is now)
 
 **Uses solution ids:**
 - [store-and-find-cards](internal_context/SPECS.md#store-and-find-cards) (Store and find cards)
@@ -1037,7 +947,7 @@
 
 <!-- esoi-base: purpose=258bc984 cascading_conditionals=4a64665a formula=392bb512 cascading_conditionals_when=1ccdf0d1 solution_ids=af8e4b6a measuring_solution_ids=dff9f50a ideal_ids=7a8dcd91 command=be75938b parent_metric_ids=535fc9fb -->
 
-**Metric id:** metric-act-as-the-body · **Measures:** [quest-account-truth](#quest-account-truth)
+**Metric id:** metric-act-as-the-body · **Measures:** [quest-account-truth](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth)
 
 **Formula:** [(measurement-harness, 0.5), (build-a-world-for-a-request-to-act-on, 0.5)]
 
@@ -1053,7 +963,7 @@
   - **When:** the card_and_reads offline arm of act_as_the_body runs the whole case set with no model call
 
 **Solution ids:**
-- [quest-account-truth](#quest-account-truth) (State an account as it is now)
+- [quest-account-truth](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth) (State an account as it is now)
 
 **Measuring solution ids:**
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)

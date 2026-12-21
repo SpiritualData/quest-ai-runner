@@ -69,7 +69,6 @@ the-consciousness-intent-evolution,consciousness,quest_ai_runner/consciousness/i
 the-consciousness-flow,consciousness,quest_ai_runner/consciousness/flow.py,The composition of Quest Consciousness,quest-consciousness
 the-intelligence-flow,intelligence,quest_ai_runner/intelligence/flow.py,The composition of Quest Intelligence,quest-intelligence
 the-world-flow,world,quest_ai_runner/world/flow.py,The composition of Quest World,quest-world
-the-body-diagram,body,quest_ai_runner/body/diagram.md,The generated solution diagram of Quest Body,quest-body
 the-consciousness-diagram,consciousness,quest_ai_runner/consciousness/diagram.md,The generated solution diagram of Quest Consciousness,quest-consciousness
 the-intelligence-diagram,intelligence,quest_ai_runner/intelligence/diagram.md,The generated solution diagram of Quest Intelligence,quest-intelligence
 the-consciousness-ways-in,consciousness,quest_ai_runner/consciousness/ways_in.py,"The ways a request comes in, handed to one router",quest-requests;take-in-the-world

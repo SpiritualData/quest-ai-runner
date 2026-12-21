@@ -994,7 +994,7 @@
 
 **Problem ids:**
 - [QP2](body/SPECS.md#qp2) (Help That Does Not Know The Person)
-- [prob-account-state-contradicts](body/SPECS.md#prob-account-state-contradicts) (Contradictory Account State)
+- [prob-account-state-contradicts](../esoi/quest-holdings-declaration/SPECS.md#prob-account-state-contradicts) (Contradictory Account State)
 - [prob-science-search-duplicates-research-chat](#prob-science-search-duplicates-research-chat) (Different Science Evidence In Two Chats)
 
 **Ideal ids:**

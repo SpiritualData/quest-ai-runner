@@ -75,7 +75,6 @@ Edit the CSV, never this file. The rules are listed by `esoi rules`.
 | the-consciousness-flow | `the-consciousness-flow` | consciousness | The composition of Quest Consciousness | quest-consciousness |
 | the-intelligence-flow | `the-intelligence-flow` | intelligence | The composition of Quest Intelligence | quest-intelligence |
 | the-world-flow | `the-world-flow` | world | The composition of Quest World | quest-world |
-| the-body-diagram | `the-body-diagram` | body | The generated solution diagram of Quest Body | quest-body |
 | the-consciousness-diagram | `the-consciousness-diagram` | consciousness | The generated solution diagram of Quest Consciousness | quest-consciousness |
 | the-intelligence-diagram | `the-intelligence-diagram` | intelligence | The generated solution diagram of Quest Intelligence | quest-intelligence |
 | the-consciousness-ways-in | `the-consciousness-ways-in` | consciousness | The ways a request comes in, handed to one router | quest-requests, take-in-the-world |

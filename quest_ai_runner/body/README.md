@@ -12,24 +12,12 @@ Opportunities: A person's Quest data and the tools around it change for reasons 
 
 Quest Body is the form of the assistant and the Quest data that belongs to the person. Quest Body checks every claim about an account through Quest Account Truth, and takes requests in from where people work through Intake Sources. Quest Account Truth reads the account as it stands when the AI speaks, through Quest Context, which keeps each person's own notes, goals and decisions apart from everyone else's.
 
-## Diagram
-
-Each arrow points to a solution that uses the outputs of the one it comes from, and its label names those outputs.
-
-```mermaid
-flowchart LR
-    s0["Give each request the person's own Quest context<br/>(quest-context)"]
-    s1["State an account as it is now<br/>(quest-account-truth)"]
-    s0 -->|"evidence"| s1
-```
-
 ## Code view
 
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
 
 ```python
 evidence = quest_context(request, person_and_quest, readable_sources=readable_sources, scope_key=scope_key)
-checked_reply = quest_account_truth(account_and_reply, account_state_reads=account_state_reads)
 declare_and_read_request_sources()
 answer_requests_with_practiced_operations()
 match_requests_to_labeled_examples()
@@ -39,7 +27,6 @@ match_requests_to_labeled_examples()
 
 **Problems**
 
-- **[Contradictory Account State](SPECS.md#prob-account-state-contradicts):** What the AI says about the person's own account (which quests exist, what changed, whether a change ran) is re-derived each turn from whatever slice it read, and a change it made is not read back, so within one session it can report the same state two ways, repeat a change it already made, or propose again what it said was done.
 - **[Help That Does Not Know The Person](SPECS.md#qp2):** A general assistant answers from general knowledge. It does not know the person's quests, notes, decisions, past conversations, team or preferences, so its help is plausible but not theirs, and it can state things about their account that are not true.
 - **[Habit Weekdays Ignored By The Frequency Word](SPECS.md#prob-habit-weekdays-ignored):** An AI that sent frequency daily with weekdays set a schedule Quest ignored: the habit showed every day, so what the AI set was not what the person saw.
 
@@ -70,7 +57,7 @@ match_requests_to_labeled_examples()
   - **[Self-Explaining App](../intelligence/subconscious/context_retriever/SPECS.md#ideal-self-explaining-app):** Any question about how to use the app gets a correct answer from its own documentation, and the AI knows what it can do.
   - **[Contained Scope](internal_context/SPECS.md#ideal-contained-scope):** Data stays inside the user, team and quest it belongs to, on every read and write path.
 - **Uses:** [Store and find cards](internal_context/SPECS.md#store-and-find-cards), [Feed context sources](internal_context/SPECS.md#feed-context-sources), [Cache cards](internal_context/SPECS.md#cache-cards), [Persist cards](internal_context/SPECS.md#persist-cards)
-- **Used by:** [State an account as it is now](SPECS.md#quest-account-truth), [Bring in public science](../world/SPECS.md#bring-in-public-science), [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Declare what Quest holds and can do](../README.md), [Choose the context](../intelligence/subconscious/SPECS.md#choose-the-context)
+- **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Bring in public science](../world/SPECS.md#bring-in-public-science), [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Declare what Quest holds and can do](../README.md), [Choose the context](../intelligence/subconscious/SPECS.md#choose-the-context)
 - **Entry call:** `quest_ai_runner.run("quest-context", 'NOTES.md')`
 - **Selected implementation:** **[Parallel Multi-Source Composite](SPECS.md#quest-contextcomposite):** Runs a list of member adapters in separate threads and merges the results: reads grouped by source and path, searches deduplicated, queries combined with source attribution, and discovery merged. For named reads it tries each member and keeps the first non-error answer.
 - **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-give-each-request-the-persons-own-quest-context-gather-evidence):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -83,39 +70,6 @@ match_requests_to_labeled_examples()
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../self/measuring_methods/SPECS.md#scripted-check)**
-
-### [State an account as it is now](SPECS.md#quest-account-truth) (`quest-account-truth`)
-
-**Purpose:** Make what the AI says about an account the account as it is now.
-
-**Approach:** Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match.
-
-**Application question:** What do you want to know about your account as it is right now?
-
-**Out of scope:** How a reply is shown (Quest Work Shown); general reply quality, which the hub's Response Quality owns.
-
-- **Problems:**
-  - **[Contradictory Account State](SPECS.md#prob-account-state-contradicts):** What the AI says about the person's own account (which quests exist, what changed, whether a change ran) is re-derived each turn from whatever slice it read, and a change it made is not read back, so within one session it can report the same state two ways, repeat a change it already made, or propose again what it said was done.
-- **Ideals:**
-  - **[Consistent Account State](SPECS.md#ideal-consistent-account-state):** What the AI says about the person's own account is true of the account when it says it, every time in a session.
-- **Uses:** [Change a quest as asked, once](../world/tools/SPECS.md#quest-change-executor), [Give each request the person's own Quest context](SPECS.md#quest-context), [Plan and respond to a request](../intelligence/SPECS.md#plan-and-respond-to-a-request), [Store and find cards](internal_context/SPECS.md#store-and-find-cards), [Use the best tool of each category](../world/SPECS.md#use-the-best-tool-of-each-category), [Edit files as asked](../world/tools/SPECS.md#edit-files-as-asked), [Declare what Quest holds and can do](../README.md), [Take in Quest requests](../consciousness/SPECS.md#quest-requests), [Put each request with its fitting representative](../consciousness/SPECS.md#quest-representatives), [Delegate work to agent sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions)
-- **Used by:** [Declare what Quest holds and can do](../README.md)
-- **Entry call:** `quest_ai_runner.run("quest-account-truth", '')`
-- **Selected implementation:** **[Managed Quest Card Plus Optional Live Reads (Today)](SPECS.md#quest-account-truthcard_and_reads):** A managed card per quest, rebuilt when the quest syncs, grounds each turn, and the planner issues live reads through the host's retrieval adapter when it wants more.
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-state-an-account-as-it-is-now):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.5), (build-a-world-for-a-request-to-act-on, 0.5)]
-  - **Measured by:**
-    - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[build-a-world-for-a-request-to-act-on](../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
-
-#### Top implementations of State an account as it is now
-
-| # | Implementation | Result | Cost per pass | In use |
-|---|---|---|---|---|
-| 1 | Managed Quest Card Plus Optional Live Reads (Today) (`card_and_reads`) | 89% (8 of 9 cases) | free | selected |
-
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-state-an-account-as-it-is-now)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Declare and read request sources](SPECS.md#declare-and-read-request-sources) (`declare-and-read-request-sources`)
 
@@ -174,7 +128,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
 
 - **[Quest Context](internal_context/README.md)** (sub-intent): The AI knows each person's own Quest, nobody else's.
-- **[State an account as it is now](SPECS.md#quest-account-truth)**: Make what the AI says about an account the account as it is now.
 - **[Declare and read request sources](SPECS.md#declare-and-read-request-sources)**
 - **[Answer requests with practiced operations](SPECS.md#answer-requests-with-practiced-operations)**
 - **[Match requests to labeled examples](SPECS.md#match-requests-to-labeled-examples)**
@@ -182,7 +135,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 ## Solutions from a library
 
 - [Give the AI a system's internal context](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`quest-context`): Declares where the system's data lives and which World tool reads it. Specializes the library `hub`.
-- [Judge response quality](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/critical_thinking/README.md) (`quest-account-truth`): Whatever is to be judged is judged by the asker's own criteria, never by a standard built into the judge: a person's own standard for a reply, or a metric's own questions and scale for a rating. Specializes the library `hub`.
 - [Declare and read request sources](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`declare-and-read-request-sources`): Declares where this system's requests come from (a chat, a task queue, a place where meeting action items are written) and reads the requests waiting at each, handing each over once. Adopted from the library `hub`.
 - [Answer requests with practiced operations](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`answer-requests-with-practiced-operations`): A request a system handles every day is carried out by the operation the system already practices for it, in seconds and with one or two small model calls, without the planning, reading and checking a new request needs. Adopted from the library `hub`.
 - [Match requests to labeled examples](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`match-requests-to-labeled-examples`): A person's request finds the few labels it most likely asks for by nearness in meaning to labeled example requests. Adopted from the library `hub`.
@@ -196,6 +148,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Measure implementations on real cases](SPECS.md#metric-for-hand-off-a-goal):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `model_judge`, 17 of 18 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-delegate-work-to-agent-sessions-goal-met-by-evidence-and-coverage):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `goal_contract`, 53 of 53 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-delegate-work-to-agent-sessions-harness-context-subagents-recursion-ranked):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `acp_runner`, 11 of 11 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-state-an-account-as-it-is-now):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `card_and_reads`, 8 of 9 cases)
 
 ## Specification files
 
@@ -203,6 +156,5 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 - Specifications: [intent.csv](intent.csv), [problems.csv](problems.csv), [ideals.csv](ideals.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
 - This intent's solutions, problems and ideals are kept in the folders beside the code listed above; `esoi specs where ID` names the file of any specification
-- Diagram page: [diagram.md](diagram.md)
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

@@ -41,7 +41,7 @@ write_result, writable_operations = write_through_mcp(operation, discovery_call,
 
 ### [Delegate work to agent sessions](SPECS.md#delegate-work-to-agent-sessions) (`delegate-work-to-agent-sessions`)
 
-- **Used by:** [State an account as it is now](../../body/SPECS.md#quest-account-truth), [Think critically about a request](../../intelligence/SPECS.md#think-critically-about-a-request), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
+- **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Think critically about a request](../../intelligence/SPECS.md#think-critically-about-a-request), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("delegate-work-to-agent-sessions", ...)`
 - **Selected implementation:** **[Subprocess Goal Runner](SPECS.md#delegate-work-to-agent-sessionssubprocess):** Wraps any worker with the goal contract (composing the goal and brief, enforcing the turn bound, reading met versus limit) and provides the reference worker that spawns headless Claude Code with a goal directive. Working directory, binary, model and preamble are configuration, and a periodic liveness review can stop a stalled run.
 - **Metric:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-delegate-work-to-agent-sessions-run-deep-work):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -74,7 +74,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Edit files as asked](SPECS.md#edit-files-as-asked) (`edit-files-as-asked`)
 
-- **Used by:** [State an account as it is now](../../body/SPECS.md#quest-account-truth), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
+- **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("edit-files-as-asked", 'NOTES.md')`
 - **Selected implementation:** **[Contained Backed-Up Writer](file_editing/SPECS.md#edit-files-as-askedfiles):** Resolves every path through the same containment function the reader uses, refuses secret-like names, binary files and oversize payloads, copies the previous content to a backup outside the corpus before replacing it, and returns a result value instead of raising.
 - **Metric:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-edit-files-as-asked):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -110,7 +110,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Ideals:**
   - **[Exact Change](SPECS.md#ideal-exact-change):** The final state matches the request: everything asked, nothing else, once.
 - **Uses:** [Call a vendor's model](../model_plumbing/SPECS.md#call-a-vendors-model), [Declare what Quest holds and can do](../../README.md)
-- **Used by:** [State an account as it is now](../../body/SPECS.md#quest-account-truth), [Think critically about a request](../../intelligence/SPECS.md#think-critically-about-a-request), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
+- **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Think critically about a request](../../intelligence/SPECS.md#think-critically-about-a-request), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("quest-change-executor", 'Add a goal to ship the launch note by Friday')`
 - **Selected implementation:** **[Planner-Only Orchestration](SPECS.md#quest-change-executorqar_orchestrator):** The whole brain handles the turn: the planner decides, the tool runs through the registry and a reply is composed, with the deep runner disabled so deep requests come back unexecuted. A fresh orchestrator and scratch corpus are built per case so no case sees another's turns.
 - **Metric:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.

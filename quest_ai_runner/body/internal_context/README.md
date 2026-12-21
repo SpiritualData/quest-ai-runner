@@ -38,7 +38,7 @@ load_all, read_result, write_delete_result, revision = persist_cards(write_input
 ### [Store and find cards](SPECS.md#store-and-find-cards) (`store-and-find-cards`)
 
 - **Uses:** [Propose cards from files](../../intelligence/subconscious/SPECS.md#propose-cards-from-files)
-- **Used by:** [State an account as it is now](../SPECS.md#quest-account-truth), [Give each request the person's own Quest context](../SPECS.md#quest-context), [Prepare information for the Mind](../../intelligence/SPECS.md#prepare-information-for-the-mind), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents)
+- **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Give each request the person's own Quest context](../SPECS.md#quest-context), [Prepare information for the Mind](../../intelligence/SPECS.md#prepare-information-for-the-mind), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("store-and-find-cards", 'rust release')`
 - **Selected implementation:** **[Quest Backend Card API from the Environment](card_store/SPECS.md#store-and-find-cardsquest-api-cards):** Keeps hub cards in the Quest backend card API named by QUEST_BASE_URL and QUEST_API_KEY, so a consumer with a Quest account passes no repository.
 - **Metric:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -108,7 +108,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Out of scope:** Storing cards durably or choosing which store holds them (persist-cards does that), and sharing one cache between hosts, since the file cache is single-host.
 
 - **Problems:**
-  - **[Contradictory Account State](../SPECS.md#prob-account-state-contradicts):** What the AI says about the person's own account (which quests exist, what changed, whether a change ran) is re-derived each turn from whatever slice it read, and a change it made is not read back, so within one session it can report the same state two ways, repeat a change it already made, or propose again what it said was done.
+  - **[Contradictory Account State](../../../esoi/quest-holdings-declaration/SPECS.md#prob-account-state-contradicts):** What the AI says about the person's own account (which quests exist, what changed, whether a change ran) is re-derived each turn from whatever slice it read, and a change it made is not read back, so within one session it can report the same state two ways, repeat a change it already made, or propose again what it said was done.
 - **Ideals:**
   - **[Consistent Account State](../SPECS.md#ideal-consistent-account-state):** What the AI says about the person's own account is true of the account when it says it, every time in a session.
 - **Used by:** [Give each request the person's own Quest context](../SPECS.md#quest-context)

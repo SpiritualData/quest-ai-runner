@@ -249,7 +249,7 @@
 **Application question:** Where should your assistant keep a copy of your cards so it can keep working when Quest cannot be reached?
 
 **Problem ids:**
-- [prob-account-state-contradicts](../SPECS.md#prob-account-state-contradicts) (Contradictory Account State)
+- [prob-account-state-contradicts](../../../esoi/quest-holdings-declaration/SPECS.md#prob-account-state-contradicts) (Contradictory Account State)
 
 **Ideal ids:**
 - [ideal-consistent-account-state](../SPECS.md#ideal-consistent-account-state) (Consistent Account State)
