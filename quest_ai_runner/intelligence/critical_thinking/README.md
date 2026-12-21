@@ -116,7 +116,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Check goal completion](SPECS.md#check-goal-completion) (`check-goal-completion`)
 
-- **Used by:** [Put each request with its fitting representative](../../consciousness/SPECS.md#quest-representatives), [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind), [Signal risks before risky steps](../SPECS.md#signal-risks-before-risky-steps), [Think critically about a request](../SPECS.md#think-critically-about-a-request)
+- **Used by:** [Put each request with its fitting representative](../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind), [Signal risks before risky steps](../SPECS.md#signal-risks-before-risky-steps), [Think critically about a request](../SPECS.md#think-critically-about-a-request)
 - **Entry call:** `quest_ai_runner.run("check-goal-completion", ...)`
 - **Selected implementation:** **[Production Judges Under a Scripted Provider](SPECS.md#check-goal-completionqar_judges):** Calls the real overseer, reach-judge parser and block builder, quest ranker and sufficiency helpers with a scripted provider that returns fixed output or raises, so only the deterministic halves are exercised.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-check-goal-completion):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.

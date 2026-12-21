@@ -40,7 +40,7 @@
 **Artifacts:**
 - [quest_ai_runner/consciousness/representatives/personas.py](personas.py)
 
-**Solution id:** [quest-representatives](../SPECS.md#quest-representatives) (Put each request with its fitting representative)
+**Solution id:** [quest-representatives](../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
 
 **Uses solution ids:**
 - [quest-requests](../SPECS.md#quest-requests) (Take in Quest requests)

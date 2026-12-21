@@ -1057,7 +1057,7 @@
 **Problem ids:**
 - [prob-work-misses-its-why](intelligence/SPECS.md#prob-work-misses-its-why) (Work Cut Off From Its Purpose)
 - [prob-message-lands-on-no-quest](../esoi/quest-holdings-declaration/SPECS.md#prob-message-lands-on-no-quest) (Messages Not Placed On The Quest They Belong To)
-- [prob-autopilot-works-when-unwanted](intelligence/SPECS.md#prob-autopilot-works-when-unwanted) (Unwanted Background Work)
+- [prob-autopilot-works-when-unwanted](../esoi/run-and-cost-declaration/SPECS.md#prob-autopilot-works-when-unwanted) (Unwanted Background Work)
 - [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
 
 **Ideal ids:**
@@ -1181,8 +1181,8 @@
 **Problem ids:**
 - [QP1](consciousness/request_intake/SPECS.md#qp1) (Lost Or Unreported Tasks)
 - [QP4](#qp4) (Different Answers On Different Surfaces)
-- [QP3](consciousness/SPECS.md#qp3) (Decisions Not Reaching The Person)
-- [prob-wrong-or-inconsistent-rep](consciousness/SPECS.md#prob-wrong-or-inconsistent-rep) (Wrong Or Inconsistent Representative)
+- [QP3](../esoi/request-and-decision-routing/SPECS.md#qp3) (Decisions Not Reaching The Person)
+- [prob-wrong-or-inconsistent-rep](../esoi/request-and-decision-routing/SPECS.md#prob-wrong-or-inconsistent-rep) (Wrong Or Inconsistent Representative)
 - [prob-experiments-not-proposed](consciousness/SPECS.md#prob-experiments-not-proposed) (Advice Without A Way To Check It)
 - [prob-long-term-goal-goes-quiet](consciousness/SPECS.md#prob-long-term-goal-goes-quiet) (Long-Term Goal Goes Quiet)
 - [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)

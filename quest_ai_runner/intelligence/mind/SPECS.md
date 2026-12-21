@@ -64,7 +64,7 @@
 - [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
 
 **Parent problem ids:**
-- [QP3](../../consciousness/SPECS.md#qp3) (Decisions Not Reaching The Person)
+- [QP3](../../../esoi/request-and-decision-routing/SPECS.md#qp3) (Decisions Not Reaching The Person)
 
 > Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
 
@@ -91,7 +91,7 @@
 - [ideal-answers-in-the-sense-of-the-quest](#ideal-answers-in-the-sense-of-the-quest) (Answers In The Quest's Own Sense)
 
 **Parent problem ids:**
-- [QP3](../../consciousness/SPECS.md#qp3) (Decisions Not Reaching The Person)
+- [QP3](../../../esoi/request-and-decision-routing/SPECS.md#qp3) (Decisions Not Reaching The Person)
 
 > Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
 

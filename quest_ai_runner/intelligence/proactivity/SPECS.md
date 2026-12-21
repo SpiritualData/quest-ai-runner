@@ -21,7 +21,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/proactivity/autopilot_gates.py](autopilot_gates.py)
 
-**Solution id:** [quest-autopilot](../SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
+**Solution id:** [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 **Uses solution ids:**
 - [start-standing-work-when-due](../SPECS.md#start-standing-work-when-due) (Start standing work when due)
@@ -43,7 +43,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/proactivity/autopilot_sources.py](autopilot_sources.py)
 
-**Solution id:** [quest-autopilot](../SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
+**Solution id:** [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 **Uses solution ids:**
 - [start-standing-work-when-due](../SPECS.md#start-standing-work-when-due) (Start standing work when due)
@@ -65,7 +65,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/proactivity/autopilot_routing.py](autopilot_routing.py)
 
-**Solution id:** [quest-autopilot](../SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
+**Solution id:** [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 **Uses solution ids:**
 - [start-standing-work-when-due](../SPECS.md#start-standing-work-when-due) (Start standing work when due)
@@ -87,7 +87,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/proactivity/autopilot_structure_watch.py](autopilot_structure_watch.py)
 
-**Solution id:** [quest-autopilot](../SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
+**Solution id:** [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 **Uses solution ids:**
 - [start-standing-work-when-due](../SPECS.md#start-standing-work-when-due) (Start standing work when due)
@@ -109,6 +109,6 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/proactivity/quest_ai_latest.py](quest_ai_latest.py)
 
-**Solution id:** [quest-autopilot](../SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
+**Solution id:** [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

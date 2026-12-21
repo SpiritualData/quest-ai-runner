@@ -345,7 +345,7 @@
 - [edit-files-as-asked](../world/tools/SPECS.md#edit-files-as-asked) (Edit files as asked)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 - [quest-requests](../consciousness/SPECS.md#quest-requests) (Take in Quest requests)
-- [quest-representatives](../consciousness/SPECS.md#quest-representatives) (Put each request with its fitting representative)
+- [quest-representatives](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
 - [delegate-work-to-agent-sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
@@ -755,7 +755,7 @@
 
 <!-- esoi-base: purpose=8b6f9f6f cascading_conditionals=59985653 formula=5202b0c8 cascading_conditionals_when=6c2ed75a solution_ids=0016268c measuring_solution_ids=170cfcf4 ideal_ids=b9e46a1b command=36d3ff2f parent_metric_ids=ef4b8824 -->
 
-**Metric id:** metric-hand-off-a-goal · **Measures:** [hand-off-a-goal](../consciousness/SPECS.md#hand-off-a-goal)
+**Metric id:** metric-hand-off-a-goal · **Measures:** [hand-off-a-goal](../../esoi/request-and-decision-routing/SPECS.md#hand-off-a-goal)
 
 **Formula:** [(measurement-harness, 0.3333), (outcome-observation, 0.3333), (resource-metering, 0.3333)]
 
@@ -778,7 +778,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [hand-off-a-goal](../consciousness/SPECS.md#hand-off-a-goal) (Hand off a goal)
+- [hand-off-a-goal](../../esoi/request-and-decision-routing/SPECS.md#hand-off-a-goal) (Hand off a goal)
 
 **Measuring solution ids:**
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)

@@ -40,34 +40,6 @@
 
 ## Problems
 
-### prob-autopilot-works-when-unwanted
-
-<!-- esoi-base: name=2f5fa046 description=2330b56d who_has_it=368b2721 significance=61d00049 impediment=6260b00e workarounds=1f475b60 solution_ids=00f4d975 ideal_ids=0bf16db0 parent_problem_ids=d0488842 -->
-
-**Name:** Unwanted Background Work
-
-**Description:** Recurring background passes can work when the person's settings say they should not: past the daily budget, on a day outside the roster, or without a cadence being due.
-
-**Who has it:** People who set an autopilot cadence and budget for their quest.
-
-**Significance:** An autopilot that ignores its settings spends money and writes to a quest the person did not ask it to touch, which breaks the promise of the setting.
-
-**Impediment:** The decision depends on budget, cadence, a pending run-now request, reactive triggers and a roster, and it has to be made before any goal is read or any model is called.
-
-**Workarounds:** A cron schedule, a global on or off switch, and per-run checks inside the pass.
-
-**Solution ids:**
-- [quest-autopilot](#quest-autopilot) (Run Quest work unasked when allowed)
-- [quest-intelligence](../SPECS.md#quest-intelligence) (Answer for what the person is working toward)
-
-**Ideal ids:**
-- [ideal-permitted-timing](#ideal-permitted-timing) (Permitted Timing)
-
-**Parent problem ids:**
-- [QP1](../consciousness/request_intake/SPECS.md#qp1) (Lost Or Unreported Tasks)
-
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
-
 ### prob-quest-answer-not-tied-to-my-goal
 
 <!-- esoi-base: name=21c175ba description=340e39ef who_has_it=ed419b5a significance=b8c8486d impediment=1213a45b workarounds=ee725e5a solution_ids=c4805990 ideal_ids=b9a8bd55 parent_problem_ids=ba819c74 -->
@@ -181,10 +153,10 @@
 **Hints of measurement:** Scripted settings and clocks give the expected run or no-run decision for every combination.
 
 **Problem ids:**
-- [prob-autopilot-works-when-unwanted](#prob-autopilot-works-when-unwanted) (Unwanted Background Work)
+- [prob-autopilot-works-when-unwanted](../../esoi/run-and-cost-declaration/SPECS.md#prob-autopilot-works-when-unwanted) (Unwanted Background Work)
 
 **Solution ids:**
-- [quest-autopilot](#quest-autopilot) (Run Quest work unasked when allowed)
+- [quest-autopilot](../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 - [quest-intelligence](../SPECS.md#quest-intelligence) (Answer for what the person is working toward)
 
 > Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
@@ -197,7 +169,6 @@
 > - [plan-and-respond-to-a-request](#plan-and-respond-to-a-request) Chosen now: [Mind](mind/SPECS.md#mind) (it is the one selected). The metric's leader is [Rebuilt Prompt per Step with the Context Re-Sent from Cache](#plan-and-respond-to-a-requestrebuilt_full_context).
 > - [think-critically-about-a-request](#think-critically-about-a-request) Chosen now: [Critical Thinking](critical_thinking/SPECS.md#critical_thinking) (it is the one selected). [Every Request Measured by Code (Built, Not Selected)](#think-critically-about-a-requestevery_request_measured) is a challenger at offline.
 > - [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) Chosen now: [Digest-Driven Overseer](nervous_system/SPECS.md#signal-risks-before-risky-stepsoverseer) (it is the one selected). The metric's leader is [No-Judgement Digest Probe](../../evaluation/components/overseer_signals/impls/SPECS.md#signal-risks-before-risky-stepsdigest_probe).
-> - [quest-autopilot](#quest-autopilot): Ask the hub's Proactivity what is due, from the quest's own settings written as a schedule and the quest's asks pulled as events by a Quest events adapter of Intake Sources, ask the hub's Prioritization (through Quest's ordering arm, which calls the hub's arm for everything generic and adds only Quest's own rules) what matters first among the work waiting, then decide to run or skip before any goal is read or model called, from the grace of a scheduled run, the plan's cap, a pinned clock, backpressure per autopilot and holds. The work it orders is the asks to answer first, the goals of the periods running (period goals, by horizon then deadline) and the solution whose milestone is next; the day's goals are tasks and are not started by a pass. Whether a run happens is NOT decided here: the backend decides it once (quest-backend autopilot_decision.decide_run, for the schedule, an answered ask, an email reply and Run now; the once-per-window rule, the plan, the reactive_replies switch and the extra-runs budget live there only) and stores the decision on the task as run_decision, so a run that would be skipped is never created. This gate keeps only what is known at execution time: a scheduled run that waited past its grace because the lane was down, and opt-in backpressure and holds; a task with no run_decision is logged. Chosen now: [Scripted-Client Gate Evaluation Arm](#quest-autopilotlive_pass) (it is the one selected and the metric determines it best, 12 of 12 cases).
 > - [start-standing-work-when-due](#start-standing-work-when-due) No implementation is selected yet.
 > - [quest-intents](#quest-intents): Hold the quests and their intents as the view each representative acts from, and frame work with the intent behind it. The goals under an intent are of three levels, each ordered by the hub's Prioritization (Quest's arm calls the hub's and adds only Quest's rules): a solution's milestones (the hub's concept), a quest's period goals (each for a particular solution or strategy on the quest) and the day's goals, which are tasks. One to one: a period goal is a milestone of the solution it is for, linked by Quest's spec_solution_id (a goal's spec_metric_id and metric_target_value are optional, so a goal with no metric value is still a milestone); its order is its milestone's, with no ranking of its own. A goal that names no solution yet is asked about once, never given a second milestone; the day's tasks sit under the period goal they serve. Chosen now: [Quest Intents](higher_mind/objectives/SPECS.md#objectives) (it is the one selected and the metric determines it best, 13 of 15 cases).
 
@@ -359,74 +330,6 @@
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
 > Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
-
-### quest-autopilot
-
-<!-- esoi-base: name=1c25751e approach=ecca59d5 purpose=a446250c description=fa7be44d out_of_scope=63019619 measures_of_success=680775b0 milestones=c3220402 knowledge=1edf1092 tags=3619981d parameters=9711600c inputs=c1cf974a outputs=aeff4f6d effects=01f98bdd usage_notes=14bc2f29 application_question=e60818fc problem_ids=b4b31daf ideal_ids=0bf16db0 metric_ids=f0f197ba implementations=6e8010a8 interface_name=70163bfe selected=b334bca1 authoritative_metric_id=2dbeb0d4 specializes=d88c0ccc milestones_sentence=d00d045b -->
-
-> Chosen now: [Scripted-Client Gate Evaluation Arm](#quest-autopilotlive_pass) (it is the one selected and the metric determines it best, 12 of 12 cases).
-
-**Name:** Run Quest work unasked when allowed
-
-**Approach:** Ask the hub's Proactivity what is due, from the quest's own settings written as a schedule and the quest's asks pulled as events by a Quest events adapter of Intake Sources, ask the hub's Prioritization (through Quest's ordering arm, which calls the hub's arm for everything generic and adds only Quest's own rules) what matters first among the work waiting, then decide to run or skip before any goal is read or model called, from the grace of a scheduled run, the plan's cap, a pinned clock, backpressure per autopilot and holds. The work it orders is the asks to answer first, the goals of the periods running (period goals, by horizon then deadline) and the solution whose milestone is next; the day's goals are tasks and are not started by a pass. Whether a run happens is NOT decided here: the backend decides it once (quest-backend autopilot_decision.decide_run, for the schedule, an answered ask, an email reply and Run now; the once-per-window rule, the plan, the reactive_replies switch and the extra-runs budget live there only) and stores the decision on the task as run_decision, so a run that would be skipped is never created. This gate keeps only what is known at execution time: a scheduled run that waited past its grace because the lane was down, and opt-in backpressure and holds; a task with no run_decision is logged.
-
-**Purpose:** Run Quest work unasked only when the person allows it.
-
-**Description:** Quest work runs unasked only when the person allows.
-
-**Out of scope:** What the pass does once started; when work is due and what matters first, which the hub's Proactivity and Prioritization own, so Quest keeps only its settings, its events and its ordering rules; whether work may be done unasked at all, which Judgment Calls owns.
-
-**Measures of success:** Scripted settings and clocks give the expected run or skip for every combination of budget, cadence, roster day and run-now request.
-
-**Milestones:**
-- budget-cadence-roster [metric=metric-gate-an-autopilot-pass@tier-2]
-  - **Sentence:** Budget, cadence, roster and pinned-clock cases give the expected run or skip.
-
-**Knowledge:** Evidence 2026-12-01: quest_e8257dd0aa3d had eight runs end needs_you back to back, 10 to 32 seconds apart, because answered asks stay due until a done run settles them and a run blocked on a person never does. The runner queues no autopilot task itself (the backend does). A first fix (2026-12-03) mirrored the window rule in the backend's answered-ask path, leaving two deciders that had to agree; on 2026-12-04 Joshua asked for one, so the window gate, its state records and the extra-runs allowance were removed here and the rules live only in the backend's autopilot_decision. PROPOSED ideal (needs Joshua's approval), recorded in quest-backend esoi: bideal-one-decision-for-an-autopilot-run.;Owner feedback, said once (2026-10-19): notes are grouped by quest, not several notes for the same quest;Owner feedback, said once (2026-11-12): an autopilot's task title is readable and specific to that autopilot;Owner feedback, said once (2026-11-15): a person does not need to answer asks an autopilot will pick up, for every user and not only for the organisation's own autopilots;Owner feedback, said once (2026-11-17): a note can name the one autopilot it is for, and context gathering for an autopilot uses that when showing notes;Owner feedback, said once (2026-11-29): the autopilot settings let a person run it now even while it is paused, and its instructions need not tell each autopilot to act on new messages, insights, ask responses or failed tasks, since it is prompted to act on them when relevant;Owner feedback, said once (2026-11-30): a feedback-reactive autopilot acts only on its own messages and asks, never on replies or decisions that belong to other autopilots
-
-**Tags:** [{"tag": "unattended", "risk_ids": []}]
-
-**Parameters:** daily_budget (the quest's daily budget), cadence (cadence), roster (roster), clock (clock)
-
-**Inputs:** quest_id_and_time (a quest id and the time)
-
-**Outputs:** run_or_skip (run or skip, with the reason)
-
-**Effects:** read_only_decision (none: the decision is read only)
-
-**Usage notes [human]:** Called before any goal is read or model is called. Due comes from quest_ai_runner.run("start-standing-work-when-due", ...) and the order of waiting work from quest_ai_runner.run("prioritize-what-competes-for-attention", ...); nothing here restates either. A quest may also carry named single-purpose autopilots (routines, `autopilot_routines.py`): each does one kind of work on its own days and hour with its own gate, built on the same Proactivity and never on goals, tasks or planning. The brief of every run carries the evolvable-structure skill's own text as a required section before the rules (`autopilot_briefs.esoi_skill_section`, loaded from the ESOI library with `esoi.skill_text`, else the packaged file of an older esoi, else the QAR_SKILLS_ROOT path line, else left out with a logged warning); the skill stays the one home, read from the library each time and never copied into this repository.
-
-**Application question:** How much may your assistant do on this quest without being asked each day, how often, and who is on its roster?
-
-**Problem ids:**
-- [prob-autopilot-works-when-unwanted](#prob-autopilot-works-when-unwanted) (Unwanted Background Work)
-
-**Ideal ids:**
-- [ideal-permitted-timing](#ideal-permitted-timing) (Permitted Timing)
-
-**Metric ids:**
-- [metric-gate-an-autopilot-pass](critical_thinking/SPECS.md#metric-for-run-quest-work-unasked-when-allowed-gate-an-autopilot-pass)
-- [metric-quest-autopilot-goal-routing](critical_thinking/SPECS.md#metric-for-run-quest-work-unasked-when-allowed-goal-routing)
-
-**Implementations:**
-- [autopilot_gates](proactivity/SPECS.md#quest-autopilotautopilot_gates) (Eligibility Gate Mixin)
-- [autopilot_routing](proactivity/SPECS.md#quest-autopilotautopilot_routing) (Goal Routing by Scope)
-- [autopilot_sources](proactivity/SPECS.md#quest-autopilotautopilot_sources) (Work Sources)
-- [live_pass](#quest-autopilotlive_pass) (Scripted-Client Gate Evaluation Arm)
-- [quest_ai_latest](proactivity/SPECS.md#quest-autopilotquest_ai_latest) (Quest AI Latest Look (No Autopilot))
-- [structure_watch_binding](proactivity/SPECS.md#quest-autopilotstructure_watch_binding) (Structure Watch Binding)
-
-**Interface name:** PassGating
-
-**Selected:** [live_pass](#quest-autopilotlive_pass) (Scripted-Client Gate Evaluation Arm)
-
-**Authoritative metric id:** [metric-gate-an-autopilot-pass](critical_thinking/SPECS.md#metric-for-run-quest-work-unasked-when-allowed-gate-an-autopilot-pass)
-
-**Specializes:** @hub/start-standing-work-when-due
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Adopts.
 
 ### start-standing-work-when-due
 
@@ -742,7 +645,7 @@
 
 **Uses solution ids:**
 - [run-applies-esoi](critical_thinking/SPECS.md#run-applies-esoi) (Apply ESOI in a run)
-- [quest-decision-requests](../consciousness/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
+- [quest-decision-requests](../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
 - [quest-requests](../consciousness/SPECS.md#quest-requests) (Take in Quest requests)
 - [quest-change-executor](../world/tools/SPECS.md#quest-change-executor) (Change a quest as asked, once)
 
@@ -765,7 +668,7 @@
 **Uses solution ids:**
 - [check-goal-completion](critical_thinking/SPECS.md#check-goal-completion) (Check goal completion)
 - [choose-a-model-for-each-tier](../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
-- [quest-decision-requests](../consciousness/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
+- [quest-decision-requests](../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -810,7 +713,7 @@
 - [retrieve-context-within-a-token-budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 - [remember-across-requests](higher_mind/objectives/SPECS.md#remember-across-requests) (Remember across requests)
 - [learn-from-feedback](../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
-- [quest-representatives](../consciousness/SPECS.md#quest-representatives) (Put each request with its fitting representative)
+- [quest-representatives](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -829,7 +732,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/critical_thinking/area.py](critical_thinking/area.py)
 
-**Solution id:** [quest-autopilot](#quest-autopilot) (Run Quest work unasked when allowed)
+**Solution id:** [quest-autopilot](../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 **Uses solution ids:**
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)

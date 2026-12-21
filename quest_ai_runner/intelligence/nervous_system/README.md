@@ -21,7 +21,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Digest-Driven Overseer](SPECS.md#signal-risks-before-risky-stepsoverseer)** | `signal-risks-before-risky-steps:overseer` | Builds a capped compact digest of the run, makes one structured model call with a fixed prompt and tool schema, validates the answer against the five signals, and returns proceed on any error, non-object response or unknown signal. | [`area.py`](area.py) | selected | [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model), [Send a decision to the person it belongs to](../../consciousness/SPECS.md#quest-decision-requests) |
+| **[Digest-Driven Overseer](SPECS.md#signal-risks-before-risky-stepsoverseer)** | `signal-risks-before-risky-steps:overseer` | Builds a capped compact digest of the run, makes one structured model call with a fixed prompt and tool schema, validates the answer against the five signals, and returns proceed on any error, non-object response or unknown signal. | [`area.py`](area.py) | selected | [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model), [Send a decision to the person it belongs to](../../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests) |
 
 ## Metrics
 

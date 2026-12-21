@@ -25,7 +25,7 @@
 - [retrieve-context-within-a-token-budget](../subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 - [guide-toward-longer-term-outcomes](../higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 - [delegate-work-to-agent-sessions](../../world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
-- [quest-autopilot](../SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
+- [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 **Artifacts:**
 - [quest_ai_runner/intelligence/critical_thinking/area.py](area.py)
@@ -794,7 +794,7 @@
 
 <!-- esoi-base: purpose=f9d1b210 cascading_conditionals=4a64665a formula=99ce181c cascading_conditionals_when=bd25fd54 solution_ids=1ce268fe measuring_solution_ids=ef3edf3e command=8f634ac7 parent_metric_ids=bcf2d507 -->
 
-**Metric id:** metric-gate-an-autopilot-pass · **Measures:** [quest-autopilot](../SPECS.md#quest-autopilot)
+**Metric id:** metric-gate-an-autopilot-pass · **Measures:** [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -810,7 +810,7 @@
   - **When:** the live_pass offline arm of gate_an_autopilot_pass runs the whole case set with no model call
 
 **Solution ids:**
-- [quest-autopilot](../SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
+- [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -985,7 +985,7 @@
 
 <!-- esoi-base: purpose=dd106351 cascading_conditionals=1e245266 formula=03289ec4 cascading_conditionals_when=fccc58e3 solution_ids=1ce268fe measuring_solution_ids=fe5f27e4 command=b0d1e4f2 parent_metric_ids=bcf2d507 -->
 
-**Metric id:** metric-quest-autopilot-goal-routing · **Measures:** [quest-autopilot](../SPECS.md#quest-autopilot)
+**Metric id:** metric-quest-autopilot-goal-routing · **Measures:** [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot)
 
 **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (scripted-check, 0.3333)]
 
@@ -1004,7 +1004,7 @@
   - **When:** a single real case runs end to end with the lane's fast-tier judge and is hand-read
 
 **Solution ids:**
-- [quest-autopilot](../SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
+- [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)

@@ -25,7 +25,7 @@
 - [learn-from-feedback](../../../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
 - [surface-useful-information-unasked](../../subconscious/SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
 - [store-and-find-cards](../../../body/internal_context/SPECS.md#store-and-find-cards) (Store and find cards)
-- [quest-representatives](../../../consciousness/SPECS.md#quest-representatives) (Put each request with its fitting representative)
+- [quest-representatives](../../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
 - [prioritize-what-competes-for-attention](../../../consciousness/SPECS.md#prioritize-what-competes-for-attention) (Prioritize what competes for attention)
 
 **Artifacts:**
@@ -456,7 +456,7 @@
 
 **Uses solution ids:**
 - [learn-from-feedback](../../../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
-- [quest-representatives](../../../consciousness/SPECS.md#quest-representatives) (Put each request with its fitting representative)
+- [quest-representatives](../../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -661,7 +661,7 @@
 
 <!-- esoi-base: purpose=2c0bdac9 cascading_conditionals=4a64665a formula=b802b04e cascading_conditionals_when=4134327b solution_ids=6f1a4603 measuring_solution_ids=df7138e5 ideal_ids=b9e46a1b command=5e226ea2 parent_metric_ids=580ab68f -->
 
-**Metric id:** metric-select-a-rep · **Measures:** [quest-representatives](../../../consciousness/SPECS.md#quest-representatives)
+**Metric id:** metric-select-a-rep · **Measures:** [quest-representatives](../../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives)
 
 **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (resource-metering, 0.3333)]
 
@@ -678,7 +678,7 @@
   - **When:** the persona_resolver_precedence offline arm of select_a_rep runs the whole case set with no model call
 
 **Solution ids:**
-- [quest-representatives](../../../consciousness/SPECS.md#quest-representatives) (Put each request with its fitting representative)
+- [quest-representatives](../../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)

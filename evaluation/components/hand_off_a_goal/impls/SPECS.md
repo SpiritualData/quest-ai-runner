@@ -21,6 +21,6 @@
 **Artifacts:**
 - [evaluation/components/hand_off_a_goal/impls/creator_keeps_it.py](creator_keeps_it.py)
 
-**Solution id:** [quest-representatives](../../../../quest_ai_runner/consciousness/SPECS.md#quest-representatives) (Put each request with its fitting representative)
+**Solution id:** [quest-representatives](../../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

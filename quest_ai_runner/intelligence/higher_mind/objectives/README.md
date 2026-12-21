@@ -33,7 +33,7 @@ reply = guide_toward_the_long_term_goal(quest_context, conversation, message, di
 
 ### [Remember across requests](SPECS.md#remember-across-requests) (`remember-across-requests`)
 
-- **Uses:** [Learn from feedback](../../../consciousness/feedback_learning/README.md), [Put each request with its fitting representative](../../../consciousness/SPECS.md#quest-representatives)
+- **Uses:** [Learn from feedback](../../../consciousness/feedback_learning/README.md), [Put each request with its fitting representative](../../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives)
 - **Used by:** [Work from the person's quests](../../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("remember-across-requests", ...)`
 - **Selected implementation:** **[Local Session-File Conversation Store](SPECS.md#remember-across-requestssession_file):** Reads local Claude session files and answers related-conversation queries in two stages: a cached per-file digest ranks every file by term relevance with a small recency boost and a recency floor, then only a capped shortlist is fully parsed, scope-filtered and sampled into slices. Parsed conversations sit in a small least-recently-used cache validated by modification time and size.

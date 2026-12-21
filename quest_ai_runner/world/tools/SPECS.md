@@ -89,7 +89,7 @@
 - [ideal-exact-change](#ideal-exact-change) (Exact Change)
 
 **Parent problem ids:**
-- [QP3](../../consciousness/SPECS.md#qp3) (Decisions Not Reaching The Person)
+- [QP3](../../../esoi/request-and-decision-routing/SPECS.md#qp3) (Decisions Not Reaching The Person)
 
 > Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
 

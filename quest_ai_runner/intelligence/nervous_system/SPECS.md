@@ -25,7 +25,7 @@
 
 **Uses solution ids:**
 - [call-a-vendors-model](../../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
-- [quest-decision-requests](../../consciousness/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
+- [quest-decision-requests](../../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -35,7 +35,7 @@
 
 <!-- esoi-base: purpose=5a9d7181 cascading_conditionals=4a64665a formula=99ce181c cascading_conditionals_when=03400aac solution_ids=f01c5d3e measuring_solution_ids=ef3edf3e command=ef373807 parent_metric_ids=fc148c94 -->
 
-**Metric id:** metric-escalate-to-a-human · **Measures:** [quest-decision-requests](../../consciousness/SPECS.md#quest-decision-requests)
+**Metric id:** metric-escalate-to-a-human · **Measures:** [quest-decision-requests](../../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -51,7 +51,7 @@
   - **When:** the quest_decision_sink offline arm of escalate_to_a_human runs the whole case set with no model call
 
 **Solution ids:**
-- [quest-decision-requests](../../consciousness/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
+- [quest-decision-requests](../../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
