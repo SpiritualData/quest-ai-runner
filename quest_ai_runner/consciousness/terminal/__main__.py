@@ -88,7 +88,7 @@ def main(argv: Optional[list] = None) -> int:
         specs = registry.search(args.query, k=len(registry) or 1) if args.query else registry.all()
         if args.json:
             print(json.dumps([{"name": s.name, "origin": s.origin, "mutates": s.mutates,
-                               "description": s.description, "when_to_use": s.when_to_use,
+                               "description": s.full_description(), "when_to_use": s.when_to_use,
                                "when_not_to_use": s.when_not_to_use,
                                "parameters": s.public_parameters(),
                                "auto_filled": s.auto_filled()} for s in specs], indent=2))

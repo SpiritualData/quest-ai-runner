@@ -256,6 +256,18 @@ HAND_TOOLS = ("get_schedule", "find_quest", "list_quest_goals", "create_quest_go
 cache: Dict[str, List[Dict[str, Any]]] = {}
 
 
+def documentation_of(tools: Iterable[str], specs: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """The named documents of the tools an entry uses, each once, in the order the tools are named (the spec is the source, so they cannot drift)."""
+    seen: set = set()
+    out: List[Dict[str, Any]] = []
+    for tool in tools:
+        for document in getattr(specs.get(tool), "documentation", ()) or ():
+            if document["name"] not in seen:
+                seen.add(document["name"])
+                out.append(dict(document))
+    return out
+
+
 def standard_operations() -> List[Dict[str, Any]]:
     """QAR's declaration of Quest's standard tools: the hand-declared entries, then one generated entry for every other standard tool (built once). Every
     entry has ``name``, ``tools``, ``property``, ``reason``, ``when``, ``examples``, ``call``, ``parameters``, ``response``, ``read_only``, ``steps``, ``reply``."""
@@ -270,6 +282,10 @@ def standard_operations() -> List[Dict[str, Any]]:
         from quest_ai_runner.body.muscle_memory.operation_actions import decorate
         for made in entries:
             decorate(made, specs.get(str(made["name"])))
+            documents = documentation_of(made.get("tools") or (), specs)
+            if documents:       # the entry declares the documents of its tools: what a reader needs to use the operation well travels with it
+                made["documentation"] = documents
+                made["documentation_limit"] = max(int(getattr(specs[tool], "documentation_limit", 0) or 0) for tool in made["tools"] if tool in specs)
             if str(made.get("property")) == WRITE_STATED:
                 made["when"] = f"{str(made['when']).rstrip('. ')}. {WRITE_SCOPE}"
             made["examples"] = list(made["examples"]) + list(EXTRA_EXAMPLES.get(str(made["name"]), ())) + list(REAL_ASK_WORDINGS.get(str(made["name"]), ()))

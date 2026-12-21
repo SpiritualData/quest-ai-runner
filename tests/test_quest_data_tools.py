@@ -9,7 +9,7 @@ the backend turns a change into an ask, and items the user did not ask for never
 import pytest
 
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_field_instructions import (
-    GOAL_PERIOD_NUANCES, ITEM_INSTRUCTIONS, QUEST_FIELD_INSTRUCTIONS, goal_instructions_text, period_kind, render_compact_block, render_markdown)
+    GOAL_PERIOD_NUANCES, ITEM_INSTRUCTIONS, QUEST_FIELD_INSTRUCTIONS, goal_instructions_text, period_kind, field_documentation)
 from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import (
     QUEST_DATA_TOOLS, QUEST_FIELD_TOOLS, add_measurable_outcome_spec, add_quest_strategy_spec, create_quest_goal_spec, create_quest_habit_spec,
     quest_field_tool_spec)
@@ -110,13 +110,18 @@ def test_goal_instructions_cover_every_period_and_narrow_to_one():
     assert GOAL_PERIOD_NUANCES["year"] not in week_only
 
 
-def test_review_document_and_compact_block_carry_every_section():
-    doc = render_markdown()
-    compact = render_compact_block()
-    for spec in [*QUEST_FIELD_INSTRUCTIONS.values(), *ITEM_INSTRUCTIONS.values()]:
-        assert f"## {spec.label}" in doc
-        assert spec.label.upper() in compact
-    assert "—" not in doc
+def test_every_field_and_item_declares_its_documentation_and_a_goal_ranks_its_period_nuances():
+    for key, spec in {**QUEST_FIELD_INSTRUCTIONS, **ITEM_INSTRUCTIONS}.items():
+        documents = field_documentation(key)
+        assert documents[0]["name"] == "what a quest is" and all(d["always"] for d in documents[:2])
+        assert spec.label.upper() in documents[1]["text"]
+    goal = field_documentation("goal")
+    assert [d["name"] for d in goal[2:]] == [f"{kind} goal" for kind in GOAL_PERIOD_NUANCES]
+    from hubofhubs.api import documentation_for
+    handed = lambda request: [d["name"] for d in documentation_for({"documentation": goal}, request)][2:]
+    assert handed("add a goal for tomorrow at 1pm") == ["day goal"]
+    assert handed("a goal to run three times this week") == ["week goal"]
+    assert len(handed("add a goal to book the tiler")) == 5      # no period named: all five short paragraphs, as before
 
 
 # --- one tool per field ---------------------------------------------------------------------------
@@ -125,9 +130,9 @@ def test_every_quest_field_tool_carries_its_own_standard_and_only_its_own():
     for field_name, tool in QUEST_FIELD_TOOLS.items():
         spec = quest_field_tool_spec(field_name, {}, client_factory=factory(FakeQuestClient()))
         assert spec.name == tool
-        assert QUEST_FIELD_INSTRUCTIONS[field_name].good_looks_like in spec.description
+        assert QUEST_FIELD_INSTRUCTIONS[field_name].good_looks_like in spec.full_description()
         others = [s for k, s in QUEST_FIELD_INSTRUCTIONS.items() if k != field_name]
-        assert not any(o.good_looks_like in spec.description for o in others)
+        assert not any(o.good_looks_like in spec.full_description() for o in others)
         assert "never write code" in spec.when_to_use.lower()
 
 
@@ -193,7 +198,7 @@ def test_measurable_outcome_is_appended_keeping_the_existing_list():
 def test_a_completion_criterion_is_a_final_measurable_outcome_and_a_retired_field_has_no_tool():
     client = FakeQuestClient(quest={"measurable_outcomes": []})
     spec = add_measurable_outcome_spec({}, client_factory=factory(client))
-    assert "final" in spec.parameters["properties"] and "completion criteria" in spec.description
+    assert "final" in spec.parameters["properties"] and "completion criteria" in spec.full_description()
     assert spec.handler({"quest_id": "q1", "text": "Fifty paying clients", "final": True, "user_asked_for_this_field": True}, ToolContext()).ok
     assert client.calls[0][2]["measurable_outcomes"] == [{"text": "Fifty paying clients", "completed": False, "final": True}]
     assert "update_quest_goal_statement" not in QUEST_DATA_TOOLS and "update_quest_completion_criteria" not in QUEST_DATA_TOOLS
@@ -210,7 +215,7 @@ def test_duplicate_measurable_outcome_is_not_added():
 def test_goal_tool_carries_every_period_nuance_and_needs_the_users_ask():
     client = FakeQuestClient()
     spec = create_quest_goal_spec({}, client_factory=factory(client))
-    assert all(n in spec.description for n in GOAL_PERIOD_NUANCES.values())
+    assert all(n in spec.full_description() for n in GOAL_PERIOD_NUANCES.values())
     refused = spec.handler({"quest_id": "q1", "title": "Run 10 km", "period": "2026_W41"},
                            ToolContext())
     assert not refused.ok and client.calls == []
@@ -521,3 +526,11 @@ def test_habit_tool_passes_assignees_through_only_when_given():
                  ToolContext())
     assert client.calls[0][5] == {"assigned_to_user_ids": ["user_a"]}
     assert client.calls[1][5] == {}
+
+
+def test_the_muscle_memory_entries_of_the_writing_tools_carry_their_documents():
+    from quest_ai_runner.body.muscle_memory.standard_operations import standard_operations
+    entries = {e["name"]: e for e in standard_operations()}
+    assert [d["name"] for d in entries["add_goal"]["documentation"]] == [d["name"] for d in field_documentation("goal")]
+    assert entries["update_quest_outcome"]["documentation"][1]["name"] == "how to write the outcome"
+    assert not entries["get_schedule"].get("documentation")

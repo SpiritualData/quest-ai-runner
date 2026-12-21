@@ -471,7 +471,7 @@ class RecipeRunner:
                 args = dict(recipe.example_args)
             else:
                 prompt = render_prompt("replay-known-operations.fill-args", 
-                    tool=spec.name, description=(spec.description or "")[:400],
+                    tool=spec.name, description=(spec.full_description() or "")[:400],
                     schema=json.dumps(spec.parameters or {}, separators=(",", ":"))[:1500],
                     example_request=recipe.examples[0],
                     example_args=json.dumps(recipe.example_args, default=str)[:800],

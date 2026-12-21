@@ -10,8 +10,9 @@ from __future__ import annotations
 from typing import Any, Dict, Mapping
 
 from quest_ai_runner.body.hands.quest_operations import goal_links
+from quest_ai_runner.intelligence.higher_mind.objectives.quest_field_instructions import field_documentation
 from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import (
-    NO_QUEST_HINT, _ASKED_PARAM, _NEVER_CODE, _QUEST_ID_PARAM, _quest_id, _with_standard, _with_credentials)
+    NO_QUEST_HINT, _ASKED_PARAM, _NEVER_CODE, _QUEST_ID_PARAM, _quest_id, _with_credentials)
 from quest_ai_runner.world.tools.tools import (
     STANDARD_TOOL_BUILDERS, ToolContext, ToolResult, ToolSpec, quest_client_from_env, write_failed)
 from quest_ai_runner.world.tools.tools_status import ToolStatus
@@ -105,9 +106,9 @@ def create_or_update_quest_goal_spec(env: Mapping[str, str], client_factory=None
     return ToolSpec(
         name="create_or_update_quest_goal",
         handler=handler,
-        description=_with_standard(
-            "Make sure exactly ONE goal with this exact title exists on the quest, with this owner and these links, and say whether it was "
-            "created, updated in place or already as asked. Safe to call again: a repeat never makes a second goal.", "goal"),
+        description=("Make sure exactly ONE goal with this exact title exists on the quest, with this owner and these links, and say whether it was "
+             "created, updated in place or already as asked. Safe to call again: a repeat never makes a second goal."),
+        documentation=field_documentation("goal"),
         when_to_use=("A recurring or keyed goal, such as a milestone's next step titled '<milestone title> next step: week of <Monday date>', or a named deliverable "
                      "goal, where a repeat of the request must find the goal already there. Name the owner (assignee) and link it to the "
                      "milestone with spec_solution_id (and spec_metric_id with metric_target_value) from read_spec_records or get_spec. "

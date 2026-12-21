@@ -100,7 +100,7 @@ def lane_tools(scope: Any, env: Mapping[str, str], registry: Any = None) -> Dict
                 if ident:
                     current.raised.append(ident)
             return outcome.text
-        return Tool(f"{' '.join(str(spec.description).split())} Input: one JSON object {argument_shape(spec.parameters)}", run)
+        return Tool(f"{' '.join(str(spec.full_description()).split())} Input: one JSON object {argument_shape(spec.parameters)}", run)
 
     return {name: tool for name in LANE_TOOLS if (tool := tool_for(name)) is not None}
 

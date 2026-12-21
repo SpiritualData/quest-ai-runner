@@ -71,7 +71,7 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
-from hubofhubs.api import clean_value
+from hubofhubs.api import clean_value, documentation_for
 from quest_ai_runner.intelligence.mind.delegation.requester import apply_requester_env, requester_from_meta
 from quest_ai_runner.body.configuration.runtime_settings import process_environment
 from quest_ai_runner.world.tools.tools_status import (
@@ -228,6 +228,17 @@ class ToolSpec:
     # whether anything is made). A write called before its read has run this turn is not run: the read runs in its place and the planner
     # decides again from what it shows (``core/tool_guards.py`` ``reads_owed``). Only a write declares any.
     reads_first: Sequence[str] = ()
+    # What a reader needs to use the operation well, carried as the operation's own named documents rather than as text inside ``description``: each is
+    # ``{"name", "text"}`` with an optional ``"always": True`` and optional ``"cues"`` (words people use when it applies). ``full_description(request)`` appends
+    # the ones the hub's ``documentation_for`` hands that request (the always ones, then those ranking for it, cut to ``documentation_limit``). The muscle memory
+    # entry generated from this spec carries the same documents (``body/muscle_memory/tool_entries.py``), so the two cannot drift.
+    documentation: Sequence[Mapping[str, Any]] = ()
+    documentation_limit: int = 0
+
+    def full_description(self, request: str = "") -> str:
+        """``description`` followed by the documents of this operation that ``request`` needs (all of a few, never the whole set of many)."""
+        documents = documentation_for({"documentation": self.documentation, "documentation_limit": self.documentation_limit}, request)
+        return "\n\n".join([self.description.rstrip(), *[str(d["text"]).strip() for d in documents]]) if documents else self.description
 
     def required(self) -> List[str]:
         return list((self.parameters or {}).get("required") or [])
@@ -248,7 +259,7 @@ class ToolSpec:
         consumer such as the Quest backend needs to offer the tool as a catalog entry."""
         return {
             "name": self.name,
-            "description": self.description,
+            "description": self.full_description(),
             "when_to_use": self.when_to_use,
             "when_not_to_use": self.when_not_to_use,
             "mutates": bool(self.mutates),
@@ -459,10 +470,11 @@ class ToolRegistry:
         return [spec.public_listing() for spec in sorted(self.all(), key=lambda t: t.name)]
 
     @staticmethod
-    def render_one(spec: ToolSpec, brief: bool = False, seen: Optional[set] = None) -> str:
+    def render_one(spec: ToolSpec, brief: bool = False, seen: Optional[set] = None, query: str = "") -> str:
         """One tool for a prompt. ``brief`` keeps what the tool is for and its arguments and drops the writing guidance that follows the first paragraph;
-        ``seen`` is the set of long paragraphs an earlier tool of the same block already printed, which are not printed again."""
-        paragraphs = [p for p in spec.description.strip().split("\n\n")]
+        ``seen`` is the set of long paragraphs an earlier tool of the same block already printed, which are not printed again;
+        ``query`` is the request the documents of the tool are ranked against (empty: the first ones declared)."""
+        paragraphs = [p for p in spec.full_description(query).strip().split("\n\n")]
         if brief:
             paragraphs = paragraphs[:1]
         elif seen is not None:
@@ -498,9 +510,9 @@ class ToolRegistry:
             lines.extend(arg_bits)
         return "\n".join(lines)
 
-    def render_catalog(self, specs: Sequence[ToolSpec], brief: Sequence[str] = ()) -> str:
+    def render_catalog(self, specs: Sequence[ToolSpec], brief: Sequence[str] = (), query: str = "") -> str:
         seen: set = set()
-        return "\n".join(self.render_one(s, brief=s.name in brief, seen=seen) for s in specs)
+        return "\n".join(self.render_one(s, brief=s.name in brief, seen=seen, query=query) for s in specs)
 
     def render_planner_block(self, query: str, k: int = DEFAULT_SELECT_K,
                              pins: Sequence[str] = (), also: Sequence[str] = (), full_guidance_for: int = FULL_GUIDANCE_FOR,
@@ -536,7 +548,7 @@ class ToolRegistry:
             "waiting, not done). If it failed, say so or try another way once.\n"
             "- Two things asked is two calls, one per thing: never the same item twice in other words. A "
             "quest_id is one CONTEXT lists or find_quest returned, never made up.")
-        body = self.render_catalog(shown, brief=brief) if shown else "(no tool matched this request)"
+        body = self.render_catalog(shown, brief=brief, query=query) if shown else "(no tool matched this request)"
         if brief:
             body += ("\n(Shown briefly: " + ", ".join(brief) + ". A read spec {\"tools\": \"<name>\"} gives a tool's whole writing guidance.)")
         body += "".join(f"\nNOT AVAILABLE HERE: {note}" for note in self.unavailable_notes(query))

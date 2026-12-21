@@ -13,10 +13,9 @@ restating them.
 
 Surfaces that consume it:
 
-  * the field-specific direct tools in ``core/tools_quest_standard.py`` (each tool's description
-    carries the overview once and the standard for the one field it writes);
-  * any consumer's own generation path (``render_compact_block``);
-  * the human review document (``render_markdown``).
+  * the field-specific direct tools in ``body/hands/quest_operations/tools_quest_standard.py``: each tool declares ``field_documentation(key)`` as its
+    operation's documentation (what a quest is, the standard for the one field it writes, and for a goal the period nuances ranked for the request);
+  * the backend's own generation path (``field_instructions_text``, ``ITEM_INSTRUCTIONS`` through ``quest_ai_runner.api``).
 
 ``FieldInstruction`` keeps the parts separate so a surface can render as much as it can afford:
 ``what_it_is`` is the YAML ``esoi``, ``good_looks_like`` its ``summary``, plus ``rules``, ``good``,
@@ -26,7 +25,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import yaml
 
@@ -249,68 +248,26 @@ def field_instructions_text(key: str, *, examples: bool = True) -> str:
     return spec.render(examples=examples) if spec else ""
 
 
-def render_compact_block(keys: Optional[Sequence[str]] = None) -> str:
-    """A prompt block for a generation path that may write several of these at once.
-
-    Opens with the short overview of what a quest is, then the universal rules, then each wanted
-    field or item without examples (the examples stay in the per-field tools and the review
-    document). By default every field and item, with the strategy item standing for ``strategies``.
-    """
-    wanted = (list(keys) if keys
-              else [k for k in QUEST_FIELD_INSTRUCTIONS if k != "strategies"]
-              + list(ITEM_INSTRUCTIONS))
-    parts = ["WHAT A QUEST IS: " + what_a_quest_is("short"),
-             "HOW TO WRITE QUEST FIELDS, GOALS, STRATEGIES AND HABITS (applies to every value you "
-             "write into one of them):"]
-    parts += [f"- {r}" for r in UNIVERSAL_RULES]
-    for key in wanted:
-        text = field_instructions_text(key, examples=False)
-        if text:
-            parts.append(text)
-    return "\n\n".join(parts)
+#: Words people use when a goal is of one period, ranked with that period's nuance so a request that says "tomorrow" is handed the day nuance and one that says
+#: "this quarter" the quarter nuance (the hub's ``documentation_for``); a request that names no period is handed them all, which is five short paragraphs.
+PERIOD_CUES: Dict[str, str] = {
+    "day": "today tomorrow tonight morning afternoon evening noon monday tuesday wednesday thursday friday saturday sunday",
+    "week": "this week next week weekly week",
+    "month": "this month next month monthly month",
+    "quarter": "this quarter next quarter quarterly quarter",
+    "year": "this year next year yearly annual year",
+}
 
 
-def render_markdown() -> str:
-    """The whole standard as a review document: the full overview, then every field and item."""
-    out: List[str] = [
-        "# How Quest AI writes quest fields, goals, strategies and habits",
-        "",
-        "This is the exact text the AI is given when it writes each part of a quest. Each tool "
-        "that changes one of these carries the overview and the matching section in its own "
-        "description, and the in-app code path carries a compact form of the same rules. The "
-        "quest field sections are rendered from the backend's quest field guidance file "
-        "(vendored as `core/quest_field_guidance.yaml`; change them there, never here). Goals, "
-        "strategy wording for the runner and habits are written in `core/quest_field_instructions.py`.",
-        "",
-        "## What a quest is",
-        "",
-        what_a_quest_is("full"),
-        "",
-        "## Rules for every field",
-        "",
-    ]
-    out += [f"* {r}" for r in UNIVERSAL_RULES]
-    out.append("")
-
-    def section(spec: FieldInstruction, extra: Sequence[str] = ()) -> None:
-        out.extend([f"## {spec.label}", "", f"**What it is.** {spec.what_it_is}", "",
-                    f"**Good looks like.** {spec.good_looks_like}", ""])
-        out.extend(f"* {r}" for r in spec.rules)
-        out.append("")
-        out.extend(extra)
-        for label, items in (("Good", spec.good), ("Bad", spec.bad),
-                             ("Does not belong", spec.does_not_belong)):
-            out.extend(f"**{label}:** {item}" for item in items)
-            if items:
-                out.append("")
-
-    for key, spec in QUEST_FIELD_INSTRUCTIONS.items():
-        if key != "strategies":  # the strategy item below is built from the same entry
-            section(spec)
-    period_lines: List[str] = ["**By period.**", ""]
-    period_lines += [f"* {v}" for v in GOAL_PERIOD_NUANCES.values()]
-    period_lines.append("")
-    section(GOAL_INSTRUCTIONS, period_lines)
-    section(STRATEGY_INSTRUCTIONS)
-    section(HABIT_INSTRUCTIONS)
-    return "\n".join(out).rstrip() + "\n"
+def field_documentation(key: str) -> List[Dict[str, Any]]:
+    """The documents of the operation that writes ``key`` (a quest field, or the item kinds ``goal``, ``strategy``, ``habit``): what a quest is and how to write
+    this one, always handed, and for a goal one document per period, ranked for the request. The operation declares them (``ToolSpec.documentation``); the muscle
+    memory entry of the tool carries the same ones."""
+    standard = field_instructions_text(key) if key != "goal" else GOAL_INSTRUCTIONS.render()
+    rules = "\n".join(f"- {r}" for r in UNIVERSAL_RULES)
+    documents: List[Dict[str, Any]] = [
+        {"name": "what a quest is", "always": True, "text": f"WHAT A QUEST IS: {what_a_quest_is('short')}"},
+        {"name": f"how to write the {key}".replace("_", " "), "always": True, "text": f"HOW TO WRITE IT:\n{standard}\nAlways:\n{rules}"}]
+    if key == "goal":
+        documents += [{"name": f"{kind} goal", "cues": PERIOD_CUES[kind], "text": f"BY PERIOD: {nuance}"} for kind, nuance in GOAL_PERIOD_NUANCES.items()]
+    return documents

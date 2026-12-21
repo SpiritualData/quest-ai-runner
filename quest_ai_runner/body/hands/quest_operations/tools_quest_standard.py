@@ -15,6 +15,7 @@ from quest_ai_runner.world.tools.tools import (
     STANDARD_TOOL_BUILDERS, ToolContext, ToolResult, ToolSpec, quest_client_from_env, quest_credentials_present, result_of_write, write_failed)
 from quest_ai_runner.world.tools.tools_status import ToolStatus, decision_id_of
 from quest_ai_runner.body.hands.quest_operations import goal_links
+from quest_ai_runner.intelligence.higher_mind.objectives.quest_field_instructions import field_documentation
 from quest_ai_runner.world.tools.readable_guard import refusal as readable_refusal
 
 
@@ -209,15 +210,6 @@ _QUEST_ID_PARAM = {"type": "string", "description": ("Quest to change. Defaults 
                                                     "listed in context. Never omit it then.")}
 
 
-def _with_standard(description: str, key: str, period: Optional[str] = None) -> str:
-    from quest_ai_runner.intelligence.higher_mind.objectives.quest_field_instructions import (
-        UNIVERSAL_RULES, field_instructions_text, goal_instructions_text, what_a_quest_is)
-    standard = goal_instructions_text(period) if key == "goal" else field_instructions_text(key)
-    always = "\n".join(f"- {r}" for r in UNIVERSAL_RULES)
-    return (f"{description}\n\nWHAT A QUEST IS: {what_a_quest_is('short')}\n\n"
-            f"HOW TO WRITE IT:\n{standard}\nAlways:\n{always}")
-
-
 def _not_applied_text(what: str, quest_id: str, result: Mapping[str, Any]) -> str:
     reason = result.get("reason") or result.get("message") or "it needs the owner's approval"
     if not decision_id_of(result):
@@ -271,9 +263,9 @@ def quest_field_tool_spec(field_name: str, env: Mapping[str, str],
     return ToolSpec(
         name=QUEST_FIELD_TOOLS[field_name],
         handler=handler,
-        description=_with_standard(
+        description=
             f"Write a quest's {spec_text.label} through Quest's governed field-update route.",
-            field_name),
+        documentation=field_documentation(field_name),
         when_to_use=(f"The user asked to set or change their quest's {spec_text.label.lower()}. "
                      + _NEVER_CODE),
         when_not_to_use=("The user did not ask for THIS field to change in this message. "
@@ -351,10 +343,10 @@ def add_measurable_outcome_spec(env: Mapping[str, str], client_factory=None) -> 
     return ToolSpec(
         name="add_quest_measurable_outcome",
         handler=handler,
-        description=_with_standard(
-            "Add one measurable outcome to a quest's checklist, leaving the existing items as "
-            "they are. A quest's completion criteria are its final measurable outcomes: pass final=true for one that marks the whole "
-            "quest done when it is met (one to three of them).", "measurable_outcomes"),
+        description=("Add one measurable outcome to a quest's checklist, leaving the existing items as "
+             "they are. A quest's completion criteria are its final measurable outcomes: pass final=true for one that marks the whole "
+             "quest done when it is met (one to three of them)."),
+        documentation=field_documentation("measurable_outcomes"),
         when_to_use=("The user asked to add a measurable outcome (a success metric) to their "
                      "quest, or the quest is being specified for the first time. " + _NEVER_CODE),
         when_not_to_use=("A new goal or task: give THAT goal its own criteria instead. Rewording "
@@ -435,12 +427,12 @@ def create_quest_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolS
     return ToolSpec(
         name="create_quest_goal",
         handler=handler,
-        description=_with_standard(
-            "Create one goal on a quest's plan for one period (day, week, month, quarter or "
-            "year). Follow the nuance for the goal's period. Optionally name its owner (assignee) and the "
-            "strategy and metric it serves (spec_solution_id, spec_metric_id, metric_target_value). This "
-            "tool always makes a new goal; to make sure ONE goal with a given title exists, use "
-            "create_or_update_quest_goal.", "goal"),
+        description=("Create one goal on a quest's plan for one period (day, week, month, quarter or "
+             "year). Follow the nuance for the goal's period. Optionally name its owner (assignee) and the "
+             "strategy and metric it serves (spec_solution_id, spec_metric_id, metric_target_value). This "
+             "tool always makes a new goal; to make sure ONE goal with a given title exists, use "
+             "create_or_update_quest_goal."),
+        documentation=field_documentation("goal"),
         when_to_use=("The user asked to add a goal (or a day's, week's, month's, quarter's or "
                      "year's goal) to their quest. " + _NEVER_CODE),
         when_not_to_use=("Background AI work for later (that is a task, not a goal). A goal the "
@@ -505,7 +497,8 @@ def add_quest_strategy_spec(env: Mapping[str, str], client_factory=None) -> Tool
     return ToolSpec(
         name="add_quest_strategy",
         handler=handler,
-        description=_with_standard("Add one strategy (a candidate solution) to a quest.", "strategy"),
+        description="Add one strategy (a candidate solution) to a quest.",
+        documentation=field_documentation("strategy"),
         when_to_use="The user asked to add a strategy or approach to their quest. " + _NEVER_CODE,
         when_not_to_use=("A single goal or task (use create_quest_goal). A strategy the user did "
                          "not ask for: suggest it instead."),
@@ -580,8 +573,9 @@ def create_quest_habit_spec(env: Mapping[str, str], client_factory=None) -> Tool
     return ToolSpec(
         name="create_quest_habit",
         handler=handler,
-        description=_with_standard("Create one recurring habit on a quest, under one of its "
-                                   "strategies when it has any.", "habit"),
+        description="Create one recurring habit on a quest, under one of its "
+                                   "strategies when it has any.",
+        documentation=field_documentation("habit"),
         when_to_use="The user asked to add a habit or routine to their quest. " + _NEVER_CODE,
         when_not_to_use=("Logging that a habit was done today (that is a habit entry, not a new "
                          "habit). A one-off action (use create_quest_goal). A habit the user did "
