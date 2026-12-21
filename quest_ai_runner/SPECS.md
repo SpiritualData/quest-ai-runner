@@ -170,6 +170,285 @@
 
 > Not filled in (add a line such as `**Parent problem ids:** text` to fill one): Parent problem ids.
 
+### prob-claims-that-do-not-match-the-account
+
+<!-- esoi-base: name=e0851bce description=ab448167 who_has_it=badb6df0 significance=dbb1eed5 impediment=eceba6e1 solution_ids=83fc1f38 ideal_ids=d4180ccb -->
+
+**Name:** Claims that do not match the account
+
+**Description:** The assistant says that a person's Quest holds or changed what it does not.
+
+**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+
+**Significance:** Evidence: said it removed someone from a recipient list (BAD-10); said recurring reminders were not possible (BAD-03); said it checked and found no replies (BAD-06); blamed settings for a block nobody had hit (BAD-07); an "add goal" that "did not run" (2026-12-05 chat); one account described two ways within 10 minutes and the person asked four times.
+
+**Impediment:** Only Quest knows the account's state and its capability list.
+
+**Solution ids:**
+- [declare-what-quest-holds](#declare-what-quest-holds) (Declare what Quest holds)
+- [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-account-stated-as-it-is](#ideal-account-stated-as-it-is) (Account stated as it is)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-requests-that-change-nothing
+
+<!-- esoi-base: name=b2ef4154 description=94fb687a who_has_it=badb6df0 significance=d7a0477d impediment=4adc3379 solution_ids=b209ca52 ideal_ids=f352f54a -->
+
+**Name:** Requests that change nothing
+
+**Description:** A request to change the person's Quest can end with nothing changed, or with the change reported done when nothing was stored.
+
+**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+
+**Significance:** Evidence: asked to create a quest or experiment, it searched or offered and created nothing; an expectation sent under the wrong field name stored nothing and was reported done; adding a goal should finish within 20 seconds (Joshua, 2026-12-05); Zee asked it to create a task and it did something else entirely without saying it could not (2026-11-18), and it could not do two things in one instruction (2026-10-27).
+
+**Impediment:** Only Quest defines what can be done to it.
+
+**Solution ids:**
+- [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-requests-carried-out](#ideal-requests-carried-out) (Requests carried out)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-requests-that-miss-their-quest
+
+<!-- esoi-base: name=aa433564 description=2ab6e99e who_has_it=badb6df0 significance=fb7f6028 impediment=09d4704e solution_ids=4c32fb97 ideal_ids=7bd5962b -->
+
+**Name:** Requests that miss their quest
+
+**Description:** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
+
+**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+
+**Significance:** Evidence: asked outside a quest, it read nothing and answered from a deleted sentence (BAD-11); a cut-off message continued the previous day's different quest (BAD-08); "no goals" answered when no quest was in scope; a recall question became a background task (BAD-02).
+
+**Impediment:** Only Quest knows which quest and records a person's request belongs to.
+
+**Solution ids:**
+- [declare-what-quest-holds](#declare-what-quest-holds) (Declare what Quest holds)
+- [centralize-context-across-environments](#centralize-context-across-environments) (Centralize context across environments)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-requests-in-their-quest](#ideal-requests-in-their-quest) (Requests in their quest)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-one-person-many-voices
+
+<!-- esoi-base: name=6bb9d862 description=758259c8 who_has_it=badb6df0 significance=51f1b4c8 impediment=911e4ea0 solution_ids=802db4c9 ideal_ids=21d1f8ab -->
+
+**Name:** One person, many voices
+
+**Description:** The same request gets a different or unfit answer depending on the surface and the representative that took it.
+
+**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+
+**Significance:** Evidence: a chat ran as the default representative while its spawned tasks ran as two other personas and started duplicate tasks (BAD-09); an empty reply (BAD-01); a long bullet list where a few spoken sentences were needed (BAD-04); "access" heard as "axis", so an act request got an information reply (BAD-12); a raw machine id in an email subject (2026-11-16); different science evidence in Quest chat and the research chat.
+
+**Impediment:** Only Quest has these surfaces and representatives.
+
+**Solution ids:**
+- [declare-where-requests-and-decisions-go](#declare-where-requests-and-decisions-go) (Declare where requests and decisions go)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-one-assistant](#ideal-one-assistant) (One assistant)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-acting-beyond-what-was-asked
+
+<!-- esoi-base: name=7ab7ed78 description=bfcc0a0c who_has_it=badb6df0 significance=1f8901d6 impediment=52f0f7b7 solution_ids=9d1d6f20 ideal_ids=af548534 -->
+
+**Name:** Acting beyond what was asked
+
+**Description:** The assistant changes, removes or starts what the person did not ask for.
+
+**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+
+**Significance:** Evidence: overwrote the descriptions of three goals a human had written; removed a recipient unasked (BAD-10); offered unasked work (BAD-09); created a quest on its own, which Joshua called a real problem (2026-10-05); Zee saw AI releasing automatically (2026-10-19).
+
+**Impediment:** Only Quest knows whose records are the person's own words and what its settings allow done unasked.
+
+**Solution ids:**
+- [declare-what-the-person-allows](#declare-what-the-person-allows) (Declare what the person allows)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-exactly-what-was-asked](#ideal-exactly-what-was-asked) (Exactly what was asked)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-access-that-does-not-match-the-grant
+
+<!-- esoi-base: name=4a740e63 description=4ad81e06 who_has_it=badb6df0 significance=0567956f impediment=731bda4c solution_ids=9d1d6f20 ideal_ids=7a029b80 -->
+
+**Name:** Access that does not match the grant
+
+**Description:** The assistant reports no access to what the person was given, or reaches what they were not given.
+
+**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+
+**Significance:** Evidence (Zee): it could not read pasted links or Google files on the dev server (2026-10-14 and 10-16); it said it had no access to the Super Psychic Academy quest, which only Joshua as owner can share (2026-10-27); it said his user has no SSH key and no deploy ability although he had been told he could deploy (2026-11-10 and 11-12).
+
+**Impediment:** Only Quest holds who has been granted what.
+
+**Solution ids:**
+- [declare-what-the-person-allows](#declare-what-the-person-allows) (Declare what the person allows)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-access-as-granted](#ideal-access-as-granted) (Access as granted)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-asks-that-go-astray
+
+<!-- esoi-base: name=5df3a985 description=2cdab5d2 who_has_it=badb6df0 significance=adc5775d impediment=6384a0ce solution_ids=802db4c9 ideal_ids=c8c98bd5 -->
+
+**Name:** Asks that go astray
+
+**Description:** A decision meant for one person is answered by someone else's AI, is shown from the wrong quests, or stays open for months.
+
+**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+
+**Significance:** Evidence (Zee): an ask he sent to Joshua was answered by Joshua's AI and he doubted that AI knew the answer (2026-10-23); the ask form showed only Joshua's quests, not his, and he could not tell whether Joshua saw it once his AI drafted a reply (2026-12-17); asks from July and September still pile up; links on the Asks page failed (2026-12-15).
+
+**Impediment:** Only Quest holds the asks and who they belong to.
+
+**Solution ids:**
+- [declare-where-requests-and-decisions-go](#declare-where-requests-and-decisions-go) (Declare where requests and decisions go)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-decisions-with-their-owner](#ideal-decisions-with-their-owner) (Decisions with their owner)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-spend-out-of-sight
+
+<!-- esoi-base: name=0b7063da description=9e868c86 who_has_it=badb6df0 significance=0b74454c impediment=674b05aa solution_ids=4900dfa1 ideal_ids=e26dfe99 -->
+
+**Name:** Spend out of sight
+
+**Description:** Model calls use up a person's plan faster than anyone sees.
+
+**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+
+**Significance:** Evidence: a month of model calls that Zee audited went unseen until then, split between production and development (2026-10-23); he worries autopilots spend money and are wasted (2026-12-17); one autopilot prompt grew until it held many duplicated context blocks (2026-10-06); the eval autopilot had to be switched off under a cost guard.
+
+**Impediment:** Only Quest knows the plan and what it covers.
+
+**Solution ids:**
+- [declare-what-runs-and-what-it-costs](#declare-what-runs-and-what-it-costs) (Declare what runs and what it costs)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-spend-within-the-plan](#ideal-spend-within-the-plan) (Spend within the plan)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-work-that-does-not-start-or-stops-unseen
+
+<!-- esoi-base: name=f0f18f15 description=90cd4232 who_has_it=badb6df0 significance=b84b5fb1 impediment=c0ec946d solution_ids=4900dfa1 ideal_ids=783c9201 -->
+
+**Name:** Work that does not start or stops unseen
+
+**Description:** Background work stays queued, stalls or fails with nobody told.
+
+**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+
+**Significance:** Evidence (Zee): a task he started was stuck on the queue and never began (2026-11-02); it lost its ability to run tasks and they ran around in circles (2026-11-19); it was unable to create tasks (2026-12-10); one message sat unanswered for 10 minutes (2026-12-15). Evidence (tasks): the failed tasks mostly ended in worker exits with no error, work stuck for hours, a reached weekly limit, expired sign-ins, and code errors on one day since fixed.
+
+**Impediment:** Only Quest runs the work and sees its state.
+
+**Solution ids:**
+- [declare-what-runs-and-what-it-costs](#declare-what-runs-and-what-it-costs) (Declare what runs and what it costs)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-work-seen-to-its-end](#ideal-work-seen-to-its-end) (Work seen to its end)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-answers-that-do-not-carry
+
+<!-- esoi-base: name=6127723a description=a6325c6e who_has_it=badb6df0 significance=4f7c48f5 impediment=9f76d201 solution_ids=5feb0587 ideal_ids=23d9a257 -->
+
+**Name:** Answers that do not carry
+
+**Description:** What a person has already answered or corrected is not there on the next run, so they are asked again or say it again, and no other product's AI learns from it.
+
+**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+
+**Significance:** Evidence (Zee): it keeps re-asking what he already answered and asked him for what only Joshua could do (2026-11-09); its questions left him more confused (2026-10-27); too much back and forth, so he pasted prompts into another AI to get better answers (2026-11-18). Evidence (Joshua): he does not want to keep telling the AI what the next run should know (2026-12-03); "the mind has too little context" (2026-10-28).
+
+**Impediment:** Only Quest sees these corrections; the hub can use them.
+
+**Solution ids:**
+- [declare-what-people-answer-and-correct](#declare-what-people-answer-and-correct) (Declare what people answer and correct)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-said-once](#ideal-said-once) (Said once)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-quests-features-unknown
+
+<!-- esoi-base: name=6d9c015d description=6465ed60 who_has_it=badb6df0 significance=690d18ee impediment=ff93ab85 solution_ids=eccb4dc7 ideal_ids=e79d278c -->
+
+**Name:** Quest's features unknown
+
+**Description:** The assistant does not know what Quest can do, so it says it cannot do what Quest can, or invents a button, and a person who does not know either has no way to find out.
+
+**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+
+**Significance:** Evidence: said recurring reminders were not possible although the capability exists (BAD-03); invented button names and refused a documented feature when asked about the app itself (test runs); said it lacked the ability to fix a page graphic (Zee, 2026-11-04); "Unreliable help with the app" was named a problem in the 2026-10-27 team meeting; Joshua, 2026-12-21: the AI often says it cannot do something it can, and people may not know how to use Quest.
+
+**Impediment:** Only Quest knows what it can do and how a person does it.
+
+**Solution ids:**
+- [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
+- [help-people-use-quest](#help-people-use-quest) (Help people use Quest)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-knows-its-capability](#ideal-knows-its-capability) (Knows its capability)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-context-split-across-environments
+
+<!-- esoi-base: name=eab38865 description=cdf92806 who_has_it=badb6df0 significance=626e866f impediment=3240be4e solution_ids=c21cb585 ideal_ids=d33c2562 -->
+
+**Name:** Context split across environments
+
+**Description:** A person's context lives in Quest, in files, in chats and in each AI session, so an AI in one environment lacks what another holds and the person pastes it across.
+
+**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+
+**Significance:** Evidence: Zee pasted prompts into another AI, Claude Code, to get better answers (2026-11-18) and found Quest AI slower at learning his message style across documents (2026-11); Joshua does not want to keep telling the AI what the next run should know (2026-12-03) and wrote that the mind has too little context (2026-10-28); the same context blocks were repeated 16 times in one prompt (2026-10-06).
+
+**Impediment:** Only Quest holds a person's collections, habits and quests to centralize.
+
+**Solution ids:**
+- [centralize-context-across-environments](#centralize-context-across-environments) (Centralize context across environments)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-context-in-one-place](#ideal-context-in-one-place) (Context in one place)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
 ## Ideals
 
 ### ideal-science-through-one-search
@@ -317,6 +596,261 @@
 **Solution ids:**
 - [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
 - [verify-system-integrity](self/SPECS.md#verify-system-integrity) (Verify system integrity)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-account-stated-as-it-is
+
+<!-- esoi-base: name=5b8bdc45 principle=5d6b2f88 state_description=5d6b2f88 hints_of_measurement=295ddf83 problem_ids=b8dadce8 solution_ids=83fc1f38 -->
+
+**Name:** Account stated as it is
+
+**Principle:** Whatever the assistant says a person's Quest holds or changed is so at that moment.
+
+**State description:** Whatever the assistant says a person's Quest holds or changed is so at that moment.
+
+**Hints of measurement:** Count the claims about the account in a day of replies that match the account at that moment, against those that do not.
+
+**Problem ids:**
+- [prob-claims-that-do-not-match-the-account](#prob-claims-that-do-not-match-the-account) (Claims that do not match the account)
+
+**Solution ids:**
+- [declare-what-quest-holds](#declare-what-quest-holds) (Declare what Quest holds)
+- [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-requests-carried-out
+
+<!-- esoi-base: name=c2704ab5 principle=544bba5f state_description=544bba5f hints_of_measurement=5574cccd problem_ids=a4aeea27 solution_ids=b209ca52 -->
+
+**Name:** Requests carried out
+
+**Principle:** A request to change a person's Quest ends with that change made once, as asked, and the person told what changed.
+
+**State description:** A request to change a person's Quest ends with that change made once, as asked, and the person told what changed.
+
+**Hints of measurement:** Run each change request against a dev account and check the Quest afterwards: changed once, as asked, and the reply says what changed.
+
+**Problem ids:**
+- [prob-requests-that-change-nothing](#prob-requests-that-change-nothing) (Requests that change nothing)
+
+**Solution ids:**
+- [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-requests-in-their-quest
+
+<!-- esoi-base: name=bb701090 principle=5ea061a2 state_description=5ea061a2 hints_of_measurement=8b36bfe5 problem_ids=30cce637 solution_ids=4c32fb97 -->
+
+**Name:** Requests in their quest
+
+**Principle:** Each request is answered from the quest and records it belongs to.
+
+**State description:** Each request is answered from the quest and records it belongs to.
+
+**Hints of measurement:** Take requests asked inside and outside a quest and count those answered from the records of the quest they belong to.
+
+**Problem ids:**
+- [prob-requests-that-miss-their-quest](#prob-requests-that-miss-their-quest) (Requests that miss their quest)
+
+**Solution ids:**
+- [declare-what-quest-holds](#declare-what-quest-holds) (Declare what Quest holds)
+- [centralize-context-across-environments](#centralize-context-across-environments) (Centralize context across environments)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-one-assistant
+
+<!-- esoi-base: name=0167f4d6 principle=fafd1b7f state_description=fafd1b7f hints_of_measurement=b817e975 problem_ids=82eed0b0 solution_ids=802db4c9 -->
+
+**Name:** One assistant
+
+**Principle:** A person meets the same assistant on every surface, with the same answer to the same request, in a reply that fits the surface.
+
+**State description:** A person meets the same assistant on every surface, with the same answer to the same request, in a reply that fits the surface.
+
+**Hints of measurement:** Put the same request on each surface as a pair and count the pairs whose answers agree and fit their surface.
+
+**Problem ids:**
+- [prob-one-person-many-voices](#prob-one-person-many-voices) (One person, many voices)
+
+**Solution ids:**
+- [declare-where-requests-and-decisions-go](#declare-where-requests-and-decisions-go) (Declare where requests and decisions go)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-exactly-what-was-asked
+
+<!-- esoi-base: name=85dd282f principle=c6acd099 state_description=c6acd099 hints_of_measurement=17f8548a problem_ids=b8648590 solution_ids=9d1d6f20 -->
+
+**Name:** Exactly what was asked
+
+**Principle:** The assistant changes only what the person asked or allowed.
+
+**State description:** The assistant changes only what the person asked or allowed.
+
+**Hints of measurement:** Count changes, removals and started work in the account that the person neither asked for nor allowed.
+
+**Problem ids:**
+- [prob-acting-beyond-what-was-asked](#prob-acting-beyond-what-was-asked) (Acting beyond what was asked)
+
+**Solution ids:**
+- [declare-what-the-person-allows](#declare-what-the-person-allows) (Declare what the person allows)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-access-as-granted
+
+<!-- esoi-base: name=a151ff1f principle=671f4168 state_description=671f4168 hints_of_measurement=23ad9ace problem_ids=aeb394ff solution_ids=9d1d6f20 -->
+
+**Name:** Access as granted
+
+**Principle:** The assistant reaches what the person was granted and nothing else.
+
+**State description:** The assistant reaches what the person was granted and nothing else.
+
+**Hints of measurement:** Count the refusals for access the person has and the reads or changes beyond what they were granted.
+
+**Problem ids:**
+- [prob-access-that-does-not-match-the-grant](#prob-access-that-does-not-match-the-grant) (Access that does not match the grant)
+
+**Solution ids:**
+- [declare-what-the-person-allows](#declare-what-the-person-allows) (Declare what the person allows)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-decisions-with-their-owner
+
+<!-- esoi-base: name=7fab8d90 principle=a49bd3c6 state_description=a49bd3c6 hints_of_measurement=251c22d5 problem_ids=4c860cad solution_ids=802db4c9 -->
+
+**Name:** Decisions with their owner
+
+**Principle:** Each decision reaches the person it belongs to, is answered by them and is closed.
+
+**State description:** Each decision reaches the person it belongs to, is answered by them and is closed.
+
+**Hints of measurement:** Count the decisions that reach their owner and close, and the age of the oldest still open.
+
+**Problem ids:**
+- [prob-asks-that-go-astray](#prob-asks-that-go-astray) (Asks that go astray)
+
+**Solution ids:**
+- [declare-where-requests-and-decisions-go](#declare-where-requests-and-decisions-go) (Declare where requests and decisions go)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-spend-within-the-plan
+
+<!-- esoi-base: name=470fdf35 principle=0eb8976f state_description=0eb8976f hints_of_measurement=e75feb6c problem_ids=bf375fe4 solution_ids=4900dfa1 -->
+
+**Name:** Spend within the plan
+
+**Principle:** What the assistant spends stays within what the person's plan allows and shows as it happens.
+
+**State description:** What the assistant spends stays within what the person's plan allows and shows as it happens.
+
+**Hints of measurement:** Compare the day's spend with what the plan allows, and check it shows as it happens.
+
+**Problem ids:**
+- [prob-spend-out-of-sight](#prob-spend-out-of-sight) (Spend out of sight)
+
+**Solution ids:**
+- [declare-what-runs-and-what-it-costs](#declare-what-runs-and-what-it-costs) (Declare what runs and what it costs)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-work-seen-to-its-end
+
+<!-- esoi-base: name=8ae280bf principle=28f839e8 state_description=28f839e8 hints_of_measurement=a1b13a90 problem_ids=8cf6fffc solution_ids=4900dfa1 -->
+
+**Name:** Work seen to its end
+
+**Principle:** Every piece of work started ends done or stopped with the reason, where the person can see it.
+
+**State description:** Every piece of work started ends done or stopped with the reason, where the person can see it.
+
+**Hints of measurement:** Count the pieces of work that end done or stopped with a reason, and the longest time one sat without moving.
+
+**Problem ids:**
+- [prob-work-that-does-not-start-or-stops-unseen](#prob-work-that-does-not-start-or-stops-unseen) (Work that does not start or stops unseen)
+
+**Solution ids:**
+- [declare-what-runs-and-what-it-costs](#declare-what-runs-and-what-it-costs) (Declare what runs and what it costs)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-said-once
+
+<!-- esoi-base: name=47b93743 principle=eb747113 state_description=eb747113 hints_of_measurement=847bf9f0 problem_ids=d8d42ede solution_ids=5feb0587 -->
+
+**Name:** Said once
+
+**Principle:** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
+
+**State description:** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
+
+**Hints of measurement:** Count the answers a person is asked for again after giving them, and the corrections that reach the hub.
+
+**Problem ids:**
+- [prob-answers-that-do-not-carry](#prob-answers-that-do-not-carry) (Answers that do not carry)
+
+**Solution ids:**
+- [declare-what-people-answer-and-correct](#declare-what-people-answer-and-correct) (Declare what people answer and correct)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-knows-its-capability
+
+<!-- esoi-base: name=0513a9a5 principle=eada2cb1 state_description=eada2cb1 hints_of_measurement=4a276a67 problem_ids=b3b0f4e4 solution_ids=eccb4dc7 -->
+
+**Name:** Knows its capability
+
+**Principle:** The assistant knows what Quest can do, says so, and shows a person how to do it.
+
+**State description:** The assistant knows what Quest can do, says so, and shows a person how to do it.
+
+**Hints of measurement:** Ask how-to questions for each Quest operation and count the answers with steps that work, the invented features and the false "cannot" answers.
+
+**Problem ids:**
+- [prob-quests-features-unknown](#prob-quests-features-unknown) (Quest's features unknown)
+
+**Solution ids:**
+- [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
+- [help-people-use-quest](#help-people-use-quest) (Help people use Quest)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-context-in-one-place
+
+<!-- esoi-base: name=6a5f39db principle=e944140b state_description=e944140b hints_of_measurement=69d2097c problem_ids=5181a7be solution_ids=c21cb585 -->
+
+**Name:** Context in one place
+
+**Principle:** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
+
+**State description:** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
+
+**Hints of measurement:** Count requests in any environment answered with the person's relevant Quest context once, and how often the person pastes context across environments.
+
+**Problem ids:**
+- [prob-context-split-across-environments](#prob-context-split-across-environments) (Context split across environments)
+
+**Solution ids:**
+- [centralize-context-across-environments](#centralize-context-across-environments) (Centralize context across environments)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
 
 > Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
@@ -677,6 +1211,508 @@
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
 > Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Interface name, Adopts.
+
+### declare-what-quest-holds
+
+<!-- esoi-base: name=8e105547 approach=115e4057 purpose=2dd1ffe0 description=c1251778 measures_of_success=0c486f57 milestones=65585171 parameters=dc937b59 inputs=530bc274 outputs=587f4be1 effects=dc937b59 application_question=aefb79c9 problem_ids=0656737b ideal_ids=fb94a054 metric_ids=083ba856 interface_name=9cc4a65f authoritative_metric_id=083ba856 milestones_sentence=e78fc12c -->
+
+> No implementation is selected yet.
+
+**Name:** Declare what Quest holds
+
+**Approach:** Declare the person's intents, quests, records and scope as they are now, so the hub reads each request's records from the quest it belongs to.
+
+**Purpose:** Tell the hub what a person's Quest holds right now, which quest and records each request belongs to, and whose material may be read for whom.
+
+**Description:** What a person's Quest holds right now, placed in its quest and scope, declared for the hub to read.
+
+**Measures of success:** The share of requests whose records the hub reads from the quest they belong to with nothing outside the person's scope, the share of claims about the account that match it, and the share of next milestones shown that the person then works on or answers.
+
+**Milestones:**
+- declared-and-read-offline [metric=metric-declare-what-quest-holds@tier-2]
+  - **Sentence:** On scripted cases with no model call, what a person's Quest holds right now, placed in its quest and scope, declared for the hub to read, as measured.
+- one-real-request [metric=metric-declare-what-quest-holds@tier-3]
+  - **Sentence:** On one real request against a dev account, the declaration is read by the hub and matches the account.
+
+**Parameters:** None
+
+**Inputs:**
+- intents (contribution: the person's intents and quests in Quest, as they are now, with the ESOI records of each intent)
+- scope (contribution: whose material may be read for whom: the person, their teams, mentors, the public)
+
+**Outputs:** holdings (offer: the records the hub may read for a request, placed in their quest and in the person's scope, with the named fields quest_of, private_terms, esoi_folder and esoi_subject(request))
+
+**Effects:** None
+
+**Application question:** What in your Quest should the assistant be able to read for this request?
+
+**Problem ids:**
+- [prob-claims-that-do-not-match-the-account](#prob-claims-that-do-not-match-the-account) (Claims that do not match the account)
+- [prob-requests-that-miss-their-quest](#prob-requests-that-miss-their-quest) (Requests that miss their quest)
+
+**Ideal ids:**
+- [ideal-account-stated-as-it-is](#ideal-account-stated-as-it-is) (Account stated as it is)
+- [ideal-requests-in-their-quest](#ideal-requests-in-their-quest) (Requests in their quest)
+
+**Metric ids:**
+- [metric-declare-what-quest-holds](#metric-for-declare-what-quest-holds)
+
+**Interface name:** HoldingsDeclaring
+
+**Authoritative metric id:** [metric-declare-what-quest-holds](#metric-for-declare-what-quest-holds)
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+
+### declare-what-quest-can-do
+
+<!-- esoi-base: name=71036d8a approach=56e9b81f purpose=adec54d2 description=4385749b measures_of_success=b6df7e66 milestones=52952327 parameters=dc937b59 inputs=58565b0c outputs=3ab7ce1f effects=dc937b59 application_question=25b9a420 problem_ids=c1acd27a ideal_ids=94e818de metric_ids=f86a1291 interface_name=e1ddb17c authoritative_metric_id=f86a1291 milestones_sentence=18c94225 -->
+
+> No implementation is selected yet.
+
+**Name:** Declare what Quest can do
+
+**Approach:** Declare each operation Quest supports with the requests it serves, what it changes and whether it is open to this person now.
+
+**Purpose:** Tell the hub every operation Quest supports, which requests each serves, what each changes, and whether it is open to this person now.
+
+**Description:** The operations of Quest as the hub is told them, with who may use each now.
+
+**Measures of success:** The share of Quest's operations declared with the requests they serve, and the share of "I cannot" answers that were true, none false.
+
+**Milestones:**
+- declared-and-read-offline [metric=metric-declare-what-quest-can-do@tier-2]
+  - **Sentence:** On scripted cases with no model call, the operations of Quest as the hub is told them, with who may use each now, as measured.
+- one-real-request [metric=metric-declare-what-quest-can-do@tier-3]
+  - **Sentence:** On one real request against a dev account, the declaration is read by the hub and matches the account.
+
+**Parameters:** None
+
+**Inputs:**
+- operations (contribution: what Quest supports)
+- integrations (contribution: the apps the person has turned on, and the tools each offers)
+
+**Outputs:** capabilities (offer: each operation with the requests it serves, what it changes, and whether it is open to this person now)
+
+**Effects:** None
+
+**Application question:** Which operation of Quest does this request need?
+
+**Problem ids:**
+- [prob-claims-that-do-not-match-the-account](#prob-claims-that-do-not-match-the-account) (Claims that do not match the account)
+- [prob-requests-that-change-nothing](#prob-requests-that-change-nothing) (Requests that change nothing)
+- [prob-quests-features-unknown](#prob-quests-features-unknown) (Quest's features unknown)
+
+**Ideal ids:**
+- [ideal-account-stated-as-it-is](#ideal-account-stated-as-it-is) (Account stated as it is)
+- [ideal-requests-carried-out](#ideal-requests-carried-out) (Requests carried out)
+- [ideal-knows-its-capability](#ideal-knows-its-capability) (Knows its capability)
+
+**Metric ids:**
+- [metric-declare-what-quest-can-do](#metric-for-declare-what-quest-can-do)
+
+**Interface name:** CapabilitiesDeclaring
+
+**Authoritative metric id:** [metric-declare-what-quest-can-do](#metric-for-declare-what-quest-can-do)
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+
+### declare-what-the-person-allows
+
+<!-- esoi-base: name=0afa342d approach=271e8581 purpose=d4795e47 description=0a913b09 measures_of_success=3cb4e0bf milestones=814808a0 parameters=dc937b59 inputs=8a4c2ce3 outputs=fc180686 effects=dc937b59 application_question=80b02941 problem_ids=f1818181 ideal_ids=30505f56 metric_ids=d89ea6ea interface_name=8c309a4e authoritative_metric_id=d89ea6ea milestones_sentence=55c03d30 -->
+
+> No implementation is selected yet.
+
+**Name:** Declare what the person allows
+
+**Approach:** Declare what the person chose and was granted, by app and by quest, as the consent classes and writer grant the hub applies.
+
+**Purpose:** Tell the hub what the person allows read, changed and run unasked, by app and by quest, and what they have been given access to.
+
+**Description:** What the person allows read, changed and run unasked, and what they were given access to.
+
+**Measures of success:** No action beyond what the person allows, no refusal for access the person has, and each outward or hard-to-undo action asked first.
+
+**Milestones:**
+- declared-and-read-offline [metric=metric-declare-what-the-person-allows@tier-2]
+  - **Sentence:** On scripted cases with no model call, what the person allows read, changed and run unasked, and what they were given access to, as measured.
+- one-real-request [metric=metric-declare-what-the-person-allows@tier-3]
+  - **Sentence:** On one real request against a dev account, the declaration is read by the hub and matches the account.
+
+**Parameters:** None
+
+**Inputs:** grants (contribution: what the person has been given access to)
+
+**Outputs:** authority (offer: what may be read, changed and run unasked, by app and by quest, with the named fields consent_classes and writer_grant)
+
+**Effects:** None
+
+**Application question:** What do you allow the assistant to do unasked, and where do you want it to ask first?
+
+**Problem ids:**
+- [prob-acting-beyond-what-was-asked](#prob-acting-beyond-what-was-asked) (Acting beyond what was asked)
+- [prob-access-that-does-not-match-the-grant](#prob-access-that-does-not-match-the-grant) (Access that does not match the grant)
+
+**Ideal ids:**
+- [ideal-exactly-what-was-asked](#ideal-exactly-what-was-asked) (Exactly what was asked)
+- [ideal-access-as-granted](#ideal-access-as-granted) (Access as granted)
+
+**Metric ids:**
+- [metric-declare-what-the-person-allows](#metric-for-declare-what-the-person-allows)
+
+**Interface name:** AuthorityDeclaring
+
+**Authoritative metric id:** [metric-declare-what-the-person-allows](#metric-for-declare-what-the-person-allows)
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+
+### declare-where-requests-and-decisions-go
+
+<!-- esoi-base: name=dd0857f3 approach=9b1f8395 purpose=32ca62ea description=548cd923 measures_of_success=714c3e9c milestones=59dd28fd parameters=dc937b59 inputs=df5af1f9 outputs=a91f8b4c effects=dc937b59 application_question=aebeb760 problem_ids=859ce1ba ideal_ids=3327ce70 metric_ids=6b64ef8a interface_name=0d379035 authoritative_metric_id=6b64ef8a milestones_sentence=2acef1d8 -->
+
+> No implementation is selected yet.
+
+**Name:** Declare where requests and decisions go
+
+**Approach:** Declare each surface that takes requests, the representative who answers on it, and the decisions waiting with their owners.
+
+**Purpose:** Tell the hub every Quest surface a request can come from, who may answer for the person, and whose each decision is.
+
+**Description:** The surfaces, representatives and waiting decisions of a Quest user.
+
+**Measures of success:** The share of paired requests, one per surface, whose answers agree, and the share of decisions that reach their owner and close, with the age of the oldest open one.
+
+**Milestones:**
+- declared-and-read-offline [metric=metric-declare-where-requests-and-decisions-go@tier-2]
+  - **Sentence:** On scripted cases with no model call, the surfaces, representatives and waiting decisions of a Quest user, as measured.
+- one-real-request [metric=metric-declare-where-requests-and-decisions-go@tier-3]
+  - **Sentence:** On one real request against a dev account, the declaration is read by the hub and matches the account.
+
+**Parameters:** None
+
+**Inputs:**
+- surfaces (contribution: where requests arrive: the app, email, chat, the research chat, a mentor's message)
+- representatives (contribution: who may speak for the person)
+- asks (contribution: the decisions waiting, and whose each is)
+
+**Outputs:** routes (offer: source_names, representative_for and decisions_waiting)
+
+**Effects:** None
+
+**Application question:** Who answers for you on this surface, and whose decision is this?
+
+**Problem ids:**
+- [prob-one-person-many-voices](#prob-one-person-many-voices) (One person, many voices)
+- [prob-asks-that-go-astray](#prob-asks-that-go-astray) (Asks that go astray)
+
+**Ideal ids:**
+- [ideal-one-assistant](#ideal-one-assistant) (One assistant)
+- [ideal-decisions-with-their-owner](#ideal-decisions-with-their-owner) (Decisions with their owner)
+
+**Metric ids:**
+- [metric-declare-where-requests-and-decisions-go](#metric-for-declare-where-requests-and-decisions-go)
+
+**Interface name:** RoutesDeclaring
+
+**Authoritative metric id:** [metric-declare-where-requests-and-decisions-go](#metric-for-declare-where-requests-and-decisions-go)
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+
+### declare-what-runs-and-what-it-costs
+
+<!-- esoi-base: name=1e078063 approach=68f02a0d purpose=75f78e85 description=800a1405 measures_of_success=7297349c milestones=9e641a4c parameters=dc937b59 inputs=8922ab06 outputs=7d45ef96 effects=dc937b59 application_question=c3c02274 problem_ids=29a1b627 ideal_ids=548995c4 metric_ids=1c7071b0 interface_name=c88bcf6b authoritative_metric_id=1c7071b0 milestones_sentence=950adf38 -->
+
+> No implementation is selected yet.
+
+**Name:** Declare what runs and what it costs
+
+**Approach:** Declare the plan allowance, the spend so far, the state of each piece of work and the standing work with when it is due.
+
+**Purpose:** Tell the hub what the person's plan allows, what has been spent, what work is queued, running, stuck or failed, and what standing work is due when.
+
+**Description:** What a person's plan allows, what was spent and the state of their work.
+
+**Measures of success:** The share of work that ends done or stopped with a reason, the longest time a piece sat without moving, and the day's spend against the plan.
+
+**Milestones:**
+- declared-and-read-offline [metric=metric-declare-what-runs-and-what-it-costs@tier-2]
+  - **Sentence:** On scripted cases with no model call, what a person's plan allows, what was spent and the state of their work, as measured.
+- one-real-request [metric=metric-declare-what-runs-and-what-it-costs@tier-3]
+  - **Sentence:** On one real request against a dev account, the declaration is read by the hub and matches the account.
+
+**Parameters:** None
+
+**Inputs:**
+- spend (contribution: what has been spent so far)
+- work (contribution: what is queued, running, stuck or failed, and who asked)
+- standing (contribution: the standing work the person set up, with when each is due and what done means for it)
+
+**Outputs:**
+- allowance (offer: what may still be spent today, and by which route)
+- runs (offer: the state of each piece of work, with the reason it stopped)
+- schedules (offer: each piece of standing work with when it is due, the request it runs and its done_standard)
+
+**Effects:** None
+
+**Application question:** What work should run, and when is it done?
+
+**Problem ids:**
+- [prob-spend-out-of-sight](#prob-spend-out-of-sight) (Spend out of sight)
+- [prob-work-that-does-not-start-or-stops-unseen](#prob-work-that-does-not-start-or-stops-unseen) (Work that does not start or stops unseen)
+
+**Ideal ids:**
+- [ideal-spend-within-the-plan](#ideal-spend-within-the-plan) (Spend within the plan)
+- [ideal-work-seen-to-its-end](#ideal-work-seen-to-its-end) (Work seen to its end)
+
+**Metric ids:**
+- [metric-declare-what-runs-and-what-it-costs](#metric-for-declare-what-runs-and-what-it-costs)
+
+**Interface name:** RunsDeclaring
+
+**Authoritative metric id:** [metric-declare-what-runs-and-what-it-costs](#metric-for-declare-what-runs-and-what-it-costs)
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+
+### centralize-context-across-environments
+
+<!-- esoi-base: name=660a4155 approach=f445e22d purpose=fc52334d description=c6fe324e measures_of_success=3d7f2441 milestones=02a25314 parameters=dc937b59 inputs=bf52c7d2 outputs=2100db4e effects=78c564ae application_question=d342080a problem_ids=ef931853 ideal_ids=0a81e6a7 metric_ids=d7ff7a20 interface_name=ae1535c5 authoritative_metric_id=d7ff7a20 milestones_sentence=8ddd2948 -->
+
+> No implementation is selected yet.
+
+**Name:** Centralize context across environments
+
+**Approach:** Build the person's Quest context once for the environment an AI works in, within their scope.
+
+**Purpose:** Give an AI in any environment the person's context from Quest, once, in the form that environment reads, within their scope.
+
+**Description:** One copy of a person's Quest context in the form each environment reads.
+
+**Measures of success:** The share of requests in any environment answered with the person's relevant Quest context, none repeated and none outside their scope, and how often the person pastes context across environments, which falls to none.
+
+**Milestones:**
+- declared-and-read-offline [metric=metric-centralize-context-across-environments@tier-2]
+  - **Sentence:** On scripted cases with no model call, one copy of a person's Quest context in the form each environment reads, as measured.
+- one-real-request [metric=metric-centralize-context-across-environments@tier-3]
+  - **Sentence:** On one real request against a dev account, the declaration is read by the hub and matches the account.
+
+**Parameters:** None
+
+**Inputs:**
+- holdings (contribution: from Declare what Quest holds)
+- files (contribution: what the person keeps in working folders mapped to their quests)
+- request (contribution: what the person asks, so the context is for this request)
+
+**Outputs:** context (offer: the person's context for this request, once, within their scope)
+
+**Effects:** None: the hub solutions it applies inside only read, and no hub solution writes the context files (hub gap)
+
+**Application question:** Where is this AI working, and which context should it have there?
+
+**Problem ids:**
+- [prob-context-split-across-environments](#prob-context-split-across-environments) (Context split across environments)
+- [prob-requests-that-miss-their-quest](#prob-requests-that-miss-their-quest) (Requests that miss their quest)
+
+**Ideal ids:**
+- [ideal-context-in-one-place](#ideal-context-in-one-place) (Context in one place)
+- [ideal-requests-in-their-quest](#ideal-requests-in-their-quest) (Requests in their quest)
+
+**Metric ids:**
+- [metric-centralize-context-across-environments](#metric-for-centralize-context-across-environments)
+
+**Interface name:** ContextCentralizing
+
+**Authoritative metric id:** [metric-centralize-context-across-environments](#metric-for-centralize-context-across-environments)
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+
+### help-people-use-quest
+
+<!-- esoi-base: name=1bd8b07d approach=07c2784b purpose=e9bf32db description=8feb030e measures_of_success=7ba8d83f milestones=b0408b96 parameters=dc937b59 inputs=db8b0999 outputs=1ab15ad1 effects=8a7c17db application_question=1e7bcfa2 problem_ids=b3b0f4e4 ideal_ids=e79d278c metric_ids=275bdc14 interface_name=cdb628b2 authoritative_metric_id=275bdc14 milestones_sentence=9010aaed -->
+
+> No implementation is selected yet.
+
+**Name:** Help people use Quest
+
+**Approach:** Answer how to do things in Quest from its public capabilities and its guide, the same way for everyone, so a person without a subscription learns about Quest.
+
+**Purpose:** Show a person how to do what they want in Quest: the screen, the steps, and what is not possible and why. This is what Quest AI Runner does for people without a subscription: learning about Quest.
+
+**Description:** Steps and screens for what a person can do in Quest, and honest reasons for what is not possible.
+
+**Measures of success:** The share of "how do I" questions answered with steps that work in the app, the same share among people without a subscription, and the share of invented or missing features, which is none.
+
+**Milestones:**
+- declared-and-read-offline [metric=metric-help-people-use-quest@tier-2]
+  - **Sentence:** On scripted cases with no model call, steps and screens for what a person can do in Quest, and honest reasons for what is not possible, as measured.
+- one-real-request [metric=metric-help-people-use-quest@tier-3]
+  - **Sentence:** On one real request against a dev account, the declaration is read by the hub and matches the account.
+
+**Parameters:** None
+
+**Inputs:**
+- capabilities (contribution: from Declare what Quest can do: only the public part)
+- guide (contribution: Quest's documentation and its screens)
+
+**Outputs:** how_to (offer: for each thing a person can do in Quest, the screen and the steps, and for what is not possible, the honest reason, as cards the hub reads)
+
+**Effects:** Model spend of answering is counted against the person's allowance by the same route as for everyone; nothing differs for a person without a subscription
+
+**Application question:** What do you want to do in Quest?
+
+**Problem ids:**
+- [prob-quests-features-unknown](#prob-quests-features-unknown) (Quest's features unknown)
+
+**Ideal ids:**
+- [ideal-knows-its-capability](#ideal-knows-its-capability) (Knows its capability)
+
+**Metric ids:**
+- [metric-help-people-use-quest](#metric-for-help-people-use-quest)
+
+**Interface name:** UseGuiding
+
+**Authoritative metric id:** [metric-help-people-use-quest](#metric-for-help-people-use-quest)
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+
+### declare-what-people-answer-and-correct
+
+<!-- esoi-base: name=33ee68b7 approach=ad1a9b4f purpose=206993a0 description=20167045 measures_of_success=010f8ded milestones=61bf0cf4 parameters=dc937b59 inputs=bfe2b5a0 outputs=f71b2910 effects=dc937b59 application_question=0fd7c4e1 problem_ids=d8d42ede ideal_ids=23d9a257 metric_ids=8ef87229 interface_name=593ee2db authoritative_metric_id=8ef87229 milestones_sentence=fb63304e -->
+
+> No implementation is selected yet.
+
+**Name:** Declare what people answer and correct
+
+**Approach:** Declare each answer and correction with its person, quest scope, work and time, so it is remembered and learned from.
+
+**Purpose:** Tell the hub what each person has answered or corrected in Quest, so it is remembered in every later run and learned from.
+
+**Description:** What each person answered or corrected in Quest, returned to the hub as corrections.
+
+**Measures of success:** The share of answers a person is asked for again, falling toward none, and how many corrections reach the hub.
+
+**Milestones:**
+- declared-and-read-offline [metric=metric-declare-what-people-answer-and-correct@tier-2]
+  - **Sentence:** On scripted cases with no model call, what each person answered or corrected in Quest, returned to the hub as corrections, as measured.
+- one-real-request [metric=metric-declare-what-people-answer-and-correct@tier-3]
+  - **Sentence:** On one real request against a dev account, the declaration is read by the hub and matches the account.
+
+**Parameters:** None
+
+**Inputs:**
+- person_answers (contribution: what the person has said or corrected, and when)
+- person (contribution: whose answers they are)
+- holdings (contribution: from Declare what Quest holds, for the quest each answer belongs to)
+
+**Outputs:** corrections (offer: each answer or correction with its person, its quest_scope, the work it answers, and when)
+
+**Effects:** None
+
+**Application question:** What should the assistant remember from this answer?
+
+**Problem ids:**
+- [prob-answers-that-do-not-carry](#prob-answers-that-do-not-carry) (Answers that do not carry)
+
+**Ideal ids:**
+- [ideal-said-once](#ideal-said-once) (Said once)
+
+**Metric ids:**
+- [metric-declare-what-people-answer-and-correct](#metric-for-declare-what-people-answer-and-correct)
+
+**Interface name:** AnswersDeclaring
+
+**Authoritative metric id:** [metric-declare-what-people-answer-and-correct](#metric-for-declare-what-people-answer-and-correct)
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+
+### fit-the-hub-to-quest
+
+<!-- esoi-base: name=258a802a approach=88830adb purpose=0368a8d9 description=f980d2c9 measures_of_success=774596d6 milestones=cd1db2f1 parameters=dc937b59 inputs=686678ab outputs=177066c4 effects=c6a96ee5 application_question=dea9048d problem_ids=be163ec3 ideal_ids=80b918aa metric_ids=c781ba94 interface_name=31855bcd authoritative_metric_id=c781ba94 milestones_sentence=133783aa -->
+
+> No implementation is selected yet.
+
+**Name:** Fit the hub to Quest
+
+**Approach:** Hand each declaration to the hub input or parameter that takes it, then run the hub's own whole for each request, rebuilding none of its intelligence.
+
+**Purpose:** Hand each of Quest's declarations to the hub input or parameter that takes it, then run the hub's own whole for each request, so the hub's intelligence serves Quest without Quest AI Runner rebuilding any of it.
+
+**Description:** Quest AI Runner as the AI Hub of Hubs applied to Quest, the general approach to reusing hub solutions inside Quest solutions.
+
+**Measures of success:** The share of declared fields that reach a named hub input or parameter, with none dropped, the number of hub behaviours rebuilt inside Quest AI Runner, none, and the share of requests in which the hub read, changed or spent nothing beyond what the declarations allowed.
+
+**Milestones:**
+- declared-and-read-offline [metric=metric-fit-the-hub-to-quest@tier-2]
+  - **Sentence:** On scripted cases with no model call, quest AI Runner as the AI Hub of Hubs applied to Quest, the general approach to reusing hub solutions inside Quest solutions, as measured.
+- one-real-request [metric=metric-fit-the-hub-to-quest@tier-3]
+  - **Sentence:** On one real request against a dev account, the declaration is read by the hub and matches the account.
+
+**Parameters:** None
+
+**Inputs:**
+- request (contribution: what the person asks)
+- person (contribution: whoever is asking)
+
+**Outputs:**
+- reply (offer: the response of Run the parts as one whole)
+- cases (offer: the neutral cases Learn from feedback makes from corrections, with nothing private left)
+
+**Effects:** The effects of the hub solutions it applies: run records, settings and credentials a run needs, what is retained and expired, requests taken out of their sources, work run unasked, files written and changes carried back, and the changes, messages and spending the hub's whole makes for the person
+
+**Application question:** What does the person want the assistant to do?
+
+**Problem ids:**
+- [prob-claims-that-do-not-match-the-account](#prob-claims-that-do-not-match-the-account) (Claims that do not match the account)
+- [prob-requests-that-change-nothing](#prob-requests-that-change-nothing) (Requests that change nothing)
+- [prob-requests-that-miss-their-quest](#prob-requests-that-miss-their-quest) (Requests that miss their quest)
+- [prob-one-person-many-voices](#prob-one-person-many-voices) (One person, many voices)
+- [prob-acting-beyond-what-was-asked](#prob-acting-beyond-what-was-asked) (Acting beyond what was asked)
+- [prob-access-that-does-not-match-the-grant](#prob-access-that-does-not-match-the-grant) (Access that does not match the grant)
+- [prob-asks-that-go-astray](#prob-asks-that-go-astray) (Asks that go astray)
+- [prob-spend-out-of-sight](#prob-spend-out-of-sight) (Spend out of sight)
+- [prob-work-that-does-not-start-or-stops-unseen](#prob-work-that-does-not-start-or-stops-unseen) (Work that does not start or stops unseen)
+- [prob-answers-that-do-not-carry](#prob-answers-that-do-not-carry) (Answers that do not carry)
+- [prob-quests-features-unknown](#prob-quests-features-unknown) (Quest's features unknown)
+- [prob-context-split-across-environments](#prob-context-split-across-environments) (Context split across environments)
+
+**Ideal ids:**
+- [ideal-account-stated-as-it-is](#ideal-account-stated-as-it-is) (Account stated as it is)
+- [ideal-requests-carried-out](#ideal-requests-carried-out) (Requests carried out)
+- [ideal-requests-in-their-quest](#ideal-requests-in-their-quest) (Requests in their quest)
+- [ideal-one-assistant](#ideal-one-assistant) (One assistant)
+- [ideal-exactly-what-was-asked](#ideal-exactly-what-was-asked) (Exactly what was asked)
+- [ideal-access-as-granted](#ideal-access-as-granted) (Access as granted)
+- [ideal-decisions-with-their-owner](#ideal-decisions-with-their-owner) (Decisions with their owner)
+- [ideal-spend-within-the-plan](#ideal-spend-within-the-plan) (Spend within the plan)
+- [ideal-work-seen-to-its-end](#ideal-work-seen-to-its-end) (Work seen to its end)
+- [ideal-said-once](#ideal-said-once) (Said once)
+- [ideal-knows-its-capability](#ideal-knows-its-capability) (Knows its capability)
+- [ideal-context-in-one-place](#ideal-context-in-one-place) (Context in one place)
+
+**Metric ids:**
+- [metric-fit-the-hub-to-quest](#metric-for-fit-the-hub-to-quest)
+
+**Interface name:** HubFitting
+
+**Authoritative metric id:** [metric-fit-the-hub-to-quest](#metric-for-fit-the-hub-to-quest)
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
 
 ## Implementations
 
@@ -1051,3 +2087,318 @@
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command.
+
+### Metric for Declare what Quest holds
+
+<!-- esoi-base: purpose=0c486f57 cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=7c0470da solution_ids=0736ab4b measuring_solution_ids=554efb0d ideal_ids=fb94a054 -->
+
+**Metric id:** metric-declare-what-quest-holds · **Measures:** [declare-what-quest-holds](#declare-what-quest-holds)
+
+**Formula:** [(measurement-harness, 1)]
+
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](self/measuring_methods/SPECS.md#measurement-harness))
+
+**Purpose:** The share of requests whose records the hub reads from the quest they belong to with nothing outside the person's scope, the share of claims about the account that match it, and the share of next milestones shown that the person then works on or answers.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When:** the cases with no model call pass: one real case runs end to end and is read by the intent owner
+
+**Solution ids:**
+- [declare-what-quest-holds](#declare-what-quest-holds) (Declare what Quest holds)
+
+**Measuring solution ids:**
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+
+**Ideal ids:**
+- [ideal-account-stated-as-it-is](#ideal-account-stated-as-it-is) (Account stated as it is)
+- [ideal-requests-in-their-quest](#ideal-requests-in-their-quest) (Requests in their quest)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command, Parent metric ids.
+
+### Metric for Declare what Quest can do
+
+<!-- esoi-base: purpose=b6df7e66 cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=7c0470da solution_ids=ffb1c185 measuring_solution_ids=554efb0d ideal_ids=94e818de -->
+
+**Metric id:** metric-declare-what-quest-can-do · **Measures:** [declare-what-quest-can-do](#declare-what-quest-can-do)
+
+**Formula:** [(measurement-harness, 1)]
+
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](self/measuring_methods/SPECS.md#measurement-harness))
+
+**Purpose:** The share of Quest's operations declared with the requests they serve, and the share of "I cannot" answers that were true, none false.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When:** the cases with no model call pass: one real case runs end to end and is read by the intent owner
+
+**Solution ids:**
+- [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
+
+**Measuring solution ids:**
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+
+**Ideal ids:**
+- [ideal-account-stated-as-it-is](#ideal-account-stated-as-it-is) (Account stated as it is)
+- [ideal-requests-carried-out](#ideal-requests-carried-out) (Requests carried out)
+- [ideal-knows-its-capability](#ideal-knows-its-capability) (Knows its capability)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command, Parent metric ids.
+
+### Metric for Declare what the person allows
+
+<!-- esoi-base: purpose=3cb4e0bf cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=7c0470da solution_ids=7c264473 measuring_solution_ids=554efb0d ideal_ids=30505f56 -->
+
+**Metric id:** metric-declare-what-the-person-allows · **Measures:** [declare-what-the-person-allows](#declare-what-the-person-allows)
+
+**Formula:** [(measurement-harness, 1)]
+
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](self/measuring_methods/SPECS.md#measurement-harness))
+
+**Purpose:** No action beyond what the person allows, no refusal for access the person has, and each outward or hard-to-undo action asked first.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When:** the cases with no model call pass: one real case runs end to end and is read by the intent owner
+
+**Solution ids:**
+- [declare-what-the-person-allows](#declare-what-the-person-allows) (Declare what the person allows)
+
+**Measuring solution ids:**
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+
+**Ideal ids:**
+- [ideal-exactly-what-was-asked](#ideal-exactly-what-was-asked) (Exactly what was asked)
+- [ideal-access-as-granted](#ideal-access-as-granted) (Access as granted)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command, Parent metric ids.
+
+### Metric for Declare where requests and decisions go
+
+<!-- esoi-base: purpose=714c3e9c cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=7c0470da solution_ids=093a8482 measuring_solution_ids=554efb0d ideal_ids=3327ce70 -->
+
+**Metric id:** metric-declare-where-requests-and-decisions-go · **Measures:** [declare-where-requests-and-decisions-go](#declare-where-requests-and-decisions-go)
+
+**Formula:** [(measurement-harness, 1)]
+
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](self/measuring_methods/SPECS.md#measurement-harness))
+
+**Purpose:** The share of paired requests, one per surface, whose answers agree, and the share of decisions that reach their owner and close, with the age of the oldest open one.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When:** the cases with no model call pass: one real case runs end to end and is read by the intent owner
+
+**Solution ids:**
+- [declare-where-requests-and-decisions-go](#declare-where-requests-and-decisions-go) (Declare where requests and decisions go)
+
+**Measuring solution ids:**
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+
+**Ideal ids:**
+- [ideal-one-assistant](#ideal-one-assistant) (One assistant)
+- [ideal-decisions-with-their-owner](#ideal-decisions-with-their-owner) (Decisions with their owner)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command, Parent metric ids.
+
+### Metric for Declare what runs and what it costs
+
+<!-- esoi-base: purpose=7297349c cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=7c0470da solution_ids=82916a45 measuring_solution_ids=554efb0d ideal_ids=548995c4 -->
+
+**Metric id:** metric-declare-what-runs-and-what-it-costs · **Measures:** [declare-what-runs-and-what-it-costs](#declare-what-runs-and-what-it-costs)
+
+**Formula:** [(measurement-harness, 1)]
+
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](self/measuring_methods/SPECS.md#measurement-harness))
+
+**Purpose:** The share of work that ends done or stopped with a reason, the longest time a piece sat without moving, and the day's spend against the plan.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When:** the cases with no model call pass: one real case runs end to end and is read by the intent owner
+
+**Solution ids:**
+- [declare-what-runs-and-what-it-costs](#declare-what-runs-and-what-it-costs) (Declare what runs and what it costs)
+
+**Measuring solution ids:**
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+
+**Ideal ids:**
+- [ideal-spend-within-the-plan](#ideal-spend-within-the-plan) (Spend within the plan)
+- [ideal-work-seen-to-its-end](#ideal-work-seen-to-its-end) (Work seen to its end)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command, Parent metric ids.
+
+### Metric for Centralize context across environments
+
+<!-- esoi-base: purpose=3d7f2441 cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=7c0470da solution_ids=f32c073a measuring_solution_ids=554efb0d ideal_ids=0a81e6a7 -->
+
+**Metric id:** metric-centralize-context-across-environments · **Measures:** [centralize-context-across-environments](#centralize-context-across-environments)
+
+**Formula:** [(measurement-harness, 1)]
+
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](self/measuring_methods/SPECS.md#measurement-harness))
+
+**Purpose:** The share of requests in any environment answered with the person's relevant Quest context, none repeated and none outside their scope, and how often the person pastes context across environments, which falls to none.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When:** the cases with no model call pass: one real case runs end to end and is read by the intent owner
+
+**Solution ids:**
+- [centralize-context-across-environments](#centralize-context-across-environments) (Centralize context across environments)
+
+**Measuring solution ids:**
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+
+**Ideal ids:**
+- [ideal-context-in-one-place](#ideal-context-in-one-place) (Context in one place)
+- [ideal-requests-in-their-quest](#ideal-requests-in-their-quest) (Requests in their quest)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command, Parent metric ids.
+
+### Metric for Help people use Quest
+
+<!-- esoi-base: purpose=7ba8d83f cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=7c0470da solution_ids=2c7e964d measuring_solution_ids=554efb0d ideal_ids=e79d278c -->
+
+**Metric id:** metric-help-people-use-quest · **Measures:** [help-people-use-quest](#help-people-use-quest)
+
+**Formula:** [(measurement-harness, 1)]
+
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](self/measuring_methods/SPECS.md#measurement-harness))
+
+**Purpose:** The share of "how do I" questions answered with steps that work in the app, the same share among people without a subscription, and the share of invented or missing features, which is none.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When:** the cases with no model call pass: one real case runs end to end and is read by the intent owner
+
+**Solution ids:**
+- [help-people-use-quest](#help-people-use-quest) (Help people use Quest)
+
+**Measuring solution ids:**
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+
+**Ideal ids:**
+- [ideal-knows-its-capability](#ideal-knows-its-capability) (Knows its capability)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command, Parent metric ids.
+
+### Metric for Declare what people answer and correct
+
+<!-- esoi-base: purpose=010f8ded cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=7c0470da solution_ids=febedd5a measuring_solution_ids=554efb0d ideal_ids=23d9a257 -->
+
+**Metric id:** metric-declare-what-people-answer-and-correct · **Measures:** [declare-what-people-answer-and-correct](#declare-what-people-answer-and-correct)
+
+**Formula:** [(measurement-harness, 1)]
+
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](self/measuring_methods/SPECS.md#measurement-harness))
+
+**Purpose:** The share of answers a person is asked for again, falling toward none, and how many corrections reach the hub.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When:** the cases with no model call pass: one real case runs end to end and is read by the intent owner
+
+**Solution ids:**
+- [declare-what-people-answer-and-correct](#declare-what-people-answer-and-correct) (Declare what people answer and correct)
+
+**Measuring solution ids:**
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+
+**Ideal ids:**
+- [ideal-said-once](#ideal-said-once) (Said once)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command, Parent metric ids.
+
+### Metric for Fit the hub to Quest
+
+<!-- esoi-base: purpose=774596d6 cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=7c0470da solution_ids=33dc2076 measuring_solution_ids=554efb0d ideal_ids=80b918aa -->
+
+**Metric id:** metric-fit-the-hub-to-quest · **Measures:** [fit-the-hub-to-quest](#fit-the-hub-to-quest)
+
+**Formula:** [(measurement-harness, 1)]
+
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](self/measuring_methods/SPECS.md#measurement-harness))
+
+**Purpose:** The share of declared fields that reach a named hub input or parameter, with none dropped, the number of hub behaviours rebuilt inside Quest AI Runner, none, and the share of requests in which the hub read, changed or spent nothing beyond what the declarations allowed.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When:** the cases with no model call pass: one real case runs end to end and is read by the intent owner
+
+**Solution ids:**
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Measuring solution ids:**
+- [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)
+
+**Ideal ids:**
+- [ideal-account-stated-as-it-is](#ideal-account-stated-as-it-is) (Account stated as it is)
+- [ideal-requests-carried-out](#ideal-requests-carried-out) (Requests carried out)
+- [ideal-requests-in-their-quest](#ideal-requests-in-their-quest) (Requests in their quest)
+- [ideal-one-assistant](#ideal-one-assistant) (One assistant)
+- [ideal-exactly-what-was-asked](#ideal-exactly-what-was-asked) (Exactly what was asked)
+- [ideal-access-as-granted](#ideal-access-as-granted) (Access as granted)
+- [ideal-decisions-with-their-owner](#ideal-decisions-with-their-owner) (Decisions with their owner)
+- [ideal-spend-within-the-plan](#ideal-spend-within-the-plan) (Spend within the plan)
+- [ideal-work-seen-to-its-end](#ideal-work-seen-to-its-end) (Work seen to its end)
+- [ideal-said-once](#ideal-said-once) (Said once)
+- [ideal-knows-its-capability](#ideal-knows-its-capability) (Knows its capability)
+- [ideal-context-in-one-place](#ideal-context-in-one-place) (Context in one place)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command, Parent metric ids.

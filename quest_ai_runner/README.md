@@ -272,6 +272,276 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](consciousness/SPECS.md#metric-for-make-the-assistant-each-quest-users-own)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
+## [Declare what Quest holds](README.md) (`declare-what-quest-holds`)
+
+**Purpose:** Tell the hub what a person's Quest holds right now, which quest and records each request belongs to, and whose material may be read for whom.
+
+**Approach:** Declare the person's intents, quests, records and scope as they are now, so the hub reads each request's records from the quest it belongs to.
+
+**Application question:** What in your Quest should the assistant be able to read for this request?
+
+- **Problems:**
+  - **[Claims that do not match the account](SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
+  - **[Requests that miss their quest](SPECS.md#prob-requests-that-miss-their-quest):** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
+- **Ideals:**
+  - **[Account stated as it is](SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
+  - **[Requests in their quest](SPECS.md#ideal-requests-in-their-quest):** Each request is answered from the quest and records it belongs to.
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-holds):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
+
+### Top implementations of Declare what Quest holds
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-holds)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+## [Declare what Quest can do](README.md) (`declare-what-quest-can-do`)
+
+**Purpose:** Tell the hub every operation Quest supports, which requests each serves, what each changes, and whether it is open to this person now.
+
+**Approach:** Declare each operation Quest supports with the requests it serves, what it changes and whether it is open to this person now.
+
+**Application question:** Which operation of Quest does this request need?
+
+- **Problems:**
+  - **[Claims that do not match the account](SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
+  - **[Requests that change nothing](SPECS.md#prob-requests-that-change-nothing):** A request to change the person's Quest can end with nothing changed, or with the change reported done when nothing was stored.
+  - **[Quest's features unknown](SPECS.md#prob-quests-features-unknown):** The assistant does not know what Quest can do, so it says it cannot do what Quest can, or invents a button, and a person who does not know either has no way to find out.
+- **Ideals:**
+  - **[Account stated as it is](SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
+  - **[Requests carried out](SPECS.md#ideal-requests-carried-out):** A request to change a person's Quest ends with that change made once, as asked, and the person told what changed.
+  - **[Knows its capability](SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-can-do):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
+
+### Top implementations of Declare what Quest can do
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-can-do)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+## [Declare what the person allows](README.md) (`declare-what-the-person-allows`)
+
+**Purpose:** Tell the hub what the person allows read, changed and run unasked, by app and by quest, and what they have been given access to.
+
+**Approach:** Declare what the person chose and was granted, by app and by quest, as the consent classes and writer grant the hub applies.
+
+**Application question:** What do you allow the assistant to do unasked, and where do you want it to ask first?
+
+- **Problems:**
+  - **[Acting beyond what was asked](SPECS.md#prob-acting-beyond-what-was-asked):** The assistant changes, removes or starts what the person did not ask for.
+  - **[Access that does not match the grant](SPECS.md#prob-access-that-does-not-match-the-grant):** The assistant reports no access to what the person was given, or reaches what they were not given.
+- **Ideals:**
+  - **[Exactly what was asked](SPECS.md#ideal-exactly-what-was-asked):** The assistant changes only what the person asked or allowed.
+  - **[Access as granted](SPECS.md#ideal-access-as-granted):** The assistant reaches what the person was granted and nothing else.
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-the-person-allows):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
+
+### Top implementations of Declare what the person allows
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-the-person-allows)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+## [Declare where requests and decisions go](README.md) (`declare-where-requests-and-decisions-go`)
+
+**Purpose:** Tell the hub every Quest surface a request can come from, who may answer for the person, and whose each decision is.
+
+**Approach:** Declare each surface that takes requests, the representative who answers on it, and the decisions waiting with their owners.
+
+**Application question:** Who answers for you on this surface, and whose decision is this?
+
+- **Problems:**
+  - **[One person, many voices](SPECS.md#prob-one-person-many-voices):** The same request gets a different or unfit answer depending on the surface and the representative that took it.
+  - **[Asks that go astray](SPECS.md#prob-asks-that-go-astray):** A decision meant for one person is answered by someone else's AI, is shown from the wrong quests, or stays open for months.
+- **Ideals:**
+  - **[One assistant](SPECS.md#ideal-one-assistant):** A person meets the same assistant on every surface, with the same answer to the same request, in a reply that fits the surface.
+  - **[Decisions with their owner](SPECS.md#ideal-decisions-with-their-owner):** Each decision reaches the person it belongs to, is answered by them and is closed.
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-where-requests-and-decisions-go):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
+
+### Top implementations of Declare where requests and decisions go
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-where-requests-and-decisions-go)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+## [Declare what runs and what it costs](README.md) (`declare-what-runs-and-what-it-costs`)
+
+**Purpose:** Tell the hub what the person's plan allows, what has been spent, what work is queued, running, stuck or failed, and what standing work is due when.
+
+**Approach:** Declare the plan allowance, the spend so far, the state of each piece of work and the standing work with when it is due.
+
+**Application question:** What work should run, and when is it done?
+
+- **Problems:**
+  - **[Spend out of sight](SPECS.md#prob-spend-out-of-sight):** Model calls use up a person's plan faster than anyone sees.
+  - **[Work that does not start or stops unseen](SPECS.md#prob-work-that-does-not-start-or-stops-unseen):** Background work stays queued, stalls or fails with nobody told.
+- **Ideals:**
+  - **[Spend within the plan](SPECS.md#ideal-spend-within-the-plan):** What the assistant spends stays within what the person's plan allows and shows as it happens.
+  - **[Work seen to its end](SPECS.md#ideal-work-seen-to-its-end):** Every piece of work started ends done or stopped with the reason, where the person can see it.
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-runs-and-what-it-costs):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
+
+### Top implementations of Declare what runs and what it costs
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-runs-and-what-it-costs)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+## [Centralize context across environments](README.md) (`centralize-context-across-environments`)
+
+**Purpose:** Give an AI in any environment the person's context from Quest, once, in the form that environment reads, within their scope.
+
+**Approach:** Build the person's Quest context once for the environment an AI works in, within their scope.
+
+**Application question:** Where is this AI working, and which context should it have there?
+
+- **Problems:**
+  - **[Context split across environments](SPECS.md#prob-context-split-across-environments):** A person's context lives in Quest, in files, in chats and in each AI session, so an AI in one environment lacks what another holds and the person pastes it across.
+  - **[Requests that miss their quest](SPECS.md#prob-requests-that-miss-their-quest):** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
+- **Ideals:**
+  - **[Context in one place](SPECS.md#ideal-context-in-one-place):** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
+  - **[Requests in their quest](SPECS.md#ideal-requests-in-their-quest):** Each request is answered from the quest and records it belongs to.
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-centralize-context-across-environments):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
+
+### Top implementations of Centralize context across environments
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-centralize-context-across-environments)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+## [Help people use Quest](README.md) (`help-people-use-quest`)
+
+**Purpose:** Show a person how to do what they want in Quest: the screen, the steps, and what is not possible and why. This is what Quest AI Runner does for people without a subscription: learning about Quest.
+
+**Approach:** Answer how to do things in Quest from its public capabilities and its guide, the same way for everyone, so a person without a subscription learns about Quest.
+
+**Application question:** What do you want to do in Quest?
+
+- **Problems:**
+  - **[Quest's features unknown](SPECS.md#prob-quests-features-unknown):** The assistant does not know what Quest can do, so it says it cannot do what Quest can, or invents a button, and a person who does not know either has no way to find out.
+- **Ideals:**
+  - **[Knows its capability](SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-help-people-use-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
+
+### Top implementations of Help people use Quest
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-help-people-use-quest)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+## [Declare what people answer and correct](README.md) (`declare-what-people-answer-and-correct`)
+
+**Purpose:** Tell the hub what each person has answered or corrected in Quest, so it is remembered in every later run and learned from.
+
+**Approach:** Declare each answer and correction with its person, quest scope, work and time, so it is remembered and learned from.
+
+**Application question:** What should the assistant remember from this answer?
+
+- **Problems:**
+  - **[Answers that do not carry](SPECS.md#prob-answers-that-do-not-carry):** What a person has already answered or corrected is not there on the next run, so they are asked again or say it again, and no other product's AI learns from it.
+- **Ideals:**
+  - **[Said once](SPECS.md#ideal-said-once):** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-people-answer-and-correct):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
+
+### Top implementations of Declare what people answer and correct
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-people-answer-and-correct)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+## [Fit the hub to Quest](README.md) (`fit-the-hub-to-quest`)
+
+**Purpose:** Hand each of Quest's declarations to the hub input or parameter that takes it, then run the hub's own whole for each request, so the hub's intelligence serves Quest without Quest AI Runner rebuilding any of it.
+
+**Approach:** Hand each declaration to the hub input or parameter that takes it, then run the hub's own whole for each request, rebuilding none of its intelligence.
+
+**Application question:** What does the person want the assistant to do?
+
+- **Problems:**
+  - **[Claims that do not match the account](SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
+  - **[Requests that change nothing](SPECS.md#prob-requests-that-change-nothing):** A request to change the person's Quest can end with nothing changed, or with the change reported done when nothing was stored.
+  - **[Requests that miss their quest](SPECS.md#prob-requests-that-miss-their-quest):** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
+  - **[One person, many voices](SPECS.md#prob-one-person-many-voices):** The same request gets a different or unfit answer depending on the surface and the representative that took it.
+  - **[Acting beyond what was asked](SPECS.md#prob-acting-beyond-what-was-asked):** The assistant changes, removes or starts what the person did not ask for.
+  - **[Access that does not match the grant](SPECS.md#prob-access-that-does-not-match-the-grant):** The assistant reports no access to what the person was given, or reaches what they were not given.
+  - **[Asks that go astray](SPECS.md#prob-asks-that-go-astray):** A decision meant for one person is answered by someone else's AI, is shown from the wrong quests, or stays open for months.
+  - **[Spend out of sight](SPECS.md#prob-spend-out-of-sight):** Model calls use up a person's plan faster than anyone sees.
+  - **[Work that does not start or stops unseen](SPECS.md#prob-work-that-does-not-start-or-stops-unseen):** Background work stays queued, stalls or fails with nobody told.
+  - **[Answers that do not carry](SPECS.md#prob-answers-that-do-not-carry):** What a person has already answered or corrected is not there on the next run, so they are asked again or say it again, and no other product's AI learns from it.
+  - **[Quest's features unknown](SPECS.md#prob-quests-features-unknown):** The assistant does not know what Quest can do, so it says it cannot do what Quest can, or invents a button, and a person who does not know either has no way to find out.
+  - **[Context split across environments](SPECS.md#prob-context-split-across-environments):** A person's context lives in Quest, in files, in chats and in each AI session, so an AI in one environment lacks what another holds and the person pastes it across.
+- **Ideals:**
+  - **[Account stated as it is](SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
+  - **[Requests carried out](SPECS.md#ideal-requests-carried-out):** A request to change a person's Quest ends with that change made once, as asked, and the person told what changed.
+  - **[Requests in their quest](SPECS.md#ideal-requests-in-their-quest):** Each request is answered from the quest and records it belongs to.
+  - **[One assistant](SPECS.md#ideal-one-assistant):** A person meets the same assistant on every surface, with the same answer to the same request, in a reply that fits the surface.
+  - **[Exactly what was asked](SPECS.md#ideal-exactly-what-was-asked):** The assistant changes only what the person asked or allowed.
+  - **[Access as granted](SPECS.md#ideal-access-as-granted):** The assistant reaches what the person was granted and nothing else.
+  - **[Decisions with their owner](SPECS.md#ideal-decisions-with-their-owner):** Each decision reaches the person it belongs to, is answered by them and is closed.
+  - **[Spend within the plan](SPECS.md#ideal-spend-within-the-plan):** What the assistant spends stays within what the person's plan allows and shows as it happens.
+  - **[Work seen to its end](SPECS.md#ideal-work-seen-to-its-end):** Every piece of work started ends done or stopped with the reason, where the person can see it.
+  - **[Said once](SPECS.md#ideal-said-once):** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
+  - **[Knows its capability](SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
+  - **[Context in one place](SPECS.md#ideal-context-in-one-place):** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-fit-the-hub-to-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 1)]
+  - **Measured by:**
+    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
+
+### Top implementations of Fit the hub to Quest
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-fit-the-hub-to-quest)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
 ## One level below
 
 - **[Quest Body](body/README.md)** (sub-intent): Quest is the AI's body.
@@ -321,6 +591,15 @@ flowchart LR
 - **[Measure implementations on real cases](SPECS.md#metric-for-use-the-best-tool-of-each-category):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `scripted_ideal`, 12 of 12 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-take-in-requests-from-anywhere):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 - **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-holds-and-can-do):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-holds):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-can-do):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-the-person-allows):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-declare-where-requests-and-decisions-go):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-runs-and-what-it-costs):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-centralize-context-across-environments):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-help-people-use-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-people-answer-and-correct):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-fit-the-hub-to-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 
 ## Problems
 
@@ -330,6 +609,18 @@ flowchart LR
 - **[An intent carried alone](SPECS.md#prob-intent-carried-alone):** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
 - **[Reliable help out of everyday reach](SPECS.md#prob-reliable-help-out-of-everyday-reach):** Help reliable enough to be trusted with what a person is pursuing costs more than most people can spend every day, and help they can afford fails often enough that they stop asking.
 - **[Shared intelligence kept in the product](SPECS.md#prob-shared-intelligence-kept-in-the-product):** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
+- **[Claims that do not match the account](SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
+- **[Requests that change nothing](SPECS.md#prob-requests-that-change-nothing):** A request to change the person's Quest can end with nothing changed, or with the change reported done when nothing was stored.
+- **[Requests that miss their quest](SPECS.md#prob-requests-that-miss-their-quest):** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
+- **[One person, many voices](SPECS.md#prob-one-person-many-voices):** The same request gets a different or unfit answer depending on the surface and the representative that took it.
+- **[Acting beyond what was asked](SPECS.md#prob-acting-beyond-what-was-asked):** The assistant changes, removes or starts what the person did not ask for.
+- **[Access that does not match the grant](SPECS.md#prob-access-that-does-not-match-the-grant):** The assistant reports no access to what the person was given, or reaches what they were not given.
+- **[Asks that go astray](SPECS.md#prob-asks-that-go-astray):** A decision meant for one person is answered by someone else's AI, is shown from the wrong quests, or stays open for months.
+- **[Spend out of sight](SPECS.md#prob-spend-out-of-sight):** Model calls use up a person's plan faster than anyone sees.
+- **[Work that does not start or stops unseen](SPECS.md#prob-work-that-does-not-start-or-stops-unseen):** Background work stays queued, stalls or fails with nobody told.
+- **[Answers that do not carry](SPECS.md#prob-answers-that-do-not-carry):** What a person has already answered or corrected is not there on the next run, so they are asked again or say it again, and no other product's AI learns from it.
+- **[Quest's features unknown](SPECS.md#prob-quests-features-unknown):** The assistant does not know what Quest can do, so it says it cannot do what Quest can, or invents a button, and a person who does not know either has no way to find out.
+- **[Context split across environments](SPECS.md#prob-context-split-across-environments):** A person's context lives in Quest, in files, in chats and in each AI session, so an AI in one environment lacks what another holds and the person pastes it across.
 
 ## Ideals
 
@@ -340,6 +631,18 @@ flowchart LR
 - **[Accompanied growth](SPECS.md#ideal-accompanied-growth):** A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
 - **[Everyday dependability](SPECS.md#ideal-everyday-dependability):** Help is worth having only when a person can count on it every day without counting its cost.
 - **[Focused product](SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
+- **[Account stated as it is](SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
+- **[Requests carried out](SPECS.md#ideal-requests-carried-out):** A request to change a person's Quest ends with that change made once, as asked, and the person told what changed.
+- **[Requests in their quest](SPECS.md#ideal-requests-in-their-quest):** Each request is answered from the quest and records it belongs to.
+- **[One assistant](SPECS.md#ideal-one-assistant):** A person meets the same assistant on every surface, with the same answer to the same request, in a reply that fits the surface.
+- **[Exactly what was asked](SPECS.md#ideal-exactly-what-was-asked):** The assistant changes only what the person asked or allowed.
+- **[Access as granted](SPECS.md#ideal-access-as-granted):** The assistant reaches what the person was granted and nothing else.
+- **[Decisions with their owner](SPECS.md#ideal-decisions-with-their-owner):** Each decision reaches the person it belongs to, is answered by them and is closed.
+- **[Spend within the plan](SPECS.md#ideal-spend-within-the-plan):** What the assistant spends stays within what the person's plan allows and shows as it happens.
+- **[Work seen to its end](SPECS.md#ideal-work-seen-to-its-end):** Every piece of work started ends done or stopped with the reason, where the person can see it.
+- **[Said once](SPECS.md#ideal-said-once):** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
+- **[Knows its capability](SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
+- **[Context in one place](SPECS.md#ideal-context-in-one-place):** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
 
 ## Where to go next
 
