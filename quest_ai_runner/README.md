@@ -372,12 +372,13 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Ideals:**
   - **[One assistant](SPECS.md#ideal-one-assistant):** A person meets the same assistant on every surface, with the same answer to the same request, in a reply that fits the surface.
   - **[Decisions with their owner](SPECS.md#ideal-decisions-with-their-owner):** Each decision reaches the person it belongs to, is answered by them and is closed.
-- **Entry call:** No entry declared
+- **Entry call:** `quest_ai_runner.run("declare-where-requests-and-decisions-go", ...)`
 - **Selected implementation:** None selected
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-where-requests-and-decisions-go):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
+- Implemented by: [`quest_ai_runner/consciousness/representatives/__init__.py`](consciousness/representatives/__init__.py), [`quest_ai_runner/consciousness/representatives/declarations.py`](consciousness/representatives/declarations.py), [`quest_ai_runner/consciousness/representatives/interface.py`](consciousness/representatives/interface.py), [`quest_ai_runner/consciousness/representatives/personas.py`](consciousness/representatives/personas.py), [`quest_ai_runner/consciousness/representatives/rep_sync.py`](consciousness/representatives/rep_sync.py), [`quest_ai_runner/intelligence/higher_mind/objectives/__init__.py`](intelligence/higher_mind/objectives/__init__.py), [`quest_ai_runner/intelligence/higher_mind/objectives/area.py`](intelligence/higher_mind/objectives/area.py), [`quest_ai_runner/intelligence/higher_mind/objectives/esoi_next.py`](intelligence/higher_mind/objectives/esoi_next.py) and 15 more
 
 ### Top implementations of Declare where requests and decisions go
 
@@ -480,12 +481,13 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Answers that do not carry](SPECS.md#prob-answers-that-do-not-carry):** What a person has already answered or corrected is not there on the next run, so they are asked again or say it again, and no other product's AI learns from it.
 - **Ideals:**
   - **[Said once](SPECS.md#ideal-said-once):** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
-- **Entry call:** No entry declared
+- **Entry call:** `quest_ai_runner.run("declare-what-people-answer-and-correct", {'person': 'p1', 'answered': {}})`
 - **Selected implementation:** None selected
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-people-answer-and-correct):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
+- Implemented by: [`quest_ai_runner/consciousness/representatives/__init__.py`](consciousness/representatives/__init__.py), [`quest_ai_runner/consciousness/representatives/declarations.py`](consciousness/representatives/declarations.py), [`quest_ai_runner/consciousness/representatives/interface.py`](consciousness/representatives/interface.py), [`quest_ai_runner/consciousness/representatives/personas.py`](consciousness/representatives/personas.py), [`quest_ai_runner/consciousness/representatives/rep_sync.py`](consciousness/representatives/rep_sync.py), [`quest_ai_runner/intelligence/higher_mind/objectives/__init__.py`](intelligence/higher_mind/objectives/__init__.py), [`quest_ai_runner/intelligence/higher_mind/objectives/area.py`](intelligence/higher_mind/objectives/area.py), [`quest_ai_runner/intelligence/higher_mind/objectives/esoi_next.py`](intelligence/higher_mind/objectives/esoi_next.py) and 15 more
 
 ### Top implementations of Declare what people answer and correct
 

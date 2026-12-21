@@ -385,7 +385,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
 - **Ideals:**
   - **[One assistant](../quest_ai_runner/SPECS.md#ideal-one-assistant):** A person meets the same assistant on every surface, with the same answer to the same request, in a reply that fits the surface.
   - **[Decisions with their owner](../quest_ai_runner/SPECS.md#ideal-decisions-with-their-owner):** Each decision reaches the person it belongs to, is answered by them and is closed.
-- **Entry call:** No entry declared
+- **Entry call:** `quest_ai_runner.run("declare-where-requests-and-decisions-go", ...)`
 - **Selected implementation:** None selected
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-declare-where-requests-and-decisions-go):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
@@ -465,7 +465,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Answers that do not carry](../quest_ai_runner/SPECS.md#prob-answers-that-do-not-carry):** What a person has already answered or corrected is not there on the next run, so they are asked again or say it again, and no other product's AI learns from it.
 - **Ideals:**
   - **[Said once](../quest_ai_runner/SPECS.md#ideal-said-once):** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
-- **Entry call:** No entry declared
+- **Entry call:** `quest_ai_runner.run("declare-what-people-answer-and-correct", {'person': 'p1', 'answered': {}})`
 - **Selected implementation:** None selected
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-declare-what-people-answer-and-correct):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]

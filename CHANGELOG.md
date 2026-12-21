@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- ESOI next asks go through the hub's Choose who answers a pending input (`objectives/esoi_next.py`): only what a person alone holds is asked as an open question, a default is one confirm tap with the default and the three-day date in the text (or applied by the representative when reversible, free and internal), what is known is answered by the representative and listed in `settled`, alternatives become buttons with decide later and a different topic. The hub failing never blocks an ask. `declare-what-people-answer-and-correct` and `declare-where-requests-and-decisions-go` have their first arms (`consciousness/representatives/declarations.py`); hub gaps are in the how-to and in those solutions' knowledge.
 - ESOI next adapter (`intelligence/higher_mind/objectives/esoi_next.py`, dev lane): now a thin Quest consumer of the hub's Carry an ask to a person and the answer back (`hubofhubs.api.EsoiQueue`; needs a hubofhubs release that contains it, not yet released). The fetch, contract check, allowlist, answer-once store and reply routing moved to the hub; QAR keeps the `QAR_ESOI_*` environment to configuration, the Quest decision-request payload and the `create_decision` wiring. See `docs/how-to/esoi-next-decision-requests.md`.
 
 ## [0.7.16] - 2026-12-18
