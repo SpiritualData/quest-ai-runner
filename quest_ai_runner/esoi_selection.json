@@ -324,17 +324,6 @@
    "quest_collections": "quest_ai_runner.body.intake_sources.context_sources_collections"
   }
  },
- "learn-from-feedback": {
-  "default": "ledger",
-  "evidence": {
-   "detail": "ledger_guidance leads dump_all (dump_all 0.5 against ledger_guidance 0.75; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.125, 4 of 16 cases disagree); ledger_guidance leads no_memory (no_memory 0.25 against ledger_guidance 0.75; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0771, 12 of 16 cases disagree)",
-   "p": 0.077148,
-   "verdict": "WIN"
-  },
-  "modules": {
-   "ledger": "quest_ai_runner.consciousness.feedback_learning.feedback_ledger"
-  }
- },
  "edit-files-as-asked": {
   "default": "files",
   "evidence": {

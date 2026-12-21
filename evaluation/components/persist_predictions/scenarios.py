@@ -2,7 +2,7 @@
 scratch ``root`` and returns what it observed. The implementations differ only in which store they build."""
 import time
 
-from quest_ai_runner.intelligence.subconscious.intuition.anticipation_learner import Pattern, Prediction
+from hubofhubs.api import Pattern, Prediction
 
 
 def pattern(pid, text="what is due today"):

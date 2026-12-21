@@ -22,8 +22,7 @@ import quest_ai_runner
 from hubofhubs.api import ordered_ids
 
 from quest_ai_runner.intelligence.proactivity.autopilot_periods import _parse_dt
-from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import (
-    AWAITING_ACCEPTANCE, AWAITING_ANSWER, BLOCKED, IN_FORCE, IN_PROGRESS, KIND_STANDING, KIND_UNKNOWN, OPEN_STATES)
+from hubofhubs.api import AWAITING_ACCEPTANCE, AWAITING_ANSWER, BLOCKED, IN_FORCE, IN_PROGRESS, KIND_STANDING, KIND_UNKNOWN, OPEN_STATES
 
 log = logging.getLogger("quest-ai-runner.quest_asks_brief")
 

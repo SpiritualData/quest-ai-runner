@@ -30,7 +30,7 @@ from hubofhubs.api import (
     context_bootstrap_support_BOOTSTRAP_MAX_BYTES as BOOTSTRAP_MAX_BYTES, context_bootstrap_support_BOOTSTRAP_META_FILE as BOOTSTRAP_META_FILE,
     DISCOVERED_FILE, MAX_ANCESTOR_WALK_LEVELS, MAX_MERGED_KEYWORDS, context_bootstrap_support_SOURCE_EXTS as SOURCE_EXTS, TFDFIDF_VERSION,
     card_file_paths, write_bootstrap_meta)
-from quest_ai_runner.intelligence.subconscious.cards_from_files.context_card_dedup import _first_substantive_line, _is_prompt_echo
+from hubofhubs.api import first_substantive_line as _first_substantive_line, is_prompt_echo as _is_prompt_echo
 from hubofhubs.api import MIN_FILES_PER_CARD, apply_card_ceilings, card_is_too_thin
 from hubofhubs.api import dir_file_counts
 from quest_ai_runner.intelligence.subconscious.cards_from_files.context_risk_gate import folder_gate

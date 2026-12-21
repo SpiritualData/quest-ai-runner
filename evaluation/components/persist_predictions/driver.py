@@ -3,7 +3,7 @@ supplies and reports each result in order."""
 import json
 from pathlib import Path
 
-from quest_ai_runner.intelligence.subconscious.intuition.anticipation_learner import Pattern, Prediction
+from hubofhubs.api import Pattern, Prediction
 
 
 def run_ops(args, store):

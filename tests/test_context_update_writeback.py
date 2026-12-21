@@ -109,7 +109,7 @@ def test_no_client_or_no_card_writes_nothing():
 
 def test_the_autopilot_receipt_path_writes_back_through_the_executor(tmp_path):
     """End of an autopilot-composed run: the pass left its offer with the ledger; the receipt records it in Quest too."""
-    from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import FeedbackLedger
+    from hubofhubs.api import FeedbackLedger
     from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 
     ledger = FeedbackLedger(str(tmp_path / "ledger.json"))
@@ -134,7 +134,7 @@ def test_the_autopilot_receipt_path_writes_back_through_the_executor(tmp_path):
 
 
 def test_an_incomplete_run_writes_nothing_back(tmp_path):
-    from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import FeedbackLedger
+    from hubofhubs.api import FeedbackLedger
     from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 
     ledger = FeedbackLedger(str(tmp_path / "ledger.json"))

@@ -9,7 +9,7 @@ import tempfile
 import scripted_brain
 from quest_ai_runner.intelligence.higher_mind.guidance.guidance_card_manager import GuidanceCardManager
 from quest_ai_runner.intelligence.higher_mind.guidance.guidance_provider import UniversalGuidanceProvider
-from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import FeedbackLedger, guidance_writer_for, record_run_account
+from hubofhubs.api import FeedbackLedger, guidance_writer_for, record_run_account
 
 MARKER = "--- APPLICABLE GUIDANCE ---"
 

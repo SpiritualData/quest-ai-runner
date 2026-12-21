@@ -544,7 +544,7 @@ class _OwnerComments:
         return []
 
     def files_owned_by(self, owner, **kw):
-        from quest_ai_runner.body.intake_sources.drive_comments import DriveFileChange
+        from hubofhubs.api import DriveFileChange
         return [DriveFileChange(file_id="f1", file_name="A summary doc", file_url="u")]
 
     def comments_for_file(self, file_id, **kw):
@@ -557,7 +557,7 @@ class _OwnerComments:
 def test_a_card_can_watch_every_doc_one_account_owns():
     from datetime import datetime, timezone
 
-    from quest_ai_runner.body.intake_sources.drive_comments import DriveComment
+    from hubofhubs.api import DriveComment
     from quest_ai_runner.body.intake_sources.context_updates import UpdateEngine
 
     open_thread = DriveComment(
@@ -583,7 +583,7 @@ def test_a_card_can_watch_every_doc_one_account_owns():
 def test_open_comment_threads_are_bounded_like_open_notes():
     """A thread nobody can answer would otherwise ride in every bundle for good, and since open
     items are never the ones the cap evicts, it would crowd everything else out with it."""
-    from quest_ai_runner.body.intake_sources.drive_comments import DriveComment
+    from hubofhubs.api import DriveComment
     from quest_ai_runner.body.intake_sources.context_updates import MAX_OPEN_PER_SOURCE, OPEN_ITEM_MAX_AGE_DAYS
 
     threads = [DriveComment(file_id="f1", file_name="Chapter two", comment_id=f"c{i}",
@@ -608,7 +608,7 @@ def test_open_comment_threads_are_bounded_like_open_notes():
 def test_folder_and_owner_routes_do_not_double_report_the_same_file():
     from datetime import datetime, timezone
 
-    from quest_ai_runner.body.intake_sources.drive_comments import DriveComment, DriveFileChange
+    from hubofhubs.api import DriveComment, DriveFileChange
     from quest_ai_runner.body.intake_sources.context_updates import UpdateEngine
 
     thread = DriveComment(file_id="f1", file_name="doc", comment_id="c1", author="J",
@@ -1261,11 +1261,11 @@ class _AnsweredComments:
 
     def files_owned_by(self, owner, **kwargs):
         self.owners_asked.append(owner)
-        from quest_ai_runner.body.intake_sources.drive_comments import DriveFileChange
+        from hubofhubs.api import DriveFileChange
         return [DriveFileChange(file_id=f"f-{owner}", file_name=f"Doc for {owner}")]
 
     def comments_for_file(self, file_id, **kwargs):
-        from quest_ai_runner.body.intake_sources.drive_comments import DriveComment, DriveReply
+        from hubofhubs.api import DriveComment, DriveReply
         replies = [DriveReply(content="fixed", author_is_me=True)] if self.answered else []
         return [DriveComment(file_id=file_id, file_name=kwargs.get("file_name", ""),
                              comment_id="c1", author="The owner", content="this is wrong",

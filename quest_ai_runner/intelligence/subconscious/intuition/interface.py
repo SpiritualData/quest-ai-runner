@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Protocol, runtime_checkable
 from esoi import solution
-from quest_ai_runner.intelligence.subconscious.intuition.anticipation_learner import Pattern, Prediction
+from hubofhubs.api import Pattern, Prediction
 
 
 @solution("surface-useful-information-unasked", kind="event", entry="load_predictions", example="quest-id")

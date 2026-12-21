@@ -11,8 +11,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from datetime import datetime
 
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import CARD_UPDATE_NOTHING_LEARNABLE, CARD_UPDATE_TOOL
-from quest_ai_runner.intelligence.subconscious.context_retriever.card_learning import (
-    OBSERVATIONS_HEADING, narrow_edits_to_removals, render_observations_block, turn_observations, turn_teaches_new_facts)
+from hubofhubs.api import OBSERVATIONS_HEADING, narrow_edits_to_removals, render_observations_block, turn_observations, turn_teaches_new_facts
 from hubofhubs.api import STEP_SUMMARIZE, answer_with_reasoning, plan_with_step
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.intelligence.subconscious.context_retriever.card_filter import _extract_json

@@ -467,7 +467,7 @@ class ReportingMixin:
         dispositions = parse_dispositions(account)
         if ledger is not None:
             try:
-                from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import record_run_account
+                from hubofhubs.api import record_run_account
                 moved = record_run_account(
                     ledger, card_id=card_id, offered=offered,
                     dispositions=dispositions,
@@ -511,7 +511,7 @@ class ReportingMixin:
         manager = getattr(self, "_guidance_manager", None)
         if manager is None:
             return None
-        from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import guidance_writer_for
+        from hubofhubs.api import guidance_writer_for
         return guidance_writer_for(manager)
 
     def _compose_done_report(self, request_text: Optional[str], raw_summary: str,

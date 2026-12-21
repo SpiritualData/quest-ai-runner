@@ -26,7 +26,7 @@ from hubofhubs.api import is_excluded_folder
 from quest_ai_runner.body.configuration.card_store_settings import bootstrap_max_cards, bootstrap_max_files, prune_dead_cards
 from quest_ai_runner.intelligence.subconscious.cards_from_files.context_risk_gate import FolderGate, folder_gate
 from hubofhubs.api import folders_for_room
-from quest_ai_runner.intelligence.subconscious.cards_from_files.context_card_dedup import _first_substantive_line, _is_prompt_echo
+from hubofhubs.api import first_substantive_line as _first_substantive_line, is_prompt_echo as _is_prompt_echo
 from quest_ai_runner.intelligence.subconscious.cards_from_files.context_card_builder import propose_topic_cards
 from quest_ai_runner.intelligence.subconscious.cards_from_files.card_shape_guard import refusal as card_shape_refusal
 from hubofhubs.api import card_limit as limit_mod

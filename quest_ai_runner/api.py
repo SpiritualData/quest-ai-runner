@@ -23,10 +23,7 @@ from quest_ai_runner.self.interface import EscalationSinkBase
 from quest_ai_runner.consciousness.judgment_calls.interface import StagedPlanRunner
 
 # Representatives and Feedback learning: the verbatim feedback ledger and its states
-from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import (
-    ACCEPTED, AWAITING_ACCEPTANCE, AWAITING_ANSWER, BLOCKED, DECLINED, DONE, FeedbackItem, FeedbackLedger, IN_FORCE, IN_PROGRESS, KIND_CONTEXT,
-    KIND_QUESTION, KIND_REQUEST, KIND_STANDING, KIND_UNKNOWN, NEEDS_REAPPLYING, NOTED, OPEN, OPEN_STATES, PARTIALLY_APPLIED, SUPERSEDED,
-    guidance_writer_for, open_items_block, record_run_account)
+from hubofhubs.api import ACCEPTED, AWAITING_ACCEPTANCE, AWAITING_ANSWER, BLOCKED, DECLINED, DONE, FeedbackItem, FeedbackLedger, IN_FORCE, IN_PROGRESS, KIND_CONTEXT, KIND_QUESTION, KIND_REQUEST, KIND_STANDING, KIND_UNKNOWN, NEEDS_REAPPLYING, NOTED, OPEN, OPEN_STATES, PARTIALLY_APPLIED, SUPERSEDED, guidance_writer_for, open_items_block, record_run_account
 
 # ESOI Application (apply-changes-to-esoi-specifications): the name of the arm that edits a quest's own specification through Quest (a host selects it with ``arms`` and passes its Quest client in ``options``)
 from quest_ai_runner.intelligence.critical_thinking.esoi_application.quest_spec_edit import QUEST_SPEC_RECORDS
@@ -47,8 +44,12 @@ from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 # exactly these.
 from hubofhubs.api import DEFAULT_DRIVE_SCOPES, GoogleDriveAdapter, MAX_RESPONSE_BYTES, RemoteFilesAdapter, parse_drive_url, service_account_token_provider
 
-HUB_NAMES_KEPT_FOR_THE_HOST = ("CompositeRetrievalAdapter", "DEFAULT_DRIVE_SCOPES", "GoogleDriveAdapter", "MAX_RESPONSE_BYTES", "RemoteFilesAdapter", "parse_drive_url",
-                               "service_account_token_provider")
+HUB_NAMES_KEPT_FOR_THE_HOST = (
+    "CombinedBackground", "CompositeRetrievalAdapter", "CorpusBackground", "DEFAULT_DRIVE_SCOPES", "FeedbackItem", "FeedbackLedger",
+    "GoogleDriveAdapter", "LanguageBaseline", "LexiconTerm", "MAX_RESPONSE_BYTES", "Pattern", "Prediction", "RemoteFilesAdapter",
+    "build_personal_lexicon", "chips_for_now", "extract_features", "guidance_writer_for", "lexicon_term_strings", "open_items_block",
+    "parse_drive_url", "parse_refresh_response", "record_run_account", "service_account_token_provider", "terms_within_budget",
+    "turn_teaches_new_facts")
 
 # Card Store: where cards live and how they are scoped and embedded
 from quest_ai_runner.body.internal_context.card_store.file_context_store import FileContextStore
@@ -63,9 +64,8 @@ from quest_ai_runner.intelligence.subconscious.context_retriever.claude_conversa
 from quest_ai_runner.intelligence.subconscious.context_retriever.hybrid_context_assembler import HybridContextAssembler
 from quest_ai_runner.intelligence.subconscious.context_retriever.vector_context_assembler import VectorContextAssembler
 from quest_ai_runner.body.configuration.config import resolve_context_assembler
-from quest_ai_runner.intelligence.subconscious.context_retriever.card_learning import turn_teaches_new_facts
-from quest_ai_runner.intelligence.subconscious.context_retriever.personal_lexicon import (
-    CombinedBackground, CorpusBackground, LanguageBaseline, LexiconTerm, build_personal_lexicon, lexicon_term_strings, terms_within_budget)
+from hubofhubs.api import turn_teaches_new_facts
+from hubofhubs.api import CombinedBackground, CorpusBackground, LanguageBaseline, LexiconTerm, build_personal_lexicon, lexicon_term_strings, terms_within_budget
 
 # Digest Records For A Need (digest-records-for-a-need): the records a need is read from by the selected arm; a host builds them, ``run`` reads them
 from quest_ai_runner.intelligence.subconscious.digest_sources import SourceGroup as DigestSourceGroup, Unit as DigestUnit

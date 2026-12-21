@@ -18,7 +18,7 @@ from quest_ai_runner.intelligence.higher_mind.guidance.interface import Guidance
 from quest_ai_runner.intelligence.higher_mind.long_term_memory.interface import RecentContextStore
 from quest_ai_runner.intelligence.subconscious.intuition.interface import PredictionStore
 from quest_ai_runner.intelligence.higher_mind.long_term_memory.interface import ConversationRemembering
-from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import FeedbackKeeping
+from hubofhubs.api import FeedbackKeeping
 from quest_ai_runner.consciousness.representatives.interface import RepSelecting
 
 

@@ -229,7 +229,7 @@ def test_a_dedup_merge_across_new_and_stored_cards_yields_plain_paths():
 
 
 def test_a_prompt_echo_summary_is_recognised():
-    from quest_ai_runner.intelligence.subconscious.cards_from_files.context_card_dedup import _is_prompt_echo
+    from hubofhubs.api import is_prompt_echo as _is_prompt_echo
     # Every persona run carries the same scaffolding, so a summary made of it cannot distinguish
     # one card from another and does no work in retrieval.
     assert _is_prompt_echo("Act as Batman.\n\nQuest outcome: I've completed my dissertation") is True
@@ -240,7 +240,7 @@ def test_a_prompt_echo_summary_is_recognised():
 
 
 def test_a_recorded_card_summarises_what_happened_not_what_was_asked():
-    from quest_ai_runner.intelligence.subconscious.cards_from_files.context_card_dedup import _record_summary
+    from hubofhubs.api import record_summary as _record_summary
     task = "Act as Bailey.\n\nQuest outcome: PhD\n\nScope: this week's target."
     # The run's own result describes the work; the prompt only describes the ask.
     assert _record_summary(task, {"response": "Chose the ITRS ranking formula and recorded why."}) \

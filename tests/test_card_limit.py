@@ -354,7 +354,7 @@ class TestAStaleWriterDoesNotUndoTheLimit:
         assert busy.update_card("lesson-1", add=[{"id": "l1", "text": "lesson"}])
         moved = [p.stem for p in (tmp_path / "cards" / "_quarantine" / "limit").glob("*.json")]
         assert len(moved) == 1
-        with caplog.at_level(logging.INFO, logger="quest-ai-runner.context"):
+        with caplog.at_level(logging.INFO, logger="hubofhubs.context"):
             assert stale.update_card(moved[0], add=[{"id": "n1", "text": "late note"}]) is True
         back = FilesystemCardRepository(str(tmp_path / "cards")).read(moved[0])
         assert back["summary"] == f"about {moved[0]}", "the card as it was, not an empty stub"
@@ -373,7 +373,7 @@ class TestAStaleWriterDoesNotUndoTheLimit:
         stale._load_all()
         hygiene.apply_tidy(cards, hygiene.plan_tidy(hygiene.card_files_in(cards)))
         assert card_ids(cards) == ["topic"]
-        with caplog.at_level(logging.INFO, logger="quest-ai-runner.context"):
+        with caplog.at_level(logging.INFO, logger="hubofhubs.context"):
             assert stale.add_content("sd-aaaaaa--product-bbbbbb--topic", {"id": "n1", "type": "note",
                                                                          "locator": {"text": "late note"}, "why": "w"})
         assert card_ids(cards) == ["topic"], "no stub was created"

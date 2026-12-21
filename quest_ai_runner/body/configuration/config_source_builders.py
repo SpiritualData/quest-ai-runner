@@ -36,7 +36,7 @@ def _build_drive_comments(auth: Dict[str, Any]) -> Any:
     being able to answer it in the document is what makes them stop asking there.
     """
     try:
-        from quest_ai_runner.body.intake_sources.drive_comments import COMMENT_WRITE_SCOPES, DriveComments
+        from hubofhubs.api import COMMENT_WRITE_SCOPES, DriveComments
         from hubofhubs.api import service_account_token_provider
     except Exception as e:  # noqa: BLE001 -- an optional channel never blocks a lane starting
         _log.warning("drive_comments_auth: channel unavailable (%s)", e)

@@ -66,8 +66,8 @@ from hubofhubs.api import (
     FOLDER_REVIEW_FILE, ai_instruction_files_in, dir_file_counts, duplicate_folders, folder_review, has_kept_child, is_excluded_folder,
     nested_vcs_dirs)
 from hubofhubs.api import RECENCY_BOOST_MAX_DEFAULT
-from quest_ai_runner.body.internal_context.card_store.context_store_origins import OriginsMixin
-from quest_ai_runner.body.internal_context.card_store.context_store_cards import CardsMixin
+from hubofhubs.api import OriginsMixin
+from hubofhubs.api import CardsMixin
 from quest_ai_runner.intelligence.subconscious.context_retriever.context_store_assembly import AssemblyMixin
 from quest_ai_runner.intelligence.subconscious.cards_from_files.context_store_bootstrap import BootstrapMixin
 from quest_ai_runner.intelligence.subconscious.cards_from_files.context_store_bootstrap_walk import BootstrapWalkMixin
@@ -158,6 +158,17 @@ class FileContextStore(OriginsMixin, CardsMixin, AssemblyMixin, BootstrapMixin, 
        changed since the last load, the cache is reloaded unconditionally.  This
        catches cards written by other processes or agents sharing the same store.
     """
+
+    def env_id(self) -> str:
+        """The id this runner environment writes cards under: ``QAR_RUNNER_ENV_ID``, else ``QAR_ENV_ID``, else the host name (the hub's mixin takes it as data)."""
+        from quest_ai_runner.body.internal_context.card_store.quest_api_card_repository import runner_env_id
+        return runner_env_id()
+
+    def excerpt_of(self, text):
+        """The request as a judge needs it (head and tail, context-update blocks left out): where a card's keywords are taken from."""
+        from quest_ai_runner.intelligence.mind.delegation.prompt_budget import decision_excerpt
+        return decision_excerpt(text)
+
 
     def __init__(
         self,

@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from esoi import implementation
-from quest_ai_runner.intelligence.subconscious.intuition.anticipation_learner import CONF_FLOOR, Pattern, Prediction
+from hubofhubs.api import CONF_FLOOR, Pattern, Prediction
 from hubofhubs.api import match_umask
 
 log = logging.getLogger("quest-ai-runner.anticipation")

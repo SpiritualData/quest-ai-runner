@@ -635,7 +635,7 @@ def build_update_engine(cfg: Any = None, client: Any = None, *,
     path = watermark_path_for(getattr(cfg, "context_updates_state_path", None), state_path)
     relay_path = relay_log_path_for(
         getattr(cfg, "context_updates_relay_log_path", None), state_path)
-    from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import build_ledger
+    from hubofhubs.api import build_ledger
     return UpdateEngine(
         client,
         watermarks=Watermarks(path, read_only=read_only),

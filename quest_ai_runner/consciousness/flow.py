@@ -15,7 +15,7 @@ from hubofhubs.api import Prioritizing
 
 from quest_ai_runner.body.internal_context.adapters_values import Escalation
 from quest_ai_runner.consciousness.interface import GoalHandingOff
-from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import FeedbackKeeping
+from hubofhubs.api import FeedbackKeeping
 from quest_ai_runner.consciousness.intent_evolution.interface import IntentEvolving
 from quest_ai_runner.consciousness.judgment_calls.interface import EscalationSink
 from quest_ai_runner.consciousness.representatives.interface import RepSelecting

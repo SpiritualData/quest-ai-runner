@@ -8,7 +8,7 @@
 
 ### learn-from-feedback
 
-<!-- esoi-base: name=7d5a12a1 outputs=808ef033 metric_ids=9f0a2103 implementations=fe14010b interface_name=a3305170 selected=fe14010b authoritative_metric_id=9f0a2103 adopts=61d2c5df -->
+<!-- esoi-base: name=7d5a12a1 outputs=808ef033 metric_ids=9f0a2103 implementations=fe14010b selected=fe14010b authoritative_metric_id=9f0a2103 adopts=61d2c5df -->
 
 > Chosen now: [File-Backed Feedback Ledger](#learn-from-feedbackledger) (it is the one selected).
 
@@ -32,8 +32,6 @@
 **Implementations:**
 - [ledger](#learn-from-feedbackledger) (File-Backed Feedback Ledger)
 
-**Interface name:** FeedbackKeeping;FeedbackStore
-
 **Selected:** [ledger](#learn-from-feedbackledger) (File-Backed Feedback Ledger)
 
 **Authoritative metric id:** [metric-store-feedback](../../intelligence/higher_mind/objectives/SPECS.md#metric-for-learn-from-feedback)
@@ -42,24 +40,24 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Interface name, Specializes.
 
 ## Implementations
 
 ### learn-from-feedback:ledger
 
-<!-- esoi-base: name=83e70e47 description=d579f04b advantages=7873497a disadvantages=7cb0b4b5 artifacts=f3e3f099 solution_id=3921d114 -->
+<!-- esoi-base: name=83e70e47 description=d90557ea advantages=7873497a disadvantages=7cb0b4b5 artifacts=05d69a1c solution_id=3921d114 -->
 
 **Name:** File-Backed Feedback Ledger
 
-**Description:** Keeps every tracked item in one small JSON document beside the lane's state, locked across threads and processes and written atomically, with a state machine of open, in progress, partially applied, needs reapplying and done. It exposes a two-method store seam so another store can replace the file, and offers standing rules to a guidance writer.
+**Description:** Keeps every tracked item in one small JSON document beside the lane's state, locked across threads and processes and written atomically, with a state machine of open, in progress, partially applied, needs reapplying and done. It exposes a two-method store seam so another store can replace the file, and offers standing rules to a guidance writer. The class is the hub's (learn-from-feedback:ledger); here it is measured with Quest's guidance cards.
 
 **Advantages:** Needs no database, survives restarts, keeps the person's words intact, and the vocabulary and state machine are shared by any store behind the seam. Selected because: fixed in code
 
 **Disadvantages:** Whole-document read and replace does not scale to very large histories, and the file is single-host. Correctness of status rests on the run reporting its disposition honestly.
 
 **Artifacts:**
-- [quest_ai_runner/consciousness/feedback_learning/feedback_ledger.py](feedback_ledger.py)
+- [evaluation/components/feedback_loop/impls/ledger_guidance.py](../../../evaluation/components/feedback_loop/impls/ledger_guidance.py)
 
 **Solution id:** [learn-from-feedback](#learn-from-feedback) (Learn from feedback)
 

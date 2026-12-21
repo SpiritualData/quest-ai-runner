@@ -21,9 +21,7 @@ from datetime import datetime, timedelta, timezone
 
 from quest_ai_runner.body.intake_sources.context_updates import UpdateEngine, parse_dispositions
 from quest_ai_runner.body.intake_sources.context_update_receipts import split_disposition, usage_receipt_gate
-from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import (
-    DONE, IN_FORCE, IN_PROGRESS, KIND_REQUEST, KIND_STANDING, NEEDS_REAPPLYING, OPEN, PARTIALLY_APPLIED, FeedbackLedger, ask_id, build_ledger,
-    guidance_writer_for, ledger_path_for, normalize_disposition, open_items_block, record_run_account)
+from hubofhubs.api import DONE, IN_FORCE, IN_PROGRESS, KIND_REQUEST, KIND_STANDING, NEEDS_REAPPLYING, OPEN, PARTIALLY_APPLIED, FeedbackLedger, ask_id, build_ledger, guidance_writer_for, ledger_path_for, normalize_disposition, open_items_block, record_run_account
 
 NOW = datetime(2026, 9, 12, 9, 0, 0, tzinfo=timezone.utc)
 

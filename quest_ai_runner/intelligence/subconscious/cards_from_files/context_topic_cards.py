@@ -12,7 +12,7 @@ from pathlib import Path
 from hubofhubs.api import discover_areas, extract_topic_cards
 from hubofhubs.api import CHUNK_SIZE, run_parallel, select_representative_files, stops_work
 from quest_ai_runner.body.configuration.card_store_settings import bootstrap_workers
-from quest_ai_runner.intelligence.subconscious.cards_from_files.context_card_dedup import _dedup_topic_cards
+from hubofhubs.api import dedup_topic_cards as _dedup_topic_cards
 
 _log = logging.getLogger("quest-ai-runner.context")
 

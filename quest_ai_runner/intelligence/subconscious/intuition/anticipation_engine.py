@@ -16,9 +16,7 @@ from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from hubofhubs.api import AssembledContext
-from quest_ai_runner.intelligence.subconscious.intuition.anticipation_learner import (
-    K, MATCH_SERVE, Pattern, Prediction, apply_refresh, chip_id, extract_features, generate_predictions, match_actual, reinforce_or_create,
-    score_outcome, update_weight)
+from hubofhubs.api import K, MATCH_SERVE, Pattern, Prediction, apply_refresh, chip_id, extract_features, generate_predictions, match_actual, reinforce_or_create, score_outcome, update_weight
 from quest_ai_runner.intelligence.subconscious.intuition.anticipation_store import FilePredictionStore
 from hubofhubs.api import union_scope_tags
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import affinity_meta, quest_fence_allow, scope_tags_from_keys

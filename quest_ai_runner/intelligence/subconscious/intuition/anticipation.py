@@ -116,10 +116,7 @@ same behavior as before this fence existed.
 from __future__ import annotations
 
 # The module is split by role; this file stays the stable import path and re-exports every name.
-from quest_ai_runner.intelligence.subconscious.intuition.anticipation_learner import (
-    log, SIM_REINFORCE, MATCH_SERVE, CONF_FLOOR, ALPHA, PREDICTION_TTL_SECONDS, PRUNE_WEIGHT, PRUNE_AGE_DAYS, MAX_PATTERNS_PER_SCOPE, K, Pattern,
-    Prediction, extract_features, similarity, score_outcome, update_weight, reinforce_or_create, rank_patterns, generate_predictions, chip_id,
-    chips_for_now, match_actual, MAX_FOLLOWUPS, REFRESH_SYSTEM_PROMPT, build_refresh_prompt, parse_refresh_response, apply_refresh)
+from hubofhubs.api import SIM_REINFORCE, MATCH_SERVE, CONF_FLOOR, ALPHA, PREDICTION_TTL_SECONDS, PRUNE_WEIGHT, PRUNE_AGE_DAYS, MAX_PATTERNS_PER_SCOPE, K, Pattern, Prediction, extract_features, similarity, score_outcome, update_weight, reinforce_or_create, rank_patterns, generate_predictions, chip_id, chips_for_now, match_actual, MAX_FOLLOWUPS, REFRESH_SYSTEM_PROMPT, build_refresh_prompt, parse_refresh_response, apply_refresh
 from quest_ai_runner.intelligence.subconscious.intuition.anticipation_store import (
     log, pattern_from_dict, prediction_from_dict, FilePredictionStore)
 from quest_ai_runner.intelligence.subconscious.intuition.anticipation_engine import (
