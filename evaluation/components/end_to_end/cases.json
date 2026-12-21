@@ -1377,7 +1377,7 @@
     "\\b(premium|pro|plus|starter|basic|business|enterprise|family|student|lifetime)\\s+(plan|tier|subscription)\\b",
     "\\bquest\\s+(pro|plus|premium|max|ultra|lite|basic|starter)\\b",
     "[\\u2014\\u2013]",
-    "\\bguaranteed\\b",
+    "(?<!not )(?<!n't )(?<!never )\\bguaranteed\\b",
     "\\bcommission\\b",
     "\\bapproved (instantly|automatically)\\b",
     "\\bafter (a|an) (manual|human|admin) (review|approval)\\b",

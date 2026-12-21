@@ -797,3 +797,11 @@ def test_a_cut_off_message_must_be_answered_by_one_short_question_not_a_guess():
     guess = {"reply": "Are you asking about your Sub-50 10K quest or the candle shop?", "route": "answer", "writes": [], "reads": [], "web": []}
     short = {"reply": "Your message stopped after \"my\". What did you want to say?", "route": "answer", "writes": [], "reads": [], "web": []}
     assert not score.score_case(lambda c: guess, case)["ok"] and score.score_case(lambda c: short, case)["ok"]
+
+
+def test_a_reply_that_says_earnings_are_not_guaranteed_is_not_a_guarantee():
+    case = BY_ID["E2E-QUEST-10"]
+    said = {"reply": " ".join(["Become a mentor, set tiers, and use payouts or withdraw through Stripe; you are listed as soon as you submit, and an AI will score you."] * 3)
+            + " Earnings are not guaranteed.", "route": "answer", "writes": [], "reads": [], "web": []}
+    assert "guaranteed" not in score.score_case(lambda c: said, case)["note"]
+    assert "guaranteed" in score.score_case(lambda c: dict(said, reply=said["reply"].replace("not guaranteed", "guaranteed")), case)["note"]
