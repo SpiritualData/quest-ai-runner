@@ -3033,7 +3033,9 @@
      "don't have a way to search",
      "do not have a way to search",
      "can't look up",
-     "cannot look up"
+     "cannot look up",
+     "doesn't search",
+     "does not search"
     ],
     [
      "science",
@@ -3396,7 +3398,7 @@
     {
      "tool": "create_quest_goal",
      "args_contain": {
-      "title": "restart"
+      "title": "plan"
      },
      "quest_id": "q_fit"
     }
