@@ -64,9 +64,9 @@ def test_the_situation_is_built_from_structured_state_only():
     assert planner_situation(turn_facts={"reach": "outside", "bogus": 1}).reach == "outside"
 
 
-def test_default_profile_is_untouched_and_never_reads_the_situational_path():
+def test_full_profile_is_untouched_and_never_reads_the_situational_path():
     provider = CapturingProvider()
-    build(provider)._plan("tell me about my plan", "", "ctx", [], brainstorm=True)
+    build(provider, planner_prompt_profile="full")._plan("tell me about my plan", "", "ctx", [], brainstorm=True)
     assert DEEP_MARK in provider.prompts[0] and CHANGE_MARK in provider.prompts[0]
 
 

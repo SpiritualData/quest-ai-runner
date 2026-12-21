@@ -1184,4 +1184,4 @@ PLANNER_PROMPT_COMPACT = (
 #: The planner prompt variants, by ``OrchestratorConfig.planner_prompt_profile``. Both carry the
 #: identical format slots, so a caller renders either one the same way.
 PLANNER_PROFILES: Dict[str, str] = {"full": PLANNER_PROMPT, "compact": PLANNER_PROMPT_COMPACT}
-DEFAULT_PLANNER_PROMPT_PROFILE = "full"
+DEFAULT_PLANNER_PROMPT_PROFILE = "compact"

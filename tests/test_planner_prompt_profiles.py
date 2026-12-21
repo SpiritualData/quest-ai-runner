@@ -25,7 +25,7 @@ from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry impo
 from quest_ai_runner.intelligence.mind.orchestrator import (
     DECIDE_TOOL, PLANNER_DECISION_RUBRIC, PLANNER_PROFILES, PLANNER_PROMPT, Orchestrator, OrchestratorConfig, decide_tool_for,
     planner_prompt_defaults)
-from quest_ai_runner.intelligence.mind.planner.planner_prompt import PLANNER_BOUNDARY_EXAMPLES, PLANNER_PROMPT_COMPACT
+from quest_ai_runner.intelligence.mind.planner.planner_prompt import DEFAULT_PLANNER_PROMPT_PROFILE, PLANNER_BOUNDARY_EXAMPLES, PLANNER_PROMPT_COMPACT
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import planner_prompt_for_profile, strip_schema_descriptions
 
 from .conftest import StubRetrieval
@@ -125,8 +125,9 @@ def test_files_of_a_listed_file_source_stay_in_reach():
 
 def test_full_profile_is_the_unchanged_planner_prompt():
     assert planner_prompt_for_profile("full") is PLANNER_PROMPT
-    assert planner_prompt_for_profile(None) is PLANNER_PROMPT
-    assert planner_prompt_for_profile("") is PLANNER_PROMPT
+    assert DEFAULT_PLANNER_PROMPT_PROFILE == "compact"      # Joshua's direction, 2026-12-21: the prompt budget is for what the request needs
+    assert planner_prompt_for_profile(None) is PLANNER_PROMPT_COMPACT
+    assert planner_prompt_for_profile("") is PLANNER_PROMPT_COMPACT
 
 
 def test_an_unknown_profile_degrades_to_full_rather_than_raising():
@@ -216,9 +217,17 @@ def test_decide_tool_for_compact_strips_on_every_variant():
 # What a configured run actually sends
 # ---------------------------------------------------------------------------
 
-def test_a_default_run_sends_the_full_prompt_and_the_described_schema():
+def test_a_default_run_sends_the_compact_prompt_and_the_compact_schema():
     provider = CapturingProvider()
     orch = build(provider)
+    orch._plan("tell me about my plan", "", "", [])
+    assert "SPECIFICITY (answer about the SPECIFIC subject" not in provider.prompts[0]
+    assert descriptions_in(provider.schemas[0]) == 2
+
+
+def test_a_full_run_sends_the_full_prompt_and_the_described_schema():
+    provider = CapturingProvider()
+    orch = build(provider, planner_prompt_profile="full")
     orch._plan("tell me about my plan", "", "", [])
     assert "SPECIFICITY (answer about the SPECIFIC subject" in provider.prompts[0]
     assert descriptions_in(provider.schemas[0]) > 0

@@ -1230,8 +1230,8 @@ def test_planner_prompt_instructs_answering_followups_from_transcript():
     assert retrieval.read_calls == []        # answered from the conversation, no re-search
     step0 = provider.plan_prompts[0]
     assert "docs/PLAN_X.md" in step0         # the answering fact was in front of the planner
-    assert "ANSWER FROM THE CONVERSATION WHEN IT'S ALREADY THERE" in step0
-    assert "DIRECT FOLLOW-UP" in step0
+    assert "is answered from the transcript" in step0
+    assert "FOLLOW-UP about what you JUST said" in step0
 
 
 # ---------------------------------------------------------------------------
