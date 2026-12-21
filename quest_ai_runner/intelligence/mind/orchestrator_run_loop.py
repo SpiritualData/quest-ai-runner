@@ -520,7 +520,9 @@ class RunLoopMixin:
             # The tools of the offered operations and of the candidates the direct path found (no model call) are shown to the planner: a request that names
             # several things reaches no confirmed operation, yet its parts are still near the operations that carry them out, and a tool offered only on request
             # (moving a goal) is in no planner list otherwise.
-            rs.practiced_tools = list(dict.fromkeys([*practiced_tools, *tools_of_fits(getattr(rs, "practiced_candidates", None) or (), self.tools.names())]))
+            # A confirmed operation is the whole of the request (the confirming call is asked exactly that), so its tools are the short list; the near candidates
+            # add theirs only when none was confirmed.
+            rs.practiced_tools = list(dict.fromkeys(practiced_tools or tools_of_fits(getattr(rs, "practiced_candidates", None) or (), self.tools.names())))
         # NEURAL PATHWAYS: the reads similar earlier requests needed run before the first plan (a supporting step; a failure is skipped).
         turn_pathways.prefetch(self, rs, gathered, emit)
         rs.plan_loop_started = time.monotonic()

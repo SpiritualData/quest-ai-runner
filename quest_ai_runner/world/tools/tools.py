@@ -86,6 +86,14 @@ SHOW_ALL_AT_OR_BELOW = 8
 DEFAULT_SELECT_K = 5
 NAME_MATCH_BONUS = 2.0
 PINNED_RUN_EXTRAS = 2
+# The tools of a practiced operation the hub's muscle memory matched to this request (ranked by meaning, from the person's own earlier requests and the
+# operations declared) ARE the short list: a lexical match may add at most this many more (two: the muscle memory's confirming call is a model judgment and can be wrong, as it was for "add a goal to run" matching the autopilot's create_goal), so the prompt's budget goes to what the request needs.
+EXTRAS_WITH_MATCHED_PATHWAY = 2
+# How many of the shown tools carry their whole writing guidance (the matched ones first); the rest show what they are for and their arguments, and the
+# full text of any is one {"tools": "<name>"} read away.
+FULL_GUIDANCE_FOR = 2
+# A paragraph this long that already stood in the block (the shared "what a quest is" preamble of the quest tools) is not printed again.
+REPEATED_PARAGRAPH_CHARS = 120
 DEFAULT_TIMEOUT_SECONDS = 60.0
 # A tool's result text is observation context, not a document: cap it so one chatty command
 # cannot flood the planner.
@@ -417,7 +425,7 @@ class ToolRegistry:
         return [s for _, s in scored[:k]]
 
     def select(self, query: str, k: int = DEFAULT_SELECT_K,
-               pins: Sequence[str] = (), also: Sequence[str] = ()) -> List[ToolSpec]:
+               pins: Sequence[str] = (), also: Sequence[str] = (), extras_when_matched: int = EXTRAS_WITH_MATCHED_PATHWAY) -> List[ToolSpec]:
         """The tools to SHOW the planner for this request.
 
         A small catalog is shown whole (the model is better at relevance than a lexical score, and
@@ -425,19 +433,24 @@ class ToolRegistry:
         reachable through a ``{"tools": "<query>"}`` read. ``pins`` are tools the run's composer
         named (``context_meta["tool_pins"]``): shown first whatever the query says, so an operation
         a kind of run always needs does not depend on a lexical match against a long brief.
-        ``also`` names tools shown after the relevant ones whatever the query says, without narrowing them: the tools of the practiced operations the turn's wording
-        is near (an operation offered only on request, such as moving a goal, is in no list otherwise).
+        ``also`` names the tools of the practiced operations the hub's muscle memory matched to the turn's wording (an operation offered only on request, such as moving a
+        goal, is in no list otherwise). They are shown right after the pins, whatever the query says, and when there are any the lexical search adds at most
+        ``extras_when_matched`` more: the ranking by meaning has already said what the request needs.
         """
         pinned = [s for s in (self.get(n) for n in (pins or ())) if s is not None]
+        matched = [s for s in (self.get(n) for n in dict.fromkeys(also or ())) if s is not None]
         offered = self.offered()
         # A composer that pins has said what the run needs; the query is then a long composed brief
         # whose words match tools by accident, so relevance only adds a couple of extras.
         k = min(k, PINNED_RUN_EXTRAS) if pinned else k
+        if matched:
+            k = min(k, extras_when_matched)
         found = offered if len(offered) <= SHOW_ALL_AT_OR_BELOW else self.search(query, k)
-        seen = {s.name for s in pinned}
-        shown = pinned + [s for s in found if s.name not in seen]
-        seen = {s.name for s in shown}
-        return shown + [s for s in (self.get(n) for n in dict.fromkeys(also or ())) if s is not None and s.name not in seen]
+        shown: List[ToolSpec] = []
+        for spec in pinned + matched + list(found):
+            if spec.name not in {t.name for t in shown}:
+                shown.append(spec)
+        return shown
 
     # -- rendering -------------------------------------------------------------------------------
 
@@ -446,9 +459,23 @@ class ToolRegistry:
         return [spec.public_listing() for spec in sorted(self.all(), key=lambda t: t.name)]
 
     @staticmethod
-    def render_one(spec: ToolSpec) -> str:
+    def render_one(spec: ToolSpec, brief: bool = False, seen: Optional[set] = None) -> str:
+        """One tool for a prompt. ``brief`` keeps what the tool is for and its arguments and drops the writing guidance that follows the first paragraph;
+        ``seen`` is the set of long paragraphs an earlier tool of the same block already printed, which are not printed again."""
+        paragraphs = [p for p in spec.description.strip().split("\n\n")]
+        if brief:
+            paragraphs = paragraphs[:1]
+        elif seen is not None:
+            kept = []
+            for p in paragraphs:
+                if len(p) >= REPEATED_PARAGRAPH_CHARS and p in seen:
+                    continue
+                if len(p) >= REPEATED_PARAGRAPH_CHARS:
+                    seen.add(p)
+                kept.append(p)
+            paragraphs = kept
         lines = [f"- {spec.name} ({spec.origin}, {'ACTS' if spec.mutates else 'read-only'}): "
-                 f"{spec.description.strip()}"]
+                 f"{(chr(10) * 2).join(paragraphs)}"]
         if spec.when_to_use:
             lines.append(f"    USE WHEN: {spec.when_to_use.strip()}")
         if spec.when_not_to_use:
@@ -471,12 +498,18 @@ class ToolRegistry:
             lines.extend(arg_bits)
         return "\n".join(lines)
 
-    def render_catalog(self, specs: Sequence[ToolSpec]) -> str:
-        return "\n".join(self.render_one(s) for s in specs)
+    def render_catalog(self, specs: Sequence[ToolSpec], brief: Sequence[str] = ()) -> str:
+        seen: set = set()
+        return "\n".join(self.render_one(s, brief=s.name in brief, seen=seen) for s in specs)
 
     def render_planner_block(self, query: str, k: int = DEFAULT_SELECT_K,
-                             pins: Sequence[str] = (), also: Sequence[str] = ()) -> str:
-        shown = self.select(query, k, pins, also)
+                             pins: Sequence[str] = (), also: Sequence[str] = (), full_guidance_for: int = FULL_GUIDANCE_FOR,
+                             extras_when_matched: int = EXTRAS_WITH_MATCHED_PATHWAY) -> str:
+        shown = self.select(query, k, pins, also, extras_when_matched)
+        # The tools the ranking put first carry their whole writing guidance (the matched operations' tools and the pins, or else the best lexical matches);
+        # the others are shown briefly, so a long catalogue never reaches the prompt in full.
+        leading = [s.name for s in shown if s.name in set(pins or ()) | set(also or ())] or [s.name for s in shown[:full_guidance_for]]
+        brief = [s.name for s in shown if s.name not in leading]
         hidden = len(self.offered()) - len([s for s in shown if not s.on_request_only])
         head = ("TOOLS YOU CAN CALL DIRECTLY (action \"tool\"). Each runs in seconds, in-process: "
                 "no deep run. The loop runs your calls, shows you the result, and you then answer "
@@ -503,7 +536,9 @@ class ToolRegistry:
             "waiting, not done). If it failed, say so or try another way once.\n"
             "- Two things asked is two calls, one per thing: never the same item twice in other words. A "
             "quest_id is one CONTEXT lists or find_quest returned, never made up.")
-        body = self.render_catalog(shown) if shown else "(no tool matched this request)"
+        body = self.render_catalog(shown, brief=brief) if shown else "(no tool matched this request)"
+        if brief:
+            body += ("\n(Shown briefly: " + ", ".join(brief) + ". A read spec {\"tools\": \"<name>\"} gives a tool's whole writing guidance.)")
         body += "".join(f"\nNOT AVAILABLE HERE: {note}" for note in self.unavailable_notes(query))
         tail = (f"\n({hidden} more tool(s) not shown. Search them with a read spec "
                 f"{{\"tools\": \"<what you need>\"}}.)" if hidden > 0 else "")

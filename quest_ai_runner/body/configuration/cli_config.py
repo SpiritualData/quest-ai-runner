@@ -407,6 +407,9 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
     if os.getenv("QAR_PLANNER_PROMPT_PROFILE"):
         cfg.orchestrator.planner_prompt_profile = (
             os.environ["QAR_PLANNER_PROMPT_PROFILE"].strip().lower())
+    if os.getenv("QAR_PLANNER_COMPACT_SCHEMA"):
+        cfg.orchestrator.planner_compact_schema = (
+            os.environ["QAR_PLANNER_COMPACT_SCHEMA"].strip().lower() in ("1", "true", "on", "yes"))
     if os.getenv("QAR_PLANNER_REACH_JUDGE"):
         cfg.orchestrator.planner_reach_judge = (
             os.environ["QAR_PLANNER_REACH_JUDGE"].strip().lower()

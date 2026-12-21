@@ -44,6 +44,19 @@ approved.
     `evaluation/components/offline_orchestrator.py` pins balanced, quality and best to the fast model for a fast-tier run; `QAR_EVAL_TIERS=real`
     keeps the table's tiers for the one run that measures a stronger tier on purpose. The `chat_quality` dev arm runs on the Claude Code subscription
     alone (`LLM_SUBSCRIPTION_ONLY`, API keys removed from the process); `QUAL_INPROCESS_API=1` is the cash route and needs the approval above.
+  - Tier policy of a real run (Joshua, 2026-12-21: "shouldn't at least one API call be higher tiers with few tokens?"): the calls that decide what a turn does run on balanced
+    (the routing planner `request_planning`, critical review `critical_review`: plan sufficiency, the cascade's review, the reach judge), the bulk calls run on the cheapest
+    (extraction `request_extraction`, card building, context retrieval, labels), and classification stays fast only (the hub's `role_tiers.csv`, constraints
+    `decisive_balanced_min` and `bulk_fast_only`; the metric alone still picks what it picked and the row shows it). Quest placement stays classification, fast only (his standing rule, so no
+    stronger tier even to test). A metric run is unaffected: `QAR_EVAL_TIERS=cheapest` pins every tier to the fast model, and a run that measures the policy sets `QAR_EVAL_TIERS=real` and
+    states its price first. Estimated list price per case on the 60-case `end_to_end` set (2026-12-21, subscription, planner tokens as the claude CLI reports them): the cheapest tier for every
+    call $0.011; the policy with the planner on balanced (Sonnet, $2 and $10 per million tokens) $0.12 at the planner's measured 32,000 input tokens per call (1.5 calls a case), or $0.080 once
+    the planner prompt is the compact profile (18,500 tokens per call, same pass count within noise: 53 of 60 against 54). A planner call is priced on what it is sent, so the prompt is cut before
+    the tier is raised; critical review did not run in these 60 turns, so its added price is not measured here (planner output priced at 1,100 tokens a call, an assumption; list prices without the cache multipliers).
+  - The planner prompt's budget (hub knowledge `k-planner-3`): content retrieved for this request, never a full catalogue. Measured on one planner call of about 36,000 input tokens: 56 percent
+    doctrine, 22 percent tool guidance, 9 percent the output schema, 6 percent web instructions, 5 percent the request and its context. The tools of the practiced operation muscle memory matched come first with
+    their whole guidance, at most two ranked others are added and shown briefly, and a paragraph shared by several tools prints once. `QAR_PLANNER_PROMPT_PROFILE=compact` (the compact doctrine and
+    schema) cuts the average planner call 42 percent and is Joshua's call to make the default.
 - **Inputs:** committed code, the component's case files, the model backend named by the environment, a disposable world for
   the dev arm (never real user data).
 - **Outputs:** a row in `results.csv` with `git_sha`, `cases_sha`, `model`, calls, tokens and cost.

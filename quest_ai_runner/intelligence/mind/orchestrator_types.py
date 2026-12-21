@@ -124,6 +124,10 @@ class OrchestratorConfig:
     # tokens, and the compact profile cuts them by about 40 percent, which matters when the point
     # of the deployment is to run routing on a cheap model.
     planner_prompt_profile: str = DEFAULT_PLANNER_PROMPT_PROFILE
+    # THE DECIDE SCHEMA WITHOUT ITS FIELD DESCRIPTIONS (the compact schema), on its own: the doctrine of the full profile already says what each field is for, and a
+    # provider that renders the schema into the prompt (the claude CLI) pays for the descriptions on every planner call. The one description the hand-off needs stays
+    # (``COMPACT_SCHEMA_KEPT_DESCRIPTIONS``). The "compact" profile implies it.
+    planner_compact_schema: bool = False
     # THE ROUTING DECISION'S OWN MODEL. Empty (the default) resolves ``planner_tier`` as before.
     # A model id here is used verbatim for the decide call ONLY, so a deployment can put the
     # routing decision on a different model from everything else that shares ``planner_tier``

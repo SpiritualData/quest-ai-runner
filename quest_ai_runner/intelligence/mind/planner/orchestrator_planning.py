@@ -93,7 +93,8 @@ class PlanningMixin:
         # The compact profile also sends the compact SCHEMA: the field descriptions repeat what
         # its own actions block already says, and on a provider that renders the schema into the
         # prompt they are paid for on every call.
-        compact_plan = (self.cfg.planner_prompt_profile or "").strip().lower() == "compact"
+        compact_plan = ((self.cfg.planner_prompt_profile or "").strip().lower() == "compact"
+                        or bool(getattr(self.cfg, "planner_compact_schema", False)))
         decide_tool = decide_tool_for(self.cfg.mode_signals_enabled,
                                       self.cfg.deferred_deep_queued,
                                       self.cfg.card_thread_enabled,
