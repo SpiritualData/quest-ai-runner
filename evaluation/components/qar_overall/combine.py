@@ -294,12 +294,18 @@ def pick_row(arm_history, tier, component):
     return full[-1] if full else None
 
 
+POOLED_ROWS = 5   # the newest priced paid rows (same model) whose cost and cases are pooled into one per-case price
+
+
 def cost_per_case(arm_history):
-    """Dollars per case of the latest recorded paid row of an arm, or None when it never recorded a priced paid run."""
+    """Dollars per case of an arm's paid runs, or None when it never recorded a priced paid run. Pooled over its newest priced paid rows
+    of the latest row's model (total cost over total cases), because one sample of ten can draw dear cases and a single row then
+    prices a whole set several times too high (end_to_end: $0.34 a case from one sample, $0.09 from the last whole-set run)."""
     paid = [r for r in arm_history or [] if num(r, "model_calls") > 0 and cost_known(r)]
     if not paid:
         return None
-    return num(paid[-1], "cost_usd") / max(num(paid[-1], "cases"), 1.0)
+    same = [r for r in paid if r.get("model") == paid[-1].get("model")][-POOLED_ROWS:]
+    return sum(num(r, "cost_usd") for r in same) / max(sum(num(r, "cases") for r in same), 1.0)
 
 
 def on_subscription(arm_history):
