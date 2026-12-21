@@ -147,7 +147,7 @@ def test_both_profiles_render_with_every_format_slot():
 def test_the_compact_profile_is_materially_smaller():
     full = token_estimate(render(PLANNER_PROMPT))
     compact = token_estimate(render(PLANNER_PROMPT_COMPACT))
-    assert compact < full * 0.5, (compact, full)
+    assert compact < full * 0.6, (compact, full)
 
 
 def test_the_compact_profile_keeps_the_read_grammar_the_planner_has_to_emit():
@@ -162,7 +162,7 @@ def test_the_compact_profile_keeps_the_read_grammar_the_planner_has_to_emit():
 def test_the_compact_profile_drops_the_answer_grounding_gates():
     """SPECIFICITY and the cached-hint rule govern an ANSWER, and the answer path re-applies both."""
     text = render(PLANNER_PROMPT_COMPACT)
-    assert "SPECIFICITY (answer about the SPECIFIC subject" not in text
+    assert "CODE / FILE CHANGE COMMANDS" not in text      # the compact profile still leaves out most of the doctrine (it took back confirm, sufficiency, read-real-content and specificity)
     assert "USING A CACHED CONTEXT HINT" not in text
     # The model tier gate stays: the planner is the step that chooses the tier.
     assert "MODEL TIER DISCIPLINE" in text
@@ -217,11 +217,18 @@ def test_decide_tool_for_compact_strips_on_every_variant():
 # What a configured run actually sends
 # ---------------------------------------------------------------------------
 
-def test_a_default_run_sends_the_compact_prompt_and_the_compact_schema():
+def test_a_default_run_sends_the_compact_prompt_and_the_described_schema():
     provider = CapturingProvider()
     orch = build(provider)
     orch._plan("tell me about my plan", "", "", [])
-    assert "SPECIFICITY (answer about the SPECIFIC subject" not in provider.prompts[0]
+    assert "CODE / FILE CHANGE COMMANDS" not in provider.prompts[0]
+    assert descriptions_in(provider.schemas[0]) > 2     # the stripped schema lost E2E-SCI-01 (0 of 3 against 3 of 3), so the compact profile keeps the descriptions
+
+
+def test_the_compact_schema_is_its_own_opt_in():
+    provider = CapturingProvider()
+    orch = build(provider, planner_compact_schema=True)
+    orch._plan("tell me about my plan", "", "", [])
     assert descriptions_in(provider.schemas[0]) == 2
 
 
@@ -239,9 +246,8 @@ def test_a_compact_run_sends_the_compact_prompt_and_the_compact_schema():
     orch._plan("tell me about my plan", "", "", [])
     prompt = provider.prompts[0]
     assert "THE ACTIONS:" in prompt
-    assert "SPECIFICITY (answer about the SPECIFIC subject" not in prompt
+    assert "CODE / FILE CHANGE COMMANDS" not in prompt
     assert PLANNER_DECISION_RUBRIC in prompt
-    assert descriptions_in(provider.schemas[0]) == 2  # deferred_deep and deep_model_request (COMPACT_SCHEMA_KEPT_DESCRIPTIONS)
 
 
 def test_a_compact_run_is_smaller_than_a_default_run_on_the_same_message():
@@ -251,7 +257,7 @@ def test_a_compact_run_is_smaller_than_a_default_run_on_the_same_message():
         provider = CapturingProvider()
         build(provider, planner_prompt_profile=profile)._plan(message, "", "some context", [])
         sizes[profile] = token_estimate(provider.prompts[0])
-    assert sizes["compact"] < sizes["full"] * 0.5, sizes
+    assert sizes["compact"] < sizes["full"] * 0.6, sizes
 
 
 def test_the_compact_schema_keeps_the_hand_off_fields_description_and_the_prompt_says_why():

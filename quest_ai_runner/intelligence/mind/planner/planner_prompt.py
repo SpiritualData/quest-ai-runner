@@ -1169,6 +1169,12 @@ THE ACTIONS:
     act. When there is something to look at, put its full https URL in `confirm_review_url`.
 """
 
+# What the compact profile took back from the full doctrine, each on measured evidence (2026-12-21, three 60-case end_to_end runs per profile on the subscription):
+# "confirm-action" (E2E-JARVIS-10, a bulk delete, routed deep instead of confirm in 0 of 3 runs without it, 3 of 3 with it) and the three grounding rules
+# "sufficiency", "read-real-content" and "specificity" (E2E-JARVIS-01, a focus-for-today answer covering 1 of 3 points, 2 of 3 runs passed with them against 0 of 3 without).
+_RULE_TEXT = {rule.id: rule.text for rule in PLANNER_RULES}
+_COMPACT_RESTORED = "".join(_RULE_TEXT[i] for i in ("confirm-action", "sufficiency", "read-real-content", "specificity"))
+
 # The rubric goes first, and that was measured (docs/explanation/cheap-model-routing.md, "What did not work").
 PLANNER_PROMPT_COMPACT = (
     _PLANNER_COMPACT_HEAD
@@ -1177,6 +1183,7 @@ PLANNER_PROMPT_COMPACT = (
     + PLANNER_BOUNDARY_EXAMPLES
     + "\n"
     + _PLANNER_COMPACT_ACTIONS
+    + _COMPACT_RESTORED
     + "{model_tier_block}"
     + _PLANNER_TAIL
 )

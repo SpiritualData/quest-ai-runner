@@ -126,7 +126,8 @@ class OrchestratorConfig:
     planner_prompt_profile: str = DEFAULT_PLANNER_PROMPT_PROFILE
     # THE DECIDE SCHEMA WITHOUT ITS FIELD DESCRIPTIONS (the compact schema), on its own: the doctrine of the full profile already says what each field is for, and a
     # provider that renders the schema into the prompt (the claude CLI) pays for the descriptions on every planner call. The one description the hand-off needs stays
-    # (``COMPACT_SCHEMA_KEPT_DESCRIPTIONS``). The "compact" profile implies it.
+    # (``COMPACT_SCHEMA_KEPT_DESCRIPTIONS``). Off by default and NOT implied by the "compact" profile: measured 2026-12-21, the stripped schema lost E2E-SCI-01 (0 of 3 runs
+    # against 3 of 3 with the descriptions), a literature answer that must cite the works it read.
     planner_compact_schema: bool = False
     # THE ROUTING DECISION'S OWN MODEL. Empty (the default) resolves ``planner_tier`` as before.
     # A model id here is used verbatim for the decide call ONLY, so a deployment can put the
