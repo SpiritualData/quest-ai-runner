@@ -80,7 +80,7 @@ None yet.
 
 <!-- esoi-base: purpose=81d9e130 cascading_conditionals=4a64665a formula=99ce181c cascading_conditionals_when=dcc66891 solution_ids=204542ee measuring_solution_ids=ef3edf3e command=96ae66a1 parent_metric_ids=3dfed14b -->
 
-**Metric id:** metric-call-a-model · **Measures:** [call-a-vendors-model](../quest_ai_runner/world/model_plumbing/SPECS.md#call-a-vendors-model)
+**Metric id:** metric-call-a-model · **Measures:** [call-a-vendors-model](transitional-hub-parts/SPECS.md#call-a-vendors-model)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -96,7 +96,7 @@ None yet.
   - **When:** the multi_provider offline arm of model_providers runs the whole case set with no model call
 
 **Solution ids:**
-- [call-a-vendors-model](../quest_ai_runner/world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [call-a-vendors-model](transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 **Measuring solution ids:**
 - [measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)
@@ -155,7 +155,7 @@ None yet.
 
 <!-- esoi-base: purpose=a531a5ea cascading_conditionals=cea83311 formula=03289ec4 cascading_conditionals_when=b4e0d0be solution_ids=e001f01b measuring_solution_ids=fe5f27e4 command=9bbf6068 parent_metric_ids=535fc9fb -->
 
-**Metric id:** metric-watch-a-run · **Measures:** [signal-risks-before-risky-steps](../quest_ai_runner/intelligence/SPECS.md#signal-risks-before-risky-steps)
+**Metric id:** metric-watch-a-run · **Measures:** [signal-risks-before-risky-steps](transitional-hub-parts/SPECS.md#signal-risks-before-risky-steps)
 
 **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (scripted-check, 0.3333)]
 
@@ -178,7 +178,7 @@ None yet.
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [signal-risks-before-risky-steps](../quest_ai_runner/intelligence/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
+- [signal-risks-before-risky-steps](transitional-hub-parts/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
 **Measuring solution ids:**
 - [measurement-harness](../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)

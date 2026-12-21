@@ -21,7 +21,7 @@
 **Artifacts:**
 - [evaluation/components/deep_runner/impls/subprocess_runner.py](subprocess_runner.py)
 
-**Solution id:** [delegate-work-to-agent-sessions](../../../../quest_ai_runner/world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../../../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -40,6 +40,6 @@
 **Artifacts:**
 - [evaluation/components/deep_runner/impls/acp_runner.py](acp_runner.py)
 
-**Solution id:** [delegate-work-to-agent-sessions](../../../../quest_ai_runner/world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../../../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

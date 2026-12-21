@@ -21,7 +21,7 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/delegated_agent_sessions/acp_deep_runner.py](acp_deep_runner.py)
 
-**Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../../../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -40,7 +40,7 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/delegated_agent_sessions/goal_runner_stream.py](goal_runner_stream.py)
 
-**Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../../../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -59,7 +59,7 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/delegated_agent_sessions/hub_loop_runner.py](hub_loop_runner.py)
 
-**Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../../../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -78,7 +78,7 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/delegated_agent_sessions/native_loop_runner.py](native_loop_runner.py)
 
-**Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../../../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -97,6 +97,6 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/delegated_agent_sessions/solution_agents_loop_runner.py](solution_agents_loop_runner.py)
 
-**Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../../../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

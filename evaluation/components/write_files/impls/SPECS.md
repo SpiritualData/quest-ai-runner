@@ -21,6 +21,6 @@
 **Artifacts:**
 - [evaluation/components/write_files/impls/bounded_writer.py](bounded_writer.py)
 
-**Solution id:** [edit-files-as-asked](../../../../quest_ai_runner/world/tools/SPECS.md#edit-files-as-asked) (Edit files as asked)
+**Solution id:** [edit-files-as-asked](../../../../esoi/transitional-hub-parts/SPECS.md#edit-files-as-asked) (Edit files as asked)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

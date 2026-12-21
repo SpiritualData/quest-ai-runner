@@ -21,7 +21,7 @@
 **Artifacts:**
 - [quest_ai_runner/world/model_plumbing/model_tier_chooser/deep_model_selection.py](deep_model_selection.py)
 
-**Solution id:** [choose-a-model-for-each-tier](../SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
+**Solution id:** [choose-a-model-for-each-tier](../../../../esoi/transitional-hub-parts/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -40,7 +40,7 @@
 **Artifacts:**
 - [quest_ai_runner/world/model_plumbing/model_tier_chooser/model_registry.py](model_registry.py)
 
-**Solution id:** [choose-a-model-for-each-tier](../SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
+**Solution id:** [choose-a-model-for-each-tier](../../../../esoi/transitional-hub-parts/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -59,7 +59,7 @@
 **Artifacts:**
 - [quest_ai_runner/world/model_plumbing/model_tier_chooser/usage_limit.py](usage_limit.py)
 
-**Solution id:** [choose-a-model-for-each-tier](../SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
+**Solution id:** [choose-a-model-for-each-tier](../../../../esoi/transitional-hub-parts/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -78,6 +78,6 @@
 **Artifacts:**
 - [quest_ai_runner/world/model_plumbing/model_tier_chooser/call_roles.py](call_roles.py)
 
-**Solution id:** [choose-a-model-for-each-tier](../SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
+**Solution id:** [choose-a-model-for-each-tier](../../../../esoi/transitional-hub-parts/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

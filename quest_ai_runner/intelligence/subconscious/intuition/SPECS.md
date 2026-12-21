@@ -21,6 +21,6 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/intuition/anticipation_store.py](anticipation_store.py)
 
-**Solution id:** [surface-useful-information-unasked](../SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
+**Solution id:** [surface-useful-information-unasked](../../../../esoi/transitional-hub-parts/SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

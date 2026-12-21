@@ -168,8 +168,6 @@
 > - [prepare-information-for-the-mind](#prepare-information-for-the-mind) Chosen now: [Subconscious](subconscious/SPECS.md#subconscious) (it is the one selected and the metric determines it best, 4 of 9 cases).
 > - [plan-and-respond-to-a-request](#plan-and-respond-to-a-request) Chosen now: [Mind](mind/SPECS.md#mind) (it is the one selected). The metric's leader is [Rebuilt Prompt per Step with the Context Re-Sent from Cache](#plan-and-respond-to-a-requestrebuilt_full_context).
 > - [think-critically-about-a-request](#think-critically-about-a-request) Chosen now: [Critical Thinking](critical_thinking/SPECS.md#critical_thinking) (it is the one selected). [Every Request Measured by Code (Built, Not Selected)](#think-critically-about-a-requestevery_request_measured) is a challenger at offline.
-> - [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) Chosen now: [Digest-Driven Overseer](nervous_system/SPECS.md#signal-risks-before-risky-stepsoverseer) (it is the one selected). The metric's leader is [No-Judgement Digest Probe](../../evaluation/components/overseer_signals/impls/SPECS.md#signal-risks-before-risky-stepsdigest_probe).
-> - [start-standing-work-when-due](#start-standing-work-when-due) No implementation is selected yet.
 > - [quest-intents](#quest-intents): Hold the quests and their intents as the view each representative acts from, and frame work with the intent behind it. The goals under an intent are of three levels, each ordered by the hub's Prioritization (Quest's arm calls the hub's and adds only Quest's rules): a solution's milestones (the hub's concept), a quest's period goals (each for a particular solution or strategy on the quest) and the day's goals, which are tasks. One to one: a period goal is a milestone of the solution it is for, linked by Quest's spec_solution_id (a goal's spec_metric_id and metric_target_value are optional, so a goal with no metric value is still a milestone); its order is its milestone's, with no ranking of its own. A goal that names no solution yet is asked about once, never given a second milestone; the day's tasks sit under the period goal they serve. Chosen now: [Quest Intents](higher_mind/objectives/SPECS.md#objectives) (it is the one selected and the metric determines it best, 13 of 15 cases).
 
 ### prepare-information-for-the-mind
@@ -290,75 +288,6 @@
 
 > Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
 
-### signal-risks-before-risky-steps
-
-<!-- esoi-base: name=b7ef2a1e tags=3619981d metric_ids=fc148c94 implementations=7d347c7c interface_name=3e6cc7ca selected=e117fc61 adopts=99713b0b -->
-
-> Chosen now: [Digest-Driven Overseer](nervous_system/SPECS.md#signal-risks-before-risky-stepsoverseer) (it is the one selected). The metric's leader is [No-Judgement Digest Probe](../../evaluation/components/overseer_signals/impls/SPECS.md#signal-risks-before-risky-stepsdigest_probe).
-
-**Name:** Signal risks before risky steps
-
-**Approach:**
-
-**Purpose:**
-
-**Description:**
-
-**Measures of success:**
-
-**Milestones:**
-
-**Tags:** [{"tag": "unattended", "risk_ids": []}]
-
-**Metric ids:**
-- [metric-watch-a-run](../../esoi/SPECS.md#metric-for-signal-risks-before-risky-steps)
-
-**Implementations:**
-- [fact_questions](#signal-risks-before-risky-stepsfact_questions) (Overseer That Asks Questions of Fact (Proposed))
-- [per_risk_response](#signal-risks-before-risky-stepsper_risk_response) (Per-Risk Response Chosen by Metric (Proposed))
-- [digest_probe](../../evaluation/components/overseer_signals/impls/SPECS.md#signal-risks-before-risky-stepsdigest_probe) (No-Judgement Digest Probe)
-- [live_model](../../evaluation/components/overseer_signals/impls/SPECS.md#signal-risks-before-risky-stepslive_model) (Live Overseer Model Arm)
-- [overseer](nervous_system/SPECS.md#signal-risks-before-risky-stepsoverseer) (Digest-Driven Overseer)
-- [no_overseer](#signal-risks-before-risky-stepsno_overseer) (No Overseer (Configuration Off))
-
-**Interface name:** RunWatching
-
-**Selected:** [overseer](nervous_system/SPECS.md#signal-risks-before-risky-stepsoverseer) (Digest-Driven Overseer)
-
-**Adopts:** @hub/signal-risks-before-risky-steps
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
-
-### start-standing-work-when-due
-
-<!-- esoi-base: name=cb3ebf22 outputs=984a35bd interface_name=bc82f7f1 adopts=d88c0ccc -->
-
-> No implementation is selected yet.
-
-**Name:** Start standing work when due
-
-**Approach:**
-
-**Purpose:**
-
-**Description:**
-
-**Measures of success:**
-
-**Milestones:**
-
-**Outputs:** due_triggers (the triggers that are due now, each with why it is due)
-
-**Interface name:** Proactive
-
-**Adopts:** @hub/start-standing-work-when-due
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Tags, Parameters, Inputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Selected, Authoritative metric id, Specializes.
-
 ### quest-intents
 
 <!-- esoi-base: name=c5a57229 approach=ca7cd5ee purpose=906cabea description=ea39d17c out_of_scope=e4ce97ac measures_of_success=dafc5fbd milestones=e7dd3af7 knowledge=d65a4ca5 tags=98f47878 parameters=a38108e2 inputs=b6ab1f5a outputs=bf25e13c effects=aa86f6e8 usage_notes=a7b38427 application_question=e7d564fc problem_ids=07cb1b64 ideal_ids=2ed6c94b metric_ids=580ab68f implementations=fee4dbf0 interface_name=daf4769f selected=ea2e8f19 specializes=48f38dcd milestones_sentence=67dfb5b9 -->
@@ -444,7 +373,7 @@
 
 **Uses solution ids:**
 - [prepare-information-for-the-mind](#prepare-information-for-the-mind) (Prepare information for the Mind)
-- [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [call-a-vendors-model](../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -464,7 +393,7 @@
 
 **Uses solution ids:**
 - [prepare-information-for-the-mind](#prepare-information-for-the-mind) (Prepare information for the Mind)
-- [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [call-a-vendors-model](../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -483,8 +412,8 @@
 **Solution id:** [prepare-information-for-the-mind](#prepare-information-for-the-mind) (Prepare information for the Mind)
 
 **Uses solution ids:**
-- [check-goal-completion](critical_thinking/SPECS.md#check-goal-completion) (Check goal completion)
-- [retrieve-context-within-a-token-budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+- [check-goal-completion](../../esoi/transitional-hub-parts/SPECS.md#check-goal-completion) (Check goal completion)
+- [retrieve-context-within-a-token-budget](../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -519,8 +448,8 @@
 **Solution id:** [prepare-information-for-the-mind](#prepare-information-for-the-mind) (Prepare information for the Mind)
 
 **Uses solution ids:**
-- [check-goal-completion](critical_thinking/SPECS.md#check-goal-completion) (Check goal completion)
-- [retrieve-context-within-a-token-budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+- [check-goal-completion](../../esoi/transitional-hub-parts/SPECS.md#check-goal-completion) (Check goal completion)
+- [retrieve-context-within-a-token-budget](../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -540,8 +469,8 @@
 
 **Uses solution ids:**
 - [learn-from-feedback](../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
-- [remember-across-requests](higher_mind/objectives/SPECS.md#remember-across-requests) (Remember across requests)
-- [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [remember-across-requests](../../esoi/transitional-hub-parts/SPECS.md#remember-across-requests) (Remember across requests)
+- [call-a-vendors-model](../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -560,8 +489,8 @@
 **Solution id:** [quest-intents](#quest-intents) (Work from the person's quests)
 
 **Uses solution ids:**
-- [remember-across-requests](higher_mind/objectives/SPECS.md#remember-across-requests) (Remember across requests)
-- [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [remember-across-requests](../../esoi/transitional-hub-parts/SPECS.md#remember-across-requests) (Remember across requests)
+- [call-a-vendors-model](../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -581,8 +510,8 @@
 
 **Uses solution ids:**
 - [quest-intents](#quest-intents) (Work from the person's quests)
-- [surface-useful-information-unasked](subconscious/SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
-- [plan-a-request-into-pieces](mind/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
+- [surface-useful-information-unasked](../../esoi/transitional-hub-parts/SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
+- [plan-a-request-into-pieces](../../esoi/transitional-hub-parts/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -598,10 +527,10 @@
 
 **Disadvantages:** A fact the planner ignores changes nothing; fixed questions can miss a new kind of failure; not built.
 
-**Solution id:** [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) (Signal risks before risky steps)
+**Solution id:** [signal-risks-before-risky-steps](../../esoi/transitional-hub-parts/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
 **Uses solution ids:**
-- [check-goal-completion](critical_thinking/SPECS.md#check-goal-completion) (Check goal completion)
+- [check-goal-completion](../../esoi/transitional-hub-parts/SPECS.md#check-goal-completion) (Check goal completion)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -624,8 +553,8 @@
 
 **Uses solution ids:**
 - [run-applies-esoi](critical_thinking/SPECS.md#run-applies-esoi) (Apply ESOI in a run)
-- [retrieve-context-within-a-token-budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
-- [guide-toward-longer-term-outcomes](higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
+- [retrieve-context-within-a-token-budget](../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+- [guide-toward-longer-term-outcomes](../../esoi/transitional-hub-parts/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -663,11 +592,11 @@
 
 **Disadvantages:** Needs a detector and a labelled case set per category, and rare risks need many cases to reach significance; more parts to keep; not built.
 
-**Solution id:** [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) (Signal risks before risky steps)
+**Solution id:** [signal-risks-before-risky-steps](../../esoi/transitional-hub-parts/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
 **Uses solution ids:**
-- [check-goal-completion](critical_thinking/SPECS.md#check-goal-completion) (Check goal completion)
-- [choose-a-model-for-each-tier](../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
+- [check-goal-completion](../../esoi/transitional-hub-parts/SPECS.md#check-goal-completion) (Check goal completion)
+- [choose-a-model-for-each-tier](../../esoi/transitional-hub-parts/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 - [quest-decision-requests](../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
@@ -687,9 +616,9 @@
 **Solution id:** [quest-intents](#quest-intents) (Work from the person's quests)
 
 **Uses solution ids:**
-- [guide-toward-longer-term-outcomes](higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
-- [retrieve-context-within-a-token-budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
-- [remember-across-requests](higher_mind/objectives/SPECS.md#remember-across-requests) (Remember across requests)
+- [guide-toward-longer-term-outcomes](../../esoi/transitional-hub-parts/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
+- [retrieve-context-within-a-token-budget](../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+- [remember-across-requests](../../esoi/transitional-hub-parts/SPECS.md#remember-across-requests) (Remember across requests)
 - [learn-from-feedback](../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
@@ -709,9 +638,9 @@
 **Solution id:** [quest-intents](#quest-intents) (Work from the person's quests)
 
 **Uses solution ids:**
-- [guide-toward-longer-term-outcomes](higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
-- [retrieve-context-within-a-token-budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
-- [remember-across-requests](higher_mind/objectives/SPECS.md#remember-across-requests) (Remember across requests)
+- [guide-toward-longer-term-outcomes](../../esoi/transitional-hub-parts/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
+- [retrieve-context-within-a-token-budget](../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+- [remember-across-requests](../../esoi/transitional-hub-parts/SPECS.md#remember-across-requests) (Remember across requests)
 - [learn-from-feedback](../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
 - [quest-representatives](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
 
@@ -757,8 +686,8 @@
 **Solution id:** [plan-and-respond-to-a-request](#plan-and-respond-to-a-request) (Plan and respond to a request)
 
 **Uses solution ids:**
-- [merge-context-into-one-view](mind/SPECS.md#merge-context-into-one-view) (Merge context into one view)
-- [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [merge-context-into-one-view](../../esoi/transitional-hub-parts/SPECS.md#merge-context-into-one-view) (Merge context into one view)
+- [call-a-vendors-model](../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -777,7 +706,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/orchestrator_types.py](mind/orchestrator_types.py)
 
-**Solution id:** [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) (Signal risks before risky steps)
+**Solution id:** [signal-risks-before-risky-steps](../../esoi/transitional-hub-parts/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -833,7 +762,7 @@
 >
 > - **measurement-harness** ([measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness))
 > - **resource-metering** ([resource-metering](../self/measuring_methods/SPECS.md#resource-metering))
-> - **Judge response quality** ([judge-response-quality](critical_thinking/SPECS.md#judge-response-quality))
+> - **Judge response quality** ([judge-response-quality](../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality))
 
 **Purpose:** Per implementation on the same labelled multi-step requests: the share of requests with no inconsistent step, the chat judge pass rate, and uncached and cached input tokens per request; and the share of the coding agent's completed requests the implementation also completes; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm or command exists yet. Scripted requests are shorter than real sessions, so a failure that needs a long one may not show; cache behaviour differs by vendor and may not show offline; it cannot tell whether an item should have been admitted, which the admission metric judges. Both keep_a_working_stream arms drive a model. Build needed: a scripted-continuity arm that replays a recorded stream through each rebuild strategy with no model.
 
@@ -847,7 +776,7 @@
 **Measuring solution ids:**
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
 - [resource-metering](../self/measuring_methods/SPECS.md#resource-metering)
-- [judge-response-quality](critical_thinking/SPECS.md#judge-response-quality) (Judge response quality)
+- [judge-response-quality](../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
 
 **Command:** esoi run keep_a_working_stream --impl mind --sample 3 --max-calls 40
 

@@ -21,7 +21,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/neural_pathways/turn_pathways.py](turn_pathways.py)
 
-**Solution id:** [offer-steps-that-similar-requests-needed](../SPECS.md#offer-steps-that-similar-requests-needed) (Offer steps that similar requests needed)
+**Solution id:** [offer-steps-that-similar-requests-needed](../../../../esoi/transitional-hub-parts/SPECS.md#offer-steps-that-similar-requests-needed) (Offer steps that similar requests needed)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -31,7 +31,7 @@
 
 <!-- esoi-base: purpose=930c10ec cascading_conditionals=2b4e5f28 formula=99ce181c cascading_conditionals_when=316e4b9b solution_ids=3ba21ac1 measuring_solution_ids=ef3edf3e command=b4327622 -->
 
-**Metric id:** metric-quest-reads-ready · **Measures:** [offer-steps-that-similar-requests-needed](../SPECS.md#offer-steps-that-similar-requests-needed)
+**Metric id:** metric-quest-reads-ready · **Measures:** [offer-steps-that-similar-requests-needed](../../../../esoi/transitional-hub-parts/SPECS.md#offer-steps-that-similar-requests-needed)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -51,7 +51,7 @@
   - **When:** the offline cases pass: one real turn against a dev account
 
 **Solution ids:**
-- [offer-steps-that-similar-requests-needed](../SPECS.md#offer-steps-that-similar-requests-needed) (Offer steps that similar requests needed)
+- [offer-steps-that-similar-requests-needed](../../../../esoi/transitional-hub-parts/SPECS.md#offer-steps-that-similar-requests-needed) (Offer steps that similar requests needed)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)

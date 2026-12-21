@@ -21,6 +21,6 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/web_search/web_search_backends.py](web_search_backends.py)
 
-**Solution id:** [search-the-web](../../science/SPECS.md#search-the-web) (Search the web)
+**Solution id:** [search-the-web](../../../../esoi/transitional-hub-parts/SPECS.md#search-the-web) (Search the web)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

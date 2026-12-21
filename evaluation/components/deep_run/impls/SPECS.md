@@ -21,6 +21,6 @@
 **Artifacts:**
 - [evaluation/components/deep_run/impls/goal_contract.py](goal_contract.py)
 
-**Solution id:** [delegate-work-to-agent-sessions](../../../../quest_ai_runner/world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../../../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

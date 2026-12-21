@@ -52,7 +52,7 @@
 **Solution ids:**
 - [quest-requests](consciousness/SPECS.md#quest-requests) (Take in Quest requests)
 - [quest-consciousness](#quest-consciousness) (Make the assistant each Quest user's own)
-- [take-in-the-world](consciousness/request_intake/SPECS.md#take-in-the-world) (Take in requests from anywhere)
+- [take-in-the-world](../esoi/transitional-hub-parts/SPECS.md#take-in-the-world) (Take in requests from anywhere)
 
 **Ideal ids:**
 - [QI4](#qi4) (Same Assistant Everywhere)
@@ -490,7 +490,7 @@
 **Solution ids:**
 - [quest-consciousness](#quest-consciousness) (Make the assistant each Quest user's own)
 - [quest-requests](consciousness/SPECS.md#quest-requests) (Take in Quest requests)
-- [take-in-the-world](consciousness/request_intake/SPECS.md#take-in-the-world) (Take in requests from anywhere)
+- [take-in-the-world](../esoi/transitional-hub-parts/SPECS.md#take-in-the-world) (Take in requests from anywhere)
 
 > Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
@@ -1179,7 +1179,7 @@
 **Application question:** What do you want from Quest AI right now, and what decisions stay yours?
 
 **Problem ids:**
-- [QP1](consciousness/request_intake/SPECS.md#qp1) (Lost Or Unreported Tasks)
+- [QP1](../esoi/transitional-hub-parts/SPECS.md#qp1) (Lost Or Unreported Tasks)
 - [QP4](#qp4) (Different Answers On Different Surfaces)
 - [QP3](../esoi/request-and-decision-routing/SPECS.md#qp3) (Decisions Not Reaching The Person)
 - [prob-wrong-or-inconsistent-rep](../esoi/request-and-decision-routing/SPECS.md#prob-wrong-or-inconsistent-rep) (Wrong Or Inconsistent Representative)
@@ -1884,7 +1884,7 @@
 **Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
 **Uses solution ids:**
-- [call-a-vendors-model](world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [call-a-vendors-model](../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -1906,7 +1906,7 @@
 **Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
 **Uses solution ids:**
-- [call-a-vendors-model](world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [call-a-vendors-model](../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [quest-work-shown](intelligence/mind/SPECS.md#quest-work-shown) (Show Quest work and what an answer rests on)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
@@ -2073,7 +2073,7 @@
 
 <!-- esoi-base: purpose=7ab563be cascading_conditionals=4a64665a formula=0099c5fa cascading_conditionals_when=7eee630f solution_ids=14a28160 measuring_solution_ids=554efb0d ideal_ids=9ca4276a parent_metric_ids=535fc9fb -->
 
-**Metric id:** metric-take-in-the-world · **Measures:** [take-in-the-world](consciousness/request_intake/SPECS.md#take-in-the-world)
+**Metric id:** metric-take-in-the-world · **Measures:** [take-in-the-world](../esoi/transitional-hub-parts/SPECS.md#take-in-the-world)
 
 **Formula:** [(measurement-harness, 1)]
 
@@ -2088,7 +2088,7 @@
   - **When:** the latest whole-stage row of the metric of every solution beneath take-in-the-world passes its gate, read from esoi/results.csv with no run
 
 **Solution ids:**
-- [take-in-the-world](consciousness/request_intake/SPECS.md#take-in-the-world) (Take in requests from anywhere)
+- [take-in-the-world](../esoi/transitional-hub-parts/SPECS.md#take-in-the-world) (Take in requests from anywhere)
 
 **Measuring solution ids:**
 - [measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)

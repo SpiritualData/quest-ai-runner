@@ -21,7 +21,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/cards_from_files/card_metadata_generator.py](card_metadata_generator.py)
 
-**Solution id:** [propose-cards-from-files](../SPECS.md#propose-cards-from-files) (Propose cards from files)
+**Solution id:** [propose-cards-from-files](../../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -40,6 +40,6 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/cards_from_files/qar_topic_bootstrap.py](qar_topic_bootstrap.py)
 
-**Solution id:** [propose-cards-from-files](../SPECS.md#propose-cards-from-files) (Propose cards from files)
+**Solution id:** [propose-cards-from-files](../../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

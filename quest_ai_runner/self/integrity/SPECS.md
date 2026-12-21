@@ -22,8 +22,8 @@
 **Implements:** [verify-system-integrity](../SPECS.md#verify-system-integrity) (Verify system integrity)
 
 **Uses solution ids:**
-- [apply-changes-to-esoi-specifications](../../intelligence/critical_thinking/SPECS.md#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
-- [judge-response-quality](../../intelligence/critical_thinking/SPECS.md#judge-response-quality) (Judge response quality)
+- [apply-changes-to-esoi-specifications](../../../esoi/transitional-hub-parts/SPECS.md#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
+- [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
 - @hub-of-hubs/score-hub-connections
 
 **Artifacts:**
@@ -62,7 +62,7 @@ None yet.
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../measuring_methods/SPECS.md#measurement-harness))
-> - **Judge response quality** ([judge-response-quality](../../intelligence/critical_thinking/SPECS.md#judge-response-quality))
+> - **Judge response quality** ([judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality))
 > - **second-reading** ([second-reading](../measuring_methods/SPECS.md#second-reading))
 
 **Purpose:** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: This is a tie, not a win: the recorded rows are stratified samples at the cheapest tier and the same arms moved by several cases between two same-day recordings, so a lead of a few cases is inside the noise. The judge and the replies are the same small model, the in-situ arm has no tools (it scores the stated plan, not a diff from a real task), and calibration against the owner's verdicts is pending the owner's review of the cases.
@@ -82,7 +82,7 @@ None yet.
 
 **Measuring solution ids:**
 - [measurement-harness](../measuring_methods/SPECS.md#measurement-harness)
-- [judge-response-quality](../../intelligence/critical_thinking/SPECS.md#judge-response-quality) (Judge response quality)
+- [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
 - [second-reading](../measuring_methods/SPECS.md#second-reading)
 
 **Command:** esoi run esoi_behavior --impl insitu_standing_instructions
@@ -98,7 +98,7 @@ None yet.
 
 <!-- esoi-base: purpose=c10d5ab7 cascading_conditionals=59985653 formula=35a8bd62 cascading_conditionals_when=7cc894f6 solution_ids=20157bc7 measuring_solution_ids=edcdd6aa command=fed1841d parent_metric_ids=7c5fcde7 -->
 
-**Metric id:** metric-judge-esoi-behavior · **Measures:** [judge-response-quality](../../intelligence/critical_thinking/SPECS.md#judge-response-quality)
+**Metric id:** metric-judge-esoi-behavior · **Measures:** [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality)
 
 **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (second-reading, 0.3333)]
 
@@ -121,7 +121,7 @@ None yet.
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [judge-response-quality](../../intelligence/critical_thinking/SPECS.md#judge-response-quality) (Judge response quality)
+- [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
 
 **Measuring solution ids:**
 - [measurement-harness](../measuring_methods/SPECS.md#measurement-harness)

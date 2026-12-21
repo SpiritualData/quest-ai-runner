@@ -21,9 +21,9 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/planner/message_routing.py](message_routing.py)
 
-**Solution id:** [plan-a-request-into-pieces](../SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
+**Solution id:** [plan-a-request-into-pieces](../../../../esoi/transitional-hub-parts/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
 
 **Uses solution ids:**
-- [call-a-vendors-model](../../../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [call-a-vendors-model](../../../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

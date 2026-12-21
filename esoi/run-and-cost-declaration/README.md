@@ -36,7 +36,7 @@ run_or_skip = quest_autopilot(quest_id_and_time, daily_budget=daily_budget, cade
   - **[Unwanted Background Work](SPECS.md#prob-autopilot-works-when-unwanted):** Recurring background passes can work when the person's settings say they should not: past the daily budget, on a day outside the roster, or without a cadence being due.
 - **Ideals:**
   - **[Permitted Timing](../../quest_ai_runner/intelligence/SPECS.md#ideal-permitted-timing):** Background work happens exactly when the person's settings allow and never otherwise.
-- **Uses:** [Declare what Quest holds and can do](../../quest_ai_runner/README.md), [Start standing work when due](../../quest_ai_runner/intelligence/SPECS.md#start-standing-work-when-due)
+- **Uses:** [Declare what Quest holds and can do](../../quest_ai_runner/README.md), [Start standing work when due](../transitional-hub-parts/SPECS.md#start-standing-work-when-due)
 - **Used by:** [Declare what runs and what it costs](../../quest_ai_runner/README.md), [Think critically about a request](../../quest_ai_runner/intelligence/SPECS.md#think-critically-about-a-request)
 - **Entry call:** `quest_ai_runner.run("quest-autopilot", 'quest-id')`
 - **Selected implementation:** **[Scripted-Client Gate Evaluation Arm](../../quest_ai_runner/intelligence/SPECS.md#quest-autopilotlive_pass):** Runs the production autopilot pass for one quest against a client that answers only what a gate reads and a pinned clock, recording anything reached past the gates, so the outcome is exactly a skip reason or passage.

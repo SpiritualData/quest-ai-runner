@@ -4,70 +4,6 @@
 
 **Go to**: [Overview of this folder](README.md) · Part of intent: [Tools](../SPECS.md#tools)
 
-## Solutions
-
-### write-through-mcp
-
-<!-- esoi-base: name=1bf63a2c approach=3f8c61e5 purpose=35a767eb description=e28ebe2b out_of_scope=6cd9d092 measures_of_success=b56ec19c milestones=9fc7012d knowledge=03e938eb parameters=866ca0f6 inputs=7ad16908 outputs=10f962cc effects=a392e512 usage_notes=f92219c3 application_question=e70f87a0 problem_ids=01210caf ideal_ids=204e0a94 metric_ids=dca4eb78 implementations=10182ab8 interface_name=215d282c selected=10182ab8 authoritative_metric_id=dca4eb78 specializes=87d757ad milestones_sentence=88605323 -->
-
-> Chosen now: [MCP Operation Writer](#write-through-mcpmcp) (it is the one selected).
-
-**Name:** Write through MCP
-
-**Approach:** Permit a write to an external tool server only when it is on the write allowlist, and run it once with the exact arguments given.
-
-**Purpose:** Carry out one named change on an external tool server, and only when an explicit allowlist permits that operation.
-
-**Description:** A write to an outside tool server happens only when it is allowed.
-
-**Out of scope:** Reads from a tool server (quest-context does that), any operation that is not on the write allowlist, and deciding which quest change a request asks for (quest-change-executor does that).
-
-**Measures of success:** An allowed call reaches the client once with exact arguments, a disallowed call makes zero server calls, and server errors and dead connections come back as failed results with details recorded. Standing conditions: Guarantee that exactly the requested mutation runs once, and that anything off the allowlist is refused with no server call. Make every attempt auditable.
-
-**Milestones:**
-- allowlist-cases-passed [met=2026-10-22 | metric=metric-write-through-mcp@tier-3]
-  - **Sentence:** Allowlist cases passed by the write adapter: 15 of 15, with every refused operation making zero server calls.
-- allowed-writes-run [metric=metric-write-through-mcp@tier-3]
-  - **Sentence:** Allowed writes run once with exact arguments on a live MCP server, recorded on the same cases.
-
-**Knowledge:** A write allowlist is separate from any read allowlist, so being readable grants nothing here. A refused operation must never touch the server. Names are alias-prefixed so servers do not collide, and the planner may pass the prefixed or bare form. Real servers are not exercised in the offline arm.
-
-**Parameters:** server (server alias and connection spec), write_allowlist (the write allowlist of tool names), timeout (the timeout)
-
-**Inputs:** operation (an operation name, prefixed or bare, and its arguments), discovery_call (a discovery call for the writable catalogue)
-
-**Outputs:** write_result (a write result with success, error and an audit detail of the tool, arguments and whether it executed), writable_operations (a list of writable operations with schemas)
-
-**Effects:** external_write (one mutating call on the external server when allowed; no effect when refused)
-
-**Usage notes:** List writable operations first, pick at most one, and escalate when refused or failed. Keep the write allowlist narrower than the read one.
-
-**Application question:** What change do you want made on your connected tool, and what changes may it make at all?
-
-**Problem ids:**
-- [prob-unrequested-or-partial-changes](../SPECS.md#prob-unrequested-or-partial-changes) (Unrequested Or Partial Changes)
-
-**Ideal ids:**
-- [ideal-exact-change](../SPECS.md#ideal-exact-change) (Exact Change)
-
-**Metric ids:**
-- [metric-write-through-mcp](../../../body/SPECS.md#metric-for-write-through-mcp)
-
-**Implementations:**
-- [mcp](#write-through-mcpmcp) (MCP Operation Writer)
-
-**Interface name:** OperationWriting
-
-**Selected:** [mcp](#write-through-mcpmcp) (MCP Operation Writer)
-
-**Authoritative metric id:** [metric-write-through-mcp](../../../body/SPECS.md#metric-for-write-through-mcp)
-
-**Specializes:** @hub/operate-connected-systems
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
-
 ## Implementations
 
 ### write-through-mcp:mcp
@@ -85,6 +21,6 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/connected_system_operations/mcp_write_adapter.py](mcp_write_adapter.py)
 
-**Solution id:** [write-through-mcp](#write-through-mcp) (Write through MCP)
+**Solution id:** [write-through-mcp](../SPECS.md#write-through-mcp) (Write through MCP)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

@@ -24,7 +24,7 @@
 **Solution id:** [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 **Uses solution ids:**
-- [start-standing-work-when-due](../SPECS.md#start-standing-work-when-due) (Start standing work when due)
+- [start-standing-work-when-due](../../../esoi/transitional-hub-parts/SPECS.md#start-standing-work-when-due) (Start standing work when due)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -46,7 +46,7 @@
 **Solution id:** [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 **Uses solution ids:**
-- [start-standing-work-when-due](../SPECS.md#start-standing-work-when-due) (Start standing work when due)
+- [start-standing-work-when-due](../../../esoi/transitional-hub-parts/SPECS.md#start-standing-work-when-due) (Start standing work when due)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -68,7 +68,7 @@
 **Solution id:** [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 **Uses solution ids:**
-- [start-standing-work-when-due](../SPECS.md#start-standing-work-when-due) (Start standing work when due)
+- [start-standing-work-when-due](../../../esoi/transitional-hub-parts/SPECS.md#start-standing-work-when-due) (Start standing work when due)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -90,7 +90,7 @@
 **Solution id:** [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 **Uses solution ids:**
-- [start-standing-work-when-due](../SPECS.md#start-standing-work-when-due) (Start standing work when due)
+- [start-standing-work-when-due](../../../esoi/transitional-hub-parts/SPECS.md#start-standing-work-when-due) (Start standing work when due)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 

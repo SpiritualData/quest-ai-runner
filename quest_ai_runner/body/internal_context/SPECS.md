@@ -94,53 +94,8 @@
 
 > **Solutions of this intent at a glance** (generated)
 >
-> - [store-and-find-cards](#store-and-find-cards) Chosen now: [Quest Backend Card API from the Environment](card_store/SPECS.md#store-and-find-cardsquest-api-cards) (it is the one selected). [Content-Hash Fingerprint Check](#store-and-find-cardsstore_sha256) is a challenger at offline.
 > - [feed-context-sources](#feed-context-sources): Collect the items added to a work item since the assistant last looked and mark which of them ask for something. Chosen now: [The Update Engine over Its Built-in Channels](#feed-context-sourcesquest_channels) (it is the one selected and the metric determines it best, 20 of 20 cases).
 > - [persist-cards](#persist-cards): Writes, reads, lists and deletes context cards in the chosen store, with no card lost and none duplicated. Chosen now: [Hosted Card API Repository](card_store/SPECS.md#persist-cardsquest_api) (it is the one selected). [Atomic JSON File Repository](#persist-cardsfilesystem) is a challenger at offline.
-
-### store-and-find-cards
-
-<!-- esoi-base: name=d20d760f metric_ids=059f53ca implementations=b9d536f2 interface_name=354b846b selected=e161a9de authoritative_metric_id=f474611b adopts=48b8e7ad -->
-
-> Chosen now: [Quest Backend Card API from the Environment](card_store/SPECS.md#store-and-find-cardsquest-api-cards) (it is the one selected). [Content-Hash Fingerprint Check](#store-and-find-cardsstore_sha256) is a challenger at offline.
-
-**Name:** Store and find cards
-
-**Approach:**
-
-**Purpose:**
-
-**Description:**
-
-**Measures of success:**
-
-**Milestones:**
-
-**Metric ids:**
-- [metric-detect-stale-cards](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards)
-- [metric-repair-a-card-store](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-repair-a-card-store)
-
-**Implementations:**
-- [store_sha256](#store-and-find-cardsstore_sha256) (Content-Hash Fingerprint Check)
-- [mtime_size](#store-and-find-cardsmtime_size) (Timestamp-and-Size Baseline)
-- [quarantine_tool](#store-and-find-cardsquarantine_tool) (Card Quarantine Tool)
-- [repository_tidy](card_store/SPECS.md#store-and-find-cardsrepository_tidy) (Repository Tidy)
-- [local_folder_tidy](card_store/SPECS.md#store-and-find-cardslocal_folder_tidy) (Tidy at Open of a Local Folder)
-- [no_cleanup](#store-and-find-cardsno_cleanup) (Store as Copy Mode Leaves It)
-- [qar-card-repository](card_store/SPECS.md#store-and-find-cardsqar-card-repository) (QAR Card Repository)
-- [quest-api-cards](card_store/SPECS.md#store-and-find-cardsquest-api-cards) (Quest Backend Card API from the Environment)
-
-**Interface name:** CardKeeping
-
-**Selected:** [quest-api-cards](card_store/SPECS.md#store-and-find-cardsquest-api-cards) (Quest Backend Card API from the Environment)
-
-**Authoritative metric id:** [metric-detect-stale-cards](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards)
-
-**Adopts:** @hub/store-and-find-cards
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
 
 ### feed-context-sources
 
@@ -366,7 +321,7 @@
 **Artifacts:**
 - [evaluation/components/staleness/impls/store_sha256.py](../../../evaluation/components/staleness/impls/store_sha256.py)
 
-**Solution id:** [store-and-find-cards](#store-and-find-cards) (Store and find cards)
+**Solution id:** [store-and-find-cards](../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -385,7 +340,7 @@
 **Artifacts:**
 - [evaluation/components/staleness/impls/mtime_size.py](../../../evaluation/components/staleness/impls/mtime_size.py)
 
-**Solution id:** [store-and-find-cards](#store-and-find-cards) (Store and find cards)
+**Solution id:** [store-and-find-cards](../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -461,7 +416,7 @@
 **Artifacts:**
 - [evaluation/components/card_growth/impls/quarantine_tool.py](../../../evaluation/components/card_growth/impls/quarantine_tool.py)
 
-**Solution id:** [store-and-find-cards](#store-and-find-cards) (Store and find cards)
+**Solution id:** [store-and-find-cards](../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -480,7 +435,7 @@
 **Artifacts:**
 - [evaluation/components/card_growth/impls/no_cleanup.py](../../../evaluation/components/card_growth/impls/no_cleanup.py)
 
-**Solution id:** [store-and-find-cards](#store-and-find-cards) (Store and find cards)
+**Solution id:** [store-and-find-cards](../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 

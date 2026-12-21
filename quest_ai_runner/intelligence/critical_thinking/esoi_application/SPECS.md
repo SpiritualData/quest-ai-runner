@@ -55,7 +55,7 @@
 
 <!-- esoi-base: purpose=64884a6f cascading_conditionals=3f5ecc17 formula=16033b7b cascading_conditionals_when=3fbcc68e solution_ids=5cb71025 measuring_solution_ids=cd4c6f6b command=da65d587 -->
 
-**Metric id:** metric-work-classification · **Measures:** [apply-changes-to-esoi-specifications](../SPECS.md#apply-changes-to-esoi-specifications)
+**Metric id:** metric-work-classification · **Measures:** [apply-changes-to-esoi-specifications](../../../../esoi/transitional-hub-parts/SPECS.md#apply-changes-to-esoi-specifications)
 
 **Formula:** [(measurement-harness, 0.5), (labelled-answer-check, 0.5)]
 
@@ -73,7 +73,7 @@
   - **When:** one progress case is replayed end to end on the overlay (its queued task run the way the lane runs it) and its record is scored and hand-read
 
 **Solution ids:**
-- [apply-changes-to-esoi-specifications](../SPECS.md#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
+- [apply-changes-to-esoi-specifications](../../../../esoi/transitional-hub-parts/SPECS.md#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -89,14 +89,14 @@
 
 <!-- esoi-base: purpose=00c110d1 cascading_conditionals=3f5ecc17 formula=b3b14172 cascading_conditionals_when=3fbcc68e solution_ids=5cb71025 measuring_solution_ids=afa50aff command=da65d587 -->
 
-**Metric id:** metric-work-esoi-application · **Measures:** [apply-changes-to-esoi-specifications](../SPECS.md#apply-changes-to-esoi-specifications)
+**Metric id:** metric-work-esoi-application · **Measures:** [apply-changes-to-esoi-specifications](../../../../esoi/transitional-hub-parts/SPECS.md#apply-changes-to-esoi-specifications)
 
 **Formula:** [(measurement-harness, 0.5), (judge-response-quality, 0.5)]
 
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness))
-> - **Judge response quality** ([judge-response-quality](../SPECS.md#judge-response-quality))
+> - **Judge response quality** ([judge-response-quality](../../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality))
 
 **Purpose:** Share of runs with a measured increment whose after is above its before (in the turn, or on the queued task's completion) and no failed DELIVERABLE RUBRIC item in the judge's verdict. Every run weighs the same; fixed before scoring. Each failing judged item is attributed to one part by work_parts.ITEM_PARTS. Cannot see: Uses the judge's item verdicts as recorded; a run whose keep was refused in the replay is measured on its attempted keep.
 
@@ -107,11 +107,11 @@
   - **When:** one progress case is replayed end to end on the overlay (its queued task run the way the lane runs it) and its record is scored and hand-read
 
 **Solution ids:**
-- [apply-changes-to-esoi-specifications](../SPECS.md#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
+- [apply-changes-to-esoi-specifications](../../../../esoi/transitional-hub-parts/SPECS.md#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
-- [judge-response-quality](../SPECS.md#judge-response-quality) (Judge response quality)
+- [judge-response-quality](../../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
 
 **Command:** python evaluation/components/chat_quality/work_parts.py --records <records folder> --dataset <private dataset folder>
 
@@ -123,7 +123,7 @@
 
 <!-- esoi-base: purpose=ccbf3960 cascading_conditionals=3f5ecc17 formula=0099c5fa cascading_conditionals_when=3fbcc68e solution_ids=5cb71025 measuring_solution_ids=554efb0d command=da65d587 -->
 
-**Metric id:** metric-work-harness · **Measures:** [apply-changes-to-esoi-specifications](../SPECS.md#apply-changes-to-esoi-specifications)
+**Metric id:** metric-work-harness · **Measures:** [apply-changes-to-esoi-specifications](../../../../esoi/transitional-hub-parts/SPECS.md#apply-changes-to-esoi-specifications)
 
 **Formula:** [(measurement-harness, 1)]
 
@@ -140,7 +140,7 @@
   - **When:** one progress case is replayed end to end on the overlay (its queued task run the way the lane runs it) and its record is scored and hand-read
 
 **Solution ids:**
-- [apply-changes-to-esoi-specifications](../SPECS.md#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
+- [apply-changes-to-esoi-specifications](../../../../esoi/transitional-hub-parts/SPECS.md#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)

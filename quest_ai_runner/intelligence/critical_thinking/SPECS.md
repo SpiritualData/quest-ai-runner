@@ -22,9 +22,9 @@
 **Implements:** [think-critically-about-a-request](../SPECS.md#think-critically-about-a-request) (Think critically about a request)
 
 **Uses solution ids:**
-- [retrieve-context-within-a-token-budget](../subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
-- [guide-toward-longer-term-outcomes](../higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
-- [delegate-work-to-agent-sessions](../../world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+- [retrieve-context-within-a-token-budget](../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+- [guide-toward-longer-term-outcomes](../../../esoi/transitional-hub-parts/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
+- [delegate-work-to-agent-sessions](../../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 - [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
 **Artifacts:**
@@ -43,11 +43,6 @@
 > **Solutions of this intent at a glance** (generated)
 >
 > - [run-applies-esoi](#run-applies-esoi): Carry the ESOI method in the deep run's standing instructions, put the slice of the specification the goal serves (its next milestone and the metric that measures it) into the brief, and have the runner read that metric before and after the work and write both readings to the run's record. The solution and metric a task's result names are those of the specification of the task's own quest (its solutions are listed in the brief): the AI system's own records (Quest AI Runner's and the hub library's) are refused for a task unless that quest's specification holds them, by the tool and again when the run's payload is built (task_metric_scope), and a task whose quest has no fitting solution adds one to that specification or reports no metric with a reason. Chosen now: [Slice Before and Write-Back After](#run-applies-esoislice-and-writeback) (it is the one selected).
-> - [apply-changes-to-esoi-specifications](#apply-changes-to-esoi-specifications) Chosen now: [Edit a Quest's Specification in Quest](#apply-changes-to-esoi-specificationsquest_spec_records) (it is the one selected).
-> - [translate-success-into-metrics](#translate-success-into-metrics) Chosen now: [Capped Model Draft per Task (Today)](#translate-success-into-metricscapped_model_draft) (it is the one selected and the metric determines it best, 10 of 10 cases).
-> - [check-goal-completion](#check-goal-completion) Chosen now: [Production Judges Under a Scripted Provider](#check-goal-completionqar_judges) (it is the one selected and the metric determines it best, 61 of 61 cases).
-> - [judge-response-quality](#judge-response-quality) Chosen now: [Production Guard Engines Under Test](#judge-response-qualityqar_guards) (it is the one selected and the metric determines it best, 54 of 54 cases).
-> - [check-a-decision-with-independent-views](#check-a-decision-with-independent-views) No implementation is selected yet.
 
 ### run-applies-esoi
 
@@ -110,180 +105,6 @@
 
 > Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Problem ids, Ideal ids, Adopts, Specializes.
 
-### apply-changes-to-esoi-specifications
-
-<!-- esoi-base: name=93ef3fc7 implementations=d0aba70a interface_name=bdc78ab4 selected=64e4325d authoritative_metric_id=f8f761a8 adopts=db8cbfe7 -->
-
-> Chosen now: [Edit a Quest's Specification in Quest](#apply-changes-to-esoi-specificationsquest_spec_records) (it is the one selected).
-
-**Name:** Apply changes to ESOI specifications
-
-**Approach:**
-
-**Purpose:**
-
-**Description:**
-
-**Measures of success:**
-
-**Milestones:**
-
-**Implementations:**
-- [quest_spec_records](#apply-changes-to-esoi-specificationsquest_spec_records) (Edit a Quest's Specification in Quest)
-- [metric_source](#apply-changes-to-esoi-specificationsmetric_source) (Read a Metric's Current Value from Its Named Source)
-- [derived_flag](#apply-changes-to-esoi-specificationsderived_flag) (Skip a Quest's Own Rows by the Wire Derived Flag)
-
-**Interface name:** RecordsEditing
-
-**Selected:** [quest_spec_records](#apply-changes-to-esoi-specificationsquest_spec_records) (Edit a Quest's Specification in Quest)
-
-**Authoritative metric id:** [metric-work-esoi-application](esoi_application/SPECS.md#metric-for-apply-changes-to-esoi-specifications-work-esoi-application)
-
-**Adopts:** @hub/apply-changes-to-esoi-specifications
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Specializes.
-
-### translate-success-into-metrics
-
-<!-- esoi-base: name=e450ba1d metric_ids=1c3bc8ba implementations=9b97d436 interface_name=e58b5635 selected=6457dc65 adopts=e121daa4 -->
-
-> Chosen now: [Capped Model Draft per Task (Today)](#translate-success-into-metricscapped_model_draft) (it is the one selected and the metric determines it best, 10 of 10 cases).
-
-**Name:** Translate success into metrics
-
-**Approach:**
-
-**Purpose:**
-
-**Description:**
-
-**Measures of success:**
-
-**Milestones:**
-
-**Metric ids:**
-- [metric-draft-a-metric](#metric-for-translate-success-into-metrics)
-
-**Implementations:**
-- [capped_model_draft](#translate-success-into-metricscapped_model_draft) (Capped Model Draft per Task (Today))
-- [ask_owner](#translate-success-into-metricsask_owner) (Ask the Owner to Write It (Floor, Proposed))
-
-**Interface name:** MetricDrafting
-
-**Selected:** [capped_model_draft](#translate-success-into-metricscapped_model_draft) (Capped Model Draft per Task (Today))
-
-**Adopts:** @hub/translate-success-into-metrics
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
-
-### check-goal-completion
-
-<!-- esoi-base: name=ff86d367 metric_ids=f2818347 implementations=0a05c322 interface_name=065e0f99 selected=f498efc7 adopts=9a8a387b -->
-
-> Chosen now: [Production Judges Under a Scripted Provider](#check-goal-completionqar_judges) (it is the one selected and the metric determines it best, 61 of 61 cases).
-
-**Name:** Check goal completion
-
-**Approach:**
-
-**Purpose:**
-
-**Description:**
-
-**Measures of success:**
-
-**Milestones:**
-
-**Metric ids:**
-- [metric-judge-a-decision](#metric-for-check-goal-completion)
-
-**Implementations:**
-- [qar_judges](#check-goal-completionqar_judges) (Production Judges Under a Scripted Provider)
-- [no_call_floor](#check-goal-completionno_call_floor) (No-Call Floor of the Quest Ranker and Reach Judge)
-- [live_judges](#check-goal-completionlive_judges) (Live Quest Ranker and Reach Judge on a Small Model)
-
-**Interface name:** DecisionJudging
-
-**Selected:** [qar_judges](#check-goal-completionqar_judges) (Production Judges Under a Scripted Provider)
-
-**Adopts:** @hub/check-goal-completion
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
-
-### judge-response-quality
-
-<!-- esoi-base: name=5410d6f0 knowledge=ac1812db metric_ids=17e16786 implementations=ec6b107c interface_name=1440da8a selected=a1e6a4ef authoritative_metric_id=094481a2 adopts=91c86fad -->
-
-> Chosen now: [Production Guard Engines Under Test](#judge-response-qualityqar_guards) (it is the one selected and the metric determines it best, 54 of 54 cases).
-
-**Name:** Judge response quality
-
-**Approach:**
-
-**Purpose:**
-
-**Description:**
-
-**Measures of success:**
-
-**Milestones:**
-
-**Knowledge:** 2026-12-15, measured on real-shaped cases and read by a person: a reply cut a true due date because the date check counted the 50 and 10 inside a quest's own name (Sub-50 10K) as readings the date was carried from; numbers inside names the evidence holds are not figures. A question about one named thing (a supplier, a purchase) answered through the quest-wide status snapshot got the quest's counts and the next goal of another part of it; it is answered from only the goals it is about. A how-does-it-stand sentence written from goals alone ignored the quest's state and notes in context; the sentence is now given them. Detail-read gate read the notes of tool names listed like quests. A conditional order whose condition is false (add a goal if over the cap) must be declared act_declined, else the act-without-write gate replans it as tool steps and the planner hunts for entries the context already holds (the run spent many more model calls than the context needed, and now spends far fewer). 2026-12-15 (later, read by a person on production-shaped cases): a request for one day's plan (the analyser's plans_one_day, beside plans_period) is answered from today alone with a one-day directive, no counts line and no week layout, with assumptions in one short sentence after the plan, since a week-shaped snapshot spread a day's blocks over several days and opened with a status line; clock times in a plan are its own proposal and need no source; an order's reply (user_intent act) is held to the settled standard whatever default-like shape the planner named (brief, readback), since a brief shape let a write turn add unasked next-up lines about other goals; an empty schedule read says nothing is scheduled (the end-to-end world now answers get_schedule in production's shape, so the placeholder that made the reply say the lookup returned nothing is gone); the detail-read gate no longer reads a practiced operation's name (place_goal_at_time) as a quest, which cost two planner steps and lost the plan shape on every plan turn.
-
-**Metric ids:**
-- [metric-guard-a-reply](#metric-for-judge-response-quality-guard-a-reply)
-- [metric-judge-esoi-behavior](../../self/integrity/SPECS.md#metric-for-judge-response-quality-judge-esoi-behavior)
-
-**Implementations:**
-- [qar_guards](#judge-response-qualityqar_guards) (Production Guard Engines Under Test)
-- [model_judge](#judge-response-qualitymodel_judge) (Rubric-Based Model Judge)
-- [regex_only](#judge-response-qualityregex_only) (Regex-Check Floor)
-
-**Interface name:** ReplyGuarding
-
-**Selected:** [qar_guards](#judge-response-qualityqar_guards) (Production Guard Engines Under Test)
-
-**Authoritative metric id:** [metric-guard-a-reply](#metric-for-judge-response-quality-guard-a-reply)
-
-**Adopts:** @hub/judge-response-quality
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
-
-### check-a-decision-with-independent-views
-
-<!-- esoi-base: name=7abacb59 implementations=2ea904a5 adopts=f254df50 -->
-
-> No implementation is selected yet.
-
-**Name:** Check a decision with independent views
-
-**Approach:**
-
-**Purpose:**
-
-**Description:**
-
-**Measures of success:**
-
-**Milestones:**
-
-**Implementations:**
-- [chat_reply_views](#check-a-decision-with-independent-viewschat_reply_views) (Chat Reply Held to the Turn's Reads and Executed Actions)
-
-**Adopts:** @hub/check-a-decision-with-independent-views
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Interface name, Selected, Authoritative metric id, Specializes.
-
 ## Implementations
 
 ### check-goal-completion:qar_judges
@@ -301,7 +122,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/critical_thinking/area.py](area.py)
 
-**Solution id:** [check-goal-completion](#check-goal-completion) (Check goal completion)
+**Solution id:** [check-goal-completion](../../../esoi/transitional-hub-parts/SPECS.md#check-goal-completion) (Check goal completion)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -320,7 +141,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/critical_thinking/area.py](area.py)
 
-**Solution id:** [judge-response-quality](#judge-response-quality) (Judge response quality)
+**Solution id:** [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -412,10 +233,10 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/critical_thinking/area.py](area.py)
 
-**Solution id:** [translate-success-into-metrics](#translate-success-into-metrics) (Translate success into metrics)
+**Solution id:** [translate-success-into-metrics](../../../esoi/transitional-hub-parts/SPECS.md#translate-success-into-metrics) (Translate success into metrics)
 
 **Uses solution ids:**
-- [call-a-vendors-model](../../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [call-a-vendors-model](../../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [quest-body](../../SPECS.md#quest-body) (Declare what Quest holds and can do)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
@@ -435,7 +256,7 @@
 **Artifacts:**
 - [evaluation/components/draft_a_metric/impls/ask_owner.py](../../../evaluation/components/draft_a_metric/impls/ask_owner.py)
 
-**Solution id:** [translate-success-into-metrics](#translate-success-into-metrics) (Translate success into metrics)
+**Solution id:** [translate-success-into-metrics](../../../esoi/transitional-hub-parts/SPECS.md#translate-success-into-metrics) (Translate success into metrics)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -454,7 +275,7 @@
 **Artifacts:**
 - [evaluation/components/judge_live_decisions/impls/no_call_floor.py](../../../evaluation/components/judge_live_decisions/impls/no_call_floor.py)
 
-**Solution id:** [check-goal-completion](#check-goal-completion) (Check goal completion)
+**Solution id:** [check-goal-completion](../../../esoi/transitional-hub-parts/SPECS.md#check-goal-completion) (Check goal completion)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -473,7 +294,7 @@
 **Artifacts:**
 - [evaluation/components/judge_live_decisions/impls/live_judges.py](../../../evaluation/components/judge_live_decisions/impls/live_judges.py)
 
-**Solution id:** [check-goal-completion](#check-goal-completion) (Check goal completion)
+**Solution id:** [check-goal-completion](../../../esoi/transitional-hub-parts/SPECS.md#check-goal-completion) (Check goal completion)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -568,7 +389,7 @@
 **Artifacts:**
 - [evaluation/components/esoi_judge/impls/model_judge.py](../../../evaluation/components/esoi_judge/impls/model_judge.py)
 
-**Solution id:** [judge-response-quality](#judge-response-quality) (Judge response quality)
+**Solution id:** [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -587,7 +408,7 @@
 **Artifacts:**
 - [evaluation/components/esoi_judge/impls/regex_only.py](../../../evaluation/components/esoi_judge/impls/regex_only.py)
 
-**Solution id:** [judge-response-quality](#judge-response-quality) (Judge response quality)
+**Solution id:** [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -606,7 +427,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/critical_thinking/esoi_application/quest_spec_edit.py](esoi_application/quest_spec_edit.py)
 
-**Solution id:** [apply-changes-to-esoi-specifications](#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
+**Solution id:** [apply-changes-to-esoi-specifications](../../../esoi/transitional-hub-parts/SPECS.md#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -625,7 +446,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/critical_thinking/esoi_application/tools_metric_source.py](esoi_application/tools_metric_source.py)
 
-**Solution id:** [apply-changes-to-esoi-specifications](#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
+**Solution id:** [apply-changes-to-esoi-specifications](../../../esoi/transitional-hub-parts/SPECS.md#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -644,7 +465,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/critical_thinking/decision_check/reply_views.py](decision_check/reply_views.py)
 
-**Solution id:** [check-a-decision-with-independent-views](#check-a-decision-with-independent-views) (Check a decision with independent views)
+**Solution id:** [check-a-decision-with-independent-views](../../../esoi/transitional-hub-parts/SPECS.md#check-a-decision-with-independent-views) (Check a decision with independent views)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -663,7 +484,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/critical_thinking/esoi_application/autopilot_esoi.py](esoi_application/autopilot_esoi.py)
 
-**Solution id:** [apply-changes-to-esoi-specifications](#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
+**Solution id:** [apply-changes-to-esoi-specifications](../../../esoi/transitional-hub-parts/SPECS.md#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -673,7 +494,7 @@
 
 <!-- esoi-base: purpose=a5d7701a cascading_conditionals=59985653 formula=88b2b32d cascading_conditionals_when=458cccd1 solution_ids=167777f2 measuring_solution_ids=95fcc457 command=2c698537 parent_metric_ids=bcf2d507 -->
 
-**Metric id:** metric-detect-a-stalled-run · **Measures:** [detect-a-stalled-run](../../world/tools/SPECS.md#detect-a-stalled-run)
+**Metric id:** metric-detect-a-stalled-run · **Measures:** [detect-a-stalled-run](../../../esoi/transitional-hub-parts/SPECS.md#detect-a-stalled-run)
 
 **Formula:** [(measurement-harness, 0.25), (labelled-answer-check, 0.25), (real-use-replay, 0.25), (resource-metering, 0.25)]
 
@@ -697,7 +518,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [detect-a-stalled-run](../../world/tools/SPECS.md#detect-a-stalled-run) (Detect a stalled run)
+- [detect-a-stalled-run](../../../esoi/transitional-hub-parts/SPECS.md#detect-a-stalled-run) (Detect a stalled run)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -718,7 +539,7 @@
 
 <!-- esoi-base: purpose=22a5ef17 cascading_conditionals=9ee05a53 formula=99ce181c cascading_conditionals_when=f88f580c solution_ids=d15fdf23 measuring_solution_ids=ef3edf3e command=84961188 parent_metric_ids=bcf2d507 -->
 
-**Metric id:** metric-judge-a-decision · **Measures:** [check-goal-completion](#check-goal-completion)
+**Metric id:** metric-judge-a-decision · **Measures:** [check-goal-completion](../../../esoi/transitional-hub-parts/SPECS.md#check-goal-completion)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -740,7 +561,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [check-goal-completion](#check-goal-completion) (Check goal completion)
+- [check-goal-completion](../../../esoi/transitional-hub-parts/SPECS.md#check-goal-completion) (Check goal completion)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -759,7 +580,7 @@
 
 <!-- esoi-base: purpose=71149d86 cascading_conditionals=4a64665a formula=99ce181c cascading_conditionals_when=5df869b9 solution_ids=20157bc7 measuring_solution_ids=ef3edf3e command=09e27f27 parent_metric_ids=bcf2d507 -->
 
-**Metric id:** metric-guard-a-reply · **Measures:** [judge-response-quality](#judge-response-quality)
+**Metric id:** metric-guard-a-reply · **Measures:** [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -775,7 +596,7 @@
   - **When:** the qar_guards offline arm of reply_guards runs the whole case set with no model call
 
 **Solution ids:**
-- [judge-response-quality](#judge-response-quality) (Judge response quality)
+- [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -829,14 +650,14 @@
 
 <!-- esoi-base: purpose=2c6b58bd cascading_conditionals=b82d074d formula=6fe32c5e cascading_conditionals_when=951c85e9 solution_ids=46417f79 measuring_solution_ids=f643791d ideal_ids=ac4a9e9e command=9352692a parent_metric_ids=bcf2d507 -->
 
-**Metric id:** metric-ground-in-intent · **Measures:** [guide-toward-longer-term-outcomes](../higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes)
+**Metric id:** metric-ground-in-intent · **Measures:** [guide-toward-longer-term-outcomes](../../../esoi/transitional-hub-parts/SPECS.md#guide-toward-longer-term-outcomes)
 
 **Formula:** [(measurement-harness, 0.25), (judge-response-quality, 0.25), (resource-metering, 0.25), (when-metrics-are-run, 0.25)]
 
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness))
-> - **Judge response quality** ([judge-response-quality](#judge-response-quality))
+> - **Judge response quality** ([judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality))
 > - **resource-metering** ([resource-metering](../../self/measuring_methods/SPECS.md#resource-metering))
 > - **when-metrics-are-run** ([when-metrics-are-run](../../self/measuring_methods/SPECS.md#when-metrics-are-run))
 
@@ -847,11 +668,11 @@
   - **When:** a single real case runs end to end and is hand-read
 
 **Solution ids:**
-- [guide-toward-longer-term-outcomes](../higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
+- [guide-toward-longer-term-outcomes](../../../esoi/transitional-hub-parts/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
-- [judge-response-quality](#judge-response-quality) (Judge response quality)
+- [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
 - [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
 - [when-metrics-are-run](../../self/measuring_methods/SPECS.md#when-metrics-are-run)
 
@@ -940,7 +761,7 @@
 
 <!-- esoi-base: purpose=f5bc8f29 cascading_conditionals=59985653 formula=a9ea0217 cascading_conditionals_when=8faeb117 solution_ids=fe1df797 measuring_solution_ids=616bdf07 command=1a74ea5d parent_metric_ids=bcf2d507 -->
 
-**Metric id:** metric-draft-a-metric · **Measures:** [translate-success-into-metrics](#translate-success-into-metrics)
+**Metric id:** metric-draft-a-metric · **Measures:** [translate-success-into-metrics](../../../esoi/transitional-hub-parts/SPECS.md#translate-success-into-metrics)
 
 **Formula:** [(measurement-harness, 0.25), (outcome-observation, 0.25), (resource-metering, 0.25), (when-metrics-are-run, 0.25)]
 
@@ -964,7 +785,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [translate-success-into-metrics](#translate-success-into-metrics) (Translate success into metrics)
+- [translate-success-into-metrics](../../../esoi/transitional-hub-parts/SPECS.md#translate-success-into-metrics) (Translate success into metrics)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)

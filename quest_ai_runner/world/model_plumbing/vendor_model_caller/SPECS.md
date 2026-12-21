@@ -21,7 +21,7 @@
 **Artifacts:**
 - [quest_ai_runner/world/model_plumbing/vendor_model_caller/providers.py](providers.py)
 
-**Solution id:** [call-a-vendors-model](../SPECS.md#call-a-vendors-model) (Call a vendor's model)
+**Solution id:** [call-a-vendors-model](../../../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 **Uses solution ids:**
 - [send-model-calls-through-one-path](../../SPECS.md#send-model-calls-through-one-path) (Send model calls through one path)
@@ -43,6 +43,6 @@
 **Artifacts:**
 - [quest_ai_runner/world/model_plumbing/vendor_model_caller/claude_cli_provider.py](claude_cli_provider.py)
 
-**Solution id:** [call-a-vendors-model](../SPECS.md#call-a-vendors-model) (Call a vendor's model)
+**Solution id:** [call-a-vendors-model](../../../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

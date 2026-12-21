@@ -1,2 +1,1 @@
 solution_id,name,approach,purpose,description,out_of_scope,measures_of_success,milestones,knowledge,tags,parameters,inputs,outputs,effects,usage_notes,application_question,problem_ids,ideal_ids,metric_ids,implementations,interface_name,selected,authoritative_metric_id,adopts,specializes
-search-the-web,Search the web,,,,,,,,"[{""tag"": ""private-data"", ""risk_ids"": []}]",,,,,,,,,metric-search-the-web,provider_web_search;serper;brave;gemini;provider;searxng;tavily;claude_login,WebSearching;WebResearch;SearchBackend,gemini,metric-search-the-web,@hub/search-the-web,

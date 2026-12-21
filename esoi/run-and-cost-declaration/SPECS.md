@@ -55,7 +55,7 @@
 - [ideal-permitted-timing](../../quest_ai_runner/intelligence/SPECS.md#ideal-permitted-timing) (Permitted Timing)
 
 **Parent problem ids:**
-- [QP1](../../quest_ai_runner/consciousness/request_intake/SPECS.md#qp1) (Lost Or Unreported Tasks)
+- [QP1](../transitional-hub-parts/SPECS.md#qp1) (Lost Or Unreported Tasks)
 
 > Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
 

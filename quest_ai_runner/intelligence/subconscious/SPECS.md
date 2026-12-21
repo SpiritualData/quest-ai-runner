@@ -25,8 +25,8 @@
 **Implements:** [prepare-information-for-the-mind](../SPECS.md#prepare-information-for-the-mind) (Prepare information for the Mind)
 
 **Uses solution ids:**
-- [store-and-find-cards](../../body/internal_context/SPECS.md#store-and-find-cards) (Store and find cards)
-- [retrieve-context-within-a-token-budget](context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+- [store-and-find-cards](../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards) (Store and find cards)
+- [retrieve-context-within-a-token-budget](../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/context_intake/planner_context.py](../mind/context_intake/planner_context.py)
@@ -95,93 +95,8 @@
 
 > **Solutions of this intent at a glance** (generated)
 >
-> - [surface-useful-information-unasked](#surface-useful-information-unasked) Chosen now: [Atomic File Prediction Store](intuition/SPECS.md#surface-useful-information-unaskedfile) (it is the one selected).
-> - [propose-cards-from-files](#propose-cards-from-files) Chosen now: [QAR Topic Bootstrap](cards_from_files/SPECS.md#propose-cards-from-filesqar_topic_bootstrap) (it is the one selected). [Bootstrap Guards against Re-Import](#propose-cards-from-filesbootstrap_guards) is a challenger at offline.
 > - [choose-the-context](#choose-the-context): Composes the lane's context assembler, the resolver that follows a card's pointer to current text, the one ranking over cards and specification records, and the meaning index, each handed in as a seat and built on first use; a request that brings source groups is handed to digest-records-for-a-need. Chosen now: [Chosen Context](context_retriever/SPECS.md#context_retriever) (it is the one selected and the metric determines it best, 2 of 2 cases).
 > - [digest-records-for-a-need](#digest-records-for-a-need): One cheap-tier sub-analysis per window of one source group returns the findings that bear on the need with the ids they rest on; an id not in the window is dropped in code; the reduce step is code; digests are cached under the need, the background and the window's content. Chosen now: [Digest by Need (Sub-Analyses over Source Groups)](#digest-records-for-a-needdigest_by_need) (it is the one selected and the metric determines it best, 3 of 3 cases).
-> - [offer-steps-that-similar-requests-needed](#offer-steps-that-similar-requests-needed) Chosen now: [Quest Turn Reads Ahead](neural_pathways/SPECS.md#offer-steps-that-similar-requests-neededquest_turn) (it is the one selected and the metric determines it best, 6 of 6 cases).
-
-### surface-useful-information-unasked
-
-<!-- esoi-base: name=9a9db73c metric_ids=9d05281a implementations=f42a48b8 interface_name=bcabb341 selected=3b9c358f adopts=8fbedac9 -->
-
-> Chosen now: [Atomic File Prediction Store](intuition/SPECS.md#surface-useful-information-unaskedfile) (it is the one selected).
-
-**Name:** Surface useful information unasked
-
-**Approach:**
-
-**Purpose:**
-
-**Description:**
-
-**Measures of success:**
-
-**Milestones:**
-
-**Metric ids:**
-- [metric-persist-predictions](../higher_mind/objectives/SPECS.md#metric-for-surface-useful-information-unasked)
-
-**Implementations:**
-- [file](intuition/SPECS.md#surface-useful-information-unaskedfile) (Atomic File Prediction Store)
-- [memory_store](#surface-useful-information-unaskedmemory_store) (In-Memory Reference Store)
-
-**Interface name:** PredictionStore
-
-**Selected:** [file](intuition/SPECS.md#surface-useful-information-unaskedfile) (Atomic File Prediction Store)
-
-**Adopts:** @hub/surface-useful-information-unasked
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
-
-### propose-cards-from-files
-
-<!-- esoi-base: name=f7ab021f usage_notes=ba7fd0b4 metric_ids=6aa289ed implementations=34973afb interface_name=e61486f9 selected=bf59d077 authoritative_metric_id=8eb822ab adopts=5652bd15 -->
-
-> Chosen now: [QAR Topic Bootstrap](cards_from_files/SPECS.md#propose-cards-from-filesqar_topic_bootstrap) (it is the one selected). [Bootstrap Guards against Re-Import](#propose-cards-from-filesbootstrap_guards) is a challenger at offline.
-
-**Name:** Propose cards from files
-
-**Approach:**
-
-**Purpose:**
-
-**Description:**
-
-**Measures of success:**
-
-**Milestones:**
-
-**Usage notes:** Volume guard (index_llm_guard.py): a pass with over 3000 files to analyse or over 3000 stored cards skips every model stage, warns once and writes llm_stages_skipped.json; otherwise at most 300 new files and 100 stale cards go to the model per run, the rest carry over (QAR_INDEX_LLM_MAX_FILES, QAR_INDEX_LLM_MAX_CARDS, QAR_INDEX_MAX_NEW_FILES_PER_RUN, QAR_INDEX_MAX_STALE_CARDS_PER_RUN).
-
-**Metric ids:**
-- [metric-bound-card-growth](#metric-for-propose-cards-from-files-bound-card-growth)
-- [metric-choose-what-to-index](#metric-for-propose-cards-from-files-choose-what-to-index)
-- [metric-label-context-cards](#metric-for-propose-cards-from-files-label-context-cards)
-
-**Implementations:**
-- [fast_model_labels](cards_from_files/SPECS.md#propose-cards-from-filesfast_model_labels) (Fast-Tier Model Writes Metadata and Categories (Today))
-- [qar_topic_bootstrap](cards_from_files/SPECS.md#propose-cards-from-filesqar_topic_bootstrap) (QAR Topic Bootstrap)
-- [no_cleanup](#propose-cards-from-filesno_cleanup) (Copy Mode with No Guard)
-- [bootstrap_guards](#propose-cards-from-filesbootstrap_guards) (Bootstrap Guards against Re-Import)
-- [risk_gate](#propose-cards-from-filesrisk_gate) (Risk-Gated Folder Review)
-- [review_only](#propose-cards-from-filesreview_only) (Model-Judged Folder Review Before the Gate)
-- [index_everything](#propose-cards-from-filesindex_everything) (Index Everything (Broken Baseline))
-- [path_rules](#propose-cards-from-filespath_rules) (Path and Title Rules, No Model Call (Floor, Proposed))
-
-**Interface name:** CardBuilding;FolderGate
-
-**Selected:** [qar_topic_bootstrap](cards_from_files/SPECS.md#propose-cards-from-filesqar_topic_bootstrap) (QAR Topic Bootstrap)
-
-**Authoritative metric id:** [metric-bound-card-growth](#metric-for-propose-cards-from-files-bound-card-growth)
-
-**Adopts:** @hub/propose-cards-from-files
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Application question, Problem ids, Ideal ids, Specializes.
 
 ### choose-the-context
 
@@ -304,46 +219,6 @@
 
 > Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts, Specializes.
 
-### offer-steps-that-similar-requests-needed
-
-<!-- esoi-base: name=036a6589 milestones=0eedd966 metric_ids=300dbf3c implementations=b1aa4312 interface_name=d7707a07 selected=b1aa4312 authoritative_metric_id=300dbf3c adopts=67fd0c3e milestones_sentence=1714e324 -->
-
-> Chosen now: [Quest Turn Reads Ahead](neural_pathways/SPECS.md#offer-steps-that-similar-requests-neededquest_turn) (it is the one selected and the metric determines it best, 6 of 6 cases).
-
-**Name:** Offer steps that similar requests needed
-
-**Approach:**
-
-**Purpose:**
-
-**Description:**
-
-**Measures of success:**
-
-**Milestones:**
-- reads-ahead-never-write [metric=metric-quest-reads-ready@tier-2]
-  - **Sentence:** On scripted turns the reads a person's similar requests needed are done before the first plan, and no step that changes the account runs ahead.
-- planner-calls-fall [metric=metric-quest-reads-ready@tier-3]
-  - **Sentence:** On a real schedule turn against a dev account, the planner makes fewer calls with a learned pathway than without one.
-
-**Metric ids:**
-- [metric-quest-reads-ready](neural_pathways/SPECS.md#metric-for-offer-steps-that-similar-requests-needed)
-
-**Implementations:**
-- [quest_turn](neural_pathways/SPECS.md#offer-steps-that-similar-requests-neededquest_turn) (Quest Turn Reads Ahead)
-
-**Interface name:** Pathing
-
-**Selected:** [quest_turn](neural_pathways/SPECS.md#offer-steps-that-similar-requests-neededquest_turn) (Quest Turn Reads Ahead)
-
-**Authoritative metric id:** [metric-quest-reads-ready](neural_pathways/SPECS.md#metric-for-offer-steps-that-similar-requests-needed)
-
-**Adopts:** @hub/offer-steps-that-similar-requests-needed
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
-
 ## Implementations
 
 ### surface-useful-information-unasked:memory_store
@@ -361,7 +236,7 @@
 **Artifacts:**
 - [evaluation/components/persist_predictions/impls/memory_store.py](../../../evaluation/components/persist_predictions/impls/memory_store.py)
 
-**Solution id:** [surface-useful-information-unasked](#surface-useful-information-unasked) (Surface useful information unasked)
+**Solution id:** [surface-useful-information-unasked](../../../esoi/transitional-hub-parts/SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -380,7 +255,7 @@
 **Artifacts:**
 - [evaluation/components/card_growth/impls/no_cleanup.py](../../../evaluation/components/card_growth/impls/no_cleanup.py)
 
-**Solution id:** [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
+**Solution id:** [propose-cards-from-files](../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -399,7 +274,7 @@
 **Artifacts:**
 - [evaluation/components/card_growth/impls/bootstrap_guards.py](../../../evaluation/components/card_growth/impls/bootstrap_guards.py)
 
-**Solution id:** [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
+**Solution id:** [propose-cards-from-files](../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -418,7 +293,7 @@
 **Artifacts:**
 - [evaluation/components/choose_what_to_index/impls/risk_gate.py](../../../evaluation/components/choose_what_to_index/impls/risk_gate.py)
 
-**Solution id:** [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
+**Solution id:** [propose-cards-from-files](../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -437,7 +312,7 @@
 **Artifacts:**
 - [evaluation/components/choose_what_to_index/impls/review_only.py](../../../evaluation/components/choose_what_to_index/impls/review_only.py)
 
-**Solution id:** [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
+**Solution id:** [propose-cards-from-files](../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -456,7 +331,7 @@
 **Artifacts:**
 - [evaluation/components/choose_what_to_index/broken/index_everything.py](../../../evaluation/components/choose_what_to_index/broken/index_everything.py)
 
-**Solution id:** [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
+**Solution id:** [propose-cards-from-files](../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -475,7 +350,7 @@
 **Artifacts:**
 - [evaluation/components/label_context_cards/impls/path_rules.py](../../../evaluation/components/label_context_cards/impls/path_rules.py)
 
-**Solution id:** [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
+**Solution id:** [propose-cards-from-files](../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -497,7 +372,7 @@
 **Solution id:** [digest-records-for-a-need](#digest-records-for-a-need) (Digest records for a need)
 
 **Uses solution ids:**
-- [call-a-vendors-model](../../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [call-a-vendors-model](../../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -567,7 +442,7 @@
 
 <!-- esoi-base: purpose=102dc271 cascading_conditionals=2b4e5f28 formula=16033b7b cascading_conditionals_when=0b7e65ec solution_ids=7fdda0d1 measuring_solution_ids=cd4c6f6b command=1e13bc7d parent_metric_ids=5eac7e06 -->
 
-**Metric id:** metric-detect-stale-cards · **Measures:** [store-and-find-cards](../../body/internal_context/SPECS.md#store-and-find-cards)
+**Metric id:** metric-detect-stale-cards · **Measures:** [store-and-find-cards](../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards)
 
 **Formula:** [(measurement-harness, 0.5), (labelled-answer-check, 0.5)]
 
@@ -587,7 +462,7 @@
   - **When:** a single real case runs end to end and is hand-read: esoi run staleness --impl store_sha256 --only STL-001 --max-calls 0
 
 **Solution ids:**
-- [store-and-find-cards](../../body/internal_context/SPECS.md#store-and-find-cards) (Store and find cards)
+- [store-and-find-cards](../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards) (Store and find cards)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -641,7 +516,7 @@
 
 <!-- esoi-base: purpose=de427430 cascading_conditionals=4a64665a formula=99ce181c cascading_conditionals_when=1c94d07e solution_ids=7fdda0d1 measuring_solution_ids=ef3edf3e command=8f9db654 parent_metric_ids=5eac7e06 -->
 
-**Metric id:** metric-repair-a-card-store · **Measures:** [store-and-find-cards](../../body/internal_context/SPECS.md#store-and-find-cards)
+**Metric id:** metric-repair-a-card-store · **Measures:** [store-and-find-cards](../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -657,7 +532,7 @@
   - **When:** the repository_tidy offline arm of card_growth runs the whole case set with no model call
 
 **Solution ids:**
-- [store-and-find-cards](../../body/internal_context/SPECS.md#store-and-find-cards) (Store and find cards)
+- [store-and-find-cards](../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards) (Store and find cards)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -676,7 +551,7 @@
 
 <!-- esoi-base: purpose=af02045b cascading_conditionals=4a64665a formula=99ce181c cascading_conditionals_when=9a71f85a solution_ids=23515b21 measuring_solution_ids=ef3edf3e command=8dd38619 parent_metric_ids=5eac7e06 -->
 
-**Metric id:** metric-bound-card-growth · **Measures:** [propose-cards-from-files](#propose-cards-from-files)
+**Metric id:** metric-bound-card-growth · **Measures:** [propose-cards-from-files](../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -692,7 +567,7 @@
   - **When:** the bootstrap_guards offline arm of card_growth runs the whole case set with no model call
 
 **Solution ids:**
-- [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
+- [propose-cards-from-files](../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -711,7 +586,7 @@
 
 <!-- esoi-base: purpose=0b9456ea cascading_conditionals=4a64665a formula=99ce181c cascading_conditionals_when=9554d416 solution_ids=23515b21 measuring_solution_ids=ef3edf3e command=1bb48897 parent_metric_ids=3c30cef4 -->
 
-**Metric id:** metric-choose-what-to-index · **Measures:** [propose-cards-from-files](#propose-cards-from-files)
+**Metric id:** metric-choose-what-to-index · **Measures:** [propose-cards-from-files](../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -727,7 +602,7 @@
   - **When:** the risk_gate offline arm of choose_what_to_index runs the whole case set with no model call
 
 **Solution ids:**
-- [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
+- [propose-cards-from-files](../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -746,7 +621,7 @@
 
 <!-- esoi-base: purpose=1c6d63b1 cascading_conditionals=59985653 formula=b802b04e cascading_conditionals_when=da536ff0 solution_ids=23515b21 measuring_solution_ids=df7138e5 command=789b44a6 parent_metric_ids=5eac7e06 -->
 
-**Metric id:** metric-label-context-cards · **Measures:** [propose-cards-from-files](#propose-cards-from-files)
+**Metric id:** metric-label-context-cards · **Measures:** [propose-cards-from-files](../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files)
 
 **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (resource-metering, 0.3333)]
 
@@ -769,7 +644,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
+- [propose-cards-from-files](../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)

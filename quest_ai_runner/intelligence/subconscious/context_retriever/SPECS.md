@@ -60,77 +60,6 @@
 **Parent ideal ids:**
 - [QI2](../../../body/SPECS.md#qi2) (Personally Grounded Help)
 
-## Solutions
-
-> **Solutions of this intent at a glance** (generated)
->
-> - [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) Chosen now: [Blind Text Search](#retrieve-context-within-a-token-budgetblind_grep) (it is the one selected). The metric's leader is [BM25 and Dense Fused by Reciprocal Rank (Hub)](#retrieve-context-within-a-token-budgethub_hybrid_rrf).
-
-### retrieve-context-within-a-token-budget
-
-<!-- esoi-base: name=93b37d82 metric_ids=a34a6638 implementations=a4ad0cc2 interface_name=1c0b8b99 selected=695863e2 authoritative_metric_id=a34a6638 adopts=0100df55 -->
-
-> Chosen now: [Blind Text Search](#retrieve-context-within-a-token-budgetblind_grep) (it is the one selected). The metric's leader is [BM25 and Dense Fused by Reciprocal Rank (Hub)](#retrieve-context-within-a-token-budgethub_hybrid_rrf).
-
-**Name:** Retrieve context within a token budget
-
-**Approach:**
-
-**Purpose:**
-
-**Description:**
-
-**Measures of success:**
-
-**Milestones:**
-
-**Metric ids:**
-- [metric-select-context](#metric-for-retrieve-context-within-a-token-budget)
-
-**Implementations:**
-- [idf_docstrings](#retrieve-context-within-a-token-budgetidf_docstrings) (Field-Weighted Keyword Arm)
-- [idf_paths_only](#retrieve-context-within-a-token-budgetidf_paths_only) (Docstring Ablation of the Keyword Arm)
-- [blind_grep](#retrieve-context-within-a-token-budgetblind_grep) (Blind Text Search)
-- [vector_bge_small](#retrieve-context-within-a-token-budgetvector_bge_small) (Plain Cosine Semantic Baseline)
-- [hybrid_union](#retrieve-context-within-a-token-budgethybrid_union) (Keyword Plus Vector Fusion (Measured Live Class))
-- [file](#retrieve-context-within-a-token-budgetfile) (Card-File Keyword Store)
-- [vector](#retrieve-context-within-a-token-budgetvector) (Semantic Card Retrieval)
-- [hybrid](#retrieve-context-within-a-token-budgethybrid) (Parallel Keyword and Vector Fusion)
-- [bm25](#retrieve-context-within-a-token-budgetbm25) (Exact-Content BM25 Arm)
-- [rep](#retrieve-context-within-a-token-budgetrep) (Per-Agent Preference Wrapper)
-- [composite](#retrieve-context-within-a-token-budgetcomposite) (Ordered Assembler Composition)
-- [seeded_keyword_store](#retrieve-context-within-a-token-budgetseeded_keyword_store) (Seeded Keyword Card-Quality Arm)
-- [seeded_keyword_open](#retrieve-context-within-a-token-budgetseeded_keyword_open) (Open-Gate Ablation of the Card-Quality Arm)
-- [live_updater_hybrid](#retrieve-context-within-a-token-budgetlive_updater_hybrid) (Live Learner Plus Hybrid Store Arm)
-- [idf_hint](#retrieve-context-within-a-token-budgetidf_hint) (Offline Warm-Hint Builder)
-- [cold_claude](#retrieve-context-within-a-token-budgetcold_claude) (Agent Without Hint)
-- [warm_claude](#retrieve-context-within-a-token-budgetwarm_claude) (Agent with Hint)
-- [hub_per_file_symbols](#retrieve-context-within-a-token-budgethub_per_file_symbols) (The Hub's Per-File Card Arm)
-- [hub_folder_cards](#retrieve-context-within-a-token-budgethub_folder_cards) (One Card per Folder, from the Hub's Card Helpers)
-- [hub_bm25_body](#retrieve-context-within-a-token-budgethub_bm25_body) (BM25 over Unit Bodies (Hub))
-- [hub_bm25_fielded](#retrieve-context-within-a-token-budgethub_bm25_fielded) (Fielded BM25 over Title, Path and Body (Hub))
-- [hub_bm25_whole_files](#retrieve-context-within-a-token-budgethub_bm25_whole_files) (BM25 over Whole Files (Hub))
-- [hub_dense_bge_small](#retrieve-context-within-a-token-budgethub_dense_bge_small) (Dense Retrieval with the Local Bge-Small Embedder (Hub))
-- [hub_lsi](#retrieve-context-within-a-token-budgethub_lsi) (Latent Semantic Indexing (Hub))
-- [hub_hybrid_rrf](#retrieve-context-within-a-token-budgethub_hybrid_rrf) (BM25 and Dense Fused by Reciprocal Rank (Hub))
-- [hub_feature_rerank](#retrieve-context-within-a-token-budgethub_feature_rerank) (Hybrid Reranked by Weighted Features and Priors (Hub))
-- [hub_feature_rerank_no_priors](#retrieve-context-within-a-token-budgethub_feature_rerank_no_priors) (Feature Rerank Without Link and Co-Change Priors (Hub))
-- [hub_abstaining_hybrid](#retrieve-context-within-a-token-budgethub_abstaining_hybrid) (Hybrid That Returns Nothing When the Corpus Does Not Answer (Hub))
-- [hub_learned_rerank](#retrieve-context-within-a-token-budgethub_learned_rerank) (Hybrid Reranked by a Model Trained on Past Commits (Repository) or on Earlier...)
-- [hub_abstaining_learned](#retrieve-context-within-a-token-budgethub_abstaining_learned) (Learned Reranker That Returns Nothing When the Corpus Does Not Answer (Hub))
-
-**Interface name:** ContextSelecting;VectorStore
-
-**Selected:** [blind_grep](#retrieve-context-within-a-token-budgetblind_grep) (Blind Text Search)
-
-**Authoritative metric id:** [metric-select-context](#metric-for-retrieve-context-within-a-token-budget)
-
-**Adopts:** @hub/retrieve-context-within-a-token-budget
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
-
 ## Implementations
 
 ### spec-selection:lexical-vector-llm
@@ -224,7 +153,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/idf_docstrings.py](../../../../evaluation/components/context_selection/impls/idf_docstrings.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -243,7 +172,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/idf_paths_only.py](../../../../evaluation/components/context_selection/impls/idf_paths_only.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -262,7 +191,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/context_retriever/retrieval_assembler.py](retrieval_assembler.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -281,7 +210,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/vector_bge_small.py](../../../../evaluation/components/context_selection/impls/vector_bge_small.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -300,7 +229,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/hybrid_union.py](../../../../evaluation/components/context_selection/impls/hybrid_union.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -319,7 +248,7 @@
 **Artifacts:**
 - [quest_ai_runner/body/internal_context/card_store/file_context_store.py](../../../body/internal_context/card_store/file_context_store.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -338,7 +267,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/context_retriever/vector_context_assembler.py](vector_context_assembler.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -357,7 +286,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/context_retriever/hybrid_context_assembler.py](hybrid_context_assembler.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -376,7 +305,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/context_retriever/bm25_content_store.py](bm25_content_store.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -395,7 +324,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/context_retriever/rep_context_assembler.py](rep_context_assembler.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -414,7 +343,7 @@
 **Artifacts:**
 - [quest_ai_runner/body/configuration/config_assembler.py](../../../body/configuration/config_assembler.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -433,7 +362,7 @@
 **Artifacts:**
 - [evaluation/components/card_quality/impls/seeded_keyword_store.py](../../../../evaluation/components/card_quality/impls/seeded_keyword_store.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -452,7 +381,7 @@
 **Artifacts:**
 - [evaluation/components/card_quality/impls/seeded_keyword_open.py](../../../../evaluation/components/card_quality/impls/seeded_keyword_open.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -471,7 +400,7 @@
 **Artifacts:**
 - [evaluation/components/card_quality/impls/live_updater_hybrid.py](../../../../evaluation/components/card_quality/impls/live_updater_hybrid.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -490,7 +419,7 @@
 **Artifacts:**
 - [evaluation/components/claude_code_ab/impls/idf_hint.py](../../../../evaluation/components/claude_code_ab/impls/idf_hint.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -509,7 +438,7 @@
 **Artifacts:**
 - [evaluation/components/claude_code_ab/impls/cold_claude.py](../../../../evaluation/components/claude_code_ab/impls/cold_claude.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -528,7 +457,7 @@
 **Artifacts:**
 - [evaluation/components/claude_code_ab/impls/warm_claude.py](../../../../evaluation/components/claude_code_ab/impls/warm_claude.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -601,7 +530,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/hub_per_file_symbols.py](../../../../evaluation/components/context_selection/impls/hub_per_file_symbols.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -620,7 +549,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/hub_folder_cards.py](../../../../evaluation/components/context_selection/impls/hub_folder_cards.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -658,7 +587,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/hub_bm25_body.py](../../../../evaluation/components/context_selection/impls/hub_bm25_body.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -677,7 +606,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/hub_bm25_fielded.py](../../../../evaluation/components/context_selection/impls/hub_bm25_fielded.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -696,7 +625,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/hub_bm25_whole_files.py](../../../../evaluation/components/context_selection/impls/hub_bm25_whole_files.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -715,7 +644,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/hub_dense_bge_small.py](../../../../evaluation/components/context_selection/impls/hub_dense_bge_small.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -734,7 +663,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/hub_lsi.py](../../../../evaluation/components/context_selection/impls/hub_lsi.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -753,7 +682,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/hub_hybrid_rrf.py](../../../../evaluation/components/context_selection/impls/hub_hybrid_rrf.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -772,7 +701,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/context_retriever/retrieval_assembler.py](retrieval_assembler.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -791,7 +720,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/hub_feature_rerank_no_priors.py](../../../../evaluation/components/context_selection/impls/hub_feature_rerank_no_priors.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -810,7 +739,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/hub_abstaining_hybrid.py](../../../../evaluation/components/context_selection/impls/hub_abstaining_hybrid.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -829,7 +758,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/hub_learned_rerank.py](../../../../evaluation/components/context_selection/impls/hub_learned_rerank.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -848,7 +777,7 @@
 **Artifacts:**
 - [evaluation/components/context_selection/impls/hub_abstaining_learned.py](../../../../evaluation/components/context_selection/impls/hub_abstaining_learned.py)
 
-**Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+**Solution id:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -858,7 +787,7 @@
 
 <!-- esoi-base: purpose=092160f7 cascading_conditionals=9ee05a53 formula=75e38204 cascading_conditionals_when=13b1654c solution_ids=f8329745 measuring_solution_ids=90140f72 command=8aac1295 parent_metric_ids=5eac7e06 -->
 
-**Metric id:** metric-select-context · **Measures:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget)
+**Metric id:** metric-select-context · **Measures:** [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget)
 
 **Formula:** [(measurement-harness, 0.2), (reference-set-check, 0.2), (resource-metering, 0.2), (real-use-replay, 0.2), (parent-confirmation, 0.2)]
 
@@ -883,7 +812,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+- [retrieve-context-within-a-token-budget](../../../../esoi/transitional-hub-parts/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
