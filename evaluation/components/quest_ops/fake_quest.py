@@ -30,6 +30,7 @@ class FakeQuest:
         from quest_ai_runner.world.tools.tools import build_tool_registry
         env = dict(os.environ, QUEST_BASE_URL=common.OFFLINE_QUEST_URL, QUEST_API_KEY="offline-eval")
         registry = build_tool_registry(env)
+        self.mutating = {name for name in registry.names() if getattr(registry.get(name), "mutates", False)}   # the catalogue's own word for a write
         for name in registry.names():
             spec = registry.get(name)
             spec.handler = self._handler(name)
@@ -70,8 +71,8 @@ class FakeQuest:
         return handle
 
     def mutations(self):
-        """Tool calls that wrote (everything except the read-only finder)."""
-        return [(n, a) for n, a in self.calls if n != "find_quest_experiments"]
+        """Tool calls that wrote: the tools the catalogue marks as mutating. A read (the experiment finder, a spec read, a list) is never a write."""
+        return [(n, a) for n, a in self.calls if n in self.mutating]
 
 
 WORLD = FakeQuest()
