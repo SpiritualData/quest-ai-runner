@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
-from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter
+from hubofhubs.api import CompositeRetrievalAdapter
 from hubofhubs.api import FileOperations, build_server, name_is_secret, secret_redaction
 
 from quest_ai_runner.body.configuration.file_reading_settings import QUEST_KEY_PATTERNS, file_reading_settings

@@ -99,8 +99,7 @@ def wire_web_research(cfg: Any) -> None:
                 web_model = _wreg.resolve_role("search-the-web.research", web_tier)
                 if web_model and supports(web_model):
                     from quest_ai_runner.world.tools.web_search.provider_web_search_adapter import ProviderWebSearchAdapter
-                    from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import (
-                        CompositeRetrievalAdapter as _CRA)
+                    from hubofhubs.api import CompositeRetrievalAdapter as _CRA
                     try:
                         _wmax = int(os.getenv("WEB_SEARCH_MAX_RESULTS", "5"))
                     except ValueError:
@@ -124,15 +123,17 @@ def wire_web_research(cfg: Any) -> None:
 def wire_mcp_and_channels(cfg: Any) -> None:
     # Generic MCP (Model Context Protocol) servers -- fold each configured MCPServerSpec into the
     # retrieval stack as its own namespaced MCPRetrievalAdapter (read-only foundation phase; see
-    # adapters/mcp_client.py + body/mcp_retrieval_adapter.py). Same fold-into-composite pattern
+    # the hub's MCPClient and MCPRetrievalAdapter). Same fold-into-composite pattern
     # as the native search-the-web wiring just above, not a parallel mechanism.
     if cfg.mcp_servers:
         try:
-            from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter as _CRA
-            from quest_ai_runner.world.tools.connected_system_operations.mcp_retrieval_adapter import MCPRetrievalAdapter as _MCPRA
+            from hubofhubs.api import CompositeRetrievalAdapter as _CRA
+            from hubofhubs.api import MCPRetrievalAdapter as _MCPRA
+
+            from quest_ai_runner.body.configuration.runtime_settings import process_environment
 
             mcp_adapters = [
-                _MCPRA(alias=spec.alias, spec=spec, allowed_tools=spec.allowed_tools)
+                _MCPRA(alias=spec.alias, spec=spec, allowed_tools=spec.allowed_tools, search_path=process_environment().get("PATH"))
                 for spec in cfg.mcp_servers
             ]
             if cfg.retrieval is None:

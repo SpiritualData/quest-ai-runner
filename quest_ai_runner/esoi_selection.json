@@ -638,9 +638,7 @@
   },
   "modules": {
    "cached_db": "quest_ai_runner.body.internal_context.quest.cached_db_adapter",
-   "composite": "quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter",
    "internal_context": "quest_ai_runner.body.internal_context.quest.quest_retrieval_adapter",
-   "mcp": "quest_ai_runner.world.tools.connected_system_operations.mcp_retrieval_adapter",
    "note": "quest_ai_runner.body.configuration.config_assembler",
    "quest_client_empty_id": "quest_ai_runner.body.internal_context.quest.client.quest_client_transport"
   }

@@ -59,7 +59,7 @@ Each run writes `/tmp/qar_components/<component>_<impl>.json` and prints the mod
 | `persist_cards/` | `persist(kind, args) -> dict` through a `CardRepository`: roundtrip, overwrite, loss at volume and across pages, duplication, delete, concurrent writers, restart, change stamp, tolerance; one case set run on the filesystem, embedded Qdrant and Quest API backends (fake Quest card API) | declarative `expect`: every case must hold on every backend (no lost or duplicated card, same behaviour) |
 | `claude_code_ab/` | `locate(case) -> {"answer", "turns"}` for seven "which file" tasks (the second outcome arm of `select-context`) | labelled path in the answer |
 | `retrieval/` | `retrieve(question, corpus) -> {"ids", "texts"}` through a complete retrieval STACK (the composite and its floor) over a synthetic handbook | recall@3 of the labelled document, and its answer phrase in the text the adapter read |
-| `retrieval_sources/` | the same function through ONE source adapter alone (files, DB rows, MCP, Notion, Drive, Chat, remote files); same cases (a link to `retrieval/cases.json`), policy and scorer | the same bar per source; an invariant arm (`invariant.txt`): listed, never ranked |
+| `retrieval_sources/` | the same function through ONE source adapter alone (the local files with this runner's settings and the cached DB rows; the Chat, Drive, Notion, remote-file and MCP connectors are the hub's and are measured in its `evaluation/read_connected_sources`); same cases (a link to `retrieval/cases.json`), policy and scorer | the same bar per source; an invariant arm (`invariant.txt`): listed, never ranked |
 | `conversation_recall/` | `recall(query, user, world) -> {"ids"}` through the live `SessionFileConversationStore` | labelled past conversation returned, none of another user's |
 | `recent_context/` | `recall(case) -> {"ids"}` through the live `FileRecentContextStore` and `filter_relevant` | right cards warm-started, no stale or cross-quest card |
 | `vector_recall/` | `search(query, corpus) -> {"ids"}` through the live embedded `QdrantVectorStore` | labelled card in the top 3 (mostly paraphrases), and p50/p95 query milliseconds at a fixed corpus size against the caps in the case data |
@@ -236,7 +236,7 @@ the assembler's hard caps, not forecasts.
   dispatch). The gather policy (`policy.py`: question terms, one adapter search per term, rarity-weighted rank)
   is shared, so a score differs only by what the adapter can find and read. Implementations: `files_adapter`,
   `composite` (selected) and the `first_three` floor are the complete STACKS ranked here. The per-source adapters
-  (`files_adapter`, `cached_db`, `mcp_server`, `notion_pages`, `drive_files`, `chat_threads`, `remote_files`) are
+  (`files_adapter`, `cached_db`; the hub's connectors run in its own `read_connected_sources`) are
   complementary sources, not alternatives, so they run in the separate `retrieval_sources/` arm (same cases, policy
   and scorer; `invariant.txt` makes the leaderboard list them without ranking). Not driven: `quest_retrieval_adapter`, which is keyed by goal and
   quest ids against the Quest API rather than by a question (pinned by `tests/test_quest_retrieval_decisions.py`).

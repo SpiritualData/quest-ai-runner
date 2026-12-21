@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional, Union
 
-from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter
+from hubofhubs.api import CompositeRetrievalAdapter
 from quest_ai_runner.world.tools.web_search.provider_web_search_adapter import ProviderWebSearchAdapter
 from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator
 from quest_ai_runner.body.internal_context.adapters_values import Observation

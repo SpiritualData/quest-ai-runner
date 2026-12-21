@@ -20,7 +20,7 @@ import logging
 import pytest
 
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
-from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter
+from hubofhubs.api import CompositeRetrievalAdapter
 from hubofhubs.api import DEFAULT_CHAT_SCOPES, GoogleChatAdapter
 from hubofhubs.api import NotionAdapter
 from hubofhubs.api import collect_reference_resolvers

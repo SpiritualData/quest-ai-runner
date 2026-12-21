@@ -286,7 +286,9 @@ def resolve_fast_edit_runner(cfg: RunnerConfig):
     if writer is None or cfg.model_provider is None:
         return None
     try:
-        from hubofhubs.api import FastEditRunner
+        # The hub's selected arm of Edit files as asked (the exact string replacement format of Claude Code's Edit tool, chosen by the
+        # hub's metric on 2026-12-21); a subclass of FastEditRunner with the same constructor, ladder behaviour and write boundary.
+        from hubofhubs.api import StrReplaceEditRunner as FastEditRunner
 
         # ``cfg.model_provider`` is the MultiProvider-wrapped provider by the time this is called
         # from build_orchestrator (the wrap happens in place, earlier in that function), so the

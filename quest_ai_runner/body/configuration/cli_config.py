@@ -13,7 +13,7 @@ from typing import Any, Dict, Optional
 
 from quest_ai_runner.intelligence.subconscious.context_retriever.claude_conversations_adapter import ClaudeConversationsAdapter
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
-from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter
+from hubofhubs.api import CompositeRetrievalAdapter
 from hubofhubs.api import ModelProvider
 from hubofhubs.api import ModelCalling
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry

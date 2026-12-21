@@ -73,7 +73,7 @@ def attach_files(case, orchestrator):
         return None
     import tempfile
     from pathlib import Path
-    from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter
+    from hubofhubs.api import CompositeRetrievalAdapter
     from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
     root = Path(tempfile.mkdtemp(prefix="e2e_files_"))
     for rel, text in files.items():

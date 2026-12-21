@@ -7,7 +7,7 @@ from datetime import date, timedelta
 import pytest
 
 from quest_ai_runner.world.tools import tool_guards
-from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter
+from hubofhubs.api import CompositeRetrievalAdapter
 from hubofhubs.api import date_references_in, name_date, name_in_span, newest_dated, resolve_date_reference
 from hubofhubs.api import FileOperations, build_server
 from hubofhubs.api import RemoteFilesAdapter

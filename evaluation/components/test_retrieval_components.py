@@ -13,11 +13,6 @@ import common  # noqa: E402
 RETRIEVAL_GAPS = {
     "files_adapter": {"RET-019", "RET-020"},
     "cached_db": {"RET-019", "RET-020", "RET-021"},
-    "mcp_server": {"RET-019", "RET-020"},
-    "notion_pages": {"RET-004", "RET-010", "RET-019", "RET-020", "RET-021"},
-    "drive_files": {"RET-019", "RET-020"},
-    "chat_threads": {"RET-019", "RET-020"},
-    "remote_files": {"RET-019", "RET-020"},
 }
 
 

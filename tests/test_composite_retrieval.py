@@ -8,7 +8,7 @@ import pytest
 
 from quest_ai_runner.intelligence.subconscious.context_retriever.claude_conversations_adapter import ClaudeConversationsAdapter
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
-from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter
+from hubofhubs.api import CompositeRetrievalAdapter
 
 
 def test_claude_conversation_detection():

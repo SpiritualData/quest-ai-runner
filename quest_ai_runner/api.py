@@ -40,14 +40,14 @@ from quest_ai_runner.body.internal_context.interface import OwnUpdates
 
 # Internal Context: the retrieval sources a host composes
 from quest_ai_runner.body.internal_context.quest.cached_db_adapter import CachedDbAdapter
-from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter
+from hubofhubs.api import CompositeRetrievalAdapter  # the hub's; see HUB_NAMES_KEPT_FOR_THE_HOST
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 # The Drive, Chat-token and remote-file readers moved to the hub on 2026-12-21 (``hubofhubs.api``). They stay importable from here until
 # quest-backend imports them from ``hubofhubs.api`` itself; ``HUB_NAMES_KEPT_FOR_THE_HOST`` is that list, and the public-names test allows
 # exactly these.
 from hubofhubs.api import DEFAULT_DRIVE_SCOPES, GoogleDriveAdapter, MAX_RESPONSE_BYTES, RemoteFilesAdapter, parse_drive_url, service_account_token_provider
 
-HUB_NAMES_KEPT_FOR_THE_HOST = ("DEFAULT_DRIVE_SCOPES", "GoogleDriveAdapter", "MAX_RESPONSE_BYTES", "RemoteFilesAdapter", "parse_drive_url",
+HUB_NAMES_KEPT_FOR_THE_HOST = ("CompositeRetrievalAdapter", "DEFAULT_DRIVE_SCOPES", "GoogleDriveAdapter", "MAX_RESPONSE_BYTES", "RemoteFilesAdapter", "parse_drive_url",
                                "service_account_token_provider")
 
 # Card Store: where cards live and how they are scoped and embedded

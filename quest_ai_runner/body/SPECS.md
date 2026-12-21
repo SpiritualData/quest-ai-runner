@@ -164,7 +164,7 @@
 
 ### quest-context
 
-<!-- esoi-base: name=64e250b9 approach=b390a597 purpose=b92bdc0a description=ef44e394 out_of_scope=7a097680 measures_of_success=5181afd1 milestones=c422066d knowledge=b91cf716 parameters=da00f652 inputs=8511d889 outputs=78fc9eb3 effects=623c4f8f usage_notes=42355b89 application_question=90cd2ec7 problem_ids=fb5ed01e ideal_ids=3af19def metric_ids=c0ab9294 implementations=6a9b70ff interface_name=362c1e92 selected=ad1e2606 authoritative_metric_id=a752b9e6 specializes=da9da8ad milestones_sentence=289d98c8 -->
+<!-- esoi-base: name=64e250b9 approach=b390a597 purpose=b92bdc0a description=ef44e394 out_of_scope=7a097680 measures_of_success=5181afd1 milestones=c422066d knowledge=b91cf716 parameters=da00f652 inputs=8511d889 outputs=78fc9eb3 effects=623c4f8f usage_notes=42355b89 application_question=90cd2ec7 problem_ids=fb5ed01e ideal_ids=3af19def metric_ids=c0ab9294 implementations=cd3c8b82 interface_name=362c1e92 selected=ad1e2606 authoritative_metric_id=a752b9e6 specializes=da9da8ad milestones_sentence=289d98c8 -->
 
 > Chosen now: [Parallel Multi-Source Composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 19 of 21 cases).
 
@@ -218,7 +218,6 @@
 - [note](configuration/SPECS.md#quest-contextnote) (Registry of Built-in and Host Resolvers)
 - [card_resolvers](#quest-contextcard_resolvers) (Production Registry Under Scripted Host Resolvers)
 - [composite](#quest-contextcomposite) (Parallel Multi-Source Composite)
-- [mcp](#quest-contextmcp) (MCP Server Reader)
 - [quest_client_empty_id](#quest-contextquest_client_empty_id) (QuestClient Refuses a Path with an Empty Id Before Sending)
 
 **Interface name:** RetrievalAdapter;ReferenceSource;ReferenceResolver
@@ -404,37 +403,18 @@
 
 ### quest-context:composite
 
-<!-- esoi-base: name=10276dd1 description=503ae513 advantages=e608575d disadvantages=9f2417e5 artifacts=af7980c1 solution_id=6643fd32 -->
+<!-- esoi-base: name=10276dd1 description=c7741fd8 advantages=e726119d disadvantages=9f2417e5 artifacts=d6c643a9 solution_id=6643fd32 -->
 
 **Name:** Parallel Multi-Source Composite
 
-**Description:** Runs a list of member adapters in separate threads and merges the results: reads grouped by source and path, searches deduplicated, queries combined with source attribution, and discovery merged. For named reads it tries each member and keeps the first non-error answer.
+**Description:** Runs a list of member adapters in separate threads and merges the results: reads grouped by source and path, searches deduplicated, queries combined with source attribution, and discovery merged. For named reads it tries each member and keeps the first non-error answer. The class is the hub's (read-from-a-connected-source:composite); here it is measured over files and Quest's cached database rows.
 
-**Advantages:** A single adapter slot reaches every source, and one slow or failing member does not stop the others. Source attribution lets the planner cite where evidence came from. Selected because: RunnerConfig.retrieval (config_source_builders)
+**Advantages:** A single adapter slot reaches every source, and one slow or failing member does not stop the others. Source attribution lets the planner cite where evidence came from. Selected because: RunnerConfig.retrieval (config_source_builders), built from hubofhubs.api.CompositeRetrievalAdapter.
 
 **Disadvantages:** Unscoped searches are broadcast to every member, which costs more when a member is remote or paid. Merge rules are simple, so ranking across sources is not relevance-aware.
 
 **Artifacts:**
-- [quest_ai_runner/world/tools/connected_system_operations/composite_retrieval_adapter.py](../world/tools/connected_system_operations/composite_retrieval_adapter.py)
-
-**Solution id:** [quest-context](#quest-context) (Give each request the person's own Quest context)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
-
-### quest-context:mcp
-
-<!-- esoi-base: name=e1440c41 description=6ac911b0 advantages=ee90ae5e disadvantages=d6c0498d artifacts=ea8a428f solution_id=6643fd32 -->
-
-**Name:** MCP Server Reader
-
-**Description:** Maps the discovery and read surface onto one MCP server: resources list and read for sources and sections, tools list and describe for operations, and tool calls for queries gated by an explicit allowlist. Every name is prefixed with an alias so servers never collide.
-
-**Advantages:** Reaches any MCP-speaking system without bespoke code, and the allowlist keeps a tool it was not granted from ever being called.
-
-**Disadvantages:** Search is delegated to the server so its quality varies, and plain regex search is not supported. It is read-only by design, so mutations need the separate write adapter.
-
-**Artifacts:**
-- [quest_ai_runner/world/tools/connected_system_operations/mcp_retrieval_adapter.py](../world/tools/connected_system_operations/mcp_retrieval_adapter.py)
+- [evaluation/components/retrieval/impls/composite.py](../../evaluation/components/retrieval/impls/composite.py)
 
 **Solution id:** [quest-context](#quest-context) (Give each request the person's own Quest context)
 

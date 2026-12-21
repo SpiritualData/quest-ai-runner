@@ -428,7 +428,7 @@ os.environ.setdefault("HF_HUB_VERBOSITY", "error")
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider import ClaudeCliProvider
 from quest_ai_runner.intelligence.subconscious.context_retriever.claude_conversations_adapter import ClaudeConversationsAdapter
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
-from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter
+from hubofhubs.api import CompositeRetrievalAdapter
 from quest_ai_runner.world.tools.connected_system_operations.openclaw_channel import OpenClawChannel, OpenClawChannelConfig
 from quest_ai_runner.body.configuration.config import (
     ConfigFileError, RunnerConfig, apply_file_defaults, load_quest_client, resolve_config_objects)

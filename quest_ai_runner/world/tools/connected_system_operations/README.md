@@ -26,7 +26,7 @@ Part of [Tools](../README.md)
   - **Measured by:**
     - **[measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../../../self/measuring_methods/SPECS.md#scripted-check)**
-- Implemented by: [`quest_ai_runner/world/tools/__init__.py`](../__init__.py), [`quest_ai_runner/world/tools/connected_system_operations/__init__.py`](__init__.py), [`quest_ai_runner/world/tools/connected_system_operations/composite_retrieval_adapter.py`](composite_retrieval_adapter.py), [`quest_ai_runner/world/tools/connected_system_operations/interface.py`](interface.py), [`quest_ai_runner/world/tools/connected_system_operations/mcp_retrieval_adapter.py`](mcp_retrieval_adapter.py), [`quest_ai_runner/world/tools/connected_system_operations/mcp_write_adapter.py`](mcp_write_adapter.py), [`quest_ai_runner/world/tools/connected_system_operations/openclaw_channel.py`](openclaw_channel.py), [`quest_ai_runner/world/tools/dry_run_writes.py`](../dry_run_writes.py) and 5 more
+- Implemented by: [`quest_ai_runner/world/tools/__init__.py`](../__init__.py), [`quest_ai_runner/world/tools/connected_system_operations/__init__.py`](__init__.py), [`quest_ai_runner/world/tools/connected_system_operations/interface.py`](interface.py), [`quest_ai_runner/world/tools/connected_system_operations/mcp_write_adapter.py`](mcp_write_adapter.py), [`quest_ai_runner/world/tools/connected_system_operations/openclaw_channel.py`](openclaw_channel.py), [`quest_ai_runner/world/tools/dry_run_writes.py`](../dry_run_writes.py), [`quest_ai_runner/world/tools/placeholder_guard.py`](../placeholder_guard.py), [`quest_ai_runner/world/tools/readable_guard.py`](../readable_guard.py) and 3 more
 
 ### Top implementations of Write through MCP
 

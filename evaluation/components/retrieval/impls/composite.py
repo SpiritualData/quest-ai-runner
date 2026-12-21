@@ -6,7 +6,7 @@ falls back to a query by id for a row that no file read can see."""
 import re
 
 from quest_ai_runner.body.internal_context.quest.cached_db_adapter import CachedDbAdapter
-from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter
+from hubofhubs.api import CompositeRetrievalAdapter
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 
 from retrieval import policy
