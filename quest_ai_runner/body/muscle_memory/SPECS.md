@@ -21,7 +21,7 @@
 **Artifacts:**
 - [quest_ai_runner/body/muscle_memory/standard_operations.py](standard_operations.py)
 
-**Solution id:** [answer-requests-with-practiced-operations](../SPECS.md#answer-requests-with-practiced-operations) (Answer requests with practiced operations)
+**Solution id:** [answer-requests-with-practiced-operations](../../../esoi/quest-operations-declaration/SPECS.md#answer-requests-with-practiced-operations) (Answer requests with practiced operations)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids, Baseline.
 
@@ -40,7 +40,7 @@
 **Artifacts:**
 - [quest_ai_runner/body/muscle_memory/standard_operations.py](standard_operations.py)
 
-**Solution id:** [answer-requests-with-practiced-operations](../SPECS.md#answer-requests-with-practiced-operations) (Answer requests with practiced operations)
+**Solution id:** [answer-requests-with-practiced-operations](../../../esoi/quest-operations-declaration/SPECS.md#answer-requests-with-practiced-operations) (Answer requests with practiced operations)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids, Baseline.
 
@@ -61,7 +61,7 @@
 **Artifacts:**
 - [quest_ai_runner/body/muscle_memory/labeled_examples_store.py](labeled_examples_store.py)
 
-**Solution id:** [answer-requests-with-practiced-operations](../SPECS.md#answer-requests-with-practiced-operations) (Answer requests with practiced operations)
+**Solution id:** [answer-requests-with-practiced-operations](../../../esoi/quest-operations-declaration/SPECS.md#answer-requests-with-practiced-operations) (Answer requests with practiced operations)
 
 **Baseline:** 2026-12-14: Nearest labeled example with no confirmation, which recalls an operation for unsupported requests too. Kept to measure against.
 
@@ -73,7 +73,7 @@
 
 <!-- esoi-base: purpose=bf5152ac cascading_conditionals=db65248a formula=b802b04e cascading_conditionals_when=b5d1a51b solution_ids=2313808d measuring_solution_ids=df7138e5 command=df22126b -->
 
-**Metric id:** metric-practiced-quest-operations · **Measures:** [answer-requests-with-practiced-operations](../SPECS.md#answer-requests-with-practiced-operations)
+**Metric id:** metric-practiced-quest-operations · **Measures:** [answer-requests-with-practiced-operations](../../../esoi/quest-operations-declaration/SPECS.md#answer-requests-with-practiced-operations)
 
 **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (resource-metering, 0.3333)]
 
@@ -96,7 +96,7 @@
   - **When:** an entry needs a real embedder or a real model to recall: the labelled Quest wordings are run with both, within the daily spending cap
 
 **Solution ids:**
-- [answer-requests-with-practiced-operations](../SPECS.md#answer-requests-with-practiced-operations) (Answer requests with practiced operations)
+- [answer-requests-with-practiced-operations](../../../esoi/quest-operations-declaration/SPECS.md#answer-requests-with-practiced-operations) (Answer requests with practiced operations)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)

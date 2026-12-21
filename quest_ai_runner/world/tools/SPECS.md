@@ -38,6 +38,31 @@
 
 ## Problems
 
+### prob-unreadable-outward-text
+
+<!-- esoi-base: name=7512284a description=e87923eb who_has_it=0b61f402 significance=bcd40cbd impediment=f42bdf0b workarounds=2b6e28f6 solution_ids=7600e7ab ideal_ids=42d4a05b -->
+
+**Name:** Unreadable Outward Text
+
+**Description:** What an AI writes for people carries machine keys: a record id or a machine-read header line copied from its own instructions into an email subject, a task, a note or an ask.
+
+**Who has it:** Readers of autopilot mail and notes (subscribers, teammates, the person who owns the quest) and the person whose name the message goes out under.
+
+**Significance:** A subject such as 'Quest subscribers: SOLUTIONS YOU ITERATE: esr_b451d0cb3cec' went to real people on 2026-11-16. It says nothing to them, looks broken, and costs trust in everything else the autopilot sends.
+
+**Impediment:** The machine line sits at the top of the instructions the model must follow, so echoing it looks like obeying; the model also has the ids in hand and not always the names, and a mechanical rewrite of the text cannot know which name belongs to which id.
+
+**Workarounds:** A rule in the brief (names, never ids), a title cleaner for batch task titles, and this check at the send boundary, which refuses and names the offending strings so the writer rewrites them.
+
+**Solution ids:**
+- [write-in-names](#write-in-names) (Write in names)
+- [quest-world](../../SPECS.md#quest-world) (Fence what the assistant reaches and changes)
+
+**Ideal ids:**
+- [ideal-names-not-keys](#ideal-names-not-keys) (Names, Not Keys)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Parent problem ids.
+
 ### prob-unrequested-or-partial-changes
 
 <!-- esoi-base: name=95b3616a description=f9790828 who_has_it=3fbffa8a significance=d6e50d3c impediment=15de096a workarounds=d19c7b87 solution_ids=cc9c3ce0 ideal_ids=204e0a94 parent_problem_ids=7c37f46d -->
@@ -67,31 +92,6 @@
 - [QP3](../../consciousness/SPECS.md#qp3) (Decisions Not Reaching The Person)
 
 > Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
-
-### prob-unreadable-outward-text
-
-<!-- esoi-base: name=7512284a description=e87923eb who_has_it=0b61f402 significance=bcd40cbd impediment=f42bdf0b workarounds=2b6e28f6 solution_ids=7600e7ab ideal_ids=42d4a05b -->
-
-**Name:** Unreadable Outward Text
-
-**Description:** What an AI writes for people carries machine keys: a record id or a machine-read header line copied from its own instructions into an email subject, a task, a note or an ask.
-
-**Who has it:** Readers of autopilot mail and notes (subscribers, teammates, the person who owns the quest) and the person whose name the message goes out under.
-
-**Significance:** A subject such as 'Quest subscribers: SOLUTIONS YOU ITERATE: esr_b451d0cb3cec' went to real people on 2026-11-16. It says nothing to them, looks broken, and costs trust in everything else the autopilot sends.
-
-**Impediment:** The machine line sits at the top of the instructions the model must follow, so echoing it looks like obeying; the model also has the ids in hand and not always the names, and a mechanical rewrite of the text cannot know which name belongs to which id.
-
-**Workarounds:** A rule in the brief (names, never ids), a title cleaner for batch task titles, and this check at the send boundary, which refuses and names the offending strings so the writer rewrites them.
-
-**Solution ids:**
-- [write-in-names](#write-in-names) (Write in names)
-- [quest-world](../../SPECS.md#quest-world) (Fence what the assistant reaches and changes)
-
-**Ideal ids:**
-- [ideal-names-not-keys](#ideal-names-not-keys) (Names, Not Keys)
-
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Parent problem ids.
 
 ## Ideals
 
@@ -146,9 +146,9 @@
 >
 > - [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) Chosen now: [Subprocess Goal Runner](#delegate-work-to-agent-sessionssubprocess) (it is the one selected). [Agent-Protocol Runner Scenarios](../../../evaluation/components/deep_runner/impls/SPECS.md#delegate-work-to-agent-sessionsacp_runner) is a challenger at offline.
 > - [edit-files-as-asked](#edit-files-as-asked) Chosen now: [Contained Backed-Up Writer](file_editing/SPECS.md#edit-files-as-askedfiles) (it is the one selected). [Scratch-Tree Boundary Check](../../../evaluation/components/write_files/impls/SPECS.md#edit-files-as-askedbounded_writer) is a challenger at offline.
-> - [quest-change-executor](#quest-change-executor): Plan the operation from the request, perform only the named operation through the writer, and read the final state back, including an experiment's trial period: a running experiment's held-fixed choices are not reopened before its reevaluation date (the tool refuses and the thought is set aside for the reevaluation), and a due reevaluation is asked for, never recorded unasked. Chosen now: [Planner-Only Orchestration](#quest-change-executorqar_orchestrator) (it is the one selected).
 > - [detect-a-stalled-run](#detect-a-stalled-run): Reads a run's live activity log and decides whether it should keep running or stop. Chosen now: [Live Model Reviewer Arm](#detect-a-stalled-runlive_reviewer) (it is the one selected). [Keyword and Threshold Rule Floor](#detect-a-stalled-runrule_floor) is a challenger at live.
 > - [write-in-names](#write-in-names): The brief of every autopilot run states the rule (names, never ids). At the send boundary the tools that write for people (the quest mailer, the email draft filer, quest notes, tasks, asks and goals) check each text for record ids and machine header labels and, when one is found, refuse with the offending strings named so the writer replaces each with the record's own name. Ids inside a URL are links and pass. The text is never rewritten, since only the writer can name a record. Chosen now: [Id and Machine-Header Refusal](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (it is the one selected and the metric determines it best, 9 of 9 cases).
+> - [quest-change-executor](#quest-change-executor): Plan the operation from the request, perform only the named operation through the writer, and read the final state back, including an experiment's trial period: a running experiment's held-fixed choices are not reopened before its reevaluation date (the tool refuses and the thought is set aside for the reevaluation), and a due reevaluation is asked for, never recorded unasked. Chosen now: [Planner-Only Orchestration](#quest-change-executorqar_orchestrator) (it is the one selected).
 > - [write-through-mcp](connected_system_operations/SPECS.md#write-through-mcp): Permit a write to an external tool server only when it is on the write allowlist, and run it once with the exact arguments given. Chosen now: [MCP Operation Writer](connected_system_operations/SPECS.md#write-through-mcpmcp) (it is the one selected).
 
 ### delegate-work-to-agent-sessions
@@ -200,7 +200,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
 
 ### edit-files-as-asked
 
@@ -237,7 +237,125 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+
+### detect-a-stalled-run
+
+<!-- esoi-base: name=7f6b4b91 approach=298560b5 purpose=09d3a964 description=0fd149ab out_of_scope=08a4c13f measures_of_success=35e97b96 milestones=99f81ddd knowledge=fd480f9e parameters=96093fff inputs=9b2e4faa outputs=ba264efe effects=3d4bc140 usage_notes=e0c20d60 application_question=8d74c1d5 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=d0f40b3f implementations=fd988ad9 interface_name=1ae859f2 selected=4b156c28 authoritative_metric_id=d0f40b3f specializes=400bfc69 milestones_sentence=1f01b504 -->
+
+> Chosen now: [Live Model Reviewer Arm](#detect-a-stalled-runlive_reviewer) (it is the one selected). [Keyword and Threshold Rule Floor](#detect-a-stalled-runrule_floor) is a challenger at live.
+
+**Name:** Detect a stalled run
+
+**Approach:** Reads a run's live activity log and decides whether it should keep running or stop.
+
+**Purpose:** Tells a stuck run from a slow one by reading its live activity, so stuck work stops and slow work finishes.
+
+**Description:** A run is stopped only when it is truly stuck.
+
+**Out of scope:** Stopping a run because it has taken a long time, and judging whether a run achieved its goal.
+
+**Measures of success:** Verdicts match hand-labelled logs, with no false stops and few missed stops, and the unreadable-verdict case degrades to keep running.
+
+**Milestones:**
+- stop-continue-verdicts [metric=metric-detect-a-stalled-run@tier-4]
+  - **Sentence:** Stop-or-continue verdicts match hand-labelled live logs with zero false stops at each re-score.
+
+**Knowledge:** A wrong stop loses work that was about to land, so the reviewer fails open: any problem reaching or reading it means keep running. A quiet parent log while a subagent works is real work. Builds, tests and downloads look idle but are alive. A rule floor written with the cases in view is an optimistic ceiling for a rule, not a blind result.
+
+**Parameters:** review_interval (review interval), review_model (review model), call_timeout (call timeout), prompt_template (the prompt template with elapsed time, idle time and log tail)
+
+**Inputs:** run_signals (elapsed run time, time since the log last changed, and a tail of the session activity)
+
+**Outputs:** verdict (a verdict of stop or keep running with a one-sentence reason), usage_limit_signal (a usage-limit signal when relevant)
+
+**Effects:** review_call (one small model call per review for a model-based reviewer), worker_stop (the verdict triggers a stop of the worker)
+
+**Usage notes:** Review periodically, skip the model when a subagent is plainly working, and treat an unreadable verdict as keep running. Re-score with held-out logs whenever the prompt changes.
+
+**Application question:** How often should a long-running job be checked for being stuck?
+
+**Problem ids:**
+- [prob-progress-unreadable](../../intelligence/mind/SPECS.md#prob-progress-unreadable) (Unreadable Work)
+
+**Ideal ids:**
+- [ideal-legible-progress](../../intelligence/mind/SPECS.md#ideal-legible-progress) (Legible Work)
+
+**Metric ids:**
+- [metric-detect-a-stalled-run](../../intelligence/critical_thinking/SPECS.md#metric-for-detect-a-stalled-run)
+
+**Implementations:**
+- [goal_runner](#detect-a-stalled-rungoal_runner) (Production Liveness Review in the Goal Runner)
+- [live_reviewer](#detect-a-stalled-runlive_reviewer) (Live Model Reviewer Arm)
+- [rule_floor](#detect-a-stalled-runrule_floor) (Keyword and Threshold Rule Floor)
+
+**Interface name:** StallDetecting
+
+**Selected:** [live_reviewer](#detect-a-stalled-runlive_reviewer) (Live Model Reviewer Arm)
+
+**Authoritative metric id:** [metric-detect-a-stalled-run](../../intelligence/critical_thinking/SPECS.md#metric-for-detect-a-stalled-run)
+
+**Specializes:** @hub/delegate-work-to-agent-sessions
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
+
+### write-in-names
+
+<!-- esoi-base: name=122646bd approach=49327128 purpose=7ee71457 description=abd8023c out_of_scope=ac780e97 measures_of_success=41e6236c milestones=3af4499e tags=4f53cda1 parameters=a97137b2 inputs=78f019fb outputs=1f78d35a effects=52f98d1b usage_notes=85a6598a application_question=4fad5907 problem_ids=4efe7481 ideal_ids=42d4a05b metric_ids=755e0d7c implementations=482788f6 selected=482788f6 authoritative_metric_id=755e0d7c milestones_sentence=e3033192 -->
+
+> Chosen now: [Id and Machine-Header Refusal](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (it is the one selected and the metric determines it best, 9 of 9 cases).
+
+**Name:** Write in names
+
+**Approach:** The brief of every autopilot run states the rule (names, never ids). At the send boundary the tools that write for people (the quest mailer, the email draft filer, quest notes, tasks, asks and goals) check each text for record ids and machine header labels and, when one is found, refuse with the offending strings named so the writer replaces each with the record's own name. Ids inside a URL are links and pass. The text is never rewritten, since only the writer can name a record.
+
+**Purpose:** Keep machine keys out of every email, task, note, goal and ask a person reads.
+
+**Description:** What the AI writes for people carries names, never record ids or machine header lines.
+
+**Out of scope:** Whether the wording is good (Response Quality); which records a message should mention; links that do not open.
+
+**Measures of success:** On the written-down texts, every one holding an id or machine header is refused with each offender named once, and every readable text, links with ids included, passes.
+
+**Milestones:**
+- subject-its-variants [metric=metric-write-in-names@tier-3]
+  - **Sentence:** The 2026-11-16 subject and its variants are refused offline and a clean text passes.
+
+**Tags:** []
+
+**Parameters:** hidden_machine_strings (the id shapes and machine header labels to keep out of text a person reads, defaults built in)
+
+**Inputs:** write_texts (the texts one outward write would send)
+
+**Outputs:** write_verdict (whether the write may go), machine_strings_found (the machine strings found)
+
+**Effects:** refusal_before_send (none; a write that fails the check is refused before anything is sent)
+
+**Usage notes:** A new id prefix or header label needs a case in the component and a pattern in readable_guard.py.
+
+**Application question:** What text is about to go to a person, and what codes or labels must never appear in it?
+
+**Problem ids:**
+- [prob-unreadable-outward-text](#prob-unreadable-outward-text) (Unreadable Outward Text)
+
+**Ideal ids:**
+- [ideal-names-not-keys](#ideal-names-not-keys) (Names, Not Keys)
+
+**Metric ids:**
+- [metric-write-in-names](#metric-for-write-in-names)
+
+**Implementations:**
+- [readable_guard](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (Id and Machine-Header Refusal)
+
+**Selected:** [readable_guard](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (Id and Machine-Header Refusal)
+
+**Authoritative metric id:** [metric-write-in-names](#metric-for-write-in-names)
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Knowledge, Interface name, Adopts, Specializes.
 
 ### quest-change-executor
 
@@ -302,125 +420,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Adopts:** text` to fill one): Adopts.
-
-### detect-a-stalled-run
-
-<!-- esoi-base: name=7f6b4b91 approach=298560b5 purpose=09d3a964 description=0fd149ab out_of_scope=08a4c13f measures_of_success=35e97b96 milestones=99f81ddd knowledge=fd480f9e parameters=96093fff inputs=9b2e4faa outputs=ba264efe effects=3d4bc140 usage_notes=e0c20d60 application_question=8d74c1d5 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=d0f40b3f implementations=fd988ad9 interface_name=1ae859f2 selected=4b156c28 authoritative_metric_id=d0f40b3f specializes=400bfc69 milestones_sentence=1f01b504 -->
-
-> Chosen now: [Live Model Reviewer Arm](#detect-a-stalled-runlive_reviewer) (it is the one selected). [Keyword and Threshold Rule Floor](#detect-a-stalled-runrule_floor) is a challenger at live.
-
-**Name:** Detect a stalled run
-
-**Approach:** Reads a run's live activity log and decides whether it should keep running or stop.
-
-**Purpose:** Tells a stuck run from a slow one by reading its live activity, so stuck work stops and slow work finishes.
-
-**Description:** A run is stopped only when it is truly stuck.
-
-**Out of scope:** Stopping a run because it has taken a long time, and judging whether a run achieved its goal.
-
-**Measures of success:** Verdicts match hand-labelled logs, with no false stops and few missed stops, and the unreadable-verdict case degrades to keep running.
-
-**Milestones:**
-- stop-continue-verdicts [metric=metric-detect-a-stalled-run@tier-4]
-  - **Sentence:** Stop-or-continue verdicts match hand-labelled live logs with zero false stops at each re-score.
-
-**Knowledge:** A wrong stop loses work that was about to land, so the reviewer fails open: any problem reaching or reading it means keep running. A quiet parent log while a subagent works is real work. Builds, tests and downloads look idle but are alive. A rule floor written with the cases in view is an optimistic ceiling for a rule, not a blind result.
-
-**Parameters:** review_interval (review interval), review_model (review model), call_timeout (call timeout), prompt_template (the prompt template with elapsed time, idle time and log tail)
-
-**Inputs:** run_signals (elapsed run time, time since the log last changed, and a tail of the session activity)
-
-**Outputs:** verdict (a verdict of stop or keep running with a one-sentence reason), usage_limit_signal (a usage-limit signal when relevant)
-
-**Effects:** review_call (one small model call per review for a model-based reviewer), worker_stop (the verdict triggers a stop of the worker)
-
-**Usage notes:** Review periodically, skip the model when a subagent is plainly working, and treat an unreadable verdict as keep running. Re-score with held-out logs whenever the prompt changes.
-
-**Application question:** How often should a long-running job be checked for being stuck?
-
-**Problem ids:**
-- [prob-progress-unreadable](../../intelligence/mind/SPECS.md#prob-progress-unreadable) (Unreadable Work)
-
-**Ideal ids:**
-- [ideal-legible-progress](../../intelligence/mind/SPECS.md#ideal-legible-progress) (Legible Work)
-
-**Metric ids:**
-- [metric-detect-a-stalled-run](../../intelligence/critical_thinking/SPECS.md#metric-for-detect-a-stalled-run)
-
-**Implementations:**
-- [goal_runner](#detect-a-stalled-rungoal_runner) (Production Liveness Review in the Goal Runner)
-- [live_reviewer](#detect-a-stalled-runlive_reviewer) (Live Model Reviewer Arm)
-- [rule_floor](#detect-a-stalled-runrule_floor) (Keyword and Threshold Rule Floor)
-
-**Interface name:** StallDetecting
-
-**Selected:** [live_reviewer](#detect-a-stalled-runlive_reviewer) (Live Model Reviewer Arm)
-
-**Authoritative metric id:** [metric-detect-a-stalled-run](../../intelligence/critical_thinking/SPECS.md#metric-for-detect-a-stalled-run)
-
-**Specializes:** @hub/delegate-work-to-agent-sessions
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
-
-### write-in-names
-
-<!-- esoi-base: name=122646bd approach=49327128 purpose=7ee71457 description=abd8023c out_of_scope=ac780e97 measures_of_success=41e6236c milestones=3af4499e tags=4f53cda1 parameters=a97137b2 inputs=78f019fb outputs=1f78d35a effects=52f98d1b usage_notes=85a6598a application_question=4fad5907 problem_ids=4efe7481 ideal_ids=42d4a05b metric_ids=755e0d7c implementations=482788f6 selected=482788f6 authoritative_metric_id=755e0d7c milestones_sentence=e3033192 -->
-
-> Chosen now: [Id and Machine-Header Refusal](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (it is the one selected and the metric determines it best, 9 of 9 cases).
-
-**Name:** Write in names
-
-**Approach:** The brief of every autopilot run states the rule (names, never ids). At the send boundary the tools that write for people (the quest mailer, the email draft filer, quest notes, tasks, asks and goals) check each text for record ids and machine header labels and, when one is found, refuse with the offending strings named so the writer replaces each with the record's own name. Ids inside a URL are links and pass. The text is never rewritten, since only the writer can name a record.
-
-**Purpose:** Keep machine keys out of every email, task, note, goal and ask a person reads.
-
-**Description:** What the AI writes for people carries names, never record ids or machine header lines.
-
-**Out of scope:** Whether the wording is good (Response Quality); which records a message should mention; links that do not open.
-
-**Measures of success:** On the written-down texts, every one holding an id or machine header is refused with each offender named once, and every readable text, links with ids included, passes.
-
-**Milestones:**
-- subject-its-variants [metric=metric-write-in-names@tier-3]
-  - **Sentence:** The 2026-11-16 subject and its variants are refused offline and a clean text passes.
-
-**Tags:** []
-
-**Parameters:** hidden_machine_strings (the id shapes and machine header labels to keep out of text a person reads, defaults built in)
-
-**Inputs:** write_texts (the texts one outward write would send)
-
-**Outputs:** write_verdict (whether the write may go), machine_strings_found (the machine strings found)
-
-**Effects:** refusal_before_send (none; a write that fails the check is refused before anything is sent)
-
-**Usage notes:** A new id prefix or header label needs a case in the component and a pattern in readable_guard.py.
-
-**Application question:** What text is about to go to a person, and what codes or labels must never appear in it?
-
-**Problem ids:**
-- [prob-unreadable-outward-text](#prob-unreadable-outward-text) (Unreadable Outward Text)
-
-**Ideal ids:**
-- [ideal-names-not-keys](#ideal-names-not-keys) (Names, Not Keys)
-
-**Metric ids:**
-- [metric-write-in-names](#metric-for-write-in-names)
-
-**Implementations:**
-- [readable_guard](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (Id and Machine-Header Refusal)
-
-**Selected:** [readable_guard](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (Id and Machine-Header Refusal)
-
-**Authoritative metric id:** [metric-write-in-names](#metric-for-write-in-names)
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Interface name, Adopts, Specializes.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Adopts.
 
 ## Implementations
 

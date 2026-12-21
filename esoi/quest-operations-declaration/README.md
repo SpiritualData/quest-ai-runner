@@ -6,6 +6,58 @@ Breadcrumb: [Top](../README.md) > Quest Operations Declaration
 
 This sub-intent is an implementation of the solution `declare-what-quest-can-do` of its parent intent [`quest-ai-runner`](../README.md).
 
+## Code view
+
+Each solution as a function call: inputs by position, parameters by name, outputs on the left.
+
+```python
+answer_requests_with_practiced_operations()
+match_requests_to_labeled_examples()
+```
+
+## Solutions
+
+### [Answer requests with practiced operations](SPECS.md#answer-requests-with-practiced-operations) (`answer-requests-with-practiced-operations`)
+
+- **Used by:** [Declare what Quest can do](../../quest_ai_runner/README.md)
+- **Entry call:** No entry declared
+- **Selected implementation:** **[Quest Entries Found by Meaning, Confirmed and Carried Out Directly](../../quest_ai_runner/body/muscle_memory/SPECS.md#answer-requests-with-practiced-operationsquest_wording_then_confirmed):** The entries nearest the request in meaning (Quest's vector store) and by wording are the candidates; one fast model call confirms which the request asks for and fills its values; reads and stated changes are then carried out directly with the declared reply, held for approval when the conversation requires it, asked about when a value is missing, and correctable or undoable afterwards by a form or a follow-up message. Everything else goes to the planner.
+- **Metric:** **[Measure implementations on real cases](../../quest_ai_runner/body/muscle_memory/SPECS.md#metric-for-answer-requests-with-practiced-operations):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (resource-metering, 0.3333)]
+  - **Measured by:**
+    - **[measurement-harness](../../quest_ai_runner/self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[labelled-answer-check](../../quest_ai_runner/self/measuring_methods/SPECS.md#labelled-answer-check)**
+    - **[resource-metering](../../quest_ai_runner/self/measuring_methods/SPECS.md#resource-metering)**
+
+#### Top implementations of Answer requests with practiced operations
+
+| # | Implementation | Result | Cost per pass | In use |
+|---|---|---|---|---|
+| 1 | Quest Entries Found by Meaning, Confirmed and Carried Out Directly (`quest_wording_then_confirmed`) | 100% (73 of 73 cases) | $0.0001 | selected |
+| 2 | Quest's Labeled Examples in Its Hosted Vector Store (`quest_labeled_examples`) | 70% (28 of 40 cases) | free |  |
+| 3 | Quest's Standard Tools as Practiced Operations (`quest_standard_tools`) | 55% (40 of 73 cases) | free |  |
+
+**How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/body/muscle_memory/SPECS.md#metric-for-answer-requests-with-practiced-operations)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+### [Match requests to labeled examples](SPECS.md#match-requests-to-labeled-examples) (`match-requests-to-labeled-examples`)
+
+- **Used by:** [Declare what Quest can do](../../quest_ai_runner/README.md)
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+
+## One level below
+
+This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
+
+- **[Answer requests with practiced operations](SPECS.md#answer-requests-with-practiced-operations)**
+- **[Match requests to labeled examples](SPECS.md#match-requests-to-labeled-examples)**
+
+## Solutions from a library
+
+- [Answer requests with practiced operations](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`answer-requests-with-practiced-operations`): A request a system handles every day is carried out by the operation the system already practices for it, in seconds and with one or two small model calls, without the planning, reading and checking a new request needs. Adopted from the library `hub`.
+- [Match requests to labeled examples](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`match-requests-to-labeled-examples`): A person's request finds the few labels it most likely asks for by nearness in meaning to labeled example requests. Adopted from the library `hub`.
+
 ## Specification files
 
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)

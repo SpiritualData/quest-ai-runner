@@ -19,8 +19,6 @@ Each solution as a function call: inputs by position, parameters by name, output
 ```python
 evidence = quest_context(request, person_and_quest, readable_sources=readable_sources, scope_key=scope_key)
 declare_and_read_request_sources()
-answer_requests_with_practiced_operations()
-match_requests_to_labeled_examples()
 ```
 
 ## Problems and ideals
@@ -94,50 +92,17 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-declare-and-read-request-sources)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Answer requests with practiced operations](SPECS.md#answer-requests-with-practiced-operations) (`answer-requests-with-practiced-operations`)
-
-- **Used by:** [Declare what Quest holds and can do](../README.md)
-- **Entry call:** No entry declared
-- **Selected implementation:** **[Quest Entries Found by Meaning, Confirmed and Carried Out Directly](muscle_memory/SPECS.md#answer-requests-with-practiced-operationsquest_wording_then_confirmed):** The entries nearest the request in meaning (Quest's vector store) and by wording are the candidates; one fast model call confirms which the request asks for and fills its values; reads and stated changes are then carried out directly with the declared reply, held for approval when the conversation requires it, asked about when a value is missing, and correctable or undoable afterwards by a form or a follow-up message. Everything else goes to the planner.
-- **Metric:** **[Measure implementations on real cases](muscle_memory/SPECS.md#metric-for-answer-requests-with-practiced-operations):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (resource-metering, 0.3333)]
-  - **Measured by:**
-    - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[labelled-answer-check](../self/measuring_methods/SPECS.md#labelled-answer-check)**
-    - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
-
-#### Top implementations of Answer requests with practiced operations
-
-| # | Implementation | Result | Cost per pass | In use |
-|---|---|---|---|---|
-| 1 | Quest Entries Found by Meaning, Confirmed and Carried Out Directly (`quest_wording_then_confirmed`) | 100% (73 of 73 cases) | $0.0001 | selected |
-| 2 | Quest's Labeled Examples in Its Hosted Vector Store (`quest_labeled_examples`) | 70% (28 of 40 cases) | free |  |
-| 3 | Quest's Standard Tools as Practiced Operations (`quest_standard_tools`) | 55% (40 of 73 cases) | free |  |
-
-**How it is scored:** **[Measure implementations on real cases](muscle_memory/SPECS.md#metric-for-answer-requests-with-practiced-operations)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
-
-### [Match requests to labeled examples](SPECS.md#match-requests-to-labeled-examples) (`match-requests-to-labeled-examples`)
-
-- **Used by:** [Declare what Quest holds and can do](../README.md)
-- **Entry call:** No entry declared
-- **Selected implementation:** None selected
-
 ## One level below
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
 
 - **[Quest Context](internal_context/README.md)** (sub-intent): The AI knows each person's own Quest, nobody else's.
 - **[Declare and read request sources](SPECS.md#declare-and-read-request-sources)**
-- **[Answer requests with practiced operations](SPECS.md#answer-requests-with-practiced-operations)**
-- **[Match requests to labeled examples](SPECS.md#match-requests-to-labeled-examples)**
 
 ## Solutions from a library
 
 - [Give the AI a system's internal context](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`quest-context`): Declares where the system's data lives and which World tool reads it. Specializes the library `hub`.
 - [Declare and read request sources](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`declare-and-read-request-sources`): Declares where this system's requests come from (a chat, a task queue, a place where meeting action items are written) and reads the requests waiting at each, handing each over once. Adopted from the library `hub`.
-- [Answer requests with practiced operations](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`answer-requests-with-practiced-operations`): A request a system handles every day is carried out by the operation the system already practices for it, in seconds and with one or two small model calls, without the planning, reading and checking a new request needs. Adopted from the library `hub`.
-- [Match requests to labeled examples](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`match-requests-to-labeled-examples`): A person's request finds the few labels it most likely asks for by nearness in meaning to labeled example requests. Adopted from the library `hub`.
 
 ## Metrics
 
@@ -149,6 +114,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Measure implementations on real cases](SPECS.md#metric-for-delegate-work-to-agent-sessions-goal-met-by-evidence-and-coverage):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `goal_contract`, 53 of 53 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-delegate-work-to-agent-sessions-harness-context-subagents-recursion-ranked):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `acp_runner`, 11 of 11 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-state-an-account-as-it-is-now):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `card_and_reads`, 8 of 9 cases)
+- **[Measure implementations on real cases](muscle_memory/SPECS.md#metric-for-answer-requests-with-practiced-operations):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `quest_wording_then_confirmed`, 73 of 73 cases)
 
 ## Specification files
 
