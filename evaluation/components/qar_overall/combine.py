@@ -302,6 +302,13 @@ def cost_per_case(arm_history):
     return num(paid[-1], "cost_usd") / max(num(paid[-1], "cases"), 1.0)
 
 
+def on_subscription(arm_history):
+    """True when the latest priced paid row of an arm ran on the Claude Code subscription: its dollar figure is the CLI's list-price
+    equivalent of the tokens, not money spent, so a plan to run it again costs tokens and usage headroom, never cash."""
+    paid = [r for r in arm_history or [] if num(r, "model_calls") > 0 and cost_known(r)]
+    return bool(paid) and str(paid[-1].get("model", "")).startswith("claude-code-subscription")
+
+
 def estimate(per_case, cases):
     return None if per_case is None else round(per_case * cases, 2)
 
@@ -331,7 +338,7 @@ def arm_reading(spec, tier, rule, log, choose):
                 cases=int(num(row, "cases")) if row else 0, passed=int(num(row, "passed")) if row else 0,
                 whole=whole_set(comp), cost=(row or {}).get("cost_usd", ""), model=(row or {}).get("model", ""),
                 paid=paid, estimate=estimate(cost_per_case(arm_history), size) if paid else 0.0,
-                run=run, proxy=spec.get("proxy", ""))
+                subscription=on_subscription(arm_history), run=run, proxy=spec.get("proxy", ""))
 
 
 def honest_choice(comp, arm_history, tier):
@@ -476,6 +483,7 @@ def report(rows):
         lines.append(f"Weight of ideals no sub-metric serves (always unmeasured): {unserved:.0%}.")
     lines += ["", "Per sub-metric (weight from do-grounded-work's ideals; value 0..1 by the stated rule; arms: tier, value, date, sha, cost of last run):"]
     not_measured, spend, unknown = [], {t: 0.0 for t in TIERS}, {t: set() for t in TIERS}
+    on_plan = {t: 0.0 for t in TIERS}   # list-price equivalent of the arms that run on the Claude Code subscription: tokens, not cash
     for sid, reading in readings.items():
         name = next((r.get("area") for r in rows if r["id"] == sid), "")
         label = ("cheap-only" if reading["cheap_only"] else
@@ -508,7 +516,8 @@ def report(rows):
                 if a["current"]:
                     continue
                 est = a.get("estimate")
-                est_text = "cost unknown, no recorded row to estimate from" if est is None else f"est. {money(est)}"
+                est_text = ("cost unknown, no recorded row to estimate from" if est is None else
+                            f"est. {money(est)} list-price equivalent on the subscription, no cash" if a.get("subscription") else f"est. {money(est)}")
                 cause = "not built" if a["planned"] else a["why"]
                 same = next((n for n in not_measured if n[0] == sid and n[2] == a["arm"] and n[3] == cause
                              and not a.get("paid")), None)
@@ -518,13 +527,16 @@ def report(rows):
                     not_measured.append((sid, [tier], a["arm"], cause, f"`{a['run'] or '-'}`, {est_text}"))
                 if est is None:
                     unknown[tier].add(a["arm"])
+                elif a.get("subscription"):
+                    on_plan[tier] += float(est)
                 else:
                     spend[tier] += float(est)
     lines += ["", "What is not measured:"]
     lines += [f"  - {sid} {'+'.join(tiers)}: {arm} ({cause}): {rest}" for sid, tiers, arm, cause, rest in not_measured] or ["  - nothing"]
     for tier in TIERS:
         extra = f", plus {', '.join(sorted(unknown[tier]))} with no estimate" if unknown[tier] else ""
-        lines.append(f"Estimated spend to measure every unmeasured {tier} arm once: {money(spend[tier])}{extra}.")
+        plan = f", plus {money(on_plan[tier])} list-price equivalent on the Claude Code subscription (tokens, no cash)" if on_plan[tier] else ""
+        lines.append(f"Estimated cash spend to measure every unmeasured {tier} arm once: {money(spend[tier])}{plan}{extra}.")
     lines += ["", f"Weights per ideal ([balance.{WEIGHTS_KEY}] in esoi.toml), split equally over the sub-metrics that serve it:"]
     for ideal, w in cfg["ideals"].items():
         lines.append(f"  {ideal} {w:.2f} -> {', '.join(serving[ideal]) or 'no sub-metric'}: {cfg['reasons'].get(ideal, '')}")
