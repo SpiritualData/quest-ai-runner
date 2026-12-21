@@ -45,7 +45,6 @@
 >
 > - [remember-across-requests](#remember-across-requests) Chosen now: [Local Session-File Conversation Store](#remember-across-requestssession_file) (it is the one selected).
 > - [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) Chosen now: [Computed Frame in the Prompt](#guide-toward-longer-term-outcomesframe-line) (it is the one selected and it leads the metric, 3 of 3 cases).
-> - [recall-recent-context](#recall-recent-context): Stores each turn's selected cards under the work item's key and returns the relevant ones at the start of the next turn. Chosen now: [Lexical-Gated Scoped File Store](#recall-recent-contextfile) (it is the one selected).
 > - [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal): The reply voice answers first. A directive about the long-term goal is added to it, saying when to add one short pointer, at which level, with the real milestone and reading, and when to leave it out; a grader checks both sides on labelled cases. Chosen now: [Long-Term Guidance Section in the Reply Voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 9 of 10 cases).
 
 ### remember-across-requests
@@ -125,66 +124,6 @@
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
 > Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
-
-### recall-recent-context
-
-<!-- esoi-base: name=bcb563e5 approach=70d778f3 purpose=730c1d80 description=42fe8a91 out_of_scope=e81de08a measures_of_success=80151db3 milestones=30e6cee5 knowledge=22bce78d parameters=e51af71f inputs=e306873b outputs=bc3309ca effects=e51f2a90 usage_notes=5d7d03ba application_question=5b8db2d4 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f0eae231 implementations=3b9c358f interface_name=420a243c selected=3b9c358f authoritative_metric_id=f0eae231 specializes=e8573e95 milestones_sentence=af2f0952 -->
-
-> Chosen now: [Lexical-Gated Scoped File Store](#recall-recent-contextfile) (it is the one selected).
-
-**Name:** Recall recent context
-
-**Approach:** Stores each turn's selected cards under the work item's key and returns the relevant ones at the start of the next turn.
-
-**Purpose:** Hands the next turn of a conversation the cards its last turns already found, so a short follow-up needs no restating.
-
-**Description:** A follow-up turn starts from the cards the last turns already found.
-
-**Out of scope:** Finding cards by meaning, and a follow-up that shares no words with the earlier turns it refers to.
-
-**Measures of success:** On synthetic multi-turn cases the right earlier cards come back for a follow-up, and no stale or cross-work-item card is ever returned. Standing conditions: Keep stale and cross-work-item cards from being returned. Spend no model call.
-
-**Milestones:**
-- synthetic-multi-turn [metric=metric-recall-recent-context@tier-3]
-  - **Sentence:** Every synthetic multi-turn follow-up case returns the right earlier cards, and no stale or cross-work-item card is returned.
-
-**Knowledge:** Cards are re-selected from scratch each turn under a short budget, so a follow-up paid full cost and a timeout left a turn with nothing. Scope tags fence one work item's records from another's, while untagged legacy records stay visible. A purely lexical gate misses a paraphrase that shares no word, which is a known limit.;Owner feedback, said once (2026-04-13): the AI can read the results of every earlier execution in the conversation, not only the last;Owner feedback, said once (2026-04-23): conversation history loads the latest messages, not the first hundred;Owner feedback, said once (2026-10-01): when a later message disagrees with the first, the later one wins, and the first is carried out only while it is not completed and no later message contradicts it
-
-**Parameters:** file_store (the file store takes a root directory and caps for turns, cards, preview length, record age and items per card, with separate larger caps for the global scope), scope_keys (scope keys name a conversation, a work item or the global scope)
-
-**Inputs:** record_input (for record: scope keys, the selected cards and the user's text), load_input (for load: scope keys, then the current turn's text for filtering)
-
-**Outputs:** recent_records (recent card records merged across scopes, narrower scope winning, deduplicated by card id, then filtered by relevance, with optional item-usage hints and rendered blocks)
-
-**Effects:** scope_file_writes (writes small per-scope files atomically), best_effort (both calls are best effort and never raise)
-
-**Usage notes:** Record after each turn that selected cards and load at the start of the next. Always pass the work item's key so the fence applies, and treat the result as a warm fallback beside, not instead of, normal retrieval.
-
-**Application question:** Where should recent turns be remembered, and how many turns and cards should carry into your next message?
-
-**Problem ids:**
-- [prob-private-data-crosses-scope](../../../body/internal_context/SPECS.md#prob-private-data-crosses-scope) (Private Data Crossing Scope)
-
-**Ideal ids:**
-- [ideal-contained-scope](../../../body/internal_context/SPECS.md#ideal-contained-scope) (Contained Scope)
-
-**Metric ids:**
-- [metric-recall-recent-context](#metric-for-recall-recent-context)
-
-**Implementations:**
-- [file](#recall-recent-contextfile) (Lexical-Gated Scoped File Store)
-
-**Interface name:** RecentContextStore
-
-**Selected:** [file](#recall-recent-contextfile) (Lexical-Gated Scoped File Store)
-
-**Authoritative metric id:** [metric-recall-recent-context](#metric-for-recall-recent-context)
-
-**Specializes:** @hub/remember-across-requests
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
 
 ### guide-toward-the-long-term-goal
 
@@ -366,7 +305,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/higher_mind/long_term_memory/recent_context.py](../long_term_memory/recent_context.py)
 
-**Solution id:** [recall-recent-context](#recall-recent-context) (Recall recent context)
+**Solution id:** [recall-recent-context](../../../../esoi/transitional-hub-parts/SPECS.md#recall-recent-context) (Recall recent context)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -581,7 +520,7 @@
 
 <!-- esoi-base: purpose=9a8bfa35 cascading_conditionals=2b4e5f28 formula=4e9aeaed cascading_conditionals_when=55e500de solution_ids=c2d6d48f measuring_solution_ids=d1df679e command=9414a949 parent_metric_ids=580ab68f -->
 
-**Metric id:** metric-recall-recent-context · **Measures:** [recall-recent-context](#recall-recent-context)
+**Metric id:** metric-recall-recent-context · **Measures:** [recall-recent-context](../../../../esoi/transitional-hub-parts/SPECS.md#recall-recent-context)
 
 **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
 
@@ -602,7 +541,7 @@
   - **When:** a single real case runs end to end and is hand-read: esoi run recent_context --impl file_store_filter --only RCT-001 --max-calls 0
 
 **Solution ids:**
-- [recall-recent-context](#recall-recent-context) (Recall recent context)
+- [recall-recent-context](../../../../esoi/transitional-hub-parts/SPECS.md#recall-recent-context) (Recall recent context)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)

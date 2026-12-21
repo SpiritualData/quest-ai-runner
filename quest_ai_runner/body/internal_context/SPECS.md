@@ -52,7 +52,7 @@
 
 **Solution ids:**
 - [quest-context](../SPECS.md#quest-context) (Give each request the person's own Quest context)
-- [recall-recent-context](../../intelligence/higher_mind/objectives/SPECS.md#recall-recent-context) (Recall recent context)
+- [recall-recent-context](../../../esoi/transitional-hub-parts/SPECS.md#recall-recent-context) (Recall recent context)
 - [feed-context-sources](#feed-context-sources) (Feed context sources)
 - [persist-cards](#persist-cards) (Persist cards)
 
@@ -85,7 +85,7 @@
 - [quest-context](../SPECS.md#quest-context) (Give each request the person's own Quest context)
 - [feed-context-sources](#feed-context-sources) (Feed context sources)
 - [persist-cards](#persist-cards) (Persist cards)
-- [recall-recent-context](../../intelligence/higher_mind/objectives/SPECS.md#recall-recent-context) (Recall recent context)
+- [recall-recent-context](../../../esoi/transitional-hub-parts/SPECS.md#recall-recent-context) (Recall recent context)
 
 **Parent ideal ids:**
 - [QI2](../SPECS.md#qi2) (Personally Grounded Help)
@@ -96,7 +96,6 @@
 >
 > - [store-and-find-cards](#store-and-find-cards) Chosen now: [Quest Backend Card API from the Environment](card_store/SPECS.md#store-and-find-cardsquest-api-cards) (it is the one selected). [Content-Hash Fingerprint Check](#store-and-find-cardsstore_sha256) is a challenger at offline.
 > - [feed-context-sources](#feed-context-sources): Collect the items added to a work item since the assistant last looked and mark which of them ask for something. Chosen now: [The Update Engine over Its Built-in Channels](#feed-context-sourcesquest_channels) (it is the one selected and the metric determines it best, 20 of 20 cases).
-> - [cache-cards](#cache-cards): Serve the last known card listing and hold every failed write for replay whenever the card backend is unreachable. Chosen now: [Durable File Cache](card_store/SPECS.md#cache-cardsfile) (it is the one selected). [Durable File Cache Under Outage Scenarios](#cache-cardsfile_cache) is a challenger at offline.
 > - [persist-cards](#persist-cards): Writes, reads, lists and deletes context cards in the chosen store, with no card lost and none duplicated. Chosen now: [Hosted Card API Repository](card_store/SPECS.md#persist-cardsquest_api) (it is the one selected). [Atomic JSON File Repository](#persist-cardsfilesystem) is a challenger at offline.
 
 ### store-and-find-cards
@@ -141,7 +140,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
 
 ### feed-context-sources
 
@@ -208,73 +207,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
-
-### cache-cards
-
-<!-- esoi-base: name=784fd388 approach=212a8572 purpose=b28ae7a2 description=ef2ca9d9 out_of_scope=08dc82d5 measures_of_success=4ee7ec32 milestones=bf7d5642 knowledge=8196116e parameters=e61d4399 inputs=3b82307c outputs=2c21f30a effects=ce7b6004 usage_notes=a50e6556 application_question=56366309 problem_ids=2ef331ed ideal_ids=7a8dcd91 metric_ids=bd16730c implementations=7191c4b6 interface_name=651b3c4d selected=3b9c358f authoritative_metric_id=bd16730c specializes=48b8e7ad milestones_sentence=85505bc6 -->
-
-> Chosen now: [Durable File Cache](card_store/SPECS.md#cache-cardsfile) (it is the one selected). [Durable File Cache Under Outage Scenarios](#cache-cardsfile_cache) is a challenger at offline.
-
-**Name:** Cache cards
-
-**Approach:** Serve the last known card listing and hold every failed write for replay whenever the card backend is unreachable.
-
-**Purpose:** Keep an assistant working through a card backend outage by serving the last known listing and holding failed writes for replay.
-
-**Description:** A card backend outage costs the person no write.
-
-**Out of scope:** Storing cards durably or choosing which store holds them (persist-cards does that), and sharing one cache between hosts, since the file cache is single-host.
-
-**Measures of success:** On a card API that can go down, callers see identical behaviour, the stored listing is served on a cold start, and every failed write is replayed. Standing conditions: Keep caller-visible behaviour the same with or without a cache. Keep the outage loud. Keep the listing across restarts. Lose no failed write.
-
-**Milestones:**
-- outage-cases-passed [met=2026-10-22 | metric=metric-cache-cards@tier-2]
-  - **Sentence:** Outage cases passed by the file cache: 12 of 12, including a cold start during an outage and every failed write replayed.
-- outage-cases-passed-2 [metric=metric-cache-cards@tier-2]
-  - **Sentence:** Outage cases passed by a cache shared across hosts, so every host serves the same listing.
-
-**Knowledge:** The repository never depends on a cache for correctness, and every backend failure is logged, counted and surfaced as a degraded status. A cold start during an outage is the case that separates a durable cache from a memory one. A file cache is single-host.
-
-**Parameters:** cache_folder (the folder where the cache is kept; memory only when none is given), no_tuning (the seam has no tuning parameters)
-
-**Inputs:** listing (a full or delta listing with its latest update time), failed_writes (failed writes as card id, card and team id)
-
-**Outputs:** stored_listing (the stored listing with its update time, or none), queued_writes (the queued writes oldest first)
-
-**Effects:** store_listing_and_outbox (stores the listing and an outbox on each call), durable_cache_writes (the durable cache writes files atomically and swallows its own I/O errors)
-
-**Usage notes:** Choose the durable cache for any lane that must survive an outage across restarts; keep the null cache where failing loudly is wanted. Check the repository's health status to see degradation.
-
-**Application question:** Where should your assistant keep a copy of your cards so it can keep working when Quest cannot be reached?
-
-**Problem ids:**
-- [prob-account-state-contradicts](../../../esoi/quest-holdings-declaration/SPECS.md#prob-account-state-contradicts) (Contradictory Account State)
-
-**Ideal ids:**
-- [ideal-consistent-account-state](../SPECS.md#ideal-consistent-account-state) (Consistent Account State)
-
-**Metric ids:**
-- [metric-cache-cards](../../intelligence/subconscious/SPECS.md#metric-for-cache-cards)
-
-**Implementations:**
-- [null](card_store/SPECS.md#cache-cardsnull) (Card Repository with a Cache Seam and a Null Cache)
-- [file](card_store/SPECS.md#cache-cardsfile) (Durable File Cache)
-- [null_cache](#cache-cardsnull_cache) (No-Op Cache (Shipped Default of the Seam))
-- [memory_cache](#cache-cardsmemory_cache) (In-Process Memory Cache)
-- [file_cache](#cache-cardsfile_cache) (Durable File Cache Under Outage Scenarios)
-
-**Interface name:** CardCache
-
-**Selected:** [file](card_store/SPECS.md#cache-cardsfile) (Durable File Cache)
-
-**Authoritative metric id:** [metric-cache-cards](../../intelligence/subconscious/SPECS.md#metric-for-cache-cards)
-
-**Specializes:** @hub/store-and-find-cards
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
 
 ### persist-cards
 
@@ -338,7 +271,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
 
 ## Implementations
 
@@ -471,7 +404,7 @@
 **Artifacts:**
 - [evaluation/components/cache_cards/impls/null_cache.py](../../../evaluation/components/cache_cards/impls/null_cache.py)
 
-**Solution id:** [cache-cards](#cache-cards) (Cache cards)
+**Solution id:** [cache-cards](../../../esoi/transitional-hub-parts/SPECS.md#cache-cards) (Cache cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -490,7 +423,7 @@
 **Artifacts:**
 - [evaluation/components/cache_cards/impls/memory_cache.py](../../../evaluation/components/cache_cards/impls/memory_cache.py)
 
-**Solution id:** [cache-cards](#cache-cards) (Cache cards)
+**Solution id:** [cache-cards](../../../esoi/transitional-hub-parts/SPECS.md#cache-cards) (Cache cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -509,7 +442,7 @@
 **Artifacts:**
 - [evaluation/components/cache_cards/impls/file_cache.py](../../../evaluation/components/cache_cards/impls/file_cache.py)
 
-**Solution id:** [cache-cards](#cache-cards) (Cache cards)
+**Solution id:** [cache-cards](../../../esoi/transitional-hub-parts/SPECS.md#cache-cards) (Cache cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 

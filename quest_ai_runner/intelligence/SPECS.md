@@ -63,7 +63,7 @@
 - [ideal-quest-answer-fits-my-goal](#ideal-quest-answer-fits-my-goal) (Goal-Fitted Answer)
 
 **Parent problem ids:**
-- [prob-app-help-unreliable](subconscious/context_retriever/SPECS.md#prob-app-help-unreliable) (Unreliable Help With The App)
+- [prob-app-help-unreliable](../../esoi/transitional-hub-parts/SPECS.md#prob-app-help-unreliable) (Unreliable Help With The App)
 
 > Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
 

@@ -19,7 +19,6 @@ Each solution as a function call: inputs by position, parameters by name, output
 ```python
 store_and_find_cards()
 context_updates, open_asks = feed_context_sources(work_item, last_look_time, delivered_history, channel_client_returns, sources=sources, always_checked_channels=always_checked_channels)
-stored_listing, queued_writes = cache_cards(listing, failed_writes, cache_folder=cache_folder, no_tuning=no_tuning)
 load_all, read_result, write_delete_result, revision = persist_cards(write_input, id_input, backend=backend, scope=scope)
 ```
 
@@ -97,42 +96,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-feed-context-sources)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Cache cards](SPECS.md#cache-cards) (`cache-cards`)
-
-**Purpose:** Keep an assistant working through a card backend outage by serving the last known listing and holding failed writes for replay.
-
-**Approach:** Serve the last known card listing and hold every failed write for replay whenever the card backend is unreachable.
-
-**Application question:** Where should your assistant keep a copy of your cards so it can keep working when Quest cannot be reached?
-
-**Out of scope:** Storing cards durably or choosing which store holds them (persist-cards does that), and sharing one cache between hosts, since the file cache is single-host.
-
-- **Problems:**
-  - **[Contradictory Account State](../../../esoi/quest-holdings-declaration/SPECS.md#prob-account-state-contradicts):** What the AI says about the person's own account (which quests exist, what changed, whether a change ran) is re-derived each turn from whatever slice it read, and a change it made is not read back, so within one session it can report the same state two ways, repeat a change it already made, or propose again what it said was done.
-- **Ideals:**
-  - **[Consistent Account State](../SPECS.md#ideal-consistent-account-state):** What the AI says about the person's own account is true of the account when it says it, every time in a session.
-- **Used by:** [Give each request the person's own Quest context](../SPECS.md#quest-context)
-- **Entry call:** `quest_ai_runner.run("cache-cards")`
-- **Selected implementation:** **[Durable File Cache](card_store/SPECS.md#cache-cardsfile):** Keeps a listing file and an outbox file in one directory, each written atomically through a temp file, with a lock for threads and swallowed I/O errors.
-- **Metric:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-cache-cards):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
-  - **Measured by:**
-    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
-
-#### Top implementations of Cache cards
-
-| # | Implementation | Result | Cost per pass | In use |
-|---|---|---|---|---|
-| 1 | Durable File Cache Under Outage Scenarios (`file_cache`) | 100% (12 of 12 cases) | free |  |
-| 2 | In-Process Memory Cache (`memory_cache`) | 100% (12 of 12 cases) | free |  |
-| 3 | No-Op Cache (Shipped Default of the Seam) (`null_cache`) | 50% (6 of 12 cases) | free |  |
-
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-cache-cards)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
-
 ### [Persist cards](SPECS.md#persist-cards) (`persist-cards`)
 
 **Purpose:** Keeps context cards safe and retrievable wherever a person needs them to live, from a local folder to the Quest backend.
@@ -175,14 +138,12 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 - **[Store and find cards](SPECS.md#store-and-find-cards)**
 - **[Feed context sources](SPECS.md#feed-context-sources)**: Help an assistant catch up on a work item where people left off, so it answers what is new and open and not what it has already seen.
-- **[Cache cards](SPECS.md#cache-cards)**: Keep an assistant working through a card backend outage by serving the last known listing and holding failed writes for replay.
 - **[Persist cards](SPECS.md#persist-cards)**: Keeps context cards safe and retrievable wherever a person needs them to live, from a local folder to the Quest backend.
 
 ## Solutions from a library
 
 - [Store and find cards](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`store-and-find-cards`): A small store that keeps cards, the hub's own memory unit, and finds them again by words or a tag. Adopted from the library `hub`.
 - [Give the AI a system's internal context](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`feed-context-sources`): Declares where the system's data lives and which World tool reads it. Specializes the library `hub`.
-- [Store and find cards](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`cache-cards`): A small store that keeps cards, the hub's own memory unit, and finds them again by words or a tag. Specializes the library `hub`.
 - [Store and find cards](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`persist-cards`): A small store that keeps cards, the hub's own memory unit, and finds them again by words or a tag. Specializes the library `hub`.
 
 ## Specification files

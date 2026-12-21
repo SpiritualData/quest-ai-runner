@@ -19,7 +19,6 @@ Each solution as a function call: inputs by position, parameters by name, output
 ```python
 remember_across_requests()
 guide_toward_longer_term_outcomes()
-recent_records = recall_recent_context(record_input, load_input, file_store=file_store, scope_keys=scope_keys)
 reply = guide_toward_the_long_term_goal(quest_context, conversation, message, directive_text=directive_text, word_limit=word_limit, model_tier=model_tier)
 ```
 
@@ -82,42 +81,6 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../critical_thinking/SPECS.md#metric-for-guide-toward-longer-term-outcomes)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Recall recent context](SPECS.md#recall-recent-context) (`recall-recent-context`)
-
-**Purpose:** Hands the next turn of a conversation the cards its last turns already found, so a short follow-up needs no restating.
-
-**Approach:** Stores each turn's selected cards under the work item's key and returns the relevant ones at the start of the next turn.
-
-**Application question:** Where should recent turns be remembered, and how many turns and cards should carry into your next message?
-
-**Out of scope:** Finding cards by meaning, and a follow-up that shares no words with the earlier turns it refers to.
-
-- **Problems:**
-  - **[Private Data Crossing Scope](../../../body/internal_context/SPECS.md#prob-private-data-crosses-scope):** Data from one user, team or quest reaches another one's prompt or store, through retrieval, caches, conversation recall, shared stores or the sources fed to the AI.
-- **Ideals:**
-  - **[Contained Scope](../../../body/internal_context/SPECS.md#ideal-contained-scope):** Data stays inside the user, team and quest it belongs to, on every read and write path.
-- **Used by:** [Work from the person's quests](../../SPECS.md#quest-intents)
-- **Entry call:** `quest_ai_runner.run("recall-recent-context", 'quest-id')`
-- **Selected implementation:** **[Lexical-Gated Scoped File Store](SPECS.md#recall-recent-contextfile):** Keeps one small JSON file per scope (conversation, work item, global), merges them with the narrowest scope winning, drops records whose scope tags do not match the requested work item, and passes only cards that clear a no-model lexical overlap gate weighted by scope and recency. The immediately previous turn's conversation cards pass automatically on a follow-up.
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-recall-recent-context):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
-  - **Measured by:**
-    - **[measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check)**
-    - **[resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)**
-
-#### Top implementations of Recall recent context
-
-| # | Implementation | Result | Cost per pass | In use |
-|---|---|---|---|---|
-| 1 | `file_store_filter` | 90% (9 of 10 cases) | free |  |
-| 2 | `last_turn` | 60% (6 of 10 cases) | free |  |
-
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
-
-**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-recall-recent-context)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
-
 ### [Guide toward the long-term goal](SPECS.md#guide-toward-the-long-term-goal) (`guide-toward-the-long-term-goal`)
 
 **Purpose:** Keeps the person moving toward the end they are working for, without hijacking a simple question or nagging.
@@ -161,20 +124,19 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 - **[Remember across requests](SPECS.md#remember-across-requests)**
 - **[Guide toward longer-term outcomes](SPECS.md#guide-toward-longer-term-outcomes)**
-- **[Recall recent context](SPECS.md#recall-recent-context)**: Hands the next turn of a conversation the cards its last turns already found, so a short follow-up needs no restating.
 - **[Guide toward the long-term goal](SPECS.md#guide-toward-the-long-term-goal)**: Keeps the person moving toward the end they are working for, without hijacking a simple question or nagging.
 
 ## Solutions from a library
 
 - [Remember across requests](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`remember-across-requests`): The retention policy and the recall over the Body's store for one subject, a person or an AI representative: what is kept across requests, for how long, how it is found again and which askers may see it. Adopted from the library `hub`.
 - [Guide toward longer-term outcomes](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`guide-toward-longer-term-outcomes`): An infrequent, longer-term nudge to the Planner, drawn from the objectives, and the context-specific criteria for what a good response is in this situation. Adopted from the library `hub`.
-- [Remember across requests](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`recall-recent-context`): The retention policy and the recall over the Body's store for one subject, a person or an AI representative: what is kept across requests, for how long, how it is found again and which askers may see it. Specializes the library `hub`.
 - [Guide toward longer-term outcomes](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`guide-toward-the-long-term-goal`): An infrequent, longer-term nudge to the Planner, drawn from the objectives, and the context-specific criteria for what a good response is in this situation. Specializes the library `hub`.
 
 ## Metrics
 
 - **[Measure implementations on real cases](SPECS.md#metric-for-guide-by-feedback):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `ledger_guidance`, 12 of 16 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-learn-from-feedback):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `ledger_guidance`, 12 of 16 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-recall-recent-context):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `file_store_filter`, 9 of 10 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-surface-useful-information-unasked):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `file_store`, 12 of 12 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-put-each-request-with-its-fitting-representative):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `persona_resolver_precedence`, 14 of 16 cases)
 - **[Measure implementations on real cases](place_on_a_quest/SPECS.md#metric-for-place-a-request-on-a-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `example_vote_ranker_model`, 50 of 50 cases)

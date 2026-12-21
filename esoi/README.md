@@ -510,8 +510,9 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Said once](../quest_ai_runner/SPECS.md#ideal-said-once):** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
   - **[Knows its capability](../quest_ai_runner/SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
   - **[Context in one place](../quest_ai_runner/SPECS.md#ideal-context-in-one-place):** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
+- **Uses:** [Index by meaning](transitional-hub-parts/SPECS.md#index-by-meaning), [Select specifications for a request](transitional-hub-parts/SPECS.md#spec-selection), [Search cards and specifications together](transitional-hub-parts/SPECS.md#search-cards-and-specs), [Cache cards](transitional-hub-parts/SPECS.md#cache-cards), [Recall recent context](transitional-hub-parts/SPECS.md#recall-recent-context)
 - **Entry call:** No entry declared
-- **Selected implementation:** None selected
+- **Selected implementation:** **Transitional Hub Parts:** Spec-only intent: the Quest AI Runner solutions that specialize or duplicate a hub solution and wait in the hub-migration backlog; each moves to the hub when the hub's arm wins by metric. Its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-fit-the-hub-to-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -529,12 +530,12 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Quest Usage Guide](quest-usage-guide/README.md)** (sub-intent): A person without a subscription learns how to do things in Quest.
 - **[Request and Decision Routing](request-and-decision-routing/README.md)** (sub-intent): Quest tells the hub where each request comes from, who answers for the person and whose each decision is.
 - **[Run and Cost Declaration](run-and-cost-declaration/README.md)** (sub-intent): Quest tells the hub what a plan allows, what was spent and what work is due.
+- **[Transitional Hub Parts](transitional-hub-parts/README.md)** (sub-intent): Quest AI Runner's copies of hub intelligence stand here until the hub's own parts take their place.
 - **[Quest Body](../quest_ai_runner/body/README.md)** (sub-intent): Quest is the AI's body.
 - **[Quest Consciousness](../quest_ai_runner/consciousness/README.md)** (sub-intent): The AI acts for each person the way that person would want.
 - **[Intelligence](../quest_ai_runner/intelligence/README.md)** (sub-intent): Each request is understood against what the person is working toward.
 - **[Quest Self](../quest_ai_runner/self/README.md)** (sub-intent): Each Quest user meets one whole assistant.
 - **[World](../quest_ai_runner/world/README.md)** (sub-intent): What lies beyond a person's Quest reaches the AI through one measured path.
-- **[Fit the hub to Quest](../quest_ai_runner/README.md)** (solution with implementations and parts below it): Hand each of Quest's declarations to the hub input or parameter that takes it, then run the hub's own whole for each request, so the hub's intelligence serves Quest without Quest AI Runner rebuilding any of it.
 
 ## Solutions from a library
 

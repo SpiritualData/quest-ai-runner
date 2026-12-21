@@ -109,7 +109,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Help That Does Not Know The Person](../../body/SPECS.md#qp2):** A general assistant answers from general knowledge. It does not know the person's quests, notes, decisions, past conversations, team or preferences, so its help is plausible but not theirs, and it can state things about their account that are not true.
 - **Ideals:**
   - **[Personally Grounded Help](../../body/SPECS.md#qi2):** Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
-- **Uses:** [Give each request the person's own Quest context](../../body/SPECS.md#quest-context), [Retrieve context within a token budget](context_retriever/SPECS.md#retrieve-context-within-a-token-budget), [Index by meaning](context_retriever/SPECS.md#index-by-meaning), [Select specifications for a request](context_retriever/SPECS.md#spec-selection), [Search cards and specifications together](context_retriever/SPECS.md#search-cards-and-specs)
+- **Uses:** [Give each request the person's own Quest context](../../body/SPECS.md#quest-context), [Retrieve context within a token budget](context_retriever/SPECS.md#retrieve-context-within-a-token-budget)
 - **Used by:** [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind)
 - **Entry call:** `quest_ai_runner.run("choose-the-context", 'What should I work on first this week?')`
 - **Selected implementation:** **Chosen Context:** The lane's context assembler, reference resolver, mixed card and specification search and vector index, each handed in as a seat and built on first use; each line delegates to the member that owns it.

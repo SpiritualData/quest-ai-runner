@@ -606,7 +606,7 @@
 
 <!-- esoi-base: purpose=5da8840b cascading_conditionals=4a64665a formula=99ce181c cascading_conditionals_when=12968e33 solution_ids=d84d78bf measuring_solution_ids=ef3edf3e command=e9de3752 parent_metric_ids=5eac7e06 -->
 
-**Metric id:** metric-cache-cards · **Measures:** [cache-cards](../../body/internal_context/SPECS.md#cache-cards)
+**Metric id:** metric-cache-cards · **Measures:** [cache-cards](../../../esoi/transitional-hub-parts/SPECS.md#cache-cards)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -622,7 +622,7 @@
   - **When:** the file_cache offline arm of cache_cards runs the whole case set with no model call
 
 **Solution ids:**
-- [cache-cards](../../body/internal_context/SPECS.md#cache-cards) (Cache cards)
+- [cache-cards](../../../esoi/transitional-hub-parts/SPECS.md#cache-cards) (Cache cards)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)

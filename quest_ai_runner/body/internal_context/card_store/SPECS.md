@@ -59,7 +59,7 @@
 **Artifacts:**
 - [quest_ai_runner/body/internal_context/card_store/quest_api_card_repository.py](quest_api_card_repository.py)
 
-**Solution id:** [cache-cards](../SPECS.md#cache-cards) (Cache cards)
+**Solution id:** [cache-cards](../../../../esoi/transitional-hub-parts/SPECS.md#cache-cards) (Cache cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -78,7 +78,7 @@
 **Artifacts:**
 - [quest_ai_runner/body/internal_context/card_store/card_cache_file.py](card_cache_file.py)
 
-**Solution id:** [cache-cards](../SPECS.md#cache-cards) (Cache cards)
+**Solution id:** [cache-cards](../../../../esoi/transitional-hub-parts/SPECS.md#cache-cards) (Cache cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 

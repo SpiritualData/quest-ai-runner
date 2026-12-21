@@ -14,6 +14,7 @@
 - [quest-usage-guide](quest-usage-guide/SPECS.md#quest-usage-guide) (Quest Usage Guide)
 - [request-and-decision-routing](request-and-decision-routing/SPECS.md#request-and-decision-routing) (Request and Decision Routing)
 - [run-and-cost-declaration](run-and-cost-declaration/SPECS.md#run-and-cost-declaration) (Run and Cost Declaration)
+- [transitional-hub-parts](transitional-hub-parts/SPECS.md#transitional-hub-parts) (Transitional Hub Parts)
 - [body](../quest_ai_runner/body/SPECS.md#body) (Quest Body)
 - [consciousness](../quest_ai_runner/consciousness/SPECS.md#consciousness) (Quest Consciousness)
 - [intelligence](../quest_ai_runner/intelligence/SPECS.md#intelligence) (Intelligence)
@@ -71,7 +72,7 @@ None yet.
 > - [centralize-context-across-environments](../quest_ai_runner/SPECS.md#centralize-context-across-environments): Build the person's Quest context once for the environment an AI works in, within their scope. Chosen now: [Cross-Environment Context](cross-environment-context/SPECS.md#cross-environment-context) (it is the one selected).
 > - [help-people-use-quest](../quest_ai_runner/SPECS.md#help-people-use-quest): Answer how to do things in Quest from its public capabilities and its guide, the same way for everyone, so a person without a subscription learns about Quest. Chosen now: [Quest Usage Guide](quest-usage-guide/SPECS.md#quest-usage-guide) (it is the one selected).
 > - [declare-what-people-answer-and-correct](../quest_ai_runner/SPECS.md#declare-what-people-answer-and-correct): Declare each answer and correction with its person, quest scope, work and time, so it is remembered and learned from. Chosen now: [Answer and Correction Ledger](answer-and-correction-ledger/SPECS.md#answer-and-correction-ledger) (it is the one selected).
-> - [fit-the-hub-to-quest](../quest_ai_runner/SPECS.md#fit-the-hub-to-quest): Hand each declaration to the hub input or parameter that takes it, then run the hub's own whole for each request, rebuilding none of its intelligence. No implementation is selected yet.
+> - [fit-the-hub-to-quest](../quest_ai_runner/SPECS.md#fit-the-hub-to-quest): Hand each declaration to the hub input or parameter that takes it, then run the hub's own whole for each request, rebuilding none of its intelligence. Chosen now: [Transitional Hub Parts](transitional-hub-parts/SPECS.md#transitional-hub-parts) (it is the one selected).
 
 ## Metrics
 

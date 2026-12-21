@@ -1687,9 +1687,9 @@
 
 ### fit-the-hub-to-quest
 
-<!-- esoi-base: name=258a802a approach=88830adb purpose=0368a8d9 description=f980d2c9 measures_of_success=774596d6 milestones=cd1db2f1 parameters=dc937b59 inputs=686678ab outputs=177066c4 effects=c6a96ee5 application_question=dea9048d problem_ids=be163ec3 ideal_ids=80b918aa metric_ids=c781ba94 interface_name=31855bcd authoritative_metric_id=c781ba94 milestones_sentence=133783aa -->
+<!-- esoi-base: name=258a802a approach=88830adb purpose=0368a8d9 description=f980d2c9 measures_of_success=774596d6 milestones=cd1db2f1 parameters=dc937b59 inputs=686678ab outputs=177066c4 effects=c6a96ee5 application_question=dea9048d problem_ids=be163ec3 ideal_ids=80b918aa metric_ids=c781ba94 implementations=c6f7fdc4 interface_name=31855bcd selected=c6f7fdc4 authoritative_metric_id=c781ba94 milestones_sentence=133783aa -->
 
-> No implementation is selected yet.
+> Chosen now: [Transitional Hub Parts](../esoi/transitional-hub-parts/SPECS.md#transitional-hub-parts) (it is the one selected).
 
 **Name:** Fit the hub to Quest
 
@@ -1752,13 +1752,18 @@
 **Metric ids:**
 - [metric-fit-the-hub-to-quest](#metric-for-fit-the-hub-to-quest)
 
+**Implementations:**
+- [transitional-hub-parts](../esoi/transitional-hub-parts/SPECS.md#transitional-hub-parts) (Transitional Hub Parts)
+
 **Interface name:** HubFitting
+
+**Selected:** [transitional-hub-parts](../esoi/transitional-hub-parts/SPECS.md#transitional-hub-parts) (Transitional Hub Parts)
 
 **Authoritative metric id:** [metric-fit-the-hub-to-quest](#metric-for-fit-the-hub-to-quest)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Implementations, Selected, Adopts, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Adopts, Specializes.
 
 ## Implementations
 

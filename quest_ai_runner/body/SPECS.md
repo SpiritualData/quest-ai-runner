@@ -56,7 +56,7 @@
 **Solution ids:**
 - [quest-context](#quest-context) (Give each request the person's own Quest context)
 - [describe-an-attachment](../consciousness/request_intake/SPECS.md#describe-an-attachment) (Describe an attachment)
-- [index-by-meaning](../intelligence/subconscious/context_retriever/SPECS.md#index-by-meaning) (Index by meaning)
+- [index-by-meaning](../../esoi/transitional-hub-parts/SPECS.md#index-by-meaning) (Index by meaning)
 - [choose-the-context](../intelligence/subconscious/SPECS.md#choose-the-context) (Choose the context)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 
@@ -108,7 +108,7 @@
 
 **Solution ids:**
 - [quest-account-truth](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth) (State an account as it is now)
-- [cache-cards](internal_context/SPECS.md#cache-cards) (Cache cards)
+- [cache-cards](../../esoi/transitional-hub-parts/SPECS.md#cache-cards) (Cache cards)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 
 **Parent ideal ids:**
@@ -133,7 +133,7 @@
 - [quest-context](#quest-context) (Give each request the person's own Quest context)
 - [describe-an-attachment](../consciousness/request_intake/SPECS.md#describe-an-attachment) (Describe an attachment)
 - [choose-the-context](../intelligence/subconscious/SPECS.md#choose-the-context) (Choose the context)
-- [index-by-meaning](../intelligence/subconscious/context_retriever/SPECS.md#index-by-meaning) (Index by meaning)
+- [index-by-meaning](../../esoi/transitional-hub-parts/SPECS.md#index-by-meaning) (Index by meaning)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 
 > Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
@@ -200,7 +200,7 @@
 
 **Problem ids:**
 - [QP2](#qp2) (Help That Does Not Know The Person)
-- [prob-app-help-unreliable](../intelligence/subconscious/context_retriever/SPECS.md#prob-app-help-unreliable) (Unreliable Help With The App)
+- [prob-app-help-unreliable](../../esoi/transitional-hub-parts/SPECS.md#prob-app-help-unreliable) (Unreliable Help With The App)
 - [prob-private-data-crosses-scope](internal_context/SPECS.md#prob-private-data-crosses-scope) (Private Data Crossing Scope)
 
 **Ideal ids:**

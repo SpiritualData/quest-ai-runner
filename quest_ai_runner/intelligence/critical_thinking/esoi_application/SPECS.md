@@ -10,7 +10,7 @@
 
 <!-- esoi-base: purpose=5dc736eb cascading_conditionals=59985653 formula=9d49b0e4 cascading_conditionals_when=db9fd9d1 solution_ids=b7757a2d measuring_solution_ids=b3bcafd0 command=6a53a7c7 parent_metric_ids=bcf2d507 -->
 
-**Metric id:** metric-spec-selection · **Measures:** [spec-selection](../../subconscious/context_retriever/SPECS.md#spec-selection)
+**Metric id:** metric-spec-selection · **Measures:** [spec-selection](../../../../esoi/transitional-hub-parts/SPECS.md#spec-selection)
 
 **Formula:** [(measurement-harness, 0.25), (reference-set-check, 0.25), (resource-metering, 0.25), (when-metrics-are-run, 0.25)]
 
@@ -34,7 +34,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [spec-selection](../../subconscious/context_retriever/SPECS.md#spec-selection) (Select specifications for a request)
+- [spec-selection](../../../../esoi/transitional-hub-parts/SPECS.md#spec-selection) (Select specifications for a request)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)

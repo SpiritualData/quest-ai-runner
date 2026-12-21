@@ -49,7 +49,7 @@
 
 **Solution ids:**
 - [quest-account-truth](#quest-account-truth) (State an account as it is now)
-- [cache-cards](../../quest_ai_runner/body/internal_context/SPECS.md#cache-cards) (Cache cards)
+- [cache-cards](../transitional-hub-parts/SPECS.md#cache-cards) (Cache cards)
 - [quest-body](../../quest_ai_runner/SPECS.md#quest-body) (Declare what Quest holds and can do)
 
 **Ideal ids:**
