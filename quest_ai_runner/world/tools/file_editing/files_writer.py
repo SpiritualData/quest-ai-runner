@@ -7,11 +7,11 @@ small enough to read in one sitting.
 
 Three properties make it safe to hand a model:
 
-1. CONTAINMENT — every path goes through ``files_adapter.resolve_in_tree``, the SAME function the
+1. CONTAINMENT — every path goes through ``hubofhubs.api.resolve_in_tree``, the SAME function the
    read adapter uses. Resolution follows symlinks and normalizes ``..`` before the containment
    test, so a link out of the tree, a traversal, and an absolute path outside the root are all
    refused identically. There is one implementation of this boundary in the repo, not two.
-2. SECRET REFUSAL — the same ``_is_secretish`` check the read side applies. A write may not touch
+2. SECRET REFUSAL — the same ``is_secretish`` check the read side applies. A write may not touch
    ``.env*``, ``*.key``, ``*.pem``, or anything named like a secret/credential/password, even
    inside the root.
 3. RECOVERABILITY — the previous content is copied to a backup before it is replaced, OUTSIDE the
@@ -31,7 +31,7 @@ from typing import Optional
 from esoi import implementation
 from esoi import requirements
 from hubofhubs.api import FileWriterBase, WriteResult
-from quest_ai_runner.world.tools.file_reading.files_adapter import _BINARY_EXTS, resolve_in_tree
+from hubofhubs.api import BINARY_EXTS, resolve_in_tree
 
 _log = logging.getLogger("quest-ai-runner.files_writer")
 
@@ -108,7 +108,7 @@ class FilesWriter(FileWriterBase):
         resolved = self.resolve(rel_path)
         if resolved is None or not resolved.is_file():
             return None
-        if resolved.suffix.lower() in _BINARY_EXTS:
+        if resolved.suffix.lower() in BINARY_EXTS:
             return None
         try:
             return resolved.read_text(encoding="utf-8")
@@ -127,7 +127,7 @@ class FilesWriter(FileWriterBase):
                                error="path is outside the writable root, or is a protected file")
         if resolved.is_dir():
             return WriteResult(ok=False, rel_path=rel_path, error="path is a directory")
-        if resolved.suffix.lower() in _BINARY_EXTS:
+        if resolved.suffix.lower() in BINARY_EXTS:
             return WriteResult(ok=False, rel_path=rel_path, error="refusing to write a binary file")
         if content is None:
             return WriteResult(ok=False, rel_path=rel_path, error="no content to write")

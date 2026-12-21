@@ -14,12 +14,11 @@ import urllib.request
 
 import pytest
 
-from quest_ai_runner.world.tools.file_reading.files_server import build_server
-from quest_ai_runner.world.tools.web_search.google_link_reader import (
-    KIND_DOC, KIND_FILE, KIND_FOLDER, KIND_FORM, KIND_SHEET, KIND_SLIDES, GoogleLinkConfig, GoogleLinkReader, GoogleReadError,
-    ReadOnlyGoogleClient, is_allowed_read_url, parse_google_link)
+from quest_ai_runner.body.configuration.file_reading_settings import link_reader_settings
+from hubofhubs.api import build_server
+from hubofhubs.api import KIND_DOC, KIND_FILE, KIND_FOLDER, KIND_FORM, KIND_SHEET, KIND_SLIDES, GoogleLinkConfig, GoogleLinkReader, GoogleReadError, ReadOnlyGoogleClient, is_allowed_read_url, parse_google_link
 from quest_ai_runner.world.tools.web_search.private_link_web import PrivateLinkWebResearch
-from quest_ai_runner.world.tools.file_reading.remote_files_adapter import RemoteFilesAdapter
+from hubofhubs.api import RemoteFilesAdapter
 from quest_ai_runner.body.internal_context.adapters_values import Observation
 
 DOC = "docAAAAAAAAAA1"
@@ -396,16 +395,16 @@ def test_cache_is_per_person():
 def test_config_from_env(tmp_path):
     key = tmp_path / "key.json"
     key.write_text(json.dumps({"type": "service_account"}))
-    config = GoogleLinkConfig.from_env({
+    config = GoogleLinkConfig.from_settings(link_reader_settings({
         "QAR_FILES_GOOGLE_CREDENTIALS": str(key),
         "QAR_FILES_GOOGLE_IMPERSONATE_DOMAINS": "Example.org, other.test",
-        "QAR_FILES_GOOGLE_SA_FALLBACK": "1"})
+        "QAR_FILES_GOOGLE_SA_FALLBACK": "1"}))
     assert config.impersonate_domains == ("example.org", "other.test")
     assert config.service_fallback and config.impersonate_scope.endswith("/auth/drive")
-    assert GoogleLinkConfig.from_env({}) is None
-    assert GoogleLinkConfig.from_env({"QAR_FILES_GOOGLE_CREDENTIALS": str(tmp_path / "missing.json")}) is None
+    assert GoogleLinkConfig.from_settings(link_reader_settings({})) is None
+    assert GoogleLinkConfig.from_settings(link_reader_settings({"QAR_FILES_GOOGLE_CREDENTIALS": str(tmp_path / "missing.json")})) is None
     key.write_text(json.dumps({"type": "authorized_user"}))
-    assert GoogleLinkConfig.from_env({"QAR_FILES_GOOGLE_CREDENTIALS": str(key)}) is None
+    assert GoogleLinkConfig.from_settings(link_reader_settings({"QAR_FILES_GOOGLE_CREDENTIALS": str(key)})) is None
 
 
 # --------------------------------------------------------------------------- server + client
@@ -556,7 +555,7 @@ def test_wrapper_prefers_the_readers_specific_error():
 
 
 def test_a_sheet_excerpt_keeps_the_tab_names_and_header_row():
-    from quest_ai_runner.world.tools.web_search.google_link_reader import sheet_orientation
+    from hubofhubs.api import sheet_orientation
     drive = FakeDrive()
     rows = "\n".join(f"row{i}\t" + "cell " * 40 for i in range(900))
     drive.sheet_csv = "colA,colB\n" + rows

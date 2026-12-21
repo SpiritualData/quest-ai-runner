@@ -25,8 +25,7 @@ from hubofhubs.api import (
     conversation_digest, conversation_metadata, conversation_timestamp, conversation_to_text, is_claude_conversation, load_conversations,
     parse_date_bound, resolve_conv_key, timestamp_in_range, truncate_transcript_middle)
 from hubofhubs.api import extract_terms, keywords_from_text, select_representatives
-from quest_ai_runner.intelligence.subconscious.context_retriever.card_scoped_learning import (
-    active_card_terms, gate_terms, learn_card_references, learnable_candidates)
+from hubofhubs.api import active_card_terms, gate_terms, learn_card_references, learnable_candidates
 
 
 class ClaudeConversationsAdapter(RetrievalAdapter):

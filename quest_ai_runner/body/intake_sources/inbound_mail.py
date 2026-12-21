@@ -238,7 +238,7 @@ class InboundMail:
         provider = self._providers.get(mailbox)
         if provider is None:
             try:
-                from quest_ai_runner.world.tools.connected_system_operations.google_chat_adapter import service_account_token_provider
+                from hubofhubs.api import service_account_token_provider
             except Exception as e:  # noqa: BLE001 -- an optional dependency never crashes a read
                 log.warning("inbound mail: token provider unavailable (%s)", e)
                 return None

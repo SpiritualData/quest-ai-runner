@@ -5,7 +5,7 @@ containment is a SECURITY boundary and is tested like one: every way out of the 
 case, and every case asserts the file OUTSIDE the root is untouched, not merely that a call
 returned False.
 
-The boundary itself is ``files_adapter.resolve_in_tree`` — deliberately the same function the
+The boundary itself is ``hubofhubs.api.resolve_in_tree`` — deliberately the same function the
 read adapter uses, so there is one implementation to get right and one to fix. The last two tests
 pin that sharing, because the failure mode being guarded against is someone later "simplifying" the
 writer with a second, weaker check of its own.
@@ -18,7 +18,8 @@ import os
 
 import pytest
 
-from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter, resolve_in_tree
+from hubofhubs.api import resolve_in_tree
+from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 from quest_ai_runner.world.tools.file_editing.files_writer import FilesWriter
 
 

@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import os
 
-from quest_ai_runner.world.tools.file_reading.files_server import MIN_TOKEN_LENGTH, serve
+from hubofhubs.api import MIN_TOKEN_LENGTH, serve
+
+from quest_ai_runner.body.configuration.file_reading_settings import build_link_reader_from_env, file_reading_settings
 
 DEFAULT_PORT = 8765
 
@@ -33,12 +35,12 @@ def _cmd_serve_files(args, log) -> int:
         return 1
     deny = [d for d in (os.getenv("QAR_FILES_DENY") or "").split(",") if d.strip()]
     allow_dot = [d for d in (os.getenv("QAR_FILES_ALLOW_DOT") or "").split(",") if d.strip()]
-    from quest_ai_runner.world.tools.web_search.google_link_reader import build_link_reader_from_env
     links = build_link_reader_from_env()
     if links is not None:
         log.info("serve-files: private Google link reading is on")
     try:
-        serve(root, token, host=host, port=port, deny=deny, allow_dot=allow_dot, links=links)
+        serve(root, token, host=host, port=port, deny=deny, allow_dot=allow_dot, links=links,
+              settings=file_reading_settings())
     except (ValueError, OSError) as exc:
         log.error("serve-files could not start: %s", exc)
         return 1

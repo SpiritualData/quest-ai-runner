@@ -45,7 +45,7 @@ def test_a_configured_backend_is_never_replaced_by_the_keyless_one(plain, monkey
 
 
 def test_a_google_credential_wraps_the_web_so_a_private_link_is_read(plain, monkeypatch):
-    from quest_ai_runner.world.tools.web_search import google_link_reader as glr
+    from quest_ai_runner.body.configuration import file_reading_settings as glr
     monkeypatch.setattr(wiring, "_claude_cli_present", lambda: True)
     calls = []
 

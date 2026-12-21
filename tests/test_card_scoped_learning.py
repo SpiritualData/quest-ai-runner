@@ -13,8 +13,7 @@ proving it works for an ARBITRARY ``ref_type`` / ``locator_fn`` -- not just ``co
 
 All offline: no network, no API key, no LLM (``auto_bootstrap=False``).
 """
-from quest_ai_runner.intelligence.subconscious.context_retriever.card_scoped_learning import (
-    active_card_terms, gate_terms, learn_card_references, learnable_candidates)
+from hubofhubs.api import active_card_terms, gate_terms, learn_card_references, learnable_candidates
 from quest_ai_runner.body.internal_context.card_store.file_context_store import FileContextStore
 
 

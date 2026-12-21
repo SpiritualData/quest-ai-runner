@@ -9,8 +9,7 @@ from datetime import datetime
 
 import pytest
 
-from quest_ai_runner.world.tools.connected_system_operations.google_chat_adapter import (
-    ChatReadError, GoogleChatAdapter, space_label, static_token_provider as chat_token)
+from hubofhubs.api import ChatReadError, GoogleChatAdapter, space_label, static_token_provider as chat_token
 from quest_ai_runner.body.configuration.config import RunnerConfig, resolve_config_objects
 from quest_ai_runner.body.intake_sources.context_updates import UpdateEngine, Watermarks
 from .notion_fake import Resp
@@ -117,7 +116,7 @@ def sa_file(tmp_path):
 
 
 def test_all_spaces_wires_without_space_names_and_logs_it(sa_file, monkeypatch, caplog):
-    monkeypatch.setattr("quest_ai_runner.world.tools.connected_system_operations.google_chat_adapter.service_account_token_provider",
+    monkeypatch.setattr("hubofhubs.api.service_account_token_provider",
                         lambda **kw: (lambda: "tok"))
     with caplog.at_level(logging.INFO):
         cfg = resolve_config_objects(RunnerConfig(google_chat={

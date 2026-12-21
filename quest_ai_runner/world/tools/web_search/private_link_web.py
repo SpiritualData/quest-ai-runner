@@ -20,7 +20,7 @@ import logging
 from typing import Any, Callable, Optional, Sequence
 
 from quest_ai_runner.body.internal_context.adapters_values import Observation
-from quest_ai_runner.world.tools.web_search.google_link_reader import parse_google_link
+from hubofhubs.api import parse_google_link
 
 log = logging.getLogger("quest-ai-runner.private-link-web")
 
@@ -59,7 +59,7 @@ def local_link_reader(reader: Any, *, as_user: Optional[str] = None) -> PrivateL
     """A ``PrivateLinkReader`` that runs ``reader`` (a ``GoogleLinkReader``) in this process, for a lane whose own machine holds the Google
     credential (``QAR_FILES_GOOGLE_CREDENTIALS``) instead of a ``serve-files`` server. ``as_user`` is the lane owner's verified address, never
     taken from chat text; with none, the reader's own service account fallback setting decides."""
-    from quest_ai_runner.world.tools.file_reading.remote_files_adapter import link_observation
+    from hubofhubs.api import link_observation
 
     def read(url: str, *, full: bool = False, part: Optional[int] = None, focus: Optional[str] = None) -> Optional[Observation]:
         answer = reader.read(url, as_user=as_user, full=bool(full), part=part, focus=focus)
@@ -73,7 +73,7 @@ def wrap_with_local_google_reader(web: Any, env: Any, *, as_user: Optional[str] 
     if web is None or isinstance(web, PrivateLinkWebResearch):
         return web
     try:
-        from quest_ai_runner.world.tools.web_search.google_link_reader import build_link_reader_from_env
+        from quest_ai_runner.body.configuration.file_reading_settings import build_link_reader_from_env
         reader = build_link_reader_from_env(env)
     except Exception as exc:  # noqa: BLE001 - Google reading is optional; the web adapter alone still works
         log.warning("local Google link reader not built: %s", type(exc).__name__)

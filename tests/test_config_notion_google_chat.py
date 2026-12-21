@@ -21,8 +21,8 @@ import pytest
 
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter
-from quest_ai_runner.world.tools.connected_system_operations.google_chat_adapter import DEFAULT_CHAT_SCOPES, GoogleChatAdapter
-from quest_ai_runner.world.tools.connected_system_operations.notion_adapter import NotionAdapter
+from hubofhubs.api import DEFAULT_CHAT_SCOPES, GoogleChatAdapter
+from hubofhubs.api import NotionAdapter
 from hubofhubs.api import collect_reference_resolvers
 from quest_ai_runner.body.configuration.config import ConfigFileError, RunnerConfig, resolve_config_objects
 from quest_ai_runner.body.configuration.config_retrieval import fold_into_retrieval
@@ -105,7 +105,7 @@ def test_google_chat_is_built_read_only_with_its_allowlist(sa_file, monkeypatch)
         seen.update(kwargs)
         return lambda: "tok"
 
-    monkeypatch.setattr("quest_ai_runner.world.tools.connected_system_operations.google_chat_adapter.service_account_token_provider",
+    monkeypatch.setattr("hubofhubs.api.service_account_token_provider",
                         fake_provider)
     cfg = resolve_config_objects(RunnerConfig(google_chat={
         "service_account_file": sa_file, "subject": "someone@example.org",
@@ -140,7 +140,7 @@ def test_google_chat_needs_a_key_file_that_exists(tmp_path):
 
 def test_scopes_can_be_overridden_but_default_to_read_only(sa_file, monkeypatch):
     seen = {}
-    monkeypatch.setattr("quest_ai_runner.world.tools.connected_system_operations.google_chat_adapter.service_account_token_provider",
+    monkeypatch.setattr("hubofhubs.api.service_account_token_provider",
                         lambda **kw: seen.update(kw) or (lambda: "tok"))
     resolve_config_objects(RunnerConfig(google_chat={
         "service_account_file": sa_file, "space_names": ["spaces/A"], "scopes": ["custom-scope"]}))

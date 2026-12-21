@@ -5,6 +5,7 @@ Split out of ``config.py`` by definition; that module re-exports every name here
 from __future__ import annotations
 
 import json
+import os
 from typing import Any, Dict, Optional
 from pathlib import Path
 
@@ -36,7 +37,7 @@ def _build_drive_comments(auth: Dict[str, Any]) -> Any:
     """
     try:
         from quest_ai_runner.body.intake_sources.drive_comments import COMMENT_WRITE_SCOPES, DriveComments
-        from quest_ai_runner.world.tools.connected_system_operations.google_chat_adapter import service_account_token_provider
+        from hubofhubs.api import service_account_token_provider
     except Exception as e:  # noqa: BLE001 -- an optional channel never blocks a lane starting
         _log.warning("drive_comments_auth: channel unavailable (%s)", e)
         return None
@@ -110,8 +111,7 @@ def _build_notion(block: Dict[str, Any]) -> Any:
     read lazily on every request (so a rotated one is picked up) and never logged.
     """
     try:
-        from quest_ai_runner.world.tools.connected_system_operations.notion_adapter import (
-            NotionAdapter, env_token_provider, file_token_provider, normalize_id)
+        from hubofhubs.api import NotionAdapter, env_token_provider, file_token_provider, normalize_id
     except Exception as e:  # noqa: BLE001 -- an optional channel never blocks a lane starting
         _log.warning("notion: channel unavailable (%s)", e)
         return None
@@ -127,7 +127,7 @@ def _build_notion(block: Dict[str, Any]) -> Any:
     token_file = str(block.get("token_file") or "").strip()
     providers = []
     if token_env:
-        providers.append(env_token_provider(token_env))
+        providers.append(env_token_provider(token_env, os.environ))
     if token_file:
         providers.append(file_token_provider(token_file))
     if not providers:
@@ -169,8 +169,7 @@ def _build_google_chat(block: Dict[str, Any]) -> Any:
     to the read-only pair. Built only when the key file exists.
     """
     try:
-        from quest_ai_runner.world.tools.connected_system_operations.google_chat_adapter import (
-            DEFAULT_CHAT_SCOPES, GoogleChatAdapter, service_account_token_provider)
+        from hubofhubs.api import DEFAULT_CHAT_SCOPES, GoogleChatAdapter, service_account_token_provider
     except Exception as e:  # noqa: BLE001 -- an optional channel never blocks a lane starting
         _log.warning("google_chat: channel unavailable (%s)", e)
         return None

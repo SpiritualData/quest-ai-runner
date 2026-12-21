@@ -8,6 +8,8 @@ import quest_ai_runner.api as api
 
 @pytest.mark.parametrize("name", api.__all__)
 def test_every_public_name_resolves_to_a_quest_ai_runner_definition(name):
+    if name in api.HUB_NAMES_KEPT_FOR_THE_HOST:
+        pytest.skip("kept importable from the hub's own definition until quest-backend imports it from hubofhubs.api")
     value = getattr(api, name)
     module = getattr(value, "__module__", None)
     if isinstance(value, type) or callable(value) and module:   # a constant has no home module to check

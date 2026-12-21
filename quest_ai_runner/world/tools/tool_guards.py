@@ -349,8 +349,8 @@ def dated_file_reads_owed(message: str, retrieval: Any, today: Optional[Any] = N
     date the person named, one find per source, so the answer is not "I don't have it" for a file that is there. Reads the person's
     words, never the planner's."""
     from datetime import date as calendar_date
-    from quest_ai_runner.world.tools.file_reading.date_references import date_references_in
-    from quest_ai_runner.world.tools.file_reading.remote_files_adapter import RemoteFilesAdapter
+    from hubofhubs.api import date_references_in
+    from hubofhubs.api import RemoteFilesAdapter
 
     day = today or calendar_date.today()
     references = date_references_in(message, day)
@@ -391,7 +391,7 @@ def past_activity_reads_owed(message: str, action: str, operation: Optional[str]
     operation searches only what the asker may read and says what it could not reach; the code reads it once, never the answer.
     A message that names a time passes that window as ``date``; one that does not looks back ``PAST_ACTIVITY_DAYS`` days."""
     from datetime import date as calendar_date
-    from quest_ai_runner.world.tools.file_reading.date_references import date_references_in
+    from hubofhubs.api import date_references_in
 
     if not operation or action not in ("answer", "clarify"):
         return []

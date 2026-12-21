@@ -19,8 +19,14 @@ import pytest
 
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter
-from quest_ai_runner.world.tools.file_reading.files_server import FileOperations, build_server, name_is_secret, redact
-from quest_ai_runner.world.tools.file_reading.remote_files_adapter import RemoteFilesAdapter
+from hubofhubs.api import FileOperations, build_server, name_is_secret, secret_redaction
+
+from quest_ai_runner.body.configuration.file_reading_settings import QUEST_KEY_PATTERNS, file_reading_settings
+
+
+def redact(text):
+    return secret_redaction.redact(text, QUEST_KEY_PATTERNS)
+from hubofhubs.api import RemoteFilesAdapter
 
 TOKEN = "t" * 12 + "-test-token-0123456789"
 ALIAS = "box"
@@ -105,7 +111,7 @@ def ops(tree):
 
 @pytest.fixture()
 def server(tree):
-    srv = build_server(str(tree), TOKEN, host="127.0.0.1", port=0)
+    srv = build_server(str(tree), TOKEN, host="127.0.0.1", port=0, settings=file_reading_settings())
     thread = threading.Thread(target=srv.serve_forever, daemon=True)
     thread.start()
     host, port = srv.server_address[:2]
@@ -319,7 +325,7 @@ def test_search_scope_and_max_hits_and_bad_regex(ops):
 
 def test_search_notes_when_it_stops_early(tree, monkeypatch):
     monkeypatch.setenv("QAR_GREP_MAX_FILES", "1")
-    result = FileOperations(str(tree)).search("needle")
+    result = FileOperations(str(tree), settings=file_reading_settings()).search("needle")
     assert result["ok"] and "stopped early" in result["note"]
 
 
@@ -656,7 +662,7 @@ def test_catastrophic_regex_is_killed_at_the_budget_and_the_server_stays_respons
     import time
     monkeypatch.setenv("QAR_GREP_BUDGET_SECONDS", "2")
     (tree / "docs" / "evil.txt").write_text("a" * 40 + "\n")
-    srv = build_server(str(tree), TOKEN, host="127.0.0.1", port=0)
+    srv = build_server(str(tree), TOKEN, host="127.0.0.1", port=0, settings=file_reading_settings())
     thread = threading.Thread(target=srv.serve_forever, daemon=True)
     thread.start()
     base = "http://%s:%s" % srv.server_address[:2]
@@ -688,7 +694,7 @@ def test_catastrophic_regex_is_killed_at_the_budget_and_the_server_stays_respons
 def test_a_killed_search_keeps_the_hits_it_had_found(tree, monkeypatch):
     monkeypatch.setenv("QAR_GREP_BUDGET_SECONDS", "2")
     (tree / "docs" / "zz_evil.txt").write_text("a" * 40 + "\n")
-    result = FileOperations(str(tree)).search("(a|aa)+$X|gamma needle", scope="docs")
+    result = FileOperations(str(tree), settings=file_reading_settings()).search("(a|aa)+$X|gamma needle", scope="docs")
     assert result["ok"] and "stopped early" in result["note"]
 
 
@@ -702,7 +708,7 @@ def test_a_very_long_line_is_matched_on_its_start_only(tmp_path):
 
 def test_connection_cap_answers_503_instead_of_spawning_threads(tree):
     import socket
-    srv = build_server(str(tree), TOKEN, host="127.0.0.1", port=0)
+    srv = build_server(str(tree), TOKEN, host="127.0.0.1", port=0, settings=file_reading_settings())
     srv.max_connections = 1
     srv.connection_slots = threading.BoundedSemaphore(1)
     thread = threading.Thread(target=srv.serve_forever, daemon=True)
@@ -723,7 +729,7 @@ def test_connection_cap_answers_503_instead_of_spawning_threads(tree):
 
 
 def test_the_request_handler_has_a_socket_timeout():
-    from quest_ai_runner.world.tools.file_reading.files_server import RequestHandler
+    from hubofhubs.api import RequestHandler
     assert 0 < RequestHandler.timeout <= 60
 
 

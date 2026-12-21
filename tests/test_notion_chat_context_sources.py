@@ -22,9 +22,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from quest_ai_runner.world.tools.connected_system_operations.google_chat_adapter import (
-    ChatReadError, GoogleChatAdapter, static_token_provider as chat_token)
-from quest_ai_runner.world.tools.connected_system_operations.notion_adapter import NotionAdapter, static_token_provider
+from hubofhubs.api import ChatReadError, GoogleChatAdapter, static_token_provider as chat_token
+from hubofhubs.api import NotionAdapter, static_token_provider
 from quest_ai_runner.body.intake_sources.context_updates import (
     CollectRequest, GoogleChatSource, NotionDatabaseSource, SourceGap, UpdateEngine, Watermarks)
 

@@ -42,7 +42,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from esoi import implementation, solution
-from hubofhubs.api import ModelProvider
+from hubofhubs.api import ModelProvider, extract_docx, extract_pdf, extract_xlsx
 from hubofhubs.api import ModelCalling
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry, is_vision_capable
 from quest_ai_runner.self.integrity.prompts.prompt_specs import PromptSpec, register, render_prompt
@@ -185,71 +185,8 @@ def _looks_textual(mime: str) -> bool:
     return mime.startswith("text/") or mime in _DIRECT_TEXT_TYPES
 
 
-def _extract_pdf(data: bytes) -> Optional[str]:
-    """Extract text from a PDF IF a light extractor is already installed; else None.
-
-    No hard dependency: tries pypdf then PyPDF2 (common, optional). Returns None if neither is
-    available or extraction yields nothing, so the caller falls back to a binary note.
-    """
-    for modname, reader_attr in (("pypdf", "PdfReader"), ("PyPDF2", "PdfReader")):
-        try:
-            mod = __import__(modname)
-        except ImportError:
-            continue
-        try:
-            import io
-            reader = getattr(mod, reader_attr)(io.BytesIO(data))
-            pages = [(p.extract_text() or "") for p in reader.pages]
-            text = "\n".join(pages).strip()
-            return text or None
-        except Exception:  # noqa: BLE001 — a broken/encrypted PDF just falls to the note
-            return None
-    return None
-
-
-def _extract_docx(data: bytes) -> Optional[str]:
-    """Extract text from a .docx IF python-docx is installed; else None."""
-    try:
-        import docx  # python-docx, optional
-    except ImportError:
-        return None
-    try:
-        import io
-        document = docx.Document(io.BytesIO(data))
-        text = "\n".join(p.text for p in document.paragraphs).strip()
-        return text or None
-    except Exception:  # noqa: BLE001
-        return None
-
-
-def _extract_xlsx(data: bytes) -> Optional[str]:
-    """Extract cell text from a .xlsx IF openpyxl is installed; else None.
-
-    One block per sheet, one tab-separated line per non-empty row, cached cell VALUES (not
-    formulas). Bounded: at most 20 sheets and 5000 rows per sheet, so a huge workbook cannot stall
-    a turn."""
-    try:
-        import openpyxl
-    except ImportError:
-        return None
-    try:
-        import io
-        workbook = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
-        blocks: List[str] = []
-        for sheet in list(workbook.worksheets)[:20]:
-            rows: List[str] = []
-            for index, row in enumerate(sheet.iter_rows(values_only=True)):
-                if index >= 5000:
-                    rows.append("... (more rows not shown)")
-                    break
-                cells = ["" if value is None else str(value) for value in row]
-                if any(cells):
-                    rows.append("\t".join(cells).rstrip())
-            blocks.append(f"## Sheet: {sheet.title}\n" + "\n".join(rows))
-        workbook.close()
-        return "\n\n".join(blocks).strip() or None
-    except Exception:  # noqa: BLE001
-        return None
+# Text extraction from PDF, Word and spreadsheet files is the hub's (hubofhubs.world.tools.file_reading.document_text); these names stay for this module's callers.
+_extract_pdf, _extract_docx, _extract_xlsx = extract_pdf, extract_docx, extract_xlsx
 
 
 def _binary_note(filename: str, mime: str, size: int) -> str:

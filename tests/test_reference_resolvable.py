@@ -17,7 +17,7 @@ discovers exactly the resolvable ones (including through a composite). All offli
 from quest_ai_runner.intelligence.subconscious.context_retriever.claude_conversations_adapter import ClaudeConversationsAdapter
 from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
-from quest_ai_runner.world.tools.connected_system_operations.google_chat_adapter import GoogleChatAdapter
+from hubofhubs.api import GoogleChatAdapter
 from quest_ai_runner.world.tools.web_search.provider_web_search_adapter import ProviderWebSearchAdapter
 from hubofhubs.api import collect_reference_resolvers
 

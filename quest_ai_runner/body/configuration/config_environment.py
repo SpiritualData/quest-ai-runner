@@ -377,7 +377,7 @@ def _add_drive_mcp_server(cfg: RunnerConfig) -> None:
         _log.info("Drive MCP not wired: no readable service-account key at %r", key_file)
         return
     try:
-        from quest_ai_runner.world.tools.connected_system_operations.google_chat_adapter import service_account_token_provider
+        from hubofhubs.api import service_account_token_provider
         from hubofhubs.api import MCPServerSpec
 
         alias = str(spec.get("alias") or "drive")

@@ -219,7 +219,7 @@ The Drive channel needs a token, and minting one is a deployment concern:
 
 ```python
 from quest_ai_runner.body.intake_sources.drive_comments import DriveComments
-from quest_ai_runner.world.tools.connected_system_operations.google_chat_adapter import service_account_token_provider
+from hubofhubs.api import service_account_token_provider
 cfg.drive_comments = DriveComments(token_provider=service_account_token_provider(...))
 ```
 

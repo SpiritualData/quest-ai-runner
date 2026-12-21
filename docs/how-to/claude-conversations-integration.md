@@ -202,7 +202,7 @@ automatically in `config.py`'s default assembler stack).
 
 **The logic is a shared, adapter-agnostic module, not private to this adapter.** The
 union-gate / intersection-learn / usage-stamp behavior lives in
-[`quest_ai_runner/intelligence/subconscious/context_retriever/card_scoped_learning.py`](../../quest_ai_runner/intelligence/subconscious/context_retriever/card_scoped_learning.py),
+`hubofhubs/intelligence/subconscious/context_retriever/card_scoped_learning.py` (the hub's, reached as `hubofhubs.api.learn_card_references`),
 which knows nothing about conversations. It exposes `active_card_terms(card_store, card_id)`,
 `gate_terms(query_terms, card_terms)`, `learnable_candidates(candidates, terms_of, query, card)`, and
 `learn_card_references(card_store, card_id, candidates, *, ref_type, locator_fn, why, now)`.

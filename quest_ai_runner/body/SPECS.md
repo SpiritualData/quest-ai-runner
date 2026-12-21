@@ -164,7 +164,7 @@
 
 ### quest-context
 
-<!-- esoi-base: name=64e250b9 approach=b390a597 purpose=b92bdc0a description=ef44e394 out_of_scope=7a097680 measures_of_success=5181afd1 milestones=c422066d knowledge=0862d3d3 parameters=da00f652 inputs=8511d889 outputs=78fc9eb3 effects=623c4f8f usage_notes=42355b89 application_question=90cd2ec7 problem_ids=fb5ed01e ideal_ids=3af19def metric_ids=c0ab9294 implementations=9820eaba interface_name=362c1e92 selected=ad1e2606 authoritative_metric_id=a752b9e6 specializes=da9da8ad milestones_sentence=289d98c8 -->
+<!-- esoi-base: name=64e250b9 approach=b390a597 purpose=b92bdc0a description=ef44e394 out_of_scope=7a097680 measures_of_success=5181afd1 milestones=c422066d knowledge=b91cf716 parameters=da00f652 inputs=8511d889 outputs=78fc9eb3 effects=623c4f8f usage_notes=42355b89 application_question=90cd2ec7 problem_ids=fb5ed01e ideal_ids=3af19def metric_ids=c0ab9294 implementations=6a9b70ff interface_name=362c1e92 selected=ad1e2606 authoritative_metric_id=a752b9e6 specializes=da9da8ad milestones_sentence=289d98c8 -->
 
 > Chosen now: [Parallel Multi-Source Composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 19 of 21 cases).
 
@@ -184,7 +184,7 @@
 - cross-scope-probes [metric=metric-gather-evidence@tier-3]
   - **Sentence:** Cross-scope probes, Quest documentation questions and catch-up after updates pass on cases from Quest.
 
-**Knowledge:** Owner feedback, said once (2026-05-15, strengthens the selected-quest rule): when a quest is selected, its context fields are in every prompt, so the AI knows the quest without running code;Owner feedback, said once (2026-09-29): a quest's AI, or an autopilot, does not see another area's material such as a whole daily reflection, so what it knows stays within its own area;Owner feedback, said once (2026-10-05): before acting on any entity the AI has the latest context on that entity, including a follow-up message in the same conversation;Owner feedback, said once (2026-10-09): insights carry the quest they were made for as a field at creation, and context assembly queries the latest insights of the relevant quest;Owner feedback, said once (2026-10-21): a person may ask about any of their collections directly, with no quest associated with the collection;Owner feedback, said once (2026-12-18): quest creation takes current state and preferences from the person's wider life design and assumptions as well as from what they say about the one quest
+**Knowledge:** Owner feedback, said once (2026-05-15, strengthens the selected-quest rule): when a quest is selected, its context fields are in every prompt, so the AI knows the quest without running code;Owner feedback, said once (2026-09-29): a quest's AI, or an autopilot, does not see another area's material such as a whole daily reflection, so what it knows stays within its own area;Owner feedback, said once (2026-10-05): before acting on any entity the AI has the latest context on that entity, including a follow-up message in the same conversation;Owner feedback, said once (2026-10-09): insights carry the quest they were made for as a field at creation, and context assembly queries the latest insights of the relevant quest;Owner feedback, said once (2026-10-21): a person may ask about any of their collections directly, with no quest associated with the collection;Owner feedback, said once (2026-12-18): quest creation takes current state and preferences from the person's wider life design and assumptions as well as from what they say about the one quest;Moved to the hub (2026-12-21): the Chat, Notion, Drive, local-file and remote-file readers are implementations of the hub's read-from-a-connected-source; this solution keeps the Quest-specific readers and passes the hub's readers their settings as data (body/configuration/file_reading_settings.py)
 
 **Parameters:** readable_sources (the Quest sources a request may read), scope_key (the scope key that limits them to one person)
 
@@ -219,11 +219,6 @@
 - [card_resolvers](#quest-contextcard_resolvers) (Production Registry Under Scripted Host Resolvers)
 - [composite](#quest-contextcomposite) (Parallel Multi-Source Composite)
 - [mcp](#quest-contextmcp) (MCP Server Reader)
-- [notion](#quest-contextnotion) (Notion Database Reader)
-- [google_drive](#quest-contextgoogle_drive) (Drive Document Reader)
-- [google_chat](#quest-contextgoogle_chat) (Chat Conversation Reader)
-- [files](#quest-contextfiles) (Local File Tree Reader)
-- [remote_files_adapter](#quest-contextremote_files_adapter) (Remote File Server Reader)
 - [quest_client_empty_id](#quest-contextquest_client_empty_id) (QuestClient Refuses a Path with an Empty Id Before Sending)
 
 **Interface name:** RetrievalAdapter;ReferenceSource;ReferenceResolver
@@ -440,101 +435,6 @@
 
 **Artifacts:**
 - [quest_ai_runner/world/tools/connected_system_operations/mcp_retrieval_adapter.py](../world/tools/connected_system_operations/mcp_retrieval_adapter.py)
-
-**Solution id:** [quest-context](#quest-context) (Give each request the person's own Quest context)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
-
-### quest-context:notion
-
-<!-- esoi-base: name=6efb4e38 description=3307ea40 advantages=8f4ddf3f disadvantages=ee5b7514 artifacts=ca1e56fa solution_id=6643fd32 -->
-
-**Name:** Notion Database Reader
-
-**Description:** A read-only adapter over a configured set of Notion databases: list them, query rows with simple filters, read a page's properties and bounded block text, and search across rows. Auth is injected, only configured databases may be read, and only reads can be sent.
-
-**Advantages:** Two locks make it incapable of writing, and it grounds answers in structured team records the other sources do not hold.
-
-**Disadvantages:** Locates rows by title and properties rather than body text, so content inside a page is hard to find. It depends on a pinned API version and the integration's access.
-
-**Artifacts:**
-- [quest_ai_runner/world/tools/connected_system_operations/notion_adapter.py](../world/tools/connected_system_operations/notion_adapter.py)
-
-**Solution id:** [quest-context](#quest-context) (Give each request the person's own Quest context)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
-
-### quest-context:google_drive
-
-<!-- esoi-base: name=c1bd15fd description=b3f3cbc0 advantages=f5dc7f13 disadvantages=1aea6a74 artifacts=0febd4ec solution_id=6643fd32 -->
-
-**Name:** Drive Document Reader
-
-**Description:** Lists folders and reads file text from a workspace drive (documents, sheets, PDFs, plain text) through the standard retrieval surface, with injected auth and lazy PDF support. Unsupported types and permission errors return error observations.
-
-**Advantages:** Brings shared documents into the planner's reach without copying them, and failures never break the loop.
-
-**Disadvantages:** Drive offers no search here, so the policy is to list and read, which scales poorly on large folders. PDF text depends on an optional package.
-
-**Artifacts:**
-- [quest_ai_runner/world/tools/connected_system_operations/google_drive_adapter.py](../world/tools/connected_system_operations/google_drive_adapter.py)
-
-**Solution id:** [quest-context](#quest-context) (Give each request the person's own Quest context)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
-
-### quest-context:google_chat
-
-<!-- esoi-base: name=cca0e7ba description=c8d53387 advantages=7392c8dc disadvantages=a158ce3e artifacts=6f1f4dfb solution_id=6643fd32 -->
-
-**Name:** Chat Conversation Reader
-
-**Description:** Lists spaces, pulls recent messages and groups them into conversations by thread or space, exposing them through read, search and query, with optional pre-flight assembly. Auth is injected and failures come back as error observations.
-
-**Advantages:** Lets answers draw on discussion that never reached a document, and supports incremental fetch of messages since a point in time.
-
-**Disadvantages:** Chat is noisy, so relevance depends on good scoping, and it needs a delegated-access service identity. Reading is bounded by what the credential may see.
-
-**Artifacts:**
-- [quest_ai_runner/world/tools/connected_system_operations/google_chat_adapter.py](../world/tools/connected_system_operations/google_chat_adapter.py)
-
-**Solution id:** [quest-context](#quest-context) (Give each request the person's own Quest context)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
-
-### quest-context:files
-
-<!-- esoi-base: name=4e825896 description=49778f25 advantages=f235a3d5 disadvantages=b27f224e artifacts=ab10fd47 solution_id=6643fd32 -->
-
-**Name:** Local File Tree Reader
-
-**Description:** Reads and greps files under one configured root using only regular expressions and directory walking, with no shell. It resolves paths through the shared containment check, skips secret-like, binary and oversize files, and returns partial hits within a wall-clock grep budget.
-
-**Advantages:** Fast, dependency-free and strictly read-only, with a hard boundary that the write side shares, so there is one implementation of containment.
-
-**Disadvantages:** Keyword and regex only, so a paraphrase misses. Huge trees return partial hits when the time budget runs out.
-
-**Artifacts:**
-- [quest_ai_runner/world/tools/file_reading/files_adapter.py](../world/tools/file_reading/files_adapter.py)
-
-**Solution id:** [quest-context](#quest-context) (Give each request the person's own Quest context)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
-
-### quest-context:remote_files_adapter
-
-<!-- esoi-base: name=7c29fb96 description=cc9377cd advantages=010a2642 disadvantages=e5f5d1f2 artifacts=3e015286 solution_id=6643fd32 -->
-
-**Name:** Remote File Server Reader
-
-**Description:** Reads files on another machine through a file-serving endpoint using the planner's ordinary file vocabulary, namespaced by alias. It refuses names without its alias before any network call, does not follow redirects, caps response size and never leaks the access token in errors.
-
-**Advantages:** Extends the same read vocabulary to other machines with safe failure and no credential leakage, and search results can be pasted straight into a read.
-
-**Disadvantages:** Every search costs a network round trip and so must be scoped. It depends on the remote server being reachable and, like the local reader, matches by pattern rather than meaning.
-
-**Artifacts:**
-- [quest_ai_runner/world/tools/file_reading/remote_files_adapter.py](../world/tools/file_reading/remote_files_adapter.py)
 
 **Solution id:** [quest-context](#quest-context) (Give each request the person's own Quest context)
 
