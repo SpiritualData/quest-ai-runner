@@ -73,7 +73,7 @@ PROMPTS = hub.VectorPrompts(queries=queries_prompt, review=review_prompt, associ
                             excerpt=prompt_budget.decision_excerpt)
 
 
-@implementation("context-retriever", "vector")
+@implementation("retrieve-context-within-a-token-budget", "vector")
 class VectorContextAssembler(hub.VectorContextAssembler):
     """The hub's vector assembler under QAR's seed scope, seed ceiling, prompts and seed thread name.
 

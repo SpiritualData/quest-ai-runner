@@ -6,10 +6,10 @@ from esoi import solution
 from hubofhubs.api import AssembledContext, Remembering
 
 
-@solution("the-subconscious", kind="event", entry="recall", example="rust release")
+@solution("prepare-information-for-the-mind", kind="event", entry="recall", example="rust release")
 @typing.runtime_checkable
 class CardRecall(Remembering, typing.Protocol):
-    """What a request recalls: the hub's ``the-subconscious`` interface (``recall``), which the loop also reads as its context
+    """What a request recalls: the hub's ``prepare-information-for-the-mind`` interface (``recall``), which the loop also reads as its context
     assembler (``assemble`` and ``record``)."""
 
 

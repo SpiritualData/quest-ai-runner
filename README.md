@@ -81,13 +81,13 @@ specific to Quest:
 
 | QAR solution | Hub seat and package |
 |---|---|
-| `vendor-model-caller` | model providers, prefix router, retry and outage helpers (`hubofhubs.world.model_plumbing.vendor_model_caller`) |
-| `context-retriever`, `index-by-meaning` | Qdrant vectors, BM25, hybrid assembler (`hubofhubs.intelligence.subconscious.context_retriever`) |
-| `critical-thinking` | link guard and sufficiency gate (`hubofhubs.intelligence.critical_thinking`) |
+| `call-a-vendors-model` | model providers, prefix router, retry and outage helpers (`hubofhubs.world.model_plumbing.vendor_model_caller`) |
+| `retrieve-context-within-a-token-budget`, `index-by-meaning` | Qdrant vectors, BM25, hybrid assembler (`hubofhubs.intelligence.subconscious.context_retriever`) |
+| `think-critically-about-a-request` | link guard and sufficiency gate (`hubofhubs.intelligence.critical_thinking`) |
 | `run-deep-work` | one-shot, stream-json and ACP runners (`hubofhubs.world.tools.delegated_agent_sessions`) |
 | `search-the-web` | search backends, cache, fetch, extraction (`hubofhubs.world.tools.web_search`) |
-| `the-science` | scholarly search (`hubofhubs.world.science`) |
-| `nervous-system` | the overseer engine (`hubofhubs.intelligence.mind.delegation.overseer.risk`) |
+| `bring-in-public-science` | scholarly search (`hubofhubs.world.science`) |
+| `signal-risks-before-risky-steps` | the overseer engine (`hubofhubs.intelligence.mind.delegation.overseer.risk`) |
 
 `esoi/hub_seats.csv` records which QAR solution fills which hub area, with the vendor names and code
 paths. The hub's scorer reads it, and `esoi run hub_of_hubs --impl registry_scan` measures the
@@ -147,9 +147,9 @@ One line runs any solution by its id, QAR's own or any hub solution beneath it (
 import quest_ai_runner
 
 quest_ai_runner.run("quest-ai-runner", "What should I work on first this week?")      # the whole flow (self/respond.py)
-quest_ai_runner.run("context-retriever", "What should I work on first this week?")       # the context a request reads
-quest_ai_runner.run("proactivity", {"schedules": [...], "now": "2026-07-12T09:00:00Z"})  # when standing work is due (the hub's Proactivity)
-quest_ai_runner.run("prioritization", {"person": "", "request": "..."})               # what matters first (the hub's Prioritization, answered by Quest's ordering arm)
+quest_ai_runner.run("retrieve-context-within-a-token-budget", "What should I work on first this week?")       # the context a request reads
+quest_ai_runner.run("start-standing-work-when-due", {"schedules": [...], "now": "2026-07-12T09:00:00Z"})  # when standing work is due (the hub's Proactivity)
+quest_ai_runner.run("prioritize-what-competes-for-attention", {"person": "", "request": "..."})               # what matters first (the hub's Prioritization, answered by Quest's ordering arm)
 ```
 
 A host decides what is due and what comes first through these two lines and no code of its own: a schedule is `{"name", "request", "cadence", "zone", "last_run", "run_requested_at"}` (and `"event_source"` plus its pulled `events` for a reactive one), a candidate of Prioritization is `{"id", "kind", ...}` with the fields Quest's data carries (`rank`, `rank_by_person`, `owner`, `horizon`, `deadline`, `asked_at`). No name is added to `quest_ai_runner.api` for them: `run` is the whole surface.
@@ -161,31 +161,31 @@ The flow of one request is `quest_ai_runner/self/respond.py`: Request intake, Hi
 | Solution id | Interface | Entry | Declared in |
 |---|---|---|---|
 | `cache-cards` | `CardCache` | `load_listing` | `quest_ai_runner/body/internal_context/card_store/interface.py` |
-| `card-store` | `CardKeeping` | `search` | `quest_ai_runner/body/internal_context/card_store/interface.py` |
-| `cards-from-files` | `CardBuilding` | `build` | `quest_ai_runner/intelligence/subconscious/cards_from_files/interface.py` |
+| `store-and-find-cards` | `CardKeeping` | `search` | `quest_ai_runner/body/internal_context/card_store/interface.py` |
+| `propose-cards-from-files` | `CardBuilding` | `build` | `quest_ai_runner/intelligence/subconscious/cards_from_files/interface.py` |
 | `choose-the-context` | `ContextChoosing` | `choose` | `quest_ai_runner/intelligence/subconscious/context_retriever/interface.py` |
-| `context-intake` | `PromptAssembling` | `assemble` | `quest_ai_runner/intelligence/mind/planner/interface.py` |
-| `context-retriever` | `ContextSelecting` | `assemble` | `quest_ai_runner/intelligence/subconscious/context_retriever/interface.py` |
-| `critical-thinking` | `MetricHolding` | `evaluate` | `quest_ai_runner/intelligence/critical_thinking/interface.py` |
-| `delegated-agent-sessions` | `DeepSessions` | `run_goal` | `quest_ai_runner/intelligence/mind/delegation/interface.py` |
+| `merge-context-into-one-view` | `PromptAssembling` | `assemble` | `quest_ai_runner/intelligence/mind/planner/interface.py` |
+| `retrieve-context-within-a-token-budget` | `ContextSelecting` | `assemble` | `quest_ai_runner/intelligence/subconscious/context_retriever/interface.py` |
+| `think-critically-about-a-request` | `MetricHolding` | `evaluate` | `quest_ai_runner/intelligence/critical_thinking/interface.py` |
+| `delegate-work-to-agent-sessions` | `DeepSessions` | `run_goal` | `quest_ai_runner/intelligence/mind/delegation/interface.py` |
 | `describe-an-attachment` | `AttachmentPreparing` | `prepare` | `quest_ai_runner/intelligence/mind/context_intake/attachments.py` |
 | `detect-a-stalled-run` | `StallDetecting` | `review` | `quest_ai_runner/intelligence/mind/delegation/interface.py` |
-| `esoi-application` | `RecordsEditing` | `apply` | `quest_ai_runner/intelligence/critical_thinking/esoi_application/interface.py` |
+| `apply-changes-to-esoi-specifications` | `RecordsEditing` | `apply` | `quest_ai_runner/intelligence/critical_thinking/esoi_application/interface.py` |
 | `feed-context-sources` | `ContextFeeding` | `collect` | `quest_ai_runner/body/intake_sources/interface.py` |
-| `feedback-learning` | `FeedbackKeeping` | `open_items` | `quest_ai_runner/consciousness/feedback_learning/feedback_ledger.py` |
-| `file-editing` | `FileWriting` | `read_file` | `quest_ai_runner/world/tools/file_editing/interface.py` |
-| `goal-completion` | `DecisionJudging` | `reach_verdict` | `quest_ai_runner/intelligence/critical_thinking/goal_completion/interface.py` |
+| `learn-from-feedback` | `FeedbackKeeping` | `open_items` | `quest_ai_runner/consciousness/feedback_learning/feedback_ledger.py` |
+| `edit-files-as-asked` | `FileWriting` | `read_file` | `quest_ai_runner/world/tools/file_editing/interface.py` |
+| `check-goal-completion` | `DecisionJudging` | `reach_verdict` | `quest_ai_runner/intelligence/critical_thinking/goal_completion/interface.py` |
 | `guidance` | `IntentGrounding` | `frame` | `quest_ai_runner/intelligence/higher_mind/objectives/interface.py` |
 | `guide-by-feedback` | `GuidanceProvider` | `select` | `quest_ai_runner/intelligence/higher_mind/guidance/interface.py` |
 | `guide-toward-the-long-term-goal` | `LongTermGuiding` | `directive` | `quest_ai_runner/intelligence/higher_mind/guidance/interface.py` |
 | `hand-off-a-goal` | `GoalHandingOff` | `assign` | `quest_ai_runner/consciousness/interface.py` |
 | `index-by-meaning` | `MeaningIndexing` | `search` | `quest_ai_runner/intelligence/subconscious/context_retriever/interface.py` |
-| `intake-sources` | `ChannelTransport` | `send` | `quest_ai_runner/consciousness/request_intake/interface.py` |
+| `declare-and-read-request-sources` | `ChannelTransport` | `send` | `quest_ai_runner/consciousness/request_intake/interface.py` |
 | `intent-evolution` | `IntentEvolving` | `suggest` | `quest_ai_runner/consciousness/intent_evolution/interface.py` |
-| `long-term-memory` | `ConversationRemembering` | `current_slice` | `quest_ai_runner/intelligence/higher_mind/long_term_memory/interface.py` |
-| `metric-translation` | `MetricDrafting` | `draft` | `quest_ai_runner/intelligence/critical_thinking/metric_translation/interface.py` |
-| `model-tier-chooser` | `RegistryTierSelection` | `choose` | `quest_ai_runner/world/model_plumbing/model_tier_chooser/interface.py` |
-| `nervous-system` | `RunWatching` | `watch` | `quest_ai_runner/intelligence/nervous_system/interface.py` |
+| `remember-across-requests` | `ConversationRemembering` | `current_slice` | `quest_ai_runner/intelligence/higher_mind/long_term_memory/interface.py` |
+| `translate-success-into-metrics` | `MetricDrafting` | `draft` | `quest_ai_runner/intelligence/critical_thinking/metric_translation/interface.py` |
+| `choose-a-model-for-each-tier` | `RegistryTierSelection` | `choose` | `quest_ai_runner/world/model_plumbing/model_tier_chooser/interface.py` |
+| `signal-risks-before-risky-steps` | `RunWatching` | `watch` | `quest_ai_runner/intelligence/nervous_system/interface.py` |
 | `persist-cards` | `CardPersisting` | `read` | `quest_ai_runner/body/internal_context/card_store/interface.py` |
 | `planner` | `MessageRouting` | `route` | `quest_ai_runner/intelligence/mind/planner/interface.py` |
 | `quest-account-truth` | `BodyActing` | `describe` | `quest_ai_runner/body/interface.py` |
@@ -204,18 +204,18 @@ The flow of one request is `quest_ai_runner/self/respond.py`: Request intake, Hi
 | `receive-input-mid-run` | `InputInbox` | `peek` | `quest_ai_runner/intelligence/mind/delegation/interface.py` |
 | `replay-known-operations` | `OperationReplaying` | `match` | `quest_ai_runner/intelligence/mind/planner/interface.py` |
 | `reply-in-steps` | `InterimPolicy` | `decide` | `quest_ai_runner/intelligence/mind/response_writer/interim_policy.py` |
-| `response-quality` | `ReplyGuarding` | `links` | `quest_ai_runner/intelligence/critical_thinking/response_quality/interface.py` |
+| `judge-response-quality` | `ReplyGuarding` | `links` | `quest_ai_runner/intelligence/critical_thinking/response_quality/interface.py` |
 | `run-applies-esoi` | `GoalIteration` | `slice_for` | `quest_ai_runner/intelligence/critical_thinking/goal_iteration_interface.py` |
 | `show-progress` | `ProgressShowing` | `update` | `quest_ai_runner/consciousness/terminal/interface.py` |
-| `system-integrity` | `KeepingGeneric` | `audit` | `quest_ai_runner/self/integrity/interface.py` |
+| `verify-system-integrity` | `KeepingGeneric` | `audit` | `quest_ai_runner/self/integrity/interface.py` |
 | `take-in-the-world` | `RequestTakingIn` | `take_in` | `quest_ai_runner/consciousness/request_intake/interface.py` |
 | `intuition` | `PredictionStore` | `load_predictions` | `quest_ai_runner/intelligence/subconscious/intuition/interface.py` |
-| `the-mind` | `StepReasoning` | `think` | `quest_ai_runner/intelligence/mind/interface.py` |
-| `the-science` | `KnowingTheWorld` | `search` | `quest_ai_runner/world/science/interface.py` |
-| `the-subconscious` | `CardRecall` | `recall` | `quest_ai_runner/intelligence/subconscious/interface.py` |
-| `the-tools` | `ReachClaiming` | `claim` | `quest_ai_runner/world/interface.py` |
-| `vendor-model-caller` | `RoutedModelCalling` | `answer` | `quest_ai_runner/world/model_plumbing/vendor_model_caller/interface.py` |
-| `web-search` | `WebSearching` | `search` | `quest_ai_runner/world/tools/web_search/web_research.py` |
+| `plan-and-respond-to-a-request` | `StepReasoning` | `think` | `quest_ai_runner/intelligence/mind/interface.py` |
+| `bring-in-public-science` | `KnowingTheWorld` | `search` | `quest_ai_runner/world/science/interface.py` |
+| `prepare-information-for-the-mind` | `CardRecall` | `recall` | `quest_ai_runner/intelligence/subconscious/interface.py` |
+| `use-the-best-tool-of-each-category` | `ReachClaiming` | `claim` | `quest_ai_runner/world/interface.py` |
+| `call-a-vendors-model` | `RoutedModelCalling` | `answer` | `quest_ai_runner/world/model_plumbing/vendor_model_caller/interface.py` |
+| `search-the-web` | `WebSearching` | `search` | `quest_ai_runner/world/tools/web_search/web_research.py` |
 | `write-through-mcp` | `OperationWriting` | `write_operation` | `quest_ai_runner/world/tools/connected_system_operations/interface.py` |
 
 ## Quickstart

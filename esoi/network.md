@@ -147,11 +147,11 @@ for that solution (implementations) and the metric that scores them on Quest's o
   - Approach: Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match.
   - Next milestone: Claims about account state are compared with the account at reply time on scripted sessions. [metric-act-as-the-body@tier-2]
   - Implementations: read_after_write, live_read_only, card_and_reads (selected)
-- Solution, Intake Sources (`intake-sources`): (inherits the specification of the solution it adapts)
+- Solution, Intake Sources (`declare-and-read-request-sources`): (inherits the specification of the solution it adapts)
   - Implementations: openclaw (selected), quest_events, quest_activity
-- Solution, Muscle Memory (`muscle-memory`): (inherits the specification of the solution it adapts)
+- Solution, Muscle Memory (`answer-requests-with-practiced-operations`): (inherits the specification of the solution it adapts)
   - Next milestone: Live on a dev account, adding a goal, listing current goals, reading a day and moving a goal each finish within seconds and a handful of model calls, with no wrong action, and a request that asks for more still goes to the planner. [metric-practiced-quest-operations@tier-3]
-- Solution, Example Matching (`example-matching`): (inherits the specification of the solution it adapts)
+- Solution, Example Matching (`match-requests-to-labeled-examples`): (inherits the specification of the solution it adapts)
 - Metric, Final quest state against the request over the quest operation cases (`metric-operate-a-quest`): In-memory quest state after the run over the quest_ops cases, a share held out: the right tool with the right arguments, every step of a multi-step request, no write on an ambiguous or sharing message, a delete that was not confirmed leaves the experiment in place, no unrequested write Read in this direction: maximise how exactly the final quest state matches the request; minimise unrequested writes, duplicate records, steps left undone in a multi-step request, and tokens and planner turns spent per change.
 - Metric, Outcome reporting correctness across deep runners (`metric-run-deep-work`): Per runner, the same scenarios through the subprocess runner and the ACP runner with the outside peer faked at its process edge: how each outcome is reported back (met, silent no-op, paused with a decision id, partial or crashed, missing binary), and no scenario raises (deep_runner).
 - Metric, Write boundary and reversibility over the scratch-tree cases (`metric-write-files`): offline cases on a scratch tree: ordinary create and overwrite, traversal, absolute and sibling-prefix paths, symlink escape, protected names, size and create limits, reversible overwrite (outside untouched, backup kept) The binary-extension and secret-name lists are fixed in code, and no case covers concurrent writers.
@@ -168,7 +168,7 @@ for that solution (implementations) and the metric that scores them on Quest's o
 **Intent: Quest Context** (`internal_context`, implements `quest-context`). The AI knows each person's own Quest, nobody else's.
 - Problem, Private Data Crossing Scope (`prob-private-data-crosses-scope`): Data from one user, team or quest reaches another one's prompt or store, through retrieval, caches, conversation recall, shared stores or the sources fed to the AI.
 - Ideal, Contained Scope (`ideal-contained-scope`): Data stays inside the user, team and quest it belongs to, on every read and write path.
-- Solution, Card Store (`card-store`): (inherits the specification of the solution it adapts)
+- Solution, Card Store (`store-and-find-cards`): (inherits the specification of the solution it adapts)
   - Implementations: store_sha256, mtime_size, quarantine_tool, no_cleanup
 - Solution, Feed Context Sources (`feed-context-sources`): Help an assistant catch up on a work item where people left off, so it answers what is new and open and not what it has already seen.
   - Approach: Collect the items added to a work item since the assistant last looked and mark which of them ask for something.
@@ -186,10 +186,10 @@ for that solution (implementations) and the metric that scores them on Quest's o
 ### `quest_ai_runner/body/internal_context/card_store`
 - Implementations of `persist-cards`: qdrant, quest_api
 - Implementations of `cache-cards`: null, file
-- Implementations of `card-store`: repository_tidy, local_folder_tidy, qar-card-repository, quest-api-cards
+- Implementations of `store-and-find-cards`: repository_tidy, local_folder_tidy, qar-card-repository, quest-api-cards
 
 ### `quest_ai_runner/body/muscle_memory`
-- Implementations of `muscle-memory`: quest_standard_tools, quest_labeled_examples (baseline), quest_wording_then_confirmed
+- Implementations of `answer-requests-with-practiced-operations`: quest_standard_tools, quest_labeled_examples (baseline), quest_wording_then_confirmed
 - Metric, Everyday Quest requests carried out directly, rightly and fast (`metric-practiced-quest-operations`): Ensures the requests a person makes of Quest every day (add a goal, see current goals, see a day, move a goal) are carried out directly, in seconds, and only when that is what was asked.
 
 ### `quest_ai_runner/consciousness`
@@ -226,14 +226,14 @@ for that solution (implementations) and the metric that scores them on Quest's o
   - Next milestone: After a standing correction is stored, the next relevant turn shows it, and no correction that does not bear on the turn is shown, across the feedback sequences. [metric-guide-by-feedback@tier-2]
   - Implementations: universal (selected), ledger_guidance, no_memory, dump_all
 - Solution, Prioritization (`prioritization`): (inherits the specification of the solution it adapts)
-- Solution, Terminal Experience (`terminal-session`): (inherits the specification of the solution it adapts)
+- Solution, Terminal Experience (`run-an-ai-session-in-a-terminal`): (inherits the specification of the solution it adapts)
   - Implementations: textual_screen, opencode_terminal (selected), hub_terminal
 - Metric, Intent evolution: the most likely option or a checkable experiment (`metric-intent-evolution`): One balanced number (accuracy, cost and time, weights fixed in esoi.toml before any arm is scored) over Quest quests with experiments and outcomes: the reply proposes the option most likely to work with a metric that checks it, or an experiment when the best option is unknown, without nagging.
 - Metric, Requests and decisions reach the right hands (`metric-quest-consciousness`): Ensures every request a person makes in Quest is taken in once and handled by the representative that fits, and every decision that is a person's reaches that person.
 - Metric, Quest's work in the order Quest's rules give (`metric-order-quest-work`): The work that competes for a person's attention comes back in the order Quest's own rules give, in three uses of Prioritization: the standing work the autopilot starts (open asks before goals before ideas, the shorter goal horizon first, then the nearest deadline: the hub's rules with Quest's added), the asks put to the person (the overdue and nearer deadline first, the undated newest first, open asks oldest first) and the person's goals (their own rank first with the creator's legacy rank counting only for the creator, completed goals last).
 
 ### `quest_ai_runner/consciousness/feedback_learning`
-- Solution, Feedback Learning (`feedback-learning`): (inherits the specification of the solution it adapts)
+- Solution, Feedback Learning (`learn-from-feedback`): (inherits the specification of the solution it adapts)
   - Implementations: ledger (selected)
 
 ### `quest_ai_runner/consciousness/intent_evolution`
@@ -281,13 +281,13 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Ideal, Purposeful Work (`ideal-purposeful-work`): Every piece of work names the ideal or gap it serves and is judged by that intent's metric.
 - Ideal, Goal-Fitted Answer (`ideal-quest-answer-fits-my-goal`): When a person asks what Quest can do for them, the answer picks the few features that fit their own goal and circumstance and says why each helps, instead of listing everything.
 - Ideal, Permitted Timing (`ideal-permitted-timing`): Background work happens exactly when the person's settings allow and never otherwise.
-- Solution, Subconscious (`the-subconscious`): (inherits the specification of the solution it adapts)
+- Solution, Subconscious (`prepare-information-for-the-mind`): (inherits the specification of the solution it adapts)
   - Implementations: goal_judge, score_thresholds, thresholds_then_judge, outcome_precedents
-- Solution, Mind (`the-mind`): (inherits the specification of the solution it adapts)
+- Solution, Mind (`plan-and-respond-to-a-request`): (inherits the specification of the solution it adapts)
   - Implementations: append_only_stream, stream_with_compaction, rebuilt_full_context
-- Solution, Critical Thinking (`critical-thinking`): (inherits the specification of the solution it adapts)
+- Solution, Critical Thinking (`think-critically-about-a-request`): (inherits the specification of the solution it adapts)
   - Implementations: every_request_measured, measured_proposed_and_answered, instruction_only
-- Solution, Nervous System (`nervous-system`): (inherits the specification of the solution it adapts)
+- Solution, Nervous System (`signal-risks-before-risky-steps`): (inherits the specification of the solution it adapts)
   - Implementations: fact_questions, per_risk_response, no_overseer
 - Solution, Quest Autopilot (`quest-autopilot`): Run Quest work unasked only when the person allows it.
   - Approach: Ask the hub's Proactivity what is due, from the quest's own settings written as a schedule and the quest's asks pulled as events by a Quest events adapter of Intake Sources, ask the hub's Prioritization (through Quest's ordering arm, which calls the hub's arm for everything generic and adds only Quest's own rules) what matters first among the work waiting, then decide to run or skip before any goal is read or model called, from the grace of a scheduled run, the plan's cap, a pinned clock, backpressure per autopilot and holds.
@@ -306,20 +306,20 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Metric, Cited findings from a large body of records, bounded and cached (`metric-digest-by-need`): Measures whether a need over a large body of records reaches the planner as the few findings that bear on it.
 
 ### `quest_ai_runner/intelligence/critical_thinking`
-**Intent: Critical Thinking** (`critical_thinking`, implements `critical-thinking`). The AI checks its work against what success means for the person.
+**Intent: Critical Thinking** (`critical_thinking`, implements `think-critically-about-a-request`). The AI checks its work against what success means for the person.
 - Solution, A Run Applies ESOI (`run-applies-esoi`): A deep run applies ESOI behaviour: it carries the method in its standing instructions, is shown the slice of the specification its goal serves before the task, and has its metric read before and after and written to the run's record.
   - Approach: Carry the ESOI method in the deep run's standing instructions, put the slice of the specification the goal serves (its next milestone and the metric that measures it) into the brief, and have the runner read that metric before and after the work and write both readings to the run's record.
   - Next milestone: Every deep run's metric result before and after is recorded by code (selected by direction, 2026-10-21). [no metric and tier yet]
   - Implementations: generic-doctrine, slice-only, slice-and-writeback (selected), writeback-on-the-record, insitu_standing_instructions, insitu_plain, standing_instructions, plain
-- Solution, ESOI Application (`esoi-application`): (inherits the specification of the solution it adapts)
+- Solution, ESOI Application (`apply-changes-to-esoi-specifications`): (inherits the specification of the solution it adapts)
   - Implementations: quest_spec_records (selected), metric_source, derived_flag
-- Solution, Metric Translation (`metric-translation`): (inherits the specification of the solution it adapts)
+- Solution, Metric Translation (`translate-success-into-metrics`): (inherits the specification of the solution it adapts)
   - Implementations: capped_model_draft (selected), ask_owner
-- Solution, Goal Completion (`goal-completion`): (inherits the specification of the solution it adapts)
+- Solution, Goal Completion (`check-goal-completion`): (inherits the specification of the solution it adapts)
   - Implementations: qar_judges (selected), no_call_floor, live_judges
-- Solution, Response Quality (`response-quality`): (inherits the specification of the solution it adapts)
+- Solution, Response Quality (`judge-response-quality`): (inherits the specification of the solution it adapts)
   - Implementations: qar_guards (selected), model_judge, regex_only
-- Solution, Decision Check (`decision-check`): (inherits the specification of the solution it adapts)
+- Solution, Decision Check (`check-a-decision-with-independent-views`): (inherits the specification of the solution it adapts)
   - Implementations: chat_reply_views
 - Metric, Stop-or-continue verdict accuracy with false stops counted apart (`metric-detect-a-stalled-run`): The verdict (stop or keep running) against hand-labelled live session logs, with false stops counted apart from missed stops: the production reviewer prompt and parser through one-shot claude -p at the review model, against a keyword-and-threshold rule floor Read in this direction: minimise false stops (killing a run that was making slow progress) with greater weight than missed stops; maximise stopping of runs that are idle without cause, blocked on a person, at a usage limit or repeating the same action.
 - Metric, Judge deterministic-half correctness with a scripted provider (`metric-judge-a-decision`): labelled cases of the deterministic halves (parsing, gating, fallback order, digest budget, abridged-read coverage) with a scripted provider, zero model calls The deterministic halves are scripted against a trusting baseline; what the models decide is measured by overseer_signals.
@@ -339,7 +339,7 @@ for that solution (implementations) and the metric that scores them on Quest's o
 
 ### `quest_ai_runner/intelligence/higher_mind/objectives`
 **Intent: Quest Intents** (`objectives`, implements `quest-intents`). The AI works from the person's quests.
-- Solution, Long-Term Memory (`long-term-memory`): (inherits the specification of the solution it adapts)
+- Solution, Long-Term Memory (`remember-across-requests`): (inherits the specification of the solution it adapts)
   - Implementations: session_file (selected), rep_notes
 - Solution, Guidance (`guidance`): (inherits the specification of the solution it adapts)
   - Implementations: none, frame-line (selected), frame-card-drilldown, frame-lazy-spec
@@ -369,12 +369,12 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Metric, Quest placement accuracy over labelled messages, balanced with cost and time (`metric-place-on-a-quest`): Measures whether a message is placed on exactly the quests it is about, or on none when no quest fits.
 
 ### `quest_ai_runner/intelligence/mind`
-**Intent: Mind** (`mind`, implements `the-mind`). Each request is thought through step by step from everything its work has established so far.
+**Intent: Mind** (`mind`, implements `plan-and-respond-to-a-request`). Each request is thought through step by step from everything its work has established so far.
 - Problem, Unreadable Work (`prob-progress-unreadable`): A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
 - Problem, General Question Answered As A Records Question (`prob-general-question-answered-as-records-question`): A person asks a general question (how to practice, learn or improve something) inside a quest, and the answer is a decline ("your records do not cover this") or a thin line, or reads the question in an everyday sense instead of the quest's own subject.
 - Ideal, Legible Work (`ideal-legible-progress`): A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
 - Ideal, Answers In The Quest's Own Sense (`ideal-answers-in-the-sense-of-the-quest`): A general question asked inside a quest is answered in full, from general knowledge, about the quest's own subject, and the answer states its basis once and briefly.
-- Solution, Context Intake (`context-intake`): (inherits the specification of the solution it adapts)
+- Solution, Context Intake (`merge-context-into-one-view`): (inherits the specification of the solution it adapts)
   - Implementations: live, situational, planner_prompt (selected)
 - Solution, Planner (`planner`): (inherits the specification of the solution it adapts)
   - Implementations: qar_planner, keyword_rules, message-route-family, registry-conditioned-routing, labelled_rows, none_mapped
@@ -426,19 +426,19 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Implementations of `reply-in-steps`: gated, plain-status-from-records
 
 ### `quest_ai_runner/intelligence/nervous_system`
-- Implementations of `nervous-system`: overseer
+- Implementations of `signal-risks-before-risky-steps`: overseer
 - Metric, Escalation delivery and detail completeness (`metric-escalate-to-a-human`): offline cases with a fake Quest client: assignee fallback chain and never an unaddressed ask, kind, hold or proceed default, deadline, review link, team routing, duplicate open asks, backend failure Read in this direction: maximise the share of escalations that reach a named person with the detail needed to decide; minimise unaddressed and duplicate asks, and default safely to hold when no one answers.
 
 ### `quest_ai_runner/intelligence/proactivity`
 - Implementations of `quest-autopilot`: autopilot_gates, autopilot_sources, autopilot_routing, structure_watch_binding, quest_ai_latest
 
 ### `quest_ai_runner/intelligence/subconscious`
-**Intent: Subconscious** (`subconscious`, implements `the-subconscious`). The right part of a person's own knowledge is already in mind when they ask.
+**Intent: Subconscious** (`subconscious`, implements `prepare-information-for-the-mind`). The right part of a person's own knowledge is already in mind when they ask.
 - Problem, Records Too Large To Read Whole (`prob-records-too-large-to-read`): A step that needs something from hundreds of the person's records either puts them all in one prompt, which costs more with every entry and buries what matters, or reads a few and misses the rest, and nothing says which record a statement rests on.
 - Ideal, Findings Traced To Records (`ideal-findings-traced-to-records`): What a step is told about the person's records is the part that bears on its need, and every statement names the record it rests on.
 - Solution, Intuition (`intuition`): (inherits the specification of the solution it adapts)
   - Implementations: memory_store
-- Solution, Cards From Files (`cards-from-files`): (inherits the specification of the solution it adapts)
+- Solution, Cards From Files (`propose-cards-from-files`): (inherits the specification of the solution it adapts)
   - Implementations: no_cleanup, bootstrap_guards, risk_gate, review_only, index_everything, path_rules
 - Solution, Choose The Context (`choose-the-context`): Gives the planner the right material at little cost, so a run starts grounded in the person's own knowledge without re-discovering it.
   - Approach: Composes the lane's context assembler, the resolver that follows a card's pointer to current text, the one ranking over cards and specification records, and the meaning index, each handed in as a seat and built on first use; a request that brings source groups is handed to digest-records-for-a-need.
@@ -447,7 +447,7 @@ for that solution (implementations) and the metric that scores them on Quest's o
   - Approach: One cheap-tier sub-analysis per window of one source group returns the findings that bear on the need with the ids they rest on; an id not in the window is dropped in code; the reduce step is code; digests are cached under the need, the background and the window's content.
   - Next milestone: The selected arm digest_by_need passes the offline cases (citations exact, caps held, second read free, a failed group reported). [metric-digest-by-need@tier-3]
   - Implementations: digest_by_need (selected), whole_collection
-- Solution, Neural Pathways (`neural-pathways`): (inherits the specification of the solution it adapts)
+- Solution, Neural Pathways (`offer-steps-that-similar-requests-needed`): (inherits the specification of the solution it adapts)
   - Next milestone: On scripted turns the reads a person's similar requests needed are done before the first plan, and no step that changes the account runs ahead. [metric-quest-reads-ready@tier-2]
 - Metric, Card repository conformance across backends (`metric-persist-cards`): One conformance case set through the CardRepository port on the filesystem, embedded Qdrant and Quest API (fake card API) backends: roundtrip, overwrite, no loss at volume and across pages, no duplicate, delete (also after restart), concurrent writers, restart, change stamp, tolerance.
 - Metric, Staleness detection precision and recall over mutation cases (`metric-detect-stale-cards`): precision and recall over synthetic mutation cases, zero model calls An edit that restores the mtime and size is trusted as unchanged, a deliberate speed trade for the mtime fast path.
@@ -458,13 +458,13 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Metric, Retrieval hits and category precision per unit of cost (`metric-label-context-cards`): offline cases of cards and labelled files: maximise the card retrieval hit rate with the metadata against without it and the share of files placed in their labelled card (value), at a cost per card or file below the cost of the retrieval misses it removes (cost), run only on creation or refresh so no reply waits on it (time).
 
 ### `quest_ai_runner/intelligence/subconscious/cards_from_files`
-- Implementations of `cards-from-files`: fast_model_labels, qar_topic_bootstrap
+- Implementations of `propose-cards-from-files`: fast_model_labels, qar_topic_bootstrap
 
 ### `quest_ai_runner/intelligence/subconscious/context_retriever`
 **Intent: Chosen Context** (`context_retriever`, implements `choose-the-context`). The planner reads the material the request concerns, however the request is worded.
 - Problem, Unreliable Help With The App (`prob-app-help-unreliable`): Questions about how to use Quest, or what its AI can do for the person, are answered from guesses instead of the product's documentation and actual reach: the AI describes a capability it does not have, or says it cannot do something it can.
 - Ideal, Self-Explaining App (`ideal-self-explaining-app`): Any question about how to use the app gets a correct answer from its own documentation, and the AI knows what it can do.
-- Solution, Context Retriever (`context-retriever`): (inherits the specification of the solution it adapts)
+- Solution, Context Retriever (`retrieve-context-within-a-token-budget`): (inherits the specification of the solution it adapts)
   - Implementations: idf_docstrings, idf_paths_only, blind_grep (selected), vector_bge_small, hybrid_union, file, vector, hybrid, bm25, rep, composite, seeded_keyword_store, seeded_keyword_open, live_updater_hybrid, idf_hint, cold_claude, warm_claude, hub_per_file_symbols, hub_folder_cards, hub_bm25_body, hub_bm25_fielded, hub_bm25_whole_files, hub_dense_bge_small, hub_lsi, hub_hybrid_rrf, hub_feature_rerank, hub_feature_rerank_no_priors, hub_abstaining_hybrid, hub_learned_rerank, hub_abstaining_learned
 - Solution, Index By Meaning (`index-by-meaning`): Helps a person or a run find the card or note they need by meaning, including when they ask in different words.
   - Approach: Embeds each item and ranks stored items by how close their meaning is to the question.
@@ -487,12 +487,12 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Implementations of `intuition`: file
 
 ### `quest_ai_runner/intelligence/subconscious/neural_pathways`
-- Implementations of `neural-pathways`: quest_turn
+- Implementations of `offer-steps-that-similar-requests-needed`: quest_turn
 - Metric, Reads a Quest request always needs are ready at the first plan (`metric-quest-reads-ready`): Ensures the reads a person's similar requests always needed are done before the first plan, and that nothing which changes the account runs ahead.
 
 ### `quest_ai_runner/self`
 **Intent: Quest Self** (`self`, implements `quest-self`). Each Quest user meets one whole assistant.
-- Solution, Integrity (`system-integrity`): (inherits the specification of the solution it adapts)
+- Solution, Integrity (`verify-system-integrity`): (inherits the specification of the solution it adapts)
   - Implementations: __init__, async_bridge, live_surface, minimal_lane, custom_consumer, live_examples, config, config_file, config_environment, config_core_settings, runtime_settings, qar_config, cli, cli_parser, cli_quest, store_cli, __main__, qar_main, README.md, shipped_docs, rules_only, conftest, collect_by_file, live_scanner, tag_list_with_check
 - Metric, Passing chat turns per dollar (`QME1`): share of realistic chat turns that pass their rubric (grounded facts, right handling, exact changes), and cost per passing turn
 - Metric, Delegated tasks meeting their standard (`QME2`): share of queued tasks that meet their written goal without human rework, and cost per task
@@ -508,7 +508,7 @@ for that solution (implementations) and the metric that scores them on Quest's o
 - Metric, Share of what is kept that is Quest's own (`metric-quests-own-share`): Ensures what is kept in Quest's own layer is Quest's own, so every improvement to shared intelligence reaches Quest users with no work here.
 
 ### `quest_ai_runner/self/integrity`
-**Intent: Integrity** (`integrity`, implements `system-integrity`). Every part of the runner is a specified solution whose best implementation runs as the state of the art moves.
+**Intent: Integrity** (`integrity`, implements `verify-system-integrity`). Every part of the runner is a specified solution whose best implementation runs as the state of the art moves.
 - Metric, Principle-following pass rate under standing instructions (`metric-behave-by-esoi`): Share of scenarios (all principles, a share held out) whose reply the model judge passes, in two settings (a chat completion and the deep-run prompt with tools off) and two instruction sets (the shipped standing instructions and none); a regex on each case's forbidden phrasing is a cheap prefilter only; offline validity: the reference good replies pass and the reference bad replies fail Read in this direction: raise the share of scenarios whose reply does what the principle asks.
 - Metric, Judge agreement with labelled reference replies (`metric-judge-esoi-behavior`): Agreement of the judge with the label of each reference reply (good passes, bad fails) over the esoi_behavior cases, reported per side with false passes and false fails; the cheapest tier, one call per reply Read in this direction: raise agreement with the labelled reference replies, per side; lower false passes and false fails.
 - Metric, Offline test collection (`metric-verify-offline`): Collection proves tests import and parametrise, not that they pass or stay offline; a missing fixture only fails at setup.
@@ -517,41 +517,41 @@ for that solution (implementations) and the metric that scores them on Quest's o
 
 ### `quest_ai_runner/world`
 **Intent: World** (`world`, implements `quest-world`). What lies beyond a person's Quest reaches the AI through one measured path.
-- Solution, Model Plumbing (`model-plumbing`): (inherits the specification of the solution it adapts)
+- Solution, Model Plumbing (`send-model-calls-through-one-path`): (inherits the specification of the solution it adapts)
   - Implementations: spec_registry_ablation, resources, spec_registry, pricing, usage
-- Solution, Science (`the-science`): (inherits the specification of the solution it adapts)
+- Solution, Science (`bring-in-public-science`): (inherits the specification of the solution it adapts)
   - Implementations: research_sources_first, evidence_weighted, web_research
-- Solution, Tools (`the-tools`): (inherits the specification of the solution it adapts)
+- Solution, Tools (`use-the-best-tool-of-each-category`): (inherits the specification of the solution it adapts)
   - Implementations: coding_agent_prompt_reach (selected)
 - Metric, Quest changes within the person's authority (`metric-quest-world`): Ensures everything the assistant reaches or changes for a Quest user is within that person's authority, is exactly what was asked, and reads in the names they know.
 
 ### `quest_ai_runner/world/model_plumbing`
-**Intent: Model Plumbing** (`model_plumbing`, implements `model-plumbing`). Each question to a model goes to the tier that earns its cost.
-- Solution, Model Tier Chooser (`model-tier-chooser`): (inherits the specification of the solution it adapts)
-- Solution, Vendor Model Caller (`vendor-model-caller`): (inherits the specification of the solution it adapts)
+**Intent: Model Plumbing** (`model_plumbing`, implements `send-model-calls-through-one-path`). Each question to a model goes to the tier that earns its cost.
+- Solution, Model Tier Chooser (`choose-a-model-for-each-tier`): (inherits the specification of the solution it adapts)
+- Solution, Vendor Model Caller (`call-a-vendors-model`): (inherits the specification of the solution it adapts)
 - Metric, Model tier selection and limit-recognition correctness (`metric-choose-a-model-tier`): offline cases: deep starting rung per difficulty and ladder (synonyms, unknown rating, off-ladder start, operator mapping), family resolution to the newest live id, tier resolution with and without live models and pins, lower-tier fallback, vision capability, outage wording, usage-limit detection and reset parsing; zero model calls Read in this direction: maximise the share of work started on the cheapest adequate rung; maximise correct resolution of names to live models with operator pins always winning; maximise correct recognition of outages and allowance limits and of their reset time.
 
 ### `quest_ai_runner/world/model_plumbing/model_tier_chooser`
-- Implementations of `model-tier-chooser`: deep_model_selection, model_registry, usage_limit, call_roles
+- Implementations of `choose-a-model-for-each-tier`: deep_model_selection, model_registry, usage_limit, call_roles
 
 ### `quest_ai_runner/world/model_plumbing/vendor_model_caller`
-- Implementations of `vendor-model-caller`: multi_provider, claude_cli
+- Implementations of `call-a-vendors-model`: multi_provider, claude_cli
 
 ### `quest_ai_runner/world/science`
-**Intent: Science** (`science`, implements `the-science`). What a request needs from beyond the person's own material comes from the world, with its source.
-- Solution, Web Search (`web-search`): (inherits the specification of the solution it adapts)
+**Intent: Science** (`science`, implements `bring-in-public-science`). What a request needs from beyond the person's own material comes from the world, with its source.
+- Solution, Web Search (`search-the-web`): (inherits the specification of the solution it adapts)
   - Implementations: provider_web_search, serper, brave, gemini (selected), provider, searxng, tavily
 - Metric, Right-passage rate and search spend over public factual questions (`metric-search-the-web`): Live run of scripts/web_search_bench.py through the production adapter built from the environment (evaluation/components/web_search_live): an answer phrase in the observation the planner would see over public factual questions, real backend calls, latency and tokens added, with search spend at the list price per call.
 
 ### `quest_ai_runner/world/tools`
-**Intent: Tools** (`tools`, implements `the-tools`). The AI acts only through tools the person's authority allows.
+**Intent: Tools** (`tools`, implements `use-the-best-tool-of-each-category`). The AI acts only through tools the person's authority allows.
 - Problem, Unrequested Or Partial Changes (`prob-unrequested-or-partial-changes`): A request to change a quest leads to changes that were not asked for, to only part of what was asked, or to the same change made twice.
 - Problem, Unreadable Outward Text (`prob-unreadable-outward-text`): What an AI writes for people carries machine keys: a record id or a machine-read header line copied from its own instructions into an email subject, a task, a note or an ask.
 - Ideal, Exact Change (`ideal-exact-change`): The final state matches the request: everything asked, nothing else, once.
 - Ideal, Names, Not Keys (`ideal-names-not-keys`): Everything the AI writes for a person reads in that person's words: proper names of people, goals, quests, solutions and metrics, and links that open.
-- Solution, Delegated Agent Sessions (`delegated-agent-sessions`): (inherits the specification of the solution it adapts)
+- Solution, Delegated Agent Sessions (`delegate-work-to-agent-sessions`): (inherits the specification of the solution it adapts)
   - Implementations: fast_edit, mcp_write, lean_guarded, subprocess (selected)
-- Solution, File Editing (`file-editing`): (inherits the specification of the solution it adapts)
+- Solution, File Editing (`edit-files-as-asked`): (inherits the specification of the solution it adapts)
 - Solution, Quest Change Executor (`quest-change-executor`): Change a quest exactly as the person asked, once.
   - Approach: Plan the operation from the request, perform only the named operation through the writer, and read the final state back, including an experiment's trial period: a running experiment's held-fixed choices are not reopened before its reevaluation date (the tool refuses and the thought is set aside for the reevaluation), and a due reevaluation is asked for, never recorded unasked.
   - Next milestone: Quest records, ambiguous messages and unconfirmed deletes are scored on final-state cases. [no metric and tier yet]
@@ -572,12 +572,12 @@ for that solution (implementations) and the metric that scores them on Quest's o
   - Implementations: mcp (selected)
 
 ### `quest_ai_runner/world/tools/delegated_agent_sessions`
-- Implementations of `delegated-agent-sessions`: acp, stream_json, hub_loop, native_loop, solution_agents_loop
+- Implementations of `delegate-work-to-agent-sessions`: acp, stream_json, hub_loop, native_loop, solution_agents_loop
 
 ### `quest_ai_runner/world/tools/file_editing`
-- Implementations of `file-editing`: files
+- Implementations of `edit-files-as-asked`: files
 
 ### `quest_ai_runner/world/tools/web_search`
-- Implementations of `web-search`: claude_login
+- Implementations of `search-the-web`: claude_login
 
 <!-- network:end -->

@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### system-integrity:structure_library
+### verify-system-integrity:structure_library
 
-<!-- esoi-base: name=41b9b834 description=1e059314 advantages=dda1e4ab disadvantages=66417638 artifacts=bebca96b solution_id=8509050a -->
+<!-- esoi-base: name=41b9b834 description=1e059314 advantages=dda1e4ab disadvantages=66417638 artifacts=bebca96b solution_id=584f0427 -->
 
 **Name:** Evolvable-Structure Library Decides (Live)
 
@@ -21,13 +21,13 @@
 **Artifacts:**
 - [evaluation/components/evolve_by_metric/impls/structure_library.py](structure_library.py)
 
-**Solution id:** [system-integrity](../../../../quest_ai_runner/self/SPECS.md#system-integrity) (Verify system integrity)
+**Solution id:** [verify-system-integrity](../../../../quest_ai_runner/self/SPECS.md#verify-system-integrity) (Verify system integrity)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### system-integrity:keep_current
+### verify-system-integrity:keep_current
 
-<!-- esoi-base: name=0d4cfd3f description=0848d895 advantages=62f2739a disadvantages=1cc48fd1 artifacts=a922ac77 solution_id=8509050a -->
+<!-- esoi-base: name=0d4cfd3f description=0848d895 advantages=62f2739a disadvantages=1cc48fd1 artifacts=a922ac77 solution_id=584f0427 -->
 
 **Name:** Keep the Selection as Written (Floor)
 
@@ -40,6 +40,6 @@
 **Artifacts:**
 - [evaluation/components/evolve_by_metric/impls/keep_current.py](keep_current.py)
 
-**Solution id:** [system-integrity](../../../../quest_ai_runner/self/SPECS.md#system-integrity) (Verify system integrity)
+**Solution id:** [verify-system-integrity](../../../../quest_ai_runner/self/SPECS.md#verify-system-integrity) (Verify system integrity)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

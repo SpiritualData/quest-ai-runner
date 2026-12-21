@@ -1,7 +1,7 @@
 """The ``learning`` work source: keep the hub's registry of the best existing implementations and public evidence current.
 
 What is due is the hub's Learning solution (its ``due_investigations``: stale areas, past-revisit investigations, experiments to reevaluate and the daily sweep
-for new tools outside every area; ``quest_ai_runner.run("learning", <date>)`` runs only its entry, ``stale_areas``): this module only asks it, turns its answer into
+for new tools outside every area; ``quest_ai_runner.run("keep-recommendations-current", <date>)`` runs only its entry, ``stale_areas``): this module only asks it, turns its answer into
 items, and states the standing rules of the work. Each review is a small systematic review under the hub's knowledge search standard; where
 the repository, the registry and the standard live is the autopilot's own instructions (consumer config), never this file.
 """
@@ -32,7 +32,7 @@ def item_of(entry: Any) -> Mapping[str, Any]:
 
 
 def hub_due(today: str) -> Sequence[Mapping[str, Any]]:
-    """Everything the hub's Learning says is due on ``today``. Not ``run("learning")``: that entry is ``stale_areas`` alone, so a pass would never see the
+    """Everything the hub's Learning says is due on ``today``. Not ``run("keep-recommendations-current")``: that entry is ``stale_areas`` alone, so a pass would never see the
     new-tools sweep or an investigation past its revisit date, and with every area researched in the last ninety days it would see nothing at all."""
     from quest_ai_runner.world.science.investigate import hub_learning
     return hub_learning().due_investigations(today)

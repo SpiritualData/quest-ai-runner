@@ -82,7 +82,7 @@ def apply_file_defaults(cfg: RunnerConfig, file_cfg: Optional[RunnerConfig]) -> 
 
 
 def _retrieval_has_web_search(retrieval) -> bool:
-    """True if a provider-native web-search adapter is already in the stack."""
+    """True if a provider-native search-the-web adapter is already in the stack."""
     if retrieval is None:
         return False
     try:
@@ -150,7 +150,7 @@ def derive_capabilities(cfg: RunnerConfig) -> Dict[str, bool]:
             except Exception:  # noqa: BLE001 — capability detection must never break the runner
                 web = False
 
-    # If no deep-runner web capability, check the retrieval stack for a web-search adapter:
+    # If no deep-runner web capability, check the retrieval stack for a search-the-web adapter:
     # a provider-native ProviderWebSearchAdapter.
     if not web and retrieval is not None:
         try:

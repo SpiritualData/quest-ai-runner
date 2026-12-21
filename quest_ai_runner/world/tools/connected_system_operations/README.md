@@ -18,7 +18,7 @@ Part of [Tools](../README.md)
   - **[Unrequested Or Partial Changes](../SPECS.md#prob-unrequested-or-partial-changes):** A request to change a quest leads to changes that were not asked for, to only part of what was asked, or to the same change made twice.
 - **Ideals:**
   - **[Exact Change](../SPECS.md#ideal-exact-change):** The final state matches the request: everything asked, nothing else, once.
-- **Used by:** [Use the best tool of each category](../../SPECS.md#the-tools)
+- **Used by:** [Use the best tool of each category](../../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("write-through-mcp", ...)`
 - **Selected implementation:** **[MCP Operation Writer](SPECS.md#write-through-mcpmcp):** Lists the allow-listed subset of a server's tools as writable operations and executes one by name through the client, refusing anything off the allowlist before the network, with alias namespacing and an audit detail on every result.
 - **Metric:** **[Measure implementations on real cases](../../../body/SPECS.md#metric-for-write-through-mcp):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.

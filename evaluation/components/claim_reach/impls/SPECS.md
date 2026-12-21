@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### the-tools:scripted_ideal
+### use-the-best-tool-of-each-category:scripted_ideal
 
-<!-- esoi-base: name=dca99944 description=7f9e06c7 advantages=2cb89368 disadvantages=42b0038e artifacts=bb032bd4 solution_id=24b21775 uses_solution_ids=bb6b8d80 -->
+<!-- esoi-base: name=dca99944 description=7f9e06c7 advantages=2cb89368 disadvantages=42b0038e artifacts=bb032bd4 solution_id=552e045a uses_solution_ids=bb6b8d80 -->
 
 **Name:** Scripted Ideal Decisions, No Model Call (Offline)
 
@@ -21,16 +21,16 @@
 **Artifacts:**
 - [evaluation/components/claim_reach/impls/scripted_ideal.py](scripted_ideal.py)
 
-**Solution id:** [the-tools](../../../../quest_ai_runner/world/SPECS.md#the-tools) (Use the best tool of each category)
+**Solution id:** [use-the-best-tool-of-each-category](../../../../quest_ai_runner/world/SPECS.md#use-the-best-tool-of-each-category) (Use the best tool of each category)
 
 **Uses solution ids:**
 - [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
-### the-tools:rules_only
+### use-the-best-tool-of-each-category:rules_only
 
-<!-- esoi-base: name=b653f81e description=128cad6d advantages=2dfdea1e disadvantages=f8cd99bd artifacts=1bb54e25 solution_id=24b21775 -->
+<!-- esoi-base: name=b653f81e description=128cad6d advantages=2dfdea1e disadvantages=f8cd99bd artifacts=1bb54e25 solution_id=552e045a -->
 
 **Name:** Rules Only, No Model (Floor)
 
@@ -43,6 +43,6 @@
 **Artifacts:**
 - [evaluation/components/claim_reach/impls/rules_only.py](rules_only.py)
 
-**Solution id:** [the-tools](../../../../quest_ai_runner/world/SPECS.md#the-tools) (Use the best tool of each category)
+**Solution id:** [use-the-best-tool-of-each-category](../../../../quest_ai_runner/world/SPECS.md#use-the-best-tool-of-each-category) (Use the best tool of each category)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

@@ -1,4 +1,4 @@
-"""CURRENT: Quest's arm of the hub's Pathing (``neural-pathways:quest_turn``), run as the orchestrator runs it: ``Orchestrator.run()`` with a scripted
+"""CURRENT: Quest's arm of the hub's Pathing (``offer-steps-that-similar-requests-needed:quest_turn``), run as the orchestrator runs it: ``Orchestrator.run()`` with a scripted
 planner and a small tool registry, nothing here calling a model or the network. Each scenario is a minimal, standalone build of the real orchestrator
 (mirrored from ``tests/test_muscle_memory_and_neural_pathways.py``, which proves the same scenarios in detail); this harness only needs the pass/fail."""
 import time

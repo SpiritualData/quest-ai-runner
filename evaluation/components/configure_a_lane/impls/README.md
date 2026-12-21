@@ -4,7 +4,7 @@
 
 | Implementation | Handle | Code | Selected |
 |---|---|---|---|
-| Layered configuration evaluation arm | `system-integrity:qar_config` | [`evaluation/components/configure_a_lane/impls/qar_config.py`](qar_config.py) |  |
+| Layered configuration evaluation arm | `verify-system-integrity:qar_config` | [`evaluation/components/configure_a_lane/impls/qar_config.py`](qar_config.py) |  |
 
 ## Where to go next
 

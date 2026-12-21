@@ -40,7 +40,7 @@ def record_candidate(input_text: str, reply: str, signals: Mapping[str, Any], re
     if not edit:
         return None
     case = edit["value"]
-    line = dict(dataset=DATASET, case_id=case["case_id"], arm="feedback-learning:scoped_record_edit", input=case["input"], reply=reply, route="", score=None,
+    line = dict(dataset=DATASET, case_id=case["case_id"], arm="learn-from-feedback:scoped_record_edit", input=case["input"], reply=reply, route="", score=None,
                 passed=False, reason=case["reason"], commit="", timestamp=case["timestamp"])
     path = Path(folder).expanduser() / DATASET / (re.sub(r"[^A-Za-z0-9._-]+", "-", case["case_id"]).strip("-") + ".jsonl")
     try:

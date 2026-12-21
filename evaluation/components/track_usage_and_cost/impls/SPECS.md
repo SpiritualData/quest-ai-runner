@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### model-plumbing:qar_usage
+### send-model-calls-through-one-path:qar_usage
 
-<!-- esoi-base: name=7cc9d79c description=c6eceb29 advantages=70bfb9e1 disadvantages=cf201e53 artifacts=b34c316e solution_id=a154addd -->
+<!-- esoi-base: name=7cc9d79c description=c6eceb29 advantages=70bfb9e1 disadvantages=cf201e53 artifacts=b34c316e solution_id=b6c95c58 -->
 
 **Name:** Live Usage Evaluation Arm
 
@@ -21,6 +21,6 @@
 **Artifacts:**
 - [evaluation/components/track_usage_and_cost/impls/qar_usage.py](qar_usage.py)
 
-**Solution id:** [model-plumbing](../../../../quest_ai_runner/world/SPECS.md#model-plumbing) (Send model calls through one path)
+**Solution id:** [send-model-calls-through-one-path](../../../../quest_ai_runner/world/SPECS.md#send-model-calls-through-one-path) (Send model calls through one path)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

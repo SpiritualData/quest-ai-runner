@@ -529,7 +529,7 @@ class ModelRegistry:
 
 
 
-@implementation("model-tier-chooser", "model_registry")
+@implementation("choose-a-model-for-each-tier", "model_registry")
 class RegistryTiers:
     """The hub's tier selector. ``choose`` returns ``{hub tier: {arm, effort, reason, scored, stage}}`` for the providers given (public
     evaluations only); ``hub_picks`` is the same answer reduced to QAR's tiers, which ``ModelRegistry.selected`` applies to the live list;

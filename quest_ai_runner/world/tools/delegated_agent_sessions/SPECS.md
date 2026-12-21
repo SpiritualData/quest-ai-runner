@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### delegated-agent-sessions:acp
+### delegate-work-to-agent-sessions:acp
 
-<!-- esoi-base: name=247f5084 description=aa4a1610 advantages=76dcb4c3 disadvantages=9336efee artifacts=638d6f25 solution_id=2129ff3a -->
+<!-- esoi-base: name=247f5084 description=aa4a1610 advantages=76dcb4c3 disadvantages=9336efee artifacts=638d6f25 solution_id=c8049d22 -->
 
 **Name:** Agent-Protocol Deep Runner
 
@@ -21,13 +21,13 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/delegated_agent_sessions/acp_deep_runner.py](acp_deep_runner.py)
 
-**Solution id:** [delegated-agent-sessions](../SPECS.md#delegated-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### delegated-agent-sessions:stream_json
+### delegate-work-to-agent-sessions:stream_json
 
-<!-- esoi-base: name=c8207228 description=a93c462e advantages=fa469cb7 disadvantages=a84751af artifacts=904a5b99 solution_id=2129ff3a -->
+<!-- esoi-base: name=c8207228 description=a93c462e advantages=fa469cb7 disadvantages=a84751af artifacts=904a5b99 solution_id=c8049d22 -->
 
 **Name:** Persistent Stream-Json Runner
 
@@ -40,13 +40,13 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/delegated_agent_sessions/goal_runner_stream.py](goal_runner_stream.py)
 
-**Solution id:** [delegated-agent-sessions](../SPECS.md#delegated-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### delegated-agent-sessions:hub_loop
+### delegate-work-to-agent-sessions:hub_loop
 
-<!-- esoi-base: name=fd3352b1 description=e719612e advantages=3b0c579b disadvantages=e28c0b65 artifacts=696b644e solution_id=2129ff3a -->
+<!-- esoi-base: name=fd3352b1 description=e719612e advantages=3b0c579b disadvantages=e28c0b65 artifacts=696b644e solution_id=c8049d22 -->
 
 **Name:** Hub's Own Tool Loop
 
@@ -59,13 +59,13 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/delegated_agent_sessions/hub_loop_runner.py](hub_loop_runner.py)
 
-**Solution id:** [delegated-agent-sessions](../SPECS.md#delegated-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### delegated-agent-sessions:native_loop
+### delegate-work-to-agent-sessions:native_loop
 
-<!-- esoi-base: name=ae1fdf96 description=82f2703f advantages=420266f4 disadvantages=47d51825 artifacts=47a21025 solution_id=2129ff3a -->
+<!-- esoi-base: name=ae1fdf96 description=82f2703f advantages=420266f4 disadvantages=47d51825 artifacts=47a21025 solution_id=c8049d22 -->
 
 **Name:** Hub's Frame on the Model's Own Tool Loop
 
@@ -78,13 +78,13 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/delegated_agent_sessions/native_loop_runner.py](native_loop_runner.py)
 
-**Solution id:** [delegated-agent-sessions](../SPECS.md#delegated-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### delegated-agent-sessions:solution_agents_loop
+### delegate-work-to-agent-sessions:solution_agents_loop
 
-<!-- esoi-base: name=9e9f4d0b description=8702a55f advantages=d019bed6 disadvantages=d853cbdb artifacts=f79c1497 solution_id=2129ff3a -->
+<!-- esoi-base: name=9e9f4d0b description=8702a55f advantages=d019bed6 disadvantages=d853cbdb artifacts=f79c1497 solution_id=c8049d22 -->
 
 **Name:** Hub's Framed Session with Sub-Agents of the Task's Quest Solutions
 
@@ -97,6 +97,6 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/delegated_agent_sessions/solution_agents_loop_runner.py](solution_agents_loop_runner.py)
 
-**Solution id:** [delegated-agent-sessions](../SPECS.md#delegated-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

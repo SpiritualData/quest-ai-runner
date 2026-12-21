@@ -7,8 +7,8 @@ from esoi.runtime.assemble_by_name.assembly_config import AssemblyConfig
 from quest_ai_runner.consciousness.request_intake.interface import InboundBatch, OutboundReply, SendResult
 from tests.conftest import StubProvider
 
-AREA_IDS = ("quest-requests", "take-in-the-world", "planner", "intake-sources", "receive-input-mid-run", "feed-context-sources",
-            "describe-an-attachment", "system-integrity")
+AREA_IDS = ("quest-requests", "take-in-the-world", "plan-a-request-into-pieces", "declare-and-read-request-sources", "receive-input-mid-run", "feed-context-sources",
+            "describe-an-attachment", "verify-system-integrity")
 
 
 def strict_outcome(solution_id):
@@ -27,7 +27,7 @@ def test_each_id_of_the_area_answers_offline(solution_id):
 
 
 def test_the_members_that_need_no_model_return_a_value_offline():
-    assert strict_outcome("system-integrity") == "ok"
+    assert strict_outcome("verify-system-integrity") == "ok"
     assert strict_outcome("quest-requests") == "pending"
     for solution_id in ("receive-input-mid-run", "feed-context-sources"):
         assert strict_outcome(solution_id) == "ok"
@@ -35,7 +35,7 @@ def test_the_members_that_need_no_model_return_a_value_offline():
 
 def test_the_channel_pends_on_its_token_file_and_program():
     with pytest.raises(Pending) as caught:
-        quest_ai_runner.run("intake-sources", {"chat_ref": "c"}, environ={})
+        quest_ai_runner.run("declare-and-read-request-sources", {"chat_ref": "c"}, environ={})
     assert {reason.kind for reason in caught.value.reasons} == {"key", "install"}
 
 
@@ -67,7 +67,7 @@ class FakeChannel:
 
 def area_over(provider, **provided):
     config = AssemblyConfig(solutions=("take-in-the-world",), selections={"take-in-the-world": "ways_in"}, consumer_environ={})
-    return quest_ai_runner.assembler().assemble(config, {"vendor-model-caller": provider, **provided})["take-in-the-world"]
+    return quest_ai_runner.assembler().assemble(config, {"call-a-vendors-model": provider, **provided})["take-in-the-world"]
 
 
 def test_take_in_routes_the_message_and_names_the_sources_that_feed_its_context():
@@ -80,7 +80,7 @@ def test_take_in_routes_the_message_and_names_the_sources_that_feed_its_context(
 def test_the_reply_is_handed_to_the_channel():
     provider = ScriptedModel([])
     channel = FakeChannel()
-    area = area_over(provider, **{"intake-sources": channel})
+    area = area_over(provider, **{"declare-and-read-request-sources": channel})
     assert area.reply(OutboundReply(chat_ref="c", text="hello")).ok and channel.sent[0].text == "hello"
 
 

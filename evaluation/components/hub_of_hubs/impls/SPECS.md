@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### system-integrity:registry_scan
+### verify-system-integrity:registry_scan
 
-<!-- esoi-base: name=544c2564 description=a2615076 advantages=9c328646 disadvantages=e4ba3dbf artifacts=81f1f7b9 solution_id=8509050a uses_solution_ids=d1cd0c63 -->
+<!-- esoi-base: name=544c2564 description=a2615076 advantages=9c328646 disadvantages=e4ba3dbf artifacts=81f1f7b9 solution_id=584f0427 uses_solution_ids=d1cd0c63 -->
 
 **Name:** Registry Read Together with the Code (Today)
 
@@ -21,7 +21,7 @@
 **Artifacts:**
 - [evaluation/components/hub_of_hubs/impls/registry_scan.py](registry_scan.py)
 
-**Solution id:** [system-integrity](../../../../quest_ai_runner/self/SPECS.md#system-integrity) (Verify system integrity)
+**Solution id:** [verify-system-integrity](../../../../quest_ai_runner/self/SPECS.md#verify-system-integrity) (Verify system integrity)
 
 **Uses solution ids:**
 - @hub-of-hubs/score-hub-connections

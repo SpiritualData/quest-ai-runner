@@ -44,7 +44,7 @@ class SeparateStores:
              now: str = "") -> Mapping[str, Any]:
         """The person's goals ordered as the milestones of their solutions: Prioritization (``subject="goals"``, Quest's arm of the hub's) says which come first."""
         goals = [dict(goal, kind="milestone") for goal in objectives]
-        priority = (quest_ai_runner.run("prioritization", {"person": person, "candidates": goals, "subject": "goals", "stated": stated, "now": now})
+        priority = (quest_ai_runner.run("prioritize-what-competes-for-attention", {"person": person, "candidates": goals, "subject": "goals", "stated": stated, "now": now})
                     if goals else None)
         return {"objectives": list(objectives), "priority": priority}
 

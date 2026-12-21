@@ -4,11 +4,11 @@
 of the hub: ``child()`` is an ``esoi`` Assembler for scope ``quest_ai_runner`` whose parent is the hub's own. The layers, highest
 first: what the caller passes, QAR's own ``selected`` arms (the ``solutions.csv`` files of the records tree in a checkout, ``esoi_selection.json`` in an
 installed copy), then the hub's defaults. QAR states only what differs from the hub, and each difference carries the ids of QAR's
-own problems, ideals or metrics in ``esoi/overrides.csv`` (rule S35). The differences are the ``card-store`` seat and the
-``vendor-model-caller`` seat, whose selected arm is QAR's router (``providers.routed``: the hub's MultiProvider with QAR's prefix table,
+own problems, ideals or metrics in ``esoi/overrides.csv`` (rule S35). The differences are the ``store-and-find-cards`` seat and the
+``call-a-vendors-model`` seat, whose selected arm is QAR's router (``providers.routed``: the hub's MultiProvider with QAR's prefix table,
 limit message and spend tagging); the vendor arms under it are the hub's own, built by ``make_provider`` below.
 
-QAR provides its own router for the ``vendor-model-caller`` seat and its own search member for ``web-search``, so it passes those in
+QAR provides its own router for the ``call-a-vendors-model`` seat and its own search member for ``search-the-web``, so it passes those in
 ``provided`` (the hub's default arms of both are not used by QAR).
 """
 from __future__ import annotations
@@ -27,7 +27,7 @@ from quest_ai_runner.intelligence.subconscious.cards_from_files import context_c
 from quest_ai_runner.body.internal_context.card_store.hub_card_store import CardRepositoryStore
 
 SCOPE = "quest_ai_runner"
-CARD_STORE = "card-store"
+CARD_STORE = "store-and-find-cards"
 CARD_REPOSITORY = "qar-card-repository"  # the name of QAR's arm; QAR's records select it, this only names it for tests and logs
 PACKAGE_DIR = Path(__file__).resolve().parents[2]
 SELF_DECLARING = ("quest_ai_runner.self.respond",
@@ -76,7 +76,7 @@ def seats() -> list:
 
 def assemble(card_repository, *, provided=None, config=None) -> Assembly:
     """QAR's whole hub assembly: every hub seat built from QAR's choice, else the hub's default. ``card_repository`` is the option
-    of QAR's ``card-store`` arm. ``system.pending`` lists the seats nothing could build alone (QAR provides the model call itself).
+    of QAR's ``store-and-find-cards`` arm. ``system.pending`` lists the seats nothing could build alone (QAR provides the model call itself).
     ``config`` adds a caller's selections, which beat QAR's own."""
     base = config or AssemblyConfig()
     options = {CARD_STORE: {"repository": card_repository}, **dict(base.options)}
@@ -91,18 +91,18 @@ def assemble(card_repository, *, provided=None, config=None) -> Assembly:
 
 
 def card_repository_of(card_repository):
-    """The repository QAR's ``card-store`` seat holds, obtained through the hub assembly. The same object comes back for QAR's own
+    """The repository QAR's ``store-and-find-cards`` seat holds, obtained through the hub assembly. The same object comes back for QAR's own
     arm; an arm swapped in that keeps cards elsewhere has no repository, so the one passed in stands."""
     store = child().assemble(AssemblyConfig(solutions=(CARD_STORE,), selections={CARD_STORE: CARD_REPOSITORY},
                                                 options={CARD_STORE: {"repository": card_repository}}))[CARD_STORE]
     return getattr(store, "repository", card_repository)
 
 
-CARDS_FROM_FILES = "cards-from-files"
+CARDS_FROM_FILES = "propose-cards-from-files"
 
 
 def cards_from_files(provider, model=None):
-    """The ``cards-from-files`` arm QAR's records select (else the hub's default), built for ``provider`` and ``model``. The model is
+    """The ``propose-cards-from-files`` arm QAR's records select (else the hub's default), built for ``provider`` and ``model``. The model is
     the caller's per call (a lane's own provider, which need not be a full hub ``ModelCalling``), so the arm is resolved through the
     Assembler and given the model it declares a need of, not assembled from a seat."""
     arm = child().resolve(CARDS_FROM_FILES)
@@ -113,7 +113,7 @@ def cards_from_files(provider, model=None):
     return arm(**kwargs)
 
 
-CALL_A_MODEL = "vendor-model-caller"
+CALL_A_MODEL = "call-a-vendors-model"
 VENDOR_KEY_VARIABLES = {"anthropic": "ANTHROPIC_API_KEY", "gemini": "GOOGLE_API_KEY", "openai": "OPENAI_API_KEY", "deepseek": "DEEPSEEK_API_KEY"}
 THINKING_FLAGS = {"anthropic": "QAR_ANTHROPIC_THINKING", "deepseek": "DEEPSEEK_THINKING"}
 
@@ -123,7 +123,7 @@ def flag(environ: Mapping[str, str], variable: str) -> bool:
 
 
 def make_provider(name: str, environ: Optional[Mapping[str, str]] = None) -> Any:
-    """The hub's ``vendor-model-caller`` arm ``name`` (anthropic, gemini, openai or deepseek), built by the hub assembly from ``environ``
+    """The hub's ``call-a-vendors-model`` arm ``name`` (anthropic, gemini, openai or deepseek), built by the hub assembly from ``environ``
     (default: the process environment): the arm's own ``ENVIRON`` fills the key and endpoint, so QAR states only what is its own:
     the thinking flags, and ``env_name``, which makes a missing key name its variable. A vendor whose key is not set is refused by
     the assembly with the remedy (``AssemblyError``): a caller that names one vendor lets that reach the person, and a caller that

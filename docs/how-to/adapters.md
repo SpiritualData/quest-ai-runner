@@ -246,7 +246,7 @@ is the solution's `selected` in its `solutions.csv`;
 ```python
 from quest_ai_runner.self.assembler.resolve import resolve, register
 
-resolve("vendor-model-caller", "gemini")                      # an explicit name
+resolve("call-a-vendors-model", "gemini")                      # an explicit name
 resolve("run-deep-work", overrides=cfg.selections)     # RunnerConfig.selections, else the project default
 register("search-the-web", "mine", "my_pkg.search:MyBackend")   # your own implementation, no core edit
 ```

@@ -5,7 +5,7 @@ many of them pin a single file. A batch that names at least ``QAR_CARD_SHAPE_MIN
 whole, with a notice that gives the breakdown, never truncated to fit. The limits (``QAR_MAX_CARDS_PER_FILE``, ``QAR_MAX_SINGLE_FILE_CARD_SHARE``)
 sit above what QAR's own topic bootstrap has written to its stores and far below one card per file, which is 1.0 cards per file and every card single.
 
-It is a safety guard in the write path; which builder proposes the cards is chosen by the measured score of the ``cards-from-files`` arms.
+It is a safety guard in the write path; which builder proposes the cards is chosen by the measured score of the ``propose-cards-from-files`` arms.
 """
 from __future__ import annotations
 

@@ -4,11 +4,11 @@ Breadcrumb: [Top](../../../esoi/README.md) > [Quest Consciousness](../README.md)
 
 Part of [Quest Consciousness](../README.md)
 
-## [Learn from feedback](README.md) (`feedback-learning`)
+## [Learn from feedback](README.md) (`learn-from-feedback`)
 
-- **Used by:** [Put each request with its fitting representative](../SPECS.md#quest-representatives), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents), [Remember across requests](../../intelligence/higher_mind/objectives/SPECS.md#long-term-memory), [Make the assistant each Quest user's own](../../README.md)
-- **Entry call:** `quest_ai_runner.run("feedback-learning", 'quest-id')`
-- **Selected implementation:** **[File-Backed Feedback Ledger](SPECS.md#feedback-learningledger):** Keeps every tracked item in one small JSON document beside the lane's state, locked across threads and processes and written atomically, with a state machine of open, in progress, partially applied, needs reapplying and done. It exposes a two-method store seam so another store can replace the file, and offers standing rules to a guidance writer.
+- **Used by:** [Put each request with its fitting representative](../SPECS.md#quest-representatives), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents), [Remember across requests](../../intelligence/higher_mind/objectives/SPECS.md#remember-across-requests), [Make the assistant each Quest user's own](../../README.md)
+- **Entry call:** `quest_ai_runner.run("learn-from-feedback", 'quest-id')`
+- **Selected implementation:** **[File-Backed Feedback Ledger](SPECS.md#learn-from-feedbackledger):** Keeps every tracked item in one small JSON document beside the lane's state, locked across threads and processes and written atomically, with a state machine of open, in progress, partially applied, needs reapplying and done. It exposes a two-method store seam so another store can replace the file, and offers standing rules to a guidance writer.
 - **Metric:** **[Measure implementations on real cases](../../intelligence/higher_mind/objectives/SPECS.md#metric-for-learn-from-feedback):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
@@ -34,7 +34,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[File-Backed Feedback Ledger](SPECS.md#feedback-learningledger)** | `feedback-learning:ledger` | Keeps every tracked item in one small JSON document beside the lane's state, locked across threads and processes and written atomically, with a state machine of open, in progress, partially applied, needs reapplying and done. It exposes a two-method store seam so another store can replace the file, and offers standing rules to a guidance writer. | [`feedback_ledger.py`](feedback_ledger.py) | selected | none |
+| **[File-Backed Feedback Ledger](SPECS.md#learn-from-feedbackledger)** | `learn-from-feedback:ledger` | Keeps every tracked item in one small JSON document beside the lane's state, locked across threads and processes and written atomically, with a state machine of open, in progress, partially applied, needs reapplying and done. It exposes a two-method store seam so another store can replace the file, and offers standing rules to a guidance writer. | [`feedback_ledger.py`](feedback_ledger.py) | selected | none |
 
 ## Where to go next
 

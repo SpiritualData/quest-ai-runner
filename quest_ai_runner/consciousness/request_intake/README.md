@@ -48,7 +48,7 @@ prepared_attachments = describe_an_attachment(attached_files, model_tier=model_t
   - **[Different Answers On Different Surfaces](../../SPECS.md#qp4):** The same request can get a different answer depending on the Quest surface it came from.
 - **Ideals:**
   - **[Same Assistant Everywhere](../../SPECS.md#qi4):** A person gets the same assistant, with the same answer to the same request, on every Quest surface.
-- **Uses:** [Plan a request into pieces](../../intelligence/mind/SPECS.md#planner), [Declare and read request sources](../../body/SPECS.md#intake-sources), [Give each request the person's own Quest context](../../body/SPECS.md#quest-context), [Verify system integrity](../../self/SPECS.md#system-integrity)
+- **Uses:** [Plan a request into pieces](../../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Declare and read request sources](../../body/SPECS.md#declare-and-read-request-sources), [Give each request the person's own Quest context](../../body/SPECS.md#quest-context), [Verify system integrity](../../self/SPECS.md#verify-system-integrity)
 - **Used by:** [Take in Quest requests](../SPECS.md#quest-requests)
 - **Entry call:** `quest_ai_runner.run("take-in-the-world", 'Save a note that the launch moves to Friday.')`
 - **Selected implementation:** **[Channels, Terminal and Package as Ways In](SPECS.md#take-in-the-worldways_in):** Each way in is its own measured solution, and every one hands its request to the same router. The package's front door is taught by its documents (explain-qar), shown by its examples (learn-by-example) and set up through one layered configuration (configure-a-lane).
@@ -118,13 +118,13 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Application question:** What images have you attached, and how much cost or waiting will you accept to have them described?
 
-**Out of scope:** Choosing the model tier (model-tier-chooser does that), receiving the attachment (take-in-the-world does that) and the surrounding turn or run.
+**Out of scope:** Choosing the model tier (choose-a-model-for-each-tier does that), receiving the attachment (take-in-the-world does that) and the surrounding turn or run.
 
 - **Problems:**
   - **[Help That Does Not Know The Person](../../body/SPECS.md#qp2):** A general assistant answers from general knowledge. It does not know the person's quests, notes, decisions, past conversations, team or preferences, so its help is plausible but not theirs, and it can state things about their account that are not true.
 - **Ideals:**
   - **[Personally Grounded Help](../../body/SPECS.md#qi2):** Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
-- **Uses:** [Call a vendor's model](../../world/model_plumbing/SPECS.md#vendor-model-caller)
+- **Uses:** [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model)
 - **Used by:** [Take in Quest requests](../SPECS.md#quest-requests)
 - **Entry call:** `quest_ai_runner.run("describe-an-attachment", ...)`
 - **Selected implementation:** **[One Vision-Model Call per Image (Today)](SPECS.md#describe-an-attachmentvision_description):** Each attached image is sent to the configured vision model with a describe prompt and the text is added to the grounding.
@@ -170,7 +170,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Measure implementations on real cases](SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `single_prompt`, 52 of 54 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-feed-context-sources):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `quest_channels`, 20 of 20 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-take-in-quest-requests-configure-a-lane):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `qar_config`, 36 of 36 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-run-an-ai-session-in-a-terminal-assist-a):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `fast_model_helpers`, 30 of 32 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-run-an-ai-session-in-a-terminal-assist-a-terminal-session):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `fast_model_helpers`, 30 of 32 cases)
 
 ## Specification files
 

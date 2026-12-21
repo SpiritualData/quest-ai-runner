@@ -94,7 +94,7 @@ spend of the runs behind each. Counted from `git log` of `solutions.csv` and `re
 Approved by Payal via decision `teamdec_53070164972e` (read as accepting the recommendation),
 each kept valid and re-run by the staged ladder when budget allows:
 
-- Serper and Brave web-search fallbacks: `web_search_live` (waiver `S20,search-the-web` in `esoi/waivers.csv`).
+- Serper and Brave search-the-web fallbacks: `web_search_live` (waiver `S20,search-the-web` in `esoi/waivers.csv`).
 - The `claude -p` reference worker (`run-deep-work` subprocess): `evaluation/components/deep_runner`.
 - The fast-tier arm of label-context-cards: waiver `S10,label-context-cards:fast_model_labels_fast` in `esoi/waivers.csv`.
 - Paid live runs stay inside the daily cap set in this file.

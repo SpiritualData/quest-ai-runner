@@ -17,7 +17,7 @@ Neither method ever raises. Every failure comes back as `Observation(kind="error
 
 ## Relationship to `ProviderWebSearchAdapter`
 
-This repo also ships an older, simpler web-search `RetrievalAdapter`, `ProviderWebSearchAdapter`
+This repo also ships an older, simpler search-the-web `RetrievalAdapter`, `ProviderWebSearchAdapter`
 (the model provider's own native web search -- Claude's `web_search` tool or Gemini grounding --
 reusing the LLM key, no separate search key). It still works if a consumer wires it, but
 `build_orchestrator` no longer reaches for it first (the old Tavily `WebSearchAdapter` was

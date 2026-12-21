@@ -20,7 +20,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Fake-Gateway Conformance Arm](SPECS.md#intake-sourcesopenclaw_bridge)** | `intake-sources:openclaw_bridge` | Drives the production channel with a fake MCP client injected at the process edge and records ids, texts, health, poll timeout, attachment sizes and whether only allowed tools were called. | [`openclaw_bridge.py`](openclaw_bridge.py) |  | none |
+| **[Fake-Gateway Conformance Arm](SPECS.md#declare-and-read-request-sourcesopenclaw_bridge)** | `declare-and-read-request-sources:openclaw_bridge` | Drives the production channel with a fake MCP client injected at the process edge and records ids, texts, health, poll timeout, attachment sizes and whether only allowed tools were called. | [`openclaw_bridge.py`](openclaw_bridge.py) |  | none |
 
 ## Where to go next
 

@@ -643,7 +643,7 @@ class QuestCommands:
                 s._console.dim(f"  {item.label}  ·  {item.description}")
 
 
-@implementation("terminal-session", "opencode_terminal")
+@implementation("run-an-ai-session-in-a-terminal", "opencode_terminal")
 class OpencodeTerminal:
     """This package's conversation drawn by the terminal the hub selected (the stock opencode client), with the quest, the persona, the saved-notes line and the slash commands."""
 

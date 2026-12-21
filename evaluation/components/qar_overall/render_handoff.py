@@ -47,11 +47,11 @@ DEFAULT_OUT = "handoff.html"
 
 # Each conceptual part of the anatomy (docs/explanation/anatomy.md) and the solution that specifies it.
 PARTS = [
-    ("Mind", "the-mind"), ("Subconscious (includes Intuition)", "the-subconscious"),
-    ("Science", "the-science"), ("Critical thinking", "critical-thinking"), ("World", "the-tools"),
-    ("Body", "quest-account-truth"), ("Higher mind", "quest-intents"), ("Overseer", "nervous-system"),
-    ("Rep selection", "quest-representatives"), ("Proactive guidance", "guidance"),
-    ("Hub of hubs", "system-integrity"), ("End to end", "quest-self"), ("Prompt audit", "model-plumbing"),
+    ("Mind", "plan-and-respond-to-a-request"), ("Subconscious (includes Intuition)", "prepare-information-for-the-mind"),
+    ("Science", "bring-in-public-science"), ("Critical thinking", "think-critically-about-a-request"), ("World", "use-the-best-tool-of-each-category"),
+    ("Body", "quest-account-truth"), ("Higher mind", "quest-intents"), ("Overseer", "signal-risks-before-risky-steps"),
+    ("Rep selection", "quest-representatives"), ("Proactive guidance", "guide-toward-longer-term-outcomes"),
+    ("Hub of hubs", "verify-system-integrity"), ("End to end", "quest-self"), ("Prompt audit", "send-model-calls-through-one-path"),
 ]
 STALE_DAYS = 14   # a hub finding older than this is called stale on the page
 

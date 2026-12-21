@@ -1,13 +1,13 @@
 [
  {
   "id": "PSZ-001",
-  "area": "planner",
+  "area": "plan-a-request-into-pieces",
   "point": "planner",
   "fixture": "healthy"
  },
  {
   "id": "PSZ-002",
-  "area": "planner",
+  "area": "plan-a-request-into-pieces",
   "point": "planner",
   "fixture": "incident"
  },

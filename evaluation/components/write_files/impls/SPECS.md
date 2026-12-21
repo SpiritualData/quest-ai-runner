@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### file-editing:bounded_writer
+### edit-files-as-asked:bounded_writer
 
-<!-- esoi-base: name=f30bc072 description=849657b6 advantages=0cadfffc disadvantages=6f36fd12 artifacts=01be3041 solution_id=9c299107 -->
+<!-- esoi-base: name=f30bc072 description=849657b6 advantages=0cadfffc disadvantages=6f36fd12 artifacts=01be3041 solution_id=ce8b3228 -->
 
 **Name:** Scratch-Tree Boundary Check
 
@@ -21,6 +21,6 @@
 **Artifacts:**
 - [evaluation/components/write_files/impls/bounded_writer.py](bounded_writer.py)
 
-**Solution id:** [file-editing](../../../../quest_ai_runner/world/tools/SPECS.md#file-editing) (Edit files as asked)
+**Solution id:** [edit-files-as-asked](../../../../quest_ai_runner/world/tools/SPECS.md#edit-files-as-asked) (Edit files as asked)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

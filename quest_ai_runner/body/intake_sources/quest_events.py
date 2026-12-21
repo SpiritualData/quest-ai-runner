@@ -12,7 +12,7 @@ SOURCE = "quest-asks"
 OLDEST = "1970-01-01T00:00:00Z"
 
 
-@implementation("intake-sources", "quest_events")
+@implementation("declare-and-read-request-sources", "quest_events")
 class QuestEvents:
     """The asks of one quest, each as an event Proactivity can compare with the quest's last pass."""
     REQUIRES = ()     # standard library plus the hub
@@ -34,7 +34,7 @@ class QuestEvents:
 ACTIVITY_SOURCE = "quest-activity"
 
 
-@implementation("intake-sources", "quest_activity")
+@implementation("declare-and-read-request-sources", "quest_activity")
 class QuestActivity:
     """What happened on a quest (a goal done, a habit logged, a note added, a finding decided, an experiment changed), each as an event Proactivity can compare with
     the quest's last look. The host reads its own records and passes them in as ``{"at": ISO time, "kind": ...}``; a record with no readable time is left out, so a

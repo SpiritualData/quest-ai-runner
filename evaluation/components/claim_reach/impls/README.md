@@ -20,8 +20,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Scripted Ideal Decisions, No Model Call (Offline)](SPECS.md#the-toolsscripted_ideal)** | `the-tools:scripted_ideal` | Runs the real orchestrator and tool catalogue with a planner that replays each case's ideal decisions, so every change a case requires lands once on the right quest and nothing else is written. | [`scripted_ideal.py`](scripted_ideal.py) |  | [Hold the assistant to what a Quest user meets in a day](../../../../quest_ai_runner/README.md) |
-| **[Rules Only, No Model (Floor)](SPECS.md#the-toolsrules_only)** | `the-tools:rules_only` | No model and no orchestrator: a request shaped like a goal or a note is written as one, whatever else it asked. | [`rules_only.py`](rules_only.py) |  | none |
+| **[Scripted Ideal Decisions, No Model Call (Offline)](SPECS.md#use-the-best-tool-of-each-categoryscripted_ideal)** | `use-the-best-tool-of-each-category:scripted_ideal` | Runs the real orchestrator and tool catalogue with a planner that replays each case's ideal decisions, so every change a case requires lands once on the right quest and nothing else is written. | [`scripted_ideal.py`](scripted_ideal.py) |  | [Hold the assistant to what a Quest user meets in a day](../../../../quest_ai_runner/README.md) |
+| **[Rules Only, No Model (Floor)](SPECS.md#use-the-best-tool-of-each-categoryrules_only)** | `use-the-best-tool-of-each-category:rules_only` | No model and no orchestrator: a request shaped like a goal or a note is written as one, whatever else it asked. | [`rules_only.py`](rules_only.py) |  | none |
 
 ## Where to go next
 

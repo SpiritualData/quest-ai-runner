@@ -18,7 +18,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Memory Only, No Research (Floor)](SPECS.md#the-sciencememory_only)** | `the-science:memory_only` | States the claim the case labels from what the model remembers, with no source and no retrieved page, whether or not any page supports it. | [`memory_only.py`](memory_only.py) |  | none |
+| **[Memory Only, No Research (Floor)](SPECS.md#bring-in-public-sciencememory_only)** | `bring-in-public-science:memory_only` | States the claim the case labels from what the model remembers, with no source and no retrieved page, whether or not any page supports it. | [`memory_only.py`](memory_only.py) |  | none |
 
 ## Where to go next
 

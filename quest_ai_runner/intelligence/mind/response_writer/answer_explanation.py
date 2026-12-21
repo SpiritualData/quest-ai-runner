@@ -85,7 +85,7 @@ METRIC_KEYS = ("solution_id", "metric_id", "name", "milestone", "before", "after
 METRIC_NUMBER_KEYS = ("before", "after", "delta")
 METRIC_TEXT_CHARS = 300
 
-# The marker both web-search retrieval adapters stamp on an observation's ``rel_path``
+# The marker both search-the-web retrieval adapters stamp on an observation's ``rel_path``
 # (``WebSearchAdapter`` and ``ProviderWebSearchAdapter`` both use ``web_search:<query>``).
 WEB_OBSERVATION_PREFIX = "web_search:"
 

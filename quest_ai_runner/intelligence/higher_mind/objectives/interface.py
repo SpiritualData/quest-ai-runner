@@ -20,7 +20,7 @@ class IntentHolding(typing.Protocol):
         ...
 
 
-@solution("guidance", kind="event", entry="frame", example="quest-id")
+@solution("guide-toward-longer-term-outcomes", kind="event", entry="frame", example="quest-id")
 @typing.runtime_checkable
 class IntentGrounding(typing.Protocol):
     """Ties work to its purpose: the frame of the person's intent a quest sits under, from the ids Quest holds."""

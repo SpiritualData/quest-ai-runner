@@ -1,4 +1,4 @@
-"""The nervous-system area: its members answer offline by the strict definition, and the overseer reads a digest and hands a step to a person."""
+"""The signal-risks-before-risky-steps area: its members answer offline by the strict definition, and the overseer reads a digest and hands a step to a person."""
 import pytest
 from esoi import Pending, targets
 
@@ -7,7 +7,7 @@ from quest_ai_runner.intelligence.nervous_system.interface import RunWatching
 from quest_ai_runner.body.internal_context.adapters_values import Escalation
 from tests.conftest import StubProvider
 
-AREA_IDS = ("nervous-system", "quest-decision-requests")
+AREA_IDS = ("signal-risks-before-risky-steps", "quest-decision-requests")
 
 
 def strict_outcome(solution_id):
@@ -27,7 +27,7 @@ def test_each_id_of_the_area_answers_offline(solution_id):
 
 def test_the_overseer_pends_on_the_model_program_and_the_escalation_on_the_account_key():
     with pytest.raises(Pending) as caught:
-        quest_ai_runner.run("nervous-system", "delete the old backup folder", environ={})
+        quest_ai_runner.run("signal-risks-before-risky-steps", "delete the old backup folder", environ={})
     assert {reason.kind for reason in caught.value.reasons} == {"install"}
     with pytest.raises(Pending) as caught:
         quest_ai_runner.run("quest-decision-requests", Escalation(summary="Approve the note"), environ={})
@@ -58,7 +58,7 @@ class Sink:
 
 def test_the_overseer_sends_one_risk_signal_and_hands_a_step_to_a_person():
     sink = Sink()
-    area = quest_ai_runner.run(RunWatching, environ={}, provided={"vendor-model-caller": ScriptedModel([]), "quest-decision-requests": sink})
+    area = quest_ai_runner.run(RunWatching, environ={}, provided={"call-a-vendors-model": ScriptedModel([]), "quest-decision-requests": sink})
     digest = area.digest(user_message="delete the old backup folder", goal_condition="keep the backups", step=1, max_steps=5)
     assert "delete the old backup folder" in digest
     signal = area.watch(digest)
@@ -73,7 +73,7 @@ def test_a_model_that_fails_degrades_to_proceed():
         def plan(self, prompt, *, model, tool_schema, layers=None):
             raise RuntimeError("provider down")
 
-    area = quest_ai_runner.run(RunWatching, environ={}, provided={"vendor-model-caller": Down([]), "quest-decision-requests": Sink()})
+    area = quest_ai_runner.run(RunWatching, environ={}, provided={"call-a-vendors-model": Down([]), "quest-decision-requests": Sink()})
     signal = area.watch("digest")
     assert signal.severity == "none" and signal.degraded is True
     assert area.oversee(Down([]), "m", "digest").signal == "proceed"

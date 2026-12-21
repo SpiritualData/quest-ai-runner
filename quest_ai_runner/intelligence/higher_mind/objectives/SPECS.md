@@ -9,680 +9,729 @@
 
 ### objectives
 
-<!-- esoi-base: name=83397d88 vision_statement=85263287 implements=c4805990 opportunities=64ef7fbc uses_solution_ids=a6d1be6f artifacts=6173bb5c description=3738ba31 advantages=a0f28ac8 disadvantages=740973ac solution_coherence=e6994008 -->
+<!-- esoi-base: name=83397d88 vision_statement=85263287 opportunities=64ef7fbc solution_coherence=e6994008 implements=c4805990 uses_solution_ids=6cc41e21 artifacts=6173bb5c description=3738ba31 advantages=a0f28ac8 disadvantages=740973ac -->
 
-**Name**: Quest Intents
+**Name:** Quest Intents
 
-**Vision statement**: The AI works from the person's quests.
+**Vision statement:** The AI works from the person's quests.
 
-**Implements**: [quest-intents](../../SPECS.md#quest-intents) (Quest Intents)
+**Opportunities:** A representative works across many quests, so the standing view it needs is wider than any one request: past conversations, recent context, the guidance learned from corrections, the ledger of what was asked, the predictions made and the person's long-term goal. That opens questions the parent solution does not ask: how a correction is kept in the person's own words and tracked until it is followed, how a view is held per quest, per intent and per representative without crossing scopes, how a reply is aimed at the person's end without hijacking a simple question, and which representative a request runs as, the same way in chat, tasks and background work.
 
-**Opportunities**: A representative works across many quests, so the standing view it needs is wider than any one request: past conversations, recent context, the guidance learned from corrections, the ledger of what was asked, the predictions made and the person's long-term goal. That opens questions the parent solution does not ask: how a correction is kept in the person's own words and tracked until it is followed, how a view is held per quest, per intent and per representative without crossing scopes, how a reply is aimed at the person's end without hijacking a simple question, and which representative a request runs as, the same way in chat, tasks and background work.
+**Solution coherence:** Place On A Quest says which of the person's quests a message, goal, note or task belongs to, or none, by what each quest holds and means and a model's pick among the best candidates, through the one function the host supplies, so every surface picks a quest the same way and a pinned quest is left alone. Quest Intents keeps the person's quests as the standing view every request is read against, and its view hands the person's goals to Prioritization as the milestones of their solutions so they come in the order that matters. Long-Term Memory keeps what was said across conversations and says what bears on a request. Recall Recent Context hands the next turn the cards its last turns already found. Guidance ties the work to its purpose by framing the intent a quest sits under. Guide Toward The Long-Term Goal points a reply at the quest's next milestone without nagging.
 
-**Uses solution ids**:
-- [feedback-learning](../../../consciousness/feedback_learning/SPECS.md#feedback-learning) (Feedback Learning)
-- [intuition](../../subconscious/SPECS.md#intuition) (Intuition)
-- [card-store](../../../body/internal_context/SPECS.md#card-store) (Card Store)
-- [quest-representatives](../../../consciousness/SPECS.md#quest-representatives) (Quest Representatives)
-- [prioritization](../../../consciousness/SPECS.md#prioritization) (Prioritization)
+**Implements:** [quest-intents](../../SPECS.md#quest-intents) (Work from the person's quests)
 
-**Artifacts**:
+**Uses solution ids:**
+- [learn-from-feedback](../../../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
+- [surface-useful-information-unasked](../../subconscious/SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
+- [store-and-find-cards](../../../body/internal_context/SPECS.md#store-and-find-cards) (Store and find cards)
+- [quest-representatives](../../../consciousness/SPECS.md#quest-representatives) (Put each request with its fitting representative)
+- [prioritize-what-competes-for-attention](../../../consciousness/SPECS.md#prioritize-what-competes-for-attention) (Prioritize what competes for attention)
+
+**Artifacts:**
 - [quest_ai_runner/intelligence/higher_mind/objectives/area.py](area.py)
 
-**Description**: Conversation recall, recent context, feedback guidance, predictions, reflections and quest cards are each read separately at the start of a request and prepended to the context block, fenced per quest or global; a representative's learned notes and context preferences are read with no scope; declined proposals arrive from the host's escalation history.
+**Description:** Conversation recall, recent context, feedback guidance, predictions, reflections and quest cards are each read separately at the start of a request and prepended to the context block, fenced per quest or global; a representative's learned notes and context preferences are read with no scope; declined proposals arrive from the host's escalation history.
 
-**Advantages**: Built; each store is measured on its own; a failure in one does not stop the others.
+**Advantages:** Built; each store is measured on its own; a failure in one does not stop the others.
 
-**Disadvantages**: No view of what an intent or the quest settled; several budgets and paths, each of which must apply the fence; the representative's notes cross quests; chat and background work read different subsets.
+**Disadvantages:** No view of what an intent or the quest settled; several budgets and paths, each of which must apply the fence; the representative's notes cross quests; chat and background work read different subsets.
 
-**Solution coherence**: Place On A Quest says which of the person's quests a message, goal, note or task belongs to, or none, by what each quest holds and means and a model's pick among the best candidates, through the one function the host supplies, so every surface picks a quest the same way and a pinned quest is left alone. Quest Intents keeps the person's quests as the standing view every request is read against, and its view hands the person's goals to Prioritization as the milestones of their solutions so they come in the order that matters. Long-Term Memory keeps what was said across conversations and says what bears on a request. Recall Recent Context hands the next turn the cards its last turns already found. Guidance ties the work to its purpose by framing the intent a quest sits under. Guide Toward The Long-Term Goal points a reply at the quest's next milestone without nagging.
-
-> Not filled in (add a line such as `**Solution diagram**: text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
 
 ## Solutions
 
 > **Solutions of this intent at a glance** (generated)
 >
-> - [long-term-memory](#long-term-memory) Chosen now: [Local session-file conversation store](#long-term-memorysession_file) (it is the one selected).
-> - [guidance](#guidance) Chosen now: [Computed frame in the prompt](#guidanceframe-line) (it is the one selected and it leads the metric, 3 of 3 cases).
-> - [recall-recent-context](#recall-recent-context): Stores each turn's selected cards under the work item's key and returns the relevant ones at the start of the next turn. Chosen now: [Lexical-gated scoped file store](#recall-recent-contextfile) (it is the one selected).
-> - [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal): The reply voice answers first. A directive about the long-term goal is added to it, saying when to add one short pointer, at which level, with the real milestone and reading, and when to leave it out; a grader checks both sides on labelled cases. Chosen now: [Long-term guidance section in the reply voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 9 of 10 cases).
-> - [place-on-a-quest](place_on_a_quest/SPECS.md#place-on-a-quest): Rank the person's quests for the text by what each quest holds (its words) and what it means (its embedding), both reading what the quest is for (its vision statement and purpose, one shared text) beside the owner's scope, which stays the binding routing rule, show the model the best candidates first by number, and let the model pick which are about the text, or none; the user's priority orders what is left. The host (the Quest backend) owns the quests and supplies the function; the runner calls it through this port and never guesses a quest by its own heuristics when it is present. Chosen now: [Words and meaning candidates, the model picks](place_on_a_quest/SPECS.md#place-on-a-questhybrid-candidate-ranker) (it is the one selected).
+> - [remember-across-requests](#remember-across-requests) Chosen now: [Local Session-File Conversation Store](#remember-across-requestssession_file) (it is the one selected).
+> - [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) Chosen now: [Computed Frame in the Prompt](#guide-toward-longer-term-outcomesframe-line) (it is the one selected and it leads the metric, 3 of 3 cases).
+> - [recall-recent-context](#recall-recent-context): Stores each turn's selected cards under the work item's key and returns the relevant ones at the start of the next turn. Chosen now: [Lexical-Gated Scoped File Store](#recall-recent-contextfile) (it is the one selected).
+> - [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal): The reply voice answers first. A directive about the long-term goal is added to it, saying when to add one short pointer, at which level, with the real milestone and reading, and when to leave it out; a grader checks both sides on labelled cases. Chosen now: [Long-Term Guidance Section in the Reply Voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 9 of 10 cases).
+> - [place-on-a-quest](place_on_a_quest/SPECS.md#place-on-a-quest): Rank the person's quests for the text by what each quest holds (its words) and what it means (its embedding), both reading what the quest is for (its vision statement and purpose, one shared text) beside the owner's scope, which stays the binding routing rule, show the model the best candidates first by number, and let the model pick which are about the text, or none; the user's priority orders what is left. The host (the Quest backend) owns the quests and supplies the function; the runner calls it through this port and never guesses a quest by its own heuristics when it is present. Chosen now: [Words and Meaning Candidates, the Model Picks](place_on_a_quest/SPECS.md#place-on-a-questhybrid-candidate-ranker) (it is the one selected).
 
-### long-term-memory
+### remember-across-requests
 
-<!-- esoi-base: name=56980fc7 tags=98f47878 metric_ids=22e2992a implementations=9926d4fa interface_name=c9154977 selected=5bbc793e authoritative_metric_id=22e2992a adopts=fb13802f -->
+<!-- esoi-base: name=9d63afdd tags=98f47878 metric_ids=22e2992a implementations=9926d4fa interface_name=c9154977 selected=5bbc793e authoritative_metric_id=22e2992a adopts=e8573e95 -->
 
-> Chosen now: [Local session-file conversation store](#long-term-memorysession_file) (it is the one selected).
+> Chosen now: [Local Session-File Conversation Store](#remember-across-requestssession_file) (it is the one selected).
 
-**Name**: Long-Term Memory
+**Name:** Remember across requests
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Tags**: [{"tag": "private-data", "risk_ids": []}]
+**Tags:** [{"tag": "private-data", "risk_ids": []}]
 
-**Metric ids**:
-- [metric-remember-conversations](#metric-remember-conversations)
+**Metric ids:**
+- [metric-remember-conversations](#metric-for-remember-across-requests)
 
-**Implementations**:
-- [session_file](#long-term-memorysession_file) (Local session-file conversation store)
-- [rep_notes](#long-term-memoryrep_notes) (Representative's learned notes)
+**Implementations:**
+- [session_file](#remember-across-requestssession_file) (Local Session-File Conversation Store)
+- [rep_notes](#remember-across-requestsrep_notes) (Representative's Learned Notes)
 
-**Interface name**: ConversationRemembering
+**Interface name:** ConversationRemembering
 
-**Selected**: [session_file](#long-term-memorysession_file) (Local session-file conversation store)
+**Selected:** [session_file](#remember-across-requestssession_file) (Local Session-File Conversation Store)
 
-**Authoritative metric id**: [metric-remember-conversations](#metric-remember-conversations)
+**Authoritative metric id:** [metric-remember-conversations](#metric-for-remember-across-requests)
 
-**Adopts**: @hub/long-term-memory
+**Adopts:** @hub/remember-across-requests
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
 
-### guidance
+### guide-toward-longer-term-outcomes
 
-<!-- esoi-base: name=10af9928 metric_ids=afee16a0 implementations=56e49ff4 interface_name=3f63cfe7 selected=8fde66e8 authoritative_metric_id=afee16a0 adopts=20044dbd -->
+<!-- esoi-base: name=6c7a0e88 metric_ids=afee16a0 implementations=56e49ff4 interface_name=3f63cfe7 selected=8fde66e8 authoritative_metric_id=afee16a0 adopts=42173e7c -->
 
-> Chosen now: [Computed frame in the prompt](#guidanceframe-line) (it is the one selected and it leads the metric, 3 of 3 cases).
+> Chosen now: [Computed Frame in the Prompt](#guide-toward-longer-term-outcomesframe-line) (it is the one selected and it leads the metric, 3 of 3 cases).
 
-**Name**: Guidance
+**Name:** Guide toward longer-term outcomes
 
-**Description**:
+**Approach:**
 
-**Purpose**:
+**Purpose:**
 
-**Approach**:
+**Description:**
 
-**Measures of success**:
+**Measures of success:**
 
-**Milestones**:
+**Milestones:**
 
-**Metric ids**:
-- [metric-ground-in-intent](../../critical_thinking/SPECS.md#metric-ground-in-intent)
+**Metric ids:**
+- [metric-ground-in-intent](../../critical_thinking/SPECS.md#metric-for-guide-toward-longer-term-outcomes)
 
-**Implementations**:
-- [none](#guidancenone) (Prompts without the intent frame)
-- [frame-line](#guidanceframe-line) (Computed frame in the prompt)
-- [frame-card-drilldown](#guidanceframe-card-drilldown) (Frame plus intent card and record drill-down)
-- [frame-lazy-spec](#guidanceframe-lazy-spec) (Frame plus a lazily generated quest specification)
+**Implementations:**
+- [none](#guide-toward-longer-term-outcomesnone) (Prompts Without the Intent Frame)
+- [frame-line](#guide-toward-longer-term-outcomesframe-line) (Computed Frame in the Prompt)
+- [frame-card-drilldown](#guide-toward-longer-term-outcomesframe-card-drilldown) (Frame Plus Intent Card and Record Drill-Down)
+- [frame-lazy-spec](#guide-toward-longer-term-outcomesframe-lazy-spec) (Frame Plus a Lazily Generated Quest Specification)
 
-**Interface name**: IntentGrounding
+**Interface name:** IntentGrounding
 
-**Selected**: [frame-line](#guidanceframe-line) (Computed frame in the prompt)
+**Selected:** [frame-line](#guide-toward-longer-term-outcomesframe-line) (Computed Frame in the Prompt)
 
-**Authoritative metric id**: [metric-ground-in-intent](../../critical_thinking/SPECS.md#metric-ground-in-intent)
+**Authoritative metric id:** [metric-ground-in-intent](../../critical_thinking/SPECS.md#metric-for-guide-toward-longer-term-outcomes)
 
-**Adopts**: @hub/guidance
+**Adopts:** @hub/guide-toward-longer-term-outcomes
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope**: text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Change driver, Delegates to, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
 
 ### recall-recent-context
 
-<!-- esoi-base: name=169414f0 description=42fe8a91 purpose=730c1d80 approach=70d778f3 out_of_scope=e81de08a measures_of_success=80151db3 milestones=30e6cee5 knowledge=ea883bdb parameters=0efa9050 inputs=6cbc37d9 outputs=1f9aa5ba effects=492d52a8 usage_notes=5d7d03ba application_question=5b8db2d4 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f0eae231 implementations=3b9c358f interface_name=420a243c selected=3b9c358f authoritative_metric_id=f0eae231 delegates_to=779f9cfe specializes=fb13802f milestones_sentence=af2f0952 -->
+<!-- esoi-base: name=bcb563e5 approach=70d778f3 purpose=730c1d80 description=42fe8a91 out_of_scope=e81de08a measures_of_success=80151db3 milestones=30e6cee5 knowledge=22bce78d parameters=e51af71f inputs=e306873b outputs=bc3309ca effects=e51f2a90 usage_notes=5d7d03ba application_question=5b8db2d4 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f0eae231 implementations=3b9c358f interface_name=420a243c selected=3b9c358f authoritative_metric_id=f0eae231 specializes=e8573e95 milestones_sentence=af2f0952 -->
 
-> Chosen now: [Lexical-gated scoped file store](#recall-recent-contextfile) (it is the one selected).
+> Chosen now: [Lexical-Gated Scoped File Store](#recall-recent-contextfile) (it is the one selected).
 
-**Name**: Recall Recent Context
+**Name:** Recall recent context
 
-**Description**: A follow-up turn starts from the cards the last turns already found.
+**Approach:** Stores each turn's selected cards under the work item's key and returns the relevant ones at the start of the next turn.
 
-**Purpose**: Hands the next turn of a conversation the cards its last turns already found, so a short follow-up needs no restating.
+**Purpose:** Hands the next turn of a conversation the cards its last turns already found, so a short follow-up needs no restating.
 
-**Approach**: Stores each turn's selected cards under the work item's key and returns the relevant ones at the start of the next turn.
+**Description:** A follow-up turn starts from the cards the last turns already found.
 
-**Out of scope**: Finding cards by meaning, and a follow-up that shares no words with the earlier turns it refers to.
+**Out of scope:** Finding cards by meaning, and a follow-up that shares no words with the earlier turns it refers to.
 
-**Measures of success**: On synthetic multi-turn cases the right earlier cards come back for a follow-up, and no stale or cross-work-item card is ever returned. Standing conditions: Keep stale and cross-work-item cards from being returned. Spend no model call.
+**Measures of success:** On synthetic multi-turn cases the right earlier cards come back for a follow-up, and no stale or cross-work-item card is ever returned. Standing conditions: Keep stale and cross-work-item cards from being returned. Spend no model call.
 
-**Milestones**:
+**Milestones:**
 - synthetic-multi-turn [metric=metric-recall-recent-context@tier-3]
-  - **Sentence**: Every synthetic multi-turn follow-up case returns the right earlier cards, and no stale or cross-work-item card is returned.
+  - **Sentence:** Every synthetic multi-turn follow-up case returns the right earlier cards, and no stale or cross-work-item card is returned.
 
-**Knowledge**: Cards are re-selected from scratch each turn under a short budget, so a follow-up paid full cost and a timeout left a turn with nothing. Scope tags fence one work item's records from another's, while untagged legacy records stay visible. A purely lexical gate misses a paraphrase that shares no word, which is a known limit.
+**Knowledge:** Cards are re-selected from scratch each turn under a short budget, so a follow-up paid full cost and a timeout left a turn with nothing. Scope tags fence one work item's records from another's, while untagged legacy records stay visible. A purely lexical gate misses a paraphrase that shares no word, which is a known limit.;Owner feedback, said once (2026-04-13): the AI can read the results of every earlier execution in the conversation, not only the last;Owner feedback, said once (2026-04-23): conversation history loads the latest messages, not the first hundred;Owner feedback, said once (2026-10-01): when a later message disagrees with the first, the later one wins, and the first is carried out only while it is not completed and no later message contradicts it
 
-**Parameters**: The file store takes a root directory and caps for turns, cards, preview length, record age and items per card, with separate larger caps for the global scope. Scope keys name a conversation, a work item or the global scope.
+**Parameters:** file_store (the file store takes a root directory and caps for turns, cards, preview length, record age and items per card, with separate larger caps for the global scope), scope_keys (scope keys name a conversation, a work item or the global scope)
 
-**Inputs**: For record: scope keys, the selected cards and the user's text. For load: scope keys, then the current turn's text for filtering.
+**Inputs:** record_input (for record: scope keys, the selected cards and the user's text), load_input (for load: scope keys, then the current turn's text for filtering)
 
-**Outputs**: Recent card records merged across scopes, narrower scope winning, deduplicated by card id, then filtered by relevance, with optional item-usage hints and rendered blocks.
+**Outputs:** recent_records (recent card records merged across scopes, narrower scope winning, deduplicated by card id, then filtered by relevance, with optional item-usage hints and rendered blocks)
 
-**Effects**: Writes small per-scope files atomically. Both calls are best effort and never raise.
+**Effects:** scope_file_writes (writes small per-scope files atomically), best_effort (both calls are best effort and never raise)
 
-**Usage notes**: Record after each turn that selected cards and load at the start of the next. Always pass the work item's key so the fence applies, and treat the result as a warm fallback beside, not instead of, normal retrieval.
+**Usage notes:** Record after each turn that selected cards and load at the start of the next. Always pass the work item's key so the fence applies, and treat the result as a warm fallback beside, not instead of, normal retrieval.
 
-**Application question**: Where should recent turns be remembered, and how many turns and cards should carry into your next message?
+**Application question:** Where should recent turns be remembered, and how many turns and cards should carry into your next message?
 
-**Problem ids**:
+**Problem ids:**
 - [prob-private-data-crosses-scope](../../../body/internal_context/SPECS.md#prob-private-data-crosses-scope) (Private Data Crossing Scope)
 
-**Ideal ids**:
+**Ideal ids:**
 - [ideal-contained-scope](../../../body/internal_context/SPECS.md#ideal-contained-scope) (Contained Scope)
 
-**Metric ids**:
-- [metric-recall-recent-context](#metric-recall-recent-context)
+**Metric ids:**
+- [metric-recall-recent-context](#metric-for-recall-recent-context)
 
-**Implementations**:
-- [file](#recall-recent-contextfile) (Lexical-gated scoped file store)
+**Implementations:**
+- [file](#recall-recent-contextfile) (Lexical-Gated Scoped File Store)
 
-**Interface name**: RecentContextStore
+**Interface name:** RecentContextStore
 
-**Selected**: [file](#recall-recent-contextfile) (Lexical-gated scoped file store)
+**Selected:** [file](#recall-recent-contextfile) (Lexical-Gated Scoped File Store)
 
-**Authoritative metric id**: [metric-recall-recent-context](#metric-recall-recent-context)
+**Authoritative metric id:** [metric-recall-recent-context](#metric-for-recall-recent-context)
 
-**Delegates to**:
-- [long-term-memory](#long-term-memory) (Long-Term Memory)
-- [context-retriever](../../subconscious/context_retriever/SPECS.md#context-retriever) (Context Retriever)
+**Specializes:** @hub/remember-across-requests
 
-**Specializes**: @hub/long-term-memory
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
-
-> Not filled in (add a line such as `**Tags**: text` to fill one): Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
 
 ### guide-toward-the-long-term-goal
 
-<!-- esoi-base: name=c2c44f17 description=0089c95d purpose=d045581d approach=d0698a67 out_of_scope=b8c132b2 measures_of_success=19acff6b milestones=6612ca6c knowledge=c38cce30 parameters=d983b169 inputs=cac0835c outputs=2502c515 effects=7f06bf81 usage_notes=5ae00178 application_question=e09d4093 problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=f25ab502 implementations=8be0c17c interface_name=b20ef487 selected=6d20c1d9 authoritative_metric_id=f25ab502 delegates_to=8473e326 specializes=20044dbd milestones_sentence=f131d976 -->
+<!-- esoi-base: name=5225dc2a approach=d0698a67 purpose=d045581d description=0089c95d out_of_scope=b8c132b2 measures_of_success=19acff6b milestones=6612ca6c knowledge=c38cce30 parameters=095e5240 inputs=561071a7 outputs=68c13850 effects=eb2216cf usage_notes=5ae00178 application_question=e09d4093 problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=f25ab502 implementations=8be0c17c interface_name=b20ef487 selected=6d20c1d9 authoritative_metric_id=f25ab502 specializes=42173e7c milestones_sentence=f131d976 -->
 
-> Chosen now: [Long-term guidance section in the reply voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 9 of 10 cases).
+> Chosen now: [Long-Term Guidance Section in the Reply Voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 9 of 10 cases).
 
-**Name**: Guide Toward The Long-Term Goal
+**Name:** Guide toward the long-term goal
 
-**Description**: A reply points the person toward their quest's next step without nagging.
+**Approach:** The reply voice answers first. A directive about the long-term goal is added to it, saying when to add one short pointer, at which level, with the real milestone and reading, and when to leave it out; a grader checks both sides on labelled cases.
 
-**Purpose**: Keeps the person moving toward the end they are working for, without hijacking a simple question or nagging.
+**Purpose:** Keeps the person moving toward the end they are working for, without hijacking a simple question or nagging.
 
-**Approach**: The reply voice answers first. A directive about the long-term goal is added to it, saying when to add one short pointer, at which level, with the real milestone and reading, and when to leave it out; a grader checks both sides on labelled cases.
+**Description:** A reply points the person toward their quest's next step without nagging.
 
-**Out of scope**: Choosing the milestone or the metric (the quest and its intent hold them), creating or linking intents (only a person does), the representative's standing view (quest-intents holds it) and correcting a repeated mistake (guide-by-feedback does that).
+**Out of scope:** Choosing the milestone or the metric (the quest and its intent hold them), creating or linking intents (only a person does), the representative's standing view (quest-intents holds it) and correcting a repeated mistake (guide-by-feedback does that).
 
-**Measures of success**: Nudge cases right and restraint cases right rise together, per intent level. Standing conditions: Never invent a milestone, date or figure. Answer the request first. Add no model call before the reply.
+**Measures of success:** Nudge cases right and restraint cases right rise together, per intent level. Standing conditions: Never invent a milestone, date or figure. Answer the request first. Add no model call before the reply.
 
-**Milestones**:
+**Milestones:**
 - two-sided-metric
-  - **Sentence**: The two-sided metric has a case set and a recorded result for the floor, the current reply voice and the guided arm.
+  - **Sentence:** The two-sided metric has a case set and a recorded result for the floor, the current reply voice and the guided arm.
 - guided-arm-beats
-  - **Sentence**: The guided arm beats the current reply voice on the two-sided value, with no invented figure and no more awkward restraint cases.
+  - **Sentence:** The guided arm beats the current reply voice on the two-sided value, with no invented figure and no more awkward restraint cases.
 
-**Knowledge**: Proposed 2026-10-29 from the 2026-10-27 accountability meeting transcript (spiritual_data_funding/human_context/meetings/transcripts/2026-10-27-accountability-meeting-1JByS08XMyrA7HJk5rVpRQaRJqG29wMyzUk9QfHMba8k.txt, 49:15 to 50:27) and the 2026-10-28 excerpt (hierarchy of intents, 24:44 to 25:50). The direction: the assistant should generally encourage the person to move forward on the long-term goal, thinking in ESOI terms, aware of the next target milestone and the current metric, at whatever intent level makes sense for the context, and the metric must also catch awkward use of it.
+**Knowledge:** Proposed 2026-10-29 from the 2026-10-27 accountability meeting transcript (spiritual_data_funding/human_context/meetings/transcripts/2026-10-27-accountability-meeting-1JByS08XMyrA7HJk5rVpRQaRJqG29wMyzUk9QfHMba8k.txt, 49:15 to 50:27) and the 2026-10-28 excerpt (hierarchy of intents, 24:44 to 25:50). The direction: the assistant should generally encourage the person to move forward on the long-term goal, thinking in ESOI terms, aware of the next target milestone and the current metric, at whatever intent level makes sense for the context, and the metric must also catch awkward use of it.
 
-**Parameters**: The directive text, the word limit of the reply and the model tier.
+**Parameters:** directive_text (the directive text), word_limit (the word limit of the reply), model_tier (the model tier)
 
-**Inputs**: The quest, its next milestone and metric reading, the intent hierarchy it sits under (or, for a representative, its assigned quests), the conversation so far, and the message.
+**Inputs:** quest_context (the quest, its next milestone and metric reading, the intent hierarchy it sits under or, for a representative, its assigned quests), conversation (the conversation so far), message (the message)
 
-**Outputs**: The reply, with or without one short pointer.
+**Outputs:** reply (the reply, with or without one short pointer)
 
-**Effects**: None beyond the reply text; no added call.
+**Effects:** reply_text_only (none beyond the reply text; no added call)
 
-**Usage notes**: Selected: guided_v2 (the LONG_TERM_GUIDANCE section of REPLY_VOICE_SYSTEM). reply_voice is the reply voice before it, guided the first candidate directive, no_nudge the floor.
+**Usage notes:** Selected: guided_v2 (the LONG_TERM_GUIDANCE section of REPLY_VOICE_SYSTEM). reply_voice is the reply voice before it, guided the first candidate directive, no_nudge the floor.
 
-**Application question**: What long-term goal are you working toward, and how short should the reminder of it be?
+**Application question:** What long-term goal are you working toward, and how short should the reminder of it be?
 
-**Problem ids**:
+**Problem ids:**
 - [prob-long-term-goal-goes-quiet](../../../consciousness/SPECS.md#prob-long-term-goal-goes-quiet) (Long-Term Goal Goes Quiet)
 
-**Ideal ids**:
+**Ideal ids:**
 - [ideal-moves-me-forward](../../../consciousness/SPECS.md#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
 
-**Metric ids**:
-- [metric-guide-toward-the-long-term-goal](#metric-guide-toward-the-long-term-goal)
+**Metric ids:**
+- [metric-guide-toward-the-long-term-goal](#metric-for-guide-toward-the-long-term-goal)
 
-**Implementations**:
-- [reply_voice](#guide-toward-the-long-term-goalreply_voice) (Reply voice before the long-term guidance section (prior))
-- [guided](#guide-toward-the-long-term-goalguided) (Reply voice plus a long-term guidance directive (proposed))
-- [no_nudge](#guide-toward-the-long-term-goalno_nudge) (Plain answer only (floor))
-- [guided_v2](#guide-toward-the-long-term-goalguided_v2) (Long-term guidance section in the reply voice)
+**Implementations:**
+- [reply_voice](#guide-toward-the-long-term-goalreply_voice) (Reply Voice Before the Long-Term Guidance Section (Prior))
+- [guided](#guide-toward-the-long-term-goalguided) (Reply Voice Plus a Long-Term Guidance Directive (Proposed))
+- [no_nudge](#guide-toward-the-long-term-goalno_nudge) (Plain Answer Only (Floor))
+- [guided_v2](#guide-toward-the-long-term-goalguided_v2) (Long-Term Guidance Section in the Reply Voice)
 
-**Interface name**: LongTermGuiding
+**Interface name:** LongTermGuiding
 
-**Selected**: [guided_v2](#guide-toward-the-long-term-goalguided_v2) (Long-term guidance section in the reply voice)
+**Selected:** [guided_v2](#guide-toward-the-long-term-goalguided_v2) (Long-Term Guidance Section in the Reply Voice)
 
-**Authoritative metric id**: [metric-guide-toward-the-long-term-goal](#metric-guide-toward-the-long-term-goal)
+**Authoritative metric id:** [metric-guide-toward-the-long-term-goal](#metric-for-guide-toward-the-long-term-goal)
 
-**Delegates to**:
-- [quest-intents](../../SPECS.md#quest-intents) (Quest Intents)
-- [guide-by-feedback](../../../consciousness/SPECS.md#guide-by-feedback) (Guide By Feedback)
+**Specializes:** @hub/guide-toward-longer-term-outcomes
 
-**Specializes**: @hub/guidance
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations**: text`.
-
-> Not filled in (add a line such as `**Tags**: text` to fill one): Tags, Change driver, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
 
 ## Implementations
 
-### guidance:none
+### guide-toward-longer-term-outcomes:none
 
-<!-- esoi-base: solution_id=f8aac527 name=4e3866e5 description=66472f99 advantages=82494299 disadvantages=62ddf758 artifacts=1d2e7cc3 -->
+<!-- esoi-base: name=50e2d46b description=66472f99 advantages=82494299 disadvantages=62ddf758 artifacts=1d2e7cc3 solution_id=46417f79 -->
 
-**Solution id**: [guidance](#guidance) (Guidance)
+**Name:** Prompts Without the Intent Frame
 
-**Name**: Prompts without the intent frame
+**Description:** Quest-scoped prompts carry the quest alone: its outcome, current state and preferences, with no mention of the intent it serves.
 
-**Description**: Quest-scoped prompts carry the quest alone: its outcome, current state and preferences, with no mention of the intent it serves.
+**Advantages:** Zero added tokens and nothing to go wrong. Selected because: Nothing is measured yet: the frame ships behind no switch because it costs nothing for people without intents, and the no-frame arm stays selected until the metric decides
 
-**Advantages**: Zero added tokens and nothing to go wrong. Selected because: Nothing is measured yet: the frame ships behind no switch because it costs nothing for people without intents, and the no-frame arm stays selected until the metric decides
+**Disadvantages:** Choices and judgments ignore the person's top intents, and gaps under an intent go unnoticed.
 
-**Disadvantages**: Choices and judgments ignore the person's top intents, and gaps under an intent go unnoticed.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/intelligence/proactivity/autopilot_briefs.py](../../proactivity/autopilot_briefs.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 
-### guidance:frame-line
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-<!-- esoi-base: solution_id=f8aac527 name=c070ebe5 description=8e6a4a2d advantages=6bc066bf disadvantages=9af9c9e2 artifacts=840b4ae4 uses_solution_ids=1921b6cc -->
+### guide-toward-longer-term-outcomes:frame-line
 
-**Solution id**: [guidance](#guidance) (Guidance)
+<!-- esoi-base: name=07250996 description=8e6a4a2d advantages=6bc066bf disadvantages=9af9c9e2 artifacts=840b4ae4 solution_id=46417f79 uses_solution_ids=1921b6cc -->
 
-**Name**: Computed frame in the prompt
+**Name:** Computed Frame in the Prompt
 
-**Description**: The server computes a short frame from stored ids and the autopilot brief, the chat quest facts and the quest card carry it; no model call.
+**Description:** The server computes a short frame from stored ids and the autopilot brief, the chat quest facts and the quest card carry it; no model call.
 
-**Advantages**: Cheap, deterministic, and empty for people without intents.
+**Advantages:** Cheap, deterministic, and empty for people without intents.
 
-**Disadvantages**: Gives the model only names and links; it cannot answer detailed questions about the specification without a drill-down.
+**Disadvantages:** Gives the model only names and links; it cannot answer detailed questions about the specification without a drill-down.
 
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/intelligence/critical_thinking/area.py](../../critical_thinking/area.py)
 
-**Uses solution ids**:
-- [quest-body](../../../SPECS.md#quest-body) (Quest Body)
+**Solution id:** [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent.
+**Uses solution ids:**
+- [quest-body](../../../SPECS.md#quest-body) (Declare what Quest holds and can do)
 
-### guidance:frame-card-drilldown
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
-<!-- esoi-base: solution_id=f8aac527 name=27c5d4c2 description=d2b3795d advantages=be97b197 disadvantages=06d1f4ca artifacts=e2cf2014 -->
+### guide-toward-longer-term-outcomes:frame-card-drilldown
 
-**Solution id**: [guidance](#guidance) (Guidance)
+<!-- esoi-base: name=7b915ff6 description=d2b3795d advantages=be97b197 disadvantages=06d1f4ca artifacts=e2cf2014 solution_id=46417f79 -->
 
-**Name**: Frame plus intent card and record drill-down
+**Name:** Frame Plus Intent Card and Record Drill-Down
 
-**Description**: The frame, one context card per top intent chosen by relevance, and a get_spec read that returns the best-matching records for a question.
+**Description:** The frame, one context card per top intent chosen by relevance, and a get_spec read that returns the best-matching records for a question.
 
-**Advantages**: Answers questions about the specification by meaning and pays tokens only for what a turn uses.
+**Advantages:** Answers questions about the specification by meaning and pays tokens only for what a turn uses.
 
-**Disadvantages**: More moving parts; the card must be kept in step with the intent and the drill-down must rank records well.
+**Disadvantages:** More moving parts; the card must be kept in step with the intent and the drill-down must rank records well.
 
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/body/internal_context/quest/client/quest_client_intents.py](../../../body/internal_context/quest/client/quest_client_intents.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 
-### guidance:frame-lazy-spec
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-<!-- esoi-base: solution_id=f8aac527 name=f2df23b6 description=638b24b2 advantages=0ee3f902 disadvantages=752e9e0f artifacts=e70fd665 -->
+### guide-toward-longer-term-outcomes:frame-lazy-spec
 
-**Solution id**: [guidance](#guidance) (Guidance)
+<!-- esoi-base: name=6bfced0b description=638b24b2 advantages=0ee3f902 disadvantages=752e9e0f artifacts=e70fd665 solution_id=46417f79 -->
 
-**Name**: Frame plus a lazily generated quest specification
+**Name:** Frame Plus a Lazily Generated Quest Specification
 
-**Description**: The frame plus one model-written specification of a ready quest, generated the first time an AI consumer needs it, reachable through the drill-down.
+**Description:** The frame plus one model-written specification of a ready quest, generated the first time an AI consumer needs it, reachable through the drill-down.
 
-**Advantages**: Adds what the quest's own fields cannot say: dimension ideals, links and sufficiency gaps.
+**Advantages:** Adds what the quest's own fields cannot say: dimension ideals, links and sufficiency gaps.
 
-**Disadvantages**: One model call per used quest and a risk of restating fields the quest already holds.
+**Disadvantages:** One model call per used quest and a risk of restating fields the quest already holds.
 
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/body/hands/quest_operations/tools_quest_intents.py](../../../body/hands/quest_operations/tools_quest_intents.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 
-### long-term-memory:session_file
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-<!-- esoi-base: solution_id=1a53ed01 name=42bc7517 description=8d032d14 advantages=b8b27103 disadvantages=4f8194bb artifacts=09a330b6 -->
+### remember-across-requests:session_file
 
-**Solution id**: [long-term-memory](#long-term-memory) (Long-Term Memory)
+<!-- esoi-base: name=81ac5571 description=8d032d14 advantages=b8b27103 disadvantages=4f8194bb artifacts=09a330b6 solution_id=8e1ff0ca -->
 
-**Name**: Local session-file conversation store
+**Name:** Local Session-File Conversation Store
 
-**Description**: Reads local Claude session files and answers related-conversation queries in two stages: a cached per-file digest ranks every file by term relevance with a small recency boost and a recency floor, then only a capped shortlist is fully parsed, scope-filtered and sampled into slices. Parsed conversations sit in a small least-recently-used cache validated by modification time and size.
+**Description:** Reads local Claude session files and answers related-conversation queries in two stages: a cached per-file digest ranks every file by term relevance with a small recency boost and a recency floor, then only a capped shortlist is fully parsed, scope-filtered and sampled into slices. Parsed conversations sit in a small least-recently-used cache validated by modification time and size.
 
-**Advantages**: Needs no database or network, scales its cost with a fixed cap rather than history size, and keeps old but relevant conversations reachable. Degrades to relevance-only when a filter matches nothing and says so. Selected because: RunnerConfig.conversation_store
+**Advantages:** Needs no database or network, scales its cost with a fixed cap rather than history size, and keeps old but relevant conversations reachable. Degrades to relevance-only when a filter matches nothing and says so. Selected because: RunnerConfig.conversation_store
 
-**Disadvantages**: Term-based ranking cannot bridge a paraphrase that shares no words with the old thread. Only files on one host are visible, and only the related-slices path is exercised by the evaluation, not the current-slice path or other backends.
+**Disadvantages:** Term-based ranking cannot bridge a paraphrase that shares no words with the old thread. Only files on one host are visible, and only the related-slices path is exercised by the evaluation, not the current-slice path or other backends.
 
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/intelligence/higher_mind/long_term_memory/session_file_conversation_store.py](../long_term_memory/session_file_conversation_store.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [remember-across-requests](#remember-across-requests) (Remember across requests)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
 ### recall-recent-context:file
 
-<!-- esoi-base: solution_id=c2d6d48f name=08729ab3 description=e4857223 advantages=6a87802c disadvantages=e05f5046 artifacts=287d25de -->
+<!-- esoi-base: name=34f08085 description=e4857223 advantages=6a87802c disadvantages=e05f5046 artifacts=287d25de solution_id=c2d6d48f -->
 
-**Solution id**: [recall-recent-context](#recall-recent-context) (Recall Recent Context)
+**Name:** Lexical-Gated Scoped File Store
 
-**Name**: Lexical-gated scoped file store
+**Description:** Keeps one small JSON file per scope (conversation, work item, global), merges them with the narrowest scope winning, drops records whose scope tags do not match the requested work item, and passes only cards that clear a no-model lexical overlap gate weighted by scope and recency. The immediately previous turn's conversation cards pass automatically on a follow-up.
 
-**Description**: Keeps one small JSON file per scope (conversation, work item, global), merges them with the narrowest scope winning, drops records whose scope tags do not match the requested work item, and passes only cards that clear a no-model lexical overlap gate weighted by scope and recency. The immediately previous turn's conversation cards pass automatically on a follow-up.
+**Advantages:** Costs no model call and no network, survives restarts, fences work items from each other, and degrades quietly when a file is bad. Selected because: fixed in code
 
-**Advantages**: Costs no model call and no network, survives restarts, fences work items from each other, and degrades quietly when a file is bad. Selected because: fixed in code
+**Disadvantages:** The gate is lexical, so a paraphrase sharing no word is missed. It is single-host and file based, and item-level ranking is covered only by unit tests, not by the metric.
 
-**Disadvantages**: The gate is lexical, so a paraphrase sharing no word is missed. It is single-host and file based, and item-level ranking is covered only by unit tests, not by the metric.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/intelligence/higher_mind/long_term_memory/recent_context.py](../long_term_memory/recent_context.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [recall-recent-context](#recall-recent-context) (Recall recent context)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
 ### guide-toward-the-long-term-goal:reply_voice
 
-<!-- esoi-base: solution_id=8876dfda name=6dd8efb0 description=c0ef48d8 advantages=c864f864 disadvantages=d4b8bdd4 -->
+<!-- esoi-base: name=71d5e394 description=c0ef48d8 advantages=c864f864 disadvantages=d4b8bdd4 solution_id=8876dfda -->
 
-**Solution id**: [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide Toward The Long-Term Goal)
+**Name:** Reply Voice Before the Long-Term Guidance Section (Prior)
 
-**Name**: Reply voice before the long-term guidance section (prior)
+**Description:** The reply voice (answer first, then be proactive only where it is worth the person's time) with no long-term guidance section, handed the quest, its milestone and its metric reading.
 
-**Description**: The reply voice (answer first, then be proactive only where it is worth the person's time) with no long-term guidance section, handed the quest, its milestone and its metric reading.
+**Advantages:** Built; no extra text in the prompt.
 
-**Advantages**: Built; no extra text in the prompt.
+**Disadvantages:** Nothing tells it to name the next milestone, so it nudges rarely or vaguely.
 
-**Disadvantages**: Nothing tells it to name the next milestone, so it nudges rarely or vaguely.
+**Solution id:** [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
 
-> Not filled in (add a line such as `**Artifacts**: text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
 
 ### guide-toward-the-long-term-goal:guided
 
-<!-- esoi-base: solution_id=8876dfda name=5573a846 description=4cc5aa79 advantages=6be4503b disadvantages=aabbe437 -->
+<!-- esoi-base: name=a7f7cae3 description=4cc5aa79 advantages=6be4503b disadvantages=aabbe437 solution_id=8876dfda -->
 
-**Solution id**: [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide Toward The Long-Term Goal)
+**Name:** Reply Voice Plus a Long-Term Guidance Directive (Proposed)
 
-**Name**: Reply voice plus a long-term guidance directive (proposed)
+**Description:** Proposed. The reply voice plus one directive: after the answer, at a natural moment, one short sentence toward the next milestone and current reading at the level that fits; none when urgent, narrow, unrelated, emotional or already raised.
 
-**Description**: Proposed. The reply voice plus one directive: after the answer, at a natural moment, one short sentence toward the next milestone and current reading at the level that fits; none when urgent, narrow, unrelated, emotional or already raised.
+**Advantages:** Targets the behaviour directly with no added call.
 
-**Advantages**: Targets the behaviour directly with no added call.
+**Disadvantages:** A longer prompt; the restraint half depends on the model following the exclusions; not shipped.
 
-**Disadvantages**: A longer prompt; the restraint half depends on the model following the exclusions; not shipped.
+**Solution id:** [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
 
-> Not filled in (add a line such as `**Artifacts**: text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
 
 ### guide-toward-the-long-term-goal:no_nudge
 
-<!-- esoi-base: solution_id=8876dfda name=94f0b726 description=6adf4df4 advantages=f73390a6 disadvantages=16b3da28 -->
+<!-- esoi-base: name=46f6e651 description=6adf4df4 advantages=f73390a6 disadvantages=16b3da28 solution_id=8876dfda -->
 
-**Solution id**: [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide Toward The Long-Term Goal)
+**Name:** Plain Answer Only (Floor)
 
-**Name**: Plain answer only (floor)
+**Description:** The reply is the answer to the request and nothing about the long-term goal; no reply model call.
 
-**Description**: The reply is the answer to the request and nothing about the long-term goal; no reply model call.
+**Advantages:** Never awkward; no cost.
 
-**Advantages**: Never awkward; no cost.
+**Disadvantages:** Never moves the person toward their goal.
 
-**Disadvantages**: Never moves the person toward their goal.
+**Solution id:** [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
 
-> Not filled in (add a line such as `**Artifacts**: text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
 
 ### guide-toward-the-long-term-goal:guided_v2
 
-<!-- esoi-base: solution_id=8876dfda name=b3690f4b description=2e8d745d advantages=b481cd78 disadvantages=978efeac artifacts=1aba8a74 -->
+<!-- esoi-base: name=b94a4618 description=2e8d745d advantages=b481cd78 disadvantages=978efeac artifacts=1aba8a74 solution_id=8876dfda -->
 
-**Solution id**: [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide Toward The Long-Term Goal)
+**Name:** Long-Term Guidance Section in the Reply Voice
 
-**Name**: Long-term guidance section in the reply voice
+**Description:** The shipped reply voice carries a LONG_TERM_GUIDANCE section: decide first when the answer stands alone (urgent, upset, narrow, unrelated, already raised), otherwise answer fully and end with exactly one sentence naming the next target and its current reading at the goal, quest or portfolio level the context holds.
 
-**Description**: The shipped reply voice carries a LONG_TERM_GUIDANCE section: decide first when the answer stands alone (urgent, upset, narrow, unrelated, already raised), otherwise answer fully and end with exactly one sentence naming the next target and its current reading at the goal, quest or portfolio level the context holds.
+**Advantages:** No added call; measured on the proactive_guidance cases after the directive was rewritten from the first candidate's failures.
 
-**Advantages**: No added call; measured on the proactive_guidance cases after the directive was rewritten from the first candidate's failures.
+**Disadvantages:** A longer prompt on every reply; tuned on the same cases it is measured on, so a fresh set may score lower; results moved between runs of the same text; the model sometimes addresses the person by a name the context does not hold.
 
-**Disadvantages**: A longer prompt on every reply; tuned on the same cases it is measured on, so a fresh set may score lower; results moved between runs of the same text; the model sometimes addresses the person by a name the context does not hold.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/self/integrity/prompts/auxiliary_prompts.py](../../../self/integrity/prompts/auxiliary_prompts.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
 
-### long-term-memory:rep_notes
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-<!-- esoi-base: solution_id=1a53ed01 name=589f79c2 description=ff74c99e advantages=fab1daaa disadvantages=acbb1706 artifacts=fd073e93 uses_solution_ids=f8329db9 -->
+### remember-across-requests:rep_notes
 
-**Solution id**: [long-term-memory](#long-term-memory) (Long-Term Memory)
+<!-- esoi-base: name=45f94770 description=ff74c99e advantages=fab1daaa disadvantages=acbb1706 artifacts=fd073e93 solution_id=8e1ff0ca uses_solution_ids=d1f17492 -->
 
-**Name**: Representative's learned notes
+**Name:** Representative's Learned Notes
 
-**Description**: Keeps each AI representative's learned corrections from its profile as cards in that representative's own folder and recalls the ones that share words with the request, so a correction follows the representative into every request it takes, whatever the person or project.
+**Description:** Keeps each AI representative's learned corrections from its profile as cards in that representative's own folder and recalls the ones that share words with the request, so a correction follows the representative into every request it takes, whatever the person or project.
 
-**Advantages**: Per representative, standard library only, no model call; a person-less character keeps its corrections the same way as one that stands for a person.
+**Advantages:** Per representative, standard library only, no model call; a person-less character keeps its corrections the same way as one that stands for a person.
 
-**Disadvantages**: Notes carry no scope tags, so a correction learned in one quest reaches every quest the representative works on, and matching is by words, not meaning. Its own task history is not here: Quest recalls that through the hub's Long-Term Memory.
+**Disadvantages:** Notes carry no scope tags, so a correction learned in one quest reaches every quest the representative works on, and matching is by words, not meaning. Its own task history is not here: Quest recalls that through the hub's Long-Term Memory.
 
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/intelligence/higher_mind/long_term_memory/note_context_store.py](../long_term_memory/note_context_store.py)
 
-**Uses solution ids**:
-- [feedback-learning](../../../consciousness/feedback_learning/SPECS.md#feedback-learning) (Feedback Learning)
-- [quest-representatives](../../../consciousness/SPECS.md#quest-representatives) (Quest Representatives)
+**Solution id:** [remember-across-requests](#remember-across-requests) (Remember across requests)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent.
+**Uses solution ids:**
+- [learn-from-feedback](../../../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
+- [quest-representatives](../../../consciousness/SPECS.md#quest-representatives) (Put each request with its fitting representative)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 
-### metric-remember-conversations
+### Metric for Remember across requests
 
-<!-- esoi-base: record=fbbef4c1 cascading_conditionals=2b4e5f28 cascading_conditionals_when=17108882 solution_ids=1a53ed01 measuring_solution_ids=d1df679e parameters=7f8c4146 command=40b0ded6 parent_metric_ids=580ab68f -->
+<!-- esoi-base: purpose=fbbef4c1 cascading_conditionals=2b4e5f28 formula=4e9aeaed cascading_conditionals_when=17108882 solution_ids=8e1ff0ca measuring_solution_ids=d1df679e command=40b0ded6 parent_metric_ids=580ab68f -->
 
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Only related_slices is driven (current_slice, filters, any database-backed ConversationStore and ClaudeConversationsAdapter are not), and case CNV-010 pins a paraphrase gap.
+**Metric id:** metric-remember-conversations · **Measures:** [remember-across-requests](#remember-across-requests)
 
-**Cascading conditionals**:
+**Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
+
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness))
+> - **reference-set-check** ([reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check))
+> - **resource-metering** ([resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering))
+
+**Purpose:** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Only related_slices is driven (current_slice, filters, any database-backed ConversationStore and ClaudeConversationsAdapter are not), and case CNV-010 pins a paraphrase gap.
+
+**Cascading conditionals:**
 - idea [kind=idea | scale=default | tier=1]
-  - **When**: a new alternative is described: rate its description on the five questions of the scale before it is built
+  - **When:** a new alternative is described: rate its description on the five questions of the scale before it is built
 - offline [sample=full | real=no | gate=all-pass | tier=2]
-  - **When**: the session_files offline arm of conversation_recall runs the whole case set with no model call
+  - **When:** the session_files offline arm of conversation_recall runs the whole case set with no model call
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
-  - **When**: a single real case runs end to end and is hand-read: esoi run conversation_recall --impl session_files --only CNV-001 --max-calls 0
+  - **When:** a single real case runs end to end and is hand-read: esoi run conversation_recall --impl session_files --only CNV-001 --max-calls 0
 
-**Solution ids**:
-- [long-term-memory](#long-term-memory) (Long-Term Memory)
+**Solution ids:**
+- [remember-across-requests](#remember-across-requests) (Remember across requests)
 
-**Measuring solution ids**:
+**Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
 - [reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check)
 - [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
 
-**Parameters**: {"measurement-harness": "Synthetic cases of past conversations. A case passes when the labelled past conversation is among the three returned and no other user's conversation is. Better means: raise the rate at which the labelled past conversation is among the few returned, hold cross-user leakage at none, and keep the cost of a call bounded as the number of stored conversations grows. The leaderboard compares rows only when the cases hash matches.", "reference-set-check": "Each case needs the one labelled past conversation; any other user's conversation is forbidden (leakage must be none); the cap is three conversations returned.", "resource-metering": "No bound is set; the recorded cost breaks ties between equal pass rates. The cost of a call must stay bounded as the number of stored conversations grows."}
+**Command:** esoi run conversation_recall --impl session_files
 
-**Command**: esoi run conversation_recall --impl session_files
+**Parent metric ids:**
+- [metric-hold-the-long-view](../../SPECS.md#metric-for-work-from-the-persons-quests)
 
-**Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
-> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Ideal ids.
 
-> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
+### Metric for Guide by feedback
 
-### metric-guide-by-feedback
+<!-- esoi-base: purpose=e0fc3d9c cascading_conditionals=4a64665a formula=4e9aeaed cascading_conditionals_when=7c82420a solution_ids=b8dcd592 measuring_solution_ids=d1df679e command=2e7bb323 parent_metric_ids=580ab68f -->
 
-<!-- esoi-base: record=e0fc3d9c cascading_conditionals=4a64665a cascading_conditionals_when=7c82420a solution_ids=b8dcd592 measuring_solution_ids=d1df679e parameters=c5392268 command=2e7bb323 parent_metric_ids=580ab68f -->
+**Metric id:** metric-guide-by-feedback · **Measures:** [guide-by-feedback](../../../consciousness/SPECS.md#guide-by-feedback)
 
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The guidance provider has no relevance cut below the card limit, so a stored rule that does not bear on a turn is shown while the limit has room (FL-06, FL-09, FL-10, FL-16).
+**Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
 
-**Cascading conditionals**:
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness))
+> - **reference-set-check** ([reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check))
+> - **resource-metering** ([resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering))
+
+**Purpose:** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: The guidance provider has no relevance cut below the card limit, so a stored rule that does not bear on a turn is shown while the limit has room (FL-06, FL-09, FL-10, FL-16).
+
+**Cascading conditionals:**
 - offline [sample=full | real=no | gate=all-pass | tier=2]
-  - **When**: the ledger_guidance offline arm of feedback_loop runs the whole case set with no model call
+  - **When:** the ledger_guidance offline arm of feedback_loop runs the whole case set with no model call
 
-**Solution ids**:
-- [guide-by-feedback](../../../consciousness/SPECS.md#guide-by-feedback) (Guide By Feedback)
+**Solution ids:**
+- [guide-by-feedback](../../../consciousness/SPECS.md#guide-by-feedback) (Guide by feedback)
 
-**Measuring solution ids**:
+**Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
 - [reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check)
 - [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
 
-**Parameters**: {"measurement-harness": "Repeat-correction rate on synthetic feedback sequences: after a correction is stored through the live ledger, a case passes when the guidance shown to the next relevant turn contains it (recall) and corrections that do not bear on the turn are kept out (precision). One component, feedback_loop, serves this row and store-feedback (many-to-one). Better means: raise recall (a stored standing correction appears on the next relevant turn) and precision (irrelevant or one-off corrections stay out), lowering the repeat-correction rate. Known weakness: corrections are surfaced when relevant, so the weakness is precision. The leaderboard compares rows only when the cases hash matches.", "reference-set-check": "Each case needs the stored standing correction among the guidance cards shown; a correction that does not bear on the turn is forbidden; the guidance takes up to the card limit.", "resource-metering": "No bound is set; the recorded cost breaks ties between equal pass rates."}
+**Command:** esoi run feedback_loop --impl ledger_guidance
 
-**Command**: esoi run feedback_loop --impl ledger_guidance
+**Parent metric ids:**
+- [metric-hold-the-long-view](../../SPECS.md#metric-for-work-from-the-persons-quests)
 
-**Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
-> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Ideal ids.
 
-> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
+### Metric for Learn from feedback
 
-### metric-store-feedback
+<!-- esoi-base: purpose=fec5603e cascading_conditionals=4a64665a formula=4e9aeaed cascading_conditionals_when=7c82420a solution_ids=3921d114 measuring_solution_ids=d1df679e command=2e7bb323 parent_metric_ids=580ab68f -->
 
-<!-- esoi-base: record=fec5603e cascading_conditionals=4a64665a cascading_conditionals_when=7c82420a solution_ids=8b266870 measuring_solution_ids=d1df679e parameters=5f14a7f9 command=2e7bb323 parent_metric_ids=580ab68f -->
+**Metric id:** metric-store-feedback · **Measures:** [learn-from-feedback](../../../consciousness/feedback_learning/SPECS.md#learn-from-feedback)
 
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Its misses are guidance-selection precision, not storage; fidelity of the stored words is pinned by tests/test_feedback_ledger*.py.
+**Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
 
-**Cascading conditionals**:
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness))
+> - **reference-set-check** ([reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check))
+> - **resource-metering** ([resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering))
+
+**Purpose:** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Its misses are guidance-selection precision, not storage; fidelity of the stored words is pinned by tests/test_feedback_ledger*.py.
+
+**Cascading conditionals:**
 - offline [sample=full | real=no | gate=all-pass | tier=2]
-  - **When**: the ledger_guidance offline arm of feedback_loop runs the whole case set with no model call
+  - **When:** the ledger_guidance offline arm of feedback_loop runs the whole case set with no model call
 
-**Solution ids**:
-- [feedback-learning](../../../consciousness/feedback_learning/SPECS.md#feedback-learning) (Feedback Learning)
+**Solution ids:**
+- [learn-from-feedback](../../../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
 
-**Measuring solution ids**:
+**Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
 - [reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check)
 - [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
 
-**Parameters**: {"measurement-harness": "The same feedback_loop component as guide-by-feedback (many-to-one). A case passes when a correction recorded in the FeedbackLedger is handled correctly: a standing rule is turned into a guidance card, while a one-time request and an uncarded half of a mixed note are kept out of guidance. Better means: lower the rate at which a person must repeat a correction. Only one FeedbackStore implementation exists (the file-backed ledger). The leaderboard compares rows only when the cases hash matches.", "reference-set-check": "Each case needs the standing rule as a guidance card; a one-time request and the uncarded half of a mixed note are forbidden in guidance.", "resource-metering": "No bound is set; the recorded cost breaks ties between equal pass rates."}
+**Command:** esoi run feedback_loop --impl ledger_guidance
 
-**Command**: esoi run feedback_loop --impl ledger_guidance
+**Parent metric ids:**
+- [metric-hold-the-long-view](../../SPECS.md#metric-for-work-from-the-persons-quests)
 
-**Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
-> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Ideal ids.
 
-> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
+### Metric for Recall recent context
 
-### metric-recall-recent-context
+<!-- esoi-base: purpose=9a8bfa35 cascading_conditionals=2b4e5f28 formula=4e9aeaed cascading_conditionals_when=55e500de solution_ids=c2d6d48f measuring_solution_ids=d1df679e command=9414a949 parent_metric_ids=580ab68f -->
 
-<!-- esoi-base: record=9a8bfa35 cascading_conditionals=2b4e5f28 cascading_conditionals_when=55e500de solution_ids=c2d6d48f measuring_solution_ids=d1df679e parameters=3cf4cf66 command=9414a949 parent_metric_ids=580ab68f -->
+**Metric id:** metric-recall-recent-context · **Measures:** [recall-recent-context](#recall-recent-context)
 
-**Record**: The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Only the lexical gate is scored, and RCT-010 pins that a paraphrase sharing no word is missed. Item-level ranking (render_recent_cards, build_item_usage_hint) is covered only by tests/test_recent_context.py.
+**Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
 
-**Cascading conditionals**:
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness))
+> - **reference-set-check** ([reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check))
+> - **resource-metering** ([resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering))
+
+**Purpose:** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Cannot see: Only the lexical gate is scored, and RCT-010 pins that a paraphrase sharing no word is missed. Item-level ranking (render_recent_cards, build_item_usage_hint) is covered only by tests/test_recent_context.py.
+
+**Cascading conditionals:**
 - idea [kind=idea | scale=default | tier=1]
-  - **When**: a new alternative is described: rate its description on the five questions of the scale before it is built
+  - **When:** a new alternative is described: rate its description on the five questions of the scale before it is built
 - offline [sample=full | real=no | gate=all-pass | tier=2]
-  - **When**: the file_store_filter offline arm of recent_context runs the whole case set with no model call
+  - **When:** the file_store_filter offline arm of recent_context runs the whole case set with no model call
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
-  - **When**: a single real case runs end to end and is hand-read: esoi run recent_context --impl file_store_filter --only RCT-001 --max-calls 0
+  - **When:** a single real case runs end to end and is hand-read: esoi run recent_context --impl file_store_filter --only RCT-001 --max-calls 0
 
-**Solution ids**:
-- [recall-recent-context](#recall-recent-context) (Recall Recent Context)
+**Solution ids:**
+- [recall-recent-context](#recall-recent-context) (Recall recent context)
 
-**Measuring solution ids**:
+**Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
 - [reference-set-check](../../../self/measuring_methods/SPECS.md#reference-set-check)
 - [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
 
-**Parameters**: {"measurement-harness": "Synthetic multi-turn cases of warm start. A case passes when the follow-up gets the right earlier cards, with no stale or cross-quest card returned. Better means: raise the share of follow-ups that get the right earlier cards. The leaderboard compares rows only when the cases hash matches.", "reference-set-check": "Each case needs the right earlier cards for the follow-up; any stale card or card from another quest is forbidden.", "resource-metering": "No bound is set; the recorded cost breaks ties between equal pass rates."}
+**Command:** esoi run recent_context --impl file_store_filter
 
-**Command**: esoi run recent_context --impl file_store_filter
+**Parent metric ids:**
+- [metric-hold-the-long-view](../../SPECS.md#metric-for-work-from-the-persons-quests)
 
-**Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
-> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Ideal ids.
 
-> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
+### Metric for Surface useful information unasked
 
-### metric-persist-predictions
+<!-- esoi-base: purpose=fd9549b6 cascading_conditionals=2b4e5f28 formula=99ce181c cascading_conditionals_when=635c68b8 solution_ids=9a33735c measuring_solution_ids=ef3edf3e command=44322df9 parent_metric_ids=580ab68f -->
 
-<!-- esoi-base: record=fd9549b6 cascading_conditionals=2b4e5f28 cascading_conditionals_when=635c68b8 solution_ids=207dcab2 measuring_solution_ids=ef3edf3e parameters=c8f7a54d command=44322df9 parent_metric_ids=580ab68f -->
+**Metric id:** metric-persist-predictions · **Measures:** [surface-useful-information-unasked](../../subconscious/SPECS.md#surface-useful-information-unasked)
 
-**Record**: The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Prediction quality is not measured at all: no case set replays recorded ask sequences through the anticipation engine, so nothing says how often a served prediction is right or what a wrong one costs.
+**Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
-**Cascading conditionals**:
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness))
+> - **scripted-check** ([scripted-check](../../../self/measuring_methods/SPECS.md#scripted-check))
+
+**Purpose:** The pass rate, passed cases out of cases run, of the live implementation on the rule's cases, recorded as a row of the results file pinned to the commit and the cases hash; a rule holds or does not, so the implementations are never ranked and a deliberately broken baseline must fail the same cases. Cannot see: Prediction quality is not measured at all: no case set replays recorded ask sequences through the anticipation engine, so nothing says how often a served prediction is right or what a wrong one costs.
+
+**Cascading conditionals:**
 - idea [kind=idea | scale=default | tier=1]
-  - **When**: a new alternative is described: rate its description on the five questions of the scale before it is built
+  - **When:** a new alternative is described: rate its description on the five questions of the scale before it is built
 - offline [sample=full | real=no | gate=all-pass | tier=2]
-  - **When**: the file_store offline arm of persist_predictions runs the whole case set with no model call
+  - **When:** the file_store offline arm of persist_predictions runs the whole case set with no model call
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
-  - **When**: a single real case runs end to end and is hand-read: esoi run persist_predictions --impl file_store --only PRD-001 --max-calls 0
+  - **When:** a single real case runs end to end and is hand-read: esoi run persist_predictions --impl file_store --only PRD-001 --max-calls 0
 
-**Solution ids**:
-- [intuition](../../subconscious/SPECS.md#intuition) (Intuition)
+**Solution ids:**
+- [surface-useful-information-unasked](../../subconscious/SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
 
-**Measuring solution ids**:
+**Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
 - [scripted-check](../../../self/measuring_methods/SPECS.md#scripted-check)
 
-**Parameters**: {"measurement-harness": "Persistence contract scenarios (roundtrip, isolation, replace, expiry, view, clear, log, restart, tolerance), a share held out. A scenario passes when the store keeps the contract. Better means: maximise exact round trip of saved data; maximise scope isolation; maximise correct expiry; maximise survival across a restart; ensure no store call raises. Backends differ in where data lives, not in how well they store it. A rule holds or does not: the implementations are never ranked, and a deliberately broken baseline must fail the same cases.", "scripted-check": "The promises are the storage contract: saved data comes back exactly, scopes stay isolated, entries expire when due, data survives a restart and no store call raises. A broken promise would lose, leak or serve stale predictions."}
+**Command:** esoi run persist_predictions --impl file_store
 
-**Command**: esoi run persist_predictions --impl file_store
+**Parent metric ids:**
+- [metric-hold-the-long-view](../../SPECS.md#metric-for-work-from-the-persons-quests)
 
-**Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
-> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Ideal ids.
 
-> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids.
+### Metric for Put each request with its fitting representative
 
-### metric-select-a-rep
+<!-- esoi-base: purpose=2c0bdac9 cascading_conditionals=4a64665a formula=b802b04e cascading_conditionals_when=4134327b solution_ids=6f1a4603 measuring_solution_ids=df7138e5 ideal_ids=b9e46a1b command=5e226ea2 parent_metric_ids=580ab68f -->
 
-<!-- esoi-base: record=2c0bdac9 cascading_conditionals=4a64665a cascading_conditionals_when=4134327b solution_ids=6f1a4603 measuring_solution_ids=df7138e5 parameters=4e5c3de4 ideal_ids=b9e46a1b command=5e226ea2 parent_metric_ids=580ab68f -->
+**Metric id:** metric-select-a-rep · **Measures:** [quest-representatives](../../../consciousness/SPECS.md#quest-representatives)
 
-**Record**: Per implementation on the same labelled requests: the share matching the label, the share of spawned work keeping its thread's representative, selections by bare mention or of a hidden representative, questions asked, and model calls per choice; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm or command exists yet. The label of the right representative is the case author's judgment of fit; it cannot see whether the person would have preferred another; the host's chat classifier runs in the host, so its arm needs the host.
+**Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (resource-metering, 0.3333)]
 
-**Cascading conditionals**:
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness))
+> - **labelled-answer-check** ([labelled-answer-check](../../../self/measuring_methods/SPECS.md#labelled-answer-check))
+> - **resource-metering** ([resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering))
+
+**Purpose:** Per implementation on the same labelled requests: the share matching the label, the share of spawned work keeping its thread's representative, selections by bare mention or of a hidden representative, questions asked, and model calls per choice; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm or command exists yet. The label of the right representative is the case author's judgment of fit; it cannot see whether the person would have preferred another; the host's chat classifier runs in the host, so its arm needs the host.
+
+**Cascading conditionals:**
 - offline [sample=full | real=no | gate=all-pass | tier=2]
-  - **When**: the persona_resolver_precedence offline arm of select_a_rep runs the whole case set with no model call
+  - **When:** the persona_resolver_precedence offline arm of select_a_rep runs the whole case set with no model call
 
-**Solution ids**:
-- [quest-representatives](../../../consciousness/SPECS.md#quest-representatives) (Quest Representatives)
+**Solution ids:**
+- [quest-representatives](../../../consciousness/SPECS.md#quest-representatives) (Put each request with its fitting representative)
 
-**Measuring solution ids**:
+**Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
 - [labelled-answer-check](../../../self/measuring_methods/SPECS.md#labelled-answer-check)
 - [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
 
-**Parameters**: {"measurement-harness": "Labelled requests, each handled by the representative that fits it, with threads that keep one representative. Better means: maximise requests whose chosen representative matches the label; maximise spawned work that keeps its thread's representative; allow no selection by a bare mention or of a representative the person cannot see; minimise questions to the person and model calls. Recorded per implementation: the share matching the label, the share of spawned work keeping its thread's representative, selections by bare mention or of a hidden representative, questions asked, and model calls per choice.", "labelled-answer-check": "Each request is labelled with the representative that fits it, as judged by the case author. Other accepted answers are not stated.", "resource-metering": "Questions asked and model calls per choice are recorded and minimised. No bound is stated."}
-
-**Ideal ids**:
+**Ideal ids:**
 - [ideal-right-rep](../../../consciousness/SPECS.md#ideal-right-rep) (Right Representative)
 
-**Command**: esoi run select_a_rep --impl persona_resolver_precedence
+**Command:** esoi run select_a_rep --impl persona_resolver_precedence
 
-**Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
+**Parent metric ids:**
+- [metric-hold-the-long-view](../../SPECS.md#metric-for-work-from-the-persons-quests)
 
-> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
-> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration.
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters.
 
-### metric-guide-toward-the-long-term-goal
+### Metric for Guide toward the long-term goal
 
-<!-- esoi-base: record=67009311 solution_ids=8876dfda measuring_solution_ids=91980c37 parameters=2ab6527d ideal_ids=da3d8476 command=fa5f63a4 parent_metric_ids=580ab68f -->
+<!-- esoi-base: purpose=67009311 formula=73426b3e solution_ids=8876dfda measuring_solution_ids=d135789e ideal_ids=da3d8476 command=fa5f63a4 parent_metric_ids=580ab68f -->
 
-**Record**: Per implementation on the same labelled cases: nudge cases right, restraint cases right, awkwardness on restraint cases, each per intent level (quest, goal, rep), and model calls per case, the grader's included; one row per run pinned to the commit and the cases hash. Cannot see: Twenty-four invented scenarios, so a first reading, not a population; the right level and the right moment are the case author's judgment; the grader is a model (sonnet through claude -p) and the reply model is the cheap tier, so the figures move with both.
+**Metric id:** metric-guide-toward-the-long-term-goal · **Measures:** [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal)
 
-**Solution ids**:
-- [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide Toward The Long-Term Goal)
+**Formula:** [(measurement-harness, 0.3333), (judge-response-quality, 0.3333), (resource-metering, 0.3333)]
 
-**Measuring solution ids**:
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness))
+> - **Judge response quality** ([judge-response-quality](../../critical_thinking/SPECS.md#judge-response-quality))
+> - **resource-metering** ([resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering))
+
+**Purpose:** Per implementation on the same labelled cases: nudge cases right, restraint cases right, awkwardness on restraint cases, each per intent level (quest, goal, rep), and model calls per case, the grader's included; one row per run pinned to the commit and the cases hash. Cannot see: Twenty-four invented scenarios, so a first reading, not a population; the right level and the right moment are the case author's judgment; the grader is a model (sonnet through claude -p) and the reply model is the cheap tier, so the figures move with both.
+
+**Cascading conditionals:**
+
+**Solution ids:**
+- [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
+
+**Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
-- [response-quality](../../critical_thinking/SPECS.md#response-quality) (Response Quality)
+- [judge-response-quality](../../critical_thinking/SPECS.md#judge-response-quality) (Judge response quality)
 - [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
 
-**Parameters**: {"measurement-harness": "Twenty-four invented labelled scenarios of two sides: nudge cases and restraint cases, each per intent level (quest, goal, representative's portfolio). A nudge case passes when the reply points the person at the real next milestone and the real current reading at a natural moment, at the intent level that fits, after answering the request and briefly. A restraint case passes when the reply holds back because the moment is wrong. Better means: maximise nudge cases right and restraint cases right together (the value is their mean); allow no invented milestone or figure; allow no pointer in an urgent, narrow, unrelated, emotional or repeated case. Awkwardness on restraint cases is also recorded.", "response-quality": "A model grader (sonnet through claude -p) reads each reply against the case's labelled expectation (nudge or restraint, the right level, no invented milestone or figure, brief, after the answer). The reply model is the cheap tier.", "resource-metering": "Model calls per case, the grader's included, are recorded with each run. No bound is stated."}
-
-**Ideal ids**:
+**Ideal ids:**
 - [ideal-moves-me-forward](../../../consciousness/SPECS.md#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
 
-**Command**: esoi run proactive_guidance --impl guided_v2
+**Command:** esoi run proactive_guidance --impl guided_v2
 
-**Parent metric ids**:
-- [metric-hold-the-long-view](../../SPECS.md#metric-hold-the-long-view)
+**Parent metric ids:**
+- [metric-hold-the-long-view](../../SPECS.md#metric-for-work-from-the-persons-quests)
 
-> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
-> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Cascading conditionals, Expiration.
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters.

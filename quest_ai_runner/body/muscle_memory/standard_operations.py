@@ -313,7 +313,7 @@ RECALL_WORDING = "wording"
 RECALL_LABELED_EXAMPLES = "labeled_examples"
 
 
-@implementation("muscle-memory", "quest_standard_tools")
+@implementation("answer-requests-with-practiced-operations", "quest_standard_tools")
 class QuestPracticedOperations(DeclaredOperations):
     """The hub's declared-operations arm over Quest's standard tools, narrowed to the tools the turn's registry offers (the hub's ``available_operations``)."""
     REQUIRES = ()
@@ -346,7 +346,7 @@ def recall_arm(operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Op
     return ConfirmedRecall([wording, labeled], confirm_by_model(ask), operations=available_operations(declared, tool_names))
 
 
-@implementation("muscle-memory", "quest_wording_then_confirmed")
+@implementation("answer-requests-with-practiced-operations", "quest_wording_then_confirmed")
 def quest_wording_then_confirmed(operations: Optional[Sequence[Mapping[str, Any]]] = None, tool_names: Optional[Iterable[str]] = None, *,
                                  ask: Optional[Callable[[str], str]] = None, search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None) -> Any:
     """The practiced operations found by wording and by meaning, one fast model call confirming which the request asks for (``recall_arm`` in its

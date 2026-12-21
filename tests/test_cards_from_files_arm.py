@@ -1,4 +1,4 @@
-"""QAR's arm of the hub's cards-from-files seat is its own topic bootstrap, and the seat resolves to it."""
+"""QAR's arm of the hub's propose-cards-from-files seat is its own topic bootstrap, and the seat resolves to it."""
 from quest_ai_runner.self.assembler import hub
 from quest_ai_runner.intelligence.subconscious.cards_from_files.context_topic_cards import _llm_topic_cards
 from quest_ai_runner.intelligence.subconscious.cards_from_files.qar_topic_bootstrap import QarTopicBootstrap
@@ -6,7 +6,7 @@ from tests.fake_topic_provider import TopicProvider, write_corpus
 
 
 def test_the_seat_resolves_to_qars_arm_and_not_a_per_file_arm():
-    assert hub.child().resolve("cards-from-files") is QarTopicBootstrap
+    assert hub.child().resolve("propose-cards-from-files") is QarTopicBootstrap
 
 
 def test_the_arm_proposes_what_the_bootstrap_pass_proposes(tmp_path):

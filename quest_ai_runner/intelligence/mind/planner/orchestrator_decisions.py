@@ -478,7 +478,7 @@ def apply_quest_data_ladder_guard(
     Returns ``(ladder, brief)``. A ``deliberate_choice`` ladder (a pinned ``runner_override`` or a
     classifier-selected named runner) is never re-routed, but if its rung is not the governed-
     operations rung the brief gains ``QUEST_DATA_WRITE_SURFACE_INSTRUCTION``. Otherwise the default
-    ladder is narrowed by ``ladder_for_quest_data`` (file-editing rungs dropped, operations rungs
+    ladder is narrowed by ``ladder_for_quest_data`` (edit-files-as-asked rungs dropped, operations rungs
     preferred), and the instruction is appended when no operations rung survived. The instruction names tools, so it is only
     appended to a rung that can follow it (``rung_offers_quest_data_tools``).
     """
@@ -495,14 +495,14 @@ def apply_quest_data_ladder_guard(
     if narrowed != ladder:
         dropped = [r for r in ladder if surface(r) == WRITE_SURFACE_FILES]
         log.info(
-            "Quest-data ladder guard: dropped %d file-editing rung(s) "
+            "Quest-data ladder guard: dropped %d edit-files-as-asked rung(s) "
             "(a file edit cannot change quest data); narrowed ladder to %d "
             "rung(s) with write_surface=%s",
             len(dropped), len(narrowed), [surface(r) for r in narrowed],
         )
         ladder = narrowed
     if not ladder:
-        # Every rung could only edit files (a file-editing rung wired with no worker behind it).
+        # Every rung could only edit files (a edit-files-as-asked rung wired with no worker behind it).
         # ``[None]`` is the ladder's own "nothing can execute this" placeholder, which _do_run
         # reports honestly; leaving it empty would raise on ``runner_ladder[-1]`` at the call site.
         log.info("Quest-data ladder guard: no rung can change quest data, so this goal has "

@@ -146,7 +146,7 @@ def pref_is_duplicate(pref: str, existing: Any) -> bool:
     return False
 
 
-@implementation("context-retriever", "rep")
+@implementation("retrieve-context-within-a-token-budget", "rep")
 class RepContextAssembler(ContextAssemblerBase):
     """Wraps a ContextAssembler with the current rep's learned context preferences."""
 

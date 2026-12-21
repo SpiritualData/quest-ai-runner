@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### intake-sources:openclaw_bridge
+### declare-and-read-request-sources:openclaw_bridge
 
-<!-- esoi-base: name=05b5714b description=78f813ea advantages=38a22817 disadvantages=1b397273 artifacts=ccfdba7d solution_id=1fa9d92a -->
+<!-- esoi-base: name=05b5714b description=78f813ea advantages=38a22817 disadvantages=1b397273 artifacts=ccfdba7d solution_id=5f2dab88 -->
 
 **Name:** Fake-Gateway Conformance Arm
 
@@ -21,6 +21,6 @@
 **Artifacts:**
 - [evaluation/components/talk_over_a_channel/impls/openclaw_bridge.py](openclaw_bridge.py)
 
-**Solution id:** [intake-sources](../../../../quest_ai_runner/body/SPECS.md#intake-sources) (Declare and read request sources)
+**Solution id:** [declare-and-read-request-sources](../../../../quest_ai_runner/body/SPECS.md#declare-and-read-request-sources) (Declare and read request sources)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

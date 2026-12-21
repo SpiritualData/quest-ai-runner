@@ -18,7 +18,7 @@ from quest_ai_runner.body.internal_context.quest.spec_records import QuestSpecRe
 QUEST_SPEC_RECORDS = "quest_spec_records"
 
 
-@implementation("esoi-application", "quest_spec_records", scope="quest_ai_runner")
+@implementation("apply-changes-to-esoi-specifications", "quest_spec_records", scope="quest_ai_runner")
 class QuestSpecEdit(RecordFieldEdit):
     """Applies a proposed edit to a quest's own specification records through Quest, so the edit is made where the person sees and edits it, under the
     same access, edited-by-a-person and approval rules as the specification editor. An edit Quest holds for the owner is reported as proposed."""

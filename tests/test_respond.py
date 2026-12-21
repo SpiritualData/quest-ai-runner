@@ -2,7 +2,7 @@
 import pytest
 from esoi import Pending
 from hubofhubs.api import Card
-from hubofhubs.api import LocalCardStore  # noqa: F401 (declares the in-memory card-store arm)
+from hubofhubs.api import LocalCardStore  # noqa: F401 (declares the in-memory store-and-find-cards arm)
 
 import quest_ai_runner
 from quest_ai_runner.self.interface import GoalAnswer
@@ -32,11 +32,11 @@ def test_without_keys_the_whole_runner_pends_on_keys_only():
         quest_ai_runner.run("quest-ai-runner", "What should I work on first this week?", environ={})
     text = " ".join(caught.value.lines)
     assert "QUEST_API_KEY" in text and "QUEST_BASE_URL" in text
-    assert "pass options" not in text.split("card-store (qar-card-repository)")[0]
+    assert "pass options" not in text.split("store-and-find-cards (qar-card-repository)")[0]
 
 
 def test_each_seat_has_a_default_that_pends_on_a_key_not_on_an_option():
-    for seat in ("card-store", "quest-body"):
+    for seat in ("store-and-find-cards", "quest-body"):
         with pytest.raises(Pending) as caught:
             quest_ai_runner.run(seat, "x", environ={})
         assert "QUEST_API_KEY" in " ".join(caught.value.lines)
@@ -44,25 +44,25 @@ def test_each_seat_has_a_default_that_pends_on_a_key_not_on_an_option():
 
 def test_keys_build_every_seat_from_the_environment():
     environ = {"QUEST_BASE_URL": "https://quest.example.org", "QUEST_API_KEY": "key"}
-    cards = quest_ai_runner.run("card-store", environ=environ)
+    cards = quest_ai_runner.run("store-and-find-cards", environ=environ)
     assert cards.repository.base_url == "https://quest.example.org"
 
 
 def test_the_runner_answers_over_the_seats_it_is_given():
     provider = ScriptedModel([{"action": "answer", "rationale": "known", "model_tier": "sonnet"}], answer_text="Start with the outline.")
-    cards = quest_ai_runner.run("card-store", arms={"card-store": "local_card_store"}, environ={})
+    cards = quest_ai_runner.run("store-and-find-cards", arms={"store-and-find-cards": "local_card_store"}, environ={})
     cards.add(Card(id="goal-1", text="Finish the book outline by Friday", tags=("book",)))
     answer = quest_ai_runner.run("quest-ai-runner", "What should I work on first this week?", environ={},
-                                 provided={"vendor-model-caller": provider, "card-store": cards, "quest-body": QuestStub()})
+                                 provided={"call-a-vendors-model": provider, "store-and-find-cards": cards, "quest-body": QuestStub()})
     assert isinstance(answer, GoalAnswer) and answer.kind == "answer"
     assert "Start with the outline." in answer.text
     assert provider.answer_calls >= 1
 
 
 def test_the_library_takes_its_model_and_recall_by_the_interfaces_of_their_own_solutions():
-    """The edges do-grounded-work -> vendor-model-caller and -> the-subconscious are typed needs on the composition: the model seat is
-    vendor-model-caller's own interface (a subtype of the hub's, so a plain hub provider still fills it) and the recall seat is
-    the-subconscious's own."""
+    """The edges do-grounded-work -> call-a-vendors-model and -> prepare-information-for-the-mind are typed needs on the composition: the model seat is
+    call-a-vendors-model's own interface (a subtype of the hub's, so a plain hub provider still fills it) and the recall seat is
+    prepare-information-for-the-mind's own."""
     import typing
     from hubofhubs.api import ModelCalling
     from hubofhubs.api import Remembering
@@ -85,10 +85,10 @@ def test_the_step_reasoning_arm_asks_no_model_of_its_own():
 def test_the_flow_names_its_parts_in_the_order_of_the_intent_paragraph():
     """``respond`` is the flow: the parts serve a request in this order, and the answer says where each ran."""
     from quest_ai_runner.self.respond import FLOW, LOOP, OWN, PENDING
-    assert [part.solution for part in FLOW] == ["quest-requests", "quest-intents", "context-retriever", "the-mind", "nervous-system", "critical-thinking", "intent-evolution"]
+    assert [part.solution for part in FLOW] == ["quest-requests", "quest-intents", "retrieve-context-within-a-token-budget", "plan-and-respond-to-a-request", "signal-risks-before-risky-steps", "think-critically-about-a-request", "intent-evolution"]
     assert {part.runs for part in FLOW} == {LOOP, OWN, PENDING}
     provider = ScriptedModel([{"action": "answer", "rationale": "known", "model_tier": "sonnet"}], answer_text="Start with the outline.")
-    cards = quest_ai_runner.run("card-store", arms={"card-store": "local_card_store"}, environ={})
+    cards = quest_ai_runner.run("store-and-find-cards", arms={"store-and-find-cards": "local_card_store"}, environ={})
     answer = quest_ai_runner.run("quest-ai-runner", "What should I work on first this week?", environ={},
-                                 provided={"vendor-model-caller": provider, "card-store": cards, "quest-body": QuestStub()})
+                                 provided={"call-a-vendors-model": provider, "store-and-find-cards": cards, "quest-body": QuestStub()})
     assert [solution for solution, _ in answer.parts] == [part.solution for part in FLOW]

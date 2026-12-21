@@ -162,8 +162,8 @@ class OrchestratorConfig:
     # The skill the deep worker carries out on a milestone deliverable's solution (by name; the lane that runs the work finds it under its skills root,
     # QAR_SKILLS_ROOT). QAR_DEEP_WORK_SKILL overrides it; empty sends the plain brief.
     deep_work_skill: str = ""
-    # critical-thinking:every_request_measured -- a chat turn that plans a change reads its metric before and after by the deep goal's own code
-    # (``turn_metrics``). Off keeps ``critical_thinking``; set from the selection of ``critical-thinking`` (``body/configuration/config.py``).
+    # think-critically-about-a-request:every_request_measured -- a chat turn that plans a change reads its metric before and after by the deep goal's own code
+    # (``turn_metrics``). Off keeps ``critical_thinking``; set from the selection of ``think-critically-about-a-request`` (``body/configuration/config.py``).
     measure_every_request: bool = False
     max_interims_per_turn: int = 4
     min_seconds_between_interims: float = 15.0
@@ -450,7 +450,7 @@ class OrchestratorConfig:
     reply_standards: bool = True
     reply_standard_wait_seconds: float = 12.0
     reply_standard_max_repairs: int = 2
-    # STRUCTURE IN THE REPLY (hub: structure-in-conversation; ``structure_reply``). The host's records port for the open subject's structure: ``read(subject) ->
+    # STRUCTURE IN THE REPLY (hub: ground-conversations-in-structure; ``structure_reply``). The host's records port for the open subject's structure: ``read(subject) ->
     # {table: {id: row}}``. None leaves every reply plain whatever move the planner names.
     structure_records: Any = None
     # Whether a framed or compared reply gets its closing paragraph from the single answer call (True) or from one small second call that code appends (False, the default).

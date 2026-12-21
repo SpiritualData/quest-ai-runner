@@ -1,5 +1,5 @@
 """QAR's wiring of the hub's model providers (``hubofhubs.models``). The vendor arms (anthropic, gemini, openai, deepseek) and the
-router are the hub's own, built by the hub assembly in ``hub.py`` (``hub.make_provider`` picks a vendor by name); ``routed`` is QAR's one ``vendor-model-caller`` arm, the hub's router with QAR's prefix
+router are the hub's own, built by the hub assembly in ``hub.py`` (``hub.make_provider`` picks a vendor by name); ``routed`` is QAR's one ``call-a-vendors-model`` arm, the hub's router with QAR's prefix
 table, usage limit message and spend tagging.
 ``MODEL_PREFIXES`` routes a model id to a provider name: the hub's table plus ``QAR_OPENAI_MODEL_PREFIXES`` for an OpenAI-compatible endpoint's ids.
 """
@@ -80,13 +80,13 @@ def credits_from_environment(env: Optional[Mapping[str, str]] = None) -> list:
 
 
 
-@implementation("vendor-model-caller", "multi_provider")
+@implementation("call-a-vendors-model", "multi_provider")
 def routed(primary: Any = None, providers: Optional[Dict[str, Any]] = None, usage_tracker: Any = None, registry: Any = None,
            fallback_models: Sequence[str] = ()) -> MultiProvider:
     """The hub's router with QAR's prefix table, the daily-limit message that names the variable to raise, spend tagging by the registered
     prompt spec each call was rendered from (``justify-model-calls``: ``PromptSpec.render`` tags the call, ``spec_of`` reads the tag),
     the process-wide call guard (``spend/llm_budget.py``: call budgets, best only on a person's request, never-models, keyless), and the ordered ``fallback_models`` that keep a turn answered when one vendor cannot (see ``failover_models``). With no
-    ``primary`` the router is built over the hub's default ``vendor-model-caller`` arm, the Claude Code subscription (``claude``)."""
+    ``primary`` the router is built over the hub's default ``call-a-vendors-model`` arm, the Claude Code subscription (``claude``)."""
     if primary is None:
         primary = ClaudeCliProvider()
     llm_budget.register_api_providers(name for name, p in (providers or {}).items() if not isinstance(p, ClaudeCliProvider))

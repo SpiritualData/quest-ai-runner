@@ -5,7 +5,7 @@ This covers the GENERIC wiring and dispatch on the ``core``/``config`` side: the
 read keys (``{"web": ...}``, ``{"web_page": ...}``), the planner's WEB block and decide-schema
 fields (opt-in, zero cost when unconfigured), status/EVENT_READ surfacing, spec-kind
 classification, the reach judge's web-aware "world" wording, and ``build_orchestrator`` wiring
-``cfg.web_research`` instead of folding a web-search adapter into the retrieval composite.
+``cfg.web_research`` instead of folding a search-the-web adapter into the retrieval composite.
 
 Fully offline: a FAKE ``WebResearch`` object (matching the interface in
 ``core/adapters_retrieval.WebResearch`` / ``science/web_research.WebResearchAdapter``), never the real

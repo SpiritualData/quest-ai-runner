@@ -28,7 +28,7 @@ from quest_ai_runner.consciousness.feedback_learning.feedback_ledger import (
     KIND_QUESTION, KIND_REQUEST, KIND_STANDING, KIND_UNKNOWN, NEEDS_REAPPLYING, NOTED, OPEN, OPEN_STATES, PARTIALLY_APPLIED, SUPERSEDED,
     guidance_writer_for, open_items_block, record_run_account)
 
-# ESOI Application (esoi-application): the name of the arm that edits a quest's own specification through Quest (a host selects it with ``arms`` and passes its Quest client in ``options``)
+# ESOI Application (apply-changes-to-esoi-specifications): the name of the arm that edits a quest's own specification through Quest (a host selects it with ``arms`` and passes its Quest client in ``options``)
 from quest_ai_runner.intelligence.critical_thinking.esoi_application.quest_spec_edit import QUEST_SPEC_RECORDS
 
 # Quest account access (body/internal_context/quest): the Quest API as the system's own data
@@ -54,7 +54,7 @@ from quest_ai_runner.body.internal_context.card_store.quest_api_card_repository 
     QuestApiCardRepository, quest_card_settings_from_env, select_card_scope)
 from quest_ai_runner.body.internal_context.card_store.vector_scopes import CARD_SEED_SCOPE
 
-# Context Retriever (context-retriever): the assemblers and the personal lexicon behind them
+# Context Retriever (retrieve-context-within-a-token-budget): the assemblers and the personal lexicon behind them
 from quest_ai_runner.intelligence.subconscious.context_retriever.claude_conversations_adapter import ClaudeConversationsAdapter
 from quest_ai_runner.intelligence.subconscious.context_retriever.hybrid_context_assembler import HybridContextAssembler
 from quest_ai_runner.intelligence.subconscious.context_retriever.vector_context_assembler import VectorContextAssembler
@@ -147,9 +147,9 @@ from quest_ai_runner.intelligence.proactivity.quest_ai_latest import KIND_ORDER 
 # Investigate (the shared finding writer): what a finding rests on, in plain words, the one wording every place that shows a finding uses
 from quest_ai_runner.world.science.investigate import evidence_line, finding_evidence
 
-# Muscle Memory (muscle-memory): QAR's default declaration of Quest's standard tools, for a host that extends it
+# Muscle Memory (answer-requests-with-practiced-operations): QAR's default declaration of Quest's standard tools, for a host that extends it
 from quest_ai_runner.body.muscle_memory.standard_operations import default_practiced_operations
-# Neural Pathways (neural-pathways): the log a host implements to keep a person's turns, and the file arm. Both are the
+# Neural Pathways (offer-steps-that-similar-requests-needed): the log a host implements to keep a person's turns, and the file arm. Both are the
 # hub's own objects (hubofhubs.api), re-exported under these names because the host (quest-backend's MongoPathwayLog)
 # imports them from here, never from the hub directly.
 from hubofhubs.api import PathwayLog, FilePathwayLog

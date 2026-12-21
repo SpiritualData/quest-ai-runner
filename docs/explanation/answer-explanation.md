@@ -67,7 +67,7 @@ run are never eligible, because they are not answers.
 | `used.cards` / `used.sources` | the projected context this turn assembled | yes |
 | `used.reads` | real observations (path, locator, kind) | yes |
 | `used.actions` | `ExecutionRecord` facts with succeeded/failed state | yes |
-| `used.web` | a web-search observation was present | yes |
+| `used.web` | a search-the-web observation was present | yes |
 | `signals.*` | exit reason, goal verdict (a deep turn's from its `deep_met`/`deep_not_met` exit), claim-honesty flag, step count | yes |
 | `metrics`, `metric_missing` | the metric before and after, from the runner's ledger and meters (`OrchestratorResult.metric_results`); no model writes or edits them | yes |
 | `understood`, `approach`, `assumptions`, `confidence`, `limitations`, `what_would_change`, `evolvable_structure` | one cheap-tier model call | no |

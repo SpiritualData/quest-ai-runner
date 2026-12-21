@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### cards-from-files:fast_model_labels
+### propose-cards-from-files:fast_model_labels
 
-<!-- esoi-base: name=28748b03 description=1dded519 advantages=f06b30ba disadvantages=b793e7d9 artifacts=7dcd7959 solution_id=4871c0da -->
+<!-- esoi-base: name=28748b03 description=1dded519 advantages=f06b30ba disadvantages=b793e7d9 artifacts=7dcd7959 solution_id=23515b21 -->
 
 **Name:** Fast-Tier Model Writes Metadata and Categories (Today)
 
@@ -21,13 +21,13 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/cards_from_files/card_metadata_generator.py](card_metadata_generator.py)
 
-**Solution id:** [cards-from-files](../SPECS.md#cards-from-files) (Propose cards from files)
+**Solution id:** [propose-cards-from-files](../SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### cards-from-files:qar_topic_bootstrap
+### propose-cards-from-files:qar_topic_bootstrap
 
-<!-- esoi-base: name=24f5992b description=ba233613 advantages=a2db9e81 disadvantages=4b530322 artifacts=758c2182 solution_id=4871c0da -->
+<!-- esoi-base: name=24f5992b description=ba233613 advantages=a2db9e81 disadvantages=4b530322 artifacts=758c2182 solution_id=23515b21 -->
 
 **Name:** QAR Topic Bootstrap
 
@@ -40,6 +40,6 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/cards_from_files/qar_topic_bootstrap.py](qar_topic_bootstrap.py)
 
-**Solution id:** [cards-from-files](../SPECS.md#cards-from-files) (Propose cards from files)
+**Solution id:** [propose-cards-from-files](../SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

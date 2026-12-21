@@ -149,7 +149,7 @@ def test_a_login_only_lane_resolves_best_to_the_hubs_best_choice_and_a_lane_with
     from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
     login = claude_cli.ClaudeCliProvider()
     top = ModelRegistry(login).top_models()
-    assert top["best"] != top["quality"] and "fable" in top["best"] and ModelRegistry(login).resolve_role("structure-watch") == top["best"]
+    assert top["best"] != top["quality"] and "fable" in top["best"] and ModelRegistry(login).resolve_role("watch-the-structure") == top["best"]
     ask = binding.provider_ask(Provider())      # a provider that is no login and holds no key: the hub names no model for it
     try:
         ask("x", "best", 500)

@@ -2,7 +2,7 @@
 
 The loop, its action protocol, the command sandbox, session resume and steering are the hub's. ``HubLoopRunner`` here is the hub's
 class with QAR's settings (``goal_runner_contract.goal_settings``), named ``hub_loop``. It is on trial: the hub never hands it out as
-its pick, so a lane runs it only when its configuration names it (``selections["delegated-agent-sessions"] = "hub_loop"``, or the
+its pick, so a lane runs it only when its configuration names it (``selections["delegate-work-to-agent-sessions"] = "hub_loop"``, or the
 ``ESOI_SELECT_QUEST_AI_RUNNER_DELEGATED_AGENT_SESSIONS`` variable).
 """
 from __future__ import annotations
@@ -32,7 +32,7 @@ class RunScope:
     raised: List[str] = field(default_factory=list)
 
 
-@implementation("delegated-agent-sessions", "hub_loop")
+@implementation("delegate-work-to-agent-sessions", "hub_loop")
 class HubLoopRunner(HubSolutionLoopRunner):
     """Deep runner that works a goal with the hub's own loop of pure completions and hub-run actions (with QAR's settings)."""
 

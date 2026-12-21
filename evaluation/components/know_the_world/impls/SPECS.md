@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### the-science:memory_only
+### bring-in-public-science:memory_only
 
-<!-- esoi-base: name=19f884fd description=ef51141d advantages=9757cf7c disadvantages=bee7e225 artifacts=4b1e1eca solution_id=ba4f5e73 -->
+<!-- esoi-base: name=19f884fd description=ef51141d advantages=9757cf7c disadvantages=bee7e225 artifacts=4b1e1eca solution_id=70777f15 -->
 
 **Name:** Memory Only, No Research (Floor)
 
@@ -21,6 +21,6 @@
 **Artifacts:**
 - [evaluation/components/know_the_world/impls/memory_only.py](memory_only.py)
 
-**Solution id:** [the-science](../../../../quest_ai_runner/world/SPECS.md#the-science) (Bring in public science)
+**Solution id:** [bring-in-public-science](../../../../quest_ai_runner/world/SPECS.md#bring-in-public-science) (Bring in public science)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

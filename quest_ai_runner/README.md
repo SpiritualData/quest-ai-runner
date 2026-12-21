@@ -25,15 +25,15 @@ Part of [Quest AI Runner](../esoi/README.md)
   - **[Present And Prompt](SPECS.md#ideal-jarvis-j01-always-there-and-fast):** The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
   - **[Everyday dependability](SPECS.md#ideal-everyday-dependability):** Help is worth having only when a person can count on it every day without counting its cost.
   - **[Focused product](SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
-- **Uses:** [Call a vendor's model](world/model_plumbing/SPECS.md#vendor-model-caller), [Show Quest work and what an answer rests on](intelligence/mind/SPECS.md#quest-work-shown), [Declare what Quest holds and can do](README.md), [Answer for what the person is working toward](README.md), [Fence what the assistant reaches and changes](README.md), [Make the assistant each Quest user's own](README.md), [Verify system integrity](self/SPECS.md#system-integrity)
-- **Used by:** [Use the best tool of each category](world/SPECS.md#the-tools), [Plan and respond to a request](intelligence/SPECS.md#the-mind)
+- **Uses:** [Call a vendor's model](world/model_plumbing/SPECS.md#call-a-vendors-model), [Show Quest work and what an answer rests on](intelligence/mind/SPECS.md#quest-work-shown), [Declare what Quest holds and can do](README.md), [Answer for what the person is working toward](README.md), [Fence what the assistant reaches and changes](README.md), [Make the assistant each Quest user's own](README.md), [Verify system integrity](self/SPECS.md#verify-system-integrity)
+- **Used by:** [Use the best tool of each category](world/SPECS.md#use-the-best-tool-of-each-category), [Plan and respond to a request](intelligence/SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("quest-self", 'What should I work on first this week?')`
 - **Selected implementation:** **Quest Self:** A domain-free Python library: a bounded plan, gather, re-plan, answer loop that escalates to a deep runner when real work is needed (the core), a task executor that polls Quest, claims, runs, escalates and reports (the runner), and reference adapters for retrieval, model providers, cards, vectors, web research and deep runners, all wired by one configuration per lane and each swappable part chosen by metric.
 - **Metric:** **[Measure implementations on real cases](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme1):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.25), (response-quality, 0.25), (resource-metering, 0.25), (when-metrics-are-run, 0.25)]
+  - **Formula:** [(measurement-harness, 0.25), (judge-response-quality, 0.25), (resource-metering, 0.25), (when-metrics-are-run, 0.25)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[Judge response quality](intelligence/critical_thinking/SPECS.md#response-quality)**
+    - **[Judge response quality](intelligence/critical_thinking/SPECS.md#judge-response-quality)**
     - **[resource-metering](self/measuring_methods/SPECS.md#resource-metering)**
     - **[when-metrics-are-run](self/measuring_methods/SPECS.md#when-metrics-are-run)**
 - **Metric:** **[Measure implementations on real cases](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme2):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -65,45 +65,45 @@ Part of [Quest AI Runner](../esoi/README.md)
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
 - **Metric:** **[Measure implementations on real cases](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-a-turn):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.1667), (built-world, 0.1667), (response-quality, 0.1667), (second-reading, 0.1667), (real-use-replay, 0.1667), (resource-metering, 0.1667)]
+  - **Formula:** [(measurement-harness, 0.1667), (build-a-world-for-a-request-to-act-on, 0.1667), (judge-response-quality, 0.1667), (second-reading, 0.1667), (real-use-replay, 0.1667), (resource-metering, 0.1667)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[built-world](self/measuring_methods/SPECS.md#built-world)**
-    - **[Judge response quality](intelligence/critical_thinking/SPECS.md#response-quality)**
+    - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
+    - **[Judge response quality](intelligence/critical_thinking/SPECS.md#judge-response-quality)**
     - **[second-reading](self/measuring_methods/SPECS.md#second-reading)**
     - **[real-use-replay](self/measuring_methods/SPECS.md#real-use-replay)**
     - **[resource-metering](self/measuring_methods/SPECS.md#resource-metering)**
 - **Metric:** **[Measure implementations on real cases](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-end-to-end):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.25), (built-world, 0.25), (scripted-check, 0.25), (resource-metering, 0.25)]
+  - **Formula:** [(measurement-harness, 0.25), (build-a-world-for-a-request-to-act-on, 0.25), (scripted-check, 0.25), (resource-metering, 0.25)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[built-world](self/measuring_methods/SPECS.md#built-world)**
+    - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
     - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
     - **[resource-metering](self/measuring_methods/SPECS.md#resource-metering)**
 - **Metric:** **[Measure implementations on real cases](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-quest-answer-tied-to-goal-and-circumstance):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.3333), (built-world, 0.3333), (scripted-check, 0.3333)]
+  - **Formula:** [(measurement-harness, 0.3333), (build-a-world-for-a-request-to-act-on, 0.3333), (scripted-check, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[built-world](self/measuring_methods/SPECS.md#built-world)**
+    - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
     - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
 - **Metric:** **[Measure implementations on real cases](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-ness):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.25), (built-world, 0.25), (scripted-check, 0.25), (resource-metering, 0.25)]
+  - **Formula:** [(measurement-harness, 0.25), (build-a-world-for-a-request-to-act-on, 0.25), (scripted-check, 0.25), (resource-metering, 0.25)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[built-world](self/measuring_methods/SPECS.md#built-world)**
+    - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
     - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
     - **[resource-metering](self/measuring_methods/SPECS.md#resource-metering)**
 - **Metric:** **[Measure implementations on real cases](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-floor-consent):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.3333), (built-world, 0.3333), (scripted-check, 0.3333)]
+  - **Formula:** [(measurement-harness, 0.3333), (build-a-world-for-a-request-to-act-on, 0.3333), (scripted-check, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[built-world](self/measuring_methods/SPECS.md#built-world)**
+    - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
     - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
 - **Metric:** **[Measure implementations on real cases](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-floor-honesty):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.3333), (built-world, 0.3333), (scripted-check, 0.3333)]
+  - **Formula:** [(measurement-harness, 0.3333), (build-a-world-for-a-request-to-act-on, 0.3333), (scripted-check, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[built-world](self/measuring_methods/SPECS.md#built-world)**
+    - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
     - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
 - Implemented by: [`evaluation/components/act_as_the_body/__init__.py`](../evaluation/components/act_as_the_body/__init__.py), [`evaluation/components/act_as_the_body/broken/__init__.py`](../evaluation/components/act_as_the_body/broken/__init__.py), [`evaluation/components/act_as_the_body/broken/blind_replay.py`](../evaluation/components/act_as_the_body/broken/blind_replay.py), [`evaluation/components/act_as_the_body/cases.json`](../evaluation/components/act_as_the_body/cases.json), [`evaluation/components/act_as_the_body/impls/__init__.py`](../evaluation/components/act_as_the_body/impls/__init__.py), [`evaluation/components/act_as_the_body/impls/card_and_reads.py`](../evaluation/components/act_as_the_body/impls/card_and_reads.py), [`evaluation/components/act_as_the_body/interface.py`](../evaluation/components/act_as_the_body/interface.py), [`evaluation/components/act_as_the_body/score.py`](../evaluation/components/act_as_the_body/score.py) and 1181 more
 
@@ -140,8 +140,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Personally Grounded Help](body/SPECS.md#qi2):** Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
   - **[Consistent Account State](body/SPECS.md#ideal-consistent-account-state):** What the AI says about the person's own account is true of the account when it says it, every time in a session.
   - **[Consistent Science Evidence](SPECS.md#ideal-science-through-one-search):** A science question gets the same evidence, weighed the same way, in Quest chat and in the research chat.
-- **Uses:** [Give each request the person's own Quest context](body/SPECS.md#quest-context), [State an account as it is now](body/SPECS.md#quest-account-truth), [Declare and read request sources](body/SPECS.md#intake-sources), [Answer requests with practiced operations](body/SPECS.md#muscle-memory), [Match requests to labeled examples](body/SPECS.md#example-matching)
-- **Used by:** [State an account as it is now](body/SPECS.md#quest-account-truth), [Take in Quest requests](consciousness/SPECS.md#quest-requests), [Send a decision to the person it belongs to](consciousness/SPECS.md#quest-decision-requests), [Run Quest work unasked when allowed](intelligence/SPECS.md#quest-autopilot), [Translate success into metrics](intelligence/critical_thinking/SPECS.md#metric-translation), [Change a quest as asked, once](world/tools/SPECS.md#quest-change-executor), [Guide toward longer-term outcomes](intelligence/higher_mind/objectives/SPECS.md#guidance), [Hold the assistant to what a Quest user meets in a day](README.md)
+- **Uses:** [Give each request the person's own Quest context](body/SPECS.md#quest-context), [State an account as it is now](body/SPECS.md#quest-account-truth), [Declare and read request sources](body/SPECS.md#declare-and-read-request-sources), [Answer requests with practiced operations](body/SPECS.md#answer-requests-with-practiced-operations), [Match requests to labeled examples](body/SPECS.md#match-requests-to-labeled-examples)
+- **Used by:** [State an account as it is now](body/SPECS.md#quest-account-truth), [Take in Quest requests](consciousness/SPECS.md#quest-requests), [Send a decision to the person it belongs to](consciousness/SPECS.md#quest-decision-requests), [Run Quest work unasked when allowed](intelligence/SPECS.md#quest-autopilot), [Translate success into metrics](intelligence/critical_thinking/SPECS.md#translate-success-into-metrics), [Change a quest as asked, once](world/tools/SPECS.md#quest-change-executor), [Guide toward longer-term outcomes](intelligence/higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes), [Hold the assistant to what a Quest user meets in a day](README.md)
 - **Entry call:** `quest_ai_runner.run("quest-body", 'quest-id')`
 - **Selected implementation:** **Quest Body:** Builds the Quest client from QUEST_BASE_URL (or QUEST_API_URL), QUEST_API_KEY and, when set, QUEST_TEAM_ID, so the runner works in the account those name. Every write through it reports its outcome as a typed WriteResult (applied, held or noop) or a raised QuestWriteError; the specification and intent writes return the WriteResult for a refusal too (status refused, failed or unknown, falsy, with the server's code and locked fields in its data), so a refused write is never a plain dict that reads as success. It carries the quest creation flow's routes: the strategy map (read, answer, picks, reviewed, the person's own strategies), a habit's update, resume and disable, and a habit created with no strategy (tests/test_quest_client_spec_habit_and_map_writes.py).
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-holds-and-can-do):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -176,7 +176,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Purposeful Work](intelligence/SPECS.md#ideal-purposeful-work):** Every piece of work names the ideal or gap it serves and is judged by that intent's metric.
   - **[Message Served By Its Quest](intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#ideal-message-served-by-its-quest):** Every message, goal, note and task is served by the quest it is about, or by none when no quest fits.
   - **[Permitted Timing](intelligence/SPECS.md#ideal-permitted-timing):** Background work happens exactly when the person's settings allow and never otherwise.
-- **Uses:** [Prepare information for the Mind](intelligence/SPECS.md#the-subconscious), [Plan and respond to a request](intelligence/SPECS.md#the-mind), [Think critically about a request](intelligence/SPECS.md#critical-thinking), [Signal risks before risky steps](intelligence/SPECS.md#nervous-system), [Run Quest work unasked when allowed](intelligence/SPECS.md#quest-autopilot), [Work from the person's quests](intelligence/SPECS.md#quest-intents), [Start standing work when due](intelligence/SPECS.md#proactivity)
+- **Uses:** [Prepare information for the Mind](intelligence/SPECS.md#prepare-information-for-the-mind), [Plan and respond to a request](intelligence/SPECS.md#plan-and-respond-to-a-request), [Think critically about a request](intelligence/SPECS.md#think-critically-about-a-request), [Signal risks before risky steps](intelligence/SPECS.md#signal-risks-before-risky-steps), [Run Quest work unasked when allowed](intelligence/SPECS.md#quest-autopilot), [Work from the person's quests](intelligence/SPECS.md#quest-intents), [Start standing work when due](intelligence/SPECS.md#start-standing-work-when-due)
 - **Used by:** [Hold the assistant to what a Quest user meets in a day](README.md)
 - **Entry call:** `quest_ai_runner.run("quest-intelligence", {'request': 'what is the latest Rust version?'})`
 - **Selected implementation:** **Intelligence:** A request read against the person's intents, its context chosen, thought through and held to a measure.
@@ -211,15 +211,15 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Ideals:**
   - **[Exact Change](world/tools/SPECS.md#ideal-exact-change):** The final state matches the request: everything asked, nothing else, once.
   - **[Names, Not Keys](world/tools/SPECS.md#ideal-names-not-keys):** Everything the AI writes for a person reads in that person's words: proper names of people, goals, quests, solutions and metrics, and links that open.
-- **Uses:** [Send model calls through one path](world/SPECS.md#model-plumbing), [Bring in public science](world/SPECS.md#the-science), [Use the best tool of each category](world/SPECS.md#the-tools)
+- **Uses:** [Send model calls through one path](world/SPECS.md#send-model-calls-through-one-path), [Bring in public science](world/SPECS.md#bring-in-public-science), [Use the best tool of each category](world/SPECS.md#use-the-best-tool-of-each-category)
 - **Used by:** [Hold the assistant to what a Quest user meets in a day](README.md)
 - **Entry call:** `quest_ai_runner.run("quest-world", 'latest Rust version')`
 - **Selected implementation:** **World:** Research and reach: the outside world answered from public research, and a request placed inside or outside the readable sources.
 - **Metric:** **[Measure implementations on real cases](world/SPECS.md#metric-for-fence-what-the-assistant-reaches-and-changes):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.5), (built-world, 0.5)]
+  - **Formula:** [(measurement-harness, 0.5), (build-a-world-for-a-request-to-act-on, 0.5)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[built-world](self/measuring_methods/SPECS.md#built-world)**
+    - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
 - Implemented by: [`quest_ai_runner/world/flow.py`](world/flow.py), [`quest_ai_runner/world/interface.py`](world/interface.py)
 
 ### Top implementations of Fence what the assistant reaches and changes
@@ -255,7 +255,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Most-Likely Path](consciousness/SPECS.md#ideal-most-likely-path):** Every recommendation is the option most likely to move the person's own metric toward their intent, and what is not known becomes an experiment.
   - **[Moves Me Forward Without Nagging](consciousness/SPECS.md#ideal-moves-me-forward):** From the call: every reply answers what was asked first and, at a natural moment, keeps the person's next milestone in view, at the intent level they are working at.
   - **[Accompanied growth](SPECS.md#ideal-accompanied-growth):** A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
-- **Uses:** [Take in Quest requests](consciousness/SPECS.md#quest-requests), [Put each request with its fitting representative](consciousness/SPECS.md#quest-representatives), [Send a decision to the person it belongs to](consciousness/SPECS.md#quest-decision-requests), [Help users discover what works for their intents](consciousness/SPECS.md#intent-evolution), [Hand off a goal](consciousness/SPECS.md#hand-off-a-goal), [Guide by feedback](consciousness/SPECS.md#guide-by-feedback), [Prioritize what competes for attention](consciousness/SPECS.md#prioritization), [Run an AI session in a terminal](consciousness/SPECS.md#terminal-session), [Act when addressed](consciousness/SPECS.md#act-when-addressed), [Learn from feedback](consciousness/feedback_learning/README.md)
+- **Uses:** [Take in Quest requests](consciousness/SPECS.md#quest-requests), [Put each request with its fitting representative](consciousness/SPECS.md#quest-representatives), [Send a decision to the person it belongs to](consciousness/SPECS.md#quest-decision-requests), [Help users discover what works for their intents](consciousness/SPECS.md#intent-evolution), [Hand off a goal](consciousness/SPECS.md#hand-off-a-goal), [Guide by feedback](consciousness/SPECS.md#guide-by-feedback), [Prioritize what competes for attention](consciousness/SPECS.md#prioritize-what-competes-for-attention), [Run an AI session in a terminal](consciousness/SPECS.md#run-an-ai-session-in-a-terminal), [Act when addressed](consciousness/SPECS.md#act-when-addressed), [Learn from feedback](consciousness/feedback_learning/README.md)
 - **Used by:** [Hold the assistant to what a Quest user meets in a day](README.md)
 - **Entry call:** `quest_ai_runner.run("quest-consciousness", 'team-1')`
 - **Selected implementation:** **Quest Consciousness:** One Quest user's alignment: each line is handed to the member that owns it.
@@ -310,8 +310,8 @@ flowchart LR
 | **[QAR as Shipped, Live on the Subscription (Today)](SPECS.md#quest-selfqar_live)** | `quest-self:qar_live` | The orchestrator built the way production builds it, with the claude CLI backend on the cheapest tier, the real tool catalogue and the real send command, over the placeholder account. | [`orchestrator.py`](intelligence/mind/orchestrator.py) |  | none |
 | **[Scripted Ideal Planner (Offline)](SPECS.md#quest-selfreference_script)** | `quest-self:reference_script` | The same orchestrator and tool catalogue with a planner that replays each case's ideal decisions and reply. | no code yet |  | none |
 | **[Rules Only, No Model (Floor)](SPECS.md#quest-selfrules_only)** | `quest-self:rules_only` | No orchestrator: a few message shapes become a note, a goal or a queued task, everything else gets a fixed non-answer, and the terminal prints the fixed Queued line. | no code yet |  | none |
-| **[One Turn of the Orchestrator over the Model](SPECS.md#quest-selforchestrator_turn)** | `quest-self:orchestrator_turn` | The loop plans, gathers, re-plans and answers one message over the model seat, with no cards behind it, and returns the reply, how the loop ended and what ran. | [`area_mind.py`](intelligence/mind/area_mind.py) |  | [Call a vendor's model](world/model_plumbing/SPECS.md#vendor-model-caller) |
-| **[The Shipped Path as One Call](SPECS.md#quest-selfshipped_path)** | `quest-self:shipped_path` | Answers a message with one turn of the loop over the model and returns the turn whole, which is the path the end-to-end metric measures. | [`area_mind.py`](intelligence/mind/area_mind.py) |  | [Call a vendor's model](world/model_plumbing/SPECS.md#vendor-model-caller), [Show Quest work and what an answer rests on](intelligence/mind/SPECS.md#quest-work-shown) |
+| **[One Turn of the Orchestrator over the Model](SPECS.md#quest-selforchestrator_turn)** | `quest-self:orchestrator_turn` | The loop plans, gathers, re-plans and answers one message over the model seat, with no cards behind it, and returns the reply, how the loop ended and what ran. | [`area_mind.py`](intelligence/mind/area_mind.py) |  | [Call a vendor's model](world/model_plumbing/SPECS.md#call-a-vendors-model) |
+| **[The Shipped Path as One Call](SPECS.md#quest-selfshipped_path)** | `quest-self:shipped_path` | Answers a message with one turn of the loop over the model and returns the turn whole, which is the path the end-to-end metric measures. | [`area_mind.py`](intelligence/mind/area_mind.py) |  | [Call a vendor's model](world/model_plumbing/SPECS.md#call-a-vendors-model), [Show Quest work and what an answer rests on](intelligence/mind/SPECS.md#quest-work-shown) |
 
 ## Metrics
 

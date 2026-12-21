@@ -4,8 +4,8 @@
 
 | Implementation | Handle | Code | Selected |
 |---|---|---|---|
-| Measured only on labelled rows | `planner:labelled_rows` | [`evaluation/components/core_ml_tasks/impls/labelled_rows.py`](labelled_rows.py) |  |
-| No task mapped to a measure | `planner:none_mapped` | [`evaluation/components/core_ml_tasks/impls/none_mapped.py`](none_mapped.py) |  |
+| Measured only on labelled rows | `plan-a-request-into-pieces:labelled_rows` | [`evaluation/components/core_ml_tasks/impls/labelled_rows.py`](labelled_rows.py) |  |
+| No task mapped to a measure | `plan-a-request-into-pieces:none_mapped` | [`evaluation/components/core_ml_tasks/impls/none_mapped.py`](none_mapped.py) |  |
 
 ## Where to go next
 

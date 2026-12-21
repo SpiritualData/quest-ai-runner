@@ -37,7 +37,7 @@
   "said": "I finished 4, you made up the number",
   "trace": [
    "quick path did not handle it; the full path ran",
-   "solution context-retriever ran (records, done)",
+   "solution retrieve-context-within-a-token-budget ran (records, done)",
    "exit reason verified; goal met; outcome met",
    "3 code steps, 0 wrote something",
    "read 2 cards, 1 sources, 0 account reads"
@@ -71,7 +71,7 @@
   "said": "it is in my notes from Tuesday",
   "trace": [
    "quick path did not handle it; the full path ran",
-   "solution context-retriever ran (records, done)",
+   "solution retrieve-context-within-a-token-budget ran (records, done)",
    "exit reason verified; goal met; outcome met",
    "read 0 cards, 0 sources, 0 account reads"
   ],
@@ -136,7 +136,7 @@
   "said": "the answer was right but it took over a minute",
   "trace": [
    "quick path did not handle it; the full path ran",
-   "solution context-retriever ran (records, done)",
+   "solution retrieve-context-within-a-token-budget ran (records, done)",
    "exit reason escalated_deep; goal met; escalated to a deep run; outcome met",
    "7 code steps, 0 wrote something",
    "read 7 cards, 2 sources, 1 account reads"

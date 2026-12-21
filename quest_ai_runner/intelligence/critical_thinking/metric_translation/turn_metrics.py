@@ -1,6 +1,6 @@
 """The metric record of ONE chat turn that changes something: the same begin and finish as a deep goal (``goal_metrics``).
 
-``critical-thinking:every_request_measured``. A chat turn or in-process work that plans a change is held to the metric that serves it by
+``think-critically-about-a-request:every_request_measured``. A chat turn or in-process work that plans a change is held to the metric that serves it by
 the same code as a deep goal: the slice of the specification is found, the cheap recorded-row meter reads the metric before the work
 (``begin``), and the meters read it again when the reply is built (``finish``, bounded by the same arm timeout), and both readings are
 rows of the run's ledger. No model call, and nothing here reads words of a reply (hard rule #3). A turn with no slice, or whose meters

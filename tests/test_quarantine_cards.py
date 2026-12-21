@@ -1,4 +1,4 @@
-"""Tests for scripts/quarantine_cards.py, the card-store cleanup tool.
+"""Tests for scripts/quarantine_cards.py, the store-and-find-cards cleanup tool.
 
 What these pin down is mostly what the tool must NOT do. It runs against a real store holding a
 corpus's whole index, so the dangerous failures are: deleting instead of moving, moving a card

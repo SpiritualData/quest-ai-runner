@@ -357,11 +357,11 @@ def record_turn(orch: Any, rs: Any, res: Any, gathered: List[Dict[str, Any]]) ->
         orchestrator_log.debug("pathway record failed", exc_info=True)
 
 
-@implementation("neural-pathways", "quest_turn")
+@implementation("offer-steps-that-similar-requests-needed", "quest_turn")
 class QuestTurnPathways:
     """Quest's arm of the hub's ``Pathing``: composes the hub's ``StrengthenedPaths`` over the pathway log the host supplies, with no rule of its own. The
     turn glue above (``prefetch``, ``record_turn``) is what actually runs a learned step inside a Quest turn; this class is the declared entry so a caller
-    of ``quest_ai_runner.run("neural-pathways", ...)`` reaches the same learning the turn uses."""
+    of ``quest_ai_runner.run("offer-steps-that-similar-requests-needed", ...)`` reaches the same learning the turn uses."""
     REQUIRES = ()     # standard library plus the hub
 
     def __init__(self, history: Sequence[Mapping[str, Any]] = (), scope_tags: Sequence[str] = ()):

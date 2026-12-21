@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### web-search:claude_login
+### search-the-web:claude_login
 
-<!-- esoi-base: name=97963f00 description=5b5f68e9 advantages=a040cb8c disadvantages=23ce8e99 artifacts=8ac55598 solution_id=c3242295 -->
+<!-- esoi-base: name=97963f00 description=5b5f68e9 advantages=a040cb8c disadvantages=23ce8e99 artifacts=8ac55598 solution_id=a95d326d -->
 
 **Name:** Claude Code Login Search
 
@@ -21,6 +21,6 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/web_search/web_search_backends.py](web_search_backends.py)
 
-**Solution id:** [web-search](../../science/SPECS.md#web-search) (Search the web)
+**Solution id:** [search-the-web](../../science/SPECS.md#search-the-web) (Search the web)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

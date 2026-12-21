@@ -1,4 +1,4 @@
-"""The critical-thinking area: its members answer offline by the strict definition, and the arm holds a request to its metric and hands over the rest."""
+"""The think-critically-about-a-request area: its members answer offline by the strict definition, and the arm holds a request to its metric and hands over the rest."""
 import pytest
 from esoi import Pending, targets
 
@@ -6,8 +6,8 @@ import quest_ai_runner
 from quest_ai_runner.intelligence.critical_thinking.area import hold_case
 from quest_ai_runner.intelligence.critical_thinking.interface import MetricHolding
 
-AREA_IDS = ("critical-thinking", "esoi-application", "run-applies-esoi", "context-retriever", "goal-completion", "response-quality", "guidance",
-            "delegated-agent-sessions", "detect-a-stalled-run", "metric-translation", "quest-autopilot")
+AREA_IDS = ("think-critically-about-a-request", "apply-changes-to-esoi-specifications", "run-applies-esoi", "retrieve-context-within-a-token-budget", "check-goal-completion", "judge-response-quality", "guide-toward-longer-term-outcomes",
+            "delegate-work-to-agent-sessions", "detect-a-stalled-run", "translate-success-into-metrics", "quest-autopilot")
 
 
 def strict_outcome(solution_id):
@@ -26,13 +26,13 @@ def test_each_id_of_the_area_answers_offline(solution_id):
 
 
 def test_the_members_that_need_no_key_return_a_value_offline():
-    for solution_id in ("critical-thinking", "esoi-application", "run-applies-esoi", "goal-completion", "response-quality", "context-retriever"):
+    for solution_id in ("think-critically-about-a-request", "apply-changes-to-esoi-specifications", "run-applies-esoi", "check-goal-completion", "judge-response-quality", "retrieve-context-within-a-token-budget"):
         assert strict_outcome(solution_id) == "ok"
 
 
 def test_the_members_over_the_account_and_the_model_program_name_what_they_need():
-    for solution_id, kind in (("guidance", "key"), ("metric-translation", "key"), ("quest-autopilot", "key"),
-                              ("delegated-agent-sessions", "install")):
+    for solution_id, kind in (("guide-toward-longer-term-outcomes", "key"), ("translate-success-into-metrics", "key"), ("quest-autopilot", "key"),
+                              ("delegate-work-to-agent-sessions", "install")):
         example = {sid: example for sid, level, k, example in targets(quest_ai_runner.assembler())}[solution_id]
         with pytest.raises(Pending) as caught:
             quest_ai_runner.run(solution_id, example, environ={})
@@ -75,7 +75,7 @@ class Gate:
 
 
 def test_the_area_hands_each_question_to_the_member_that_owns_it():
-    provided = {"quest-body": Account(), "detect-a-stalled-run": Stall(), "metric-translation": Draft(), "quest-autopilot": Gate()}
+    provided = {"quest-body": Account(), "detect-a-stalled-run": Stall(), "translate-success-into-metrics": Draft(), "quest-autopilot": Gate()}
     area = quest_ai_runner.run(MetricHolding, environ={}, provided=provided)
     assert area.reach_verdict('{"reach": "inside", "reason": "known"}')["reach"] == "inside"
     assert [url for url, label in area.links("See https://example.org/a for details.")] == ["https://example.org/a"]

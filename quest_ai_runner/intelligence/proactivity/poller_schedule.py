@@ -34,7 +34,7 @@ def dispatch_order(tasks: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         return list(tasks)
     candidates = [{"id": str(index), "kind": ("start-requested" if task.get("start_requested_at") else "real-time" if task.get("real_time") else "task"),
                    "asked_at": str(task.get("created_at") or "")} for index, task in enumerate(tasks)]
-    answer = quest_ai_runner.run("prioritization", {"candidates": candidates, "subject": "work", "stated": {"kind_order": list(DISPATCH_KINDS)}, "now": datetime.now(timezone.utc).isoformat()})
+    answer = quest_ai_runner.run("prioritize-what-competes-for-attention", {"candidates": candidates, "subject": "work", "stated": {"kind_order": list(DISPATCH_KINDS)}, "now": datetime.now(timezone.utc).isoformat()})
     return [tasks[int(place)] for place in ordered_ids(answer["ordered"])]
 
 
@@ -64,7 +64,7 @@ def tasks_due_now(tasks: List[Dict[str, Any]],
     before, twice).
 
     So narrow the superset here, where the runner knows the wall clock the schedule was written
-    against. The time of day is the hub's Proactivity (``quest_ai_runner.run("proactivity")``):
+    against. The time of day is the hub's Proactivity (``quest_ai_runner.run("start-standing-work-when-due")``):
     a task dated today is a schedule whose ``window`` is that weekday, its ``scheduled_time`` and
     the task's zone, open for the rest of the day. What stays here is the Quest-shaped part: a task
     with no date, or a ``start_at`` instant the backend already held it until, is due; a task dated
@@ -107,7 +107,7 @@ def tasks_due_now(tasks: List[Dict[str, Any]],
                     "last_run": ""}
         todays.setdefault(instant.isoformat(), []).append((index, schedule))
     for moment, entries in todays.items():
-        answer = quest_ai_runner.run("proactivity", {"schedules": [schedule for _, schedule in entries], "now": moment})
+        answer = quest_ai_runner.run("start-standing-work-when-due", {"schedules": [schedule for _, schedule in entries], "now": moment})
         open_now = {int(trigger["schedule"]) for trigger in answer}
         verdict.update({index: index in open_now for index, _ in entries})
     due = [task for index, task in enumerate(tasks) if verdict[index]]

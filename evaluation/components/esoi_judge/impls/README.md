@@ -4,8 +4,8 @@
 
 | Implementation | Handle | Code | Selected |
 |---|---|---|---|
-| Rubric-based model judge | `response-quality:model_judge` | [`evaluation/components/esoi_judge/impls/model_judge.py`](model_judge.py) |  |
-| Regex-check floor | `response-quality:regex_only` | [`evaluation/components/esoi_judge/impls/regex_only.py`](regex_only.py) |  |
+| Rubric-based model judge | `judge-response-quality:model_judge` | [`evaluation/components/esoi_judge/impls/model_judge.py`](model_judge.py) |  |
+| Regex-check floor | `judge-response-quality:regex_only` | [`evaluation/components/esoi_judge/impls/regex_only.py`](regex_only.py) |  |
 
 ## Where to go next
 

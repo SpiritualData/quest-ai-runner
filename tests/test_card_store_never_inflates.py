@@ -294,7 +294,7 @@ def test_an_edit_naming_a_store_that_is_not_mounted_here_is_refused_not_created(
 
 def test_the_filesystem_repository_refuses_an_id_that_repeats_a_namespace(tmp_path, caplog):
     repo = FilesystemCardRepository(str(tmp_path / "cards"))
-    with caplog.at_level(logging.ERROR, logger="quest-ai-runner.card-store"):
+    with caplog.at_level(logging.ERROR, logger="quest-ai-runner.store-and-find-cards"):
         assert repo.write("sd-aaaaaa--root-bbbbbb--sd-aaaaaa--topic", {"id": "x"}) is False
         assert repo.write("card:topic", {"id": "x"}) is False
         assert repo.write("sd-aaaaaa--topic", {"id": "sd-aaaaaa--topic"}) is True

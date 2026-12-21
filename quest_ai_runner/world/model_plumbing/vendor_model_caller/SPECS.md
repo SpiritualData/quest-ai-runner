@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### vendor-model-caller:multi_provider
+### call-a-vendors-model:multi_provider
 
-<!-- esoi-base: name=d451f1ac description=8c6622d8 advantages=e71820de disadvantages=1e2ee71d artifacts=5b58484d solution_id=9f13165c uses_solution_ids=a154addd -->
+<!-- esoi-base: name=d451f1ac description=8c6622d8 advantages=e71820de disadvantages=1e2ee71d artifacts=5b58484d solution_id=204542ee uses_solution_ids=b6c95c58 -->
 
 **Name:** Prefix-Routing Multi-Provider
 
@@ -21,16 +21,16 @@
 **Artifacts:**
 - [quest_ai_runner/world/model_plumbing/vendor_model_caller/providers.py](providers.py)
 
-**Solution id:** [vendor-model-caller](../SPECS.md#vendor-model-caller) (Call a vendor's model)
+**Solution id:** [call-a-vendors-model](../SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 **Uses solution ids:**
-- [model-plumbing](../../SPECS.md#model-plumbing) (Send model calls through one path)
+- [send-model-calls-through-one-path](../../SPECS.md#send-model-calls-through-one-path) (Send model calls through one path)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
-### vendor-model-caller:claude_cli
+### call-a-vendors-model:claude_cli
 
-<!-- esoi-base: name=c89f7a90 description=b6c2066a advantages=a125b63c disadvantages=ca784884 artifacts=f750bc09 solution_id=9f13165c -->
+<!-- esoi-base: name=c89f7a90 description=b6c2066a advantages=a125b63c disadvantages=ca784884 artifacts=f750bc09 solution_id=204542ee -->
 
 **Name:** Keyless Command-Line Provider
 
@@ -43,6 +43,6 @@
 **Artifacts:**
 - [quest_ai_runner/world/model_plumbing/vendor_model_caller/claude_cli_provider.py](claude_cli_provider.py)
 
-**Solution id:** [vendor-model-caller](../SPECS.md#vendor-model-caller) (Call a vendor's model)
+**Solution id:** [call-a-vendors-model](../SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

@@ -1,12 +1,12 @@
-"""``the-body``: the host's data model is the AI's own consistent state, read when it is asked about and read back after a change.
+"""``fit-the-hub-to-a-system``: the host's data model is the AI's own consistent state, read when it is asked about and read back after a change.
 
 QAR's area arm ``card_and_reads`` is the hub's Body for Quest and offers the hub's two lines, ``describe(person)`` (where the system's data
 lives, where its requests come from and which enduring integrations it may use: the hub's Internal Context, Intake Sources and Hands,
 each built on first use) and ``record_run(run)`` (the run record, kept in the run store, never in the cards), beside QAR's own line,
 ``read(rel_path)``: the part of a source the host's retrieval adapter returns, as it is now. The members are the cards a quest keeps
 (``persist-cards``), the host's reads (``quest-context``, the retrieval adapter), the Quest account (``quest-body``) and the
-operations on it (``quest-change-executor``), the changes the AI makes to files (``file-editing``), what it claims it can reach
-(``the-tools``), the queued tasks it runs (``quest-requests``) and the goals it takes over from a person (``hand-off-a-goal``).
+operations on it (``quest-change-executor``), the changes the AI makes to files (``edit-files-as-asked``), what it claims it can reach
+(``use-the-best-tool-of-each-category``), the queued tasks it runs (``quest-requests``) and the goals it takes over from a person (``hand-off-a-goal``).
 Members the line does not need are built on first use.
 """
 from __future__ import annotations
@@ -72,7 +72,7 @@ class OrchestratorOperating:
 
 
 
-@implementation("the-tools", "coding_agent_prompt_reach")
+@implementation("use-the-best-tool-of-each-category", "coding_agent_prompt_reach")
 class PromptReach:
     """The model infers what it can reach from each effector's own description in the planner prompt, and the route its planner decides is the claim."""
     REQUIRES = ()     # the model it is handed

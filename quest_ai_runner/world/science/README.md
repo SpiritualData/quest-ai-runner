@@ -4,7 +4,7 @@
 
 Breadcrumb: [Top](../../../esoi/README.md) > [World](../README.md) > Science
 
-This sub-intent is an implementation of the solution `the-science` of its parent intent [`world`](../README.md).
+This sub-intent is an implementation of the solution `bring-in-public-science` of its parent intent [`world`](../README.md).
 
 Opportunities: Facts about the world arrive with a source and a strength the person can weigh, which the parent solution leaves aside: a low search spend per correct answer through snippet-first research, a check that a claim is supported by the page it cites, and how an answer is weighed when sources disagree or the model's own memory is the only source.
 
@@ -17,16 +17,16 @@ Science answers what lies beyond a person's own material from public research, w
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
 
 ```python
-web_search()
+search_the_web()
 ```
 
 ## Solutions
 
-### [Search the web](SPECS.md#web-search) (`web-search`)
+### [Search the web](SPECS.md#search-the-web) (`search-the-web`)
 
-- **Used by:** [Bring in public science](../SPECS.md#the-science)
-- **Entry call:** `quest_ai_runner.run("web-search", 'latest Rust release')`
-- **Selected implementation:** **[Gemini Grounded Search Backend](SPECS.md#web-searchgemini):** Searches via Gemini's native Google Search grounding tool (google.genai) with its own client and resolves redirect links to the real source pages.
+- **Used by:** [Bring in public science](../SPECS.md#bring-in-public-science)
+- **Entry call:** `quest_ai_runner.run("search-the-web", 'latest Rust release')`
+- **Selected implementation:** **[Gemini Grounded Search Backend](SPECS.md#search-the-webgemini):** Searches via Gemini's native Google Search grounding tool (google.genai) with its own client and resolves redirect links to the real source pages.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-search-the-web):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (scripted-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
@@ -49,11 +49,11 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
 
-- **[Search the web](SPECS.md#web-search)**
+- **[Search the web](SPECS.md#search-the-web)**
 
 ## Solutions from a library
 
-- [Search the web](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`web-search`): One narrow call: a query in, a response of hits out. Adopted from the library `hub`.
+- [Search the web](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`search-the-web`): One narrow call: a query in, a response of hits out. Adopted from the library `hub`.
 
 ## Specification files
 

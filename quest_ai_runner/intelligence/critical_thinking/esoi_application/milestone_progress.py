@@ -10,7 +10,7 @@ the turn always makes something the AI can do itself and shows it measured befor
    ONE AI item is then pinned by structure: what the done test is made of (things the team makes, a decision, or what other people do; a yes/no metric is a
    decision by code) fixes its kind, the decomposition only fills in its details, and once its rubric is kept it stays the item until the goal holds every
    unit it planned or the done test changes.
-2. **Metric upkeep** (hub ``metric-upkeep``): when every item that moves the milestone's own metric is a person's, one intermediate metric the AI can move is
+2. **Metric upkeep** (hub ``keep-milestones-measurable``): when every item that moves the milestone's own metric is a person's, one intermediate metric the AI can move is
    added through ``apply_spec_edit``, after Decision Check agrees it tracks the done test.
 3. **The increment** (hub ``choose_increment``), measured BEFORE on what the milestone's keyed deliverable goal already holds (nothing scores 0), then made by
    one writing call grounded in the turn's reads (each claim checked by ``grounded_text``), then measured AFTER by a scoring call that is not the writer

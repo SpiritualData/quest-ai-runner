@@ -25,7 +25,7 @@ class RecentContextStore(Protocol):
         """Drop the recorded turns whose question is one of ``user_texts`` (turns the person deleted) from every scope; returns how many."""
 
 
-@solution("long-term-memory", kind="event", entry="current_slice",
+@solution("remember-across-requests", kind="event", entry="current_slice",
           example={"conv_id": "conversation-id", "query": "what did we decide about the launch?"})
 @typing.runtime_checkable
 class ConversationRemembering(ConversationStore, typing.Protocol):

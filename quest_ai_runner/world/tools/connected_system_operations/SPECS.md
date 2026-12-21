@@ -8,7 +8,7 @@
 
 ### write-through-mcp
 
-<!-- esoi-base: name=1bf63a2c approach=3f8c61e5 purpose=35a767eb description=e28ebe2b out_of_scope=6cd9d092 measures_of_success=b56ec19c milestones=9fc7012d knowledge=03e938eb parameters=866ca0f6 inputs=7ad16908 outputs=10f962cc effects=a392e512 usage_notes=f92219c3 application_question=e70f87a0 problem_ids=01210caf ideal_ids=204e0a94 metric_ids=dca4eb78 implementations=10182ab8 interface_name=215d282c selected=10182ab8 authoritative_metric_id=dca4eb78 specializes=85c357d5 milestones_sentence=88605323 -->
+<!-- esoi-base: name=1bf63a2c approach=3f8c61e5 purpose=35a767eb description=e28ebe2b out_of_scope=6cd9d092 measures_of_success=b56ec19c milestones=9fc7012d knowledge=03e938eb parameters=866ca0f6 inputs=7ad16908 outputs=10f962cc effects=a392e512 usage_notes=f92219c3 application_question=e70f87a0 problem_ids=01210caf ideal_ids=204e0a94 metric_ids=dca4eb78 implementations=10182ab8 interface_name=215d282c selected=10182ab8 authoritative_metric_id=dca4eb78 specializes=87d757ad milestones_sentence=88605323 -->
 
 > Chosen now: [MCP Operation Writer](#write-through-mcpmcp) (it is the one selected).
 
@@ -62,7 +62,7 @@
 
 **Authoritative metric id:** [metric-write-through-mcp](../../../body/SPECS.md#metric-for-write-through-mcp)
 
-**Specializes:** @hub/connected-system-operations
+**Specializes:** @hub/operate-connected-systems
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 

@@ -15,7 +15,7 @@ class ContextChoosing(typing.Protocol):
     def choose(self, task_text: str, *, meta: Optional[Dict[str, Any]] = None, assembler: Optional[ContextAssembler] = None) -> AssembledContext: ...
 
 
-@solution("context-retriever", kind="event", entry="assemble", example="What should I work on first this week?")
+@solution("retrieve-context-within-a-token-budget", kind="event", entry="assemble", example="What should I work on first this week?")
 @typing.runtime_checkable
 class ContextSelecting(typing.Protocol):
     """Which stored cards, files and conversations a request reads before it is planned: ``assemble`` returns the rendered context and the card ids

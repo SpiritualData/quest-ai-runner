@@ -4,8 +4,8 @@
 
 | Implementation | Handle | Code | Selected |
 |---|---|---|---|
-| Keyword rules floor | `planner:keyword_rules` | [`evaluation/components/classification/impls/keyword_rules.py`](keyword_rules.py) |  |
-| Full planner decision | `planner:qar_planner` | [`evaluation/components/classification/impls/qar_planner.py`](qar_planner.py) |  |
+| Keyword rules floor | `plan-a-request-into-pieces:keyword_rules` | [`evaluation/components/classification/impls/keyword_rules.py`](keyword_rules.py) |  |
+| Full planner decision | `plan-a-request-into-pieces:qar_planner` | [`evaluation/components/classification/impls/qar_planner.py`](qar_planner.py) |  |
 
 ## Where to go next
 

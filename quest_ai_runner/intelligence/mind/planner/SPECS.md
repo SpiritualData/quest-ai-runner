@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### planner:planner_route
+### plan-a-request-into-pieces:planner_route
 
-<!-- esoi-base: name=80fd6ce3 description=d993f005 advantages=402ed7d3 disadvantages=c32a08d9 artifacts=dedd0eaf solution_id=244b8435 uses_solution_ids=9f13165c -->
+<!-- esoi-base: name=80fd6ce3 description=d993f005 advantages=402ed7d3 disadvantages=c32a08d9 artifacts=dedd0eaf solution_id=52ff1c49 uses_solution_ids=204542ee -->
 
 **Name:** The Loop Planner Decides the Route
 
@@ -21,9 +21,9 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/planner/message_routing.py](message_routing.py)
 
-**Solution id:** [planner](../SPECS.md#planner) (Plan a request into pieces)
+**Solution id:** [plan-a-request-into-pieces](../SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
 
 **Uses solution ids:**
-- [vendor-model-caller](../../../world/model_plumbing/SPECS.md#vendor-model-caller) (Call a vendor's model)
+- [call-a-vendors-model](../../../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

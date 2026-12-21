@@ -63,10 +63,10 @@ def resolve_deep_runner(cfg: RunnerConfig, *, warn: bool = True):
         from quest_ai_runner.self.assembler.resolve import chosen_name, resolve, resolve_config
 
         # Which runner and its config class come from the declared implementations (core/resolve.py),
-        # by ``cfg.selections["delegated-agent-sessions"]``; the default is the SubprocessGoalRunner.
+        # by ``cfg.selections["delegate-work-to-agent-sessions"]``; the default is the SubprocessGoalRunner.
         sel = getattr(cfg, "selections", None)
-        name = chosen_name("delegated-agent-sessions", overrides=sel)
-        runner_cls, config_cls = resolve("delegated-agent-sessions", overrides=sel), resolve_config("delegated-agent-sessions", overrides=sel)
+        name = chosen_name("delegate-work-to-agent-sessions", overrides=sel)
+        runner_cls, config_cls = resolve("delegate-work-to-agent-sessions", overrides=sel), resolve_config("delegate-work-to-agent-sessions", overrides=sel)
         if config_cls is None:
             raise ValueError(f"run-deep-work implementation {name!r} is a ladder rung, not a standalone deep worker")
         claude_path = os.getenv("QAR_CLAUDE_PATH", "claude") or "claude"
@@ -147,7 +147,7 @@ DEFAULT_DEEP_PROVIDERS = ("anthropic",)   # a Claude Code login: what every depl
 def deep_runner_named(cfg: RunnerConfig) -> bool:
     """Whether the consumer named the deep runner itself (a ``selections`` entry or esoi's ``ESOI_SELECT_`` variable), which wins
     over the hub's pick."""
-    return bool((getattr(cfg, "selections", None) or {}).get("delegated-agent-sessions")) or any(os.getenv(n) for n in SELECT_ENV_NAMES)
+    return bool((getattr(cfg, "selections", None) or {}).get("delegate-work-to-agent-sessions")) or any(os.getenv(n) for n in SELECT_ENV_NAMES)
 
 
 def nearest_hub_class(cls: Any) -> Any:
@@ -158,9 +158,9 @@ def nearest_hub_class(cls: Any) -> Any:
 def qar_binding_of(hub_cls: Any) -> Any:
     """QAR's own implementation whose nearest hub class is ``hub_cls`` (it carries QAR's settings), or None when QAR has none."""
     from quest_ai_runner.self.assembler.resolve import names, resolve
-    for name in names("delegated-agent-sessions"):
+    for name in names("delegate-work-to-agent-sessions"):
         try:
-            cls = resolve("delegated-agent-sessions", name)
+            cls = resolve("delegate-work-to-agent-sessions", name)
         except Exception:  # noqa: BLE001 -- an arm whose optional dependency is missing is simply not a binding here
             continue
         if isinstance(cls, type) and getattr(cls, "config_class", None) is not None and nearest_hub_class(cls) is hub_cls:
@@ -270,7 +270,7 @@ def resolve_rep_sync_resolver(cfg: RunnerConfig, *, quest_client: Any = None):
     )
 
 
-@implementation("delegated-agent-sessions", "fast_edit")
+@implementation("delegate-work-to-agent-sessions", "fast_edit")
 def resolve_fast_edit_runner(cfg: RunnerConfig):
     """Build the in-process fast editor, or return None. OFF unless a ``file_writer`` is wired.
 
@@ -302,7 +302,7 @@ def resolve_fast_edit_runner(cfg: RunnerConfig):
         return None
 
 
-@implementation("delegated-agent-sessions", "mcp_write")
+@implementation("delegate-work-to-agent-sessions", "mcp_write")
 def resolve_mcp_write_runners(cfg: RunnerConfig) -> List[Any]:
     """Build one ``MCPOperationRunner`` per configured ``MCPServerSpec`` that has non-empty
     ``writable_tools``, or ``[]``. OFF unless a spec's ``writable_tools`` is wired.

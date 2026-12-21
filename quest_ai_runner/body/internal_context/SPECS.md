@@ -94,16 +94,16 @@
 
 > **Solutions of this intent at a glance** (generated)
 >
-> - [card-store](#card-store) Chosen now: [Quest Backend Card API from the Environment](card_store/SPECS.md#card-storequest-api-cards) (it is the one selected). [Content-Hash Fingerprint Check](#card-storestore_sha256) is a challenger at offline.
+> - [store-and-find-cards](#store-and-find-cards) Chosen now: [Quest Backend Card API from the Environment](card_store/SPECS.md#store-and-find-cardsquest-api-cards) (it is the one selected). [Content-Hash Fingerprint Check](#store-and-find-cardsstore_sha256) is a challenger at offline.
 > - [feed-context-sources](#feed-context-sources): Collect the items added to a work item since the assistant last looked and mark which of them ask for something. Chosen now: [The Update Engine over Its Built-in Channels](#feed-context-sourcesquest_channels) (it is the one selected and the metric determines it best, 20 of 20 cases).
 > - [cache-cards](#cache-cards): Serve the last known card listing and hold every failed write for replay whenever the card backend is unreachable. Chosen now: [Durable File Cache](card_store/SPECS.md#cache-cardsfile) (it is the one selected). [Durable File Cache Under Outage Scenarios](#cache-cardsfile_cache) is a challenger at offline.
 > - [persist-cards](#persist-cards): Writes, reads, lists and deletes context cards in the chosen store, with no card lost and none duplicated. Chosen now: [Hosted Card API Repository](card_store/SPECS.md#persist-cardsquest_api) (it is the one selected). [Atomic JSON File Repository](#persist-cardsfilesystem) is a challenger at offline.
 
-### card-store
+### store-and-find-cards
 
-<!-- esoi-base: name=d20d760f metric_ids=059f53ca implementations=b9d536f2 interface_name=354b846b selected=e161a9de authoritative_metric_id=f474611b adopts=5fd31fef -->
+<!-- esoi-base: name=d20d760f metric_ids=059f53ca implementations=b9d536f2 interface_name=354b846b selected=e161a9de authoritative_metric_id=f474611b adopts=48b8e7ad -->
 
-> Chosen now: [Quest Backend Card API from the Environment](card_store/SPECS.md#card-storequest-api-cards) (it is the one selected). [Content-Hash Fingerprint Check](#card-storestore_sha256) is a challenger at offline.
+> Chosen now: [Quest Backend Card API from the Environment](card_store/SPECS.md#store-and-find-cardsquest-api-cards) (it is the one selected). [Content-Hash Fingerprint Check](#store-and-find-cardsstore_sha256) is a challenger at offline.
 
 **Name:** Store and find cards
 
@@ -119,25 +119,25 @@
 
 **Metric ids:**
 - [metric-detect-stale-cards](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards)
-- [metric-repair-a-card-store](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-repair-a)
+- [metric-repair-a-card-store](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-repair-a-card-store)
 
 **Implementations:**
-- [store_sha256](#card-storestore_sha256) (Content-Hash Fingerprint Check)
-- [mtime_size](#card-storemtime_size) (Timestamp-and-Size Baseline)
-- [quarantine_tool](#card-storequarantine_tool) (Card Quarantine Tool)
-- [repository_tidy](card_store/SPECS.md#card-storerepository_tidy) (Repository Tidy)
-- [local_folder_tidy](card_store/SPECS.md#card-storelocal_folder_tidy) (Tidy at Open of a Local Folder)
-- [no_cleanup](#card-storeno_cleanup) (Store as Copy Mode Leaves It)
-- [qar-card-repository](card_store/SPECS.md#card-storeqar-card-repository) (QAR Card Repository)
-- [quest-api-cards](card_store/SPECS.md#card-storequest-api-cards) (Quest Backend Card API from the Environment)
+- [store_sha256](#store-and-find-cardsstore_sha256) (Content-Hash Fingerprint Check)
+- [mtime_size](#store-and-find-cardsmtime_size) (Timestamp-and-Size Baseline)
+- [quarantine_tool](#store-and-find-cardsquarantine_tool) (Card Quarantine Tool)
+- [repository_tidy](card_store/SPECS.md#store-and-find-cardsrepository_tidy) (Repository Tidy)
+- [local_folder_tidy](card_store/SPECS.md#store-and-find-cardslocal_folder_tidy) (Tidy at Open of a Local Folder)
+- [no_cleanup](#store-and-find-cardsno_cleanup) (Store as Copy Mode Leaves It)
+- [qar-card-repository](card_store/SPECS.md#store-and-find-cardsqar-card-repository) (QAR Card Repository)
+- [quest-api-cards](card_store/SPECS.md#store-and-find-cardsquest-api-cards) (Quest Backend Card API from the Environment)
 
 **Interface name:** CardKeeping
 
-**Selected:** [quest-api-cards](card_store/SPECS.md#card-storequest-api-cards) (Quest Backend Card API from the Environment)
+**Selected:** [quest-api-cards](card_store/SPECS.md#store-and-find-cardsquest-api-cards) (Quest Backend Card API from the Environment)
 
 **Authoritative metric id:** [metric-detect-stale-cards](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards)
 
-**Adopts:** @hub/card-store
+**Adopts:** @hub/store-and-find-cards
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
@@ -145,7 +145,7 @@
 
 ### feed-context-sources
 
-<!-- esoi-base: name=57653dda approach=8eae9800 purpose=fa87a1d9 description=dcc7bc61 out_of_scope=8be3ee72 measures_of_success=b22adf77 milestones=16a51e0a knowledge=61e52e07 parameters=c81f0860 inputs=15d2d432 outputs=68d3a48a effects=0ff2bbc2 usage_notes=5fcf1fa6 application_question=49705fc0 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=df7f5898 implementations=bcf6eeed interface_name=91655d0c selected=51e31a53 authoritative_metric_id=df7f5898 specializes=9564e16e milestones_sentence=23760c2e -->
+<!-- esoi-base: name=57653dda approach=8eae9800 purpose=fa87a1d9 description=dcc7bc61 out_of_scope=8be3ee72 measures_of_success=b22adf77 milestones=16a51e0a knowledge=61e52e07 parameters=c81f0860 inputs=15d2d432 outputs=68d3a48a effects=0ff2bbc2 usage_notes=5fcf1fa6 application_question=49705fc0 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=df7f5898 implementations=bcf6eeed interface_name=91655d0c selected=51e31a53 authoritative_metric_id=df7f5898 specializes=da9da8ad milestones_sentence=23760c2e -->
 
 > Chosen now: [The Update Engine over Its Built-in Channels](#feed-context-sourcesquest_channels) (it is the one selected and the metric determines it best, 20 of 20 cases).
 
@@ -204,7 +204,7 @@
 
 **Authoritative metric id:** [metric-feed-context-sources](../../consciousness/request_intake/SPECS.md#metric-for-feed-context-sources)
 
-**Specializes:** @hub/internal-context
+**Specializes:** @hub/give-the-ai-a-systems-internal-context
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
@@ -212,7 +212,7 @@
 
 ### cache-cards
 
-<!-- esoi-base: name=784fd388 approach=212a8572 purpose=b28ae7a2 description=ef2ca9d9 out_of_scope=08dc82d5 measures_of_success=4ee7ec32 milestones=bf7d5642 knowledge=8196116e parameters=e61d4399 inputs=3b82307c outputs=2c21f30a effects=ce7b6004 usage_notes=a50e6556 application_question=56366309 problem_ids=2ef331ed ideal_ids=7a8dcd91 metric_ids=bd16730c implementations=7191c4b6 interface_name=651b3c4d selected=3b9c358f authoritative_metric_id=bd16730c specializes=5fd31fef milestones_sentence=85505bc6 -->
+<!-- esoi-base: name=784fd388 approach=212a8572 purpose=b28ae7a2 description=ef2ca9d9 out_of_scope=08dc82d5 measures_of_success=4ee7ec32 milestones=bf7d5642 knowledge=8196116e parameters=e61d4399 inputs=3b82307c outputs=2c21f30a effects=ce7b6004 usage_notes=a50e6556 application_question=56366309 problem_ids=2ef331ed ideal_ids=7a8dcd91 metric_ids=bd16730c implementations=7191c4b6 interface_name=651b3c4d selected=3b9c358f authoritative_metric_id=bd16730c specializes=48b8e7ad milestones_sentence=85505bc6 -->
 
 > Chosen now: [Durable File Cache](card_store/SPECS.md#cache-cardsfile) (it is the one selected). [Durable File Cache Under Outage Scenarios](#cache-cardsfile_cache) is a challenger at offline.
 
@@ -270,7 +270,7 @@
 
 **Authoritative metric id:** [metric-cache-cards](../../intelligence/subconscious/SPECS.md#metric-for-cache-cards)
 
-**Specializes:** @hub/card-store
+**Specializes:** @hub/store-and-find-cards
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
@@ -278,7 +278,7 @@
 
 ### persist-cards
 
-<!-- esoi-base: name=38738e68 approach=6bde005e purpose=53a4718b description=c0067f16 out_of_scope=49cf2130 measures_of_success=1c4a9ef0 milestones=1e534627 knowledge=38e5e4d9 parameters=22ee49ba inputs=fef9083a outputs=067c2baa effects=de8abcd9 usage_notes=421cfe61 application_question=cd74dccf problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f859e483 implementations=fb4ede94 interface_name=fa1a5b28 selected=ab21907b authoritative_metric_id=f859e483 specializes=5fd31fef milestones_sentence=4b2b798a -->
+<!-- esoi-base: name=38738e68 approach=6bde005e purpose=53a4718b description=c0067f16 out_of_scope=e40acff8 measures_of_success=1c4a9ef0 milestones=1e534627 knowledge=38e5e4d9 parameters=22ee49ba inputs=fef9083a outputs=067c2baa effects=de8abcd9 usage_notes=421cfe61 application_question=cd74dccf problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f859e483 implementations=fb4ede94 interface_name=fa1a5b28 selected=ab21907b authoritative_metric_id=f859e483 specializes=48b8e7ad milestones_sentence=4b2b798a -->
 
 > Chosen now: [Hosted Card API Repository](card_store/SPECS.md#persist-cardsquest_api) (it is the one selected). [Atomic JSON File Repository](#persist-cardsfilesystem) is a challenger at offline.
 
@@ -290,7 +290,7 @@
 
 **Description:** Context cards live wherever the person needs them to.
 
-**Out of scope:** Deciding which cards suit a turn (context-retriever does that), serving a listing while the backend is down and replaying failed writes (cache-cards does that), and backend-specific logic in card handling.
+**Out of scope:** Deciding which cards suit a turn (retrieve-context-within-a-token-budget does that), serving a listing while the backend is down and replaying failed writes (cache-cards does that), and backend-specific logic in card handling.
 
 **Measures of success:** Every conformance case passes on every backend: round trip, overwrite, no loss at volume and across pages, no duplicate, delete including after restart, concurrent writers, change stamp and tolerance of bad input. Standing conditions: Lose no card, create no duplicate, and behave the same on every backend, including after restart, under concurrent writers and across paged listings.
 
@@ -334,7 +334,7 @@
 
 **Authoritative metric id:** [metric-persist-cards](../../intelligence/subconscious/SPECS.md#metric-for-persist-cards)
 
-**Specializes:** @hub/card-store
+**Specializes:** @hub/store-and-find-cards
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
@@ -418,9 +418,9 @@
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### card-store:store_sha256
+### store-and-find-cards:store_sha256
 
-<!-- esoi-base: name=dcd3bd2b description=4eea450a advantages=21c03dac disadvantages=f48c898e artifacts=0eafeb2b solution_id=eb487a67 -->
+<!-- esoi-base: name=dcd3bd2b description=4eea450a advantages=21c03dac disadvantages=f48c898e artifacts=0eafeb2b solution_id=7fdda0d1 -->
 
 **Name:** Content-Hash Fingerprint Check
 
@@ -433,13 +433,13 @@
 **Artifacts:**
 - [evaluation/components/staleness/impls/store_sha256.py](../../../evaluation/components/staleness/impls/store_sha256.py)
 
-**Solution id:** [card-store](#card-store) (Store and find cards)
+**Solution id:** [store-and-find-cards](#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### card-store:mtime_size
+### store-and-find-cards:mtime_size
 
-<!-- esoi-base: name=6fdf40a1 description=97497547 advantages=c2225601 disadvantages=69c03547 artifacts=4252f234 solution_id=eb487a67 -->
+<!-- esoi-base: name=6fdf40a1 description=97497547 advantages=c2225601 disadvantages=69c03547 artifacts=4252f234 solution_id=7fdda0d1 -->
 
 **Name:** Timestamp-and-Size Baseline
 
@@ -452,7 +452,7 @@
 **Artifacts:**
 - [evaluation/components/staleness/impls/mtime_size.py](../../../evaluation/components/staleness/impls/mtime_size.py)
 
-**Solution id:** [card-store](#card-store) (Store and find cards)
+**Solution id:** [store-and-find-cards](#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -513,9 +513,9 @@
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### card-store:quarantine_tool
+### store-and-find-cards:quarantine_tool
 
-<!-- esoi-base: name=24aa9ae3 description=498aaf63 advantages=1ad865cb disadvantages=c05d1356 artifacts=5621ce23 solution_id=eb487a67 -->
+<!-- esoi-base: name=24aa9ae3 description=498aaf63 advantages=1ad865cb disadvantages=c05d1356 artifacts=5621ce23 solution_id=7fdda0d1 -->
 
 **Name:** Card Quarantine Tool
 
@@ -528,13 +528,13 @@
 **Artifacts:**
 - [evaluation/components/card_growth/impls/quarantine_tool.py](../../../evaluation/components/card_growth/impls/quarantine_tool.py)
 
-**Solution id:** [card-store](#card-store) (Store and find cards)
+**Solution id:** [store-and-find-cards](#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### card-store:no_cleanup
+### store-and-find-cards:no_cleanup
 
-<!-- esoi-base: name=02836608 description=84328bf2 advantages=7b6e4724 disadvantages=56bf7e22 artifacts=dffddaac solution_id=eb487a67 -->
+<!-- esoi-base: name=02836608 description=84328bf2 advantages=7b6e4724 disadvantages=56bf7e22 artifacts=dffddaac solution_id=7fdda0d1 -->
 
 **Name:** Store as Copy Mode Leaves It
 
@@ -547,7 +547,7 @@
 **Artifacts:**
 - [evaluation/components/card_growth/impls/no_cleanup.py](../../../evaluation/components/card_growth/impls/no_cleanup.py)
 
-**Solution id:** [card-store](#card-store) (Store and find cards)
+**Solution id:** [store-and-find-cards](#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 

@@ -6,11 +6,11 @@
 
 ## Solutions
 
-### feedback-learning
+### learn-from-feedback
 
-<!-- esoi-base: name=7d5a12a1 outputs=808ef033 metric_ids=9f0a2103 implementations=fe14010b interface_name=a3305170 selected=fe14010b authoritative_metric_id=9f0a2103 adopts=08c6d1d7 -->
+<!-- esoi-base: name=7d5a12a1 outputs=808ef033 metric_ids=9f0a2103 implementations=fe14010b interface_name=a3305170 selected=fe14010b authoritative_metric_id=9f0a2103 adopts=61d2c5df -->
 
-> Chosen now: [File-Backed Feedback Ledger](#feedback-learningledger) (it is the one selected).
+> Chosen now: [File-Backed Feedback Ledger](#learn-from-feedbackledger) (it is the one selected).
 
 **Name:** Learn from feedback
 
@@ -30,15 +30,15 @@
 - [metric-store-feedback](../../intelligence/higher_mind/objectives/SPECS.md#metric-for-learn-from-feedback)
 
 **Implementations:**
-- [ledger](#feedback-learningledger) (File-Backed Feedback Ledger)
+- [ledger](#learn-from-feedbackledger) (File-Backed Feedback Ledger)
 
 **Interface name:** FeedbackKeeping;FeedbackStore
 
-**Selected:** [ledger](#feedback-learningledger) (File-Backed Feedback Ledger)
+**Selected:** [ledger](#learn-from-feedbackledger) (File-Backed Feedback Ledger)
 
 **Authoritative metric id:** [metric-store-feedback](../../intelligence/higher_mind/objectives/SPECS.md#metric-for-learn-from-feedback)
 
-**Adopts:** @hub/feedback-learning
+**Adopts:** @hub/learn-from-feedback
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
@@ -46,9 +46,9 @@
 
 ## Implementations
 
-### feedback-learning:ledger
+### learn-from-feedback:ledger
 
-<!-- esoi-base: name=83e70e47 description=d579f04b advantages=7873497a disadvantages=7cb0b4b5 artifacts=f3e3f099 solution_id=8b266870 -->
+<!-- esoi-base: name=83e70e47 description=d579f04b advantages=7873497a disadvantages=7cb0b4b5 artifacts=f3e3f099 solution_id=3921d114 -->
 
 **Name:** File-Backed Feedback Ledger
 
@@ -61,6 +61,6 @@
 **Artifacts:**
 - [quest_ai_runner/consciousness/feedback_learning/feedback_ledger.py](feedback_ledger.py)
 
-**Solution id:** [feedback-learning](#feedback-learning) (Learn from feedback)
+**Solution id:** [learn-from-feedback](#learn-from-feedback) (Learn from feedback)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

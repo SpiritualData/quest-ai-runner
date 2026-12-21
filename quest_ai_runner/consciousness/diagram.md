@@ -11,7 +11,7 @@ flowchart LR
     s0["Take in Quest requests<br/>(quest-requests)"]
     s1["Put each request with its fitting representative<br/>(quest-representatives)"]
     s2["Send a decision to the person it belongs to<br/>(quest-decision-requests)"]
-    s3["Learn from feedback<br/>(feedback-learning)"]
+    s3["Learn from feedback<br/>(learn-from-feedback)"]
     s0 -->|"request_outcome"| s1
     s2 -->|"decision_request"| s1
     s3 -->|"standing_guidance"| s1

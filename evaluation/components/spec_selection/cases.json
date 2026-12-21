@@ -556,7 +556,7 @@
    "any_of": {
     "ids": [
      [
-      "model-tier-chooser",
+      "choose-a-model-for-each-tier",
       "prob-big-model-for-easy-work",
       "prob-vendor-outage-halts-work",
       "prob-spend-surprises",
@@ -971,7 +971,7 @@
       "metric-route-a-message"
      ],
      [
-      "model-tier-chooser",
+      "choose-a-model-for-each-tier",
       "prob-big-model-for-easy-work",
       "prob-vendor-outage-halts-work",
       "prob-spend-surprises",

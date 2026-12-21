@@ -149,7 +149,7 @@ def test_no_model_reports_every_unread_group_skipped():
 def test_the_one_line_entry_reaches_the_arm_with_the_stubbed_model():
     provider = StubProvider()
     context = quest_ai_runner.run("digest-records-for-a-need", {"task_text": NEED, "meta": {"source_groups": [collection()]}}, environ={},
-                                  provided={"vendor-model-caller": provider})
+                                  provided={"call-a-vendors-model": provider})
     assert set(context.card_ids) == {f"entry:{n}" for n in MATTER} and provider.calls
 
 
@@ -161,5 +161,5 @@ def test_the_entry_needs_no_arm_name_the_selected_arm_answers():
 def test_choose_the_context_hands_source_groups_to_the_digest_solution():
     provider = StubProvider()
     context = quest_ai_runner.run("choose-the-context", {"task_text": NEED, "meta": {"source_groups": [collection()]}}, environ={},
-                                  provided={"vendor-model-caller": provider})
+                                  provided={"call-a-vendors-model": provider})
     assert set(context.card_ids) == {f"entry:{n}" for n in MATTER} and provider.calls

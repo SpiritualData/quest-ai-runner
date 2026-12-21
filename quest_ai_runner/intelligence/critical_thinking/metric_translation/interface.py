@@ -6,7 +6,7 @@ from typing import Any, Mapping
 from esoi import solution
 
 
-@solution("metric-translation", kind="event", entry="draft", example={"task_text": "Propose this week's value", "card": {}, "context_view": ""})
+@solution("translate-success-into-metrics", kind="event", entry="draft", example={"task_text": "Propose this week's value", "card": {}, "context_view": ""})
 @typing.runtime_checkable
 class MetricDrafting(typing.Protocol):
     """Drafts a missing metric value from the quest's own data for its owner to confirm; one light model call, capped."""

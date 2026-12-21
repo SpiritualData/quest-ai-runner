@@ -15,7 +15,7 @@ class QuestOperating(typing.Protocol):
     def operate(self, message: str, quest_id: str = "") -> GoalAnswer: ...
 
 
-@solution("the-tools", kind="event", entry="claim", example="Send the launch note to the whole team")
+@solution("use-the-best-tool-of-each-category", kind="event", entry="claim", example="Send the launch note to the whole team")
 @typing.runtime_checkable
 class ReachClaiming(typing.Protocol):
     """Says where a request is carried out: inside the readable sources, by a tool, or outside them by deep work (``answer``, ``tool``,

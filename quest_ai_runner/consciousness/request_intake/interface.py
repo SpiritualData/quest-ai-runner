@@ -94,7 +94,7 @@ class SendResult:
     error: Optional[str] = None
 
 
-@solution("intake-sources", kind="event", entry="send", example=OutboundReply(chat_ref="chat-1", text="Hello"))
+@solution("declare-and-read-request-sources", kind="event", entry="send", example=OutboundReply(chat_ref="chat-1", text="Hello"))
 @runtime_checkable
 class ChannelTransport(Protocol):
     """A LIVE, two-way messaging channel. NEVER raises — every failure is a returned value."""

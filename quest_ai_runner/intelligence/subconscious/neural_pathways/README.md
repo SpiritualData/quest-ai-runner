@@ -17,7 +17,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Quest Turn Reads Ahead](SPECS.md#neural-pathwaysquest_turn)** | `neural-pathways:quest_turn` | Runs the hub's read-ahead inside a Quest turn: the steps a person's similar requests took are read from the log the host supplies, the ones that change nothing run through the planner's own reads and tools before the first plan, and the turn's steps are recorded when it ends. | [`turn_pathways.py`](turn_pathways.py) | selected | none |
+| **[Quest Turn Reads Ahead](SPECS.md#offer-steps-that-similar-requests-neededquest_turn)** | `offer-steps-that-similar-requests-needed:quest_turn` | Runs the hub's read-ahead inside a Quest turn: the steps a person's similar requests took are read from the log the host supplies, the ones that change nothing run through the planner's own reads and tools before the first plan, and the turn's steps are recorded when it ends. | [`turn_pathways.py`](turn_pathways.py) | selected | none |
 
 ## Metrics
 

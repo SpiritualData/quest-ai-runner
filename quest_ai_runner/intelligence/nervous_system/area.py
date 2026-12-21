@@ -1,4 +1,4 @@
-"""``nervous-system``: every run is watched through cheap checks, and only a high-risk case is answered.
+"""``signal-risks-before-risky-steps``: every run is watched through cheap checks, and only a high-risk case is answered.
 
 The area arm ``overseer`` takes the area's members as typed seats and offers the hub's lines, ``digest(**fields)`` and ``watch(digest)``: the one
 ``RiskSignal`` (severity none, low, medium or high, and the reason) a model reading the run's digest sends, with QAR's prompt as the policy.
@@ -21,7 +21,7 @@ from quest_ai_runner.world.model_plumbing.vendor_model_caller.interface import R
 
 
 
-@implementation("nervous-system", "overseer")
+@implementation("signal-risks-before-risky-steps", "overseer")
 class Overseer:
     """The digest-driven overseer with QAR's prompt: ``watch`` reads a digest with the model seat and returns the hub's ``RiskSignal``,
     ``oversee`` returns the five-way verdict with the provider and model passed in; a failure is a degraded ``proceed`` (severity none).

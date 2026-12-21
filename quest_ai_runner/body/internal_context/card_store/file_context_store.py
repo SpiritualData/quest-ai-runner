@@ -78,7 +78,7 @@ from quest_ai_runner.body.internal_context.card_store.context_store_heal import 
 _log = logging.getLogger("quest-ai-runner.context")
 
 
-@implementation("context-retriever", "file")
+@implementation("retrieve-context-within-a-token-budget", "file")
 class FileContextStore(OriginsMixin, CardsMixin, AssemblyMixin, BootstrapMixin, BootstrapWalkMixin, HealMixin,
                        ContextAssemblerBase):
     """Stdlib-only ContextAssembler backed by per-card JSON files.

@@ -1,5 +1,5 @@
-"""Each ESOI solution a piece of WORK touches gets its own consideration, through the hub (QAR's wiring of hubofhubs ``relevant-solutions`` and
-``solution-passes``).
+"""Each ESOI solution a piece of WORK touches gets its own consideration, through the hub (QAR's wiring of hubofhubs ``find-relevant-solutions`` and
+``pass-requests-through-every-relevant-solution``).
 
 For a goal whose working folder holds ESOI records (an ``esoi.toml`` at or above it, or ``QAR_SPEC_ROOT``): the hub names the solutions the
 goal concerns and forms each one's prompt from its own network of records with only the knowledge that bears on the goal; one cheap pass per

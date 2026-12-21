@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### model-tier-chooser:deep_model_selection
+### choose-a-model-for-each-tier:deep_model_selection
 
-<!-- esoi-base: name=21c8f63b description=8b0c1a2a advantages=69f502d2 disadvantages=41c473b8 artifacts=8bdb74cf solution_id=1c19c9d0 -->
+<!-- esoi-base: name=21c8f63b description=8b0c1a2a advantages=69f502d2 disadvantages=41c473b8 artifacts=8bdb74cf solution_id=258a2881 -->
 
 **Name:** Hub Tier Rule for a Deep Run
 
@@ -21,13 +21,13 @@
 **Artifacts:**
 - [quest_ai_runner/world/model_plumbing/model_tier_chooser/deep_model_selection.py](deep_model_selection.py)
 
-**Solution id:** [model-tier-chooser](../SPECS.md#model-tier-chooser) (Choose a model for each tier)
+**Solution id:** [choose-a-model-for-each-tier](../SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### model-tier-chooser:model_registry
+### choose-a-model-for-each-tier:model_registry
 
-<!-- esoi-base: name=6c7b0993 description=7a1c8cc1 advantages=5de222b1 disadvantages=d60cd8c1 artifacts=0c3caf64 solution_id=1c19c9d0 -->
+<!-- esoi-base: name=6c7b0993 description=7a1c8cc1 advantages=5de222b1 disadvantages=d60cd8c1 artifacts=0c3caf64 solution_id=258a2881 -->
 
 **Name:** Live Tier Registry
 
@@ -40,13 +40,13 @@
 **Artifacts:**
 - [quest_ai_runner/world/model_plumbing/model_tier_chooser/model_registry.py](model_registry.py)
 
-**Solution id:** [model-tier-chooser](../SPECS.md#model-tier-chooser) (Choose a model for each tier)
+**Solution id:** [choose-a-model-for-each-tier](../SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### model-tier-chooser:usage_limit
+### choose-a-model-for-each-tier:usage_limit
 
-<!-- esoi-base: name=224ac996 description=2a366d4f advantages=e014cdc9 disadvantages=207d6411 artifacts=ccc82732 solution_id=1c19c9d0 -->
+<!-- esoi-base: name=224ac996 description=2a366d4f advantages=e014cdc9 disadvantages=207d6411 artifacts=ccc82732 solution_id=258a2881 -->
 
 **Name:** Subscription Allowance Limit Detector
 
@@ -59,17 +59,17 @@
 **Artifacts:**
 - [quest_ai_runner/world/model_plumbing/model_tier_chooser/usage_limit.py](usage_limit.py)
 
-**Solution id:** [model-tier-chooser](../SPECS.md#model-tier-chooser) (Choose a model for each tier)
+**Solution id:** [choose-a-model-for-each-tier](../SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### model-tier-chooser:call_roles
+### choose-a-model-for-each-tier:call_roles
 
-<!-- esoi-base: name=98e551ea description=582649a1 advantages=9f6dd8b1 disadvantages=f62d3175 artifacts=264b9372 solution_id=1c19c9d0 -->
+<!-- esoi-base: name=98e551ea description=bf185384 advantages=9f6dd8b1 disadvantages=f62d3175 artifacts=264b9372 solution_id=258a2881 -->
 
 **Name:** Call Roles over the Hub's Tier Table
 
-**Description:** Binds each Quest AI Runner model call (a prompt spec id or a direct call) to a role of the hub's role table, which gives the tier, and applies a person's or lane's explicit tier under three guards: classification never above fast, a response never below balanced, best only by a person's explicit tier or the structure-watch role. Deep work defaults to balanced. The legacy word science reads as its role's tier.
+**Description:** Binds each Quest AI Runner model call (a prompt spec id or a direct call) to a role of the hub's role table, which gives the tier, and applies a person's or lane's explicit tier under three guards: classification never above fast, a response never below balanced, best only by a person's explicit tier or the watch-the-structure role. Deep work defaults to balanced. The legacy word science reads as its role's tier.
 
 **Advantages:** One table decides every call's tier; a prompt spec cannot declare a tier the table does not give, and a new call without a role fails where it is written.
 
@@ -78,6 +78,6 @@
 **Artifacts:**
 - [quest_ai_runner/world/model_plumbing/model_tier_chooser/call_roles.py](call_roles.py)
 
-**Solution id:** [model-tier-chooser](../SPECS.md#model-tier-chooser) (Choose a model for each tier)
+**Solution id:** [choose-a-model-for-each-tier](../SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

@@ -44,7 +44,7 @@ def raise_proposals(client: Any, quest_id: str, items: Sequence[Mapping[str, Any
         summary = f"Structure needs attention ({item['severity']}): {item['what']} Why now: {item['why_now']} Risk: {item['risk']} Proposed: {item.get('step_text') or item['step']}"
         summary = readable(summary, titles)
         client.create_decision(summary[:900], quest_id=quest_id, assignee_user_id=owner, default_on_silence="hold",
-                               dedupe_key=f"structure-watch:{quest_id}:{item['subject']}:{item['step']}")
+                               dedupe_key=f"watch-the-structure:{quest_id}:{item['subject']}:{item['step']}")
         filed += 1
     return filed
 
@@ -116,7 +116,7 @@ def investigations_of(client: Any, quest_id: str) -> List[Mapping[str, Any]]:
     return client.list_investigations(quest_id) if hasattr(client, "list_investigations") else []
 
 
-def provider_ask(provider: Any, call: str = "structure-watch") -> Callable[..., Mapping[str, Any]]:
+def provider_ask(provider: Any, call: str = "watch-the-structure") -> Callable[..., Mapping[str, Any]]:
     """The hub's ``ask(prompt, tier, cap)`` over the lane's own model provider: the model is the tier of the call's role in the hub's table (never a named model), and the reply carries
     the tokens and cost this one call used, read from the provider's per-thread counters (an absent counter reads as 0, and the hub then estimates from the text)."""
     from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
@@ -128,7 +128,7 @@ def provider_ask(provider: Any, call: str = "structure-watch") -> Callable[..., 
         model = registry.resolve_role(call)
         if tier == "best" and "best" not in registry.selected() and "best" not in registry._user_overrides:
             raise RuntimeError(f"no model is chosen for the best tier (the hub's public choice names none for this lane's providers, and none is pinned), so the structure watch does not run on {model}")
-        with llm_budget.guard().role("structure-watch"):        # the hub's call guard lets this role, and no other automation, use the best tier
+        with llm_budget.guard().role("watch-the-structure"):        # the hub's call guard lets this role, and no other automation, use the best tier
             text = provider.answer([{"role": "user", "content": prompt}], model=model) or ""
         after = [float(getattr(provider, name, 0) or 0) for name in ("tokens_in", "tokens_out", "cost_usd")]
         used = [max(a - b, 0.0) for a, b in zip(after, before)]

@@ -1,4 +1,4 @@
-"""``the-mind``: every step of a request acting on what the request has established so far, at the cost of the fast tier.
+"""``plan-and-respond-to-a-request``: every step of a request acting on what the request has established so far, at the cost of the fast tier.
 
 QAR's area arm ``mind`` is the Mind for one request, run by QAR's own loop (plan, gather, re-plan, answer or hand deep work on),
 and offers the hub's one line, ``think(request, ...)``: the mapping with ``text``, ``results`` (one per piece handed to a deep worker),
@@ -47,7 +47,7 @@ class PromptCapture:
 
 
 
-@implementation("context-intake", "planner_prompt")
+@implementation("merge-context-into-one-view", "planner_prompt")
 class PlannerPrompt:
     """The planner's prompt for a message, written by the real loop with a model that only records what it is asked. No model call."""
     REQUIRES = ()     # the loop is built over a recorder, not a model
@@ -108,7 +108,7 @@ class StoredRecipes:
 
 
 
-@implementation("the-mind", "mind")
+@implementation("plan-and-respond-to-a-request", "mind")
 class RebuiltPerStep:
     """Each step is a fresh planner call built from the template, the cached head and context layers and the newest observations.
     ``think`` runs one turn of that loop (its model is a need of the arm, so a missing model program is a pending need, not an error in the middle of a turn) and returns the hub's Mind mapping; the other methods hand a message to the member that owns that
@@ -124,7 +124,7 @@ class RebuiltPerStep:
               unmet: Optional[Mapping[str, Any]] = None, outside: Optional[Mapping[str, Any]] = None, budget: Optional[Any] = None,
               cancelled: Optional[Callable[[], bool]] = None) -> Mapping[str, Any]:
         answer = turn_of(self.provider, request)
-        return {"text": answer.text, "results": [{"piece": goal, "worker": "delegated-agent-sessions"} for goal in answer.ran],
+        return {"text": answer.text, "results": [{"piece": goal, "worker": "delegate-work-to-agent-sessions"} for goal in answer.ran],
                 "pieces": list(answer.ran), "steps": answer.steps, "kind": answer.kind, "exit_reason": answer.exit_reason,
                 "question": answer.question}
 

@@ -3,7 +3,7 @@
 One lean Claude Code session with its own trained tools, prepared (files in view, what is left out, a short plan, discover before asking) and checked
 (the code check of written text) by the hub; stop, steer and resume are the stream runner's. ``NativeLoopRunner`` here is the hub's class with QAR's
 settings (``goal_runner_contract.goal_settings``), named ``native_loop``. It is on trial: the hub never hands it out as its pick, so a lane runs it only
-when its configuration names it (``selections["delegated-agent-sessions"] = "native_loop"``, or the ``ESOI_SELECT_QUEST_AI_RUNNER_DELEGATED_AGENT_SESSIONS``
+when its configuration names it (``selections["delegate-work-to-agent-sessions"] = "native_loop"``, or the ``ESOI_SELECT_QUEST_AI_RUNNER_DELEGATED_AGENT_SESSIONS``
 variable).
 
 What the session has and lacks next to ``hub_loop``: it has its own Bash, Read, Edit, Write, Glob, Grep, WebSearch and WebFetch (so the lane's web
@@ -63,7 +63,7 @@ def lane_note(env: Mapping[str, str], registry: Any = None, python: Optional[str
     return "\n".join(lines)
 
 
-@implementation("delegated-agent-sessions", "native_loop")
+@implementation("delegate-work-to-agent-sessions", "native_loop")
 class NativeLoopRunner(HubNativeToolLoopRunner, SubprocessGoalRunner):
     """Deep runner that works a goal in one hub-framed Claude Code session on its own tools (with QAR's settings)."""
 

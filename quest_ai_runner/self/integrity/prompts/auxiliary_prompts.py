@@ -1297,31 +1297,31 @@ INTERIM_PROGRESS_SPEC = declare(
     metric="metric-interim-reply-truthful-and-useful", tier="caller", cache_layer="none",
     template=INTERIM_PROGRESS_PROMPT, output_schema=INTERIM_PROGRESS_TOOL)
 LANDED_WORK_DENIAL_SPEC = declare(
-    "judge-a-decision.landed-work-denial", solution="goal-completion",
+    "judge-a-decision.landed-work-denial", solution="check-goal-completion",
     metric="metric-judge-a-decision", tier="caller", cache_layer="none",
     template=LANDED_WORK_DENIAL_PROMPT, output_schema=LANDED_WORK_DENIAL_TOOL)
 FOUND_CONSTRAINT_SPEC = declare(
-    "judge-a-decision.found-constraint", solution="goal-completion",
+    "judge-a-decision.found-constraint", solution="check-goal-completion",
     metric="metric-judge-a-decision", tier="caller", cache_layer="none",
     template=FOUND_CONSTRAINT_PROMPT, output_schema=FOUND_CONSTRAINT_TOOL)
 INTENT_DIRECTIVE_SPEC = declare(
-    "judge-a-decision.intent-directive", solution="goal-completion",
+    "judge-a-decision.intent-directive", solution="check-goal-completion",
     metric="metric-judge-a-decision", tier="caller", cache_layer="none",
     template=INTENT_DIRECTIVE_PROMPT, output_schema=INTENT_DIRECTIVE_TOOL)
 MODE_RELEASE_SPEC = declare(
-    "judge-a-decision.mode-release", solution="goal-completion",
+    "judge-a-decision.mode-release", solution="check-goal-completion",
     metric="metric-judge-a-decision", tier="caller", cache_layer="none",
     template=MODE_RELEASE_PROMPT, output_schema=MODE_RELEASE_TOOL)
 CONDENSE_DECISION_SPEC = declare(
-    "ground-in-intent.condense-decision", solution="guidance",
+    "ground-in-intent.condense-decision", solution="guide-toward-longer-term-outcomes",
     metric="metric-ground-in-intent", tier="caller", cache_layer="none",
     template=_CONDENSE_DECISION_PROMPT)
 RESOLVE_REQUEST_SPEC = declare(
-    "ground-in-intent.resolve-request", solution="guidance",
+    "ground-in-intent.resolve-request", solution="guide-toward-longer-term-outcomes",
     metric="metric-ground-in-intent", tier="caller", cache_layer="tail",
     template=RESOLVE_REQUEST_PROMPT)
 DERIVE_GOAL_CONDITION_SPEC = declare(
-    "ground-in-intent.derive-goal-condition", solution="guidance",
+    "ground-in-intent.derive-goal-condition", solution="guide-toward-longer-term-outcomes",
     metric="metric-ground-in-intent", tier="caller", cache_layer="tail",
     template=DERIVE_GOAL_CONDITION_PROMPT)
 CARD_UPDATE_SPEC = declare(

@@ -17,7 +17,7 @@ from typing import Any, Dict, List, Optional
 from quest_ai_runner.self.integrity.prompts.prompt_specs import PromptSpec, register, render_prompt
 
 register(PromptSpec(
-    id="label-context-cards.categorize-files", solution="cards-from-files",
+    id="label-context-cards.categorize-files", solution="propose-cards-from-files",
     metric="metric-label-context-cards", tier="caller", cache_layer="none",
     inputs=("card_summaries", "file_list"), writes_text=False,
     template="""You have a list of files that were modified during code execution.

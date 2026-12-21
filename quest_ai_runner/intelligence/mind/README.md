@@ -4,7 +4,7 @@
 
 Breadcrumb: [Top](../../../esoi/README.md) > [Intelligence](../README.md) > Mind
 
-This sub-intent is an implementation of the solution `the-mind` of its parent intent [`intelligence`](../README.md).
+This sub-intent is an implementation of the solution `plan-and-respond-to-a-request` of its parent intent [`intelligence`](../README.md).
 
 Opportunities: The loop's prompt can be rebuilt for each step from a template, cached head and context layers, the newest observations in full and older ones in one line, so a step's input stays small while the final answer still sees everything. That opens questions the parent solution does not ask: how much of the earlier steps a planner must see to keep continuity (from the second step the selected arm replaces the transcript with a short note that refers to step one, and its continuity is unmeasured), how a person is kept informed while a turn works (a first line, interim replies, the trail of what was done) without paying a model call for every line, and how a request that worked before skips the loop by replaying its known steps.
 
@@ -17,8 +17,8 @@ Mind works one request in steps, each building on what the earlier ones establis
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
 
 ```python
-context_intake()
-planner()
+merge_context_into_one_view()
+plan_a_request_into_pieces()
 shown_work = quest_work_shown(turn_events, person_mode=person_mode, first_beat_length=first_beat_length)
 run_result = replay_known_operations(user_request, tool_registry, recipe_store=recipe_store, min_match_score=min_match_score, scope_tags=scope_tags, planner_model_tier=planner_model_tier)
 send_decision, interim_payload = reply_in_steps(attempt_state, max_interims_per_turn=max_interims_per_turn, min_seconds_between_interims=min_seconds_between_interims)
@@ -41,22 +41,22 @@ resolve_a_reference()
 
 ## Solutions
 
-### [Merge context into one view](SPECS.md#context-intake) (`context-intake`)
+### [Merge context into one view](SPECS.md#merge-context-into-one-view) (`merge-context-into-one-view`)
 
-- **Used by:** [Plan and respond to a request](../SPECS.md#the-mind)
-- **Entry call:** `quest_ai_runner.run("context-intake", 'What should I work on first this week?')`
-- **Selected implementation:** **[The Planner Prompt Written by the Real Loop](SPECS.md#context-intakeplanner_prompt):** The real planner builds the prompt for a message over a model that only records what it is asked, so the prompt is what the loop would send, with no model call.
+- **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
+- **Entry call:** `quest_ai_runner.run("merge-context-into-one-view", 'What should I work on first this week?')`
+- **Selected implementation:** **[The Planner Prompt Written by the Real Loop](SPECS.md#merge-context-into-one-viewplanner_prompt):** The real planner builds the prompt for a message over a model that only records what it is asked, so the prompt is what the loop would send, with no model call.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-merge-context-into-one-view-assemble-a-prompt):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-merge-context-into-one-view-dashboard-suggestion-answers):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.25), (scripted-check, 0.25), (built-world, 0.25), (second-reading, 0.25)]
+  - **Formula:** [(measurement-harness, 0.25), (scripted-check, 0.25), (build-a-world-for-a-request-to-act-on, 0.25), (second-reading, 0.25)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
-    - **[built-world](../../self/measuring_methods/SPECS.md#built-world)**
+    - **[build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
     - **[second-reading](../../self/measuring_methods/SPECS.md#second-reading)**
 
 #### Top implementations of Merge context into one view
@@ -71,16 +71,16 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-merge-context-into-one-view-assemble-a-prompt)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Plan a request into pieces](SPECS.md#planner) (`planner`)
+### [Plan a request into pieces](SPECS.md#plan-a-request-into-pieces) (`plan-a-request-into-pieces`)
 
 - **Problems:**
   - **[General Question Answered As A Records Question](SPECS.md#prob-general-question-answered-as-records-question):** A person asks a general question (how to practice, learn or improve something) inside a quest, and the answer is a decline ("your records do not cover this") or a thin line, or reads the question in an everyday sense instead of the quest's own subject.
 - **Ideals:**
   - **[Answers In The Quest's Own Sense](SPECS.md#ideal-answers-in-the-sense-of-the-quest):** A general question asked inside a quest is answered in full, from general knowledge, about the quest's own subject, and the answer states its basis once and briefly.
-- **Uses:** [Call a vendor's model](../../world/model_plumbing/SPECS.md#vendor-model-caller)
-- **Used by:** [Prepare information for the Mind](../SPECS.md#the-subconscious), [Take in requests from anywhere](../../consciousness/request_intake/SPECS.md#take-in-the-world), [Plan and respond to a request](../SPECS.md#the-mind), [Use the best tool of each category](../../world/SPECS.md#the-tools)
-- **Entry call:** `quest_ai_runner.run("planner", 'Save a note that the launch moves to Friday.')`
-- **Selected implementation:** **[The Loop Planner Decides the Route](planner/SPECS.md#plannerplanner_route):** The loop makes one planning call over the model and its decision is the route, returned as data; no tool runs and no worker starts.
+- **Uses:** [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model)
+- **Used by:** [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind), [Take in requests from anywhere](../../consciousness/request_intake/SPECS.md#take-in-the-world), [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request), [Use the best tool of each category](../../world/SPECS.md#use-the-best-tool-of-each-category)
+- **Entry call:** `quest_ai_runner.run("plan-a-request-into-pieces", 'Save a note that the launch moves to Friday.')`
+- **Selected implementation:** **[The Loop Planner Decides the Route](planner/SPECS.md#plan-a-request-into-piecesplanner_route):** The loop makes one planning call over the model and its decision is the route, returned as data; no tool runs and no worker starts.
 - **Metric:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (when-metrics-are-run, 0.3333), (labelled-answer-check, 0.3333)]
   - **Measured by:**
@@ -123,27 +123,27 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Unreadable Work](SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
 - **Ideals:**
   - **[Legible Work](SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
-- **Used by:** [Hold the assistant to what a Quest user meets in a day](../../README.md), [Plan and respond to a request](../SPECS.md#the-mind)
+- **Used by:** [Hold the assistant to what a Quest user meets in a day](../../README.md), [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("quest-work-shown")`
 - **Selected implementation:** **[The Trail (Live Line, One Summary Line, Expandable Groups)](response_writer/SPECS.md#quest-work-showntrail):** A live line (the newest active kind) while working, one summary line after (records first, then sites, then papers, at most three clauses), and groups behind a tap with five rows each; the same reduced form for every viewer of a shared thread.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-explain-an-answer):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.3333), (response-quality, 0.3333), (resource-metering, 0.3333)]
+  - **Formula:** [(measurement-harness, 0.3333), (judge-response-quality, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[Judge response quality](../critical_thinking/SPECS.md#response-quality)**
+    - **[Judge response quality](../critical_thinking/SPECS.md#judge-response-quality)**
     - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-work-trace-experience):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.25), (scripted-check, 0.25), (response-quality, 0.25), (real-use-replay, 0.25)]
+  - **Formula:** [(measurement-harness, 0.25), (scripted-check, 0.25), (judge-response-quality, 0.25), (real-use-replay, 0.25)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
-    - **[Judge response quality](../critical_thinking/SPECS.md#response-quality)**
+    - **[Judge response quality](../critical_thinking/SPECS.md#judge-response-quality)**
     - **[real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)**
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-narrate-a-turn):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.25), (response-quality, 0.25), (real-use-replay, 0.25), (resource-metering, 0.25)]
+  - **Formula:** [(measurement-harness, 0.25), (judge-response-quality, 0.25), (real-use-replay, 0.25), (resource-metering, 0.25)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[Judge response quality](../critical_thinking/SPECS.md#response-quality)**
+    - **[Judge response quality](../critical_thinking/SPECS.md#judge-response-quality)**
     - **[real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)**
     - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
 
@@ -173,7 +173,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Unrequested Or Partial Changes](../../world/tools/SPECS.md#prob-unrequested-or-partial-changes):** A request to change a quest leads to changes that were not asked for, to only part of what was asked, or to the same change made twice.
 - **Ideals:**
   - **[Exact Change](../../world/tools/SPECS.md#ideal-exact-change):** The final state matches the request: everything asked, nothing else, once.
-- **Used by:** [Plan and respond to a request](../SPECS.md#the-mind)
+- **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("replay-known-operations", 'Add a note that the launch moves to Friday')`
 - **Selected implementation:** **[The Recipe Store of the Loop](SPECS.md#replay-known-operationsstored_recipes):** Finds the recipes learned from earlier requests that a new request repeats, best first, from one JSON file or from memory.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-replay-known-operations):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -209,7 +209,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Unreadable Work](SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
 - **Ideals:**
   - **[Legible Work](SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
-- **Used by:** [Plan and respond to a request](../SPECS.md#the-mind)
+- **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("reply-in-steps")`
 - **Selected implementation:** **[The Structural Gate of core/interim_policy.py](response_writer/SPECS.md#reply-in-stepsgated):** Sends only when the verdict is more work, the loop runs again, no ask is open, there is a reason and something to show, something new since the last message, and the cap and spacing allow. The same arm files the one ask a person-only block needs (core/ask_policy.py): it asks when the verdict needs a person with a question, or a tool fails on an access refusal, resolves the teammate or falls back to the asker, and keeps one key per turn and gap. It also sends the status-first message of an act request (act_status.py): when the planner's user_intent is act and the plan changes something or escalates to deep work, one interim message says where things stand (the milestone's measure and its current value, or not recorded yet) and what happens now; the closing reply ends with the metric before and after, read again by code, and with anything already in place.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-reply-in-steps):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -245,7 +245,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Unreadable Work](SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
 - **Ideals:**
   - **[Legible Work](SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
-- **Used by:** [Plan and respond to a request](../SPECS.md#the-mind)
+- **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("show-progress", {'event': 'milestone', 'mode': 'background'})`
 - **Selected implementation:** **[Stream, Milestone and Fan-Out Sinks](SPECS.md#show-progressstream):** The stream sink forwards every event to the consumer's stream, the milestone sink forwards only the always-surfacing event types to named callbacks, and the fan-out sink sends live events to both and supports detaching the live side. A failing forward or callback never breaks the run.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-show-progress):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -272,7 +272,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Route a request](SPECS.md#route-a-request) (`route-a-request`)
 
-- **Used by:** [Plan and respond to a request](../SPECS.md#the-mind)
+- **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** No entry declared
 - **Selected implementation:** **[One call over the nearest labelled requests](SPECS.md#route-a-requestexamples_classifier):** The hub's examples classifier over the deployment's labelled requests: the nearest in meaning (Voyage embeddings) are shown with the table of paths, where the message came from and the message before it, and one cheap call names the path. Replaces the chain of judges that each decided a part of the path. When it is the selected arm a live typed turn asks it for the path first (it declares DECIDES_PATH), and a how-the-product-works path reads the documentation and answers. Measured by metric-route-a-request on the private tagged real requests, cross-validated over fixed folds (a case is never an example for itself or its fold; the requests and labels stay private), against the vote of the nearest, the commonest-path floor and, on staged samples, the planner-derived chain; and held to the whole turn by end_to_end run with this arm as the route. The counts are in the results log.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-route-a-request):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -301,7 +301,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Resolve a reference](SPECS.md#resolve-a-reference) (`resolve-a-reference`)
 
-- **Used by:** [Plan and respond to a request](../SPECS.md#the-mind)
+- **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
@@ -309,8 +309,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
 
-- **[Merge context into one view](SPECS.md#context-intake)**
-- **[Plan a request into pieces](SPECS.md#planner)**
+- **[Merge context into one view](SPECS.md#merge-context-into-one-view)**
+- **[Plan a request into pieces](SPECS.md#plan-a-request-into-pieces)**
 - **[Show Quest work and what an answer rests on](SPECS.md#quest-work-shown)**: Let a person see what their AI is doing for them and what an answer rests on.
 - **[Replay known operations](SPECS.md#replay-known-operations)**: Speeds up a quest's repeated operations by recognising a request that worked before and replaying the known steps.
 - **[Reply in steps](SPECS.md#reply-in-steps)**: Lets a person see progress and the reason for more work during a long turn without being spammed.
@@ -320,8 +320,8 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Solutions from a library
 
-- [Merge context into one view](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`context-intake`): The one intake of the Mind. Adopted from the library `hub`.
-- [Plan a request into pieces](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`planner`): Breaks a request into pieces, each with the sub-goal it must meet and the worker category that fits it; on a replan it plans again only what failed. Adopted from the library `hub`.
+- [Merge context into one view](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`merge-context-into-one-view`): The one intake of the Mind. Adopted from the library `hub`.
+- [Plan a request into pieces](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`plan-a-request-into-pieces`): Breaks a request into pieces, each with the sub-goal it must meet and the worker category that fits it; on a replan it plans again only what failed. Adopted from the library `hub`.
 - [Write the response](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`quest-work-shown`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.
 - [Plan a request into pieces](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`replay-known-operations`): Breaks a request into pieces, each with the sub-goal it must meet and the worker category that fits it; on a replan it plans again only what failed. Specializes the library `hub`.
 - [Write the response](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`reply-in-steps`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.

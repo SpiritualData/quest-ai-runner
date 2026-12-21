@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### intuition:file
+### surface-useful-information-unasked:file
 
-<!-- esoi-base: name=2f3fb47a description=7209171e advantages=ec69830f disadvantages=82944a80 artifacts=2e50cbf6 solution_id=207dcab2 -->
+<!-- esoi-base: name=2f3fb47a description=7209171e advantages=ec69830f disadvantages=82944a80 artifacts=2e50cbf6 solution_id=9a33735c -->
 
 **Name:** Atomic File Prediction Store
 
@@ -21,6 +21,6 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/intuition/anticipation_store.py](anticipation_store.py)
 
-**Solution id:** [intuition](../SPECS.md#intuition) (Surface useful information unasked)
+**Solution id:** [surface-useful-information-unasked](../SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

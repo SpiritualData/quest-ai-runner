@@ -15,11 +15,11 @@
    },
    "critical_thinking": {
     "arm": "critical_thinking",
-    "root": "critical-thinking"
+    "root": "think-critically-about-a-request"
    },
    "integrity": {
     "arm": "integrity",
-    "root": "system-integrity"
+    "root": "verify-system-integrity"
    },
    "intelligence": {
     "arm": "intelligence",
@@ -31,15 +31,15 @@
    },
    "measuring_methods": {
     "arm": "measuring_methods",
-    "root": "system-integrity"
+    "root": "verify-system-integrity"
    },
    "mind": {
     "arm": "mind",
-    "root": "the-mind"
+    "root": "plan-and-respond-to-a-request"
    },
    "model_plumbing": {
     "arm": "model_plumbing",
-    "root": "model-plumbing"
+    "root": "send-model-calls-through-one-path"
    },
    "objectives": {
     "arm": "objectives",
@@ -55,19 +55,19 @@
    },
    "science": {
     "arm": "",
-    "root": "web-search"
+    "root": "search-the-web"
    },
    "self": {
     "arm": "",
-    "root": "system-integrity"
+    "root": "verify-system-integrity"
    },
    "subconscious": {
     "arm": "subconscious",
-    "root": "the-subconscious"
+    "root": "prepare-information-for-the-mind"
    },
    "tools": {
     "arm": "tools",
-    "root": "the-tools"
+    "root": "use-the-best-tool-of-each-category"
    },
    "world": {
     "arm": "world",
@@ -77,43 +77,43 @@
   "scopes": {
    "act-when-addressed": "quest_ai_runner",
    "cache-cards": "quest_ai_runner",
-   "card-store": "quest_ai_runner",
-   "cards-from-files": "quest_ai_runner",
+   "store-and-find-cards": "quest_ai_runner",
+   "propose-cards-from-files": "quest_ai_runner",
    "choose-the-context": "quest_ai_runner",
-   "context-intake": "quest_ai_runner",
-   "context-retriever": "quest_ai_runner",
-   "critical-thinking": "quest_ai_runner",
-   "decision-check": "quest_ai_runner",
-   "delegated-agent-sessions": "quest_ai_runner",
+   "merge-context-into-one-view": "quest_ai_runner",
+   "retrieve-context-within-a-token-budget": "quest_ai_runner",
+   "think-critically-about-a-request": "quest_ai_runner",
+   "check-a-decision-with-independent-views": "quest_ai_runner",
+   "delegate-work-to-agent-sessions": "quest_ai_runner",
    "describe-an-attachment": "quest_ai_runner",
    "detect-a-stalled-run": "quest_ai_runner",
    "digest-records-for-a-need": "quest_ai_runner",
-   "esoi-application": "quest_ai_runner",
-   "example-matching": "quest_ai_runner",
+   "apply-changes-to-esoi-specifications": "quest_ai_runner",
+   "match-requests-to-labeled-examples": "quest_ai_runner",
    "feed-context-sources": "quest_ai_runner",
-   "feedback-learning": "quest_ai_runner",
-   "file-editing": "quest_ai_runner",
-   "goal-completion": "quest_ai_runner",
-   "guidance": "quest_ai_runner",
+   "learn-from-feedback": "quest_ai_runner",
+   "edit-files-as-asked": "quest_ai_runner",
+   "check-goal-completion": "quest_ai_runner",
+   "guide-toward-longer-term-outcomes": "quest_ai_runner",
    "guide-by-feedback": "quest_ai_runner",
    "guide-toward-the-long-term-goal": "quest_ai_runner",
    "hand-off-a-goal": "quest_ai_runner",
    "index-by-meaning": "quest_ai_runner",
-   "intake-sources": "quest_ai_runner",
+   "declare-and-read-request-sources": "quest_ai_runner",
    "intent-evolution": "quest_ai_runner",
-   "intuition": "quest_ai_runner",
-   "long-term-memory": "quest_ai_runner",
-   "metric-translation": "quest_ai_runner",
-   "model-plumbing": "quest_ai_runner",
-   "model-tier-chooser": "quest_ai_runner",
-   "muscle-memory": "quest_ai_runner",
-   "nervous-system": "quest_ai_runner",
-   "neural-pathways": "quest_ai_runner",
+   "surface-useful-information-unasked": "quest_ai_runner",
+   "remember-across-requests": "quest_ai_runner",
+   "translate-success-into-metrics": "quest_ai_runner",
+   "send-model-calls-through-one-path": "quest_ai_runner",
+   "choose-a-model-for-each-tier": "quest_ai_runner",
+   "answer-requests-with-practiced-operations": "quest_ai_runner",
+   "signal-risks-before-risky-steps": "quest_ai_runner",
+   "offer-steps-that-similar-requests-needed": "quest_ai_runner",
    "persist-cards": "quest_ai_runner",
    "place-on-a-quest": "quest_ai_runner",
-   "planner": "quest_ai_runner",
-   "prioritization": "quest_ai_runner",
-   "proactivity": "quest_ai_runner",
+   "plan-a-request-into-pieces": "quest_ai_runner",
+   "prioritize-what-competes-for-attention": "quest_ai_runner",
+   "start-standing-work-when-due": "quest_ai_runner",
    "quest-account-truth": "quest_ai_runner",
    "quest-autopilot": "quest_ai_runner",
    "quest-body": "quest_ai_runner",
@@ -138,15 +138,15 @@
    "search-cards-and-specs": "quest_ai_runner",
    "show-progress": "quest_ai_runner",
    "spec-selection": "quest_ai_runner",
-   "system-integrity": "quest_ai_runner",
+   "verify-system-integrity": "quest_ai_runner",
    "take-in-the-world": "quest_ai_runner",
-   "terminal-session": "quest_ai_runner",
-   "the-mind": "quest_ai_runner",
-   "the-science": "quest_ai_runner",
-   "the-subconscious": "quest_ai_runner",
-   "the-tools": "quest_ai_runner",
-   "vendor-model-caller": "quest_ai_runner",
-   "web-search": "quest_ai_runner",
+   "run-an-ai-session-in-a-terminal": "quest_ai_runner",
+   "plan-and-respond-to-a-request": "quest_ai_runner",
+   "bring-in-public-science": "quest_ai_runner",
+   "prepare-information-for-the-mind": "quest_ai_runner",
+   "use-the-best-tool-of-each-category": "quest_ai_runner",
+   "call-a-vendors-model": "quest_ai_runner",
+   "search-the-web": "quest_ai_runner",
    "write-in-names": "quest_ai_runner",
    "write-through-mcp": "quest_ai_runner"
   }
@@ -163,7 +163,7 @@
    "null": "quest_ai_runner.body.internal_context.card_store.quest_api_card_repository"
   }
  },
- "card-store": {
+ "store-and-find-cards": {
   "default": "quest-api-cards",
   "evidence": {
    "detail": "store_sha256 leads mtime_size (mtime_size 0.667 against store_sha256 0.833; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=1, 1 of 6 cases disagree)",
@@ -177,7 +177,7 @@
    "repository_tidy": "quest_ai_runner.body.internal_context.card_store.card_store_tidy"
   }
  },
- "cards-from-files": {
+ "propose-cards-from-files": {
   "default": "qar_topic_bootstrap",
   "evidence": {
    "detail": "bootstrap_guards is better than card_growth.broken.drop_every_import:build (two-sided exact McNemar test, Holm-adjusted p=0.00391, 11 of 12 cases disagree); bootstrap_guards is better than no_cleanup (two-sided exact McNemar test, Holm-adjusted p=0.00586, 10 of 12 cases disagree); bootstrap_guards leads quarantine_tool (quarantine_tool 0.833 against bootstrap_guards 1; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=1, 2 of 12 cases disagree); repository_tidy is exactly equal to bootstrap_guards on the metric (repository_tidy 1 against bootstrap_guards 1), so bootstrap_guards stays",
@@ -200,7 +200,7 @@
    "context_retriever": "quest_ai_runner.intelligence.subconscious.area_context_retriever"
   }
  },
- "context-intake": {
+ "merge-context-into-one-view": {
   "default": "planner_prompt",
   "evidence": {
    "detail": "situational is exactly equal to live on the metric (situational 0.966 against live 0.966), so live stays",
@@ -211,7 +211,7 @@
    "planner_prompt": "quest_ai_runner.intelligence.mind.area_mind"
   }
  },
- "context-retriever": {
+ "retrieve-context-within-a-token-budget": {
   "default": "blind_grep",
   "evidence": {
    "detail": "beaten by hub_abstaining_hybrid, hub_bm25_body, hub_bm25_fielded, hub_dense_bge_small, hub_feature_rerank, hub_feature_rerank_no_priors, hub_hybrid_rrf, hub_learned_rerank: best guess, not yet significant: hub_abstaining_hybrid 0.645 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_abstaining_learned 0.575 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_bm25_body 0.66 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_bm25_fielded 0.691 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_bm25_whole_files 0.527 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_dense_bge_small 0.66 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_feature_rerank 0.555 against blind_grep 0.348 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_feature_rerank_no_priors 0.566 against blind_grep 0.348 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_folder_cards 0.348 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_hybrid_rrf 0.715 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_learned_rerank 0.63 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_lsi 0.607 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_per_file_symbols 0.43 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hybrid_union 0.282 against blind_grep 0.348 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: idf_docstrings 0.503 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: solutions_and_problems_with_links 0.417 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: vector_bge_small 0.375 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test",
@@ -229,7 +229,7 @@
    "vector": "quest_ai_runner.intelligence.subconscious.context_retriever.vector_context_assembler"
   }
  },
- "critical-thinking": {
+ "think-critically-about-a-request": {
   "default": "critical_thinking",
   "evidence": {
    "detail": "beaten by every_request_measured: best guess, not yet significant: every_request_measured leads critical_thinking (every_request_measured 0.583 against critical_thinking 0.333; two-sided exact McNemar test, Holm-adjusted p=0.75, 5 of 12 cases disagree); more cases would settle it; critical_thinking leads instruction_only (instruction_only 0.2 against critical_thinking 0.4; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.75, instruction_only passed 2 of 10, critical_thinking 4 of 10)",
@@ -242,13 +242,13 @@
    "instruction_only": "quest_ai_runner.self.integrity.prompts.standing_instructions"
   }
  },
- "decision-check": {
+ "check-a-decision-with-independent-views": {
   "default": "",
   "modules": {
    "chat_reply_views": "quest_ai_runner.intelligence.critical_thinking.decision_check.reply_views"
   }
  },
- "delegated-agent-sessions": {
+ "delegate-work-to-agent-sessions": {
   "default": "subprocess",
   "evidence": {
    "detail": "acp_runner is exactly equal to subprocess_runner on the metric (acp_runner 1 against subprocess_runner 1), so subprocess_runner stays; real_process is exactly equal to subprocess_runner on the metric (real_process 1 against subprocess_runner 1), so subprocess_runner stays",
@@ -301,7 +301,7 @@
    "digest_by_need": "quest_ai_runner.intelligence.subconscious.digest_by_need"
   }
  },
- "esoi-application": {
+ "apply-changes-to-esoi-specifications": {
   "default": "quest_spec_records",
   "modules": {
    "derived_flag": "quest_ai_runner.intelligence.critical_thinking.esoi_application.autopilot_esoi",
@@ -324,7 +324,7 @@
    "quest_collections": "quest_ai_runner.body.intake_sources.context_sources_collections"
   }
  },
- "feedback-learning": {
+ "learn-from-feedback": {
   "default": "ledger",
   "evidence": {
    "detail": "ledger_guidance leads dump_all (dump_all 0.5 against ledger_guidance 0.75; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.125, 4 of 16 cases disagree); ledger_guidance leads no_memory (no_memory 0.25 against ledger_guidance 0.75; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0771, 12 of 16 cases disagree)",
@@ -335,7 +335,7 @@
    "ledger": "quest_ai_runner.consciousness.feedback_learning.feedback_ledger"
   }
  },
- "file-editing": {
+ "edit-files-as-asked": {
   "default": "files",
   "evidence": {
    "detail": "no rival implementation was measured on the same cases",
@@ -346,7 +346,7 @@
    "files": "quest_ai_runner.world.tools.file_editing.files_writer"
   }
  },
- "goal-completion": {
+ "check-goal-completion": {
   "default": "qar_judges",
   "evidence": {
    "detail": "no rival implementation was measured on the same cases",
@@ -357,7 +357,7 @@
    "qar_judges": "quest_ai_runner.intelligence.critical_thinking.area"
   }
  },
- "guidance": {
+ "guide-toward-longer-term-outcomes": {
   "default": "frame-line",
   "evidence": {
    "detail": "frame_line leads none (none 0.5 against frame_line 0.8; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.35, none passed 5 of 10, frame_line 8 of 10)",
@@ -415,7 +415,7 @@
    "qdrant": "quest_ai_runner.body.internal_context.card_store.qdrant_vector_store"
   }
  },
- "intake-sources": {
+ "declare-and-read-request-sources": {
   "default": "openclaw",
   "evidence": {
    "detail": "openclaw_bridge is better than real_gateway (two-sided exact McNemar test, Holm-adjusted p=0.000122, 14 of 20 cases disagree)",
@@ -434,7 +434,7 @@
    "history_floor": "quest_ai_runner.consciousness.intent_evolution.history_floor"
   }
  },
- "intuition": {
+ "surface-useful-information-unasked": {
   "default": "file",
   "evidence": {
    "detail": "no rival implementation was measured on the same cases",
@@ -445,7 +445,7 @@
    "file": "quest_ai_runner.intelligence.subconscious.intuition.anticipation_store"
   }
  },
- "long-term-memory": {
+ "remember-across-requests": {
   "default": "session_file",
   "evidence": {
    "detail": "session_files leads most_recent (most_recent 0.5 against session_files 0.9; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.125, 4 of 10 cases disagree)",
@@ -457,7 +457,7 @@
    "session_file": "quest_ai_runner.intelligence.higher_mind.long_term_memory.session_file_conversation_store"
   }
  },
- "metric-translation": {
+ "translate-success-into-metrics": {
   "default": "capped_model_draft",
   "evidence": {
    "detail": "capped_model_draft leads ask_owner (ask_owner 0.4 against capped_model_draft 1; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0625, 6 of 10 cases disagree); capped_model_draft leads capped_model_draft_fast (capped_model_draft_fast 0.9 against capped_model_draft 1; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=1, capped_model_draft_fast passed 9 of 10, capped_model_draft 10 of 10)",
@@ -468,7 +468,7 @@
    "capped_model_draft": "quest_ai_runner.intelligence.critical_thinking.area"
   }
  },
- "model-plumbing": {
+ "send-model-calls-through-one-path": {
   "default": "model_plumbing",
   "evidence": {
    "detail": "no rival implementation was measured on the same cases",
@@ -482,7 +482,7 @@
    "usage": "quest_ai_runner.world.model_plumbing.spend.usage"
   }
  },
- "model-tier-chooser": {
+ "choose-a-model-for-each-tier": {
   "default": "model_registry",
   "evidence": {
    "detail": "no rival implementation was measured on the same cases",
@@ -496,7 +496,7 @@
    "usage_limit": "quest_ai_runner.world.model_plumbing.model_tier_chooser.usage_limit"
   }
  },
- "muscle-memory": {
+ "answer-requests-with-practiced-operations": {
   "default": "quest_wording_then_confirmed",
   "evidence": {
    "detail": "quest_wording_then_confirmed is better than quest_standard_tools (two-sided exact McNemar test, Holm-adjusted p=2.33e-10, 33 of 73 cases disagree)",
@@ -509,7 +509,7 @@
    "quest_wording_then_confirmed": "quest_ai_runner.body.muscle_memory.standard_operations"
   }
  },
- "nervous-system": {
+ "signal-risks-before-risky-steps": {
   "default": "overseer",
   "evidence": {
    "detail": "no rival implementation was measured on the same cases",
@@ -521,7 +521,7 @@
    "overseer": "quest_ai_runner.intelligence.nervous_system.area"
   }
  },
- "neural-pathways": {
+ "offer-steps-that-similar-requests-needed": {
   "default": "quest_turn",
   "evidence": {
    "detail": "no rival implementation was measured on the same cases",
@@ -557,7 +557,7 @@
    "library-quest-judge": "quest_ai_runner.intelligence.higher_mind.objectives.place_on_a_quest.quest_placement"
   }
  },
- "planner": {
+ "plan-a-request-into-pieces": {
   "default": "planner_route",
   "evidence": {
    "detail": "beaten by single_prompt: qar_planner leads keyword_rules (keyword_rules 0.685 against qar_planner 0.907; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.00549, 14 of 54 cases disagree; look 3, alpha 0.00338); qar_planner leads pre_route_then_planner (pre_route_then_planner 0.889 against qar_planner 0.907; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=1, pre_route_then_planner passed 48 of 54, qar_planner 49 of 54); best guess, not yet significant: single_prompt leads qar_planner (single_prompt 0.963 against qar_planner 0.907; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.875, single_prompt passed 52 of 54, qar_planner 49 of 54); more cases would settle it",
@@ -568,7 +568,7 @@
    "planner_route": "quest_ai_runner.intelligence.mind.planner.message_routing"
   }
  },
- "prioritization": {
+ "prioritize-what-competes-for-attention": {
   "default": "quest_ordering",
   "evidence": {
    "detail": "best guess, not yet significant: hub_as_given 0.327 against quest_ordering 1 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_stated_fields 0.8 against quest_ordering 1 on the point estimate; no case counts or per-case rows allow a test",
@@ -787,7 +787,7 @@
    "plain-status-from-records": "quest_ai_runner.intelligence.mind.response_writer.act_status"
   }
  },
- "response-quality": {
+ "judge-response-quality": {
   "default": "qar_guards",
   "evidence": {
    "detail": "no rival implementation was measured on the same cases",
@@ -862,7 +862,7 @@
    "quest-records-idf": "quest_ai_runner.intelligence.critical_thinking.esoi_application.spec_selection"
   }
  },
- "system-integrity": {
+ "verify-system-integrity": {
   "default": "integrity",
   "evidence": {
    "detail": "structure_library leads keep_current (keep_current 0.588 against structure_library 0.765; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.549, 11 of 17 cases disagree)",
@@ -900,7 +900,7 @@
    "ways_in": "quest_ai_runner.consciousness.ways_in"
   }
  },
- "terminal-session": {
+ "run-an-ai-session-in-a-terminal": {
   "default": "opencode_terminal",
   "evidence": {
    "detail": "no rival implementation was measured on the same cases",
@@ -913,7 +913,7 @@
    "textual_screen": "quest_ai_runner.consciousness.terminal.textual_session"
   }
  },
- "the-mind": {
+ "plan-and-respond-to-a-request": {
   "default": "mind",
   "evidence": {
    "detail": "beaten by rebuilt_full_context: best guess, not yet significant: rebuilt_full_context leads mind (rebuilt_full_context 1 against mind 0.857; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.481, rebuilt_full_context passed 14 of 14, mind 12 of 14); more cases would settle it",
@@ -925,7 +925,7 @@
    "rebuilt_full_context": "quest_ai_runner.intelligence.mind.planner.orchestrator_planning"
   }
  },
- "the-science": {
+ "bring-in-public-science": {
   "default": "science",
   "evidence": {
    "detail": "science is better than memory_only (two-sided exact McNemar test, Holm-adjusted p=0.00391, 9 of 9 cases disagree)",
@@ -937,7 +937,7 @@
    "web_research": "quest_ai_runner.world.tools.web_search.web_research"
   }
  },
- "the-subconscious": {
+ "prepare-information-for-the-mind": {
   "default": "subconscious",
   "evidence": {
    "detail": "subconscious leads admit_nothing (admit_nothing 0.222 against subconscious 0.444; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.625, 4 of 9 cases disagree)",
@@ -948,7 +948,7 @@
    "subconscious": "quest_ai_runner.intelligence.mind.context_intake.planner_context"
   }
  },
- "the-tools": {
+ "use-the-best-tool-of-each-category": {
   "default": "coding_agent_prompt_reach",
   "evidence": {
    "detail": "scripted_ideal leads rules_only (rules_only 0.833 against scripted_ideal 1; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.5, 2 of 12 cases disagree)",
@@ -960,7 +960,7 @@
    "tools": "quest_ai_runner.intelligence.mind.planner.reach_judge"
   }
  },
- "vendor-model-caller": {
+ "call-a-vendors-model": {
   "default": "multi_provider",
   "evidence": {
    "detail": "multi_provider is better than single_provider (two-sided exact McNemar test, Holm-adjusted p=1.82e-12, 40 of 56 cases disagree)",
@@ -972,7 +972,7 @@
    "multi_provider": "quest_ai_runner.world.model_plumbing.vendor_model_caller.providers"
   }
  },
- "web-search": {
+ "search-the-web": {
   "default": "gemini",
   "evidence": {
    "detail": "no rival implementation was measured on the same cases",

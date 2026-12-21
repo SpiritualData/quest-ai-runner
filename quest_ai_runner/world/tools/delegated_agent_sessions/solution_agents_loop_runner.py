@@ -81,7 +81,7 @@ def solution_specs(network: Any, rows: Mapping[str, Mapping[str, Any]], goal: st
     return specs
 
 
-@implementation("delegated-agent-sessions", "solution_agents_loop")
+@implementation("delegate-work-to-agent-sessions", "solution_agents_loop")
 class SolutionAgentsLoopRunner(HubSolutionAgentsNativeRunner, SubprocessGoalRunner):
     """Deep runner that works a goal in one hub-framed Claude Code session whose sub-agents are the solutions of the task's own quest (with QAR's settings)."""
 

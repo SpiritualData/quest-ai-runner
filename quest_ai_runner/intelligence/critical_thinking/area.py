@@ -1,4 +1,4 @@
-"""``critical-thinking``: every request is held to the metric that serves it, and what is said is held to what is known.
+"""``think-critically-about-a-request``: every request is held to the metric that serves it, and what is said is held to what is known.
 
 The area arm ``critical_thinking`` takes the area's members as typed seats and offers the hub's two lines, ``translate(request)`` (the target a
 request is held to: the metric the spec slice names for it) and ``evaluate(request, ...)`` (what the code kept after the flow ran), beside
@@ -107,7 +107,7 @@ def hold_case(case: Mapping[str, Any], every_request: bool = False) -> Dict[str,
 
 
 
-@implementation("goal-completion", "qar_judges")
+@implementation("check-goal-completion", "qar_judges")
 class QarJudges:
     """The deterministic halves of QAR's judges: the reach judge's parse, the quest judge's ranking and the sufficiency gate's abridged check."""
     REQUIRES = ()     # no seat: the model's answer is handed in
@@ -124,7 +124,7 @@ class QarJudges:
 
 
 
-@implementation("response-quality", "qar_guards")
+@implementation("judge-response-quality", "qar_guards")
 class QarGuards:
     """The link engine of the hub (``links_in_message``, ``LinkGuard``) that QAR's replies pass through."""
     REQUIRES = ()     # no seat: the fetcher is handed in
@@ -137,7 +137,7 @@ class QarGuards:
 
 
 
-@implementation("guidance", "frame-line")
+@implementation("guide-toward-longer-term-outcomes", "frame-line")
 class FrameLine:
     """The server computes a short frame from the stored ids; the quest card and the autopilot brief carry it. No model call."""
     REQUIRES = ()     # the seat it is handed
@@ -162,7 +162,7 @@ class LiveReviewer:
 
 
 
-@implementation("metric-translation", "capped_model_draft")
+@implementation("translate-success-into-metrics", "capped_model_draft")
 class CappedModelDraft:
     """One capped model call over the metric card and the quest's record; the model's structured answer comes back whole."""
     REQUIRES = ()     # the seats it is handed
@@ -194,7 +194,7 @@ class LivePass:
 
 
 
-@implementation("critical-thinking", "critical_thinking")
+@implementation("think-critically-about-a-request", "critical_thinking")
 class DeepRunsOnly:
     """Around every deep goal the slice is found, the metric is read before and after by the runner's meters and the rows go to the ledger;
     a changed run with nothing on record is marked missing. ``hold`` returns that record for one request; the other methods hand a question
@@ -257,7 +257,7 @@ class DeepRunsOnly:
         return self.gates.gate(quest_id, now, autopilot_id)
 
 
-@implementation("critical-thinking", "every_request_measured")
+@implementation("think-critically-about-a-request", "every_request_measured")
 class EveryRequestMeasured(DeepRunsOnly):
     """Chat turns and in-process work that plan a change pass the same begin and finish as a deep goal (``TurnMetrics``): the metric is read
     before the work and again when the reply is built, and both readings are rows of the run's ledger. Not selected: ``critical_thinking`` stays

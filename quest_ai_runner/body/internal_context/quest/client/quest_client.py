@@ -243,7 +243,7 @@ class QuestDecisionSink(EscalationSinkBase):
             signal: Dict[str, Any] = {"reason": escalation.summary}
             if escalation.severity:
                 signal["severity"] = str(escalation.severity)
-            got = hubofhubs.run("judgment-calls", {"signal": signal, "person": str(assignee_user_id or ""), "context": {"needs_person": True}})
+            got = hubofhubs.run("decide-when-to-ask-a-person", {"signal": signal, "person": str(assignee_user_id or ""), "context": {"needs_person": True}})
             if isinstance(got, Mapping) and got.get("decision") in JUDGMENT_DECISIONS:
                 judgment = dict(got)
             else:

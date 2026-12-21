@@ -1,4 +1,4 @@
-"""The live web-search function. Every solution is ONE function with this signature:
+"""The live search-the-web function. Every solution is ONE function with this signature:
 
     search(case: dict) -> dict      # the result dict of web_search.bench.run_adapter
 

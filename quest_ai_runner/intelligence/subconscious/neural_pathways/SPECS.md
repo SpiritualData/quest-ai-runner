@@ -6,52 +6,59 @@
 
 ## Implementations
 
-### neural-pathways:quest_turn
+### offer-steps-that-similar-requests-needed:quest_turn
 
-<!-- esoi-base: solution_id=507c4b23 name=98a1c7e1 description=7cb94e08 advantages=f30613f3 disadvantages=c96ac901 artifacts=eb4f0790 -->
+<!-- esoi-base: name=e4543f5e description=7cb94e08 advantages=f30613f3 disadvantages=c96ac901 artifacts=eb4f0790 solution_id=3ba21ac1 -->
 
-**Solution id**: [neural-pathways](../SPECS.md#neural-pathways) (Neural Pathways)
+**Name:** Quest Turn Reads Ahead
 
-**Name**: Quest turn reads ahead
+**Description:** Runs the hub's read-ahead inside a Quest turn: the steps a person's similar requests took are read from the log the host supplies, the ones that change nothing run through the planner's own reads and tools before the first plan, and the turn's steps are recorded when it ends.
 
-**Description**: Runs the hub's read-ahead inside a Quest turn: the steps a person's similar requests took are read from the log the host supplies, the ones that change nothing run through the planner's own reads and tools before the first plan, and the turn's steps are recorded when it ends.
+**Advantages:** The planner can answer at its first step, and each person's log stays their own.
 
-**Advantages**: The planner can answer at its first step, and each person's log stays their own.
+**Disadvantages:** A turn with no log wired reads nothing ahead.
 
-**Disadvantages**: A turn with no log wired reads nothing ahead.
-
-**Artifacts**:
+**Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/neural_pathways/turn_pathways.py](turn_pathways.py)
 
-> Not filled in (add a line such as `**Sub intent**: text` to fill one): Sub intent, Uses solution ids.
+**Solution id:** [offer-steps-that-similar-requests-needed](../SPECS.md#offer-steps-that-similar-requests-needed) (Offer steps that similar requests needed)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
 ## Metrics
 
-### metric-quest-reads-ready
+### Metric for Offer steps that similar requests needed
 
-<!-- esoi-base: record=930c10ec cascading_conditionals=2b4e5f28 cascading_conditionals_when=316e4b9b solution_ids=507c4b23 measuring_solution_ids=ef3edf3e parameters=77f8f7ca command=b4327622 -->
+<!-- esoi-base: purpose=930c10ec cascading_conditionals=2b4e5f28 formula=99ce181c cascading_conditionals_when=316e4b9b solution_ids=3ba21ac1 measuring_solution_ids=ef3edf3e command=b4327622 -->
 
-**Record**: The share of scripted turns passed: the learned reads run before the first plan inside the time budget, a step that changes the account never runs ahead, and one person's log never reaches another's turn. Cannot see: Whether the planner then needs fewer calls is seen only on a real turn.
+**Metric id:** metric-quest-reads-ready · **Measures:** [offer-steps-that-similar-requests-needed](../SPECS.md#offer-steps-that-similar-requests-needed)
 
-**Cascading conditionals**:
+**Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
+
+> **Measured by:**
+>
+> - **measurement-harness** ([measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness))
+> - **scripted-check** ([scripted-check](../../../self/measuring_methods/SPECS.md#scripted-check))
+
+**Purpose:** The share of scripted turns passed: the learned reads run before the first plan inside the time budget, a step that changes the account never runs ahead, and one person's log never reaches another's turn. Cannot see: Whether the planner then needs fewer calls is seen only on a real turn.
+
+**Cascading conditionals:**
 - idea [kind=idea | scale=default | tier=1]
-  - **When**: a new way of reading ahead is described
+  - **When:** a new way of reading ahead is described
 - offline [sample=full | real=no | gate=all-pass | tier=2]
-  - **When**: the entry exists: scripted turns with no model call
+  - **When:** the entry exists: scripted turns with no model call
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
-  - **When**: the offline cases pass: one real turn against a dev account
+  - **When:** the offline cases pass: one real turn against a dev account
 
-**Solution ids**:
-- [neural-pathways](../SPECS.md#neural-pathways) (Neural Pathways)
+**Solution ids:**
+- [offer-steps-that-similar-requests-needed](../SPECS.md#offer-steps-that-similar-requests-needed) (Offer steps that similar requests needed)
 
-**Measuring solution ids**:
+**Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
 - [scripted-check](../../../self/measuring_methods/SPECS.md#scripted-check)
 
-**Parameters**: {"measurement-harness": "One kind of case: scripted turns, offline then one real run. A turn passes when the learned reads run before the first plan inside the time budget, a step that changes the account never runs ahead, and one person's log never reaches another's turn. Better means: the share of scripted turns passed rises (gate: all pass). The purpose: the reads a person's similar requests always needed are done before the first plan, and nothing which changes the account runs ahead. Cascade: idea, offline, one.", "scripted-check": "The promises: the learned reads run before the first plan inside the time budget; a step that changes the account never runs ahead; one person's log never reaches another's turn. The situations that would break a person: a write step run early, or another person's reads leaking into their turn."}
+**Command:** esoi run quest_reads_ready --impl quest_turn
 
-**Command**: esoi run quest_reads_ready --impl quest_turn
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
-> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction**: text`.
-
-> Not filled in (add a line such as `**Name**: text` to fill one): Name, Purpose, Limitations, Expiration, Ideal ids, Parent metric ids.
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Ideal ids, Parent metric ids.

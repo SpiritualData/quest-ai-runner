@@ -6,7 +6,7 @@ from esoi import solution
 from hubofhubs.api import WorldKnowing
 
 
-@solution("the-science", kind="event", entry="search", example="meditation and attention")
+@solution("bring-in-public-science", kind="event", entry="search", example="meditation and attention")
 @typing.runtime_checkable
 class KnowingTheWorld(WorldKnowing, typing.Protocol):
-    """The hub's ``the-science`` interface: what the world says now, as observations a reader can cite."""
+    """The hub's ``bring-in-public-science`` interface: what the world says now, as observations a reader can cite."""

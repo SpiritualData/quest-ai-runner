@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### model-tier-chooser:qar_selection
+### choose-a-model-for-each-tier:qar_selection
 
-<!-- esoi-base: name=2fed92f2 description=04805d1b advantages=0e96dad0 disadvantages=0d69961a artifacts=c18a6344 solution_id=1c19c9d0 -->
+<!-- esoi-base: name=2fed92f2 description=04805d1b advantages=0e96dad0 disadvantages=0d69961a artifacts=c18a6344 solution_id=258a2881 -->
 
 **Name:** Live Selection Evaluation Arm
 
@@ -21,6 +21,6 @@
 **Artifacts:**
 - [evaluation/components/choose_a_model_tier/impls/qar_selection.py](qar_selection.py)
 
-**Solution id:** [model-tier-chooser](../../../../quest_ai_runner/world/model_plumbing/SPECS.md#model-tier-chooser) (Choose a model for each tier)
+**Solution id:** [choose-a-model-for-each-tier](../../../../quest_ai_runner/world/model_plumbing/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

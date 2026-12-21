@@ -107,9 +107,9 @@ all = [
     "numpy>=1.26",                 # the hub's dense and latent-semantic context retrievers
     "scikit-learn>=1.4",           # the hub's latent-semantic index and learned reranker
     "agent-client-protocol>=0.4",  # the hub's Agent Client Protocol deep runner
-    "graphifyy==0.9.102",          # the hub's code-only card extraction (cards-from-files)
+    "graphifyy==0.9.102",          # the hub's code-only card extraction (propose-cards-from-files)
     "networkx",                    # imported by the hub's graph-based arms
-    "pydantic>=2.7",               # the hub's terminal-session arm (adopted_ui): its typed entries are pydantic models
+    "pydantic>=2.7",               # the hub's run-an-ai-session-in-a-terminal arm (adopted_ui): its typed entries are pydantic models
 ]
 # esoi (a core dependency, pinned above) also checks esoi/ and runs and records the evaluation components
 # (`esoi check`, `esoi run`, `esoi hygiene`), so dev and test need nothing more of it.

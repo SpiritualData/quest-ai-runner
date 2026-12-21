@@ -4,10 +4,10 @@
 
 | Implementation | Handle | Code | Selected |
 |---|---|---|---|
-| Store as copy mode leaves it | `card-store:no_cleanup` | [`evaluation/components/card_growth/impls/no_cleanup.py`](no_cleanup.py) |  |
-| Card quarantine tool | `card-store:quarantine_tool` | [`evaluation/components/card_growth/impls/quarantine_tool.py`](quarantine_tool.py) |  |
-| Bootstrap guards against re-import | `cards-from-files:bootstrap_guards` | [`evaluation/components/card_growth/impls/bootstrap_guards.py`](bootstrap_guards.py) |  |
-| Copy mode with no guard | `cards-from-files:no_cleanup` | [`evaluation/components/card_growth/impls/no_cleanup.py`](no_cleanup.py) |  |
+| Store as copy mode leaves it | `store-and-find-cards:no_cleanup` | [`evaluation/components/card_growth/impls/no_cleanup.py`](no_cleanup.py) |  |
+| Card quarantine tool | `store-and-find-cards:quarantine_tool` | [`evaluation/components/card_growth/impls/quarantine_tool.py`](quarantine_tool.py) |  |
+| Bootstrap guards against re-import | `propose-cards-from-files:bootstrap_guards` | [`evaluation/components/card_growth/impls/bootstrap_guards.py`](bootstrap_guards.py) |  |
+| Copy mode with no guard | `propose-cards-from-files:no_cleanup` | [`evaluation/components/card_growth/impls/no_cleanup.py`](no_cleanup.py) |  |
 
 ## Where to go next
 

@@ -28,7 +28,7 @@ if TYPE_CHECKING:  # typing only: config imports this module, not the other way 
     from quest_ai_runner.body.configuration.config import RunnerConfig
 
 
-@implementation("context-retriever", "composite")
+@implementation("retrieve-context-within-a-token-budget", "composite")
 def composite(assemblers: List[Any]) -> CompositeContextAssembler:
     """QAR's ``select-context`` arm that runs several assemblers in order as one: the hub's composite assembler."""
     return CompositeContextAssembler(assemblers)
@@ -183,7 +183,7 @@ def _resolve_context_assembler_base(
 
         _card_repository, _cards_vector_store, _quest_cards_active = build_card_repository(
             cfg, cards_dir, notify=notify)
-        if _card_repository is not None:   # the card-store seat, obtained through the hub assembly (the same repository object)
+        if _card_repository is not None:   # the store-and-find-cards seat, obtained through the hub assembly (the same repository object)
             from quest_ai_runner.self.assembler.hub import card_repository_of
             _card_repository = card_repository_of(_card_repository)
 

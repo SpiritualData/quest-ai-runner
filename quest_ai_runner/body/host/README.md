@@ -6,7 +6,7 @@
 
 | Implementation | Handle | Code | Selected |
 |---|---|---|---|
-| Hysteresis resource guard | `model-plumbing:resources` | [`quest_ai_runner/body/host/resources.py`](resources.py) |  |
+| Hysteresis resource guard | `send-model-calls-through-one-path:resources` | [`quest_ai_runner/body/host/resources.py`](resources.py) |  |
 
 ## Where to go next
 

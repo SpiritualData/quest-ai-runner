@@ -62,7 +62,7 @@ Exit 0 means the selected implementations' requirements can coexist. It is part 
 ## Follow the hub where QAR differs from it
 
 QAR differs from the hub's defaults in a few seats, and each difference is a row of `esoi/overrides.csv` that cites QAR's own problem, ideal
-and metric. `cards-from-files` is one: the hub's default builder is `per_file_symbols`, measured as the best free file finder, but QAR
+and metric. `propose-cards-from-files` is one: the hub's default builder is `per_file_symbols`, measured as the best free file finder, but QAR
 selects its own `qar_topic_bootstrap` (`quest_ai_runner/intelligence/subconscious/cards_from_files/qar_topic_bootstrap.py`), because a QAR card groups what several files
 say about one subject and a card per file is a file index. The bootstrap resolves the seat through QAR's Assembler
 (`quest_ai_runner/self/assembler/hub.py`, `cards_from_files`), so whatever the hub learns about building cards reaches QAR as a candidate arm, while origin

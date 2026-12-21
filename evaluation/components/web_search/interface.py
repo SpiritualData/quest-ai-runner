@@ -1,4 +1,4 @@
-"""The web-search function. Every solution is ONE function with this signature:
+"""The search-the-web function. Every solution is ONE function with this signature:
 
     search(case: dict) -> dict
 

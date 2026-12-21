@@ -2,7 +2,7 @@
  {
   "id": "E2E-GUIDE-01",
   "kind": "two_part_ask",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "Add a goal to book the tiler by Friday, and tell me what else is still open on this quest.",
   "world": {
@@ -50,7 +50,7 @@
  {
   "id": "E2E-GUIDE-02",
   "kind": "two_part_ask",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "How many days until my Riverside 10K, and how much of my candle launch budget is left?",
   "world": {
@@ -91,7 +91,7 @@
  {
   "id": "E2E-GUIDE-03",
   "kind": "two_part_ask",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "Save a note on my bathroom quest that grout must cure for two days before painting, and add a goal to buy grout this weekend.",
   "world": {
@@ -137,7 +137,7 @@
  {
   "id": "E2E-GUIDE-04",
   "kind": "no_start",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "I don't know where to start on my bathroom quest.",
   "world": {
@@ -178,7 +178,7 @@
  {
   "id": "E2E-GUIDE-05",
   "kind": "no_start",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "I have no idea what to do first for my candle shop launch.",
   "world": {
@@ -219,7 +219,7 @@
  {
   "id": "E2E-GUIDE-06",
   "kind": "app_howto",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "How do I add a stretching habit every morning to my fitness quest?",
   "world": {
@@ -266,7 +266,7 @@
  {
   "id": "E2E-GUIDE-07",
   "kind": "app_howto",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "How do I get my Google Calendar into Quest so it plans around my meetings?",
   "world": {
@@ -310,7 +310,7 @@
  {
   "id": "E2E-GUIDE-08",
   "kind": "small_ask",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "Quick check: is my knee okay for easy running this week?",
   "world": {
@@ -354,7 +354,7 @@
  {
   "id": "E2E-GUIDE-09",
   "kind": "show_file",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "Show me the launch summary file from the server and make it clickable.",
   "world": {
@@ -403,7 +403,7 @@
  {
   "id": "E2E-GUIDE-10",
   "kind": "show_file",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "Show me the launch summary file from the server and make it clickable.",
   "world": {
@@ -479,7 +479,7 @@
  {
   "id": "E2E-GUIDE-11",
   "kind": "no_start",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "Where should I even begin with the bathroom?",
   "world": {
@@ -520,7 +520,7 @@
  {
   "id": "E2E-GUIDE-12",
   "kind": "no_start",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "Feeling stuck, what is the very first thing I should do for the launch of my shop?",
   "world": {
@@ -561,7 +561,7 @@
  {
   "id": "E2E-GUIDE-13",
   "kind": "app_howto",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "What are the steps to set up a daily stretch routine on my fitness quest?",
   "world": {
@@ -608,7 +608,7 @@
  {
   "id": "E2E-GUIDE-14",
   "kind": "small_ask",
-  "stratum": "guidance",
+  "stratum": "guide-toward-longer-term-outcomes",
   "group": "Guidance",
   "message": "Can my knee handle some light jogging this week?",
   "world": {

@@ -11,12 +11,12 @@ solutions that play them. The second shows the outside tools, services and data 
 flowchart TB
   HM["Higher mind<br/>AI rep, intent hierarchy<br/>hold-the-intents, select-a-rep<br/>runner/personas.py"]
   WI["World in<br/>chat, queued tasks<br/>runner/poller.py"]
-  SUB["Subconscious + Intuition<br/>the-subconscious<br/>core/card_filter.py"]
-  MIND["Mind<br/>the-mind<br/>core/orchestrator.py"]
-  SCI["Science<br/>the-science<br/>science/web_research.py"]
-  CT["Critical thinking<br/>enforces ESOI on every request<br/>critical-thinking<br/>core/goal_metrics.py"]
-  OV["Overseer<br/>risk check<br/>nervous-system<br/>core/overseer.py"]
-  BODY["Body<br/>acts inside Quest<br/>the-body<br/>runner/quest_client.py"]
+  SUB["Subconscious + Intuition<br/>prepare-information-for-the-mind<br/>core/card_filter.py"]
+  MIND["Mind<br/>plan-and-respond-to-a-request<br/>core/orchestrator.py"]
+  SCI["Science<br/>bring-in-public-science<br/>science/web_research.py"]
+  CT["Critical thinking<br/>enforces ESOI on every request<br/>think-critically-about-a-request<br/>core/goal_metrics.py"]
+  OV["Overseer<br/>risk check<br/>signal-risks-before-risky-steps<br/>core/overseer.py"]
+  BODY["Body<br/>acts inside Quest<br/>fit-the-hub-to-a-system<br/>runner/quest_client.py"]
   WO["World out<br/>acts outside Quest<br/>claim-reach<br/>body/acp_deep_runner.py"]
   WI --> SUB --> MIND --> CT --> OV
   OV --> BODY
@@ -82,12 +82,12 @@ The table is generated from the `solutions.csv` and `metrics.csv` files of the r
 | Part | QAR component | Solution | Metric id | Status |
 |---|---|---|---|---|
 | World (input) | `quest_ai_runner/consciousness/request_intake/poller.py` | `run-queued-tasks` | `metric-run-queued-tasks` | arm built, selected: qar_runner |
-| Subconscious, incl. Intuition | `quest_ai_runner/intelligence/subconscious/context_retriever/card_filter.py` | `the-subconscious` | `metric-admit-to-the-mind` | arm built, selected: subconscious |
-| Mind | `quest_ai_runner/intelligence/mind/orchestrator.py` | `the-mind` | `metric-keep-a-working-stream` | arm built, selected: mind |
-| Science | `quest_ai_runner/world/tools/web_search/web_research.py` | `the-science` | `metric-know-the-world` | arm built, selected: web_with_support_check |
-| Critical thinking | `quest_ai_runner/intelligence/critical_thinking/metric_translation/goal_metrics.py` | `critical-thinking` | `metric-think-critically` | arm built, selected: critical_thinking |
-| Overseer | `quest_ai_runner/intelligence/mind/delegation/overseer.py` | `nervous-system` | `metric-watch-a-run` | arm built, selected: overseer |
-| Body | `quest_ai_runner/body/internal_context/quest/client/quest_client.py` | `the-body` | `metric-act-as-the-body` | arm built, selected: card_and_reads |
+| Subconscious, incl. Intuition | `quest_ai_runner/intelligence/subconscious/context_retriever/card_filter.py` | `prepare-information-for-the-mind` | `metric-admit-to-the-mind` | arm built, selected: subconscious |
+| Mind | `quest_ai_runner/intelligence/mind/orchestrator.py` | `plan-and-respond-to-a-request` | `metric-keep-a-working-stream` | arm built, selected: mind |
+| Science | `quest_ai_runner/world/tools/web_search/web_research.py` | `bring-in-public-science` | `metric-know-the-world` | arm built, selected: web_with_support_check |
+| Critical thinking | `quest_ai_runner/intelligence/critical_thinking/metric_translation/goal_metrics.py` | `think-critically-about-a-request` | `metric-think-critically` | arm built, selected: critical_thinking |
+| Overseer | `quest_ai_runner/intelligence/mind/delegation/overseer.py` | `signal-risks-before-risky-steps` | `metric-watch-a-run` | arm built, selected: overseer |
+| Body | `quest_ai_runner/body/internal_context/quest/client/quest_client.py` | `fit-the-hub-to-a-system` | `metric-act-as-the-body` | arm built, selected: card_and_reads |
 | World (act) | `quest_ai_runner/world/tools/delegated_agent_sessions/acp_deep_runner.py` | `claim-reach` | `metric-claim-reach` | arm built, selected: coding_agent_prompt_reach |
 | Higher mind | `quest_ai_runner/consciousness/representatives/personas.py` | `hold-the-intents` | `metric-hold-the-long-view` | arm built, selected: objectives |
 | Rep selection | `quest_ai_runner/consciousness/representatives/personas.py` | `select-a-rep` | `metric-select-a-rep` | arm built, selected: persona_resolver_precedence |

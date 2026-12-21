@@ -3109,11 +3109,11 @@
  },
  {
   "id": "HUB-223",
-  "seat": "delegated-agent-sessions",
+  "seat": "delegate-work-to-agent-sessions",
   "kind": "by_config",
-  "description": "delegated-agent-sessions: by_config",
+  "description": "delegate-work-to-agent-sessions: by_config",
   "args": {
-   "seat": "delegated-agent-sessions"
+   "seat": "delegate-work-to-agent-sessions"
   },
   "expect": {
    "eq": {
@@ -3123,11 +3123,11 @@
  },
  {
   "id": "HUB-224",
-  "seat": "delegated-agent-sessions",
+  "seat": "delegate-work-to-agent-sessions",
   "kind": "seam",
-  "description": "delegated-agent-sessions: seam",
+  "description": "delegate-work-to-agent-sessions: seam",
   "args": {
-   "seat": "delegated-agent-sessions"
+   "seat": "delegate-work-to-agent-sessions"
   },
   "expect": {
    "eq": {
@@ -3137,11 +3137,11 @@
  },
  {
   "id": "HUB-225",
-  "seat": "delegated-agent-sessions",
+  "seat": "delegate-work-to-agent-sessions",
   "kind": "selectable",
-  "description": "delegated-agent-sessions: selectable",
+  "description": "delegate-work-to-agent-sessions: selectable",
   "args": {
-   "seat": "delegated-agent-sessions"
+   "seat": "delegate-work-to-agent-sessions"
   },
   "expect": {
    "eq": {
@@ -3151,11 +3151,11 @@
  },
  {
   "id": "HUB-226",
-  "seat": "delegated-agent-sessions",
+  "seat": "delegate-work-to-agent-sessions",
   "kind": "core_clean",
-  "description": "delegated-agent-sessions: core_clean",
+  "description": "delegate-work-to-agent-sessions: core_clean",
   "args": {
-   "seat": "delegated-agent-sessions"
+   "seat": "delegate-work-to-agent-sessions"
   },
   "expect": {
    "eq": {
@@ -3165,11 +3165,11 @@
  },
  {
   "id": "HUB-227",
-  "seat": "delegated-agent-sessions",
+  "seat": "delegate-work-to-agent-sessions",
   "kind": "fake_hub",
-  "description": "delegated-agent-sessions: fake_hub",
+  "description": "delegate-work-to-agent-sessions: fake_hub",
   "args": {
-   "seat": "delegated-agent-sessions"
+   "seat": "delegate-work-to-agent-sessions"
   },
   "expect": {
    "eq": {
@@ -3179,11 +3179,11 @@
  },
  {
   "id": "HUB-228",
-  "seat": "connected-system-operations",
+  "seat": "operate-connected-systems",
   "kind": "by_config",
-  "description": "connected-system-operations: by_config",
+  "description": "operate-connected-systems: by_config",
   "args": {
-   "seat": "connected-system-operations"
+   "seat": "operate-connected-systems"
   },
   "expect": {
    "eq": {
@@ -3193,11 +3193,11 @@
  },
  {
   "id": "HUB-229",
-  "seat": "connected-system-operations",
+  "seat": "operate-connected-systems",
   "kind": "seam",
-  "description": "connected-system-operations: seam",
+  "description": "operate-connected-systems: seam",
   "args": {
-   "seat": "connected-system-operations"
+   "seat": "operate-connected-systems"
   },
   "expect": {
    "eq": {
@@ -3207,11 +3207,11 @@
  },
  {
   "id": "HUB-230",
-  "seat": "connected-system-operations",
+  "seat": "operate-connected-systems",
   "kind": "selectable",
-  "description": "connected-system-operations: selectable",
+  "description": "operate-connected-systems: selectable",
   "args": {
-   "seat": "connected-system-operations"
+   "seat": "operate-connected-systems"
   },
   "expect": {
    "eq": {
@@ -3221,11 +3221,11 @@
  },
  {
   "id": "HUB-231",
-  "seat": "connected-system-operations",
+  "seat": "operate-connected-systems",
   "kind": "core_clean",
-  "description": "connected-system-operations: core_clean",
+  "description": "operate-connected-systems: core_clean",
   "args": {
-   "seat": "connected-system-operations"
+   "seat": "operate-connected-systems"
   },
   "expect": {
    "eq": {
@@ -3235,11 +3235,11 @@
  },
  {
   "id": "HUB-232",
-  "seat": "connected-system-operations",
+  "seat": "operate-connected-systems",
   "kind": "fake_hub",
-  "description": "connected-system-operations: fake_hub",
+  "description": "operate-connected-systems: fake_hub",
   "args": {
-   "seat": "connected-system-operations"
+   "seat": "operate-connected-systems"
   },
   "expect": {
    "eq": {
@@ -3249,11 +3249,11 @@
  },
  {
   "id": "HUB-233",
-  "seat": "file-editing",
+  "seat": "edit-files-as-asked",
   "kind": "core_clean",
-  "description": "file-editing: core_clean",
+  "description": "edit-files-as-asked: core_clean",
   "args": {
-   "seat": "file-editing"
+   "seat": "edit-files-as-asked"
   },
   "expect": {
    "eq": {
@@ -3263,11 +3263,11 @@
  },
  {
   "id": "HUB-234",
-  "seat": "the-world",
+  "seat": "bring-in-the-outside-world",
   "kind": "by_config",
-  "description": "the-world: by_config",
+  "description": "bring-in-the-outside-world: by_config",
   "args": {
-   "seat": "the-world"
+   "seat": "bring-in-the-outside-world"
   },
   "expect": {
    "eq": {
@@ -3277,11 +3277,11 @@
  },
  {
   "id": "HUB-235",
-  "seat": "the-world",
+  "seat": "bring-in-the-outside-world",
   "kind": "seam",
-  "description": "the-world: seam",
+  "description": "bring-in-the-outside-world: seam",
   "args": {
-   "seat": "the-world"
+   "seat": "bring-in-the-outside-world"
   },
   "expect": {
    "eq": {
@@ -3291,11 +3291,11 @@
  },
  {
   "id": "HUB-236",
-  "seat": "the-world",
+  "seat": "bring-in-the-outside-world",
   "kind": "selectable",
-  "description": "the-world: selectable",
+  "description": "bring-in-the-outside-world: selectable",
   "args": {
-   "seat": "the-world"
+   "seat": "bring-in-the-outside-world"
   },
   "expect": {
    "eq": {
@@ -3305,11 +3305,11 @@
  },
  {
   "id": "HUB-237",
-  "seat": "the-world",
+  "seat": "bring-in-the-outside-world",
   "kind": "core_clean",
-  "description": "the-world: core_clean",
+  "description": "bring-in-the-outside-world: core_clean",
   "args": {
-   "seat": "the-world"
+   "seat": "bring-in-the-outside-world"
   },
   "expect": {
    "eq": {
@@ -3319,11 +3319,11 @@
  },
  {
   "id": "HUB-238",
-  "seat": "the-world",
+  "seat": "bring-in-the-outside-world",
   "kind": "fake_hub",
-  "description": "the-world: fake_hub",
+  "description": "bring-in-the-outside-world: fake_hub",
   "args": {
-   "seat": "the-world"
+   "seat": "bring-in-the-outside-world"
   },
   "expect": {
    "eq": {
@@ -3333,11 +3333,11 @@
  },
  {
   "id": "HUB-239",
-  "seat": "response-quality",
+  "seat": "judge-response-quality",
   "kind": "by_config",
-  "description": "response-quality: by_config",
+  "description": "judge-response-quality: by_config",
   "args": {
-   "seat": "response-quality"
+   "seat": "judge-response-quality"
   },
   "expect": {
    "eq": {
@@ -3347,11 +3347,11 @@
  },
  {
   "id": "HUB-240",
-  "seat": "response-quality",
+  "seat": "judge-response-quality",
   "kind": "seam",
-  "description": "response-quality: seam",
+  "description": "judge-response-quality: seam",
   "args": {
-   "seat": "response-quality"
+   "seat": "judge-response-quality"
   },
   "expect": {
    "eq": {
@@ -3361,11 +3361,11 @@
  },
  {
   "id": "HUB-241",
-  "seat": "response-quality",
+  "seat": "judge-response-quality",
   "kind": "selectable",
-  "description": "response-quality: selectable",
+  "description": "judge-response-quality: selectable",
   "args": {
-   "seat": "response-quality"
+   "seat": "judge-response-quality"
   },
   "expect": {
    "eq": {
@@ -3375,11 +3375,11 @@
  },
  {
   "id": "HUB-242",
-  "seat": "response-quality",
+  "seat": "judge-response-quality",
   "kind": "core_clean",
-  "description": "response-quality: core_clean",
+  "description": "judge-response-quality: core_clean",
   "args": {
-   "seat": "response-quality"
+   "seat": "judge-response-quality"
   },
   "expect": {
    "eq": {
@@ -3389,11 +3389,11 @@
  },
  {
   "id": "HUB-243",
-  "seat": "response-quality",
+  "seat": "judge-response-quality",
   "kind": "fake_hub",
-  "description": "response-quality: fake_hub",
+  "description": "judge-response-quality: fake_hub",
   "args": {
-   "seat": "response-quality"
+   "seat": "judge-response-quality"
   },
   "expect": {
    "eq": {
@@ -3403,11 +3403,11 @@
  },
  {
   "id": "HUB-244",
-  "seat": "nervous-system",
+  "seat": "signal-risks-before-risky-steps",
   "kind": "by_config",
-  "description": "nervous-system: by_config",
+  "description": "signal-risks-before-risky-steps: by_config",
   "args": {
-   "seat": "nervous-system"
+   "seat": "signal-risks-before-risky-steps"
   },
   "expect": {
    "eq": {
@@ -3417,11 +3417,11 @@
  },
  {
   "id": "HUB-245",
-  "seat": "nervous-system",
+  "seat": "signal-risks-before-risky-steps",
   "kind": "seam",
-  "description": "nervous-system: seam",
+  "description": "signal-risks-before-risky-steps: seam",
   "args": {
-   "seat": "nervous-system"
+   "seat": "signal-risks-before-risky-steps"
   },
   "expect": {
    "eq": {
@@ -3431,11 +3431,11 @@
  },
  {
   "id": "HUB-246",
-  "seat": "nervous-system",
+  "seat": "signal-risks-before-risky-steps",
   "kind": "selectable",
-  "description": "nervous-system: selectable",
+  "description": "signal-risks-before-risky-steps: selectable",
   "args": {
-   "seat": "nervous-system"
+   "seat": "signal-risks-before-risky-steps"
   },
   "expect": {
    "eq": {
@@ -3445,11 +3445,11 @@
  },
  {
   "id": "HUB-247",
-  "seat": "nervous-system",
+  "seat": "signal-risks-before-risky-steps",
   "kind": "core_clean",
-  "description": "nervous-system: core_clean",
+  "description": "signal-risks-before-risky-steps: core_clean",
   "args": {
-   "seat": "nervous-system"
+   "seat": "signal-risks-before-risky-steps"
   },
   "expect": {
    "eq": {
@@ -3459,11 +3459,11 @@
  },
  {
   "id": "HUB-248",
-  "seat": "nervous-system",
+  "seat": "signal-risks-before-risky-steps",
   "kind": "fake_hub",
-  "description": "nervous-system: fake_hub",
+  "description": "signal-risks-before-risky-steps: fake_hub",
   "args": {
-   "seat": "nervous-system"
+   "seat": "signal-risks-before-risky-steps"
   },
   "expect": {
    "eq": {
@@ -3473,11 +3473,11 @@
  },
  {
   "id": "HUB-249",
-  "seat": "the-science",
+  "seat": "bring-in-public-science",
   "kind": "by_config",
-  "description": "the-science: by_config",
+  "description": "bring-in-public-science: by_config",
   "args": {
-   "seat": "the-science"
+   "seat": "bring-in-public-science"
   },
   "expect": {
    "eq": {
@@ -3487,11 +3487,11 @@
  },
  {
   "id": "HUB-250",
-  "seat": "the-science",
+  "seat": "bring-in-public-science",
   "kind": "seam",
-  "description": "the-science: seam",
+  "description": "bring-in-public-science: seam",
   "args": {
-   "seat": "the-science"
+   "seat": "bring-in-public-science"
   },
   "expect": {
    "eq": {
@@ -3501,11 +3501,11 @@
  },
  {
   "id": "HUB-251",
-  "seat": "the-science",
+  "seat": "bring-in-public-science",
   "kind": "selectable",
-  "description": "the-science: selectable",
+  "description": "bring-in-public-science: selectable",
   "args": {
-   "seat": "the-science"
+   "seat": "bring-in-public-science"
   },
   "expect": {
    "eq": {
@@ -3515,11 +3515,11 @@
  },
  {
   "id": "HUB-252",
-  "seat": "the-science",
+  "seat": "bring-in-public-science",
   "kind": "core_clean",
-  "description": "the-science: core_clean",
+  "description": "bring-in-public-science: core_clean",
   "args": {
-   "seat": "the-science"
+   "seat": "bring-in-public-science"
   },
   "expect": {
    "eq": {
@@ -3529,11 +3529,11 @@
  },
  {
   "id": "HUB-253",
-  "seat": "the-science",
+  "seat": "bring-in-public-science",
   "kind": "fake_hub",
-  "description": "the-science: fake_hub",
+  "description": "bring-in-public-science: fake_hub",
   "args": {
-   "seat": "the-science"
+   "seat": "bring-in-public-science"
   },
   "expect": {
    "eq": {
@@ -3543,11 +3543,11 @@
  },
  {
   "id": "HUB-254",
-  "seat": "the-mind",
+  "seat": "plan-and-respond-to-a-request",
   "kind": "by_config",
-  "description": "the-mind: by_config",
+  "description": "plan-and-respond-to-a-request: by_config",
   "args": {
-   "seat": "the-mind"
+   "seat": "plan-and-respond-to-a-request"
   },
   "expect": {
    "eq": {
@@ -3557,11 +3557,11 @@
  },
  {
   "id": "HUB-255",
-  "seat": "the-mind",
+  "seat": "plan-and-respond-to-a-request",
   "kind": "seam",
-  "description": "the-mind: seam",
+  "description": "plan-and-respond-to-a-request: seam",
   "args": {
-   "seat": "the-mind"
+   "seat": "plan-and-respond-to-a-request"
   },
   "expect": {
    "eq": {
@@ -3571,11 +3571,11 @@
  },
  {
   "id": "HUB-256",
-  "seat": "the-mind",
+  "seat": "plan-and-respond-to-a-request",
   "kind": "selectable",
-  "description": "the-mind: selectable",
+  "description": "plan-and-respond-to-a-request: selectable",
   "args": {
-   "seat": "the-mind"
+   "seat": "plan-and-respond-to-a-request"
   },
   "expect": {
    "eq": {
@@ -3585,11 +3585,11 @@
  },
  {
   "id": "HUB-257",
-  "seat": "the-mind",
+  "seat": "plan-and-respond-to-a-request",
   "kind": "core_clean",
-  "description": "the-mind: core_clean",
+  "description": "plan-and-respond-to-a-request: core_clean",
   "args": {
-   "seat": "the-mind"
+   "seat": "plan-and-respond-to-a-request"
   },
   "expect": {
    "eq": {
@@ -3599,11 +3599,11 @@
  },
  {
   "id": "HUB-258",
-  "seat": "the-mind",
+  "seat": "plan-and-respond-to-a-request",
   "kind": "fake_hub",
-  "description": "the-mind: fake_hub",
+  "description": "plan-and-respond-to-a-request: fake_hub",
   "args": {
-   "seat": "the-mind"
+   "seat": "plan-and-respond-to-a-request"
   },
   "expect": {
    "eq": {
@@ -3613,11 +3613,11 @@
  },
  {
   "id": "HUB-259",
-  "seat": "learning",
+  "seat": "keep-recommendations-current",
   "kind": "by_config",
   "description": "learning: by_config",
   "args": {
-   "seat": "learning"
+   "seat": "keep-recommendations-current"
   },
   "expect": {
    "eq": {
@@ -3627,11 +3627,11 @@
  },
  {
   "id": "HUB-260",
-  "seat": "learning",
+  "seat": "keep-recommendations-current",
   "kind": "seam",
   "description": "learning: seam",
   "args": {
-   "seat": "learning"
+   "seat": "keep-recommendations-current"
   },
   "expect": {
    "eq": {
@@ -3641,11 +3641,11 @@
  },
  {
   "id": "HUB-261",
-  "seat": "learning",
+  "seat": "keep-recommendations-current",
   "kind": "selectable",
   "description": "learning: selectable",
   "args": {
-   "seat": "learning"
+   "seat": "keep-recommendations-current"
   },
   "expect": {
    "eq": {
@@ -3655,11 +3655,11 @@
  },
  {
   "id": "HUB-262",
-  "seat": "learning",
+  "seat": "keep-recommendations-current",
   "kind": "core_clean",
   "description": "learning: core_clean",
   "args": {
-   "seat": "learning"
+   "seat": "keep-recommendations-current"
   },
   "expect": {
    "eq": {
@@ -3669,11 +3669,11 @@
  },
  {
   "id": "HUB-263",
-  "seat": "learning",
+  "seat": "keep-recommendations-current",
   "kind": "fake_hub",
   "description": "learning: fake_hub",
   "args": {
-   "seat": "learning"
+   "seat": "keep-recommendations-current"
   },
   "expect": {
    "eq": {
@@ -3683,11 +3683,11 @@
  },
  {
   "id": "HUB-264",
-  "seat": "system-integrity",
+  "seat": "verify-system-integrity",
   "kind": "by_config",
-  "description": "system-integrity: by_config",
+  "description": "verify-system-integrity: by_config",
   "args": {
-   "seat": "system-integrity"
+   "seat": "verify-system-integrity"
   },
   "expect": {
    "eq": {
@@ -3697,11 +3697,11 @@
  },
  {
   "id": "HUB-265",
-  "seat": "system-integrity",
+  "seat": "verify-system-integrity",
   "kind": "seam",
-  "description": "system-integrity: seam",
+  "description": "verify-system-integrity: seam",
   "args": {
-   "seat": "system-integrity"
+   "seat": "verify-system-integrity"
   },
   "expect": {
    "eq": {
@@ -3711,11 +3711,11 @@
  },
  {
   "id": "HUB-266",
-  "seat": "system-integrity",
+  "seat": "verify-system-integrity",
   "kind": "selectable",
-  "description": "system-integrity: selectable",
+  "description": "verify-system-integrity: selectable",
   "args": {
-   "seat": "system-integrity"
+   "seat": "verify-system-integrity"
   },
   "expect": {
    "eq": {
@@ -3725,11 +3725,11 @@
  },
  {
   "id": "HUB-267",
-  "seat": "system-integrity",
+  "seat": "verify-system-integrity",
   "kind": "core_clean",
-  "description": "system-integrity: core_clean",
+  "description": "verify-system-integrity: core_clean",
   "args": {
-   "seat": "system-integrity"
+   "seat": "verify-system-integrity"
   },
   "expect": {
    "eq": {
@@ -3739,11 +3739,11 @@
  },
  {
   "id": "HUB-268",
-  "seat": "system-integrity",
+  "seat": "verify-system-integrity",
   "kind": "fake_hub",
-  "description": "system-integrity: fake_hub",
+  "description": "verify-system-integrity: fake_hub",
   "args": {
-   "seat": "system-integrity"
+   "seat": "verify-system-integrity"
   },
   "expect": {
    "eq": {
@@ -3823,11 +3823,11 @@
  },
  {
   "id": "HUB-274",
-  "seat": "the-subconscious",
+  "seat": "prepare-information-for-the-mind",
   "kind": "by_config",
-  "description": "the-subconscious: by_config",
+  "description": "prepare-information-for-the-mind: by_config",
   "args": {
-   "seat": "the-subconscious"
+   "seat": "prepare-information-for-the-mind"
   },
   "expect": {
    "eq": {
@@ -3837,11 +3837,11 @@
  },
  {
   "id": "HUB-275",
-  "seat": "the-subconscious",
+  "seat": "prepare-information-for-the-mind",
   "kind": "seam",
-  "description": "the-subconscious: seam",
+  "description": "prepare-information-for-the-mind: seam",
   "args": {
-   "seat": "the-subconscious"
+   "seat": "prepare-information-for-the-mind"
   },
   "expect": {
    "eq": {
@@ -3851,11 +3851,11 @@
  },
  {
   "id": "HUB-276",
-  "seat": "the-subconscious",
+  "seat": "prepare-information-for-the-mind",
   "kind": "selectable",
-  "description": "the-subconscious: selectable",
+  "description": "prepare-information-for-the-mind: selectable",
   "args": {
-   "seat": "the-subconscious"
+   "seat": "prepare-information-for-the-mind"
   },
   "expect": {
    "eq": {
@@ -3865,11 +3865,11 @@
  },
  {
   "id": "HUB-277",
-  "seat": "the-subconscious",
+  "seat": "prepare-information-for-the-mind",
   "kind": "core_clean",
-  "description": "the-subconscious: core_clean",
+  "description": "prepare-information-for-the-mind: core_clean",
   "args": {
-   "seat": "the-subconscious"
+   "seat": "prepare-information-for-the-mind"
   },
   "expect": {
    "eq": {
@@ -3879,11 +3879,11 @@
  },
  {
   "id": "HUB-278",
-  "seat": "the-subconscious",
+  "seat": "prepare-information-for-the-mind",
   "kind": "fake_hub",
-  "description": "the-subconscious: fake_hub",
+  "description": "prepare-information-for-the-mind: fake_hub",
   "args": {
-   "seat": "the-subconscious"
+   "seat": "prepare-information-for-the-mind"
   },
   "expect": {
    "eq": {

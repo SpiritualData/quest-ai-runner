@@ -1,4 +1,4 @@
-"""Shared plumbing for the web-search solutions: the fake HTTP seam, the vendor payload lookup and the run of
+"""Shared plumbing for the search-the-web solutions: the fake HTTP seam, the vendor payload lookup and the run of
 ``scripts/web_search_bench.py`` (loaded by path, as tests/test_web_search_bench.py does) over one backend."""
 import importlib.util
 import sys

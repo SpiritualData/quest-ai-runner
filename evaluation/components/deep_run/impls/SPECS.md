@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### delegated-agent-sessions:goal_contract
+### delegate-work-to-agent-sessions:goal_contract
 
-<!-- esoi-base: name=126455bc description=3287aef6 advantages=1aa9429b disadvantages=c6c221fc artifacts=a23ab04c solution_id=2129ff3a -->
+<!-- esoi-base: name=126455bc description=3287aef6 advantages=1aa9429b disadvantages=c6c221fc artifacts=a23ab04c solution_id=c8049d22 -->
 
 **Name:** Goal Contract Rules Check
 
@@ -21,6 +21,6 @@
 **Artifacts:**
 - [evaluation/components/deep_run/impls/goal_contract.py](goal_contract.py)
 
-**Solution id:** [delegated-agent-sessions](../../../../quest_ai_runner/world/tools/SPECS.md#delegated-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../../../../quest_ai_runner/world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

@@ -81,7 +81,7 @@ def test_the_one_shot_claude_arm_gets_its_tier(programs, picks):
 def test_an_explicit_choice_wins(programs, picks):
     table, asked = picks
     table[frozenset({"anthropic"})] = arm("stream_json_goal_runner", "anthropic")
-    runner = resolve_deep_runner(cfg(selections={"delegated-agent-sessions": "subprocess"}))
+    runner = resolve_deep_runner(cfg(selections={"delegate-work-to-agent-sessions": "subprocess"}))
     assert type(runner) is SubprocessGoalRunner and asked == []
     assert resolve_deep_runner(cfg(deep_runner=None)) is None
 
@@ -89,7 +89,7 @@ def test_an_explicit_choice_wins(programs, picks):
 def test_the_hubs_own_loop_runs_only_when_named(programs):
     from hubofhubs.api import choose_agent_arm
     from quest_ai_runner.world.tools.delegated_agent_sessions.hub_loop_runner import HubLoopRunner
-    runner = resolve_deep_runner(cfg(selections={"delegated-agent-sessions": "hub_loop"}))
+    runner = resolve_deep_runner(cfg(selections={"delegate-work-to-agent-sessions": "hub_loop"}))
     assert type(runner) is HubLoopRunner
     assert runner.goal_settings().run_id_env                 # QAR's settings, not the hub's empty defaults
     for difficulty in ("", "hard"):                                  # the hub's real standings never hand a consumer a harness on trial
@@ -172,7 +172,7 @@ def test_the_native_tool_loop_runs_only_when_named(programs, tmp_path, monkeypat
     skills.mkdir(parents=True)
     (skills / "SKILL.md").write_text("description: a demo\n")
     monkeypatch.setenv("QAR_SKILLS_DIR", str(tmp_path / "skills"))
-    runner = resolve_deep_runner(cfg(selections={"delegated-agent-sessions": "native_loop"}))
+    runner = resolve_deep_runner(cfg(selections={"delegate-work-to-agent-sessions": "native_loop"}))
     assert type(runner) is native_loop_runner.NativeLoopRunner and isinstance(runner, NativeToolLoopRunner)
     assert runner.goal_settings().run_id_env                 # QAR's settings, not the hub's empty defaults
     assert str(tmp_path / "skills") in runner.notes                 # the frame names the lane's skills folder (a native session loads none of its own)
@@ -206,7 +206,7 @@ def test_the_hubs_solution_agents_pick_builds_the_binding_with_the_skills_folder
 def test_the_solution_agents_loop_runs_when_named(programs, tmp_path, monkeypatch):
     from quest_ai_runner.world.tools.delegated_agent_sessions import solution_agents_loop_runner
     folder = make_skills(tmp_path, monkeypatch)
-    runner = resolve_deep_runner(cfg(selections={"delegated-agent-sessions": "solution_agents_loop"}))
+    runner = resolve_deep_runner(cfg(selections={"delegate-work-to-agent-sessions": "solution_agents_loop"}))
     assert type(runner) is solution_agents_loop_runner.SolutionAgentsLoopRunner
     assert runner.skills_dir == str(folder)                 # the index is the hub's section, not a note
     assert str(folder) not in runner.notes                 # the plain skills sentence of native_loop is not written

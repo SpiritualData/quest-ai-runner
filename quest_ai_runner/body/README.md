@@ -30,9 +30,9 @@ Each solution as a function call: inputs by position, parameters by name, output
 ```python
 evidence = quest_context(request, person_and_quest, readable_sources=readable_sources, scope_key=scope_key)
 checked_reply = quest_account_truth(account_and_reply, account_state_reads=account_state_reads)
-intake_sources()
-muscle_memory()
-example_matching()
+declare_and_read_request_sources()
+answer_requests_with_practiced_operations()
+match_requests_to_labeled_examples()
 ```
 
 ## Problems and ideals
@@ -69,8 +69,8 @@ example_matching()
   - **[Personally Grounded Help](SPECS.md#qi2):** Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
   - **[Self-Explaining App](../intelligence/subconscious/context_retriever/SPECS.md#ideal-self-explaining-app):** Any question about how to use the app gets a correct answer from its own documentation, and the AI knows what it can do.
   - **[Contained Scope](internal_context/SPECS.md#ideal-contained-scope):** Data stays inside the user, team and quest it belongs to, on every read and write path.
-- **Uses:** [Store and find cards](internal_context/SPECS.md#card-store), [Feed context sources](internal_context/SPECS.md#feed-context-sources), [Cache cards](internal_context/SPECS.md#cache-cards), [Persist cards](internal_context/SPECS.md#persist-cards)
-- **Used by:** [State an account as it is now](SPECS.md#quest-account-truth), [Bring in public science](../world/SPECS.md#the-science), [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Declare what Quest holds and can do](../README.md), [Choose the context](../intelligence/subconscious/SPECS.md#choose-the-context)
+- **Uses:** [Store and find cards](internal_context/SPECS.md#store-and-find-cards), [Feed context sources](internal_context/SPECS.md#feed-context-sources), [Cache cards](internal_context/SPECS.md#cache-cards), [Persist cards](internal_context/SPECS.md#persist-cards)
+- **Used by:** [State an account as it is now](SPECS.md#quest-account-truth), [Bring in public science](../world/SPECS.md#bring-in-public-science), [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Declare what Quest holds and can do](../README.md), [Choose the context](../intelligence/subconscious/SPECS.md#choose-the-context)
 - **Entry call:** `quest_ai_runner.run("quest-context", 'NOTES.md')`
 - **Selected implementation:** **[Parallel Multi-Source Composite](SPECS.md#quest-contextcomposite):** Runs a list of member adapters in separate threads and merges the results: reads grouped by source and path, searches deduplicated, queries combined with source attribution, and discovery merged. For named reads it tries each member and keeps the first non-error answer.
 - **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-give-each-request-the-persons-own-quest-context-gather-evidence):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -98,15 +98,15 @@ example_matching()
   - **[Contradictory Account State](SPECS.md#prob-account-state-contradicts):** What the AI says about the person's own account (which quests exist, what changed, whether a change ran) is re-derived each turn from whatever slice it read, and a change it made is not read back, so within one session it can report the same state two ways, repeat a change it already made, or propose again what it said was done.
 - **Ideals:**
   - **[Consistent Account State](SPECS.md#ideal-consistent-account-state):** What the AI says about the person's own account is true of the account when it says it, every time in a session.
-- **Uses:** [Change a quest as asked, once](../world/tools/SPECS.md#quest-change-executor), [Give each request the person's own Quest context](SPECS.md#quest-context), [Plan and respond to a request](../intelligence/SPECS.md#the-mind), [Store and find cards](internal_context/SPECS.md#card-store), [Use the best tool of each category](../world/SPECS.md#the-tools), [Edit files as asked](../world/tools/SPECS.md#file-editing), [Declare what Quest holds and can do](../README.md), [Take in Quest requests](../consciousness/SPECS.md#quest-requests), [Put each request with its fitting representative](../consciousness/SPECS.md#quest-representatives), [Delegate work to agent sessions](../world/tools/SPECS.md#delegated-agent-sessions)
+- **Uses:** [Change a quest as asked, once](../world/tools/SPECS.md#quest-change-executor), [Give each request the person's own Quest context](SPECS.md#quest-context), [Plan and respond to a request](../intelligence/SPECS.md#plan-and-respond-to-a-request), [Store and find cards](internal_context/SPECS.md#store-and-find-cards), [Use the best tool of each category](../world/SPECS.md#use-the-best-tool-of-each-category), [Edit files as asked](../world/tools/SPECS.md#edit-files-as-asked), [Declare what Quest holds and can do](../README.md), [Take in Quest requests](../consciousness/SPECS.md#quest-requests), [Put each request with its fitting representative](../consciousness/SPECS.md#quest-representatives), [Delegate work to agent sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions)
 - **Used by:** [Declare what Quest holds and can do](../README.md)
 - **Entry call:** `quest_ai_runner.run("quest-account-truth", '')`
 - **Selected implementation:** **[Managed Quest Card Plus Optional Live Reads (Today)](SPECS.md#quest-account-truthcard_and_reads):** A managed card per quest, rebuilt when the quest syncs, grounds each turn, and the planner issues live reads through the host's retrieval adapter when it wants more.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-state-an-account-as-it-is-now):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.5), (built-world, 0.5)]
+  - **Formula:** [(measurement-harness, 0.5), (build-a-world-for-a-request-to-act-on, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[built-world](../self/measuring_methods/SPECS.md#built-world)**
+    - **[build-a-world-for-a-request-to-act-on](../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
 
 #### Top implementations of State an account as it is now
 
@@ -117,11 +117,11 @@ example_matching()
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-state-an-account-as-it-is-now)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Declare and read request sources](SPECS.md#intake-sources) (`intake-sources`)
+### [Declare and read request sources](SPECS.md#declare-and-read-request-sources) (`declare-and-read-request-sources`)
 
-- **Used by:** [Use the best tool of each category](../world/SPECS.md#the-tools), [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Declare what Quest holds and can do](../README.md)
-- **Entry call:** `quest_ai_runner.run("intake-sources")`
-- **Selected implementation:** **[MCP Gateway Bridge Transport](SPECS.md#intake-sourcesopenclaw):** Wraps a generic MCP client to speak a small fixed set of gateway tools: long-poll for events to receive, send a message, and best-effort attachment fetch. It deliberately has no code path that responds to the gateway's own permission requests, clamps the poll timeout and tolerates key spelling drift.
+- **Used by:** [Use the best tool of each category](../world/SPECS.md#use-the-best-tool-of-each-category), [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Declare what Quest holds and can do](../README.md)
+- **Entry call:** `quest_ai_runner.run("declare-and-read-request-sources")`
+- **Selected implementation:** **[MCP Gateway Bridge Transport](SPECS.md#declare-and-read-request-sourcesopenclaw):** Wraps a generic MCP client to speak a small fixed set of gateway tools: long-poll for events to receive, send a message, and best-effort attachment fetch. It deliberately has no code path that responds to the gateway's own permission requests, clamps the poll timeout and tolerates key spelling drift.
 - **Metric:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-declare-and-read-request-sources):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
@@ -140,11 +140,11 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-declare-and-read-request-sources)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Answer requests with practiced operations](SPECS.md#muscle-memory) (`muscle-memory`)
+### [Answer requests with practiced operations](SPECS.md#answer-requests-with-practiced-operations) (`answer-requests-with-practiced-operations`)
 
 - **Used by:** [Declare what Quest holds and can do](../README.md)
 - **Entry call:** No entry declared
-- **Selected implementation:** **[Quest Entries Found by Meaning, Confirmed and Carried Out Directly](muscle_memory/SPECS.md#muscle-memoryquest_wording_then_confirmed):** The entries nearest the request in meaning (Quest's vector store) and by wording are the candidates; one fast model call confirms which the request asks for and fills its values; reads and stated changes are then carried out directly with the declared reply, held for approval when the conversation requires it, asked about when a value is missing, and correctable or undoable afterwards by a form or a follow-up message. Everything else goes to the planner.
+- **Selected implementation:** **[Quest Entries Found by Meaning, Confirmed and Carried Out Directly](muscle_memory/SPECS.md#answer-requests-with-practiced-operationsquest_wording_then_confirmed):** The entries nearest the request in meaning (Quest's vector store) and by wording are the candidates; one fast model call confirms which the request asks for and fills its values; reads and stated changes are then carried out directly with the declared reply, held for approval when the conversation requires it, asked about when a value is missing, and correctable or undoable afterwards by a form or a follow-up message. Everything else goes to the planner.
 - **Metric:** **[Measure implementations on real cases](muscle_memory/SPECS.md#metric-for-answer-requests-with-practiced-operations):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
@@ -163,7 +163,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](muscle_memory/SPECS.md#metric-for-answer-requests-with-practiced-operations)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Match requests to labeled examples](SPECS.md#example-matching) (`example-matching`)
+### [Match requests to labeled examples](SPECS.md#match-requests-to-labeled-examples) (`match-requests-to-labeled-examples`)
 
 - **Used by:** [Declare what Quest holds and can do](../README.md)
 - **Entry call:** No entry declared
@@ -175,17 +175,17 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 - **[Quest Context](internal_context/README.md)** (sub-intent): The AI knows each person's own Quest, nobody else's.
 - **[State an account as it is now](SPECS.md#quest-account-truth)**: Make what the AI says about an account the account as it is now.
-- **[Declare and read request sources](SPECS.md#intake-sources)**
-- **[Answer requests with practiced operations](SPECS.md#muscle-memory)**
-- **[Match requests to labeled examples](SPECS.md#example-matching)**
+- **[Declare and read request sources](SPECS.md#declare-and-read-request-sources)**
+- **[Answer requests with practiced operations](SPECS.md#answer-requests-with-practiced-operations)**
+- **[Match requests to labeled examples](SPECS.md#match-requests-to-labeled-examples)**
 
 ## Solutions from a library
 
 - [Give the AI a system's internal context](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`quest-context`): Declares where the system's data lives and which World tool reads it. Specializes the library `hub`.
 - [Judge response quality](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/critical_thinking/README.md) (`quest-account-truth`): Whatever is to be judged is judged by the asker's own criteria, never by a standard built into the judge: a person's own standard for a reply, or a metric's own questions and scale for a rating. Specializes the library `hub`.
-- [Declare and read request sources](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`intake-sources`): Declares where this system's requests come from (a chat, a task queue, a place where meeting action items are written) and reads the requests waiting at each, handing each over once. Adopted from the library `hub`.
-- [Answer requests with practiced operations](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`muscle-memory`): A request a system handles every day is carried out by the operation the system already practices for it, in seconds and with one or two small model calls, without the planning, reading and checking a new request needs. Adopted from the library `hub`.
-- [Match requests to labeled examples](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`example-matching`): A person's request finds the few labels it most likely asks for by nearness in meaning to labeled example requests. Adopted from the library `hub`.
+- [Declare and read request sources](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`declare-and-read-request-sources`): Declares where this system's requests come from (a chat, a task queue, a place where meeting action items are written) and reads the requests waiting at each, handing each over once. Adopted from the library `hub`.
+- [Answer requests with practiced operations](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`answer-requests-with-practiced-operations`): A request a system handles every day is carried out by the operation the system already practices for it, in seconds and with one or two small model calls, without the planning, reading and checking a new request needs. Adopted from the library `hub`.
+- [Match requests to labeled examples](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`match-requests-to-labeled-examples`): A person's request finds the few labels it most likely asks for by nearness in meaning to labeled example requests. Adopted from the library `hub`.
 
 ## Metrics
 

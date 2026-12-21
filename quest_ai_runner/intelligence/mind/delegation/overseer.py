@@ -137,5 +137,5 @@ def oversee(provider: Any, model: str, digest: str) -> OverseerSignal:
 
 
 OVERSEER_SPEC = declare(
-    "watch-a-run.overseer", solution="nervous-system", metric="metric-watch-a-run",
+    "watch-a-run.overseer", solution="signal-risks-before-risky-steps", metric="metric-watch-a-run",
     tier="caller", cache_layer="none", template=OVERSEER_PROMPT, output_schema=OVERSEE_TOOL)

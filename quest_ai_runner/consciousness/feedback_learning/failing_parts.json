@@ -4,16 +4,16 @@
   "fails_when": "The wrong kind of handling was chosen: a long run for a small ask, a chat answer where work was needed, or the reverse.",
   "solution_ids": [
    "route-a-request",
-   "planner",
-   "the-mind"
+   "plan-a-request-into-pieces",
+   "plan-and-respond-to-a-request"
   ]
  },
  {
   "id": "quick_path",
   "fails_when": "An everyday operation Quest supports directly was not recognised, or the wrong one was carried out.",
   "solution_ids": [
-   "muscle-memory",
-   "example-matching",
+   "answer-requests-with-practiced-operations",
+   "match-requests-to-labeled-examples",
    "replay-known-operations"
   ]
  },
@@ -21,7 +21,7 @@
   "id": "context",
   "fails_when": "The reply missed something the person's quests, notes or earlier messages already held, or picked the wrong quest or person.",
   "solution_ids": [
-   "context-retriever",
+   "retrieve-context-within-a-token-budget",
    "place-on-a-quest",
    "quest-context"
   ]
@@ -38,14 +38,14 @@
   "fails_when": "A change was made that was not asked for, was made wrongly, or was not made when it was asked for.",
   "solution_ids": [
    "quest-change-executor",
-   "nervous-system"
+   "signal-risks-before-risky-steps"
   ]
  },
  {
   "id": "asking",
   "fails_when": "It asked a question it could have answered itself, or went ahead when it should have asked.",
   "solution_ids": [
-   "guidance",
+   "guide-toward-longer-term-outcomes",
    "quest-decision-requests"
   ]
  },
@@ -53,7 +53,7 @@
   "id": "reply_wording",
   "fails_when": "The reply was too long, unclear, showed internal details, or gave no final answer.",
   "solution_ids": [
-   "response-quality",
+   "judge-response-quality",
    "guide-by-feedback",
    "reply-in-steps"
   ]
@@ -63,14 +63,14 @@
   "fails_when": "The right thing happened but took far longer than the request deserved.",
   "solution_ids": [
    "route-a-request",
-   "planner"
+   "plan-a-request-into-pieces"
   ]
  },
  {
   "id": "external_run",
   "fails_when": "Work sent to an external environment failed, stalled or came back incomplete.",
   "solution_ids": [
-   "delegated-agent-sessions",
+   "delegate-work-to-agent-sessions",
    "detect-a-stalled-run"
   ]
  },
@@ -85,8 +85,8 @@
   "id": "system_error",
   "fails_when": "A service error or no reply.",
   "solution_ids": [
-   "vendor-model-caller",
-   "model-tier-chooser"
+   "call-a-vendors-model",
+   "choose-a-model-for-each-tier"
   ]
  }
 ]

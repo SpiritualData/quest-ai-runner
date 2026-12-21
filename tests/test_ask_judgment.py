@@ -117,7 +117,7 @@ def test_the_sink_asks_the_hubs_judgment_calls_and_files_on_ask(monkeypatch):
     asked = judging(monkeypatch, {"decision": "ask", "to": "human", "timing": {"mode": "async", "batch": True}, "reason": "r", "severity": "medium"})
     sink, calls = sink_and_calls()
     assert sink.escalate(Escalation(summary="Approve X?", quest_id="quest_1", assignee="user_1")) == "dec_new"
-    assert asked == [("judgment-calls", {"signal": {"reason": "Approve X?"}, "person": "user_1", "context": {"needs_person": True}})]
+    assert asked == [("decide-when-to-ask-a-person", {"signal": {"reason": "Approve X?"}, "person": "user_1", "context": {"needs_person": True}})]
     assert len(filed(calls)) == 1 and sink.last_judgment["timing"]["mode"] == "async"
 
 

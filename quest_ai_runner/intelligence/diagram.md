@@ -8,12 +8,12 @@ Each arrow points to a solution that uses the outputs of the one it comes from, 
 
 ```mermaid
 flowchart LR
-    s0["Prepare information for the Mind<br/>(the-subconscious)"]
-    s1["Plan and respond to a request<br/>(the-mind)"]
-    s2["Think critically about a request<br/>(critical-thinking)"]
+    s0["Prepare information for the Mind<br/>(prepare-information-for-the-mind)"]
+    s1["Plan and respond to a request<br/>(plan-and-respond-to-a-request)"]
+    s2["Think critically about a request<br/>(think-critically-about-a-request)"]
     s3["Run Quest work unasked when allowed<br/>(quest-autopilot)"]
     s4["Work from the person's quests<br/>(quest-intents)"]
-    s5["Start standing work when due<br/>(proactivity)"]
+    s5["Start standing work when due<br/>(start-standing-work-when-due)"]
     s0 -->|"ready_context"| s1
     s3 -->|"run_or_skip"| s2
     s4 -->|"intent_frame"| s0

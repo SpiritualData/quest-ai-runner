@@ -3,7 +3,7 @@
 ``hubofhubs.seats.CardStore`` is the hub's simple seat: add, get, search, delete, count over ``hubofhubs.card.Card``. QAR keeps
 its cards as dicts behind ``CardRepository`` (``card_repository`` for files, ``quest_api_card_repository`` for the Quest API).
 This adapter lets any ``CardRepository`` stand in that hub seat, so a consumer of the hub (or QAR itself) can ask for a
-``card-store`` and get QAR's persistence. It is declared under the name ``qar-card-repository`` in QAR's own scope (a child of the hub's), and QAR's records select it.
+``store-and-find-cards`` and get QAR's persistence. It is declared under the name ``qar-card-repository`` in QAR's own scope (a child of the hub's), and QAR's records select it.
 
 A hub ``Card`` maps onto the QAR card schema as: ``id`` to ``id``, ``text`` to ``summary``, ``tags`` to ``keywords`` and
 ``source`` to ``provenance.source``. Search matches every word of the query as a case-insensitive substring of the summary
@@ -20,9 +20,9 @@ from hubofhubs.api import CardStore
 
 
 
-@implementation("card-store", "qar-card-repository", scope="quest_ai_runner")
+@implementation("store-and-find-cards", "qar-card-repository", scope="quest_ai_runner")
 class CardRepositoryStore:
-    """Keeps hub ``Card`` objects in a QAR ``CardRepository`` (the ``repository`` option of the ``card-store`` seat)."""
+    """Keeps hub ``Card`` objects in a QAR ``CardRepository`` (the ``repository`` option of the ``store-and-find-cards`` seat)."""
 
     def __init__(self, repository: Any) -> None:
         self.repository = repository
@@ -64,7 +64,7 @@ class CardRepositoryStore:
         return len(self.repository.load_all())
 
 
-@implementation("card-store", "quest-api-cards", scope="quest_ai_runner")
+@implementation("store-and-find-cards", "quest-api-cards", scope="quest_ai_runner")
 class QuestApiCards(CardRepositoryStore):
     """Keeps hub ``Card`` objects in the Quest backend's card API: the repository every Quest deployment keeps its cards in, reached
     at ``QUEST_BASE_URL`` (or ``QUEST_API_URL``) with ``QUEST_API_KEY``, so the seat needs nothing passed once those are set."""

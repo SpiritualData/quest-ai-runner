@@ -26,7 +26,7 @@ DECLARED = declarations.scan(CONFIG, declarations.code_files(CONFIG))
 @pytest.fixture(autouse=True)
 def clean_registrations():
     def drop():
-        scope = selection.REGISTRY.get((resolve_mod.SCOPE, "web-search"))
+        scope = selection.REGISTRY.get((resolve_mod.SCOPE, "search-the-web"))
         if scope is not None:
             scope.implementations.pop("mine", None)
         resolve_mod.CONFIG_REFS.clear()
@@ -44,31 +44,31 @@ def test_every_declared_implementation_imports():
 
 
 def test_default_is_used_when_nothing_asks_for_another():
-    assert chosen_name("vendor-model-caller") == default_name("vendor-model-caller") == "multi_provider"
-    assert resolve("vendor-model-caller").__name__ == "routed"
+    assert chosen_name("call-a-vendors-model") == default_name("call-a-vendors-model") == "multi_provider"
+    assert resolve("call-a-vendors-model").__name__ == "routed"
 
 
 def test_precedence_is_name_then_override_then_default():
-    over = {"vendor-model-caller": "claude_cli"}
-    assert resolve("vendor-model-caller", overrides=over).__name__ == "ClaudeCliProvider"
-    assert resolve("vendor-model-caller", "multi_provider", overrides=over).__name__ == "routed"
-    assert resolve("vendor-model-caller", overrides={}).__name__ == "routed"
-    assert chosen_name("vendor-model-caller", "  Claude_CLI ") == "claude_cli"
+    over = {"call-a-vendors-model": "claude_cli"}
+    assert resolve("call-a-vendors-model", overrides=over).__name__ == "ClaudeCliProvider"
+    assert resolve("call-a-vendors-model", "multi_provider", overrides=over).__name__ == "routed"
+    assert resolve("call-a-vendors-model", overrides={}).__name__ == "routed"
+    assert chosen_name("call-a-vendors-model", "  Claude_CLI ") == "claude_cli"
 
 
 def test_the_environment_and_a_context_block_select_below_a_name(monkeypatch):
-    monkeypatch.setenv(selection.env_name("vendor-model-caller", resolve_mod.SCOPE), "claude_cli")
-    assert resolve("vendor-model-caller").__name__ == "ClaudeCliProvider"
-    assert resolve("vendor-model-caller", "multi_provider").__name__ == "routed"
-    monkeypatch.delenv(selection.env_name("vendor-model-caller", resolve_mod.SCOPE))
-    with selection.override("vendor-model-caller", "claude_cli", scope=resolve_mod.SCOPE):
-        assert resolve("vendor-model-caller").__name__ == "ClaudeCliProvider"
+    monkeypatch.setenv(selection.env_name("call-a-vendors-model", resolve_mod.SCOPE), "claude_cli")
+    assert resolve("call-a-vendors-model").__name__ == "ClaudeCliProvider"
+    assert resolve("call-a-vendors-model", "multi_provider").__name__ == "routed"
+    monkeypatch.delenv(selection.env_name("call-a-vendors-model", resolve_mod.SCOPE))
+    with selection.override("call-a-vendors-model", "claude_cli", scope=resolve_mod.SCOPE):
+        assert resolve("call-a-vendors-model").__name__ == "ClaudeCliProvider"
 
 
 def test_unknown_names_fail_loudly_with_the_choices():
     with pytest.raises(ValueError, match="choices: .*claude_cli"):
-        resolve("vendor-model-caller", "nope")
-    with pytest.raises(ValueError, match="no implementation is selected.*vendor-model-caller"):
+        resolve("call-a-vendors-model", "nope")
+    with pytest.raises(ValueError, match="no implementation is selected.*call-a-vendors-model"):
         resolve("not-a-solution")
 
 
@@ -76,34 +76,34 @@ def test_an_unknown_solution_with_a_name_lists_the_solutions_that_can_be_chosen(
     """A typo in the solution id is the likelier typo: the error says what exists instead of 'choices: none'."""
     for call in (lambda: resolve("not-a-solution", "x"), lambda: chosen_name("not-a-solution", "x"),
                  lambda: resolve("not-a-solution", overrides={"not-a-solution": "x"})):
-        with pytest.raises(ValueError, match=r"unknown solution 'not-a-solution'.*delegated-agent-sessions.*vendor-model-caller"):
+        with pytest.raises(ValueError, match=r"unknown solution 'not-a-solution'.*call-a-vendors-model.*delegate-work-to-agent-sessions"):
             call()
     with pytest.raises(ValueError, match="choices: .*claude_cli"):
-        resolve("vendor-model-caller", "nope")
+        resolve("call-a-vendors-model", "nope")
 
 
 def test_a_config_class_comes_with_runners_that_take_one():
-    assert dataclasses.is_dataclass(resolve_config("delegated-agent-sessions", "acp"))
-    assert dataclasses.is_dataclass(resolve_config("delegated-agent-sessions", "subprocess"))
-    assert resolve_config("delegated-agent-sessions", "fast_edit") is None
+    assert dataclasses.is_dataclass(resolve_config("delegate-work-to-agent-sessions", "acp"))
+    assert dataclasses.is_dataclass(resolve_config("delegate-work-to-agent-sessions", "subprocess"))
+    assert resolve_config("delegate-work-to-agent-sessions", "fast_edit") is None
 
 
 def test_register_adds_an_implementation_of_the_consumers_own():
-    register("web-search", "mine", "quest_ai_runner.world.tools.web_search.web_search_backends:BraveBackend")
-    assert "mine" in names("web-search")
-    assert resolve("web-search", "mine").__name__ == "BraveBackend"
-    assert default_name("web-search") == "gemini"
-    assert resolve("web-search", overrides={"web-search": "mine"}).__name__ == "BraveBackend"
+    register("search-the-web", "mine", "quest_ai_runner.world.tools.web_search.web_search_backends:BraveBackend")
+    assert "mine" in names("search-the-web")
+    assert resolve("search-the-web", "mine").__name__ == "BraveBackend"
+    assert default_name("search-the-web") == "gemini"
+    assert resolve("search-the-web", overrides={"search-the-web": "mine"}).__name__ == "BraveBackend"
 
 
 def test_a_consumer_registration_replaces_the_librarys_name_even_when_the_library_loads_later():
-    entry = selection.entry_for("file-editing", None, resolve_mod.SCOPE)
+    entry = selection.entry_for("edit-files-as-asked", None, resolve_mod.SCOPE)
     saved = dict(entry.implementations)
     try:
-        register("file-editing", "files", "quest_ai_runner.world.tools.web_search.web_search_backends:BraveBackend")
-        assert resolve("file-editing", "files").__name__ == "BraveBackend"
+        register("edit-files-as-asked", "files", "quest_ai_runner.world.tools.web_search.web_search_backends:BraveBackend")
+        assert resolve("edit-files-as-asked", "files").__name__ == "BraveBackend"
         import quest_ai_runner.world.tools.file_editing.files_writer
-        assert resolve("file-editing", "files").__name__ == "BraveBackend"
+        assert resolve("edit-files-as-asked", "files").__name__ == "BraveBackend"
     finally:
         entry.implementations.clear()
         entry.implementations.update(saved)
@@ -145,19 +145,19 @@ def test_deep_runner_default_and_override(monkeypatch, tmp_path):
     monkeypatch.setenv("QAR_CLAUDE_PATH", str(fake))
     cfg = RunnerConfig(corpus_root=str(tmp_path))
     assert hasattr(resolve_deep_runner(cfg), "run_goal")      # the default is the hub's measured pick, whichever harness that is today
-    cfg = RunnerConfig(corpus_root=str(tmp_path), selections={"delegated-agent-sessions": "acp"})
+    cfg = RunnerConfig(corpus_root=str(tmp_path), selections={"delegate-work-to-agent-sessions": "acp"})
     assert type(resolve_deep_runner(cfg)).__name__ == "AcpDeepRunner"
     # a ladder rung is not a standalone worker: reported, not raised
-    cfg = RunnerConfig(corpus_root=str(tmp_path), selections={"delegated-agent-sessions": "fast_edit"})
+    cfg = RunnerConfig(corpus_root=str(tmp_path), selections={"delegate-work-to-agent-sessions": "fast_edit"})
     assert resolve_deep_runner(cfg, warn=False) is None
 
 
 def test_selections_can_come_from_a_config_file(tmp_path):
     from quest_ai_runner.body.configuration.config import RunnerConfig
     p = tmp_path / "lane.toml"
-    p.write_text('[selections]\n"delegated-agent-sessions" = "acp"\n"context-retriever" = "qdrant"\n')
+    p.write_text('[selections]\n"delegate-work-to-agent-sessions" = "acp"\n"retrieve-context-within-a-token-budget" = "qdrant"\n')
     cfg = RunnerConfig.from_file(str(p))
-    assert cfg.selections == {"delegated-agent-sessions": "acp", "context-retriever": "qdrant"}
+    assert cfg.selections == {"delegate-work-to-agent-sessions": "acp", "retrieve-context-within-a-token-budget": "qdrant"}
 
 
 def test_vector_store_class_is_resolved_through_the_declarations():
@@ -187,7 +187,7 @@ def test_the_planner_default_resolves_to_its_route_implementation():
     """The default of the planner was once rewritten to an interface name (``MessageRouting``). That passes the snapshot-matches-records
     test, because both carry the same wrong value, and fails the first request that resolves the planner (a server error on every chat turn)."""
     from quest_ai_runner.intelligence.mind.planner.message_routing import PlannerRoute
-    assert resolve("planner") is PlannerRoute
+    assert resolve("plan-a-request-into-pieces") is PlannerRoute
 
 
 def test_an_installed_copy_without_the_records_still_has_its_defaults(tmp_path):
@@ -209,10 +209,10 @@ def test_an_installed_copy_without_the_records_still_has_its_defaults(tmp_path):
     code = (
         "import quest_ai_runner.self.assembler.resolve as r\n"
         f"assert r.__file__.startswith({str(site)!r}), r.__file__\n"
-        "assert r.default_name('vendor-model-caller') == 'multi_provider'\n"
-        "assert r.resolve('the-science', 'web_research').__name__ == 'WebResearchAdapter'\n"
+        "assert r.default_name('call-a-vendors-model') == 'multi_provider'\n"
+        "assert r.resolve('bring-in-public-science', 'web_research').__name__ == 'WebResearchAdapter'\n"
         "assert r.resolve('cache-cards', 'file').__name__ == 'FileCardCache'\n"
-        "assert r.resolve('delegated-agent-sessions', 'acp').__name__ == 'AcpDeepRunner'\n"
+        "assert r.resolve('delegate-work-to-agent-sessions', 'acp').__name__ == 'AcpDeepRunner'\n"
     )
     done = subprocess.run([sys.executable, "-c", code], cwd=elsewhere, capture_output=True, text=True,
                           env={"PATH": "/usr/bin:/bin", "PYTHONPATH": f"{site}:{esoi_home}:{hub_home}", "HOME": str(tmp_path)})

@@ -81,7 +81,7 @@ def collection_for(base: str, embedder_id: str, vector_size: int) -> str:
 def point_id_for(operation: str, example: str) -> int:
     """A deterministic unsigned-int point id from ``(operation, example)``, so re-syncing the same example overwrites its own point (idempotent upsert)."""
     digest = hashlib.sha256(f"{operation}\x00{example}".encode("utf-8", errors="replace")).hexdigest()
-    return int(digest[:15], 16)   # 60 hex chars would overflow; the leading 15 matches QAR's own card-store scheme
+    return int(digest[:15], 16)   # 60 hex chars would overflow; the leading 15 matches QAR's own store-and-find-cards scheme
 
 
 def client_from_env(cards_dir: Optional[str] = None) -> Optional[Any]:
@@ -415,7 +415,7 @@ def build_search(collection: Optional[str] = None, cards_dir: Optional[str] = No
 RANKING = NearestExample
 
 
-@implementation("muscle-memory", "quest_labeled_examples")
+@implementation("answer-requests-with-practiced-operations", "quest_labeled_examples")
 class QuestLabeledExamples(LabeledExamples):
     """The hub's labeled-examples arm over Quest's declared operations, with the examples kept and searched in the vector store Quest hosts."""
     REQUIRES = ()

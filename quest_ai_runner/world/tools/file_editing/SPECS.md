@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### file-editing:files
+### edit-files-as-asked:files
 
-<!-- esoi-base: name=d412377a description=c282570e advantages=657bb3b0 disadvantages=a55f3136 artifacts=de1b6254 solution_id=9c299107 -->
+<!-- esoi-base: name=d412377a description=c282570e advantages=657bb3b0 disadvantages=a55f3136 artifacts=de1b6254 solution_id=ce8b3228 -->
 
 **Name:** Contained Backed-Up Writer
 
@@ -21,6 +21,6 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/file_editing/files_writer.py](files_writer.py)
 
-**Solution id:** [file-editing](../SPECS.md#file-editing) (Edit files as asked)
+**Solution id:** [edit-files-as-asked](../SPECS.md#edit-files-as-asked) (Edit files as asked)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

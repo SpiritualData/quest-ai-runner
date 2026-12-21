@@ -1,6 +1,6 @@
 """A quest's autopilot settings as the hub's schedules, and the hub's Proactivity asked what is due.
 
-WHEN a pass is due is not decided here: it is the hub's Proactivity (``quest_ai_runner.run("proactivity", ...)``): the calendar period in the schedule's own
+WHEN a pass is due is not decided here: it is the hub's Proactivity (``quest_ai_runner.run("start-standing-work-when-due", ...)``): the calendar period in the schedule's own
 zone, a window or recurrence of days and a time of day, a run someone requested after the last run, an event after the last run. The backend's scheduler asks
 it for each autopilot; this module only asks the hub (``due``) and says what a quest's asks mean as events (``quest_events.QuestEvents``, an adapter of
 Intake Sources).
@@ -18,7 +18,7 @@ REQUESTED = "requested"
 
 
 def due(schedules: Sequence[Mapping[str, Any]], now: Optional[datetime]) -> Sequence[Mapping[str, Any]]:
-    return quest_ai_runner.run("proactivity", {"schedules": list(schedules), "now": now.isoformat() if now else ""})
+    return quest_ai_runner.run("start-standing-work-when-due", {"schedules": list(schedules), "now": now.isoformat() if now else ""})
 
 
 def answer_rows(asks: Sequence[Mapping[str, Any]]) -> List[Dict[str, Any]]:

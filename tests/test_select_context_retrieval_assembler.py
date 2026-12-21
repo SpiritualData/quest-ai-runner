@@ -37,5 +37,5 @@ def test_record_is_a_no_op_and_both_arms_are_context_assemblers():
 def test_the_seat_builds_its_default_selection():
     from quest_ai_runner.self.assembler import hub
     from esoi import AssemblyConfig
-    built = hub.child().assemble(AssemblyConfig(solutions=("context-retriever",)))
-    assert isinstance(built["context-retriever"], ContextAssembler)
+    built = hub.child().assemble(AssemblyConfig(solutions=("retrieve-context-within-a-token-budget",)))
+    assert isinstance(built["retrieve-context-within-a-token-budget"], ContextAssembler)

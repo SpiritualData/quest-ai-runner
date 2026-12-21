@@ -299,13 +299,13 @@ class RunnerConfig:
     vector_store: Any = None
     # WHICH IMPLEMENTATION fills a swappable slot, as data: ``{solution_id: implementation name}``
     # (ids from the solutions.csv files of the records tree, names from the @implementation declarations), e.g.
-    # ``{"delegated-agent-sessions": "acp", "context-retriever": "qdrant"}``. A slot not named here takes the table
+    # ``{"delegate-work-to-agent-sessions": "acp", "retrieve-context-within-a-token-budget": "qdrant"}``. A slot not named here takes the table
     # default. Read by ``core.resolve.resolve`` at the selection sites; settable from a config file's
     # ``[selections]`` table, so switching an implementation is a config change, not code.
     selections: Dict[str, str] = field(default_factory=dict)
     # The model providers this deployment holds credentials for (``anthropic``, ``openai``, ``gemini``, ``deepseek``; a Claude Code
     # login counts as ``anthropic``). The deep runner is the arm the hub measured best among the agent harnesses that can drive one of
-    # them (``hubofhubs.api.choose_agent_arm``), unless ``deep_runner`` or a ``selections["delegated-agent-sessions"]`` entry names
+    # them (``hubofhubs.api.choose_agent_arm``), unless ``deep_runner`` or a ``selections["delegate-work-to-agent-sessions"]`` entry names
     # one. Empty means ``["anthropic"]``: the Claude Code login every deployment has assumed. Settable as ``deep_providers = [...]``
     # in a config file.
     deep_providers: List[str] = field(default_factory=list)
@@ -858,9 +858,9 @@ def build_orchestrator(
     # the chat UIs read that field to decide whether execution is available; the ladder is the
     # orchestrator's business, not a redefinition of the config field.
     deep_runner_ladder = dry_run_writes.wrap_deep(resolve_deep_runner_ladder(cfg, warn=False))
-    # critical-thinking: ``critical_thinking`` is selected; ``every_request_measured`` (chat turns that plan a change read their metric before and
+    # think-critically-about-a-request: ``critical_thinking`` is selected; ``every_request_measured`` (chat turns that plan a change read their metric before and
     # after by the deep goal's own code) is switched on by naming it in ``selections``.
-    if (cfg.selections or {}).get("critical-thinking") == "every_request_measured":
+    if (cfg.selections or {}).get("think-critically-about-a-request") == "every_request_measured":
         cfg.orchestrator.measure_every_request = True
     cfg.orchestrator.pathway_log = resolve_pathway_log(cfg)   # a consumer's own log stays; the terminal and lanes get the file arm beside the card store
     return Orchestrator(

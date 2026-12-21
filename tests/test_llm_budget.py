@@ -84,7 +84,7 @@ def test_structure_watch_asks_for_best_inside_its_role():
             return "{}"
 
     provider_ask(Provider())("prompt", "best", 100)
-    assert seen["role"] == "structure-watch" and seen["allowed"] is True
+    assert seen["role"] == "watch-the-structure" and seen["allowed"] is True
     assert lb.guard().call_role.get() == ""
 
 

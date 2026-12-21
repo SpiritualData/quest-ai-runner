@@ -346,7 +346,7 @@ def _parse_json_list(text: str, *, key_candidates: tuple) -> Optional[List[Any]]
     return None
 
 
-@implementation("intake-sources", "openclaw")
+@implementation("declare-and-read-request-sources", "openclaw")
 class OpenClawFromEnvironment:
     """The OpenClaw channel as the ``talk-over-a-channel`` seat builds it: the Gateway token file named by ``QAR_OPENCLAW_TOKEN_FILE`` and
     the ``openclaw`` program on the path. ``OpenClawChannel`` above is the transport; this arm hands the three calls of a

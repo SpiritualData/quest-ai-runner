@@ -1,5 +1,5 @@
 """The three parts of work quality, scored on saved overlay replay records with no new chat turn (metrics ``metric-work-classification``,
-``metric-work-esoi-application`` and ``metric-work-harness`` of ``esoi-application``), and every failing judged item attributed to one part.
+``metric-work-esoi-application`` and ``metric-work-harness`` of ``apply-changes-to-esoi-specifications``), and every failing judged item attributed to one part.
 
 1. Classification: the deliverable was filed under a solution of the kind the case expects (picked among the quest's records or created), read from the
    turn's recorded writes and the queued task's brief. Pass = the solution's name holds one of the case's ``expected_solution_terms``.

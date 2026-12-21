@@ -245,7 +245,7 @@ def assembled(result: DigestResult) -> AssembledContext:
 @implementation("digest-records-for-a-need", "digest_by_need", scope="quest_ai_runner")
 class DigestByNeed:
     """Reads a large body of records one source group at a time for one need and hands on cited findings (module docstring). The model is a
-    constructor need (the ``vendor-model-caller`` seat); with none, every group that is not cached is reported skipped and nothing is invented."""
+    constructor need (the ``call-a-vendors-model`` seat); with none, every group that is not cached is reported skipped and nothing is invented."""
     REQUIRES = ()
 
     def __init__(self, provider: ModelCalling, model: Optional[str] = None, cache: Optional[DigestCache] = None) -> None:

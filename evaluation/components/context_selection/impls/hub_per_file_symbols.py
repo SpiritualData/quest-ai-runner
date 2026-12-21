@@ -1,4 +1,4 @@
-"""HUB CANDIDATE: the hub's selected free ``cards-from-files`` arm (``per_file_symbols``: one card per file from its docstrings and symbols),
+"""HUB CANDIDATE: the hub's selected free ``propose-cards-from-files`` arm (``per_file_symbols``: one card per file from its docstrings and symbols),
 built through QAR's Assembler like production resolves the seat, then ranked by the same fixed IDF store as ``idf_docstrings``. Zero model
 calls. It is a file-finding baseline: its store holds a card per file, so the topic cases refuse it and it is never a candidate for the
 production card store."""
@@ -16,7 +16,7 @@ def build(meter):
         key = corpus.key
         if key not in stores:
             assert not corpus.extra_roots, "the hub arm builds cards from one root"
-            seat = hub.child().resolve("cards-from-files", name="per_file_symbols")()
+            seat = hub.child().resolve("propose-cards-from-files", name="per_file_symbols")()
             store = FileContextStore(tempfile.mkdtemp(prefix="qar_ctxsel_"), repo_root=str(corpus.root), auto_bootstrap=False,
                                      confidence_threshold=0.0, max_cards_in_view=10)
             for card in seat.build(str(corpus.root), corpus.files, {}):

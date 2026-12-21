@@ -138,7 +138,7 @@ def pick_solution(records: List[Dict[str, Any]], only: Optional[List[str]] = Non
     if not candidates:
         return None
     stated = {"kind_order": ["solution-with-milestone", "solution"]}
-    answer = quest_ai_runner.run("prioritization", {"candidates": candidates, "subject": "goals", "stated": stated, "now": datetime.now(timezone.utc).isoformat()})
+    answer = quest_ai_runner.run("prioritize-what-competes-for-attention", {"candidates": candidates, "subject": "goals", "stated": stated, "now": datetime.now(timezone.utc).isoformat()})
     return found[int(ordered_ids(answer["ordered"])[0])]
 
 

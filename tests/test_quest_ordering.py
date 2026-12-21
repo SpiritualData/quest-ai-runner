@@ -49,7 +49,7 @@ def test_the_answer_has_the_hubs_shape_and_a_reason_that_names_the_rule():
 
 
 def test_quest_selects_its_own_arm_under_the_hubs_prioritization_seat():
-    answer = quest_ai_runner.run("prioritization", {"person": "", "candidates": [{"id": "g", "kind": "goal", "horizon": "year"}, {"id": "a", "kind": "ask"}], "now": NOW}, environ={})
+    answer = quest_ai_runner.run("prioritize-what-competes-for-attention", {"person": "", "candidates": [{"id": "g", "kind": "goal", "horizon": "year"}, {"id": "a", "kind": "ask"}], "now": NOW}, environ={})
     assert ids(answer) == ["a", "g"]
 
 

@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### delegated-agent-sessions:subprocess_runner
+### delegate-work-to-agent-sessions:subprocess_runner
 
-<!-- esoi-base: name=6c80a241 description=26812d6a advantages=5c8bdc6d disadvantages=52135ab3 artifacts=00191431 solution_id=2129ff3a -->
+<!-- esoi-base: name=6c80a241 description=26812d6a advantages=5c8bdc6d disadvantages=52135ab3 artifacts=00191431 solution_id=c8049d22 -->
 
 **Name:** Subprocess Runner Scenarios
 
@@ -21,13 +21,13 @@
 **Artifacts:**
 - [evaluation/components/deep_runner/impls/subprocess_runner.py](subprocess_runner.py)
 
-**Solution id:** [delegated-agent-sessions](../../../../quest_ai_runner/world/tools/SPECS.md#delegated-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../../../../quest_ai_runner/world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### delegated-agent-sessions:acp_runner
+### delegate-work-to-agent-sessions:acp_runner
 
-<!-- esoi-base: name=5e261ca4 description=cf9d26f8 advantages=a5b14703 disadvantages=2ed25437 artifacts=5c44854f solution_id=2129ff3a -->
+<!-- esoi-base: name=5e261ca4 description=cf9d26f8 advantages=a5b14703 disadvantages=2ed25437 artifacts=5c44854f solution_id=c8049d22 -->
 
 **Name:** Agent-Protocol Runner Scenarios
 
@@ -40,6 +40,6 @@
 **Artifacts:**
 - [evaluation/components/deep_runner/impls/acp_runner.py](acp_runner.py)
 
-**Solution id:** [delegated-agent-sessions](../../../../quest_ai_runner/world/tools/SPECS.md#delegated-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](../../../../quest_ai_runner/world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

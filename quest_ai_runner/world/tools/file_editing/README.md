@@ -19,7 +19,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Contained Backed-Up Writer](SPECS.md#file-editingfiles)** | `file-editing:files` | Resolves every path through the same containment function the reader uses, refuses secret-like names, binary files and oversize payloads, copies the previous content to a backup outside the corpus before replacing it, and returns a result value instead of raising. | [`files_writer.py`](files_writer.py) | selected | none |
+| **[Contained Backed-Up Writer](SPECS.md#edit-files-as-askedfiles)** | `edit-files-as-asked:files` | Resolves every path through the same containment function the reader uses, refuses secret-like names, binary files and oversize payloads, copies the previous content to a backup outside the corpus before replacing it, and returns a result value instead of raising. | [`files_writer.py`](files_writer.py) | selected | none |
 
 ## Where to go next
 

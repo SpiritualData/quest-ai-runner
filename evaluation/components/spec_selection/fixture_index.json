@@ -498,7 +498,7 @@
   "degraded": 4,
   "delegate": 2,
   "delegated": 5,
-  "delegation": 1,
+  "delegate-work-with-its-authority": 1,
   "delete": 4,
   "deleted": 2,
   "deleting": 4,
@@ -890,7 +890,7 @@
   "guess": 1,
   "guesse": 1,
   "guessing": 1,
-  "guidance": 8,
+  "guide-toward-longer-term-outcomes": 8,
   "guide": 8,
   "habit": 4,
   "had": 5,
@@ -1100,7 +1100,7 @@
   "learn": 11,
   "learned": 13,
   "learner": 1,
-  "learning": 4,
+  "keep-recommendations-current": 4,
   "leave": 3,
   "leaving": 1,
   "led": 1,
@@ -1455,7 +1455,7 @@
   "plainly": 1,
   "plan": 11,
   "planet": 2,
-  "planner": 32,
+  "plan-a-request-into-pieces": 32,
   "planning": 14,
   "planted": 4,
   "plausible": 2,
@@ -2899,7 +2899,7 @@
     "correction": 3.0,
     "exactly": 1.0,
     "give": 3.0,
-    "guidance": 1.0,
+    "guide-toward-longer-term-outcomes": 1.0,
     "keep": 3.0,
     "must": 1.0,
     "people": 3.0,
@@ -3445,7 +3445,7 @@
    "refs": [
     "replay-known-operations",
     "assemble-a-prompt",
-    "model-tier-chooser",
+    "choose-a-model-for-each-tier",
     "track-usage-and-cost",
     "gate-an-autopilot-pass",
     "ideal-predictable-spend",
@@ -3500,8 +3500,8 @@
    "kind": "problem",
    "refs": [
     "route-a-message",
-    "vendor-model-caller",
-    "model-tier-chooser",
+    "call-a-vendors-model",
+    "choose-a-model-for-each-tier",
     "ideal-proportionate-routing",
     "ideal-right-sized-model",
     "QP6"
@@ -3554,9 +3554,9 @@
    "kind": "problem",
    "refs": [
     "search-the-web",
-    "vendor-model-caller",
+    "call-a-vendors-model",
     "cache-cards",
-    "model-tier-chooser",
+    "choose-a-model-for-each-tier",
     "ideal-right-sized-model",
     "QP5"
    ],
@@ -4206,7 +4206,7 @@
     "input": 3.0,
     "kind": 2.0,
     "label": 1.0,
-    "learning": 3.0,
+    "keep-recommendations-current": 3.0,
     "list": 1.0,
     "look": 1.0,
     "machine": 3.0,
@@ -5050,8 +5050,8 @@
     "prob-big-model-for-easy-work",
     "prob-vendor-outage-halts-work",
     "QI6",
-    "vendor-model-caller",
-    "model-tier-chooser"
+    "call-a-vendors-model",
+    "choose-a-model-for-each-tier"
    ],
    "summary": "The cheapest model that can do the task does it, and waiting beats failing.",
    "terms": {
@@ -5530,7 +5530,7 @@
     "operate-a-quest",
     "gather-evidence",
     "search-the-web",
-    "vendor-model-caller",
+    "call-a-vendors-model",
     "run-deep-work",
     "detect-a-stalled-run",
     "write-files",
@@ -5562,7 +5562,7 @@
     "run-queued-tasks",
     "configure-a-lane",
     "operate-from-a-terminal",
-    "model-tier-chooser",
+    "choose-a-model-for-each-tier",
     "track-usage-and-cost",
     "verify-offline",
     "keep-secrets-out",
@@ -5758,7 +5758,7 @@
     "message": 3.0,
     "nothing": 2.0,
     "orchestrator": 2.0,
-    "planner": 3.0,
+    "plan-a-request-into-pieces": 3.0,
     "planning": 2.0,
     "production": 1.0,
     "qar": 3.0,
@@ -5811,7 +5811,7 @@
     "never": 1.0,
     "nothing": 1.0,
     "plain": 2.0,
-    "planner": 3.0,
+    "plan-a-request-into-pieces": 3.0,
     "planning": 1.0,
     "pre": 3.0,
     "request": 1.0,
@@ -5860,7 +5860,7 @@
     "nothing": 2.0,
     "option": 1.0,
     "optional": 2.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "planning": 1.0,
     "pre": 2.0,
     "prompt": 3.0,
@@ -6081,7 +6081,7 @@
     "orchestration": 3.0,
     "orchestrator": 3.0,
     "path": 1.0,
-    "planner": 3.0,
+    "plan-a-request-into-pieces": 3.0,
     "planning": 1.0,
     "qar": 3.0,
     "quality": 1.0,
@@ -6134,7 +6134,7 @@
     "never": 1.0,
     "operate": 3.0,
     "orchestrator": 3.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "pre": 3.0,
     "quality": 1.0,
     "quest": 3.0,
@@ -6183,7 +6183,7 @@
     "operate": 3.0,
     "path": 2.0,
     "plain": 2.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "quest": 3.0,
     "record": 2.0,
     "registry": 2.0,
@@ -6232,7 +6232,7 @@
     "never": 1.0,
     "operate": 3.0,
     "organisation": 1.0,
-    "planner": 1.0,
+    "plan-a-request-into-pieces": 1.0,
     "pre": 3.0,
     "provider": 1.0,
     "quest": 3.0,
@@ -6345,7 +6345,7 @@
     "memory": 2.0,
     "nothing": 2.0,
     "parallel": 2.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "query": 2.0,
     "read": 2.0,
     "reader": 3.0,
@@ -6402,7 +6402,7 @@
     "other": 1.0,
     "parallel": 3.0,
     "path": 2.0,
-    "planner": 1.0,
+    "plan-a-request-into-pieces": 1.0,
     "query": 2.0,
     "reache": 1.0,
     "read": 2.0,
@@ -6504,7 +6504,7 @@
     "never": 2.0,
     "ordinary": 2.0,
     "pasted": 1.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "read": 2.0,
     "reader": 3.0,
     "redirect": 2.0,
@@ -6606,7 +6606,7 @@
     "pdf": 2.0,
     "permission": 2.0,
     "plain": 2.0,
-    "planner": 1.0,
+    "plan-a-request-into-pieces": 1.0,
     "reach": 1.0,
     "read": 2.0,
     "reader": 3.0,
@@ -6713,7 +6713,7 @@
     "local": 2.0,
     "metadata": 2.0,
     "note": 2.0,
-    "planner": 1.0,
+    "plan-a-request-into-pieces": 1.0,
     "product": 1.0,
     "query": 2.0,
     "quest": 3.0,
@@ -6771,7 +6771,7 @@
     "page": 3.0,
     "passage": 2.0,
     "phrase": 2.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "plu": 2.0,
     "prompt": 1.0,
     "query": 2.0,
@@ -6879,11 +6879,11 @@
   },
   {
    "digest": "9bdf950dcb08",
-   "id": "vendor-model-caller:anthropic",
+   "id": "call-a-vendors-model:anthropic",
    "intent": "quest-ai-runner",
    "kind": "implementation",
    "refs": [
-    "vendor-model-caller"
+    "call-a-vendors-model"
    ],
    "summary": "The reference provider over the Anthropic SDK: a forced-structured planning call, a normal grounded completion, and a cached latest-first model list. Stable prompt layers become cacheable system blocks. The SDK is imported lazily.",
    "terms": {
@@ -6927,11 +6927,11 @@
   },
   {
    "digest": "ff4f3b24e1f1",
-   "id": "vendor-model-caller:gemini",
+   "id": "call-a-vendors-model:gemini",
    "intent": "quest-ai-runner",
    "kind": "implementation",
    "refs": [
-    "vendor-model-caller"
+    "call-a-vendors-model"
    ],
    "summary": "A provider over the Google genai SDK offering JSON-forced planning, answering with native system-instruction splitting of prompt layers, and a cached model list, with lazy import.",
    "terms": {
@@ -6970,11 +6970,11 @@
   },
   {
    "digest": "1c7364f7614b",
-   "id": "vendor-model-caller:openai",
+   "id": "call-a-vendors-model:openai",
    "intent": "quest-ai-runner",
    "kind": "implementation",
    "refs": [
-    "vendor-model-caller"
+    "call-a-vendors-model"
    ],
    "summary": "A provider over the OpenAI SDK with JSON-mode structured planning, ordinary answering and a cached model list, written with hooks so compatible vendors can subclass it.",
    "terms": {
@@ -7007,11 +7007,11 @@
   },
   {
    "digest": "91adb97c0153",
-   "id": "vendor-model-caller:deepseek",
+   "id": "call-a-vendors-model:deepseek",
    "intent": "quest-ai-runner",
    "kind": "implementation",
    "refs": [
-    "vendor-model-caller"
+    "call-a-vendors-model"
    ],
    "summary": "A thin subclass of the OpenAI-compatible provider pointed at the DeepSeek endpoint, registered only when its key is set, with thinking off by default. Its models are never auto-bucketed into tiers, so a deployment opts in by pinning.",
    "terms": {
@@ -7053,11 +7053,11 @@
   },
   {
    "digest": "87e26268c355",
-   "id": "vendor-model-caller:claude_cli",
+   "id": "call-a-vendors-model:claude_cli",
    "intent": "quest-ai-runner",
    "kind": "implementation",
    "refs": [
-    "vendor-model-caller"
+    "call-a-vendors-model"
    ],
    "summary": "Drives the local Claude command-line tool in print mode so planning and answering run on the operator's subscription login. Planning asks for only the decision JSON and parses leniently, and the spawned process has API credentials stripped from its environment.",
    "terms": {
@@ -7103,11 +7103,11 @@
   },
   {
    "digest": "17203c3dc991",
-   "id": "vendor-model-caller:multi_provider",
+   "id": "call-a-vendors-model:multi_provider",
    "intent": "quest-ai-runner",
    "kind": "implementation",
    "refs": [
-    "vendor-model-caller"
+    "call-a-vendors-model"
    ],
    "summary": "Wraps a primary provider and a set of vendor providers, routes each call by model-name prefix, steps down a tier when a quota error occurs, and applies shared retry for transient errors. Callers see one provider.",
    "terms": {
@@ -7152,11 +7152,11 @@
   },
   {
    "digest": "4c5c2d6ce806",
-   "id": "vendor-model-caller:single_provider",
+   "id": "call-a-vendors-model:single_provider",
    "intent": "quest-ai-runner",
    "kind": "implementation",
    "refs": [
-    "vendor-model-caller"
+    "call-a-vendors-model"
    ],
    "summary": "A baseline in which every model name goes to one provider, a quota error is final, transient errors are not retried, the dry run counts input only and every model has the same price. It is the floor the multi-provider stack must beat.",
    "terms": {
@@ -8531,7 +8531,7 @@
     "keep": 1.0,
     "keyword": 3.0,
     "labelled": 2.0,
-    "learning": 1.0,
+    "keep-recommendations-current": 1.0,
     "live": 1.0,
     "model": 2.0,
     "option": 1.0,
@@ -9239,7 +9239,7 @@
     "few": 2.0,
     "file": 2.0,
     "filter": 2.0,
-    "guidance": 3.0,
+    "guide-toward-longer-term-outcomes": 3.0,
     "guide": 3.0,
     "injection": 2.0,
     "keyword": 2.0,
@@ -9290,14 +9290,14 @@
     "cost": 1.0,
     "end": 1.0,
     "feedback": 3.0,
-    "guidance": 3.0,
+    "guide-toward-longer-term-outcomes": 3.0,
     "guide": 3.0,
     "ledger": 3.0,
     "live": 3.0,
     "loop": 1.0,
     "model": 2.0,
     "orchestrator": 2.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "precision": 1.0,
     "prompt": 2.0,
     "provider": 3.0,
@@ -9555,7 +9555,7 @@
     "context": 2.0,
     "correctness": 1.0,
     "known": 3.0,
-    "learning": 1.0,
+    "keep-recommendations-current": 1.0,
     "live": 3.0,
     "match": 1.0,
     "must": 1.0,
@@ -9565,7 +9565,7 @@
     "orchestrator": 2.0,
     "path": 2.0,
     "plan": 2.0,
-    "planner": 3.0,
+    "plan-a-request-into-pieces": 3.0,
     "recipe": 2.0,
     "reference": 1.0,
     "replay": 3.0,
@@ -9602,7 +9602,7 @@
     "free": 1.0,
     "guard": 2.0,
     "known": 3.0,
-    "learning": 2.0,
+    "keep-recommendations-current": 2.0,
     "live": 2.0,
     "model": 2.0,
     "mutating": 2.0,
@@ -9652,7 +9652,7 @@
     "operation": 3.0,
     "orchestrator": 2.0,
     "path": 2.0,
-    "planner": 3.0,
+    "plan-a-request-into-pieces": 3.0,
     "recipe": 2.0,
     "replay": 3.0,
     "request": 2.0,
@@ -9885,7 +9885,7 @@
     "measure": 1.0,
     "model": 1.0,
     "path": 1.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "plu": 2.0,
     "point": 3.0,
     "produce": 1.0,
@@ -10171,7 +10171,7 @@
     "end": 3.0,
     "exact": 1.0,
     "feedback": 3.0,
-    "guidance": 3.0,
+    "guide-toward-longer-term-outcomes": 3.0,
     "later": 1.0,
     "ledger": 3.0,
     "loop": 1.0,
@@ -10180,7 +10180,7 @@
     "model": 2.0,
     "orchestrator": 2.0,
     "piece": 1.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "plu": 3.0,
     "prompt": 2.0,
     "provider": 2.0,
@@ -10386,7 +10386,7 @@
     "module": 2.0,
     "orchestrator": 2.0,
     "peek": 2.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "planning": 1.0,
     "plugging": 2.0,
     "port": 2.0,
@@ -12121,11 +12121,11 @@
   },
   {
    "digest": "3e13dc82c176",
-   "id": "model-tier-chooser:deep_model_selection",
+   "id": "choose-a-model-for-each-tier:deep_model_selection",
    "intent": "quest-ai-runner",
    "kind": "implementation",
    "refs": [
-    "model-tier-chooser"
+    "choose-a-model-for-each-tier"
    ],
    "summary": "Turns the planner's difficulty rating into a starting rung on the deep-worker ladder, normalising synonyms and unknown ratings and respecting an operator mapping, with no additional model call.",
    "terms": {
@@ -12142,7 +12142,7 @@
     "model": 3.0,
     "normalising": 2.0,
     "operator": 2.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "produced": 1.0,
     "rating": 2.0,
     "respecting": 2.0,
@@ -12162,11 +12162,11 @@
   },
   {
    "digest": "76c520d46d75",
-   "id": "model-tier-chooser:model_registry",
+   "id": "choose-a-model-for-each-tier:model_registry",
    "intent": "quest-ai-runner",
    "kind": "implementation",
    "refs": [
-    "model-tier-chooser"
+    "choose-a-model-for-each-tier"
    ],
    "summary": "Maps a tier name to the newest live model id by bucketing a provider's latest-first list by family, caching the result, using a last-known fallback only when the live list is empty, and exposing the next lower tier and vision capability.",
    "terms": {
@@ -12209,11 +12209,11 @@
   },
   {
    "digest": "f6939ed28120",
-   "id": "model-tier-chooser:model_family",
+   "id": "choose-a-model-for-each-tier:model_family",
    "intent": "quest-ai-runner",
    "kind": "implementation",
    "refs": [
-    "model-tier-chooser"
+    "choose-a-model-for-each-tier"
    ],
    "summary": "Resolves a bare family name to the newest live release of that family for any vendor, passing anything that names a pinned release through untouched.",
    "terms": {
@@ -12244,11 +12244,11 @@
   },
   {
    "digest": "684f6aa395d5",
-   "id": "model-tier-chooser:provider_outage",
+   "id": "choose-a-model-for-each-tier:provider_outage",
    "intent": "quest-ai-runner",
    "kind": "implementation",
    "refs": [
-    "model-tier-chooser"
+    "choose-a-model-for-each-tier"
    ],
    "summary": "Classifies an exception as a provider overload or outage, remembers the latest one, and supplies a resume time a few minutes ahead so the executor can requeue the task with a hold reason instead of failing it.",
    "terms": {
@@ -12291,11 +12291,11 @@
   },
   {
    "digest": "d2ac593076ff",
-   "id": "model-tier-chooser:usage_limit",
+   "id": "choose-a-model-for-each-tier:usage_limit",
    "intent": "quest-ai-runner",
    "kind": "implementation",
    "refs": [
-    "model-tier-chooser"
+    "choose-a-model-for-each-tier"
    ],
    "summary": "Detects a subscription usage-limit message in a run's result, parses its reset time and zone, computes a resume time, and records the limit lane-wide with optional persistence so other work waits.",
    "terms": {
@@ -12336,11 +12336,11 @@
   },
   {
    "digest": "743d8f4e1dd3",
-   "id": "model-tier-chooser:qar_selection",
+   "id": "choose-a-model-for-each-tier:qar_selection",
    "intent": "quest-ai-runner",
    "kind": "implementation",
    "refs": [
-    "model-tier-chooser"
+    "choose-a-model-for-each-tier"
    ],
    "summary": "Calls the live selection, family, registry, fallback, outage and limit functions with a provider fake that only lists models. It is the measured arm for the rules above.",
    "terms": {
@@ -12972,7 +12972,7 @@
     "nothing": 1.0,
     "operate": 3.0,
     "orchestrator": 3.0,
-    "planner": 3.0,
+    "plan-a-request-into-pieces": 3.0,
     "pre": 2.0,
     "quest": 3.0,
     "request": 1.0,
@@ -13035,7 +13035,7 @@
     "link": 2.0,
     "native": 2.0,
     "page": 2.0,
-    "planner": 1.0,
+    "plan-a-request-into-pieces": 1.0,
     "point": 1.0,
     "provider": 1.0,
     "real": 2.0,
@@ -13507,7 +13507,7 @@
     "labelled": 1.0,
     "message": 3.0,
     "new": 1.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "pre": 2.0,
     "prompt": 2.0,
     "quest": 2.0,
@@ -13586,7 +13586,7 @@
     "chat": 2.0,
     "core": 3.0,
     "daily": 2.0,
-    "delegation": 2.0,
+    "delegate-work-with-its-authority": 2.0,
     "embedding": 3.0,
     "few": 1.0,
     "field": 2.0,
@@ -14383,7 +14383,7 @@
     "passed": 1.0,
     "phrase": 2.0,
     "pinned": 1.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "production": 2.0,
     "public": 3.0,
     "question": 3.0,
@@ -14412,7 +14412,7 @@
    "intent": "quest-ai-runner",
    "kind": "metric",
    "refs": [
-    "vendor-model-caller"
+    "call-a-vendors-model"
    ],
    "summary": "routing, tier fallback, retry, cost and pricing arithmetic on offline cases (fake and dry-run providers)",
    "terms": {
@@ -15075,7 +15075,7 @@
     "cost": 1.0,
     "feedback": 3.0,
     "file": 1.0,
-    "guidance": 2.0,
+    "guide-toward-longer-term-outcomes": 2.0,
     "guide": 3.0,
     "hash": 1.0,
     "implementation": 1.0,
@@ -15217,7 +15217,7 @@
     "passed": 1.0,
     "path": 3.0,
     "pinned": 1.0,
-    "planner": 3.0,
+    "plan-a-request-into-pieces": 3.0,
     "rate": 3.0,
     "recipe": 2.0,
     "recorded": 1.0,
@@ -15592,7 +15592,7 @@
     "feedback": 3.0,
     "feedbackledger": 2.0,
     "file": 1.0,
-    "guidance": 2.0,
+    "guide-toward-longer-term-outcomes": 2.0,
     "guide": 2.0,
     "half": 2.0,
     "hash": 1.0,
@@ -15732,7 +15732,7 @@
     "offline": 2.0,
     "once": 3.0,
     "orchestrator": 2.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "plu": 2.0,
     "port": 2.0,
     "pushed": 2.0,
@@ -16323,7 +16323,7 @@
    "intent": "quest-ai-runner",
    "kind": "metric",
    "refs": [
-    "model-tier-chooser"
+    "choose-a-model-for-each-tier"
    ],
    "summary": "offline cases: deep starting rung per difficulty and ladder (synonyms, unknown rating, off-ladder start, operator mapping), family resolution to the newest live id, tier resolution with and without live models and pins, lower-tier fallback, vision capability, outage wording...",
    "terms": {
@@ -17292,7 +17292,7 @@
     "outward": 1.0,
     "path": 1.0,
     "plain": 1.0,
-    "planner": 1.0,
+    "plan-a-request-into-pieces": 1.0,
     "pre": 1.0,
     "quest": 3.0,
     "reach": 1.0,
@@ -17386,7 +17386,7 @@
     "measure": 1.0,
     "multi": 3.0,
     "open": 2.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "quest": 2.0,
     "reading": 2.0,
     "retriever": 3.0,
@@ -17490,7 +17490,7 @@
   },
   {
    "digest": "90d4f38c87cc",
-   "id": "vendor-model-caller",
+   "id": "call-a-vendors-model",
    "intent": "quest-ai-runner",
    "kind": "solution",
    "refs": [
@@ -17499,13 +17499,13 @@
     "ideal-right-sized-model",
     "metric-call-a-model",
     "do-grounded-work:library",
-    "vendor-model-caller:anthropic",
-    "vendor-model-caller:gemini",
-    "vendor-model-caller:openai",
-    "vendor-model-caller:deepseek",
-    "vendor-model-caller:claude_cli",
-    "vendor-model-caller:multi_provider",
-    "vendor-model-caller:single_provider"
+    "call-a-vendors-model:anthropic",
+    "call-a-vendors-model:gemini",
+    "call-a-vendors-model:openai",
+    "call-a-vendors-model:deepseek",
+    "call-a-vendors-model:claude_cli",
+    "call-a-vendors-model:multi_provider",
+    "call-a-vendors-model:single_provider"
    ],
    "summary": "Use for: running planning and answering calls on the right vendor and tier, retrying transient errors and stepping down a tier on quota exhaustion. Avoid: choosing which task needs which tier (callers decide) and prompt content itself.",
    "terms": {
@@ -17871,7 +17871,7 @@
     "operation": 3.0,
     "pass": 1.0,
     "pick": 1.0,
-    "planner": 1.0,
+    "plan-a-request-into-pieces": 1.0,
     "prefixed": 1.0,
     "read": 2.0,
     "readable": 1.0,
@@ -18417,7 +18417,7 @@
     "filter": 1.0,
     "follow": 1.0,
     "give": 1.0,
-    "guidance": 3.0,
+    "guide-toward-longer-term-outcomes": 3.0,
     "guide": 3.0,
     "human": 2.0,
     "later": 2.0,
@@ -18592,7 +18592,7 @@
     "orchestrator": 1.0,
     "path": 3.0,
     "plain": 2.0,
-    "planner": 1.0,
+    "plan-a-request-into-pieces": 1.0,
     "previously": 2.0,
     "prove": 1.0,
     "real": 1.0,
@@ -18835,7 +18835,7 @@
     "new": 1.0,
     "part": 2.0,
     "past": 1.0,
-    "planner": 1.0,
+    "plan-a-request-into-pieces": 1.0,
     "point": 1.0,
     "policy": 1.0,
     "preamble": 1.0,
@@ -19141,7 +19141,7 @@
     "give": 2.0,
     "got": 1.0,
     "grading": 2.0,
-    "guidance": 2.0,
+    "guide-toward-longer-term-outcomes": 2.0,
     "honoured": 1.0,
     "host": 1.0,
     "item": 1.0,
@@ -19316,7 +19316,7 @@
     "ordering": 2.0,
     "pause": 2.0,
     "person": 2.0,
-    "planner": 2.0,
+    "plan-a-request-into-pieces": 2.0,
     "reach": 2.0,
     "receive": 3.0,
     "respond": 2.0,
@@ -20058,7 +20058,7 @@
   },
   {
    "digest": "f4de121c730f",
-   "id": "model-tier-chooser",
+   "id": "choose-a-model-for-each-tier",
    "intent": "quest-ai-runner",
    "kind": "solution",
    "refs": [
@@ -20068,12 +20068,12 @@
     "ideal-right-sized-model",
     "metric-choose-a-model-tier",
     "do-grounded-work:library",
-    "model-tier-chooser:deep_model_selection",
-    "model-tier-chooser:model_registry",
-    "model-tier-chooser:model_family",
-    "model-tier-chooser:provider_outage",
-    "model-tier-chooser:usage_limit",
-    "model-tier-chooser:qar_selection"
+    "choose-a-model-for-each-tier:deep_model_selection",
+    "choose-a-model-for-each-tier:model_registry",
+    "choose-a-model-for-each-tier:model_family",
+    "choose-a-model-for-each-tier:provider_outage",
+    "choose-a-model-for-each-tier:usage_limit",
+    "choose-a-model-for-each-tier:qar_selection"
    ],
    "summary": "Use for: choosing which model rung starts a piece of work, resolving a family or tier name to the newest live release, falling back when a tier is exhausted, and recognising provider outages and usage limits so work resumes later. Avoid: judging whether the cheapest model still...",
    "terms": {

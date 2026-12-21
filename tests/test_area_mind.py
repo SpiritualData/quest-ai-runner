@@ -7,8 +7,8 @@ from quest_ai_runner.intelligence.mind.interface import StepReasoning
 from quest_ai_runner.intelligence.mind.response_writer.interim_policy import EXAMPLE_STATE
 from tests.conftest import StubProvider
 
-AREA_IDS = ("the-mind", "vendor-model-caller", "model-tier-chooser", "context-intake", "quest-self",
-            "planner", "replay-known-operations", "reply-in-steps", "quest-work-shown")
+AREA_IDS = ("plan-and-respond-to-a-request", "call-a-vendors-model", "choose-a-model-for-each-tier", "merge-context-into-one-view", "quest-self",
+            "plan-a-request-into-pieces", "replay-known-operations", "reply-in-steps", "quest-work-shown")
 
 
 
@@ -31,13 +31,13 @@ def test_each_id_of_the_area_answers_offline(solution_id):
 
 
 def test_the_members_that_need_no_model_return_a_value_offline():
-    for solution_id in ("model-tier-chooser", "context-intake", "replay-known-operations", "reply-in-steps", "quest-work-shown"):
+    for solution_id in ("choose-a-model-for-each-tier", "merge-context-into-one-view", "replay-known-operations", "reply-in-steps", "quest-work-shown"):
         assert strict_outcome(solution_id) == "ok"
 
 
 def test_the_area_pends_on_the_model_program_only():
     with pytest.raises(Pending) as caught:
-        quest_ai_runner.run("the-mind", {"request": "What should I work on first this week?"}, environ={})
+        quest_ai_runner.run("plan-and-respond-to-a-request", {"request": "What should I work on first this week?"}, environ={})
     assert {reason.kind for reason in caught.value.reasons} == {"install"}
 
 
@@ -66,26 +66,26 @@ def scripted(*decisions):
 
 def test_think_runs_one_turn_of_the_loop_and_returns_the_minds_mapping():
     provider = scripted()
-    got = quest_ai_runner.run("the-mind", {"request": "What should I work on first this week?"}, environ={}, provided={"vendor-model-caller": provider})
+    got = quest_ai_runner.run("plan-and-respond-to-a-request", {"request": "What should I work on first this week?"}, environ={}, provided={"call-a-vendors-model": provider})
     assert "Start with the outline." in got["text"] and got["pieces"] == [] and got["results"] == [] and got["kind"] == "answer"
     assert provider.answer_calls >= 1
 
 
 def test_the_model_asked_at_a_tier_is_model_plumbings_ask_over_qars_vendor_caller_and_tier_chooser():
     provider = scripted()
-    text = quest_ai_runner.run("model-plumbing", {"prompt": "Reply with the single word: ok", "tier": "cheap"}, environ={},
-                               provided={"vendor-model-caller": provider})
+    text = quest_ai_runner.run("send-model-calls-through-one-path", {"prompt": "Reply with the single word: ok", "tier": "cheap"}, environ={},
+                               provided={"call-a-vendors-model": provider})
     assert "Start with the outline." in text and provider.answer_calls == 1
 
 
 def test_a_step_starts_on_the_model_the_tier_chooser_measured_best_for_the_tier():
-    area = quest_ai_runner.run(StepReasoning, environ={}, provided={"vendor-model-caller": scripted()})
+    area = quest_ai_runner.run(StepReasoning, environ={}, provided={"call-a-vendors-model": scripted()})
     assert area.starts_on("fast") and area.starts_on("not-a-tier") == "not-a-tier"
 
 
 def test_the_composition_hands_each_part_of_a_step_to_its_member():
     provider = scripted({"action": "answer", "rationale": "known", "model_tier": "sonnet"})
-    area = quest_ai_runner.run(StepReasoning, environ={}, provided={"vendor-model-caller": provider})
+    area = quest_ai_runner.run(StepReasoning, environ={}, provided={"call-a-vendors-model": provider})
     assert "PLANNER" in area.step_prompt("What should I work on first this week?")
     assert area.interim(EXAMPLE_STATE).send is True
     assert list(area.replayable("Add a note that the launch moves to Friday")) == []

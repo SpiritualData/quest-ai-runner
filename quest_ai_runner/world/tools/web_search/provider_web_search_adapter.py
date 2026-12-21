@@ -1,5 +1,5 @@
-"""ProviderWebSearchAdapter -- search through the model provider's own web-search tool. The retrieval adapter is the hub's
-(``hubofhubs.websearch.provider_adapter``); this class adds the ``web-search`` seat's ``search`` call by way of the hub's provider-native backend."""
+"""ProviderWebSearchAdapter -- search through the model provider's own search-the-web tool. The retrieval adapter is the hub's
+(``hubofhubs.websearch.provider_adapter``); this class adds the ``search-the-web`` seat's ``search`` call by way of the hub's provider-native backend."""
 from __future__ import annotations
 
 from typing import Optional
@@ -9,7 +9,7 @@ from hubofhubs.api import SearchResponse, backends as hub_backends
 from hubofhubs.api import ProviderWebSearchAdapter as HubProviderWebSearchAdapter
 
 
-@implementation("web-search", "provider_web_search")
+@implementation("search-the-web", "provider_web_search")
 class ProviderWebSearchAdapter(HubProviderWebSearchAdapter):
     """The hub's provider-native retrieval adapter, declared under QAR's ``search-the-web`` solution."""
 

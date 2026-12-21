@@ -1,4 +1,4 @@
-"""The bootstrap obtains its proposed cards through the hub's cards-from-files seat, and the cards it writes are the ones it wrote before.
+"""The bootstrap obtains its proposed cards through the hub's propose-cards-from-files seat, and the cards it writes are the ones it wrote before.
 
 ``fixtures/bootstrap_cards_before_seat.json`` holds the card files the bootstrap wrote for the corpus of ``fake_topic_provider`` and
 that provider, recorded from the commit before the bootstrap called the seat. Fields that differ by run (times, origin and store

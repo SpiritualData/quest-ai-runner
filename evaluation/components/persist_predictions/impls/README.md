@@ -4,7 +4,7 @@
 
 | Implementation | Handle | Code | Selected |
 |---|---|---|---|
-| In-memory reference store | `intuition:memory_store` | [`evaluation/components/persist_predictions/impls/memory_store.py`](memory_store.py) |  |
+| In-memory reference store | `surface-useful-information-unasked:memory_store` | [`evaluation/components/persist_predictions/impls/memory_store.py`](memory_store.py) |  |
 
 ## Where to go next
 

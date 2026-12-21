@@ -2,7 +2,7 @@
 
 Free and offline: the hub's scripted sessions (a scripted loop and a fake of the stream runner, no model) are run on the hub's Textual arm through its public names, and each
 requirement X1 to X23 is met when every scripted case that carries it passes. ``test_terminal_requirements.py`` scores this package's own conversation screen on the same ids; the
-two tables decide the ``selected`` implementation of the solution ``terminal-session`` (see the solution's record). Run with ``-s`` for the table.
+two tables decide the ``selected`` implementation of the solution ``run-an-ai-session-in-a-terminal`` (see the solution's record). Run with ``-s`` for the table.
 """
 from __future__ import annotations
 

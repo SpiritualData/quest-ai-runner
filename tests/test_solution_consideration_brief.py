@@ -34,7 +34,7 @@ def test_the_brief_carries_each_touched_solutions_prompt_and_its_finding(monkeyp
     monkeypatch.setenv("QAR_SPEC_ROOT", str(HUB))
     provider = Scripted()
     block = solution_consideration.brief_block(GRAPHIFY, str(HUB), provider)
-    assert "### Cards From Files (cards-from-files)" in block
+    assert "### Cards From Files (propose-cards-from-files)" in block
     assert "graphify_files: passed 3 of 63" in block and "Conflict with its records: results: it already lost" in block
 
 

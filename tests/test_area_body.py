@@ -1,4 +1,4 @@
-"""The the-body area: its members answer offline by the strict definition, and the arm reads, writes and hands over what it holds."""
+"""The fit-the-hub-to-a-system area: its members answer offline by the strict definition, and the arm reads, writes and hands over what it holds."""
 import pytest
 from esoi import Pending, targets
 
@@ -8,7 +8,7 @@ from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 from quest_ai_runner.world.tools.file_editing.files_writer import FilesWriter
 from tests.conftest import StubProvider
 
-AREA_IDS = ("quest-account-truth", "card-store", "file-editing", "quest-change-executor", "the-tools", "quest-requests",
+AREA_IDS = ("quest-account-truth", "store-and-find-cards", "edit-files-as-asked", "quest-change-executor", "use-the-best-tool-of-each-category", "quest-requests",
             "hand-off-a-goal", "quest-body")
 
 
@@ -29,10 +29,10 @@ def test_each_id_of_the_area_answers_offline(solution_id):
 
 def test_the_stores_pend_on_the_account_key_and_the_folder():
     with pytest.raises(Pending) as caught:
-        quest_ai_runner.run("card-store", "card-1", environ={})
+        quest_ai_runner.run("store-and-find-cards", "card-1", environ={})
     assert {reason.kind for reason in caught.value.reasons} == {"key"}
     with pytest.raises(Pending) as caught:
-        quest_ai_runner.run("file-editing", "NOTES.md", environ={})
+        quest_ai_runner.run("edit-files-as-asked", "NOTES.md", environ={})
     assert [reason.kind for reason in caught.value.reasons] == ["key"]
 
 
@@ -99,8 +99,8 @@ class ScriptedModel(StubProvider):
 
 
 def area_over(tmp_path, provider):
-    provided = {"quest-body": Account(), "quest-context": Reader(str(tmp_path)), "card-store": Cards(),
-                "file-editing": FilesWriter(str(tmp_path), backups_enabled=False), "vendor-model-caller": provider}
+    provided = {"quest-body": Account(), "quest-context": Reader(str(tmp_path)), "store-and-find-cards": Cards(),
+                "edit-files-as-asked": FilesWriter(str(tmp_path), backups_enabled=False), "call-a-vendors-model": provider}
     return quest_ai_runner.run(BodyActing, environ={}, provided=provided)
 
 

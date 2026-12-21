@@ -21,7 +21,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Goal Contract Rules Check](SPECS.md#delegated-agent-sessionsgoal_contract)** | `delegated-agent-sessions:goal_contract` | Calls the deterministic rules of the done-standard directly: review parsing, liveness helpers, escalation, resume and envelope markers, prompt composition, met-versus-limit normalisation, and the orchestrator goal loop with a scripted runner and verifier, with the environment pinned. | [`goal_contract.py`](goal_contract.py) |  | none |
+| **[Goal Contract Rules Check](SPECS.md#delegate-work-to-agent-sessionsgoal_contract)** | `delegate-work-to-agent-sessions:goal_contract` | Calls the deterministic rules of the done-standard directly: review parsing, liveness helpers, escalation, resume and envelope markers, prompt composition, met-versus-limit normalisation, and the orchestrator goal loop with a scripted runner and verifier, with the environment pinned. | [`goal_contract.py`](goal_contract.py) |  | none |
 
 ## Where to go next
 

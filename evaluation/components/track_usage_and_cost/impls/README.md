@@ -20,7 +20,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Live Usage Evaluation Arm](SPECS.md#model-plumbingqar_usage)** | `model-plumbing:qar_usage` | Drives the live price, estimate, tracker and guard code, with a real usage file in a scratch folder and scripted host samples as the only fake. Backed at run time by the arms pricing, usage and resources; this arm measures them and stays selected as the measured one. | [`qar_usage.py`](qar_usage.py) |  | none |
+| **[Live Usage Evaluation Arm](SPECS.md#send-model-calls-through-one-pathqar_usage)** | `send-model-calls-through-one-path:qar_usage` | Drives the live price, estimate, tracker and guard code, with a real usage file in a scratch folder and scripted host samples as the only fake. Backed at run time by the arms pricing, usage and resources; this arm measures them and stays selected as the measured one. | [`qar_usage.py`](qar_usage.py) |  | none |
 
 ## Where to go next
 

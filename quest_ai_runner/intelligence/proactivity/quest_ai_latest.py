@@ -1,6 +1,6 @@
 """The standing "quest-ai-latest" schedule: when Quest AI should take a new look at a quest, and which look comes first. No autopilot involved.
 
-WHEN is the hub's Proactivity (``quest_ai_runner.run("proactivity", ...)``); this module only says what the quest's own signals mean as schedules:
+WHEN is the hub's Proactivity (``quest_ai_runner.run("start-standing-work-when-due", ...)``); this module only says what the quest's own signals mean as schedules:
 
 - ``quest-ai-latest``: reactive, its event source is ``quest-activity`` (things that happened on the quest, each ``{"at": ISO time, "kind": ...}``, read by the host
   from its own records and passed in; ``QuestActivity`` turns them into Intake Sources events). Its last run is the quest's last look.
@@ -50,7 +50,7 @@ def schedules_of(last_look_at: str, revisit_dates: Sequence[str], acted_on_at: s
 def due_triggers(schedules: Sequence[Mapping[str, Any]], events: Sequence[Mapping[str, Any]], now: str, min_gap_days: float, last_look_at: str) -> List[Mapping[str, Any]]:
     """The hub's Proactivity says which schedules are due; Prioritization then holds the event schedule back until the minimum gap after the last look has passed."""
     ready = attach_events(schedules, events)
-    triggers = quest_ai_runner.run("proactivity", {"schedules": ready, "now": now})
+    triggers = quest_ai_runner.run("start-standing-work-when-due", {"schedules": ready, "now": now})
     if not triggers:
         return []
     last = parse_time(last_look_at)
@@ -58,15 +58,15 @@ def due_triggers(schedules: Sequence[Mapping[str, Any]], events: Sequence[Mappin
     if last is not None and min_gap_days > 0:
         stated["not_before"] = {SCHEDULE: (last + timedelta(days=min_gap_days)).isoformat()}
     candidates = [{"id": t["schedule"], "kind": next((s["kind"] for s in ready if s["name"] == t["schedule"]), "standing-work"), "request": t["request"]} for t in triggers]
-    answer = quest_ai_runner.run("prioritization", {"candidates": candidates, "subject": "work", "stated": stated, "now": now})
-    return quest_ai_runner.run("proactivity", {"schedules": ready, "now": now, "priorities": answer})
+    answer = quest_ai_runner.run("prioritize-what-competes-for-attention", {"candidates": candidates, "subject": "work", "stated": stated, "now": now})
+    return quest_ai_runner.run("start-standing-work-when-due", {"schedules": ready, "now": now, "priorities": answer})
 
 
 def order_looks(candidates: Sequence[Mapping[str, Any]], now: str) -> List[str]:
     """The ids of what to look into, in Prioritization's order: ``KIND_ORDER`` first, then the earlier ``deadline`` (a revisit date that has passed), then as given."""
     if len(candidates) < 2:
         return [str(c["id"]) for c in candidates]
-    answer = quest_ai_runner.run("prioritization", {"candidates": list(candidates), "subject": "work", "stated": {"kind_order": list(KIND_ORDER)}, "now": now})
+    answer = quest_ai_runner.run("prioritize-what-competes-for-attention", {"candidates": list(candidates), "subject": "work", "stated": {"kind_order": list(KIND_ORDER)}, "now": now})
     return [str(item["id"]) for item in answer["ordered"]]
 
 

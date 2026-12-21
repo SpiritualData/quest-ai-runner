@@ -1,4 +1,4 @@
-"""``quest-ai-runner context <move-root|migrate-imports|merge-into|store-info|upload>``: card-store maintenance.
+"""``quest-ai-runner context <move-root|migrate-imports|merge-into|store-info|upload>``: store-and-find-cards maintenance.
 
 Every command here is a DRY RUN unless ``--apply`` is given, and prints what it would change.
 None of them embeds anything: they touch ``bootstrap_meta.json`` and (migrate-imports, merge-into) the

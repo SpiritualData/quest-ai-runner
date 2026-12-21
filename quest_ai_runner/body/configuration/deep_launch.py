@@ -24,7 +24,7 @@ LEAN_GUARDED = DeepLaunchSettings(
 PROFILES = {"lean_guarded": LEAN_GUARDED}
 
 
-@implementation("delegated-agent-sessions", "lean_guarded")
+@implementation("delegate-work-to-agent-sessions", "lean_guarded")
 def lean_guarded_launch() -> DeepLaunchSettings:
     """The ``lean_guarded`` arm: the launch settings value a deployment selects with ``QAR_DEEP_LAUNCH_PROFILE``."""
     return LEAN_GUARDED

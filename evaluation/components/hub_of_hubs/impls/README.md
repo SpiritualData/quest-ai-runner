@@ -20,7 +20,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Registry Read Together with the Code (Today)](SPECS.md#system-integrityregistry_scan)** | `system-integrity:registry_scan` | Reads the hub registry and the code: declared implementations, solution records, a static scan of core for vendor branches, and a fake hub registered through each area configuration entry. | [`registry_scan.py`](registry_scan.py) |  | `@hub-of-hubs/score-hub-connections` |
+| **[Registry Read Together with the Code (Today)](SPECS.md#verify-system-integrityregistry_scan)** | `verify-system-integrity:registry_scan` | Reads the hub registry and the code: declared implementations, solution records, a static scan of core for vendor branches, and a fake hub registered through each area configuration entry. | [`registry_scan.py`](registry_scan.py) |  | `@hub-of-hubs/score-hub-connections` |
 
 ## Where to go next
 

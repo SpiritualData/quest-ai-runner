@@ -6,7 +6,7 @@ from esoi import solution
 from hubofhubs.api import Reasoning
 
 
-@solution("the-mind", kind="event", entry="think", example={"request": "What should I work on first this week?"})
+@solution("plan-and-respond-to-a-request", kind="event", entry="think", example={"request": "What should I work on first this week?"})
 @typing.runtime_checkable
 class StepReasoning(Reasoning, typing.Protocol):
-    """The hub's ``the-mind`` interface: one request thought through, and the part of a step of the loop."""
+    """The hub's ``plan-and-respond-to-a-request`` interface: one request thought through, and the part of a step of the loop."""

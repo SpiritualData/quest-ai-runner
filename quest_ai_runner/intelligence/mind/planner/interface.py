@@ -6,7 +6,7 @@ from typing import Any, Mapping, Sequence
 from esoi import solution
 
 
-@solution("context-intake", kind="event", entry="assemble", example="What should I work on first this week?")
+@solution("merge-context-into-one-view", kind="event", entry="assemble", example="What should I work on first this week?")
 @typing.runtime_checkable
 class PromptAssembling(typing.Protocol):
     """Writes the prompt a step of the loop sends for a message: the planner's view of it, as text."""
@@ -22,7 +22,7 @@ class OperationReplaying(typing.Protocol):
     def match(self, request: str) -> Sequence[Any]: ...
 
 
-@solution("planner", kind="event", entry="route", example="Save a note that the launch moves to Friday.")
+@solution("plan-a-request-into-pieces", kind="event", entry="route", example="Save a note that the launch moves to Friday.")
 @typing.runtime_checkable
 class MessageRouting(typing.Protocol):
     """Decides where one message goes, as data: ``{"route", "tool", "calls", "raw"}``."""

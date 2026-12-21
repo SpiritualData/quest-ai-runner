@@ -4,9 +4,9 @@
 
 | Implementation | Handle | Code | Selected |
 |---|---|---|---|
-| Agent without hint | `context-retriever:cold_claude` | [`evaluation/components/claude_code_ab/impls/cold_claude.py`](cold_claude.py) |  |
-| Offline warm-hint builder | `context-retriever:idf_hint` | [`evaluation/components/claude_code_ab/impls/idf_hint.py`](idf_hint.py) |  |
-| Agent with hint | `context-retriever:warm_claude` | [`evaluation/components/claude_code_ab/impls/warm_claude.py`](warm_claude.py) |  |
+| Agent without hint | `retrieve-context-within-a-token-budget:cold_claude` | [`evaluation/components/claude_code_ab/impls/cold_claude.py`](cold_claude.py) |  |
+| Offline warm-hint builder | `retrieve-context-within-a-token-budget:idf_hint` | [`evaluation/components/claude_code_ab/impls/idf_hint.py`](idf_hint.py) |  |
+| Agent with hint | `retrieve-context-within-a-token-budget:warm_claude` | [`evaluation/components/claude_code_ab/impls/warm_claude.py`](warm_claude.py) |  |
 
 ## Where to go next
 

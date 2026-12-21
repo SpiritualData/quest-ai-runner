@@ -4,7 +4,7 @@
 
 Breadcrumb: [Top](../../../esoi/README.md) > [World](../README.md) > Model Plumbing
 
-This sub-intent is an implementation of the solution `model-plumbing` of its parent intent [`world`](../README.md).
+This sub-intent is an implementation of the solution `send-model-calls-through-one-path` of its parent intent [`world`](../README.md).
 
 Opportunities: Models change faster than the assistant does, so choosing the tier by measurement and keeping the vendor behind one caller lets a better model run as it appears.
 
@@ -17,17 +17,17 @@ Model Plumbing asks a model through one path whose model can change unseen. Mode
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
 
 ```python
-model_tier_chooser()
-vendor_model_caller()
+choose_a_model_for_each_tier()
+call_a_vendors_model()
 ```
 
 ## Solutions
 
-### [Choose a model for each tier](SPECS.md#model-tier-chooser) (`model-tier-chooser`)
+### [Choose a model for each tier](SPECS.md#choose-a-model-for-each-tier) (`choose-a-model-for-each-tier`)
 
-- **Used by:** [Signal risks before risky steps](../../intelligence/SPECS.md#nervous-system), [Plan and respond to a request](../../intelligence/SPECS.md#the-mind), [Send model calls through one path](../SPECS.md#model-plumbing)
-- **Entry call:** `quest_ai_runner.run("model-tier-chooser", {'available': ['anthropic']})`
-- **Selected implementation:** **[Live Tier Registry](model_tier_chooser/SPECS.md#model-tier-choosermodel_registry):** Maps a tier name to the newest live model id by bucketing a provider's latest-first list by family, caching the result, using a last-known fallback only when the live list is empty, and exposing the next lower tier and vision capability.
+- **Used by:** [Signal risks before risky steps](../../intelligence/SPECS.md#signal-risks-before-risky-steps), [Plan and respond to a request](../../intelligence/SPECS.md#plan-and-respond-to-a-request), [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
+- **Entry call:** `quest_ai_runner.run("choose-a-model-for-each-tier", {'available': ['anthropic']})`
+- **Selected implementation:** **[Live Tier Registry](model_tier_chooser/SPECS.md#choose-a-model-for-each-tiermodel_registry):** Maps a tier name to the newest live model id by bucketing a provider's latest-first list by family, caching the result, using a last-known fallback only when the live list is empty, and exposing the next lower tier and vision capability.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-choose-a-model-for-each-tier):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
@@ -45,12 +45,12 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-choose-a-model-for-each-tier)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Call a vendor's model](SPECS.md#vendor-model-caller) (`vendor-model-caller`)
+### [Call a vendor's model](SPECS.md#call-a-vendors-model) (`call-a-vendors-model`)
 
-- **Uses:** [Send model calls through one path](../SPECS.md#model-plumbing)
-- **Used by:** [Hold the assistant to what a Quest user meets in a day](../../README.md), [Take in Quest requests](../../consciousness/SPECS.md#quest-requests), [Hand off a goal](../../consciousness/SPECS.md#hand-off-a-goal), [Plan and respond to a request](../../intelligence/SPECS.md#the-mind), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents), [Use the best tool of each category](../SPECS.md#the-tools), [Describe an attachment](../../consciousness/request_intake/SPECS.md#describe-an-attachment), [Translate success into metrics](../../intelligence/critical_thinking/SPECS.md#metric-translation), [Signal risks before risky steps](../../intelligence/SPECS.md#nervous-system), [Digest records for a need](../../intelligence/subconscious/SPECS.md#digest-records-for-a-need), [Change a quest as asked, once](../tools/SPECS.md#quest-change-executor), [Plan a request into pieces](../../intelligence/mind/SPECS.md#planner), [Send model calls through one path](../SPECS.md#model-plumbing)
-- **Entry call:** `quest_ai_runner.run("vendor-model-caller", ...)`
-- **Selected implementation:** **[Prefix-Routing Multi-Provider](vendor_model_caller/SPECS.md#vendor-model-callermulti_provider):** Wraps a primary provider and a set of vendor providers, routes each call by model-name prefix, steps down a tier when a quota error occurs, and applies shared retry for transient errors. Callers see one provider.
+- **Uses:** [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
+- **Used by:** [Hold the assistant to what a Quest user meets in a day](../../README.md), [Take in Quest requests](../../consciousness/SPECS.md#quest-requests), [Hand off a goal](../../consciousness/SPECS.md#hand-off-a-goal), [Plan and respond to a request](../../intelligence/SPECS.md#plan-and-respond-to-a-request), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category), [Describe an attachment](../../consciousness/request_intake/SPECS.md#describe-an-attachment), [Translate success into metrics](../../intelligence/critical_thinking/SPECS.md#translate-success-into-metrics), [Signal risks before risky steps](../../intelligence/SPECS.md#signal-risks-before-risky-steps), [Digest records for a need](../../intelligence/subconscious/SPECS.md#digest-records-for-a-need), [Change a quest as asked, once](../tools/SPECS.md#quest-change-executor), [Plan a request into pieces](../../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
+- **Entry call:** `quest_ai_runner.run("call-a-vendors-model", ...)`
+- **Selected implementation:** **[Prefix-Routing Multi-Provider](vendor_model_caller/SPECS.md#call-a-vendors-modelmulti_provider):** Wraps a primary provider and a set of vendor providers, routes each call by model-name prefix, steps down a tier when a quota error occurs, and applies shared retry for transient errors. Callers see one provider.
 - **Metric:** **[Measure implementations on real cases](../../../esoi/SPECS.md#metric-for-call-a-vendors-model):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
@@ -71,13 +71,13 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
 
-- **[Choose a model for each tier](SPECS.md#model-tier-chooser)**
-- **[Call a vendor's model](SPECS.md#vendor-model-caller)**
+- **[Choose a model for each tier](SPECS.md#choose-a-model-for-each-tier)**
+- **[Call a vendor's model](SPECS.md#call-a-vendors-model)**
 
 ## Solutions from a library
 
-- [Choose a model for each tier](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/model_plumbing/README.md) (`model-tier-chooser`): Picks, for each of the four model tiers (fast, balanced, quality, best), the provider, model and reasoning effort that is the cheapest and fastest of the arms at least as good as the tier's held default on public evaluations (capability only for best); which tier each call role uses is decided by the role-tier metric (role_tiers.csv over role_tier_metrics.csv): for a per-call role the lowest tier unless the next tier up shows a significant gain on the public evaluations that speak to the role's kind of call, with the owner's hard constraints applied after (connected system operations stays on quality by a stated constraint: a wrong operation on a connected system can have a significant downstream effect and no measurement of the tiers on such operations exists); for every deep-run role (deep-work sessions, the main session, sub-agents, the resumed turn after the check, and file editing, which is judged on its own recorded component instead of the deep-work cases, only on a run within 90 days under the model the tier names that day) the cheapest tier whose recorded pass rate on the deep-work cases meets the sufficiency bar, raised only by the person (the current request, then standing guidance on model tiers) or, for one failed task, by the planner one rung with a recorded reason. Adopted from the library `hub`.
-- [Call a vendor's model](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/model_plumbing/README.md) (`vendor-model-caller`): Plans, answers and lists models for one vendor, or for several through a router that steps to the next model when a provider fails. Adopted from the library `hub`.
+- [Choose a model for each tier](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/model_plumbing/README.md) (`choose-a-model-for-each-tier`): Picks, for each of the four model tiers (fast, balanced, quality, best), the provider, model and reasoning effort that is the cheapest and fastest of the arms at least as good as the tier's held default on public evaluations (capability only for best); which tier each call role uses is decided by the role-tier metric (role_tiers.csv over role_tier_metrics.csv): for a per-call role the lowest tier unless the next tier up shows a significant gain on the public evaluations that speak to the role's kind of call, with the owner's hard constraints applied after (connected system operations stays on quality by a stated constraint: a wrong operation on a connected system can have a significant downstream effect and no measurement of the tiers on such operations exists); for every deep-run role (deep-work sessions, the main session, sub-agents, the resumed turn after the check, and file editing, which is judged on its own recorded component instead of the deep-work cases, only on a run within 90 days under the model the tier names that day) the cheapest tier whose recorded pass rate on the deep-work cases meets the sufficiency bar, raised only by the person (the current request, then standing guidance on model tiers) or, for one failed task, by the planner one rung with a recorded reason. Adopted from the library `hub`.
+- [Call a vendor's model](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/model_plumbing/README.md) (`call-a-vendors-model`): Plans, answers and lists models for one vendor, or for several through a router that steps to the next model when a provider fails. Adopted from the library `hub`.
 
 ## Specification files
 

@@ -3,7 +3,7 @@
   * classification is never above fast, whatever tier is asked;
   * a response a person reads is never below balanced, whatever tier is asked, and only a person's explicit tier raises it;
   * deep work defaults to balanced unless the person or task sets a tier, and ``best`` is reachable only by that explicit tier or by the one
-    ``structure-watch`` role.
+    ``watch-the-structure`` role.
 
 Fully offline: no model is called.
 """

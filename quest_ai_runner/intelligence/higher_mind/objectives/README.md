@@ -17,8 +17,8 @@ Place On A Quest says which of the person's quests a message, goal, note or task
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
 
 ```python
-long_term_memory()
-guidance()
+remember_across_requests()
+guide_toward_longer_term_outcomes()
 recent_records = recall_recent_context(record_input, load_input, file_store=file_store, scope_keys=scope_keys)
 reply = guide_toward_the_long_term_goal(quest_context, conversation, message, directive_text=directive_text, word_limit=word_limit, model_tier=model_tier)
 matching_quests, ranked_quests = place_on_a_quest(message, previous_message, person_quests, current_quest, max_quests=max_quests)
@@ -36,12 +36,12 @@ matching_quests, ranked_quests = place_on_a_quest(message, previous_message, per
 
 ## Solutions
 
-### [Remember across requests](SPECS.md#long-term-memory) (`long-term-memory`)
+### [Remember across requests](SPECS.md#remember-across-requests) (`remember-across-requests`)
 
 - **Uses:** [Learn from feedback](../../../consciousness/feedback_learning/README.md), [Put each request with its fitting representative](../../../consciousness/SPECS.md#quest-representatives)
 - **Used by:** [Work from the person's quests](../../SPECS.md#quest-intents)
-- **Entry call:** `quest_ai_runner.run("long-term-memory", ...)`
-- **Selected implementation:** **[Local Session-File Conversation Store](SPECS.md#long-term-memorysession_file):** Reads local Claude session files and answers related-conversation queries in two stages: a cached per-file digest ranks every file by term relevance with a small recency boost and a recency floor, then only a capped shortlist is fully parsed, scope-filtered and sampled into slices. Parsed conversations sit in a small least-recently-used cache validated by modification time and size.
+- **Entry call:** `quest_ai_runner.run("remember-across-requests", ...)`
+- **Selected implementation:** **[Local Session-File Conversation Store](SPECS.md#remember-across-requestssession_file):** Reads local Claude session files and answers related-conversation queries in two stages: a cached per-file digest ranks every file by term relevance with a small recency boost and a recency floor, then only a capped shortlist is fully parsed, scope-filtered and sampled into slices. Parsed conversations sit in a small least-recently-used cache validated by modification time and size.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-remember-across-requests):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
@@ -61,17 +61,17 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-remember-across-requests)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Guide toward longer-term outcomes](SPECS.md#guidance) (`guidance`)
+### [Guide toward longer-term outcomes](SPECS.md#guide-toward-longer-term-outcomes) (`guide-toward-longer-term-outcomes`)
 
 - **Uses:** [Declare what Quest holds and can do](../../../README.md)
-- **Used by:** [Think critically about a request](../../SPECS.md#critical-thinking), [Work from the person's quests](../../SPECS.md#quest-intents)
-- **Entry call:** `quest_ai_runner.run("guidance", 'quest-id')`
-- **Selected implementation:** **[Computed Frame in the Prompt](SPECS.md#guidanceframe-line):** The server computes a short frame from stored ids and the autopilot brief, the chat quest facts and the quest card carry it; no model call.
+- **Used by:** [Think critically about a request](../../SPECS.md#think-critically-about-a-request), [Work from the person's quests](../../SPECS.md#quest-intents)
+- **Entry call:** `quest_ai_runner.run("guide-toward-longer-term-outcomes", 'quest-id')`
+- **Selected implementation:** **[Computed Frame in the Prompt](SPECS.md#guide-toward-longer-term-outcomesframe-line):** The server computes a short frame from stored ids and the autopilot brief, the chat quest facts and the quest card carry it; no model call.
 - **Metric:** **[Measure implementations on real cases](../../critical_thinking/SPECS.md#metric-for-guide-toward-longer-term-outcomes):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.25), (response-quality, 0.25), (resource-metering, 0.25), (when-metrics-are-run, 0.25)]
+  - **Formula:** [(measurement-harness, 0.25), (judge-response-quality, 0.25), (resource-metering, 0.25), (when-metrics-are-run, 0.25)]
   - **Measured by:**
     - **[measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[Judge response quality](../../critical_thinking/SPECS.md#response-quality)**
+    - **[Judge response quality](../../critical_thinking/SPECS.md#judge-response-quality)**
     - **[resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)**
     - **[when-metrics-are-run](../../../self/measuring_methods/SPECS.md#when-metrics-are-run)**
 
@@ -141,10 +141,10 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Entry call:** `quest_ai_runner.run("guide-toward-the-long-term-goal", 'What should I work on first this week?')`
 - **Selected implementation:** **[Long-Term Guidance Section in the Reply Voice](SPECS.md#guide-toward-the-long-term-goalguided_v2):** The shipped reply voice carries a LONG_TERM_GUIDANCE section: decide first when the answer stands alone (urgent, upset, narrow, unrelated, already raised), otherwise answer fully and end with exactly one sentence naming the next target and its current reading at the goal, quest or portfolio level the context holds.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-guide-toward-the-long-term-goal):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.3333), (response-quality, 0.3333), (resource-metering, 0.3333)]
+  - **Formula:** [(measurement-harness, 0.3333), (judge-response-quality, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[Judge response quality](../../critical_thinking/SPECS.md#response-quality)**
+    - **[Judge response quality](../../critical_thinking/SPECS.md#judge-response-quality)**
     - **[resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)**
 
 #### Top implementations of Guide toward the long-term goal
@@ -190,16 +190,16 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
 
-- **[Remember across requests](SPECS.md#long-term-memory)**
-- **[Guide toward longer-term outcomes](SPECS.md#guidance)**
+- **[Remember across requests](SPECS.md#remember-across-requests)**
+- **[Guide toward longer-term outcomes](SPECS.md#guide-toward-longer-term-outcomes)**
 - **[Recall recent context](SPECS.md#recall-recent-context)**: Hands the next turn of a conversation the cards its last turns already found, so a short follow-up needs no restating.
 - **[Guide toward the long-term goal](SPECS.md#guide-toward-the-long-term-goal)**: Keeps the person moving toward the end they are working for, without hijacking a simple question or nagging.
 - **[Place a request on a quest](place_on_a_quest/README.md)** (solution with implementations): Say which of the person's quests a message, goal, note or task belongs to, or none, the same way on every surface that picks one.
 
 ## Solutions from a library
 
-- [Remember across requests](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`long-term-memory`): The retention policy and the recall over the Body's store for one subject, a person or an AI representative: what is kept across requests, for how long, how it is found again and which askers may see it. Adopted from the library `hub`.
-- [Guide toward longer-term outcomes](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`guidance`): An infrequent, longer-term nudge to the Planner, drawn from the objectives, and the context-specific criteria for what a good response is in this situation. Adopted from the library `hub`.
+- [Remember across requests](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`remember-across-requests`): The retention policy and the recall over the Body's store for one subject, a person or an AI representative: what is kept across requests, for how long, how it is found again and which askers may see it. Adopted from the library `hub`.
+- [Guide toward longer-term outcomes](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`guide-toward-longer-term-outcomes`): An infrequent, longer-term nudge to the Planner, drawn from the objectives, and the context-specific criteria for what a good response is in this situation. Adopted from the library `hub`.
 - [Remember across requests](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`recall-recent-context`): The retention policy and the recall over the Body's store for one subject, a person or an AI representative: what is kept across requests, for how long, how it is found again and which askers may see it. Specializes the library `hub`.
 - [Guide toward longer-term outcomes](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`guide-toward-the-long-term-goal`): An infrequent, longer-term nudge to the Planner, drawn from the objectives, and the context-specific criteria for what a good response is in this situation. Specializes the library `hub`.
 - [Track live objectives](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`place-on-a-quest`): The live hierarchy of intents and goals across requests. Specializes the library `hub`.

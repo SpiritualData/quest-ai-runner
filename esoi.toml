@@ -218,15 +218,15 @@ enabled = true
 # Floors are measurements of `python3 -m esoi.structure.structure_check.coherence`, never set above one. Each container or area implementation
 # uses every root of its intent, so a host edge with no code behind it lowers its intent's precision until the composition types that seat.
 # Intents not listed show strong evidence on every edge. Edges without strong evidence, by intent:
-#   body: quest-body to quest-account-truth and to intake-sources (quest_client is a function that builds the client, it composes nothing).
+#   body: quest-body to quest-account-truth and to declare-and-read-request-sources (quest_client is a function that builds the client, it composes nothing).
 #   consciousness: quest-representatives to quest-requests (a third module imports both); quest-consciousness to intent-evolution (no module yet).
-#   world: quest-world to model-plumbing (the flow asks through the hub's ModelPlumbing seat, which no module of the solution names).
+#   world: quest-world to send-model-calls-through-one-path (the flow asks through the hub's ModelPlumbing seat, which no module of the solution names).
 #   internal_context: quest-context to its four members (the code that holds them is the card store's modules and the poller, which name none of them in a seat).
 #   request_intake: quest-requests to its three members (the poller reaches them through the area line in consciousness/ways_in.py).
-#   mind: the-mind to show-progress (the sinks are chosen by the terminal, not by a seat of the loop).
-#   subconscious: the-subconscious to cards-from-files (the recency window takes the card store only).
-#   model_plumbing: model-plumbing to vendor-model-caller (a third module imports both).
-#   tools: the-tools to its five members (a claim judge composes none of them in code).
+#   mind: plan-and-respond-to-a-request to show-progress (the sinks are chosen by the terminal, not by a seat of the loop).
+#   subconscious: prepare-information-for-the-mind to propose-cards-from-files (the recency window takes the card store only).
+#   model_plumbing: send-model-calls-through-one-path to call-a-vendors-model (a third module imports both).
+#   tools: use-the-best-tool-of-each-category to its five members (a claim judge composes none of them in code).
 #   context_retriever: choose-the-context to index-by-meaning and to spec-selection.
 [rules.S38.floors.body]
 precision = 0.333

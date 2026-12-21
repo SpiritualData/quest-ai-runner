@@ -2,8 +2,8 @@
 
 One ``RunFacts`` lives for one deep run (a chat turn's or a task's). It reads every ``ProgressEvent`` the deep runners emit through the hub's own
 adapter (``progress_events``: a raw Claude Code stream line, a ``tokens`` tick with its ceilings, a ``status`` tick with a phase, a session event) and
-folds them with the hub's data form for a separate frontend (the ``frontend-interface`` solution, arm ``json_wire``) and its structure view (the
-``structure-in-view`` solution, arm ``event_tree``), both reached through ``quest_ai_runner.run``. What it hands back to the run's sink are ordinary
+folds them with the hub's data form for a separate frontend (the ``connect-a-frontend-to-an-ai-session`` solution, arm ``json_wire``) and its structure view (the
+``show-which-solutions-the-ai-works-on`` solution, arm ``event_tree``), both reached through ``quest_ai_runner.run``. What it hands back to the run's sink are ordinary
 ``ProgressEvent``s, so a task's sink posts each as a progress tick of that kind and a chat turn's sink streams it as an event of that type:
 
   * ``agent``          a helper starting or ending, with its parent and the solution it serves (``agent-started`` / ``agent-ended``)
@@ -293,12 +293,12 @@ class RunFacts:
     def picture(self, structure: Any = None) -> Dict[str, Any]:
         """The session as the hub's data form for a separate frontend: cost, helpers, changed files, structure."""
         from quest_ai_runner import run
-        return run("frontend-interface", {"events": list(self.events), "controls": [], "structure": structure})
+        return run("connect-a-frontend-to-an-ai-session", {"events": list(self.events), "controls": [], "structure": structure})
 
     def view(self) -> Dict[str, Any]:
-        """The structure of the work: the selected arm of ``structure-in-view`` (``event_tree``, the hub's ``structure_view``) over the run's events."""
+        """The structure of the work: the selected arm of ``show-which-solutions-the-ai-works-on`` (``event_tree``, the hub's ``structure_view``) over the run's events."""
         from quest_ai_runner import run
-        return run("structure-in-view", {"events": list(self.events), "records": self.records, "expanded": []})
+        return run("show-which-solutions-the-ai-works-on", {"events": list(self.events), "records": self.records, "expanded": []})
 
     def flush(self, force: bool) -> None:
         """Send the structure and the spend when they changed and their gap has passed (``force``: now, for the end of the run)."""

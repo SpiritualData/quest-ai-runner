@@ -1,4 +1,4 @@
-"""Tests for coerce_web_query -- the robust web-search spec parser.
+"""Tests for coerce_web_query -- the robust search-the-web spec parser.
 
 Covers the varied/nested shapes the orchestrator's planner actually emits (observed in
 live runs) that previously passed a nested dict to the search API and failed.

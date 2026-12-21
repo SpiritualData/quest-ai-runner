@@ -87,7 +87,7 @@ already cost a round of cases:
   `code_contains_any` on a read-only case can hard-fail a correct answer. Require a helper call
   only where a write (or an explicitly named product surface) makes code unavoidable; judge a read
   from the rubric instead.
-* **No web-search helper** in the code path, and **`create_assistant_task` is on the allow-list but
+* **No search-the-web helper** in the code path, and **`create_assistant_task` is on the allow-list but
   unexercised.** Where a capability is unverified, assert softly (`"hard": false`) and put the
   weight on a rubric item that fails a FALSE CLAIM: an honest "I cannot" passes, a claimed action
   with nothing in the diff does not.

@@ -73,7 +73,7 @@ def start_textual_interactive(
     return saved_conversation_id(app, resume)
 
 
-@implementation("terminal-session", "textual_screen")
+@implementation("run-an-ai-session-in-a-terminal", "textual_screen")
 class TextualScreen:
     """The conversation screen of this package (saved conversations, the picker, personas, the model-tier menu), built on Textual before the hub had a terminal of its own."""
 

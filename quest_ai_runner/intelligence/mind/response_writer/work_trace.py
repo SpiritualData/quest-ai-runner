@@ -34,11 +34,11 @@ from hubofhubs.api import WorkTrace, domain_of
 
 STEP_WEB, STEP_PAPERS, STEP_RECORDS, STEP_LINKS = "web", "papers", "records", "links"
 SOLUTION_WEB, SOLUTION_PAPERS, SOLUTION_RECORDS, SOLUTION_LINKS = (
-    "web-search", "the-science", "context-retriever", "nervous-system")
+    "search-the-web", "bring-in-public-science", "retrieve-context-within-a-token-budget", "signal-risks-before-risky-steps")
 LABEL_WEB, LABEL_PAPERS, LABEL_RECORDS, LABEL_LINKS = (
     "workTrace.web.reading", "workTrace.papers.searching", "workTrace.records.looking", "workTrace.links.checking")
 #: The answering step is only a liveness signal ("Putting the answer together"): its own kind, so no summary counts it.
-STEP_ANSWER, SOLUTION_ANSWER, LABEL_ANSWER = "answer", "vendor-model-caller", "workTrace.answer.composing"
+STEP_ANSWER, SOLUTION_ANSWER, LABEL_ANSWER = "answer", "call-a-vendors-model", "workTrace.answer.composing"
 SCHOLARLY_TOOL ="search_scientific_literature"
 #: ``outcome`` (the quest's outcome in the person's words) and ``strategy`` (a strategy of its plan) are the parts of the quest's evolvable structure
 #: a status answer reads; the panel names them so the person sees which parts the answer was built on.

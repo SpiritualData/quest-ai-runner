@@ -75,15 +75,15 @@ def of(sent: List[ProgressEvent], kind: str) -> List[Dict[str, Any]]:
 
 def test_helpers_are_announced_with_their_parent_and_solution_and_the_structure_follows_only_when_it_changed():
     facts, sent = relay()
-    facts.take(delegate("a1", "[the-mind] check the plan"))
+    facts.take(delegate("a1", "[plan-and-respond-to-a-request] check the plan"))
     facts.take(delegate("a2", "read the sources", parent="a1"))
     facts.take(finish_delegate("a2"))
     started = [d for d in of(sent, "agent") if d["type"] == "agent-started"]
-    assert started[0] == {"type": "agent-started", "agent_id": "a1", "parent_id": "main", "task": "check the plan", "solution_id": "the-mind"}
+    assert started[0] == {"type": "agent-started", "agent_id": "a1", "parent_id": "main", "task": "check the plan", "solution_id": "plan-and-respond-to-a-request"}
     assert started[1]["parent_id"] == "a1" and "solution_id" not in started[1]
     assert {"type": "agent-ended", "agent_id": "a2", "state": "met"} in of(sent, "agent")
     shapes = of(sent, "structure")
-    assert len(shapes) == 1 and shapes[0]["tree"][0]["solution"] == "the-mind"      # the first tick; the next two came inside the gap
+    assert len(shapes) == 1 and shapes[0]["tree"][0]["solution"] == "plan-and-respond-to-a-request"      # the first tick; the next two came inside the gap
     facts.clock.now = 10.0
     facts.take(delegate("a3", "write the notes", parent="a1"))
     assert len(of(sent, "structure")) == 2
@@ -94,11 +94,11 @@ def test_helpers_are_announced_with_their_parent_and_solution_and_the_structure_
 
 def test_an_agent_ended_after_the_structure_names_the_solution_of_later_helpers():
     facts, sent = relay()
-    facts.take(delegate("a1", "[the-mind] check the plan"))
+    facts.take(delegate("a1", "[plan-and-respond-to-a-request] check the plan"))
     facts.clock.now = 5.0
-    facts.take(delegate("a2", "[the-mind] check again"))
+    facts.take(delegate("a2", "[plan-and-respond-to-a-request] check again"))
     started = [d for d in of(sent, "agent") if d["type"] == "agent-started"]
-    assert started[1]["solution_name"] == "the-mind"          # the name the structure view gave it (the id when the records do not know it)
+    assert started[1]["solution_name"] == "plan-and-respond-to-a-request"          # the name the structure view gave it (the id when the records do not know it)
 
 
 def test_spend_and_cost_go_out_only_when_reported_changed_and_after_their_gap_and_a_missing_cost_is_never_zero():
@@ -222,7 +222,7 @@ def backend_validator():
 def test_every_tick_and_end_fact_comes_back_from_the_backends_validator_unchanged():
     check = backend_validator()
     facts, sent = relay()
-    facts.take(delegate("a1", "[the-mind] check the plan"))
+    facts.take(delegate("a1", "[plan-and-respond-to-a-request] check the plan"))
     facts.take(tokens(16.0, tokens=1, turns=1, ceiling_usd=20.0, ceiling_seconds=3600.0))
     facts.take(ProgressEvent(type="status", text="hub", data={"phase": "hub_resume", "reason": "code_finding"}))
     ended = facts.finish([limit_result()])
@@ -233,7 +233,7 @@ def test_every_tick_and_end_fact_comes_back_from_the_backends_validator_unchange
             if event.type != "structure":
                 assert cleaned == event.data, (event.type, cleaned, event.data)
             else:
-                assert cleaned["tree"][0]["solution"] == "the-mind" and "truncated" not in cleaned
+                assert cleaned["tree"][0]["solution"] == "plan-and-respond-to-a-request" and "truncated" not in cleaned
     assert check.with_end_facts(dict(ended)) == ended
 
 
@@ -253,7 +253,7 @@ class ScriptedWorker:
                  context_preamble: Optional[str] = None, resume_session_id: Optional[str] = None) -> DeepResult:
         self.calls.append({"goal": goal, "resume_session_id": resume_session_id})
         if emit is not None:
-            emit(delegate("a1", "[the-mind] check the plan"))
+            emit(delegate("a1", "[plan-and-respond-to-a-request] check the plan"))
             emit(tokens(16.5, tokens=1000, turns=5, ceiling_usd=20.0, ceiling_seconds=3600.0))
             emit(ProgressEvent(type="status", text="The soft limit is reached.", data={"phase": "soft_limit", "ceiling_usd": 20.0}))
             emit(ProgressEvent(type="status", text="Outside.", data={"phase": "outside_folder", "items": ["Write wrote /etc/x"]}))

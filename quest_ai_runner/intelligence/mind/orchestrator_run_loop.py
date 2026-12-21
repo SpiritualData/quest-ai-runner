@@ -421,10 +421,10 @@ class RunLoopMixin:
 
     def confirm_ask_for_muscle_memory(self) -> Optional[Callable[[str], str]]:
         """The fast-tier model call Muscle Memory's ``labeled_examples`` mode confirms its nearness candidate with (``hubofhubs.api.confirm_by_model``
-        puts one prompt to it and reads back which candidate, if any, the request asks for), named by the call role ``muscle-memory.confirm``. None
+        puts one prompt to it and reads back which candidate, if any, the request asks for), named by the call role ``answer-requests-with-practiced-operations.confirm``. None
         when it cannot be built (no registry), so the labeled-examples arm is then not consulted at all (never an unconfirmed offer)."""
         try:
-            model = self.registry.resolve_role("muscle-memory.confirm")
+            model = self.registry.resolve_role("answer-requests-with-practiced-operations.confirm")
             provider = self.get_provider_for_model(model)
 
             def ask(prompt: str) -> str:

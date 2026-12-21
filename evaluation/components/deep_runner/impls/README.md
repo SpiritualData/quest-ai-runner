@@ -21,8 +21,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Subprocess Runner Scenarios](SPECS.md#delegated-agent-sessionssubprocess_runner)** | `delegated-agent-sessions:subprocess_runner` | The selected reference worker driven through the common run entry with the process launch replaced by a scripted peer (exit code, output, stderr, missing binary, crash). Only the process edge is faked, and the way each outcome is reported is compared. | [`subprocess_runner.py`](subprocess_runner.py) |  | none |
-| **[Agent-Protocol Runner Scenarios](SPECS.md#delegated-agent-sessionsacp_runner)** | `delegated-agent-sessions:acp_runner` | The opt-in protocol worker driven through the same run entry, with its single connection seam replaced by a scripted session (message chunks, a stop reason, a missing agent, a crash). The same scenarios allow a like-for-like comparison with the subprocess runner. | [`acp_runner.py`](acp_runner.py) |  | none |
+| **[Subprocess Runner Scenarios](SPECS.md#delegate-work-to-agent-sessionssubprocess_runner)** | `delegate-work-to-agent-sessions:subprocess_runner` | The selected reference worker driven through the common run entry with the process launch replaced by a scripted peer (exit code, output, stderr, missing binary, crash). Only the process edge is faked, and the way each outcome is reported is compared. | [`subprocess_runner.py`](subprocess_runner.py) |  | none |
+| **[Agent-Protocol Runner Scenarios](SPECS.md#delegate-work-to-agent-sessionsacp_runner)** | `delegate-work-to-agent-sessions:acp_runner` | The opt-in protocol worker driven through the same run entry, with its single connection seam replaced by a scripted session (message chunks, a stop reason, a missing agent, a crash). The same scenarios allow a like-for-like comparison with the subprocess runner. | [`acp_runner.py`](acp_runner.py) |  | none |
 
 ## Where to go next
 

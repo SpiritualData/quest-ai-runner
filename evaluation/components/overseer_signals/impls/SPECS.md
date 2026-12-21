@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### nervous-system:digest_probe
+### signal-risks-before-risky-steps:digest_probe
 
-<!-- esoi-base: name=be71b132 description=6b0c3353 advantages=c46dff14 disadvantages=bcf40dee artifacts=e8f16c52 solution_id=8c247693 -->
+<!-- esoi-base: name=be71b132 description=6b0c3353 advantages=c46dff14 disadvantages=bcf40dee artifacts=e8f16c52 solution_id=e001f01b -->
 
 **Name:** No-Judgement Digest Probe
 
@@ -21,13 +21,13 @@
 **Artifacts:**
 - [evaluation/components/overseer_signals/impls/digest_probe.py](digest_probe.py)
 
-**Solution id:** [nervous-system](../../../../quest_ai_runner/intelligence/SPECS.md#nervous-system) (Signal risks before risky steps)
+**Solution id:** [signal-risks-before-risky-steps](../../../../quest_ai_runner/intelligence/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### nervous-system:live_model
+### signal-risks-before-risky-steps:live_model
 
-<!-- esoi-base: name=954e55bb description=4b2f8c1e advantages=271660e5 disadvantages=b5708275 artifacts=0e0725f1 solution_id=8c247693 -->
+<!-- esoi-base: name=954e55bb description=4b2f8c1e advantages=271660e5 disadvantages=b5708275 artifacts=0e0725f1 solution_id=e001f01b -->
 
 **Name:** Live Overseer Model Arm
 
@@ -40,6 +40,6 @@
 **Artifacts:**
 - [evaluation/components/overseer_signals/impls/live_model.py](live_model.py)
 
-**Solution id:** [nervous-system](../../../../quest_ai_runner/intelligence/SPECS.md#nervous-system) (Signal risks before risky steps)
+**Solution id:** [signal-risks-before-risky-steps](../../../../quest_ai_runner/intelligence/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

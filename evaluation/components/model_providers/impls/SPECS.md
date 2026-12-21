@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### vendor-model-caller:single_provider
+### call-a-vendors-model:single_provider
 
-<!-- esoi-base: name=2fb8bed5 description=ea803834 advantages=f04c887a disadvantages=6b95782e artifacts=d559d4a6 solution_id=9f13165c -->
+<!-- esoi-base: name=2fb8bed5 description=ea803834 advantages=f04c887a disadvantages=6b95782e artifacts=d559d4a6 solution_id=204542ee -->
 
 **Name:** Single Flat Provider Floor
 
@@ -21,6 +21,6 @@
 **Artifacts:**
 - [evaluation/components/model_providers/impls/single_provider.py](single_provider.py)
 
-**Solution id:** [vendor-model-caller](../../../../quest_ai_runner/world/model_plumbing/SPECS.md#vendor-model-caller) (Call a vendor's model)
+**Solution id:** [call-a-vendors-model](../../../../quest_ai_runner/world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

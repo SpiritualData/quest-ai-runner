@@ -82,9 +82,9 @@
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### card-store:repository_tidy
+### store-and-find-cards:repository_tidy
 
-<!-- esoi-base: name=22692fef description=48911d6a advantages=2f0a4d50 disadvantages=05c795ca artifacts=8faa59e1 solution_id=eb487a67 uses_solution_ids=4871c0da -->
+<!-- esoi-base: name=22692fef description=48911d6a advantages=2f0a4d50 disadvantages=05c795ca artifacts=8faa59e1 solution_id=7fdda0d1 uses_solution_ids=23515b21 -->
 
 **Name:** Repository Tidy
 
@@ -97,16 +97,16 @@
 **Artifacts:**
 - [quest_ai_runner/body/internal_context/card_store/card_store_tidy.py](card_store_tidy.py)
 
-**Solution id:** [card-store](../SPECS.md#card-store) (Store and find cards)
+**Solution id:** [store-and-find-cards](../SPECS.md#store-and-find-cards) (Store and find cards)
 
 **Uses solution ids:**
-- [cards-from-files](../../../intelligence/subconscious/SPECS.md#cards-from-files) (Propose cards from files)
+- [propose-cards-from-files](../../../intelligence/subconscious/SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
-### card-store:local_folder_tidy
+### store-and-find-cards:local_folder_tidy
 
-<!-- esoi-base: name=2b79d44a description=8dbff3e1 advantages=fdf60c7d disadvantages=ae01838c artifacts=1b119156 solution_id=eb487a67 -->
+<!-- esoi-base: name=2b79d44a description=8dbff3e1 advantages=fdf60c7d disadvantages=ae01838c artifacts=1b119156 solution_id=7fdda0d1 -->
 
 **Name:** Tidy at Open of a Local Folder
 
@@ -119,32 +119,32 @@
 **Artifacts:**
 - [quest_ai_runner/body/internal_context/card_store/context_store_heal.py](context_store_heal.py)
 
-**Solution id:** [card-store](../SPECS.md#card-store) (Store and find cards)
+**Solution id:** [store-and-find-cards](../SPECS.md#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### card-store:qar-card-repository
+### store-and-find-cards:qar-card-repository
 
-<!-- esoi-base: name=b5820062 description=255c2bc4 advantages=3b548589 disadvantages=c5c9692d artifacts=db94b27a solution_id=eb487a67 -->
+<!-- esoi-base: name=b5820062 description=255c2bc4 advantages=1fbbc20d disadvantages=c5c9692d artifacts=db94b27a solution_id=7fdda0d1 -->
 
 **Name:** QAR Card Repository
 
 **Description:** Keeps hub cards in a QAR card repository, mapping a card's text to the summary, its tags to keywords and its source to provenance, and delegating add, get, search, delete and count to the repository.
 
-**Advantages:** Any repository, files or the Quest API, can stand in the hub's card-store seat, so a hub consumer gets QAR's persistence without a second store.
+**Advantages:** Any repository, files or the Quest API, can stand in the hub's store-and-find-cards seat, so a hub consumer gets QAR's persistence without a second store.
 
 **Disadvantages:** The consumer must pass the repository in; search reads every stored card and matches the query words as substrings, with no ranked selection.
 
 **Artifacts:**
 - [quest_ai_runner/body/internal_context/card_store/hub_card_store.py](hub_card_store.py)
 
-**Solution id:** [card-store](../SPECS.md#card-store) (Store and find cards)
+**Solution id:** [store-and-find-cards](../SPECS.md#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### card-store:quest-api-cards
+### store-and-find-cards:quest-api-cards
 
-<!-- esoi-base: name=6354fe9b description=2c4a76d7 advantages=e1ec128c disadvantages=65231f6f artifacts=db94b27a solution_id=eb487a67 -->
+<!-- esoi-base: name=6354fe9b description=2c4a76d7 advantages=e1ec128c disadvantages=65231f6f artifacts=db94b27a solution_id=7fdda0d1 -->
 
 **Name:** Quest Backend Card API from the Environment
 
@@ -157,6 +157,6 @@
 **Artifacts:**
 - [quest_ai_runner/body/internal_context/card_store/hub_card_store.py](hub_card_store.py)
 
-**Solution id:** [card-store](../SPECS.md#card-store) (Store and find cards)
+**Solution id:** [store-and-find-cards](../SPECS.md#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

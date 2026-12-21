@@ -184,8 +184,8 @@ def build_arm(meter, bounded):
     from quest_ai_runner.consciousness.terminal.interactive_session import InteractiveSession
     from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
     cfg = _config_from_env(os.environ["QAR_CONFIG_FILE"])
-    if (rules.get("_arm") or {}).get("measure_every_request"):      # the metric of a change is read before and after by code (critical-thinking: every_request_measured)
-        cfg.selections = {**(cfg.selections or {}), "critical-thinking": "every_request_measured"}
+    if (rules.get("_arm") or {}).get("measure_every_request"):      # the metric of a change is read before and after by code (think-critically-about-a-request: every_request_measured)
+        cfg.selections = {**(cfg.selections or {}), "think-critically-about-a-request": "every_request_measured"}
     session = InteractiveSession(cfg, rep_name=os.environ.get("QAR_REP_NAME") or "Assistant", rep_specified=False, persona_specified=False)
     if interim_replies_on(os.environ):
         session._orch.cfg.interim_replies = True      # on unless the environment turns it off: the Quest app's chat sets it (backend incremental_replies), so an act turn sends its status first

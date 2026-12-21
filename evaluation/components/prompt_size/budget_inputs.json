@@ -1,7 +1,7 @@
 {
   "note": "Policy inputs, not measurements. A budget is derived from these and from code data (budgets.py); changing a number here changes what passes. window_share is the fraction of the cheapest tier's context window one prompt of this point may fill; usd_cap_per_run is the most the input tokens of one run of the point may cost; calls_per_run says how many times the prompt is sent in a run (a number, or the name of the OrchestratorConfig default that bounds it); share_of takes a fraction of another point's budget instead.",
   "points": {
-    "planner": {
+    "plan-a-request-into-pieces": {
       "tier": "fast",
       "window_share": 0.25,
       "usd_cap_per_run": 0.03,

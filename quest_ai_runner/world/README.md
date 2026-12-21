@@ -17,17 +17,17 @@ World is how the assistant learns what lies outside it and acts on it. Model Plu
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
 
 ```python
-model_plumbing()
-the_science()
-the_tools()
+send_model_calls_through_one_path()
+bring_in_public_science()
+use_the_best_tool_of_each_category()
 ```
 
 ## Solutions
 
-### [Send model calls through one path](SPECS.md#model-plumbing) (`model-plumbing`)
+### [Send model calls through one path](SPECS.md#send-model-calls-through-one-path) (`send-model-calls-through-one-path`)
 
-- **Uses:** [Choose a model for each tier](model_plumbing/SPECS.md#model-tier-chooser), [Call a vendor's model](model_plumbing/SPECS.md#vendor-model-caller)
-- **Used by:** [Take in Quest requests](../consciousness/SPECS.md#quest-requests), [Call a vendor's model](model_plumbing/SPECS.md#vendor-model-caller), [Fence what the assistant reaches and changes](../README.md)
+- **Uses:** [Choose a model for each tier](model_plumbing/SPECS.md#choose-a-model-for-each-tier), [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model)
+- **Used by:** [Take in Quest requests](../consciousness/SPECS.md#quest-requests), [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model), [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** No entry declared
 - **Selected implementation:** **Model Plumbing:** The hub's arm, selected as it is: every model call asks through the vendor caller and the tier chooser measured best for the tier.
 - **Metric:** **[Measure implementations on real cases](../self/SPECS.md#metric-for-send-model-calls-through-one-path-justified-model-spend):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -45,11 +45,11 @@ the_tools()
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../self/measuring_methods/SPECS.md#scripted-check)**
 
-### [Bring in public science](SPECS.md#the-science) (`the-science`)
+### [Bring in public science](SPECS.md#bring-in-public-science) (`bring-in-public-science`)
 
-- **Uses:** [Give each request the person's own Quest context](../body/SPECS.md#quest-context), [Search the web](science/SPECS.md#web-search)
+- **Uses:** [Give each request the person's own Quest context](../body/SPECS.md#quest-context), [Search the web](science/SPECS.md#search-the-web)
 - **Used by:** [Fence what the assistant reaches and changes](../README.md)
-- **Entry call:** `quest_ai_runner.run("the-science", 'meditation and attention')`
+- **Entry call:** `quest_ai_runner.run("bring-in-public-science", 'meditation and attention')`
 - **Selected implementation:** **Science:** World questions are answered from the model's knowledge and snippet-first web research, and the answer check flags claims the turn's reads do not support and rewrites them once with their basis.
 - **Metric:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-bring-in-public-science):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (labelled-answer-check, 0.5)]
@@ -57,12 +57,12 @@ the_tools()
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[labelled-answer-check](../self/measuring_methods/SPECS.md#labelled-answer-check)**
 
-### [Use the best tool of each category](SPECS.md#the-tools) (`the-tools`)
+### [Use the best tool of each category](SPECS.md#use-the-best-tool-of-each-category) (`use-the-best-tool-of-each-category`)
 
-- **Uses:** [Call a vendor's model](model_plumbing/SPECS.md#vendor-model-caller), [Declare and read request sources](../body/SPECS.md#intake-sources), [Hold the assistant to what a Quest user meets in a day](../README.md), [Plan a request into pieces](../intelligence/mind/SPECS.md#planner), [Delegate work to agent sessions](tools/SPECS.md#delegated-agent-sessions), [Edit files as asked](tools/SPECS.md#file-editing), [Change a quest as asked, once](tools/SPECS.md#quest-change-executor), [Detect a stalled run](tools/SPECS.md#detect-a-stalled-run), [Write in names](tools/SPECS.md#write-in-names), [Write through MCP](tools/connected_system_operations/README.md)
+- **Uses:** [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model), [Declare and read request sources](../body/SPECS.md#declare-and-read-request-sources), [Hold the assistant to what a Quest user meets in a day](../README.md), [Plan a request into pieces](../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Delegate work to agent sessions](tools/SPECS.md#delegate-work-to-agent-sessions), [Edit files as asked](tools/SPECS.md#edit-files-as-asked), [Change a quest as asked, once](tools/SPECS.md#quest-change-executor), [Detect a stalled run](tools/SPECS.md#detect-a-stalled-run), [Write in names](tools/SPECS.md#write-in-names), [Write through MCP](tools/connected_system_operations/README.md)
 - **Used by:** [State an account as it is now](../body/SPECS.md#quest-account-truth), [Fence what the assistant reaches and changes](../README.md)
-- **Entry call:** `quest_ai_runner.run("the-tools", 'Send the launch note to the whole team')`
-- **Selected implementation:** **[Coding Agent, Reach Described in the Prompt (Today)](SPECS.md#the-toolscoding_agent_prompt_reach):** Outside work runs on the coding agent through the deep runner, and the model infers what it can reach from each effector's own description in the planner prompt (the tool catalog's when-to-use text, the host's grounding).
+- **Entry call:** `quest_ai_runner.run("use-the-best-tool-of-each-category", 'Send the launch note to the whole team')`
+- **Selected implementation:** **[Coding Agent, Reach Described in the Prompt (Today)](SPECS.md#use-the-best-tool-of-each-categorycoding_agent_prompt_reach):** Outside work runs on the coding agent through the deep runner, and the model infers what it can reach from each effector's own description in the planner prompt (the tool catalog's when-to-use text, the host's grounding).
 - **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-use-the-best-tool-of-each-category):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (when-metrics-are-run, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
@@ -80,9 +80,9 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Solutions from a library
 
-- [Send model calls through one path](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/README.md) (`model-plumbing`): The one measured path every part uses to ask a model: the Model Tier Chooser picks the model for a tier and the Vendor Model Caller reaches the vendor and steps to the next provider when one fails. Adopted from the library `hub`.
-- [Bring in public science](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/README.md) (`the-science`): Looks up what public research says and returns observations a reader can cite. Adopted from the library `hub`.
-- [Use the best tool of each category](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/README.md) (`the-tools`): What the AI can use or do outside the system, grouped by category. Adopted from the library `hub`.
+- [Send model calls through one path](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/README.md) (`send-model-calls-through-one-path`): The one measured path every part uses to ask a model: the Model Tier Chooser picks the model for a tier and the Vendor Model Caller reaches the vendor and steps to the next provider when one fails. Adopted from the library `hub`.
+- [Bring in public science](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/README.md) (`bring-in-public-science`): Looks up what public research says and returns observations a reader can cite. Adopted from the library `hub`.
+- [Use the best tool of each category](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/README.md) (`use-the-best-tool-of-each-category`): What the AI can use or do outside the system, grouped by category. Adopted from the library `hub`.
 
 ## Metrics
 

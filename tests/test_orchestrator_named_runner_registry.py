@@ -28,7 +28,7 @@ from .test_guard import GuardProvider
 
 class _NamedRunner:
     """A DeepRunner registered under a name in ``deep_runners`` — accepts ``emit`` so exec-event
-    forwarding can be asserted, mirroring a real command-execution runner."""
+    forwarding can be asserted, mirroring a real run-commands-safely runner."""
 
     def __init__(self, met: bool = True, output: str = "done"):
         self._met = met

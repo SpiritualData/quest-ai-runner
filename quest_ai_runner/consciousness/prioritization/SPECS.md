@@ -6,9 +6,9 @@
 
 ## Implementations
 
-### prioritization:quest_ordering
+### prioritize-what-competes-for-attention:quest_ordering
 
-<!-- esoi-base: name=ff46d523 description=5666cf8e advantages=28e6509b disadvantages=9a8fc100 artifacts=406f09ec solution_id=c7dbbdcb -->
+<!-- esoi-base: name=ff46d523 description=5666cf8e advantages=28e6509b disadvantages=9a8fc100 artifacts=406f09ec solution_id=42d140ba -->
 
 **Name:** Quest Ordering
 
@@ -21,6 +21,6 @@
 **Artifacts:**
 - [quest_ai_runner/consciousness/prioritization/quest_ordering.py](quest_ordering.py)
 
-**Solution id:** [prioritization](../SPECS.md#prioritization) (Prioritize what competes for attention)
+**Solution id:** [prioritize-what-competes-for-attention](../SPECS.md#prioritize-what-competes-for-attention) (Prioritize what competes for attention)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

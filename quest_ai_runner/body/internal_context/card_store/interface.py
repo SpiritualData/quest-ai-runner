@@ -8,10 +8,10 @@ from hubofhubs.api import CardStore
 from hubofhubs.api import CardRepository
 
 
-@solution("card-store", kind="store", entry="search", example="rust release")
+@solution("store-and-find-cards", kind="store", entry="search", example="rust release")
 @typing.runtime_checkable
 class CardKeeping(CardStore, typing.Protocol):
-    """The hub's ``card-store`` interface (add, get, search, delete, count) over QAR's card persistence: a store the Quest card API or a
+    """The hub's ``store-and-find-cards`` interface (add, get, search, delete, count) over QAR's card persistence: a store the Quest card API or a
     local folder holds, which the arms below present as hub cards."""
 
 

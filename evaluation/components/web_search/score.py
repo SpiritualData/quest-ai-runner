@@ -1,4 +1,4 @@
-"""Score one web-search case. ``expect`` keys (all optional):
+"""Score one search-the-web case. ``expect`` keys (all optional):
   gold            [url, k]   the labelled page must be among the first k urls
   max_urls        int        at most this many urls
   unique_urls     true       no url repeats

@@ -9,7 +9,7 @@
 
 ### measuring_methods
 
-<!-- esoi-base: name=410f0617 vision_statement=62a2d5e9 opportunities=1e2268f3 solution_coherence=eb78ec52 implements=8509050a disadvantages=8f056259 advantages=47868d99 description=953da313 -->
+<!-- esoi-base: name=410f0617 vision_statement=62a2d5e9 opportunities=1e2268f3 solution_coherence=eb78ec52 implements=584f0427 disadvantages=8f056259 advantages=47868d99 description=953da313 -->
 
 **Name:** Measuring Solutions
 
@@ -19,7 +19,7 @@
 
 **Solution coherence:** Measuring Solutions adopts, by reference, the ways of measuring that the runner's metrics name: Measure implementations on real cases runs a metric's cases, Check promises with scripts, Check answers against labels and Check returned sets against references decide each case, Build a world for a request to act on builds the accounts and records a request acts on, Meter case resources counts what a case costs, Replay real use, Observe outcomes of results and Compare second readings read what people really asked and did, Confirm against the parent metric holds a part to the whole it serves, Run metrics when they can change a decision bounds what a run may spend and Measure measurement quality rates a measure on a scale. Verify system integrity keeps them true to the metrics that name them.
 
-**Implements:** [system-integrity](../SPECS.md#system-integrity) (Verify system integrity)
+**Implements:** [verify-system-integrity](../SPECS.md#verify-system-integrity) (Verify system integrity)
 
 **Disadvantages:** The model judge (response quality) stays with the solution that adopts it in critical thinking, and the decision check is not named by any metric here, so this folder holds only the ways of measuring adopted from ESOI and the hub's built world.
 
@@ -44,7 +44,7 @@
 > - [outcome-observation](#outcome-observation) No implementation is selected yet.
 > - [parent-confirmation](#parent-confirmation) No implementation is selected yet.
 > - [measure-measurement-quality](#measure-measurement-quality) No implementation is selected yet.
-> - [built-world](#built-world) No implementation is selected yet.
+> - [build-a-world-for-a-request-to-act-on](#build-a-world-for-a-request-to-act-on) No implementation is selected yet.
 
 ### measurement-harness
 
@@ -310,9 +310,9 @@
 
 > Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
 
-### built-world
+### build-a-world-for-a-request-to-act-on
 
-<!-- esoi-base: adopts=9920679f -->
+<!-- esoi-base: adopts=96fdda5f -->
 
 > No implementation is selected yet.
 
@@ -328,7 +328,7 @@
 
 **Milestones:**
 
-**Adopts:** @hub/built-world
+**Adopts:** @hub/build-a-world-for-a-request-to-act-on
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 

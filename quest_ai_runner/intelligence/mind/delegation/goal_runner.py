@@ -34,7 +34,7 @@ from quest_ai_runner.intelligence.mind.delegation.goal_runner_session import (
     worker_output_is_thin)
 
 
-@implementation("delegated-agent-sessions", "subprocess")
+@implementation("delegate-work-to-agent-sessions", "subprocess")
 class SubprocessGoalRunner(HubSubprocessGoalRunner):
     """Reference DeepRunner: spawn Claude Code headless with ``--max-turns``, with QAR's settings (see the module docstring).
 

@@ -18,7 +18,7 @@ from esoi import implementation
 from quest_ai_runner.consciousness.terminal import terminal_words  # noqa: F401  (registers the words this package uses in the hub's blocks)
 
 
-@implementation("terminal-session", "hub_terminal")
+@implementation("run-an-ai-session-in-a-terminal", "hub_terminal")
 class HubTerminal:
     """The hub's terminal arm with this package's binding."""
 
@@ -32,7 +32,7 @@ class HubTerminal:
         holder: dict = {}
         build = harness_builder(folder=folder, environ=env, stop_inputs=lambda: holder["terminal"].stop_inputs())
         screen = WorkTerminal(build, sys.stdout, harness=harness, why=harness_why, arm=arm, person=person, command="quest-ai-runner chat --screen hub",
-                              represent=lambda name: hubofhubs.run("representatives", name), live=None if not plain else False)
+                              represent=lambda name: hubofhubs.run("act-as-a-representative", name), live=None if not plain else False)
         holder["terminal"] = screen
         screen.arm_why = why
         return screen

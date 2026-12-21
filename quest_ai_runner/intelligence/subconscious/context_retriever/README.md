@@ -17,7 +17,7 @@ Choose The Context gives the request the material a request concerns, however it
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
 
 ```python
-context_retriever()
+retrieve_context_within_a_token_budget()
 search_hits, counts, deleted_count = index_by_meaning(search_input, upsert_input, collection_prefix=collection_prefix, storage=storage, embedder=embedder, per_call=per_call)
 spec_selection = spec_selection(request_text, index, model_provider, vector_search, k_lexical=k_lexical, k_vector=k_vector, batch_size=batch_size, max_workers=max_workers, expand=expand, model=model)
 assembled_context = search_cards_and_specs(task, stores, spec_index, candidate_pool=candidate_pool, fusion_weights=fusion_weights, gate_thresholds=gate_thresholds, record_kind_ranking=record_kind_ranking, tags=tags, char_budget=char_budget, deadline=deadline)
@@ -35,11 +35,11 @@ assembled_context = search_cards_and_specs(task, stores, spec_index, candidate_p
 
 ## Solutions
 
-### [Retrieve context within a token budget](SPECS.md#context-retriever) (`context-retriever`)
+### [Retrieve context within a token budget](SPECS.md#retrieve-context-within-a-token-budget) (`retrieve-context-within-a-token-budget`)
 
-- **Used by:** [Prepare information for the Mind](../../SPECS.md#the-subconscious), [Think critically about a request](../../SPECS.md#critical-thinking), [Work from the person's quests](../../SPECS.md#quest-intents), [Choose the context](../SPECS.md#choose-the-context)
-- **Entry call:** `quest_ai_runner.run("context-retriever", 'What should I work on first this week?')`
-- **Selected implementation:** **[Blind Text Search](SPECS.md#context-retrieverblind_grep):** Counts how many distinct task tokens appear anywhere in each source file and ranks by that count, with no cards, docstrings or index. It is a real method (how a coding agent finds context with grep) and the one any context layer must beat to justify existing.
+- **Used by:** [Prepare information for the Mind](../../SPECS.md#prepare-information-for-the-mind), [Think critically about a request](../../SPECS.md#think-critically-about-a-request), [Work from the person's quests](../../SPECS.md#quest-intents), [Choose the context](../SPECS.md#choose-the-context)
+- **Entry call:** `quest_ai_runner.run("retrieve-context-within-a-token-budget", 'What should I work on first this week?')`
+- **Selected implementation:** **[Blind Text Search](SPECS.md#retrieve-context-within-a-token-budgetblind_grep):** Counts how many distinct task tokens appear anywhere in each source file and ranks by that count, with no cards, docstrings or index. It is a real method (how a coding agent finds context with grep) and the one any context layer must beat to justify existing.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-retrieve-context-within-a-token-budget):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.2), (reference-set-check, 0.2), (resource-metering, 0.2), (real-use-replay, 0.2), (parent-confirmation, 0.2)]
   - **Measured by:**
@@ -73,7 +73,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Application question:** What do you want to find by meaning, and how many results do you want back?
 
-**Out of scope:** Looking up an exact identifier or literal string, which needs keyword or content search, keeping the record of the cards it indexes (persist-cards does that) and choosing which cards a request reads (context-retriever does that).
+**Out of scope:** Looking up an exact identifier or literal string, which needs keyword or content search, keeping the record of the cards it indexes (persist-cards does that) and choosing which cards a request reads (retrieve-context-within-a-token-budget does that).
 
 - **Problems:**
   - **[Help That Does Not Know The Person](../../../body/SPECS.md#qp2):** A general assistant answers from general knowledge. It does not know the person's quests, notes, decisions, past conversations, team or preferences, so its help is plausible but not theirs, and it can state things about their account that are not true.
@@ -109,7 +109,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Application question:** What are you trying to do, and how widely should the search reach for matching specification records?
 
-**Out of scope:** Building the specification index, reading the chosen records in full, and ranking context cards (context-retriever does that).
+**Out of scope:** Building the specification index, reading the chosen records in full, and ranking context cards (retrieve-context-within-a-token-budget does that).
 
 - **Problems:**
   - **[Unreliable Help With The App](SPECS.md#prob-app-help-unreliable):** Questions about how to use Quest, or what its AI can do for the person, are answered from guesses instead of the product's documentation and actual reach: the AI describes a capability it does not have, or says it cannot do something it can.
@@ -149,7 +149,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Application question:** What do you want to find in your cards and specification, and how much text may come back?
 
-**Out of scope:** Drafting the wording of a new solution, which a run does when this search reports that none covers the request (esoi-application does that); its arms use spec-selection for records and context-retriever for cards.
+**Out of scope:** Drafting the wording of a new solution, which a run does when this search reports that none covers the request (apply-changes-to-esoi-specifications does that); its arms use spec-selection for records and retrieve-context-within-a-token-budget for cards.
 
 - **Problems:**
   - **[Unreliable Help With The App](SPECS.md#prob-app-help-unreliable):** Questions about how to use Quest, or what its AI can do for the person, are answered from guesses instead of the product's documentation and actual reach: the AI describes a capability it does not have, or says it cannot do something it can.
@@ -181,14 +181,14 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
 
-- **[Retrieve context within a token budget](SPECS.md#context-retriever)**
+- **[Retrieve context within a token budget](SPECS.md#retrieve-context-within-a-token-budget)**
 - **[Index by meaning](SPECS.md#index-by-meaning)**: Helps a person or a run find the card or note they need by meaning, including when they ask in different words.
 - **[Select specifications for a request](SPECS.md#spec-selection)**: Choose, from an ESOI specification index, the few records a new request concerns and their linked records, so the work starts from the intent that applies.
 - **[Search cards and specifications together](SPECS.md#search-cards-and-specs)**: Help each run see the cards and specification records it concerns in one ranked set, and see when no solution covers its request yet.
 
 ## Solutions from a library
 
-- [Retrieve context within a token budget](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`context-retriever`): Cuts a corpus (files, the text of cards, or the turns of a conversation) into units at natural boundaries and returns, for a request, the units that answer it best first within a token budget, or nothing when the request needs no context. Adopted from the library `hub`.
+- [Retrieve context within a token budget](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`retrieve-context-within-a-token-budget`): Cuts a corpus (files, the text of cards, or the turns of a conversation) into units at natural boundaries and returns, for a request, the units that answer it best first within a token budget, or nothing when the request needs no context. Adopted from the library `hub`.
 - [Retrieve context within a token budget](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`index-by-meaning`): Cuts a corpus (files, the text of cards, or the turns of a conversation) into units at natural boundaries and returns, for a request, the units that answer it best first within a token budget, or nothing when the request needs no context. Specializes the library `hub`.
 - [Retrieve context within a token budget](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`spec-selection`): Cuts a corpus (files, the text of cards, or the turns of a conversation) into units at natural boundaries and returns, for a request, the units that answer it best first within a token budget, or nothing when the request needs no context. Specializes the library `hub`.
 - [Retrieve context within a token budget](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`search-cards-and-specs`): Cuts a corpus (files, the text of cards, or the turns of a conversation) into units at natural boundaries and returns, for a request, the units that answer it best first within a token budget, or nothing when the request needs no context. Specializes the library `hub`.

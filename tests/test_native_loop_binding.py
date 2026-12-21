@@ -43,23 +43,23 @@ def lane(**kwargs):
 
 def test_a_lanes_ceiling_permission_and_sandbox_settings_reach_the_native_runner(programs):
     options = {"ceiling_usd": 5, "ceiling_seconds": 7200, "soft_fraction": 0.9, "ceiling_turns": 300, "permission": "acceptEdits", "sandbox": True, "sandbox_network": False}
-    runner = resolve_deep_runner(lane(selections={"delegated-agent-sessions": "native_loop"}, deep_runner_options=options))
+    runner = resolve_deep_runner(lane(selections={"delegate-work-to-agent-sessions": "native_loop"}, deep_runner_options=options))
     assert type(runner) is native_loop_runner.NativeLoopRunner
     assert (runner.ceiling_usd, runner.ceiling_seconds, runner.soft_fraction, runner.ceiling_turns) == (5.0, 7200.0, 0.9, 300)
     assert (runner.permission, runner.sandbox, runner.sandbox_network) == ("acceptEdits", True, False)
 
 
 def test_no_options_keep_the_runners_own_defaults_and_unlimited_stays_explicit(programs):
-    plain = resolve_deep_runner(lane(selections={"delegated-agent-sessions": "native_loop"}))
+    plain = resolve_deep_runner(lane(selections={"delegate-work-to-agent-sessions": "native_loop"}))
     assert plain.ceiling_usd and plain.ceiling_seconds and plain.permission == "skip" and plain.sandbox is False     # the hub's defaults are on, never unbounded
-    free = resolve_deep_runner(lane(selections={"delegated-agent-sessions": "native_loop"}, deep_runner_options={"ceiling_usd": "unlimited"}))
+    free = resolve_deep_runner(lane(selections={"delegate-work-to-agent-sessions": "native_loop"}, deep_runner_options={"ceiling_usd": "unlimited"}))
     assert free.ceiling_usd is None
 
 
 def test_the_options_work_for_any_runner_the_lane_builds_and_a_name_it_does_not_take_is_refused(programs):
-    stream = resolve_deep_runner(lane(selections={"delegated-agent-sessions": "stream_json"}, deep_runner_options={"ceiling_usd": 2}))
+    stream = resolve_deep_runner(lane(selections={"delegate-work-to-agent-sessions": "stream_json"}, deep_runner_options={"ceiling_usd": 2}))
     assert stream.ceiling_usd == 2.0
-    typo = lane(selections={"delegated-agent-sessions": "native_loop"}, deep_runner_options={"ceilng_usd": 2})
+    typo = lane(selections={"delegate-work-to-agent-sessions": "native_loop"}, deep_runner_options={"ceilng_usd": 2})
     with pytest.raises(ValueError, match="ceilng_usd"):
         config_resolvers.deep_runner_options(typo, native_loop_runner.NativeLoopRunner)
     assert resolve_deep_runner(typo, warn=False) is None            # the lane does not run with the ceiling silently off
@@ -113,7 +113,7 @@ def test_the_runner_hands_the_frame_both_the_skills_and_the_lane_operations(prog
     (skills / "SKILL.md").write_text("description: a demo\n")
     monkeypatch.setenv("QAR_SKILLS_DIR", str(tmp_path / "skills"))
     monkeypatch.setattr(native_loop_runner, "lane_note", lambda env, registry=None, python=None: "LANE OPERATIONS TEXT")
-    runner = resolve_deep_runner(lane(selections={"delegated-agent-sessions": "native_loop"}))
+    runner = resolve_deep_runner(lane(selections={"delegate-work-to-agent-sessions": "native_loop"}))
     assert str(tmp_path / "skills") in runner.notes and runner.notes.endswith("LANE OPERATIONS TEXT")
 
 

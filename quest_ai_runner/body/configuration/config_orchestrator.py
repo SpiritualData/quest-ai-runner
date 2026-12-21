@@ -87,7 +87,7 @@ def wire_web_research(cfg: Any) -> None:
     # web search is explicitly disabled (WEB_SEARCH_ENABLED=false), wire a
     # ProviderWebSearchAdapter when the model provider supports NATIVE web search (Anthropic
     # web_search tool / Gemini Google Search grounding) — reusing the LLM key, so no separate
-    # web-search key is needed.
+    # search-the-web key is needed.
     if cfg.web_research is None and not _web_disabled and not _retrieval_has_web_search(cfg.retrieval):
         try:
             provider = cfg.model_provider
@@ -96,7 +96,7 @@ def wire_web_research(cfg: Any) -> None:
                 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry as _WReg
                 _wreg = _WReg(provider, fallback=cfg.model_fallback or None)
                 web_tier = (os.getenv("WEB_SEARCH_TIER") or "").strip()
-                web_model = _wreg.resolve_role("web-search.research", web_tier)
+                web_model = _wreg.resolve_role("search-the-web.research", web_tier)
                 if web_model and supports(web_model):
                     from quest_ai_runner.world.tools.web_search.provider_web_search_adapter import ProviderWebSearchAdapter
                     from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import (
@@ -125,7 +125,7 @@ def wire_mcp_and_channels(cfg: Any) -> None:
     # Generic MCP (Model Context Protocol) servers -- fold each configured MCPServerSpec into the
     # retrieval stack as its own namespaced MCPRetrievalAdapter (read-only foundation phase; see
     # adapters/mcp_client.py + body/mcp_retrieval_adapter.py). Same fold-into-composite pattern
-    # as the native web-search wiring just above, not a parallel mechanism.
+    # as the native search-the-web wiring just above, not a parallel mechanism.
     if cfg.mcp_servers:
         try:
             from quest_ai_runner.world.tools.connected_system_operations.composite_retrieval_adapter import CompositeRetrievalAdapter as _CRA

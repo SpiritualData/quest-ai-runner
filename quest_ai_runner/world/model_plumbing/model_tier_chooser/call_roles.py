@@ -6,7 +6,7 @@ binding: ``CALL_ROLES`` says which hub role each QAR call is (a prompt spec id, 
 
   * classification is never above fast (an explicit tier is ignored for a classification role);
   * a response a person reads is never below balanced (an explicit tier may only raise it);
-  * best is reached only where a person asked for it or set it (a role the table lets a person set) or by the hub's structure watch (the ``structure-watch`` role, one small call per autopilot run).
+  * best is reached only where a person asked for it or set it (a role the table lets a person set) or by the hub's structure watch (the ``watch-the-structure`` role, one small call per autopilot run).
 
 A call whose tier is the caller's on purpose (a task's tier, a chat setting) names a role the table lets a person set (``main_session``) and
 passes that tier as ``requested``. No code names a model; ``ModelRegistry.resolve_role`` turns the tier into the lane's model, and a lane's
@@ -27,9 +27,9 @@ ORDER = {tier: rank for rank, tier in enumerate(TIERS)}
 LEGACY_TIER_ROLES: Mapping[str, str] = {"science": "learning_investigation"}
 
 # The structure watch: a small best-tier call the hub's Proactivity times and the hub binds here, one per autopilot run. The hub's table row that
-# carries it is ``structure-watch``, the one row of the table that is best without the person asking.
-STRUCTURE_WATCH_CALL = "structure-watch"
-STRUCTURE_WATCH_ROLE = "structure-watch"
+# carries it is ``watch-the-structure``, the one row of the table that is best without the person asking.
+STRUCTURE_WATCH_CALL = "watch-the-structure"
+STRUCTURE_WATCH_ROLE = "watch-the-structure"
 
 # call id -> hub role. A prompt spec id is the call id of its prompt; the others name a direct call.
 CALL_ROLES: Dict[str, str] = {
@@ -80,7 +80,7 @@ CALL_ROLES: Dict[str, str] = {
     "label-context-cards.bootstrap": "card_building",
     "investigate.place": "learning_investigation",
     "investigate.reuse": "learning_investigation",
-    "web-search.research": "web_search",
+    "search-the-web.research": "web_search",
     # the answer, and everything else a person reads
     "answer.response": "response_writing",
     "answer.task-report": "response_writing",
@@ -108,7 +108,7 @@ CALL_ROLES: Dict[str, str] = {
     "draft-a-metric.value": "main_session",
     "autopilot.work": "main_session",
     "quest-autopilot.route-goals": "request_classification",
-    "muscle-memory.confirm": "request_classification",
+    "answer-requests-with-practiced-operations.confirm": "request_classification",
     # the direct path (hub's carry_out): one injected fast-tier call, used for confirm-and-fill, a step's fill from earlier results, and the
     # "say" reply alike (carry_out decides how many times to call it; the role and tier are the same for all of them).
     "practiced-operation.carry-out": "request_classification",
@@ -125,75 +125,75 @@ CALL_ROLES: Dict[str, str] = {
 # model caller (every call does that). Classified 2026-12-14 by reading each call's own registered ``PromptSpec.solution`` where one is
 # declared, and its call site otherwise; a classification here is a reading of today's code, to be corrected as the code is.
 CALL_OWNERS: Dict[str, "tuple[str, bool]"] = {
-    "route-a-message.understand": ("hub:planner", False),
-    "route-a-message.planner": ("hub:planner", False),
-    "route-a-message.cascade-review": ("hub:planner", False),
-    "claim-reach.reach-judge": ("hub:the-tools", False),
+    "route-a-message.understand": ("hub:plan-a-request-into-pieces", False),
+    "route-a-message.planner": ("hub:plan-a-request-into-pieces", False),
+    "route-a-message.cascade-review": ("hub:plan-a-request-into-pieces", False),
+    "claim-reach.reach-judge": ("hub:use-the-best-tool-of-each-category", False),
     "preflight.plan-sufficiency": ("quest", False),             # PromptSpec.solution="quest-self"
-    "replay-known-operations.fill-args": ("hub:muscle-memory", False),
-    "ground-in-intent.derive-goal-condition": ("hub:guidance", False),
-    "ground-in-intent.resolve-request": ("hub:guidance", False),
-    "ground-in-intent.condense-decision": ("hub:guidance", False),
-    "judge-a-decision.intent-directive": ("hub:goal-completion", False),
-    "judge-a-decision.mode-release": ("hub:goal-completion", False),
-    "judge-a-decision.found-constraint": ("hub:goal-completion", False),
-    "judge-a-decision.landed-work-denial": ("hub:goal-completion", False),
-    "judge-a-decision.quest-ranking": ("hub:goal-completion", False),    # PromptSpec.solution="goal-completion" despite the name: a goal's ranking escalation, not Quest's ordering rules
+    "replay-known-operations.fill-args": ("hub:answer-requests-with-practiced-operations", False),
+    "ground-in-intent.derive-goal-condition": ("hub:guide-toward-longer-term-outcomes", False),
+    "ground-in-intent.resolve-request": ("hub:guide-toward-longer-term-outcomes", False),
+    "ground-in-intent.condense-decision": ("hub:guide-toward-longer-term-outcomes", False),
+    "judge-a-decision.intent-directive": ("hub:check-goal-completion", False),
+    "judge-a-decision.mode-release": ("hub:check-goal-completion", False),
+    "judge-a-decision.found-constraint": ("hub:check-goal-completion", False),
+    "judge-a-decision.landed-work-denial": ("hub:check-goal-completion", False),
+    "judge-a-decision.quest-ranking": ("hub:check-goal-completion", False),    # PromptSpec.solution="check-goal-completion" despite the name: a goal's ranking escalation, not Quest's ordering rules
     "assist-a-terminal-session.goal-judge": ("quest", False),    # judges a Quest goal in the CLI session
     "assist-a-terminal-session.ask-classify": ("quest", False),  # classifies a Quest ask in the CLI session
     "hand-off-a-goal.assignee": ("quest", False),                # a Quest goal to a representative of the quest's own team
     "hand-off-a-goal.doability": ("quest", False),
     "select-a-rep.explicit-ask": ("quest", False),               # a representative of a quest team, explicitly Quest's own per the owner rule
     "select-a-rep.judge": ("quest", False),
-    "feed-context-sources.admission": ("hub:intake-sources", False),
-    "feed-context-sources.relevance": ("hub:intake-sources", False),
-    "feed-context-sources.card-update": ("hub:intake-sources", False),
-    "reply-check.view": ("hub:decision-check", True),            # reply_views.py imports and calls the hub's AgreementCheck directly
-    "select-context.consolidate": ("hub:context-retriever", False),
-    "select-context.rank-files": ("hub:context-retriever", False),
-    "select-context.card-scores": ("hub:context-retriever", False),
-    "select-context.bm25-queries": ("hub:context-retriever", False),
-    "select-context.guidance": ("hub:guidance", False),
-    "select-context.anticipation": ("hub:context-retriever", False),
-    "index-by-meaning.queries": ("hub:context-retriever", False),
-    "index-by-meaning.review": ("hub:context-retriever", False),
-    "index-by-meaning.association": ("hub:context-retriever", False),
-    "search-cards-and-specs.pool-judge": ("hub:relevant-solutions", False),
-    "spec-selection.batch-judge": ("hub:esoi-application", False),
-    "digest-records-for-a-need.digest-head": ("hub:context-retriever", False),
-    "digest-records-for-a-need.digest-group": ("hub:context-retriever", False),
-    "describe-an-attachment.image": ("hub:context-retriever", False),
-    "label-context-cards.metadata": ("hub:cards-from-files", False),
-    "label-context-cards.categorize-files": ("hub:cards-from-files", False),
-    "label-context-cards.after-deep": ("hub:cards-from-files", False),
-    "label-context-cards.bootstrap": ("hub:cards-from-files", False),
-    "investigate.place": ("hub:web-search", False),
-    "investigate.reuse": ("hub:web-search", False),
-    "web-search.research": ("hub:web-search", False),
-    "answer.response": ("hub:response-writer", False),
-    "answer.task-report": ("hub:response-writer", False),
-    "answer.clarify": ("hub:response-writer", False),
-    "answer.structure": ("hub:response-writer", False),
-    "explain-an-answer.how-i-got-this": ("hub:nervous-system", False),     # PromptSpec.solution="quest-work-shown", a QAR-local Protocol with no hub seat yet
-    "narrate-a-turn.first-beat": ("hub:nervous-system", False),            # PromptSpec.solution="quest-work-shown", same as above
-    "narrate-a-turn.progress": ("hub:nervous-system", False),
+    "feed-context-sources.admission": ("hub:declare-and-read-request-sources", False),
+    "feed-context-sources.relevance": ("hub:declare-and-read-request-sources", False),
+    "feed-context-sources.card-update": ("hub:declare-and-read-request-sources", False),
+    "reply-check.view": ("hub:check-a-decision-with-independent-views", True),            # reply_views.py imports and calls the hub's AgreementCheck directly
+    "select-context.consolidate": ("hub:retrieve-context-within-a-token-budget", False),
+    "select-context.rank-files": ("hub:retrieve-context-within-a-token-budget", False),
+    "select-context.card-scores": ("hub:retrieve-context-within-a-token-budget", False),
+    "select-context.bm25-queries": ("hub:retrieve-context-within-a-token-budget", False),
+    "select-context.guidance": ("hub:guide-toward-longer-term-outcomes", False),
+    "select-context.anticipation": ("hub:retrieve-context-within-a-token-budget", False),
+    "index-by-meaning.queries": ("hub:retrieve-context-within-a-token-budget", False),
+    "index-by-meaning.review": ("hub:retrieve-context-within-a-token-budget", False),
+    "index-by-meaning.association": ("hub:retrieve-context-within-a-token-budget", False),
+    "search-cards-and-specs.pool-judge": ("hub:find-relevant-solutions", False),
+    "spec-selection.batch-judge": ("hub:apply-changes-to-esoi-specifications", False),
+    "digest-records-for-a-need.digest-head": ("hub:retrieve-context-within-a-token-budget", False),
+    "digest-records-for-a-need.digest-group": ("hub:retrieve-context-within-a-token-budget", False),
+    "describe-an-attachment.image": ("hub:retrieve-context-within-a-token-budget", False),
+    "label-context-cards.metadata": ("hub:propose-cards-from-files", False),
+    "label-context-cards.categorize-files": ("hub:propose-cards-from-files", False),
+    "label-context-cards.after-deep": ("hub:propose-cards-from-files", False),
+    "label-context-cards.bootstrap": ("hub:propose-cards-from-files", False),
+    "investigate.place": ("hub:search-the-web", False),
+    "investigate.reuse": ("hub:search-the-web", False),
+    "search-the-web.research": ("hub:search-the-web", False),
+    "answer.response": ("hub:write-the-response", False),
+    "answer.task-report": ("hub:write-the-response", False),
+    "answer.clarify": ("hub:write-the-response", False),
+    "answer.structure": ("hub:write-the-response", False),
+    "explain-an-answer.how-i-got-this": ("hub:signal-risks-before-risky-steps", False),     # PromptSpec.solution="quest-work-shown", a QAR-local Protocol with no hub seat yet
+    "narrate-a-turn.first-beat": ("hub:signal-risks-before-risky-steps", False),            # PromptSpec.solution="quest-work-shown", same as above
+    "narrate-a-turn.progress": ("hub:signal-risks-before-risky-steps", False),
     "assist-a-terminal-session.ack": ("quest", False),           # acknowledges a Quest request in the CLI session
-    "reply-in-steps.interim-progress": ("hub:nervous-system", False),      # PromptSpec.solution="reply-in-steps", a QAR-local Protocol with no hub seat yet
+    "reply-in-steps.interim-progress": ("hub:signal-risks-before-risky-steps", False),      # PromptSpec.solution="reply-in-steps", a QAR-local Protocol with no hub seat yet
     "milestone-progress.deliverable": ("quest", False),          # writes the deliverable update of a Quest goal/milestone
     "milestone-progress.judgment": ("quest", False),
     "verify-goal.verdict": ("quest", False),                     # PromptSpec.solution="quest-self"
-    "verify-answer.verdicts": ("hub:goal-completion", False),    # the found-constraint ("judge-a-decision.found-constraint"), "reply-check.view" and critical-data answer judgments in one call
-    "fix-result-form.rewrite": ("hub:response-writer", False),
-    "judge-needs-person.view": ("hub:judgment-calls", True),     # finished_work_judgment.py calls the hub's SeverityPolicy directly
-    "watch-a-run.overseer": ("hub:nervous-system", False),
-    "deep-run.session": ("hub:delegated-agent-sessions", False),
-    "deep-run.sub-agent": ("hub:delegated-agent-sessions", False),
-    "draft-a-metric.value": ("hub:metric-translation", False),
+    "verify-answer.verdicts": ("hub:check-goal-completion", False),    # the found-constraint ("judge-a-decision.found-constraint"), "reply-check.view" and critical-data answer judgments in one call
+    "fix-result-form.rewrite": ("hub:write-the-response", False),
+    "judge-needs-person.view": ("hub:decide-when-to-ask-a-person", True),     # finished_work_judgment.py calls the hub's SeverityPolicy directly
+    "watch-a-run.overseer": ("hub:signal-risks-before-risky-steps", False),
+    "deep-run.session": ("hub:delegate-work-to-agent-sessions", False),
+    "deep-run.sub-agent": ("hub:delegate-work-to-agent-sessions", False),
+    "draft-a-metric.value": ("hub:translate-success-into-metrics", False),
     "autopilot.work": ("quest", False),
     "quest-autopilot.route-goals": ("quest", False),             # which of a quest's named autopilots takes each goal                          # the autopilot pass's own work on Quest goals and content
-    "muscle-memory.confirm": ("hub:muscle-memory", True),         # confirm_ask_for_muscle_memory calls the hub's confirm_by_model directly
-    "practiced-operation.carry-out": ("hub:muscle-memory", True),        # the hub's carry_out confirms, fills and words the reply with this call
-    STRUCTURE_WATCH_CALL: ("hub:structure-watch", True),         # "bound by the hub's structure watch, one small call per autopilot run" (module docstring)
+    "answer-requests-with-practiced-operations.confirm": ("hub:answer-requests-with-practiced-operations", True),         # confirm_ask_for_muscle_memory calls the hub's confirm_by_model directly
+    "practiced-operation.carry-out": ("hub:answer-requests-with-practiced-operations", True),        # the hub's carry_out confirms, fills and words the reply with this call
+    STRUCTURE_WATCH_CALL: ("hub:watch-the-structure", True),         # "bound by the hub's structure watch, one small call per autopilot run" (module docstring)
 }
 
 

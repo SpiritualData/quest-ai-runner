@@ -1,4 +1,4 @@
-"""Seats that need another seat are wired through QAR's child of the hub: swapping the card-store arm reaches a dependent seat,
+"""Seats that need another seat are wired through QAR's child of the hub: swapping the store-and-find-cards arm reaches a dependent seat,
 and a cycle or an unmet need fails with a named error. Test-only arms, typed with the hub's Protocols; offline, no model call."""
 import pytest
 from esoi import AssemblyConfig, AssemblyError
@@ -25,7 +25,7 @@ class DictRepository:
     def exists(self, card_id):
         return False
 
-DEPENDENT = "context-retriever"
+DEPENDENT = "retrieve-context-within-a-token-budget"
 ARM = "test-needs-a-card-store"
 CYCLE_STORE = "test-store-needs-a-retriever"
 UNMET_STORE = "test-store-needs-a-search"
@@ -73,13 +73,13 @@ def test_swapping_the_card_store_arm_reaches_the_dependent_seat():
 
 
 def test_a_cycle_between_seats_is_named():
-    with pytest.raises(AssemblyError, match="dependency cycle: .*card-store.*context-retriever.*card-store|dependency cycle: .*context-retriever.*card-store.*context-retriever"):
+    with pytest.raises(AssemblyError, match="dependency cycle: .*store-and-find-cards.*retrieve-context-within-a-token-budget.*store-and-find-cards|dependency cycle: .*retrieve-context-within-a-token-budget.*store-and-find-cards.*retrieve-context-within-a-token-budget"):
         build({DEPENDENT: ARM, qar_hub.CARD_STORE: CYCLE_STORE})
 
 
 def test_a_need_is_met_by_the_needed_seats_selected_arm():
     system = build({DEPENDENT: ARM, qar_hub.CARD_STORE: UNMET_STORE})
-    assert type(system[qar_hub.CARD_STORE].search).__name__ == type(system["web-search"]).__name__
+    assert type(system[qar_hub.CARD_STORE].search).__name__ == type(system["search-the-web"]).__name__
 
 
 def test_providing_the_missing_seat_resolves_the_need():
@@ -87,5 +87,5 @@ def test_providing_the_missing_seat_resolves_the_need():
         def search(self, query, max_results=5):
             return []
     search = Search()
-    system = qar_hub.child().assemble(AssemblyConfig(solutions=(qar_hub.CARD_STORE,), selections={qar_hub.CARD_STORE: UNMET_STORE}), {"web-search": search})
+    system = qar_hub.child().assemble(AssemblyConfig(solutions=(qar_hub.CARD_STORE,), selections={qar_hub.CARD_STORE: UNMET_STORE}), {"search-the-web": search})
     assert system[qar_hub.CARD_STORE].search is search

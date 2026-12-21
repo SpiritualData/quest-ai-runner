@@ -48,7 +48,7 @@ def whole(value: Any) -> Optional[int]:
 @functools.lru_cache(maxsize=1)
 def hub_arm():
     """The hub's own ``stated_fields`` arm, which does the generic ordering and gives the answer its shape."""
-    return assemble(AssemblyConfig(solutions=("prioritization",), selections={"prioritization": "stated_fields"}))["prioritization"]
+    return assemble(AssemblyConfig(solutions=("prioritize-what-competes-for-attention",), selections={"prioritize-what-competes-for-attention": "stated_fields"}))["prioritize-what-competes-for-attention"]
 
 
 def own_rank(item: Mapping[str, Any], person: str) -> Optional[int]:
@@ -89,7 +89,7 @@ def tie_order(item: Mapping[str, Any]) -> Tuple[float, datetime]:
     return (-created.timestamp() if created is not None else 0.0, moment(item.get("last_nudged_at")) or EARLIEST)
 
 
-@implementation("prioritization", "quest_ordering")
+@implementation("prioritize-what-competes-for-attention", "quest_ordering")
 class QuestOrdering:
     """The hub's ``stated_fields`` arm with Quest's own rules handed to it as the fields it reads."""
     REQUIRES = ()     # standard library plus the hub

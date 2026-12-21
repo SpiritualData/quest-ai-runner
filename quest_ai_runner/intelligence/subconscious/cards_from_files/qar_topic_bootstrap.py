@@ -1,9 +1,9 @@
-"""QAR's arm of the hub's ``cards-from-files`` seat: the model-written topic cards the bootstrap has always proposed.
+"""QAR's arm of the hub's ``propose-cards-from-files`` seat: the model-written topic cards the bootstrap has always proposed.
 
 ``FileContextStore.bootstrap`` asks a model to name the areas of the files it has not carded and to write one topic card for each
 area, then folds the result into the cards the store already holds. That pass (``adapters/context_topic_cards``) is what this arm
 returns, unchanged: it is QAR's own selection for the seat, so a card is a topic that groups information from several files, never a
-file index. The model is a constructor need (the ``vendor-model-caller`` seat), as in the hub's ``llm_topic_cards``; every build spends calls.
+file index. The model is a constructor need (the ``call-a-vendors-model`` seat), as in the hub's ``llm_topic_cards``; every build spends calls.
 
 What stays in the bootstrap and is not this arm's business: where the cards are written, who they belong to (origin stamps and scope
 tags), the card limit, the per-folder ceilings, the folder gate and the upload to the Quest backend.
@@ -20,7 +20,7 @@ from quest_ai_runner.intelligence.subconscious.cards_from_files.context_topic_ca
 
 
 
-@implementation("cards-from-files", "qar_topic_bootstrap", scope="quest_ai_runner")
+@implementation("propose-cards-from-files", "qar_topic_bootstrap", scope="quest_ai_runner")
 class QarTopicBootstrap:
     """The topic cards QAR's bootstrap proposes for files no card covers: areas discovered, topics written per area, duplicates
     folded into the cards ``existing`` holds. Returns ``{id, name, keywords, summary, files}`` (files as paths); the bootstrap stamps,

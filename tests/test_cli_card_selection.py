@@ -4,11 +4,11 @@ Regression: the auto-card-selection wired into `send` (card_ids on assistant tas
 select_card_ids_for_text with no `use_llm` argument, and the function defaulted `use_llm=True`.
 That silently turned `send` -- an instant, offline command before auto-card-selection existed --
 into one that makes a model call by default, adding latency/cost, with any failure in that path
-(provider setup or card-store assembly) swallowed by a bare `except Exception` with no trace.
+(provider setup or store-and-find-cards assembly) swallowed by a bare `except Exception` with no trace.
 
 These tests prove: (1) the default no longer builds an LLM provider at all (keyword/IDF-only,
 so `send` stays instant and offline unless a caller opts in), and (2) a failure in either the
-LLM-provider path or the card-store assemble is logged, not silently swallowed.
+LLM-provider path or the store-and-find-cards assemble is logged, not silently swallowed.
 """
 from __future__ import annotations
 

@@ -231,7 +231,7 @@ When the orchestrator pins a model for the attempt (the deep model ladder), that
 To wire a non-default config, construct the runner yourself and put it in the ladder via
 `RunnerConfig.deep_runner` plus your own composition, or subclass/replace
 `config.resolve_fast_edit_runner`. The runner itself is the hub's (`hubofhubs.world.tools.file_editing.fast_edit`, registered there as
-the `file-editing` arm `fast_edit`); QAR keeps the wiring that hands it a writer and a tier resolver.
+the `edit-files-as-asked` arm `fast_edit`); QAR keeps the wiring that hands it a writer and a tier resolver.
 
 ---
 

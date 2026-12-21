@@ -382,7 +382,7 @@ SPEC_CHANGE_KINDS = ("spec_edit", "metric_edit", "problem_edit", "ideal_edit", "
 def spec_run_options(client: Any) -> Dict[str, Any]:
     """Run ESOI Application on the quest's records through this lane's Quest client."""
     from quest_ai_runner.api import QUEST_SPEC_RECORDS
-    return {"arms": {"esoi-application": QUEST_SPEC_RECORDS}, "options": {"esoi-application": {"client": client}}}
+    return {"arms": {"apply-changes-to-esoi-specifications": QUEST_SPEC_RECORDS}, "options": {"apply-changes-to-esoi-specifications": {"client": client}}}
 
 
 def read_spec_records_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
@@ -435,7 +435,7 @@ def apply_spec_edit_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
         if not isinstance(change, dict) or change.get("kind") not in SPEC_CHANGE_KINDS:
             return ToolResult(ok=False, text="Not changed: change must be an object whose kind is one of " + ", ".join(SPEC_CHANGE_KINDS) + ".")
         try:
-            result = dict(run("esoi-application", {"subject": quest_id, "edit": dict(change)}, **spec_run_options(factory())))
+            result = dict(run("apply-changes-to-esoi-specifications", {"subject": quest_id, "edit": dict(change)}, **spec_run_options(factory())))
         except RuntimeError as error:
             return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"Not changed: {error}")
         if result.get("proposed"):

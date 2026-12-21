@@ -519,7 +519,7 @@ The rule for the table: **a role sits above fast only by the owner's policy or b
 `measured: <case or result row>` or `owner's policy, unmeasured`. The unmeasured rows above fast are the list of what to measure next, and a
 measured result can move a row up or down. Guards in code: classification is never above fast; a response a person reads is never below
 balanced (only a person's explicit tier raises it); deep work starts on balanced unless the person or task sets a tier; `best` is reached only by
-a person's or task's explicit tier or by the `structure-watch` role.
+a person's or task's explicit tier or by the `watch-the-structure` role.
 
 Defaults per tier come from the hub's tier chooser (its metric over public evaluations, cost and speed). A deployment keeps a model out of those
 defaults with `QAR_EXCLUDED_MODELS` (comma-separated fragments of model ids, for example `opus`): a tier whose model matches steps down to the

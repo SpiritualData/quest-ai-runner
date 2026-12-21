@@ -18,12 +18,12 @@ Each arrow points to a solution that uses the outputs of the one it comes from, 
 
 ```mermaid
 flowchart LR
-    s0["Prepare information for the Mind<br/>(the-subconscious)"]
-    s1["Plan and respond to a request<br/>(the-mind)"]
-    s2["Think critically about a request<br/>(critical-thinking)"]
+    s0["Prepare information for the Mind<br/>(prepare-information-for-the-mind)"]
+    s1["Plan and respond to a request<br/>(plan-and-respond-to-a-request)"]
+    s2["Think critically about a request<br/>(think-critically-about-a-request)"]
     s3["Run Quest work unasked when allowed<br/>(quest-autopilot)"]
     s4["Work from the person's quests<br/>(quest-intents)"]
-    s5["Start standing work when due<br/>(proactivity)"]
+    s5["Start standing work when due<br/>(start-standing-work-when-due)"]
     s0 -->|"ready_context"| s1
     s3 -->|"run_or_skip"| s2
     s4 -->|"intent_frame"| s0
@@ -35,13 +35,13 @@ flowchart LR
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
 
 ```python
-ready_context = the_subconscious()
-the_mind()
-critical_thinking()
-nervous_system()
+ready_context = prepare_information_for_the_mind()
+plan_and_respond_to_a_request()
+think_critically_about_a_request()
+signal_risks_before_risky_steps()
 run_or_skip = quest_autopilot(quest_id_and_time, daily_budget=daily_budget, cadence=cadence, roster=roster, clock=clock)
 intent_frame = quest_intents(quest_and_message, held_quests=held_quests)
-due_triggers = proactivity()
+due_triggers = start_standing_work_when_due()
 ```
 
 ## Problems and ideals
@@ -60,11 +60,11 @@ due_triggers = proactivity()
 
 ## Solutions
 
-### [Prepare information for the Mind](SPECS.md#the-subconscious) (`the-subconscious`)
+### [Prepare information for the Mind](SPECS.md#prepare-information-for-the-mind) (`prepare-information-for-the-mind`)
 
-- **Uses:** [Check goal completion](critical_thinking/SPECS.md#goal-completion), [Retrieve context within a token budget](subconscious/context_retriever/SPECS.md#context-retriever), [Work from the person's quests](SPECS.md#quest-intents), [Surface useful information unasked](subconscious/SPECS.md#intuition), [Plan a request into pieces](mind/SPECS.md#planner), [Store and find cards](../body/internal_context/SPECS.md#card-store), [Propose cards from files](subconscious/SPECS.md#cards-from-files), [Choose the context](subconscious/SPECS.md#choose-the-context), [Digest records for a need](subconscious/SPECS.md#digest-records-for-a-need), [Offer steps that similar requests needed](subconscious/SPECS.md#neural-pathways)
-- **Used by:** [Plan and respond to a request](SPECS.md#the-mind), [Answer for what the person is working toward](../README.md)
-- **Entry call:** `quest_ai_runner.run("the-subconscious", 'rust release')`
+- **Uses:** [Check goal completion](critical_thinking/SPECS.md#check-goal-completion), [Retrieve context within a token budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget), [Work from the person's quests](SPECS.md#quest-intents), [Surface useful information unasked](subconscious/SPECS.md#surface-useful-information-unasked), [Plan a request into pieces](mind/SPECS.md#plan-a-request-into-pieces), [Store and find cards](../body/internal_context/SPECS.md#store-and-find-cards), [Propose cards from files](subconscious/SPECS.md#propose-cards-from-files), [Choose the context](subconscious/SPECS.md#choose-the-context), [Digest records for a need](subconscious/SPECS.md#digest-records-for-a-need), [Offer steps that similar requests needed](subconscious/SPECS.md#offer-steps-that-similar-requests-needed)
+- **Used by:** [Plan and respond to a request](SPECS.md#plan-and-respond-to-a-request), [Answer for what the person is working toward](../README.md)
+- **Entry call:** `quest_ai_runner.run("prepare-information-for-the-mind", 'rust release')`
 - **Selected implementation:** **Subconscious:** Cards are filtered once from the request text at the start of the run; afterwards every observation is admitted, the newest few in full and older ones in one line.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-prepare-information-for-the-mind):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
@@ -73,36 +73,36 @@ due_triggers = proactivity()
     - **[reference-set-check](../self/measuring_methods/SPECS.md#reference-set-check)**
     - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
 
-### [Plan and respond to a request](SPECS.md#the-mind) (`the-mind`)
+### [Plan and respond to a request](SPECS.md#plan-and-respond-to-a-request) (`plan-and-respond-to-a-request`)
 
-- **Uses:** [Prepare information for the Mind](SPECS.md#the-subconscious), [Call a vendor's model](../world/model_plumbing/SPECS.md#vendor-model-caller), [Merge context into one view](mind/SPECS.md#context-intake), [Choose a model for each tier](../world/model_plumbing/SPECS.md#model-tier-chooser), [Hold the assistant to what a Quest user meets in a day](../README.md), [Plan a request into pieces](mind/SPECS.md#planner), [Show Quest work and what an answer rests on](mind/SPECS.md#quest-work-shown), [Replay known operations](mind/SPECS.md#replay-known-operations), [Reply in steps](mind/SPECS.md#reply-in-steps), [Show progress](mind/SPECS.md#show-progress), [Route a request](mind/SPECS.md#route-a-request), [Resolve a reference](mind/SPECS.md#resolve-a-reference)
+- **Uses:** [Prepare information for the Mind](SPECS.md#prepare-information-for-the-mind), [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Merge context into one view](mind/SPECS.md#merge-context-into-one-view), [Choose a model for each tier](../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier), [Hold the assistant to what a Quest user meets in a day](../README.md), [Plan a request into pieces](mind/SPECS.md#plan-a-request-into-pieces), [Show Quest work and what an answer rests on](mind/SPECS.md#quest-work-shown), [Replay known operations](mind/SPECS.md#replay-known-operations), [Reply in steps](mind/SPECS.md#reply-in-steps), [Show progress](mind/SPECS.md#show-progress), [Route a request](mind/SPECS.md#route-a-request), [Resolve a reference](mind/SPECS.md#resolve-a-reference)
 - **Used by:** [State an account as it is now](../body/SPECS.md#quest-account-truth), [Answer for what the person is working toward](../README.md)
-- **Entry call:** `quest_ai_runner.run("the-mind", ...)`
+- **Entry call:** `quest_ai_runner.run("plan-and-respond-to-a-request", ...)`
 - **Selected implementation:** **Mind:** Each step is a fresh planner call built from the template, the cached head and context layers, the newest observations in full and older ones in one line; from the second step the transcript and the context block are replaced by a short note that refers to step one.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-plan-and-respond-to-a-request):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.3333), (resource-metering, 0.3333), (response-quality, 0.3333)]
+  - **Formula:** [(measurement-harness, 0.3333), (resource-metering, 0.3333), (judge-response-quality, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
-    - **[Judge response quality](critical_thinking/SPECS.md#response-quality)**
+    - **[Judge response quality](critical_thinking/SPECS.md#judge-response-quality)**
 
-### [Think critically about a request](SPECS.md#critical-thinking) (`critical-thinking`)
+### [Think critically about a request](SPECS.md#think-critically-about-a-request) (`think-critically-about-a-request`)
 
-- **Uses:** [Apply ESOI in a run](critical_thinking/SPECS.md#run-applies-esoi), [Retrieve context within a token budget](subconscious/context_retriever/SPECS.md#context-retriever), [Guide toward longer-term outcomes](higher_mind/objectives/SPECS.md#guidance), [Send a decision to the person it belongs to](../consciousness/SPECS.md#quest-decision-requests), [Take in Quest requests](../consciousness/SPECS.md#quest-requests), [Change a quest as asked, once](../world/tools/SPECS.md#quest-change-executor), [Delegate work to agent sessions](../world/tools/SPECS.md#delegated-agent-sessions), [Run Quest work unasked when allowed](SPECS.md#quest-autopilot), [Apply changes to ESOI specifications](critical_thinking/SPECS.md#esoi-application), [Translate success into metrics](critical_thinking/SPECS.md#metric-translation), [Check goal completion](critical_thinking/SPECS.md#goal-completion), [Judge response quality](critical_thinking/SPECS.md#response-quality), [Check a decision with independent views](critical_thinking/SPECS.md#decision-check)
+- **Uses:** [Apply ESOI in a run](critical_thinking/SPECS.md#run-applies-esoi), [Retrieve context within a token budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget), [Guide toward longer-term outcomes](higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes), [Send a decision to the person it belongs to](../consciousness/SPECS.md#quest-decision-requests), [Take in Quest requests](../consciousness/SPECS.md#quest-requests), [Change a quest as asked, once](../world/tools/SPECS.md#quest-change-executor), [Delegate work to agent sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions), [Run Quest work unasked when allowed](SPECS.md#quest-autopilot), [Apply changes to ESOI specifications](critical_thinking/SPECS.md#apply-changes-to-esoi-specifications), [Translate success into metrics](critical_thinking/SPECS.md#translate-success-into-metrics), [Check goal completion](critical_thinking/SPECS.md#check-goal-completion), [Judge response quality](critical_thinking/SPECS.md#judge-response-quality), [Check a decision with independent views](critical_thinking/SPECS.md#check-a-decision-with-independent-views)
 - **Used by:** [Answer for what the person is working toward](../README.md)
-- **Entry call:** `quest_ai_runner.run("critical-thinking", ...)`
+- **Entry call:** `quest_ai_runner.run("think-critically-about-a-request", ...)`
 - **Selected implementation:** **Critical Thinking:** Around every deep goal the slice is found, the metric is read before and after by the runner's meters, rows go to the ledger, and a changed run with nothing on record is asked once and otherwise marked missing; chat turns and in-process work are not covered.
 - **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-think-critically-about-a-request):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
 
-### [Signal risks before risky steps](SPECS.md#nervous-system) (`nervous-system`)
+### [Signal risks before risky steps](SPECS.md#signal-risks-before-risky-steps) (`signal-risks-before-risky-steps`)
 
-- **Uses:** [Check goal completion](critical_thinking/SPECS.md#goal-completion), [Choose a model for each tier](../world/model_plumbing/SPECS.md#model-tier-chooser), [Send a decision to the person it belongs to](../consciousness/SPECS.md#quest-decision-requests), [Call a vendor's model](../world/model_plumbing/SPECS.md#vendor-model-caller)
+- **Uses:** [Check goal completion](critical_thinking/SPECS.md#check-goal-completion), [Choose a model for each tier](../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier), [Send a decision to the person it belongs to](../consciousness/SPECS.md#quest-decision-requests), [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model)
 - **Used by:** [Answer for what the person is working toward](../README.md)
-- **Entry call:** `quest_ai_runner.run("nervous-system", 'delete the old backup folder')`
-- **Selected implementation:** **[Digest-Driven Overseer](nervous_system/SPECS.md#nervous-systemoverseer):** Builds a capped compact digest of the run, makes one structured model call with a fixed prompt and tool schema, validates the answer against the five signals, and returns proceed on any error, non-object response or unknown signal.
+- **Entry call:** `quest_ai_runner.run("signal-risks-before-risky-steps", 'delete the old backup folder')`
+- **Selected implementation:** **[Digest-Driven Overseer](nervous_system/SPECS.md#signal-risks-before-risky-stepsoverseer):** Builds a capped compact digest of the run, makes one structured model call with a fixed prompt and tool schema, validates the answer against the five signals, and returns proceed on any error, non-object response or unknown signal.
 - **Metric:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-signal-risks-before-risky-steps):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (scripted-check, 0.3333)]
   - **Measured by:**
@@ -137,8 +137,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Unwanted Background Work](SPECS.md#prob-autopilot-works-when-unwanted):** Recurring background passes can work when the person's settings say they should not: past the daily budget, on a day outside the roster, or without a cadence being due.
 - **Ideals:**
   - **[Permitted Timing](SPECS.md#ideal-permitted-timing):** Background work happens exactly when the person's settings allow and never otherwise.
-- **Uses:** [Declare what Quest holds and can do](../README.md), [Start standing work when due](SPECS.md#proactivity)
-- **Used by:** [Answer for what the person is working toward](../README.md), [Think critically about a request](SPECS.md#critical-thinking)
+- **Uses:** [Declare what Quest holds and can do](../README.md), [Start standing work when due](SPECS.md#start-standing-work-when-due)
+- **Used by:** [Answer for what the person is working toward](../README.md), [Think critically about a request](SPECS.md#think-critically-about-a-request)
 - **Entry call:** `quest_ai_runner.run("quest-autopilot", 'quest-id')`
 - **Selected implementation:** **[Scripted-Client Gate Evaluation Arm](SPECS.md#quest-autopilotlive_pass):** Runs the production autopilot pass for one quest against a client that answers only what a gate reads and a pinned clock, recording anything reached past the gates, so the outcome is exactly a skip reason or passage.
 - **Metric:** **[Measure implementations on real cases](critical_thinking/SPECS.md#metric-for-run-quest-work-unasked-when-allowed-gate-an-autopilot-pass):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -178,8 +178,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Ideals:**
   - **[Purposeful Work](SPECS.md#ideal-purposeful-work):** Every piece of work names the ideal or gap it serves and is judged by that intent's metric.
   - **[Goal-Fitted Answer](SPECS.md#ideal-quest-answer-fits-my-goal):** When a person asks what Quest can do for them, the answer picks the few features that fit their own goal and circumstance and says why each helps, instead of listing everything.
-- **Uses:** [Learn from feedback](../consciousness/feedback_learning/README.md), [Remember across requests](higher_mind/objectives/SPECS.md#long-term-memory), [Call a vendor's model](../world/model_plumbing/SPECS.md#vendor-model-caller), [Guide toward longer-term outcomes](higher_mind/objectives/SPECS.md#guidance), [Retrieve context within a token budget](subconscious/context_retriever/SPECS.md#context-retriever), [Put each request with its fitting representative](../consciousness/SPECS.md#quest-representatives), [Surface useful information unasked](subconscious/SPECS.md#intuition), [Store and find cards](../body/internal_context/SPECS.md#card-store), [Prioritize what competes for attention](../consciousness/SPECS.md#prioritization), [Recall recent context](higher_mind/objectives/SPECS.md#recall-recent-context), [Guide toward the long-term goal](higher_mind/objectives/SPECS.md#guide-toward-the-long-term-goal), [Place a request on a quest](higher_mind/objectives/place_on_a_quest/README.md)
-- **Used by:** [Put each request with its fitting representative](../consciousness/SPECS.md#quest-representatives), [Prepare information for the Mind](SPECS.md#the-subconscious), [Answer for what the person is working toward](../README.md)
+- **Uses:** [Learn from feedback](../consciousness/feedback_learning/README.md), [Remember across requests](higher_mind/objectives/SPECS.md#remember-across-requests), [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Guide toward longer-term outcomes](higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes), [Retrieve context within a token budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget), [Put each request with its fitting representative](../consciousness/SPECS.md#quest-representatives), [Surface useful information unasked](subconscious/SPECS.md#surface-useful-information-unasked), [Store and find cards](../body/internal_context/SPECS.md#store-and-find-cards), [Prioritize what competes for attention](../consciousness/SPECS.md#prioritize-what-competes-for-attention), [Recall recent context](higher_mind/objectives/SPECS.md#recall-recent-context), [Guide toward the long-term goal](higher_mind/objectives/SPECS.md#guide-toward-the-long-term-goal), [Place a request on a quest](higher_mind/objectives/place_on_a_quest/README.md)
+- **Used by:** [Put each request with its fitting representative](../consciousness/SPECS.md#quest-representatives), [Prepare information for the Mind](SPECS.md#prepare-information-for-the-mind), [Answer for what the person is working toward](../README.md)
 - **Entry call:** `quest_ai_runner.run("quest-intents", ...)`
 - **Selected implementation:** **Quest Intents:** Conversation recall, recent context, feedback guidance, predictions, reflections and quest cards are each read separately at the start of a request and prepended to the context block, fenced per quest or global; a representative's learned notes and context preferences are read with no scope; declined proposals arrive from the host's escalation history.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-work-from-the-persons-quests):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -188,7 +188,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
 
-### [Start standing work when due](SPECS.md#proactivity) (`proactivity`)
+### [Start standing work when due](SPECS.md#start-standing-work-when-due) (`start-standing-work-when-due`)
 
 - **Used by:** [Run Quest work unasked when allowed](SPECS.md#quest-autopilot), [Answer for what the person is working toward](../README.md)
 - **Entry call:** No entry declared
@@ -202,19 +202,19 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Mind](mind/README.md)** (sub-intent): Each request is thought through step by step from everything its work has established so far.
 - **[Subconscious](subconscious/README.md)** (sub-intent): The right part of a person's own knowledge is already in mind when they ask.
 - **[Quest Intents](higher_mind/objectives/README.md)** (sub-intent): The AI works from the person's quests.
-- **[Signal risks before risky steps](SPECS.md#nervous-system)**
+- **[Signal risks before risky steps](SPECS.md#signal-risks-before-risky-steps)**
 - **[Run Quest work unasked when allowed](SPECS.md#quest-autopilot)**: Run Quest work unasked only when the person allows it.
-- **[Start standing work when due](SPECS.md#proactivity)**
+- **[Start standing work when due](SPECS.md#start-standing-work-when-due)**
 
 ## Solutions from a library
 
-- [Prepare information for the Mind](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`the-subconscious`): Finds and prepares information for the Mind. Adopted from the library `hub`.
-- [Plan and respond to a request](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`the-mind`): What the planning and responding AI can see for one request and how it outputs plans, requests and communications. Adopted from the library `hub`.
-- [Think critically about a request](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`critical-thinking`): Applies ESOI to a request as the work runs: it says what success means and holds the result to it, and it weighs each judgement made on the way (the target set, the approach taken, the decision kept, the goal called met) by how likely it is to hold, on the evidence behind it, read in this request's context, and the perspectives considered, so recorded outcomes can test the reasoning. Adopted from the library `hub`.
-- [Signal risks before risky steps](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`nervous-system`): Watches a run and raises the top risk signals for each step, most important first, each with a severity, a risk class and a reason, when a step cannot be undone or belongs to a person, and leaves ordinary work alone. Adopted from the library `hub`.
+- [Prepare information for the Mind](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`prepare-information-for-the-mind`): Finds and prepares information for the Mind. Adopted from the library `hub`.
+- [Plan and respond to a request](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`plan-and-respond-to-a-request`): What the planning and responding AI can see for one request and how it outputs plans, requests and communications. Adopted from the library `hub`.
+- [Think critically about a request](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`think-critically-about-a-request`): Applies ESOI to a request as the work runs: it says what success means and holds the result to it, and it weighs each judgement made on the way (the target set, the approach taken, the decision kept, the goal called met) by how likely it is to hold, on the evidence behind it, read in this request's context, and the perspectives considered, so recorded outcomes can test the reasoning. Adopted from the library `hub`.
+- [Signal risks before risky steps](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`signal-risks-before-risky-steps`): Watches a run and raises the top risk signals for each step, most important first, each with a severity, a risk class and a reason, when a step cannot be undone or belongs to a person, and leaves ordinary work alone. Adopted from the library `hub`.
 - [Start standing work when due](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`quest-autopilot`): Says which of the system's standing schedules are due, by calendar period in their own zone, on the days of the week and at the time of day a schedule keeps (with a grace window), by a requested run or by an event since the last run, so the system acts without being asked. Specializes the library `hub`.
 - [Track live objectives](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`quest-intents`): The live hierarchy of intents and goals across requests. Specializes the library `hub`.
-- [Start standing work when due](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`proactivity`): Says which of the system's standing schedules are due, by calendar period in their own zone, on the days of the week and at the time of day a schedule keeps (with a grace window), by a requested run or by an event since the last run, so the system acts without being asked. Adopted from the library `hub`.
+- [Start standing work when due](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`start-standing-work-when-due`): Says which of the system's standing schedules are due, by calendar period in their own zone, on the days of the week and at the time of day a schedule keeps (with a grace window), by a requested run or by an event since the last run, so the system acts without being asked. Adopted from the library `hub`.
 
 ## Metrics
 
