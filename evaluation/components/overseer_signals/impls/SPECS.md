@@ -21,7 +21,7 @@
 **Artifacts:**
 - [evaluation/components/overseer_signals/impls/digest_probe.py](digest_probe.py)
 
-**Solution id:** [signal-risks-before-risky-steps](../../../../esoi/transitional-hub-parts/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
+**Solution id:** [signal-risks-before-risky-steps](../../../../quest_ai_runner/intelligence/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -40,6 +40,6 @@
 **Artifacts:**
 - [evaluation/components/overseer_signals/impls/live_model.py](live_model.py)
 
-**Solution id:** [signal-risks-before-risky-steps](../../../../esoi/transitional-hub-parts/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
+**Solution id:** [signal-risks-before-risky-steps](../../../../quest_ai_runner/intelligence/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

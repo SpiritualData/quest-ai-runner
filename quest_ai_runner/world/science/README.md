@@ -12,9 +12,48 @@ Opportunities: Facts about the world arrive with a source and a strength the per
 
 Science answers what lies beyond a person's own material from public research, with the source shown. Web Search brings in the live web when the research sources do not answer.
 
-## Metrics
+## Code view
 
-- **[Measure implementations on real cases](SPECS.md#metric-for-search-the-web):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `web_research`, 10 of 10 cases)
+Each solution as a function call: inputs by position, parameters by name, outputs on the left.
+
+```python
+search_the_web()
+```
+
+## Solutions
+
+### [Search the web](SPECS.md#search-the-web) (`search-the-web`)
+
+- **Used by:** [Bring in public science](../SPECS.md#bring-in-public-science)
+- **Entry call:** `quest_ai_runner.run("search-the-web", 'latest Rust release')`
+- **Selected implementation:** **[Gemini Grounded Search Backend](SPECS.md#search-the-webgemini):** Searches via Gemini's native Google Search grounding tool (google.genai) with its own client and resolves redirect links to the real source pages.
+- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-search-the-web):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.3333), (scripted-check, 0.3333), (resource-metering, 0.3333)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+    - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
+
+#### Top implementations of Search the web
+
+| # | Implementation | Result | Cost per pass | In use |
+|---|---|---|---|---|
+| 1 | `web_research` | 100% (10 of 10 cases) | $0.0350 |  |
+
+The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
+
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-search-the-web)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+## One level below
+
+This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
+
+- **[Search the web](SPECS.md#search-the-web)**
+
+## Solutions from a library
+
+- [Search the web](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`search-the-web`): One narrow call: a query in, a response of hits out. Adopted from the library `hub`.
 
 ## Specification files
 

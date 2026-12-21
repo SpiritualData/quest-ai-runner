@@ -21,10 +21,10 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/nervous_system/area.py](area.py)
 
-**Solution id:** [signal-risks-before-risky-steps](../../../esoi/transitional-hub-parts/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
+**Solution id:** [signal-risks-before-risky-steps](../SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
 **Uses solution ids:**
-- [call-a-vendors-model](../../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [call-a-vendors-model](../../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [quest-decision-requests](../../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

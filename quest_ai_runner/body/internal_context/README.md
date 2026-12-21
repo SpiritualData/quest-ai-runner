@@ -17,6 +17,7 @@ Quest Context knows each person's own Quest and nobody else's. Card Store keeps 
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
 
 ```python
+store_and_find_cards()
 context_updates, open_asks = feed_context_sources(work_item, last_look_time, delivered_history, channel_client_returns, sources=sources, always_checked_channels=always_checked_channels)
 load_all, read_result, write_delete_result, revision = persist_cards(write_input, id_input, backend=backend, scope=scope)
 ```
@@ -32,6 +33,35 @@ load_all, read_result, write_delete_result, revision = persist_cards(write_input
 - **[Contained Scope](SPECS.md#ideal-contained-scope):** Data stays inside the user, team and quest it belongs to, on every read and write path.
 
 ## Solutions
+
+### [Store and find cards](SPECS.md#store-and-find-cards) (`store-and-find-cards`)
+
+- **Uses:** [Propose cards from files](../../intelligence/subconscious/SPECS.md#propose-cards-from-files)
+- **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Give each request the person's own Quest context](../SPECS.md#quest-context), [Prepare information for the Mind](../../intelligence/SPECS.md#prepare-information-for-the-mind), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents)
+- **Entry call:** `quest_ai_runner.run("store-and-find-cards", 'rust release')`
+- **Selected implementation:** **[Quest Backend Card API from the Environment](card_store/SPECS.md#store-and-find-cardsquest-api-cards):** Keeps hub cards in the Quest backend card API named by QUEST_BASE_URL and QUEST_API_KEY, so a consumer with a Quest account passes no repository.
+- **Metric:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (labelled-answer-check, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[labelled-answer-check](../../self/measuring_methods/SPECS.md#labelled-answer-check)**
+- **Metric:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-repair-a-card-store):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+
+#### Top implementations of Store and find cards
+
+| # | Implementation | Result | Cost per pass | In use |
+|---|---|---|---|---|
+| 1 | Content-Hash Fingerprint Check (`store_sha256`) | 83% (5 of 6 cases) | free |  |
+| 2 | Timestamp-and-Size Baseline (`mtime_size`) | 67% (4 of 6 cases) | free |  |
+
+The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
+
+**How it is scored:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Feed context sources](SPECS.md#feed-context-sources) (`feed-context-sources`)
 
@@ -54,7 +84,7 @@ load_all, read_result, write_delete_result, revision = persist_cards(write_input
   - **Formula:** [(measurement-harness, 0.5), (build-a-world-for-a-request-to-act-on, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on)**
+    - **[build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
 
 #### Top implementations of Feed context sources
 
@@ -106,11 +136,13 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
 
+- **[Store and find cards](SPECS.md#store-and-find-cards)**
 - **[Feed context sources](SPECS.md#feed-context-sources)**: Help an assistant catch up on a work item where people left off, so it answers what is new and open and not what it has already seen.
 - **[Persist cards](SPECS.md#persist-cards)**: Keeps context cards safe and retrievable wherever a person needs them to live, from a local folder to the Quest backend.
 
 ## Solutions from a library
 
+- [Store and find cards](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`store-and-find-cards`): A small store that keeps cards, the hub's own memory unit, and finds them again by words or a tag. Adopted from the library `hub`.
 - [Give the AI a system's internal context](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`feed-context-sources`): Declares where the system's data lives and which World tool reads it. Specializes the library `hub`.
 - [Store and find cards](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`persist-cards`): A small store that keeps cards, the hub's own memory unit, and finds them again by words or a tag. Specializes the library `hub`.
 

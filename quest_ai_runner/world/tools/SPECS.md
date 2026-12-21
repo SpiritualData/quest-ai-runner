@@ -22,8 +22,8 @@
 **Implements:** [use-the-best-tool-of-each-category](../SPECS.md#use-the-best-tool-of-each-category) (Use the best tool of each category)
 
 **Uses solution ids:**
-- [plan-a-request-into-pieces](../../../esoi/transitional-hub-parts/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
-- [call-a-vendors-model](../../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [plan-a-request-into-pieces](../../intelligence/mind/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
+- [call-a-vendors-model](../model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/planner/reach_judge.py](../../intelligence/mind/planner/reach_judge.py)
@@ -81,8 +81,8 @@
 
 **Solution ids:**
 - [quest-change-executor](#quest-change-executor) (Change a quest as asked, once)
-- [replay-known-operations](../../../esoi/transitional-hub-parts/SPECS.md#replay-known-operations) (Replay known operations)
-- [write-through-mcp](#write-through-mcp) (Write through MCP)
+- [replay-known-operations](../../intelligence/mind/SPECS.md#replay-known-operations) (Replay known operations)
+- [write-through-mcp](connected_system_operations/SPECS.md#write-through-mcp) (Write through MCP)
 - [quest-world](../../SPECS.md#quest-world) (Fence what the assistant reaches and changes)
 
 **Ideal ids:**
@@ -111,9 +111,9 @@
 - [prob-unrequested-or-partial-changes](#prob-unrequested-or-partial-changes) (Unrequested Or Partial Changes)
 
 **Solution ids:**
-- [replay-known-operations](../../../esoi/transitional-hub-parts/SPECS.md#replay-known-operations) (Replay known operations)
+- [replay-known-operations](../../intelligence/mind/SPECS.md#replay-known-operations) (Replay known operations)
 - [quest-change-executor](#quest-change-executor) (Change a quest as asked, once)
-- [write-through-mcp](#write-through-mcp) (Write through MCP)
+- [write-through-mcp](connected_system_operations/SPECS.md#write-through-mcp) (Write through MCP)
 - [quest-world](../../SPECS.md#quest-world) (Fence what the assistant reaches and changes)
 
 **Parent ideal ids:**
@@ -144,9 +144,162 @@
 
 > **Solutions of this intent at a glance** (generated)
 >
+> - [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) Chosen now: [Subprocess Goal Runner](#delegate-work-to-agent-sessionssubprocess) (it is the one selected). [Agent-Protocol Runner Scenarios](../../../evaluation/components/deep_runner/impls/SPECS.md#delegate-work-to-agent-sessionsacp_runner) is a challenger at offline.
+> - [edit-files-as-asked](#edit-files-as-asked) Chosen now: [Contained Backed-Up Writer](file_editing/SPECS.md#edit-files-as-askedfiles) (it is the one selected). [Scratch-Tree Boundary Check](../../../evaluation/components/write_files/impls/SPECS.md#edit-files-as-askedbounded_writer) is a challenger at offline.
+> - [detect-a-stalled-run](#detect-a-stalled-run): Reads a run's live activity log and decides whether it should keep running or stop. Chosen now: [Live Model Reviewer Arm](#detect-a-stalled-runlive_reviewer) (it is the one selected). [Keyword and Threshold Rule Floor](#detect-a-stalled-runrule_floor) is a challenger at live.
 > - [write-in-names](#write-in-names): The brief of every autopilot run states the rule (names, never ids). At the send boundary the tools that write for people (the quest mailer, the email draft filer, quest notes, tasks, asks and goals) check each text for record ids and machine header labels and, when one is found, refuse with the offending strings named so the writer replaces each with the record's own name. Ids inside a URL are links and pass. The text is never rewritten, since only the writer can name a record. Chosen now: [Id and Machine-Header Refusal](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (it is the one selected and the metric determines it best, 9 of 9 cases).
 > - [quest-change-executor](#quest-change-executor): Plan the operation from the request, perform only the named operation through the writer, and read the final state back, including an experiment's trial period: a running experiment's held-fixed choices are not reopened before its reevaluation date (the tool refuses and the thought is set aside for the reevaluation), and a due reevaluation is asked for, never recorded unasked. Chosen now: [Planner-Only Orchestration](#quest-change-executorqar_orchestrator) (it is the one selected).
-> - [write-through-mcp](#write-through-mcp): Permit a write to an external tool server only when it is on the write allowlist, and run it once with the exact arguments given. Chosen now: [MCP Operation Writer](connected_system_operations/SPECS.md#write-through-mcpmcp) (it is the one selected).
+> - [write-through-mcp](connected_system_operations/SPECS.md#write-through-mcp): Permit a write to an external tool server only when it is on the write allowlist, and run it once with the exact arguments given. Chosen now: [MCP Operation Writer](connected_system_operations/SPECS.md#write-through-mcpmcp) (it is the one selected).
+
+### delegate-work-to-agent-sessions
+
+<!-- esoi-base: name=8b8aaa0a tags=3619981d metric_ids=97dc23d4 implementations=44f1a4cf interface_name=fc11a6ef selected=f77b7310 authoritative_metric_id=5686cf23 adopts=400bfc69 -->
+
+> Chosen now: [Subprocess Goal Runner](#delegate-work-to-agent-sessionssubprocess) (it is the one selected). [Agent-Protocol Runner Scenarios](../../../evaluation/components/deep_runner/impls/SPECS.md#delegate-work-to-agent-sessionsacp_runner) is a challenger at offline.
+
+**Name:** Delegate work to agent sessions
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Tags:** [{"tag": "unattended", "risk_ids": []}]
+
+**Metric ids:**
+- [metric-run-deep-work](../../body/SPECS.md#metric-for-delegate-work-to-agent-sessions-run-deep-work)
+- [metric-goal-met-by-evidence-and-coverage](../../body/SPECS.md#metric-for-delegate-work-to-agent-sessions-goal-met-by-evidence-and-coverage)
+- [metric-harness-context-subagents-recursion-ranked](../../body/SPECS.md#metric-for-delegate-work-to-agent-sessions-harness-context-subagents-recursion-ranked)
+
+**Implementations:**
+- [goal_contract](../../../evaluation/components/deep_run/impls/SPECS.md#delegate-work-to-agent-sessionsgoal_contract) (Goal Contract Rules Check)
+- [subprocess_runner](../../../evaluation/components/deep_runner/impls/SPECS.md#delegate-work-to-agent-sessionssubprocess_runner) (Subprocess Runner Scenarios)
+- [acp_runner](../../../evaluation/components/deep_runner/impls/SPECS.md#delegate-work-to-agent-sessionsacp_runner) (Agent-Protocol Runner Scenarios)
+- [fast_edit](#delegate-work-to-agent-sessionsfast_edit) (One-Call Fast File Editor)
+- [mcp_write](#delegate-work-to-agent-sessionsmcp_write) (One-Call MCP Operation Runner)
+- [lean_guarded](#delegate-work-to-agent-sessionslean_guarded) (Lean Guarded Launch of the Deep Worker)
+- [subprocess](#delegate-work-to-agent-sessionssubprocess) (Subprocess Goal Runner)
+- [acp](delegated_agent_sessions/SPECS.md#delegate-work-to-agent-sessionsacp) (Agent-Protocol Deep Runner)
+- [stream_json](delegated_agent_sessions/SPECS.md#delegate-work-to-agent-sessionsstream_json) (Persistent Stream-Json Runner)
+- [hub_loop](delegated_agent_sessions/SPECS.md#delegate-work-to-agent-sessionshub_loop) (Hub's Own Tool Loop)
+- [native_loop](delegated_agent_sessions/SPECS.md#delegate-work-to-agent-sessionsnative_loop) (Hub's Frame on the Model's Own Tool Loop)
+- [solution_agents_loop](delegated_agent_sessions/SPECS.md#delegate-work-to-agent-sessionssolution_agents_loop) (Hub's Framed Session with Sub-Agents of the Task's Quest Solutions)
+
+**Interface name:** DeepSessions;GoalIteration;MetricLedger;MetricMeter;SliceSource;StagedPlanRunner
+
+**Selected:** [subprocess](#delegate-work-to-agent-sessionssubprocess) (Subprocess Goal Runner)
+
+**Authoritative metric id:** [metric-run-deep-work](../../body/SPECS.md#metric-for-delegate-work-to-agent-sessions-run-deep-work)
+
+**Adopts:** @hub/delegate-work-to-agent-sessions
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
+
+### edit-files-as-asked
+
+<!-- esoi-base: name=23eec762 tags=1b390617 metric_ids=00d3d531 implementations=0c722edd interface_name=69fe871a selected=3d7db37d adopts=95fd1ba6 -->
+
+> Chosen now: [Contained Backed-Up Writer](file_editing/SPECS.md#edit-files-as-askedfiles) (it is the one selected). [Scratch-Tree Boundary Check](../../../evaluation/components/write_files/impls/SPECS.md#edit-files-as-askedbounded_writer) is a challenger at offline.
+
+**Name:** Edit files as asked
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Tags:** [{"tag": "irreversible", "risk_ids": []}]
+
+**Metric ids:**
+- [metric-write-files](../../body/SPECS.md#metric-for-edit-files-as-asked)
+
+**Implementations:**
+- [bounded_writer](../../../evaluation/components/write_files/impls/SPECS.md#edit-files-as-askedbounded_writer) (Scratch-Tree Boundary Check)
+- [files](file_editing/SPECS.md#edit-files-as-askedfiles) (Contained Backed-Up Writer)
+
+**Interface name:** FileWriting
+
+**Selected:** [files](file_editing/SPECS.md#edit-files-as-askedfiles) (Contained Backed-Up Writer)
+
+**Adopts:** @hub/edit-files-as-asked
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+
+### detect-a-stalled-run
+
+<!-- esoi-base: name=7f6b4b91 approach=298560b5 purpose=09d3a964 description=0fd149ab out_of_scope=08a4c13f measures_of_success=35e97b96 milestones=99f81ddd knowledge=fd480f9e parameters=96093fff inputs=9b2e4faa outputs=ba264efe effects=3d4bc140 usage_notes=e0c20d60 application_question=8d74c1d5 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=d0f40b3f implementations=fd988ad9 interface_name=1ae859f2 selected=4b156c28 authoritative_metric_id=d0f40b3f specializes=400bfc69 milestones_sentence=1f01b504 -->
+
+> Chosen now: [Live Model Reviewer Arm](#detect-a-stalled-runlive_reviewer) (it is the one selected). [Keyword and Threshold Rule Floor](#detect-a-stalled-runrule_floor) is a challenger at live.
+
+**Name:** Detect a stalled run
+
+**Approach:** Reads a run's live activity log and decides whether it should keep running or stop.
+
+**Purpose:** Tells a stuck run from a slow one by reading its live activity, so stuck work stops and slow work finishes.
+
+**Description:** A run is stopped only when it is truly stuck.
+
+**Out of scope:** Stopping a run because it has taken a long time, and judging whether a run achieved its goal.
+
+**Measures of success:** Verdicts match hand-labelled logs, with no false stops and few missed stops, and the unreadable-verdict case degrades to keep running.
+
+**Milestones:**
+- stop-continue-verdicts [metric=metric-detect-a-stalled-run@tier-4]
+  - **Sentence:** Stop-or-continue verdicts match hand-labelled live logs with zero false stops at each re-score.
+
+**Knowledge:** A wrong stop loses work that was about to land, so the reviewer fails open: any problem reaching or reading it means keep running. A quiet parent log while a subagent works is real work. Builds, tests and downloads look idle but are alive. A rule floor written with the cases in view is an optimistic ceiling for a rule, not a blind result.
+
+**Parameters:** review_interval (review interval), review_model (review model), call_timeout (call timeout), prompt_template (the prompt template with elapsed time, idle time and log tail)
+
+**Inputs:** run_signals (elapsed run time, time since the log last changed, and a tail of the session activity)
+
+**Outputs:** verdict (a verdict of stop or keep running with a one-sentence reason), usage_limit_signal (a usage-limit signal when relevant)
+
+**Effects:** review_call (one small model call per review for a model-based reviewer), worker_stop (the verdict triggers a stop of the worker)
+
+**Usage notes:** Review periodically, skip the model when a subagent is plainly working, and treat an unreadable verdict as keep running. Re-score with held-out logs whenever the prompt changes.
+
+**Application question:** How often should a long-running job be checked for being stuck?
+
+**Problem ids:**
+- [prob-progress-unreadable](../../intelligence/mind/SPECS.md#prob-progress-unreadable) (Unreadable Work)
+
+**Ideal ids:**
+- [ideal-legible-progress](../../intelligence/mind/SPECS.md#ideal-legible-progress) (Legible Work)
+
+**Metric ids:**
+- [metric-detect-a-stalled-run](../../intelligence/critical_thinking/SPECS.md#metric-for-detect-a-stalled-run)
+
+**Implementations:**
+- [goal_runner](#detect-a-stalled-rungoal_runner) (Production Liveness Review in the Goal Runner)
+- [live_reviewer](#detect-a-stalled-runlive_reviewer) (Live Model Reviewer Arm)
+- [rule_floor](#detect-a-stalled-runrule_floor) (Keyword and Threshold Rule Floor)
+
+**Interface name:** StallDetecting
+
+**Selected:** [live_reviewer](#detect-a-stalled-runlive_reviewer) (Live Model Reviewer Arm)
+
+**Authoritative metric id:** [metric-detect-a-stalled-run](../../intelligence/critical_thinking/SPECS.md#metric-for-detect-a-stalled-run)
+
+**Specializes:** @hub/delegate-work-to-agent-sessions
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
 
 ### write-in-names
 
@@ -269,68 +422,6 @@
 
 > Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Adopts.
 
-### write-through-mcp
-
-<!-- esoi-base: name=1bf63a2c approach=3f8c61e5 purpose=35a767eb description=e28ebe2b out_of_scope=6cd9d092 measures_of_success=b56ec19c milestones=9fc7012d knowledge=03e938eb parameters=866ca0f6 inputs=7ad16908 outputs=10f962cc effects=a392e512 usage_notes=f92219c3 application_question=e70f87a0 problem_ids=01210caf ideal_ids=204e0a94 metric_ids=dca4eb78 implementations=10182ab8 interface_name=215d282c selected=10182ab8 authoritative_metric_id=dca4eb78 specializes=87d757ad milestones_sentence=88605323 -->
-
-> Chosen now: [MCP Operation Writer](connected_system_operations/SPECS.md#write-through-mcpmcp) (it is the one selected).
-
-**Name:** Write through MCP
-
-**Approach:** Permit a write to an external tool server only when it is on the write allowlist, and run it once with the exact arguments given.
-
-**Purpose:** Carry out one named change on an external tool server, and only when an explicit allowlist permits that operation.
-
-**Description:** A write to an outside tool server happens only when it is allowed.
-
-**Out of scope:** Reads from a tool server (quest-context does that), any operation that is not on the write allowlist, and deciding which quest change a request asks for (quest-change-executor does that).
-
-**Measures of success:** An allowed call reaches the client once with exact arguments, a disallowed call makes zero server calls, and server errors and dead connections come back as failed results with details recorded. Standing conditions: Guarantee that exactly the requested mutation runs once, and that anything off the allowlist is refused with no server call. Make every attempt auditable.
-
-**Milestones:**
-- allowlist-cases-passed [met=2026-10-22 | metric=metric-write-through-mcp@tier-3]
-  - **Sentence:** Allowlist cases passed by the write adapter: 15 of 15, with every refused operation making zero server calls.
-- allowed-writes-run [metric=metric-write-through-mcp@tier-3]
-  - **Sentence:** Allowed writes run once with exact arguments on a live MCP server, recorded on the same cases.
-
-**Knowledge:** A write allowlist is separate from any read allowlist, so being readable grants nothing here. A refused operation must never touch the server. Names are alias-prefixed so servers do not collide, and the planner may pass the prefixed or bare form. Real servers are not exercised in the offline arm.
-
-**Parameters:** server (server alias and connection spec), write_allowlist (the write allowlist of tool names), timeout (the timeout)
-
-**Inputs:** operation (an operation name, prefixed or bare, and its arguments), discovery_call (a discovery call for the writable catalogue)
-
-**Outputs:** write_result (a write result with success, error and an audit detail of the tool, arguments and whether it executed), writable_operations (a list of writable operations with schemas)
-
-**Effects:** external_write (one mutating call on the external server when allowed; no effect when refused)
-
-**Usage notes:** List writable operations first, pick at most one, and escalate when refused or failed. Keep the write allowlist narrower than the read one.
-
-**Application question:** What change do you want made on your connected tool, and what changes may it make at all?
-
-**Problem ids:**
-- [prob-unrequested-or-partial-changes](#prob-unrequested-or-partial-changes) (Unrequested Or Partial Changes)
-
-**Ideal ids:**
-- [ideal-exact-change](#ideal-exact-change) (Exact Change)
-
-**Metric ids:**
-- [metric-write-through-mcp](../../body/SPECS.md#metric-for-write-through-mcp)
-
-**Implementations:**
-- [mcp](connected_system_operations/SPECS.md#write-through-mcpmcp) (MCP Operation Writer)
-
-**Interface name:** OperationWriting
-
-**Selected:** [mcp](connected_system_operations/SPECS.md#write-through-mcpmcp) (MCP Operation Writer)
-
-**Authoritative metric id:** [metric-write-through-mcp](../../body/SPECS.md#metric-for-write-through-mcp)
-
-**Specializes:** @hub/operate-connected-systems
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
-
 ## Implementations
 
 ### delegate-work-to-agent-sessions:fast_edit
@@ -348,7 +439,7 @@
 **Artifacts:**
 - [quest_ai_runner/body/configuration/config_resolvers.py](../../body/configuration/config_resolvers.py)
 
-**Solution id:** [delegate-work-to-agent-sessions](../../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -367,7 +458,7 @@
 **Artifacts:**
 - [quest_ai_runner/body/configuration/config_resolvers.py](../../body/configuration/config_resolvers.py)
 
-**Solution id:** [delegate-work-to-agent-sessions](../../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -386,7 +477,7 @@
 **Artifacts:**
 - [quest_ai_runner/body/configuration/deep_launch.py](../../body/configuration/deep_launch.py)
 
-**Solution id:** [delegate-work-to-agent-sessions](../../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -405,7 +496,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/delegation/goal_runner.py](../../intelligence/mind/delegation/goal_runner.py)
 
-**Solution id:** [delegate-work-to-agent-sessions](../../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+**Solution id:** [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -427,7 +518,7 @@
 **Solution id:** [quest-change-executor](#quest-change-executor) (Change a quest as asked, once)
 
 **Uses solution ids:**
-- [call-a-vendors-model](../../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [call-a-vendors-model](../model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [quest-body](../../SPECS.md#quest-body) (Declare what Quest holds and can do)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
@@ -447,7 +538,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/delegation/goal_runner.py](../../intelligence/mind/delegation/goal_runner.py)
 
-**Solution id:** [detect-a-stalled-run](../../../esoi/transitional-hub-parts/SPECS.md#detect-a-stalled-run) (Detect a stalled run)
+**Solution id:** [detect-a-stalled-run](#detect-a-stalled-run) (Detect a stalled run)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -466,7 +557,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/critical_thinking/area.py](../../intelligence/critical_thinking/area.py)
 
-**Solution id:** [detect-a-stalled-run](../../../esoi/transitional-hub-parts/SPECS.md#detect-a-stalled-run) (Detect a stalled run)
+**Solution id:** [detect-a-stalled-run](#detect-a-stalled-run) (Detect a stalled run)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -485,7 +576,7 @@
 **Artifacts:**
 - [evaluation/components/deep_review/impls/rule_floor.py](../../../evaluation/components/deep_review/impls/rule_floor.py)
 
-**Solution id:** [detect-a-stalled-run](../../../esoi/transitional-hub-parts/SPECS.md#detect-a-stalled-run) (Detect a stalled run)
+**Solution id:** [detect-a-stalled-run](#detect-a-stalled-run) (Detect a stalled run)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 

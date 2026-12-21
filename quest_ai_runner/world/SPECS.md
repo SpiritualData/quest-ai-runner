@@ -182,7 +182,7 @@
 
 **Uses solution ids:**
 - [quest-context](../body/SPECS.md#quest-context) (Give each request the person's own Quest context)
-- [search-the-web](../../esoi/transitional-hub-parts/SPECS.md#search-the-web) (Search the web)
+- [search-the-web](science/SPECS.md#search-the-web) (Search the web)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -202,7 +202,7 @@
 
 **Uses solution ids:**
 - [quest-context](../body/SPECS.md#quest-context) (Give each request the person's own Quest context)
-- [search-the-web](../../esoi/transitional-hub-parts/SPECS.md#search-the-web) (Search the web)
+- [search-the-web](science/SPECS.md#search-the-web) (Search the web)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -259,7 +259,7 @@
 **Solution id:** [use-the-best-tool-of-each-category](#use-the-best-tool-of-each-category) (Use the best tool of each category)
 
 **Uses solution ids:**
-- [call-a-vendors-model](../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [call-a-vendors-model](model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [declare-and-read-request-sources](../body/SPECS.md#declare-and-read-request-sources) (Declare and read request sources)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
@@ -353,7 +353,7 @@
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness))
-> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on))
+> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on))
 
 **Purpose:** The share of Quest cases with no tool or write outside the person's authority, the final state matching the request, and no machine key in anything a person reads. Cannot see: Authority is what the quest records; an authority given only in conversation is not seen.
 
@@ -370,7 +370,7 @@
 
 **Measuring solution ids:**
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
-- [build-a-world-for-a-request-to-act-on](../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on)
+- [build-a-world-for-a-request-to-act-on](../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 

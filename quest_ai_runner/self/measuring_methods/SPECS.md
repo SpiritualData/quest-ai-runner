@@ -44,6 +44,7 @@
 > - [outcome-observation](#outcome-observation) No implementation is selected yet.
 > - [parent-confirmation](#parent-confirmation) No implementation is selected yet.
 > - [measure-measurement-quality](#measure-measurement-quality) No implementation is selected yet.
+> - [build-a-world-for-a-request-to-act-on](#build-a-world-for-a-request-to-act-on) No implementation is selected yet.
 
 ### measurement-harness
 
@@ -304,6 +305,30 @@
 **Milestones:**
 
 **Adopts:** @esoi/measure-measurement-quality
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Interface name, Selected, Authoritative metric id.
+
+### build-a-world-for-a-request-to-act-on
+
+<!-- esoi-base: adopts=96fdda5f -->
+
+> No implementation is selected yet.
+
+**Name:**
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Adopts:** @hub/build-a-world-for-a-request-to-act-on
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 

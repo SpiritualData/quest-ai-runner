@@ -21,6 +21,6 @@
 **Artifacts:**
 - [evaluation/components/model_providers/impls/single_provider.py](single_provider.py)
 
-**Solution id:** [call-a-vendors-model](../../../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+**Solution id:** [call-a-vendors-model](../../../../quest_ai_runner/world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

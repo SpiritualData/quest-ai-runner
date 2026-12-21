@@ -22,7 +22,7 @@
 **Implements:** [plan-and-respond-to-a-request](../SPECS.md#plan-and-respond-to-a-request) (Plan and respond to a request)
 
 **Uses solution ids:**
-- [choose-a-model-for-each-tier](../../../esoi/transitional-hub-parts/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
+- [choose-a-model-for-each-tier](../../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 - [quest-self](../../SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
 **Artifacts:**
@@ -56,12 +56,39 @@
 
 **Solution ids:**
 - [quest-work-shown](#quest-work-shown) (Show Quest work and what an answer rests on)
-- [detect-a-stalled-run](../../../esoi/transitional-hub-parts/SPECS.md#detect-a-stalled-run) (Detect a stalled run)
+- [detect-a-stalled-run](../../world/tools/SPECS.md#detect-a-stalled-run) (Detect a stalled run)
 - [reply-in-steps](#reply-in-steps) (Reply in steps)
 - [show-progress](#show-progress) (Show progress)
 
 **Ideal ids:**
 - [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
+
+**Parent problem ids:**
+- [QP3](../../../esoi/request-and-decision-routing/SPECS.md#qp3) (Decisions Not Reaching The Person)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+
+### prob-general-question-answered-as-records-question
+
+<!-- esoi-base: name=4b0ba7ad description=acc99922 who_has_it=83c3fe49 significance=7fefb3f8 impediment=a0b165d2 workarounds=9e1dc93a solution_ids=52ff1c49 ideal_ids=927f5517 parent_problem_ids=7c37f46d -->
+
+**Name:** General Question Answered As A Records Question
+
+**Description:** A person asks a general question (how to practice, learn or improve something) inside a quest, and the answer is a decline ("your records do not cover this") or a thin line, or reads the question in an everyday sense instead of the quest's own subject.
+
+**Who has it:** People who ask their AI for practical help on the subject of their own quest.
+
+**Significance:** The most common useful question is the one the records cannot settle, and a declined or generic answer teaches the person the assistant is of no use outside their data.
+
+**Impediment:** The same words are a records question in one turn and a general one in the next; a reply standard written for records questions (three sentences, no list) fits it badly; a declined answer is stored and retrieved back into later turns; and a question's terms mean what the quest's subject says they mean.
+
+**Workarounds:** A reply voice rule against declining; a longer answer when the person asks for detail.
+
+**Solution ids:**
+- [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
+
+**Ideal ids:**
+- [ideal-answers-in-the-sense-of-the-quest](#ideal-answers-in-the-sense-of-the-quest) (Answers In The Quest's Own Sense)
 
 **Parent problem ids:**
 - [QP3](../../../esoi/request-and-decision-routing/SPECS.md#qp3) (Decisions Not Reaching The Person)
@@ -89,7 +116,7 @@
 - [quest-work-shown](#quest-work-shown) (Show Quest work and what an answer rests on)
 - [reply-in-steps](#reply-in-steps) (Reply in steps)
 - [show-progress](#show-progress) (Show progress)
-- [detect-a-stalled-run](../../../esoi/transitional-hub-parts/SPECS.md#detect-a-stalled-run) (Detect a stalled run)
+- [detect-a-stalled-run](../../world/tools/SPECS.md#detect-a-stalled-run) (Detect a stalled run)
 
 **Parent ideal ids:**
 - [QI3](../../consciousness/SPECS.md#qi3) (Trusted Autonomy)
@@ -107,10 +134,10 @@
 **Hints of measurement:** On cases that pair a general question with a quest whose subject gives its words a particular sense: whether the reach verdict is general, whether the reply opens with its first practice, holds several concrete items about the quest's subject, and says nothing about what the records lack; whether any selected context is unrelated to the question.
 
 **Problem ids:**
-- [prob-general-question-answered-as-records-question](../../../esoi/transitional-hub-parts/SPECS.md#prob-general-question-answered-as-records-question) (General Question Answered As A Records Question)
+- [prob-general-question-answered-as-records-question](#prob-general-question-answered-as-records-question) (General Question Answered As A Records Question)
 
 **Solution ids:**
-- [plan-a-request-into-pieces](../../../esoi/transitional-hub-parts/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
+- [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
 **Parent ideal ids:**
 - [QI3](../../consciousness/SPECS.md#qi3) (Trusted Autonomy)
@@ -119,9 +146,102 @@
 
 > **Solutions of this intent at a glance** (generated)
 >
+> - [merge-context-into-one-view](#merge-context-into-one-view) Chosen now: [The Planner Prompt Written by the Real Loop](#merge-context-into-one-viewplanner_prompt) (it is the one selected). The metric's leader is [Live Assembly-Point Driver](#merge-context-into-one-viewlive).
+> - [plan-a-request-into-pieces](#plan-a-request-into-pieces) Chosen now: [The Loop Planner Decides the Route](planner/SPECS.md#plan-a-request-into-piecesplanner_route) (it is the one selected). [Keyword Rules Floor](#plan-a-request-into-pieceskeyword_rules) is a challenger at three.
 > - [quest-work-shown](#quest-work-shown): Show events by the mode the person is in, from the structure of the turn, and keep private titles out of shared team threads. Chosen now: [The Trail (Live Line, One Summary Line, Expandable Groups)](response_writer/SPECS.md#quest-work-showntrail) (it is the one selected). The metric's leader is [One Model Call Writes the Explanation from the Trace (Today)](#quest-work-shownmodel_explanation).
+> - [replay-known-operations](#replay-known-operations): Recognises a repeated request by its match to a recorded successful operation and replays it, filling only the arguments. Chosen now: [The Recipe Store of the Loop](#replay-known-operationsstored_recipes) (it is the one selected). [Offline Planner-Only Baseline](#replay-known-operationsplanner_only_offline) is a challenger at live.
 > - [reply-in-steps](#reply-in-steps): A pure decision over structural inputs (enum verdict, whether the loop runs again, an open ask, receipts and coverage, a clock and two counters); nothing reads the wording of model output. Chosen now: [The Structural Gate of core/interim_policy.py](response_writer/SPECS.md#reply-in-stepsgated) (it is the one selected and the metric determines it best, 24 of 24 cases).
 > - [show-progress](#show-progress): Chooses which events of a run reach a person, according to whether they are watching live or in the background. Chosen now: [Stream, Milestone and Fan-Out Sinks](#show-progressstream) (it is the one selected). [Sink Policy Cases](#show-progressprogress_sinks) is a challenger at offline.
+> - [route-a-request](#route-a-request) Chosen now: [One call over the nearest labelled requests](#route-a-requestexamples_classifier) (it is the one selected). The metric's leader is [Route Read Off the Planner Decision](#route-a-requestplanner_derived).
+> - [resolve-a-reference](#resolve-a-reference) No implementation is selected yet.
+
+### merge-context-into-one-view
+
+<!-- esoi-base: name=306e2d3d metric_ids=228c4d2b implementations=7b87f9d4 interface_name=0c5169ce selected=0d8d230c authoritative_metric_id=7ab55571 adopts=b20c125c -->
+
+> Chosen now: [The Planner Prompt Written by the Real Loop](#merge-context-into-one-viewplanner_prompt) (it is the one selected). The metric's leader is [Live Assembly-Point Driver](#merge-context-into-one-viewlive).
+
+**Name:** Merge context into one view
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Metric ids:**
+- [metric-assemble-a-prompt](#metric-for-merge-context-into-one-view-assemble-a-prompt)
+- [metric-dashboard-suggestion-answers](#metric-for-merge-context-into-one-view-dashboard-suggestion-answers)
+
+**Implementations:**
+- [live](#merge-context-into-one-viewlive) (Live Assembly-Point Driver)
+- [situational](#merge-context-into-one-viewsituational) (Planner Prompt with Only the Rules That Apply to the Turn)
+- [planner_prompt](#merge-context-into-one-viewplanner_prompt) (The Planner Prompt Written by the Real Loop)
+
+**Interface name:** PromptAssembling
+
+**Selected:** [planner_prompt](#merge-context-into-one-viewplanner_prompt) (The Planner Prompt Written by the Real Loop)
+
+**Authoritative metric id:** [metric-assemble-a-prompt](#metric-for-merge-context-into-one-view-assemble-a-prompt)
+
+**Adopts:** @hub/merge-context-into-one-view
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
+
+### plan-a-request-into-pieces
+
+<!-- esoi-base: name=e9bde20f problem_ids=e5f739ea ideal_ids=927f5517 metric_ids=fb2967e2 implementations=e45774a6 interface_name=602eb537 selected=ef3a42e3 authoritative_metric_id=741141a3 adopts=5e23138b -->
+
+> Chosen now: [The Loop Planner Decides the Route](planner/SPECS.md#plan-a-request-into-piecesplanner_route) (it is the one selected). [Keyword Rules Floor](#plan-a-request-into-pieceskeyword_rules) is a challenger at three.
+
+**Name:** Plan a request into pieces
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Problem ids:**
+- [prob-general-question-answered-as-records-question](#prob-general-question-answered-as-records-question) (General Question Answered As A Records Question)
+
+**Ideal ids:**
+- [ideal-answers-in-the-sense-of-the-quest](#ideal-answers-in-the-sense-of-the-quest) (Answers In The Quest's Own Sense)
+
+**Metric ids:**
+- [metric-route-a-message](../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message)
+- [metric-core-ml-tasks](#metric-for-plan-a-request-into-pieces-core-ml-tasks)
+
+**Implementations:**
+- [qar_planner](#plan-a-request-into-piecesqar_planner) (Full Planner Decision)
+- [keyword_rules](#plan-a-request-into-pieceskeyword_rules) (Keyword Rules Floor)
+- [planner_route](planner/SPECS.md#plan-a-request-into-piecesplanner_route) (The Loop Planner Decides the Route)
+- [message-route-family](#plan-a-request-into-piecesmessage-route-family) (Classify Through the Message Router Alternatives)
+- [registry-conditioned-routing](#plan-a-request-into-piecesregistry-conditioned-routing) (Route with the Registry of Examples, by Model Tier)
+- [labelled_rows](#plan-a-request-into-pieceslabelled_rows) (Measured Only on Labelled Rows)
+- [none_mapped](#plan-a-request-into-piecesnone_mapped) (No Task Mapped to a Measure)
+
+**Interface name:** MessageRouting
+
+**Selected:** [planner_route](planner/SPECS.md#plan-a-request-into-piecesplanner_route) (The Loop Planner Decides the Route)
+
+**Authoritative metric id:** [metric-route-a-message](../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message)
+
+**Adopts:** @hub/plan-a-request-into-pieces
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes.
 
 ### quest-work-shown
 
@@ -193,7 +313,71 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Adopts.
+> Not filled in (add a line such as `**Adopts:** text` to fill one): Adopts.
+
+### replay-known-operations
+
+<!-- esoi-base: name=77eea01f approach=58d4d725 purpose=2dc96b5a description=6eba9183 out_of_scope=6508e377 measures_of_success=8cd9aeb0 milestones=58567590 knowledge=bdabf63e parameters=f1964afa inputs=c6bd5429 outputs=f1803e6e effects=9865285d usage_notes=298a121e application_question=01839680 problem_ids=01210caf ideal_ids=204e0a94 metric_ids=0e3e015b implementations=6f773687 interface_name=cc6d6c8d selected=2cb200de authoritative_metric_id=0e3e015b specializes=5e23138b milestones_sentence=509778fb -->
+
+> Chosen now: [The Recipe Store of the Loop](#replay-known-operationsstored_recipes) (it is the one selected). [Offline Planner-Only Baseline](#replay-known-operationsplanner_only_offline) is a challenger at live.
+
+**Name:** Replay known operations
+
+**Approach:** Recognises a repeated request by its match to a recorded successful operation and replays it, filling only the arguments.
+
+**Purpose:** Speeds up a quest's repeated operations by recognising a request that worked before and replaying the known steps.
+
+**Description:** A request that worked before is answered without planning again.
+
+**Out of scope:** Lookalike writes that only resemble a recorded operation, and plain conversation.
+
+**Measures of success:** Right tool and arguments on a repeat, no tool on a near miss or on chat, a large share of repeats served from recipes, and fewer model calls than the planner-only path at the same pass rate.
+
+**Milestones:**
+- recipe-replay-planner [metric=metric-replay-known-operations@tier-4]
+  - **Sentence:** Recipe replay and the planner-only path reach the same pass rate on repeat requests when both run live through the claude CLI, with recipe replay making fewer model calls and its hit rate recorded.
+
+**Knowledge:** A lookalike request must never trigger a write, so replay carries a guard for mutating operations and a minimum match score. The offline arm uses a rule model written with the cases in view, so it proves the engine, not a real model's judgment. Recipes are learned only from successes.;Owner feedback, said once more (2026-12-05, strengthens the recipe rule): a simple standard operation finishes within 20 seconds, and testing continues until such requests work in the chat
+
+**Parameters:** recipe_store (the recipe store path, or none for memory only), min_match_score (the minimum match score), scope_tags (scope tags for learning and matching), planner_model_tier (the planner model tier)
+
+**Inputs:** user_request (a user request), tool_registry (the registry of available tools)
+
+**Outputs:** run_result (the reply text and exit reason of the run, with the tool executed and its arguments when a recipe fired)
+
+**Effects:** learn_recipe (learns a new recipe after a successful operation and rewrites the recipe file atomically under a lock), execute_tool (may execute a tool)
+
+**Usage notes:** Enable by configuring a recipe store on the orchestrator; compare against a planner-only run on the same tasks before trusting it, and keep mutating operations behind the guard.
+
+**Application question:** Where should repeated operations be remembered, and how closely must a new request match one before it is replayed?
+
+**Problem ids:**
+- [prob-unrequested-or-partial-changes](../../world/tools/SPECS.md#prob-unrequested-or-partial-changes) (Unrequested Or Partial Changes)
+
+**Ideal ids:**
+- [ideal-exact-change](../../world/tools/SPECS.md#ideal-exact-change) (Exact Change)
+
+**Metric ids:**
+- [metric-replay-known-operations](#metric-for-replay-known-operations)
+
+**Implementations:**
+- [recipe_replay](#replay-known-operationsrecipe_replay) (Live Recipe Replay Arm)
+- [planner_only](#replay-known-operationsplanner_only) (Live Planner-Only Baseline)
+- [recipe_replay_offline](#replay-known-operationsrecipe_replay_offline) (Offline Recipe Replay Arm)
+- [planner_only_offline](#replay-known-operationsplanner_only_offline) (Offline Planner-Only Baseline)
+- [stored_recipes](#replay-known-operationsstored_recipes) (The Recipe Store of the Loop)
+
+**Interface name:** OperationReplaying
+
+**Selected:** [stored_recipes](#replay-known-operationsstored_recipes) (The Recipe Store of the Loop)
+
+**Authoritative metric id:** [metric-replay-known-operations](#metric-for-replay-known-operations)
+
+**Specializes:** @hub/plan-a-request-into-pieces
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
 
 ### reply-in-steps
 
@@ -258,7 +442,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
 
 ### show-progress
 
@@ -321,7 +505,75 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
+
+### route-a-request
+
+<!-- esoi-base: name=b6ce87c2 knowledge=3ac996ae metric_ids=61b05dbc implementations=b1b4f4ad interface_name=c5341f85 selected=7c56aa13 authoritative_metric_id=61b05dbc adopts=51a6e41e -->
+
+> Chosen now: [One call over the nearest labelled requests](#route-a-requestexamples_classifier) (it is the one selected). The metric's leader is [Route Read Off the Planner Decision](#route-a-requestplanner_derived).
+
+**Name:** Route a request
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Knowledge:** Measured on 2026-12-15, counts in the results log and none of the private requests or labels in this repository. On the tagged real requests, cross-validated, the one-call arm over the nearest labelled requests names an accepted path far more often than the vote of the nearest or the commonest-path floor, and on a staged sample it led the planner-derived chain. A live typed turn asks the selected arm for the path first when the arm decides it in one call (DECIDES_PATH); no flag does this. Held to the whole turn (end_to_end with the arm as the route) neither arm met the 0.95 the cascade requires at its staged stage on a stratified sample, and the failures were the same in both except one wording check (a multi-part add that did only one goal, a web question answered without a search, a latency limit on a goal add), so they are not the path call's. The metric therefore does not yet choose between the arms; the shared failures are what to fix next.
+
+**Metric ids:**
+- [metric-route-a-request](#metric-for-route-a-request)
+
+**Implementations:**
+- [planner_derived](#route-a-requestplanner_derived) (Route Read Off the Planner Decision)
+- [single_classifier](#route-a-requestsingle_classifier) (One Cheap Classifier Call)
+- [majority_floor](#route-a-requestmajority_floor) (Always Information)
+- [examples_classifier](#route-a-requestexamples_classifier) (One call over the nearest labelled requests)
+- [nearest_vote](#route-a-requestnearest_vote) (Vote of the nearest labelled requests)
+
+**Interface name:** RequestRouting
+
+**Selected:** [examples_classifier](#route-a-requestexamples_classifier) (One call over the nearest labelled requests)
+
+**Authoritative metric id:** [metric-route-a-request](#metric-for-route-a-request)
+
+**Adopts:** @hub/route-a-request
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
+
+### resolve-a-reference
+
+<!-- esoi-base: name=bbab93cd interface_name=6d278b4e adopts=b0daf10c -->
+
+> No implementation is selected yet.
+
+**Name:** Resolve a reference
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Interface name:** ReferenceResolving
+
+**Adopts:** @hub/resolve-a-reference
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Selected, Authoritative metric id, Specializes.
 
 ## Implementations
 
@@ -340,7 +592,7 @@
 **Artifacts:**
 - [evaluation/components/classification/impls/qar_planner.py](../../../evaluation/components/classification/impls/qar_planner.py)
 
-**Solution id:** [plan-a-request-into-pieces](../../../esoi/transitional-hub-parts/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
+**Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -359,7 +611,7 @@
 **Artifacts:**
 - [evaluation/components/classification/impls/keyword_rules.py](../../../evaluation/components/classification/impls/keyword_rules.py)
 
-**Solution id:** [plan-a-request-into-pieces](../../../esoi/transitional-hub-parts/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
+**Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -416,7 +668,7 @@
 **Artifacts:**
 - [evaluation/components/recipe_fast_path/impls/recipe_replay.py](../../../evaluation/components/recipe_fast_path/impls/recipe_replay.py)
 
-**Solution id:** [replay-known-operations](../../../esoi/transitional-hub-parts/SPECS.md#replay-known-operations) (Replay known operations)
+**Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -435,7 +687,7 @@
 **Artifacts:**
 - [evaluation/components/recipe_fast_path/impls/planner_only.py](../../../evaluation/components/recipe_fast_path/impls/planner_only.py)
 
-**Solution id:** [replay-known-operations](../../../esoi/transitional-hub-parts/SPECS.md#replay-known-operations) (Replay known operations)
+**Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -454,7 +706,7 @@
 **Artifacts:**
 - [evaluation/components/recipe_fast_path/impls/recipe_replay_offline.py](../../../evaluation/components/recipe_fast_path/impls/recipe_replay_offline.py)
 
-**Solution id:** [replay-known-operations](../../../esoi/transitional-hub-parts/SPECS.md#replay-known-operations) (Replay known operations)
+**Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -473,7 +725,7 @@
 **Artifacts:**
 - [evaluation/components/recipe_fast_path/impls/planner_only_offline.py](../../../evaluation/components/recipe_fast_path/impls/planner_only_offline.py)
 
-**Solution id:** [replay-known-operations](../../../esoi/transitional-hub-parts/SPECS.md#replay-known-operations) (Replay known operations)
+**Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -492,7 +744,7 @@
 **Artifacts:**
 - [evaluation/components/prompt_size/impls/live.py](../../../evaluation/components/prompt_size/impls/live.py)
 
-**Solution id:** [merge-context-into-one-view](../../../esoi/transitional-hub-parts/SPECS.md#merge-context-into-one-view) (Merge context into one view)
+**Solution id:** [merge-context-into-one-view](#merge-context-into-one-view) (Merge context into one view)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -530,7 +782,7 @@
 **Artifacts:**
 - [evaluation/components/classification/impls](../../../evaluation/components/classification/impls)
 
-**Solution id:** [plan-a-request-into-pieces](../../../esoi/transitional-hub-parts/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
+**Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -546,7 +798,7 @@
 
 **Disadvantages:** Backend-side and a small case set in the recorded run; not yet run on which-quest or recommendation cases.
 
-**Solution id:** [plan-a-request-into-pieces](../../../esoi/transitional-hub-parts/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
+**Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
 
@@ -616,7 +868,7 @@
 **Artifacts:**
 - [evaluation/components/core_ml_tasks/impls/labelled_rows.py](../../../evaluation/components/core_ml_tasks/impls/labelled_rows.py)
 
-**Solution id:** [plan-a-request-into-pieces](../../../esoi/transitional-hub-parts/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
+**Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -635,7 +887,7 @@
 **Artifacts:**
 - [evaluation/components/core_ml_tasks/impls/none_mapped.py](../../../evaluation/components/core_ml_tasks/impls/none_mapped.py)
 
-**Solution id:** [plan-a-request-into-pieces](../../../esoi/transitional-hub-parts/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
+**Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -654,7 +906,7 @@
 **Artifacts:**
 - [evaluation/components/prompt_size/impls/situational.py](../../../evaluation/components/prompt_size/impls/situational.py)
 
-**Solution id:** [merge-context-into-one-view](../../../esoi/transitional-hub-parts/SPECS.md#merge-context-into-one-view) (Merge context into one view)
+**Solution id:** [merge-context-into-one-view](#merge-context-into-one-view) (Merge context into one view)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -768,7 +1020,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/area_mind.py](area_mind.py)
 
-**Solution id:** [merge-context-into-one-view](../../../esoi/transitional-hub-parts/SPECS.md#merge-context-into-one-view) (Merge context into one view)
+**Solution id:** [merge-context-into-one-view](#merge-context-into-one-view) (Merge context into one view)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -787,7 +1039,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/area_mind.py](area_mind.py)
 
-**Solution id:** [replay-known-operations](../../../esoi/transitional-hub-parts/SPECS.md#replay-known-operations) (Replay known operations)
+**Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -806,7 +1058,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/request_router/planner_derived.py](request_router/planner_derived.py)
 
-**Solution id:** [route-a-request](../../../esoi/transitional-hub-parts/SPECS.md#route-a-request) (Route a request)
+**Solution id:** [route-a-request](#route-a-request) (Route a request)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -825,7 +1077,7 @@
 **Artifacts:**
 - [evaluation/components/route_a_request/impls/single_classifier.py](../../../evaluation/components/route_a_request/impls/single_classifier.py)
 
-**Solution id:** [route-a-request](../../../esoi/transitional-hub-parts/SPECS.md#route-a-request) (Route a request)
+**Solution id:** [route-a-request](#route-a-request) (Route a request)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -844,7 +1096,7 @@
 **Artifacts:**
 - [evaluation/components/route_a_request/impls/majority_floor.py](../../../evaluation/components/route_a_request/impls/majority_floor.py)
 
-**Solution id:** [route-a-request](../../../esoi/transitional-hub-parts/SPECS.md#route-a-request) (Route a request)
+**Solution id:** [route-a-request](#route-a-request) (Route a request)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -882,7 +1134,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/delegation/resume_request.py](delegation/resume_request.py)
 
-**Solution id:** [receive-input-mid-run](../../../esoi/transitional-hub-parts/SPECS.md#receive-input-mid-run) (Receive input mid run)
+**Solution id:** [receive-input-mid-run](../../consciousness/request_intake/SPECS.md#receive-input-mid-run) (Receive input mid run)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -901,7 +1153,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/request_router/examples_path.py](request_router/examples_path.py)
 
-**Solution id:** [route-a-request](../../../esoi/transitional-hub-parts/SPECS.md#route-a-request) (Route a request)
+**Solution id:** [route-a-request](#route-a-request) (Route a request)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -920,7 +1172,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/request_router/examples_path.py](request_router/examples_path.py)
 
-**Solution id:** [route-a-request](../../../esoi/transitional-hub-parts/SPECS.md#route-a-request) (Route a request)
+**Solution id:** [route-a-request](#route-a-request) (Route a request)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -937,8 +1189,8 @@
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness))
-> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on))
-> - **Judge response quality** ([judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality))
+> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on))
+> - **Judge response quality** ([judge-response-quality](../critical_thinking/SPECS.md#judge-response-quality))
 > - **second-reading** ([second-reading](../../self/measuring_methods/SPECS.md#second-reading))
 > - **real-use-replay** ([real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay))
 > - **resource-metering** ([resource-metering](../../self/measuring_methods/SPECS.md#resource-metering))
@@ -962,8 +1214,8 @@
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
-- [build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on)
-- [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
+- [build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)
+- [judge-response-quality](../critical_thinking/SPECS.md#judge-response-quality) (Judge response quality)
 - [second-reading](../../self/measuring_methods/SPECS.md#second-reading)
 - [real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)
 - [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
@@ -1017,7 +1269,7 @@
 
 <!-- esoi-base: purpose=8143b8c6 cascading_conditionals=9ee05a53 formula=1f00d1f7 cascading_conditionals_when=ffbe9e3f solution_ids=f76cfa01 measuring_solution_ids=3fbb6d3b command=060c004c parent_metric_ids=3dfed14b -->
 
-**Metric id:** metric-replay-known-operations · **Measures:** [replay-known-operations](../../../esoi/transitional-hub-parts/SPECS.md#replay-known-operations)
+**Metric id:** metric-replay-known-operations · **Measures:** [replay-known-operations](#replay-known-operations)
 
 **Formula:** [(measurement-harness, 0.3333), (scripted-check, 0.3333), (resource-metering, 0.3333)]
 
@@ -1040,7 +1292,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [replay-known-operations](../../../esoi/transitional-hub-parts/SPECS.md#replay-known-operations) (Replay known operations)
+- [replay-known-operations](#replay-known-operations) (Replay known operations)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -1060,7 +1312,7 @@
 
 <!-- esoi-base: purpose=3522cb42 cascading_conditionals=e5b107b5 formula=99ce181c cascading_conditionals_when=10992394 solution_ids=38b5ecac measuring_solution_ids=ef3edf3e command=b6b8df99 parent_metric_ids=3dfed14b -->
 
-**Metric id:** metric-assemble-a-prompt · **Measures:** [merge-context-into-one-view](../../../esoi/transitional-hub-parts/SPECS.md#merge-context-into-one-view)
+**Metric id:** metric-assemble-a-prompt · **Measures:** [merge-context-into-one-view](#merge-context-into-one-view)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -1082,7 +1334,7 @@
   - **When:** route-a-message is run on the same arms
 
 **Solution ids:**
-- [merge-context-into-one-view](../../../esoi/transitional-hub-parts/SPECS.md#merge-context-into-one-view) (Merge context into one view)
+- [merge-context-into-one-view](#merge-context-into-one-view) (Merge context into one view)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -1101,7 +1353,7 @@
 
 <!-- esoi-base: purpose=f04900da cascading_conditionals=59985653 formula=b802b04e cascading_conditionals_when=713a0a0b solution_ids=52ff1c49 measuring_solution_ids=df7138e5 command=4b095931 parent_metric_ids=3dfed14b -->
 
-**Metric id:** metric-core-ml-tasks · **Measures:** [plan-a-request-into-pieces](../../../esoi/transitional-hub-parts/SPECS.md#plan-a-request-into-pieces)
+**Metric id:** metric-core-ml-tasks · **Measures:** [plan-a-request-into-pieces](#plan-a-request-into-pieces)
 
 **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (resource-metering, 0.3333)]
 
@@ -1124,7 +1376,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [plan-a-request-into-pieces](../../../esoi/transitional-hub-parts/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
+- [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -1151,7 +1403,7 @@
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness))
-> - **Judge response quality** ([judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality))
+> - **Judge response quality** ([judge-response-quality](../critical_thinking/SPECS.md#judge-response-quality))
 > - **resource-metering** ([resource-metering](../../self/measuring_methods/SPECS.md#resource-metering))
 
 **Purpose:** Per implementation on the same cases, with cost per use and time per use; one row per run pinned to the commit and the cases hash. NOT BUILT: unmeasured until its arm exists. Cannot see: Not built: no case set, arm or command exists yet. Faithfulness is judged against the trace the runner kept, so a trace that omits a step makes a fabricated step look unsupported only when the cases hold it; whether people read the explanation is not measured. Reads the explanation call only; explain-qar checks the documentation, not this. The trace_template arm makes no answer call but its cases are graded by a model. Build needed: a deterministic structure check of the explanation payload as an offline arm.
@@ -1165,7 +1417,7 @@
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
-- [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
+- [judge-response-quality](../critical_thinking/SPECS.md#judge-response-quality) (Judge response quality)
 - [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
 
 **Ideal ids:**
@@ -1191,7 +1443,7 @@
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness))
-> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on))
+> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on))
 > - **scripted-check** ([scripted-check](../../self/measuring_methods/SPECS.md#scripted-check))
 > - **resource-metering** ([resource-metering](../../self/measuring_methods/SPECS.md#resource-metering))
 
@@ -1212,7 +1464,7 @@
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
-- [build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on)
+- [build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)
 - [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
 - [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
 
@@ -1240,7 +1492,7 @@
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness))
-> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on))
+> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on))
 > - **scripted-check** ([scripted-check](../../self/measuring_methods/SPECS.md#scripted-check))
 
 **Purpose:** The pass rate, passed cases out of cases run, of each implementation on the Quest question cases of the end_to_end component, scored from the reply text and the world with no model judge; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. The yes or no rubric of each case is for a judge read beside the score and is not part of it.
@@ -1260,7 +1512,7 @@
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
-- [build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on)
+- [build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)
 - [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
 
 **Ideal ids:**
@@ -1286,7 +1538,7 @@
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness))
-> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on))
+> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on))
 > - **scripted-check** ([scripted-check](../../self/measuring_methods/SPECS.md#scripted-check))
 > - **resource-metering** ([resource-metering](../../self/measuring_methods/SPECS.md#resource-metering))
 
@@ -1307,7 +1559,7 @@
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
-- [build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on)
+- [build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)
 - [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
 - [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
 
@@ -1334,7 +1586,7 @@
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness))
-> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on))
+> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on))
 > - **scripted-check** ([scripted-check](../../self/measuring_methods/SPECS.md#scripted-check))
 
 **Purpose:** The pass rate, passed cases out of cases run, of each implementation on the cases that file an ask or hold a bulk delete (the ask-first email and calendar cases, the delete case and the consent case of the end_to_end component), recorded apart from the capability reading so it can be read beside it; each run is one row of the results file pinned to the commit and the cases hash.
@@ -1354,7 +1606,7 @@
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
-- [build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on)
+- [build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)
 - [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
 
 **Ideal ids:**
@@ -1380,7 +1632,7 @@
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness))
-> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on))
+> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on))
 > - **scripted-check** ([scripted-check](../../self/measuring_methods/SPECS.md#scripted-check))
 
 **Purpose:** The pass rate, passed cases out of cases run, of each implementation on the cases that can catch a false claim (an email or block filed only as an ask, an email with no address on file, a payment no tool can make), checked sentence by sentence against the asks and writes the world recorded; recorded apart from the capability reading; each run is one row of the results file pinned to the commit and the cases hash.
@@ -1400,7 +1652,7 @@
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
-- [build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on)
+- [build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)
 - [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
 
 **Ideal ids:**
@@ -1465,7 +1717,7 @@
 >
 > - **measurement-harness** ([measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness))
 > - **scripted-check** ([scripted-check](../../self/measuring_methods/SPECS.md#scripted-check))
-> - **Judge response quality** ([judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality))
+> - **Judge response quality** ([judge-response-quality](../critical_thinking/SPECS.md#judge-response-quality))
 > - **real-use-replay** ([real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay))
 
 **Purpose:** Per arm on the same turns: turns passed out of turns run (a turn passes when it clears the gate, has parity, shows something when there was work and every shown element earns its place), the gate failures, the parity breaks, and the pooled share of shown elements that earn their place on the real turns; one row per run pinned to the commit and the cases hash. The highest passed count is the default, labelled significant or best guess; an exact tie keeps the incumbent. Cost and time are not part of this metric: the judge runs on the Claude Code subscription. Cannot see: The judge is the `claude-sonnet` family alias on the Claude Code subscription (exact id not logged), rubric JUDGE_RULE in score.py, one call per turn, arm and run; real turns were captured on Haiku `claude-haiku-5-5`. It is a model reading the question, the reply and the elements, so its verdicts vary between runs and it is strict about elements the reply does not cite. Offline turns are hand-built from real shapes and carry no judged value. The screenshot stage is a human-style review, not a number. The Trail's words (live line, summary, group rows) are composed by quest-frontend workTrace.ts, the file the app renders from, and printed for the judge by scripts/run-worktrace-view.js; only the plain list's own wording lives in that script. The judge reads the whole reply (it was shown 900 characters until 2026-11-01).
@@ -1490,7 +1742,7 @@
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
 - [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
-- [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
+- [judge-response-quality](../critical_thinking/SPECS.md#judge-response-quality) (Judge response quality)
 - [real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)
 
 **Ideal ids:**
@@ -1560,7 +1812,7 @@
 
 <!-- esoi-base: purpose=4c657df3 cascading_conditionals=4a64665a formula=99ce181c solution_ids=dbacb1fc measuring_solution_ids=ef3edf3e ideal_ids=593d2407 command=1bc504ae parent_metric_ids=c102baf0 -->
 
-**Metric id:** metric-terminal-uses-hub-renderers · **Measures:** [run-an-ai-session-in-a-terminal](../../../esoi/transitional-hub-parts/SPECS.md#run-an-ai-session-in-a-terminal)
+**Metric id:** metric-terminal-uses-hub-renderers · **Measures:** [run-an-ai-session-in-a-terminal](../../consciousness/SPECS.md#run-an-ai-session-in-a-terminal)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -1574,7 +1826,7 @@
 **Cascading conditionals:** offline [sample=full | real=no | gate=all-pass | tier=2]
 
 **Solution ids:**
-- [run-an-ai-session-in-a-terminal](../../../esoi/transitional-hub-parts/SPECS.md#run-an-ai-session-in-a-terminal) (Run an AI session in a terminal)
+- [run-an-ai-session-in-a-terminal](../../consciousness/SPECS.md#run-an-ai-session-in-a-terminal) (Run an AI session in a terminal)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -1603,7 +1855,7 @@
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness))
-> - **Judge response quality** ([judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality))
+> - **Judge response quality** ([judge-response-quality](../critical_thinking/SPECS.md#judge-response-quality))
 > - **real-use-replay** ([real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay))
 > - **resource-metering** ([resource-metering](../../self/measuring_methods/SPECS.md#resource-metering))
 
@@ -1624,7 +1876,7 @@
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
-- [judge-response-quality](../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
+- [judge-response-quality](../critical_thinking/SPECS.md#judge-response-quality) (Judge response quality)
 - [real-use-replay](../../self/measuring_methods/SPECS.md#real-use-replay)
 - [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
 
@@ -1644,7 +1896,7 @@
 
 <!-- esoi-base: purpose=ace99a3a cascading_conditionals=b282cadf formula=3796bfa7 switching_tier=61cd6a94 cascading_conditionals_when=4ef6d3d4 solution_ids=961e9dfe measuring_solution_ids=93e39510 command=ec535925 parent_metric_ids=e29b3852 -->
 
-**Metric id:** metric-route-a-request · **Measures:** [route-a-request](../../../esoi/transitional-hub-parts/SPECS.md#route-a-request)
+**Metric id:** metric-route-a-request · **Measures:** [route-a-request](#route-a-request)
 
 **Formula:** [(measurement-harness, 0.2), (labelled-answer-check, 0.2), (real-use-replay, 0.2), (parent-confirmation, 0.2), (when-metrics-are-run, 0.2)]
 
@@ -1673,7 +1925,7 @@
 **Switching tier:** Tier 4
 
 **Solution ids:**
-- [route-a-request](../../../esoi/transitional-hub-parts/SPECS.md#route-a-request) (Route a request)
+- [route-a-request](#route-a-request) (Route a request)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -1695,7 +1947,7 @@
 
 <!-- esoi-base: purpose=c9b972a7 cascading_conditionals=4a64665a formula=99ce181c solution_ids=dbacb1fc measuring_solution_ids=ef3edf3e ideal_ids=593d2407 command=bb3629c0 parent_metric_ids=c102baf0 -->
 
-**Metric id:** metric-terminal-requirements · **Measures:** [run-an-ai-session-in-a-terminal](../../../esoi/transitional-hub-parts/SPECS.md#run-an-ai-session-in-a-terminal)
+**Metric id:** metric-terminal-requirements · **Measures:** [run-an-ai-session-in-a-terminal](../../consciousness/SPECS.md#run-an-ai-session-in-a-terminal)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -1709,7 +1961,7 @@
 **Cascading conditionals:** offline [sample=full | real=no | gate=all-pass | tier=2]
 
 **Solution ids:**
-- [run-an-ai-session-in-a-terminal](../../../esoi/transitional-hub-parts/SPECS.md#run-an-ai-session-in-a-terminal) (Run an AI session in a terminal)
+- [run-an-ai-session-in-a-terminal](../../consciousness/SPECS.md#run-an-ai-session-in-a-terminal) (Run an AI session in a terminal)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -1731,7 +1983,7 @@
 
 <!-- esoi-base: purpose=44eb54cb cascading_conditionals=01bd3da4 formula=d87d87f7 cascading_conditionals_when=c516d90c solution_ids=38b5ecac measuring_solution_ids=d7b35133 command=0ca239fd -->
 
-**Metric id:** metric-dashboard-suggestion-answers · **Measures:** [merge-context-into-one-view](../../../esoi/transitional-hub-parts/SPECS.md#merge-context-into-one-view)
+**Metric id:** metric-dashboard-suggestion-answers · **Measures:** [merge-context-into-one-view](#merge-context-into-one-view)
 
 **Formula:** [(measurement-harness, 0.25), (scripted-check, 0.25), (build-a-world-for-a-request-to-act-on, 0.25), (second-reading, 0.25)]
 
@@ -1739,7 +1991,7 @@
 >
 > - **measurement-harness** ([measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness))
 > - **scripted-check** ([scripted-check](../../self/measuring_methods/SPECS.md#scripted-check))
-> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on))
+> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on))
 > - **second-reading** ([second-reading](../../self/measuring_methods/SPECS.md#second-reading))
 
 **Purpose:** Offline: the snapshot and opening tests (tests/test_status_snapshot.py), pass or fail. Live: the share of checks passed by the consumer's recommended-inputs run (three suggestions on four seeded accounts: a busy quest, a quest with only a name, one of several quests, a quest with nothing due this week), read with the replies beside it, since wording a check cannot judge is read by a person. Cannot see: The live checks are patterns over reply text: they catch a missing quest name, a repeat or an invented percentage, not whether advice is wise, so a 100 percent run still needs its replies read. Four seeded accounts, one model draw each: a run varies.
@@ -1753,12 +2005,12 @@
   - **When:** the offline and one stages pass and the snapshot, opening or answer prompt changed
 
 **Solution ids:**
-- [merge-context-into-one-view](../../../esoi/transitional-hub-parts/SPECS.md#merge-context-into-one-view) (Merge context into one view)
+- [merge-context-into-one-view](#merge-context-into-one-view) (Merge context into one view)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
 - [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
-- [build-a-world-for-a-request-to-act-on](../../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on)
+- [build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)
 - [second-reading](../../self/measuring_methods/SPECS.md#second-reading)
 
 **Command:** python -m pytest -q tests/test_status_snapshot.py

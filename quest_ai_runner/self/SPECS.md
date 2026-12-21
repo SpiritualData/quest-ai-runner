@@ -614,7 +614,7 @@
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](measuring_methods/SPECS.md#measurement-harness))
-> - **Judge response quality** ([judge-response-quality](../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality))
+> - **Judge response quality** ([judge-response-quality](../intelligence/critical_thinking/SPECS.md#judge-response-quality))
 > - **resource-metering** ([resource-metering](measuring_methods/SPECS.md#resource-metering))
 > - **when-metrics-are-run** ([when-metrics-are-run](measuring_methods/SPECS.md#when-metrics-are-run))
 
@@ -637,7 +637,7 @@
 
 **Measuring solution ids:**
 - [measurement-harness](measuring_methods/SPECS.md#measurement-harness)
-- [judge-response-quality](../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
+- [judge-response-quality](../intelligence/critical_thinking/SPECS.md#judge-response-quality) (Judge response quality)
 - [resource-metering](measuring_methods/SPECS.md#resource-metering)
 - [when-metrics-are-run](measuring_methods/SPECS.md#when-metrics-are-run)
 

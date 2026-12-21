@@ -23,10 +23,10 @@
 
 **Uses solution ids:**
 - [learn-from-feedback](../../../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
-- [surface-useful-information-unasked](../../../../esoi/transitional-hub-parts/SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
-- [store-and-find-cards](../../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards) (Store and find cards)
+- [surface-useful-information-unasked](../../subconscious/SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
+- [store-and-find-cards](../../../body/internal_context/SPECS.md#store-and-find-cards) (Store and find cards)
 - [quest-representatives](../../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
-- [prioritize-what-competes-for-attention](../../../../esoi/transitional-hub-parts/SPECS.md#prioritize-what-competes-for-attention) (Prioritize what competes for attention)
+- [prioritize-what-competes-for-attention](../../../consciousness/SPECS.md#prioritize-what-competes-for-attention) (Prioritize what competes for attention)
 
 **Artifacts:**
 - [quest_ai_runner/intelligence/higher_mind/objectives/area.py](area.py)
@@ -39,17 +39,156 @@
 
 > Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
 
-## Problems
-
-None yet.
-
-## Ideals
-
-None yet.
-
 ## Solutions
 
-None yet.
+> **Solutions of this intent at a glance** (generated)
+>
+> - [remember-across-requests](#remember-across-requests) Chosen now: [Local Session-File Conversation Store](#remember-across-requestssession_file) (it is the one selected).
+> - [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) Chosen now: [Computed Frame in the Prompt](#guide-toward-longer-term-outcomesframe-line) (it is the one selected and it leads the metric, 3 of 3 cases).
+> - [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal): The reply voice answers first. A directive about the long-term goal is added to it, saying when to add one short pointer, at which level, with the real milestone and reading, and when to leave it out; a grader checks both sides on labelled cases. Chosen now: [Long-Term Guidance Section in the Reply Voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 9 of 10 cases).
+
+### remember-across-requests
+
+<!-- esoi-base: name=9d63afdd tags=98f47878 metric_ids=22e2992a implementations=9926d4fa interface_name=c9154977 selected=5bbc793e authoritative_metric_id=22e2992a adopts=e8573e95 -->
+
+> Chosen now: [Local Session-File Conversation Store](#remember-across-requestssession_file) (it is the one selected).
+
+**Name:** Remember across requests
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Tags:** [{"tag": "private-data", "risk_ids": []}]
+
+**Metric ids:**
+- [metric-remember-conversations](#metric-for-remember-across-requests)
+
+**Implementations:**
+- [session_file](#remember-across-requestssession_file) (Local Session-File Conversation Store)
+- [rep_notes](#remember-across-requestsrep_notes) (Representative's Learned Notes)
+
+**Interface name:** ConversationRemembering
+
+**Selected:** [session_file](#remember-across-requestssession_file) (Local Session-File Conversation Store)
+
+**Authoritative metric id:** [metric-remember-conversations](#metric-for-remember-across-requests)
+
+**Adopts:** @hub/remember-across-requests
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
+
+### guide-toward-longer-term-outcomes
+
+<!-- esoi-base: name=6c7a0e88 metric_ids=afee16a0 implementations=56e49ff4 interface_name=3f63cfe7 selected=8fde66e8 authoritative_metric_id=afee16a0 adopts=42173e7c -->
+
+> Chosen now: [Computed Frame in the Prompt](#guide-toward-longer-term-outcomesframe-line) (it is the one selected and it leads the metric, 3 of 3 cases).
+
+**Name:** Guide toward longer-term outcomes
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Metric ids:**
+- [metric-ground-in-intent](../../critical_thinking/SPECS.md#metric-for-guide-toward-longer-term-outcomes)
+
+**Implementations:**
+- [none](#guide-toward-longer-term-outcomesnone) (Prompts Without the Intent Frame)
+- [frame-line](#guide-toward-longer-term-outcomesframe-line) (Computed Frame in the Prompt)
+- [frame-card-drilldown](#guide-toward-longer-term-outcomesframe-card-drilldown) (Frame Plus Intent Card and Record Drill-Down)
+- [frame-lazy-spec](#guide-toward-longer-term-outcomesframe-lazy-spec) (Frame Plus a Lazily Generated Quest Specification)
+
+**Interface name:** IntentGrounding
+
+**Selected:** [frame-line](#guide-toward-longer-term-outcomesframe-line) (Computed Frame in the Prompt)
+
+**Authoritative metric id:** [metric-ground-in-intent](../../critical_thinking/SPECS.md#metric-for-guide-toward-longer-term-outcomes)
+
+**Adopts:** @hub/guide-toward-longer-term-outcomes
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
+
+### guide-toward-the-long-term-goal
+
+<!-- esoi-base: name=5225dc2a approach=d0698a67 purpose=d045581d description=0089c95d out_of_scope=b8c132b2 measures_of_success=19acff6b milestones=6612ca6c knowledge=c38cce30 parameters=095e5240 inputs=561071a7 outputs=68c13850 effects=eb2216cf usage_notes=5ae00178 application_question=e09d4093 problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=f25ab502 implementations=8be0c17c interface_name=b20ef487 selected=6d20c1d9 authoritative_metric_id=f25ab502 specializes=42173e7c milestones_sentence=f131d976 -->
+
+> Chosen now: [Long-Term Guidance Section in the Reply Voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 9 of 10 cases).
+
+**Name:** Guide toward the long-term goal
+
+**Approach:** The reply voice answers first. A directive about the long-term goal is added to it, saying when to add one short pointer, at which level, with the real milestone and reading, and when to leave it out; a grader checks both sides on labelled cases.
+
+**Purpose:** Keeps the person moving toward the end they are working for, without hijacking a simple question or nagging.
+
+**Description:** A reply points the person toward their quest's next step without nagging.
+
+**Out of scope:** Choosing the milestone or the metric (the quest and its intent hold them), creating or linking intents (only a person does), the representative's standing view (quest-intents holds it) and correcting a repeated mistake (guide-by-feedback does that).
+
+**Measures of success:** Nudge cases right and restraint cases right rise together, per intent level. Standing conditions: Never invent a milestone, date or figure. Answer the request first. Add no model call before the reply.
+
+**Milestones:**
+- two-sided-metric
+  - **Sentence:** The two-sided metric has a case set and a recorded result for the floor, the current reply voice and the guided arm.
+- guided-arm-beats
+  - **Sentence:** The guided arm beats the current reply voice on the two-sided value, with no invented figure and no more awkward restraint cases.
+
+**Knowledge:** Proposed 2026-10-29 from the 2026-10-27 accountability meeting transcript (spiritual_data_funding/human_context/meetings/transcripts/2026-10-27-accountability-meeting-1JByS08XMyrA7HJk5rVpRQaRJqG29wMyzUk9QfHMba8k.txt, 49:15 to 50:27) and the 2026-10-28 excerpt (hierarchy of intents, 24:44 to 25:50). The direction: the assistant should generally encourage the person to move forward on the long-term goal, thinking in ESOI terms, aware of the next target milestone and the current metric, at whatever intent level makes sense for the context, and the metric must also catch awkward use of it.
+
+**Parameters:** directive_text (the directive text), word_limit (the word limit of the reply), model_tier (the model tier)
+
+**Inputs:** quest_context (the quest, its next milestone and metric reading, the intent hierarchy it sits under or, for a representative, its assigned quests), conversation (the conversation so far), message (the message)
+
+**Outputs:** reply (the reply, with or without one short pointer)
+
+**Effects:** reply_text_only (none beyond the reply text; no added call)
+
+**Usage notes:** Selected: guided_v2 (the LONG_TERM_GUIDANCE section of REPLY_VOICE_SYSTEM). reply_voice is the reply voice before it, guided the first candidate directive, no_nudge the floor.
+
+**Application question:** What long-term goal are you working toward, and how short should the reminder of it be?
+
+**Problem ids:**
+- [prob-long-term-goal-goes-quiet](../../../consciousness/SPECS.md#prob-long-term-goal-goes-quiet) (Long-Term Goal Goes Quiet)
+
+**Ideal ids:**
+- [ideal-moves-me-forward](../../../consciousness/SPECS.md#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
+
+**Metric ids:**
+- [metric-guide-toward-the-long-term-goal](#metric-for-guide-toward-the-long-term-goal)
+
+**Implementations:**
+- [reply_voice](#guide-toward-the-long-term-goalreply_voice) (Reply Voice Before the Long-Term Guidance Section (Prior))
+- [guided](#guide-toward-the-long-term-goalguided) (Reply Voice Plus a Long-Term Guidance Directive (Proposed))
+- [no_nudge](#guide-toward-the-long-term-goalno_nudge) (Plain Answer Only (Floor))
+- [guided_v2](#guide-toward-the-long-term-goalguided_v2) (Long-Term Guidance Section in the Reply Voice)
+
+**Interface name:** LongTermGuiding
+
+**Selected:** [guided_v2](#guide-toward-the-long-term-goalguided_v2) (Long-Term Guidance Section in the Reply Voice)
+
+**Authoritative metric id:** [metric-guide-toward-the-long-term-goal](#metric-for-guide-toward-the-long-term-goal)
+
+**Specializes:** @hub/guide-toward-longer-term-outcomes
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
 
 ## Implementations
 
@@ -68,7 +207,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/intelligence/proactivity/autopilot_briefs.py](../../proactivity/autopilot_briefs.py)
 
-**Solution id:** [guide-toward-longer-term-outcomes](../../../../esoi/transitional-hub-parts/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
+**Solution id:** [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -87,7 +226,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/intelligence/critical_thinking/area.py](../../critical_thinking/area.py)
 
-**Solution id:** [guide-toward-longer-term-outcomes](../../../../esoi/transitional-hub-parts/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
+**Solution id:** [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 
 **Uses solution ids:**
 - [quest-body](../../../SPECS.md#quest-body) (Declare what Quest holds and can do)
@@ -109,7 +248,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/body/internal_context/quest/client/quest_client_intents.py](../../../body/internal_context/quest/client/quest_client_intents.py)
 
-**Solution id:** [guide-toward-longer-term-outcomes](../../../../esoi/transitional-hub-parts/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
+**Solution id:** [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -128,7 +267,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/body/hands/quest_operations/tools_quest_intents.py](../../../body/hands/quest_operations/tools_quest_intents.py)
 
-**Solution id:** [guide-toward-longer-term-outcomes](../../../../esoi/transitional-hub-parts/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
+**Solution id:** [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -147,7 +286,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/intelligence/higher_mind/long_term_memory/session_file_conversation_store.py](../long_term_memory/session_file_conversation_store.py)
 
-**Solution id:** [remember-across-requests](../../../../esoi/transitional-hub-parts/SPECS.md#remember-across-requests) (Remember across requests)
+**Solution id:** [remember-across-requests](#remember-across-requests) (Remember across requests)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -182,7 +321,7 @@ None yet.
 
 **Disadvantages:** Nothing tells it to name the next milestone, so it nudges rarely or vaguely.
 
-**Solution id:** [guide-toward-the-long-term-goal](../../../../esoi/transitional-hub-parts/SPECS.md#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
+**Solution id:** [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
 
@@ -198,7 +337,7 @@ None yet.
 
 **Disadvantages:** A longer prompt; the restraint half depends on the model following the exclusions; not shipped.
 
-**Solution id:** [guide-toward-the-long-term-goal](../../../../esoi/transitional-hub-parts/SPECS.md#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
+**Solution id:** [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
 
@@ -214,7 +353,7 @@ None yet.
 
 **Disadvantages:** Never moves the person toward their goal.
 
-**Solution id:** [guide-toward-the-long-term-goal](../../../../esoi/transitional-hub-parts/SPECS.md#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
+**Solution id:** [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
 
@@ -233,7 +372,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/self/integrity/prompts/auxiliary_prompts.py](../../../self/integrity/prompts/auxiliary_prompts.py)
 
-**Solution id:** [guide-toward-the-long-term-goal](../../../../esoi/transitional-hub-parts/SPECS.md#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
+**Solution id:** [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -252,7 +391,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/intelligence/higher_mind/long_term_memory/note_context_store.py](../long_term_memory/note_context_store.py)
 
-**Solution id:** [remember-across-requests](../../../../esoi/transitional-hub-parts/SPECS.md#remember-across-requests) (Remember across requests)
+**Solution id:** [remember-across-requests](#remember-across-requests) (Remember across requests)
 
 **Uses solution ids:**
 - [learn-from-feedback](../../../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
@@ -266,7 +405,7 @@ None yet.
 
 <!-- esoi-base: purpose=fbbef4c1 cascading_conditionals=2b4e5f28 formula=4e9aeaed cascading_conditionals_when=17108882 solution_ids=8e1ff0ca measuring_solution_ids=d1df679e command=40b0ded6 parent_metric_ids=580ab68f -->
 
-**Metric id:** metric-remember-conversations · **Measures:** [remember-across-requests](../../../../esoi/transitional-hub-parts/SPECS.md#remember-across-requests)
+**Metric id:** metric-remember-conversations · **Measures:** [remember-across-requests](#remember-across-requests)
 
 **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
 
@@ -287,7 +426,7 @@ None yet.
   - **When:** a single real case runs end to end and is hand-read: esoi run conversation_recall --impl session_files --only CNV-001 --max-calls 0
 
 **Solution ids:**
-- [remember-across-requests](../../../../esoi/transitional-hub-parts/SPECS.md#remember-across-requests) (Remember across requests)
+- [remember-across-requests](#remember-across-requests) (Remember across requests)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -422,7 +561,7 @@ None yet.
 
 <!-- esoi-base: purpose=fd9549b6 cascading_conditionals=2b4e5f28 formula=99ce181c cascading_conditionals_when=635c68b8 solution_ids=9a33735c measuring_solution_ids=ef3edf3e command=44322df9 parent_metric_ids=580ab68f -->
 
-**Metric id:** metric-persist-predictions · **Measures:** [surface-useful-information-unasked](../../../../esoi/transitional-hub-parts/SPECS.md#surface-useful-information-unasked)
+**Metric id:** metric-persist-predictions · **Measures:** [surface-useful-information-unasked](../../subconscious/SPECS.md#surface-useful-information-unasked)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -442,7 +581,7 @@ None yet.
   - **When:** a single real case runs end to end and is hand-read: esoi run persist_predictions --impl file_store --only PRD-001 --max-calls 0
 
 **Solution ids:**
-- [surface-useful-information-unasked](../../../../esoi/transitional-hub-parts/SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
+- [surface-useful-information-unasked](../../subconscious/SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -501,14 +640,14 @@ None yet.
 
 <!-- esoi-base: purpose=67009311 formula=73426b3e solution_ids=8876dfda measuring_solution_ids=d135789e ideal_ids=da3d8476 command=fa5f63a4 parent_metric_ids=580ab68f -->
 
-**Metric id:** metric-guide-toward-the-long-term-goal · **Measures:** [guide-toward-the-long-term-goal](../../../../esoi/transitional-hub-parts/SPECS.md#guide-toward-the-long-term-goal)
+**Metric id:** metric-guide-toward-the-long-term-goal · **Measures:** [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal)
 
 **Formula:** [(measurement-harness, 0.3333), (judge-response-quality, 0.3333), (resource-metering, 0.3333)]
 
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness))
-> - **Judge response quality** ([judge-response-quality](../../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality))
+> - **Judge response quality** ([judge-response-quality](../../critical_thinking/SPECS.md#judge-response-quality))
 > - **resource-metering** ([resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering))
 
 **Purpose:** Per implementation on the same labelled cases: nudge cases right, restraint cases right, awkwardness on restraint cases, each per intent level (quest, goal, rep), and model calls per case, the grader's included; one row per run pinned to the commit and the cases hash. Cannot see: Twenty-four invented scenarios, so a first reading, not a population; the right level and the right moment are the case author's judgment; the grader is a model (sonnet through claude -p) and the reply model is the cheap tier, so the figures move with both.
@@ -516,11 +655,11 @@ None yet.
 **Cascading conditionals:**
 
 **Solution ids:**
-- [guide-toward-the-long-term-goal](../../../../esoi/transitional-hub-parts/SPECS.md#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
+- [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
-- [judge-response-quality](../../../../esoi/transitional-hub-parts/SPECS.md#judge-response-quality) (Judge response quality)
+- [judge-response-quality](../../critical_thinking/SPECS.md#judge-response-quality) (Judge response quality)
 - [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
 
 **Ideal ids:**

@@ -21,6 +21,6 @@
 **Artifacts:**
 - [evaluation/components/choose_a_model_tier/impls/qar_selection.py](qar_selection.py)
 
-**Solution id:** [choose-a-model-for-each-tier](../../../../esoi/transitional-hub-parts/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
+**Solution id:** [choose-a-model-for-each-tier](../../../../quest_ai_runner/world/model_plumbing/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

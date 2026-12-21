@@ -55,7 +55,7 @@
 
 **Solution ids:**
 - [quest-context](#quest-context) (Give each request the person's own Quest context)
-- [describe-an-attachment](../../esoi/transitional-hub-parts/SPECS.md#describe-an-attachment) (Describe an attachment)
+- [describe-an-attachment](../consciousness/request_intake/SPECS.md#describe-an-attachment) (Describe an attachment)
 - [index-by-meaning](../../esoi/transitional-hub-parts/SPECS.md#index-by-meaning) (Index by meaning)
 - [choose-the-context](../intelligence/subconscious/SPECS.md#choose-the-context) (Choose the context)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
@@ -131,7 +131,7 @@
 
 **Solution ids:**
 - [quest-context](#quest-context) (Give each request the person's own Quest context)
-- [describe-an-attachment](../../esoi/transitional-hub-parts/SPECS.md#describe-an-attachment) (Describe an attachment)
+- [describe-an-attachment](../consciousness/request_intake/SPECS.md#describe-an-attachment) (Describe an attachment)
 - [choose-the-context](../intelligence/subconscious/SPECS.md#choose-the-context) (Choose the context)
 - [index-by-meaning](../../esoi/transitional-hub-parts/SPECS.md#index-by-meaning) (Index by meaning)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
@@ -338,15 +338,15 @@
 **Solution id:** [quest-account-truth](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth) (State an account as it is now)
 
 **Uses solution ids:**
-- [store-and-find-cards](../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards) (Store and find cards)
+- [store-and-find-cards](internal_context/SPECS.md#store-and-find-cards) (Store and find cards)
 - [quest-context](#quest-context) (Give each request the person's own Quest context)
 - [quest-change-executor](../world/tools/SPECS.md#quest-change-executor) (Change a quest as asked, once)
 - [use-the-best-tool-of-each-category](../world/SPECS.md#use-the-best-tool-of-each-category) (Use the best tool of each category)
-- [edit-files-as-asked](../../esoi/transitional-hub-parts/SPECS.md#edit-files-as-asked) (Edit files as asked)
+- [edit-files-as-asked](../world/tools/SPECS.md#edit-files-as-asked) (Edit files as asked)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 - [quest-requests](../consciousness/SPECS.md#quest-requests) (Take in Quest requests)
 - [quest-representatives](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
-- [delegate-work-to-agent-sessions](../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+- [delegate-work-to-agent-sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -610,7 +610,7 @@
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness))
-> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on))
+> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on))
 
 **Purpose:** The pass rate, passed cases out of cases run, of each implementation on the same cases, with the recorded cost as the tie-break; each run is one row of the results file pinned to the commit and the cases hash, and the leaderboard compares rows only when the hash matches. Both quest_ops arms call a model. Build needed: a no-model arm (a scripted ideal tool-call plan) so the cases and scorer validate offline first.
 
@@ -623,7 +623,7 @@
 
 **Measuring solution ids:**
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
-- [build-a-world-for-a-request-to-act-on](../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on)
+- [build-a-world-for-a-request-to-act-on](../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)
 
 **Command:** esoi run quest_ops --impl qar_orchestrator
 
@@ -638,7 +638,7 @@
 
 <!-- esoi-base: purpose=f295b5c0 cascading_conditionals=2b4e5f28 formula=99ce181c cascading_conditionals_when=6ed2dba4 solution_ids=c8049d22 measuring_solution_ids=ef3edf3e command=057958f6 parent_metric_ids=b5259a89 -->
 
-**Metric id:** metric-run-deep-work · **Measures:** [delegate-work-to-agent-sessions](../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions)
+**Metric id:** metric-run-deep-work · **Measures:** [delegate-work-to-agent-sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -658,7 +658,7 @@
   - **When:** a single real case runs end to end and is hand-read: esoi run deep_runner --impl real_process --only DPR-001 --max-calls 0
 
 **Solution ids:**
-- [delegate-work-to-agent-sessions](../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+- [delegate-work-to-agent-sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 **Measuring solution ids:**
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
@@ -677,7 +677,7 @@
 
 <!-- esoi-base: purpose=785620b0 cascading_conditionals=2b4e5f28 formula=99ce181c cascading_conditionals_when=70be1372 solution_ids=ce8b3228 measuring_solution_ids=ef3edf3e command=a46e6d2d parent_metric_ids=ef4b8824 -->
 
-**Metric id:** metric-write-files · **Measures:** [edit-files-as-asked](../../esoi/transitional-hub-parts/SPECS.md#edit-files-as-asked)
+**Metric id:** metric-write-files · **Measures:** [edit-files-as-asked](../world/tools/SPECS.md#edit-files-as-asked)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -697,7 +697,7 @@
   - **When:** a single real case runs end to end and is hand-read: esoi run write_files --impl bounded_writer --only WF-001 --max-calls 0
 
 **Solution ids:**
-- [edit-files-as-asked](../../esoi/transitional-hub-parts/SPECS.md#edit-files-as-asked) (Edit files as asked)
+- [edit-files-as-asked](../world/tools/SPECS.md#edit-files-as-asked) (Edit files as asked)
 
 **Measuring solution ids:**
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
@@ -716,7 +716,7 @@
 
 <!-- esoi-base: purpose=52831360 cascading_conditionals=2b4e5f28 formula=99ce181c cascading_conditionals_when=bbfb1cce solution_ids=8cbf8275 measuring_solution_ids=ef3edf3e command=afb3e2e5 parent_metric_ids=b5259a89 -->
 
-**Metric id:** metric-write-through-mcp · **Measures:** [write-through-mcp](../world/tools/SPECS.md#write-through-mcp)
+**Metric id:** metric-write-through-mcp · **Measures:** [write-through-mcp](../world/tools/connected_system_operations/SPECS.md#write-through-mcp)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -736,7 +736,7 @@
   - **When:** a single real case runs end to end and is hand-read: esoi run write_through_mcp --impl real_stdio_server --only MCP-001 --max-calls 0
 
 **Solution ids:**
-- [write-through-mcp](../world/tools/SPECS.md#write-through-mcp) (Write through MCP)
+- [write-through-mcp](../world/tools/connected_system_operations/SPECS.md#write-through-mcp) (Write through MCP)
 
 **Measuring solution ids:**
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
@@ -801,7 +801,7 @@
 
 <!-- esoi-base: purpose=23417da4 cascading_conditionals=4a64665a formula=99ce181c cascading_conditionals_when=447c04fc solution_ids=c8049d22 measuring_solution_ids=ef3edf3e command=08681d0f parent_metric_ids=5686cf23 -->
 
-**Metric id:** metric-goal-met-by-evidence-and-coverage · **Measures:** [delegate-work-to-agent-sessions](../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions)
+**Metric id:** metric-goal-met-by-evidence-and-coverage · **Measures:** [delegate-work-to-agent-sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -817,7 +817,7 @@
   - **When:** the goal_contract offline arm of deep_run runs the whole case set with no model call
 
 **Solution ids:**
-- [delegate-work-to-agent-sessions](../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+- [delegate-work-to-agent-sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 **Measuring solution ids:**
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
@@ -836,7 +836,7 @@
 
 <!-- esoi-base: purpose=a0a0427e cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=6ed2dba4 solution_ids=c8049d22 measuring_solution_ids=554efb0d command=bd6c282d parent_metric_ids=5686cf23 -->
 
-**Metric id:** metric-harness-context-subagents-recursion-ranked · **Measures:** [delegate-work-to-agent-sessions](../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions)
+**Metric id:** metric-harness-context-subagents-recursion-ranked · **Measures:** [delegate-work-to-agent-sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions)
 
 **Formula:** [(measurement-harness, 1)]
 
@@ -855,7 +855,7 @@
   - **When:** a single real case runs end to end and is hand-read: esoi run deep_runner --impl real_process --only DPR-001 --max-calls 0
 
 **Solution ids:**
-- [delegate-work-to-agent-sessions](../../esoi/transitional-hub-parts/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+- [delegate-work-to-agent-sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
 **Measuring solution ids:**
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
@@ -880,7 +880,7 @@
 > **Measured by:**
 >
 > - **measurement-harness** ([measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness))
-> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on))
+> - **build-a-world-for-a-request-to-act-on** ([build-a-world-for-a-request-to-act-on](../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on))
 
 **Purpose:** Per implementation on the same scripted sessions: the share of state claims matching the store at reply time, contradictions per session, repeated or re-proposed changes, and reads per turn; and the share of app-usage questions answered correctly and in-app capability claims that are true; one row per run pinned to the commit and the cases hash. Cannot see: Not built: no case set, arm or command exists yet. It needs a disposable host account and the host's real operations, so it cannot run wholly offline; it sees only changes the script makes, not concurrent ones; a claim extractor decides what counts as a state claim.
 
@@ -893,7 +893,7 @@
 
 **Measuring solution ids:**
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
-- [build-a-world-for-a-request-to-act-on](../../esoi/transitional-hub-parts/SPECS.md#build-a-world-for-a-request-to-act-on)
+- [build-a-world-for-a-request-to-act-on](../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)
 
 **Ideal ids:**
 - [ideal-consistent-account-state](#ideal-consistent-account-state) (Consistent Account State)

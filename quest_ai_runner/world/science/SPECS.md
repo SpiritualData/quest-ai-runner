@@ -32,17 +32,56 @@
 
 > Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
 
-## Problems
-
-None yet.
-
-## Ideals
-
-None yet.
-
 ## Solutions
 
-None yet.
+> **Solutions of this intent at a glance** (generated)
+>
+> - [search-the-web](#search-the-web) Chosen now: [Gemini Grounded Search Backend](#search-the-webgemini) (it is the one selected).
+
+### search-the-web
+
+<!-- esoi-base: name=0d3d9dd6 tags=98f47878 metric_ids=1b356574 implementations=890a1609 interface_name=7b5a6a6c selected=5d724362 authoritative_metric_id=1b356574 adopts=4d6cb0d9 -->
+
+> Chosen now: [Gemini Grounded Search Backend](#search-the-webgemini) (it is the one selected).
+
+**Name:** Search the web
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Tags:** [{"tag": "private-data", "risk_ids": []}]
+
+**Metric ids:**
+- [metric-search-the-web](#metric-for-search-the-web)
+
+**Implementations:**
+- [provider_web_search](#search-the-webprovider_web_search) (Model-Native Search)
+- [serper](#search-the-webserper) (Pluggable Search Backends with Fallback)
+- [brave](#search-the-webbrave) (Brave Search Backend)
+- [gemini](#search-the-webgemini) (Gemini Grounded Search Backend)
+- [provider](#search-the-webprovider) (Provider-Native Search Backend)
+- [searxng](#search-the-websearxng) (SearXNG Search Backend)
+- [tavily](#search-the-webtavily) (Tavily Search Backend)
+- [claude_login](../tools/web_search/SPECS.md#search-the-webclaude_login) (Claude Code Login Search)
+
+**Interface name:** WebSearching;WebResearch;SearchBackend
+
+**Selected:** [gemini](#search-the-webgemini) (Gemini Grounded Search Backend)
+
+**Authoritative metric id:** [metric-search-the-web](#metric-for-search-the-web)
+
+**Adopts:** @hub/search-the-web
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
 
 ## Implementations
 
@@ -61,7 +100,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/world/tools/web_search/provider_web_search_adapter.py](../tools/web_search/provider_web_search_adapter.py)
 
-**Solution id:** [search-the-web](../../../esoi/transitional-hub-parts/SPECS.md#search-the-web) (Search the web)
+**Solution id:** [search-the-web](#search-the-web) (Search the web)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -80,7 +119,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/world/tools/web_search/web_search_backends.py](../tools/web_search/web_search_backends.py)
 
-**Solution id:** [search-the-web](../../../esoi/transitional-hub-parts/SPECS.md#search-the-web) (Search the web)
+**Solution id:** [search-the-web](#search-the-web) (Search the web)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -99,7 +138,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/world/tools/web_search/web_search_backends.py](../tools/web_search/web_search_backends.py)
 
-**Solution id:** [search-the-web](../../../esoi/transitional-hub-parts/SPECS.md#search-the-web) (Search the web)
+**Solution id:** [search-the-web](#search-the-web) (Search the web)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -118,7 +157,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/world/tools/web_search/web_search_backends.py](../tools/web_search/web_search_backends.py)
 
-**Solution id:** [search-the-web](../../../esoi/transitional-hub-parts/SPECS.md#search-the-web) (Search the web)
+**Solution id:** [search-the-web](#search-the-web) (Search the web)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -137,7 +176,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/world/tools/web_search/web_search_backends.py](../tools/web_search/web_search_backends.py)
 
-**Solution id:** [search-the-web](../../../esoi/transitional-hub-parts/SPECS.md#search-the-web) (Search the web)
+**Solution id:** [search-the-web](#search-the-web) (Search the web)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -156,7 +195,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/world/tools/web_search/web_search_backends.py](../tools/web_search/web_search_backends.py)
 
-**Solution id:** [search-the-web](../../../esoi/transitional-hub-parts/SPECS.md#search-the-web) (Search the web)
+**Solution id:** [search-the-web](#search-the-web) (Search the web)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -175,7 +214,7 @@ None yet.
 **Artifacts:**
 - [quest_ai_runner/world/tools/web_search/web_search_backends.py](../tools/web_search/web_search_backends.py)
 
-**Solution id:** [search-the-web](../../../esoi/transitional-hub-parts/SPECS.md#search-the-web) (Search the web)
+**Solution id:** [search-the-web](#search-the-web) (Search the web)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -185,7 +224,7 @@ None yet.
 
 <!-- esoi-base: purpose=9910a6b1 cascading_conditionals=9ee05a53 formula=1f00d1f7 cascading_conditionals_when=8d147c51 solution_ids=a95d326d measuring_solution_ids=3fbb6d3b command=1b729b05 parent_metric_ids=0aa2928d -->
 
-**Metric id:** metric-search-the-web · **Measures:** [search-the-web](../../../esoi/transitional-hub-parts/SPECS.md#search-the-web)
+**Metric id:** metric-search-the-web · **Measures:** [search-the-web](#search-the-web)
 
 **Formula:** [(measurement-harness, 0.3333), (scripted-check, 0.3333), (resource-metering, 0.3333)]
 
@@ -208,7 +247,7 @@ None yet.
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [search-the-web](../../../esoi/transitional-hub-parts/SPECS.md#search-the-web) (Search the web)
+- [search-the-web](#search-the-web) (Search the web)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)

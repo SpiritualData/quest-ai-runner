@@ -85,7 +85,7 @@
 - [intent-evolution](#intent-evolution) (Help users discover what works for their intents)
 - [quest-consciousness](../SPECS.md#quest-consciousness) (Make the assistant each Quest user's own)
 - [guide-by-feedback](#guide-by-feedback) (Guide by feedback)
-- [guide-toward-the-long-term-goal](../../esoi/transitional-hub-parts/SPECS.md#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
+- [guide-toward-the-long-term-goal](../intelligence/higher_mind/objectives/SPECS.md#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
 
 **Ideal ids:**
 - [ideal-moves-me-forward](#ideal-moves-me-forward) (Moves Me Forward Without Nagging)
@@ -184,7 +184,7 @@
 - [quest-consciousness](../SPECS.md#quest-consciousness) (Make the assistant each Quest user's own)
 - [intent-evolution](#intent-evolution) (Help users discover what works for their intents)
 - [guide-by-feedback](#guide-by-feedback) (Guide by feedback)
-- [guide-toward-the-long-term-goal](../../esoi/transitional-hub-parts/SPECS.md#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
+- [guide-toward-the-long-term-goal](../intelligence/higher_mind/objectives/SPECS.md#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
 
 **Parent ideal ids:**
 - [QI2](../body/SPECS.md#qi2) (Personally Grounded Help)
@@ -237,6 +237,8 @@
 > - [quest-requests](#quest-requests): Claim each queued task once and honour its schedule and team, accept input while work runs, describe attachments so they can ground the reply, and report the outcome as a decision-request or a note. A failed task is re-run automatically at most twice, each rerun told why and which rerun it is; after that its creator is asked, and only their approval runs the same task again. An ask the runner raises with no named person goes to, in order: the goal's owner, the person the run works for, the configured default, then the human whose AI rep ran the task, never the quest's owner; the quest id comes from the run, and when nobody can be asked the task says so (Nobody has been asked) instead of waiting with no ask. A stop on a person is claimed only with a real decision: the word none is no id and an id Quest answers 404 for is dropped. Chosen now: [Offline Lifecycle Harness](#quest-requestsqar_runner) (it is the one selected and it leads the metric, 43 of 43 cases).
 > - [intent-evolution](#intent-evolution): Read the person's quests and metrics, propose the most likely option with a checkable metric or an experiment when the best is unknown, and keep a goal moving without nagging. Chosen now: [History Floor](intent_evolution/SPECS.md#intent-evolutionhistory_floor) (it is the one selected).
 > - [guide-by-feedback](#guide-by-feedback): Turn each correction into guidance kept apart from one-off requests and shown where it bears on the turn. Chosen now: [Universal Guidance Provider](#guide-by-feedbackuniversal) (it is the one selected). [Live Ledger and Provider Arm](#guide-by-feedbackledger_guidance) is a challenger at offline.
+> - [prioritize-what-competes-for-attention](#prioritize-what-competes-for-attention) Chosen now: [Quest Ordering](prioritization/SPECS.md#prioritize-what-competes-for-attentionquest_ordering) (it is the one selected and it leads the metric, 55 of 55 cases).
+> - [run-an-ai-session-in-a-terminal](#run-an-ai-session-in-a-terminal) Chosen now: [Conversation in the Hub's Selected Terminal (Opencode)](#run-an-ai-session-in-a-terminalopencode_terminal) (it is the one selected).
 > - [act-when-addressed](#act-when-addressed): Treat a mention of an AI, or a reply to one of its messages, as addressing it, act on what was said to it, and do not act on a message in a chat set to act only when mentioned unless it was addressed. No implementation is selected yet.
 > - [learn-from-feedback](feedback_learning/SPECS.md#learn-from-feedback) Chosen now: [File-Backed Feedback Ledger](feedback_learning/SPECS.md#learn-from-feedbackledger) (it is the one selected).
 
@@ -279,7 +281,7 @@
 **Application question:** Whose requests should your assistant take in, and how often should it look for new ones?
 
 **Problem ids:**
-- [QP1](../../esoi/transitional-hub-parts/SPECS.md#qp1) (Lost Or Unreported Tasks)
+- [QP1](request_intake/SPECS.md#qp1) (Lost Or Unreported Tasks)
 - [QP4](../SPECS.md#qp4) (Different Answers On Different Surfaces)
 
 **Ideal ids:**
@@ -434,6 +436,78 @@
 
 > Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
 
+### prioritize-what-competes-for-attention
+
+<!-- esoi-base: name=fdef35d0 metric_ids=cdf51184 implementations=f1df325f interface_name=09a9179e selected=f1df325f adopts=32e31742 -->
+
+> Chosen now: [Quest Ordering](prioritization/SPECS.md#prioritize-what-competes-for-attentionquest_ordering) (it is the one selected and it leads the metric, 55 of 55 cases).
+
+**Name:** Prioritize what competes for attention
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Metric ids:**
+- [metric-order-quest-work](#metric-for-prioritize-what-competes-for-attention)
+
+**Implementations:**
+- [quest_ordering](prioritization/SPECS.md#prioritize-what-competes-for-attentionquest_ordering) (Quest Ordering)
+
+**Interface name:** Prioritizing
+
+**Selected:** [quest_ordering](prioritization/SPECS.md#prioritize-what-competes-for-attentionquest_ordering) (Quest Ordering)
+
+**Adopts:** @hub/prioritize-what-competes-for-attention
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+
+### run-an-ai-session-in-a-terminal
+
+<!-- esoi-base: name=b08f30ab metric_ids=3edc5c64 implementations=990fd3a0 selected=b6b19bb2 authoritative_metric_id=4bcfa7f2 adopts=87aeb726 -->
+
+> Chosen now: [Conversation in the Hub's Selected Terminal (Opencode)](#run-an-ai-session-in-a-terminalopencode_terminal) (it is the one selected).
+
+**Name:** Run an AI session in a terminal
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Metric ids:**
+- [metric-terminal-requirements](../intelligence/mind/SPECS.md#metric-for-run-an-ai-session-in-a-terminal-terminal-requirements)
+- [metric-assist-a-terminal-session](request_intake/SPECS.md#metric-for-run-an-ai-session-in-a-terminal-assist-a-terminal-session)
+- [metric-terminal-uses-hub-renderers](../intelligence/mind/SPECS.md#metric-for-run-an-ai-session-in-a-terminal-terminal-uses-hub-renderers)
+
+**Implementations:**
+- [textual_screen](#run-an-ai-session-in-a-terminaltextual_screen) (Conversation Screen (Textual))
+- [hub_terminal](#run-an-ai-session-in-a-terminalhub_terminal) (The Hub's Terminal with This Package's Binding)
+- [opencode_terminal](#run-an-ai-session-in-a-terminalopencode_terminal) (Conversation in the Hub's Selected Terminal (Opencode))
+
+**Selected:** [opencode_terminal](#run-an-ai-session-in-a-terminalopencode_terminal) (Conversation in the Hub's Selected Terminal (Opencode))
+
+**Authoritative metric id:** [metric-terminal-requirements](../intelligence/mind/SPECS.md#metric-for-run-an-ai-session-in-a-terminal-terminal-requirements)
+
+**Adopts:** @hub/run-an-ai-session-in-a-terminal
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Interface name, Specializes.
+
 ### act-when-addressed
 
 <!-- esoi-base: name=3977491e approach=e9e5c782 purpose=c0778c86 description=46891bd6 out_of_scope=797151a2 measures_of_success=1a2e4e9f milestones=554c7c81 knowledge=e705fb1d parameters=83dff76c inputs=192d22d6 outputs=6d4160de effects=9cfe46d6 usage_notes=1c50e537 application_question=5ad78f43 problem_ids=18a029ca ideal_ids=635a506f metric_ids=2b14cf85 milestones_sentence=bc51e57c -->
@@ -503,7 +577,7 @@
 **Solution id:** [quest-requests](#quest-requests) (Take in Quest requests)
 
 **Uses solution ids:**
-- [call-a-vendors-model](../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 - [send-model-calls-through-one-path](../world/SPECS.md#send-model-calls-through-one-path) (Send model calls through one path)
 
@@ -527,7 +601,7 @@
 **Solution id:** [hand-off-a-goal](../../esoi/request-and-decision-routing/SPECS.md#hand-off-a-goal) (Hand off a goal)
 
 **Uses solution ids:**
-- [call-a-vendors-model](../../esoi/transitional-hub-parts/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -696,7 +770,7 @@
 
 **Uses solution ids:**
 - [quest-intents](../intelligence/SPECS.md#quest-intents) (Work from the person's quests)
-- [check-goal-completion](../../esoi/transitional-hub-parts/SPECS.md#check-goal-completion) (Check goal completion)
+- [check-goal-completion](../intelligence/critical_thinking/SPECS.md#check-goal-completion) (Check goal completion)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -795,7 +869,7 @@
 **Artifacts:**
 - [quest_ai_runner/consciousness/terminal/textual_session.py](terminal/textual_session.py)
 
-**Solution id:** [run-an-ai-session-in-a-terminal](../../esoi/transitional-hub-parts/SPECS.md#run-an-ai-session-in-a-terminal) (Run an AI session in a terminal)
+**Solution id:** [run-an-ai-session-in-a-terminal](#run-an-ai-session-in-a-terminal) (Run an AI session in a terminal)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -814,7 +888,7 @@
 **Artifacts:**
 - [quest_ai_runner/consciousness/terminal/opencode_terminal.py](terminal/opencode_terminal.py)
 
-**Solution id:** [run-an-ai-session-in-a-terminal](../../esoi/transitional-hub-parts/SPECS.md#run-an-ai-session-in-a-terminal) (Run an AI session in a terminal)
+**Solution id:** [run-an-ai-session-in-a-terminal](#run-an-ai-session-in-a-terminal) (Run an AI session in a terminal)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -833,7 +907,7 @@
 **Artifacts:**
 - [quest_ai_runner/consciousness/terminal/hub_terminal.py](terminal/hub_terminal.py)
 
-**Solution id:** [run-an-ai-session-in-a-terminal](../../esoi/transitional-hub-parts/SPECS.md#run-an-ai-session-in-a-terminal) (Run an AI session in a terminal)
+**Solution id:** [run-an-ai-session-in-a-terminal](#run-an-ai-session-in-a-terminal) (Run an AI session in a terminal)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -930,7 +1004,7 @@
 
 <!-- esoi-base: purpose=cdf84c71 cascading_conditionals=a80f474d formula=b802b04e cascading_conditionals_when=7d0aed33 solution_ids=42d140ba measuring_solution_ids=df7138e5 ideal_ids=da3d8476 command=7eb80a4e parent_metric_ids=6cddd6e3 -->
 
-**Metric id:** metric-order-quest-work · **Measures:** [prioritize-what-competes-for-attention](../../esoi/transitional-hub-parts/SPECS.md#prioritize-what-competes-for-attention)
+**Metric id:** metric-order-quest-work · **Measures:** [prioritize-what-competes-for-attention](#prioritize-what-competes-for-attention)
 
 **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (resource-metering, 0.3333)]
 
@@ -947,7 +1021,7 @@
   - **When:** the Quest arm and the hub's arms ran the same cases
 
 **Solution ids:**
-- [prioritize-what-competes-for-attention](../../esoi/transitional-hub-parts/SPECS.md#prioritize-what-competes-for-attention) (Prioritize what competes for attention)
+- [prioritize-what-competes-for-attention](#prioritize-what-competes-for-attention) (Prioritize what competes for attention)
 
 **Measuring solution ids:**
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)

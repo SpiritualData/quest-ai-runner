@@ -28,6 +28,7 @@ second_reading()
 outcome_observation()
 parent_confirmation()
 measure_measurement_quality()
+build_a_world_for_a_request_to_act_on()
 ```
 
 ## Solutions
@@ -98,6 +99,12 @@ measure_measurement_quality()
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
+### [build-a-world-for-a-request-to-act-on](SPECS.md#build-a-world-for-a-request-to-act-on) (`build-a-world-for-a-request-to-act-on`)
+
+- **Used by:** [Verify system integrity](../SPECS.md#verify-system-integrity)
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+
 ## One level below
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
@@ -113,6 +120,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[outcome-observation](SPECS.md#outcome-observation)**
 - **[parent-confirmation](SPECS.md#parent-confirmation)**
 - **[measure-measurement-quality](SPECS.md#measure-measurement-quality)**
+- **[build-a-world-for-a-request-to-act-on](SPECS.md#build-a-world-for-a-request-to-act-on)**
 
 ## Solutions from a library
 
@@ -127,6 +135,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - [Observe outcomes of results](../../../../evolvable-structure/implementations/python/esoi/optimization/provide_measuring_solutions/measuring/metric_refinement/measurement-quality/likelihood_calibration/README.md) (`outcome-observation`): Gives every measure a ground truth from real use by linking each result to what the person did next: kept it, edited it, undid it or asked again. Adopted from the library `esoi`.
 - [Confirm against the parent metric](../../../../evolvable-structure/implementations/python/esoi/optimization/README.md) (`parent-confirmation`): Checks the leading implementations of a part against the whole it serves, because the part's own measure can rank them differently from the whole. Adopted from the library `esoi`.
 - [Measure measurement quality](../../../../evolvable-structure/implementations/python/esoi/optimization/provide_measuring_solutions/measuring/metric_refinement/measurement-quality/README.md) (`measure-measurement-quality`): A measure is relied on only as far as its result shows whether the solution it measures fulfils its role, and that can be judged from the measure's written specification before anyone runs it. Adopted from the library `esoi`.
+- [Build a world for a request to act on](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/self/integrity/measuring_methods/README.md) (`build-a-world-for-a-request-to-act-on`): The accounts and records a request acts on, and the outside services it calls, are built for each case and the request is run end to end in them, so what changed can be checked against what must and must not change. Adopted from the library `hub`.
 
 ## Specification files
 

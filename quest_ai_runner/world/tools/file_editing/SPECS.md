@@ -21,6 +21,6 @@
 **Artifacts:**
 - [quest_ai_runner/world/tools/file_editing/files_writer.py](files_writer.py)
 
-**Solution id:** [edit-files-as-asked](../../../../esoi/transitional-hub-parts/SPECS.md#edit-files-as-asked) (Edit files as asked)
+**Solution id:** [edit-files-as-asked](../SPECS.md#edit-files-as-asked) (Edit files as asked)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.

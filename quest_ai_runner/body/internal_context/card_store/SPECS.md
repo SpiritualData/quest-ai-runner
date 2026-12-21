@@ -97,10 +97,10 @@
 **Artifacts:**
 - [quest_ai_runner/body/internal_context/card_store/card_store_tidy.py](card_store_tidy.py)
 
-**Solution id:** [store-and-find-cards](../../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards) (Store and find cards)
+**Solution id:** [store-and-find-cards](../SPECS.md#store-and-find-cards) (Store and find cards)
 
 **Uses solution ids:**
-- [propose-cards-from-files](../../../../esoi/transitional-hub-parts/SPECS.md#propose-cards-from-files) (Propose cards from files)
+- [propose-cards-from-files](../../../intelligence/subconscious/SPECS.md#propose-cards-from-files) (Propose cards from files)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -119,7 +119,7 @@
 **Artifacts:**
 - [quest_ai_runner/body/internal_context/card_store/context_store_heal.py](context_store_heal.py)
 
-**Solution id:** [store-and-find-cards](../../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards) (Store and find cards)
+**Solution id:** [store-and-find-cards](../SPECS.md#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -138,7 +138,7 @@
 **Artifacts:**
 - [quest_ai_runner/body/internal_context/card_store/hub_card_store.py](hub_card_store.py)
 
-**Solution id:** [store-and-find-cards](../../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards) (Store and find cards)
+**Solution id:** [store-and-find-cards](../SPECS.md#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -157,6 +157,6 @@
 **Artifacts:**
 - [quest_ai_runner/body/internal_context/card_store/hub_card_store.py](hub_card_store.py)
 
-**Solution id:** [store-and-find-cards](../../../../esoi/transitional-hub-parts/SPECS.md#store-and-find-cards) (Store and find cards)
+**Solution id:** [store-and-find-cards](../SPECS.md#store-and-find-cards) (Store and find cards)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
