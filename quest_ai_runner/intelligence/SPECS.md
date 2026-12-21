@@ -40,31 +40,31 @@
 
 ## Problems
 
-### prob-work-misses-its-why
+### prob-autopilot-works-when-unwanted
 
-<!-- esoi-base: name=f675c210 description=f94f577e who_has_it=74cc686b significance=bc0d134d impediment=a0e40984 workarounds=cabec46a solution_ids=25de4398 ideal_ids=ac4a9e9e parent_problem_ids=4421a273 -->
+<!-- esoi-base: name=2f5fa046 description=2330b56d who_has_it=368b2721 significance=61d00049 impediment=6260b00e workarounds=1f475b60 solution_ids=00f4d975 ideal_ids=0bf16db0 parent_problem_ids=d0488842 -->
 
-**Name:** Work Cut Off From Its Purpose
+**Name:** Unwanted Background Work
 
-**Description:** Replies, experiments and finished work are chosen and judged from the quest alone, not from the top intent and metrics the quest serves, so effort can drift from what the person cares about most and gaps under an intent can go unnoticed.
+**Description:** Recurring background passes can work when the person's settings say they should not: past the daily budget, on a day outside the roster, or without a cadence being due.
 
-**Who has it:** Anyone with top intents above their quests, and maintainers iterating on a repository's solutions.
+**Who has it:** People who set an autopilot cadence and budget for their quest.
 
-**Significance:** The work done can differ from the work that matters, and the person is not told when an ideal has no solution, a solution has no quest or a metric has no data.
+**Significance:** An autopilot that ignores its settings spends money and writes to a quest the person did not ask it to touch, which breaks the promise of the setting.
 
-**Impediment:** The purpose lives in a specification that no prompt used to read, and adding it naively inflates every prompt and charges users who have no intents.
+**Impediment:** The decision depends on budget, cadence, a pending run-now request, reactive triggers and a roster, and it has to be made before any goal is read or any model is called.
 
-**Workarounds:** Life intents specifications, written but read by little that does work; generic standing instructions in deep runs.
+**Workarounds:** A cron schedule, a global on or off switch, and per-run checks inside the pass.
 
 **Solution ids:**
-- [quest-intents](#quest-intents) (Work from the person's quests)
+- [quest-autopilot](#quest-autopilot) (Run Quest work unasked when allowed)
 - [quest-intelligence](../SPECS.md#quest-intelligence) (Answer for what the person is working toward)
 
 **Ideal ids:**
-- [ideal-purposeful-work](#ideal-purposeful-work) (Purposeful Work)
+- [ideal-permitted-timing](#ideal-permitted-timing) (Permitted Timing)
 
 **Parent problem ids:**
-- [QP2](../body/SPECS.md#qp2) (Help That Does Not Know The Person)
+- [QP1](../consciousness/request_intake/SPECS.md#qp1) (Lost Or Unreported Tasks)
 
 > Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
 
@@ -95,31 +95,31 @@
 
 > Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
 
-### prob-autopilot-works-when-unwanted
+### prob-work-misses-its-why
 
-<!-- esoi-base: name=2f5fa046 description=2330b56d who_has_it=368b2721 significance=61d00049 impediment=6260b00e workarounds=1f475b60 solution_ids=00f4d975 ideal_ids=0bf16db0 parent_problem_ids=d0488842 -->
+<!-- esoi-base: name=f675c210 description=f94f577e who_has_it=74cc686b significance=bc0d134d impediment=a0e40984 workarounds=cabec46a solution_ids=25de4398 ideal_ids=ac4a9e9e parent_problem_ids=4421a273 -->
 
-**Name:** Unwanted Background Work
+**Name:** Work Cut Off From Its Purpose
 
-**Description:** Recurring background passes can work when the person's settings say they should not: past the daily budget, on a day outside the roster, or without a cadence being due.
+**Description:** Replies, experiments and finished work are chosen and judged from the quest alone, not from the top intent and metrics the quest serves, so effort can drift from what the person cares about most and gaps under an intent can go unnoticed.
 
-**Who has it:** People who set an autopilot cadence and budget for their quest.
+**Who has it:** Anyone with top intents above their quests, and maintainers iterating on a repository's solutions.
 
-**Significance:** An autopilot that ignores its settings spends money and writes to a quest the person did not ask it to touch, which breaks the promise of the setting.
+**Significance:** The work done can differ from the work that matters, and the person is not told when an ideal has no solution, a solution has no quest or a metric has no data.
 
-**Impediment:** The decision depends on budget, cadence, a pending run-now request, reactive triggers and a roster, and it has to be made before any goal is read or any model is called.
+**Impediment:** The purpose lives in a specification that no prompt used to read, and adding it naively inflates every prompt and charges users who have no intents.
 
-**Workarounds:** A cron schedule, a global on or off switch, and per-run checks inside the pass.
+**Workarounds:** Life intents specifications, written but read by little that does work; generic standing instructions in deep runs.
 
 **Solution ids:**
-- [quest-autopilot](#quest-autopilot) (Run Quest work unasked when allowed)
+- [quest-intents](#quest-intents) (Work from the person's quests)
 - [quest-intelligence](../SPECS.md#quest-intelligence) (Answer for what the person is working toward)
 
 **Ideal ids:**
-- [ideal-permitted-timing](#ideal-permitted-timing) (Permitted Timing)
+- [ideal-purposeful-work](#ideal-purposeful-work) (Purposeful Work)
 
 **Parent problem ids:**
-- [QP1](../consciousness/request_intake/SPECS.md#qp1) (Lost Or Unreported Tasks)
+- [QP2](../body/SPECS.md#qp2) (Help That Does Not Know The Person)
 
 > Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
 
@@ -198,8 +198,8 @@
 > - [think-critically-about-a-request](#think-critically-about-a-request) Chosen now: [Critical Thinking](critical_thinking/SPECS.md#critical_thinking) (it is the one selected). [Every Request Measured by Code (Built, Not Selected)](#think-critically-about-a-requestevery_request_measured) is a challenger at offline.
 > - [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) Chosen now: [Digest-Driven Overseer](nervous_system/SPECS.md#signal-risks-before-risky-stepsoverseer) (it is the one selected). The metric's leader is [No-Judgement Digest Probe](../../evaluation/components/overseer_signals/impls/SPECS.md#signal-risks-before-risky-stepsdigest_probe).
 > - [quest-autopilot](#quest-autopilot): Ask the hub's Proactivity what is due, from the quest's own settings written as a schedule and the quest's asks pulled as events by a Quest events adapter of Intake Sources, ask the hub's Prioritization (through Quest's ordering arm, which calls the hub's arm for everything generic and adds only Quest's own rules) what matters first among the work waiting, then decide to run or skip before any goal is read or model called, from the grace of a scheduled run, the plan's cap, a pinned clock, backpressure per autopilot and holds. The work it orders is the asks to answer first, the goals of the periods running (period goals, by horizon then deadline) and the solution whose milestone is next; the day's goals are tasks and are not started by a pass. Whether a run happens is NOT decided here: the backend decides it once (quest-backend autopilot_decision.decide_run, for the schedule, an answered ask, an email reply and Run now; the once-per-window rule, the plan, the reactive_replies switch and the extra-runs budget live there only) and stores the decision on the task as run_decision, so a run that would be skipped is never created. This gate keeps only what is known at execution time: a scheduled run that waited past its grace because the lane was down, and opt-in backpressure and holds; a task with no run_decision is logged. Chosen now: [Scripted-Client Gate Evaluation Arm](#quest-autopilotlive_pass) (it is the one selected and the metric determines it best, 12 of 12 cases).
-> - [quest-intents](#quest-intents): Hold the quests and their intents as the view each representative acts from, and frame work with the intent behind it. The goals under an intent are of three levels, each ordered by the hub's Prioritization (Quest's arm calls the hub's and adds only Quest's rules): a solution's milestones (the hub's concept), a quest's period goals (each for a particular solution or strategy on the quest) and the day's goals, which are tasks. One to one: a period goal is a milestone of the solution it is for, linked by Quest's spec_solution_id (a goal's spec_metric_id and metric_target_value are optional, so a goal with no metric value is still a milestone); its order is its milestone's, with no ranking of its own. A goal that names no solution yet is asked about once, never given a second milestone; the day's tasks sit under the period goal they serve. Chosen now: [Quest Intents](higher_mind/objectives/SPECS.md#objectives) (it is the one selected and the metric determines it best, 13 of 15 cases).
 > - [start-standing-work-when-due](#start-standing-work-when-due) No implementation is selected yet.
+> - [quest-intents](#quest-intents): Hold the quests and their intents as the view each representative acts from, and frame work with the intent behind it. The goals under an intent are of three levels, each ordered by the hub's Prioritization (Quest's arm calls the hub's and adds only Quest's rules): a solution's milestones (the hub's concept), a quest's period goals (each for a particular solution or strategy on the quest) and the day's goals, which are tasks. One to one: a period goal is a milestone of the solution it is for, linked by Quest's spec_solution_id (a goal's spec_metric_id and metric_target_value are optional, so a goal with no metric value is still a milestone); its order is its milestone's, with no ranking of its own. A goal that names no solution yet is asked about once, never given a second milestone; the day's tasks sit under the period goal they serve. Chosen now: [Quest Intents](higher_mind/objectives/SPECS.md#objectives) (it is the one selected and the metric determines it best, 13 of 15 cases).
 
 ### prepare-information-for-the-mind
 
@@ -241,7 +241,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Parameters, Inputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
 
 ### plan-and-respond-to-a-request
 
@@ -278,7 +278,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
 
 ### think-critically-about-a-request
 
@@ -317,7 +317,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
 
 ### signal-risks-before-risky-steps
 
@@ -358,7 +358,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
 
 ### quest-autopilot
 
@@ -426,7 +426,35 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Adopts:** text` to fill one): Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Adopts.
+
+### start-standing-work-when-due
+
+<!-- esoi-base: name=cb3ebf22 outputs=984a35bd interface_name=bc82f7f1 adopts=d88c0ccc -->
+
+> No implementation is selected yet.
+
+**Name:** Start standing work when due
+
+**Approach:**
+
+**Purpose:**
+
+**Description:**
+
+**Measures of success:**
+
+**Milestones:**
+
+**Outputs:** due_triggers (the triggers that are due now, each with why it is due)
+
+**Interface name:** Proactive
+
+**Adopts:** @hub/start-standing-work-when-due
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Tags, Parameters, Inputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Selected, Authoritative metric id, Specializes.
 
 ### quest-intents
 
@@ -493,35 +521,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Authoritative metric id:** text` to fill one): Authoritative metric id, Adopts.
-
-### start-standing-work-when-due
-
-<!-- esoi-base: name=cb3ebf22 outputs=984a35bd interface_name=bc82f7f1 adopts=d88c0ccc -->
-
-> No implementation is selected yet.
-
-**Name:** Start standing work when due
-
-**Approach:**
-
-**Purpose:**
-
-**Description:**
-
-**Measures of success:**
-
-**Milestones:**
-
-**Outputs:** due_triggers (the triggers that are due now, each with why it is due)
-
-**Interface name:** Proactive
-
-**Adopts:** @hub/start-standing-work-when-due
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Selected, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Authoritative metric id, Adopts.
 
 ## Implementations
 

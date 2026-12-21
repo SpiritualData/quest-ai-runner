@@ -21,14 +21,9 @@ remember_across_requests()
 guide_toward_longer_term_outcomes()
 recent_records = recall_recent_context(record_input, load_input, file_store=file_store, scope_keys=scope_keys)
 reply = guide_toward_the_long_term_goal(quest_context, conversation, message, directive_text=directive_text, word_limit=word_limit, model_tier=model_tier)
-matching_quests, ranked_quests = place_on_a_quest(message, previous_message, person_quests, current_quest, max_quests=max_quests)
 ```
 
 ## Problems and ideals
-
-**Problems**
-
-- **[Messages Not Placed On The Quest They Belong To](place_on_a_quest/SPECS.md#prob-message-lands-on-no-quest):** A message, a goal, a note or a task is attached to a quest by whichever surface received it, each with its own way of picking (the first quest by priority, a word match, an embedding search, a model asked about the quests it was shown), so the same sentence lands on different quests in different places, a quest past the model's window is never offered, and a message no quest fits is given one anyway or none is asked about.
 
 **Ideals**
 
@@ -160,32 +155,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-guide-toward-the-long-term-goal)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Place a request on a quest](place_on_a_quest/README.md) (`place-on-a-quest`)
-
-**Purpose:** Say which of the person's quests a message, goal, note or task belongs to, or none, the same way on every surface that picks one.
-
-**Approach:** Rank the person's quests for the text by what each quest holds (its words) and what it means (its embedding), both reading what the quest is for (its vision statement and purpose, one shared text) beside the owner's scope, which stays the binding routing rule, show the model the best candidates first by number, and let the model pick which are about the text, or none; the user's priority orders what is left. The host (the Quest backend) owns the quests and supplies the function; the runner calls it through this port and never guesses a quest by its own heuristics when it is present.
-
-**Application question:** What is your message about, what quest are you working in, and may it belong to more than one quest?
-
-**Out of scope:** Holding the quests and their intents as the standing view and framing work with them (Quest Intents). A quest the person chose explicitly, such as the Quest chat of one quest: an explicit choice is not classification, so the pin stays. Whether a write may bind to a quest unasked, which is the host's write guard over the placement.
-
-- **Problems:**
-  - **[Messages Not Placed On The Quest They Belong To](place_on_a_quest/SPECS.md#prob-message-lands-on-no-quest):** A message, a goal, a note or a task is attached to a quest by whichever surface received it, each with its own way of picking (the first quest by priority, a word match, an embedding search, a model asked about the quests it was shown), so the same sentence lands on different quests in different places, a quest past the model's window is never offered, and a message no quest fits is given one anyway or none is asked about.
-- **Ideals:**
-  - **[Message Served By Its Quest](place_on_a_quest/SPECS.md#ideal-message-served-by-its-quest):** Every message, goal, note and task is served by the quest it is about, or by none when no quest fits.
-- **Used by:** [Work from the person's quests](../../SPECS.md#quest-intents)
-- **Entry call:** `quest_ai_runner.run("place-on-a-quest", ...)`
-- **Selected implementation:** **[Words and Meaning Candidates, the Model Picks](place_on_a_quest/SPECS.md#place-on-a-questhybrid-candidate-ranker):** Candidates ranked by IDF-weighted word overlap over each quest's whole document (vision statement, purpose, category, scope, state, open outcomes, notes, goals, collection entries) plus an embedding bonus from the quest cards, with evidence snippets saying where each match came from; then the model picks which numbered quests the text is about, or none, shown each quest's vision statement and purpose as their own lines under the owner's binding scope. quest-backend app/business/quests/quest_candidates.py (rank_quests_for_message, lexical_rank, semantic_quest_candidates) leads the candidates of quest_selection.select_and_rank_quests_for_text; measured by evaluation/components/place_on_a_quest/impls/hybrid_candidate_ranker.py (no model) and hybrid_candidate_ranker_model.py.
-- **Metric:** **[Measure implementations on real cases](place_on_a_quest/SPECS.md#metric-for-place-a-request-on-a-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.2), (labelled-answer-check, 0.2), (real-use-replay, 0.2), (resource-metering, 0.2), (when-metrics-are-run, 0.2)]
-  - **Measured by:**
-    - **[measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[labelled-answer-check](../../../self/measuring_methods/SPECS.md#labelled-answer-check)**
-    - **[real-use-replay](../../../self/measuring_methods/SPECS.md#real-use-replay)**
-    - **[resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)**
-    - **[when-metrics-are-run](../../../self/measuring_methods/SPECS.md#when-metrics-are-run)**
-
 ## One level below
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
@@ -194,7 +163,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Guide toward longer-term outcomes](SPECS.md#guide-toward-longer-term-outcomes)**
 - **[Recall recent context](SPECS.md#recall-recent-context)**: Hands the next turn of a conversation the cards its last turns already found, so a short follow-up needs no restating.
 - **[Guide toward the long-term goal](SPECS.md#guide-toward-the-long-term-goal)**: Keeps the person moving toward the end they are working for, without hijacking a simple question or nagging.
-- **[Place a request on a quest](place_on_a_quest/README.md)** (solution with implementations): Say which of the person's quests a message, goal, note or task belongs to, or none, the same way on every surface that picks one.
 
 ## Solutions from a library
 
@@ -202,7 +170,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - [Guide toward longer-term outcomes](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`guide-toward-longer-term-outcomes`): An infrequent, longer-term nudge to the Planner, drawn from the objectives, and the context-specific criteria for what a good response is in this situation. Adopted from the library `hub`.
 - [Remember across requests](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`recall-recent-context`): The retention policy and the recall over the Body's store for one subject, a person or an AI representative: what is kept across requests, for how long, how it is found again and which askers may see it. Specializes the library `hub`.
 - [Guide toward longer-term outcomes](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`guide-toward-the-long-term-goal`): An infrequent, longer-term nudge to the Planner, drawn from the objectives, and the context-specific criteria for what a good response is in this situation. Specializes the library `hub`.
-- [Track live objectives](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`place-on-a-quest`): The live hierarchy of intents and goals across requests. Specializes the library `hub`.
 
 ## Metrics
 
@@ -210,6 +177,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Measure implementations on real cases](SPECS.md#metric-for-learn-from-feedback):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `ledger_guidance`, 12 of 16 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-surface-useful-information-unasked):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `file_store`, 12 of 12 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-put-each-request-with-its-fitting-representative):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `persona_resolver_precedence`, 14 of 16 cases)
+- **[Measure implementations on real cases](place_on_a_quest/SPECS.md#metric-for-place-a-request-on-a-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `example_vote_ranker_model`, 50 of 50 cases)
 
 ## Specification files
 

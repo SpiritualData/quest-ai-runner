@@ -1056,7 +1056,7 @@
 
 **Problem ids:**
 - [prob-work-misses-its-why](intelligence/SPECS.md#prob-work-misses-its-why) (Work Cut Off From Its Purpose)
-- [prob-message-lands-on-no-quest](intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#prob-message-lands-on-no-quest) (Messages Not Placed On The Quest They Belong To)
+- [prob-message-lands-on-no-quest](../esoi/quest-holdings-declaration/SPECS.md#prob-message-lands-on-no-quest) (Messages Not Placed On The Quest They Belong To)
 - [prob-autopilot-works-when-unwanted](intelligence/SPECS.md#prob-autopilot-works-when-unwanted) (Unwanted Background Work)
 - [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
 

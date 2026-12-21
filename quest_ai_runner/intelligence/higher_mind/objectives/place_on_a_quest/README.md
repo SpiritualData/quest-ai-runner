@@ -1,35 +1,8 @@
-# Place a request on a quest
+# place_on_a_quest
 
-**Purpose:** Say which of the person's quests a message, goal, note or task belongs to, or none, the same way on every surface that picks one.
-
-Breadcrumb: [Top](../../../../../esoi/README.md) > [Intelligence](../../../README.md) > [Quest Intents](../README.md) > Place a request on a quest
+Breadcrumb: [Top](../../../../../esoi/README.md) > [Intelligence](../../../README.md) > [Quest Intents](../README.md) > place_on_a_quest
 
 Part of [Quest Intents](../README.md)
-
-## [Place a request on a quest](README.md) (`place-on-a-quest`)
-
-**Approach:** Rank the person's quests for the text by what each quest holds (its words) and what it means (its embedding), both reading what the quest is for (its vision statement and purpose, one shared text) beside the owner's scope, which stays the binding routing rule, show the model the best candidates first by number, and let the model pick which are about the text, or none; the user's priority orders what is left. The host (the Quest backend) owns the quests and supplies the function; the runner calls it through this port and never guesses a quest by its own heuristics when it is present.
-
-**Application question:** What is your message about, what quest are you working in, and may it belong to more than one quest?
-
-**Out of scope:** Holding the quests and their intents as the standing view and framing work with them (Quest Intents). A quest the person chose explicitly, such as the Quest chat of one quest: an explicit choice is not classification, so the pin stays. Whether a write may bind to a quest unasked, which is the host's write guard over the placement.
-
-- **Problems:**
-  - **[Messages Not Placed On The Quest They Belong To](SPECS.md#prob-message-lands-on-no-quest):** A message, a goal, a note or a task is attached to a quest by whichever surface received it, each with its own way of picking (the first quest by priority, a word match, an embedding search, a model asked about the quests it was shown), so the same sentence lands on different quests in different places, a quest past the model's window is never offered, and a message no quest fits is given one anyway or none is asked about.
-- **Ideals:**
-  - **[Message Served By Its Quest](SPECS.md#ideal-message-served-by-its-quest):** Every message, goal, note and task is served by the quest it is about, or by none when no quest fits.
-- **Used by:** [Work from the person's quests](../../../SPECS.md#quest-intents)
-- **Entry call:** `quest_ai_runner.run("place-on-a-quest", ...)`
-- **Selected implementation:** **[Words and Meaning Candidates, the Model Picks](SPECS.md#place-on-a-questhybrid-candidate-ranker):** Candidates ranked by IDF-weighted word overlap over each quest's whole document (vision statement, purpose, category, scope, state, open outcomes, notes, goals, collection entries) plus an embedding bonus from the quest cards, with evidence snippets saying where each match came from; then the model picks which numbered quests the text is about, or none, shown each quest's vision statement and purpose as their own lines under the owner's binding scope. quest-backend app/business/quests/quest_candidates.py (rank_quests_for_message, lexical_rank, semantic_quest_candidates) leads the candidates of quest_selection.select_and_rank_quests_for_text; measured by evaluation/components/place_on_a_quest/impls/hybrid_candidate_ranker.py (no model) and hybrid_candidate_ranker_model.py.
-- **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-place-a-request-on-a-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.2), (labelled-answer-check, 0.2), (real-use-replay, 0.2), (resource-metering, 0.2), (when-metrics-are-run, 0.2)]
-  - **Measured by:**
-    - **[measurement-harness](../../../../self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[labelled-answer-check](../../../../self/measuring_methods/SPECS.md#labelled-answer-check)**
-    - **[real-use-replay](../../../../self/measuring_methods/SPECS.md#real-use-replay)**
-    - **[resource-metering](../../../../self/measuring_methods/SPECS.md#resource-metering)**
-    - **[when-metrics-are-run](../../../../self/measuring_methods/SPECS.md#when-metrics-are-run)**
-- Implemented by: [`evaluation/components/place_on_a_quest/impls/example_vote_ranker.py`](../../../../../evaluation/components/place_on_a_quest/impls/example_vote_ranker.py), [`evaluation/components/place_on_a_quest/impls/scope_verify_ranker_model.py`](../../../../../evaluation/components/place_on_a_quest/impls/scope_verify_ranker_model.py), [`evaluation/components/place_on_a_quest/impls/shared_quest_ranker.py`](../../../../../evaluation/components/place_on_a_quest/impls/shared_quest_ranker.py), [`quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/__init__.py`](__init__.py), [`quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/interface.py`](interface.py), [`quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/quest_placement.py`](quest_placement.py)
 
 ### Top implementations of Place a request on a quest
 
@@ -60,10 +33,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 ## Metrics
 
 - **[Measure implementations on real cases](SPECS.md#metric-for-place-a-request-on-a-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `example_vote_ranker_model`, 50 of 50 cases)
-
-## Problems
-
-- **[Messages Not Placed On The Quest They Belong To](SPECS.md#prob-message-lands-on-no-quest):** A message, a goal, a note or a task is attached to a quest by whichever surface received it, each with its own way of picking (the first quest by priority, a word match, an embedding search, a model asked about the quests it was shown), so the same sentence lands on different quests in different places, a quest past the model's window is never offered, and a message no quest fits is given one anyway or none is asked about.
 
 ## Ideals
 

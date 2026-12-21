@@ -22,12 +22,12 @@ flowchart LR
     s1["Plan and respond to a request<br/>(plan-and-respond-to-a-request)"]
     s2["Think critically about a request<br/>(think-critically-about-a-request)"]
     s3["Run Quest work unasked when allowed<br/>(quest-autopilot)"]
-    s4["Work from the person's quests<br/>(quest-intents)"]
-    s5["Start standing work when due<br/>(start-standing-work-when-due)"]
+    s4["Start standing work when due<br/>(start-standing-work-when-due)"]
+    s5["Work from the person's quests<br/>(quest-intents)"]
     s0 -->|"ready_context"| s1
     s3 -->|"run_or_skip"| s2
-    s4 -->|"intent_frame"| s0
-    s5 -->|"due_triggers"| s3
+    s4 -->|"due_triggers"| s3
+    s5 -->|"intent_frame"| s0
 ```
 
 ## Code view
@@ -40,17 +40,17 @@ plan_and_respond_to_a_request()
 think_critically_about_a_request()
 signal_risks_before_risky_steps()
 run_or_skip = quest_autopilot(quest_id_and_time, daily_budget=daily_budget, cadence=cadence, roster=roster, clock=clock)
-intent_frame = quest_intents(quest_and_message, held_quests=held_quests)
 due_triggers = start_standing_work_when_due()
+intent_frame = quest_intents(quest_and_message, held_quests=held_quests)
 ```
 
 ## Problems and ideals
 
 **Problems**
 
-- **[Work Cut Off From Its Purpose](SPECS.md#prob-work-misses-its-why):** Replies, experiments and finished work are chosen and judged from the quest alone, not from the top intent and metrics the quest serves, so effort can drift from what the person cares about most and gaps under an intent can go unnoticed.
-- **[Answers Not Tied To The Person's Goal](SPECS.md#prob-quest-answer-not-tied-to-my-goal):** Asked how Quest could help, what a feature is for, or whether it is worth it, Quest AI can answer with a list of everything Quest has, or with a generic description, instead of the few features that fit this person's goal and circumstance, or it can assume a circumstance the person did not give.
 - **[Unwanted Background Work](SPECS.md#prob-autopilot-works-when-unwanted):** Recurring background passes can work when the person's settings say they should not: past the daily budget, on a day outside the roster, or without a cadence being due.
+- **[Answers Not Tied To The Person's Goal](SPECS.md#prob-quest-answer-not-tied-to-my-goal):** Asked how Quest could help, what a feature is for, or whether it is worth it, Quest AI can answer with a list of everything Quest has, or with a generic description, instead of the few features that fit this person's goal and circumstance, or it can assume a circumstance the person did not give.
+- **[Work Cut Off From Its Purpose](SPECS.md#prob-work-misses-its-why):** Replies, experiments and finished work are chosen and judged from the quest alone, not from the top intent and metrics the quest serves, so effort can drift from what the person cares about most and gaps under an intent can go unnoticed.
 
 **Ideals**
 
@@ -162,6 +162,12 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](critical_thinking/SPECS.md#metric-for-run-quest-work-unasked-when-allowed-gate-an-autopilot-pass)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
+### [Start standing work when due](SPECS.md#start-standing-work-when-due) (`start-standing-work-when-due`)
+
+- **Used by:** [Run Quest work unasked when allowed](SPECS.md#quest-autopilot), [Answer for what the person is working toward](../README.md)
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
+
 ### [Work from the person's quests](SPECS.md#quest-intents) (`quest-intents`)
 
 **Purpose:** Make the AI work from the person's quests.
@@ -178,7 +184,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Ideals:**
   - **[Purposeful Work](SPECS.md#ideal-purposeful-work):** Every piece of work names the ideal or gap it serves and is judged by that intent's metric.
   - **[Goal-Fitted Answer](SPECS.md#ideal-quest-answer-fits-my-goal):** When a person asks what Quest can do for them, the answer picks the few features that fit their own goal and circumstance and says why each helps, instead of listing everything.
-- **Uses:** [Learn from feedback](../consciousness/feedback_learning/README.md), [Remember across requests](higher_mind/objectives/SPECS.md#remember-across-requests), [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Guide toward longer-term outcomes](higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes), [Retrieve context within a token budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget), [Put each request with its fitting representative](../consciousness/SPECS.md#quest-representatives), [Surface useful information unasked](subconscious/SPECS.md#surface-useful-information-unasked), [Store and find cards](../body/internal_context/SPECS.md#store-and-find-cards), [Prioritize what competes for attention](../consciousness/SPECS.md#prioritize-what-competes-for-attention), [Recall recent context](higher_mind/objectives/SPECS.md#recall-recent-context), [Guide toward the long-term goal](higher_mind/objectives/SPECS.md#guide-toward-the-long-term-goal), [Place a request on a quest](higher_mind/objectives/place_on_a_quest/README.md)
+- **Uses:** [Learn from feedback](../consciousness/feedback_learning/README.md), [Remember across requests](higher_mind/objectives/SPECS.md#remember-across-requests), [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Guide toward longer-term outcomes](higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes), [Retrieve context within a token budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget), [Put each request with its fitting representative](../consciousness/SPECS.md#quest-representatives), [Surface useful information unasked](subconscious/SPECS.md#surface-useful-information-unasked), [Store and find cards](../body/internal_context/SPECS.md#store-and-find-cards), [Prioritize what competes for attention](../consciousness/SPECS.md#prioritize-what-competes-for-attention), [Recall recent context](higher_mind/objectives/SPECS.md#recall-recent-context), [Guide toward the long-term goal](higher_mind/objectives/SPECS.md#guide-toward-the-long-term-goal)
 - **Used by:** [Put each request with its fitting representative](../consciousness/SPECS.md#quest-representatives), [Prepare information for the Mind](SPECS.md#prepare-information-for-the-mind), [Answer for what the person is working toward](../README.md)
 - **Entry call:** `quest_ai_runner.run("quest-intents", ...)`
 - **Selected implementation:** **Quest Intents:** Conversation recall, recent context, feedback guidance, predictions, reflections and quest cards are each read separately at the start of a request and prepended to the context block, fenced per quest or global; a representative's learned notes and context preferences are read with no scope; declined proposals arrive from the host's escalation history.
@@ -187,12 +193,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
-
-### [Start standing work when due](SPECS.md#start-standing-work-when-due) (`start-standing-work-when-due`)
-
-- **Used by:** [Run Quest work unasked when allowed](SPECS.md#quest-autopilot), [Answer for what the person is working toward](../README.md)
-- **Entry call:** No entry declared
-- **Selected implementation:** None selected
 
 ## One level below
 
@@ -213,8 +213,8 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - [Think critically about a request](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`think-critically-about-a-request`): Applies ESOI to a request as the work runs: it says what success means and holds the result to it, and it weighs each judgement made on the way (the target set, the approach taken, the decision kept, the goal called met) by how likely it is to hold, on the evidence behind it, read in this request's context, and the perspectives considered, so recorded outcomes can test the reasoning. Adopted from the library `hub`.
 - [Signal risks before risky steps](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`signal-risks-before-risky-steps`): Watches a run and raises the top risk signals for each step, most important first, each with a severity, a risk class and a reason, when a step cannot be undone or belongs to a person, and leaves ordinary work alone. Adopted from the library `hub`.
 - [Start standing work when due](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`quest-autopilot`): Says which of the system's standing schedules are due, by calendar period in their own zone, on the days of the week and at the time of day a schedule keeps (with a grace window), by a requested run or by an event since the last run, so the system acts without being asked. Specializes the library `hub`.
-- [Track live objectives](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`quest-intents`): The live hierarchy of intents and goals across requests. Specializes the library `hub`.
 - [Start standing work when due](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`start-standing-work-when-due`): Says which of the system's standing schedules are due, by calendar period in their own zone, on the days of the week and at the time of day a schedule keeps (with a grace window), by a requested run or by an event since the last run, so the system acts without being asked. Adopted from the library `hub`.
+- [Track live objectives](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`quest-intents`): The live hierarchy of intents and goals across requests. Specializes the library `hub`.
 
 ## Metrics
 

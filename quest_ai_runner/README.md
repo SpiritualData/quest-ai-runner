@@ -169,14 +169,14 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 - **Problems:**
   - **[Work Cut Off From Its Purpose](intelligence/SPECS.md#prob-work-misses-its-why):** Replies, experiments and finished work are chosen and judged from the quest alone, not from the top intent and metrics the quest serves, so effort can drift from what the person cares about most and gaps under an intent can go unnoticed.
-  - **[Messages Not Placed On The Quest They Belong To](intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#prob-message-lands-on-no-quest):** A message, a goal, a note or a task is attached to a quest by whichever surface received it, each with its own way of picking (the first quest by priority, a word match, an embedding search, a model asked about the quests it was shown), so the same sentence lands on different quests in different places, a quest past the model's window is never offered, and a message no quest fits is given one anyway or none is asked about.
+  - **[Messages Not Placed On The Quest They Belong To](../esoi/quest-holdings-declaration/SPECS.md#prob-message-lands-on-no-quest):** A message, a goal, a note or a task is attached to a quest by whichever surface received it, each with its own way of picking (the first quest by priority, a word match, an embedding search, a model asked about the quests it was shown), so the same sentence lands on different quests in different places, a quest past the model's window is never offered, and a message no quest fits is given one anyway or none is asked about.
   - **[Unwanted Background Work](intelligence/SPECS.md#prob-autopilot-works-when-unwanted):** Recurring background passes can work when the person's settings say they should not: past the daily budget, on a day outside the roster, or without a cadence being due.
   - **[An intent carried alone](SPECS.md#prob-intent-carried-alone):** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
 - **Ideals:**
   - **[Purposeful Work](intelligence/SPECS.md#ideal-purposeful-work):** Every piece of work names the ideal or gap it serves and is judged by that intent's metric.
   - **[Message Served By Its Quest](intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#ideal-message-served-by-its-quest):** Every message, goal, note and task is served by the quest it is about, or by none when no quest fits.
   - **[Permitted Timing](intelligence/SPECS.md#ideal-permitted-timing):** Background work happens exactly when the person's settings allow and never otherwise.
-- **Uses:** [Prepare information for the Mind](intelligence/SPECS.md#prepare-information-for-the-mind), [Plan and respond to a request](intelligence/SPECS.md#plan-and-respond-to-a-request), [Think critically about a request](intelligence/SPECS.md#think-critically-about-a-request), [Signal risks before risky steps](intelligence/SPECS.md#signal-risks-before-risky-steps), [Run Quest work unasked when allowed](intelligence/SPECS.md#quest-autopilot), [Work from the person's quests](intelligence/SPECS.md#quest-intents), [Start standing work when due](intelligence/SPECS.md#start-standing-work-when-due)
+- **Uses:** [Prepare information for the Mind](intelligence/SPECS.md#prepare-information-for-the-mind), [Plan and respond to a request](intelligence/SPECS.md#plan-and-respond-to-a-request), [Think critically about a request](intelligence/SPECS.md#think-critically-about-a-request), [Signal risks before risky steps](intelligence/SPECS.md#signal-risks-before-risky-steps), [Run Quest work unasked when allowed](intelligence/SPECS.md#quest-autopilot), [Start standing work when due](intelligence/SPECS.md#start-standing-work-when-due), [Work from the person's quests](intelligence/SPECS.md#quest-intents)
 - **Used by:** [Hold the assistant to what a Quest user meets in a day](README.md)
 - **Entry call:** `quest_ai_runner.run("quest-intelligence", {'request': 'what is the latest Rust version?'})`
 - **Selected implementation:** **Intelligence:** A request read against the person's intents, its context chosen, thought through and held to a measure.
@@ -286,7 +286,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Ideals:**
   - **[Account stated as it is](SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
   - **[Requests in their quest](SPECS.md#ideal-requests-in-their-quest):** Each request is answered from the quest and records it belongs to.
-- **Uses:** [State an account as it is now](../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth)
+- **Uses:** [State an account as it is now](../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Place a request on a quest](../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest)
 - **Entry call:** No entry declared
 - **Selected implementation:** **Quest Holdings Declaration:** Spec-only intent: the declarations of what a person's Quest holds (intents, quests, records and their scope) that Quest AI Runner hands the hub, with the code folders that hold them listed in its artifacts.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-holds):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -562,7 +562,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **[World](world/README.md)** (sub-intent): What lies beyond a person's Quest reaches the AI through one measured path.
 - **[Learn from feedback](consciousness/feedback_learning/README.md)** (solution with implementations)
 - **[Write through MCP](world/tools/connected_system_operations/README.md)** (solution with implementations): Carry out one named change on an external tool server, and only when an explicit allowlist permits that operation.
-- **[Place a request on a quest](intelligence/higher_mind/objectives/place_on_a_quest/README.md)** (solution with implementations): Say which of the person's quests a message, goal, note or task belongs to, or none, the same way on every surface that picks one.
 
 ## Diagram
 

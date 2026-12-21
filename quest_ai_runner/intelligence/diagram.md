@@ -12,10 +12,10 @@ flowchart LR
     s1["Plan and respond to a request<br/>(plan-and-respond-to-a-request)"]
     s2["Think critically about a request<br/>(think-critically-about-a-request)"]
     s3["Run Quest work unasked when allowed<br/>(quest-autopilot)"]
-    s4["Work from the person's quests<br/>(quest-intents)"]
-    s5["Start standing work when due<br/>(start-standing-work-when-due)"]
+    s4["Start standing work when due<br/>(start-standing-work-when-due)"]
+    s5["Work from the person's quests<br/>(quest-intents)"]
     s0 -->|"ready_context"| s1
     s3 -->|"run_or_skip"| s2
-    s4 -->|"intent_frame"| s0
-    s5 -->|"due_triggers"| s3
+    s4 -->|"due_triggers"| s3
+    s5 -->|"intent_frame"| s0
 ```

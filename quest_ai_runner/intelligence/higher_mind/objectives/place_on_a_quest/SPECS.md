@@ -4,33 +4,6 @@
 
 **Go to**: [Overview of this folder](README.md) · Part of intent: [Quest Intents](../SPECS.md#objectives)
 
-## Problems
-
-### prob-message-lands-on-no-quest
-
-<!-- esoi-base: name=1c6d4e08 description=decaeec5 who_has_it=60f38346 significance=28a96aea impediment=dd83b0da workarounds=d7a5c7d1 solution_ids=b03ffba5 ideal_ids=010bccfe -->
-
-**Name:** Messages Not Placed On The Quest They Belong To
-
-**Description:** A message, a goal, a note or a task is attached to a quest by whichever surface received it, each with its own way of picking (the first quest by priority, a word match, an embedding search, a model asked about the quests it was shown), so the same sentence lands on different quests in different places, a quest past the model's window is never offered, and a message no quest fits is given one anyway or none is asked about.
-
-**Who has it:** Anyone with more than a handful of quests, which is anyone who uses Quest for more than one goal.
-
-**Significance:** Work placed on the wrong quest puts unrelated state in front of the AI and unrelated work on the person's plan; a vague nudge such as 'get the store release moving' is only useful if it reaches the quest whose milestones hold it.
-
-**Impediment:** The words of the message rarely name the quest: the quest is named by its milestones, state and notes, a cue names none of them, two quests share vocabulary, and 'none' is a right answer that a ranker never volunteers.
-
-**Workarounds:** A model ordering the quests, each surface prompting its own pick, the first-priority quest as the fallback (each replaced without a measured comparison), then a shared embedding-led ranker and a word-and-meaning ranker with evidence, kept apart.
-
-**Solution ids:**
-- [place-on-a-quest](#place-on-a-quest) (Place a request on a quest)
-- [quest-intelligence](../../../../SPECS.md#quest-intelligence) (Answer for what the person is working toward)
-
-**Ideal ids:**
-- [ideal-message-served-by-its-quest](#ideal-message-served-by-its-quest) (Message Served By Its Quest)
-
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Parent problem ids.
-
 ## Ideals
 
 ### ideal-message-served-by-its-quest
@@ -46,83 +19,14 @@
 **Hints of measurement:** Labelled placements over an invented account of many quests: the share placed on exactly the labelled quests, none included, balanced with cost and time, and the same on real labelled messages where a machine holds them.
 
 **Problem ids:**
-- [prob-message-lands-on-no-quest](#prob-message-lands-on-no-quest) (Messages Not Placed On The Quest They Belong To)
+- [prob-message-lands-on-no-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#prob-message-lands-on-no-quest) (Messages Not Placed On The Quest They Belong To)
 
 **Solution ids:**
-- [place-on-a-quest](#place-on-a-quest) (Place a request on a quest)
+- [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 - [quest-intelligence](../../../../SPECS.md#quest-intelligence) (Answer for what the person is working toward)
 
 **Parent ideal ids:**
 - [ideal-purposeful-work](../../../SPECS.md#ideal-purposeful-work) (Purposeful Work)
-
-## Solutions
-
-### place-on-a-quest
-
-<!-- esoi-base: name=55e55c41 approach=206b380a purpose=56cc63a2 description=085b5cd4 out_of_scope=7897a69e measures_of_success=cf7104bc milestones=c66a96c0 knowledge=37da7511 tags=98f47878 parameters=1f480a1d inputs=06d8c85e outputs=6092834a effects=051d1ce0 usage_notes=1ecbdfec application_question=eb8979c9 problem_ids=1c6fe568 ideal_ids=010bccfe metric_ids=c3c3e07b implementations=28bca719 interface_name=f2975019 selected=35685451 authoritative_metric_id=c3c3e07b specializes=48f38dcd milestones_sentence=ecfe54cb -->
-
-> Chosen now: [Words and Meaning Candidates, the Model Picks](#place-on-a-questhybrid-candidate-ranker) (it is the one selected).
-
-**Name:** Place a request on a quest
-
-**Approach:** Rank the person's quests for the text by what each quest holds (its words) and what it means (its embedding), both reading what the quest is for (its vision statement and purpose, one shared text) beside the owner's scope, which stays the binding routing rule, show the model the best candidates first by number, and let the model pick which are about the text, or none; the user's priority orders what is left. The host (the Quest backend) owns the quests and supplies the function; the runner calls it through this port and never guesses a quest by its own heuristics when it is present.
-
-**Purpose:** Say which of the person's quests a message, goal, note or task belongs to, or none, the same way on every surface that picks one.
-
-**Description:** Every message is served by the quest it is about.
-
-**Out of scope:** Holding the quests and their intents as the standing view and framing work with them (Quest Intents). A quest the person chose explicitly, such as the Quest chat of one quest: an explicit choice is not classification, so the pin stays. Whether a write may bind to a quest unasked, which is the host's write guard over the placement.
-
-**Measures of success:** The share of labelled messages placed on exactly the labelled quests (none included), balanced with cost and time, on public invented cases and on real labelled ones.
-
-**Milestones:**
-- placement-scored-labelled [metric=metric-place-on-a-quest@tier-7]
-  - **Sentence:** Placement is scored on labelled messages over an account of many quests, none included, and on real labelled messages where a machine holds them.
-
-**Knowledge:** The model alone, shown a long list of quests, reads only the first of them and picks by topic words; embeddings of a quest's title do not see its milestones, and a cue like 'get the store release moving' is only resolved by them; 'none' is a right answer that a ranker with no model never gives.;Owner feedback, said 3 times (2026-01-26, 2026-06-11, 2026-06-12): quests are ranked by vector search over what each is about without a model generating text, only the first few shown by default, and the AI chooses the quest from what the person says in the same request so they do not repeat themselves;Owner feedback, said once (2026-10-13): when the AI does not pick a quest, the top ranked one is selected automatically;Owner feedback, said once (2026-11-22): when the full list cannot be sent, quests are ordered by relevance first and priority only after that;Owner feedback, said once (2026-05-15): complete and archived quests are left out of recommended quests when creating or parsing a goal;Owner feedback, said once (2026-05-15): the person can select no quest, and then the conversation is saved without a quest and shows again when no quest is selected;Owner feedback, said once (2026-10-27): the classification prompt is evaluated on real quest names and scope texts as examples
-
-**Tags:** [{"tag": "private-data", "risk_ids": []}]
-
-**Parameters:** max_quests (how many quests a text may be placed on, default one)
-
-**Inputs:** message (a message), previous_message (the previous message), person_quests (the person's quests: title, vision statement, purpose, category, state, scope, open outcomes), current_quest (the quest the person is working in, if any)
-
-**Outputs:** matching_quests (the quests the message is about, empty when none fits), ranked_quests (every quest ranked best first)
-
-**Effects:** model_call_and_reads (one model call per message; reads the person's quests)
-
-**Usage notes:** Every surface that picks a quest from text calls the host function: the daily plan, reflection notes, insights, the AI task form, chat task pickup, task delegation and the runner's own turns. When the answer is none, ask one short question rather than guess.
-
-**Application question:** What is your message about, what quest are you working in, and may it belong to more than one quest?
-
-**Problem ids:**
-- [prob-message-lands-on-no-quest](#prob-message-lands-on-no-quest) (Messages Not Placed On The Quest They Belong To)
-
-**Ideal ids:**
-- [ideal-message-served-by-its-quest](#ideal-message-served-by-its-quest) (Message Served By Its Quest)
-
-**Metric ids:**
-- [metric-place-on-a-quest](#metric-for-place-a-request-on-a-quest)
-
-**Implementations:**
-- [shared-quest-ranker](#place-on-a-questshared-quest-ranker) (Embedding-Led Candidates, the Model Picks)
-- [hybrid-candidate-ranker](#place-on-a-questhybrid-candidate-ranker) (Words and Meaning Candidates, the Model Picks)
-- [library-quest-judge](#place-on-a-questlibrary-quest-judge) (The Library Judge over the Quests It Is Given)
-- [example-vote-ranker](#place-on-a-questexample-vote-ranker) (Learn from What Is Already Placed, the Model Picks)
-- [learned-quest-prior](#place-on-a-questlearned-quest-prior) (A Small Learned Prior over Generic Signals)
-- [scope-verify](#place-on-a-questscope-verify) (Check the Pick against the Picked Quest's Own Scope)
-
-**Interface name:** QuestPlacing
-
-**Selected:** [hybrid-candidate-ranker](#place-on-a-questhybrid-candidate-ranker) (Words and Meaning Candidates, the Model Picks)
-
-**Authoritative metric id:** [metric-place-on-a-quest](#metric-for-place-a-request-on-a-quest)
-
-**Specializes:** @hub/track-live-objectives
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Adopts:** text` to fill one): Adopts.
 
 ## Implementations
 
@@ -141,7 +45,7 @@
 **Artifacts:**
 - [evaluation/components/place_on_a_quest/impls/shared_quest_ranker.py](../../../../../evaluation/components/place_on_a_quest/impls/shared_quest_ranker.py)
 
-**Solution id:** [place-on-a-quest](#place-on-a-quest) (Place a request on a quest)
+**Solution id:** [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -160,7 +64,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/quest_placement.py](quest_placement.py)
 
-**Solution id:** [place-on-a-quest](#place-on-a-quest) (Place a request on a quest)
+**Solution id:** [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -179,7 +83,7 @@
 **Artifacts:**
 - [quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/quest_placement.py](quest_placement.py)
 
-**Solution id:** [place-on-a-quest](#place-on-a-quest) (Place a request on a quest)
+**Solution id:** [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -198,7 +102,7 @@
 **Artifacts:**
 - [evaluation/components/place_on_a_quest/impls/example_vote_ranker.py](../../../../../evaluation/components/place_on_a_quest/impls/example_vote_ranker.py)
 
-**Solution id:** [place-on-a-quest](#place-on-a-quest) (Place a request on a quest)
+**Solution id:** [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -217,7 +121,7 @@
 **Artifacts:**
 - [evaluation/components/place_on_a_quest/impls/example_vote_ranker.py](../../../../../evaluation/components/place_on_a_quest/impls/example_vote_ranker.py)
 
-**Solution id:** [place-on-a-quest](#place-on-a-quest) (Place a request on a quest)
+**Solution id:** [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -236,7 +140,7 @@
 **Artifacts:**
 - [evaluation/components/place_on_a_quest/impls/scope_verify_ranker_model.py](../../../../../evaluation/components/place_on_a_quest/impls/scope_verify_ranker_model.py)
 
-**Solution id:** [place-on-a-quest](#place-on-a-quest) (Place a request on a quest)
+**Solution id:** [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -246,7 +150,7 @@
 
 <!-- esoi-base: purpose=1b57877b cascading_conditionals=7b13e743 formula=2a8eb4d9 cascading_conditionals_when=279267fc solution_ids=158af92e measuring_solution_ids=f32dd09d ideal_ids=010bccfe command=5ea48e1c parent_metric_ids=580ab68f -->
 
-**Metric id:** metric-place-on-a-quest · **Measures:** [place-on-a-quest](#place-on-a-quest)
+**Metric id:** metric-place-on-a-quest · **Measures:** [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest)
 
 **Formula:** [(measurement-harness, 0.2), (labelled-answer-check, 0.2), (real-use-replay, 0.2), (resource-metering, 0.2), (when-metrics-are-run, 0.2)]
 
@@ -277,7 +181,7 @@
   - **When:** a change to the placement's inputs or prompt is about to ship: the production function itself (quest-backend select_and_rank_quests_for_text) replays one consenting person's own hand-created tasks on the server, read-only, the deployed arm against the candidate arm patched in-process, and its rows stay in a private folder outside every repository
 
 **Solution ids:**
-- [place-on-a-quest](#place-on-a-quest) (Place a request on a quest)
+- [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../../self/measuring_methods/SPECS.md#measurement-harness)
