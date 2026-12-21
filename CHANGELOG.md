@@ -4,7 +4,9 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.7.17] - 2026-12-21
+
+Pins hubofhubs v0.7.16, which renames every solution id to its purpose slug (`prioritization` is `prioritize-what-competes-for-attention`, `proactivity` is `start-standing-work-when-due`, `esoi-application` is `apply-changes-to-esoi-specifications`, and so on); QAR's own references, selections and the quest-backend callers use the new ids, and an old id no longer resolves. Also carries the ESOI next ask changes below and the hub's Carry an ask to a person and the answer back.
 
 - ESOI next asks: `apply_due_defaults` applies the stated default of a confirm ask nobody answered in three days, only when it is reversible, free and internal, once, recorded in the answers store and told to the person in a quest note; any other default stays open and says so. The facts of each ask come from one fast-tier model call through a registered prompt spec (`raise_decisions(..., provider=)`); a failure states nothing and never blocks.
 - ESOI next asks go through the hub's Choose who answers a pending input (`objectives/esoi_next.py`): only what a person alone holds is asked as an open question, a default is one confirm tap with the default and the three-day date in the text (or applied by the representative when reversible, free and internal), what is known is answered by the representative and listed in `settled`, alternatives become buttons with decide later and a different topic. The hub failing never blocks an ask. `declare-what-people-answer-and-correct` and `declare-where-requests-and-decisions-go` have their first arms (`consciousness/ask_declarations/declarations.py`); hub gaps are in the how-to and in those solutions' knowledge.
