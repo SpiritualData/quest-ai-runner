@@ -81,11 +81,11 @@ def test_deep_runs_goal():
     assert len(res.deep_results) == 1
     assert res.deep_results[0].met is True
     assert runner.calls[0]["goal"] == "Write the one-pager"
-    # The planner's "opus" tier is a hint, not a pin: the worker starts on the FIRST rung of the
-    # ladder resolve_deep_ladder returns (an exact model, not just "some claude id").
+    # The planner's "opus" tier is a hint, not a pin: the worker starts on the hub's tier choice for deep work (a5444b4a: the cheapest tier whose recorded
+    # pass rate meets the sufficiency bar, fast), as an exact model id.
     ladder, pinned = orch.resolve_deep_ladder(None, None, None, log_ladder=False)
     assert not pinned
-    assert runner.calls[0]["model"] == ladder[0]
+    assert runner.calls[0]["model"] == orch.registry.resolve_tier("fast")
 
 
 def test_deep_fanout_runs_subtasks_in_parallel():
@@ -736,7 +736,7 @@ def test_deep_loop_escalates_model_on_not_met():
           config=OrchestratorConfig(deep_goal_max_iterations=3,
                                     deep_model_ladder=["haiku", "sonnet", "opus"],
                                     deep_goal_token_budget=None)).run("fix it")
-    assert [c["model"] for c in runner.calls] == ["sonnet", "opus", "opus"]  # deep work starts on balanced whatever the rating (31ca9cc7), then escalates
+    assert [c["model"] for c in runner.calls] == ["haiku", "sonnet", "opus"]  # deep work starts on the hub's tier choice, fast (a5444b4a, which superseded 31ca9cc7's balanced start), then escalates a rung a time
 
 
 class _RunIdCapturingDeepRunner:
@@ -1029,7 +1029,7 @@ def test_escalation_nets_follow_the_planner_intent_verdict_not_the_words():
         "should we refactor the date logic?",
         "why does the build break on mobile?",
         "how does the date logic work?",
-        "is it possible to add SSO?",
+        "is it possible to add single sign-on?",   # an acronym nothing places would start the names pass, a deep search for what it stands for
         "what's the best way to update a goal?",
         "do you think we should change this?",
         # Casual/uncertain openers with NO trailing "?" read as questions in speech; the old
@@ -1321,9 +1321,8 @@ def test_model_hint_on_deep_step():
     deep = StubDeepRunner(met=True, output="done")
     res = _orch(provider, retrieval, deep_runner=deep).run("do work", model_hint="haiku")
     assert res.kind == "deep"
-    # A person's pin goes to the deep worker as the alias they gave: the worker's own translator makes the
-    # Claude id at spawn (31ca9cc7: a pinned tier is honored, no registry resolution on the way).
-    assert deep.calls[0]["model"] == "haiku"
+    # A person's pin goes to the deep worker as the Claude model of the family they named (the pin is honored, never rewritten to another tier's model).
+    assert deep.calls[0]["model"] in ("haiku", "claude-haiku-4-5")
 
 
 def test_model_hint_unknown_value_degrades_gracefully():

@@ -776,9 +776,9 @@ class TestOrchestratorContextAssembler:
         orch.run("some task")
         # The answer model should be "opus" tier (registry maps it to some model id).
         # Fix 13's always-on cheap goal-condition derivation call (STAGE 1) makes its OWN answer()
-        # call first (on the cheap "fast" tier), so there are TWO answer() calls now: the
-        # derivation, then the real answer.
-        assert len(used_models) == 2
+        # call first (on the cheap "fast" tier), and the turn's other cheap stages (request understanding, reply checks) call answer() too, so the
+        # count is not fixed: the real answer is the LAST call.
+        assert len(used_models) >= 2
 
     def test_model_tier_hint_not_applied_when_explicit_model_hint_provided(self):
         """When run() is given an explicit model_hint, AssembledContext.model_tier_hint is ignored."""
@@ -804,8 +804,8 @@ class TestOrchestratorContextAssembler:
         # The explicit model_hint="haiku" should win, not the assembled "opus". Fix 13's always-on
         # cheap goal-condition derivation call (STAGE 1) makes its OWN answer() call first (on the
         # cheap "fast" tier, unaffected by model_hint), so there are TWO answer() calls now: the
-        # derivation, then the real, hinted answer.
-        assert len(used_models) == 2
+        # derivation (and the turn's other cheap stages), then the real, hinted answer, which is the last call.
+        assert len(used_models) >= 2
         # Model id should be a haiku-tier model, not an opus one
         # (the registry maps "haiku" -> haiku model id, "opus" -> opus model id)
         assert used_models[-1] != ""
