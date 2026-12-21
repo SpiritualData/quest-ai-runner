@@ -748,7 +748,7 @@ def test_a_goals_or_notes_read_with_no_quest_open_gets_the_production_no_quest_a
     w = world.World(pinned=None)
     for name in ("list_quest_goals", "list_quest_notes"):
         assert "pass quest_id" in w.read(name, {}, None)
-    assert "Book the plumber" in world.World(pinned=None).read("list_quest_goals", {}, "q_home")
+    assert "Book the plumber" in world.World(pinned=None).read("list_quest_goals", {}, "q_home").text
 
 
 def test_internal_writer_text_and_the_link_note_fail_a_reply():
