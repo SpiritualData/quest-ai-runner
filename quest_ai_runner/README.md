@@ -378,7 +378,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-- Implemented by: [`quest_ai_runner/consciousness/representatives/__init__.py`](consciousness/representatives/__init__.py), [`quest_ai_runner/consciousness/representatives/declarations.py`](consciousness/representatives/declarations.py), [`quest_ai_runner/consciousness/representatives/interface.py`](consciousness/representatives/interface.py), [`quest_ai_runner/consciousness/representatives/personas.py`](consciousness/representatives/personas.py), [`quest_ai_runner/consciousness/representatives/rep_sync.py`](consciousness/representatives/rep_sync.py), [`quest_ai_runner/intelligence/higher_mind/objectives/__init__.py`](intelligence/higher_mind/objectives/__init__.py), [`quest_ai_runner/intelligence/higher_mind/objectives/area.py`](intelligence/higher_mind/objectives/area.py), [`quest_ai_runner/intelligence/higher_mind/objectives/esoi_next.py`](intelligence/higher_mind/objectives/esoi_next.py) and 15 more
+- Implemented by: [`quest_ai_runner/consciousness/ask_declarations/__init__.py`](consciousness/ask_declarations/__init__.py), [`quest_ai_runner/consciousness/ask_declarations/declarations.py`](consciousness/ask_declarations/declarations.py), [`quest_ai_runner/consciousness/ask_declarations/interface.py`](consciousness/ask_declarations/interface.py), [`quest_ai_runner/intelligence/higher_mind/objectives/__init__.py`](intelligence/higher_mind/objectives/__init__.py), [`quest_ai_runner/intelligence/higher_mind/objectives/area.py`](intelligence/higher_mind/objectives/area.py), [`quest_ai_runner/intelligence/higher_mind/objectives/esoi_next.py`](intelligence/higher_mind/objectives/esoi_next.py), [`quest_ai_runner/intelligence/higher_mind/objectives/goal_handoff.py`](intelligence/higher_mind/objectives/goal_handoff.py), [`quest_ai_runner/intelligence/higher_mind/objectives/interface.py`](intelligence/higher_mind/objectives/interface.py) and 13 more
 
 ### Top implementations of Declare where requests and decisions go
 
@@ -487,7 +487,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-- Implemented by: [`quest_ai_runner/consciousness/representatives/__init__.py`](consciousness/representatives/__init__.py), [`quest_ai_runner/consciousness/representatives/declarations.py`](consciousness/representatives/declarations.py), [`quest_ai_runner/consciousness/representatives/interface.py`](consciousness/representatives/interface.py), [`quest_ai_runner/consciousness/representatives/personas.py`](consciousness/representatives/personas.py), [`quest_ai_runner/consciousness/representatives/rep_sync.py`](consciousness/representatives/rep_sync.py), [`quest_ai_runner/intelligence/higher_mind/objectives/__init__.py`](intelligence/higher_mind/objectives/__init__.py), [`quest_ai_runner/intelligence/higher_mind/objectives/area.py`](intelligence/higher_mind/objectives/area.py), [`quest_ai_runner/intelligence/higher_mind/objectives/esoi_next.py`](intelligence/higher_mind/objectives/esoi_next.py) and 15 more
+- Implemented by: [`quest_ai_runner/consciousness/ask_declarations/__init__.py`](consciousness/ask_declarations/__init__.py), [`quest_ai_runner/consciousness/ask_declarations/declarations.py`](consciousness/ask_declarations/declarations.py), [`quest_ai_runner/consciousness/ask_declarations/interface.py`](consciousness/ask_declarations/interface.py), [`quest_ai_runner/intelligence/higher_mind/objectives/__init__.py`](intelligence/higher_mind/objectives/__init__.py), [`quest_ai_runner/intelligence/higher_mind/objectives/area.py`](intelligence/higher_mind/objectives/area.py), [`quest_ai_runner/intelligence/higher_mind/objectives/esoi_next.py`](intelligence/higher_mind/objectives/esoi_next.py), [`quest_ai_runner/intelligence/higher_mind/objectives/goal_handoff.py`](intelligence/higher_mind/objectives/goal_handoff.py), [`quest_ai_runner/intelligence/higher_mind/objectives/interface.py`](intelligence/higher_mind/objectives/interface.py) and 13 more
 
 ### Top implementations of Declare what people answer and correct
 
@@ -651,6 +651,7 @@ flowchart LR
 - Intent: [Quest AI Runner](../esoi/README.md)
 - Down: [quest_ai_runner/body/configuration](body/configuration/README.md)
 - Down: [quest_ai_runner/body/muscle_memory](body/muscle_memory/README.md)
+- Down: [quest_ai_runner/consciousness/ask_declarations](consciousness/ask_declarations/README.md)
 - Down: [quest_ai_runner/consciousness/feedback_learning](consciousness/feedback_learning/README.md)
 - Down: [quest_ai_runner/consciousness/intent_evolution](consciousness/intent_evolution/README.md)
 - Down: [quest_ai_runner/consciousness/prioritization](consciousness/prioritization/README.md)

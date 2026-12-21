@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import pytest
 from hubofhubs.api import EsoiQueue
 
-from quest_ai_runner.consciousness.representatives.declarations import AnswersFromAskedActs, RoutesFromOpenAsks, note_scope
+from quest_ai_runner.consciousness.ask_declarations.declarations import AnswersFromAskedActs, RoutesFromOpenAsks, note_scope
 from quest_ai_runner.intelligence.higher_mind.objectives import esoi_next as adapter
 
 NOW = datetime(2026, 12, 20, 9, 0, tzinfo=timezone.utc)

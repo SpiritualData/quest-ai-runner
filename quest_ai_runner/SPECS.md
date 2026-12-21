@@ -1420,7 +1420,7 @@
 - [metric-declare-where-requests-and-decisions-go](#metric-for-declare-where-requests-and-decisions-go)
 
 **Implementations:**
-- [from_open_asks](consciousness/representatives/SPECS.md#declare-where-requests-and-decisions-gofrom_open_asks) (From Open Asks)
+- [from_open_asks](consciousness/ask_declarations/SPECS.md#declare-where-requests-and-decisions-gofrom_open_asks) (From Open Asks)
 
 **Interface name:** RoutesDeclaring
 
@@ -1639,7 +1639,7 @@
 - [metric-declare-what-people-answer-and-correct](#metric-for-declare-what-people-answer-and-correct)
 
 **Implementations:**
-- [from_answered_asks](consciousness/representatives/SPECS.md#declare-what-people-answer-and-correctfrom_answered_asks) (From Answered Asks)
+- [from_answered_asks](consciousness/ask_declarations/SPECS.md#declare-what-people-answer-and-correctfrom_answered_asks) (From Answered Asks)
 
 **Interface name:** AnswersDeclaring
 

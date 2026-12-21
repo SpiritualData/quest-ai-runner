@@ -5,7 +5,7 @@ allowlist, the answers store and reply routing. This module keeps only what is Q
 
 * ``queue_from_env`` reads the ``QAR_ESOI_*`` variables into the hub's ``EsoiQueue`` (QAR is the consumer that reads the environment; the hub never does).
 * ``pending_of`` states each ask as a pending input (what is known of it) and ``choose_who_answers`` puts it through the hub's Choose who answers a pending input (``quest_ai_runner.run``),
-  with the person's standing answers of the ask's quest scope (``consciousness/representatives/declarations.py``). Only what a person alone holds is asked as an open question; an AI default is
+  with the person's standing answers of the ask's quest scope (``consciousness.ask_declarations.declarations.py``). Only what a person alone holds is asked as an open question; an AI default is
   confirmed in one tap, or quietly by the person's AI representative when it is reversible, free and internal; what is known is answered by the representative and noted; alternatives
   become buttons. The hub failing or giving a shape nobody knows never blocks: the ask goes to the person as it did before.
 * ``to_decision_request`` maps a neutral ask to the Quest decision-request payload (``create_decision`` keyword arguments plus ``buttons``), with the default and when it applies in the text.
@@ -22,7 +22,8 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 from hubofhubs.api import Classifier, EsoiQueue
 
-from quest_ai_runner.consciousness.representatives.declarations import AnswersFromAskedActs, note_scope, read_scopes, scopes_path_for
+from quest_ai_runner.consciousness.ask_declarations.declarations import AnswersFromAskedActs, RoutesFromOpenAsks, note_scope, read_scopes, scopes_path_for
+from quest_ai_runner.consciousness.ask_declarations.interface import AnswersDeclaring, RoutesDeclaring
 
 DIFFERENT_TOPIC = "different-topic"
 DECIDE_LATER = "decide-later"
@@ -123,18 +124,18 @@ def facts_from_model(ask_model: Callable[[str], str]) -> Callable[[Mapping[str, 
     return state
 
 
-def standing_names(person_key: str, quest_id: Optional[str], queue: Any) -> List[str]:
+def standing_names(person_key: str, quest_id: Optional[str], queue: Any, declaring: Optional[AnswersDeclaring] = None) -> List[str]:
     """The inputs the person already settled that stand in this quest scope (declare-what-people-answer-and-correct)."""
     store = getattr(queue, "answers", None)
     path = scopes_path_for(getattr(store, "path", ""))
     book = read_scopes(path) if path else {}
-    held = AnswersFromAskedActs().corrections(person_key, store.read() if store is not None else {}, book, quest_id or "")
+    held = (declaring or AnswersFromAskedActs()).corrections(person_key, store.read() if store is not None else {}, book, quest_id or "")
     return list(held["standing"])
 
 
 def raise_decisions(client: Any, person_key: str, assignee_user_id: str, queue: Optional[EsoiQueue] = None, focus: str = "", quest_id: Optional[str] = None, *,
                     facts: Optional[Callable[[Mapping[str, Any]], Mapping[str, Any]]] = None, system_accounts: Sequence[str] = (), standing: Sequence[str] = (),
-                    chooser: Optional[Callable[..., Any]] = None, now: Optional[datetime] = None) -> Dict[str, Any]:
+                    chooser: Optional[Callable[..., Any]] = None, now: Optional[datetime] = None, routing: Optional[RoutesDeclaring] = None) -> Dict[str, Any]:
     """Offer the person's open asks through the hub, decide for each who answers it (the hub's Choose who answers a pending input) and raise what a person has to answer as a Quest
     decision (``client.create_decision``). ``{"ok", "raised": [ids], "settled": [{id, choice_id, by, reason}], "ways": {id: way}, "error"}``; the hub's refusal text is passed on.
     ``facts`` states what is true of an ask (see ``facts_from_model``); ``system_accounts`` are assignees nobody answers for; ``standing`` adds names the representative holds.
@@ -146,7 +147,8 @@ def raise_decisions(client: Any, person_key: str, assignee_user_id: str, queue: 
     moment = now or datetime.now(timezone.utc)
     due = (moment + timedelta(days=SILENCE_DAYS)).date().isoformat()
     held = list(dict.fromkeys(list(standing) + standing_names(person_key, quest_id, queue)))
-    answerable = bool(assignee_user_id) and assignee_user_id not in {str(a) for a in system_accounts}
+    where = (routing or RoutesFromOpenAsks()).routes(person_key, ["decisions"], None, [{"id": a["id"], "assignee": assignee_user_id, "quest_id": quest_id or ""} for a in offered["asks"]], system_accounts, held)
+    answerable = {d["id"]: d["can_answer"] for d in where["decisions_waiting"]}
     path = scopes_path_for(getattr(getattr(queue, "answers", None), "path", ""))
     raised: List[str] = []
     settled: List[Dict[str, Any]] = []
@@ -156,7 +158,7 @@ def raise_decisions(client: Any, person_key: str, assignee_user_id: str, queue: 
             stated = facts(ask) if facts else {}
         except Exception:
             stated = {}
-        pending = pending_of(ask, stated, answerable)
+        pending = pending_of(ask, stated, answerable.get(ask["id"], True))
         chosen = choose_who_answers(person_key, pending, held, chooser)
         ways[ask["id"]] = chosen["way"]
         default_choice = str(pending.get("default_choice") or "")

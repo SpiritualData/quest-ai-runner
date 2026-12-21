@@ -389,7 +389,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Specification files
 
-- Specifications beside the code: [quest_ai_runner/consciousness/feedback_learning](feedback_learning/README.md), [quest_ai_runner/consciousness/intent_evolution](intent_evolution/README.md), [quest_ai_runner/consciousness/prioritization](prioritization/README.md), [quest_ai_runner/consciousness/representatives](representatives/README.md)
+- Specifications beside the code: [quest_ai_runner/consciousness/ask_declarations](ask_declarations/README.md), [quest_ai_runner/consciousness/feedback_learning](feedback_learning/README.md), [quest_ai_runner/consciousness/intent_evolution](intent_evolution/README.md), [quest_ai_runner/consciousness/prioritization](prioritization/README.md), [quest_ai_runner/consciousness/representatives](representatives/README.md)
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 - Specifications: [intent.csv](intent.csv), [problems.csv](problems.csv), [ideals.csv](ideals.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
 - This intent's solutions, problems and ideals are kept in the folders beside the code listed above; `esoi specs where ID` names the file of any specification
