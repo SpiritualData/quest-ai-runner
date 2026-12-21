@@ -68,7 +68,7 @@ def test_quest_holds_no_copy_of_the_hub_logic():
     source = Path(adapter.__file__).read_text()
     tree = ast.parse(source)
     defined = {n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
-    assert defined == {"queue_from_env", "to_decision_request", "pending_of", "choose_who_answers", "facts_from_model", "state", "standing_names", "raise_decisions", "answer", "route_reply"}
+    assert defined == {"queue_from_env", "to_decision_request", "pending_of", "choose_who_answers", "facts_from_model", "state", "standing_names", "apply_due_defaults", "model_from_provider", "ask", "facts_from_provider", "raise_decisions", "answer", "route_reply"}
     for word in ("ALLOWED_COMMANDS", "CONTRACT_VERSION", "subprocess", "shlex.split(command", "pending --json", "--apply"):
         assert word not in source, word
     assert "from hubofhubs.api import" in source and adapter.EsoiQueue.__module__.startswith("hubofhubs.")

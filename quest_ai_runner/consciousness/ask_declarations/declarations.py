@@ -34,14 +34,30 @@ def read_scopes(path: str) -> Dict[str, Any]:
         return {}
 
 
-def note_scope(path: str, ask_id: str, quest_scope: str, when: str) -> None:
-    """Remember the quest an ask was raised under; the first note of an ask stands."""
+def note_scope(path: str, ask_id: str, quest_scope: str, when: str, on_silence: Optional[Mapping[str, Any]] = None) -> None:
+    """Remember the quest an ask was raised under; the first note of an ask stands. ``on_silence`` (``choice_id``, ``label``, ``due``, ``decision_id``) is the default the
+    person's representative applies when nobody answers by ``due``: only a default that is reversible, free and internal is ever noted."""
     if not path or not ask_id:
         return
     book = read_scopes(path)
     if ask_id in book:
         return
     book[ask_id] = {"quest_scope": quest_scope or "", "when": when}
+    if on_silence:
+        book[ask_id]["on_silence"] = dict(on_silence)
+    write_scopes(path, book)
+
+
+def close_silence(path: str, ask_id: str, state: str) -> None:
+    """Mark the default of an ask as applied (a timestamp) or no longer needed (``answered``), so a later run applies nothing twice."""
+    book = read_scopes(path)
+    wait = (book.get(ask_id) or {}).get("on_silence")
+    if isinstance(wait, dict) and not wait.get("closed"):
+        wait["closed"] = state
+        write_scopes(path, book)
+
+
+def write_scopes(path: str, book: Mapping[str, Any]) -> None:
     folder = os.path.dirname(os.path.abspath(path))
     os.makedirs(folder, exist_ok=True)
     handle, temporary = tempfile.mkstemp(dir=folder, prefix=".scopes_", suffix=".json")

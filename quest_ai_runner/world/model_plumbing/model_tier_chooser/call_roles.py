@@ -108,6 +108,7 @@ CALL_ROLES: Dict[str, str] = {
     "draft-a-metric.value": "main_session",
     "autopilot.work": "main_session",
     "quest-autopilot.route-goals": "request_classification",
+    "declare-where-requests-and-decisions-go.state-ask-facts": "request_classification",      # the facts of one pending ask: classification, fast
     "answer-requests-with-practiced-operations.confirm": "request_classification",
     # the direct path (hub's carry_out): one injected fast-tier call, used for confirm-and-fill, a step's fill from earlier results, and the
     # "say" reply alike (carry_out decides how many times to call it; the role and tier are the same for all of them).
@@ -190,6 +191,7 @@ CALL_OWNERS: Dict[str, "tuple[str, bool]"] = {
     "deep-run.sub-agent": ("hub:delegate-work-to-agent-sessions", False),
     "draft-a-metric.value": ("hub:translate-success-into-metrics", False),
     "autopilot.work": ("quest", False),
+    "declare-where-requests-and-decisions-go.state-ask-facts": ("quest", False),      # what is true of one ask: whether it is money, a policy, a default the AI can stand behind
     "quest-autopilot.route-goals": ("quest", False),             # which of a quest's named autopilots takes each goal                          # the autopilot pass's own work on Quest goals and content
     "answer-requests-with-practiced-operations.confirm": ("hub:answer-requests-with-practiced-operations", True),         # confirm_ask_for_muscle_memory calls the hub's confirm_by_model directly
     "practiced-operation.carry-out": ("hub:answer-requests-with-practiced-operations", True),        # the hub's carry_out confirms, fills and words the reply with this call

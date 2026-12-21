@@ -20,13 +20,19 @@ Every open act goes through the hub's Choose who answers a pending input (`quest
 | The hub says | What Quest does |
 |---|---|
 | only-a-person (money, a credential, a verdict, a reflection, a policy) | One open ask with only the person's own buttons: decide later and a different topic. No default stands in. |
-| confirm-default | One confirm ask: "Yes, <default>" first, the default and the date the three-day rule lets the person's AI representative apply it in the text, and a deadline three days out. When the default is reversible, free and internal the representative applies it at once and nothing is asked. |
+| confirm-default | One confirm ask: "Yes, <default>" first and the default in the text. When the default is reversible, free and internal the representative applies it at once and nothing is asked; if that application failed, the ask is raised with the date three days out when the representative applies it (see below). Any other default stays open: "Nothing is applied until you answer." |
 | never-ask (known, on record, derivable, declared, covered by a standing answer, nobody to answer) | The representative applies the stated choice through the hub (once, under the allowlist) and `raise_decisions` lists it in `settled`. When no choice is known to apply, the ask is raised after all. |
 | offer-buttons | One button per alternative with the default marked, a "Pass, let <default> stand" button when there is a default, then decide later and a different topic. |
 
 Standing answers come from `declare-what-people-answer-and-correct` (`consciousness/ask_declarations/declarations.py`): the person's applied answers in the hub's answers store, each with the quest it was given in (a small scope book beside that file, written when an ask is raised). Only the answers given with no scope or in the ask's quest are passed to the hub as `standing`. `declare-where-requests-and-decisions-go` states whose each waiting decision is, whether anyone can answer it, and the representative declaration the hub's Representing solution takes.
 
-The three-day rule is stated in the ask text and as the decision's deadline. Nothing in this module applies a default on silence yet; the person's AI representative that works the open asks does (see Hub gaps).
+### Applying a default nobody answered
+
+`apply_due_defaults(client, person_key, queue, now)` (run at the start of every `raise_decisions`, or on its own) applies, through the hub, the stated default of each ask that passed its three-day deadline with no answer, and only when the default was reversible, free and internal when the ask was raised (the same test as the quiet apply). Nothing else is ever applied on silence, however old the ask. The application is recorded in the hub's answers store (`by: ai-representative`, `on_silence`, `applied_at`) and in the scope book, listed in `settled` with a note, the Quest decision is withdrawn (kept as history) and a quest note says what was applied and that the person can change it. A second run applies nothing twice; an ask the person answered first is never overwritten; a refused application stays open and is tried again. Pressing decide later does not stop it.
+
+### Where the facts come from
+
+`raise_decisions(..., provider=lane_provider)` states the facts of each ask with `facts_from_provider`: one fast-tier call (the hub's role table gives the tier of `declare-where-requests-and-decisions-go.state-ask-facts`, classification, never a named model) with the registered prompt `FACTS_SPEC`, which forbids em dashes. A failing call or a reply that is not JSON states nothing.
 
 ## What Quest adds
 
@@ -43,5 +49,5 @@ Recorded as knowledge on the two declaration solutions in `quest_ai_runner/solut
 - The hub's standing answers are names with no quest scope, so Quest applies the scope before it asks the hub.
 - The hub has no input for surfaces, the representative of each surface or the waiting decisions; only the representative declaration is read, and only by the hub's Consciousness, so Quest passes the standing names in the call itself.
 - The ask the hub carries drops the act's own default, so a model states the facts; the hub's chooser output names no default choice, no date it applies and no button labels (only a count).
-- No hub solution applies a stated default when nobody answers in three days.
+- No hub solution applies a stated default when nobody answers in three days; Quest does it (`apply_due_defaults`) for the quiet kind only.
 - Quest's AI profile has no standing answers field; only answers given through asks stand.

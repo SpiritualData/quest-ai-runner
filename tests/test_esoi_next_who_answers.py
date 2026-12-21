@@ -108,13 +108,13 @@ def test_what_only_a_person_holds_is_an_open_ask_with_no_default_standing_in(tmp
 
 
 @pytest.mark.parametrize("case", CONFIRM_DEFAULT, ids=lambda c: c["id"])
-def test_an_ai_default_is_one_confirm_tap_with_the_default_and_the_day_it_applies(tmp_path, case):
+def test_an_ai_default_is_one_confirm_tap_that_stays_open_until_the_person_answers(tmp_path, case):
     done, client, esoi = put(tmp_path, case)
     assert done["ways"] == {case["id"]: "confirm-default"} and done["raised"] == [case["id"]] and esoi.replies() == []
     summary, kwargs = client.made[0]
     default_name = dict(case["choices"])[case["model"]["default_choice"]]
-    assert f"Default: {default_name}." in summary and "by 2026-12-23" in summary and "three-day rule" in summary
-    assert kwargs["options"][0] == "Yes, " + default_name and kwargs["deadline"] == datetime(2026, 12, 23, 9, 0, tzinfo=timezone.utc)
+    assert f"Default: {default_name}." in summary and "Nothing is applied until you answer." in summary and "by 2026" not in summary      # not internal: never applied on silence
+    assert kwargs["options"][0] == "Yes, " + default_name and "deadline" not in kwargs
     assert kwargs["options"][-2:] == ["Decide later", "Something else, a different topic"]
 
 
@@ -144,7 +144,7 @@ def test_alternatives_become_buttons_with_decide_later_and_the_default_a_pass_st
     default = case["model"].get("default_choice")
     if default:
         name = dict(case["choices"])[default]
-        assert f"{name} (default)" in options and f"Pass, let {name} stand" in options and "by 2026-12-23" in summary and "deadline" in kwargs
+        assert f"{name} (default)" in options and f"Pass, let {name} stand" in options and "Nothing is applied until you answer." in summary and "deadline" not in kwargs
     else:
         assert "Default:" not in summary and not any("Pass" in o for o in options)
 
@@ -160,7 +160,7 @@ def test_an_ask_assigned_to_an_account_nobody_answers_is_settled_by_the_represen
 def test_a_standing_answer_of_the_same_quest_covers_the_ask_but_not_another_quest_scope(tmp_path):
     case = {"id": "r12", "ask": "May the daily run fetch one small model file?", "choices": [("fetch", "Fetch it"), ("skip", "Skip")], "model": {"kind": "policy", "default_choice": "fetch"}}
     covered, client, esoi = put(tmp_path, case, standing_seed="q1", quest="q1")
-    assert covered["ways"] == {"r12": "never-ask"} and client.made == [] and covered["settled"][0]["by"] == "ai-representative" and esoi.replies() == []      # the hub runs nothing twice
+    assert covered["ways"] == {"r12": "never-ask"} and client.made == [] and covered["settled"] == [] and esoi.replies() == []      # answered once already: not asked, not applied again
     other = tmp_path / "other"
     other.mkdir()
     elsewhere, client2, _ = put(other, case, standing_seed="q9", quest="q1")
@@ -220,3 +220,132 @@ def test_the_wording_of_every_raised_ask_has_no_dash_and_no_command(tmp_path):
         _, client, _ = put(sub, case)
         text = json.dumps(client.made[0], default=str)
         assert "—" not in text and "esoi " not in text.lower()
+
+
+# the asks that waited three to six days, and the answer that said approve but wait
+def failing_then_working(esoi, fail):
+    """A scripted esoi whose reply is refused while ``fail`` holds a truthy flag, so the quiet apply at raise time fails and the ask is raised with its default."""
+    def run(argv, env, timeout):
+        args = argv[argv.index("--config") + 2:] if "--config" in argv else argv[3:]
+        if args[0] == "reply" and fail["on"]:
+            return Done(1, "", "esoi is busy")
+        return esoi(argv, env, timeout)
+    return run
+
+
+class Quest(Client):
+    def __init__(self):
+        super().__init__()
+        self.withdrawn, self.notes = [], []
+
+    def create_decision(self, summary, **kwargs):
+        super().create_decision(summary, **kwargs)
+        return type("Made", (), {"id": f"d{len(self.made)}"})()
+
+    def withdraw_decision(self, decision_id):
+        self.withdrawn.append(decision_id)
+
+    def add_quest_note(self, quest_id, text):
+        self.notes.append((quest_id, text))
+
+
+def raise_unapplied(tmp_path, case):
+    esoi, fail, client = ScriptedEsoi(act_of(case)), {"on": True}, Quest()
+    queue = EsoiQueue(folder="proj", runner=failing_then_working(esoi, fail), answers_path=str(tmp_path / "answers.json"))
+    stated = adapter.facts_from_model(lambda prompt: json.dumps(case["model"]))
+    first = adapter.raise_decisions(client, PERSON, ASSIGNEE, queue, quest_id="q1", facts=stated, now=NOW)
+    return queue, esoi, fail, client, stated, first
+
+
+def test_a_quiet_default_nobody_answered_is_applied_after_three_days_and_the_person_is_told(tmp_path):
+    queue, esoi, fail, client, stated, first = raise_unapplied(tmp_path, QUIET)      # restart of the dev backend: waited three days for a yes that was never in doubt
+    summary, kwargs = client.made[0]
+    assert first["raised"] == ["r11"] and "by 2026-12-23" in summary and "you can change it afterwards" in summary and kwargs["deadline"] == datetime(2026, 12, 23, 9, 0, tzinfo=timezone.utc)
+    early = adapter.raise_decisions(client, PERSON, ASSIGNEE, queue, quest_id="q1", facts=stated, now=datetime(2026, 12, 22, 9, 0, tzinfo=timezone.utc))
+    assert early["settled"] == [] and len(esoi.replies()) == 0 and client.withdrawn == []
+    fail["on"] = False
+    due = adapter.apply_due_defaults(client, PERSON, queue, datetime(2026, 12, 23, 10, 0, tzinfo=timezone.utc))
+    assert [(d["id"], d["choice_id"], d["by"]) for d in due] == [("r11", "restart", "ai-representative")] and len(esoi.replies()) == 1
+    assert "You can change it." in due[0]["note"] and "Restart now" in due[0]["note"] and client.notes == [("q1", due[0]["note"])] and client.withdrawn == ["d1"]
+    recorded = queue.answers.read()["r11"]
+    assert recorded["status"] == "applied" and recorded["by"] == "ai-representative" and recorded["on_silence"] is True
+
+
+def test_a_second_run_applies_nothing_twice(tmp_path):
+    queue, esoi, fail, client, stated, _ = raise_unapplied(tmp_path, QUIET)
+    fail["on"] = False
+    later = datetime(2026, 12, 24, 9, 0, tzinfo=timezone.utc)
+    assert len(adapter.apply_due_defaults(client, PERSON, queue, later)) == 1
+    assert adapter.apply_due_defaults(client, PERSON, queue, later) == [] and len(esoi.replies()) == 1 and len(client.notes) == 1
+    assert adapter.raise_decisions(client, PERSON, ASSIGNEE, queue, quest_id="q1", facts=stated, now=later)["settled"] == [] and len(esoi.replies()) == 1
+
+
+def test_an_answer_given_before_the_deadline_is_never_overwritten(tmp_path):
+    queue, esoi, fail, client, _, _ = raise_unapplied(tmp_path, QUIET)      # the approve-but-wait answer: the person answered, so silence never applies the default
+    fail["on"] = False
+    assert adapter.answer(PERSON, "r11", "restart", queue)["status"] == "applied" and len(esoi.replies()) == 1
+    assert adapter.apply_due_defaults(client, PERSON, queue, datetime(2026, 12, 30, tzinfo=timezone.utc)) == [] and len(esoi.replies()) == 1 and client.notes == []
+
+
+def test_decide_later_does_not_stop_the_default_a_quiet_ask_stated(tmp_path):
+    queue, esoi, fail, client, _, _ = raise_unapplied(tmp_path, QUIET)
+    fail["on"] = False
+    assert adapter.answer(PERSON, "r11", "decide-later", queue)["status"] == "later"
+    assert len(adapter.apply_due_defaults(client, PERSON, queue, datetime(2026, 12, 24, tzinfo=timezone.utc))) == 1
+
+
+def test_a_default_that_touches_something_the_person_owns_is_never_applied_on_silence_even_after_six_days(tmp_path):
+    case = CONFIRM_DEFAULT[1]      # the setup milestone date that waited six days: reversible, but not internal and not free
+    esoi, client = ScriptedEsoi(act_of(case)), Quest()
+    queue = EsoiQueue(folder="proj", runner=esoi, answers_path=str(tmp_path / "answers.json"))
+    adapter.raise_decisions(client, PERSON, ASSIGNEE, queue, quest_id="q1", facts=adapter.facts_from_model(lambda prompt: json.dumps(case["model"])), now=NOW)
+    six = datetime(2026, 12, 26, 9, 0, tzinfo=timezone.utc)
+    assert adapter.apply_due_defaults(client, PERSON, queue, six) == [] and esoi.replies() == [] and client.withdrawn == [] and client.notes == []
+    assert "Nothing is applied until you answer." in client.made[0][0] and "deadline" not in client.made[0][1]
+
+
+def test_a_refused_application_stays_open_and_is_tried_again(tmp_path):
+    queue, esoi, fail, client, _, _ = raise_unapplied(tmp_path, QUIET)
+    later = datetime(2026, 12, 24, 9, 0, tzinfo=timezone.utc)
+    assert adapter.apply_due_defaults(client, PERSON, queue, later) == [] and client.notes == []
+    fail["on"] = False
+    assert len(adapter.apply_due_defaults(client, PERSON, queue, later)) == 1
+
+
+# the facts come from a fast-tier model through the registered prompt, with a scripted provider
+class ScriptedProvider:
+    def __init__(self, reply):
+        self.reply, self.sent = reply, []
+
+    def answer(self, messages, model=None, **kwargs):
+        self.sent.append((messages, model))
+        return self.reply
+
+
+def test_the_facts_come_from_the_provider_on_the_fast_tier_with_the_registered_prompt(tmp_path):
+    case = dict(CONFIRM_DEFAULT[0], id="r08p")
+    provider = ScriptedProvider(json.dumps(case["model"]))
+    esoi, client = ScriptedEsoi(act_of(case)), Client()
+    queue = EsoiQueue(folder="proj", runner=esoi, answers_path=str(tmp_path / "a.json"))
+    done = adapter.raise_decisions(client, PERSON, ASSIGNEE, queue, provider=provider, now=NOW)
+    assert done["ways"] == {"r08p": "confirm-default"} and "Default: Run it." in client.made[0][0]
+    (messages, model), = provider.sent
+    prompt = messages[0]["content"]
+    assert "May a small metric run proceed inside the cap?" in prompt and "run = Run it" in prompt and "never use an em dash" in prompt and "—" not in prompt
+    from quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles import CALL_ROLES, tier_for_call
+    assert CALL_ROLES[adapter.FACTS_SPEC.id] == "request_classification" and adapter.FACTS_SPEC.tier == "fast" and isinstance(model, str) and model
+
+
+def test_a_provider_that_fails_or_none_at_all_states_nothing_and_never_blocks(tmp_path):
+    class Broken:
+        def answer(self, *a, **k):
+            raise TimeoutError("down")
+    case = dict(CONFIRM_DEFAULT[0], id="r08q")
+    for provider in (Broken(), ScriptedProvider("not json"), None):
+        sub = tmp_path / str(id(provider))
+        sub.mkdir()
+        client = Client()
+        queue = EsoiQueue(folder="proj", runner=ScriptedEsoi(act_of(case)), answers_path=str(sub / "a.json"))
+        done = adapter.raise_decisions(client, PERSON, ASSIGNEE, queue, provider=provider, now=NOW)
+        assert done["raised"] == ["r08q"] and "Default:" not in client.made[0][0]
+    assert adapter.facts_from_provider(None) is None

@@ -1373,7 +1373,7 @@
 
 ### declare-where-requests-and-decisions-go
 
-<!-- esoi-base: name=dd0857f3 approach=9b1f8395 purpose=32ca62ea description=548cd923 measures_of_success=714c3e9c milestones=59dd28fd knowledge=56fb9629 parameters=dc937b59 inputs=df5af1f9 outputs=a91f8b4c effects=dc937b59 application_question=aebeb760 problem_ids=859ce1ba ideal_ids=3327ce70 metric_ids=6b64ef8a implementations=8333c221 interface_name=0d379035 authoritative_metric_id=6b64ef8a milestones_sentence=2acef1d8 -->
+<!-- esoi-base: name=dd0857f3 approach=9b1f8395 purpose=32ca62ea description=548cd923 measures_of_success=714c3e9c milestones=59dd28fd knowledge=95743cca parameters=dc937b59 inputs=df5af1f9 outputs=a91f8b4c effects=dc937b59 application_question=aebeb760 problem_ids=859ce1ba ideal_ids=3327ce70 metric_ids=6b64ef8a implementations=8333c221 interface_name=0d379035 authoritative_metric_id=6b64ef8a milestones_sentence=2acef1d8 -->
 
 > No implementation is selected yet.
 
@@ -1393,7 +1393,7 @@
 - one-real-request [metric=metric-declare-where-requests-and-decisions-go@tier-3]
   - **Sentence:** On one real request against a dev account, the declaration is read by the hub and matches the account.
 
-**Knowledge:** Hub gaps (2026-12-20, found wiring Choose who answers a pending input): the hub has no input for source_names, representative_for or decisions_waiting (only Representing's declarations are read, by Consciousness.who_answers); the hub's choose entry reads no Representative itself, so QAR passes the standing names in context; the ask the hub carries drops the act's own default, so QAR has a model state the facts; the hub names no date a default applies, so QAR states the three-day rule in the ask and nothing applies it on silence yet.
+**Knowledge:** Hub gaps (2026-12-20, found wiring Choose who answers a pending input): the hub has no input for source_names, representative_for or decisions_waiting (only Representing's declarations are read, by Consciousness.who_answers); the hub's choose entry reads no Representative itself, so QAR passes the standing names in context; the ask the hub carries drops the act's own default, so QAR has a model state the facts; the hub names no date a default applies and applies none on silence, so QAR states the date only for a reversible, free and internal default and applies it itself (apply_due_defaults).
 
 **Parameters:** None
 
