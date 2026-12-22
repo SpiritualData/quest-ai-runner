@@ -199,7 +199,7 @@ def test_unbacked_claim_after_failed_execution_corrects_honestly_without_rerun()
     assert provider.honest_rewrites == 1
     assert res.claim_corrected is True
     assert res.partial is True
-    assert "not able to add" in res.text
+    assert "I have not claimed it" in res.text      # the correction is composed by code from the run's record, not the writer's own words (2026-12-15)
     assert "I've added the goal" not in res.text
     outcome = _report_via_executor(res)
     assert outcome.status == "needs_you"
@@ -226,7 +226,7 @@ def test_unbacked_claim_after_successful_execution_never_reruns():
     assert runner.calls == 1                       # only the original run; no remediation re-run
     assert res.claim_corrected is True
     assert res.partial is True
-    assert "did not email" in res.text
+    assert "I have not claimed it" in res.text and "emailed the team" not in res.text      # the code-composed correction, not the writer's words
 
 
 # ---------------------------------------------------------------------------

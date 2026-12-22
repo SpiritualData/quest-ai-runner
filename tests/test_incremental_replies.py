@@ -180,7 +180,7 @@ def test_an_unmet_turn_that_will_run_again_sends_one_interim_with_why_and_next_b
 def test_the_last_attempt_never_produces_an_interim_it_produces_a_stopped_final():
     provider = Provider([dict(ANALYSIS, work_shape="action")], verdicts=[dict(NOT_MET), dict(NOT_MET)])
     orch = build(provider, Runner([receipts("a", "Added A"), receipts("b", "Added A", "Added B")]),
-                 interim_replies=True, min_seconds_between_interims=0.0, deep_goal_max_iterations=2)
+                 interim_replies=True, min_seconds_between_interims=0.0, deep_goal_max_iterations=2, deep_goal_token_budget=None)      # the attempt count bounds the loop only where no token budget measures the spend
     events = run(orch)
     assert len([e for e in events if e["type"] == EVENT_INTERIM]) == 1   # after attempt 1 only
     result = [e for e in events if e["type"] == EVENT_RESULT][-1]

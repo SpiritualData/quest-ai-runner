@@ -76,7 +76,7 @@ def test_an_exhausted_run_the_verifier_accepts_is_still_met():
 
 def test_a_runner_that_never_sets_the_flag_keeps_its_retries():
     provider = ScriptedProvider(plans=[PLAN], verdicts=[NOT_MET, NOT_MET, {"met": True}])
-    runner = RecordingRunner([DeepResult(met=True, output="same text")] * 3)
+    runner = RecordingRunner([DeepResult(met=True, output=text) for text in ("The job is running on the second worker.", "Queue length is zero and nothing waits.", "Last heartbeat came ten seconds ago, all green.")])      # identical outputs twice running are no progress and stop the loop; these change
 
     res = build(provider, runner).run("what is the job status?")
 
