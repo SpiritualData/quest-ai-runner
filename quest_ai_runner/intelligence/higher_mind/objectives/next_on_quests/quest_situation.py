@@ -2,10 +2,10 @@
 
 ``holdings`` is what the host read, as plain data:
 
-    now, due (whether Today's Actions still hold work, or None), kinds (the ``waiting`` words the asking app can show; none: all)
+    now, due (whether Today's Actions still hold work, or None), kinds (the ``waiting`` words the asking app can show; none: all), set_aside (application ids the person skipped for good)
     quests, in the person's own order: quest_id, name, created_at, reviewed (its specification was read too, so its gaps can be named), problems and ideals (how many it has)
       solutions   its own: record_id, name, application_question, answer {text, certainty, drafted_by, updated_at}, milestones, looks [{milestone_id, at}], created_at, metric_id, final_milestone,
-                  depends_on, carried_out
+                  depends_on, carried_out, reviewed (when it differs from the quest's)
       applied     its uses of solutions from elsewhere: applied_id, origin, solution_id, name, application_question, application_answer, certainty, by, updated_at, open_inputs, parameters,
                   source_labels, items [{name, label, required}]
       goals       id, name, start, end, milestone (a week or longer), parent_goal_id, spec_solution_id, closed, period_label
@@ -26,6 +26,7 @@ NEEDED = {"same_intent": "same_quest"}
 FINDINGS = {"metric": "add_metric", "last_milestone": "set_final_milestone", "plan": "plan_gap", "purpose": "unmapped_milestone", "implementation": "uncovered_ideals", "placing": "place_existing",
             "problems": "missing_type", "ideals": "missing_type", "solutions": "missing_type", "library": "spec_match", "ending": "link_outcome", "grouping": "set_parent"}
 IN_A_FLOW = {"add_metric", "set_final_milestone", "plan_gap", "uncovered_ideals", "place_existing", "missing_type"}      # completed by a step of the app that has its own sheet
+IDEALS_NAMED = 6                   # in the words that start a Restrategize request; all of them travel as ids
 CHOOSE = {"name": "Choose what comes next", "question": "Which solution do you want to carry out next?"}
 
 
@@ -46,7 +47,7 @@ def own_solution(quest: Mapping[str, Any], row: Mapping[str, Any]) -> Dict[str, 
     if row.get("application_question"):
         inputs = [{"name": ANSWER, "question": row["application_question"], "leads": True, "held": {"text": answer.get("text") or "", "by_owner": answer.get("drafted_by") == "person",
                    "certainty": CERTAINTY.get(answer.get("certainty"), 0.0), "at": str(answer.get("updated_at") or "")} if answer else None}]
-    known = {} if quest.get("reviewed") else {"has_metric": True, "has_last_milestone": True, "carried_out": True}      # what was not read is not called missing
+    known = {} if row.get("reviewed", quest.get("reviewed")) else {"has_metric": True, "has_last_milestone": True, "carried_out": True}      # what was not read is not called missing
     return {"solution_id": own(row["record_id"]), "name": row.get("name") or "", "question": row.get("application_question") or "", "inputs": inputs,
             "milestones": [reach(e, row) for e in row.get("milestones") or ()], "builds_on": [own(i) for i in row.get("depends_on") or ()],
             "has_metric": bool(row.get("metric_id")), "has_last_milestone": bool(row.get("final_milestone")), "carried_out": bool(row.get("carried_out")), **known}
@@ -90,7 +91,7 @@ def intent_of(quest: Mapping[str, Any], held: Mapping[str, Any], now: datetime.d
     out: Dict[str, Any] = {"intent_id": quest["quest_id"], "name": quest.get("name") or "", "solutions": solutions, "work": work,
                            "settled": created is None or (now - created).days >= NEW_QUEST_DAYS}
     if reviewed:
-        out.update(lacking=[t for t in ("problems", "ideals") if not quest.get(t)] + ([] if own else ["solutions"]), unserved_ideals=[i["id"] for i in quest.get("ideals_without_strategy") or ()],
+        out.update(lacking=[t for t in ("problems", "ideals") if not quest.get(t)] + ([] if solutions else ["solutions"]), unserved_ideals=[i["id"] for i in quest.get("ideals_without_strategy") or ()],
                    unplaced=list(quest.get("unplaced_strategies") or ()),
                    matches=[{"lack": m["lack"], "about": list(m.get("about") or ()), "solution_id": named(m.get("solution_id")), "name": m.get("name") or ""} for m in quest.get("found") or ()])
     return out
@@ -113,7 +114,7 @@ def situation_of(holdings: Mapping[str, Any]) -> Dict[str, Any]:
     offers = [{"solution_id": joined("apply", quests[0]["quest_id"], held["intent_id"], r["record_id"]), "name": r.get("name") or "", "question": r.get("application_question") or "",
                "milestones": [reach(e, r) for e in r.get("milestones") or ()]} for r in held.get("solutions") or () if r["record_id"] not in carried] if quests else []
     return {"now": now.isoformat(), "work_due": holdings.get("due"), "intents": [intent_of(q, held, now) for q in quests], "offers": offers,
-            "kinds": [KINDS.get(k, k) for k in holdings.get("kinds") or ()]}
+            "kinds": [KINDS.get(k, k) for k in holdings.get("kinds") or ()], "set_aside": [candidate_id_of(i) for i in holdings.get("set_aside") or ()]}
 
 
 def candidate_id_of(application_id: str) -> str:
@@ -154,10 +155,18 @@ def finding_of(one: Any, quest: Mapping[str, Any], record: Mapping[str, Any]) ->
                 "goal_name": goal.get("name"), "period_label": goal.get("period_label")}
     if one.lack == "implementation":
         ideals = list(quest.get("ideals_without_strategy") or ())
-        return {"id": "ideals:uncovered", "kind": kind, "ideals": ideals, "focus_ideal_ids": [i["id"] for i in ideals]}
+        return {"id": "ideals:uncovered", "kind": kind, "ideals": ideals, "focus_ideal_ids": [i["id"] for i in ideals],
+                "prefill_instructions": f"Propose strategies for the ideals I have none for yet: {'; '.join(i.get('name') or '' for i in ideals[:IDEALS_NAMED])}."}
     if one.lack == "placing":
         return {"id": "strategies:unplaced", "kind": kind, "count": len(one.about)}
     return {"id": f"missing:{one.lack}", "kind": kind, "missing_type": one.lack}
+
+
+def ask_of(row: Mapping[str, Any], home: str, name: str) -> Dict[str, str]:
+    """One input an application waits on, with what is held for it: an app that shows one input at a time shows this."""
+    item = find(row.get("items") or (), "name", name)
+    held = (row.get("answer") or {}).get("text") if home == "own" else row.get("application_answer") if name == ANSWER else (row.get("parameters") or {}).get(name)
+    return {"name": name, "question": item.get("label") or row.get("application_question") or "", "value": str(held or ""), "label": (row.get("source_labels") or {}).get(name, "")}
 
 
 def application_of(one: Any, holdings: Mapping[str, Any]) -> Dict[str, Any]:
@@ -173,9 +182,10 @@ def application_of(one: Any, holdings: Mapping[str, Any]) -> Dict[str, Any]:
     out = {"application_id": one.solution_id, "waiting": WAITING.get(one.kind, one.kind), "quest_id": one.intent_id, "quest_name": quest.get("name") or "", "solution_id": row.get("solution_id") or row.get("record_id") or "",
            "solution_name": row.get("name") or "", "origin": row.get("origin") or (origin_of(held, last) if home in ("placed", "apply") else ""), "question": item.get("label") or row.get("application_question") or "",
            "draft": "", "draft_label": "", "answered_at": None, "waits_on": list(one.waits_on), "record_id": row.get("record_id") or row.get("applied_id") or "", "needed": NEEDED.get(one.needed, one.needed),
-           "step": one.step, "finding": None, "accept_in": "card", "unblocks": len(one.unblocks)}
+           "step": one.step, "finding": None, "accept_in": "card", "unblocks": len(one.unblocks), "set_aside": one.set_aside}
     if home in ("placed", "apply"):
         out["record_id"] = ""
+    out["asks"] = [ask_of(row, home, name) for name in one.waits_on]
     if home == "own" and one.kind != "specify":
         answer = row.get("answer") or {}
         out.update(draft=answer.get("text") or "", answered_at=answer.get("updated_at") or None)

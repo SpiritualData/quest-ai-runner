@@ -59,6 +59,7 @@ def test_everything_a_used_solution_waits_on_is_one_application_led_by_the_first
     one = ask(held({"applied": [APPLIED]}))["next"]
     assert (one["application_id"], one["waits_on"], one["question"], one["draft"], one["draft_label"], one["origin"]) == (
         "applied|q0|a1", ["target", "period"], "Target: how many", "3", "From your quest: Walks", "@esoi/measure-count")
+    assert one["asks"] == [{"name": "target", "question": "Target: how many", "value": "3", "label": "From your quest: Walks"}, {"name": "period", "question": "Period", "value": "", "label": ""}]
 
 
 SELF = {"intent_id": "me", "solutions": [{"record_id": "s1", "name": "Dawn walks", "application_question": "When?"}, {"record_id": "s2", "name": "Rest"},
@@ -88,6 +89,7 @@ def test_gaps_come_back_as_the_findings_the_review_page_draws_in_the_order_of_ne
     assert found == [("plan:g1", "plan_gap", "holds_up", "flow"), ("metric:songs", "add_metric", "serves_next", "flow"), ("unmapped:g2", "unmapped_milestone", "same_quest", "card"),
                      ("final:sights", "set_final_milestone", "same_quest", "flow"), ("link:out1:share", "link_outcome", "same_quest", "card"), ("ideals:uncovered", "uncovered_ideals", "same_quest", "flow"),
                      ("strategies:unplaced", "place_existing", "same_quest", "flow")]
+    assert got["applications"][-2]["finding"]["prefill_instructions"] == "Propose strategies for the ideals I have none for yet: Quiet."
     assert got["next"]["finding"]["period_label"] == "June 2026" and got["why"][0] == "holds_up" and got["priority"] == {
         "quest_id": "q0", "quest_name": "Quest 0", "text": "Ten songs", "by": "2026-06-30", "solution_id": "songs", "solution_name": "Songs", "goal_id": "g1", "milestone_id": ""}
     assert got["applications"][0]["waiting"] == "do", "the work under way comes first, and never asks"
@@ -109,6 +111,12 @@ def test_what_is_passed_over_rests_under_the_id_quest_keeps(holdings):
     history = runner.learned({}, first["application_id"], first["waiting"], "skipped", "2026-06-14T09:00:00+00:00")
     after = runner.next(holdings, history)["next"]
     assert set(history["questions"]) == {first["application_id"]} and (after is None or after["application_id"] != first["application_id"])
+
+
+def test_what_was_skipped_for_good_is_marked_and_the_next_asks():
+    first = ask(held(REVIEWED))["next"]["application_id"]
+    got = ask(held(REVIEWED, set_aside=[first]), invited=True)
+    assert [a["application_id"] for a in got["applications"] if a["set_aside"]] == [first] and got["next"]["application_id"] != first
 
 
 def test_the_choice_is_there_for_anyone_with_a_quest():
