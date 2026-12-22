@@ -50,7 +50,7 @@ def test_the_binding_builds_the_hub_terminal_with_the_hub_arm_and_this_packages_
     from quest_ai_runner.consciousness.terminal.hub_terminal import HubTerminal
     screen = HubTerminal().build(folder=str(tmp_path), person="Assistant", environ={"PATH": "/usr/bin"}, plain=True)
     assert screen.person == "Assistant" and screen.command == "quest-ai-runner chat --screen hub"
-    assert hasattr(screen.arm, "attend") and screen.names == ("native", "stream", "loop")
+    assert hasattr(screen.arm, "attend") and screen.names[:3] == ("native", "stream", "loop")      # the hub lists its further runners after these
     from hubofhubs.api import strings
     import quest_ai_runner.consciousness.terminal.terminal_words  # noqa: F401
     assert strings.say("workTrace.group.records") == "From your Quest"

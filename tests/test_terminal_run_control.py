@@ -252,7 +252,7 @@ def test_a_planner_that_would_answer_still_resumes_the_session_when_the_goal_is_
     assert final.kind == "deep"
     assert runner.resumed == ["sess-7"] and runner.controls == [control]
     asked = [t.get("name") for t in brain.stub_provider.plan_tool_schemas]
-    assert "goal_verdict" in asked and len(asked) == 1       # the verifier only: no planner call
+    assert set(asked) == {"goal_verdict"} and len(asked) <= 2       # the verifier only (its own tier, then one fallback attempt): no planner call
 
 
 def test_without_the_goal_the_same_turn_is_left_to_the_planner():
