@@ -64,7 +64,7 @@ def test_hanging_guidance_select_does_not_hang_the_turn(monkeypatch):
     provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
 
     t0 = time.monotonic()
-    res = _orch(provider, StubRetrieval(), guidance=guidance).run("hello")
+    res = _orch(provider, StubRetrieval(), guidance=guidance).run("Write up my open goals for the week")
     elapsed = time.monotonic() - t0
 
     assert res.kind == "answer"

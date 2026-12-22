@@ -148,7 +148,7 @@ def test_gate_is_inert_for_a_card_that_declares_nothing():
         {"met": True, "reason": "ok"},
     ])
     retrieval = RecordingRetrieval()
-    res = _orch(provider, retrieval, StubAssembler([plain])).run("hey there")
+    res = _orch(provider, retrieval, StubAssembler([plain])).run("Write up my open goals for the week")
     assert res.kind == "answer"
     assert retrieval.query_specs == []
     assert "ABRIDGED CONTEXT ITEMS" not in provider.plan_prompts[0]

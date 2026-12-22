@@ -67,7 +67,7 @@ def _cards():
 
 def test_no_guidance_is_unchanged_behavior():
     provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    res = _orch(provider, StubRetrieval()).run("hello")
+    res = _orch(provider, StubRetrieval()).run("Write up my open goals for the week")
     assert res.kind == "answer"
     # No guidance wired → no APPLICABLE GUIDANCE block anywhere in the planner context.
     assert "--- APPLICABLE GUIDANCE ---" not in provider.plan_prompts[0]
