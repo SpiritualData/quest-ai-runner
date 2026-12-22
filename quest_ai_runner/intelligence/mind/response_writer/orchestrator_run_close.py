@@ -996,7 +996,9 @@ class RunCloseMixin:
             _exit_reason = "verified" if rs._last_verdict.get("met") else "max_turns"
         # An overseer answer_now that short-circuited the read loop to this answer wins the reason,
         # so a consumer can see the terminal path was decided by the overseer.
-        if (rs.overseer_decided == "overseer_answer_now" and rs._last_verdict is None
+        # The met-only-after-checked verdict (``checked_by``: critical-data) is not the goal verifier's, so a met one leaves the overseer's reason standing.
+        unverified_by_the_verifier = rs._last_verdict is None or bool(rs._last_verdict.get("met") and rs._last_verdict.get("checked_by"))
+        if (rs.overseer_decided == "overseer_answer_now" and unverified_by_the_verifier
                 and not rs._deferred_handoff_confirmed and not rs._decision_parked):
             _exit_reason = "overseer_answer_now"
         try:      # noticing: an input that ended unmet, empty or pushed back becomes a candidate case (off unless the private folder is named)
