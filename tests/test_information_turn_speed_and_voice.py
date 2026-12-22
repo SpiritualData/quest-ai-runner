@@ -14,7 +14,7 @@ from quest_ai_runner.intelligence.mind.response_writer.reply_standards import (
     copied_first_person, measure, repair, standard_for, unrelated_sentences)
 from quest_ai_runner.intelligence.subconscious.context_retriever.cached_context_assembler import CachedContextAssembler
 from quest_ai_runner.intelligence.subconscious.context_retriever.rep_context_assembler import RepContextAssembler
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 
 NOTE = "Two email campaigns are ready and awaiting my preview before they go out."
 

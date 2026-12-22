@@ -101,7 +101,7 @@ def llm_relevance_judge(provider_fn: Callable[[], Any], tier: str = "balanced"
             if provider is None:
                 return None
             from quest_ai_runner.intelligence.subconscious.context_retriever.card_filter import _extract_json
-            from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+            from hubofhubs.api import ModelRegistry
             try:
                 model = ModelRegistry(provider).resolve_role("feed-context-sources.relevance", tier)
             except Exception:  # noqa: BLE001 -- an unresolvable registry must not stop the judge
@@ -207,7 +207,7 @@ def llm_admission_judge(provider_fn: Callable[[], Any], tier: str = "fast"
             if provider is None:
                 return None
             from quest_ai_runner.intelligence.subconscious.context_retriever.card_filter import _extract_json
-            from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+            from hubofhubs.api import ModelRegistry
             try:
                 model = ModelRegistry(provider).resolve_role("feed-context-sources.admission", tier)
             except Exception:  # noqa: BLE001 -- an unresolvable registry must not stop the judge

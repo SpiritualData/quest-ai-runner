@@ -22,7 +22,7 @@ from hubofhubs.api import session as hub_session
 from hubofhubs.api import prompt_budget
 from hubofhubs.api import DeepResult
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner, compose_goal_prompt
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from hubofhubs.api import prompt_budget
 from hubofhubs.api import PRIORITY_HISTORY, PRIORITY_REQUEST, PRIORITY_RETRIEVAL, PRIORITY_UPDATES, Section, count_blocks, fit_sections

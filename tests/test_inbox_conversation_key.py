@@ -7,7 +7,7 @@ looked at ``conv_id``, so in a quest chat the message sat in memory under the co
 the drain read the quest id. These tests pin that the drain reads the conversation id first.
 """
 from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
 from .conftest import StubProvider, StubRetrieval

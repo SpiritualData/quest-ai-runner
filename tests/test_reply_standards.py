@@ -1,7 +1,7 @@
 """Situation standards at the answer checkpoint: the measurements, the code-built repair rounds and the last-resort repair."""
 from typing import Any, Dict, List
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import DECIDE_TOOL
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import normalize_decision

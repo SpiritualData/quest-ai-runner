@@ -99,7 +99,7 @@ def test_the_loop_searches_by_date_before_asking_the_person_to_paste():
     """A planner that would answer "paste it" for a file named by yesterday's date runs the dated find first."""
     import json
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider
 
     calls = []

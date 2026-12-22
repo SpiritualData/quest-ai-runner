@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional
 
 from hubofhubs.api import AssembledContext
 from hubofhubs.api import DeepResult
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import DEEP_FUTURE_CONTEXT_INSTRUCTION
 from quest_ai_runner.intelligence.mind.orchestrator_constants import DEFAULT_CARD_MERGE_SIMILARITY
 from quest_ai_runner.intelligence.mind.orchestrator import (

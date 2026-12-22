@@ -19,7 +19,7 @@ from typing import Any, Dict, List
 from hubofhubs.api import DeepResult
 from hubofhubs.api import EVENT_RESULT, Mode
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import UNCONFIRMED_NO_CHANGE_LEAD
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, unconfirmed_no_change_text
 from tests.conftest import StubEscalation, StubRetrieval

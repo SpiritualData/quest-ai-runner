@@ -16,7 +16,7 @@ from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 from hubofhubs.api import CompositeRetrievalAdapter
 from hubofhubs.api import ModelProvider
 from hubofhubs.api import ModelCalling
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.self.integrity.prompts.prompt_specs import PromptSpec, register, render_prompt
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider import ClaudeCliProvider
 from quest_ai_runner.self.assembler.hub import make_provider
@@ -152,7 +152,7 @@ def _quest_model():
     """(provider, model) for the balanced tier, or (None, None) when no model is configured. Never raises."""
     try:
         from quest_ai_runner.body.configuration.config import build_orchestrator
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+        from hubofhubs.api import ModelRegistry
         cfg = _config_from_env()
         build_orchestrator(cfg)
         provider = cfg.model_provider

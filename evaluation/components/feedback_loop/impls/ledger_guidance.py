@@ -7,8 +7,8 @@ import os
 import tempfile
 
 import scripted_brain
-from quest_ai_runner.intelligence.higher_mind.guidance.guidance_card_manager import GuidanceCardManager
-from quest_ai_runner.intelligence.higher_mind.guidance.guidance_provider import UniversalGuidanceProvider
+from quest_ai_runner.intelligence.higher_mind.guidance.guidance_card_manager import GuidanceCardManager, relevance_filter
+from hubofhubs.api import UniversalGuidanceProvider
 from hubofhubs.api import FeedbackLedger, guidance_writer_for, record_run_account
 
 MARKER = "--- APPLICABLE GUIDANCE ---"
@@ -21,7 +21,7 @@ def build(meter):  # noqa: ARG001
         os.makedirs(cards_dir)
         ledger = FeedbackLedger(os.path.join(root, "ledger.json"))
         writer = guidance_writer_for(GuidanceCardManager(cards_dir=cards_dir))
-        provider = UniversalGuidanceProvider(cards_dir=cards_dir, manager_factory=GuidanceCardManager)
+        provider = UniversalGuidanceProvider(cards_dir=cards_dir, manager_factory=GuidanceCardManager, relevance_filter=relevance_filter)
         turns, count = [], 0
         for step in steps:
             if step["op"] == "correct":

@@ -26,7 +26,7 @@ from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, Orchest
 from quest_ai_runner.world.model_plumbing.model_tier_chooser import deep_model_selection as selection
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import (
     choice_of, escalate_choice, normalize_difficulty, plan_start, sub_agent_environment, install_sub_agent_model)
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 
 from .conftest import StubRetrieval
 from .test_per_goal_context_iteration import ScriptedProvider

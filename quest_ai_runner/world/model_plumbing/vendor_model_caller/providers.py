@@ -14,7 +14,7 @@ from hubofhubs.api import ClaudeCliProvider
 from hubofhubs.api import MODEL_PREFIX_PROVIDERS, provider_name_for_model
 from hubofhubs.api import MultiProvider
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import DEFAULT_FALLBACK_TOP, configured_providers
+from hubofhubs.api import DEFAULT_FALLBACK_TOP, configured_providers
 from quest_ai_runner.world.model_plumbing.spend.usage import active_spec, limit_message
 from quest_ai_runner.world.model_plumbing.spend import llm_budget
 

@@ -11,7 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.critical_thinking.metric_translation import metric_draft
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestApiError

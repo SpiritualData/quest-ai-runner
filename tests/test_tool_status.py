@@ -8,7 +8,7 @@ import pytest
 
 from hubofhubs.api import ExecutionRecord
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import grounding_answer_tail, tool_receipts_that_ran
 from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolResult, ToolSpec

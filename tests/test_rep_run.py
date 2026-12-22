@@ -9,7 +9,7 @@ from pathlib import Path
 
 from quest_ai_runner.body.configuration.config import RunnerConfig
 from hubofhubs.api import DeepResult
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.consciousness.request_intake.poller import Poller

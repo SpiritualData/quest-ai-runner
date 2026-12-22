@@ -28,7 +28,7 @@ from typing import Any, Dict, List, Optional
 
 from hubofhubs.api import DeepResult
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner, resume_target_missing
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor, terminal_session_id
 from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestClient

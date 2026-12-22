@@ -3,7 +3,7 @@ search, a near-miss is not, and nothing a recipe does can make a turn fail."""
 import pytest
 
 from .conftest import StubProvider, StubRetrieval
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.intelligence.mind.planner.recipes import RecipeStore, content_tokens, similarity
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec

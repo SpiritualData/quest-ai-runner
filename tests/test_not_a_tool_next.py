@@ -4,7 +4,7 @@ from hubofhubs.api import ExecutionRecord
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_reads import NOT_A_TOOL_NEXT
 from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolResult, ToolSpec
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 
 from .conftest import StubProvider, StubRetrieval
 

@@ -23,7 +23,7 @@ from quest_ai_runner.intelligence.subconscious.context_retriever.claude_conversa
 from hubofhubs.api import rank_candidates_by_digest, truncate_transcript_middle
 from quest_ai_runner.intelligence.higher_mind.long_term_memory.session_file_conversation_store import SessionFileConversationStore
 from quest_ai_runner.body.internal_context.adapters_values import Observation
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 from quest_ai_runner.consciousness.request_intake.executor_support import CONV_CONTEXT_MAX_BYTES
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor

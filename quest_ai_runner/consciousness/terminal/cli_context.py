@@ -53,7 +53,7 @@ def select_card_ids_for_text(text: str, *, corpus: Optional[str] = None,
             build_orchestrator(cfg)  # wraps cfg.model_provider with MultiProvider
             provider = cfg.model_provider
             if provider is not None:
-                from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+                from hubofhubs.api import ModelRegistry
                 filter_model = ModelRegistry(provider, fallback=cfg.model_fallback or None).resolve_role("select-context.rank-files")
         except Exception as e:  # noqa: BLE001 -- fall back to keyword-only card selection
             log.warning("card selection: could not set up LLM relevance filter, "
@@ -420,7 +420,7 @@ def _cmd_bootstrap(args, log) -> int:
     # silently doing nothing for it meant the one dial that controls that cost was inert.
     # QAR_BOOTSTRAP_TIER picks which tier to use at all (topic extraction is bulk
     # classification, so a deployment may reasonably run it on "fast").
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     registry = ModelRegistry(provider)
     tier = (os.getenv("QAR_BOOTSTRAP_TIER") or "").strip()
     model = os.getenv(f"QAR_MODEL_{tier.upper()}" if tier else "QAR_MODEL_FAST") or registry.resolve_role("label-context-cards.bootstrap", tier)

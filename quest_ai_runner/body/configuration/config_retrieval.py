@@ -7,7 +7,7 @@ from __future__ import annotations
 import dataclasses
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.body.internal_context.interface import RetrievalAdapter
 from quest_ai_runner.body.configuration.config_resolvers import resolve_deep_runner, resolve_deep_runner_ladder
 

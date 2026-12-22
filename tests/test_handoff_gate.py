@@ -5,7 +5,7 @@ from .conftest import StubProvider, StubRetrieval
 from .test_answer_explanation import RecordingSink
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.intelligence.mind.planner.handoff_gate import must_hand_off
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 
 ORDER = {"reach": "outside", "covered_by": "build-environment", "asks_change": True}
 

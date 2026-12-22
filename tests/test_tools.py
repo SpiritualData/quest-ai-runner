@@ -12,7 +12,7 @@ import textwrap
 import pytest
 
 from .conftest import StubDeepRunner, StubProvider, StubRetrieval
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, decide_tool_for, normalize_decision
 from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import QUEST_DATA_TOOLS, file_email_draft_spec, send_quest_email_spec
 from quest_ai_runner.world.tools.tools import (

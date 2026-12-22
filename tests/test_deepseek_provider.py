@@ -2,7 +2,7 @@
 import types
 
 from hubofhubs.api import DeepSeekProvider
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import bucket_top
+from hubofhubs.api import bucket_top
 
 
 class Marker:

@@ -2,7 +2,7 @@
 Offline: a scripted provider, a fake OpenAlex transport."""
 from types import SimpleNamespace
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.world.science.tools_science import TOOL_NAME, reset_shared_state
 

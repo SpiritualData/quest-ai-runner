@@ -5,7 +5,7 @@ import time
 from hubofhubs.api import Mode
 from hubofhubs.world.model_plumbing.scope import ThreadLocalCounter
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 
 from .conftest import StubProvider, StubRetrieval
 from .test_conversation_understanding import _FakeStore, _RecordingSink

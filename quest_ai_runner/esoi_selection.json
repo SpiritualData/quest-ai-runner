@@ -275,7 +275,7 @@
   "modules": {
    "call_roles": "quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles",
    "deep_model_selection": "quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection",
-   "model_registry": "quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry"
+   "model_registry": "quest_ai_runner.world.model_plumbing.model_tier_chooser.registry_tiers"
   }
  },
  "choose-the-context": {

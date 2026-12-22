@@ -3,7 +3,7 @@ analyser's structured ``saves_to_records`` report keeps the planner's ``draft_in
 back to plan the tool step (hard rule #3: a structured report, never a word of the message or the reply)."""
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import parse_goal_condition_reply, take_status_flags
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
 
 from .conftest import StubProvider, StubRetrieval

@@ -178,7 +178,7 @@ def _resolve_context_assembler_base(
         # _bootstrap_if_needed so lazy and explicit bootstrap don't race.
         # provider= enables LLM relevance filtering of IDF candidates so only
         # cards genuinely relevant to the user's task are injected.
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry as _MR
+        from hubofhubs.api import ModelRegistry as _MR
         _registry = _MR(cfg.model_provider, fallback=cfg.model_fallback or None)
 
         _card_repository, _cards_vector_store, _quest_cards_active = build_card_repository(
@@ -403,7 +403,7 @@ def _resolve_context_assembler_base(
         # Always runs in the background — the vector arm seeds lazily on first
         # assemble() via seed_source, so blocking startup is never needed.
         # Resolve a balanced-tier model for the bootstrap LLM calls.
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+        from hubofhubs.api import ModelRegistry
         registry = ModelRegistry(cfg.model_provider, fallback=cfg.model_fallback or None)
         bootstrap_model = registry.resolve_role("label-context-cards.bootstrap")
         _bootstrap_if_needed(keyword, root=root, cards_dir=cards_dir,

@@ -146,7 +146,7 @@ def test_the_poller_passes_the_watch_to_both_passes_and_the_config_switch_turns_
 
 def test_a_login_only_lane_resolves_best_to_the_hubs_best_choice_and_a_lane_with_none_fails_with_the_reason():
     from hubofhubs.api import claude_cli
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     login = claude_cli.ClaudeCliProvider()
     top = ModelRegistry(login).top_models()
     assert top["best"] != top["quality"] and "fable" in top["best"] and ModelRegistry(login).resolve_role("watch-the-structure") == top["best"]

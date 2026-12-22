@@ -16,7 +16,7 @@ from quest_ai_runner.consciousness.judgment_calls.ask_policy import (
     Assignee, ask_dedupe_key, blocks_on_person, file_ask, resolve_assignee, stop_reason_of)
 from quest_ai_runner.intelligence.mind.response_writer.interim_policy import (
     InterimLedger, InterimState, decide, done_text, interim_event_data, interim_text_of, progress_signature)
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
 from .conftest import StubRetrieval

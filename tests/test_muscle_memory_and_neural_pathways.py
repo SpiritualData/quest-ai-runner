@@ -7,7 +7,7 @@ from hubofhubs.api import FilePathwayLog, PathwayLog, offer_note
 
 from quest_ai_runner.body.muscle_memory.standard_operations import QuestPracticedOperations, RECALL_LABELED_EXAMPLES, practiced_operations_note, recall_arm
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
 
 from .conftest import StubProvider, StubRetrieval

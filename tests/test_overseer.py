@@ -20,7 +20,7 @@ from typing import Any, Dict, List, Optional
 from hubofhubs.api import ProgressEvent
 from hubofhubs.api import EVENT_OVERSEER, EVENT_PLAN, Mode
 from quest_ai_runner.consciousness.terminal.adapters_sinks import MilestoneSink
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, _oversee_worth_a_look
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import _prior_escalation_lines, _recent_conversation_turns
 from quest_ai_runner.intelligence.mind.delegation.overseer import OVERSEER_PROMPT, OverseerSignal, build_digest, oversee

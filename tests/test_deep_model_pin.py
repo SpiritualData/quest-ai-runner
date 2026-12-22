@@ -22,7 +22,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 from hubofhubs.api import DeepResult
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
 from .conftest import StubRetrieval
@@ -70,7 +70,7 @@ def test_is_tier_name_separates_a_tier_from_a_model_id():
 
 def test_resolving_a_model_id_as_a_tier_now_warns_once(caplog):
     reg = ModelRegistry(ScriptedProvider(plans=[], verdicts=[]))
-    with caplog.at_level(logging.WARNING, logger="quest-ai-runner.model_registry"):
+    with caplog.at_level(logging.WARNING, logger="hubofhubs.model_registry"):
         first = reg.resolve_tier("fable")
         reg.resolve_tier("fable")
         reg.resolve_tier("fable")
@@ -83,7 +83,7 @@ def test_resolving_a_model_id_as_a_tier_now_warns_once(caplog):
 
 def test_a_real_tier_name_never_warns(caplog):
     reg = ModelRegistry(ScriptedProvider(plans=[], verdicts=[]))
-    with caplog.at_level(logging.WARNING, logger="quest-ai-runner.model_registry"):
+    with caplog.at_level(logging.WARNING, logger="hubofhubs.model_registry"):
         for tier in ("fast", "balanced", "quality", "best", "haiku", "sonnet", "opus", None):
             reg.resolve_tier(tier)
 

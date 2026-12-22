@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import (
     DECIDE_TOOL, PLANNER_DECISION_RUBRIC, PLANNER_PROFILES, PLANNER_PROMPT, Orchestrator, OrchestratorConfig, decide_tool_for,
     planner_prompt_defaults)

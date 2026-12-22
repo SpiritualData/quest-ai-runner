@@ -15,7 +15,7 @@ from quest_ai_runner.intelligence.mind.context_intake import shared_thread
 from quest_ai_runner.intelligence.mind.response_writer import work_trace
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import ask_state_block, record_turn_ask
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import records_text
 from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry

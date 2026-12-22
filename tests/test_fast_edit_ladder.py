@@ -27,7 +27,7 @@ from hubofhubs.api import DeepResult
 from quest_ai_runner.world.tools.file_editing.files_writer import FilesWriter
 from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator, derive_capabilities, resolve_deep_runner_ladder
 from hubofhubs.api import SubprocessGoalRunner
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, PlanDecision
 
 from .conftest import StubProvider, StubRetrieval

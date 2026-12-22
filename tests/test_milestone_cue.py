@@ -159,7 +159,7 @@ def test_the_third_rung_runs_only_for_an_act_turn_that_took_no_higher_rung():
 
 def test_a_pinned_turn_skips_the_broad_retrieval_and_the_code_records_the_step_and_the_plan_becomes_the_answer():
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     calls = []
     provider = StubProvider([{"action": "deep", "user_intent": "act", "rationale": "r", "pending_read": [], "deep_brief": "do it"}])
@@ -173,7 +173,7 @@ def test_a_pinned_turn_skips_the_broad_retrieval_and_the_code_records_the_step_a
 
 def test_a_lane_gap_is_shown_to_the_reply_not_swallowed():
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     provider = StubProvider([{"action": "answer", "user_intent": "act", "rationale": "r", "pending_read": []}])
     config = OrchestratorConfig()
@@ -285,7 +285,7 @@ def test_the_first_message_is_composed_from_the_records_before_the_write_and_no_
     from hubofhubs.api import EVENT_INTERIM
     from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     order = []
     calls = []
@@ -378,7 +378,7 @@ def test_the_receipt_states_the_assignee_name_solution_and_metric_as_read_back_a
 
 def test_the_code_step_is_in_the_execution_record_so_no_net_re_runs_the_work_as_a_deep_run():
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     provider = StubProvider([{"action": "answer", "user_intent": "act", "rationale": "r", "pending_read": []}])
     config = OrchestratorConfig()
@@ -392,7 +392,7 @@ def test_a_milestone_act_cue_sends_two_messages_the_status_first_and_the_result(
     from hubofhubs.api import EVENT_INTERIM, EVENT_RESULT
     from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     provider = StubProvider([{"action": "answer", "user_intent": "act", "rationale": "r", "pending_read": []}])
     orch = Orchestrator(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider), tools=registry([]),
@@ -407,7 +407,7 @@ def test_the_first_message_names_no_record_id_and_none_of_the_planners_fact_blob
     from hubofhubs.api import EVENT_INTERIM
     from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     provider = StubProvider([{"action": "answer", "user_intent": "act", "rationale": "r", "pending_read": [],
                               "facts_read": ["Metric record esr_mc (P3 App Store listing live)", "Owners named: Cy, Di"]}])
@@ -504,7 +504,7 @@ def test_a_found_goal_without_the_links_gets_them_written_and_the_write_response
 
 def test_the_receipt_entry_of_the_progress_step_is_by_code_and_the_reply_leads_with_the_deliverable():
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     provider = StubProvider([{"action": "answer", "user_intent": "act", "rationale": "r", "pending_read": []}])
     config = OrchestratorConfig(interim_replies=True, overseer=False, min_seconds_between_interims=0.0)
@@ -584,7 +584,7 @@ def test_neutral_messages_of_other_kinds_never_resolve_a_milestone_when_the_judg
 
 def test_a_none_judgment_leaves_the_turn_without_cue_facts_or_a_write():
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     import pytest as pt
     calls = []
@@ -734,7 +734,7 @@ def test_message_one_for_a_drafted_deliverable_is_the_code_status_and_not_the_pl
     from hubofhubs.api import EVENT_INTERIM
     from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     goals = [dict(ALT_GOALS[0])]
     plan_read = {"action": "tool", "rationale": "I will read the priority ladder and the quest sync file", "user_intent": "act", "deep_target": "draft_in_chat",
@@ -931,7 +931,7 @@ def test_the_closing_line_reads_the_milestones_metric_record_again_after_the_wri
 
 def test_the_planners_own_goal_writes_are_taken_out_for_a_milestone_cue_and_the_deliverable_stays_in_the_one_keyed_goal():
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     calls = []
     extra = {"name": "create_or_update_quest_goal", "args": {"quest_id": "q1", "title": "P3 Mobile app live on the Apple Store outreach message", "description": "x"}}
@@ -1026,7 +1026,7 @@ def test_a_goal_that_cannot_be_read_blocks_the_write_but_is_a_lane_gap_not_an_un
 def test_the_figure_pass_does_not_touch_a_drafted_deliverable_or_a_reply_whose_figures_were_read():
     from types import SimpleNamespace
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     provider = StubProvider([{"action": "answer", "user_intent": "ask", "rationale": "r", "pending_read": []}])
     config = OrchestratorConfig()
@@ -1075,7 +1075,7 @@ def test_the_reply_voice_forbids_tool_chatter_offers_and_unread_figures_in_every
 def test_a_drafting_turn_stops_reading_after_two_rounds_and_has_no_overseer():
     from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     read = {"action": "tool", "user_intent": "act", "deep_target": "draft_in_chat", "rationale": "r", "tool_calls": [{"name": "list_quest_goals", "args": {"quest_id": "q1"}}]}
     provider = StubProvider([read, read, read, read, {"action": "answer", "user_intent": "act", "deep_target": "draft_in_chat", "rationale": "r"}])
@@ -1109,7 +1109,7 @@ def test_a_question_that_already_read_what_it_concerns_never_goes_to_a_deep_back
 def test_a_question_asked_inside_a_quests_chat_is_not_answered_from_the_question_alone():
     from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     reads = {"action": "tool", "user_intent": "ask", "rationale": "count them", "tool_calls": [{"name": "list_quest_goals", "args": {"quest_id": "q1"}}]}
     provider = StubProvider([reads, {"action": "answer", "user_intent": "ask", "rationale": "r"}])
@@ -1192,7 +1192,7 @@ def test_a_bookkeeping_request_gets_its_bookkeeping_and_no_forced_deliverable(mo
     """Joshua's scope (2026-11-08): only progress on a milestone must make an AI increment. A request that IS bookkeeping (move a due date, set an owner) is judged
     NONE by the milestone judgment, so no progress step runs and the planner's own write is the turn's work."""
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
     monkeypatch.setattr(Orchestrator, "cheap_decision", lambda self, prompt: "Asks to change a goal's due date.\nNONE")
     calls = []
@@ -1214,7 +1214,7 @@ def test_the_milestone_judgment_names_bookkeeping_as_none():
 def test_a_progress_turn_with_a_queued_deep_harness_hands_the_deliverable_there_and_acknowledges():
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
     from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import DEFERRED_RUNNER_KEY
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubDeepRunner, StubProvider, StubRetrieval
     provider = StubProvider([{"action": "answer", "user_intent": "act", "rationale": "r", "pending_read": []}])
     config = OrchestratorConfig(overseer=False, deferred_deep_queued=True)

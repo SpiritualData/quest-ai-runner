@@ -139,7 +139,7 @@ def facts_from_model(ask_model: Callable[[str], str]) -> Callable[[Mapping[str, 
 def model_from_provider(provider: Any) -> Callable[[str], str]:
     """``prompt -> text`` over the lane's model provider: the model is the one the hub's tier table gives this call's role (fast, classification is never above fast), never a named model."""
     def ask(prompt: str) -> str:
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+        from hubofhubs.api import ModelRegistry
         return provider.answer([{"role": "user", "content": prompt}], model=ModelRegistry(provider).resolve_role(FACTS_SPEC.id)) or ""
     return ask
 

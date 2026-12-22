@@ -1,7 +1,7 @@
 """Core loop: plan -> read -> re-plan -> answer, plus deep / confirm / cap fallback."""
 from typing import Any, Dict, List
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import (
     _render_gathered, _render_gathered_for_planner, _summarize_observation)
@@ -1265,7 +1265,7 @@ def test_model_hint_overrides_planner_tier_on_answer():
     res = _orch(provider, retrieval).run("q", model_hint="opus")
     assert res.kind == "answer"
     # The model passed to provider.answer must be the registry's "opus" resolution.
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     registry = ModelRegistry(provider)
     expected_opus = registry.resolve_tier("opus")
     # Fix 13's always-on cheap goal-condition derivation call (STAGE 1) makes its OWN answer() call
@@ -1283,7 +1283,7 @@ def test_model_hint_does_not_touch_planner_calls():
     retrieval = StubRetrieval({"f.md": "x"})
     res = _orch(provider, retrieval).run("q", model_hint="opus")
     assert res.kind == "answer"
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     registry = ModelRegistry(provider)
     expected_planner = registry.resolve_tier("balanced")  # OrchestratorConfig.planner_tier default
     # plan_models[0] is the PLANNER call — the one the hint must not touch. Later plan calls are
@@ -1298,7 +1298,7 @@ def test_model_hint_absent_leaves_planner_tier_unchanged():
         {"action": "answer", "model_tier": "haiku", "rationale": "ok"},
     ])
     retrieval = StubRetrieval({"f.md": "x"})
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     registry = ModelRegistry(provider)
     # A reply a person reads never runs below balanced (the hub's role table, 31ca9cc7), so the planner's
     # "haiku" request is raised to the balanced tier for the answer call.
@@ -1335,7 +1335,7 @@ def test_model_hint_unknown_value_degrades_gracefully():
     # "xyzzy" is not a known tier — resolve_tier falls back to "sonnet".
     res = _orch(provider, retrieval).run("q", model_hint="xyzzy")
     assert res.kind == "answer"
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     registry = ModelRegistry(provider)
     expected_fallback = registry.resolve_tier("xyzzy")  # == sonnet fallback
     # Fix 13's always-on cheap goal-condition derivation call (STAGE 1) makes its OWN answer() call

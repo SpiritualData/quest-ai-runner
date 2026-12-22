@@ -242,7 +242,7 @@ def _cmd_send(args, log) -> int:
     # right away, then exit.  The queued task runs in the background via the poller.
     try:
         provider = _model_provider_from_env()
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+        from hubofhubs.api import ModelRegistry
         ack_model = ModelRegistry(provider).resolve_role("assist-a-terminal-session.ack")
         ack_prompt = render_prompt("assist-a-terminal-session.ack", request=args.text[:300])
         ack = provider.answer([{"role": "user", "content": ack_prompt}], model=ack_model)

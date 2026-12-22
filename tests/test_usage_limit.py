@@ -489,7 +489,7 @@ def test_a_model_limit_leaves_the_lane_running_and_skips_only_that_model(tmp_pat
 
 
 def test_the_registry_steps_a_limited_tier_to_a_neighbour():
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import drop_unavailable
+    from hubofhubs.api import drop_unavailable
     top = {"fast": "haiku-x", "balanced": "sonnet-x", "quality": "fable-x", "best": "fable-x"}
     assert drop_unavailable(top, ("fable",)) == {**top, "quality": "sonnet-x", "best": "sonnet-x"}
     assert drop_unavailable({"fast": "fable-x", "balanced": "sonnet-x"}, ("fable",))["fast"] == "sonnet-x"

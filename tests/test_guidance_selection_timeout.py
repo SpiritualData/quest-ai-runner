@@ -20,9 +20,9 @@ import threading
 import time
 from typing import List, Optional
 
-from quest_ai_runner.intelligence.higher_mind.guidance.interface import GuidanceCard
-from quest_ai_runner.self.interface import GuidanceProviderBase
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import GuidanceCard
+from hubofhubs.api import GuidanceProviderBase
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 
 from .conftest import StubProvider, StubRetrieval

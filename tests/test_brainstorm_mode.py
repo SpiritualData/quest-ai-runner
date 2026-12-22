@@ -15,7 +15,7 @@ from typing import Any, Dict, List
 
 from hubofhubs.api import EVENT_MODE_SIGNAL, Mode
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import (
     BRAINSTORM_HELD_WORK_ACK_NOTE, BRAINSTORM_NO_ACTION_ACK_NOTE, MODE_RELEASE_TOOL, Orchestrator, OrchestratorConfig, normalize_decision)
 

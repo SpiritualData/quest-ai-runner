@@ -27,7 +27,7 @@
 
 ### choose-a-model-for-each-tier:model_registry
 
-<!-- esoi-base: name=6c7b0993 description=7a1c8cc1 advantages=5de222b1 disadvantages=d60cd8c1 artifacts=0c3caf64 solution_id=258a2881 -->
+<!-- esoi-base: name=6c7b0993 description=7a1c8cc1 advantages=5de222b1 disadvantages=d60cd8c1 artifacts=2f7a84b3 solution_id=258a2881 -->
 
 **Name:** Live Tier Registry
 
@@ -38,7 +38,7 @@
 **Disadvantages:** The fallback map can go stale, and bucketing by family substring depends on provider naming conventions.
 
 **Artifacts:**
-- [quest_ai_runner/world/model_plumbing/model_tier_chooser/model_registry.py](model_registry.py)
+- [quest_ai_runner/world/model_plumbing/model_tier_chooser/registry_tiers.py](registry_tiers.py)
 
 **Solution id:** [choose-a-model-for-each-tier](../SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 

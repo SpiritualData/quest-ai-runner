@@ -153,7 +153,7 @@ def _resolve_persona_from_corpus(
     if provider is None:
         return None
     try:
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+        from hubofhubs.api import ModelRegistry
         model = ModelRegistry(provider, fallback=cfg.model_fallback or None).resolve_role("select-a-rep.judge")
     except Exception:  # noqa: BLE001 — resolution is best-effort, never blocks startup
         return None

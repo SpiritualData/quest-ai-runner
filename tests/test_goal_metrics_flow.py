@@ -26,7 +26,7 @@ from hubofhubs.api import DeepResult
 from hubofhubs.api import EVENT_MILESTONE, EVENT_RESULT, EVENT_STATUS, Mode
 from quest_ai_runner.intelligence.critical_thinking.goal_iteration import DoctrineOnly, SliceAndWriteback, SliceOnly
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import NUDGE_BRIEF
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, PlanDecision
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import _Emitter
 from quest_ai_runner.self.assembler.resolve import default_name, names, resolve

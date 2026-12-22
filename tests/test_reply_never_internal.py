@@ -4,7 +4,7 @@ from types import SimpleNamespace
 from quest_ai_runner.intelligence.critical_thinking.response_quality.link_provenance_pass import without_link_notes
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import is_landed_account, plain_landed_reply, tool_landed_account
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 
 from quest_ai_runner.world.tools.tools_status import HELD_PHASE
 from .conftest import StubProvider, StubRetrieval

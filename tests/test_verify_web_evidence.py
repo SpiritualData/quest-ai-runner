@@ -24,7 +24,7 @@ All offline: no network, no API key.
 """
 from typing import Any, Dict, List, Optional
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, grounding_answer_tail
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import VERIFY_WEB_EVIDENCE_MAX_CHARS, _gathered_has_web_evidence
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import VERIFY_WEB_EVIDENCE_NOTE

@@ -29,7 +29,7 @@ import pytest
 
 from hubofhubs.api import EVENT_INTENT, EVENT_RESULT, SURFACING_EVENTS, Mode
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator_constants import NO_DEEP_EXECUTOR_TEXT
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.consciousness.terminal.interactive_session import _DeepRunTracker

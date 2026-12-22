@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 from hubofhubs.api import session as hub_session, subprocess_runner as hub_runner
 from hubofhubs.api import DeepResult
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorResult
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.consciousness.request_intake.poller import Poller, _task_signature
@@ -1629,7 +1629,7 @@ def test_executor_task_model_field_reaches_provider():
     out = ex.execute({"id": "tmh1", "text": "say hi", "model": "opus"})
     assert out.status == "done"
     # The provider must have been called with the "opus" resolution, not "haiku".
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     registry = ModelRegistry(provider)
     expected_opus = registry.resolve_tier("opus")
     # Fix 13's always-on cheap goal-condition derivation call (STAGE 1) makes its OWN answer() call
@@ -1647,7 +1647,7 @@ def test_executor_task_without_model_field_uses_planner_tier():
     ex = TaskExecutor(client, _brain(provider))
     out = ex.execute({"id": "tmh2", "text": "say hi"})
     assert out.status == "done"
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     registry = ModelRegistry(provider)
     expected_balanced = registry.resolve_tier("balanced")  # planner_tier default = balanced
     # Fix 13's always-on cheap goal-condition derivation call (STAGE 1) makes its OWN answer() call
@@ -1671,7 +1671,7 @@ def test_executor_deep_run_model_wins_over_model():
     ex = TaskExecutor(client, _brain(provider))
     out = ex.execute({"id": "tmh4", "text": "say hi", "model": "fast", "deep_run_model": "opus"})
     assert out.status == "done"
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     registry = ModelRegistry(provider)
     expected_fast = registry.resolve_tier("fast")  # the goal-condition call is bulk extraction: the hub's role-tier table gives it fast (tier policy revision 7, 2026-12-21)
     expected_opus = registry.resolve_tier("opus")
@@ -1691,7 +1691,7 @@ def test_executor_falls_back_to_model_when_no_deep_run_model():
     ex = TaskExecutor(client, _brain(provider))
     out = ex.execute({"id": "tmh5", "text": "say hi", "model": "opus", "deep_run_model": None})
     assert out.status == "done"
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     registry = ModelRegistry(provider)
     expected_fast = registry.resolve_tier("fast")  # the goal-condition call is bulk extraction: the hub's role-tier table gives it fast (tier policy revision 7, 2026-12-21)
     expected_opus = registry.resolve_tier("opus")
@@ -1707,7 +1707,7 @@ def test_executor_task_model_none_is_same_as_absent():
     ex = TaskExecutor(client, _brain(provider))
     out = ex.execute({"id": "tmh3", "text": "say hi", "model": None})
     assert out.status == "done"
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     registry = ModelRegistry(provider)
     expected_sonnet = registry.resolve_tier("sonnet")
     # Fix 13's always-on cheap goal-condition derivation call (STAGE 1) makes its OWN answer() call

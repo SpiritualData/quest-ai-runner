@@ -351,7 +351,7 @@ def _fuse_vector_arm(cfg: RunnerConfig, keyword: Any) -> Any:
         )
         # The same resolved fast-tier model the base assembler's own vector arm uses, so the two arms that generate queries for the same
         # task share one model call (the selection memo is keyed by model) instead of each paying for it.
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+        from hubofhubs.api import ModelRegistry
         query_model = ModelRegistry(cfg.model_provider, fallback=cfg.model_fallback or None).resolve_role("index-by-meaning.queries")
         vector = VectorContextAssembler(
             store, provider=cfg.model_provider, query_model=query_model,

@@ -14,7 +14,7 @@ ensure_hub()   # before anything imports hubofhubs: an environment built before 
 from quest_ai_runner.body.configuration import config
 from quest_ai_runner.body.host import resources  # noqa: E402
 from quest_ai_runner.body.configuration.deep_settings import register_deep_settings
-from quest_ai_runner.world.model_plumbing.model_tier_chooser import model_registry
+from hubofhubs.api import model_registry
 from quest_ai_runner.world.tools import tools as core_tools  # noqa: E402
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider import cli_model as _cli_model
 from quest_ai_runner.body.internal_context.quest.client.quest_client import quest_client_from_env as _quest_client_from_env
@@ -39,6 +39,10 @@ model_registry.set_excluded_source(_excluded_models_from_environment)
 from hubofhubs.api import usage_limit as _usage_limit  # noqa: E402
 
 model_registry.set_unavailable_source(_usage_limit.limited_models)
+# which call has which tier is QAR's table of calls: registered once with the hub's registry
+from quest_ai_runner.world.model_plumbing.model_tier_chooser import call_roles as _call_roles  # noqa: E402
+
+model_registry.set_role_source(_call_roles.tier_for_call, _call_roles.LEGACY_TIER_ROLES, _call_roles.legacy_word_tier)
 # core reads no environment variable (S13): its tunables arrive as ``core.runtime_settings`` values,
 # resolved by the config layer from the live environment unless a RunnerConfig pins its own.
 from quest_ai_runner.body.configuration.config_core_settings import install_environment_backed_core as _install_core_env  # noqa: E402

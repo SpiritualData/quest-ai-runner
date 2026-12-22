@@ -1,7 +1,7 @@
 """The direct path (hub's ``carry_out``, wired at the top of a turn): a confirmed practiced operation is carried out itself, with the
 turn's own governed tool path, and the Neural Pathways turn-end record runs for it too. Nothing here calls a model or the network."""
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
 
 from .conftest import StubRetrieval

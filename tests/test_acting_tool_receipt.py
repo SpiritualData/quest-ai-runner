@@ -5,7 +5,7 @@ from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolRes
 from hubofhubs.api import ExecutionRecord
 
 from .conftest import StubProvider, StubRetrieval
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 
 
 def receipt_for(mutates):

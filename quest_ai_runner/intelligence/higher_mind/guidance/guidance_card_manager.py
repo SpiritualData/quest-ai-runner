@@ -36,7 +36,7 @@ from typing import Any, Callable, Dict, List, Optional
 import yaml
 from esoi import implementation
 
-from quest_ai_runner.intelligence.higher_mind.guidance.guidance_provider import UniversalGuidanceProvider
+from hubofhubs.api import UniversalGuidanceProvider
 
 
 @dataclass
@@ -257,6 +257,12 @@ class GuidanceCardManager:
             return False
 
 
+def relevance_filter(user_message: str, candidates: List[Dict[str, Any]], **options: Any) -> Any:
+    """QAR's model filter of guidance candidates (the hub's provider takes it as an argument)."""
+    from quest_ai_runner.intelligence.subconscious.context_retriever.card_filter import filter_cards_by_relevance
+    return filter_cards_by_relevance(user_message, candidates, **options)
+
+
 @implementation("guide-by-feedback", "universal")
 class CardGuidanceProvider(UniversalGuidanceProvider):
     """The universal guidance provider with its card store injected: guidance cards read from a folder, plus what was learned from
@@ -267,4 +273,4 @@ class CardGuidanceProvider(UniversalGuidanceProvider):
                  dynamic_guidance_loader: Optional[Callable[[], List[Dict[str, Any]]]] = None,
                  vector_store: Optional[Any] = None, provider: Optional[Any] = None, model: Optional[str] = None) -> None:
         super().__init__(cards_dir=cards_dir, dynamic_guidance_loader=dynamic_guidance_loader, vector_store=vector_store,
-                         provider=provider, model=model, manager_factory=GuidanceCardManager)
+                         provider=provider, model=model, manager_factory=GuidanceCardManager, relevance_filter=relevance_filter)

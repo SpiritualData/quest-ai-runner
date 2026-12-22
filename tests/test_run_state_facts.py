@@ -26,7 +26,7 @@ from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
 from quest_ai_runner.intelligence.mind.delegation import resume_request
 from quest_ai_runner.intelligence.mind.delegation.run_facts import RunFacts, end_facts, stop_decision_of
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, OrchestratorResult
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 
 from .conftest import StubRetrieval
 from .test_per_goal_context_iteration import ScriptedProvider

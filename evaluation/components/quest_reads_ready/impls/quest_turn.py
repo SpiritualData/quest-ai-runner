@@ -5,7 +5,7 @@ import time
 from typing import Any, Dict, List, Tuple
 
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
 
 ANSWER = {"action": "answer", "user_intent": "ask", "rationale": "done", "pending_read": []}

@@ -93,7 +93,7 @@ def wire_web_research(cfg: Any) -> None:
             provider = cfg.model_provider
             supports = getattr(provider, "supports_web_search", None)
             if provider is not None and callable(supports):
-                from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry as _WReg
+                from hubofhubs.api import ModelRegistry as _WReg
                 _wreg = _WReg(provider, fallback=cfg.model_fallback or None)
                 web_tier = (os.getenv("WEB_SEARCH_TIER") or "").strip()
                 web_model = _wreg.resolve_role("search-the-web.research", web_tier)
@@ -166,8 +166,8 @@ def default_guidance(cfg: Any) -> Any:
     # Auto-enable guidance provider if not configured
     guidance = cfg.guidance_provider
     if guidance is None:
-        from quest_ai_runner.intelligence.higher_mind.guidance.guidance_provider import UniversalGuidanceProvider
-        from quest_ai_runner.intelligence.higher_mind.guidance.guidance_card_manager import GuidanceCardManager
+        from hubofhubs.api import UniversalGuidanceProvider
+        from quest_ai_runner.intelligence.higher_mind.guidance.guidance_card_manager import GuidanceCardManager, relevance_filter
         from quest_ai_runner.intelligence.higher_mind.guidance.quest_guidance_loader import QuestGuidanceLoader
         from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestClient
 
@@ -184,13 +184,14 @@ def default_guidance(cfg: Any) -> Any:
             except Exception:  # noqa: BLE001
                 pass  # Quest loader optional; guidance works without it
 
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry as _GuidanceRegistry
+        from hubofhubs.api import ModelRegistry as _GuidanceRegistry
         _g_registry = _GuidanceRegistry(cfg.model_provider, fallback=cfg.model_fallback or None)
         guidance = UniversalGuidanceProvider(
             dynamic_guidance_loader=dynamic_loader,
             provider=cfg.model_provider,
             model=_g_registry.resolve_role("select-context.guidance"),
             manager_factory=GuidanceCardManager,
+            relevance_filter=relevance_filter,
         )
 
     return guidance

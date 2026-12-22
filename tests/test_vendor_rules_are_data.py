@@ -1,7 +1,7 @@
 """Vendor knowledge in core is data (patterns and tables), not branches on a vendor name."""
 import pytest
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser import model_registry
+from hubofhubs.api import model_registry
 from hubofhubs.api import is_claude_model as _is_claude_model
 
 

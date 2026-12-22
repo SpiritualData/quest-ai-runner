@@ -12,7 +12,8 @@ from datetime import datetime, timezone
 from hubofhubs.api import WRITE_SURFACE_AGENT, WRITE_SURFACE_FILES, WRITE_SURFACE_OPERATIONS
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import QUEST_DATA_WRITE_SURFACE_INSTRUCTION
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import TIERS
+from hubofhubs.api import model_registry as _hub_model_registry
+TIERS = _hub_model_registry.TIERS
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import normalize_difficulty
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
 from hubofhubs.api import normalize_staged_subtasks

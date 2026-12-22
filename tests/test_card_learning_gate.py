@@ -16,7 +16,7 @@ from typing import Any, Dict, List, Optional
 from hubofhubs.api import AssembledContext
 from hubofhubs.api import DeepResult
 from hubofhubs.api import NO_OBSERVATIONS_TEXT, narrow_edits_to_removals, read_observation_lines, render_observations_block, turn_observations, turn_teaches_new_facts
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import CARD_UPDATE_NOTHING_LEARNABLE
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 

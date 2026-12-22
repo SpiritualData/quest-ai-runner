@@ -19,7 +19,7 @@ def test_a_tool_that_changes_data_receives_text_without_a_dash_and_a_read_is_lef
 
 
 def test_the_final_reply_of_a_turn_carries_no_em_dash():
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
     from .conftest import StubProvider, StubRetrieval

@@ -44,7 +44,7 @@ from typing import Any, Dict, List, Optional
 from esoi import implementation, solution
 from hubofhubs.api import ModelProvider, extract_docx, extract_pdf, extract_xlsx
 from hubofhubs.api import ModelCalling
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry, is_vision_capable
+from hubofhubs.api import ModelRegistry, is_vision_capable
 from quest_ai_runner.self.integrity.prompts.prompt_specs import PromptSpec, register, render_prompt
 
 log = logging.getLogger("quest-ai-runner.attachments")

@@ -125,7 +125,7 @@ class CommandsMixin:
 
     def _build_model_tiers_menu(self) -> None:
         """Build dynamic model tier menu from provider's actual models."""
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+        from hubofhubs.api import ModelRegistry
         registry = self._orch.registry
         models = registry.top_models()
         notes = {"fast": "light-weight tasks", "balanced": "general chat and coding", "quality": "thorough, deep reasoning", "best": "best available (if needed)"}

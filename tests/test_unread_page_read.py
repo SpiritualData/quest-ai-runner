@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Any, List
 
 from quest_ai_runner.body.internal_context.adapters_values import Observation
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
 from .conftest import StubRetrieval

@@ -10,7 +10,7 @@ Offline, no network.
 """
 from typing import Any, Dict
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
 from .conftest import StubDeepRunner, StubProvider, StubRetrieval

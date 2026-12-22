@@ -24,7 +24,7 @@ from quest_ai_runner.self.integrity.prompts.prompt_specs import SPECS_BY_ID
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles import (
     CALL_OWNERS, CALL_ROLES, ORDER, PERSON_SET_CALLS, STRUCTURE_WATCH_CALL, TIERS, call_audit, calls_at, owner_of, role_of, tier_for_call)
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import plan_start
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 
 TABLE = role_tiers.read_table()
 ALL_ASKS = (None, "", "fast", "balanced", "quality", "best", "strong", "science", "not-a-tier")
@@ -203,7 +203,7 @@ def test_calls_at_lists_the_calls_of_a_tier():
 
 
 def test_a_deployment_can_keep_a_model_out_of_its_tier_defaults_without_touching_pins():
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser import model_registry
+    from hubofhubs.api import model_registry
     from quest_ai_runner.world.model_plumbing.vendor_model_caller.providers import excluded_models_from_environment
     assert excluded_models_from_environment({"QAR_EXCLUDED_MODELS": " Opus, gpt "}) == ("opus", "gpt")
     assert excluded_models_from_environment({}) == ()

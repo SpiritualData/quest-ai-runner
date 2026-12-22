@@ -91,7 +91,7 @@ def test_the_planners_delivery_field_reaches_the_plan_and_a_bad_value_is_not_giv
 
 def test_the_writer_is_handed_the_resolved_fact_and_a_spoken_reply_directive():
     from hubofhubs.api import Mode
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
     from .conftest import StubProvider, StubRetrieval
 
@@ -135,7 +135,7 @@ def test_the_read_budget_wrap_up_is_held_to_the_standard_and_regenerated_with_th
 def test_a_turn_that_ends_in_the_read_budget_wrap_up_is_regenerated_to_the_spoken_standard():
     """The whole path: the planner keeps reading until the budget is spent, the wrap-up writes a long marked-up draft, and the standard
     (selected from the planner's reported delivery) regenerates it once with the measurement's hint."""
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
     from .conftest import StubProvider, StubRetrieval
 

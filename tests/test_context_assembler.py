@@ -645,7 +645,7 @@ class TestStaleCardsFor:
 
 def _make_orchestrator(assembler=None, provider=None, plan_action="answer"):
     """Build a minimal Orchestrator with mock adapters."""
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
 
     mock_provider = provider or MagicMock()
     mock_provider.list_models.return_value = []
@@ -896,7 +896,7 @@ class TestWriteBackCapturesGatheredFiles:
         """After a run, the card pins the rel_paths the brain actually read this turn (from the
         gathered reads/greps), so staleness has something to invalidate. This is the loop closing."""
         from quest_ai_runner.body.internal_context.adapters_values import Observation
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+        from hubofhubs.api import ModelRegistry
 
         recorded = {}
 

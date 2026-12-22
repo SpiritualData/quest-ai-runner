@@ -42,7 +42,7 @@ def test_the_credit_rows_come_from_the_two_credit_variables_and_nothing_set_mean
 
 def test_the_environment_credit_reaches_the_tier_selector_the_way_the_hub_counts_it(monkeypatch):
     from hubofhubs.api import tiers
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser import model_registry
+    from hubofhubs.api import model_registry
     from quest_ai_runner.world.model_plumbing.vendor_model_caller.providers import credits_from_environment
     monkeypatch.setenv("QAR_ANTHROPIC_CREDIT_ALLOWANCE_USD", "200")
     monkeypatch.setenv("QAR_ANTHROPIC_CREDIT_VALUE", "0.5")

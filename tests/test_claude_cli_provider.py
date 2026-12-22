@@ -12,7 +12,7 @@ from hubofhubs.api import claude_cli as hub
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider import ClaudeCliProvider
 from quest_ai_runner.world.model_plumbing.vendor_model_caller import claude_cli_provider as ccp
 from hubofhubs.api import is_claude_model as _is_claude_model
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 
 
 def test_the_provider_is_the_hubs_arm_with_qars_collaborators_bound():

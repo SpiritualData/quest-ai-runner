@@ -7,7 +7,7 @@ answer. The planner's own structured verdict `act_declined` now says the answer 
 response, and the nets that escalate an "act" answer to deep honor it. Also pins the three prompt
 rules (the planner rubric, the overseer, the queued-hand-off sentence). Offline, no network.
 """
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import normalize_decision
 from quest_ai_runner.intelligence.mind.delegation.overseer import OVERSEER_PROMPT

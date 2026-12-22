@@ -1,12 +1,8 @@
-"""The guidance port: ``GuidanceCard`` and ``GuidanceProvider``.
-
-Split out of ``adapters.py`` by definition; that module re-exports every name here.
-"""
+"""The guidance port: ``GuidanceProvider`` (the card, ``GuidanceCard``, and the base class are the hub's)."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-
 from esoi import solution
+from hubofhubs.api import GuidanceCard
 
 import typing
 from typing import Any, Dict, List, Optional, Protocol, runtime_checkable
@@ -25,27 +21,6 @@ from typing import Any, Dict, List, Optional, Protocol, runtime_checkable
 # and READ a specific card on demand, through the SAME observation machinery as a read.
 #
 # Purely additive: a consumer that supplies no GuidanceProvider sees exactly today's behavior.
-
-@dataclass
-class GuidanceCard:
-    """One use-case-specific instruction unit, OPAQUE to the brain.
-
-    Fields:
-      ``id``        -- stable identifier the planner uses to ``read`` the card.
-      ``title``     -- short human-facing name (shown in the catalog).
-      ``relevance`` -- a one-line "when does this apply?" hint used for retrieval / pre-selection
-                       (the catalog carries id + title + relevance, NOT the body, so it stays cheap).
-      ``body``      -- the full instruction text. Empty in catalog (``list``) results; populated
-                       by ``read`` / ``select``. The brain never interprets it — it just renders it.
-      ``tags``      -- optional scope/operation tags used by UniversalGuidanceProvider for
-                       hierarchical selection (e.g. "scope:global", "operation:plan").
-    """
-    id: str
-    title: str
-    relevance: str
-    body: str = ""
-    tags: List[str] = field(default_factory=list)
-
 
 @solution("guide-by-feedback", kind="event", entry="select", example="What should I work on first this week?")
 @runtime_checkable

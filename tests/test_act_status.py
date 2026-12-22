@@ -8,7 +8,7 @@ from hubofhubs.api import EVENT_INTERIM, EVENT_RESULT
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.intelligence.mind.response_writer import act_status
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult
 from quest_ai_runner.world.tools.tools_status import ToolStatus
 

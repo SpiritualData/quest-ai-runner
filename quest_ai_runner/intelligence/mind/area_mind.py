@@ -19,7 +19,7 @@ from esoi import Lazy
 from hubofhubs.api import ModelCalling
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.interface import RoutedModelCalling
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import HUB_TIER_OF
+from hubofhubs.api import HUB_TIER_OF
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.interface import RegistryTierSelection
 from quest_ai_runner.intelligence.mind.planner.recipes import Recipe, RecipeStore
 from quest_ai_runner.intelligence.mind.response_writer.work_trace import WorkShowing

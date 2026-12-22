@@ -7,7 +7,7 @@ and asks the one question. Both the task modal and chat tasks end in ``TaskExecu
 """
 from quest_ai_runner.intelligence.mind import orchestrator as o
 from hubofhubs.api import DeepResult
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorResult, PlanDecision
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 

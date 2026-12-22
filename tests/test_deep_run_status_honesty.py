@@ -29,7 +29,7 @@ import pytest
 from hubofhubs.api import usage_limit
 from hubofhubs.api import DeepResult, runner_uses_deep_model
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner, envelope_reports_no_work
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
 from .conftest import StubRetrieval

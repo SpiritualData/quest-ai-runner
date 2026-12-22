@@ -119,7 +119,7 @@ def investigations_of(client: Any, quest_id: str) -> List[Mapping[str, Any]]:
 def provider_ask(provider: Any, call: str = "watch-the-structure") -> Callable[..., Mapping[str, Any]]:
     """The hub's ``ask(prompt, tier, cap)`` over the lane's own model provider: the model is the tier of the call's role in the hub's table (never a named model), and the reply carries
     the tokens and cost this one call used, read from the provider's per-thread counters (an absent counter reads as 0, and the hub then estimates from the text)."""
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from quest_ai_runner.world.model_plumbing.spend import llm_budget
 
     def ask(prompt: str, tier: str, cap: int) -> Mapping[str, Any]:

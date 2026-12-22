@@ -7,7 +7,7 @@ from typing import Any, List, Mapping, Optional, Sequence, Tuple
 from esoi import solution
 
 from quest_ai_runner.body.internal_context.adapters_values import Escalation
-from quest_ai_runner.intelligence.higher_mind.guidance.interface import GuidanceCard
+from hubofhubs.api import GuidanceCard
 
 
 @solution("hand-off-a-goal", kind="event", entry="assign",

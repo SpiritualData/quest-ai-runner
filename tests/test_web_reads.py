@@ -22,7 +22,7 @@ from quest_ai_runner.body.configuration.config import RunnerConfig, build_orches
 from quest_ai_runner.body.internal_context.adapters_values import Observation
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
 from quest_ai_runner.intelligence.mind.response_writer.answer_explanation import TurnTrace
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, decide_tool_for, normalize_decision
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import _DISCOVERY_SPEC_KEYS, _is_discovery_spec, planner_web_block
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import describe_read_spec

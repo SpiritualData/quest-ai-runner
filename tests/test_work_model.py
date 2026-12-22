@@ -194,7 +194,7 @@ def _premium_excluded_payload():
 
 
 def test_executor_excluded_opus_pin_runs_on_the_default_instead():
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
     provider = _ModelCapturingProvider(decisions=[{"action": "answer", "model_tier": "haiku", "rationale": "ok"}])
     ex = TaskExecutor(_ConfigClient(_premium_excluded_payload()), _brain(provider))
@@ -206,7 +206,7 @@ def test_executor_excluded_opus_pin_runs_on_the_default_instead():
 
 
 def test_executor_allowed_pin_is_kept():
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
     provider = _ModelCapturingProvider(decisions=[{"action": "answer", "model_tier": "haiku", "rationale": "ok"}])
     ex = TaskExecutor(_ConfigClient(_premium_excluded_payload()), _brain(provider))
@@ -217,7 +217,7 @@ def test_executor_allowed_pin_is_kept():
 
 
 def test_executor_read_failure_restricts_nothing():
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
     provider = _ModelCapturingProvider(decisions=[{"action": "answer", "model_tier": "haiku", "rationale": "ok"}])
     ex = TaskExecutor(_ConfigClient(error=RuntimeError("backend down")), _brain(provider))
@@ -228,7 +228,7 @@ def test_executor_read_failure_restricts_nothing():
 
 
 def test_executor_tier_word_leaves_work_model_alone():
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
     provider = _ModelCapturingProvider(decisions=[{"action": "answer", "model_tier": "haiku", "rationale": "ok"}])
     ex = TaskExecutor(_ConfigClient(_premium_excluded_payload()), _brain(provider))

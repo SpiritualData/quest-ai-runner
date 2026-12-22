@@ -8,7 +8,7 @@
 from typing import Any, Dict, List
 
 from hubofhubs.api import DeepResult
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from hubofhubs.api import ControlMessage, RunControl
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor

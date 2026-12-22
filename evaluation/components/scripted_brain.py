@@ -7,7 +7,7 @@ here calls out of the process. ``on_plan`` is an optional hook called with the 0
 before the decision is returned, which is how a case pushes a message "while the run is working"."""
 import common  # noqa: F401  (puts the repo on sys.path)
 from quest_ai_runner.body.internal_context.adapters_values import Observation
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
 

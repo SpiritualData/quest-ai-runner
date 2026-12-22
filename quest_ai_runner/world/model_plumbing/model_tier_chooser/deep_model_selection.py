@@ -30,7 +30,7 @@ import logging
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import LEGACY_TIER_ALIASES
+from hubofhubs.api import LEGACY_TIER_ALIASES
 
 log = logging.getLogger("quest-ai-runner")
 

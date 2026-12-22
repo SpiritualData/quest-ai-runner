@@ -859,7 +859,7 @@ def item_majority(case, verdict, evidence, changes, truth, provider, pre=None, s
     if not item_judge.on() or not verdict.get("rubric"):
         return verdict
     try:
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+        from hubofhubs.api import ModelRegistry
         model = ModelRegistry(provider).resolve_tier("fast")
         return item_judge.refine(case, verdict, evidence, changes, truth,
                                  lambda prompt: provider.answer([{"role": "user", "content": prompt}], model=model), pre=pre, state=state)

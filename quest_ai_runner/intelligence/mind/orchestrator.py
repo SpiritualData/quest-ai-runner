@@ -45,7 +45,7 @@ from quest_ai_runner.world.tools.tools import ToolRegistry
 from quest_ai_runner.intelligence.mind.planner.recipes import RecipeStore
 from hubofhubs.api import LinkGuard
 from hubofhubs.api import provider_name_for_model
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 
 # Log labels for where a deep-worker ladder came from (see Orchestrator.log_deep_ladder).
 

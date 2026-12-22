@@ -17,7 +17,7 @@ attempt/verification boundary (see ``core/orchestrator.py`` deep retry loop, :54
 """
 from typing import Any, Dict, List, Optional
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 

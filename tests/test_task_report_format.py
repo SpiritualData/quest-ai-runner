@@ -6,7 +6,7 @@ only when something is unfinished, forbid em dashes, and still hand the model on
 RESULT to ground on. The interactive after-deep reply keeps its own prompt.
 """
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import SYNTHESIZE_AFTER_DEEP_PROMPT, SYNTHESIZE_TASK_REPORT_PROMPT
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
 from .conftest import StubProvider, StubRetrieval

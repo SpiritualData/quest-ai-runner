@@ -446,7 +446,7 @@ def _linked_names(task: Dict[str, Any], quest_client: Any) -> List[str]:
 def _judge_model(provider: Any, tier: str) -> str:
     """Resolve the judge's model by TIER (never a hardcoded id). Falls back to the tier name."""
     try:
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+        from hubofhubs.api import ModelRegistry
         return ModelRegistry(provider).resolve_role("select-a-rep.judge", tier)
     except Exception:  # noqa: BLE001 — an unresolvable registry must not stop the judge
         return tier or "fast"

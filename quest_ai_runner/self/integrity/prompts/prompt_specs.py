@@ -37,7 +37,8 @@ from hubofhubs.api import prompt_spec as hub
 
 from quest_ai_runner.world.model_plumbing.spend.usage import tag_spec
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles import CALL_ROLES, tier_for_call
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import TIERS
+from hubofhubs.api import model_registry as _hub_model_registry
+TIERS = _hub_model_registry.TIERS
 
 CACHE_LAYERS = hub.CACHE_LAYERS
 CALLER_TIER = hub.CALLER_TIER

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, List
 
 from esoi import implementation
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.self.assembler.hub import make_provider
 from quest_ai_runner.body.configuration.config_support import _AUTO_DEEP_RUNNER, _log
 
@@ -456,7 +456,7 @@ def _resolve_anticipation_refiner(cfg: RunnerConfig):
     try:
         from quest_ai_runner.intelligence.subconscious.intuition.anticipation import (
             REFRESH_SYSTEM_PROMPT, build_refresh_prompt, parse_refresh_response)
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+        from hubofhubs.api import ModelRegistry
         provider = cfg.model_provider
         registry = ModelRegistry(provider, fallback=cfg.model_fallback or None)
 

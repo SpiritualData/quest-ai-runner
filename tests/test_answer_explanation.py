@@ -27,7 +27,7 @@ from hubofhubs.api import EVENT_DONE, EVENT_EXPLANATION, EVENT_RESULT
 from quest_ai_runner.intelligence.mind.response_writer.answer_explanation import (
     EXPLAIN_PROMPT, EXPLANATION_VERSION, MAX_ITEMS_PER_KIND, METRIC_KEYS, METRIC_RULE, TurnTrace, build_payload, has_renderable_content,
     is_eligible, metric_rule, render_metrics, render_record_for_prompt, render_used, trace_from_result)
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Mode, Orchestrator, OrchestratorConfig, OrchestratorResult
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
 

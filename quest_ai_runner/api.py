@@ -46,7 +46,7 @@ from hubofhubs.api import DEFAULT_DRIVE_SCOPES, GoogleDriveAdapter, MAX_RESPONSE
 
 HUB_NAMES_KEPT_FOR_THE_HOST = (
     "CombinedBackground", "CompositeRetrievalAdapter", "CorpusBackground", "DEFAULT_DRIVE_SCOPES", "FeedbackItem", "FeedbackLedger",
-    "FilePathwayLog", "GoogleDriveAdapter", "LanguageBaseline", "LexiconTerm", "MAX_RESPONSE_BYTES", "Pattern", "PathwayLog", "Prediction", "RemoteFilesAdapter",
+    "FilePathwayLog", "GoogleDriveAdapter", "GuidanceCard", "GuidanceProviderBase", "ModelRegistry", "LanguageBaseline", "LexiconTerm", "MAX_RESPONSE_BYTES", "Pattern", "PathwayLog", "Prediction", "RemoteFilesAdapter",
     "build_personal_lexicon", "chips_for_now", "extract_features", "guidance_writer_for", "lexicon_term_strings", "open_items_block",
     "parse_drive_url", "parse_refresh_response", "record_run_account", "service_account_token_provider", "terms_within_budget",
     "turn_teaches_new_facts")
@@ -86,9 +86,9 @@ from quest_ai_runner.intelligence.higher_mind.objectives.quest_judge import JUDG
 from quest_ai_runner.intelligence.higher_mind.objectives.place_on_a_quest.quest_placement import HostFunction
 
 # Guidance: use-case instructions a host supplies
-from quest_ai_runner.intelligence.higher_mind.guidance.interface import GuidanceCard
+from hubofhubs.api import GuidanceCard
 from quest_ai_runner.intelligence.higher_mind.guidance.guidance_card_manager import GuidanceCardManager
-from quest_ai_runner.self.interface import GuidanceProviderBase
+from hubofhubs.api import GuidanceProviderBase
 
 # Mind: the orchestrator loop, its configuration and its result
 from quest_ai_runner.intelligence.mind.orchestrator import (
@@ -108,7 +108,9 @@ from quest_ai_runner.intelligence.critical_thinking.response_quality.scaffolding
 from quest_ai_runner.self.integrity.prompts.prompt_layers import compose_layers
 
 # Model Plumbing: tiers and the Claude Code provider
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry, TIERS, LEGACY_TIER_ALIASES
+from hubofhubs.api import ModelRegistry, LEGACY_TIER_ALIASES
+from hubofhubs.api import model_registry as _hub_model_registry
+TIERS = _hub_model_registry.TIERS
 from quest_ai_runner.intelligence.mind.delegation.work_model import TIER_WORDS, RUNNABLE_MODELS
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider import ClaudeCliProvider
 

@@ -18,28 +18,6 @@ import typing
 from esoi import solution
 
 
-class GuidanceProviderBase(abc.ABC):
-    """ABC variant of GuidanceProvider for implementers who prefer explicit subclassing.
-
-    Subclasses implement ``list`` + ``read`` (both must never raise). ``select`` defaults to
-    returning ``[]`` (no pre-selection) — override it to add semantic top-K pre-selection.
-    """
-
-    @abc.abstractmethod
-    def list(self) -> "List[GuidanceCard]":
-        """The catalog (id + title + relevance; body empty). Cheap. Never raises."""
-
-    @abc.abstractmethod
-    def read(self, card_id: str) -> "Optional[GuidanceCard]":
-        """One card WITH body by id; ``None`` if unknown. Never raises."""
-
-    def select(
-        self, user_message: str, *, k: int = 3, meta: Optional[Dict[str, Any]] = None
-    ) -> "List[GuidanceCard]":
-        """No-op default: returns []. Override to add semantic pre-selection. Never raises."""
-        return []
-
-
 class EscalationSinkBase(abc.ABC):
     @abc.abstractmethod
     def escalate(self, escalation: Escalation) -> str: ...

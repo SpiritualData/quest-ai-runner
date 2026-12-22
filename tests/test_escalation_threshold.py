@@ -16,7 +16,7 @@ from typing import Any, Dict, List
 
 import pytest
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import (
     DECIDE_TOOL, PLANNER_PROMPT, Orchestrator, OrchestratorConfig, decide_tool_for, normalize_decision)
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import PLANNER_PROMPT_COMPACT

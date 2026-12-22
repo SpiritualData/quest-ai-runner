@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import pure_tier
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import LEGACY_TIER_ALIASES
+from hubofhubs.api import LEGACY_TIER_ALIASES
 
 ANTHROPIC = "anthropic"
 

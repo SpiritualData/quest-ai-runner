@@ -1,7 +1,7 @@
 """A deep run is for files, code, long research or many steps. A change to the person's Quest records that a registered tool performs is planned as
 tool steps: the planner's structured deep_target and the tool set decide, never a word of the request (hard rule #3)."""
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.world.tools import tool_guards
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
 

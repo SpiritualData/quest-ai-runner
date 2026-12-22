@@ -40,7 +40,7 @@ from hubofhubs.api import stream_runner as goal_runner_stream
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import NUDGE_BRIEF
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 from hubofhubs.api import StreamJsonGoalRunner
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import PlanDecision
 from quest_ai_runner.world.tools.tools import ToolContext, build_tool_registry
 

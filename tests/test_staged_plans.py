@@ -24,7 +24,7 @@ from typing import Any, Dict, List, Optional
 from hubofhubs.api import DeepResult
 from hubofhubs.api import Mode
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import DECIDE_TOOL, DEFERRED_RUNNER_KEY, decide_tool_for
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import normalize_decision

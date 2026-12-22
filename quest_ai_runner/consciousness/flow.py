@@ -20,7 +20,8 @@ from quest_ai_runner.consciousness.intent_evolution.interface import IntentEvolv
 from quest_ai_runner.consciousness.judgment_calls.interface import EscalationSink
 from quest_ai_runner.consciousness.representatives.interface import RepSelecting
 from quest_ai_runner.consciousness.request_intake.interface import QueueRunning
-from quest_ai_runner.intelligence.higher_mind.guidance.interface import GuidanceCard, GuidanceProvider
+from quest_ai_runner.intelligence.higher_mind.guidance.interface import GuidanceProvider
+from hubofhubs.api import GuidanceCard
 
 
 @implementation("quest-consciousness", "consciousness")

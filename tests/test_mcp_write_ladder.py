@@ -25,7 +25,7 @@ from hubofhubs.api import MCPOperationRunner
 from hubofhubs.api import WriteResult
 from hubofhubs.api import MCPWriteAdapter
 from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator, resolve_mcp_write_runners
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, PlanDecision
 
 from .conftest import StubProvider, StubRetrieval

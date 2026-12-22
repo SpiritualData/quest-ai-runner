@@ -28,7 +28,7 @@ from hubofhubs.api import DeepResult, ProgressEvent
 from hubofhubs.api import EVENT_EXEC
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 from hubofhubs.api import kill_process_group
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
 from .conftest import StubRetrieval

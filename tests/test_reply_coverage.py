@@ -6,7 +6,7 @@ from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, Orchest
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import normalize_decision
 from quest_ai_runner.intelligence.mind.response_writer import reply_coverage as cov
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import steering
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 
 from .conftest import StubProvider, StubRetrieval
 

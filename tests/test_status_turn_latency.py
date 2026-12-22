@@ -15,7 +15,7 @@ from .test_status_snapshot import Registry, StatusProvider, _tools
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import reachable_quest_rows
 from quest_ai_runner.consciousness.terminal import opencode_terminal
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 
 
 def test_the_understanding_is_said_before_the_status_snapshot_is_read():

@@ -27,7 +27,7 @@ import pytest
 from hubofhubs.api import DeepResult
 from hubofhubs.api import SubprocessConfig
 from hubofhubs.api import StreamJsonGoalRunner
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, OrchestratorResult
 from quest_ai_runner.consciousness.request_intake import executor as executor_module
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor

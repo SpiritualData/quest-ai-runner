@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeou
 from typing import Any, Dict, List, Optional
 
 from hubofhubs.api import AssembledContext
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import DECIDE_TOOL, Orchestrator, PLANNER_PROMPT, TurnCardCache
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import MODEL_TIER_BLOCK
 

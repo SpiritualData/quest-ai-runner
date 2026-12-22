@@ -22,7 +22,7 @@ from quest_ai_runner.intelligence.subconscious.intuition.anticipation import (
     chips_for_now, extract_features, generate_predictions, match_actual, parse_refresh_response, rank_patterns, reinforce_or_create, score_outcome,
     similarity, update_weight)
 from hubofhubs.api import AskFeatures
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import scope_tags_from_keys
 

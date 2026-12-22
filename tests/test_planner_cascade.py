@@ -28,7 +28,7 @@ from typing import Any, Dict, List, Optional
 
 from quest_ai_runner.self.integrity.prompts.prompt_specs import NO_EM_DASH_RULE, US_SPELLING_RULE
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, PLANNER_DECISION_RUBRIC
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import provider_call_accepts_tier
 from quest_ai_runner.intelligence.mind.planner.planner_cascade import (

@@ -18,7 +18,7 @@ import pytest
 
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.intelligence.mind.context_intake.context_doctrine import CARD_THREAD_GATE
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import DECIDE_TOOL, Orchestrator, OrchestratorConfig, decide_tool_for, normalize_decision
 
 from .conftest import StubProvider, StubRetrieval

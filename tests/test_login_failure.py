@@ -117,7 +117,7 @@ def test_a_queued_task_whose_run_raises_it_is_held_to_retry_not_failed():
 def test_a_turn_whose_planner_hits_an_invalid_login_ends_with_the_typed_error_after_one_attempt():
     """The planner's failure used to fall back to a grounded answer, whose own call failed the same way and logged a second error. Now the turn ends once."""
     from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+    from hubofhubs.api import ModelRegistry
     from .conftest import StubProvider, StubRetrieval
 
     class LoginProvider(StubProvider):

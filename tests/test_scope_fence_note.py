@@ -9,7 +9,7 @@ into the context view once per turn; an unbound turn gets nothing, so a question
 
 Fully offline, no model calls.
 """
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import SCOPE_FENCE_NOTE, scope_fence_block
 
