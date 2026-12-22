@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from esoi import implementation
 from hubofhubs.api import QdrantVectorStore as HubQdrantVectorStore
 from hubofhubs.api import SCOPE_KEY, STORE_KEY, VectorStoreSettings, point_id, scope_hash  # noqa: F401  (re-exported)
 
@@ -30,6 +31,7 @@ def vector_store_settings() -> VectorStoreSettings:
                                embed_batch_size=embed_batch_size(), embed_max_chars=embed_max_chars())
 
 
+@implementation("index-by-meaning", "qdrant")
 class QdrantVectorStore(HubQdrantVectorStore):
     """The hub's Qdrant store built with QAR's settings (an argument still beats them)."""
 
