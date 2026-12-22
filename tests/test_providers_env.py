@@ -1,20 +1,22 @@
 """QAR's wiring of the hub's providers: which environment variable feeds which argument, and that a missing key names its variable."""
 import pytest
+from esoi import AssemblyError
 
 from quest_ai_runner.self.assembler.hub import make_provider
 
 
 def test_each_vendor_key_variable_feeds_its_provider_and_empty_means_unset():
     assert make_provider("anthropic", {"ANTHROPIC_API_KEY": "k"}).api_key == "k"
-    assert make_provider("anthropic", {"ANTHROPIC_API_KEY": ""}).api_key is None
+    with pytest.raises(AssemblyError, match="ANTHROPIC_API_KEY"):      # an empty key is no key: the assembly refuses the vendor
+        make_provider("anthropic", {"ANTHROPIC_API_KEY": ""})
     assert make_provider("gemini", {"GOOGLE_API_KEY": "g"}).api_key == "g"
     assert make_provider("openai", {"OPENAI_API_KEY": "o"}).api_key == "o"
     assert make_provider("deepseek", {"DEEPSEEK_API_KEY": "d"}).api_key == "d"
 
 
 def test_thinking_flags_and_the_openai_base_url_come_from_the_environment():
-    assert make_provider("anthropic", {"QAR_ANTHROPIC_THINKING": "on"}).thinking is True
-    assert make_provider("anthropic", {}).thinking is False
+    assert make_provider("anthropic", {"ANTHROPIC_API_KEY": "k", "QAR_ANTHROPIC_THINKING": "on"}).thinking is True
+    assert make_provider("anthropic", {"ANTHROPIC_API_KEY": "k"}).thinking is False
     local = make_provider("openai", {"OPENAI_BASE_URL": "http://localhost:8000/v1"})
     assert (local.base_url, local.keyless) == ("http://localhost:8000/v1", True)
     hosted = make_provider("openai", {"OPENAI_API_KEY": "o"})
@@ -23,19 +25,9 @@ def test_thinking_flags_and_the_openai_base_url_come_from_the_environment():
 
 @pytest.mark.parametrize("name,variable", [("anthropic", "ANTHROPIC_API_KEY"), ("gemini", "GOOGLE_API_KEY"),
                                            ("openai", "OPENAI_API_KEY"), ("deepseek", "DEEPSEEK_API_KEY")])
-def test_a_missing_key_names_the_variable_to_set(name, variable, monkeypatch):
-    import sys
-    import types
-    for module in ("anthropic", "openai"):
-        fake = types.ModuleType(module)
-        fake.Anthropic = fake.OpenAI = lambda **kw: object()
-        monkeypatch.setitem(sys.modules, module, fake)
-    google = types.ModuleType("google")
-    google.genai = types.ModuleType("google.genai")
-    monkeypatch.setitem(sys.modules, "google", google)
-    monkeypatch.setitem(sys.modules, "google.genai", google.genai)
-    with pytest.raises(RuntimeError, match=variable):
-        make_provider(name, {}).get_client()
+def test_a_missing_key_names_the_variable_to_set(name, variable):
+    with pytest.raises(AssemblyError, match=variable):      # the hub's assembly refuses a vendor with no key and says which variable to set
+        make_provider(name, {})
 
 
 def test_the_credit_rows_come_from_the_two_credit_variables_and_nothing_set_means_none():
@@ -73,7 +65,7 @@ def test_the_vendors_are_the_hubs_own_arms_built_by_the_hub_assembly_and_the_rou
     anthropic = hub.make_provider("anthropic", {"ANTHROPIC_API_KEY": "k", "QAR_ANTHROPIC_THINKING": "1"})
     assert type(anthropic) is AnthropicProvider and anthropic.thinking is True and anthropic.env_name == "ANTHROPIC_API_KEY"
     assert hub.make_provider("deepseek", {"DEEPSEEK_API_KEY": "d", "DEEPSEEK_THINKING": "yes"}).create_kwargs == {}
-    assert type(hub.make_provider("deepseek", {})) is DeepSeekProvider
+    assert type(hub.make_provider("deepseek", {"DEEPSEEK_API_KEY": "d"})) is DeepSeekProvider
     with pytest.raises(ValueError, match="unknown model vendor"):
         hub.make_provider("nope", {})
 
@@ -85,6 +77,6 @@ def test_the_vendors_are_the_hubs_own_arms_built_by_the_hub_assembly_and_the_rou
     cfg.model_provider = hub.make_provider("anthropic")
     config_orchestrator.wire_providers(cfg)
     assert type(cfg.model_provider) is MultiProvider and type(cfg.model_provider.primary) is AnthropicProvider
-    assert sorted(cfg.model_providers) == ["anthropic", "deepseek", "gemini", "openai"]
+    assert sorted(cfg.model_providers) == ["anthropic", "deepseek"]      # only the vendors whose key is set can run, so only they are routable
     assert cfg.model_provider.providers is cfg.model_providers
     assert cfg.model_provider.prefixes is config_orchestrator.routed.__globals__["MODEL_PREFIXES"]
