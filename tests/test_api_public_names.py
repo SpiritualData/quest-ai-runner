@@ -14,7 +14,7 @@ def test_every_public_name_resolves_to_a_quest_ai_runner_definition(name):
     module = getattr(value, "__module__", None)
     if isinstance(value, type) or callable(value) and module:   # a constant has no home module to check
         assert module.startswith("quest_ai_runner"), f"{name} is the hub's: import it from hubofhubs.api"
-        assert getattr(importlib.import_module(module), name, value) is value
+        assert getattr(importlib.import_module(module), getattr(value, "__name__", name), value) is value      # an alias (practiced_view) is looked up under the definition's own name
 
 
 def test_the_list_has_no_duplicates():
