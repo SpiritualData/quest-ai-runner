@@ -483,9 +483,11 @@ class DeepRunMixin:
             # touched solution's generated prompt and what its pass found. A folder with no ESOI records, no provider or a slow pass adds
             # nothing (bounded, never raises).
             spec_refs: List[str] = []      # the solutions this goal was judged to concern: the run's result carries them, so the request relates to them in Quest
-            brief = brief + solution_consideration.brief_block(
+            considered_block = solution_consideration.brief_block(
                 f"{user_message}\n{goal}", working_dir_of(terminal_runner, working_dir_override), getattr(self, "provider", None),
                 status=emit.status if emit is not None else None, on_specs=spec_refs.extend)
+            # A worker in a folder with no records of its own can still have to choose between designs, so it is told how; a run with no folder writes no design.
+            brief = brief + (considered_block or (solution_consideration.DECISIONS if working_dir_of(terminal_runner, working_dir_override) else ""))
             # WHERE THINGS ARE: the files earlier runs on this goal used and a map of the working folder, so the worker opens them
             # instead of searching (no model call; "" without a working folder). It rides in the context preamble, where the prompt
             # budget cuts it before the request, and in the brief for a runner that takes no preamble.
