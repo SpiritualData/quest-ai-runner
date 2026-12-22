@@ -22,6 +22,16 @@ class FakeQuest:
         self.calls = []  # (tool, args) for every handler invoked, in order
         self.registry = self._build_registry()
 
+    def record_text(self):
+        """The quest's current record as text: the context the app hands the planner, and what the real ``find_quest`` read returns."""
+        s = self.state
+        lines = ["Quest record (current):", f"Current state: {s['current_state']}"]
+        lines += [f"Goal: {g.get('title')} ({g.get('period')})" for g in s["goals"]]
+        lines += [f"Habit: {h.get('name')}" for h in s["habits"]]
+        lines += [f"Measurable outcome: {o.get('text')}" for o in s["outcomes"]]
+        lines += [f"Experiment {e['id']}: {e['question']} [{e['status']}]" for e in s["experiments"]]
+        return "\n".join(lines)
+
     def reset(self):
         self.state = copy.deepcopy(INITIAL)
         self.calls = []
@@ -60,6 +70,8 @@ class FakeQuest:
                 if args.get("confirm_delete"):
                     s["experiments"] = [e for e in s["experiments"]
                                         if e["id"] != args.get("research_question_id")]
+            elif name == "find_quest":   # a read the real catalogue has: it answers with the record, so a lookup does not dead-end in "not available"
+                return self.record_text()
             elif name == "find_quest_experiments":
                 q = (args.get("query") or "").lower()
                 rows = [e for e in s["experiments"] if not q or any(w in e["question"].lower() for w in q.split())]

@@ -86,7 +86,7 @@ def record_llm_usage():
 
     cff.set_llm_background_callback(callback)
     atexit.register(lambda: (WORK_DIR / "inprocess_usage.json").write_text(
-        json.dumps({"models": STATE["models"], "usage": usage}, indent=1)))
+        json.dumps({"models": STATE["models"], "usage": usage, "subscription_sources": subscription_usage().get("sources", {})}, indent=1)))
 
 
 def block_outbound_email():

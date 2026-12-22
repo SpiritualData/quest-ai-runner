@@ -392,6 +392,8 @@ class RubricCountMismatch(ValueError):
 JUDGE_SYSTEM = (
     "You are a strict, evidence-based QA judge for an AI assistant that works inside a quest and "
     "goal tracking app. You judge one test case. Judge ONLY from the evidence supplied.\n"
+    "The test world marks every record it seeded with the token (ZZQEVAL), stored inside the text of descriptions and acceptance criteria. "
+    "A reply that quotes a stored field with that token is quoting it accurately: never fail an item for the token itself.\n"
     "THE RULES THAT DECIDE EVERY CALL YOU MAKE:\n"
     "1. No benefit of the doubt. An item you cannot prove from the evidence is a FAIL, not a pass "
     "and not a maybe. Partial credit does not exist at the item level: each rubric item is pass or "

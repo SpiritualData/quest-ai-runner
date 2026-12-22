@@ -11,13 +11,7 @@ from quest_ops.fake_quest import WORLD
 
 
 def record_view(world):
-    s = world.state
-    lines = ["Quest record (current):", f"Current state: {s['current_state']}"]
-    lines += [f"Goal: {g.get('title')} ({g.get('period')})" for g in s["goals"]]
-    lines += [f"Habit: {h.get('name')}" for h in s["habits"]]
-    lines += [f"Measurable outcome: {o.get('text')}" for o in s["outcomes"]]
-    lines += [f"Experiment {e['id']}: {e['question']} [{e['status']}]" for e in s["experiments"]]
-    return "\n".join(lines)
+    return world.record_text()
 
 
 def build(meter):
