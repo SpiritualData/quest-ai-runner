@@ -55,4 +55,6 @@ def test_the_compact_profile_says_where_the_persons_records_are_read():
 
 
 def test_the_compact_profile_did_not_get_longer():
-    assert estimate_tokens(PLANNER_PROMPT_COMPACT) <= 8800   # 2026-12-21: the compact profile was rebuilt with the schema descriptions and the rules each tied to a case that failed without it (55 of 60 end to end); it must not grow past that
+    # 3,858 until 2026-12-21, when the profile took back the rules whose absence failed a case. The bound is its size that day, with no slack: a longer profile
+    # needs a case that fails without the addition, and this number changed in the same commit.
+    assert estimate_tokens(PLANNER_PROMPT_COMPACT) <= 8800

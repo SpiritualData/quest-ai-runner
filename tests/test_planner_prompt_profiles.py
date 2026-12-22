@@ -139,7 +139,6 @@ def test_an_unknown_profile_degrades_to_full_rather_than_raising():
 def test_both_profiles_render_with_every_format_slot():
     for name, template in PLANNER_PROFILES.items():
         text = render(template)
-        assert "{" not in text.replace("{{", "").replace("}}", "") or True, name
         assert "THE USER'S MESSAGE" in text, name
         assert "GATHERED SO FAR" in text, name
 
@@ -147,7 +146,7 @@ def test_both_profiles_render_with_every_format_slot():
 def test_the_compact_profile_is_materially_smaller():
     full = token_estimate(render(PLANNER_PROMPT))
     compact = token_estimate(render(PLANNER_PROMPT_COMPACT))
-    assert compact < full * 0.6, (compact, full)
+    assert compact < full * 0.54, (compact, full)
 
 
 def test_the_compact_profile_keeps_the_read_grammar_the_planner_has_to_emit():
@@ -257,7 +256,7 @@ def test_a_compact_run_is_smaller_than_a_default_run_on_the_same_message():
         provider = CapturingProvider()
         build(provider, planner_prompt_profile=profile)._plan(message, "", "some context", [])
         sizes[profile] = token_estimate(provider.prompts[0])
-    assert sizes["compact"] < sizes["full"] * 0.6, sizes
+    assert sizes["compact"] < sizes["full"] * 0.56, sizes
 
 
 def test_the_compact_schema_keeps_the_hand_off_fields_description_and_the_prompt_says_why():

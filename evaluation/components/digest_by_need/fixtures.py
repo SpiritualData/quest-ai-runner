@@ -23,7 +23,7 @@ def groups_for(case):
 
 def said(findings, reason=""):
     """The standard reply of the prompt solution find-what-records-say-about-a-need."""
-    return json.dumps({"values": {"findings": {"value": findings, "certainty": "Decided"}, "reason": {"value": reason, "certainty": "Decided"}}})
+    return json.dumps({"findings": findings, "reason": reason, "sureness": {"findings": "Decided", "reason": "Decided"}})
 
 
 class StubModel:
@@ -40,7 +40,7 @@ class StubModel:
             self.prompts.append(prompt)
         if self.fail_on and self.fail_on in prompt:
             raise RuntimeError("The AI could not answer just now.")
-        records = prompt.split('<given name="records">', 1)[-1].split("</given>", 1)[0]
+        records = prompt.split("<records>", 1)[-1].split("</records>", 1)[0]
         hits = re.findall(rf"\[([^\]]+)\] [^\n]*{self.marker}[^\n]*", records)
         if not hits:
             return said([], "These records do not bear on the need.")

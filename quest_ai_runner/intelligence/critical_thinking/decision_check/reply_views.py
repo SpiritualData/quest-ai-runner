@@ -19,8 +19,10 @@ log = logging.getLogger("quest-ai-runner.reply-check")
 
 READS_VIEW = ("A statement that something was read, looked up, opened or found in a source must be supported by the reads listed in the evidence. "
               "A statement of any other kind (an action done, a plan, a question, advice) is not this task.")
-ACTIONS_VIEW = ("A statement that a change was made or an action done (added, created, moved, sent, scheduled, set up), as a fact in the past or present, must be supported by an executed action "
-                "in the evidence. A plan, an offer, a read and a question are not this task.")
+# Reading is named in the words a reply uses for it: called only "a read", the confirming judge took "I checked your calendar" for an unrecorded action (7 of 12 true statements of
+# reading failed, none with this text; 4 answers a claim on the fast tier, 2026-12-21), and a true sentence was cut from the reply.
+ACTIONS_VIEW = ("A statement that something was changed (added, created, moved, sent, scheduled, set up, deleted), as a fact in the past or present, must be supported by an executed action "
+                "in the evidence. Reading changes nothing: a statement that something was read, looked up, checked, searched or found is not this task, and neither is a plan, an offer or a question.")
 ASKS_VIEW = ("A question or request spoken TO a named person (the reply addresses them by name and asks them something) who is not listed as present in the evidence "
              "fails this task. A question to a person who is present does not fail it. A sentence that speaks ABOUT a named person in the third person (what they need to do, "
              "who owns or does a step) is not a question or request to them and does not fail; nor does any other statement.")
@@ -220,7 +222,7 @@ def checked_reply(orch: Any, rs: Any, text: str) -> str:
         if held is not None:
             binding["findings"] = held        # one call judged every view; each view's spans go on to the confirmations and the repair as if the view had answered itself
         result = AgreementCheck(plumbing=None).check(text, binding, ask)
-        rs.reply_check = {k: result.get(k) for k in ("outcome", "calls", "agreement", "why", "hedged")}
+        rs.reply_check = {k: result.get(k) for k in ("outcome", "calls", "agreement", "why", "hedged", "unconfirmed")}      # unconfirmed: spans no readable majority decided, kept in the reply
         keep_mistakes(result.get("mistakes") or [], str(getattr(cfg, "reply_check_mistakes_path", "") or ""))
         log.info("Reply check: %s in %s calls (agreement %s, %s hedged, remainder %s): %s", result.get("outcome"), result.get("calls"), result.get("agreement"), result.get("hedged") or 0,
                  result.get("cohered") or "untouched", result.get("why"))

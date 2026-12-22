@@ -50,7 +50,7 @@ class StubProvider:
 
 def said(findings, reason=""):
     """The standard reply of the prompt solution find-what-records-say-about-a-need."""
-    return json.dumps({"values": {"findings": {"value": findings, "certainty": "Decided"}, "reason": {"value": reason, "certainty": "Decided"}}})
+    return json.dumps({"findings": findings, "reason": reason, "sureness": {"findings": "Decided", "reason": "Decided"}})
 
 
 def collection(name="Training log", count=ENTRIES, prefix="entry", text_of=None):

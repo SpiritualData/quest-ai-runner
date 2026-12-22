@@ -21,7 +21,10 @@ class _Capture:
         return {}
 
 
-def build(meter, profile="full"):
+def build(meter, profile=None):
+    from quest_ai_runner.intelligence.mind.planner.planner_prompt import DEFAULT_PLANNER_PROMPT_PROFILE
+    # The budget cases hold what a deployment really sends, so they take the default profile; the situation cases ask whether each rule of the whole doctrine is there.
+    of_point = {"planner": profile or DEFAULT_PLANNER_PROMPT_PROFILE, "planner_situation": profile or "full"}
     orch = offline_orchestrator.build_offline_orchestrator(meter)
     cap = _Capture()
     orch.get_provider_for_model = lambda model: cap
@@ -29,7 +32,7 @@ def build(meter, profile="full"):
     def assemble(point, inputs):
         if point in ("planner", "planner_situation"):
             facts = inputs.get("situation") or {}   # a planner_situation case names the turn's facts; "profile" overrides the arm's
-            orch.cfg.planner_prompt_profile = inputs.get("profile", profile)
+            orch.cfg.planner_prompt_profile = inputs.get("profile", of_point[point])
             orch._plan(inputs["user_message"], inputs["transcript"], inputs["context_view"], inputs["gathered"],
                        brainstorm=facts.get("mode", "normal") != "normal", user_vetoed_task=facts.get("mode") == "hold_off",
                        turn_facts=facts)

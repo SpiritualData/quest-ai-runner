@@ -488,7 +488,9 @@ def test_the_goal_condition_judge_gets_the_gist(monkeypatch):
     brief = "Act as Zee. " + ("middle " * 30_000) + "Today: the plan."
 
     condition, _ = orch._derive_goal_condition(brief)
+    orch._derive_goal_condition("x" * 40 + " plan")
 
-    # The brief is 210,000 characters; the call carries its gist (about 4,000) plus the prompt solution's own wording (about 6,500), never the brief.
-    assert seen and len(seen[0]) < 12_000
+    # What the brief adds to the call is its gist, held on its own so the prompt's own wording cannot hide a growing gist (nor a longer wording be read as one).
+    assert len(seen) == 2 and len(seen[0]) - len(seen[1]) <= 4_100
+    assert len(seen[1]) < 7_000, "the prompt's own wording"
     assert len(condition) < 6_000, "a failed derivation must not hand the whole brief onward"

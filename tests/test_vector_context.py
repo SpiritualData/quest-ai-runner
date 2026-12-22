@@ -23,7 +23,7 @@ from hubofhubs.api import VectorStoreBase
 
 def said(slot, value):
     """The standard reply of a prompt formed by the hub's Solution Prompts path: one value for ``slot``."""
-    return json.dumps({"values": {slot: {"value": value, "certainty": "Decided"}}})
+    return json.dumps({slot: value, "sureness": {slot: "Decided"}})
 from quest_ai_runner.body.internal_context.card_store.vector_scopes import CARD_SEED_SCOPE
 from quest_ai_runner.intelligence.subconscious.context_retriever import vector_context_assembler as vca
 from quest_ai_runner.intelligence.subconscious.context_retriever.vector_context_assembler import VectorContextAssembler

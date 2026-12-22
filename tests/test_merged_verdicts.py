@@ -20,7 +20,7 @@ class Provider:
         self.prompts.append(prompt)
         if "Several separate judgments" in prompt:
             return self.merged
-        if "For each numbered statement" in prompt:
+        if "Does each claim fail the task on this evidence?" in prompt:
             return json.dumps({"verdicts": [{"n": 1, "fails": True, "quote": ""}]})
         if "Rewrite only the failing part" in prompt:
             return json.dumps({"action": "remove", "text": ""})

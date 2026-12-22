@@ -141,15 +141,13 @@ Env it reads:
                                                    keyless backend; lower this on a box that also runs
                                                    other Claude Code sessions to avoid CPU contention
                                                    pushing calls past their timeout.
-  QAR_PLANNER_PROMPT_PROFILE (optional)         : "full" (default) or "compact". The compact
+  QAR_PLANNER_PROMPT_PROFILE (optional)         : "compact" (default) or "full". The compact
                                                    planner prompt is the same doctrine without the
                                                    answer-grounding gates a planner never uses, with
                                                    a condensed actions block and a schema carrying
                                                    its contract and not its prose. It cuts a routing
-                                                   decision's input tokens by roughly 40 percent
-                                                   with no measured accuracy cost, which is why a
-                                                   deployment running routing on a cheap model wants
-                                                   it. An unknown value degrades to "full". See
+                                                   decision's input tokens by roughly 30 percent.
+                                                   An unknown value degrades to "full". See
                                                    docs/explanation/cheap-model-routing.md.
   QAR_TASK_DIRECT_DEEP (optional)               : "1"/"true"/"on" sends a queued task's first run
                                                    straight to a deep run: no planner call and no

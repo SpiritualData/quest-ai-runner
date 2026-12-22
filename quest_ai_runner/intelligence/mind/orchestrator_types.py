@@ -118,10 +118,10 @@ class OrchestratorConfig:
     # short reference note (they were sent in full on step 1). Default off → unchanged behavior.
     # The final ANSWER path is never affected — it always grounds on the full transcript/context.
     planner_abbreviate_repeat_context: bool = DEFAULT_PLANNER_ABBREVIATE_REPEAT_CONTEXT
-    # WHICH PLANNER PROMPT this run sends: "full" (the default, unchanged) or "compact", the same
-    # doctrine with the parts a planner does not use removed. See PLANNER_PROFILES. The reason to
+    # WHICH PLANNER PROMPT this run sends: "compact" (the default since 2026-12-21) or "full", the
+    # whole doctrine; compact is the same doctrine with the parts a planner does not use removed. See PLANNER_PROFILES. The reason to
     # pick "compact" is cost and small-model reliability: a planner call is almost all input
-    # tokens, and the compact profile cuts them by about 40 percent, which matters when the point
+    # tokens, and the compact profile cuts them by about 30 percent, which matters when the point
     # of the deployment is to run routing on a cheap model.
     planner_prompt_profile: str = DEFAULT_PLANNER_PROMPT_PROFILE
     # THE DECIDE SCHEMA WITHOUT ITS FIELD DESCRIPTIONS (the compact schema), on its own: the doctrine of the full profile already says what each field is for, and a
