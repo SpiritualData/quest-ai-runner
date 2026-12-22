@@ -258,7 +258,12 @@ def check_expect_write(spec, world, after, changes):
     field, expected, op = spec.get("field"), spec.get("expected"), spec.get("op", "contains")
     changed_text = norm(" || ".join(changes))
     for label, row in resolve_rows(entity, match, world, after):
-        actual = row.get(field) if field else json.dumps(row, default=str)
+        if not field:
+            actual = json.dumps(row, default=str)
+        elif "|" in field:   # ``description|criteria``: the app may hold the value in either field
+            actual = " ".join(str(row.get(name)) for name in field.split("|") if row.get(name))
+        else:
+            actual = row.get(field)
         if not compare(actual, expected, op):
             continue
         if spec.get("only_new", True) and entity in ("entry", "quest_note", "goal", "task", "experiment"):

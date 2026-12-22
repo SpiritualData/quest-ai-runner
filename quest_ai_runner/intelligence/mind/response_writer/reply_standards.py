@@ -22,6 +22,7 @@ quoted names are the values a reader acts on and the ones a cheap model invents.
 """
 from __future__ import annotations
 
+import datetime
 import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
@@ -322,6 +323,16 @@ def squash(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
 
 
+def neighbouring_days(day: Tuple[int, int]) -> List[Tuple[int, int]]:
+    """The day before and the day after a stated ``(day, month)``. A reply that derives "the day after" from a stated window names a date the
+    evidence does not write; cutting it left half a sentence (measured 2026-12-22: "Tiling starts the day after.")."""
+    try:
+        stated = datetime.date(2027, day[1], day[0])
+    except ValueError:
+        return []
+    return [(other.day, other.month) for other in (stated - datetime.timedelta(days=1), stated + datetime.timedelta(days=1))]
+
+
 @dataclass
 class EvidenceIndex:
     """What the turn held, indexed for the comparisons: the dates and clock keys it states, and its text squashed for names."""
@@ -337,6 +348,7 @@ class EvidenceIndex:
     @classmethod
     def of(cls, evidence: str, reads: Optional[str] = None, figure_basis: Optional[str] = None) -> "EvidenceIndex":
         days = frozenset(d for _, parts in dates_in(evidence) for d in parts)
+        days |= frozenset(beside for day in days for beside in neighbouring_days(day))
         # A clock key with no am/pm marker in the draft matches the same time with either marker in the evidence.
         clocks = set()
         for _, key in clocks_in(evidence):

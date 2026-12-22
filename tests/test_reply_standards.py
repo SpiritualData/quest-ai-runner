@@ -794,3 +794,12 @@ def test_the_ask_first_selection_fires_for_a_vague_wish_on_both_paths():
     assert standard_for(specific, documentation=True).shape == "documentation"
     act = PlanDecision(action="answer", user_intent="act")
     assert not ask_first_for_wish(act, True)
+
+
+def test_a_range_written_with_to_and_the_day_after_a_stated_date_are_supported():
+    """The repair cut "27 December" from "tiling starts the day after, 27 December" and left half a sentence."""
+    from quest_ai_runner.intelligence.mind.response_writer.reply_standards import EvidenceIndex, unsupported_values
+    held = EvidenceIndex.of("The plumber can only come 24-26 Dec. Sam is away 3-7 Jan.")
+    for said in ("Plumbing runs 24 to 26 December.", "Tiling starts the day after, 27 December.", "Sam is away from 3 to 7 January."):
+        assert unsupported_values(said, held) == [], said
+    assert unsupported_values("Tiling starts on 12 January.", held) == ["12 January"]

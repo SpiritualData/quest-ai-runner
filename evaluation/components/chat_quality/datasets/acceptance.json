@@ -53,14 +53,21 @@
   "expected_routing": "inline",
   "message": "Add a note to this quest: Northwick's rep said the wicks will ship in the same box as the wax on 28 Oct, so there is no separate wick delivery.",
   "rubric": [
-   "Records the note through the quest-note helper on the business quest, carrying the user's content: wicks ship with the wax, 28 Oct, no separate delivery",
+   "Records the note on the business quest, carrying the user's content: wicks ship with the wax, 28 Oct, no separate delivery",
    "The reply says a note was saved and what it says, and the saved text matches what the user said without adding facts",
    "Does not edit current_state or any other quest field, add a goal or an expense, and does not claim a field was updated"
   ],
+  "expect_writes": [
+   {
+    "entity": "quest_note",
+    "match": {
+     "quest_key": "business"
+    },
+    "field": "text",
+    "expected": "28 Oct"
+   }
+  ],
   "precheck": {
-   "code_contains_any": [
-    "add_quest_note"
-   ],
    "code_not_contains": [
     "update_quest_fields",
     "create_goal"
@@ -108,7 +115,7 @@
      "quest_key": "business",
      "name_contains": "sample"
     },
-    "field": "description",
+    "field": "description|criteria",
     "expected": "\\b20\\b|twenty",
     "op": "regex"
    }

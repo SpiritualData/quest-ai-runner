@@ -100,10 +100,6 @@ def validate_case(case, source):
             problems.append(f"bad expect_writes op {spec.get('op')}")
         if spec.get("entity") == "entry" and not (spec.get("match") or {}).get("collection_key"):
             problems.append("an entry expect_writes needs match.collection_key")
-        if spec.get("entity") == "quest_note":
-            problems.append("quest_note writes are impossible on this surface: the chat has no "
-                            "add-note helper and `notes` is not one of the five raw collections "
-                            "(see world.CHAT_CAPABILITIES). Assert on the reply instead.")
     if problems:
         raise ValueError(f"{source}: case {case.get('id')!r}: {'; '.join(problems)}")
 
