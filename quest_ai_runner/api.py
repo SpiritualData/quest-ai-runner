@@ -46,7 +46,7 @@ from hubofhubs.api import DEFAULT_DRIVE_SCOPES, GoogleDriveAdapter, MAX_RESPONSE
 
 HUB_NAMES_KEPT_FOR_THE_HOST = (
     "CombinedBackground", "CompositeRetrievalAdapter", "CorpusBackground", "DEFAULT_DRIVE_SCOPES", "FeedbackItem", "FeedbackLedger",
-    "FilePathwayLog", "GoogleDriveAdapter", "GuidanceCard", "GuidanceProviderBase", "ModelRegistry", "LanguageBaseline", "LexiconTerm", "MAX_RESPONSE_BYTES", "Pattern", "PathwayLog", "Prediction", "RemoteFilesAdapter",
+    "DigestSourceGroup", "DigestUnit", "FilePathwayLog", "GoogleDriveAdapter", "GuidanceCard", "GuidanceProviderBase", "ModelRegistry", "LanguageBaseline", "LexiconTerm", "MAX_RESPONSE_BYTES", "Pattern", "PathwayLog", "Prediction", "RemoteFilesAdapter",
     "build_personal_lexicon", "chips_for_now", "extract_features", "guidance_writer_for", "lexicon_term_strings", "open_items_block",
     "parse_drive_url", "parse_refresh_response", "record_run_account", "service_account_token_provider", "terms_within_budget",
     "turn_teaches_new_facts")
