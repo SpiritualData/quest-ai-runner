@@ -199,7 +199,7 @@ def resolve_hub_pick(cfg: RunnerConfig, *, warn: bool = True):
         import shutil
 
         from hubofhubs.api import choose_agent_arm, harness_class
-        from quest_ai_runner.intelligence.mind.delegation.goal_runner import goal_settings
+        from quest_ai_runner.body.configuration.deep_settings import goal_settings
         from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider import cli_model
 
         choice = choose_agent_arm(declared)

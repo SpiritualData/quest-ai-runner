@@ -5,7 +5,8 @@ Compare with ``insitu_plain``. Costs real money; run on a subset (``--only``) an
 import os
 
 import common  # noqa: F401  (sets sys.path for the repo)
-from quest_ai_runner.intelligence.mind.delegation.goal_runner_contract import compose_goal_prompt
+from hubofhubs.api import compose_goal_prompt
+from quest_ai_runner.body.configuration.deep_settings import register_deep_settings  # noqa: F401  (QAR's settings, registered with the hub when quest_ai_runner is imported, are the ones the prompt is composed with)
 
 from esoi_behavior import insitu
 from esoi_behavior.judge import build_judge

@@ -17,7 +17,7 @@ from hubofhubs.api import acp_config as hub
 from hubofhubs.api import ALLOW, HUMAN, REJECT, AcpSettings, classify_permission, node_major_version, permission_response, select_option
 
 from quest_ai_runner.body.internal_context.adapters_values import Escalation
-from quest_ai_runner.intelligence.mind.delegation.goal_runner_contract import goal_settings
+from quest_ai_runner.body.configuration.deep_settings import goal_settings
 from hubofhubs.api import MIN_NODE_MAJOR
 
 # Env fallbacks used ONLY when the consumer left the matching AcpConfig field unset: config wins, env is the floor.

@@ -11,8 +11,8 @@ import pytest
 
 from quest_ai_runner.body.configuration.config_core_settings import deep_launch_from_env
 from quest_ai_runner.body.configuration.deep_launch import DeepLaunchSettings, build_deep_argv, lean_flags
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
-from quest_ai_runner.intelligence.mind.delegation.goal_runner_contract import resolve_deep_launch
+from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
+from hubofhubs.api import resolve_deep_launch
 from quest_ai_runner.body.configuration.runtime_settings import CoreSettings
 
 SID = "11111111-1111-4111-8111-111111111111"

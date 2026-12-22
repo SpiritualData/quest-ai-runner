@@ -2,7 +2,7 @@
 import pytest
 
 from quest_ai_runner.world.model_plumbing.model_tier_chooser import model_registry
-from quest_ai_runner.intelligence.mind.delegation.goal_runner_contract import _is_claude_model
+from hubofhubs.api import is_claude_model as _is_claude_model
 
 
 @pytest.mark.parametrize("model,family", [

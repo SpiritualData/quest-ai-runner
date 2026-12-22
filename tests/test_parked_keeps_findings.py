@@ -34,7 +34,7 @@ def test_the_findings_stay_in_front_of_the_parked_ask_when_the_turn_read_somethi
         {"action": "read", "reads": [{"rel_path": "log.md"}], "rationale": "read the log", "user_intent": "act"},
         {"action": "answer", "rationale": "report then change", "user_intent": "act",
          "deferred_deep": {"goal": "Add a goal that fits the log"}}],
-        files={"log.md": "GROUNDING knee injury, no running for 10 days"})
+        files={"log.md": "GROUNDING knee injury on 26 Oct, a ten day ban on running"})      # the reply names a date and a number: both must be in what the turn read
     assert res.exit_reason == "parked" and res.decision_id == "dec_swim"
     assert res.text.startswith(FINDING)
     assert res.text.endswith(ASK)

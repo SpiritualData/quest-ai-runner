@@ -18,9 +18,9 @@ from typing import Any, Dict, List, Optional
 import pytest
 
 from hubofhubs.api import stream_runner as hub_stream
-from quest_ai_runner.world.tools.delegated_agent_sessions import goal_runner_stream
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
-from quest_ai_runner.world.tools.delegated_agent_sessions.goal_runner_stream import StreamJsonGoalRunner
+from hubofhubs.api import stream_runner as goal_runner_stream
+from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
+from hubofhubs.api import StreamJsonGoalRunner
 from hubofhubs.api import ControlMessage, RunControl
 
 REPO_ROOT = str(Path(__file__).resolve().parents[1])
@@ -312,9 +312,10 @@ def test_the_runner_is_declared_and_not_selected():
     from quest_ai_runner.self.assembler import resolve
     assert StreamJsonGoalRunner.config_class is SubprocessConfig
     assert goal_runner_stream.MIN_STREAM_CONTROL_VERSION == (2, 1, 219)
-    assert "stream_json" in resolve.names("delegate-work-to-agent-sessions")
-    assert resolve.resolve("delegate-work-to-agent-sessions", "stream_json") is StreamJsonGoalRunner
-    assert resolve.default_name("delegate-work-to-agent-sessions") != "stream_json"   # an alternative until Phase 4 measures it
+    assert "stream_json_goal_runner" in resolve.names("delegate-work-to-agent-sessions")
+    assert resolve.resolve("delegate-work-to-agent-sessions", "stream_json_goal_runner") is StreamJsonGoalRunner
+    assert resolve.resolve("delegate-work-to-agent-sessions", "stream_json") is StreamJsonGoalRunner      # the name a lane's configuration may still carry
+    assert resolve.default_name("delegate-work-to-agent-sessions") != "stream_json_goal_runner"   # an alternative until Phase 4 measures it
 
 
 def test_the_wall_clock_cap_kills_the_session(tmp_path):

@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from hubofhubs.api import DeepResult
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner, resume_target_missing
+from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner, resume_target_missing
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor, terminal_session_id

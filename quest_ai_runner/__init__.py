@@ -13,7 +13,7 @@ ensure_hub()   # before anything imports hubofhubs: an environment built before 
 
 from quest_ai_runner.body.configuration import config
 from quest_ai_runner.body.host import resources  # noqa: E402
-from quest_ai_runner.intelligence.mind.delegation import goal_runner
+from quest_ai_runner.body.configuration.deep_settings import register_deep_settings
 from quest_ai_runner.world.model_plumbing.model_tier_chooser import model_registry
 from quest_ai_runner.world.tools import tools as core_tools  # noqa: E402
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider import cli_model as _cli_model
@@ -21,8 +21,8 @@ from quest_ai_runner.body.internal_context.quest.client.quest_client import ques
 
 # ``core`` may not import ``adapters`` or ``runner``, so the one place that sees all of them wires in
 # what core needs: the Claude Code model translator for the deep worker's model gate
-# (``core.goal_runner.cli_safe_model``) and the Quest client factory for the standard tools.
-goal_runner.set_cli_model_translator(_cli_model)
+# (``hubofhubs.api.cli_safe_model``) and the Quest client factory for the standard tools.
+register_deep_settings(_cli_model)
 core_tools.set_quest_client_factory(_quest_client_from_env)
 # the work trace judges whether a reply draws on a record by words rare in general English, a table that lives with the context adapters.
 from hubofhubs.api import word_idf as _word_idf, MAX_IDF as _MAX_IDF

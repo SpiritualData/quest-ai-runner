@@ -3,7 +3,7 @@ from typing import List
 from pathlib import Path
 
 from hubofhubs.api import session as hub_session
-from quest_ai_runner.intelligence.mind.delegation import goal_runner
+import hubofhubs.api as goal_runner
 
 
 def _session(base: Path, sid: str) -> Path:
@@ -23,7 +23,7 @@ def test_session_in_config_dir_found_even_when_working_dir_has_other_sessions(tm
     mine = _session(config, "my-session")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(config))
     monkeypatch.setenv("HOME", str(home))
-    assert goal_runner._find_session_file("my-session", str(work)) == mine
+    assert goal_runner.find_session_file("my-session", str(work)) == mine
     assert goal_runner.resolve_session_file(str(work), "my-session") == mine
 
 
@@ -34,13 +34,13 @@ def test_session_in_home_found_when_working_dir_base_exists(tmp_path, monkeypatc
     mine = _session(home / ".claude", "my-session")
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
     monkeypatch.setenv("HOME", str(home))
-    assert goal_runner._find_session_file("my-session", str(work)) == mine
+    assert goal_runner.find_session_file("my-session", str(work)) == mine
 
 
 def test_missing_session_is_none(tmp_path, monkeypatch):
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
-    assert goal_runner._find_session_file("nope", str(tmp_path)) is None
+    assert goal_runner.find_session_file("nope", str(tmp_path)) is None
 
 
 def test_finding_a_session_never_walks_every_recorded_session(tmp_path, monkeypatch):
@@ -57,12 +57,12 @@ def test_finding_a_session_never_walks_every_recorded_session(tmp_path, monkeypa
         raise AssertionError("a recursive search walked the session tree")
 
     monkeypatch.setattr(Path, "rglob", refuse)
-    assert goal_runner._find_session_file("my-session", str(tmp_path / "work")) == mine
-    assert goal_runner._find_session_file("nope", str(tmp_path / "work")) is None
+    assert goal_runner.find_session_file("my-session", str(tmp_path / "work")) == mine
+    assert goal_runner.find_session_file("nope", str(tmp_path / "work")) is None
 
 
 def test_session_file_size_is_what_a_resumed_worker_already_wrote(tmp_path, monkeypatch):
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner_session import session_file_size
+    from hubofhubs.api import session_file_size
 
     home = tmp_path / "home"
     mine = _session(home / ".claude", "my-session")
@@ -79,7 +79,7 @@ def test_a_resumed_session_does_not_replay_what_the_person_already_saw(tmp_path,
     import threading
     import time
 
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner_session import _monitor_claude_session, session_file_size
+    from hubofhubs.api import monitor_claude_session as _monitor_claude_session, session_file_size
 
     project = tmp_path / ".claude" / "projects" / "proj"
     project.mkdir(parents=True)

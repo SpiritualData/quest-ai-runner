@@ -775,7 +775,7 @@ def test_scheduled_task_runs_once_its_due_time_passes():
 def test_subprocess_config_web_enabled_derivation():
     """web_enabled() honestly tracks the worker's tool gating: default = web on (Claude Code ships
     WebSearch/WebFetch), pinning without web = off, allowing a web tool = on, disallowing = off."""
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig
+    from hubofhubs.api import SubprocessConfig
 
     assert SubprocessConfig(working_dir="/w").web_enabled() is True
     assert SubprocessConfig(working_dir="/w", allowed_tools=["Read", "Bash"]).web_enabled() is False
@@ -788,7 +788,7 @@ def test_subprocess_runner_passes_tool_flags_and_runs_web_goal(monkeypatch):
     what the env ADVERTISES (web_enabled) matches what the worker is actually allowed to do. We
     intercept subprocess.Popen to capture the command (no real spawn)."""
     import subprocess as _sp
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+    from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 
     captured = {}
 
@@ -825,7 +825,7 @@ def test_subprocess_runner_drops_non_claude_model(monkeypatch):
     (latest of family) and a bucket LABEL can never reach the binary raw. See
     tests/test_deep_failure_session_diagnostics.py for the label case."""
     import subprocess as _sp
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import BALANCED_CLI_MODEL, SubprocessConfig, SubprocessGoalRunner
+    from hubofhubs.api import BALANCED_CLI_MODEL, SubprocessConfig, SubprocessGoalRunner
 
     captured = {}
 
@@ -858,7 +858,7 @@ def test_subprocess_runner_treats_empty_output_as_not_met(monkeypatch):
     """Exit 0 with NO output is a silent no-op (the worker never ran the goal), not a success.
     The runner must report met=False with a clear message rather than a hollow 'Completed'."""
     import subprocess as _sp
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+    from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 
     class _MockPopen:
         returncode = 0
@@ -878,8 +878,8 @@ def test_subprocess_runner_treats_empty_output_as_not_met(monkeypatch):
 def test_resolve_deep_timeout_seconds_env_var_and_config_precedence(monkeypatch):
     """The hard cap is OPT-IN. Explicit SubprocessConfig.timeout_seconds wins, then
     QAR_DEEP_TIMEOUT_SECONDS; unset, zero or garbage means no fixed cap (None)."""
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner_contract import QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import resolve_deep_timeout_seconds
+    from quest_ai_runner.body.configuration.deep_settings import QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR
+    from hubofhubs.api import resolve_deep_timeout_seconds
 
     monkeypatch.delenv(QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR, raising=False)
     assert resolve_deep_timeout_seconds(None) is None      # no arbitrary default kill
@@ -924,9 +924,10 @@ def test_deep_run_has_no_fixed_kill_and_reviews_on_an_interval(monkeypatch):
     """With no hard cap configured the wait is sliced by the review interval, and a reviewer that
     says keep going leaves the run alone (it then finishes normally, nothing killed)."""
     import subprocess as _sp
-    from quest_ai_runner.intelligence.mind.delegation import goal_runner as gr
+    import hubofhubs.api as gr
+    from quest_ai_runner.body.configuration.deep_settings import QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR
 
-    monkeypatch.delenv(gr.QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR, raising=False)
+    monkeypatch.delenv(QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR, raising=False)
     killed = {}
     monkeypatch.setattr(hub_runner, "kill_process_group", lambda proc: killed.setdefault("k", True))
     procs = []
@@ -952,9 +953,10 @@ def test_deep_run_has_no_fixed_kill_and_reviews_on_an_interval(monkeypatch):
 
 def test_deep_run_stopped_only_when_reviewer_says_so_and_reason_is_in_output(monkeypatch):
     import subprocess as _sp
-    from quest_ai_runner.intelligence.mind.delegation import goal_runner as gr
+    import hubofhubs.api as gr
+    from quest_ai_runner.body.configuration.deep_settings import QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR
 
-    monkeypatch.delenv(gr.QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR, raising=False)
+    monkeypatch.delenv(QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR, raising=False)
     killed = {}
 
     def fake_kill(proc):
@@ -976,9 +978,10 @@ def test_deep_run_stopped_only_when_reviewer_says_so_and_reason_is_in_output(mon
 def test_deep_run_review_failure_fails_open(monkeypatch):
     """A broken or garbled reviewer must never kill a run."""
     import subprocess as _sp
-    from quest_ai_runner.intelligence.mind.delegation import goal_runner as gr
+    import hubofhubs.api as gr
+    from quest_ai_runner.body.configuration.deep_settings import QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR
 
-    monkeypatch.delenv(gr.QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR, raising=False)
+    monkeypatch.delenv(QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR, raising=False)
     killed = {}
     monkeypatch.setattr(hub_runner, "kill_process_group", lambda proc: killed.setdefault("k", True))
     monkeypatch.setattr(_sp, "Popen", lambda cmd, **kw: _hung_popen(killed, finish_after=2))
@@ -998,7 +1001,7 @@ def test_deep_run_review_failure_fails_open(monkeypatch):
 
 
 def test_parse_deep_review():
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import parse_deep_review
+    from hubofhubs.api import parse_deep_review
     assert parse_deep_review('ok {"stop": true, "reason": "Out of tokens."}') == (True, "Out of tokens.")
     assert parse_deep_review('{"stop": "yes"}') is None
     assert parse_deep_review("nothing") is None
@@ -1008,7 +1011,8 @@ def test_subprocess_runner_optional_hard_timeout_kills_process_group_and_fails_c
     """An explicitly configured hard cap still works: it kills the WHOLE process group and fails
     clearly, naming how long it ran and the limit, with no em dash."""
     import subprocess as _sp
-    from quest_ai_runner.intelligence.mind.delegation import goal_runner as gr
+    import hubofhubs.api as gr
+    from quest_ai_runner.body.configuration.deep_settings import QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR
 
     killed = {}
     monkeypatch.setattr(hub_runner, "kill_process_group", lambda proc: killed.setdefault("pid", proc.pid))
@@ -1029,7 +1033,8 @@ def test_subprocess_runner_passes_explicit_session_id(monkeypatch):
     monitor can watch the deterministic session file instead of guessing from 'any new jsonl'."""
     import subprocess as _sp
     import uuid as _uuid
-    from quest_ai_runner.intelligence.mind.delegation import goal_runner as gr
+    import hubofhubs.api as gr
+    from quest_ai_runner.body.configuration.deep_settings import QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR
 
     captured = []
 
@@ -1068,7 +1073,8 @@ def test_monitor_binds_to_explicit_session_id_ignores_other_sessions(tmp_path, m
     import json as _json
     import threading as _threading
     import time as _time
-    from quest_ai_runner.intelligence.mind.delegation import goal_runner as gr
+    import hubofhubs.api as gr
+    from quest_ai_runner.body.configuration.deep_settings import QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR
 
     project_dir = tmp_path / ".claude" / "projects" / "proj"
     project_dir.mkdir(parents=True)
@@ -1088,7 +1094,7 @@ def test_monitor_binds_to_explicit_session_id_ignores_other_sessions(tmp_path, m
     events = []
     stop_event = _threading.Event()
     thread = _threading.Thread(
-        target=gr._monitor_claude_session,
+        target=gr.monitor_claude_session,
         args=(str(tmp_path), events.append, stop_event),
         kwargs={
             "poll_interval": 0.02,
@@ -1118,8 +1124,9 @@ def test_monitor_heartbeats_and_never_gives_up_early_while_waiting(monkeypatch):
     virtual seconds elapsing via a fast fake clock so the test itself stays fast."""
     import threading as _threading
     import time as _time
-    from quest_ai_runner.intelligence.mind.delegation import goal_runner as gr
-    from quest_ai_runner.intelligence.mind.delegation import goal_runner_session as gr_session
+    import hubofhubs.api as gr
+    from quest_ai_runner.body.configuration.deep_settings import QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR
+    import hubofhubs.api as gr_session
 
     monkeypatch.setattr(hub_session, "find_claude_project_dir", lambda working_dir, config_dir=None: None)
 
@@ -1135,7 +1142,7 @@ def test_monitor_heartbeats_and_never_gives_up_early_while_waiting(monkeypatch):
     events = []
     stop_event = _threading.Event()
     thread = _threading.Thread(
-        target=gr._monitor_claude_session,
+        target=gr.monitor_claude_session,
         args=("/nonexistent-working-dir", events.append, stop_event),
         kwargs={"poll_interval": 0.001, "heartbeat_interval": 3.0, "max_wait_seconds": 5.0},
         daemon=True,
@@ -1157,7 +1164,7 @@ def test_monitor_heartbeats_and_never_gives_up_early_while_waiting(monkeypatch):
 def test_subprocess_runner_ignores_a_marker_line(monkeypatch):
     """The worker's text is never parsed for an escalation: a marker line leaves decision_id unset (the runner finds asks through run_asks)."""
     import subprocess as _sp
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+    from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 
     class _MockPopen:
         returncode = 0
@@ -1175,7 +1182,7 @@ def test_subprocess_runner_ignores_a_marker_line(monkeypatch):
 def test_goal_runner_normalizes_decision_to_not_met():
     """GoalRunner never lets a runner report met=True alongside a decision_id — a paused-on-human
     run must reach the executor as not-met so it reports needs_you, not done."""
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import GoalRunner
+    from hubofhubs.api import GoalRunner
 
     gr = GoalRunner(StubDeepRunner(met=True, output="staged", decision_id="dec_7"))
     res = gr.run(goal="g", brief="b")
@@ -1290,7 +1297,7 @@ def test_poller_heartbeat_reports_web_via_subprocess_runner_default():
     DEFAULT SubprocessConfig (skip_permissions, no tool restrictions) the worker CAN browse, so the
     env honestly advertises web:true. Proves web is derived from the SubprocessConfig's real tool
     gating, not a hardcode."""
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+    from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 
     provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
     client = MockQuestClient([])
@@ -1305,7 +1312,7 @@ def test_poller_heartbeat_reports_web_via_subprocess_runner_default():
 def test_poller_heartbeat_reports_web_false_when_subprocess_tools_pinned_without_web():
     """If a consumer PINS the subprocess to a tool set without the web tools (or disallows them),
     the env reports web:false honestly — the derivation tracks the actual gating both ways."""
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+    from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 
     provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
     client = MockQuestClient([])
@@ -1627,7 +1634,7 @@ def test_executor_task_model_field_reaches_provider():
     expected_opus = registry.resolve_tier("opus")
     # Fix 13's always-on cheap goal-condition derivation call (STAGE 1) makes its OWN answer() call
     # first, on the tier the hub's table gives its role (never the hint), before the real, hinted answer call.
-    expected_fast = registry.resolve_tier("balanced")  # the goal-condition call says tier "caller": the hub's role-tier table gives it balanced (CHANGELOG 2026-11-11)
+    expected_fast = registry.resolve_tier("fast")  # the goal-condition call is bulk extraction: the hub's role-tier table gives it fast (tier policy revision 7, 2026-12-21)
     assert provider.answer_models == [expected_fast, expected_opus]
 
 
@@ -1645,7 +1652,7 @@ def test_executor_task_without_model_field_uses_planner_tier():
     expected_balanced = registry.resolve_tier("balanced")  # planner_tier default = balanced
     # Fix 13's always-on cheap goal-condition derivation call (STAGE 1) makes its OWN answer() call
     # first, on the cheap "fast" tier, before the real answer call.
-    expected_fast = registry.resolve_tier("balanced")  # the goal-condition call says tier "caller": the hub's role-tier table gives it balanced (CHANGELOG 2026-11-11)
+    expected_fast = registry.resolve_tier("fast")  # the goal-condition call is bulk extraction: the hub's role-tier table gives it fast (tier policy revision 7, 2026-12-21)
     assert provider.answer_models == [expected_fast, expected_balanced]
 
 
@@ -1666,7 +1673,7 @@ def test_executor_deep_run_model_wins_over_model():
     assert out.status == "done"
     from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
     registry = ModelRegistry(provider)
-    expected_fast = registry.resolve_tier("balanced")  # the goal-condition call says tier "caller": the hub's role-tier table gives it balanced (CHANGELOG 2026-11-11)
+    expected_fast = registry.resolve_tier("fast")  # the goal-condition call is bulk extraction: the hub's role-tier table gives it fast (tier policy revision 7, 2026-12-21)
     expected_opus = registry.resolve_tier("opus")
     # STAGE 1's cheap goal-condition call is always on "fast"; the hinted answer call must be opus.
     assert provider.answer_models == [expected_fast, expected_opus]
@@ -1686,7 +1693,7 @@ def test_executor_falls_back_to_model_when_no_deep_run_model():
     assert out.status == "done"
     from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
     registry = ModelRegistry(provider)
-    expected_fast = registry.resolve_tier("balanced")  # the goal-condition call says tier "caller": the hub's role-tier table gives it balanced (CHANGELOG 2026-11-11)
+    expected_fast = registry.resolve_tier("fast")  # the goal-condition call is bulk extraction: the hub's role-tier table gives it fast (tier policy revision 7, 2026-12-21)
     expected_opus = registry.resolve_tier("opus")
     assert provider.answer_models == [expected_fast, expected_opus]
 
@@ -1705,7 +1712,7 @@ def test_executor_task_model_none_is_same_as_absent():
     expected_sonnet = registry.resolve_tier("sonnet")
     # Fix 13's always-on cheap goal-condition derivation call (STAGE 1) makes its OWN answer() call
     # first, on the cheap "fast" tier, before the real answer call.
-    expected_fast = registry.resolve_tier("balanced")  # the goal-condition call says tier "caller": the hub's role-tier table gives it balanced (CHANGELOG 2026-11-11)
+    expected_fast = registry.resolve_tier("fast")  # the goal-condition call is bulk extraction: the hub's role-tier table gives it fast (tier policy revision 7, 2026-12-21)
     assert provider.answer_models == [expected_fast, expected_sonnet]
 
 
@@ -2058,7 +2065,8 @@ def test_monitor_says_which_model_the_worker_runs_on_once_while_it_runs(tmp_path
     import json as _json
     import threading as _threading
     import time as _time
-    from quest_ai_runner.intelligence.mind.delegation import goal_runner as gr
+    import hubofhubs.api as gr
+    from quest_ai_runner.body.configuration.deep_settings import QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR
     from hubofhubs.api import EVENT_STATUS
 
     project_dir = tmp_path / ".claude" / "projects" / "proj"
@@ -2068,7 +2076,7 @@ def test_monitor_says_which_model_the_worker_runs_on_once_while_it_runs(tmp_path
     events = []
     stop_event = _threading.Event()
     thread = _threading.Thread(
-        target=gr._monitor_claude_session, args=(str(tmp_path), events.append, stop_event),
+        target=gr.monitor_claude_session, args=(str(tmp_path), events.append, stop_event),
         kwargs={"poll_interval": 0.02, "session_id": session_id, "forced_run_id": "run1",
                 "heartbeat_interval": 100.0}, daemon=True)
     thread.start()

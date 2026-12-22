@@ -1,5 +1,5 @@
 area,seam_solution_id,vendor_terms,code_paths
-agent_harness,delegate-work-to-agent-sessions,claude-agent-acp;codex;opencode;goose;openhands,quest_ai_runner/intelligence/mind/delegation/goal_runner.py;quest_ai_runner/body/configuration/acp_deep_runner_config.py
+agent_harness,delegate-work-to-agent-sessions,claude-agent-acp;codex;opencode;goose;openhands,quest_ai_runner/world/tools/delegated_agent_sessions/deep_runners.py;quest_ai_runner/body/configuration/acp_deep_runner_config.py
 mcp_client,quest-change-executor,,quest_ai_runner/body/configuration/config_file.py
 web_search,search-the-web,serper;brave;tavily;searxng,quest_ai_runner/world/tools/web_search/web_search_backends.py
 integration_aggregators,read-from-a-connected-source,notion;google_chat,quest_ai_runner/body/configuration/config_source_builders.py;quest_ai_runner/body/configuration/file_reading_settings.py

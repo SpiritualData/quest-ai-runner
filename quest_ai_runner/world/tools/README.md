@@ -42,7 +42,7 @@ change_and_state = quest_change_executor(change_request, allowed_operations=allo
 
 - **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Think critically about a request](../../intelligence/SPECS.md#think-critically-about-a-request), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("delegate-work-to-agent-sessions", ...)`
-- **Selected implementation:** **[Subprocess Goal Runner](SPECS.md#delegate-work-to-agent-sessionssubprocess):** Wraps any worker with the goal contract (composing the goal and brief, enforcing the turn bound, reading met versus limit) and provides the reference worker that spawns headless Claude Code with a goal directive. Working directory, binary, model and preamble are configuration, and a periodic liveness review can stop a stalled run.
+- **Selected implementation:** **[Subprocess Goal Runner](SPECS.md#delegate-work-to-agent-sessionssubprocess_goal_runner):** Wraps any worker with the goal contract (composing the goal and brief, enforcing the turn bound, reading met versus limit) and is the hub's reference worker that spawns headless Claude Code with a goal directive. Working directory, binary, model and preamble are configuration, and a periodic liveness review can stop a stalled run.
 - **Metric:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-delegate-work-to-agent-sessions-run-deep-work):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**

@@ -5,7 +5,7 @@ Offline: model calls are stubbed.
 from types import SimpleNamespace
 
 from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestApiError, QuestClient
-from quest_ai_runner.intelligence.mind.delegation import goal_runner_contract as grc
+from quest_ai_runner.body.configuration import deep_settings as grc
 from quest_ai_runner.intelligence.mind.planner import orchestrator_understanding as ou
 from quest_ai_runner.intelligence.mind.planner.orchestrator_understanding import UnderstandingMixin
 from quest_ai_runner.intelligence.proactivity import autopilot_kpi_report as kpi

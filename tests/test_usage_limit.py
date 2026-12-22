@@ -196,7 +196,7 @@ def fake_claude(tmp_path, envelope: dict, code: int) -> str:
 
 
 def test_deep_run_refused_on_the_limit_keeps_its_session(tmp_path):
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+    from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 
     binary = fake_claude(tmp_path, {"type": "result", "is_error": True, "result": WEEKLY}, 1)
     runner = SubprocessGoalRunner(SubprocessConfig(working_dir=str(tmp_path), claude_path=binary))
@@ -211,7 +211,7 @@ def test_deep_run_refused_on_the_limit_keeps_its_session(tmp_path):
 
 
 def test_an_ordinary_failure_is_not_a_usage_limit(tmp_path):
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+    from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 
     binary = fake_claude(tmp_path, {"type": "result", "is_error": True,
                                     "result": "API Error: 500 internal"}, 1)

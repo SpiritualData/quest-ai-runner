@@ -34,9 +34,15 @@ SCOPE = "quest_ai_runner"
 CONFIG_REFS: Dict[Tuple[str, str], str] = {}   # run-time registrations that name a config class: (solution, name) -> "module:Attr"
 
 
+# Names a lane's own configuration (``[selections]`` in a ``qar.toml``, ``ESOI_SELECT_*``) may still carry from before the hub's arm names were taken.
+ARM_ALIASES = {("delegate-work-to-agent-sessions", "subprocess"): "subprocess_goal_runner",
+               ("delegate-work-to-agent-sessions", "stream_json"): "stream_json_goal_runner"}
+
+
 def asked_name(solution_id: str, name: Optional[str], overrides: Optional[Mapping[str, str]]) -> Optional[str]:
-    """The name the caller asks for: the explicit one, else the override for this solution, else none."""
-    return name or (overrides or {}).get(solution_id) or None
+    """The name the caller asks for: the explicit one, else the override for this solution, else none (an old arm name is its hub name)."""
+    asked = name or (overrides or {}).get(solution_id) or None
+    return ARM_ALIASES.get((solution_id, asked.strip().lower()), asked) if asked else asked
 
 
 def explain_unknown_solution(solution_id: str, error: ValueError) -> ValueError:

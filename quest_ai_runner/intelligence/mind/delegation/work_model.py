@@ -181,7 +181,7 @@ def model_family(model: Optional[str]) -> Optional[str]:
     if low in RUNNABLE_MODELS or family_of(low):
         return low if low in RUNNABLE_MODELS else family_of(low)
     try:   # a phrase that names a model ("use opus") is judged by what the deep worker would run
-        from quest_ai_runner.intelligence.mind.delegation.goal_runner import cli_safe_model
+        from hubofhubs.api import cli_safe_model
         worker = (cli_safe_model(low) or "").strip().lower()
     except Exception:  # noqa: BLE001
         return None

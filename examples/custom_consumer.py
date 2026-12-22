@@ -40,7 +40,7 @@ from hubofhubs.api import AnthropicProvider  # the hub's provider arm: settings 
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider import ClaudeCliProvider
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 from quest_ai_runner.body.configuration.config import RunnerConfig
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorConfig
 
 

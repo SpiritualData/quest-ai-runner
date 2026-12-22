@@ -5,7 +5,8 @@ recorded, on a host without it (waivers.csv S10 run-deep-work:unmeasured). Makes
 --record where the CLI exists."""
 import shutil
 
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import DEEP_REVIEW_PROMPT, SubprocessConfig, SubprocessGoalRunner, parse_deep_review
+from hubofhubs.api import DEEP_REVIEW_PROMPT, SubprocessConfig, parse_deep_review
+from quest_ai_runner.world.tools.delegated_agent_sessions.deep_runners import SubprocessGoalRunner
 
 
 def build(meter):

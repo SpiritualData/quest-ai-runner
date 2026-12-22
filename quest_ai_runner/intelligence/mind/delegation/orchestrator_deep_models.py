@@ -123,7 +123,7 @@ class DeepModelsMixin:
         A tier word (fast/balanced/quality/best) or a Claude family or id passes; a name this
         worker cannot run (another provider's model) never reaches ``claude --model``, so the run
         keeps its standing choice and the caller says so."""
-        from quest_ai_runner.intelligence.mind.delegation.goal_runner import cli_safe_model
+        from hubofhubs.api import cli_safe_model
         # The planner copies the person's words, so "the best tier" or "opus model" arrive as
         # written; the name inside them is what counts (live 2026-11-10: "best tier" pinned nothing).
         want = re.sub(r"\s+(tier|model)$", "", re.sub(r"^(the|a)\s+", "", (requested or "").strip().lower()))
@@ -151,7 +151,7 @@ class DeepModelsMixin:
         ``fallback_deep_ladder``). Always returns a non-empty list.
         Logs (INFO) the resolved ladder once per deep run, and WARNS when a NON-pinned resolution
         still comes out length <= 1 (escalation unavailable), so a deployment can see and fix it."""
-        from quest_ai_runner.intelligence.mind.delegation.goal_runner import _is_claude_model, cli_safe_model  # deep worker is Claude Code
+        from hubofhubs.api import is_claude_model as _is_claude_model, cli_safe_model
         # Explicit per-task model request that names a MODEL rather than a tier (e.g. a quest's
         # ``autopilot.model = "fable"``, or a task's stored ``model``): honour it VERBATIM.
         #
@@ -245,7 +245,7 @@ class DeepModelsMixin:
 
         Never raises; always returns a non-empty list (falls back to ``[fallback]`` alone, even if
         that is not Claude-runnable, so a caller always has something to try)."""
-        from quest_ai_runner.intelligence.mind.delegation.goal_runner import _is_claude_model, cli_safe_model  # worker-runnable check + translation
+        from hubofhubs.api import is_claude_model as _is_claude_model, cli_safe_model
 
         def rung_key(m: Optional[str]) -> str:
             """What this id resolves to at invoke time — the identity a ladder rung really has."""

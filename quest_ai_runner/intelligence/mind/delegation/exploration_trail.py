@@ -19,7 +19,7 @@ from typing import Any, List, Optional, Sequence, Union
 from hubofhubs.api import session as hub
 
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_index import folder_map, folder_summary
-from quest_ai_runner.intelligence.mind.delegation.goal_runner_session import resolve_session_file
+from hubofhubs.api import resolve_session_file
 
 log = logging.getLogger("quest-ai-runner.exploration_trail")
 

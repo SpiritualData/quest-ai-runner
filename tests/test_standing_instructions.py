@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import compose_goal_prompt
+from hubofhubs.api import compose_goal_prompt
 
 SYNC_SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "sync_standing_instructions.py"
 

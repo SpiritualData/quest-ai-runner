@@ -130,7 +130,7 @@ def test_older_deep_runner_without_working_dir_kwarg_is_untouched():
 def test_subprocess_runner_uses_working_dir_override_for_cwd(monkeypatch):
     import subprocess as _sp
 
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+    from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 
     captured = {}
 
@@ -155,7 +155,7 @@ def test_subprocess_runner_uses_working_dir_override_for_cwd(monkeypatch):
 def test_subprocess_runner_falls_back_to_configured_working_dir_when_override_omitted(monkeypatch):
     import subprocess as _sp
 
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+    from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 
     captured = {}
 
@@ -180,7 +180,7 @@ def test_subprocess_runner_falls_back_to_configured_working_dir_when_override_om
 def test_goal_runner_wrapper_forwards_working_dir_only_when_accepted():
     """GoalRunner.run() mirrors the context_preamble opt-in discipline for working_dir: forwarded
     to a runner that accepts it, omitted for one that doesn't (StubDeepRunner)."""
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import GoalRunner
+    from hubofhubs.api import GoalRunner
 
     class AcceptingRunner:
         def __init__(self):

@@ -25,8 +25,8 @@ from typing import Any, Dict, List, Optional
 import pytest
 
 from hubofhubs.api import DeepResult
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig
-from quest_ai_runner.world.tools.delegated_agent_sessions.goal_runner_stream import StreamJsonGoalRunner
+from hubofhubs.api import SubprocessConfig
+from hubofhubs.api import StreamJsonGoalRunner
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, OrchestratorResult
 from quest_ai_runner.consciousness.request_intake import executor as executor_module

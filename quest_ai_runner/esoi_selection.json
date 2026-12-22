@@ -316,7 +316,7 @@
   }
  },
  "delegate-work-to-agent-sessions": {
-  "default": "subprocess",
+  "default": "subprocess_goal_runner",
   "evidence": {
    "detail": "beaten by acp_runner, real_process: best guess, not yet significant: acp_runner leads subprocess_runner (acp_runner 1 against subprocess_runner 0.818; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.952, acp_runner passed 11 of 11, subprocess_runner 9 of 11); more cases would settle it; best guess, not yet significant: real_process leads subprocess_runner (real_process 1 against subprocess_runner 0.818; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.952, real_process passed 11 of 11, subprocess_runner 9 of 11); more cases would settle it",
    "p": 0.952381,
@@ -330,8 +330,7 @@
    "mcp_write": "quest_ai_runner.body.configuration.config_resolvers",
    "native_loop": "quest_ai_runner.world.tools.delegated_agent_sessions.native_loop_runner",
    "solution_agents_loop": "quest_ai_runner.world.tools.delegated_agent_sessions.solution_agents_loop_runner",
-   "stream_json": "quest_ai_runner.world.tools.delegated_agent_sessions.goal_runner_stream",
-   "subprocess": "quest_ai_runner.intelligence.mind.delegation.goal_runner"
+   "subprocess_goal_runner": "quest_ai_runner.world.tools.delegated_agent_sessions.deep_runners"
   }
  },
  "describe-an-attachment": {
@@ -353,7 +352,7 @@
    "verdict": "TIE"
   },
   "modules": {
-   "goal_runner": "quest_ai_runner.intelligence.mind.delegation.goal_runner",
+   "goal_runner": "quest_ai_runner.world.tools.delegated_agent_sessions.deep_runners",
    "live_reviewer": "quest_ai_runner.intelligence.critical_thinking.area"
   }
  },

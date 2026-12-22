@@ -24,7 +24,7 @@ from quest_ai_runner.intelligence.mind.delegation import launch_failure
 from quest_ai_runner.intelligence.mind.delegation.run_facts import RunFacts
 from quest_ai_runner.intelligence.mind.delegation.exploration_trail import record_run_trail, scope_keys, where_things_are
 from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import cli_safe_model
+from hubofhubs.api import cli_safe_model
 from hubofhubs.api import ExecutionFact, ExecutionRecord, classify_exec_phase
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import _is_discovery_obs, _render_gathered
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _truncate_goal, apply_quest_data_ladder_guard

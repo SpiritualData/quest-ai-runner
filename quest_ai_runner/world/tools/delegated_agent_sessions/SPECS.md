@@ -25,25 +25,6 @@
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### delegate-work-to-agent-sessions:stream_json
-
-<!-- esoi-base: name=c8207228 description=a93c462e advantages=fa469cb7 disadvantages=a84751af artifacts=904a5b99 solution_id=c8049d22 -->
-
-**Name:** Persistent Stream-Json Runner
-
-**Description:** Holds one live Claude Code session per run over its stream-json input and output, so the person can steer, stop or pause while it works. A message is claimed only at the moment it is written to the session, so it arrives once and only for its own run; the model's replay of it marks it seen. A stop sends an interrupt and keeps the session, and a worker that ignores it is terminated and then killed after a grace period. A pause releases the process and resumes later on the same session. It keeps the live progress stream, resume, the subscription login, the usage-limit wait and the liveness review, and hands the run to the one-shot runner when the installed Claude Code cannot report an interrupt.
-
-**Advantages:** A message reaches the worker's next step within seconds instead of after the whole run, a stop takes effect at once and keeps finished work, a pause costs no memory while it waits, and a message that was written but not confirmed seen is handed back instead of being lost.
-
-**Disadvantages:** Not measured against live runs yet, so it is selected by nobody. It needs a Claude Code recent enough to answer an interrupt, a long-lived process per active run on a shared host, and its replay of a message is matched by text. The priority flag that should move work to the background did not do so in the probe, so only the default priority is used.
-
-**Artifacts:**
-- [quest_ai_runner/world/tools/delegated_agent_sessions/goal_runner_stream.py](goal_runner_stream.py)
-
-**Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
-
 ### delegate-work-to-agent-sessions:hub_loop
 
 <!-- esoi-base: name=fd3352b1 description=e719612e advantages=3b0c579b disadvantages=e28c0b65 artifacts=696b644e solution_id=c8049d22 -->

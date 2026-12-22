@@ -14,8 +14,8 @@ import pytest
 import hubofhubs.api as hub_api
 from hubofhubs.api import ArmChoice, OpencodeRunner
 from quest_ai_runner.body.configuration.config import RunnerConfig, resolve_deep_runner
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessGoalRunner
-from quest_ai_runner.world.tools.delegated_agent_sessions.goal_runner_stream import StreamJsonGoalRunner
+from quest_ai_runner.world.tools.delegated_agent_sessions.deep_runners import SubprocessGoalRunner
+from hubofhubs.api import StreamJsonGoalRunner
 from tests.conftest import StubProvider, StubRetrieval
 
 

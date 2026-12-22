@@ -142,7 +142,7 @@
 
 > **Solutions of this intent at a glance** (generated)
 >
-> - [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) Chosen now: [Subprocess Goal Runner](#delegate-work-to-agent-sessionssubprocess) (it is the one selected). [Subprocess Runner Scenarios](../../../evaluation/components/deep_runner/impls/SPECS.md#delegate-work-to-agent-sessionssubprocess_runner) is a challenger at offline.
+> - [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) Chosen now: [Subprocess Goal Runner](#delegate-work-to-agent-sessionssubprocess_goal_runner) (it is the one selected). [Subprocess Runner Scenarios](../../../evaluation/components/deep_runner/impls/SPECS.md#delegate-work-to-agent-sessionssubprocess_runner) is a challenger at offline.
 > - [edit-files-as-asked](#edit-files-as-asked) Chosen now: [Contained Backed-Up Writer](file_editing/SPECS.md#edit-files-as-askedfiles) (it is the one selected). [Scratch-Tree Boundary Check](../../../evaluation/components/write_files/impls/SPECS.md#edit-files-as-askedbounded_writer) is a challenger at offline.
 > - [detect-a-stalled-run](#detect-a-stalled-run): Reads a run's live activity log and decides whether it should keep running or stop. Chosen now: [Live Model Reviewer Arm](#detect-a-stalled-runlive_reviewer) (it is the one selected). [Keyword and Threshold Rule Floor](#detect-a-stalled-runrule_floor) is a challenger at live.
 > - [write-in-names](#write-in-names): The brief of every autopilot run states the rule (names, never ids). At the send boundary the tools that write for people (the quest mailer, the email draft filer, quest notes, tasks, asks and goals) check each text for record ids and machine header labels and, when one is found, refuse with the offending strings named so the writer replaces each with the record's own name. Ids inside a URL are links and pass. The text is never rewritten, since only the writer can name a record. Chosen now: [Id and Machine-Header Refusal](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (it is the one selected and the metric determines it best, 9 of 9 cases).
@@ -150,9 +150,9 @@
 
 ### delegate-work-to-agent-sessions
 
-<!-- esoi-base: name=8b8aaa0a tags=3619981d metric_ids=97dc23d4 implementations=44f1a4cf interface_name=fc11a6ef selected=f77b7310 authoritative_metric_id=5686cf23 adopts=400bfc69 -->
+<!-- esoi-base: name=8b8aaa0a tags=3619981d metric_ids=97dc23d4 implementations=999c43d9 interface_name=fc11a6ef selected=52bce275 authoritative_metric_id=5686cf23 adopts=400bfc69 -->
 
-> Chosen now: [Subprocess Goal Runner](#delegate-work-to-agent-sessionssubprocess) (it is the one selected). [Subprocess Runner Scenarios](../../../evaluation/components/deep_runner/impls/SPECS.md#delegate-work-to-agent-sessionssubprocess_runner) is a challenger at offline.
+> Chosen now: [Subprocess Goal Runner](#delegate-work-to-agent-sessionssubprocess_goal_runner) (it is the one selected). [Subprocess Runner Scenarios](../../../evaluation/components/deep_runner/impls/SPECS.md#delegate-work-to-agent-sessionssubprocess_runner) is a challenger at offline.
 
 **Name:** Delegate work to agent sessions
 
@@ -180,16 +180,15 @@
 - [fast_edit](#delegate-work-to-agent-sessionsfast_edit) (One-Call Fast File Editor)
 - [mcp_write](#delegate-work-to-agent-sessionsmcp_write) (One-Call MCP Operation Runner)
 - [lean_guarded](#delegate-work-to-agent-sessionslean_guarded) (Lean Guarded Launch of the Deep Worker)
-- [subprocess](#delegate-work-to-agent-sessionssubprocess) (Subprocess Goal Runner)
+- [subprocess_goal_runner](#delegate-work-to-agent-sessionssubprocess_goal_runner) (Subprocess Goal Runner)
 - [acp](delegated_agent_sessions/SPECS.md#delegate-work-to-agent-sessionsacp) (Agent-Protocol Deep Runner)
-- [stream_json](delegated_agent_sessions/SPECS.md#delegate-work-to-agent-sessionsstream_json) (Persistent Stream-Json Runner)
 - [hub_loop](delegated_agent_sessions/SPECS.md#delegate-work-to-agent-sessionshub_loop) (Hub's Own Tool Loop)
 - [native_loop](delegated_agent_sessions/SPECS.md#delegate-work-to-agent-sessionsnative_loop) (Hub's Frame on the Model's Own Tool Loop)
 - [solution_agents_loop](delegated_agent_sessions/SPECS.md#delegate-work-to-agent-sessionssolution_agents_loop) (Hub's Framed Session with Sub-Agents of the Task's Quest Solutions)
 
 **Interface name:** DeepSessions;GoalIteration;MetricLedger;MetricMeter;SliceSource;StagedPlanRunner
 
-**Selected:** [subprocess](#delegate-work-to-agent-sessionssubprocess) (Subprocess Goal Runner)
+**Selected:** [subprocess_goal_runner](#delegate-work-to-agent-sessionssubprocess_goal_runner) (Subprocess Goal Runner)
 
 **Authoritative metric id:** [metric-run-deep-work](../../body/SPECS.md#metric-for-delegate-work-to-agent-sessions-run-deep-work)
 
@@ -479,20 +478,20 @@
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### delegate-work-to-agent-sessions:subprocess
+### delegate-work-to-agent-sessions:subprocess_goal_runner
 
-<!-- esoi-base: name=b7a69a7a description=eb617f61 advantages=ad7962f7 disadvantages=c68d6f31 artifacts=0678f67b solution_id=c8049d22 -->
+<!-- esoi-base: name=b7a69a7a description=ab897589 advantages=ad7962f7 disadvantages=c68d6f31 artifacts=e868f08f solution_id=c8049d22 -->
 
 **Name:** Subprocess Goal Runner
 
-**Description:** Wraps any worker with the goal contract (composing the goal and brief, enforcing the turn bound, reading met versus limit) and provides the reference worker that spawns headless Claude Code with a goal directive. Working directory, binary, model and preamble are configuration, and a periodic liveness review can stop a stalled run.
+**Description:** Wraps any worker with the goal contract (composing the goal and brief, enforcing the turn bound, reading met versus limit) and is the hub's reference worker that spawns headless Claude Code with a goal directive. Working directory, binary, model and preamble are configuration, and a periodic liveness review can stop a stalled run.
 
 **Advantages:** Full autonomy for open-ended work, the simplest way to run, and the common contract keeps outcomes uniform. Selected because: config_resolvers.resolve_deep_runner_ladder
 
 **Disadvantages:** A fresh process per attempt throws away gathered context and is slow and costly for small edits. Nothing can reach it mid-run, so new user input only lands on the next attempt (the stream_json runner is the alternative that can be steered).
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/delegation/goal_runner.py](../../intelligence/mind/delegation/goal_runner.py)
+- [quest_ai_runner/world/tools/delegated_agent_sessions/deep_runners.py](delegated_agent_sessions/deep_runners.py)
 
 **Solution id:** [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
@@ -523,7 +522,7 @@
 
 ### detect-a-stalled-run:goal_runner
 
-<!-- esoi-base: name=e795d78d description=cf8b7d05 advantages=016fc4a6 disadvantages=66212156 artifacts=0678f67b solution_id=167777f2 -->
+<!-- esoi-base: name=e795d78d description=cf8b7d05 advantages=016fc4a6 disadvantages=66212156 artifacts=e868f08f solution_id=167777f2 -->
 
 **Name:** Production Liveness Review in the Goal Runner
 
@@ -534,7 +533,7 @@
 **Disadvantages:** Each review costs a model call and depends on the command-line tool being present, and its judgement can vary between runs.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/delegation/goal_runner.py](../../intelligence/mind/delegation/goal_runner.py)
+- [quest_ai_runner/world/tools/delegated_agent_sessions/deep_runners.py](delegated_agent_sessions/deep_runners.py)
 
 **Solution id:** [detect-a-stalled-run](#detect-a-stalled-run) (Detect a stalled run)
 

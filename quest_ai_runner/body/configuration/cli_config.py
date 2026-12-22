@@ -574,7 +574,7 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
         cfg.orchestrator.deep_auto_model = False
     elif _auto in ("1", "true", "on", "yes"):
         cfg.orchestrator.deep_auto_model = True
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import cli_safe_model
+    from hubofhubs.api import cli_safe_model
     for level, var in (("simple", "QAR_DEEP_MODEL_SIMPLE"), ("normal", "QAR_DEEP_MODEL_NORMAL"),
                        ("hard", "QAR_DEEP_MODEL_HARD")):
         value = (os.getenv(var) or "").strip()

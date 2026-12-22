@@ -139,7 +139,7 @@ class TestInstantAck:
             def answer(self_inner, messages, *, model, system=None) -> str:
                 self_inner.answer_calls += 1
                 self_inner.last_answer_messages = messages
-                if self_inner._first_answer:
+                if self_inner._first_answer and "What just happened" in " ".join(str(m.get("content", "")) for m in messages):      # the narration call; the always-on goal-condition call comes before it
                     self_inner._first_answer = False
                     # Capture ALL message text (the user's new message lives in the user turn).
                     self_inner.ack_prompt_captured = " ".join(
@@ -267,7 +267,7 @@ class TestInstantAck:
                 self_inner.last_answer_messages = messages
                 content = messages[0].get("content", "") if messages else ""
                 captured_prompts.append(content)
-                if self_inner._first_answer:
+                if self_inner._first_answer and "What just happened" in " ".join(str(m.get("content", "")) for m in messages):      # the narration call; the always-on goal-condition call comes before it
                     self_inner._first_answer = False
                     return "I am looking into your request."
                 return "STUB ANSWER [grounded_on:False]"
@@ -296,7 +296,7 @@ class TestInstantAck:
             def answer(self_inner, messages, *, model, system=None) -> str:
                 self_inner.answer_calls += 1
                 self_inner.last_answer_messages = messages
-                if self_inner._first_answer:
+                if self_inner._first_answer and "What just happened" in " ".join(str(m.get("content", "")) for m in messages):      # the narration call; the always-on goal-condition call comes before it
                     self_inner._first_answer = False
                     raise RuntimeError("provider is broken")
                 return "STUB ANSWER [grounded_on:False]"

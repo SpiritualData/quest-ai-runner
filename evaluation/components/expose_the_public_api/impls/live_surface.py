@@ -93,7 +93,7 @@ def front_door(args):
 def hook(args):
     from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider import cli_model
     from quest_ai_runner.body.configuration.config import RunnerConfig
-    from quest_ai_runner.intelligence.mind.delegation import goal_runner_contract
+    from hubofhubs.api import contract as goal_runner_contract
     from quest_ai_runner.world.tools import tools
     if args["hook"] == "translator":
         return {"is_cli_model": getattr(goal_runner_contract, "_cli_model_translator") is cli_model}

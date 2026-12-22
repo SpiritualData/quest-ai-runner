@@ -8,9 +8,9 @@ import os
 import tempfile
 from pathlib import Path
 
-from quest_ai_runner.intelligence.mind.delegation import goal_runner_contract as grc
+import hubofhubs.api as grc
 from hubofhubs.api import DeepResult
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
@@ -127,7 +127,7 @@ def build(meter):  # noqa: ARG001
         if kind == "envelope_no_work":
             return {"no_work": grc.envelope_reports_no_work(args["raw"])}
         if kind == "worker_output":
-            text, tokens, cost, is_error, subtype = grc._parse_worker_output(args["raw"])
+            text, tokens, cost, is_error, subtype = grc.parse_worker_output(args["raw"])
             return dict(text=text, tokens=tokens, cost=cost, is_error=is_error, subtype=subtype)
         if kind == "goal_prompt":
             with pinned_env(QAR_DEEP_INSTRUCTIONS_FILES=""):

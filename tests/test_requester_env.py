@@ -3,7 +3,7 @@
 import subprocess
 
 from quest_ai_runner.world.tools.delegated_agent_sessions.acp_deep_runner import AcpDeepRunner
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import run_goal_accepts_requester_user_id
 from quest_ai_runner.intelligence.mind.delegation.requester import REQUESTER_ENV, apply_requester_env, requester_from_meta, requester_from_task
 

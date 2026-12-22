@@ -19,8 +19,8 @@ import common  # noqa: E402,F401
 from deep_runner.launch_experiment import decide  # noqa: E402
 
 from quest_ai_runner.body.configuration.deep_launch import DeepLaunchSettings, build_deep_argv  # noqa: E402
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner  # noqa: E402
-from quest_ai_runner.intelligence.mind.delegation.goal_runner_contract import goal_settings  # noqa: E402
+from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
+from quest_ai_runner.body.configuration.deep_settings import goal_settings
 
 SID = "22222222-2222-4222-8222-222222222222"
 

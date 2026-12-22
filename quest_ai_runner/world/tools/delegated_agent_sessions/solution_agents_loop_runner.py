@@ -1,6 +1,6 @@
 """The hub's framed session with sub-agents scoped to solutions as a deep runner, QAR's binding of the hub's (``hubofhubs.api.SolutionAgentsNativeRunner``).
 
-``SolutionAgentsLoopRunner`` is the hub's class with QAR's settings (``goal_runner_contract.goal_settings``), named ``solution_agents_loop``. It is the framed
+``SolutionAgentsLoopRunner`` is the hub's class with QAR's settings (``deep_settings.goal_settings``, registered with the hub), named ``solution_agents_loop``. It is the framed
 Claude Code session of ``native_loop`` (same ``lane_note`` for the lane's own operations, same tools) with three things the lane hands it:
 
 * ``skills_dir``: the lane's skills folder (``skills_folder``), so the frame carries a real skills index (name, what it is for, path) and not the plain sentence
@@ -25,9 +25,9 @@ from typing import Any, Callable, Dict, List, Mapping, Optional
 
 from esoi import implementation
 
-from hubofhubs.api import GoalSettings, SolutionAgentsNativeRunner as HubSolutionAgentsNativeRunner, SolutionSpec
+from hubofhubs.api import SolutionAgentsNativeRunner as HubSolutionAgentsNativeRunner, SolutionSpec
 
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner, goal_settings
+from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 from quest_ai_runner.world.tools.delegated_agent_sessions.hub_loop_runner import skills_folder
 from quest_ai_runner.world.tools.delegated_agent_sessions.native_loop_runner import lane_note
 
@@ -150,6 +150,3 @@ class SolutionAgentsLoopRunner(HubSolutionAgentsNativeRunner, SubprocessGoalRunn
         network = getattr(self.view, "network", None)
         return solution_specs(network, rows, goal) if rows and network is not None else []
 
-    def goal_settings(self) -> GoalSettings:
-        """QAR's goal settings, read from the environment at call time."""
-        return goal_settings()

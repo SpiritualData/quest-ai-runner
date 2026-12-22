@@ -33,7 +33,7 @@ def test_ask_outside_an_autopilot_run_names_no_autopilot():
 
 def test_child_environment_carries_the_run_autopilot_and_clears_a_stale_one():
     from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import AUTOPILOT_ID_ENV, apply_autopilot_env
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner_contract import goal_settings
+    from quest_ai_runner.body.configuration.deep_settings import goal_settings
     token = ASK_AUTOPILOT_ID.set("ap-a")
     try:
         env = goal_settings().apply_requester({}, "user_u")

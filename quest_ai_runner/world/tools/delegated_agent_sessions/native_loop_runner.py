@@ -2,7 +2,7 @@
 
 One lean Claude Code session with its own trained tools, prepared (files in view, what is left out, a short plan, discover before asking) and checked
 (the code check of written text) by the hub; stop, steer and resume are the stream runner's. ``NativeLoopRunner`` here is the hub's class with QAR's
-settings (``goal_runner_contract.goal_settings``), named ``native_loop``. It is on trial: the hub never hands it out as its pick, so a lane runs it only
+settings (``deep_settings.goal_settings``, registered with the hub), named ``native_loop``. It is on trial: the hub never hands it out as its pick, so a lane runs it only
 when its configuration names it (``selections["delegate-work-to-agent-sessions"] = "native_loop"``, or the ``ESOI_SELECT_QUEST_AI_RUNNER_DELEGATED_AGENT_SESSIONS``
 variable).
 
@@ -22,9 +22,9 @@ from typing import Any, Mapping, Optional
 
 from esoi import implementation
 
-from hubofhubs.api import GoalSettings, NativeToolLoopRunner as HubNativeToolLoopRunner
+from hubofhubs.api import NativeToolLoopRunner as HubNativeToolLoopRunner
 
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner, goal_settings
+from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 from quest_ai_runner.world.tools.delegated_agent_sessions.hub_loop_runner import argument_shape, skills_folder
 
 
@@ -73,6 +73,3 @@ class NativeLoopRunner(HubNativeToolLoopRunner, SubprocessGoalRunner):
         arguments.setdefault("notes", "\n\n".join(part for part in (skills_note(os.environ), lane_note(os.environ)) if part))
         super().__init__(config, **arguments)
 
-    def goal_settings(self) -> GoalSettings:
-        """QAR's goal settings, read from the environment at call time (QAR is the consumer that owns its settings)."""
-        return goal_settings()

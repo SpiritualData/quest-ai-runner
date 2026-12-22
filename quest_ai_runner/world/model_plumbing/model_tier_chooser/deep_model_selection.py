@@ -69,7 +69,7 @@ def default_rung_key(model: Optional[str]) -> str:
     """What a model string resolves to at invoke time, so one family's alias, its bucket name and a dated id count as one rung. Uses the deep
     worker's own translator."""
     try:
-        from quest_ai_runner.intelligence.mind.delegation.goal_runner import cli_safe_model
+        from hubofhubs.api import cli_safe_model
         return (cli_safe_model(model) or model or "").strip().lower()
     except Exception:  # noqa: BLE001 (an untranslatable id is just its own rung)
         return (model or "").strip().lower()
@@ -132,7 +132,7 @@ def tier_models(registry: Any) -> Dict[str, str]:
 def tier_ladder(registry: Any, rung_key: Callable[[Optional[str]], str] = default_rung_key) -> List[str]:
     """The escalation ladder when ``QAR_DEEP_MODELS`` is unset: the registry's tiers in order (fast, balanced, quality), each the model the deep worker
     can run, with a model two tiers share kept once."""
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import _is_claude_model
+    from hubofhubs.api import is_claude_model as _is_claude_model
     try:
         names = [t for t in hub_roles().ladder_for(hub_roles().read_rules()) if t in TIER_ORDER] or list(LADDER_TIERS)
     except Exception:  # noqa: BLE001 (the hub's ladder is the same three tiers)
@@ -371,7 +371,7 @@ def install_sub_agent_model(model: Optional[str]) -> None:
 def sub_agent_default_model(registry: Any) -> Optional[str]:
     """The model of the hub's ``sub_agent`` choice (its own cheapest sufficient tier), resolved through the registry. None when it cannot be chosen."""
     try:
-        from quest_ai_runner.intelligence.mind.delegation.goal_runner import cli_safe_model
+        from hubofhubs.api import cli_safe_model
         choice = hub_roles().sub_agent_choice()
         return cli_safe_model(registry.resolve_tier(choice.tier)) or None
     except Exception:  # noqa: BLE001

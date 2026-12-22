@@ -40,7 +40,7 @@ def build(meter, profile="full"):
         if point == "context_update_bundle":
             return inputs["bundle"].as_prompt_block()
         if point == "deep_prompt":
-            from quest_ai_runner.intelligence.mind.delegation.goal_runner_contract import compose_goal_prompt
+            from hubofhubs.api import compose_goal_prompt
             return compose_goal_prompt(inputs["goal"], inputs["brief"], preamble=inputs["preamble"])
         raise ValueError(f"unknown assembly point: {point}")
     return assemble

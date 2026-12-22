@@ -33,7 +33,7 @@ def test_declined_proposal_reaches_the_planner_prompt():
     prior_escalations = [
         {"kind": "human", "outcome": "refused", "summary": "create four new quests"},
     ]
-    _orch(provider, StubRetrieval()).run("thanks!", prior_escalations=prior_escalations)
+    _orch(provider, StubRetrieval()).run("What should I do about the quests on my plate next week?", prior_escalations=prior_escalations)
 
     assert provider.plan_prompts, "planner was never called"
     prompt = provider.plan_prompts[0]
@@ -49,7 +49,7 @@ def test_declined_proposal_also_reaches_the_grounded_answer():
     prior_escalations = [
         {"kind": "human", "outcome": "declined", "summary": "send the donor email"},
     ]
-    _orch(provider, StubRetrieval()).run("thanks!", prior_escalations=prior_escalations)
+    _orch(provider, StubRetrieval()).run("What should I do about the quests on my plate next week?", prior_escalations=prior_escalations)
 
     assert provider.all_answer_messages, "answer was never called"
     joined = "\n".join(
@@ -62,7 +62,7 @@ def test_no_refused_entries_means_no_block_and_no_behavior_change():
     provider_none = StubProvider(decisions=[
         {"action": "answer", "model_tier": "haiku", "rationale": "chit-chat"},
     ])
-    _orch(provider_none, StubRetrieval()).run("thanks!", prior_escalations=None)
+    _orch(provider_none, StubRetrieval()).run("What should I do about the quests on my plate next week?", prior_escalations=None)
     assert DECLINED_HEADER not in provider_none.plan_prompts[0]
 
     provider_met = StubProvider(decisions=[
@@ -71,7 +71,7 @@ def test_no_refused_entries_means_no_block_and_no_behavior_change():
     prior_escalations = [
         {"kind": "deep", "outcome": "deep_met", "summary": "wrote the one-pager"},
     ]
-    _orch(provider_met, StubRetrieval()).run("thanks!", prior_escalations=prior_escalations)
+    _orch(provider_met, StubRetrieval()).run("What should I do about the quests on my plate next week?", prior_escalations=prior_escalations)
     assert DECLINED_HEADER not in provider_met.plan_prompts[0]
 
 

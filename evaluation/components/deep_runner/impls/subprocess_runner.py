@@ -4,7 +4,8 @@ Only the process edge is faked. Zero model calls."""
 import subprocess
 
 from deep_runner.support import normalise
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+from hubofhubs.api import SubprocessConfig
+from quest_ai_runner.world.tools.delegated_agent_sessions.deep_runners import SubprocessGoalRunner
 
 
 class ScriptedPopen:

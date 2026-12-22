@@ -19,9 +19,9 @@ from typing import Any, Dict, List, Optional
 import pytest
 
 from hubofhubs.api import session as hub_session
-from quest_ai_runner.intelligence.mind.delegation import goal_runner, goal_runner_session, prompt_budget
+from quest_ai_runner.intelligence.mind.delegation import prompt_budget
 from hubofhubs.api import DeepResult
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner, compose_goal_prompt
+from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner, compose_goal_prompt
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.intelligence.mind.delegation.prompt_budget import (

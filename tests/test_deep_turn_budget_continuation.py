@@ -29,7 +29,7 @@ from typing import Any, Dict, List, Optional
 import pytest
 
 from hubofhubs.api import DeepResult
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 

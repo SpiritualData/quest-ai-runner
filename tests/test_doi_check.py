@@ -13,13 +13,14 @@ REAL = "10.5555/demo.one"
 INVENTED = "10.5555/made.up"
 
 
-def run_turn(answer_text, message="What do the papers say about cycling after a knee injury? Cite two."):
+def run_turn(answer_text, message="What do the papers say about cycling after a knee injury? Cite two.", link_guard=True):
     reset_shared_state()
     provider = StubProvider(decisions=[
         {"action": "tool", "rationale": "search", "tool_calls": [{"name": TOOL_NAME, "args": {"query": "cycling knee"}}]},
         {"action": "answer", "rationale": "cite what came back"}], answer_text=answer_text)
     cfg = OrchestratorConfig()
     cfg.overseer = False
+    cfg.link_guard = link_guard
     orch = Orchestrator(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), config=cfg,
                         tools=registry_with(Transport(Response(WORKS))))
     return orch.run(message)
@@ -43,12 +44,7 @@ def test_a_doi_the_person_pasted_is_evidence_too():
 
 
 def test_the_check_is_part_of_the_link_guard_and_goes_with_it():
-    reset_shared_state()
-    provider = StubProvider(decisions=[{"action": "answer", "rationale": "x"}], answer_text=f"See DOI {INVENTED}.")
-    cfg = OrchestratorConfig()
-    cfg.overseer = False
-    cfg.link_guard = False
-    res = Orchestrator(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), config=cfg).run("hello there")
+    res = run_turn(f"See DOI {INVENTED}.", link_guard=False)
     assert INVENTED in res.text
 
 

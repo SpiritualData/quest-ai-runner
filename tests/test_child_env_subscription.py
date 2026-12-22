@@ -15,14 +15,14 @@ def dirty(monkeypatch, base_url="http://localhost:18770"):
 
 
 def test_the_deep_runner_child_environment_lacks_the_credentials(monkeypatch):
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+    from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
     dirty(monkeypatch)
     env = SubprocessGoalRunner(SubprocessConfig(working_dir="/w")).build_env()
     assert not GONE & set(env)
 
 
 def test_the_deep_runner_keeps_a_gateway_base_url(monkeypatch):
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+    from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
     dirty(monkeypatch, GATEWAY)
     env = SubprocessGoalRunner(SubprocessConfig(working_dir="/w")).build_env()
     assert env["ANTHROPIC_BASE_URL"] == GATEWAY and not (GONE - {"ANTHROPIC_BASE_URL"}) & set(env)

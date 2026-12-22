@@ -389,7 +389,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Decisions with their owner](../quest_ai_runner/SPECS.md#ideal-decisions-with-their-owner):** Each decision reaches the person it belongs to, is answered by them and is closed.
 - **Uses:** [Put each request with its fitting representative](request-and-decision-routing/SPECS.md#quest-representatives), [Send a decision to the person it belongs to](request-and-decision-routing/SPECS.md#quest-decision-requests), [Hand off a goal](request-and-decision-routing/SPECS.md#hand-off-a-goal)
 - **Entry call:** `quest_ai_runner.run("declare-where-requests-and-decisions-go", ...)`
-- **Selected implementation:** **Request and Decision Routing:** Spec-only intent: the surfaces that take requests, the representatives who answer on them and the decisions waiting with their owners; its artifacts name the code folders.
+- **Selected implementation:** **[From Open Asks](../quest_ai_runner/consciousness/ask_declarations/SPECS.md#declare-where-requests-and-decisions-gofrom_open_asks):** The waiting decisions as given, each marked answerable unless its assignee is an account nobody answers for (or it has none); the surfaces and their representatives as given.
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-declare-where-requests-and-decisions-go):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -470,7 +470,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
 - **Ideals:**
   - **[Said once](../quest_ai_runner/SPECS.md#ideal-said-once):** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
 - **Entry call:** `quest_ai_runner.run("declare-what-people-answer-and-correct", {'person': 'p1', 'answered': {}})`
-- **Selected implementation:** **Answer and Correction Ledger:** Spec-only intent: each answer and correction with its person, quest scope, work and time, returned to the hub as corrections; its artifacts name the code folders.
+- **Selected implementation:** **[From Answered Asks](../quest_ai_runner/consciousness/ask_declarations/SPECS.md#declare-what-people-answer-and-correctfrom_answered_asks):** Each applied answer of the person in the hub's answers store, with the scope and time of the book; the standing names of a quest scope are the answers given with no scope or in that scope.
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-declare-what-people-answer-and-correct):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**

@@ -32,7 +32,7 @@ from hubofhubs.api import acp_config
 from hubofhubs.api import DeepRunner
 from hubofhubs.api import EVENT_EXEC
 from quest_ai_runner.body.internal_context.adapters_values import Escalation
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessGoalRunner
+from hubofhubs.api import SubprocessGoalRunner
 from hubofhubs.api import classify_exec_phase
 from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
 

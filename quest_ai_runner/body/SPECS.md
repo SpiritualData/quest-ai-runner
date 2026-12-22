@@ -403,7 +403,7 @@
 
 ### quest-context:composite
 
-<!-- esoi-base: name=10276dd1 description=c7741fd8 advantages=e726119d disadvantages=9f2417e5 artifacts=d6c643a9 solution_id=6643fd32 -->
+<!-- esoi-base: name=10276dd1 description=c7741fd8 advantages=e726119d disadvantages=9f2417e5 artifacts=6925882a solution_id=6643fd32 -->
 
 **Name:** Parallel Multi-Source Composite
 
@@ -414,6 +414,7 @@
 **Disadvantages:** Unscoped searches are broadcast to every member, which costs more when a member is remote or paid. Merge rules are simple, so ranking across sources is not relevance-aware.
 
 **Artifacts:**
+- [quest_ai_runner/body/internal_context/quest/composite_arm.py](internal_context/quest/composite_arm.py)
 - [evaluation/components/retrieval/impls/composite.py](../../evaluation/components/retrieval/impls/composite.py)
 
 **Solution id:** [quest-context](#quest-context) (Give each request the person's own Quest context)

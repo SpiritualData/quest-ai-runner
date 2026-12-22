@@ -1,7 +1,7 @@
 """The hub's own tool loop as a deep runner, QAR's binding of the hub's (``hubofhubs.api.SolutionLoopRunner``).
 
 The loop, its action protocol, the command sandbox, session resume and steering are the hub's. ``HubLoopRunner`` here is the hub's
-class with QAR's settings (``goal_runner_contract.goal_settings``), named ``hub_loop``. It is on trial: the hub never hands it out as
+class with QAR's settings (``deep_settings.goal_settings``, registered with the hub), named ``hub_loop``. It is on trial: the hub never hands it out as
 its pick, so a lane runs it only when its configuration names it (``selections["delegate-work-to-agent-sessions"] = "hub_loop"``, or the
 ``ESOI_SELECT_QUEST_AI_RUNNER_DELEGATED_AGENT_SESSIONS`` variable).
 """
@@ -16,9 +16,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional
 
-from hubofhubs.api import GoalSettings, SolutionLoopRunner as HubSolutionLoopRunner, Tool
+from hubofhubs.api import SolutionLoopRunner as HubSolutionLoopRunner, Tool
 
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, goal_settings
+from hubofhubs.api import SubprocessConfig
 
 
 LANE_TOOLS = ("create_decision", "add_quest_note")      # the lane's own operations the loop is handed, run in process with the lane's settings
@@ -57,9 +57,6 @@ class HubLoopRunner(HubSolutionLoopRunner):
             result.decision_id, result.met = raised[-1], False
         return result
 
-    def goal_settings(self) -> GoalSettings:
-        """QAR's goal settings, read from the environment at call time (QAR is the consumer that owns its settings)."""
-        return goal_settings()
 
 
 def argument_shape(parameters: Mapping[str, Any]) -> str:

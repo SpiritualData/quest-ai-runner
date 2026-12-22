@@ -22,8 +22,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[From Answered Asks](SPECS.md#declare-what-people-answer-and-correctfrom_answered_asks)** | `declare-what-people-answer-and-correct:from_answered_asks` | Each applied answer of the person in the hub's answers store, with the scope and time of the book; the standing names of a quest scope are the answers given with no scope or in that scope. | [`declarations.py`](declarations.py) |  | none |
-| **[From Open Asks](SPECS.md#declare-where-requests-and-decisions-gofrom_open_asks)** | `declare-where-requests-and-decisions-go:from_open_asks` | The waiting decisions as given, each marked answerable unless its assignee is an account nobody answers for (or it has none); the surfaces and their representatives as given. | [`declarations.py`](declarations.py) |  | none |
+| **[From Answered Asks](SPECS.md#declare-what-people-answer-and-correctfrom_answered_asks)** | `declare-what-people-answer-and-correct:from_answered_asks` | Each applied answer of the person in the hub's answers store, with the scope and time of the book; the standing names of a quest scope are the answers given with no scope or in that scope. | [`declarations.py`](declarations.py) | selected | none |
+| **[From Open Asks](SPECS.md#declare-where-requests-and-decisions-gofrom_open_asks)** | `declare-where-requests-and-decisions-go:from_open_asks` | The waiting decisions as given, each marked answerable unless its assignee is an account nobody answers for (or it has none); the surfaces and their representatives as given. | [`declarations.py`](declarations.py) | selected | none |
 
 ## Where to go next
 

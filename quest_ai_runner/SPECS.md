@@ -1388,9 +1388,9 @@
 
 ### declare-where-requests-and-decisions-go
 
-<!-- esoi-base: name=dd0857f3 approach=9b1f8395 purpose=32ca62ea description=548cd923 measures_of_success=714c3e9c milestones=59dd28fd knowledge=95743cca parameters=dc937b59 inputs=df5af1f9 outputs=a91f8b4c effects=dc937b59 application_question=aebeb760 problem_ids=859ce1ba ideal_ids=3327ce70 metric_ids=6b64ef8a implementations=6a105628 interface_name=0d379035 selected=8991487b authoritative_metric_id=6b64ef8a milestones_sentence=2acef1d8 -->
+<!-- esoi-base: name=dd0857f3 approach=9b1f8395 purpose=32ca62ea description=548cd923 measures_of_success=714c3e9c milestones=59dd28fd knowledge=95743cca parameters=dc937b59 inputs=df5af1f9 outputs=a91f8b4c effects=dc937b59 application_question=aebeb760 problem_ids=859ce1ba ideal_ids=3327ce70 metric_ids=6b64ef8a implementations=6a105628 interface_name=0d379035 selected=8333c221 authoritative_metric_id=6b64ef8a milestones_sentence=2acef1d8 -->
 
-> Chosen now: [Request and Decision Routing](../esoi/request-and-decision-routing/SPECS.md#request-and-decision-routing) (it is the one selected).
+> Chosen now: [From Open Asks](consciousness/ask_declarations/SPECS.md#declare-where-requests-and-decisions-gofrom_open_asks) (it is the one selected).
 
 **Name:** Declare where requests and decisions go
 
@@ -1440,7 +1440,7 @@
 
 **Interface name:** RoutesDeclaring
 
-**Selected:** [request-and-decision-routing](../esoi/request-and-decision-routing/SPECS.md#request-and-decision-routing) (Request and Decision Routing)
+**Selected:** [from_open_asks](consciousness/ask_declarations/SPECS.md#declare-where-requests-and-decisions-gofrom_open_asks) (From Open Asks)
 
 **Authoritative metric id:** [metric-declare-where-requests-and-decisions-go](#metric-for-declare-where-requests-and-decisions-go)
 
@@ -1627,9 +1627,9 @@
 
 ### declare-what-people-answer-and-correct
 
-<!-- esoi-base: name=33ee68b7 approach=ad1a9b4f purpose=206993a0 description=20167045 measures_of_success=010f8ded milestones=61bf0cf4 knowledge=3b790948 parameters=dc937b59 inputs=bfe2b5a0 outputs=f71b2910 effects=dc937b59 application_question=0fd7c4e1 problem_ids=d8d42ede ideal_ids=23d9a257 metric_ids=8ef87229 implementations=6f7bf5a7 interface_name=593ee2db selected=96c90f72 authoritative_metric_id=8ef87229 milestones_sentence=fb63304e -->
+<!-- esoi-base: name=33ee68b7 approach=ad1a9b4f purpose=206993a0 description=20167045 measures_of_success=010f8ded milestones=61bf0cf4 knowledge=3b790948 parameters=dc937b59 inputs=bfe2b5a0 outputs=f71b2910 effects=dc937b59 application_question=0fd7c4e1 problem_ids=d8d42ede ideal_ids=23d9a257 metric_ids=8ef87229 implementations=6f7bf5a7 interface_name=593ee2db selected=e61f4251 authoritative_metric_id=8ef87229 milestones_sentence=fb63304e -->
 
-> Chosen now: [Answer and Correction Ledger](../esoi/answer-and-correction-ledger/SPECS.md#answer-and-correction-ledger) (it is the one selected).
+> Chosen now: [From Answered Asks](consciousness/ask_declarations/SPECS.md#declare-what-people-answer-and-correctfrom_answered_asks) (it is the one selected).
 
 **Name:** Declare what people answer and correct
 
@@ -1677,7 +1677,7 @@
 
 **Interface name:** AnswersDeclaring
 
-**Selected:** [answer-and-correction-ledger](../esoi/answer-and-correction-ledger/SPECS.md#answer-and-correction-ledger) (Answer and Correction Ledger)
+**Selected:** [from_answered_asks](consciousness/ask_declarations/SPECS.md#declare-what-people-answer-and-correctfrom_answered_asks) (From Answered Asks)
 
 **Authoritative metric id:** [metric-declare-what-people-answer-and-correct](#metric-for-declare-what-people-answer-and-correct)
 

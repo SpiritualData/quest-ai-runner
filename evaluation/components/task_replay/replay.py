@@ -117,7 +117,7 @@ def build_orchestrator(arm: Dict[str, Any], workspace: Path, claude: str, timeou
     """The real orchestrator for one replay: a Claude Code worker in ``workspace`` and the arm's iterate-by-spec."""
     from quest_ai_runner.consciousness.terminal.cli import _config_from_env
     from quest_ai_runner.body.configuration.config import build_orchestrator as build
-    from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+    from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
     from quest_ai_runner.self.assembler.resolve import resolve
     cfg = _config_from_env()
     cfg.selections = {**(cfg.selections or {}), "run-applies-esoi": arm["iteration"]}

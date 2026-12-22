@@ -23,11 +23,11 @@ from typing import List, Optional
 
 import pytest
 
-from quest_ai_runner.intelligence.mind.delegation import goal_runner_contract
+import hubofhubs.api as goal_runner_contract
 from hubofhubs.api import DeepResult, ProgressEvent
 from hubofhubs.api import EVENT_EXEC
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
-from quest_ai_runner.intelligence.mind.delegation.goal_runner_contract import kill_process_group
+from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
+from hubofhubs.api import kill_process_group
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
