@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.21] - 2026-12-22
+
+- Fix: an installed package lacked `path_examples.jsonl` and `grown_examples.json`, so routing a request to documentation raised FileNotFoundError in production.
+
 ## [0.7.20] - 2026-12-21
 
 - Pins esoi v0.19.2 and hubofhubs v0.7.19.

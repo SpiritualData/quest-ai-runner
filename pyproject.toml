@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quest-ai-runner"
-version = "0.7.20"
+version = "0.7.21"
 description = "The orchestrator brain (importable core) plus the queued-task executor (runner) for Quest AI tasks. Generic, no consumer-specific logic."
 readme = "README.md"
 requires-python = ">=3.11"  # tomllib (RunnerConfig.from_file) is 3.11+
@@ -132,7 +132,7 @@ where = ["."]
 include = ["quest_ai_runner*"]
 
 [tool.setuptools.package-data]
-quest_ai_runner = ["prompts/*.md", "esoi_selection.json", "intelligence/higher_mind/objectives/quest_field_guidance.yaml", "self/role_understanding/glossary.csv", "consciousness/feedback_learning/failing_parts.json"]
+quest_ai_runner = ["prompts/*.md", "esoi_selection.json", "intelligence/higher_mind/objectives/quest_field_guidance.yaml", "self/role_understanding/glossary.csv", "consciousness/feedback_learning/failing_parts.json", "intelligence/mind/request_router/path_examples.jsonl", "body/muscle_memory/grown_examples.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "evaluation/components"]
