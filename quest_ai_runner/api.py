@@ -68,7 +68,8 @@ from hubofhubs.api import turn_teaches_new_facts
 from hubofhubs.api import CombinedBackground, CorpusBackground, LanguageBaseline, LexiconTerm, build_personal_lexicon, lexicon_term_strings, terms_within_budget
 
 # Digest Records For A Need (digest-records-for-a-need): the records a need is read from by the selected arm; a host builds them, ``run`` reads them
-from quest_ai_runner.intelligence.subconscious.digest_sources import SourceGroup as DigestSourceGroup, Unit as DigestUnit
+from hubofhubs.api import digest_by_need as hub_digest_by_need
+DigestSourceGroup, DigestUnit = hub_digest_by_need.SourceGroup, hub_digest_by_need.Unit
 
 # Intuition (persist-predictions): the anticipation engine's learner, patterns and predictions
 from quest_ai_runner.intelligence.subconscious.intuition.anticipation import (

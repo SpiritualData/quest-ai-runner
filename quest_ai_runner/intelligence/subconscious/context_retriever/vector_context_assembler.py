@@ -7,8 +7,8 @@ environment and holds no prompt of its own. What stays with QAR:
 
 * the seeded-card scope ``CARD_SEED_SCOPE`` (its digest is part of every stored point, so the key QAR wrote under is kept);
 * the seed ceiling, read from ``QAR_VECTOR_MAX_SEED_ITEMS`` (``default_max_seed_items``);
-* the three prompts of its model steps as registered prompt specs (the standard texts are the hub's), and the prompt budget
-  that trims a long brief to the gist query generation needs;
+* the prompt budget that trims a long brief to the gist query generation needs (the prompts of its model steps are formed by the hub from
+  the records of their prompt solutions, so QAR holds no wording of them);
 * the seed thread's name, and the declaration that this class is the ``vector`` implementation of ``select-context``.
 """
 from __future__ import annotations
@@ -24,7 +24,6 @@ from hubofhubs.api import (
     task_slug)
 
 from hubofhubs.api import prompt_budget
-from quest_ai_runner.self.integrity.prompts.prompt_specs import declare, render_prompt
 from quest_ai_runner.body.internal_context.card_store.vector_scopes import CARD_SEED_SCOPE
 
 logger = logging.getLogger(__name__)
@@ -44,38 +43,9 @@ def default_max_seed_items() -> int:
     return value if value >= 0 else MAX_SEED_ITEMS_DEFAULT
 
 
-# The prompts of the assembler's three model steps. The text is the hub's; the spec carries QAR's solution, metric and tier
-# (``caller``: the model is the assembler's configured ``query_model``). Not marked as writing text: the prompt is sent as is.
-QUERIES_SPEC = declare(
-    "index-by-meaning.queries", solution="index-by-meaning", metric="metric-index-by-meaning",
-    tier="caller", cache_layer="none", template=hub.QUERIES_TEMPLATE, writes_text=False)
-REVIEW_SPEC = declare(
-    "index-by-meaning.review", solution="index-by-meaning", metric="metric-index-by-meaning",
-    tier="caller", cache_layer="none", template=hub.REVIEW_TEMPLATE, writes_text=False)
-ASSOCIATION_SPEC = declare(
-    "index-by-meaning.association", solution="index-by-meaning", metric="metric-index-by-meaning",
-    tier="caller", cache_layer="none", template=hub.ASSOCIATION_TEMPLATE, writes_text=False)
-
-
-def queries_prompt(num_queries: int, task_text: str) -> str:
-    return render_prompt("index-by-meaning.queries", num_queries=num_queries, task_text=task_text)
-
-
-def review_prompt(task_text: str, items_text: str) -> str:
-    return render_prompt("index-by-meaning.review", task_text=task_text, items_text=items_text)
-
-
-def association_prompt(task_text: str, region_desc: str) -> str:
-    return render_prompt("index-by-meaning.association", task_text=task_text, region_desc=region_desc)
-
-
-PROMPTS = hub.VectorPrompts(queries=queries_prompt, review=review_prompt, association=association_prompt,
-                            excerpt=prompt_budget.decision_excerpt)
-
-
 @implementation("retrieve-context-within-a-token-budget", "vector")
 class VectorContextAssembler(hub.VectorContextAssembler):
-    """The hub's vector assembler under QAR's seed scope, seed ceiling, prompts and seed thread name.
+    """The hub's vector assembler under QAR's seed scope, seed ceiling, brief excerpt and seed thread name.
 
     Takes the hub's constructor arguments (``vector_store`` first, then ``provider``, ``query_model``, ``llm_review``,
     ``num_queries``, ``top_k``, ``confidence_min_score``, ``max_in_view``, ``half_life_days``, ``max_associations``,
@@ -92,7 +62,7 @@ class VectorContextAssembler(hub.VectorContextAssembler):
         super().__init__(
             vector_store,
             max_seed_items=default_max_seed_items() if max_seed_items is None else max_seed_items,
-            seed_scope=CARD_SEED_SCOPE, prompts=PROMPTS, seed_thread_name="qar-vector-seed", **settings)
+            seed_scope=CARD_SEED_SCOPE, excerpt=prompt_budget.decision_excerpt, seed_thread_name="qar-vector-seed", **settings)
 
     def assemble(self, task_text: str, *, meta: Optional[dict] = None) -> Any:
         from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import affinity_meta

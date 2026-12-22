@@ -481,11 +481,11 @@
 
 ### digest-records-for-a-need:digest_by_need
 
-<!-- esoi-base: name=4b32960b description=baad3aed advantages=328cea1d disadvantages=54af0701 artifacts=09ed6a57 solution_id=89e4142a uses_solution_ids=204542ee -->
+<!-- esoi-base: name=4b32960b description=b3eecd14 advantages=328cea1d disadvantages=54af0701 artifacts=09ed6a57 solution_id=89e4142a uses_solution_ids=204542ee -->
 
 **Name:** Digest by Need (Sub-Analyses over Source Groups)
 
-**Description:** Reads a large body of records one source group at a time for one need. Each window of one group goes to a cheap-tier sub-analysis that returns the findings bearing on the need with the ids it rests on (an id not in the window is dropped in code); the reduce step is code (findings merged by group id, clipped to a cap). Digests are cached under the need, the background and the window's content, so an unchanged window is never read again and another need makes another digest. Windows, concurrency and the number of sub-analyses per call are capped; a group that cannot be read or answered is reported failed or skipped with its reason; a body small enough to read whole is handed on as it is. The prompts are built with PromptLayers (rules, need and background as the cached head, the group as the tail).
+**Description:** Reads a large body of records one source group at a time for one need. Each window of one group goes to a cheap-tier sub-analysis that returns the findings bearing on the need with the ids it rests on (an id not in the window is dropped in code); the reduce step is code (findings merged by group id, clipped to a cap). Digests are cached under the need, the background and the window's content, so an unchanged window is never read again and another need makes another digest. Windows, concurrency and the number of sub-analyses per call are capped; a group that cannot be read or answered is reported failed or skipped with its reason; a body small enough to read whole is handed on as it is. The engine is the hub's (hubofhubs.api.digest_by_need); each sub-analysis asks the hub's prompt solution find-what-records-say-about-a-need, formed from its record, so QAR holds no wording of it.
 
 **Advantages:** A prompt never holds a whole collection, so cost and prompt size stay bounded however many entries there are; every finding cites records the person can open; an unchanged group costs nothing on the next call or for another step that shares the need; a failure is visible in the coverage and never fails the call; Quest-free, so any host supplies its records as source groups.
 

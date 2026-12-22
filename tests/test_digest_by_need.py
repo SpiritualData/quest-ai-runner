@@ -8,7 +8,8 @@ import pytest
 
 import quest_ai_runner
 from quest_ai_runner.intelligence.subconscious.digest_by_need import DEFAULTS, DigestByNeed, windows_of
-from quest_ai_runner.intelligence.subconscious.digest_sources import MemoryDigestCache, SourceGroup, Unit
+from hubofhubs.api import digest_by_need as hub_digest
+MemoryDigestCache, SourceGroup, Unit = hub_digest.MemoryDigestCache, hub_digest.SourceGroup, hub_digest.Unit
 
 ENTRIES = 60
 PADDING = "Written at the end of a long day with plenty of other words around it to make the record a realistic length for a journal."
@@ -43,8 +44,13 @@ class StubProvider:
         marker = "LOG" if "measure or record" in prompt else "KEY"
         hits = re.findall(rf"\[(entry:[^\]]+)\] [^\n]*{marker}[^\n]*", prompt)
         if not hits:
-            return json.dumps({"relevant": False, "reason": "These records do not bear on the need.", "findings": []})
-        return "```json\n" + json.dumps({"relevant": True, "findings": [{"text": f"Found {marker} records ({len(hits)}) \u2014 noted.", "source_ids": hits + ["entry:invented"], "quote": ""}]}) + "\n```"
+            return said([], "These records do not bear on the need.")
+        return "```json\n" + said([{"text": f"Found {marker} records ({len(hits)}) \u2014 noted.", "source_ids": hits + ["entry:invented"], "quote": ""}]) + "\n```"
+
+
+def said(findings, reason=""):
+    """The standard reply of the prompt solution find-what-records-say-about-a-need."""
+    return json.dumps({"values": {"findings": {"value": findings, "certainty": "Decided"}, "reason": {"value": reason, "certainty": "Decided"}}})
 
 
 def collection(name="Training log", count=ENTRIES, prefix="entry", text_of=None):
@@ -66,8 +72,8 @@ def test_sixty_entries_reach_the_prompt_as_three_cited_findings():
     assert "filler entry number" not in context.context_view and "knee pain" not in context.context_view and len(context.context_view) < 1500
     assert "\u2014" not in context.context_view and set(context.card_ids) == cited and {m["id"] for m in context.card_metadata} == cited and all(m["title"] for m in context.card_metadata)
     assert len(provider.calls) >= 2 and all(len(c["prompt"]) < 8500 for c in provider.calls)
-    first = provider.calls[0]["layers"]
-    assert first[0]["cache"] is True and first[-1]["cache"] is False and NEED in first[0]["text"] and "\u2014" not in provider.calls[0]["prompt"]
+    first = provider.calls[0]["prompt"]
+    assert first.startswith("Question: What in this group of records bears on the need?") and NEED in first and "\u2014" not in first
     group = [s for s in context.sources if s["label"] == "Training log"][0]
     assert group["status"] == "analysed" and group["units_read"] == group["units_total"] == ENTRIES and context.partial is False
 

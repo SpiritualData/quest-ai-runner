@@ -4,7 +4,8 @@ import json
 import re
 import threading
 
-from quest_ai_runner.intelligence.subconscious.digest_sources import SourceGroup, Unit
+from hubofhubs.api import digest_by_need as hub_digest
+SourceGroup, Unit = hub_digest.SourceGroup, hub_digest.Unit
 
 PADDING = "Written at the end of a long day with plenty of other words around it to make the record a realistic length for a journal."
 
@@ -18,6 +19,11 @@ def groups_for(case):
                  for n in range(spec["count"])]
         out.append(SourceGroup(spec["id"], spec["title"], units))
     return out
+
+
+def said(findings, reason=""):
+    """The standard reply of the prompt solution find-what-records-say-about-a-need."""
+    return json.dumps({"values": {"findings": {"value": findings, "certainty": "Decided"}, "reason": {"value": reason, "certainty": "Decided"}}})
 
 
 class StubModel:
@@ -34,10 +40,11 @@ class StubModel:
             self.prompts.append(prompt)
         if self.fail_on and self.fail_on in prompt:
             raise RuntimeError("The AI could not answer just now.")
-        hits = re.findall(rf"\[([^\]]+)\] [^\n]*{self.marker}[^\n]*", prompt.split("RECORDS:", 1)[-1])
+        records = prompt.split('<given name="records">', 1)[-1].split("</given>", 1)[0]
+        hits = re.findall(rf"\[([^\]]+)\] [^\n]*{self.marker}[^\n]*", records)
         if not hits:
-            return json.dumps({"relevant": False, "reason": "These records do not bear on the need.", "findings": []})
-        return json.dumps({"relevant": True, "findings": [{"text": f"{len(hits)} record(s) bear on this.", "source_ids": hits + ["invented:0"], "quote": ""}]})
+            return said([], "These records do not bear on the need.")
+        return said([{"text": f"{len(hits)} record(s) bear on this.", "source_ids": hits + ["invented:0"], "quote": ""}])
 
     def plan(self, prompt, *, model, tool_schema, layers=None):
         raise NotImplementedError

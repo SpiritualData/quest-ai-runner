@@ -19,6 +19,11 @@ import pytest
 
 from hubofhubs.api import AssembledContext, ContextAssembler, VectorHit, VectorStore
 from hubofhubs.api import VectorStoreBase
+
+
+def said(slot, value):
+    """The standard reply of a prompt formed by the hub's Solution Prompts path: one value for ``slot``."""
+    return json.dumps({"values": {slot: {"value": value, "certainty": "Decided"}}})
 from quest_ai_runner.body.internal_context.card_store.vector_scopes import CARD_SEED_SCOPE
 from quest_ai_runner.intelligence.subconscious.context_retriever import vector_context_assembler as vca
 from quest_ai_runner.intelligence.subconscious.context_retriever.vector_context_assembler import VectorContextAssembler
@@ -518,11 +523,11 @@ class TestVectorContextAssemblerWithProvider:
         store.upsert([{"id": "semantic-doc", "text": "payment collection"}])
 
         # Provider: answer() for query-gen returns a useful query; answer() for
-        # review returns "0" (select the first candidate).
+        # review keeps candidate 0.
         provider = MagicMock()
         provider.answer.side_effect = [
-            "payment collection pipeline\nfinancial aggregation",  # query gen
-            "0",  # review: keep index 0
+            said("queries", ["payment collection pipeline", "financial aggregation"]),  # query gen
+            said("relevant", [0]),  # review: keep index 0
         ]
 
         asm = VectorContextAssembler(
@@ -545,10 +550,10 @@ class TestVectorContextAssemblerWithProvider:
 
         provider = MagicMock()
         # Query gen: empty (so only raw task is searched).
-        # Review: return "0" (only keep the first hit).
+        # Review: keep only candidate 0.
         provider.answer.side_effect = [
-            "",     # query gen: no extra queries
-            "0",    # review: keep only index 0
+            said("queries", []),     # query gen: no extra queries
+            said("relevant", [0]),   # review: keep only index 0
         ]
 
         asm = VectorContextAssembler(
@@ -568,8 +573,8 @@ class TestVectorContextAssemblerWithProvider:
 
         provider = MagicMock()
         provider.answer.side_effect = [
-            "",      # no extra queries
-            "none",  # review: nothing relevant
+            said("queries", []),     # no extra queries
+            said("relevant", []),    # review: nothing relevant
         ]
 
         asm = VectorContextAssembler(
@@ -731,7 +736,7 @@ class TestVectorContextAssemblerRecordEnrichment:
         """When a provider is wired, the LLM summary is used as the embedded text."""
         store = FakeVectorStore()
         provider = MagicMock()
-        provider.answer.return_value = "Billing collator processes payment records in billing module."
+        provider.answer.return_value = said("description", "Billing collator processes payment records in billing module.")
         asm = VectorContextAssembler(store, provider=provider, confidence_min_score=0.0)
         asm.record(
             "implement billing collator",
@@ -2982,8 +2987,8 @@ class TestVectorArmSelectionMemoReusePerTurn:
         store.upsert([{"id": "doc", "text": "billing payment pipeline"}])
         provider = MagicMock()
         provider.answer.side_effect = [
-            "payment pipeline",  # query-gen -- paid for ONCE across both assemble() calls
-            "0",                 # review -- paid for ONCE across both assemble() calls
+            said("queries", ["payment pipeline"]),  # query-gen -- paid for ONCE across both assemble() calls
+            said("relevant", [0]),                  # review -- paid for ONCE across both assemble() calls
         ]
         asm = VectorContextAssembler(
             store, provider=provider, num_queries=1, confidence_min_score=0.0,
@@ -3000,7 +3005,7 @@ class TestVectorArmSelectionMemoReusePerTurn:
         store = FakeVectorStore()
         store.upsert([{"id": "doc", "text": "billing payment pipeline"}])
         provider = MagicMock()
-        provider.answer.side_effect = ["", "0", "", "0"]  # two independent query-gen+review pairs
+        provider.answer.side_effect = [said("queries", []), said("relevant", [0])] * 2  # two independent query-gen+review pairs
         asm = VectorContextAssembler(
             store, provider=provider, num_queries=0, confidence_min_score=0.0,
         )
@@ -3039,7 +3044,7 @@ class TestVectorArmReviewFloorSkip:
             {"id": "weak", "text": "billing", "payload": {}},
         ])
         provider = MagicMock()
-        provider.answer.side_effect = ["", "0"]  # query-gen, then review keeps one candidate
+        provider.answer.side_effect = [said("queries", []), said("relevant", [0])]  # query-gen, then review keeps one candidate
         asm = VectorContextAssembler(
             store, provider=provider, num_queries=0, confidence_min_score=0.6,
         )

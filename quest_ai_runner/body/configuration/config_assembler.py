@@ -200,7 +200,7 @@ def _resolve_context_assembler_base(
         keyword = FileContextStore(
             cards_dir, repo_root=root, auto_bootstrap=False,
             provider=cfg.model_provider,
-            model=_registry.resolve_role("index-by-meaning.queries"),
+            model=_registry.resolve_role("write-search-queries-for-a-task"),
             # Source-agnostic card content: built-in file/note resolvers, plus the data-backed types
             # (collection/conversation/chat_thread/query) from resolvable retrieval adapters and any
             # consumer-injected ``cfg.reference_resolvers``.
@@ -235,7 +235,7 @@ def _resolve_context_assembler_base(
         turn_store = TurnContextStore(
             turns_dir=turns_dir,
             provider=cfg.model_provider,
-            model=_registry.resolve_role("index-by-meaning.queries"),
+            model=_registry.resolve_role("write-search-queries-for-a-task"),
             origin=keyword.origin_id(),
         )
 
@@ -426,7 +426,7 @@ def _resolve_context_assembler_base(
             # cards (AUTO-UPDATE). Never raises: errors in seed_source() are swallowed
             # by VectorContextAssembler._maybe_seed().
             # Resolve the query model tier to a full model ID (not a bare tier name like "haiku")
-            query_model = registry.resolve_role("select-context.bm25-queries")
+            query_model = registry.resolve_role("write-keyword-queries-for-a-task")
             # MOUNT MODE: the card arm may only see points of the stores this lane actually reads
             # (its own plus its readable mounts). The vector server answers anyone who can reach
             # it, so this payload filter is the fence; see adapters/card_store_fence.py.
