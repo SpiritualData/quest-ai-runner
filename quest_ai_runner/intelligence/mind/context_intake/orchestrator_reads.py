@@ -473,6 +473,7 @@ class ReadsMixin:
             args = dict(call.get("args") or {})
             spec = self.tools.get(name) if self.tools is not None else None
             if spec is None and self.tools is not None:
+                log.info("tool %s refused: not a registered tool", name)
                 # Not a tool (the planner named a retrieval operation or made one up): say so to the planner, never "not ordered". It is the planner's own slip, not something
                 # the turn read or tried in the world, so it is planner_only: the reply never reports it as work that could not be done.
                 gathered.append({"kind": "query", "locator": f"tool:{name}", "tool_status": ToolStatus.REFUSED.value, "planner_only": True,
@@ -481,6 +482,7 @@ class ReadsMixin:
                                         data={"phase": "failed", "tool": name, "status": ToolStatus.REFUSED.value}))
                 continue
             if spec is not None and spec.flow_owned:
+                log.info("tool %s refused: a flow runs it, not the planner", name)
                 # An operation a flow runs in code (the milestone cue's goal write and metric reads) is never shown to the planner (``ToolRegistry.select``); a call to it by name, from the
                 # prompt's own wording or the model's memory, is refused, so the flow's write is not reachable as a free planner tool. The flow's step invokes it through the registry.
                 gathered.append({"kind": "query", "locator": f"tool:{name}", "tool_status": ToolStatus.REFUSED.value,
@@ -493,6 +495,7 @@ class ReadsMixin:
                                                       not_quest_ids=self.tools.names())
                 args = checked.args
                 if checked.refusal:
+                    log.info("tool %s refused: %s", name, checked.refusal[:300])
                     gathered.append({"kind": "query", "locator": f"tool:{name}", "tool_status": ToolStatus.REFUSED.value,
                                      "text": checked.refusal})
                     emit.emit(ProgressEvent(type=EVENT_EXEC, step=steps, text=f"tool {name}: unknown quest id",
@@ -519,6 +522,7 @@ class ReadsMixin:
                 # proposes it again is told it was not run, not run again.
                 if isinstance(tool_ok_signatures, dict):
                     tool_ok_signatures[sig] = ToolStatus.REFUSED
+                log.info("tool %s refused: the person asked a question and ordered no change", name)
                 gathered.append({"kind": "query", "locator": f"tool:{name}", "tool_status": ToolStatus.REFUSED.value,
                                  "text": tool_guards.ORDER_REFUSAL.format(name=name)})
                 emit.emit(ProgressEvent(type=EVENT_EXEC, step=steps, text=f"tool {name}: not ordered",

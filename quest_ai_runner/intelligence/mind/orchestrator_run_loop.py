@@ -508,9 +508,11 @@ class RunLoopMixin:
                 # Nothing close enough, or the direct path's own confirming call named no one operation for the whole request (a request of several parts, or
                 # an unsupported one): a full recall would ask the same call again. The candidates the direct path found with no model call are offered as
                 # operations that MAY carry out a part of the request, never as the one that fits.
-                from quest_ai_runner.body.muscle_memory.standard_operations import OFFER_LIMIT, PARTS_OFFER_HEAD
+                from quest_ai_runner.body.muscle_memory.standard_operations import OFFER_LIMIT, PARTS_OFFER_HEAD, QuestPracticedOperations
                 from hubofhubs.api import offer_note
-                nearest = list(getattr(rs, "practiced_candidates", None) or [])[:OFFER_LIMIT]
+                have = {str(op.get("name", "")) for op in QuestPracticedOperations(cfg.practiced_operations, self.tools.names()).operations()}
+                # The candidates were found with no registry in hand: never offer an operation whose tool this surface does not have.
+                nearest = [op for op in (getattr(rs, "practiced_candidates", None) or []) if str(op.get("name", "")) in have][:OFFER_LIMIT]
                 practiced, practiced_tools = offer_note(nearest, call_label="Call"), []
                 if practiced:
                     practiced = PARTS_OFFER_HEAD + "\n" + practiced.split("\n", 1)[1] if "\n" in practiced else practiced
