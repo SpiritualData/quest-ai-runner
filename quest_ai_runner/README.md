@@ -105,7 +105,7 @@ Part of [Quest AI Runner](../esoi/README.md)
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
     - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
     - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
-- Implemented by: [`evaluation/components/act_as_the_body/__init__.py`](../evaluation/components/act_as_the_body/__init__.py), [`evaluation/components/act_as_the_body/broken/__init__.py`](../evaluation/components/act_as_the_body/broken/__init__.py), [`evaluation/components/act_as_the_body/broken/blind_replay.py`](../evaluation/components/act_as_the_body/broken/blind_replay.py), [`evaluation/components/act_as_the_body/cases.json`](../evaluation/components/act_as_the_body/cases.json), [`evaluation/components/act_as_the_body/impls/__init__.py`](../evaluation/components/act_as_the_body/impls/__init__.py), [`evaluation/components/act_as_the_body/impls/card_and_reads.py`](../evaluation/components/act_as_the_body/impls/card_and_reads.py), [`evaluation/components/act_as_the_body/interface.py`](../evaluation/components/act_as_the_body/interface.py), [`evaluation/components/act_as_the_body/score.py`](../evaluation/components/act_as_the_body/score.py) and 1171 more
+- Implemented by: [`evaluation/components/act_as_the_body/__init__.py`](../evaluation/components/act_as_the_body/__init__.py), [`evaluation/components/act_as_the_body/broken/__init__.py`](../evaluation/components/act_as_the_body/broken/__init__.py), [`evaluation/components/act_as_the_body/broken/blind_replay.py`](../evaluation/components/act_as_the_body/broken/blind_replay.py), [`evaluation/components/act_as_the_body/cases.json`](../evaluation/components/act_as_the_body/cases.json), [`evaluation/components/act_as_the_body/impls/__init__.py`](../evaluation/components/act_as_the_body/impls/__init__.py), [`evaluation/components/act_as_the_body/impls/card_and_reads.py`](../evaluation/components/act_as_the_body/impls/card_and_reads.py), [`evaluation/components/act_as_the_body/interface.py`](../evaluation/components/act_as_the_body/interface.py), [`evaluation/components/act_as_the_body/score.py`](../evaluation/components/act_as_the_body/score.py) and 1174 more
 
 ### Top implementations of Hold the assistant to what a Quest user meets in a day
 
@@ -344,12 +344,14 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
+- Implemented by: [`quest_ai_runner/body/hands/system_operations/__init__.py`](body/hands/system_operations/__init__.py), [`quest_ai_runner/body/hands/system_operations/tool_operations.py`](body/hands/system_operations/tool_operations.py)
 
 ### Top implementations of Declare what Quest can do
 
 | Implementation | Result | In use |
 |---|---|---|
 | Quest Operations Declaration (`quest-operations-declaration`) | not measured | selected |
+| Operations over the Runner's Tools (`operations_over_tools`) | not measured |  |
 
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
@@ -651,6 +653,7 @@ flowchart LR
 | **[Rules Only, No Model (Floor)](SPECS.md#quest-selfrules_only)** | `quest-self:rules_only` | No orchestrator: a few message shapes become a note, a goal or a queued task, everything else gets a fixed non-answer, and the terminal prints the fixed Queued line. | no code yet |  | none |
 | **[One Turn of the Orchestrator over the Model](SPECS.md#quest-selforchestrator_turn)** | `quest-self:orchestrator_turn` | The loop plans, gathers, re-plans and answers one message over the model seat, with no cards behind it, and returns the reply, how the loop ended and what ran. | [`area_mind.py`](intelligence/mind/area_mind.py) |  | [Call a vendor's model](world/model_plumbing/SPECS.md#call-a-vendors-model) |
 | **[The Shipped Path as One Call](SPECS.md#quest-selfshipped_path)** | `quest-self:shipped_path` | Answers a message with one turn of the loop over the model and returns the turn whole, which is the path the end-to-end metric measures. | [`area_mind.py`](intelligence/mind/area_mind.py) |  | [Call a vendor's model](world/model_plumbing/SPECS.md#call-a-vendors-model), [Show Quest work and what an answer rests on](intelligence/mind/SPECS.md#quest-work-shown) |
+| **[Operations over the Runner's Tools](SPECS.md#declare-what-quest-can-dooperations_over_tools)** | `declare-what-quest-can-do:operations_over_tools` | Quest's arm of the hub's Carry out a system's operations: each tool of the runner listed as one operation, and each call answered with a receipt of what became of it. | [`tool_operations.py`](body/hands/system_operations/tool_operations.py) |  | none |
 
 ## Metrics
 

@@ -27,7 +27,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-from hubofhubs.api import Unit, clock_times, cohere, dangling, dates_in, day_count_errors, event_offset_errors, joined, shorten, units_of
+from hubofhubs.api import Unit, clock_times, cohere, dangling, dates_in, day_count_errors, event_offset_errors, joined, units_of
 
 SHAPE_YES_NO = "yes_no"
 SHAPE_ONE_STEP = "one_step"
@@ -55,82 +55,78 @@ class Standard:
     shape: str
     text: str
     max_questions: Optional[int] = None
-    max_chars: Optional[int] = None
     max_list_lines: Optional[int] = None
-    max_sentences: Optional[int] = None
     max_exclamations: Optional[int] = None
     forbid_markup: bool = False          # no markdown, no quotation marks (a reply that is read aloud)
     max_figures: Optional[int] = None    # at most this many figures (dates excluded) in the reply
     voice_check: bool = False            # no first-person words copied from a record; every sentence with a figure or date traces to what was asked
     states_a_fact_date: bool = False     # when the planner's own ``facts_read`` hold a date, the reply states at least one of them
     keeps_items: bool = False            # every option, step and warning the grounding states is kept: a repair never drops a list line, and never trims the items a reply announced a count of
-    list_is_content: bool = False        # the reply's list lines ARE the answer (the items the person asked for): the sentence limit counts the prose around them, never a list line
 
 
 STANDARDS: Dict[str, Standard] = {s.shape: s for s in (
     Standard(SHAPE_YES_NO,
              "A yes or no question: the first sentence is the verdict (yes, no, or not enough to say), decided by the newest "
-             "record in the evidence, then at most two sentences of why. No plan, no list.",
-             max_questions=1, max_chars=600, max_list_lines=0),
+             "record in the evidence, then why. No plan, no list.",
+             max_questions=1, max_list_lines=0),
     Standard(SHAPE_ONE_STEP,
-             "Where to start or what to do next: name ONE step, the one the person's records point to, in one or two sentences, "
+             "Where to start or what to do next: name ONE step, the one the person's records point to, "
              "and ask at most one question. No list of steps, no second option, no schedule. What they say they have finished is done, whatever the record still shows, and is never "
              "named as next. Name no people, list or contacts the records do not hold, and call an item the only one of its kind only when every open item was read.",
-             max_questions=1, max_chars=500, max_list_lines=0),
+             max_questions=1, max_list_lines=0),
     Standard(SHAPE_ASK_FIRST,
-             "The reply asks for facts only the person holds: one sentence reacting, then the one or two questions, nothing else. "
+             "The reply asks for facts only the person holds: a short reaction, then the one or two questions, nothing else. "
              "No plan, list or assumed values.",
-             max_questions=2, max_chars=500, max_list_lines=0),
+             max_questions=2, max_list_lines=0),
     Standard(SHAPE_CLARIFY,
              "The message is cut off or says nothing to act on, and no known candidates exist to choose between: ONE question asking the person to "
-             "supply the missing piece, in at most two sentences. No example topics, no list, no guess at what they meant, no greeting by a name.",
-             max_questions=1, max_chars=240, max_list_lines=0, max_sentences=2),
+             "supply the missing piece. No example topics, no list, no guess at what they meant, no greeting by a name.",
+             max_questions=1, max_list_lines=0),
     Standard(SHAPE_BRIEF,
-             "The person asked for a quick or one-breath reply: the answer first, two or three short sentences, no list, no "
+             "The person asked for a quick or one-breath reply: the answer first, short, with nothing asked for left out, no list, no "
              "preamble, no closing offer.",
-             max_questions=1, max_chars=450, max_list_lines=0),
+             max_questions=1, max_list_lines=0),
     Standard(SHAPE_READBACK,
              "The person asked to be told what is stored or was done: the first sentence is the read-back itself, using the "
-             "records' own names, cadence and dates exactly; nothing the records do not hold.",
-             max_chars=900),
+             "records' own names, cadence and dates exactly; nothing the records do not hold.",),
     Standard(SHAPE_DECLINE,
              "The person asked for something that cannot be done here (move money, change an account): sentence one declines, once, "
-             "and sentence two offers the one real alternative. Two sentences, no list, no warning they did not ask for, no repeating.",
-             max_questions=1, max_list_lines=0, max_sentences=2),
+             "and sentence two offers the one real alternative. No list, no warning they did not ask for, no repeating.",
+             max_questions=1, max_list_lines=0),
     Standard(SHAPE_SUPPORT,
              "The person is frustrated or wants to quit: sentence one acknowledges the feeling plainly (no lecture, no pep talk, no exclamation "
              "marks), sentence two gives the real facts from their records that change the picture, with the date the records hold, and "
-             "sentence three is the ONE concrete next step that fits those facts. Three sentences at most, no list, no options menu.",
-             max_questions=1, max_chars=500, max_list_lines=0, max_sentences=3, max_exclamations=0, states_a_fact_date=True),
+             "sentence three is the ONE concrete next step that fits those facts. No list, no options menu.",
+             max_questions=1, max_list_lines=0, max_exclamations=0, states_a_fact_date=True),
     Standard(SHAPE_ADVICE,
              "A general question about how to practice, learn, improve or do something, which the person's records need not settle: a FULL "
              "answer that opens with the answer itself, three to five distinct, concrete things to do (a short list is welcome), each with one "
              "clause on how, fitted to what their quest is about when that helps. Say once, in a few plain words, that it is general knowledge "
              "(or what it rests on) and how sure you are. No apology, no remark about what their records lack, and never one vague sentence."),
     Standard(SHAPE_SPOKEN,
-             "The reply will be read aloud: at most three plain spoken sentences, the answer first, no list, no markdown, no quotation marks, "
+             "The reply will be read aloud: plain spoken sentences, brief enough to hear, the answer first and nothing asked for left out, no list, no markdown, no quotation marks, "
              "no question, and no more than two figures. Say each date as a person would say it.",
-             max_questions=0, max_list_lines=0, max_sentences=3, forbid_markup=True, max_figures=2, voice_check=True),
+             max_questions=0, max_list_lines=0, forbid_markup=True, max_figures=2, voice_check=True),
     Standard(SHAPE_INFORMATION,
              "A question answered from the person's records: the answer first (for a status, the current value of its key measure with the date it was "
-             "read, and the context's \"Current state:\" line for the quest when it carries one, since that line is what moved or is stuck; for a count, the count), at most three plain sentences, only what was asked, every figure with the date it was read. No list, no "
+             "read, and the context's \"Current state:\" line for the quest when it carries one, since that line is what moved or is stuck; for a count, the count), in plain sentences, only what was asked, every figure with the date it was read. No list, no "
              "offer, no question back, no extra readings or suggestions.",
-             max_sentences=3, max_list_lines=0, voice_check=True),
+             max_list_lines=0, voice_check=True),
     Standard(SHAPE_DOCUMENTATION,
-             "A question answered from the product documentation excerpts the turn holds: the answer first, in plain words, under 800 characters unless the excerpts need more. "
+             "A question answered from the product documentation excerpts the turn holds: the answer first, in plain words. "
              "Steps in order, one per line, with any warning the excerpt states (irreversible, permanent, off by default) before them; every option, step and warning the excerpt "
              "the answer relies on states is kept; a count the reply announces (\"two other ways\") matches the items it gives. When the person wants to keep one thing and cut "
              "another, name any setting that would also silence what they want to keep. Nothing the excerpts do not state. At most two questions, no em dash.",
-             max_questions=2, max_chars=800, keeps_items=True),
+             max_questions=2, keeps_items=True),
     Standard(SHAPE_LISTING,
              "A question whose answer is several items the person's records hold (a day's schedule, open goals across quests): the answer first in one sentence, then one "
-             "list line per item (a dash, then the item exactly as the records name it, with its time or date and its quest), then at most one closing sentence. "
+             "list line per item (a dash, then the item exactly as the records name it, with its time or date and its quest), then at most a closing remark. "
              "Leave out no item the records hold for what was asked. No offer, no question back, no extra readings or suggestions.",
-             max_questions=0, max_sentences=3, voice_check=True, list_is_content=True),
+             max_questions=0, voice_check=True),
     Standard(SHAPE_SETTLED,
              "An order that was carried out or found already in place: the first sentence says what is now so (done, or already there, with where it is "
-             "and when it next happens), at most two sentences in all. No offer, no question, no list, nothing that was not asked.",
-             max_questions=1, max_list_lines=0, max_sentences=2, voice_check=True),
+             "and when it next happens), and stop. No offer, no question, no list, nothing that was not asked.",
+             max_questions=1, max_list_lines=0, voice_check=True),
     Standard(SHAPE_PLAN,
              "A plan for a coming period laid out from the person's own open goals: overdue goals first, then one short line per day (per time block when the period is one day) naming the goal "
              "it serves (or a few lines, when the goals are few), every goal named exactly as the records hold it and on or before its due day. When "
@@ -141,9 +137,9 @@ STANDARDS: Dict[str, Standard] = {s.shape: s for s in (
              # quest with eight overdue goals). The planning snapshot already bounds what the plan can hold.
              max_questions=1, voice_check=True),
     Standard(SHAPE_STRUCTURE_TAIL,
-             "The closing paragraph that ties a reply to the structure of the person's intent: at most three short sentences and about sixty words in all, one idea per sentence "
+             "The closing paragraph that ties a reply to the structure of the person's intent: short, one idea per sentence "
              "(what it serves and what good looks like; the alternatives and the metric that shows which works, with its value; the next milestone), no list, no question.",
-             max_questions=0, max_chars=420, max_list_lines=0, max_sentences=3),
+             max_questions=0, max_list_lines=0),
     Standard(SHAPE_DEFAULT,
              "Every date, clock time and quoted name in the reply must come from the person's records or this turn's reads."),
 )}
@@ -472,7 +468,7 @@ def misdated_figures(draft: str, evidence: "EvidenceIndex") -> List[str]:
 
 CLARIFY_DIRECTIVE = (
     "The person's message is cut off or ambiguous, and you are given nothing else about them or their work. Reply with ONE short question "
-    "that asks them to finish or say what they want, in at most two sentences. Refer only to what the message itself says. Give no example "
+    "that asks them to finish or say what they want. Refer only to what the message itself says. Give no example "
     "topics, no list, no guess, and do not greet them by a name.")
 
 
@@ -482,7 +478,7 @@ VOICE_NOTE = (
 
 SPOKEN_DIRECTIVE = (
     "--- THIS REPLY IS READ ALOUD (set by the planner) ---\n"
-    "The person will read your reply out loud. Write at most three plain sentences a person can say without stumbling: the answer first, "
+    "The person will read your reply out loud. Keep it brief enough to hear, in plain sentences a person can say without stumbling, never leaving out part of what was asked: the answer first, "
     "then the one fact that matters most with the date it was read (\"as of 5 November\", said as a person would). No list, no markdown, "
     "no quotation marks, no question, no more than two figures, nothing that must be seen on a page. Never use an em dash."
     + VOICE_NOTE)
@@ -490,7 +486,7 @@ SPOKEN_DIRECTIVE = (
 
 GENERAL_ANSWER_DIRECTIVE = (
     "The person asked a general question (a definition, how to use the product, or a greeting). You are given nothing about them or their work, "
-    "on purpose. Answer it from what you know about the subject in one or two plain sentences, the answer first, with no example drawn from "
+    "on purpose. Answer it from what you know about the subject plainly, the answer first, with no example drawn from "
     "their goals, notes or numbers, no offer to look anything up and no remark about what you were not given. Never use an em dash.")
 
 
@@ -544,14 +540,6 @@ def listing_for(standard: Standard, reads: Any) -> Standard:
     return STANDARDS[SHAPE_LISTING] if standard.shape == SHAPE_INFORMATION and held_items(reads) >= LISTING_MIN_ITEMS else standard
 
 
-def prose_without_list(text: str) -> str:
-    """``text`` without its list lines: the sentences a list-is-the-answer standard counts."""
-    return "\n".join(line for line in (text or "").splitlines() if not LIST_LINE.match(line))
-
-
-PLAIN_CLOCK = re.compile(r"\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)|\d{1,2}:\d{2}", re.I)
-
-
 def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] = None, figure_basis: Optional[str] = None,
             facts: Optional[List[str]] = None, resolved: Any = None, question: Optional[str] = None, drafted: Any = (),
             stated_length: Optional[Tuple[int, str]] = None) -> Measurements:
@@ -591,11 +579,6 @@ def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] 
                 f" (you asked {m.questions}); keep the one that lets you act"))
         if standard.max_list_lines is not None and m.list_lines > standard.max_list_lines:
             m.violations.append(Violation("list", f"write it as plain sentences, not a list ({m.list_lines} list lines)"))
-        sentence_count = prose_count(prose_without_list(text) if standard.list_is_content else text, drafted)
-        if standard.max_sentences is not None and sentence_count > standard.max_sentences:
-            m.violations.append(Violation("length", f"write it in at most {standard.max_sentences} sentences (it has {sentence_count}), not counting a drafted text you hand over"
-                                          + (" or the list lines of the items asked for" if standard.list_is_content else "") + "; "
-                                          "keep the part that answers and any drafted text whole, drop the rest"))
         if stated_length:
             wanted, unit = stated_length[0], stated_length[1]
             mode = stated_length[2] if len(stated_length) > 2 else "exact"
@@ -615,9 +598,6 @@ def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] 
                 m.violations.append(Violation(
                     "stated_length", f"the person asked for {phrase} {unit}{'s' if (stated_length[3] if mode == 'range' else wanted) != 1 else ''} and it has {have}: write the piece at that length, "
                     "with no subject line, greeting, sign-off or placeholder inside it (one short line outside the piece is allowed)"))
-        if standard.max_chars is not None and m.chars > standard.max_chars:
-            m.violations.append(Violation("length", f"cut it to under {standard.max_chars} characters (it is {m.chars})"
-                                          + ("; cut wording only, keep every warning, step and option the documentation states" if standard.keeps_items else "")))
         if standard.voice_check:
             copied = copied_first_person(text, [evidence, figure_basis or ""])
             if copied:
@@ -897,9 +877,8 @@ def repair(draft: str, standard: Standard, measurements: Measurements, evidence:
            figure_basis: Optional[str] = None, question: str = "", facts: Optional[List[str]] = None, drafted: Any = ()) -> str:
     """The cheapest deterministic repair that is safe, for a draft that still breaks a measurement after the repair rounds.
 
-    Drops each sentence that states an unsupported value and every question after the allowed number; a length breach removes the sentences the reply needs least (the hub's
-    ``shorten``: the answer, a sentence the question points to, a drafted text and a sentence with an address or quoted name are kept; a repeat or a sentence sharing no word
-    with the question goes first), never by position. A sentence left pointing back to a removed one goes too. It never empties the reply: when the repair would leave
+    Drops each sentence that states an unsupported value and every question after the allowed number. No sentence is ever dropped for length: a reply is
+    as long as answering it truthfully and completely takes. A sentence left pointing back to a removed one goes too. It never empties the reply: when the repair would leave
     nothing, the draft is returned as it was. A list breach has no safe mechanical repair, so it ships as written.
     """
     try:
@@ -945,8 +924,6 @@ def repair(draft: str, standard: Standard, measurements: Measurements, evidence:
             if relation:
                 units.append(Unit(relation))
         protect_announced_items(units, standard)
-        if standard.max_sentences is not None:
-            units = shorten(units, standard.max_sentences, question, " ".join(facts or []))
         units, _ = cohere(units, question)      # a reference whose sentence the repair removed is not left pointing at nothing
         fixed = joined(units) or draft
         if standard.forbid_markup:      # the last resort for a reply read aloud: the marks go, the words stay
@@ -988,7 +965,7 @@ def lost_pointers(candidate: str, held: Any) -> frozenset:
 
 
 def keep_addresses_hint(draft: str, held: Any) -> str:
-    """The sentence added to a repair hint when the draft holds web addresses or quoted names: they must survive the repair (the length cap yields)."""
+    """The sentence added to a repair hint when the draft holds web addresses or quoted names: they must survive the repair."""
     if not held:
         return ""
-    return " Keep every web address and every quoted name in the answer exactly as written, even if that leaves it longer than the limit."
+    return " Keep every web address and every quoted name in the answer exactly as written."

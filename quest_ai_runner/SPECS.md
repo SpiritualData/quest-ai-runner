@@ -1360,7 +1360,7 @@
 
 ### declare-what-quest-can-do
 
-<!-- esoi-base: name=71036d8a approach=56e9b81f purpose=adec54d2 description=4385749b measures_of_success=b6df7e66 milestones=52952327 parameters=dc937b59 inputs=58565b0c outputs=3ab7ce1f effects=dc937b59 application_question=25b9a420 problem_ids=c1acd27a ideal_ids=94e818de metric_ids=f86a1291 implementations=dc3c5539 interface_name=e1ddb17c selected=dc3c5539 authoritative_metric_id=f86a1291 milestones_sentence=18c94225 -->
+<!-- esoi-base: name=71036d8a approach=56e9b81f purpose=adec54d2 description=4385749b measures_of_success=b6df7e66 milestones=52952327 knowledge=0b66df95 parameters=dc937b59 inputs=58565b0c outputs=3ab7ce1f effects=dc937b59 application_question=25b9a420 problem_ids=c1acd27a ideal_ids=94e818de metric_ids=f86a1291 implementations=f6dfaa04 interface_name=e1ddb17c selected=dc3c5539 authoritative_metric_id=f86a1291 milestones_sentence=18c94225 -->
 
 > Chosen now: [Quest Operations Declaration](../esoi/quest-operations-declaration/SPECS.md#quest-operations-declaration) (it is the one selected).
 
@@ -1379,6 +1379,8 @@
   - **Sentence:** On scripted cases with no model call, the operations of Quest as the hub is told them, with who may use each now, as measured.
 - one-real-request [metric=metric-declare-what-quest-can-do@tier-3]
   - **Sentence:** On one real request against a dev account, the declaration is read by the hub and matches the account.
+
+**Knowledge:** - 2026-12-22, from the owner: asking in chat to choose or apply a solution is an operation (open_apply_card) that opens the app's one apply card; the chat never stands in its own list or question card for it.
 
 **Parameters:** None
 
@@ -1407,6 +1409,7 @@
 
 **Implementations:**
 - [quest-operations-declaration](../esoi/quest-operations-declaration/SPECS.md#quest-operations-declaration) (Quest Operations Declaration)
+- [operations_over_tools](#declare-what-quest-can-dooperations_over_tools) (Operations over the Runner's Tools)
 
 **Interface name:** CapabilitiesDeclaring
 
@@ -1416,7 +1419,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Adopts, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Adopts, Specializes.
 
 ### declare-what-the-person-allows
 
@@ -2008,6 +2011,25 @@
 - [quest-work-shown](intelligence/mind/SPECS.md#quest-work-shown) (Show Quest work and what an answer rests on)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+
+### declare-what-quest-can-do:operations_over_tools
+
+<!-- esoi-base: name=4389b225 description=56ddb511 advantages=2f158eaa disadvantages=9f3bbcce artifacts=064b310b solution_id=ffb1c185 -->
+
+**Name:** Operations over the Runner's Tools
+
+**Description:** Quest's arm of the hub's Carry out a system's operations: each tool of the runner listed as one operation, and each call answered with a receipt of what became of it.
+
+**Advantages:** One list holds reads and changes, a closed operation stays listed with its reason, and a failed read is never an empty one.
+
+**Disadvantages:** Passages do not yet carry their writer or day, and the chat's planner does not read this list yet.
+
+**Artifacts:**
+- [quest_ai_runner/body/hands/system_operations/tool_operations.py](body/hands/system_operations/tool_operations.py)
+
+**Solution id:** [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
 ## Metrics
 

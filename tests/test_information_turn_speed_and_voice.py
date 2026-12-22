@@ -216,7 +216,7 @@ def test_an_information_or_spoken_reply_is_rewritten_once_and_the_other_arm_keep
     assert repair_limit(OrchestratorConfig(cheap_information_turns=False), info) == 2
 
 
-def test_a_question_is_never_routed_to_a_deep_run_and_an_order_report_is_held_to_two_sentences():
+def test_a_question_is_never_routed_to_a_deep_run_and_an_order_report_is_not_held_to_a_length():
     from quest_ai_runner.world.tools import tool_guards
     from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_SETTLED
     from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import take_information_only
@@ -225,7 +225,7 @@ def test_a_question_is_never_routed_to_a_deep_run_and_an_order_report_is_held_to
     assert standard_for(PlanDecision(action="answer", user_intent="act")).shape == SHAPE_SETTLED
     assert standard_for(PlanDecision(action="answer", user_intent="act", deep_target="draft_in_chat")).shape != SHAPE_SETTLED
     three = "It is set. It repeats weekly. The next one is Monday."
-    assert measure(three, standard_for(PlanDecision(action="answer", user_intent="act")), three).failed
+    assert not measure(three, standard_for(PlanDecision(action="answer", user_intent="act")), three).failed
     _, constraints = parse_goal_condition_reply('Tell the count.\n{"information_only": true}')
     assert take_information_only(constraints) == (True, None)
     assert take_information_only({"topic_terms": ["x"]}) == (False, {"topic_terms": ["x"]})

@@ -38,9 +38,13 @@ def test_dates_times_and_quoted_names_the_turn_never_held_are_found_and_held_one
     assert "remove '6-9 Nov'" in bad.hint()
 
 
-def test_a_length_cap_is_a_count_not_a_word_list():
-    m = measure("word " * 200, STANDARDS["brief"], EVIDENCE)
-    assert kinds(m) == {"length"}
+def test_no_reply_is_held_to_a_built_in_length():
+    """The person's rule (2026-12-22): length applies only when they or a preference they set ask for it."""
+    long_reply = "This is one more true sentence about the plan. " * 60
+    for shape, standard in STANDARDS.items():
+        assert not hasattr(standard, "max_chars") and not hasattr(standard, "max_sentences"), shape
+        assert "length" not in kinds(measure(long_reply, standard, long_reply)), shape
+        assert "sentences" not in standard.text or shape in ("spoken", "information"), shape
 
 
 def test_the_last_resort_repair_drops_the_unsupported_sentence_and_extra_questions_and_never_empties_the_reply():
@@ -415,34 +419,27 @@ def test_the_handoff_directive_tells_the_writer_to_answer_what_the_records_settl
     assert "queued" in HANDOFF_ANSWER_NOW_DIRECTIVE and "now" in HANDOFF_ANSWER_NOW_DIRECTIVE and "—" not in HANDOFF_ANSWER_NOW_DIRECTIVE
 
 
-def test_a_decline_of_more_than_two_sentences_breaks_the_decline_standard():
+def test_a_decline_that_takes_more_sentences_is_left_whole():
     four = "I can't move money. That goes through your bank. Once you have it I can log it. Tell me the amount."
-    m = measure(four, STANDARDS["decline"], EVIDENCE)
-    assert kinds(m) == {"length"} and "at most 2 sentences" in m.hint()
-    assert not measure("I can't move money from your bank. Once you have the refund I can log it as a negative expense.", STANDARDS["decline"], EVIDENCE).failed
+    assert not measure(four, STANDARDS["decline"], EVIDENCE).failed
 
 
-def test_the_support_standard_limits_sentences_exclamations_and_asks_for_the_date_the_facts_hold():
+def test_the_support_standard_limits_exclamations_and_asks_for_the_date_the_facts_hold():
     facts = ["Run Log: the physio banned running for 10 days", "Quest note: the race moved to 22 Nov"]
     evidence = EVIDENCE + " " + " ".join(facts)
     good = ("That is a hard week. The physio banned running for 10 days, so the missed run is within the plan, and the race is now 22 Nov. "
             "An easy 30 minute swim or ride today keeps the fitness up.")
     assert not measure(good, STANDARDS["support"], evidence, facts=facts).failed
-    long_one = "I am so sorry. That is hard. The physio banned running, so it fits. An easy swim is fine today."
-    assert kinds(measure(long_one, STANDARDS["support"], evidence, facts=facts)) >= {"length"}
     assert "tone" in kinds(measure("That is hard! Rest is part of the plan on 22 Nov.", STANDARDS["support"], evidence, facts=facts))
     no_date = measure("That is a hard week. The physio banned running, so the missed run fits. Try an easy swim.", STANDARDS["support"], evidence, facts=facts)
     assert "date" in kinds(no_date) and "22 Nov" in no_date.hint()
     assert "date" not in kinds(measure("That is a hard week. Try an easy swim.", STANDARDS["support"], EVIDENCE, facts=["no dates in these facts"]))
 
 
-def test_a_length_breach_the_rewrites_did_not_fix_drops_the_sentence_the_question_needs_least():
+def test_a_repair_never_drops_a_sentence_for_length():
     draft = "I can't issue a bank refund from here. I can only work with the records in this quest. If you have the refund, I can log it as a negative expense entry."
     m = measure(draft, STANDARDS["decline"], EVIDENCE)
-    assert m.failed
-    fixed = repair(draft, STANDARDS["decline"], m, EVIDENCE, question="Can you refund my bank payment?")
-    assert fixed == "I can't issue a bank refund from here. If you have the refund, I can log it as a negative expense entry."
-    assert not measure(fixed, STANDARDS["decline"], EVIDENCE).failed
+    assert not m.failed and repair(draft, STANDARDS["decline"], m, EVIDENCE, question="Can you refund my bank payment?") == draft
 
 
 def test_a_date_stated_beside_a_figure_must_be_the_date_the_records_give_that_figure():
@@ -498,18 +495,7 @@ def test_a_length_repair_that_loses_a_quoted_name_or_an_address_is_caught():
     assert not lost_pointers('The "Weekly check-in: Friday review" workflow is already set: https://example.org/q/1', held)
 
 
-def test_a_length_repair_keeps_the_answer_and_never_keeps_only_the_last_sentence():
-    """The live shape: an information reply of four sentences, the answer first and a hedge last; the repair used to keep the hedge alone."""
-    draft = ("The store release is still not out. The latest record is a note asking for a signing key, so that blocker is open. "
-             "The store track is internal only, with 0 public installs. I can't see anything newer than that, so this may have changed.")
-    std = STANDARDS["information"]
-    m = measure(draft, std, draft)
-    assert "length" in kinds(m)
-    fixed = repair(draft, std, m, draft, question="What's the status of the store release?")
-    assert fixed.startswith("The store release is still not out.") and "anything newer" not in fixed and len(fixed.split(". ")) == 3
-
-
-def test_a_drafted_text_the_reply_hands_over_is_not_counted_or_cut_by_a_length_repair():
+def test_a_drafted_text_the_reply_hands_over_is_not_counted_or_cut_by_a_repair():
     from types import SimpleNamespace
     from quest_ai_runner.intelligence.mind.response_writer.reply_standards import deliverable_texts, drafted_blocks, prose_count
     letter = "Subject: Sign-up is open\n\nHi,\n\nWe are opening sign-ups in December. Please pass this on.\n\nThank you,\nThe team"
@@ -520,7 +506,7 @@ def test_a_drafted_text_the_reply_hands_over_is_not_counted_or_cut_by_a_length_r
     std = STANDARDS["settled"]
     m = measure(draft, std, draft, drafted=drafted)
     fixed = repair(draft, std, m, draft, question="can you push the ads forward?", drafted=drafted)
-    assert letter in fixed and fixed.startswith("I updated the next step in place.") and prose_count(fixed, drafted) <= 2
+    assert letter in fixed and fixed.startswith("I updated the next step in place.")
 
 
 def test_a_kept_drafts_own_questions_are_not_the_replys_questions_and_survive_the_repair():
@@ -579,7 +565,7 @@ def test_a_general_advice_question_is_not_held_to_the_information_limits():
     assert "advice" in REPLY_SHAPES
     standard = standard_for(Plan())
     assert standard.shape == "advice"
-    assert standard.max_sentences is None and standard.max_list_lines is None
+    assert standard.max_list_lines is None
     Plan.reply_shape = "default"      # a plain question on the default shape still reads as an information reply
     assert standard_for(Plan()).shape == "information"
 
@@ -706,14 +692,14 @@ def test_an_answer_whose_content_is_several_items_the_reads_hold_may_be_a_list_a
     assert listing_for(STANDARDS["brief"], SCHEDULE_READ) is STANDARDS["brief"] and listing_for(STANDARDS["spoken"], SCHEDULE_READ).shape == "spoken"   # a person who asked for brevity keeps it
     evidence = SCHEDULE_READ[0]["text"]
     assert not measure(LISTED_REPLY, listing_for(info, SCHEDULE_READ), evidence).failed
-    assert {"list", "length"} <= kinds(measure(LISTED_REPLY, info, evidence))              # the same reply against the three-sentence standard: the failure the listing standard removes
+    assert "list" in kinds(measure(LISTED_REPLY, info, evidence))              # the same reply against the information standard: the failure the listing standard removes
 
 
-def test_the_listing_standard_still_holds_the_prose_around_the_list_to_the_sentence_limit_and_the_values_to_the_reads():
+def test_the_listing_standard_leaves_the_prose_around_the_list_whole_and_holds_the_values_to_the_reads():
     standard = STANDARDS["listing"]
     evidence = SCHEDULE_READ[0]["text"]
     long_prose = "You have a full day. It starts early. It ends mid afternoon. There is a break.\n- 07:00-08:30 Long run 14k (Half marathon)\n- 12:00-13:00 Write the March issue outline"
-    assert kinds(measure(long_prose, standard, evidence)) == {"length"}
+    assert not measure(long_prose, standard, evidence).failed
     invented = "Your day:\n- 07:00-08:30 Long run 14k\n- 09:45 Dentist"
     assert "unsupported" in kinds(measure(invented, standard, evidence))
 
@@ -752,15 +738,15 @@ DOC_EVIDENCE = ("Documentation excerpt: Deleting a goal is irreversible and perm
                 "turn them off in Settings, Notifications, which also silences habit alarms.")
 
 
-def test_a_documentation_question_gets_the_documentation_standard_and_a_record_question_keeps_three_sentences():
+def test_a_documentation_question_gets_the_documentation_standard_and_a_record_question_allows_no_list():
     from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import PlanDecision
     plan = PlanDecision(action="answer", user_intent="ask")
     doc = standard_for(plan, documentation=True)
-    assert doc.shape == "documentation" and doc.max_sentences is None and doc.max_list_lines is None and doc.keeps_items
+    assert doc.shape == "documentation" and doc.max_list_lines is None and doc.keeps_items
     record = standard_for(plan)
-    assert record.shape == "information" and record.max_sentences == 3 and record.max_list_lines == 0
+    assert record.shape == "information" and record.max_list_lines == 0
     five = "One. Two. Three. Four. Five."
-    assert "length" in kinds(measure(five, record, EVIDENCE))
+    assert not measure(five, record, EVIDENCE).failed
     assert not measure(five, doc, EVIDENCE).failed
     assert "Current state:" in record.text
 

@@ -55,14 +55,11 @@ def test_a_figure_the_reads_do_not_hold_is_caught_on_an_information_turn():
     assert m.unsupported and any(v.kind == "unsupported" for v in m.violations)
 
 
-def test_an_information_turn_is_held_to_three_sentences_an_order_report_to_two_and_a_written_deliverable_is_not_held():
-    four, three = "One. Two. Three. Four.", "One. Two. Three."
-    ask = standard_for(PlanDecision(action="answer", user_intent="ask"))
-    act = standard_for(PlanDecision(action="answer", user_intent="act"))
-    assert measure(four, ask, "").failed and not measure(three, ask, "").failed
-    assert measure(three, act, "").failed and not measure("One. Two.", act, "").failed
-    draft = standard_for(PlanDecision(action="answer", user_intent="act", deep_target="draft_in_chat"))
-    assert not measure("One. Two. Three. Four. Five.", draft, "").failed
+def test_no_information_turn_order_report_or_written_deliverable_is_held_to_a_length():
+    five = "One. Two. Three. Four. Five."
+    for plan in (PlanDecision(action="answer", user_intent="ask"), PlanDecision(action="answer", user_intent="act"),
+                 PlanDecision(action="answer", user_intent="act", deep_target="draft_in_chat")):
+        assert not measure(five, standard_for(plan), "").failed
 
 
 def test_spoken_delivery_selects_the_speakable_shape_and_enforces_it():
@@ -72,7 +69,7 @@ def test_spoken_delivery_selects_the_speakable_shape_and_enforces_it():
     draft = "**We are at 50.0%.** The \"onboarding\" test is stuck. Paid subscribers are 0. Funding is on hold. Ask me more?"
     m = measure(draft, std, "50.0% 0 onboarding test")
     kinds = {v.kind for v in m.violations}
-    assert {"length", "format", "questions"} <= kinds
+    assert {"format", "questions"} <= kinds and "length" not in kinds
     fixed = repair(draft, std, m, "50.0% 0 onboarding test")
     assert "*" not in fixed and '"' not in fixed
     assert not measure("We are at 50.0% as of 5 Nov. Paid subscribers are still zero.", std, "50.0% 5 Nov zero").failed

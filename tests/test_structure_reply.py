@@ -216,16 +216,14 @@ SHORT = ("The problem this serves is wasted time, and the ideal here is visible 
          "metric for them is Hit rate, currently no value logged yet. The next milestone is ten logged sessions.")
 
 
-def test_the_closing_paragraph_is_held_to_three_short_sentences_by_the_reply_standards_measure(monkeypatch):
+def test_the_closing_paragraph_is_written_once_and_never_cut_for_length(monkeypatch):
     prompts = []
 
     def call(prompt):
         prompts.append(prompt)
-        return (LONG if len(prompts) == 1 else SHORT) + "\nShall I keep these alternatives?"
+        return LONG + "\nShall I keep these alternatives?"
     got = module.measured_tail(call, "frame", "The answer.", "facts", ["alternatives"])
-    assert got == SHORT + " Shall I keep these alternatives?" and len(prompts) == 2 and "reviewer flagged your earlier try" in prompts[1] and "cut it to under 420 characters" in prompts[1]
-    stubborn = module.measured_tail(lambda prompt: LONG, "frame", "The answer.", "facts", [], rounds=1)
-    assert len(sentences(stubborn)) <= 3 and len(stubborn) <= 420 and stubborn
+    assert got == LONG + " Shall I keep these alternatives?" and len(prompts) == 1
     assert module.tail_lines("One.\nTwo.\nThree.", []) == ["One."] and module.tail_lines("One.\nTwo.", ["alternatives"]) == ["One.", "Two."] and module.tail_lines("", []) == []
 
 

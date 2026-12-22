@@ -98,6 +98,7 @@ class DecisionsMixin:
                         conv_id: Optional[str] = None,
                         notify_user_id: Optional[str] = None,
                         options: Optional[List[str]] = None,
+                        buttons: Optional[List[Dict[str, str]]] = None,
                         why_only_you: Optional[str] = None,
                         stakes: Optional[str] = None,
                         stakes_reason: Optional[str] = None,
@@ -173,6 +174,8 @@ class DecisionsMixin:
             body["saves_to"] = dict(saves_to)
         if options:
             body["options"] = [str(o) for o in options][:8]
+        if buttons:
+            body["buttons"] = [{k: str(b[k]) for k in ("label", "choice_id", "act_id") if b.get(k)} for b in buttons][:12]
         if executable:
             # An action to APPLY on approval. The server accepts only structured, data-shaped
             # kinds here (see propose_field_change) and validates the payload at creation, so a

@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- No reply has a built-in sentence or character limit any more, and nothing is rewritten or cut to meet one: length applies only when the person or their preference asks for it.
+- The chat can open the app's apply card (`open_apply_card`, `apply_card_spec`), and `create_decision` sends an ask's buttons.
+
 - Quest's arm of the hub's Carry out a system's operations (`body/hands/system_operations`): the runner's tools listed as one set of operations, reads and changes alike, and every call answered with a receipt. The chat's planner does not read it yet.
 
 - What is next on a person's quests (`run(QuestNext).next(holdings, history)`): Quest's records are stated as the plain situation ESOI's Understand next focus reads, the hub answers, and the answer comes back as applications Quest can open. `offers_in_order` lists the solutions of My integrated self in ESOI's order. Needs the next releases of ESOI and the hub.

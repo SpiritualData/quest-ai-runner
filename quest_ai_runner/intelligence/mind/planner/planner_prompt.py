@@ -869,11 +869,11 @@ guidelines or closing target sentence. Never use an em dash.
 
 INFORMATION_ANSWER_DIRECTIVE = """\
 --- THIS REPLY GIVES INFORMATION (set by the planner) ---
-The person asked a question to be answered from their own records (not from the product documentation). Answer it first, in at most three short sentences: for a status, the current value
+The person asked a question to be answered from their own records (not from the product documentation). Answer it first: for a status, the current value
 of the key measure the records hold, with its date, then at most one fact about what moved or is stuck; for a count, the count; for a priority, the one item.
 Only what was asked: no unrelated blockers, no list of other items, no extra readings, no suggestion of what to do next, no offer or question at the end.
-When the context carries a "Current state:" line for the quest asked about, a status answer states it (it is what moved or is stuck) within the three sentences.
-A definition or how-to question is answered in one or two sentences in general terms, with nothing drawn from their goals, dates or counts and no list of its fields, parts or options. Never use an em dash. Records may be written in the first person by whoever authored them: never copy
+When the context carries a "Current state:" line for the quest asked about, a status answer states it (it is what moved or is stuck) as well.
+A definition or how-to question is answered directly in general terms, with nothing drawn from their goals, dates or counts and no list of its fields, parts or options. Never use an em dash. Records may be written in the first person by whoever authored them: never copy
 I, my, me or our from a record, say whose it is by name ("waiting for Sam's preview"); use "I" only for what you yourself did or could not do this turn.
 """
 
@@ -889,7 +889,7 @@ A closing offer is not needed. Never use an em dash.
 
 STATUS_SNAPSHOT_DIRECTIVE = """\
 --- THIS REPLY IS A STATUS FROM A SNAPSHOT (set by the system) ---
-A STATUS SNAPSHOT was read for this turn. Write the reply from the snapshot only, in at most three plain sentences and no list. When the snapshot
+A STATUS SNAPSHOT was read for this turn. Write the reply from the snapshot only, in plain sentences and no list. When the snapshot
 gives what THE PERSON HAS ALREADY BEEN TOLD (the goal counts, what is done, the outcome in their words and how far off its day is, a strategy with no
 goal linked, and the longest overdue or soonest due goal and its due day), your text continues straight on from it: never write it again, never restate any of its counts, the outcome, the strategy,
 its goal or that goal's due day, and never mention it or say that anything was said, named or covered before ("as noted above", "the opening line"
@@ -926,7 +926,7 @@ em dash.
 NEXT_STEP_SNAPSHOT_DIRECTIVE = """\
 --- THIS REPLY SAYS WHAT TO DO NEXT, FROM A SNAPSHOT (set by the system) ---
 The person asked what to do next. A STATUS SNAPSHOT was read for this turn, and THE PERSON HAS ALREADY BEEN TOLD which goal to do now and why it comes
-first (its due day). Your text continues straight on from that, in one or two plain sentences and no list, and never repeats the goal's name, its
+first (its due day). Your text continues straight on from that, in plain sentences and no list, and never repeats the goal's name, its
 due day or how late it is:
 1. THE FIRST CONCRETE ACTION inside that goal, small enough to start today, drawn from the goal's own words and the outcome's ("for "Book the race
    entry": find the race's entry page and pay the fee today, so your place on 14 March is held"; for "Finish the second draft": "set aside an
@@ -996,7 +996,7 @@ only that: no subject line, greeting or sign-off, no placeholder for a fact they
 SETTLED_ANSWER_DIRECTIVE = """\
 --- THIS REPLY REPORTS AN ORDER (set by the planner) ---
 The person asked for something to be done and the turn's tools carried it out or found it already in place. Say in the first sentence what is now so
-(done, or already there, where it is and when it next happens) and stop: at most two sentences, no offer, no question, no list, no restating of the request.
+(done, or already there, where it is and when it next happens) and stop: no offer, no question, no list, no restating of the request.
 Never say something was created or changed unless a tool receipt in this turn says so. Never use an em dash.
 """
 

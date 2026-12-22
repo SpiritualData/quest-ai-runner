@@ -124,6 +124,7 @@ from quest_ai_runner.world.tools.tools_status import ToolStatus
 # The milestone flow's tools over a host's own Quest client, and the shapes a host's client and metric reader return
 from quest_ai_runner.body.hands.quest_operations.tools_milestone_flow import milestone_flow_tools
 # The workflow tools over a host's own Quest client (list first; create reports an existing workflow as already there)
+from quest_ai_runner.body.hands.quest_operations.tools_quest_apply import apply_card_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_experiments import create_quest_experiment_spec, find_quest_experiments_spec, update_quest_experiment_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import (
     add_quest_note_spec, create_decision_spec, find_quest_spec, list_asks_spec, list_open_decisions_spec, list_quest_notes_spec, update_goal_spec)
@@ -165,6 +166,7 @@ from quest_ai_runner.body.muscle_memory.standard_operations import default_pract
 from hubofhubs.api import PathwayLog, FilePathwayLog
 
 __all__ = [
+    "apply_card_spec",
     "FilePathwayLog",
     "PathwayLog",
     "default_practiced_operations",

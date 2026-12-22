@@ -155,12 +155,12 @@ TERM_RULES = ("Use each of these words as the word itself, in a sentence a newco
               "metric as \"the metric\" (never \"what you are aiming for\", \"your rate\", \"the measure\" or the like), name the held metric once by exactly its own name, and always say "
               "\"solution\", never \"strategy\" or \"approach\", even when a record's own text uses another word. Use every held fact as written, with the metric's latest value and date "
               "when one is given; a held metric is never replaced by a new one, and only a piece the facts do not hold is proposed, in a few words. ")
-TAIL_TASK = {"frame": ("Write ONE paragraph of at most three short sentences and about sixty words in all, one idea per sentence, not a list and not repeating the reply: "
+TAIL_TASK = {"frame": ("Write ONE short paragraph, one idea per sentence, not a list and not repeating the reply: "
                        "(1) \"This serves the problem of ..., and the ideal here is ...\" (2) \"The options above are alternatives for the solution of ..., and the metric that shows which "
                        "one works best is ..., which ... (currently the latest value and date, or: has no value logged yet).\" (3) \"The next milestone is ...\" Keep those sentence frames, "
-                       "and say each name in its own plain words so a person who has never heard the term understands it. Every sentence is under 22 words: name the problem, the ideal and "
+                       "and say each name in its own plain words so a person who has never heard the term understands it. Keep each sentence plain: name the problem, the ideal and "
                        "the solution in a few words each, and never drop the metric's value or the milestone to make room. " + TERM_RULES),
-             "compare": ("Write ONE paragraph of at most two short sentences and about forty words in all: (1) \"The options above are alternatives for the solution of ..., and the "
+             "compare": ("Write ONE short paragraph: (1) \"The options above are alternatives for the solution of ..., and the "
                          "metric that shows which one works best is ..., which ... (currently the latest value and date, or: has no value logged yet).\" (2) \"The next milestone is "
                          "...\" only when the facts hold or you propose one. " + TERM_RULES)}
 CLOSING_RULE = ("--- THE REPLY ENDS WITH THE LAST PRACTICE (a closing paragraph is added after yours by code) ---\nEnd your reply with the last item of the answer. If you took a reading "
@@ -218,32 +218,9 @@ def tail_lines(text: str, pieces: List[str]) -> List[str]:
 
 
 def measured_tail(call: Callable[[str], str], move: str, reply: str, facts: str, pieces: List[str], rounds: int = 2, judged: bool = False) -> str:
-    """The closing text within the closing paragraph's standard (``SHAPE_STRUCTURE_TAIL``: at most three short sentences and about sixty words), by the reply standards' own measure and
-    repair: a length breach is handed back to the call with the measured hint, up to ``rounds`` times, and a paragraph that still breaks is cut by the standards' repair (the
-    sentences the reply needs least go first), never by position. Only the length is held here, so a milestone proposed in numbers is not cut as an unread figure."""
-    standard, hint, lines = STANDARDS[SHAPE_STRUCTURE_TAIL], "", []
-    for _ in range(rounds + 1):
-        lines = tail_lines(call(tail_prompt(move, reply, facts, pieces, hint, judged)), pieces)
-        measured = measure(lines[0], standard, facts) if lines else None
-        long = [v for v in (measured.violations if measured else []) if v.kind == "length"]
-        if not long:
-            return " ".join(lines)
-        hint = "; ".join(v.detail for v in long)
-    measured.violations, measured.unsupported = long, []
-    return " ".join([cut_to_clauses(repair(lines[0], standard, measured, facts), standard.max_chars or 400)] + lines[1:])
+    """The closing paragraph as the call wrote it, in the sentence frames ``tail_lines`` keeps. No length is imposed on it and nothing is cut."""
+    return " ".join(tail_lines(call(tail_prompt(move, reply, facts, pieces, "", judged)), pieces))
 
-
-def cut_to_clauses(text: str, limit: int) -> str:
-    """``text`` cut at a clause boundary (after a comma, semicolon or colon: punctuation, not wording) so it fits ``limit`` characters, for a paragraph that is one run-on
-    sentence the sentence repair cannot shorten. A text that fits, or has no boundary to cut at, is returned as it was."""
-    if len(text) <= limit:
-        return text
-    kept = ""
-    for clause in re.split(r"(?<=[,;:])\s+", text):
-        if len(kept) + len(clause) + 1 > limit - 1:
-            break
-        kept = (kept + " " + clause).strip()
-    return (kept.rstrip(",;: ") + ".") if kept else text
 
 
 def snapshot_sentence(move: str, block: Mapping[str, Any]) -> str:

@@ -235,7 +235,7 @@ def raise_decisions(client: Any, person_key: str, assignee_user_id: str, queue: 
         quiet = bool(shown) and chosen["way"] == "confirm-default" and all(pending.get(k) for k in ("reversible", "free", "internal"))      # the test the quiet apply uses
         request = to_decision_request(ask, chosen, shown, due if shown else "", quiet)
         extra = {"deadline": moment + timedelta(days=SILENCE_DAYS)} if quiet else {}
-        made = client.create_decision(request["summary"], kind=request["kind"], options=request["options"], dedupe_key=request["dedupe_key"], assignee_user_id=assignee_user_id, quest_id=quest_id, **extra)
+        made = client.create_decision(request["summary"], kind=request["kind"], options=request["options"], buttons=request["buttons"], dedupe_key=request["dedupe_key"], assignee_user_id=assignee_user_id, quest_id=quest_id, **extra)
         label = next((b["label"] for b in ask["buttons"] if b["choice_id"] == default_choice), "")
         wait = {"choice_id": default_choice, "label": label, "due": (moment + timedelta(days=SILENCE_DAYS)).isoformat(), "decision_id": str(getattr(made, "id", "") or "")} if quiet else None
         note_scope(path, ask["id"], quest_id or "", moment.isoformat(), wait)
