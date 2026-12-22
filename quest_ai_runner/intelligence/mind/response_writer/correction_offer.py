@@ -72,7 +72,8 @@ def change_from(found: Mapping[str, Any], shown: List[Mapping[str, str]], record
 def question_for(change: Mapping[str, Any], name: str) -> str:
     """The one question, written by code from the change: what the record says now and what it would say."""
     named = f' "{name}"' if name and change["field"] != "name" else ""
-    now = f'It now says: "{change["before"]}" ' if change["before"] else "It says nothing yet. "
+    stop = "" if str(change["before"]).rstrip().endswith((".", "!", "?")) else "."
+    now = f'It now says: "{change["before"]}"{stop} ' if change["before"] else "It says nothing yet. "
     return f'That sounds like the {change["what"]}{named} in this quest should change too. {now}Shall I make its {change["field"].replace("_", " ")} "{change["value"]}"?'
 
 
