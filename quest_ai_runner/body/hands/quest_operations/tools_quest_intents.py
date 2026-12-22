@@ -376,7 +376,7 @@ def edit_spec_record_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
 
 MAX_VALUE_CHARS = 240
 MAX_ROWS_PER_TABLE = 60
-SPEC_CHANGE_KINDS = ("spec_edit", "metric_edit", "problem_edit", "ideal_edit", "implementation_edit", "record_add", "milestone_add")
+SPEC_CHANGE_KINDS = ("spec_edit", "metric_edit", "problem_edit", "ideal_edit", "implementation_edit", "record_add", "milestone_add", "record_retire", "record_undo")
 
 
 def spec_run_options(client: Any) -> Dict[str, Any]:
@@ -434,8 +434,10 @@ def apply_spec_edit_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
             return ToolResult(ok=False, text=NO_QUEST.text)
         if not isinstance(change, dict) or change.get("kind") not in SPEC_CHANGE_KINDS:
             return ToolResult(ok=False, text="Not changed: change must be an object whose kind is one of " + ", ".join(SPEC_CHANGE_KINDS) + ".")
+        words = statement_kwargs(args).get("human_statement")
+        edit = {**{k: v for k, v in change.items() if k != "words"}, **({"words": words} if words else {})}       # the words come from their own argument, never from inside the change
         try:
-            result = dict(run("apply-changes-to-esoi-specifications", {"subject": quest_id, "edit": dict(change)}, **spec_run_options(factory())))
+            result = dict(run("apply-changes-to-esoi-specifications", {"subject": quest_id, "edit": edit}, **spec_run_options(factory())))
         except RuntimeError as error:
             return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"Not changed: {error}")
         if result.get("proposed"):
@@ -445,7 +447,8 @@ def apply_spec_edit_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
         if result.get("applied") and result.get("created") is False:
             return ToolResult(ok=True, status=ToolStatus.NOOP, data=result, text="Already there: nothing was added or changed.")
         if result.get("applied"):
-            what = (f"added to {result.get('table')} ({result.get('target')})" if result.get("created")
+            what = (f"{result.get('table')} {result.get('target')} is archived; Quest keeps it" if result.get("retired")
+                    else f"added to {result.get('table')} ({result.get('target')})" if result.get("created")
                     else f"{result.get('table')} {result.get('target')}, {result.get('field')} now reads: {str(result.get('after'))[:MAX_VALUE_CHARS]}")
             return ToolResult(ok=True, data=result, text="Done: " + what)
         return ToolResult(ok=False, status=ToolStatus.REFUSED, data=result, text="Not changed: " + str(result.get("reason") or "the change could not be applied"))
@@ -458,18 +461,21 @@ def apply_spec_edit_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
                      "sets one column of one record; {kind: record_add, table: problems|ideals|solutions|implementations|metrics, key: the record's "
                      "name, fields: {column: value}} adds a record once (a repeat adds nothing; an implementation also needs fields.solution_id); "
                      "{kind: milestone_add, target: solution_record_id, key: the milestone sentence, fields: {metric: metric_record_id, "
-                     "strategy: how}} adds a milestone to a solution's ladder once. Solutions are kept in priority order for the intent (what it needs first, and what others depend on, comes first); "
+                     "strategy: how}} adds a milestone to a solution's ladder once; {kind: record_retire, target: record_id, why: the reason} archives a record no longer "
+                     "wanted; {kind: record_undo, target: record_id} puts back what the record said before its latest change. When the person asked for this change, pass their "
+                     "own words as human_statement: the change is then theirs, and a field they wrote may change. Solutions are kept in priority order for the intent (what it needs first, and what others depend on, comes first); "
                      "a new solution goes last unless fields.before names the record id of the solution it comes before (from read_spec_records). Elaborate a solution only through a sub-intent, never a parent-solution link. Result status: applied, already there, proposed (waiting for the "
                      "owner: NOT done) or refused (the message says why, for example a field the person edited). No em dashes in any value."),
         when_to_use=("A record, metric or milestone of the quest's specification needs to exist or change, and repeating the call must not duplicate it. "
                      "Read the records first with read_spec_records. A request to move or make progress on a milestone is this: work out the "
                      "metric's current value from data you can read, then set the metric record's value with it (change kind metric_edit, "
                      "field record) holding the number, its source and the date, keyed by the metric's record id from read_spec_records. Do it without asking; a row Quest holds for its owner comes back as proposed."),
-        when_not_to_use=("A field the person wrote or edited. A change the person did not ask for and the autopilot brief does not call for. "
+        when_not_to_use=("A field the person wrote or edited, unless they asked for this change in words you can quote as human_statement. A change the person did not ask for and the autopilot brief does not call for. "
                          "Linking a goal to a milestone (that is create_or_update_quest_goal's spec_solution_id)."),
         parameters={"type": "object", "required": ["change"], "properties": {
             "quest_id": {"type": "string", "description": "The quest; defaults to this run's quest."},
-            "change": {"type": "object", "description": "The one change, in one of the three shapes above."}}},
+            "change": {"type": "object", "description": "The one change, in one of the shapes above."},
+            "human_statement": HUMAN_STATEMENT_PARAM}},
         mutates=True, workflow_step=False, origin="standard",
         keywords=("spec", "specification", "record", "edit", "milestone", "metric", "solution", "esoi", "add", "progress", "priority",
                   "value", "current", "number", "advance", "move", "update"),

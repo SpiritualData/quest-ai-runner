@@ -4,6 +4,7 @@ per-use record into the shape Quest stores with the quest it concerns (``PUT ...
 solutions.csv. Standard library plus the hub."""
 from __future__ import annotations
 
+import json
 from typing import Any, Callable, Dict, List, Mapping, Optional
 
 QUEST_CERTAINTY = {1.0: "decided", 0.75: "comparing", 0.5: "comparing", 0.25: "unsure", 0.0: "unsure"}      # the hub's five-level scale onto Quest's three words; an unseen draft is unsure
@@ -38,6 +39,8 @@ def needs_block(applied: Mapping[str, Any]) -> str:
             lines.append(f"- {sid}: {name} is your inference ({entry['values'][name]['value']}); show it to the person before relying on it.")
         for finding in entry.get("findings") or []:
             lines.append(f"- {sid} specification gap: {finding['what']}")
+            if finding.get("change"):
+                lines.append(f"  Follow what they said in this work. If it would come up again for this solution, also add it as a parameter, with a better name if you have one: {json.dumps(finding['change'], ensure_ascii=False)}")
     for sid in applied.get("open_to_experiment") or []:
         lines.append(f"- {sid}: the person is not decided, so try the candidates against its metric instead of picking one.")
     return ("\n\n### Values the person still has to give\nNever guess these; ask or leave the step open.\n" + "\n".join(lines) + "\n") if lines else ""

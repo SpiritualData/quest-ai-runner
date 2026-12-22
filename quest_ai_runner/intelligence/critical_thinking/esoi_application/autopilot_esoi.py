@@ -222,7 +222,7 @@ def read_readiness(client: Any, quest_id: str) -> Optional[Tuple[Dict[str, Any],
         spec = getter("quest", quest_id)
         spec = refreshed_metric_values(client, quest_id, spec, getter)
         refreshed = False
-        if not spec or _gaps((spec or {}).get("records") or []):
+        if not spec or _gaps((spec or {}).get("records") or []) or spec.get("refreshDue"):      # refreshDue: Quest says the quest changed since its specification was last written
             refresher = getattr(client, "refresh_spec", None)
             if callable(refresher):
                 try:

@@ -10,6 +10,10 @@ reported as the port's three statuses: ``applied``, ``proposed`` (held until a p
 
 An addition is ensure-one: a record of the same table whose key column (the name, or the problem's description) matches, ignoring case and spacing,
 and which sits under the same solution for an implementation, is the record, so a repeat creates nothing.
+
+The person's own words: an edit's ``words`` go to Quest as its ``human_statement``, so a change the person asked for is theirs (a field they wrote may change, and the words
+are kept in the record's history). Without them the write is the AI's. A record is taken out of use by archiving it (Quest keeps it), and an undo puts back what Quest's
+history says the record's latest change replaced.
 """
 from __future__ import annotations
 
@@ -63,6 +67,12 @@ def said_plainly(answer: Mapping[str, Any]) -> str:
     return str(answer.get("message") or "Quest refused the change") + (" (" + code + ")" if code else "")
 
 
+def as_said(edit: Mapping[str, Any]) -> Dict[str, str]:
+    """The person's own words asking for this change, as Quest's ``human_statement``; {} when the edit carries none."""
+    words = str(edit.get("words") or "").strip()
+    return {"human_statement": words} if words else {}
+
+
 def outcome(answer: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
     """The port's answer for a write that did not simply land, or None when it landed."""
     if answer.get("pending"):
@@ -110,17 +120,44 @@ class QuestSpecRecords:
     def apply(self, edit: Mapping[str, Any]) -> Mapping[str, Any]:
         subject = str(edit.get("subject") or "")
         tables = self.read(subject)     # fresh: the revision an edit is made on is the one just read
+        said = as_said(edit)
         if edit["op"] == "add":
-            return self.add(subject, tables, str(edit["table"]), str(edit["key"]), dict(edit["fields"]))
+            return self.add(subject, tables, str(edit["table"]), str(edit["key"]), dict(edit["fields"]), said)
         if edit["op"] == "milestone":
-            return self.milestone(str(edit["target"]), str(edit["key"]), dict(edit["fields"]))
+            return self.milestone(str(edit["target"]), str(edit["key"]), dict(edit["fields"]), said)
+        if edit["op"] == "retire":
+            held = self.seen[str(edit["target"])]
+            answer = self.client.edit_spec_record(str(edit["target"]), {}, int(held.get("revision") or 1), status="archived", **said)
+            return outcome(answer) or {"status": "applied"}
+        if edit["op"] == "undo":
+            return self.undo(str(edit["target"]), said)
+        if edit["op"] != "set":
+            return {"status": "refused", "reason": "Quest does not keep this kind of change (" + str(edit["op"]) + ")"}
         record = self.seen[str(edit["target"])]
         field = str(edit["field"])
         before = (record.get("fields") or {}).get(field, "")
-        answer = self.client.edit_spec_record(str(edit["target"]), {self.written_column(record, field): as_value(field, edit["value"])}, int(record.get("revision") or 1))
+        answer = self.client.edit_spec_record(str(edit["target"]), {self.written_column(record, field): as_value(field, edit["value"])}, int(record.get("revision") or 1), **said)
         return outcome(answer) or {"status": "applied", "before": before}
 
-    def add(self, subject: str, tables: Mapping[str, Mapping[str, Mapping[str, Any]]], table: str, key: str, fields: Dict[str, Any]) -> Mapping[str, Any]:
+    def undo(self, target: str, said: Mapping[str, str]) -> Mapping[str, Any]:
+        """Put back what the record's latest change replaced, from the history Quest keeps. Structured milestones are not put back here: their history holds the text only, and
+        writing that text would drop the times they were met."""
+        record = self.seen[target]
+        fields = record.get("fields") or {}
+        last = next((entry for entry in reversed(record.get("history") or []) if entry.get("changes")), None)
+        if last is None:
+            return {"status": "refused", "reason": "Quest keeps no earlier text of this record, so there is nothing to put back"}
+        if (last.get("metadata") or {}).get("undo_of"):
+            return {"status": "refused", "reason": "the latest change of this record was itself an undo; say which text it should have"}
+        if "milestones" in last["changes"]:
+            return {"status": "refused", "reason": "its latest change was to its milestones, which are put back one by one on the specification page"}
+        before = {name: ([] if name in LIST_COLUMNS and not value else value) for name, value in last["changes"].items()}
+        now = "; ".join(str(fields.get(name, "")) for name in before)
+        answer = self.client.edit_spec_record(target, before, int(record.get("revision") or 1), **said)
+        return outcome(answer) or {"status": "applied", "field": ", ".join(before), "before": now, "after": "; ".join(str(value) for value in before.values())}
+
+    def add(self, subject: str, tables: Mapping[str, Mapping[str, Mapping[str, Any]]], table: str, key: str, fields: Dict[str, Any],
+            said: Mapping[str, str] = {}) -> Mapping[str, Any]:
         column = KEY_COLUMN[table]
         for record_id, row in tables.get(table, {}).items():
             if same(row.get(column), key) and (table != "implementations" or not fields.get("solution_id") or row.get("solution_id") == fields["solution_id"]):
@@ -129,11 +166,11 @@ class QuestSpecRecords:
         written = {(spec_shape.metric_limitations_key(self.spec) if table == "metrics" and name in METRIC_COLUMN_ALIASES["limitations"] else name): as_value(name, value)
                    for name, value in fields.items()}
         written.setdefault(column, key)
-        answer = (self.client.create_spec_record(self.subject_type, subject, RECORD_TYPES[table], written, before=before) if before
-                  else self.client.create_spec_record(self.subject_type, subject, RECORD_TYPES[table], written))
+        answer = (self.client.create_spec_record(self.subject_type, subject, RECORD_TYPES[table], written, before=before, **said) if before
+                  else self.client.create_spec_record(self.subject_type, subject, RECORD_TYPES[table], written, **said))
         return outcome(answer) or {"status": "applied", "target": answer.get("recordId") or key}
 
-    def milestone(self, target: str, sentence: str, fields: Dict[str, Any]) -> Mapping[str, Any]:
+    def milestone(self, target: str, sentence: str, fields: Dict[str, Any], said: Mapping[str, str] = {}) -> Mapping[str, Any]:
         """One more milestone on a solution's ladder, once: the whole structured list goes back with the new entry last, so the entries and the
         times they were met are kept as Quest has them."""
         record = self.seen[target]
@@ -142,5 +179,5 @@ class QuestSpecRecords:
             return {"status": "unchanged"}
         entries.append({"id": "m" + hashlib.sha1(sentence.encode("utf-8")).hexdigest()[:10], "sentence": sentence, "strategy": str(fields.get("strategy") or ""),
                         "metricId": fields.get("metric") or None, "direction": "up", "final": False, "optional": False})
-        answer = self.client.edit_spec_record(target, {}, int(record.get("revision") or 1), milestone_entries=entries)
+        answer = self.client.edit_spec_record(target, {}, int(record.get("revision") or 1), milestone_entries=entries, **said)
         return outcome(answer) or {"status": "applied", "before": ""}

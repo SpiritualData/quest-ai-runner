@@ -133,6 +133,15 @@ def render(briefs: Mapping[str, Any], considered: Mapping[str, Any], applied: Op
     return "\n\n" + "\n\n".join(parts) + "\n" + (needs_block(applied) if applied else "")
 
 
+def propose_parameters(network: Any, applied: Mapping[str, Any]) -> None:
+    """Gives each setting the person stated that no parameter takes the change that would make the solution take it (``parameter_change``), on its finding, for whoever does the work."""
+    from hubofhubs.api import parameter_change
+    for entry in applied.get("applications") or []:
+        for finding in entry.get("findings") or []:
+            if finding.get("said"):
+                finding["change"] = parameter_change(dict(network.row(entry["solution_id"]), solution_id=entry["solution_id"]), finding["said"])
+
+
 def consider(request: str, root: Any, ask: Callable[[str], str], found: Optional[List[Mapping[str, Any]]] = None,
              own_passes: Optional[Mapping[str, Callable[..., Mapping[str, Any]]]] = None,
              on_finding: Optional[Callable[[Mapping[str, Any], Mapping[str, Any]], Any]] = None,
@@ -152,6 +161,7 @@ def consider(request: str, root: Any, ask: Callable[[str], str], found: Optional
     if with_values:      # what each touched solution's Interface still needs from the person, asked with its own Application Question
         try:
             out["applied"] = applications_for(request, prepared, considered, ask)
+            propose_parameters(network_of(records), out["applied"])
         except Exception:      # noqa: BLE001  never fails the consideration
             log.exception("application values failed")
     return out

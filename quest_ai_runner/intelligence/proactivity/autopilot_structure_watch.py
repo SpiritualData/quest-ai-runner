@@ -1,8 +1,9 @@
 """Binds the hub's structure watch to an autopilot run: one small adapter from a quest's records to the hub's digest shape. The logic (digest, caps, the best-tier call, the repeat rule, the
 route of each item through Judgment Calls) stays in the hub; this module only maps and files the proposals.
 
-A quest's goals are the hub's milestones (a goal's deadline is its target, a goal another waits on is in ``blocked_by``), its experiments and investigations map by field name, and the
-quest's recent autopilot work is the runs. Every record is a person's (no review mark), so every item is a PROPOSAL through the existing confirmation path (a decision request) and no
+A quest's specification records are the hub's solutions, implementations and metrics, with a mark on each the AI wrote and no person edited, so a gap in the AI's own structure is
+the AI's to close (the run's own brief picks it up) and is never asked of a person. A quest's goals are the hub's milestones (a goal's deadline is its target, a goal another waits on is in ``blocked_by``), its experiments and investigations map by field name, and the
+quest's recent autopilot work is the runs. Every goal, experiment and investigation is a person's (no review mark), so an item about one is a PROPOSAL through the existing confirmation path (a decision request) and no
 edit is ever applied: a person's goal is never renamed or re-described, and what a running experiment holds fixed is never reopened. The watch makes no call when nothing changed since the
 last run, and none once the run is at the soft share of its ceilings. Standard library plus ``hubofhubs.api``."""
 import logging
@@ -18,28 +19,72 @@ def goals_of(listing: Mapping[str, Any]) -> List[Mapping[str, Any]]:
 
 
 def structure_of(quest_id: str, outcome: str, goals: Sequence[Mapping[str, Any]], experiments: Sequence[Mapping[str, Any]], investigations: Sequence[Mapping[str, Any]],
-                 runs: Sequence[Mapping[str, Any]], now: str) -> Dict[str, Any]:
-    """The hub's structure input for one quest. No ``review`` marks are given, so the hub treats every record as a person's. An abandoned goal is no
+                 runs: Sequence[Mapping[str, Any]], now: str, spec: Optional[Mapping[str, Any]] = None) -> Dict[str, Any]:
+    """The hub's structure input for one quest. ``spec`` is the quest's specification as Quest returns it. Only its AI-written, unedited records get a ``review`` mark, so the hub
+    treats every other record as a person's. An abandoned goal is no
     milestone: the person dropped it, so it is never reported overdue and nothing waits on it (Joshua, 16 Nov 2026, declining a dropped goal raised again)."""
-    milestones = [{"id": str(g.get("id")), "solution": quest_id, "text": str(g.get("name") or ""), "met": bool(g.get("completed")), "target": str(g.get("deadline") or "")[:10],
+    milestones = [{"id": str(g.get("id")), "solution": str(g.get("spec_solution_id") or quest_id), "text": str(g.get("name") or ""), "met": bool(g.get("completed")), "target": str(g.get("deadline") or "")[:10],
                    "blocked_by": str(g.get("parent_goal_id") or "")} for g in goals if not g.get("abandoned")]
     exps = [{"experiment_id": str(e.get("id")), "status": str(e.get("status") or "running"), "reevaluate_time": str(e.get("reevaluate_time") or "")[:10], "held_fixed": str(e.get("held_fixed") or ""),
              "links": f"solution:{quest_id}", "name": str(e.get("name") or e.get("research_question") or "")} for e in experiments]
     invs = [{"investigation_id": str(i.get("id")), "status": "open" if not i.get("closed") else "superseded", "refresh_on": str(i.get("refresh_on") or "")[:10], "links": f"solution:{quest_id}",
              "question": str(i.get("question") or "")} for i in investigations]
-    return {"intent": outcome or quest_id, "tables": {"solutions": [], "implementations": [], "metrics": [], "experiments": exps, "investigations": invs, "milestones": milestones},
-            "results": [], "runs": list(runs), "now": now}
+    held = spec_tables(spec)
+    out = {"intent": outcome or quest_id, "tables": {**held["tables"], "experiments": exps, "investigations": invs, "milestones": milestones},
+           "results": [], "runs": list(runs), "now": now}
+    return dict(out, review=held["review"]) if held["review"] else out
 
 
-def raise_proposals(client: Any, quest_id: str, items: Sequence[Mapping[str, Any]]) -> int:
+SPEC_TABLES = {"solution": ("solutions", "solution_id"), "implementation": ("implementations", "implementation_id"), "metric": ("metrics", "metric_id")}
+
+
+def spec_tables(spec: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
+    """The specification's stored solutions, implementations and metrics as the hub's tables, and ``review``: ``{table:id: "ai"}`` for each the AI wrote and no person edited or kept.
+    A solution's metrics are the ones that name it, since Quest keeps that link on the metric."""
+    tables: Dict[str, List[Dict[str, str]]] = {"solutions": [], "implementations": [], "metrics": []}
+    review: Dict[str, str] = {}
+    for record in (spec or {}).get("records") or []:
+        table, key = SPEC_TABLES.get(str(record.get("type")), ("", ""))
+        if not table or record.get("derived"):
+            continue
+        rid = str(record.get("recordId"))
+        row = {name: ";".join(map(str, value)) if isinstance(value, (list, tuple)) else str(value) for name, value in (record.get("fields") or {}).items() if value not in (None, "")}
+        tables[table].append({**row, key: rid})
+        edited = any((meta or {}).get("editedByUser") for meta in (record.get("fieldMeta") or {}).values())
+        if record.get("author") == "ai" and not edited and not record.get("kept"):
+            review[f"{table}:{rid}"] = "ai"
+    for row in tables["solutions"]:
+        measuring = [m["metric_id"] for m in tables["metrics"] if row["solution_id"] in str(m.get("solution_ids") or "").split(";")]
+        row["metric_ids"] = ";".join(dict.fromkeys([i for i in str(row.get("metric_ids") or "").split(";") if i] + measuring))
+    return {"tables": tables, "review": review}
+
+
+#: Steps on a specification record that the AI takes by itself, whoever wrote the record: they add to it or measure it, and never change what a person wrote. The run's own brief (``autopilot_esoi``) picks the
+#: solution with no metric first, and which implementation is selected is the metric's call.
+AI_STEPS = ("add-metric", "rerun-metric", "select-implementation")
+
+
+def record_names(structure: Mapping[str, Any]) -> Dict[str, str]:
+    """Record id to name for the specification records, so an ask names a solution the way the person knows it."""
+    return {str(row[key]): str(row["name"]) for table, key in SPEC_TABLES.values() for row in structure["tables"].get(table) or () if row.get("name")}
+
+
+def for_a_person(item: Mapping[str, Any]) -> bool:
+    """Whether an item is asked of the quest's owner: not when the hub settled it without a person (``noted``, ``applied``), and not a step on a
+    specification record that the AI takes by itself."""
+    on_record = str(item.get("subject") or "").partition(":")[0] in {table for table, _ in SPEC_TABLES.values()}
+    return item.get("route") not in ("noted", "applied") and not (on_record and str(item.get("step") or "") in AI_STEPS)
+
+
+def raise_proposals(client: Any, quest_id: str, items: Sequence[Mapping[str, Any]], names: Optional[Mapping[str, str]] = None) -> int:
     """File each item as a decision request on the quest (the existing confirmation path); returns how many were filed. Never edits a record."""
     filed = 0
-    items = [i for i in items if not is_date_upkeep(i)]
+    items = [i for i in items if for_a_person(i) and not is_date_upkeep(i)]
     owner = quest_owner(client, quest_id) if items else ""
     if items and not owner:
         log.info("structure watch on %s: %d item(s) not filed, the quest names no owner who is a person to ask", quest_id, len(items))
         return 0
-    titles = goal_titles(client, quest_id) if items else {}
+    titles = {**dict(names or {}), **goal_titles(client, quest_id)} if items else {}
     for item in items:
         summary = f"Structure needs attention ({item['severity']}): {item['what']} Why now: {item['why_now']} Risk: {item['risk']} Proposed: {item.get('step_text') or item['step']}"
         summary = readable(summary, titles)
@@ -103,9 +148,10 @@ def watch_quest(client: Any, quest_id: str, *, now: str, store: Any, ask: Option
     if dry_run or off:
         return quiet
     try:
-        structure = structure_of(quest_id, outcome, goals_of(client.list_quest_goals(quest_id)), client.list_experiments(quest_id), investigations_of(client, quest_id), runs, now)
+        structure = structure_of(quest_id, outcome, goals_of(client.list_quest_goals(quest_id)), client.list_experiments(quest_id), investigations_of(client, quest_id), runs, now,
+                                 client.get_spec("quest", quest_id) if hasattr(client, "get_spec") else None)
         result = dict(BestTierCall(ask=ask, store=store, judge=SeverityPolicy().decide, applier=None, ceilings=ceilings).watch(structure, now))
-        result["filed"] = raise_proposals(client, quest_id, result["items"])
+        result["filed"] = raise_proposals(client, quest_id, result["items"], record_names(structure))
         return result
     except Exception as error:      # noqa: BLE001 the watch never fails a run
         log.warning("structure watch on %s did not run: %s", quest_id, error)

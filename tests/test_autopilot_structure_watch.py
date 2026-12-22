@@ -193,3 +193,24 @@ def test_an_ask_names_goals_by_title_and_shows_no_record_id():
     assert "goal_ab6500de4690" not in said and "65ad448e" not in said and "wait on it." in said
     assert binding.readable("Waits on g1 (goal_0123456789ab).", {"g1": "Ship the first version"}) == "Waits on g1."
     assert binding.readable("Waits on goal_0123456789ab.", {"goal_0123456789ab": "Ship the first version"}) == 'Waits on "Ship the first version".'
+
+
+SPEC = {"records": [
+    {"recordId": "esr_00000001", "type": "solution", "author": "ai", "fields": {"name": "Post weekly", "purpose": "Reach new readers every week"}, "fieldMeta": {}},
+    {"recordId": "esr_00000002", "type": "solution", "author": "user", "fields": {"name": "Write a book"}, "fieldMeta": {"name": {"editedByUser": True}}},
+    {"recordId": "esr_00000003", "type": "metric", "author": "ai", "fields": {"name": "New readers", "solution_ids": ["esr_00000001"]}, "fieldMeta": {}},
+    {"recordId": "derived:x", "type": "implementation", "derived": True, "fields": {"name": "A placed quest"}, "fieldMeta": {}}]}
+
+
+def test_the_watch_sees_the_quests_solutions_and_metrics_and_marks_only_the_ais_own():
+    s = binding.structure_of("q1", "outcome", [], [], [], [], NOW, SPEC)
+    assert [r["solution_id"] for r in s["tables"]["solutions"]] == ["esr_00000001", "esr_00000002"] and s["tables"]["solutions"][0]["metric_ids"] == "esr_00000003"
+    assert not s["tables"]["implementations"] and s["review"] == {"solutions:esr_00000001": "ai", "metrics:esr_00000003": "ai"}
+
+
+def test_a_gap_the_ai_can_close_is_not_asked_of_a_person_and_an_ask_names_the_solution():
+    c = Client()
+    item = {"severity": "high", "why_now": "x", "risk": "y", "what": "esr_00000002 overlaps esr_00000001.", "subject": "solutions:esr_00000002", "step": "merge", "route": "proposal"}
+    items = [dict(item, step="add-metric"), dict(item, route="noted"), item]
+    names = binding.record_names(binding.structure_of("q1", "", [], [], [], [], NOW, SPEC))
+    assert binding.raise_proposals(c, "q1", items, names) == 1 and '"Write a book" overlaps "Post weekly".' in c.decisions[0][0]

@@ -160,3 +160,16 @@ def test_the_authoritative_metric_is_the_one_a_solution_is_iterated_by():
     assert picked[1]["recordId"] == "m_auth" and "2026-11-01" in picked[2]          # not the stalest milestone metric
     consolidated["fields"]["authoritative_metric_id"] = "m_gone"                     # names a record that is not there: as before
     assert esoi.pick_solution(records)[1]["recordId"] == "m_old"
+
+
+def test_a_complete_specification_is_refreshed_when_quest_says_the_quest_changed_since():
+    asked = []
+
+    class Client:
+        def get_spec(self, t, i):
+            return {"records": [sol("s1", "A", ["m1"]), met("m1", "5")], "refreshDue": not asked}
+
+        def refresh_spec(self, t, i, reason="manual", force=False):
+            asked.append(reason)
+    spec, refreshed = esoi.read_readiness(Client(), "q")
+    assert refreshed and asked == ["autopilot"] and not spec["refreshDue"]

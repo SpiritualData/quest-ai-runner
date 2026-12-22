@@ -22,6 +22,7 @@ from quest_ai_runner.world.tools import dry_run_writes
 from quest_ai_runner.world.science.turn_research import keep as keep_turn_research
 from quest_ai_runner.intelligence.mind.context_intake import shared_thread
 from quest_ai_runner.intelligence.critical_thinking.decision_check.reply_views import turn_grounding
+from quest_ai_runner.intelligence.mind.response_writer.correction_offer import offer_correction
 from quest_ai_runner.intelligence.mind.response_writer.structure_reply import finish_structure, open_offer_for, open_offer_note, settle_offer
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import close_with_metric, mutating_call_count, send_status_first, settle_already_set, track_alternatives, turn_outcome
 from quest_ai_runner.body.internal_context.interface import OwnUpdates
@@ -271,6 +272,7 @@ class RunLoopMixin:
             rs.alternatives_kept = track_alternatives(self, rs, res)    # alternatives written for the quest are kept by it, keyed, and the reply says which were already there
             settle_offer(rs, res)                # an accepted or declined offer is answered by the one sentence code composed from what it did
             finish_structure(self, rs, res)      # a reply that framed or compared options ends with what it serves, the metric, the next milestone and at most one offer, parked by key
+            offer_correction(self, rs, res)      # a message that corrected the previous reply may end with one offered change to the record that allowed it
             settle_already_set(self, rs, res)    # an ensure-style turn that found everything already there ends with one code-composed sentence
             close_with_metric(self, rs, res)     # message 2 of an act request ends with the metric before and after, read by code
             if res.kind == "answer" and getattr(rs, "status_snapshot", False) and res.text:

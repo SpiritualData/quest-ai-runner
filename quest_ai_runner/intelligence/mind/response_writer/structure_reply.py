@@ -147,7 +147,7 @@ def facts_text(records: Mapping[str, Any], block: Mapping[str, Any], matched: bo
     return text + (candidate_lines(records, block) if not matched else "")
 
 
-OFFER_WORDS = {"solution": "the approach", "alternatives": "these alternatives", "metric": "a metric to measure them by", "milestone": "a next milestone"}
+OFFER_WORDS = {"problem": "the problem it answers", "ideal": "the ideal", "solution": "the approach", "alternatives": "these alternatives", "metric": "a metric to measure them by", "milestone": "a next milestone", "correction": "the change to the quest's own record that the person's correction calls for"}
 
 TERM_RULES = ("Use each of these words as the word itself, in a sentence a newcomer understands: problem, ideal, solution, alternatives, metric, milestone. Say the ideal as \"the ideal\" and the "
               "metric as \"the metric\" (never \"what you are aiming for\", \"your rate\", \"the measure\" or the like), name the held metric once by exactly its own name, and always say "
@@ -292,7 +292,7 @@ def structure_reply(plan: Any, meta: Optional[Mapping[str, Any]], records_source
     block = result.get("block")
     if not block:
         return None
-    pieces = missing(block)
+    pieces = missing(block, records)
     mode = ""
     if pieces:
         try:

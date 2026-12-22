@@ -163,3 +163,36 @@ def test_a_field_standards_refusal_carries_the_findings_and_is_a_refusal_not_a_f
     out = arm().apply(change(kind="spec_edit", target="esr_s1", field="approach", value="Line one.\nLine two."))
     assert out["applied"] is False
     assert "field standard" in out["reason"] and "Keep it on one line" in out["reason"]
+
+
+class Archiving(FakeQuest):
+    """The newer client: every write also takes the person's words, and an edit may archive."""
+
+    def edit_spec_record(self, record_id, fields, expected_revision, *, status=None, milestone_entries=None, human_statement=None):
+        self.said, self.status = human_statement, status
+        if human_statement:
+            self.locked = set()
+        return super().edit_spec_record(record_id, fields, expected_revision, status=status, milestone_entries=milestone_entries)
+
+
+def test_the_persons_words_go_with_the_change_and_let_a_field_they_wrote_change():
+    quest = Archiving()
+    edit = dict(kind="spec_edit", target="esr_s1", field="description", value="Calm runs.")
+    assert arm(quest).apply(change(**edit))["applied"] is False and quest.said is None
+    assert arm(quest).apply(change(**edit, words="I meant calm runs"))["applied"] is True and quest.said == "I meant calm runs"
+
+
+def test_a_record_is_archived_with_a_reason_and_its_latest_change_is_put_back():
+    quest = Archiving()
+    assert arm(quest).apply(change(kind="record_undo", target="esr_s1"))["reason"].startswith("Quest keeps no earlier text")
+    quest.records["esr_s1"]["history"] = [{"by": "ai", "changes": {"purpose": "old", "ideal_ids": ""}}, {"by": "ai", "changes": {}}]
+    quest.records["esr_s1"]["fields"].update(purpose="new", ideal_ids=["i"])
+    back = arm(quest).apply(change(kind="record_undo", target="esr_s1"))
+    assert back["applied"] and quest.edited == {"purpose": "old", "ideal_ids": []} and back["before"].startswith("new")
+    quest.records["esr_s1"]["history"].append({"by": "ai", "changes": {"purpose": "new"}, "metadata": {"undo_of": "b"}})
+    assert "itself an undo" in arm(quest).apply(change(kind="record_undo", target="esr_s1"))["reason"]
+    quest.records["esr_s1"]["history"].append({"by": "ai", "changes": {"milestones": "1. A"}})
+    assert "milestones" in arm(quest).apply(change(kind="record_undo", target="esr_s1"))["reason"]
+    assert "needs why" in arm(quest).apply(change(kind="record_retire", target="esr_s1"))["reason"]
+    gone = arm(quest).apply(change(kind="record_retire", target="esr_s1", why="Not wanted any more."))
+    assert gone["applied"] and gone["retired"] and quest.status == "archived"

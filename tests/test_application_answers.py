@@ -23,3 +23,14 @@ def test_a_record_becomes_quest_s_answer():
     assert quest_answer({**record, "certainty": None, "by": "ai draft"})["certainty"] == "unsure"
     with pytest.raises(KeyError):
         quest_answer({**record, "certainty": 0.3})
+
+
+def test_a_setting_no_parameter_takes_reaches_the_worker_as_the_change_that_adds_it():
+    from types import SimpleNamespace
+    from quest_ai_runner.intelligence.critical_thinking.esoi_application.solution_consideration import propose_parameters
+    ask = lambda prompt: json.dumps({"values": {"place": {"value": "Lisbon", "how": "stated"}}, "unplaced": ["nothing before 10am"]})
+    applied = applications_for("Lisbon, nothing before 10am", BRIEFS, CONSIDERED, ask)
+    propose_parameters(SimpleNamespace(row=lambda sid: {"parameters": "days (how many days, default 7)", "inputs": "place (the place)"}), applied)
+    change = applied["applications"][0]["findings"][-1]["change"]
+    assert change["target"] == "plan-a-trip" and change["value"].startswith("days (how many days, default 7)\nnothing_before_10am (")
+    assert '"field": "parameters"' in needs_block(applied) and "Follow what they said" in needs_block(applied)
