@@ -6,6 +6,14 @@ Breadcrumb: [Top](../README.md) > Person Allowance Declaration
 
 This sub-intent is an implementation of the solution `declare-what-the-person-allows` of its parent intent [`quest-ai-runner`](../README.md).
 
+**Description [human]:** Spec-only intent: what a person allows read, changed and run unasked, by app and by quest, as the hub applies it; its artifacts name the code folders.
+
+**Advantages [human]:** The hub applies the person's own choices, never a default Quest AI Runner invents.
+
+**Disadvantages [human]:** A spec-only intent: its code stays in the folders its artifacts name until the declarations move into one folder.
+
+**Artifacts:** [quest_ai_runner/intelligence/proactivity](../../quest_ai_runner/intelligence/proactivity); [quest_ai_runner/body/intake_sources](../../quest_ai_runner/body/intake_sources)
+
 ## Specification files
 
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)

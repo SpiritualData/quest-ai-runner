@@ -6,6 +6,14 @@ Breadcrumb: [Top](../README.md) > Quest Holdings Declaration
 
 This sub-intent is an implementation of the solution `declare-what-quest-holds` of its parent intent [`quest-ai-runner`](../README.md).
 
+**Description [human]:** Spec-only intent: the declarations of what a person's Quest holds (intents, quests, records and their scope) that Quest AI Runner hands the hub, with the code folders that hold them listed in its artifacts.
+
+**Advantages [human]:** The hub reads each request's records from the quest it belongs to without Quest AI Runner knowing how Quest stores them.
+
+**Disadvantages [human]:** A spec-only intent: its code stays in the folders its artifacts name until the declarations move into one folder.
+
+**Artifacts:** [quest_ai_runner/body/internal_context](../../quest_ai_runner/body/internal_context); [quest_ai_runner/intelligence/higher_mind/objectives](../../quest_ai_runner/intelligence/higher_mind/objectives)
+
 ## Code view
 
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
@@ -24,7 +32,7 @@ matching_quests, ranked_quests = place_on_a_quest(message, previous_message, per
 
 ## Solutions
 
-### [State an account as it is now](SPECS.md#quest-account-truth) (`quest-account-truth`)
+### [State an account as it is now](SPECS.md#quest-account-truth) ([`quest-account-truth`](SPECS.md#quest-account-truth))
 
 **Purpose:** Make what the AI says about an account the account as it is now.
 
@@ -57,7 +65,7 @@ matching_quests, ranked_quests = place_on_a_quest(message, previous_message, per
 **How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/body/SPECS.md#metric-for-state-an-account-as-it-is-now)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Place a request on a quest](SPECS.md#place-on-a-quest) (`place-on-a-quest`)
+### [Place a request on a quest](SPECS.md#place-on-a-quest) ([`place-on-a-quest`](SPECS.md#place-on-a-quest))
 
 **Purpose:** Say which of the person's quests a message, goal, note or task belongs to, or none, the same way on every surface that picks one.
 

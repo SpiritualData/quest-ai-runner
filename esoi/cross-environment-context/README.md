@@ -6,6 +6,14 @@ Breadcrumb: [Top](../README.md) > Cross-Environment Context
 
 This sub-intent is an implementation of the solution `centralize-context-across-environments` of its parent intent [`quest-ai-runner`](../README.md).
 
+**Description [human]:** Spec-only intent: one copy of a person's Quest context in the form each environment reads, within their scope; its artifacts name the code folders.
+
+**Advantages [human]:** Every environment reads the same context, built once.
+
+**Disadvantages [human]:** A spec-only intent: its code stays in the folders its artifacts name until the declarations move into one folder.
+
+**Artifacts:** [quest_ai_runner/body/internal_context](../../quest_ai_runner/body/internal_context); [quest_ai_runner/body/intake_sources](../../quest_ai_runner/body/intake_sources)
+
 ## Specification files
 
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)

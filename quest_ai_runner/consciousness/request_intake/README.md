@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../../esoi/README.md) > [Quest Consciousness](../README.md)
 
 This sub-intent is an implementation of the solution `quest-requests` of its parent intent [`consciousness`](../README.md).
 
-Opportunities: A runner is reached from many places and each has its own failure and cost, which the parent solution measures one by one and none together: a short chat message must not pay for a long run, an image has to be described before it can ground an answer, input that arrives while a run works must be heard at the next decision, a terminal session needs helper calls that cost a fraction of a cent, and a developer needs a package that installs and runs on an empty environment, learned from documents and examples that are kept true.
+**Opportunities:** A runner is reached from many places and each has its own failure and cost, which the parent solution measures one by one and none together: a short chat message must not pay for a long run, an image has to be described before it can ground an answer, input that arrives while a run works must be heard at the next decision, a terminal session needs helper calls that cost a fraction of a cent, and a developer needs a package that installs and runs on an empty environment, learned from documents and examples that are kept true.
+
+**Description:** Discovers due tasks per scan, deduplicates by signature across restarts, claims through the backend, hands each task to the executor with bounded concurrency, and pauses pickup when the host is overloaded. A task a killed lane left in_progress is re-queued on the next start only through the failed-task automated rerun gate (rerun_gate.py): at most two automated reruns, each with a note the rerun is told, then an ask to the task's creator, settled on each housekeeping pass.
+
+**Advantages:** Event-driven, restart-safe, and degrades instead of crashing on transient errors.
+
+**Disadvantages:** Large and stateful, with several guards that interact, so edge cases such as orphaned claims are hard to see.
+
+**Artifacts:** [quest_ai_runner/consciousness/request_intake/poller.py](poller.py)
 
 ## How the solutions fit together
 
@@ -34,7 +42,7 @@ prepared_attachments = describe_an_attachment(attached_files, model_tier=model_t
 
 ## Solutions
 
-### [Take in requests from anywhere](SPECS.md#take-in-the-world) (`take-in-the-world`)
+### [Take in requests from anywhere](SPECS.md#take-in-the-world) ([`take-in-the-world`](SPECS.md#take-in-the-world))
 
 **Purpose:** Let a person or a program reach the runner from wherever they work and be understood the same way.
 
@@ -77,7 +85,18 @@ prepared_attachments = describe_an_attachment(attached_files, model_tier=model_t
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
 
-### [Receive input mid run](SPECS.md#receive-input-mid-run) (`receive-input-mid-run`)
+#### Top implementations of Take in requests from anywhere
+
+| Implementation | Result | In use |
+|---|---|---|
+| Channels, Terminal and Package as Ways In (`ways_in`) | not measured | selected |
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Measure implementations on real cases](../../SPECS.md#metric-for-take-in-requests-from-anywhere)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+### [Receive input mid run](SPECS.md#receive-input-mid-run) ([`receive-input-mid-run`](SPECS.md#receive-input-mid-run))
 
 **Purpose:** Lets a person change direction, pause or stop an assistant while it works, and be heard at its next decision.
 
@@ -110,7 +129,7 @@ prepared_attachments = describe_an_attachment(attached_files, model_tier=model_t
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-receive-input-mid-run)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Describe an attachment](SPECS.md#describe-an-attachment) (`describe-an-attachment`)
+### [Describe an attachment](SPECS.md#describe-an-attachment) ([`describe-an-attachment`](SPECS.md#describe-an-attachment))
 
 **Purpose:** Gives a person the text a vision model writes for an image a person attached at a cost and delay that its metric accepts.
 
@@ -146,10 +165,6 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-describe-an-attachment)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
-
-### Not yet measured
-
-*No implementation of Take in requests from anywhere has a recorded result yet, so those choices are not backed by a measurement.*
 
 ## One level below
 

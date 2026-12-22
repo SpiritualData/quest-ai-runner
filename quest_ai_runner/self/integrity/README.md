@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../../esoi/README.md) > [Quest Self](../README.md) > Integr
 
 This sub-intent is an implementation of the solution `verify-system-integrity` of its parent intent [`self`](../README.md).
 
-Opportunities: A repository that specifies every part as a solution with alternatives and a metric lets the best implementation run as models and tools change. That is a space beyond the engine the top intent describes: the structure check and the selector belong to the esoi library, but QAR measures whether its assistant behaves by the structure, scores how much of its wiring is configuration and not code, keeps its tests runnable offline and its public code free of secrets, and loads one configuration per lane.
+**Opportunities:** A repository that specifies every part as a solution with alternatives and a metric lets the best implementation run as models and tools change. That is a space beyond the engine the top intent describes: the structure check and the selector belong to the esoi library, but QAR measures whether its assistant behaves by the structure, scores how much of its wiring is configuration and not code, keeps its tests runnable offline and its public code free of secrets, and loads one configuration per lane.
+
+**Description:** QAR keeps its specifications as records under esoi and builds on the library's solutions to apply a project's structure: the application procedure, the structure check, the measurement harness and the implementation selector.
+
+**Advantages:** No checker of QAR's own to maintain; every part is compared on the same cases and selected by its metric. Selected because: the evolvable-structure library already carries the machinery; QAR keeps only its records and configuration
+
+**Disadvantages:** A dependency pinned by commit, and a runtime one because implementations are declared with its decorators; a rule or format change in the library needs a migration here; offline arms only unless a paid arm is run by decision.
+
+**Artifacts:** [quest_ai_runner/self/area_integrity.py](../area_integrity.py)
 
 ## How the solutions fit together
 

@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../../esoi/README.md) > [World](../README.md) > Science
 
 This sub-intent is an implementation of the solution `bring-in-public-science` of its parent intent [`world`](../README.md).
 
-Opportunities: Facts about the world arrive with a source and a strength the person can weigh, which the parent solution leaves aside: a low search spend per correct answer through snippet-first research, a check that a claim is supported by the page it cites, and how an answer is weighed when sources disagree or the model's own memory is the only source.
+**Opportunities:** Facts about the world arrive with a source and a strength the person can weigh, which the parent solution leaves aside: a low search spend per correct answer through snippet-first research, a check that a claim is supported by the page it cites, and how an answer is weighed when sources disagree or the model's own memory is the only source.
+
+**Description:** World questions are answered from the model's knowledge and snippet-first web research, and the answer check flags claims the turn's reads do not support and rewrites them once with their basis.
+
+**Advantages:** Built; cheap and fast; unsupported claims are hedged rather than asserted.
+
+**Disadvantages:** No evidence-strength label; a host's research sources are not consulted unless wired as a retrieval source or a tool; general knowledge that passes the check is still stated without a source.
+
+**Artifacts:** [quest_ai_runner/world/tools/web_search/area.py](../tools/web_search/area.py)
 
 ## How the solutions fit together
 
@@ -22,7 +30,7 @@ search_the_web()
 
 ## Solutions
 
-### [Search the web](SPECS.md#search-the-web) (`search-the-web`)
+### [Search the web](SPECS.md#search-the-web) ([`search-the-web`](SPECS.md#search-the-web))
 
 - **Used by:** [Bring in public science](../SPECS.md#bring-in-public-science)
 - **Entry call:** `quest_ai_runner.run("search-the-web", 'latest Rust release')`

@@ -6,7 +6,13 @@ Breadcrumb: [Top](../../../esoi/README.md) > [Quest Self](../README.md) > Measur
 
 This sub-intent is an implementation of the solution `verify-system-integrity` of its parent intent [`self`](../README.md).
 
-Opportunities: A metric that scores cases, runs scripted checks, reads a set of returned items or replays real requests reuses the way of measuring that ESOI or the hub already defines for it, and a change to that way of measuring reaches every metric that names it.
+**Opportunities:** A metric that scores cases, runs scripted checks, reads a set of returned items or replays real requests reuses the way of measuring that ESOI or the hub already defines for it, and a change to that way of measuring reaches every metric that names it.
+
+**Description:** The runner's measuring hierarchy, mirroring ESOI's Measuring Solutions: it adopts, by reference, each measuring solution that a metric of the runner applies, from the library or the hub that defines it and keeping that id as the local id, and holds no measuring solution of its own. Each metric names the measuring solutions it applies in measuring_solution_ids and answers their questions in its parameters.
+
+**Advantages:** One definition per way of measuring, with each metric's own answers beside it in the metric's parameters.
+
+**Disadvantages:** The model judge (response quality) stays with the solution that adopts it in critical thinking, and the decision check is not named by any metric here, so this folder holds only the ways of measuring adopted from ESOI and the hub's built world.
 
 ## How the solutions fit together
 
@@ -33,73 +39,73 @@ build_a_world_for_a_request_to_act_on()
 
 ## Solutions
 
-### [measurement-harness](SPECS.md#measurement-harness) (`measurement-harness`)
+### [measurement-harness](SPECS.md#measurement-harness) ([`measurement-harness`](SPECS.md#measurement-harness))
 
 - **Used by:** [Verify system integrity](../SPECS.md#verify-system-integrity)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
-### [when-metrics-are-run](SPECS.md#when-metrics-are-run) (`when-metrics-are-run`)
+### [when-metrics-are-run](SPECS.md#when-metrics-are-run) ([`when-metrics-are-run`](SPECS.md#when-metrics-are-run))
 
 - **Used by:** [Verify system integrity](../SPECS.md#verify-system-integrity)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
-### [scripted-check](SPECS.md#scripted-check) (`scripted-check`)
+### [scripted-check](SPECS.md#scripted-check) ([`scripted-check`](SPECS.md#scripted-check))
 
 - **Used by:** [Verify system integrity](../SPECS.md#verify-system-integrity)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
-### [labelled-answer-check](SPECS.md#labelled-answer-check) (`labelled-answer-check`)
+### [labelled-answer-check](SPECS.md#labelled-answer-check) ([`labelled-answer-check`](SPECS.md#labelled-answer-check))
 
 - **Used by:** [Verify system integrity](../SPECS.md#verify-system-integrity)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
-### [reference-set-check](SPECS.md#reference-set-check) (`reference-set-check`)
+### [reference-set-check](SPECS.md#reference-set-check) ([`reference-set-check`](SPECS.md#reference-set-check))
 
 - **Used by:** [Verify system integrity](../SPECS.md#verify-system-integrity)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
-### [resource-metering](SPECS.md#resource-metering) (`resource-metering`)
+### [resource-metering](SPECS.md#resource-metering) ([`resource-metering`](SPECS.md#resource-metering))
 
 - **Used by:** [Verify system integrity](../SPECS.md#verify-system-integrity)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
-### [real-use-replay](SPECS.md#real-use-replay) (`real-use-replay`)
+### [real-use-replay](SPECS.md#real-use-replay) ([`real-use-replay`](SPECS.md#real-use-replay))
 
 - **Used by:** [Verify system integrity](../SPECS.md#verify-system-integrity)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
-### [second-reading](SPECS.md#second-reading) (`second-reading`)
+### [second-reading](SPECS.md#second-reading) ([`second-reading`](SPECS.md#second-reading))
 
 - **Used by:** [Verify system integrity](../SPECS.md#verify-system-integrity)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
-### [outcome-observation](SPECS.md#outcome-observation) (`outcome-observation`)
+### [outcome-observation](SPECS.md#outcome-observation) ([`outcome-observation`](SPECS.md#outcome-observation))
 
 - **Used by:** [Verify system integrity](../SPECS.md#verify-system-integrity)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
-### [parent-confirmation](SPECS.md#parent-confirmation) (`parent-confirmation`)
+### [parent-confirmation](SPECS.md#parent-confirmation) ([`parent-confirmation`](SPECS.md#parent-confirmation))
 
 - **Used by:** [Verify system integrity](../SPECS.md#verify-system-integrity)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
-### [measure-measurement-quality](SPECS.md#measure-measurement-quality) (`measure-measurement-quality`)
+### [measure-measurement-quality](SPECS.md#measure-measurement-quality) ([`measure-measurement-quality`](SPECS.md#measure-measurement-quality))
 
 - **Used by:** [Verify system integrity](../SPECS.md#verify-system-integrity)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
-### [build-a-world-for-a-request-to-act-on](SPECS.md#build-a-world-for-a-request-to-act-on) (`build-a-world-for-a-request-to-act-on`)
+### [build-a-world-for-a-request-to-act-on](SPECS.md#build-a-world-for-a-request-to-act-on) ([`build-a-world-for-a-request-to-act-on`](SPECS.md#build-a-world-for-a-request-to-act-on))
 
 - **Used by:** [Verify system integrity](../SPECS.md#verify-system-integrity)
 - **Entry call:** No entry declared

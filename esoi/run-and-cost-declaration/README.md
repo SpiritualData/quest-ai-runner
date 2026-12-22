@@ -6,6 +6,14 @@ Breadcrumb: [Top](../README.md) > Run and Cost Declaration
 
 This sub-intent is an implementation of the solution `declare-what-runs-and-what-it-costs` of its parent intent [`quest-ai-runner`](../README.md).
 
+**Description [human]:** Spec-only intent: the plan allowance, the spend, the state of each piece of work and the standing work with when it is due; its artifacts name the code folders.
+
+**Advantages [human]:** The hub starts standing work from what Quest declares is due and allowed.
+
+**Disadvantages [human]:** A spec-only intent: its code stays in the folders its artifacts name until the declarations move into one folder.
+
+**Artifacts:** [quest_ai_runner/intelligence/proactivity](../../quest_ai_runner/intelligence/proactivity); quest_ai_runner/runner
+
 ## Code view
 
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
@@ -22,7 +30,7 @@ run_or_skip = quest_autopilot(quest_id_and_time, daily_budget=daily_budget, cade
 
 ## Solutions
 
-### [Run Quest work unasked when allowed](SPECS.md#quest-autopilot) (`quest-autopilot`)
+### [Run Quest work unasked when allowed](SPECS.md#quest-autopilot) ([`quest-autopilot`](SPECS.md#quest-autopilot))
 
 **Purpose:** Run Quest work unasked only when the person allows it.
 

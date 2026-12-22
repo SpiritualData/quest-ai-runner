@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../esoi/README.md) > Quest Body
 
 This sub-intent is an implementation of the solution `quest-body` of its parent intent [`quest-ai-runner`](../../esoi/README.md).
 
-Opportunities: A person's Quest data and the tools around it change for reasons of their own, so the one declared place where that data lives lets every other part stay unaware of how Quest stores it.
+**Opportunities:** A person's Quest data and the tools around it change for reasons of their own, so the one declared place where that data lives lets every other part stay unaware of how Quest stores it.
+
+**Description:** Builds the Quest client from QUEST_BASE_URL (or QUEST_API_URL), QUEST_API_KEY and, when set, QUEST_TEAM_ID, so the runner works in the account those name. Every write through it reports its outcome as a typed WriteResult (applied, held or noop) or a raised QuestWriteError; the specification and intent writes return the WriteResult for a refusal too (status refused, failed or unknown, falsy, with the server's code and locked fields in its data), so a refused write is never a plain dict that reads as success. It carries the quest creation flow's routes: the strategy map (read, answer, picks, reviewed, the person's own strategies), a habit's update, resume and disable, and a habit created with no strategy (tests/test_quest_client_spec_habit_and_map_writes.py).
+
+**Advantages:** One client for every consumer of the runner; nothing to pass when the environment is set.
+
+**Disadvantages:** Reads one account; a deployment that serves several teams passes its own client.
+
+**Artifacts:** [quest_ai_runner/body/area_body.py](area_body.py)
 
 ## How the solutions fit together
 
@@ -36,7 +44,7 @@ declare_and_read_request_sources()
 
 ## Solutions
 
-### [Give each request the person's own Quest context](SPECS.md#quest-context) (`quest-context`)
+### [Give each request the person's own Quest context](SPECS.md#quest-context) ([`quest-context`](SPECS.md#quest-context))
 
 **Purpose:** Give every request the person's own Quest material and nobody else's.
 
@@ -69,7 +77,7 @@ declare_and_read_request_sources()
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../self/measuring_methods/SPECS.md#scripted-check)**
 
-### [Declare and read request sources](SPECS.md#declare-and-read-request-sources) (`declare-and-read-request-sources`)
+### [Declare and read request sources](SPECS.md#declare-and-read-request-sources) ([`declare-and-read-request-sources`](SPECS.md#declare-and-read-request-sources))
 
 - **Used by:** [Use the best tool of each category](../world/SPECS.md#use-the-best-tool-of-each-category), [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Declare what Quest holds and can do](../README.md)
 - **Entry call:** `quest_ai_runner.run("declare-and-read-request-sources")`

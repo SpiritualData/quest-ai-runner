@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../../esoi/README.md) > [Intelligence](../README.md) > Crit
 
 This sub-intent is an implementation of the solution `think-critically-about-a-request` of its parent intent [`intelligence`](../README.md).
 
-Opportunities: A deep run can be held to the metric that serves its goal, and so can every other request, which is wider than the parent solution asks. That opens questions of its own: slicing the specification a task concerns before the run and writing back what the run learned, choosing the records an input concerns by lexical, vector and gated search, settling a narrow question with one guarded model call and a safe default, stopping unverified links and recognising repeated requests, telling a stuck run from a slow one, drafting a metric for a task that has none, and keeping background work to the days, hours and budget a person set.
+**Opportunities:** A deep run can be held to the metric that serves its goal, and so can every other request, which is wider than the parent solution asks. That opens questions of its own: slicing the specification a task concerns before the run and writing back what the run learned, choosing the records an input concerns by lexical, vector and gated search, settling a narrow question with one guarded model call and a safe default, stopping unverified links and recognising repeated requests, telling a stuck run from a slow one, drafting a metric for a task that has none, and keeping background work to the days, hours and budget a person set.
+
+**Description:** Around every deep goal the slice is found, the metric is read before and after by the runner's meters, rows go to the ledger, and a changed run with nothing on record is asked once and otherwise marked missing; chat turns and in-process work are not covered.
+
+**Advantages:** Built and shown in the terminal and the host's chat; decided from the ledger, never from words.
+
+**Disadvantages:** Covers only deep runs; nothing acts on a regression or a missing metric; no metric is proposed when none applies.
+
+**Artifacts:** [quest_ai_runner/intelligence/critical_thinking/area.py](area.py)
 
 ## How the solutions fit together
 
@@ -27,7 +35,7 @@ check_a_decision_with_independent_views()
 
 ## Solutions
 
-### [Apply ESOI in a run](SPECS.md#run-applies-esoi) (`run-applies-esoi`)
+### [Apply ESOI in a run](SPECS.md#run-applies-esoi) ([`run-applies-esoi`](SPECS.md#run-applies-esoi))
 
 **Purpose:** A deep run applies ESOI behaviour: it carries the method in its standing instructions, is shown the slice of the specification its goal serves before the task, and has its metric read before and after and written to the run's record.
 
@@ -69,7 +77,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-apply-esoi-in-a-run-iterate-by-spec)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Apply changes to ESOI specifications](SPECS.md#apply-changes-to-esoi-specifications) (`apply-changes-to-esoi-specifications`)
+### [Apply changes to ESOI specifications](SPECS.md#apply-changes-to-esoi-specifications) ([`apply-changes-to-esoi-specifications`](SPECS.md#apply-changes-to-esoi-specifications))
 
 - **Used by:** [Think critically about a request](../SPECS.md#think-critically-about-a-request), [Verify system integrity](../../self/SPECS.md#verify-system-integrity)
 - **Entry call:** `quest_ai_runner.run("apply-changes-to-esoi-specifications", {'change': {}})`
@@ -89,7 +97,20 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
 
-### [Translate success into metrics](SPECS.md#translate-success-into-metrics) (`translate-success-into-metrics`)
+#### Top implementations of Apply changes to ESOI specifications
+
+| Implementation | Result | In use |
+|---|---|---|
+| Edit a Quest's Specification in Quest (`quest_spec_records`) | not measured | selected |
+| Read a Metric's Current Value from Its Named Source (`metric_source`) | not measured |  |
+| Skip a Quest's Own Rows by the Wire Derived Flag (`derived_flag`) | not measured |  |
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Measure implementations on real cases](esoi_application/SPECS.md#metric-for-apply-changes-to-esoi-specifications-work-classification)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+### [Translate success into metrics](SPECS.md#translate-success-into-metrics) ([`translate-success-into-metrics`](SPECS.md#translate-success-into-metrics))
 
 - **Uses:** [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model), [Declare what Quest holds and can do](../../README.md)
 - **Used by:** [Think critically about a request](../SPECS.md#think-critically-about-a-request)
@@ -114,7 +135,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-translate-success-into-metrics)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Check goal completion](SPECS.md#check-goal-completion) (`check-goal-completion`)
+### [Check goal completion](SPECS.md#check-goal-completion) ([`check-goal-completion`](SPECS.md#check-goal-completion))
 
 - **Used by:** [Put each request with its fitting representative](../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind), [Signal risks before risky steps](../SPECS.md#signal-risks-before-risky-steps), [Think critically about a request](../SPECS.md#think-critically-about-a-request)
 - **Entry call:** `quest_ai_runner.run("check-goal-completion", ...)`
@@ -134,7 +155,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-check-goal-completion)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Judge response quality](SPECS.md#judge-response-quality) (`judge-response-quality`)
+### [Judge response quality](SPECS.md#judge-response-quality) ([`judge-response-quality`](SPECS.md#judge-response-quality))
 
 - **Used by:** [Think critically about a request](../SPECS.md#think-critically-about-a-request), [Verify system integrity](../../self/SPECS.md#verify-system-integrity)
 - **Entry call:** `quest_ai_runner.run("judge-response-quality", 'See https://example.org/a for details.')`
@@ -160,15 +181,11 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-judge-response-quality-guard-a-reply)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Check a decision with independent views](SPECS.md#check-a-decision-with-independent-views) (`check-a-decision-with-independent-views`)
+### [Check a decision with independent views](SPECS.md#check-a-decision-with-independent-views) ([`check-a-decision-with-independent-views`](SPECS.md#check-a-decision-with-independent-views))
 
 - **Used by:** [Think critically about a request](../SPECS.md#think-critically-about-a-request)
 - **Entry call:** No entry declared
-- **Selected implementation:** None selected
-
-### Not yet measured
-
-*No implementation of Apply changes to ESOI specifications has a recorded result yet, so those choices are not backed by a measurement.*
+- **Selected implementation:** **[Chat Reply Held to the Turn's Reads and Executed Actions](SPECS.md#check-a-decision-with-independent-viewschat_reply_views):** Before a chat reply is sent, the hub's agreement check runs three cheap-tier views in parallel, each shown only its own evidence: a statement that something was read against the turn's reads, a statement that a change was made against the executed-action record written from the tools' receipts, and a question put to a person against who is in the conversation. A span an independent call confirms fails is rewritten or removed alone, with the evidence that contradicts it. Off unless the reply_check setting is on.
 
 ## One level below
 

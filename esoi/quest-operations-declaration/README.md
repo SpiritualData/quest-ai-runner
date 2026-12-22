@@ -6,6 +6,14 @@ Breadcrumb: [Top](../README.md) > Quest Operations Declaration
 
 This sub-intent is an implementation of the solution `declare-what-quest-can-do` of its parent intent [`quest-ai-runner`](../README.md).
 
+**Description [human]:** Spec-only intent: the operations Quest supports as the hub is told them, with the requests each serves, what each changes and who may use it now; its artifacts name the code folders.
+
+**Advantages [human]:** The hub plans from the operations Quest declares instead of operations Quest AI Runner guesses.
+
+**Disadvantages [human]:** A spec-only intent: its code stays in the folders its artifacts name until the declarations move into one folder.
+
+**Artifacts:** [quest_ai_runner/body/hands/quest_operations](../../quest_ai_runner/body/hands/quest_operations); [quest_ai_runner/body/muscle_memory](../../quest_ai_runner/body/muscle_memory)
+
 ## Code view
 
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
@@ -17,7 +25,7 @@ match_requests_to_labeled_examples()
 
 ## Solutions
 
-### [Answer requests with practiced operations](SPECS.md#answer-requests-with-practiced-operations) (`answer-requests-with-practiced-operations`)
+### [Answer requests with practiced operations](SPECS.md#answer-requests-with-practiced-operations) ([`answer-requests-with-practiced-operations`](SPECS.md#answer-requests-with-practiced-operations))
 
 - **Used by:** [Declare what Quest can do](../../quest_ai_runner/README.md)
 - **Entry call:** No entry declared
@@ -40,7 +48,7 @@ match_requests_to_labeled_examples()
 **How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/body/muscle_memory/SPECS.md#metric-for-answer-requests-with-practiced-operations)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Match requests to labeled examples](SPECS.md#match-requests-to-labeled-examples) (`match-requests-to-labeled-examples`)
+### [Match requests to labeled examples](SPECS.md#match-requests-to-labeled-examples) ([`match-requests-to-labeled-examples`](SPECS.md#match-requests-to-labeled-examples))
 
 - **Used by:** [Declare what Quest can do](../../quest_ai_runner/README.md)
 - **Entry call:** No entry declared

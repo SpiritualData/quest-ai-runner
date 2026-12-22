@@ -4,7 +4,7 @@ Breadcrumb: [Top](../esoi/README.md) > quest_ai_runner
 
 Part of [Quest AI Runner](../esoi/README.md)
 
-## [Hold the assistant to what a Quest user meets in a day](README.md) (`quest-self`)
+## [Hold the assistant to what a Quest user meets in a day](README.md) ([`quest-self`](SPECS.md#quest-self))
 
 **Purpose:** Hold the whole assistant to what a Quest user meets across a day, at a cost they can bear.
 
@@ -28,7 +28,7 @@ Part of [Quest AI Runner](../esoi/README.md)
 - **Uses:** [Call a vendor's model](world/model_plumbing/SPECS.md#call-a-vendors-model), [Show Quest work and what an answer rests on](intelligence/mind/SPECS.md#quest-work-shown), [Declare what Quest holds and can do](README.md), [Answer for what the person is working toward](README.md), [Fence what the assistant reaches and changes](README.md), [Make the assistant each Quest user's own](README.md), [Verify system integrity](self/SPECS.md#verify-system-integrity)
 - **Used by:** [Use the best tool of each category](world/SPECS.md#use-the-best-tool-of-each-category), [Plan and respond to a request](intelligence/SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("quest-self", 'What should I work on first this week?')`
-- **Selected implementation:** **Quest Self:** A domain-free Python library: a bounded plan, gather, re-plan, answer loop that escalates to a deep runner when real work is needed (the core), a task executor that polls Quest, claims, runs, escalates and reports (the runner), and reference adapters for retrieval, model providers, cards, vectors, web research and deep runners, all wired by one configuration per lane and each swappable part chosen by metric.
+- **Selected implementation:** **[Quest Self](self/README.md):** A domain-free Python library: a bounded plan, gather, re-plan, answer loop that escalates to a deep runner when real work is needed (the core), a task executor that polls Quest, claims, runs, escalates and reports (the runner), and reference adapters for retrieval, model providers, cards, vectors, web research and deep runners, all wired by one configuration per lane and each swappable part chosen by metric.
 - **Metric:** **[Measure implementations on real cases](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme1):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.25), (judge-response-quality, 0.25), (resource-metering, 0.25), (when-metrics-are-run, 0.25)]
   - **Measured by:**
@@ -105,7 +105,7 @@ Part of [Quest AI Runner](../esoi/README.md)
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
     - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
     - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
-- Implemented by: [`evaluation/components/act_as_the_body/__init__.py`](../evaluation/components/act_as_the_body/__init__.py), [`evaluation/components/act_as_the_body/broken/__init__.py`](../evaluation/components/act_as_the_body/broken/__init__.py), [`evaluation/components/act_as_the_body/broken/blind_replay.py`](../evaluation/components/act_as_the_body/broken/blind_replay.py), [`evaluation/components/act_as_the_body/cases.json`](../evaluation/components/act_as_the_body/cases.json), [`evaluation/components/act_as_the_body/impls/__init__.py`](../evaluation/components/act_as_the_body/impls/__init__.py), [`evaluation/components/act_as_the_body/impls/card_and_reads.py`](../evaluation/components/act_as_the_body/impls/card_and_reads.py), [`evaluation/components/act_as_the_body/interface.py`](../evaluation/components/act_as_the_body/interface.py), [`evaluation/components/act_as_the_body/score.py`](../evaluation/components/act_as_the_body/score.py) and 1168 more
+- Implemented by: [`evaluation/components/act_as_the_body/__init__.py`](../evaluation/components/act_as_the_body/__init__.py), [`evaluation/components/act_as_the_body/broken/__init__.py`](../evaluation/components/act_as_the_body/broken/__init__.py), [`evaluation/components/act_as_the_body/broken/blind_replay.py`](../evaluation/components/act_as_the_body/broken/blind_replay.py), [`evaluation/components/act_as_the_body/cases.json`](../evaluation/components/act_as_the_body/cases.json), [`evaluation/components/act_as_the_body/impls/__init__.py`](../evaluation/components/act_as_the_body/impls/__init__.py), [`evaluation/components/act_as_the_body/impls/card_and_reads.py`](../evaluation/components/act_as_the_body/impls/card_and_reads.py), [`evaluation/components/act_as_the_body/interface.py`](../evaluation/components/act_as_the_body/interface.py), [`evaluation/components/act_as_the_body/score.py`](../evaluation/components/act_as_the_body/score.py) and 1169 more
 
 ### Top implementations of Hold the assistant to what a Quest user meets in a day
 
@@ -122,7 +122,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme1)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-## [Declare what Quest holds and can do](README.md) (`quest-body`)
+## [Declare what Quest holds and can do](README.md) ([`quest-body`](SPECS.md#quest-body))
 
 **Purpose:** Declare what a person's Quest holds and what Quest can do, so the assistant reads and acts there as the account truly is.
 
@@ -143,7 +143,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Uses:** [Give each request the person's own Quest context](body/SPECS.md#quest-context), [Declare and read request sources](body/SPECS.md#declare-and-read-request-sources)
 - **Used by:** [State an account as it is now](../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Take in Quest requests](consciousness/SPECS.md#quest-requests), [Send a decision to the person it belongs to](../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests), [Run Quest work unasked when allowed](../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot), [Translate success into metrics](intelligence/critical_thinking/SPECS.md#translate-success-into-metrics), [Change a quest as asked, once](world/tools/SPECS.md#quest-change-executor), [Guide toward longer-term outcomes](intelligence/higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes), [Hold the assistant to what a Quest user meets in a day](README.md)
 - **Entry call:** `quest_ai_runner.run("quest-body", 'quest-id')`
-- **Selected implementation:** **Quest Body:** Builds the Quest client from QUEST_BASE_URL (or QUEST_API_URL), QUEST_API_KEY and, when set, QUEST_TEAM_ID, so the runner works in the account those name. Every write through it reports its outcome as a typed WriteResult (applied, held or noop) or a raised QuestWriteError; the specification and intent writes return the WriteResult for a refusal too (status refused, failed or unknown, falsy, with the server's code and locked fields in its data), so a refused write is never a plain dict that reads as success. It carries the quest creation flow's routes: the strategy map (read, answer, picks, reviewed, the person's own strategies), a habit's update, resume and disable, and a habit created with no strategy (tests/test_quest_client_spec_habit_and_map_writes.py).
+- **Selected implementation:** **[Quest Body](body/README.md):** Builds the Quest client from QUEST_BASE_URL (or QUEST_API_URL), QUEST_API_KEY and, when set, QUEST_TEAM_ID, so the runner works in the account those name. Every write through it reports its outcome as a typed WriteResult (applied, held or noop) or a raised QuestWriteError; the specification and intent writes return the WriteResult for a refusal too (status refused, failed or unknown, falsy, with the server's code and locked fields in its data), so a refused write is never a plain dict that reads as success. It carries the quest creation flow's routes: the strategy map (read, answer, picks, reviewed, the person's own strategies), a habit's update, resume and disable, and a habit created with no strategy (tests/test_quest_client_spec_habit_and_map_writes.py).
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-holds-and-can-do):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -152,12 +152,16 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Top implementations of Declare what Quest holds and can do
 
+| Implementation | Result | In use |
+|---|---|---|
+| Quest Body (`body`) | not measured | selected |
+
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-holds-and-can-do)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-## [Answer for what the person is working toward](README.md) (`quest-intelligence`)
+## [Answer for what the person is working toward](README.md) ([`quest-intelligence`](SPECS.md#quest-intelligence))
 
 **Purpose:** Let every request be answered for what the person is working toward.
 
@@ -179,7 +183,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Uses:** [Prepare information for the Mind](intelligence/SPECS.md#prepare-information-for-the-mind), [Plan and respond to a request](intelligence/SPECS.md#plan-and-respond-to-a-request), [Think critically about a request](intelligence/SPECS.md#think-critically-about-a-request), [Signal risks before risky steps](intelligence/SPECS.md#signal-risks-before-risky-steps), [Start standing work when due](intelligence/SPECS.md#start-standing-work-when-due), [Work from the person's quests](intelligence/SPECS.md#quest-intents)
 - **Used by:** [Hold the assistant to what a Quest user meets in a day](README.md)
 - **Entry call:** `quest_ai_runner.run("quest-intelligence", {'request': 'what is the latest Rust version?'})`
-- **Selected implementation:** **Intelligence:** A request read against the person's intents, its context chosen, thought through and held to a measure.
+- **Selected implementation:** **[Intelligence](intelligence/README.md):** A request read against the person's intents, its context chosen, thought through and held to a measure.
 - **Metric:** **[Measure implementations on real cases](intelligence/SPECS.md#metric-for-answer-for-what-the-person-is-working-toward):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (labelled-answer-check, 0.5)]
   - **Measured by:**
@@ -189,12 +193,16 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Top implementations of Answer for what the person is working toward
 
+| Implementation | Result | In use |
+|---|---|---|
+| `intelligence` | not measured | selected |
+
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](intelligence/SPECS.md#metric-for-answer-for-what-the-person-is-working-toward)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-## [Fence what the assistant reaches and changes](README.md) (`quest-world`)
+## [Fence what the assistant reaches and changes](README.md) ([`quest-world`](SPECS.md#quest-world))
 
 **Purpose:** Fence what the assistant reaches and changes for a person.
 
@@ -214,7 +222,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Uses:** [Send model calls through one path](world/SPECS.md#send-model-calls-through-one-path), [Bring in public science](world/SPECS.md#bring-in-public-science), [Use the best tool of each category](world/SPECS.md#use-the-best-tool-of-each-category)
 - **Used by:** [Hold the assistant to what a Quest user meets in a day](README.md)
 - **Entry call:** `quest_ai_runner.run("quest-world", 'latest Rust version')`
-- **Selected implementation:** **World:** Research and reach: the outside world answered from public research, and a request placed inside or outside the readable sources.
+- **Selected implementation:** **[World](world/README.md):** Research and reach: the outside world answered from public research, and a request placed inside or outside the readable sources.
 - **Metric:** **[Measure implementations on real cases](world/SPECS.md#metric-for-fence-what-the-assistant-reaches-and-changes):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (build-a-world-for-a-request-to-act-on, 0.5)]
   - **Measured by:**
@@ -224,12 +232,16 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Top implementations of Fence what the assistant reaches and changes
 
+| Implementation | Result | In use |
+|---|---|---|
+| `world` | not measured | selected |
+
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](world/SPECS.md#metric-for-fence-what-the-assistant-reaches-and-changes)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-## [Make the assistant each Quest user's own](README.md) (`quest-consciousness`)
+## [Make the assistant each Quest user's own](README.md) ([`quest-consciousness`](SPECS.md#quest-consciousness))
 
 **Purpose:** Make the assistant each Quest user's own: their requests taken in, the right representative acting, their decisions left to them and their aims kept moving.
 
@@ -258,7 +270,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Uses:** [Take in Quest requests](consciousness/SPECS.md#quest-requests), [Help users discover what works for their intents](consciousness/SPECS.md#intent-evolution), [Guide by feedback](consciousness/SPECS.md#guide-by-feedback), [Prioritize what competes for attention](consciousness/SPECS.md#prioritize-what-competes-for-attention), [Run an AI session in a terminal](consciousness/SPECS.md#run-an-ai-session-in-a-terminal), [Act when addressed](consciousness/SPECS.md#act-when-addressed), [Learn from feedback](consciousness/feedback_learning/README.md)
 - **Used by:** [Hold the assistant to what a Quest user meets in a day](README.md)
 - **Entry call:** `quest_ai_runner.run("quest-consciousness", 'team-1')`
-- **Selected implementation:** **Quest Consciousness:** One Quest user's alignment: each line is handed to the member that owns it.
+- **Selected implementation:** **[Quest Consciousness](consciousness/README.md):** One Quest user's alignment: each line is handed to the member that owns it.
 - **Metric:** **[Measure implementations on real cases](consciousness/SPECS.md#metric-for-make-the-assistant-each-quest-users-own):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -267,12 +279,16 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Top implementations of Make the assistant each Quest user's own
 
+| Implementation | Result | In use |
+|---|---|---|
+| Quest Consciousness (`consciousness`) | not measured | selected |
+
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](consciousness/SPECS.md#metric-for-make-the-assistant-each-quest-users-own)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-## [Declare what Quest holds](README.md) (`declare-what-quest-holds`)
+## [Declare what Quest holds](README.md) ([`declare-what-quest-holds`](SPECS.md#declare-what-quest-holds))
 
 **Purpose:** Tell the hub what a person's Quest holds right now, which quest and records each request belongs to, and whose material may be read for whom.
 
@@ -288,7 +304,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Requests in their quest](SPECS.md#ideal-requests-in-their-quest):** Each request is answered from the quest and records it belongs to.
 - **Uses:** [State an account as it is now](../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Place a request on a quest](../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest)
 - **Entry call:** No entry declared
-- **Selected implementation:** **Quest Holdings Declaration:** Spec-only intent: the declarations of what a person's Quest holds (intents, quests, records and their scope) that Quest AI Runner hands the hub, with the code folders that hold them listed in its artifacts.
+- **Selected implementation:** **[Quest Holdings Declaration](../esoi/quest-holdings-declaration/README.md):** Spec-only intent: the declarations of what a person's Quest holds (intents, quests, records and their scope) that Quest AI Runner hands the hub, with the code folders that hold them listed in its artifacts.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-holds):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -296,12 +312,16 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Top implementations of Declare what Quest holds
 
+| Implementation | Result | In use |
+|---|---|---|
+| Quest Holdings Declaration (`quest-holdings-declaration`) | not measured | selected |
+
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-holds)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-## [Declare what Quest can do](README.md) (`declare-what-quest-can-do`)
+## [Declare what Quest can do](README.md) ([`declare-what-quest-can-do`](SPECS.md#declare-what-quest-can-do))
 
 **Purpose:** Tell the hub every operation Quest supports, which requests each serves, what each changes, and whether it is open to this person now.
 
@@ -319,7 +339,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Knows its capability](SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
 - **Uses:** [Answer requests with practiced operations](../esoi/quest-operations-declaration/SPECS.md#answer-requests-with-practiced-operations), [Match requests to labeled examples](../esoi/quest-operations-declaration/SPECS.md#match-requests-to-labeled-examples)
 - **Entry call:** No entry declared
-- **Selected implementation:** **Quest Operations Declaration:** Spec-only intent: the operations Quest supports as the hub is told them, with the requests each serves, what each changes and who may use it now; its artifacts name the code folders.
+- **Selected implementation:** **[Quest Operations Declaration](../esoi/quest-operations-declaration/README.md):** Spec-only intent: the operations Quest supports as the hub is told them, with the requests each serves, what each changes and who may use it now; its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-can-do):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -327,12 +347,16 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Top implementations of Declare what Quest can do
 
+| Implementation | Result | In use |
+|---|---|---|
+| Quest Operations Declaration (`quest-operations-declaration`) | not measured | selected |
+
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-can-do)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-## [Declare what the person allows](README.md) (`declare-what-the-person-allows`)
+## [Declare what the person allows](README.md) ([`declare-what-the-person-allows`](SPECS.md#declare-what-the-person-allows))
 
 **Purpose:** Tell the hub what the person allows read, changed and run unasked, by app and by quest, and what they have been given access to.
 
@@ -347,7 +371,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Exactly what was asked](SPECS.md#ideal-exactly-what-was-asked):** The assistant changes only what the person asked or allowed.
   - **[Access as granted](SPECS.md#ideal-access-as-granted):** The assistant reaches what the person was granted and nothing else.
 - **Entry call:** No entry declared
-- **Selected implementation:** **Person Allowance Declaration:** Spec-only intent: what a person allows read, changed and run unasked, by app and by quest, as the hub applies it; its artifacts name the code folders.
+- **Selected implementation:** **[Person Allowance Declaration](../esoi/person-allowance-declaration/README.md):** Spec-only intent: what a person allows read, changed and run unasked, by app and by quest, as the hub applies it; its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-the-person-allows):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -355,12 +379,16 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Top implementations of Declare what the person allows
 
+| Implementation | Result | In use |
+|---|---|---|
+| Person Allowance Declaration (`person-allowance-declaration`) | not measured | selected |
+
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-the-person-allows)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-## [Declare where requests and decisions go](README.md) (`declare-where-requests-and-decisions-go`)
+## [Declare where requests and decisions go](README.md) ([`declare-where-requests-and-decisions-go`](SPECS.md#declare-where-requests-and-decisions-go))
 
 **Purpose:** Tell the hub every Quest surface a request can come from, who may answer for the person, and whose each decision is.
 
@@ -381,16 +409,21 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-- Implemented by: [`quest_ai_runner/consciousness/ask_declarations/__init__.py`](consciousness/ask_declarations/__init__.py), [`quest_ai_runner/consciousness/ask_declarations/declarations.py`](consciousness/ask_declarations/declarations.py), [`quest_ai_runner/consciousness/ask_declarations/interface.py`](consciousness/ask_declarations/interface.py), [`quest_ai_runner/intelligence/higher_mind/objectives/__init__.py`](intelligence/higher_mind/objectives/__init__.py), [`quest_ai_runner/intelligence/higher_mind/objectives/area.py`](intelligence/higher_mind/objectives/area.py), [`quest_ai_runner/intelligence/higher_mind/objectives/esoi_next.py`](intelligence/higher_mind/objectives/esoi_next.py), [`quest_ai_runner/intelligence/higher_mind/objectives/goal_handoff.py`](intelligence/higher_mind/objectives/goal_handoff.py), [`quest_ai_runner/intelligence/higher_mind/objectives/interface.py`](intelligence/higher_mind/objectives/interface.py) and 13 more
+- Implemented by: [`quest_ai_runner/consciousness/ask_declarations/__init__.py`](consciousness/ask_declarations/__init__.py), [`quest_ai_runner/consciousness/ask_declarations/declarations.py`](consciousness/ask_declarations/declarations.py), [`quest_ai_runner/consciousness/ask_declarations/interface.py`](consciousness/ask_declarations/interface.py), [`quest_ai_runner/intelligence/higher_mind/objectives/__init__.py`](intelligence/higher_mind/objectives/__init__.py), [`quest_ai_runner/intelligence/higher_mind/objectives/area.py`](intelligence/higher_mind/objectives/area.py), [`quest_ai_runner/intelligence/higher_mind/objectives/esoi_next.py`](intelligence/higher_mind/objectives/esoi_next.py), [`quest_ai_runner/intelligence/higher_mind/objectives/goal_handoff.py`](intelligence/higher_mind/objectives/goal_handoff.py), [`quest_ai_runner/intelligence/higher_mind/objectives/interface.py`](intelligence/higher_mind/objectives/interface.py) and 14 more
 
 ### Top implementations of Declare where requests and decisions go
+
+| Implementation | Result | In use |
+|---|---|---|
+| From Open Asks (`from_open_asks`) | not measured | selected |
+| Request and Decision Routing (`request-and-decision-routing`) | not measured |  |
 
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-where-requests-and-decisions-go)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-## [Declare what runs and what it costs](README.md) (`declare-what-runs-and-what-it-costs`)
+## [Declare what runs and what it costs](README.md) ([`declare-what-runs-and-what-it-costs`](SPECS.md#declare-what-runs-and-what-it-costs))
 
 **Purpose:** Tell the hub what the person's plan allows, what has been spent, what work is queued, running, stuck or failed, and what standing work is due when.
 
@@ -406,7 +439,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Work seen to its end](SPECS.md#ideal-work-seen-to-its-end):** Every piece of work started ends done or stopped with the reason, where the person can see it.
 - **Uses:** [Run Quest work unasked when allowed](../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot)
 - **Entry call:** No entry declared
-- **Selected implementation:** **Run and Cost Declaration:** Spec-only intent: the plan allowance, the spend, the state of each piece of work and the standing work with when it is due; its artifacts name the code folders.
+- **Selected implementation:** **[Run and Cost Declaration](../esoi/run-and-cost-declaration/README.md):** Spec-only intent: the plan allowance, the spend, the state of each piece of work and the standing work with when it is due; its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-runs-and-what-it-costs):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -414,12 +447,16 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Top implementations of Declare what runs and what it costs
 
+| Implementation | Result | In use |
+|---|---|---|
+| Run and Cost Declaration (`run-and-cost-declaration`) | not measured | selected |
+
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-runs-and-what-it-costs)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-## [Centralize context across environments](README.md) (`centralize-context-across-environments`)
+## [Centralize context across environments](README.md) ([`centralize-context-across-environments`](SPECS.md#centralize-context-across-environments))
 
 **Purpose:** Give an AI in any environment the person's context from Quest, once, in the form that environment reads, within their scope.
 
@@ -434,7 +471,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Context in one place](SPECS.md#ideal-context-in-one-place):** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
   - **[Requests in their quest](SPECS.md#ideal-requests-in-their-quest):** Each request is answered from the quest and records it belongs to.
 - **Entry call:** No entry declared
-- **Selected implementation:** **Cross-Environment Context:** Spec-only intent: one copy of a person's Quest context in the form each environment reads, within their scope; its artifacts name the code folders.
+- **Selected implementation:** **[Cross-Environment Context](../esoi/cross-environment-context/README.md):** Spec-only intent: one copy of a person's Quest context in the form each environment reads, within their scope; its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-centralize-context-across-environments):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -442,12 +479,16 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Top implementations of Centralize context across environments
 
+| Implementation | Result | In use |
+|---|---|---|
+| Cross-Environment Context (`cross-environment-context`) | not measured | selected |
+
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-centralize-context-across-environments)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-## [Help people use Quest](README.md) (`help-people-use-quest`)
+## [Help people use Quest](README.md) ([`help-people-use-quest`](SPECS.md#help-people-use-quest))
 
 **Purpose:** Show a person how to do what they want in Quest: the screen, the steps, and what is not possible and why. This is what Quest AI Runner does for people without a subscription: learning about Quest.
 
@@ -460,7 +501,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Ideals:**
   - **[Knows its capability](SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
 - **Entry call:** No entry declared
-- **Selected implementation:** **Quest Usage Guide:** Spec-only intent: the steps, screens and honest limits for what a person can do in Quest, answered the same way for everyone; its artifacts name the code folders.
+- **Selected implementation:** **[Quest Usage Guide](../esoi/quest-usage-guide/README.md):** Spec-only intent: the steps, screens and honest limits for what a person can do in Quest, answered the same way for everyone; its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-help-people-use-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -468,12 +509,16 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### Top implementations of Help people use Quest
 
+| Implementation | Result | In use |
+|---|---|---|
+| Quest Usage Guide (`quest-usage-guide`) | not measured | selected |
+
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-help-people-use-quest)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-## [Declare what people answer and correct](README.md) (`declare-what-people-answer-and-correct`)
+## [Declare what people answer and correct](README.md) ([`declare-what-people-answer-and-correct`](SPECS.md#declare-what-people-answer-and-correct))
 
 **Purpose:** Tell the hub what each person has answered or corrected in Quest, so it is remembered in every later run and learned from.
 
@@ -491,16 +536,21 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-- Implemented by: [`quest_ai_runner/consciousness/ask_declarations/__init__.py`](consciousness/ask_declarations/__init__.py), [`quest_ai_runner/consciousness/ask_declarations/declarations.py`](consciousness/ask_declarations/declarations.py), [`quest_ai_runner/consciousness/ask_declarations/interface.py`](consciousness/ask_declarations/interface.py), [`quest_ai_runner/intelligence/higher_mind/objectives/__init__.py`](intelligence/higher_mind/objectives/__init__.py), [`quest_ai_runner/intelligence/higher_mind/objectives/area.py`](intelligence/higher_mind/objectives/area.py), [`quest_ai_runner/intelligence/higher_mind/objectives/esoi_next.py`](intelligence/higher_mind/objectives/esoi_next.py), [`quest_ai_runner/intelligence/higher_mind/objectives/goal_handoff.py`](intelligence/higher_mind/objectives/goal_handoff.py), [`quest_ai_runner/intelligence/higher_mind/objectives/interface.py`](intelligence/higher_mind/objectives/interface.py) and 13 more
+- Implemented by: [`quest_ai_runner/consciousness/ask_declarations/__init__.py`](consciousness/ask_declarations/__init__.py), [`quest_ai_runner/consciousness/ask_declarations/declarations.py`](consciousness/ask_declarations/declarations.py), [`quest_ai_runner/consciousness/ask_declarations/interface.py`](consciousness/ask_declarations/interface.py), [`quest_ai_runner/intelligence/higher_mind/objectives/__init__.py`](intelligence/higher_mind/objectives/__init__.py), [`quest_ai_runner/intelligence/higher_mind/objectives/area.py`](intelligence/higher_mind/objectives/area.py), [`quest_ai_runner/intelligence/higher_mind/objectives/esoi_next.py`](intelligence/higher_mind/objectives/esoi_next.py), [`quest_ai_runner/intelligence/higher_mind/objectives/goal_handoff.py`](intelligence/higher_mind/objectives/goal_handoff.py), [`quest_ai_runner/intelligence/higher_mind/objectives/interface.py`](intelligence/higher_mind/objectives/interface.py) and 14 more
 
 ### Top implementations of Declare what people answer and correct
+
+| Implementation | Result | In use |
+|---|---|---|
+| From Answered Asks (`from_answered_asks`) | not measured | selected |
+| Answer and Correction Ledger (`answer-and-correction-ledger`) | not measured |  |
 
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-people-answer-and-correct)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-## [Fit the hub to Quest](README.md) (`fit-the-hub-to-quest`)
+## [Fit the hub to Quest](README.md) ([`fit-the-hub-to-quest`](SPECS.md#fit-the-hub-to-quest))
 
 **Purpose:** Hand each of Quest's declarations to the hub input or parameter that takes it, then run the hub's own whole for each request, so the hub's intelligence serves Quest without Quest AI Runner rebuilding any of it.
 
@@ -536,13 +586,17 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Context in one place](SPECS.md#ideal-context-in-one-place):** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
 - **Uses:** [Index by meaning](../esoi/transitional-hub-parts/SPECS.md#index-by-meaning), [Select specifications for a request](../esoi/transitional-hub-parts/SPECS.md#spec-selection), [Search cards and specifications together](../esoi/transitional-hub-parts/SPECS.md#search-cards-and-specs), [Cache cards](../esoi/transitional-hub-parts/SPECS.md#cache-cards), [Recall recent context](../esoi/transitional-hub-parts/SPECS.md#recall-recent-context)
 - **Entry call:** No entry declared
-- **Selected implementation:** **Transitional Hub Parts:** Spec-only intent: the Quest AI Runner solutions that specialize or duplicate a hub solution and wait in the hub-migration backlog; each moves to the hub when the hub's arm wins by metric. Its artifacts name the code folders.
+- **Selected implementation:** **[Transitional Hub Parts](../esoi/transitional-hub-parts/README.md):** Spec-only intent: the Quest AI Runner solutions that specialize or duplicate a hub solution and wait in the hub-migration backlog; each moves to the hub when the hub's arm wins by metric. Its artifacts name the code folders.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-fit-the-hub-to-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
 
 ### Top implementations of Fit the hub to Quest
+
+| Implementation | Result | In use |
+|---|---|---|
+| Transitional Hub Parts (`transitional-hub-parts`) | not measured | selected |
 
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
@@ -664,7 +718,6 @@ flowchart LR
 - Down: [quest_ai_runner/body/configuration](body/configuration/README.md)
 - Down: [quest_ai_runner/body/muscle_memory](body/muscle_memory/README.md)
 - Down: [quest_ai_runner/consciousness/ask_declarations](consciousness/ask_declarations/README.md)
-- Down: [quest_ai_runner/consciousness/feedback_learning](consciousness/feedback_learning/README.md)
 - Down: [quest_ai_runner/consciousness/intent_evolution](consciousness/intent_evolution/README.md)
 - Down: [quest_ai_runner/consciousness/prioritization](consciousness/prioritization/README.md)
 - Down: [quest_ai_runner/consciousness/representatives](consciousness/representatives/README.md)

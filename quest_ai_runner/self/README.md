@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../esoi/README.md) > Quest Self
 
 This sub-intent is an implementation of the solution `quest-self` of its parent intent [`quest-ai-runner`](../../esoi/README.md).
 
-Opportunities: A person's day with their assistant is judged as they meet it, which no single part can show, so the whole assistant has its own measure of how capable it feels from the user's seat.
+**Opportunities:** A person's day with their assistant is judged as they meet it, which no single part can show, so the whole assistant has its own measure of how capable it feels from the user's seat.
+
+**Description:** A domain-free Python library: a bounded plan, gather, re-plan, answer loop that escalates to a deep runner when real work is needed (the core), a task executor that polls Quest, claims, runs, escalates and reports (the runner), and reference adapters for retrieval, model providers, cards, vectors, web research and deep runners, all wired by one configuration per lane and each swappable part chosen by metric.
+
+**Advantages:** One engine for chat and scheduled work; grounded in the consumer's sources; escalation built in; open source and reusable outside Quest; every part measured and swappable.
+
+**Disadvantages:** A large codebase to maintain; chat answer quality is currently weak on the cheapest model; some parts are measured only offline; consumers must keep adapters in step with the library.
+
+**Artifacts:** [quest_ai_runner/self/respond.py](respond.py)
 
 ## How the solutions fit together
 
@@ -22,7 +30,7 @@ verify_system_integrity()
 
 ## Solutions
 
-### [Verify system integrity](SPECS.md#verify-system-integrity) (`verify-system-integrity`)
+### [Verify system integrity](SPECS.md#verify-system-integrity) ([`verify-system-integrity`](SPECS.md#verify-system-integrity))
 
 - **Problems:**
   - **[Shared intelligence kept in the product](../SPECS.md#prob-shared-intelligence-kept-in-the-product):** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
@@ -31,7 +39,7 @@ verify_system_integrity()
 - **Uses:** `@hub-of-hubs/score-hub-connections`, [Apply changes to ESOI specifications](../intelligence/critical_thinking/SPECS.md#apply-changes-to-esoi-specifications), [Judge response quality](../intelligence/critical_thinking/SPECS.md#judge-response-quality), [measurement-harness](measuring_methods/SPECS.md#measurement-harness), [when-metrics-are-run](measuring_methods/SPECS.md#when-metrics-are-run), [scripted-check](measuring_methods/SPECS.md#scripted-check), [labelled-answer-check](measuring_methods/SPECS.md#labelled-answer-check), [reference-set-check](measuring_methods/SPECS.md#reference-set-check), [resource-metering](measuring_methods/SPECS.md#resource-metering), [real-use-replay](measuring_methods/SPECS.md#real-use-replay), [second-reading](measuring_methods/SPECS.md#second-reading), [outcome-observation](measuring_methods/SPECS.md#outcome-observation), [parent-confirmation](measuring_methods/SPECS.md#parent-confirmation), [measure-measurement-quality](measuring_methods/SPECS.md#measure-measurement-quality), [build-a-world-for-a-request-to-act-on](measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)
 - **Used by:** [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Hold the assistant to what a Quest user meets in a day](../README.md)
 - **Entry call:** `quest_ai_runner.run("verify-system-integrity", ['examplevendor'])`
-- **Selected implementation:** **Integrity:** QAR keeps its specifications as records under esoi and builds on the library's solutions to apply a project's structure: the application procedure, the structure check, the measurement harness and the implementation selector.
+- **Selected implementation:** **[Integrity](integrity/README.md):** QAR keeps its specifications as records under esoi and builds on the library's solutions to apply a project's structure: the application procedure, the structure check, the measurement harness and the implementation selector.
 - **Metric:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-verify-system-integrity-qme7):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**

@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../../esoi/README.md) > [Quest Body](../README.md) > Quest 
 
 This sub-intent is an implementation of the solution `quest-context` of its parent intent [`body`](../README.md).
 
-Opportunities: A person's Quest holds more than any one request can read, and each piece belongs to one person, so how it is fed, stored and kept apart is a question the parent solution leaves open.
+**Opportunities:** A person's Quest holds more than any one request can read, and each piece belongs to one person, so how it is fed, stored and kept apart is a question the parent solution leaves open.
+
+**Description:** Queries the Quest backend for goal metadata, notes, related goals, task history, decisions and reflections, and skips Quest queries when a task is local-only. It is designed to sit inside the composite beside file and database adapters.
+
+**Advantages:** Gives the planner the product's own structured context, including cross-environment discovery, in one source.
+
+**Disadvantages:** It is keyed by goal and quest identifiers rather than by a free-text question, so it cannot be ranked on question-driven retrieval and is pinned by decision tests instead. Keyed by goal and quest ids against the Quest API, not by a question, so it cannot be driven offline.
+
+**Artifacts:** [quest_ai_runner/body/internal_context/quest/quest_retrieval_adapter.py](quest/quest_retrieval_adapter.py)
 
 ## How the solutions fit together
 
@@ -34,7 +42,7 @@ load_all, read_result, write_delete_result, revision = persist_cards(write_input
 
 ## Solutions
 
-### [Store and find cards](SPECS.md#store-and-find-cards) (`store-and-find-cards`)
+### [Store and find cards](SPECS.md#store-and-find-cards) ([`store-and-find-cards`](SPECS.md#store-and-find-cards))
 
 - **Uses:** [Propose cards from files](../../intelligence/subconscious/SPECS.md#propose-cards-from-files)
 - **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Give each request the person's own Quest context](../SPECS.md#quest-context), [Prepare information for the Mind](../../intelligence/SPECS.md#prepare-information-for-the-mind), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents)
@@ -63,7 +71,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Feed context sources](SPECS.md#feed-context-sources) (`feed-context-sources`)
+### [Feed context sources](SPECS.md#feed-context-sources) ([`feed-context-sources`](SPECS.md#feed-context-sources))
 
 **Purpose:** Help an assistant catch up on a work item where people left off, so it answers what is new and open and not what it has already seen.
 
@@ -96,7 +104,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-feed-context-sources)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Persist cards](SPECS.md#persist-cards) (`persist-cards`)
+### [Persist cards](SPECS.md#persist-cards) ([`persist-cards`](SPECS.md#persist-cards))
 
 **Purpose:** Keeps context cards safe and retrievable wherever a person needs them to live, from a local folder to the Quest backend.
 

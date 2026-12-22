@@ -6,6 +6,14 @@ Breadcrumb: [Top](../README.md) > Transitional Hub Parts
 
 This sub-intent is an implementation of the solution `fit-the-hub-to-quest` of its parent intent [`quest-ai-runner`](../README.md).
 
+**Description [human]:** Spec-only intent: the Quest AI Runner solutions that specialize or duplicate a hub solution and wait in the hub-migration backlog; each moves to the hub when the hub's arm wins by metric. Its artifacts name the code folders.
+
+**Advantages [human]:** What is Quest's own and what is hub intelligence are told apart in the structure, so the backlog is one list.
+
+**Disadvantages [human]:** A spec-only intent: its code stays in the folders its artifacts name until each part moves to the hub.
+
+**Artifacts:** [quest_ai_runner/intelligence](../../quest_ai_runner/intelligence); [quest_ai_runner/body](../../quest_ai_runner/body); [quest_ai_runner/consciousness](../../quest_ai_runner/consciousness); [quest_ai_runner/world](../../quest_ai_runner/world)
+
 ## Code view
 
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
@@ -26,7 +34,7 @@ recent_records = recall_recent_context(record_input, load_input, file_store=file
 
 ## Solutions
 
-### [Index by meaning](SPECS.md#index-by-meaning) (`index-by-meaning`)
+### [Index by meaning](SPECS.md#index-by-meaning) ([`index-by-meaning`](SPECS.md#index-by-meaning))
 
 **Purpose:** Helps a person or a run find the card or note they need by meaning, including when they ask in different words.
 
@@ -62,7 +70,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/subconscious/context_retriever/SPECS.md#metric-for-index-by-meaning)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Select specifications for a request](SPECS.md#spec-selection) (`spec-selection`)
+### [Select specifications for a request](SPECS.md#spec-selection) ([`spec-selection`](SPECS.md#spec-selection))
 
 **Purpose:** Choose, from an ESOI specification index, the few records a new request concerns and their linked records, so the work starts from the intent that applies.
 
@@ -102,7 +110,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/critical_thinking/esoi_application/SPECS.md#metric-for-select-specifications-for-a-request)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Search cards and specifications together](SPECS.md#search-cards-and-specs) (`search-cards-and-specs`)
+### [Search cards and specifications together](SPECS.md#search-cards-and-specs) ([`search-cards-and-specs`](SPECS.md#search-cards-and-specs))
 
 **Purpose:** Help each run see the cards and specification records it concerns in one ranked set, and see when no solution covers its request yet.
 
@@ -138,7 +146,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/subconscious/context_retriever/SPECS.md#metric-for-search-cards-and-specifications-together)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Cache cards](SPECS.md#cache-cards) (`cache-cards`)
+### [Cache cards](SPECS.md#cache-cards) ([`cache-cards`](SPECS.md#cache-cards))
 
 **Purpose:** Keep an assistant working through a card backend outage by serving the last known listing and holding failed writes for replay.
 
@@ -174,7 +182,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/subconscious/SPECS.md#metric-for-cache-cards)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Recall recent context](SPECS.md#recall-recent-context) (`recall-recent-context`)
+### [Recall recent context](SPECS.md#recall-recent-context) ([`recall-recent-context`](SPECS.md#recall-recent-context))
 
 **Purpose:** Hands the next turn of a conversation the cards its last turns already found, so a short follow-up needs no restating.
 

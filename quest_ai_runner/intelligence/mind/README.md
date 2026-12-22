@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../../esoi/README.md) > [Intelligence](../README.md) > Mind
 
 This sub-intent is an implementation of the solution `plan-and-respond-to-a-request` of its parent intent [`intelligence`](../README.md).
 
-Opportunities: The loop's prompt can be rebuilt for each step from a template, cached head and context layers, the newest observations in full and older ones in one line, so a step's input stays small while the final answer still sees everything. That opens questions the parent solution does not ask: how much of the earlier steps a planner must see to keep continuity (from the second step the selected arm replaces the transcript with a short note that refers to step one, and its continuity is unmeasured), how a person is kept informed while a turn works (a first line, interim replies, the trail of what was done) without paying a model call for every line, and how a request that worked before skips the loop by replaying its known steps.
+**Opportunities:** The loop's prompt can be rebuilt for each step from a template, cached head and context layers, the newest observations in full and older ones in one line, so a step's input stays small while the final answer still sees everything. That opens questions the parent solution does not ask: how much of the earlier steps a planner must see to keep continuity (from the second step the selected arm replaces the transcript with a short note that refers to step one, and its continuity is unmeasured), how a person is kept informed while a turn works (a first line, interim replies, the trail of what was done) without paying a model call for every line, and how a request that worked before skips the loop by replaying its known steps.
+
+**Description:** Each step is a fresh planner call built from the template, the cached head and context layers, the newest observations in full and older ones in one line; from the second step the transcript and the context block are replaced by a short note that refers to step one.
+
+**Advantages:** Built and selected; the smallest planner input per step; the final answer still sees everything.
+
+**Disadvantages:** From the second step the planner sees neither the transcript nor the context block, and is told it saw them; continuity across steps is unmeasured.
+
+**Artifacts:** [quest_ai_runner/intelligence/mind/area_mind.py](area_mind.py)
 
 ## How the solutions fit together
 
@@ -41,7 +49,7 @@ resolve_a_reference()
 
 ## Solutions
 
-### [Merge context into one view](SPECS.md#merge-context-into-one-view) (`merge-context-into-one-view`)
+### [Merge context into one view](SPECS.md#merge-context-into-one-view) ([`merge-context-into-one-view`](SPECS.md#merge-context-into-one-view))
 
 - **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("merge-context-into-one-view", 'What should I work on first this week?')`
@@ -63,15 +71,15 @@ resolve_a_reference()
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Live Assembly-Point Driver (`live`) | 97% (28 of 29 cases) | free |  |
-| 2 | Planner Prompt with Only the Rules That Apply to the Turn (`situational`) | 97% (28 of 29 cases) | free |  |
+| 1 | Planner Prompt with Only the Rules That Apply to the Turn (`situational`) | 97% (28 of 29 cases) | free |  |
+| 2 | Live Assembly-Point Driver (`live`) | 72% (21 of 29 cases) | free |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-merge-context-into-one-view-assemble-a-prompt)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Plan a request into pieces](SPECS.md#plan-a-request-into-pieces) (`plan-a-request-into-pieces`)
+### [Plan a request into pieces](SPECS.md#plan-a-request-into-pieces) ([`plan-a-request-into-pieces`](SPECS.md#plan-a-request-into-pieces))
 
 - **Problems:**
   - **[General Question Answered As A Records Question](SPECS.md#prob-general-question-answered-as-records-question):** A person asks a general question (how to practice, learn or improve something) inside a quest, and the answer is a decline ("your records do not cover this") or a thin line, or reads the question in an everyday sense instead of the quest's own subject.
@@ -109,7 +117,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Show Quest work and what an answer rests on](SPECS.md#quest-work-shown) (`quest-work-shown`)
+### [Show Quest work and what an answer rests on](SPECS.md#quest-work-shown) ([`quest-work-shown`](SPECS.md#quest-work-shown))
 
 **Purpose:** Let a person see what their AI is doing for them and what an answer rests on.
 
@@ -159,7 +167,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-show-quest-work-and-what-an-answer-rests-on-explain-an-answer)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Replay known operations](SPECS.md#replay-known-operations) (`replay-known-operations`)
+### [Replay known operations](SPECS.md#replay-known-operations) ([`replay-known-operations`](SPECS.md#replay-known-operations))
 
 **Purpose:** Speeds up a quest's repeated operations by recognising a request that worked before and replaying the known steps.
 
@@ -195,7 +203,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-replay-known-operations)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Reply in steps](SPECS.md#reply-in-steps) (`reply-in-steps`)
+### [Reply in steps](SPECS.md#reply-in-steps) ([`reply-in-steps`](SPECS.md#reply-in-steps))
 
 **Purpose:** Lets a person see progress and the reason for more work during a long turn without being spammed.
 
@@ -231,7 +239,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-reply-in-steps)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Show progress](SPECS.md#show-progress) (`show-progress`)
+### [Show progress](SPECS.md#show-progress) ([`show-progress`](SPECS.md#show-progress))
 
 **Purpose:** Lets a person follow a run at the level they want, every step while they watch and only milestones once they step away.
 
@@ -270,7 +278,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-show-progress)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Route a request](SPECS.md#route-a-request) (`route-a-request`)
+### [Route a request](SPECS.md#route-a-request) ([`route-a-request`](SPECS.md#route-a-request))
 
 - **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** No entry declared
@@ -299,7 +307,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-route-a-request)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Resolve a reference](SPECS.md#resolve-a-reference) (`resolve-a-reference`)
+### [Resolve a reference](SPECS.md#resolve-a-reference) ([`resolve-a-reference`](SPECS.md#resolve-a-reference))
 
 - **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** No entry declared

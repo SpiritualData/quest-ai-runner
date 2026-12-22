@@ -6,6 +6,10 @@ Part of [Quest Consciousness](../README.md)
 
 ### Top implementations of Help users discover what works for their intents
 
+| Implementation | Result | In use |
+|---|---|---|
+| History Floor (`history_floor`) | not measured | selected |
+
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-help-users-discover-what-works-for-their-intents)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.

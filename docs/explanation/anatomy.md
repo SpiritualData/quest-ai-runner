@@ -81,14 +81,14 @@ The table is generated from the `solutions.csv` and `metrics.csv` files of the r
 <!-- anatomy-table:begin -->
 | Part | QAR component | Solution | Metric id | Status |
 |---|---|---|---|---|
-| World (input) | `quest_ai_runner/consciousness/request_intake/poller.py` | `run-queued-tasks` | `metric-run-queued-tasks` | arm built, selected: qar_runner |
+| World (input) | `quest_ai_runner/consciousness/request_intake/poller.py` | `quest-requests` | `metric-run-queued-tasks` | arm built, selected: qar_runner |
 | Subconscious, incl. Intuition | `quest_ai_runner/intelligence/subconscious/context_retriever/card_filter.py` | `prepare-information-for-the-mind` | `metric-admit-to-the-mind` | arm built, selected: subconscious |
 | Mind | `quest_ai_runner/intelligence/mind/orchestrator.py` | `plan-and-respond-to-a-request` | `metric-keep-a-working-stream` | arm built, selected: mind |
-| Science | `quest_ai_runner/world/tools/web_search/web_research.py` | `bring-in-public-science` | `metric-know-the-world` | arm built, selected: web_with_support_check |
+| Science | `quest_ai_runner/world/tools/web_search/web_research.py` | `bring-in-public-science` | `metric-know-the-world` | arm built, selected: science |
 | Critical thinking | `quest_ai_runner/intelligence/critical_thinking/metric_translation/goal_metrics.py` | `think-critically-about-a-request` | `metric-think-critically` | arm built, selected: critical_thinking |
 | Overseer | `quest_ai_runner/intelligence/mind/delegation/overseer.py` | `signal-risks-before-risky-steps` | `metric-watch-a-run` | arm built, selected: overseer |
-| Body | `quest_ai_runner/body/internal_context/quest/client/quest_client.py` | `fit-the-hub-to-a-system` | `metric-act-as-the-body` | arm built, selected: card_and_reads |
-| World (act) | `quest_ai_runner/world/tools/delegated_agent_sessions/acp_deep_runner.py` | `claim-reach` | `metric-claim-reach` | arm built, selected: coding_agent_prompt_reach |
-| Higher mind | `quest_ai_runner/consciousness/representatives/personas.py` | `hold-the-intents` | `metric-hold-the-long-view` | arm built, selected: objectives |
-| Rep selection | `quest_ai_runner/consciousness/representatives/personas.py` | `select-a-rep` | `metric-select-a-rep` | arm built, selected: persona_resolver_precedence |
+| Body | `quest_ai_runner/body/internal_context/quest/client/quest_client.py` | `quest-account-truth` | `metric-act-as-the-body` | arm built, selected: card_and_reads |
+| World (act) | `quest_ai_runner/world/tools/delegated_agent_sessions/acp_deep_runner.py` | `use-the-best-tool-of-each-category` | `metric-claim-reach` | arm built, selected: coding_agent_prompt_reach |
+| Higher mind | `quest_ai_runner/consciousness/representatives/personas.py` | `quest-intents` | `metric-hold-the-long-view` | arm built, selected: objectives |
+| Rep selection | `quest_ai_runner/consciousness/representatives/personas.py` | `quest-representatives` | `metric-select-a-rep` | arm built, selected: persona_resolver_precedence |
 <!-- anatomy-table:end -->

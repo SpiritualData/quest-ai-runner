@@ -146,7 +146,7 @@
 
 > **Solutions of this intent at a glance** (generated)
 >
-> - [merge-context-into-one-view](#merge-context-into-one-view) Chosen now: [The Planner Prompt Written by the Real Loop](#merge-context-into-one-viewplanner_prompt) (it is the one selected). The metric's leader is [Live Assembly-Point Driver](#merge-context-into-one-viewlive).
+> - [merge-context-into-one-view](#merge-context-into-one-view) Chosen now: [The Planner Prompt Written by the Real Loop](#merge-context-into-one-viewplanner_prompt) (it is the one selected). [Live Assembly-Point Driver](#merge-context-into-one-viewlive) is a challenger at offline.
 > - [plan-a-request-into-pieces](#plan-a-request-into-pieces) Chosen now: [The Loop Planner Decides the Route](planner/SPECS.md#plan-a-request-into-piecesplanner_route) (it is the one selected). [Keyword Rules Floor](#plan-a-request-into-pieceskeyword_rules) is a challenger at three.
 > - [quest-work-shown](#quest-work-shown): Show events by the mode the person is in, from the structure of the turn, and keep private titles out of shared team threads. Chosen now: [The Trail (Live Line, One Summary Line, Expandable Groups)](response_writer/SPECS.md#quest-work-showntrail) (it is the one selected). The metric's leader is [One Model Call Writes the Explanation from the Trace (Today)](#quest-work-shownmodel_explanation).
 > - [replay-known-operations](#replay-known-operations): Recognises a repeated request by its match to a recorded successful operation and replays it, filling only the arguments. Chosen now: [The Recipe Store of the Loop](#replay-known-operationsstored_recipes) (it is the one selected). [Offline Planner-Only Baseline](#replay-known-operationsplanner_only_offline) is a challenger at live.
@@ -159,7 +159,7 @@
 
 <!-- esoi-base: name=306e2d3d metric_ids=228c4d2b implementations=7b87f9d4 interface_name=0c5169ce selected=0d8d230c authoritative_metric_id=7ab55571 adopts=b20c125c -->
 
-> Chosen now: [The Planner Prompt Written by the Real Loop](#merge-context-into-one-viewplanner_prompt) (it is the one selected). The metric's leader is [Live Assembly-Point Driver](#merge-context-into-one-viewlive).
+> Chosen now: [The Planner Prompt Written by the Real Loop](#merge-context-into-one-viewplanner_prompt) (it is the one selected). [Live Assembly-Point Driver](#merge-context-into-one-viewlive) is a challenger at offline.
 
 **Name:** Merge context into one view
 

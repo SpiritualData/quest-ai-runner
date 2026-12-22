@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../../../esoi/README.md) > [Intelligence](../../README.md) 
 
 This sub-intent is an implementation of the solution `quest-intents` of its parent intent [`intelligence`](../../README.md).
 
-Opportunities: A representative works across many quests, so the standing view it needs is wider than any one request: past conversations, recent context, the guidance learned from corrections, the ledger of what was asked, the predictions made and the person's long-term goal. That opens questions the parent solution does not ask: how a correction is kept in the person's own words and tracked until it is followed, how a view is held per quest, per intent and per representative without crossing scopes, how a reply is aimed at the person's end without hijacking a simple question, and which representative a request runs as, the same way in chat, tasks and background work.
+**Opportunities:** A representative works across many quests, so the standing view it needs is wider than any one request: past conversations, recent context, the guidance learned from corrections, the ledger of what was asked, the predictions made and the person's long-term goal. That opens questions the parent solution does not ask: how a correction is kept in the person's own words and tracked until it is followed, how a view is held per quest, per intent and per representative without crossing scopes, how a reply is aimed at the person's end without hijacking a simple question, and which representative a request runs as, the same way in chat, tasks and background work.
+
+**Description:** Conversation recall, recent context, feedback guidance, predictions, reflections and quest cards are each read separately at the start of a request and prepended to the context block, fenced per quest or global; a representative's learned notes and context preferences are read with no scope; declined proposals arrive from the host's escalation history.
+
+**Advantages:** Built; each store is measured on its own; a failure in one does not stop the others.
+
+**Disadvantages:** No view of what an intent or the quest settled; several budgets and paths, each of which must apply the fence; the representative's notes cross quests; chat and background work read different subsets.
+
+**Artifacts:** [quest_ai_runner/intelligence/higher_mind/objectives/area.py](area.py)
 
 ## How the solutions fit together
 
@@ -30,7 +38,7 @@ reply = guide_toward_the_long_term_goal(quest_context, conversation, message, di
 
 ## Solutions
 
-### [Remember across requests](SPECS.md#remember-across-requests) (`remember-across-requests`)
+### [Remember across requests](SPECS.md#remember-across-requests) ([`remember-across-requests`](SPECS.md#remember-across-requests))
 
 - **Uses:** [Learn from feedback](../../../consciousness/feedback_learning/README.md), [Put each request with its fitting representative](../../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives)
 - **Used by:** [Work from the person's quests](../../SPECS.md#quest-intents)
@@ -55,7 +63,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-remember-across-requests)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Guide toward longer-term outcomes](SPECS.md#guide-toward-longer-term-outcomes) (`guide-toward-longer-term-outcomes`)
+### [Guide toward longer-term outcomes](SPECS.md#guide-toward-longer-term-outcomes) ([`guide-toward-longer-term-outcomes`](SPECS.md#guide-toward-longer-term-outcomes))
 
 - **Uses:** [Declare what Quest holds and can do](../../../README.md)
 - **Used by:** [Think critically about a request](../../SPECS.md#think-critically-about-a-request), [Work from the person's quests](../../SPECS.md#quest-intents)
@@ -81,7 +89,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../critical_thinking/SPECS.md#metric-for-guide-toward-longer-term-outcomes)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Guide toward the long-term goal](SPECS.md#guide-toward-the-long-term-goal) (`guide-toward-the-long-term-goal`)
+### [Guide toward the long-term goal](SPECS.md#guide-toward-the-long-term-goal) ([`guide-toward-the-long-term-goal`](SPECS.md#guide-toward-the-long-term-goal))
 
 **Purpose:** Keeps the person moving toward the end they are working for, without hijacking a simple question or nagging.
 

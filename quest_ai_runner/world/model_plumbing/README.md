@@ -6,7 +6,13 @@ Breadcrumb: [Top](../../../esoi/README.md) > [World](../README.md) > Model Plumb
 
 This sub-intent is an implementation of the solution `send-model-calls-through-one-path` of its parent intent [`world`](../README.md).
 
-Opportunities: Models change faster than the assistant does, so choosing the tier by measurement and keeping the vendor behind one caller lets a better model run as it appears.
+**Opportunities:** Models change faster than the assistant does, so choosing the tier by measurement and keeping the vendor behind one caller lets a better model run as it appears.
+
+**Description:** The hub's arm, selected as it is: every model call asks through the vendor caller and the tier chooser measured best for the tier.
+
+**Advantages:** QAR adds no model path of its own, so a change in the hub's path reaches every part at once.
+
+**Disadvantages:** The justification of each call (the prompt spec registry) is measured apart, so a call that is not justified is found by that metric and not refused here.
 
 ## How the solutions fit together
 
@@ -23,7 +29,7 @@ call_a_vendors_model()
 
 ## Solutions
 
-### [Choose a model for each tier](SPECS.md#choose-a-model-for-each-tier) (`choose-a-model-for-each-tier`)
+### [Choose a model for each tier](SPECS.md#choose-a-model-for-each-tier) ([`choose-a-model-for-each-tier`](SPECS.md#choose-a-model-for-each-tier))
 
 - **Used by:** [Signal risks before risky steps](../../intelligence/SPECS.md#signal-risks-before-risky-steps), [Plan and respond to a request](../../intelligence/SPECS.md#plan-and-respond-to-a-request), [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
 - **Entry call:** `quest_ai_runner.run("choose-a-model-for-each-tier", {'available': ['anthropic']})`
@@ -45,7 +51,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-choose-a-model-for-each-tier)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Call a vendor's model](SPECS.md#call-a-vendors-model) (`call-a-vendors-model`)
+### [Call a vendor's model](SPECS.md#call-a-vendors-model) ([`call-a-vendors-model`](SPECS.md#call-a-vendors-model))
 
 - **Uses:** [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
 - **Used by:** [Hold the assistant to what a Quest user meets in a day](../../README.md), [Take in Quest requests](../../consciousness/SPECS.md#quest-requests), [Hand off a goal](../../../esoi/request-and-decision-routing/SPECS.md#hand-off-a-goal), [Plan and respond to a request](../../intelligence/SPECS.md#plan-and-respond-to-a-request), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category), [Describe an attachment](../../consciousness/request_intake/SPECS.md#describe-an-attachment), [Translate success into metrics](../../intelligence/critical_thinking/SPECS.md#translate-success-into-metrics), [Signal risks before risky steps](../../intelligence/SPECS.md#signal-risks-before-risky-steps), [Digest records for a need](../../intelligence/subconscious/SPECS.md#digest-records-for-a-need), [Change a quest as asked, once](../tools/SPECS.md#quest-change-executor), [Plan a request into pieces](../../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)

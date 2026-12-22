@@ -6,6 +6,14 @@ Breadcrumb: [Top](../README.md) > Quest Usage Guide
 
 This sub-intent is an implementation of the solution `help-people-use-quest` of its parent intent [`quest-ai-runner`](../README.md).
 
+**Description [human]:** Spec-only intent: the steps, screens and honest limits for what a person can do in Quest, answered the same way for everyone; its artifacts name the code folders.
+
+**Advantages [human]:** Everyone gets the same true answer about what Quest can do.
+
+**Disadvantages [human]:** A spec-only intent: its code stays in the folders its artifacts name until the declarations move into one folder.
+
+**Artifacts:** [quest_ai_runner/body/muscle_memory](../../quest_ai_runner/body/muscle_memory); [quest_ai_runner/intelligence/higher_mind/objectives](../../quest_ai_runner/intelligence/higher_mind/objectives)
+
 ## Specification files
 
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)

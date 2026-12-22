@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../../esoi/README.md) > [Intelligence](../README.md) > Subc
 
 This sub-intent is an implementation of the solution `prepare-information-for-the-mind` of its parent intent [`intelligence`](../README.md).
 
-Opportunities: The cards a person's work leaves behind are copies of what lives elsewhere, so the store itself raises questions the parent solution does not ask: when a card has drifted from its source file, how an assistant keeps serving the last known listing while a backend is down and replays the writes that failed, how a store is kept proportionate to its sources instead of inflating with copies from a backups folder, which folders a corpus may index at all, and how a card is found by meaning when the person asks in other words. Each has alternatives that can be measured against each other.
+**Opportunities:** The cards a person's work leaves behind are copies of what lives elsewhere, so the store itself raises questions the parent solution does not ask: when a card has drifted from its source file, how an assistant keeps serving the last known listing while a backend is down and replays the writes that failed, how a store is kept proportionate to its sources instead of inflating with copies from a backups folder, which folders a corpus may index at all, and how a card is found by meaning when the person asks in other words. Each has alternatives that can be measured against each other.
+
+**Description:** Cards are filtered once from the request text at the start of the run; afterwards every observation is admitted, the newest few in full and older ones in one line.
+
+**Advantages:** Built; no model call per step; a short run sees everything it read.
+
+**Disadvantages:** Blind to the goal: a finding that matters can be collapsed and a near miss is admitted like a match; the scope fence is applied per store rather than at one gate.
+
+**Artifacts:** [quest_ai_runner/intelligence/mind/context_intake/planner_context.py](../mind/context_intake/planner_context.py)
 
 ## How the solutions fit together
 
@@ -36,7 +44,7 @@ offer_steps_that_similar_requests_needed()
 
 ## Solutions
 
-### [Surface useful information unasked](SPECS.md#surface-useful-information-unasked) (`surface-useful-information-unasked`)
+### [Surface useful information unasked](SPECS.md#surface-useful-information-unasked) ([`surface-useful-information-unasked`](SPECS.md#surface-useful-information-unasked))
 
 - **Used by:** [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind), [Work from the person's quests](../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("surface-useful-information-unasked", 'quest-id')`
@@ -58,7 +66,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../higher_mind/objectives/SPECS.md#metric-for-surface-useful-information-unasked)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Propose cards from files](SPECS.md#propose-cards-from-files) (`propose-cards-from-files`)
+### [Propose cards from files](SPECS.md#propose-cards-from-files) ([`propose-cards-from-files`](SPECS.md#propose-cards-from-files))
 
 - **Used by:** [Store and find cards](../../body/internal_context/SPECS.md#store-and-find-cards), [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind)
 - **Entry call:** `quest_ai_runner.run("propose-cards-from-files", {'root': '.', 'files': [], 'existing': {}})`
@@ -95,7 +103,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-propose-cards-from-files-bound-card-growth)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Choose the context](SPECS.md#choose-the-context) (`choose-the-context`)
+### [Choose the context](SPECS.md#choose-the-context) ([`choose-the-context`](SPECS.md#choose-the-context))
 
 **Purpose:** Gives the planner the right material at little cost, so a run starts grounded in the person's own knowledge without re-discovering it.
 
@@ -112,14 +120,14 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Uses:** [Give each request the person's own Quest context](../../body/SPECS.md#quest-context), [Retrieve context within a token budget](context_retriever/SPECS.md#retrieve-context-within-a-token-budget)
 - **Used by:** [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind)
 - **Entry call:** `quest_ai_runner.run("choose-the-context", 'What should I work on first this week?')`
-- **Selected implementation:** **Chosen Context:** The lane's context assembler, reference resolver, mixed card and specification search and vector index, each handed in as a seat and built on first use; each line delegates to the member that owns it.
+- **Selected implementation:** **[Chosen Context](context_retriever/README.md):** The lane's context assembler, reference resolver, mixed card and specification search and vector index, each handed in as a seat and built on first use; each line delegates to the member that owns it.
 - **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-choose-the-context):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
 
-### [Digest records for a need](SPECS.md#digest-records-for-a-need) (`digest-records-for-a-need`)
+### [Digest records for a need](SPECS.md#digest-records-for-a-need) ([`digest-records-for-a-need`](SPECS.md#digest-records-for-a-need))
 
 **Purpose:** Lets a step that needs something from hundreds of records read all of them without a prompt that holds them, so cost and prompt size stay bounded and every finding can be traced to a record the person can open.
 
@@ -153,7 +161,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-digest-records-for-a-need)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Offer steps that similar requests needed](SPECS.md#offer-steps-that-similar-requests-needed) (`offer-steps-that-similar-requests-needed`)
+### [Offer steps that similar requests needed](SPECS.md#offer-steps-that-similar-requests-needed) ([`offer-steps-that-similar-requests-needed`](SPECS.md#offer-steps-that-similar-requests-needed))
 
 - **Used by:** [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind)
 - **Entry call:** No entry declared

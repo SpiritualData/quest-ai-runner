@@ -6,6 +6,14 @@ Breadcrumb: [Top](../README.md) > Request and Decision Routing
 
 This sub-intent is an implementation of the solution `declare-where-requests-and-decisions-go` of its parent intent [`quest-ai-runner`](../README.md).
 
+**Description [human]:** Spec-only intent: the surfaces that take requests, the representatives who answer on them and the decisions waiting with their owners; its artifacts name the code folders.
+
+**Advantages [human]:** A request and a decision each reach the person they belong to.
+
+**Disadvantages [human]:** A spec-only intent: its code stays in the folders its artifacts name until the declarations move into one folder.
+
+**Artifacts:** [quest_ai_runner/consciousness](../../quest_ai_runner/consciousness); [quest_ai_runner/consciousness/request_intake](../../quest_ai_runner/consciousness/request_intake); [quest_ai_runner/body/intake_sources](../../quest_ai_runner/body/intake_sources)
+
 ## Diagram
 
 Each arrow points to a solution that uses the outputs of the one it comes from, and its label names those outputs.
@@ -36,7 +44,7 @@ assignee, ai_can_do = hand_off_a_goal(new_goal, model_tier=model_tier, module_ca
 
 ## Solutions
 
-### [Put each request with its fitting representative](SPECS.md#quest-representatives) (`quest-representatives`)
+### [Put each request with its fitting representative](SPECS.md#quest-representatives) ([`quest-representatives`](SPECS.md#quest-representatives))
 
 **Purpose:** Put each request in the hands of the representative that fits it.
 
@@ -71,7 +79,7 @@ assignee, ai_can_do = hand_off_a_goal(new_goal, model_tier=model_tier, module_ca
 **How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-put-each-request-with-its-fitting-representative)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Send a decision to the person it belongs to](SPECS.md#quest-decision-requests) (`quest-decision-requests`)
+### [Send a decision to the person it belongs to](SPECS.md#quest-decision-requests) ([`quest-decision-requests`](SPECS.md#quest-decision-requests))
 
 **Purpose:** Make a decision reach the person it belongs to.
 
@@ -106,7 +114,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/nervous_system/SPECS.md#metric-for-send-a-decision-to-the-person-it-belongs-to)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Hand off a goal](SPECS.md#hand-off-a-goal) (`hand-off-a-goal`)
+### [Hand off a goal](SPECS.md#hand-off-a-goal) ([`hand-off-a-goal`](SPECS.md#hand-off-a-goal))
 
 **Purpose:** Gives a person the verdicts on who a new goal belongs to and whether an AI representative can take it over at a cost and delay that its metric accepts.
 

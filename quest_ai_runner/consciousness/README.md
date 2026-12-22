@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../esoi/README.md) > Quest Consciousness
 
 This sub-intent is an implementation of the solution `quest-consciousness` of its parent intent [`quest-ai-runner`](../../esoi/README.md).
 
-Opportunities: Aligning an AI to a person is half of helping them; the other half is helping the person's own intents move, which no part of the hub's Consciousness does for them.
+**Opportunities:** Aligning an AI to a person is half of helping them; the other half is helping the person's own intents move, which no part of the hub's Consciousness does for them.
+
+**Description:** One Quest user's alignment: each line is handed to the member that owns it.
+
+**Advantages:** The five Consciousness members meet in one place, so a caller reaches representative choice, decisions, feedback and Intent Evolution through one handle.
+
+**Disadvantages:** Each line only hands a request to its member, so it adds a hop and no logic of its own.
+
+**Artifacts:** [quest_ai_runner/consciousness/flow.py](flow.py)
 
 ## How the solutions fit together
 
@@ -44,7 +52,7 @@ standing_guidance = learn_from_feedback()
 
 ## Solutions
 
-### [Take in Quest requests](SPECS.md#quest-requests) (`quest-requests`)
+### [Take in Quest requests](SPECS.md#quest-requests) ([`quest-requests`](SPECS.md#quest-requests))
 
 **Purpose:** Take every request made in Quest in once, through the same AI, and report its outcome to the person.
 
@@ -75,7 +83,7 @@ standing_guidance = learn_from_feedback()
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../self/measuring_methods/SPECS.md#scripted-check)**
 
-### [Help users discover what works for their intents](SPECS.md#intent-evolution) (`intent-evolution`)
+### [Help users discover what works for their intents](SPECS.md#intent-evolution) ([`intent-evolution`](SPECS.md#intent-evolution))
 
 **Purpose:** Help each Quest user discover what works for their intents.
 
@@ -99,7 +107,18 @@ standing_guidance = learn_from_feedback()
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
 
-### [Guide by feedback](SPECS.md#guide-by-feedback) (`guide-by-feedback`)
+#### Top implementations of Help users discover what works for their intents
+
+| Implementation | Result | In use |
+|---|---|---|
+| History Floor (`history_floor`) | not measured | selected |
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-help-users-discover-what-works-for-their-intents)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+### [Guide by feedback](SPECS.md#guide-by-feedback) ([`guide-by-feedback`](SPECS.md#guide-by-feedback))
 
 **Purpose:** Help the assistant stop repeating a mistake a person has already corrected, so they only have to say it once.
 
@@ -136,7 +155,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../intelligence/higher_mind/objectives/SPECS.md#metric-for-guide-by-feedback)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Prioritize what competes for attention](SPECS.md#prioritize-what-competes-for-attention) (`prioritize-what-competes-for-attention`)
+### [Prioritize what competes for attention](SPECS.md#prioritize-what-competes-for-attention) ([`prioritize-what-competes-for-attention`](SPECS.md#prioritize-what-competes-for-attention))
 
 - **Used by:** [Make the assistant each Quest user's own](../README.md), [Work from the person's quests](../intelligence/SPECS.md#quest-intents)
 - **Entry call:** No entry declared
@@ -159,7 +178,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-prioritize-what-competes-for-attention)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Run an AI session in a terminal](SPECS.md#run-an-ai-session-in-a-terminal) (`run-an-ai-session-in-a-terminal`)
+### [Run an AI session in a terminal](SPECS.md#run-an-ai-session-in-a-terminal) ([`run-an-ai-session-in-a-terminal`](SPECS.md#run-an-ai-session-in-a-terminal))
 
 - **Used by:** [Make the assistant each Quest user's own](../README.md)
 - **Entry call:** No entry declared
@@ -195,7 +214,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](request_intake/SPECS.md#metric-for-run-an-ai-session-in-a-terminal-assist-a-terminal-session)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Act when addressed](SPECS.md#act-when-addressed) (`act-when-addressed`)
+### [Act when addressed](SPECS.md#act-when-addressed) ([`act-when-addressed`](SPECS.md#act-when-addressed))
 
 **Purpose:** Have each AI do the work when a person addresses it, and only then in a chat that waits to be addressed.
 
@@ -215,10 +234,18 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Metric:** **[Acts When Addressed](SPECS.md#metric-for-act-when-addressed)**
   - **Formula:** [(scripted-check, 1)]
 
-### [Learn from feedback](feedback_learning/README.md) (`learn-from-feedback`)
+#### Top implementations of Act when addressed
+
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Acts When Addressed](SPECS.md#metric-for-act-when-addressed)**.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
+### [Learn from feedback](feedback_learning/README.md) ([`learn-from-feedback`](feedback_learning/SPECS.md#learn-from-feedback))
 
 - **Used by:** [Put each request with its fitting representative](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Work from the person's quests](../intelligence/SPECS.md#quest-intents), [Remember across requests](../intelligence/higher_mind/objectives/SPECS.md#remember-across-requests), [Make the assistant each Quest user's own](../README.md)
-- **Entry call:** No entry declared
+- **Entry call:** `quest_ai_runner.run("learn-from-feedback", 'quest-id')`
 - **Selected implementation:** **[File-Backed Feedback Ledger](feedback_learning/SPECS.md#learn-from-feedbackledger):** Keeps every tracked item in one small JSON document beside the lane's state, locked across threads and processes and written atomically, with a state machine of open, in progress, partially applied, needs reapplying and done. It exposes a two-method store seam so another store can replace the file, and offers standing rules to a guidance writer. The class is the hub's (learn-from-feedback:ledger); here it is measured with Quest's guidance cards.
 - **Metric:** **[Measure implementations on real cases](../intelligence/higher_mind/objectives/SPECS.md#metric-for-learn-from-feedback):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
@@ -226,10 +253,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[reference-set-check](../self/measuring_methods/SPECS.md#reference-set-check)**
     - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
-
-### Not yet measured
-
-*No implementation of Help users discover what works for their intents, Act when addressed has a recorded result yet, so those choices are not backed by a measurement.*
 
 ## One level below
 

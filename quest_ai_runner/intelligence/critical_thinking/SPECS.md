@@ -47,11 +47,11 @@
 > - [translate-success-into-metrics](#translate-success-into-metrics) Chosen now: [Capped Model Draft per Task (Today)](#translate-success-into-metricscapped_model_draft) (it is the one selected and the metric determines it best, 10 of 10 cases).
 > - [check-goal-completion](#check-goal-completion) Chosen now: [Production Judges Under a Scripted Provider](#check-goal-completionqar_judges) (it is the one selected and the metric determines it best, 61 of 61 cases).
 > - [judge-response-quality](#judge-response-quality) Chosen now: [Production Guard Engines Under Test](#judge-response-qualityqar_guards) (it is the one selected and the metric determines it best, 54 of 54 cases).
-> - [check-a-decision-with-independent-views](#check-a-decision-with-independent-views) No implementation is selected yet.
+> - [check-a-decision-with-independent-views](#check-a-decision-with-independent-views) Chosen now: [Chat Reply Held to the Turn's Reads and Executed Actions](#check-a-decision-with-independent-viewschat_reply_views) (it is the one selected).
 
 ### run-applies-esoi
 
-<!-- esoi-base: name=03d045a8 approach=efceccbc purpose=1494d50c description=ec5dc095 out_of_scope=a3923f43 measures_of_success=2b0b9b9b milestones=ac550423 parameters=1c1b684e inputs=16b63162 outputs=d57132c4 effects=6bbdcb64 usage_notes=2ce6b950 application_question=ed912072 metric_ids=a1b9ca9e implementations=365dae1b interface_name=d9cb9310 selected=3fd6fbe0 authoritative_metric_id=95f5d7b7 milestones_sentence=425dc43a -->
+<!-- esoi-base: name=03d045a8 approach=efceccbc purpose=1494d50c description=ec5dc095 out_of_scope=a3923f43 measures_of_success=2b0b9b9b milestones=ac550423 parameters=1c1b684e inputs=16b63162 outputs=d57132c4 effects=6bbdcb64 usage_notes=35a56398 application_question=ed912072 metric_ids=a1b9ca9e implementations=365dae1b interface_name=d9cb9310 selected=3fd6fbe0 authoritative_metric_id=95f5d7b7 milestones_sentence=425dc43a -->
 
 > Chosen now: [Slice Before and Write-Back After](#run-applies-esoislice-and-writeback) (it is the one selected).
 
@@ -81,7 +81,7 @@
 
 **Effects:** run_meters (runs the meters around a deep goal and appends the readings to the metric ledger; no model call of its own)
 
-**Usage notes:** Distinct from apply-changes-to-esoi-specifications (the hub's job: apply a proposed edit to ESOI records), from translate-success-into-metrics (turns a request into a metric with a target and reads it) and from check-goal-completion (judges whether a decision or goal is done): this one is only how a run behaves around its own goal. A lane turns the code's part off with ESOI_SELECT_QUEST_AI_RUNNER_ITERATE_BY_SPEC=generic-doctrine.
+**Usage notes:** Distinct from apply-changes-to-esoi-specifications (the hub's job: apply a proposed edit to ESOI records), from translate-success-into-metrics (turns a request into a metric with a target and reads it) and from check-goal-completion (judges whether a decision or goal is done): this one is only how a run behaves around its own goal. A lane turns the code's part off with ESOI_SELECT_QUEST_AI_RUNNER_RUN_APPLIES_ESOI=generic-doctrine.
 
 **Application question:** What goal should the run work on, in what folder, and what measure should it read before and after?
 
@@ -261,7 +261,7 @@
 
 <!-- esoi-base: name=7abacb59 implementations=2ea904a5 adopts=f254df50 -->
 
-> No implementation is selected yet.
+> Chosen now: [Chat Reply Held to the Turn's Reads and Executed Actions](#check-a-decision-with-independent-viewschat_reply_views) (it is the one selected).
 
 **Name:** Check a decision with independent views
 

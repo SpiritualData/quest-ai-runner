@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../../../esoi/README.md) > [Intelligence](../../README.md) 
 
 This sub-intent is an implementation of the solution `choose-the-context` of its parent intent [`subconscious`](../README.md).
 
-Opportunities: Which material a planner reads is a retrieval problem with its own alternatives and its own public evidence, which the parent solution does not weigh: lexical, vector and hybrid rankers over a person's cards, files and conversations, a ranker per representative, references that must resolve to current text without failing a turn, and one ranking that holds the cards and the specification records of a repository together so a run also sees when no solution covers its request. Public benchmarks of similar rankers are shown beside the measurements made here.
+**Opportunities:** Which material a planner reads is a retrieval problem with its own alternatives and its own public evidence, which the parent solution does not weigh: lexical, vector and hybrid rankers over a person's cards, files and conversations, a ranker per representative, references that must resolve to current text without failing a turn, and one ranking that holds the cards and the specification records of a repository together so a run also sees when no solution covers its request. Public benchmarks of similar rankers are shown beside the measurements made here.
+
+**Description:** The lane's context assembler, reference resolver, mixed card and specification search and vector index, each handed in as a seat and built on first use; each line delegates to the member that owns it.
+
+**Advantages:** Built; adds nothing before the reply and changes nothing the lane's assembler returns; the members stay separately measured and swappable.
+
+**Disadvantages:** The assembler the lane runs is still chosen in the lane's configuration, not by this arm.
+
+**Artifacts:** [quest_ai_runner/intelligence/subconscious/area_context_retriever.py](../area_context_retriever.py)
 
 ## How the solutions fit together
 
@@ -28,7 +36,7 @@ retrieve_context_within_a_token_budget()
 
 ## Solutions
 
-### [Retrieve context within a token budget](SPECS.md#retrieve-context-within-a-token-budget) (`retrieve-context-within-a-token-budget`)
+### [Retrieve context within a token budget](SPECS.md#retrieve-context-within-a-token-budget) ([`retrieve-context-within-a-token-budget`](SPECS.md#retrieve-context-within-a-token-budget))
 
 - **Used by:** [Prepare information for the Mind](../../SPECS.md#prepare-information-for-the-mind), [Think critically about a request](../../SPECS.md#think-critically-about-a-request), [Work from the person's quests](../../SPECS.md#quest-intents), [Choose the context](../SPECS.md#choose-the-context)
 - **Entry call:** `quest_ai_runner.run("retrieve-context-within-a-token-budget", 'What should I work on first this week?')`

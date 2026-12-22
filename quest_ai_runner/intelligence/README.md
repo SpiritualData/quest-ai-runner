@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../esoi/README.md) > Intelligence
 
 This sub-intent is an implementation of the solution `quest-intelligence` of its parent intent [`quest-ai-runner`](../../esoi/README.md).
 
-Opportunities: Which request deserves which handling changes as models and the person's intents change, so each part of handling a request is a swappable solution with its own measure.
+**Opportunities:** Which request deserves which handling changes as models and the person's intents change, so each part of handling a request is a swappable solution with its own measure.
+
+**Description:** A request read against the person's intents, its context chosen, thought through and held to a measure.
+
+**Advantages:** One handle reads a request against the person's intents, chooses its context, thinks it through and measures the work.
+
+**Disadvantages:** Each line only hands a request to its member, so it adds a hop and no logic of its own.
+
+**Artifacts:** [quest_ai_runner/intelligence/flow.py](flow.py)
 
 ## How the solutions fit together
 
@@ -53,12 +61,12 @@ intent_frame = quest_intents(quest_and_message, held_quests=held_quests)
 
 ## Solutions
 
-### [Prepare information for the Mind](SPECS.md#prepare-information-for-the-mind) (`prepare-information-for-the-mind`)
+### [Prepare information for the Mind](SPECS.md#prepare-information-for-the-mind) ([`prepare-information-for-the-mind`](SPECS.md#prepare-information-for-the-mind))
 
 - **Uses:** [Check goal completion](critical_thinking/SPECS.md#check-goal-completion), [Retrieve context within a token budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget), [Work from the person's quests](SPECS.md#quest-intents), [Surface useful information unasked](subconscious/SPECS.md#surface-useful-information-unasked), [Plan a request into pieces](mind/SPECS.md#plan-a-request-into-pieces), [Store and find cards](../body/internal_context/SPECS.md#store-and-find-cards), [Propose cards from files](subconscious/SPECS.md#propose-cards-from-files), [Choose the context](subconscious/SPECS.md#choose-the-context), [Digest records for a need](subconscious/SPECS.md#digest-records-for-a-need), [Offer steps that similar requests needed](subconscious/SPECS.md#offer-steps-that-similar-requests-needed)
 - **Used by:** [Plan and respond to a request](SPECS.md#plan-and-respond-to-a-request), [Answer for what the person is working toward](../README.md)
 - **Entry call:** `quest_ai_runner.run("prepare-information-for-the-mind", 'rust release')`
-- **Selected implementation:** **Subconscious:** Cards are filtered once from the request text at the start of the run; afterwards every observation is admitted, the newest few in full and older ones in one line.
+- **Selected implementation:** **[Subconscious](subconscious/README.md):** Cards are filtered once from the request text at the start of the run; afterwards every observation is admitted, the newest few in full and older ones in one line.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-prepare-information-for-the-mind):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
@@ -66,12 +74,12 @@ intent_frame = quest_intents(quest_and_message, held_quests=held_quests)
     - **[reference-set-check](../self/measuring_methods/SPECS.md#reference-set-check)**
     - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
 
-### [Plan and respond to a request](SPECS.md#plan-and-respond-to-a-request) (`plan-and-respond-to-a-request`)
+### [Plan and respond to a request](SPECS.md#plan-and-respond-to-a-request) ([`plan-and-respond-to-a-request`](SPECS.md#plan-and-respond-to-a-request))
 
 - **Uses:** [Prepare information for the Mind](SPECS.md#prepare-information-for-the-mind), [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Merge context into one view](mind/SPECS.md#merge-context-into-one-view), [Choose a model for each tier](../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier), [Hold the assistant to what a Quest user meets in a day](../README.md), [Plan a request into pieces](mind/SPECS.md#plan-a-request-into-pieces), [Show Quest work and what an answer rests on](mind/SPECS.md#quest-work-shown), [Replay known operations](mind/SPECS.md#replay-known-operations), [Reply in steps](mind/SPECS.md#reply-in-steps), [Show progress](mind/SPECS.md#show-progress), [Route a request](mind/SPECS.md#route-a-request), [Resolve a reference](mind/SPECS.md#resolve-a-reference)
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Answer for what the person is working toward](../README.md)
 - **Entry call:** `quest_ai_runner.run("plan-and-respond-to-a-request", ...)`
-- **Selected implementation:** **Mind:** Each step is a fresh planner call built from the template, the cached head and context layers, the newest observations in full and older ones in one line; from the second step the transcript and the context block are replaced by a short note that refers to step one.
+- **Selected implementation:** **[Mind](mind/README.md):** Each step is a fresh planner call built from the template, the cached head and context layers, the newest observations in full and older ones in one line; from the second step the transcript and the context block are replaced by a short note that refers to step one.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-plan-and-respond-to-a-request):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (resource-metering, 0.3333), (judge-response-quality, 0.3333)]
   - **Measured by:**
@@ -79,18 +87,18 @@ intent_frame = quest_intents(quest_and_message, held_quests=held_quests)
     - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
     - **[Judge response quality](critical_thinking/SPECS.md#judge-response-quality)**
 
-### [Think critically about a request](SPECS.md#think-critically-about-a-request) (`think-critically-about-a-request`)
+### [Think critically about a request](SPECS.md#think-critically-about-a-request) ([`think-critically-about-a-request`](SPECS.md#think-critically-about-a-request))
 
 - **Uses:** [Apply ESOI in a run](critical_thinking/SPECS.md#run-applies-esoi), [Retrieve context within a token budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget), [Guide toward longer-term outcomes](higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes), [Send a decision to the person it belongs to](../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests), [Take in Quest requests](../consciousness/SPECS.md#quest-requests), [Change a quest as asked, once](../world/tools/SPECS.md#quest-change-executor), [Delegate work to agent sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions), [Run Quest work unasked when allowed](../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot), [Apply changes to ESOI specifications](critical_thinking/SPECS.md#apply-changes-to-esoi-specifications), [Translate success into metrics](critical_thinking/SPECS.md#translate-success-into-metrics), [Check goal completion](critical_thinking/SPECS.md#check-goal-completion), [Judge response quality](critical_thinking/SPECS.md#judge-response-quality), [Check a decision with independent views](critical_thinking/SPECS.md#check-a-decision-with-independent-views)
 - **Used by:** [Answer for what the person is working toward](../README.md)
 - **Entry call:** `quest_ai_runner.run("think-critically-about-a-request", ...)`
-- **Selected implementation:** **Critical Thinking:** Around every deep goal the slice is found, the metric is read before and after by the runner's meters, rows go to the ledger, and a changed run with nothing on record is asked once and otherwise marked missing; chat turns and in-process work are not covered.
+- **Selected implementation:** **[Critical Thinking](critical_thinking/README.md):** Around every deep goal the slice is found, the metric is read before and after by the runner's meters, rows go to the ledger, and a changed run with nothing on record is asked once and otherwise marked missing; chat turns and in-process work are not covered.
 - **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-think-critically-about-a-request):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
 
-### [Signal risks before risky steps](SPECS.md#signal-risks-before-risky-steps) (`signal-risks-before-risky-steps`)
+### [Signal risks before risky steps](SPECS.md#signal-risks-before-risky-steps) ([`signal-risks-before-risky-steps`](SPECS.md#signal-risks-before-risky-steps))
 
 - **Uses:** [Check goal completion](critical_thinking/SPECS.md#check-goal-completion), [Choose a model for each tier](../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier), [Send a decision to the person it belongs to](../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests), [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model)
 - **Used by:** [Answer for what the person is working toward](../README.md)
@@ -116,13 +124,13 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-signal-risks-before-risky-steps)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Start standing work when due](SPECS.md#start-standing-work-when-due) (`start-standing-work-when-due`)
+### [Start standing work when due](SPECS.md#start-standing-work-when-due) ([`start-standing-work-when-due`](SPECS.md#start-standing-work-when-due))
 
 - **Used by:** [Run Quest work unasked when allowed](../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot), [Answer for what the person is working toward](../README.md)
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
-### [Work from the person's quests](SPECS.md#quest-intents) (`quest-intents`)
+### [Work from the person's quests](SPECS.md#quest-intents) ([`quest-intents`](SPECS.md#quest-intents))
 
 **Purpose:** Make the AI work from the person's quests.
 
@@ -141,7 +149,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Uses:** [Learn from feedback](../consciousness/feedback_learning/README.md), [Remember across requests](higher_mind/objectives/SPECS.md#remember-across-requests), [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Guide toward longer-term outcomes](higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes), [Retrieve context within a token budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget), [Put each request with its fitting representative](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Surface useful information unasked](subconscious/SPECS.md#surface-useful-information-unasked), [Store and find cards](../body/internal_context/SPECS.md#store-and-find-cards), [Prioritize what competes for attention](../consciousness/SPECS.md#prioritize-what-competes-for-attention), [Guide toward the long-term goal](higher_mind/objectives/SPECS.md#guide-toward-the-long-term-goal)
 - **Used by:** [Put each request with its fitting representative](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Prepare information for the Mind](SPECS.md#prepare-information-for-the-mind), [Answer for what the person is working toward](../README.md)
 - **Entry call:** `quest_ai_runner.run("quest-intents", ...)`
-- **Selected implementation:** **Quest Intents:** Conversation recall, recent context, feedback guidance, predictions, reflections and quest cards are each read separately at the start of a request and prepended to the context block, fenced per quest or global; a representative's learned notes and context preferences are read with no scope; declined proposals arrive from the host's escalation history.
+- **Selected implementation:** **[Quest Intents](higher_mind/objectives/README.md):** Conversation recall, recent context, feedback guidance, predictions, reflections and quest cards are each read separately at the start of a request and prepended to the context block, fenced per quest or global; a representative's learned notes and context preferences are read with no scope; declined proposals arrive from the host's escalation history.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-work-from-the-persons-quests):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (resource-metering, 0.5)]
   - **Measured by:**

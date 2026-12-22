@@ -243,7 +243,7 @@
 
 ### prob-one-person-many-voices
 
-<!-- esoi-base: name=6bb9d862 description=758259c8 who_has_it=badb6df0 significance=51f1b4c8 impediment=911e4ea0 solution_ids=802db4c9 ideal_ids=21d1f8ab -->
+<!-- esoi-base: name=6bb9d862 description=758259c8 who_has_it=badb6df0 significance=51f1b4c8 impediment=911e4ea0 solution_ids=802db4c9 ideal_ids=21d1f8ab parent_problem_ids=afa0cf13 -->
 
 **Name:** One person, many voices
 
@@ -262,7 +262,10 @@
 **Ideal ids:**
 - [ideal-one-assistant](#ideal-one-assistant) (One assistant)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+**Parent problem ids:**
+- [QP4](#qp4) (Different Answers On Different Surfaces)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds.
 
 ### prob-acting-beyond-what-was-asked
 
@@ -860,7 +863,7 @@
 
 <!-- esoi-base: name=e1548c92 approach=6c1faf68 purpose=b292eb5e description=64a1692d out_of_scope=abe6e037 measures_of_success=a96aebbe milestones=9b72ad83 knowledge=203f8bde parameters=8219e355 inputs=79e1edaf outputs=bb965b2f effects=37c9fc4d application_question=b16b14c7 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=e76f295a implementations=b42b232c interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb specializes=bbf4fe75 milestones_sentence=5e381573 -->
 
-> Chosen now: [Quest Self](self/SPECS.md#self) (it is the one selected). [Live Chat on a Disposable World](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfdev_quest_chat) is a challenger at live.
+> Chosen now: [Quest Self](self/SPECS.md#self) (it is the one selected). The metric's leader is [Offline Metric Validity Check](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies).
 
 **Name:** Hold the assistant to what a Quest user meets in a day
 
@@ -1214,7 +1217,7 @@
 
 ### declare-what-quest-holds
 
-<!-- esoi-base: name=8e105547 approach=115e4057 purpose=2dd1ffe0 description=c1251778 measures_of_success=0c486f57 milestones=65585171 parameters=dc937b59 inputs=530bc274 outputs=587f4be1 effects=dc937b59 application_question=aefb79c9 problem_ids=0656737b ideal_ids=fb94a054 metric_ids=083ba856 implementations=3c2e0ce0 interface_name=9cc4a65f selected=3c2e0ce0 authoritative_metric_id=083ba856 milestones_sentence=e78fc12c -->
+<!-- esoi-base: name=8e105547 approach=115e4057 purpose=2dd1ffe0 description=c1251778 measures_of_success=e9393739 milestones=65585171 parameters=dc937b59 inputs=530bc274 outputs=587f4be1 effects=dc937b59 application_question=aefb79c9 problem_ids=0656737b ideal_ids=fb94a054 metric_ids=083ba856 implementations=3c2e0ce0 interface_name=9cc4a65f selected=3c2e0ce0 authoritative_metric_id=083ba856 milestones_sentence=e78fc12c -->
 
 > Chosen now: [Quest Holdings Declaration](../esoi/quest-holdings-declaration/SPECS.md#quest-holdings-declaration) (it is the one selected).
 
@@ -1226,7 +1229,7 @@
 
 **Description:** What a person's Quest holds right now, placed in its quest and scope, declared for the hub to read.
 
-**Measures of success:** The share of requests whose records the hub reads from the quest they belong to with nothing outside the person's scope, the share of claims about the account that match it, and the share of next milestones shown that the person then works on or answers.
+**Measures of success:** The share of requests whose records the hub reads from the quest they belong to with nothing outside the person's scope, the share of claims about the account that match it, and the share of next milestones shown that the person then works on or answers, the share of requests that relate to a specification, and the share of local projects linked to an intent.
 
 **Milestones:**
 - declared-and-read-offline [metric=metric-declare-what-quest-holds@tier-2]
@@ -2141,7 +2144,7 @@
 
 ### Metric for Declare what Quest holds
 
-<!-- esoi-base: purpose=0c486f57 cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=7c0470da solution_ids=0736ab4b measuring_solution_ids=554efb0d ideal_ids=fb94a054 -->
+<!-- esoi-base: purpose=bf69cbe2 cascading_conditionals=c6b58924 formula=0099c5fa cascading_conditionals_instruction=c9586095 cascading_conditionals_pass=d9ee9bb1 cascading_conditionals_when=12b697e1 solution_ids=0736ab4b measuring_solution_ids=554efb0d ideal_ids=fb94a054 -->
 
 **Metric id:** metric-declare-what-quest-holds · **Measures:** [declare-what-quest-holds](#declare-what-quest-holds)
 
@@ -2151,13 +2154,17 @@
 >
 > - **measurement-harness** ([measurement-harness](self/measuring_methods/SPECS.md#measurement-harness))
 
-**Purpose:** The share of requests whose records the hub reads from the quest they belong to with nothing outside the person's scope, the share of claims about the account that match it, and the share of next milestones shown that the person then works on or answers.
+**Purpose:** The share of requests whose records the hub reads from the quest they belong to with nothing outside the person's scope, the share of claims about the account that match it, and the share of next milestones shown that the person then works on or answers, the share of requests, captured knowledge included, that relate to a specification the person's own intents hold, and the share of local projects linked to one of those intents.
 
 **Cascading conditionals:**
 - idea [kind=idea | scale=default | tier=1]
 - offline [sample=full | real=no | gate=all-pass | tier=2]
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
   - **When:** the cases with no model call pass: one real case runs end to end and is read by the intent owner
+- account [sample=full | real=yes | tier=final]
+  - **Instruction:** On a real account, `request_relations` counts the last thirty days of tasks and chats by what they relate to (a solution, an intent, a suggested quest, nothing that placed them), and `quest-ai-runner projects` says which local projects are linked.
+  - **Pass:** No request older than a week is unplaced or only suggested, and every local project is linked.
+  - **When:** the one real case passes, and weekly after that: it calls no model
 
 **Solution ids:**
 - [declare-what-quest-holds](#declare-what-quest-holds) (Declare what Quest holds)

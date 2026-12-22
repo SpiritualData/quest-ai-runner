@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../esoi/README.md) > World
 
 This sub-intent is an implementation of the solution `quest-world` of its parent intent [`quest-ai-runner`](../../esoi/README.md).
 
-Opportunities: Models, search backends and tools change faster than the assistant does, so reaching them through one measured path lets the best one run as they move.
+**Opportunities:** Models, search backends and tools change faster than the assistant does, so reaching them through one measured path lets the best one run as they move.
+
+**Description:** Research and reach: the outside world answered from public research, and a request placed inside or outside the readable sources.
+
+**Advantages:** Research and reach are reached through one handle, with each seat built only when a line uses it.
+
+**Disadvantages:** Each line only hands a request to its member, so it adds a hop and no logic of its own.
+
+**Artifacts:** [quest_ai_runner/world/flow.py](flow.py)
 
 ## How the solutions fit together
 
@@ -24,12 +32,12 @@ use_the_best_tool_of_each_category()
 
 ## Solutions
 
-### [Send model calls through one path](SPECS.md#send-model-calls-through-one-path) (`send-model-calls-through-one-path`)
+### [Send model calls through one path](SPECS.md#send-model-calls-through-one-path) ([`send-model-calls-through-one-path`](SPECS.md#send-model-calls-through-one-path))
 
 - **Uses:** [Choose a model for each tier](model_plumbing/SPECS.md#choose-a-model-for-each-tier), [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model)
 - **Used by:** [Take in Quest requests](../consciousness/SPECS.md#quest-requests), [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model), [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** No entry declared
-- **Selected implementation:** **Model Plumbing:** The hub's arm, selected as it is: every model call asks through the vendor caller and the tier chooser measured best for the tier.
+- **Selected implementation:** **[Model Plumbing](model_plumbing/README.md):** The hub's arm, selected as it is: every model call asks through the vendor caller and the tier chooser measured best for the tier.
 - **Metric:** **[Measure implementations on real cases](../self/SPECS.md#metric-for-send-model-calls-through-one-path-justified-model-spend):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (resource-metering, 0.5)]
   - **Measured by:**
@@ -45,19 +53,19 @@ use_the_best_tool_of_each_category()
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../self/measuring_methods/SPECS.md#scripted-check)**
 
-### [Bring in public science](SPECS.md#bring-in-public-science) (`bring-in-public-science`)
+### [Bring in public science](SPECS.md#bring-in-public-science) ([`bring-in-public-science`](SPECS.md#bring-in-public-science))
 
 - **Uses:** [Give each request the person's own Quest context](../body/SPECS.md#quest-context), [Search the web](science/SPECS.md#search-the-web)
 - **Used by:** [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** `quest_ai_runner.run("bring-in-public-science", 'meditation and attention')`
-- **Selected implementation:** **Science:** World questions are answered from the model's knowledge and snippet-first web research, and the answer check flags claims the turn's reads do not support and rewrites them once with their basis.
+- **Selected implementation:** **[Science](science/README.md):** World questions are answered from the model's knowledge and snippet-first web research, and the answer check flags claims the turn's reads do not support and rewrites them once with their basis.
 - **Metric:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-bring-in-public-science):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (labelled-answer-check, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[labelled-answer-check](../self/measuring_methods/SPECS.md#labelled-answer-check)**
 
-### [Use the best tool of each category](SPECS.md#use-the-best-tool-of-each-category) (`use-the-best-tool-of-each-category`)
+### [Use the best tool of each category](SPECS.md#use-the-best-tool-of-each-category) ([`use-the-best-tool-of-each-category`](SPECS.md#use-the-best-tool-of-each-category))
 
 - **Uses:** [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model), [Declare and read request sources](../body/SPECS.md#declare-and-read-request-sources), [Hold the assistant to what a Quest user meets in a day](../README.md), [Plan a request into pieces](../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Delegate work to agent sessions](tools/SPECS.md#delegate-work-to-agent-sessions), [Edit files as asked](tools/SPECS.md#edit-files-as-asked), [Detect a stalled run](tools/SPECS.md#detect-a-stalled-run), [Write in names](tools/SPECS.md#write-in-names), [Change a quest as asked, once](tools/SPECS.md#quest-change-executor)
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Fence what the assistant reaches and changes](../README.md)

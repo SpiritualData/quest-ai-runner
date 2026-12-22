@@ -6,7 +6,15 @@ Breadcrumb: [Top](../../../esoi/README.md) > [World](../README.md) > Tools
 
 This sub-intent is an implementation of the solution `use-the-best-tool-of-each-category` of its parent intent [`world`](../README.md).
 
-Opportunities: Tools differ in what they can change and how it can be undone, so each category the person allows is reached through its own measured solution and the person's authority bounds it all.
+**Opportunities:** Tools differ in what they can change and how it can be undone, so each category the person allows is reached through its own measured solution and the person's authority bounds it all.
+
+**Description:** The host supplies a reach summary built from the same source as its grounding, and one small question on a stronger tier before planning settles whether the request lives inside the readable sources, outside them or in the world now; the verdict goes into the planner prompt as a fact.
+
+**Advantages:** Built; asks a fact instead of reviewing a decision; cached per turn; inert without a summary.
+
+**Disadvantages:** Off by default; settles reach for reads, not capability questions or claimed acts; adds a serial call before planning; measured on routing only.
+
+**Artifacts:** [quest_ai_runner/intelligence/mind/planner/reach_judge.py](../../intelligence/mind/planner/reach_judge.py)
 
 ## How the solutions fit together
 
@@ -38,7 +46,7 @@ change_and_state = quest_change_executor(change_request, allowed_operations=allo
 
 ## Solutions
 
-### [Delegate work to agent sessions](SPECS.md#delegate-work-to-agent-sessions) (`delegate-work-to-agent-sessions`)
+### [Delegate work to agent sessions](SPECS.md#delegate-work-to-agent-sessions) ([`delegate-work-to-agent-sessions`](SPECS.md#delegate-work-to-agent-sessions))
 
 - **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Think critically about a request](../../intelligence/SPECS.md#think-critically-about-a-request), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("delegate-work-to-agent-sessions", ...)`
@@ -71,7 +79,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-delegate-work-to-agent-sessions-run-deep-work)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Edit files as asked](SPECS.md#edit-files-as-asked) (`edit-files-as-asked`)
+### [Edit files as asked](SPECS.md#edit-files-as-asked) ([`edit-files-as-asked`](SPECS.md#edit-files-as-asked))
 
 - **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("edit-files-as-asked", 'NOTES.md')`
@@ -93,7 +101,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-edit-files-as-asked)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Detect a stalled run](SPECS.md#detect-a-stalled-run) (`detect-a-stalled-run`)
+### [Detect a stalled run](SPECS.md#detect-a-stalled-run) ([`detect-a-stalled-run`](SPECS.md#detect-a-stalled-run))
 
 **Purpose:** Tells a stuck run from a slow one by reading its live activity, so stuck work stops and slow work finishes.
 
@@ -130,7 +138,7 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../intelligence/critical_thinking/SPECS.md#metric-for-detect-a-stalled-run)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Write in names](SPECS.md#write-in-names) (`write-in-names`)
+### [Write in names](SPECS.md#write-in-names) ([`write-in-names`](SPECS.md#write-in-names))
 
 **Purpose:** Keep machine keys out of every email, task, note, goal and ask a person reads.
 
@@ -162,7 +170,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-write-in-names)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
-### [Change a quest as asked, once](SPECS.md#quest-change-executor) (`quest-change-executor`)
+### [Change a quest as asked, once](SPECS.md#quest-change-executor) ([`quest-change-executor`](SPECS.md#quest-change-executor))
 
 **Purpose:** Change a quest exactly as the person asked, once.
 
