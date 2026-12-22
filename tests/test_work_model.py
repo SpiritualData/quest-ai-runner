@@ -201,8 +201,8 @@ def test_executor_excluded_opus_pin_runs_on_the_default_instead():
     out = ex.execute({"id": "wm1", "text": "say hi", "deep_run_model": "opus"})
     assert out.status == "done"
     registry = ModelRegistry(provider)
-    # The first call is the goal-condition derivation, on the balanced tier the hub's role table gives it (CHANGELOG 2026-11-11), whatever the hint.
-    assert provider.answer_models == [registry.resolve_tier("balanced"), registry.resolve_tier("sonnet")]
+    # The first call is the goal-condition derivation, on the fast tier the hub's role table gives it (tier policy revision 7), whatever the hint.
+    assert provider.answer_models == [registry.resolve_tier("fast"), registry.resolve_tier("sonnet")]
 
 
 def test_executor_allowed_pin_is_kept():
@@ -213,7 +213,7 @@ def test_executor_allowed_pin_is_kept():
     out = ex.execute({"id": "wm2", "text": "say hi", "deep_run_model": "haiku"})
     assert out.status == "done"
     registry = ModelRegistry(provider)
-    assert provider.answer_models == [registry.resolve_tier("balanced"), registry.resolve_tier("balanced")]   # a reply is never below balanced
+    assert provider.answer_models == [registry.resolve_tier("fast"), registry.resolve_tier("balanced")]   # the goal-condition call is fast; a reply is never below balanced
 
 
 def test_executor_read_failure_restricts_nothing():
@@ -224,7 +224,7 @@ def test_executor_read_failure_restricts_nothing():
     out = ex.execute({"id": "wm3", "text": "say hi", "deep_run_model": "opus"})
     assert out.status == "done"
     registry = ModelRegistry(provider)
-    assert provider.answer_models == [registry.resolve_tier("balanced"), registry.resolve_tier("opus")]
+    assert provider.answer_models == [registry.resolve_tier("fast"), registry.resolve_tier("opus")]
 
 
 def test_executor_tier_word_leaves_work_model_alone():
