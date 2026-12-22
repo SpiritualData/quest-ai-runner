@@ -22,6 +22,8 @@ from quest_ai_runner.consciousness.terminal.interactive_session_render import _C
 _BACKGROUND_BOOTSTRAP_LOGGER_NAMES = (
     "quest-ai-runner.context",                       # config.py, adapters/file_context_store.py
     "hubofhubs.body.internal_context.card_store",   # the hub's card store: folder review, ceilings, mounts and bootstrap
+    "hubofhubs.context",                            # the hub's stage-by-stage progress of the topic cards (stage 3 dedup, the index passes)
+    "hubofhubs.card-mounts",                        # the hub's mounted card folders
     "quest_ai_runner.intelligence.subconscious.context_retriever.bm25_content_store",    # select_context/bm25_content_store.py
 )
 

@@ -100,17 +100,17 @@ def test_info_records_are_actually_filtered_end_to_end(caplog):
 
 
 def test_the_hub_recall_loggers_are_kept_out_of_the_transcript_too():
-    """The folder review, per-folder ceilings and mount logs moved to ``hubofhubs.recall.*``; a child logger obeys the root's level."""
+    """The hub's bootstrap, card-store and mount logs are named ``hubofhubs.context``, ``hubofhubs.card-mounts`` and by module under ``hubofhubs.body.internal_context.card_store``; a child logger obeys the root's level."""
     _reset_loggers()
     root = logging.getLogger()
     before = root.level
     root.setLevel(logging.INFO)            # the chat transcript's handler sits on the root logger at INFO
     try:
         _suppress_background_bootstrap_logs(verbose=False)
-        for module in ("context_folder_review", "context_card_ceilings", "card_store_mounts", "context_bootstrap_support"):
-            assert not logging.getLogger(f"hubofhubs.recall.{module}").isEnabledFor(logging.INFO), module
+        for name in ("hubofhubs.context", "hubofhubs.card-mounts", "hubofhubs.body.internal_context.card_store.context_bootstrap_support",
+                     "hubofhubs.body.internal_context.card_store.card_store_mounts"):
+            assert not logging.getLogger(name).isEnabledFor(logging.INFO), name
         assert logging.getLogger("hubofhubs.body.internal_context.card_store.card_limit").isEnabledFor(logging.WARNING)
     finally:
         root.setLevel(before)
         _reset_loggers()
-        logging.getLogger("hubofhubs.recall").setLevel(logging.NOTSET)
