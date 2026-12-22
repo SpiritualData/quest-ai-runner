@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.22] - 2026-12-22
+
+Pins esoi v0.19.3 and hubofhubs v0.7.20 (the hub release that carries the kept-output, next-question and signals-first names this runner and the Quest backend import).
+
 - Fix: a request to change how a quest is specified ("split this solution in two and move its milestones") is no longer taken as an order to move a milestone forward.
 - An ask can say where its answer belongs (`create_decision(saves_to=...)`, on the client and the worker's tool), so Quest keeps the person's answer on the solution it answers and later work does not ask again. The brief names it for a value one of the quest's own solutions needs.
 - A task that stopped and is taken up again no longer pays twice for its consideration passes: their answers are kept in Quest under the task (`OrchestratorConfig.kept_outputs`, `QuestClient.kept_rows`, `put_kept_row`, `claim_kept_row`). Needs a server with `/api/kept-outputs`; an older one keeps nothing.
