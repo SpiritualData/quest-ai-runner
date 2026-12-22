@@ -15,6 +15,25 @@ from quest_ai_runner.body.internal_context.adapters_values import Escalation, Ob
 
 
 @pytest.fixture(autouse=True)
+def names_are_searched_in_an_empty_folder(monkeypatch, tmp_path_factory):
+    """A name in a request is searched for in the working folder's files (bounded, but each turn pays it): in a test the working folder is this repository, so every
+    turn read its files for nothing (a test of ten turns took minutes). A test that is about the search names its own folder."""
+    from quest_ai_runner.self.role_understanding import terms
+    empty = str(tmp_path_factory.mktemp("no-files"))
+    monkeypatch.setattr(terms, "default_roots", lambda: [empty])
+    # The search also reads the folders above the working folder; above a test's temporary folder is /tmp with every other session's files, so a folder
+    # under the test base stands alone (a search of /tmp was cut by its budget and left names "incomplete").
+    from hubofhubs.self.role_understanding import term_grounding
+    from pathlib import Path
+    base = str(tmp_path_factory.getbasetemp().resolve())
+    real_roots = term_grounding.search_roots
+    def roots_within_the_test_base(folder, levels_up=term_grounding.LEVELS_UP):
+        inside = [r for r in real_roots(folder, levels_up) if str(r).startswith(base)]
+        return inside or [Path(folder)]
+    monkeypatch.setattr(term_grounding, "search_roots", roots_within_the_test_base)
+
+
+@pytest.fixture(autouse=True)
 def hermetic_qar_environment(monkeypatch):
     """No test inherits a QAR_* setting from the host shell or a lane's service environment.
 

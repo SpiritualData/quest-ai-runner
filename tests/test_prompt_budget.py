@@ -489,5 +489,6 @@ def test_the_goal_condition_judge_gets_the_gist(monkeypatch):
 
     condition, _ = orch._derive_goal_condition(brief)
 
-    assert seen and len(seen[0]) < 10_000
+    # The brief is 210,000 characters; the call carries its gist (about 4,000) plus the prompt solution's own wording (about 6,500), never the brief.
+    assert seen and len(seen[0]) < 12_000
     assert len(condition) < 6_000, "a failed derivation must not hand the whole brief onward"
