@@ -340,7 +340,7 @@ turns, associations) to that server, because other users can reach it.
   through a read-only client to that location, filtered by `_scope` (the card partition) and by that
   `store_id`, which is the existing store fence. Results are merged into one ranking by score. A
   mount whose owner recorded no location, or the reader's own backend, is served exactly as before.
-- **No write, structurally.** `ReadOnlyVectorReader` (`adapters/card_store_vectors.py`) is the only
+- **No write, structurally.** `ReadOnlyVectorReader` (the hub's `card_vectors`, bound to QAR's seed scope in `card_store/vector_scopes.py`) is the only
   handle on that backend and has no upsert, delete, set_payload or create method; it calls only
   `collection_exists`, `get_collection(s)` and `query_points`. The reader's own `sync`/`upsert` go to
   its own store, and items attributed to another store are dropped as before.

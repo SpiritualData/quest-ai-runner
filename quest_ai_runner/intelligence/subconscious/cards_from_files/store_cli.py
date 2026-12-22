@@ -211,10 +211,9 @@ def vector_location_from_args(args):
         record["path"] = os.path.abspath(args.vector_path or os.path.join(args.cards_dir, "qdrant"))
     elif not size:
         from qdrant_client import QdrantClient
-        from quest_ai_runner.body.internal_context.card_store.card_store_vectors import ReadOnlyVectorReader
+        from quest_ai_runner.body.internal_context.card_store.vector_scopes import read_only_reader
         try:
-            sizes = ReadOnlyVectorReader(QdrantClient(url=location, timeout=5),
-                                         collection_prefix=prefix).detect_sizes()
+            sizes = read_only_reader(QdrantClient(url=location, timeout=5), prefix).detect_sizes()
         except Exception as exc:  # noqa: BLE001
             return None, f"could not reach {location} to detect the vector size ({exc.__class__.__name__}); pass --vector-size"
         if len(sizes) != 1:

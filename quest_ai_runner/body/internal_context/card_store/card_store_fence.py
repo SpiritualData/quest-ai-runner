@@ -11,8 +11,7 @@ from typing import Any, Optional
 
 from hubofhubs.api import StoreFencedVectorStore as HubStoreFencedVectorStore
 
-from quest_ai_runner.body.internal_context.card_store.card_store_vectors import DEFAULT_PREFIX, ReaderFactory
-from quest_ai_runner.body.internal_context.card_store.vector_scopes import CARD_SEED_SCOPE
+from quest_ai_runner.body.internal_context.card_store.vector_scopes import CARD_SEED_SCOPE, DEFAULT_PREFIX, ReaderFactory
 
 PUBLISH_HINT = "publish them on a server (`context store-info --vector-location URL`)"
 

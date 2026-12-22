@@ -22,7 +22,7 @@ from hubofhubs.api import card_store_merge as hub_merge  # noqa: E402
 from quest_ai_runner.body.internal_context.card_store import card_store_merge as merge  # noqa: E402
 from hubofhubs.api import card_store_mounts as mounts
 from quest_ai_runner.body.internal_context.card_store import card_store_fence as fence  # noqa: E402
-from quest_ai_runner.body.internal_context.card_store import card_store_vectors as vectors  # noqa: E402
+from quest_ai_runner.body.internal_context.card_store import vector_scopes as vectors  # noqa: E402
 from hubofhubs.api import FilesystemCardRepository  # noqa: E402
 from quest_ai_runner.body.internal_context.card_store.file_context_store import FileContextStore  # noqa: E402
 from quest_ai_runner.body.internal_context.card_store.qdrant_vector_store import QdrantVectorStore  # noqa: E402
@@ -503,7 +503,7 @@ class RemoteSetup:
 
     def factory(self, location, prefix):
         self.opened.append((location, prefix))
-        return vectors.ReadOnlyVectorReader(self.client, collection_prefix=prefix)
+        return vectors.read_only_reader(self.client, prefix)
 
 
 class TestRemoteMountVectors:
@@ -517,8 +517,8 @@ class TestRemoteMountVectors:
         assert s.opened == [(SERVER_URL, "qar_ctx")]
         # zero writes to the mounted location, structurally and as observed
         assert s.client.calls and s.client.writes == []
-        assert not hasattr(vectors.ReadOnlyVectorReader, "upsert")
-        assert not any(hasattr(vectors.ReadOnlyVectorReader, n)
+        assert not hasattr(vectors.hub_vectors.ReadOnlyVectorReader, "upsert")
+        assert not any(hasattr(vectors.hub_vectors.ReadOnlyVectorReader, n)
                        for n in ("delete", "set_payload", "create_collection", "sync", "evict_oldest"))
         assert point_count(s.server) == s.server_points
         assert snapshot(s.owner_dir) == before
