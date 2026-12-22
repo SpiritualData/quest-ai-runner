@@ -60,8 +60,8 @@ def test_the_snapshot_holds_the_live_key_measure_the_priorities_in_ladder_order_
 def test_the_analyser_reports_the_status_shape_and_the_spoken_delivery_as_fields_not_filters():
     _, constraints = parse_goal_condition_reply('A script.\n{"asks_status": true, "read_aloud": true, "actor": "me"}')
     flags, rest = take_status_flags(constraints)
-    assert flags == {"asks_status": True, "asks_next_step": False, "across_quests": False, "saves_to_records": False, "read_aloud": True, "writes_text": False, "plans_period": False, "plans_one_day": False} and rest == {"actor": "me"}
-    assert take_status_flags(None)[0] == {"asks_status": False, "asks_next_step": False, "across_quests": False, "saves_to_records": False, "read_aloud": False, "writes_text": False, "plans_period": False, "plans_one_day": False}
+    assert flags == {"asks_status": True, "asks_next_step": False, "across_quests": False, "saves_to_records": False, "needs_live_facts": False, "read_aloud": True, "writes_text": False, "plans_period": False, "plans_one_day": False} and rest == {"actor": "me"}
+    assert take_status_flags(None)[0] == {"asks_status": False, "asks_next_step": False, "across_quests": False, "saves_to_records": False, "needs_live_facts": False, "read_aloud": False, "writes_text": False, "plans_period": False, "plans_one_day": False}
     _, constraints = parse_goal_condition_reply('Which goal comes first.\n{"asks_status": true, "across_quests": true}')
     assert take_status_flags(constraints)[0]["across_quests"] is True
     _, constraints = parse_goal_condition_reply('An Instagram post about the product.\n{"writes_text": true}')
@@ -72,7 +72,7 @@ def test_the_analyser_reports_the_status_shape_and_the_spoken_delivery_as_fields
 class StatusProvider(StubProvider):
     def __init__(self, analyser):
         super().__init__(decisions=[{"action": "read", "reads": [{"rel_path": "n.md"}], "rationale": "must not run"}])
-        self.analyser, self.planner_calls, self.writer_prompts, self.insight_prompts = analyser, 0, [], []
+        self.analyser, self.planner_calls, self.writer_prompts, self.insight_prompts, self.answer_prompts = analyser, 0, [], [], []
 
     def plan(self, prompt, *, model, tool_schema):
         self.planner_calls += 1 if "You are the PLANNER" in prompt else 0      # a judge call also goes through plan()
@@ -88,6 +88,8 @@ class StatusProvider(StubProvider):
             self.insight_prompts.append(text)      # status_snapshot.insight's narrow call, not the reply writer
             return "Open the quest and finish the first open goal today."
         self.writer_prompts.append(text)
+        if "THIS REPLY IS A" in text:      # the answer's own prompt; other calls come first (the ranking of the practiced operations, the question's shape)
+            self.answer_prompts.append(text)
         return "There are 0 paid subscribers as of 7 November."
 
 
@@ -116,9 +118,9 @@ def test_a_status_question_a_status_script_and_a_my_priority_question_each_get_t
         provider, res = run_status(restated + "\n" + flags, message)
         assert res.kind == "answer" and provider.planner_calls == 0
         assert any("STATUS SNAPSHOT" in o.get("text", "") for o in res.gathered)
-        assert provider.writer_prompts and "STATUS FROM A SNAPSHOT" in provider.writer_prompts[0]
-        assert ("READ ALOUD" in provider.writer_prompts[0]) == ("read_aloud" in flags)
-        assert ("The asker's own open goals" in provider.writer_prompts[0]) == ('"actor": "me"' in flags)
+        assert provider.answer_prompts and "STATUS FROM A SNAPSHOT" in provider.answer_prompts[0]
+        assert ("READ ALOUD" in provider.answer_prompts[0]) == ("read_aloud" in flags)
+        assert ("The asker's own open goals" in provider.answer_prompts[0]) == ('"actor": "me"' in flags)
 
 
 class Placement:
@@ -167,7 +169,7 @@ def test_a_status_question_the_analyser_did_not_flag_gets_the_snapshot_when_the_
     provider, res = run_judged({"reach": "inside", "asks_status": True, "asks_change": False})
     assert res.kind == "answer" and provider.planner_calls == 0
     assert any("STATUS SNAPSHOT" in o.get("text", "") for o in res.gathered)
-    assert provider.writer_prompts and "STATUS FROM A SNAPSHOT" in provider.writer_prompts[0]
+    assert provider.answer_prompts and "STATUS FROM A SNAPSHOT" in provider.answer_prompts[0]
 
 
 def test_the_reach_judge_report_starts_no_snapshot_for_an_order_or_a_turn_it_did_not_flag():
@@ -268,7 +270,7 @@ def test_a_question_across_the_askers_quests_reads_their_goals_whether_or_not_a_
         assert not abstain.asked and provider.planner_calls == 0 and res.kind == "answer"
         snapshot = next(o["text"] for o in res.gathered if "STATUS SNAPSHOT" in o.get("text", ""))
         assert "Quest: Reach the target" in snapshot and "Quest: Another aim" in snapshot
-        assert provider.writer_prompts and "STATUS FROM A SNAPSHOT" in provider.writer_prompts[0] and "asker's quests together" in provider.writer_prompts[0]
+        assert provider.answer_prompts and "STATUS FROM A SNAPSHOT" in provider.answer_prompts[0] and "asker's quests together" in provider.answer_prompts[0]
 
 
 def test_an_across_quests_question_whose_goals_cannot_be_read_goes_to_the_planner_not_to_a_question_about_which_quest():
@@ -323,7 +325,7 @@ def test_a_plan_my_week_turn_is_answered_from_the_planning_snapshot_with_the_pla
     provider, res = run_status('Lay out the week.\n{"plans_period": true}', "Plan my week for this quest")
     assert res.kind == "answer" and provider.planner_calls == 0
     assert any("PLANNING SNAPSHOT" in o.get("text", "") for o in res.gathered)
-    assert provider.writer_prompts and "A PLAN FROM A PLANNING SNAPSHOT" in provider.writer_prompts[0] and "STATUS FROM A SNAPSHOT" not in provider.writer_prompts[0]
+    assert provider.answer_prompts and "A PLAN FROM A PLANNING SNAPSHOT" in provider.answer_prompts[0] and "STATUS FROM A SNAPSHOT" not in provider.answer_prompts[0]
     assert STANDARDS[SHAPE_PLAN].max_list_lines is None      # a capped plan is cut mid-list: days go missing
 
 

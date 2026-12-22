@@ -119,13 +119,14 @@ def test_a_used_compounded_copy_moves_only_after_what_it_holds_joins_its_survivo
     assert (store / "_quarantine" / "compounded" / "a-aaaa--root-bbbb--root-cccc--topic.json").exists()
 
 
-def test_a_used_compounded_copy_that_cannot_join_without_loss_is_kept(store: Path):
+def test_a_used_compounded_copy_that_cannot_join_without_loss_is_rekeyed_whole(store: Path):
     write_card(store, "a-aaaa--root-bbbb--root-cccc--topic", name="edited by hand", files=["docs/a.md"],
                usage_count=9)
     write_card(store, "hq-dfbfcd--topic", name="topic", files=["docs/a.md"])
     entries, skipped = tool.plan(tool.load_cards(store), reasons={"compounded"},
                                  excluded=[], threshold=0.8)
-    assert entries == [] and any("cannot join" in why for why in skipped)
+    assert [(e["card_id"], e["becomes"]) for e in entries] == [("a-aaaa--root-bbbb--root-cccc--topic", "a-aaaa--topic")]      # nothing is lost: the card moves whole under its clean key
+    assert "the card moves whole" in entries[0]["detail"] and skipped == {}
 
 
 def test_a_card_that_gained_a_note_after_the_plan_stays_where_it_is(store: Path):
@@ -152,24 +153,24 @@ def test_a_compounded_card_with_a_surviving_equivalent_is_moved(store: Path):
     assert skipped == {}
 
 
-def test_a_compounded_only_copy_is_kept_and_listed_in_skipped(store: Path):
+def test_a_compounded_only_copy_is_rekeyed_to_its_clean_key(store: Path):
     write_card(store, "a-aaaa--root-bbbb--root-cccc--goals", files=["thesis/GOALS.md"])
     write_card(store, "unrelated", files=["docs/a.md", "docs/b.md"])
     entries, skipped = tool.plan(tool.load_cards(store), reasons={"compounded"},
                                  excluded=[], threshold=0.8)
-    assert entries == []
-    assert skipped == {"compounded card kept: its only copy in this store": 1}
+    assert [(e["card_id"], e["becomes"]) for e in entries] == [("a-aaaa--root-bbbb--root-cccc--goals", "a-aaaa--goals")]
+    assert skipped == {}
 
 
-def test_a_compounded_card_whose_only_equivalent_is_moved_in_the_same_run_is_kept(store: Path):
+def test_a_compounded_card_whose_only_equivalent_is_moved_in_the_same_run_is_rekeyed_not_dropped(store: Path):
     # The equivalent is mostly inside an excluded folder, so it is moved in this run; the
     # compounded card is not excluded itself, so moving it too would drop the file's coverage.
     write_card(store, "a-aaaa--root-bbbb--root-cccc--topic", files=["app/c.py"])
     write_card(store, "mostly-vendored", files=["vendor/a.py", "vendor/b.py", "app/c.py"])
     entries, skipped = tool.plan(tool.load_cards(store), reasons={"compounded", "excluded"},
                                  excluded=["vendor"], threshold=0.8)
-    assert [(e["card_id"], e["reason"]) for e in entries] == [("mostly-vendored", "excluded")]
-    assert skipped == {"compounded card kept: its only copy in this store": 1}
+    assert [(e["card_id"], e["reason"]) for e in entries] == [("mostly-vendored", "excluded"), ("a-aaaa--root-bbbb--root-cccc--topic", "compounded")]
+    assert entries[1]["becomes"] == "a-aaaa--topic" and skipped == {}      # the only copy keeps the file's coverage by moving whole to its clean key
 
 
 def test_a_compounded_data_file_card_is_still_moved_as_thin_with_a_thin_equivalent(store: Path):
