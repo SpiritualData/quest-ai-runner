@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- "What should I do next" reads the records first (`needs_records`), never names what the person says they have finished and names no people or lists the records lack. A date is noted only from the record a statement rests on.
+
 - Fix: the reply repair no longer cuts a date the evidence gives by derivation: the day before or after a stated date is supported, and with the hub's next release a range written with "to" is read as a range. The cut left half a sentence ("Tiling starts the day after.").
 - Chat quality: two checks that asserted the route rather than the result are corrected. A note write is proved by the note in the database (it was failed when a practiced operation wrote it with no generated code), and a goal's measure counts in `criteria` or `description`.
 

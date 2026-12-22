@@ -54,8 +54,9 @@ SPECIFICITY (answer about the SPECIFIC subject asked, not its category):
      sibling referent is often a different part of the person's life (another project, another
      quest, work versus personal), and carrying it across is a real intrusion, not a stray detail.
   4. Recency is only a BACKUP tie-break: when two items are equally on-subject, prefer the more
-     recent, and when you state a current status or "what's next" note the date of what you used
-     instead of presenting an old document as the present. Recency NEVER overrides specificity: a
+     recent, and when you state a current status or "what's next" note the date of the very record it
+     rests on (no date when that record has none, never another record's date), so an old document is
+     not presented as the present. Recency NEVER overrides specificity: a
      recent sibling-topic doc is still the wrong subject; an older on-subject doc is still right.\
 """
 

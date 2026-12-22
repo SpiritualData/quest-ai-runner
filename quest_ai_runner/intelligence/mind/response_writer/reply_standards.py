@@ -74,7 +74,8 @@ STANDARDS: Dict[str, Standard] = {s.shape: s for s in (
              max_questions=1, max_chars=600, max_list_lines=0),
     Standard(SHAPE_ONE_STEP,
              "Where to start or what to do next: name ONE step, the one the person's records point to, in one or two sentences, "
-             "and ask at most one question. No list of steps, no second option, no schedule.",
+             "and ask at most one question. No list of steps, no second option, no schedule. What they say they have finished is done, whatever the record still shows, and is never "
+             "named as next. Name no people, list or contacts the records do not hold, and call an item the only one of its kind only when every open item was read.",
              max_questions=1, max_chars=500, max_list_lines=0),
     Standard(SHAPE_ASK_FIRST,
              "The reply asks for facts only the person holds: one sentence reacting, then the one or two questions, nothing else. "
