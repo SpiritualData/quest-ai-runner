@@ -304,13 +304,13 @@
   }
  },
  "declare-what-people-answer-and-correct": {
-  "default": "answer-and-correction-ledger",
+  "default": "from_answered_asks",
   "modules": {
    "from_answered_asks": "quest_ai_runner.consciousness.ask_declarations.declarations"
   }
  },
  "declare-where-requests-and-decisions-go": {
-  "default": "request-and-decision-routing",
+  "default": "from_open_asks",
   "modules": {
    "from_open_asks": "quest_ai_runner.consciousness.ask_declarations.declarations"
   }
@@ -632,6 +632,7 @@
   },
   "modules": {
    "cached_db": "quest_ai_runner.body.internal_context.quest.cached_db_adapter",
+   "composite": "quest_ai_runner.body.internal_context.quest.composite_arm",
    "internal_context": "quest_ai_runner.body.internal_context.quest.quest_retrieval_adapter",
    "note": "quest_ai_runner.body.configuration.config_assembler",
    "quest_client_empty_id": "quest_ai_runner.body.internal_context.quest.client.quest_client_transport"
