@@ -27,6 +27,29 @@ def quest_answer(record: Mapping[str, Any]) -> Dict[str, Any]:
     return {"solution_id": record["solution_id"], "text": text, "certainty": QUEST_CERTAINTY[record["certainty"]] if record.get("certainty") is not None else "unsure", "drafted_by": QUEST_AUTHOR[record["by"]]}
 
 
+WORK = "the finished work"      # what a drafted value is used for, as far as is known when the brief is written: something the person will see and can have changed
+
+
+def draft_lines(applications: List[Mapping[str, Any]]) -> List[str]:
+    """What to do with each value the AI inferred: ask before relying on it, use it and name it at the end, or use it. The hub's Limit confirmations along a path decides over all of them together,
+    from how sure the AI was of each, so a brief never tells a worker to stop a person for every inference."""
+    from hubofhubs import run
+    drafts = {f"{entry['solution_id']}.{name}": (entry["solution_id"], name, entry["values"][name]["value"], (entry.get("sure") or {}).get(name)) for entry in applications for name in entry.get("drafts") or []}
+    if not drafts:
+        return []
+    pending = [{"id": key, "topic": key, "question": f"{sid} {name}", "answer": {"value": value, "sure": sure, "source": "inferred"}, "dependents": [{"id": WORK, "harm": "noticed"}]}
+               for key, (sid, name, value, sure) in drafts.items()]
+    choice = run("limit-confirmations-along-a-path", {"pending": pending, "history": {}, "interruptions": 0})
+    now, later = {i for q in choice["ask"] for i in q["ids"]}, {i for q in choice["later"] for i in q["ids"]}
+    out = []
+    for key, (sid, name, value, _) in drafts.items():
+        what = f"- {sid}: {name} is your inference ({value}); "
+        out.append(what + ("ask the person before you rely on it, together with anything else you have to ask, in one message." if key in now else
+                           "go on with it, and list it at the end of your report as something you assumed, for the person to confirm or change." if key in later else "use it.")
+                   + ("" if key in now else " Ask first only before a step that cannot be undone."))
+    return out
+
+
 def needs_block(applied: Mapping[str, Any]) -> str:
     """The brief lines for what the person has still to give: each pending question, each draft to show before it counts, each solution open to experiment, each
     gap in a specification. "" when there is none."""
@@ -35,12 +58,11 @@ def needs_block(applied: Mapping[str, Any]) -> str:
         sid = entry["solution_id"]
         if entry.get("question"):
             lines.append(f"- {sid} still needs {', '.join(entry['missing'])} from the person. Ask only this, in these words: {entry['question']}")
-        for name in entry.get("drafts") or []:
-            lines.append(f"- {sid}: {name} is your inference ({entry['values'][name]['value']}); show it to the person before relying on it.")
         for finding in entry.get("findings") or []:
             lines.append(f"- {sid} specification gap: {finding['what']}")
             if finding.get("change"):
                 lines.append(f"  Follow what they said in this work. If it would come up again for this solution, also add it as a parameter, with a better name if you have one: {json.dumps(finding['change'], ensure_ascii=False)}")
+    lines += draft_lines(applied.get("applications") or [])
     for sid in applied.get("open_to_experiment") or []:
         lines.append(f"- {sid}: the person is not decided, so try the candidates against its metric instead of picking one.")
     return ("\n\n### Values the person still has to give\nNever guess these; ask or leave the step open.\n" + "\n".join(lines) + "\n") if lines else ""

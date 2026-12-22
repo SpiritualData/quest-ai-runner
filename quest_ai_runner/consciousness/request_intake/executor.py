@@ -47,6 +47,7 @@ from quest_ai_runner.consciousness.request_intake.executor_support import (
 from quest_ai_runner.consciousness.request_intake.executor_context import ContextViewMixin
 from quest_ai_runner.intelligence.mind.delegation.executor_followup import FollowUpMixin
 from quest_ai_runner.consciousness.judgment_calls.executor_pauses import PausesMixin
+from quest_ai_runner.body.internal_context.quest.client.quest_client_kept import QuestKept
 from quest_ai_runner.body.internal_context.run_store.executor_reporting import ReportingMixin
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.metric_draft import MetricDraft, is_metric_draft
 from quest_ai_runner.body.hands.quest_operations.run_operations import pinned_operations
@@ -70,6 +71,17 @@ def polling_check(check: Callable[[], bool], on_poll: Optional[Callable[[], None
     return _check
 
 
+def wire_quest_ports(client: Any, orchestrator: Any) -> None:
+    """The two ports a lane fills from its own Quest client when its consumer gave none: the person's local solutions, and the database rows stopped work goes on from."""
+    cfg = getattr(orchestrator, "cfg", None)
+    if cfg is None:
+        return
+    if getattr(cfg, "local_solutions", None) is None and callable(getattr(client, "local_solutions", None)):
+        cfg.local_solutions = client.local_solutions
+    if getattr(cfg, "kept_outputs", None) is None and callable(getattr(client, "claim_kept_row", None)):
+        cfg.kept_outputs = QuestKept(client)
+
+
 class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin):
     def __init__(self, client, orchestrator: Orchestrator, *,
                 quest_folder_map: Optional[Dict[str, str]] = None,
@@ -79,6 +91,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
                 guidance_manager: Optional[Any] = None):
         self._client = client
         self._orch = orchestrator
+        wire_quest_ports(client, orchestrator)
         # Where a STANDING instruction goes so that future runs retrieve it (a
         # ``GuidanceCardManager``-shaped object, or None). The ledger tracks whether a rule is
         # being followed; guidance is what puts it in front of tomorrow's run. Neither does the
@@ -527,7 +540,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
         # that needs to know which task it serves (who asked, what they replied) got nothing.
         context_meta: Optional[Dict[str, Any]] = {"goal_id": goal_id} if goal_id else None
         if task_id:
-            context_meta = {**(context_meta or {}), "task_id": task_id}
+            context_meta = {**(context_meta or {}), "task_id": task_id, "task_request": self._task_text(task)}      # the request itself, without what a later run adds to its brief
         # The specific goal a task serves: a block on a person is filed against it, not against the quest.
         if related_goal_id:
             context_meta = {**(context_meta or {}), "related_goal_id": str(related_goal_id)}

@@ -44,6 +44,7 @@ think_critically_about_a_request()
 signal_risks_before_risky_steps()
 due_triggers = start_standing_work_when_due()
 intent_frame = quest_intents(quest_and_message, held_quests=held_quests)
+found = use_what_the_person_already_has(request, source, ask)
 ```
 
 ## Problems and ideals
@@ -76,7 +77,7 @@ intent_frame = quest_intents(quest_and_message, held_quests=held_quests)
 
 ### [Plan and respond to a request](SPECS.md#plan-and-respond-to-a-request) ([`plan-and-respond-to-a-request`](SPECS.md#plan-and-respond-to-a-request))
 
-- **Uses:** [Prepare information for the Mind](SPECS.md#prepare-information-for-the-mind), [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Merge context into one view](mind/SPECS.md#merge-context-into-one-view), [Choose a model for each tier](../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier), [Hold the assistant to what a Quest user meets in a day](../README.md), [Plan a request into pieces](mind/SPECS.md#plan-a-request-into-pieces), [Show Quest work and what an answer rests on](mind/SPECS.md#quest-work-shown), [Replay known operations](mind/SPECS.md#replay-known-operations), [Reply in steps](mind/SPECS.md#reply-in-steps), [Show progress](mind/SPECS.md#show-progress), [Route a request](mind/SPECS.md#route-a-request), [Resolve a reference](mind/SPECS.md#resolve-a-reference)
+- **Uses:** [Prepare information for the Mind](SPECS.md#prepare-information-for-the-mind), [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Merge context into one view](mind/SPECS.md#merge-context-into-one-view), [Choose a model for each tier](../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier), [Hold the assistant to what a Quest user meets in a day](../README.md), [Plan a request into pieces](mind/SPECS.md#plan-a-request-into-pieces), [Show Quest work and what an answer rests on](mind/SPECS.md#quest-work-shown), [Replay known operations](mind/SPECS.md#replay-known-operations), [Reply in steps](mind/SPECS.md#reply-in-steps), [Show progress](mind/SPECS.md#show-progress), [Route a request](mind/SPECS.md#route-a-request), [Resolve a reference](mind/SPECS.md#resolve-a-reference), [Go on with a stopped task](mind/SPECS.md#go-on-with-a-stopped-task)
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Answer for what the person is working toward](../README.md)
 - **Entry call:** `quest_ai_runner.run("plan-and-respond-to-a-request", ...)`
 - **Selected implementation:** **[Mind](mind/README.md):** Each step is a fresh planner call built from the template, the cached head and context layers, the newest observations in full and older ones in one line; from the second step the transcript and the context block are replaced by a short note that refers to step one.
@@ -156,6 +157,40 @@ Result is the share of the metric's cases an implementation passes (its balanced
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
 
+### [Use what the person already has](SPECS.md#use-what-the-person-already-has) ([`use-what-the-person-already-has`](SPECS.md#use-what-the-person-already-has))
+
+**Purpose:** Keep an answer or a piece of work from building a second time what the person already has in one of their own projects.
+
+**Approach:** Look at a ranked few of the solutions in the person's own projects before proposing a new one, and let one call say that none fits.
+
+**Application question:** Should the assistant look in your other projects before it proposes something new?
+
+**Out of scope:** Ranking the solutions and holding the indexes (the host does both), a quest's own solutions, and writing to another project.
+
+- **Problems:**
+  - **[Work Cut Off From Its Purpose](SPECS.md#prob-work-misses-its-why):** Replies, experiments and finished work are chosen and judged from the quest alone, not from the top intent and metrics the quest serves, so effort can drift from what the person cares about most and gaps under an intent can go unnoticed.
+- **Ideals:**
+  - **[Purposeful Work](SPECS.md#ideal-purposeful-work):** Every piece of work names the ideal or gap it serves and is judged by that intent's metric.
+- **Used by:** [Answer for what the person is working toward](../README.md)
+- **Entry call:** `local_solution(request, source, ask)`
+- **Selected implementation:** **[Ranked Few, Then One Call](SPECS.md#use-what-the-person-already-hasranked_then_one_call):** The host ranks, one fast call names a number or zero, and code reads the number.
+- **Metric:** **[Check answers against labels](SPECS.md#metric-for-use-what-the-person-already-has):** Show the people who rely on an implementation's answers how well it does on cases it has not seen.
+  - **Formula:** [(labelled-answer-check, 0.5), (resource-metering, 0.5)]
+  - **Measured by:**
+    - **[labelled-answer-check](../self/measuring_methods/SPECS.md#labelled-answer-check)**
+    - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
+
+#### Top implementations of Use what the person already has
+
+| Implementation | Result | In use |
+|---|---|---|
+| Ranked Few, Then One Call (`ranked_then_one_call`) | not measured | selected |
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Check answers against labels](SPECS.md#metric-for-use-what-the-person-already-has)**. Show the people who rely on an implementation's answers how well it does on cases it has not seen.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
 ## One level below
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
@@ -166,6 +201,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Quest Intents](higher_mind/objectives/README.md)** (sub-intent): The AI works from the person's quests.
 - **[Signal risks before risky steps](SPECS.md#signal-risks-before-risky-steps)**
 - **[Start standing work when due](SPECS.md#start-standing-work-when-due)**
+- **[Use what the person already has](SPECS.md#use-what-the-person-already-has)**: Keep an answer or a piece of work from building a second time what the person already has in one of their own projects.
 
 ## Solutions from a library
 
@@ -175,6 +211,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - [Signal risks before risky steps](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`signal-risks-before-risky-steps`): Watches a run and raises the top risk signals for each step, most important first, each with a severity, a risk class and a reason, when a step cannot be undone or belongs to a person, and leaves ordinary work alone. Adopted from the library `hub`.
 - [Start standing work when due](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`start-standing-work-when-due`): Says which of the system's standing schedules are due, by calendar period in their own zone, on the days of the week and at the time of day a schedule keeps (with a grace window), by a requested run or by an event since the last run, so the system acts without being asked. Adopted from the library `hub`.
 - [Track live objectives](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`quest-intents`): The live hierarchy of intents and goals across requests. Specializes the library `hub`.
+- [Find relevant solutions](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/subconscious/README.md) (`use-what-the-person-already-has`): Names the consumer's ESOI solutions a request concerns, best first, each with the scopes above it and the solutions that rely on it, so each gets its own consideration. Specializes the library `hub`.
 
 ## Metrics
 

@@ -22,6 +22,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional
 
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_STRUCTURE_TAIL, STANDARDS, measure, repair
 from hubofhubs.api import STEP_SUMMARIZE, RecordsThenModel, SolutionNetwork, StructureMove, answer_with_reasoning, missing, vocabulary_note
+from quest_ai_runner.intelligence.higher_mind.objectives.local_solutions import local_solution, sentence
 
 log = logging.getLogger("quest-ai-runner.structure_reply")
 
@@ -30,6 +31,7 @@ PLAIN_SHAPES = ("yes_no", "ask_first", "clarify", "brief", "readback", "decline"
 APPENDED = ("frame", "compare")
 CALL = "answer.structure"
 MAX_REPLY_CHARS = 3500
+NONE_FITS = "None of the quest's solutions is about this question, so a new one would be proposed.\n"
 KEYED = {"problems": "problem_id", "ideals": "ideal_id", "solutions": "solution_id", "implementations": "implementation_id", "metrics": "metric_id"}
 
 
@@ -143,7 +145,7 @@ def facts_text(records: Mapping[str, Any], block: Mapping[str, Any], matched: bo
     text = ("What the quest already holds for this question (use it first, exactly as written, and never invent a value or a date):\n- " + "\n- ".join(held) + "\n") if held else \
         "The quest holds none of this structure yet, so propose each piece briefly from what you know of the quest.\n"
     if not matched and len(records.get("solutions") or {}) > 1:
-        text += "None of the quest's solutions is about this question, so a new one would be proposed.\n"
+        text += NONE_FITS
     return text + (candidate_lines(records, block) if not matched else "")
 
 
@@ -267,7 +269,7 @@ def offer_key(chosen: str, pieces: List[str]) -> str:
 
 
 def structure_reply(plan: Any, meta: Optional[Mapping[str, Any]], records_source: Any, user_turn: bool, message: str = "", ask: Optional[Callable[[str], str]] = None,
-                    snapshot: bool = False, one_call: bool = False) -> Optional[StructureReply]:
+                    snapshot: bool = False, one_call: bool = False, local_source: Any = None) -> Optional[StructureReply]:
     """The structure of one reply, or None when the reply stays plain: no move, a plain shape, no single open quest, no records port or no records."""
     move = getattr(plan, "structure_move", None)
     if (not move or move == "none" or not user_turn or records_source is None or getattr(plan, "action", None) != "answer"
@@ -288,6 +290,7 @@ def structure_reply(plan: Any, meta: Optional[Mapping[str, Any]], records_source
         log.warning("structure records not read, reply stays plain: %s: %s", type(error).__name__, str(error)[:200])
         return None
     chosen = solution_choice(records, message, ask)
+    local = local_solution(message, local_source, ask) if not chosen and move in APPENDED else None      # none of the quest's own: one of the person's local projects may already hold it
     result = StructureMove().decide({"move": move, "records": records, "relevant_solution_ids": [chosen] if chosen else []})
     block = result.get("block")
     if not block:
@@ -304,9 +307,13 @@ def structure_reply(plan: Any, meta: Optional[Mapping[str, Any]], records_source
         except Exception as error:  # noqa: BLE001
             log.warning("structure write check failed, no offer: %s: %s", type(error).__name__, str(error)[:200])
             pieces = []
+    if local is not None:
+        pieces = []      # what exists in a project is named, and nothing new is offered to keep beside it here
     key = offer_key(chosen, pieces) if pieces else ""
     block = dict(block, offer={"key": key, "pieces": pieces, "mode": mode} if pieces else None, solution_id=chosen or None)
     facts = facts_text(records, block, bool(chosen))
+    if local is not None:
+        facts = f"The person already has a solution for this in one of their own projects. Name it as the solution and propose no new one: {sentence(local)}\n" + facts.replace(NONE_FITS, "")
     directive = directive_for(move, facts, snapshot, one_call, pieces)
     log.info("structure reply: move=%s held=%s offer=%s snapshot=%s", move, len(held_lines(block)), pieces, snapshot)
     return StructureReply(block=block, offer=block["offer"], directive=directive, move=move, facts=facts, pieces=pieces, quest_id=quest_id, one_call=one_call and not snapshot,

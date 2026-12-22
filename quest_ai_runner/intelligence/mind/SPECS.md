@@ -40,7 +40,7 @@
 
 ### prob-progress-unreadable
 
-<!-- esoi-base: name=5695f96a description=095e1cf6 who_has_it=7da0e7bd significance=7b0b14ea impediment=0649f8c8 workarounds=1adb105e solution_ids=0b09f5dc ideal_ids=593d2407 parent_problem_ids=7c37f46d -->
+<!-- esoi-base: name=5695f96a description=095e1cf6 who_has_it=7da0e7bd significance=7b0b14ea impediment=0649f8c8 workarounds=1adb105e solution_ids=b610f766 ideal_ids=593d2407 parent_problem_ids=7c37f46d -->
 
 **Name:** Unreadable Work
 
@@ -59,6 +59,7 @@
 - [detect-a-stalled-run](../../world/tools/SPECS.md#detect-a-stalled-run) (Detect a stalled run)
 - [reply-in-steps](#reply-in-steps) (Reply in steps)
 - [show-progress](#show-progress) (Show progress)
+- [go-on-with-a-stopped-task](#go-on-with-a-stopped-task) (Go on with a stopped task)
 
 **Ideal ids:**
 - [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
@@ -99,7 +100,7 @@
 
 ### ideal-legible-progress
 
-<!-- esoi-base: name=f9bfb7da principle=348b14f6 state_description=250a3470 hints_of_measurement=e9409967 problem_ids=2f53e786 solution_ids=50e7e793 parent_ideal_ids=5d98769f -->
+<!-- esoi-base: name=f9bfb7da principle=348b14f6 state_description=250a3470 hints_of_measurement=e9409967 problem_ids=2f53e786 solution_ids=4e467b98 parent_ideal_ids=5d98769f -->
 
 **Name:** Legible Work
 
@@ -117,6 +118,7 @@
 - [reply-in-steps](#reply-in-steps) (Reply in steps)
 - [show-progress](#show-progress) (Show progress)
 - [detect-a-stalled-run](../../world/tools/SPECS.md#detect-a-stalled-run) (Detect a stalled run)
+- [go-on-with-a-stopped-task](#go-on-with-a-stopped-task) (Go on with a stopped task)
 
 **Parent ideal ids:**
 - [QI3](../../consciousness/SPECS.md#qi3) (Trusted Autonomy)
@@ -154,6 +156,7 @@
 > - [show-progress](#show-progress): Chooses which events of a run reach a person, according to whether they are watching live or in the background. Chosen now: [Stream, Milestone and Fan-Out Sinks](#show-progressstream) (it is the one selected). [Sink Policy Cases](#show-progressprogress_sinks) is a challenger at offline.
 > - [route-a-request](#route-a-request) Chosen now: [One call over the nearest labelled requests](#route-a-requestexamples_classifier) (it is the one selected). The metric's leader is [Route Read Off the Planner Decision](#route-a-requestplanner_derived).
 > - [resolve-a-reference](#resolve-a-reference) No implementation is selected yet.
+> - [go-on-with-a-stopped-task](#go-on-with-a-stopped-task): Keep what a task's model calls answered in Quest's database under the task, and ask them with the task's own request, so a task taken up again is answered from there. Chosen now: [Answers Kept Under the Task](#go-on-with-a-stopped-taskkept_under_the_task) (it is the one selected).
 
 ### merge-context-into-one-view
 
@@ -574,6 +577,64 @@
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
 > Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Selected, Authoritative metric id, Specializes.
+
+### go-on-with-a-stopped-task
+
+<!-- esoi-base: name=74bb15ca approach=a02ee864 purpose=ce70e578 description=498888cc out_of_scope=0fd04217 measures_of_success=9c4d1131 milestones=cec7c265 parameters=903ea500 inputs=4fc285da outputs=126d1935 effects=9e965c70 usage_notes=a26fa5fe application_question=163573bd problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=939bd56a implementations=da0b69f8 selected=da0b69f8 authoritative_metric_id=939bd56a specializes=338505ee milestones_sentence=1ca09990 -->
+
+> Chosen now: [Answers Kept Under the Task](#go-on-with-a-stopped-taskkept_under_the_task) (it is the one selected).
+
+**Name:** Go on with a stopped task
+
+**Approach:** Keep what a task's model calls answered in Quest's database under the task, and ask them with the task's own request, so a task taken up again is answered from there.
+
+**Purpose:** Let a task that stopped for a person, a limit or a restart be taken up again on any machine without paying for the same thinking twice.
+
+**Description:** A task that is taken up again used to run every consideration pass afresh, because the note on how the earlier run ended was part of each prompt. The passes are now asked with the task's own request and kept under the task, so only a changed request, record or model is asked again. The store is Quest's, reached with the lane's own key, and the hub's Continue a path from kept outputs uses the same one for whole paths of steps and their writes.
+
+**Out of scope:** The worker's own session (the delegated session is resumed by its handle), and the planner's calls, which read the state of the quest as it is now.
+
+**Measures of success:** Model calls repeated when a task is taken up again unchanged: none of the kept ones; and every one that should change is asked again.
+
+**Milestones:**
+- no-pass-paid-twice [metric=metric-go-on-with-a-stopped-task@tier-2]
+  - **Sentence:** A task taken up again with the same request makes no kept call a second time, and a changed request makes its own.
+
+**Parameters:** None.
+
+**Inputs:**
+- task (its id and its own request)
+- store (Quest's kept rows)
+
+**Outputs:** answers (each pass's answer, kept or new)
+
+**Effects:** rows_kept (writes the lane's own rows in Quest)
+
+**Usage notes:** A lane fills `OrchestratorConfig.kept_outputs` from its Quest client. A server without the route keeps nothing, and the calls are made as before.
+
+**Application question:** May what a task already worked out be kept in Quest, so it can go on later or elsewhere?
+
+**Problem ids:**
+- [prob-progress-unreadable](#prob-progress-unreadable) (Unreadable Work)
+
+**Ideal ids:**
+- [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
+
+**Metric ids:**
+- [metric-go-on-with-a-stopped-task](#metric-for-go-on-with-a-stopped-task)
+
+**Implementations:**
+- [kept_under_the_task](#go-on-with-a-stopped-taskkept_under_the_task) (Answers Kept Under the Task)
+
+**Selected:** [kept_under_the_task](#go-on-with-a-stopped-taskkept_under_the_task) (Answers Kept Under the Task)
+
+**Authoritative metric id:** [metric-go-on-with-a-stopped-task](#metric-for-go-on-with-a-stopped-task)
+
+**Specializes:** @hub/continue-a-path-from-kept-outputs
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Interface name, Adopts.
 
 ## Implementations
 
@@ -1173,6 +1234,25 @@
 - [quest_ai_runner/intelligence/mind/request_router/examples_path.py](request_router/examples_path.py)
 
 **Solution id:** [route-a-request](#route-a-request) (Route a request)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+
+### go-on-with-a-stopped-task:kept_under_the_task
+
+<!-- esoi-base: name=fb504975 description=c2f600ab advantages=e8b87d33 disadvantages=58eb5cbd artifacts=57cc0568 solution_id=5b0d7948 -->
+
+**Name:** Answers Kept Under the Task
+
+**Description:** The hub's KeptAsk around the consideration passes, over QuestKept, with the task's own request in the prompts.
+
+**Advantages:** Works across machines and restarts and needs no change to the passes.
+
+**Disadvantages:** The planner and the reply are still paid for at every start.
+
+**Artifacts:**
+- [quest_ai_runner/body/internal_context/quest/client/quest_client_kept.py](../../body/internal_context/quest/client/quest_client_kept.py)
+
+**Solution id:** [go-on-with-a-stopped-task](#go-on-with-a-stopped-task) (Go on with a stopped task)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
@@ -2018,3 +2098,47 @@
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Switching tier, Expiration, Parameters, Ideal ids, Parent metric ids.
+
+### Metric for Go on with a stopped task
+
+<!-- esoi-base: purpose=c0f7bdbd limitations=1bd61fc9 cascading_conditionals=f59bebb7 formula=cd694275 cascading_conditionals_when=80b97d5e solution_ids=5b0d7948 measuring_solution_ids=ea152215 ideal_ids=593d2407 command=1fb598ca parent_metric_ids=07fc71ce -->
+
+**Metric id:** metric-go-on-with-a-stopped-task · **Measures:** [go-on-with-a-stopped-task](#go-on-with-a-stopped-task)
+
+**Formula:** [(scripted-check, 0.5), (resource-metering, 0.5)]
+
+> **Measured by:**
+>
+> - **scripted-check** ([scripted-check](../../self/measuring_methods/SPECS.md#scripted-check))
+> - **resource-metering** ([resource-metering](../../self/measuring_methods/SPECS.md#resource-metering))
+
+**Purpose:** A task runs its consideration passes, stops and is taken up again, over a store that answers as Quest's does. One number: the share of the written cases in which exactly the calls that should be made are made.
+
+**Limitations:** Cannot see: how much of a real task's cost the passes are, and whether what was kept is still what a fresh call would say. Formula weights: equal shares among the measuring solutions this metric names.
+
+**Cascading conditionals:**
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When:** tests/test_kept_outputs_and_local_solutions.py passes
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+- live [sample=sample:30 | real=yes | tier=4]
+  - **When:** thirty real tasks were taken up again: count the kept calls answered and asked
+
+**Solution ids:**
+- [go-on-with-a-stopped-task](#go-on-with-a-stopped-task) (Go on with a stopped task)
+
+**Measuring solution ids:**
+- [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)
+- [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
+
+**Ideal ids:**
+- [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
+
+**Command:** python -m pytest tests/test_kept_outputs_and_local_solutions.py
+
+**Parent metric ids:**
+- [metric-keep-a-working-stream](../SPECS.md#metric-for-plan-and-respond-to-a-request)
+- [metric-know-the-world](../../../esoi/SPECS.md#metric-for-bring-in-public-science)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Switching tier, Expiration, Parameters.

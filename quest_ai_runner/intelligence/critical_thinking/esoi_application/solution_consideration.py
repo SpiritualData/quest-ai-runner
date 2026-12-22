@@ -213,18 +213,21 @@ def define_block(request: str, root: Any) -> str:
 
 
 def brief_block(request: str, working_dir: Optional[str], provider: Any, status: Optional[Callable[[str], None]] = None,
-                seconds: float = TIMEOUT_SECONDS, min_score: float = 0.0, on_specs: Optional[Callable[[List[str]], Any]] = None) -> str:
+                seconds: float = TIMEOUT_SECONDS, min_score: float = 0.0, on_specs: Optional[Callable[[List[str]], Any]] = None, kept: Any = None, path: str = "") -> str:
     """The block for a deep goal's brief: "" when the folder holds no ESOI records, there is no provider, or it ran out of time. When records exist
     but no solution passes the gate, a short block (``define_block``) names the nearest ones and tells the worker to extend one or define a new
     solution before the work. Capped: one pass per selected solution and at most one
     parent pass, no dependent passes. ``on_specs`` is given the solutions whose own pass said the goal concerns them (the model's judgment, not the ranking's), so the request can be
-    related to them. A failure is said (a warning once per process), never silent."""
+    related to them. ``kept`` (a store) and ``path`` (the task) keep each pass's answer, so a task that stopped and goes on does not pay for the same passes again. A failure is said (a warning once per process), never silent."""
     try:
         from quest_ai_runner.intelligence.critical_thinking.esoi_application.repo_specs import slice_root
         root = slice_root(working_dir)
         ask = ask_for(provider)
         if root is None or ask is None:
             return ""
+        if kept is not None and path:
+            from hubofhubs.api import KeptAsk
+            ask = KeptAsk(ask, kept, path, TIER)
         from quest_ai_runner.body.configuration.runtime_settings import core_settings
         chosen = chosen_for(request, root, min_score or core_settings().solution_consideration_min_score)
         if not chosen:

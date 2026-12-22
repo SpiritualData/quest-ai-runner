@@ -458,6 +458,12 @@ class OrchestratorConfig:
     # STRUCTURE IN THE REPLY (hub: ground-conversations-in-structure; ``structure_reply``). The host's records port for the open subject's structure: ``read(subject) ->
     # {table: {id: row}}``. None leaves every reply plain whatever move the planner names.
     structure_records: Any = None
+    # THE PERSON'S LOCAL SOLUTIONS (``higher_mind/objectives/local_solutions``): ``source(request) -> ranked candidates`` over the indexes of their own projects, so a reply or a deep run uses what
+    # exists before proposing something new. None never looks.
+    local_solutions: Any = None
+    # WHERE STOPPED WORK KEEPS WHAT IT MADE (hub: continue-a-path-from-kept-outputs): a store with ``read``, ``put`` and ``claim``. A task that stops and is taken up again answers the model calls it
+    # already paid for from here. None keeps nothing.
+    kept_outputs: Any = None
     # Whether a framed or compared reply gets its closing paragraph from the single answer call (True) or from one small second call that code appends (False, the default).
     structure_in_one_call: bool = False
     # This bounds how long the BACKGROUND finisher will wait before giving up entirely (a late

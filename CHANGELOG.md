@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A task that stopped and is taken up again no longer pays twice for its consideration passes: their answers are kept in Quest under the task (`OrchestratorConfig.kept_outputs`, `QuestClient.kept_rows`, `put_kept_row`, `claim_kept_row`). Needs a server with `/api/kept-outputs`; an older one keeps nothing.
+- A framed or compared reply, and a deep run in a folder that holds no fitting solution, look at the person's own local solutions before anything new is proposed (`OrchestratorConfig.local_solutions`, `QuestClient.local_solutions`): a ranked few, then one fast call that may say none.
+- A worker's brief no longer says to show the person every inferred value: it asks about the few worth asking, in one message, and lists the others at the end to confirm or change.
+
 - "What should I do next" reads the records first (`needs_records`), never names what the person says they have finished and names no people or lists the records lack. A date is noted only from the record a statement rests on.
 
 - Fix: the reply repair no longer cuts a date the evidence gives by derivation: the day before or after a stated date is supported, and with the hub's next release a range written with "to" is read as a range. The cut left half a sentence ("Tiling starts the day after.").

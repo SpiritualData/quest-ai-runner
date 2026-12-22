@@ -188,6 +188,15 @@ class IntentsMixin:
         ``solutions``). The project's own files stay the home of its specifications. An older server answers 404, which comes back as a refusal."""
         return self.intent_write("PUT", f"/api/intents/{intent_id}/project-index", dict(index))
 
+    def local_solutions(self, request: str, count: int = 8) -> List[Dict[str, Any]]:
+        """GET /api/intents/local-solutions: the solutions of the person's own local projects most like the request, best first (``name``, ``purpose``, ``solutionId``, ``projectId``, ``projectName``,
+        ``intentId``, ``metricId``, ``home``, ``readAt``). A ranking, never the whole index; [] when they have none or the server is older."""
+        try:
+            return list((self._request("GET", "/api/intents/local-solutions", params={"request": str(request)[:4000], "count": int(count)}) or {}).get("candidates") or [])
+        except (QuestApiError, QuestNotConfigured) as e:
+            self.last_error = str(e)
+            return []
+
     def request_relations(self, days: int = 30) -> Optional[Dict[str, Any]]:
         """GET /api/intents/requests/relations: how many of the person's tasks and chats relate to a solution, to an intent only, or to nothing that placed them, and the newest left to place."""
         try:

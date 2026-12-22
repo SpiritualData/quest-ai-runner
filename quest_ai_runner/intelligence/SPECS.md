@@ -69,7 +69,7 @@
 
 ### prob-work-misses-its-why
 
-<!-- esoi-base: name=f675c210 description=f94f577e who_has_it=74cc686b significance=bc0d134d impediment=a0e40984 workarounds=cabec46a solution_ids=25de4398 ideal_ids=ac4a9e9e parent_problem_ids=4421a273 -->
+<!-- esoi-base: name=f675c210 description=f94f577e who_has_it=74cc686b significance=bc0d134d impediment=a0e40984 workarounds=cabec46a solution_ids=7ce14e49 ideal_ids=ac4a9e9e parent_problem_ids=4421a273 -->
 
 **Name:** Work Cut Off From Its Purpose
 
@@ -86,6 +86,7 @@
 **Solution ids:**
 - [quest-intents](#quest-intents) (Work from the person's quests)
 - [quest-intelligence](../SPECS.md#quest-intelligence) (Answer for what the person is working toward)
+- [use-what-the-person-already-has](#use-what-the-person-already-has) (Use what the person already has)
 
 **Ideal ids:**
 - [ideal-purposeful-work](#ideal-purposeful-work) (Purposeful Work)
@@ -99,7 +100,7 @@
 
 ### ideal-purposeful-work
 
-<!-- esoi-base: name=8b96df5f principle=50970e99 state_description=a967c629 hints_of_measurement=dd5ddc18 problem_ids=6155456e solution_ids=25de4398 parent_ideal_ids=4b361c2b -->
+<!-- esoi-base: name=8b96df5f principle=50970e99 state_description=a967c629 hints_of_measurement=dd5ddc18 problem_ids=6155456e solution_ids=7ce14e49 parent_ideal_ids=4b361c2b -->
 
 **Name:** Purposeful Work
 
@@ -115,6 +116,7 @@
 **Solution ids:**
 - [quest-intents](#quest-intents) (Work from the person's quests)
 - [quest-intelligence](../SPECS.md#quest-intelligence) (Answer for what the person is working toward)
+- [use-what-the-person-already-has](#use-what-the-person-already-has) (Use what the person already has)
 
 **Parent ideal ids:**
 - [QI2](../body/SPECS.md#qi2) (Personally Grounded Help)
@@ -171,6 +173,7 @@
 > - [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) Chosen now: [Digest-Driven Overseer](nervous_system/SPECS.md#signal-risks-before-risky-stepsoverseer) (it is the one selected). The metric's leader is [No-Judgement Digest Probe](../../evaluation/components/overseer_signals/impls/SPECS.md#signal-risks-before-risky-stepsdigest_probe).
 > - [start-standing-work-when-due](#start-standing-work-when-due) No implementation is selected yet.
 > - [quest-intents](#quest-intents): Hold the quests and their intents as the view each representative acts from, and frame work with the intent behind it. The goals under an intent are of three levels, each ordered by the hub's Prioritization (Quest's arm calls the hub's and adds only Quest's rules): a solution's milestones (the hub's concept), a quest's period goals (each for a particular solution or strategy on the quest) and the day's goals, which are tasks. One to one: a period goal is a milestone of the solution it is for, linked by Quest's spec_solution_id (a goal's spec_metric_id and metric_target_value are optional, so a goal with no metric value is still a milestone); its order is its milestone's, with no ranking of its own. A goal that names no solution yet is asked about once, never given a second milestone; the day's tasks sit under the period goal they serve. Chosen now: [Quest Intents](higher_mind/objectives/SPECS.md#objectives) (it is the one selected and the metric determines it best, 13 of 15 cases).
+> - [use-what-the-person-already-has](#use-what-the-person-already-has): Look at a ranked few of the solutions in the person's own projects before proposing a new one, and let one call say that none fits. Chosen now: [Ranked Few, Then One Call](#use-what-the-person-already-hasranked_then_one_call) (it is the one selected).
 
 ### prepare-information-for-the-mind
 
@@ -425,6 +428,65 @@
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
 > Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Authoritative metric id, Adopts.
+
+### use-what-the-person-already-has
+
+<!-- esoi-base: name=651b1d50 approach=9f422a5e purpose=840deff3 description=6b17bc71 out_of_scope=d9903ed5 measures_of_success=679d15c0 milestones=6cfd8b44 parameters=903ea500 inputs=d4b71d82 outputs=265e6347 effects=b05421d4 usage_notes=8663a2c7 application_question=736b5107 problem_ids=6155456e ideal_ids=ac4a9e9e metric_ids=bc42d0e9 implementations=e27d0643 selected=e27d0643 authoritative_metric_id=bc42d0e9 specializes=fc57c6a5 milestones_sentence=b0755cf6 -->
+
+> Chosen now: [Ranked Few, Then One Call](#use-what-the-person-already-hasranked_then_one_call) (it is the one selected).
+
+**Name:** Use what the person already has
+
+**Approach:** Look at a ranked few of the solutions in the person's own projects before proposing a new one, and let one call say that none fits.
+
+**Purpose:** Keep an answer or a piece of work from building a second time what the person already has in one of their own projects.
+
+**Description:** When none of a quest's own solutions is about the request, or the folder a worker is in holds none, the runner asks its host for the solutions of the person's local projects most like it, gives the first few to one fast call and names the one it picks, with its project, metric and the date it was read, in the reply or the brief. Nothing new is then offered to keep. With no local project no call is made, and a failed look is none.
+
+**Out of scope:** Ranking the solutions and holding the indexes (the host does both), a quest's own solutions, and writing to another project.
+
+**Measures of success:** On requests over real projects, the share where the right solution is named, or none when none fits.
+
+**Milestones:**
+- names-what-exists [metric=metric-use-what-the-person-already-has@tier-4]
+  - **Sentence:** On the thirty requests over six real projects, the right local solution is named, or none when none fits.
+
+**Parameters:** None.
+
+**Inputs:**
+- request (the person's words)
+- source (the host's ranked read of the person's local solutions)
+- ask (the fast model call)
+
+**Outputs:** found (the solution the request is for, or none)
+
+**Effects:** model_call (one fast call when there is something to choose from)
+
+**Usage notes:** `local_solution(request, source, ask)`. A lane fills `OrchestratorConfig.local_solutions` from its Quest client; the Quest server gives its own.
+
+**Application question:** Should the assistant look in your other projects before it proposes something new?
+
+**Problem ids:**
+- [prob-work-misses-its-why](#prob-work-misses-its-why) (Work Cut Off From Its Purpose)
+
+**Ideal ids:**
+- [ideal-purposeful-work](#ideal-purposeful-work) (Purposeful Work)
+
+**Metric ids:**
+- [metric-use-what-the-person-already-has](#metric-for-use-what-the-person-already-has)
+
+**Implementations:**
+- [ranked_then_one_call](#use-what-the-person-already-hasranked_then_one_call) (Ranked Few, Then One Call)
+
+**Selected:** [ranked_then_one_call](#use-what-the-person-already-hasranked_then_one_call) (Ranked Few, Then One Call)
+
+**Authoritative metric id:** [metric-use-what-the-person-already-has](#metric-for-use-what-the-person-already-has)
+
+**Specializes:** @hub/find-relevant-solutions
+
+> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
+
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Knowledge, Tags, Interface name, Adopts.
 
 ## Implementations
 
@@ -819,6 +881,25 @@
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
 
+### use-what-the-person-already-has:ranked_then_one_call
+
+<!-- esoi-base: name=dc8fed6f description=f41957c5 advantages=1c821174 disadvantages=23df5118 artifacts=9fd7d796 solution_id=f5bb4a18 -->
+
+**Name:** Ranked Few, Then One Call
+
+**Description:** The host ranks, one fast call names a number or zero, and code reads the number.
+
+**Advantages:** One fast call whatever the size of the projects, and a number out of range is none.
+
+**Disadvantages:** What the ranking misses the call cannot find.
+
+**Artifacts:**
+- [quest_ai_runner/intelligence/higher_mind/objectives/local_solutions.py](higher_mind/objectives/local_solutions.py)
+
+**Solution id:** [use-what-the-person-already-has](#use-what-the-person-already-has) (Use what the person already has)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+
 ## Metrics
 
 ### Metric for Plan and respond to a request
@@ -1042,3 +1123,46 @@
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Ideal ids.
+
+### Metric for Use what the person already has
+
+<!-- esoi-base: purpose=7241081b limitations=bf458214 cascading_conditionals=f59bebb7 formula=1cc2221b cascading_conditionals_when=e8d2d14f solution_ids=f5bb4a18 measuring_solution_ids=08a8ebd5 ideal_ids=ac4a9e9e command=1fb598ca parent_metric_ids=580ab68f -->
+
+**Metric id:** metric-use-what-the-person-already-has · **Measures:** [use-what-the-person-already-has](#use-what-the-person-already-has)
+
+**Formula:** [(labelled-answer-check, 0.5), (resource-metering, 0.5)]
+
+> **Measured by:**
+>
+> - **labelled-answer-check** ([labelled-answer-check](../self/measuring_methods/SPECS.md#labelled-answer-check))
+> - **resource-metering** ([resource-metering](../self/measuring_methods/SPECS.md#resource-metering))
+
+**Purpose:** Thirty requests in plain words over the real solutions of six projects: twenty-four that a recorded solution fits and six everyday ones that none does. One number: the share answered rightly by the ranked shortlist and the one call.
+
+**Limitations:** Cannot see: the requests and their right answers were written by an AI from the solutions' purposes, and whether the reply then used the solution well. Formula weights: equal shares among the measuring solutions this metric names.
+
+**Cascading conditionals:**
+- offline [sample=full | real=no | gate=all-pass | tier=2]
+  - **When:** tests/test_kept_outputs_and_local_solutions.py passes
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+- live [sample=sample:30 | real=yes | tier=4]
+  - **When:** the shortlist or the prompt changed
+
+**Solution ids:**
+- [use-what-the-person-already-has](#use-what-the-person-already-has) (Use what the person already has)
+
+**Measuring solution ids:**
+- [labelled-answer-check](../self/measuring_methods/SPECS.md#labelled-answer-check)
+- [resource-metering](../self/measuring_methods/SPECS.md#resource-metering)
+
+**Ideal ids:**
+- [ideal-purposeful-work](#ideal-purposeful-work) (Purposeful Work)
+
+**Command:** python -m pytest tests/test_kept_outputs_and_local_solutions.py
+
+**Parent metric ids:**
+- [metric-hold-the-long-view](#metric-for-work-from-the-persons-quests)
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Expiration, Parameters.

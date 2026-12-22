@@ -285,7 +285,7 @@ class RunAnswerMixin:
         # from it and at most one offer (``structure_reply``); a plain turn gets nothing, and the block rides the result for a surface to show.
         offer_directive = handle_offer(rs.plan, rs, getattr(cfg, "structure_records", None)) if rs.plan is not None else ""     # an accepted or declined offer: carried out by code, the reply says so
         rs.structure = (structure_reply(rs.plan, rs._ctx_meta, getattr(cfg, "structure_records", None), rs.message_is_user_turn, rs.user_message, ask_for(self.provider),
-                                        bool(getattr(rs, "status_snapshot", False)), bool(getattr(cfg, "structure_in_one_call", False)))
+                                        bool(getattr(rs, "status_snapshot", False)), bool(getattr(cfg, "structure_in_one_call", False)), getattr(cfg, "local_solutions", None))
                         if rs.plan is not None and not offer_directive else None)      # the turn that answers an offer makes no structure move of its own
         if rs.structure is not None and rs.structure.directive:
             reply_directive = (reply_directive + "\n\n" if reply_directive else "") + rs.structure.directive      # last, so it is the instruction closest to the writing

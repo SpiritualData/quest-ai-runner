@@ -19,6 +19,7 @@ from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import fallback_ladder, pure_tier, start_status_text
 from quest_ai_runner.intelligence.mind.delegation.work_model import rung_allowed
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import solution_consideration
+from quest_ai_runner.intelligence.higher_mind.objectives import local_solutions
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, run_hint, working_dir_of
 from quest_ai_runner.intelligence.mind.delegation import launch_failure
 from quest_ai_runner.intelligence.mind.delegation.run_facts import RunFacts
@@ -483,9 +484,13 @@ class DeepRunMixin:
             # touched solution's generated prompt and what its pass found. A folder with no ESOI records, no provider or a slow pass adds
             # nothing (bounded, never raises).
             spec_refs: List[str] = []      # the solutions this goal was judged to concern: the run's result carries them, so the request relates to them in Quest
+            # A task that stopped and is taken up again has new words in its brief (how the earlier run ended), so its passes are asked with the task's own request, and answered from what was kept.
+            task_key, own_request = str((ctx_meta or {}).get("task_id") or ""), str((ctx_meta or {}).get("task_request") or "") or user_message
             considered_block = solution_consideration.brief_block(
-                f"{user_message}\n{goal}", working_dir_of(terminal_runner, working_dir_override), getattr(self, "provider", None),
-                status=emit.status if emit is not None else None, on_specs=spec_refs.extend)
+                f"{own_request}\n{goal}", working_dir_of(terminal_runner, working_dir_override), getattr(self, "provider", None),
+                status=emit.status if emit is not None else None, on_specs=spec_refs.extend, kept=getattr(self.cfg, "kept_outputs", None), path=f"task:{task_key}" if task_key else "")
+            if not spec_refs and getattr(self.cfg, "local_solutions", None) is not None:      # nothing here is what the work is for: one of the person's other projects may hold it
+                brief = brief + local_solutions.brief_block(local_solutions.local_solution(own_request, self.cfg.local_solutions, solution_consideration.ask_for(getattr(self, "provider", None))))
             # A worker in a folder with no records of its own can still have to choose between designs, so it is told how; a run with no folder writes no design.
             brief = brief + (considered_block or (solution_consideration.DECISIONS if working_dir_of(terminal_runner, working_dir_override) else ""))
             # WHERE THINGS ARE: the files earlier runs on this goal used and a map of the working folder, so the worker opens them

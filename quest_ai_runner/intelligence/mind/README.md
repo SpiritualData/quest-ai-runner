@@ -33,6 +33,7 @@ send_decision, interim_payload = reply_in_steps(attempt_state, max_interims_per_
 no_return = show_progress(progress_event, current_mode, mode=mode, host_supplied=host_supplied)
 route_a_request()
 resolve_a_reference()
+answers = go_on_with_a_stopped_task(task, store)
 ```
 
 ## Problems and ideals
@@ -313,6 +314,40 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
+### [Go on with a stopped task](SPECS.md#go-on-with-a-stopped-task) ([`go-on-with-a-stopped-task`](SPECS.md#go-on-with-a-stopped-task))
+
+**Purpose:** Let a task that stopped for a person, a limit or a restart be taken up again on any machine without paying for the same thinking twice.
+
+**Approach:** Keep what a task's model calls answered in Quest's database under the task, and ask them with the task's own request, so a task taken up again is answered from there.
+
+**Application question:** May what a task already worked out be kept in Quest, so it can go on later or elsewhere?
+
+**Out of scope:** The worker's own session (the delegated session is resumed by its handle), and the planner's calls, which read the state of the quest as it is now.
+
+- **Problems:**
+  - **[Unreadable Work](SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
+- **Ideals:**
+  - **[Legible Work](SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
+- **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
+- **Entry call:** `OrchestratorConfig.kept_outputs`
+- **Selected implementation:** **[Answers Kept Under the Task](SPECS.md#go-on-with-a-stopped-taskkept_under_the_task):** The hub's KeptAsk around the consideration passes, over QuestKept, with the task's own request in the prompts.
+- **Metric:** **[Check promises with scripts](SPECS.md#metric-for-go-on-with-a-stopped-task):** Give builders and reviewers trustworthy evidence on whether each written promise (a contract, or the proof a task requires) holds in the situations where people rely on it.
+  - **Formula:** [(scripted-check, 0.5), (resource-metering, 0.5)]
+  - **Measured by:**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
+    - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
+
+#### Top implementations of Go on with a stopped task
+
+| Implementation | Result | In use |
+|---|---|---|
+| Answers Kept Under the Task (`kept_under_the_task`) | not measured | selected |
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
+
+**How it is scored:** **[Check promises with scripts](SPECS.md#metric-for-go-on-with-a-stopped-task)**. Give builders and reviewers trustworthy evidence on whether each written promise (a contract, or the proof a task requires) holds in the situations where people rely on it.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
 ## One level below
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
@@ -325,6 +360,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Show progress](SPECS.md#show-progress)**: Lets a person follow a run at the level they want, every step while they watch and only milestones once they step away.
 - **[Route a request](SPECS.md#route-a-request)**
 - **[Resolve a reference](SPECS.md#resolve-a-reference)**
+- **[Go on with a stopped task](SPECS.md#go-on-with-a-stopped-task)**: Let a task that stopped for a person, a limit or a restart be taken up again on any machine without paying for the same thinking twice.
 
 ## Solutions from a library
 
@@ -336,6 +372,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - [Write the response](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`show-progress`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.
 - [Route a request](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`route-a-request`): Decides once which way a request is served: the cheapest path that fully serves it (no action, a direct reply, one practiced operation, a read of the person's own data, the product's documentation, a web search, an external environment, one question first, or a decline), and from it the coarse route (information, act, draft or clarify). Adopted from the library `hub`.
 - [Resolve a reference](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`resolve-a-reference`): Says which one of a list of candidates a phrase refers to (a person for an owner's name, a goal for a draft's title, a post for a version of it), or abstains. Adopted from the library `hub`.
+- [Continue a path from kept outputs](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`go-on-with-a-stopped-task`): Runs a path of steps where some are an AI's answers and some change something outside. Specializes the library `hub`.
 
 ## Metrics
 
