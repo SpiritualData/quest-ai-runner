@@ -2,12 +2,20 @@
 import csv
 from pathlib import Path
 
+import pytest
+
 import hubofhubs
 from hubofhubs.api import Card
 
 import quest_ai_runner.self.assembler.hub as qar_hub
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(autouse=True)
+def _own_working_folder(tmp_path, monkeypatch):
+    """The assembly opens the embedded vector store under ``.quest-context/qdrant`` of the working folder; a test never uses (or locks) the repository's own."""
+    monkeypatch.chdir(tmp_path)
 
 
 class DictRepository:
