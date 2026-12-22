@@ -93,6 +93,37 @@ def record_llm_usage():
         json.dumps({"models": STATE["models"], "usage": usage, "subscription_sources": subscription_usage().get("sources", {})}, indent=1)))
 
 
+def record_call_sites():
+    """One line per model call in ``<work dir>/calls.jsonl``: the case, the source name, the project frames that asked, whether ``run_prompt``
+    (a prompt formed from a solution's records) is among them, and the sizes in characters and tokens. It says which calls a case exercises,
+    which are not yet prompt solutions and where the tokens go. Only the eval identity's data passes through this process."""
+    import time
+    import traceback
+    from app.core import llm_subscription as sub
+    from devclient import WORK_DIR
+    path = WORK_DIR / "calls.jsonl"
+    asked = sub.subscription_answer
+
+    def logged(**kwargs):
+        frames = [f for f in traceback.extract_stack()[:-1] if "/launch_code/" in f.filename or "/conceptai/" in f.filename]
+        sites = [f"{f.filename.split('/launch_code/')[-1].split('/product/')[-1]}:{f.lineno}:{f.name}" for f in frames
+                 if "/site-packages/" not in f.filename and not f.filename.endswith("inprocess.py")]
+        before = sub.usage()
+        started = time.time()
+        reply = asked(**kwargs)
+        after = sub.usage()
+        row = {"case": STATE.get("case"), "source": kwargs.get("source"), "prompt_solution": any(s.endswith(":run_prompt") for s in sites),
+               "sites": sites[-10:], "system_chars": len(kwargs.get("system_prompt") or ""), "prompt_chars": len(kwargs.get("human_prompt") or ""),
+               "head": (kwargs.get("human_prompt") or "")[:160], "system_head": (kwargs.get("system_prompt") or "")[:160],
+               "tokens_in": after.get("tokens_in", 0) - before.get("tokens_in", 0), "tokens_out": after.get("tokens_out", 0) - before.get("tokens_out", 0),
+               "seconds": round(time.time() - started, 1)}
+        with USAGE_LOCK, open(path, "a") as handle:
+            handle.write(json.dumps(row) + "\n")
+        return reply
+
+    sub.subscription_answer = logged
+
+
 def block_outbound_email():
     """A case that parks a change creates a decision-request, and the backend mails its assignee
     ("Decision needed: ...") through Resend with the real key its .env carries. An eval must never
@@ -194,6 +225,7 @@ def client():
         except Exception as e:  # noqa: BLE001
             STATE["models"] = {"error": str(e)}
         record_llm_usage()
+        record_call_sites()
         block_outbound_email()
         import faulthandler
         import signal

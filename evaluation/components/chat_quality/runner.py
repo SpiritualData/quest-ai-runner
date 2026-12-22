@@ -31,6 +31,7 @@ sys.path.insert(0, str(HERE))
 import judge as J  # noqa: E402
 import world as W  # noqa: E402
 from devclient import (  # noqa: E402
+    INPROCESS,
     QUEST_BASE, WORK_DIR, WorldLock, api, conversation_proposals, create_conversation,
     delete_conversation, sse_send)
 
@@ -39,7 +40,7 @@ RAW_DIR = WORK_DIR / "raw"
 RESULTS_JSON = WORK_DIR / "results.json"
 RESULTS_MD = HERE / "RESULTS.md"
 DATASETS = ("explicit", "implicit", "multistep")
-SUITES = ("acceptance", "suggestions")
+SUITES = ("acceptance", "overall", "suggestions")
 NOT_DATASETS = ("case_sources", "case_sources.local")   # the digest of the private case sources (``case_sources.py``), hashed with the datasets but holding no case
 PASS_THRESHOLD = 0.7
 RESET_LOCK = threading.Lock()
@@ -185,6 +186,52 @@ def mutates(case):
 # One case
 # ---------------------------------------------------------------------------------------------
 
+def fill(value, world, replies):
+    """``value`` with ``{quest:<key>}`` and ``{reply:<step>.<dotted path>}`` (an earlier step's response) replaced, through dicts and lists."""
+    if isinstance(value, dict):
+        return {k: fill(v, world, replies) for k, v in value.items()}
+    if isinstance(value, list):
+        return [fill(v, world, replies) for v in value]
+    if not isinstance(value, str):
+        return value
+
+    def found(match):
+        kind, name = match.group(1), match.group(2)
+        if kind == "quest":
+            return world["quests"][name]
+        step, _, path = name.partition(".")
+        node = replies[step]
+        for part in path.split("."):
+            node = node[int(part)] if isinstance(node, list) else node[part]
+        return str(node)
+
+    return re.sub(r"\{(quest|reply):([\w.]+)\}", found, value)
+
+
+def run_api_steps(case, world):
+    """An app action that is not a chat message (quest creation, applying a solution): the calls the screen makes, in order, each
+    ``{name, method, path, body?}``. The responses are the evidence, one turn holding them all. ``cleanup`` steps run afterwards
+    and undo what the diff cannot see; a failed one is not fatal."""
+    replies, shown = {}, []
+    events = []
+    try:
+        for step in case["api_steps"]:
+            path = fill(step["path"], world, replies)
+            status, out = api(step["method"], path, fill(step.get("body"), world, replies))
+            replies[step["name"]] = out
+            shown.append(f"{step['method']} {step['path']} -> HTTP {status}: {json.dumps(out, default=str)[:step.get('show', 2500)]}")
+            if status >= 400:
+                events.append({"type": "_http_error", "text": f"{status}: {str(out)[:400]}"})
+                break
+    finally:
+        for step in case.get("cleanup") or []:
+            try:
+                api(step["method"], fill(step["path"], world, replies))
+            except (KeyError, IndexError, TypeError):
+                pass
+    return events + [{"type": "done", "content": "\n\n".join(shown)}]
+
+
 def conversation_quests(case, world):
     scope = case.get("conversation_scope") or (
         "none" if case["dataset"] == "implicit" else "quest")
@@ -217,6 +264,13 @@ def ground_truth_keys(case):
     return keys
 
 
+def label_case(case_id):
+    """Name the case on every model call logged from here (in-process runs; over HTTP the calls are the server's)."""
+    if INPROCESS:
+        import inprocess
+        inprocess.STATE["case"] = case_id
+
+
 def run_case(case, world, use_judge=True, parallel=False):
     started = time.time()
     record = {"id": case["id"], "dataset": case["dataset"], "area": case["area"],
@@ -231,16 +285,20 @@ def run_case(case, world, use_judge=True, parallel=False):
     cards_before = W.card_snapshot() if not parallel else None
     try:
         before = W.snapshot(world)
-        conv = create_conversation(conversation_quests(case, world))
-        record["conversation"] = conv
+        label_case(case["id"])
         turns = []
-        for message in record["messages"]:
-            events = sse_send(conv, message, auto_run=case.get("auto_run", True))
-            turns.append({"message": message, "events": events})
+        if case.get("api_steps"):
+            turns.append({"message": record["messages"][0], "events": run_api_steps(case, world)})
+        else:
+            conv = create_conversation(conversation_quests(case, world))
+            record["conversation"] = conv
+            for message in record["messages"]:
+                events = sse_send(conv, message, auto_run=case.get("auto_run", True))
+                turns.append({"message": message, "events": events})
         time.sleep(1.0)  # let the backend finish persisting writes before the second snapshot
         after = W.snapshot(world)
         changes = W.diff(before, after)
-        queued = W.conversation_tasks(conv)
+        queued = W.conversation_tasks(conv) if conv else []
         for task in queued:
             tid = W.task_id_of(task)
             if not any(tid in c for c in changes):
@@ -250,7 +308,7 @@ def run_case(case, world, use_judge=True, parallel=False):
             # the snapshot never held. Put it there before the pre-checks read it.
             after["tasks"].setdefault(tid, (task.get("text") or "")[:160])
             api("DELETE", f"/api/assistant-tasks/{tid}")  # never let the dev lane execute it
-        proposals = conversation_proposals(conv)
+        proposals = conversation_proposals(conv) if conv else []
         evidence = J.build_evidence(turns, queued, proposals)
         pre = J.precheck(case, evidence, world, after, changes)
         record.update({"evidence": evidence, "changes": changes, "precheck": pre,

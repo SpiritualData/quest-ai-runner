@@ -32,6 +32,7 @@ DEV ONLY. Credentials come from the dev lane env file (relative to this checkout
 * `runner.py`: loads `datasets/*.json`, drives one fresh conversation per case, snapshots the DB
   before and after, pre-checks, judges, writes `RESULTS.md` and `/tmp/qualeval/raw/*.json`.
 * `datasets/acceptance.json`: the 30-case acceptance suite (ACC-001..ACC-030, one per required behaviour category, each a copy of an existing case under a new id or a new case; `evidence_notes` carries `source:` and `ideal:`). Not part of `--dataset all`; run it with `runner.py run --dataset acceptance` or `esoi run chat_quality --impl dev_quest_chat --only ACC-001,...,ACC-030`. `test_acceptance.py` pins the 30 ids and categories.
+* `datasets/overall.json`: the Tier 4 set of overall Quest AI, 30 cases OVR-01..OVR-30 over chat, saving records, several steps, the person's own records, next focus, deep work routing, quest creation, placing and applying solutions. A case with `api_steps` (`{name, method, path, body}`, with `{quest:<key>}` and `{reply:<step>.<path>}`) is an app action that is not a chat message: the screen's calls are made in order and the judge reads the responses; `cleanup` steps undo what the diff cannot see. `esoi run chat_quality --impl dev_quest_chat --only OVR-01,...,OVR-30`; passing is 27 of 30 or more.
 * `datasets/schema.md`: the case schema. `cases.json`: the two smoke cases. The component's case set (`score.load_cases`) is every dataset case plus those two; the offline arm checks all of them, and `esoi run chat_quality --impl dev_quest_chat --sample N` (or `--only`) draws the live ones.
 * `test_card_sweep.py`: offline tests for the id-only sweep's selection/settling.
   `test_card_restore.py`: offline tests for the full-dict restore's selection
@@ -91,7 +92,7 @@ in-process with quest-backend's interpreter: `QUAL_INPROCESS=1 [QUAL_INPROCESS_M
 TestClient, same dev database, startup hooks not run), with every tier pinned to `<id>` for that
 run only; without a model it uses the backend `.env`, i.e. dev's current config. Run both arms of a
 comparison this way so the transport is identical, and copy `/tmp/qualeval/raw` aside between
-arms. `inprocess_usage.json` records calls and tokens per model actually served.
+arms. `inprocess_usage.json` records calls and tokens per model actually served, and `calls.jsonl` one line per subscription call (case, source, the project frames that asked, whether a prompt formed from a solution's records asked it, sizes and tokens).
 
 Compare two models only on the same cases (at least 50, the datasets hold 359) and call one better only when the Wilson 95% intervals of their pass rates do not overlap, or the paired McNemar test is significant (`esoi/optimization/leaderboard/stats.py`: `wilson_interval`, `mcnemar_exact`); otherwise take the cheaper tier.
 

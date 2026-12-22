@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Chat quality: a Tier 4 set of overall Quest AI (`datasets/overall.json`, 30 cases, app actions as `api_steps`), and every model call of an in-process run is logged to `calls.jsonl` with its call site.
+
 ## [0.7.21] - 2026-12-22
 
 - Fix: an installed package lacked `path_examples.jsonl` and `grown_examples.json`, so routing a request to documentation raised FileNotFoundError in production.
