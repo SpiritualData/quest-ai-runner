@@ -109,7 +109,8 @@ A live read from an outside service's own interface (an advertising platform, a 
 service whose current numbers only its own interface holds) is "outside", never "inside".
 ALSO set "needs_records": true when a correct answer or action depends on something the person has stored
 about their own life or work that the request itself does not state: a note, a decision, a log entry or
-measurement, what a named person can do and when, a date, a deadline, a preference. A request to book,
+measurement, what a named person can do and when, a date, a deadline, a preference, or anything about a particular
+person or document of theirs that it names. A request to book,
 schedule, send or arrange something with or for a named person or on a date is always true. False for
 small talk, general knowledge and a request that carries everything it needs.
 ALSO set "asks_own_updates": true when the meaning of the request is "tell me what happened in my own work

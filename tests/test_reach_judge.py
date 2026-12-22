@@ -279,7 +279,8 @@ ASKS_CHANGE_PARAGRAPH = (
 NEEDS_RECORDS_PARAGRAPH = (
     'ALSO set "needs_records": true when a correct answer or action depends on something the person has stored\n'
     'about their own life or work that the request itself does not state: a note, a decision, a log entry or\n'
-    'measurement, what a named person can do and when, a date, a deadline, a preference. A request to book,\n'
+    'measurement, what a named person can do and when, a date, a deadline, a preference, or anything about a particular\n'
+    'person or document of theirs that it names. A request to book,\n'
     'schedule, send or arrange something with or for a named person or on a date is always true. False for\n'
     'small talk, general knowledge and a request that carries everything it needs.\n'
 )

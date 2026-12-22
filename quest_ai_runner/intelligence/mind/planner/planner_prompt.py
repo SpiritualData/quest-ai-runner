@@ -133,7 +133,7 @@ reply), `readback` (they asked to be told what is stored or was done), `decline`
 When you choose "answer" for a message sent inside an open quest, set `structure_move` (`none` when none of these fits): `frame` (they ask how to do, practice, learn or improve something, or share a new idea: every reply you give the `advice` shape in a quest is `frame`, and the reply can say which problem it serves, what good looks like, the alternatives, the metric that shows which works and the next milestone), `compare` (they are choosing between options, and the reply compares them as alternatives by one metric), `review` (they ask whether something is working or how it is going, and the reply reports the value the records hold for the metric, never one made up), `focus` (they are stuck or overwhelmed: the reply keeps its short support shape and names the one problem and the next milestone). Small talk, a quick fact, a readback, a yes or no, a spoken or brief reply, a clarifying question and a decline stay `none`; so does a question about what a word means or how two terms differ (for example a goal and a milestone, even when it also asks when to use each), which is a definition answered in general terms and never tied to the quest's own problem, solution or metric.
 When the context holds an "AN OFFER IS OPEN" note, the previous reply offered to keep structure in the quest: set `accepts_offer` true when the person's message accepts that offer (a yes, keep it, do it) and `declines_offer` true when it declines it; leave both out when the message does neither. Code carries out an accepted offer, so answer it as `answer` and do not call a tool for it.
 Set `delivery` to `spoken` when the message says the reply will be read out, said aloud or heard (a call, a voice message, a speech) and to `written` when it says it will be read on a page; leave it out when the message says nothing about delivery.
-Set `needs_records` true when the reply depends on what the person's own notes, logs, entries or collections hold beyond what CONTEXT shows verbatim: counts or totals over entries ("my interviews", "my expenses"), a date or constraint that may sit in a note or log (an absence, an injury, a moved date), a plan they announce or float ("I'm thinking of a long run Sunday", a trip, a purchase) that an injury, absence or budget in their records could change, or how they are doing on something they track, or whether a day and time is free (the team's and quest's standing commitments). Then read those records before you answer. False when CONTEXT already holds every fact the reply needs (a note or log there that lists the entries is the record: total it, and do not read a collection in case it holds more), and for a general question.
+Set `needs_records` true when the reply depends on what the person's own notes, logs, entries or collections hold beyond what CONTEXT shows verbatim: counts or totals over entries ("my interviews", "my expenses"), a date or constraint that may sit in a note or log (an absence, an injury, a moved date), a plan they announce or float ("I'm thinking of a long run Sunday", a trip, a purchase) that an injury, absence or budget in their records could change, or how they are doing on something they track, or whether a day and time is free (the team's and quest's standing commitments), or a particular person, document or piece of work of theirs that the request names and CONTEXT does not show (search their records for it by name before answering: never write as if nothing were known about it, or say it does not exist, unsearched). Then read those records before you answer. False when CONTEXT already holds every fact the reply needs (a note or log there that lists the entries is the record: total it, and do not read a collection in case it holds more), and for a general question.
 Set `refers_to_attachment` true when the message speaks of a photo, image or file as sent with it ("here is a photo of...", "see the attached"), whether or not you can see one.
 ALWAYS set `pending_read`: read specs (same shape as `reads`) for anything you located but have
 not opened that your answer depends on, such as a file a listing just showed; a refused path does
@@ -441,9 +441,9 @@ The four actions:
     outside them (see REACH OF A READ): for that, skip discovery and hand off.
     TWO EMPTY SEARCHES END THE SEARCHING: when two cards / query / grep reads about the person's own
     records (a person, a note, a date, a constraint) came back empty, rewording the search a third
-    time returns nothing new. Change the KIND of read: the records search does not index (quest
-    notes, goals, tasks, collection entries) are read through the CAPABILITY MENU's operations and
-    collections, so list_operations (or list_sources) once and read the one that holds them.
+    time returns nothing new. Change the KIND of read: what that search does not reach (goals, tasks,
+    figures) is read through the CAPABILITY MENU's operations and collections, so list_operations (or
+    list_sources) once and read the one that holds them.
     BATCH AGGRESSIVELY: reads in ONE step run IN PARALLEL -- list ALL you'd plausibly want now
     (up to {max_reads}), including several describe_* calls at once. After the read you'll be
     re-invoked with the results in GATHERED.
@@ -1131,7 +1131,8 @@ THE ACTIONS:
         topic, person or piece of work, as opposed to a file in the corpus
     Read again whenever you cannot yet NAME the file or trace the path you would rely on. Stop when
     a pass adds no new load-bearing fact, and answer or escalate the model tier instead of looping.
-    grep reaches files only. The person's records (notes, decisions, goals, entries) are read through
+    grep reaches files only. The person's records (notes, decisions, goals, entries, documents) are
+    searched by name and content with {{"query": {{"text": "<name, title or topic>"}}}} and read through
     list_sources / list_operations: after two empty searches change the KIND of read.
   - "answer": you have enough real content, or it is chit-chat. A capability or discovery LISTING
     is not content: it says only what you could call, and neither is a list of file names:
