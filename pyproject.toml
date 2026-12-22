@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quest-ai-runner"
-version = "0.7.19"
+version = "0.7.20"
 description = "The orchestrator brain (importable core) plus the queued-task executor (runner) for Quest AI tasks. Generic, no consumer-specific logic."
 readme = "README.md"
 requires-python = ">=3.11"  # tomllib (RunnerConfig.from_file) is 3.11+
@@ -51,13 +51,13 @@ dependencies = [
     # Pinned to the release tag v0.18.0, with the string identical to quest-backend's, the hub's and conceptai's: two different direct URLs
     # for one package cannot be installed together (the 2026-10-19 production image build failed that way). Every library tag
     # changes in every consumer at once, at each release.
-    "esoi @ git+https://github.com/JoshuaMathias/evolvable-structure.git@v0.19.1#subdirectory=implementations/python",
+    "esoi @ git+https://github.com/JoshuaMathias/evolvable-structure.git@v0.19.2#subdirectory=implementations/python",
     # The hub of hubs: the registry of AI-intelligence hubs, the seats (Protocols) and the assembly that wires them. QAR is
     # Quest's connector and the production consumer: quest_ai_runner/self/assembler/hub.py imports it at startup and registers QAR's parts.
     # Required, not an extra, and pinned to the release tag v0.7.7, the same tag in every consumer (pushed to the hub's remote before QAR's tag).
     # QAR imports the hub only through `hubofhubs.api` and `hubofhubs.run`. Its own dependency is `esoi` (bare), met by the esoi line above.
     # Dev and tests may use the sibling checkout `../ai-hub-of-hubs-structure` on the path (pytest `pythonpath` below) instead of installing it.
-    "hubofhubs[locks,science,web] @ git+https://github.com/SpiritualData/ai-hub-of-hubs-structure.git@v0.7.18",
+    "hubofhubs[locks,science,web] @ git+https://github.com/SpiritualData/ai-hub-of-hubs-structure.git@v0.7.19",
 ]
 
 [project.optional-dependencies]

@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.20] - 2026-12-21
+
+- Pins esoi v0.19.2 and hubofhubs v0.7.19.
+
 ## [0.7.19] - 2026-12-21
 
 - Pins esoi v0.19.1 and hubofhubs v0.7.18, so an installed package selects an implementation for every ESOI solution.
