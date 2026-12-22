@@ -51,7 +51,7 @@ def path_dataset(tmp_path):
     tags, chunks = [], []
     for n in range(11):
         sample = f"chat_{n:02d}"
-        tags.append({"sample_id": sample, "input_class": "real_request", "sure": 0.9, "verdict": "right", "input_key": f"key{n}", "expected_path": "quest_docs" if n % 2 else "direct_reply",
+        tags.append({"sample_id": sample, "input_class": "real_request", "sure": 0.9, "verdict": "right", "input_key": f"key{n}", "expected_path": "product_docs" if n % 2 else "direct_reply",
                      "also_needs": ["no_action"] if n == 3 else []})
         chunks.append({"sample_id": sample, "input": f"invented request {n}", "before": "", "on_quest": False, "store": "team_chat" if n == 5 else "quest_ai_chat", "ai_reply": ""})
     tags.append({"sample_id": "chat_x", "input_class": "real_request", "sure": 0.4, "verdict": "right", "input_key": "low", "expected_path": "decline", "also_needs": []})
@@ -82,7 +82,7 @@ def test_the_private_path_tags_become_cross_validated_cases_without_leaving_the_
     assert not score.score_case(lambda kind, args: "web_search", by["private-path-chat_03"])["ok"]
     gated = score.score_case(lambda kind, args: 1 / 0, by["private-path-chat_05"])                         # the chat's own gate answers: no arm is called
     assert gated["got"] == "no_action" and gated["gated"]
-    assert score.score_case(lambda kind, args: "information", by["private-path-chat_04"])["ok"]            # a route-only arm: information is what quest_docs implies
+    assert score.score_case(lambda kind, args: "information", by["private-path-chat_04"])["ok"]            # a route-only arm: information is what product_docs implies
     assert "invented request" not in json.dumps(score.score_case(lambda kind, args: "decline", by["private-path-chat_04"]))
 
 
@@ -98,7 +98,7 @@ def test_copies_of_a_request_become_one_case_and_share_one_fold():
             row("s05", "what is on my calendar for the next three days this week", "account_read"),
             row("s07", "what is on my calendar for the next three days this week please", "account_read"),                        # near copy, same path
             row("s11", "what is on my calendar for the next three days this week please", "web_search"),                          # same words as s07: a copy whatever its path
-            row("s03", "what is on my calendar for the next three days this week sir", "quest_docs"),                             # near but another path: its own case
+            row("s03", "what is on my calendar for the next three days this week sir", "product_docs"),                             # near but another path: its own case
             row("s04", "write a poem about rivers", "direct_reply")]
     groups = private_paths.groups_of(rows)
     assert sorted(sorted(r["id"] for r in g) for g in groups) == [["s02", "s09"], ["s03"], ["s04"], ["s05", "s07", "s11"]]

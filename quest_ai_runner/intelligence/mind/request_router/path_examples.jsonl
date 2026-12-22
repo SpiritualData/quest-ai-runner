@@ -14,10 +14,10 @@
 {"label": "account_read", "example": "which goals are overdue and why"}
 {"label": "account_read", "example": "what changed on my launch quest since Monday"}
 {"label": "account_read", "example": "what should I focus on next given my plan"}
-{"label": "quest_docs", "example": "how do I invite a teammate to my quest"}
-{"label": "quest_docs", "example": "where do I change my notification settings"}
-{"label": "quest_docs", "example": "how does the weekly review work"}
-{"label": "quest_docs", "example": "how can I make a habit repeat every other day"}
+{"label": "product_docs", "example": "how do I invite a teammate to my quest"}
+{"label": "product_docs", "example": "where do I change my notification settings"}
+{"label": "product_docs", "example": "how does the weekly review work"}
+{"label": "product_docs", "example": "how can I make a habit repeat every other day"}
 {"label": "web_search", "example": "what is the current price of the standing desk model I mentioned"}
 {"label": "web_search", "example": "who won the marathon in Berlin last weekend"}
 {"label": "web_search", "example": "find recent news about the new tax filing rules"}

@@ -42,7 +42,8 @@ class DeepMixin:
         existing = list(info.get("exec_lines", []))
         # Every metric result of the job (the transcript shows the first few): its own, else the turn's.
         metrics = info.get("metrics") or self.metrics_listing
-        self._deep_detail.open_for(run_id, info["goal"], existing, pos=pos, total=total, metrics=metrics)
+        extra = [(getattr(line, "plain", None) or str(line)).strip("\n") for line in metric_lines([m for m in metrics if isinstance(m, Mapping)], limit=None)]
+        self._deep_detail.open_for(run_id, info["goal"], [ln.strip() for ln in existing if ln and ln.strip()], position=pos, total=total, extra=extra)
         self._refresh_deep_dashboard()
 
     def _refresh_deep_dashboard(self) -> None:
@@ -58,8 +59,30 @@ class DeepMixin:
             # bring it back above them.
             return
         n = len(self._deep._runs)
-        dashboard, line_map = self._deep.get_dashboard_with_map(active_run_id=self._deep_detail.active_run_id)
-        self._deep_view.show(dashboard, n_runs=n, line_map=line_map)
+        dashboard, line_map = self._deep.get_dashboard_with_map(active_run_id=self._deep_detail.run_id)
+        self.show_deep_dashboard(dashboard, n_runs=n, line_map=line_map)
+
+    def show_deep_dashboard(self, dashboard: str, n_runs: int = 1, line_map: Optional[Mapping[int, str]] = None) -> None:
+        """Show the live dashboard (ANSI text of the tracker) in the hub's work panel, with the hint line under it."""
+        rows = [(line, "") for line in Text.from_ansi(dashboard or "").plain.split("\n")] if (dashboard or "").strip() else []
+        if rows:
+            rows.append(("  Alt+D or click for details, Tab for the next job" if n_runs > 1 else "  Alt+D or click for details", ""))
+        self._deep_view.show(rows, dict(line_map or {}))
+
+    def toggle_detail(self, run_id: str = "") -> None:
+        """A click on a run's block of the work panel (the hub's panel calls this): open that run's detail, or close it when it is the open one."""
+        self._cur_deep_run = run_id
+        if self._deep_detail.display and self._deep_detail.run_id == run_id:
+            self._deep_detail.close()
+            self._refresh_deep_dashboard()
+        else:
+            self._open_detail_for(run_id)
+
+    def push_detail_line(self, run_id: str, line: str) -> None:
+        """Append one output line to the open detail panel when it shows this run."""
+        if self._deep_detail.run_id == run_id and line.strip():
+            self._deep_detail.lines.append(line.strip())
+            self._deep_detail.rerender()
 
     @staticmethod
     def exec_line_kind(line: str) -> str:
@@ -269,7 +292,7 @@ class DeepMixin:
         would be typed into the message instead of toggling. Alt+D is not consumed and fires reliably.
         """
         if self._deep_detail.display:
-            self._deep_detail.hide()
+            self._deep_detail.close()
             self._refresh_deep_dashboard()
             return
         runs = self._available_deep_runs()
@@ -295,7 +318,7 @@ class DeepMixin:
         if not runs:
             return
         run_ids = sorted(runs.keys())
-        cur = self._deep_detail.active_run_id
+        cur = self._deep_detail.run_id
         if cur in run_ids:
             run_id = run_ids[(run_ids.index(cur) + 1) % len(run_ids)]
         else:

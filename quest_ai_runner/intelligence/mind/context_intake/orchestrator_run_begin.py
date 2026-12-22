@@ -468,7 +468,7 @@ class RunBeginMixin:
                 rs.pending_inputs = _drain_conversation
 
     def route_to_documentation(self, rs: SimpleNamespace, emit: Any) -> None:
-        """Ask the selected Route a Request arm for the turn's path, when that arm decides the path in one call (it declares ``DECIDES_PATH``); when the path is ``quest_docs``, read
+        """Ask the selected Route a Request arm for the turn's path, when that arm decides the path in one call (it declares ``DECIDES_PATH``); when the path is ``product_docs``, read
         the documentation now (the retrieval's own query, the same read a planner step would make) and set the turn's plan to answer from it. Any other path, an arm that does not decide
         the path in one call (``planner_derived`` and the rest: the planner decides), or a failure leaves the turn to the planner, exactly as before. The path is kept on ``rs.chosen_path``."""
         try:
@@ -484,7 +484,7 @@ class RunBeginMixin:
             return
         rs.chosen_path = got["path"]
         log.info("Route by path: %s (%s)", got["path"], got["reason"])
-        if got["path"] != "quest_docs":
+        if got["path"] != "product_docs":
             return
         emit.status("Reading the documentation…")
         try:

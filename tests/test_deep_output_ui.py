@@ -18,7 +18,8 @@ from rich.text import Text
 from hubofhubs.api import EVENT_MILESTONE
 from esoi import NOT_RECORDED_LINE, render_line
 from quest_ai_runner.consciousness.terminal.interactive_session import _DeepRunTracker
-from quest_ai_runner.consciousness.terminal.textual_ui import QuestAITerminal, DeepDetailPanel
+from hubofhubs.api import DetailPanel
+from quest_ai_runner.consciousness.terminal.textual_ui import QuestAITerminal
 
 
 # --- helpers ---------------------------------------------------------------
@@ -204,7 +205,7 @@ async def test_click_on_dashboard_row_expands_that_runs_detail():
         app._deep.add_run("r2", "Goal two")
         app._deep.update_run_output("r2", "r2 output")
         dashboard, line_map = app._deep.get_dashboard_with_map()
-        app._deep_view.show(dashboard, n_runs=2, line_map=line_map)
+        app.show_deep_dashboard(dashboard, n_runs=2, line_map=line_map)
         await pilot.pause()
 
         r2_row = next(row for row, rid in line_map.items() if rid == "r2")
@@ -214,7 +215,7 @@ async def test_click_on_dashboard_row_expands_that_runs_detail():
 
         assert event.stopped is True  # must not bubble to the App's refocus-prompt handler
         assert app._deep_detail.display is True
-        assert app._deep_detail.active_run_id == "r2"
+        assert app._deep_detail.run_id == "r2"
 
         # Clicking the SAME run's row again closes the panel (toggle, like Alt+D).
         event2 = _FakeClickEvent(r2_row)
@@ -236,29 +237,29 @@ async def test_dashboard_arrow_follows_the_detail_panel_not_the_last_streaming_r
         app._deep.update_run_output("r1", "r1 output")
         app._cur_deep_run = "r1"  # simulates a live exec event having streamed for r1
         dashboard, line_map = app._deep.get_dashboard_with_map()
-        app._deep_view.show(dashboard, n_runs=1, line_map=line_map)
+        app.show_deep_dashboard(dashboard, n_runs=1, line_map=line_map)
         await pilot.pause()
 
         # Nothing is open yet: the header must show the collapsed arrow despite r1 being
         # "current" for streaming purposes.
-        assert "▸" in app._deep_view._dashboard
-        assert "▾" not in app._deep_view._dashboard
+        assert "▸" in "\n".join(row for row, _ in app._deep_view.rows)
+        assert "▾" not in "\n".join(row for row, _ in app._deep_view.rows)
 
         # Clicking the row opens the panel and must flip the arrow immediately, without
         # waiting for the next throttled exec-event redraw.
         row = next(row for row, rid in line_map.items() if rid == "r1")
         app._deep_view.on_click(_FakeClickEvent(row))
         await pilot.pause()
-        assert app._deep_detail.active_run_id == "r1"
-        assert "▾" in app._deep_view._dashboard
-        assert "▸" not in app._deep_view._dashboard
+        assert app._deep_detail.run_id == "r1"
+        assert "▾" in "\n".join(row for row, _ in app._deep_view.rows)
+        assert "▸" not in "\n".join(row for row, _ in app._deep_view.rows)
 
         # Clicking again closes the panel and must flip the arrow back immediately too.
         app._deep_view.on_click(_FakeClickEvent(row))
         await pilot.pause()
         assert app._deep_detail.display is False
-        assert "▸" in app._deep_view._dashboard
-        assert "▾" not in app._deep_view._dashboard
+        assert "▸" in "\n".join(row for row, _ in app._deep_view.rows)
+        assert "▾" not in "\n".join(row for row, _ in app._deep_view.rows)
 
 
 @pytest.mark.asyncio
@@ -274,7 +275,7 @@ async def test_opening_the_details_after_the_turn_does_not_bring_the_live_panel_
         await pilot.pause()
         assert app._deep_detail.display is True
         assert app._deep_view.display is False, "the live panel belongs to the running turn"
-        text = app._deep_detail._body.render().plain
+        text = app._deep_detail.body.render().plain
         assert text.index("Read: a.md") < text.index("Pass rate: 0.5 → 0.75 (measured automatically)"), (
             "the results follow the actions, where the panel's follow-the-tail view ends")
 
@@ -288,7 +289,7 @@ async def test_click_on_trailing_hint_row_is_a_noop():
     async with app.run_test() as pilot:
         app._deep.add_run("r1", "Goal one")
         dashboard, line_map = app._deep.get_dashboard_with_map()
-        app._deep_view.show(dashboard, n_runs=1, line_map=line_map)
+        app.show_deep_dashboard(dashboard, n_runs=1, line_map=line_map)
         await pilot.pause()
 
         hint_row = max(line_map.keys()) + 1
@@ -878,29 +879,30 @@ async def test_detail_panel_keeps_full_history_and_follow_toggle():
 
     class Host(App):
         def compose(self) -> ComposeResult:
-            yield DeepDetailPanel(id="deep-detail")
+            yield DetailPanel(id="deep-detail")
 
     app = Host()
     async with app.run_test() as pilot:
-        panel = app.query_one(DeepDetailPanel)
+        panel = app.query_one(DetailPanel)
         history = [f"step {i}" for i in range(200)]
         panel.open_for("r1", "Big goal", history)
         await pilot.pause()
 
         # Entire history retained (the old tail-view capped at 22).
-        assert len(panel._lines) == 200
-        assert panel._follow is True
+        assert len(panel.lines) == 200
+        assert panel.follow is True
 
         # Paging back stops following the tail...
         panel.page_back()
         await pilot.pause()
-        assert panel._follow is False
+        assert panel.follow is False
 
         # ...and a new line while paused does not yank us to the bottom.
-        panel.push_line("r1", "step 200")
+        panel.lines.append("step 200")
+        panel.rerender()
         await pilot.pause()
-        assert panel._follow is False
-        assert len(panel._lines) == 201
+        assert panel.follow is False
+        assert len(panel.lines) == 201
 
 
 def test_with_several_runs_each_record_names_its_own_goal():

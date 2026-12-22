@@ -82,6 +82,6 @@ def open_names_unless_documented(terms: Sequence[Mapping[str, Any]], context_vie
     person's own (an everyday acronym such as SMS), not one of QAR's, and the documentation either describes it or the reply says it does not. Asking the person what it
     stands for is not an answer to a product question (measured 2026-12-15: "Can Quest text me my habit reminders by SMS?" ended with "What does SMS stand for here?")."""
     from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import holds_documentation
-    if chosen_path == "quest_docs" or holds_documentation(context_view if isinstance(context_view, str) else None):
+    if chosen_path == "product_docs" or holds_documentation(context_view if isinstance(context_view, str) else None):
         return []
     return ungrounded(terms)

@@ -58,7 +58,7 @@ def test_the_transcript_still_follows_after_the_work_panel_appears():
         await pilot.pause()
         before = rows_below(app)
         # The live work panel appears: the transcript loses rows, as in a real deep run.
-        app._deep_view.show("\x1b[1;36m▸ ⎅ Do the work\x1b[0m\n  ● 1s\n    Using WebSearch\n  → Read: a.md", n_runs=1)
+        app.show_deep_dashboard("\x1b[1;36m▸ ⎅ Do the work\x1b[0m\n  ● 1s\n    Using WebSearch\n  → Read: a.md", n_runs=1)
         await pilot.pause()
         app._tlog.write(Text("THE ANSWER"))
         fill(app, 3, "more")
@@ -75,7 +75,7 @@ def test_the_bottom_stays_in_view_when_the_panel_appears_with_nothing_written_af
     async def build(app, pilot):
         fill(app, 60)
         await pilot.pause()
-        app._deep_view.show("▸ ⎅ Do the work\n  ● 1s\n    Using WebSearch\n  → Read: a.md", n_runs=1)
+        app.show_deep_dashboard("▸ ⎅ Do the work\n  ● 1s\n    Using WebSearch\n  → Read: a.md", n_runs=1)
         await pilot.pause()
         await pilot.pause()
         return rows_below(app)
@@ -97,7 +97,7 @@ def test_scrolling_up_stops_following_and_returning_to_the_bottom_resumes_it():
         await pilot.pause()
         stayed = log.scroll_y == scrolled_to
         # The work panel appearing or going away does not pull them back either.
-        app._deep_view.show("▸ ⎅ Do the work\n  ● 1s\n    Using WebSearch", n_runs=1)
+        app.show_deep_dashboard("▸ ⎅ Do the work\n  ● 1s\n    Using WebSearch", n_runs=1)
         await pilot.pause()
         app._deep_view.hide()
         await pilot.pause()

@@ -30,7 +30,7 @@ def _grow_all_panels(app: QuestAITerminal) -> None:
          "relevance_score": 0.9, "files": [f"a/b/file_{i}_{j}.py" for j in range(4)]}
         for i in range(6)
     ])
-    app._deep_view.show(
+    app.show_deep_dashboard(
         "\n".join(f"deep run line {i}" for i in range(20)), n_runs=3,
     )
     app._deep_detail.open_for(

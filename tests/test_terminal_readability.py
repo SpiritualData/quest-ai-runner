@@ -437,7 +437,7 @@ def test_the_transcript_is_as_wide_with_a_panel_open_as_without_and_has_no_sidew
             log.write(Text(f"line {i} " + "word " * (i % 20)))
         await pilot.pause()
         before = (log.region.width, log.scrollable_content_region.width)
-        app._deep_view.show("\x1b[1;36m▸ goal\x1b[0m\n  ● 2m30s\n  → Read: a.md", n_runs=1)
+        app.show_deep_dashboard("\x1b[1;36m▸ goal\x1b[0m\n  ● 2m30s\n  → Read: a.md", n_runs=1)
         await pilot.pause()
         after = (log.region.width, log.scrollable_content_region.width)
         return before, after, log.show_horizontal_scrollbar
@@ -449,10 +449,10 @@ def test_the_transcript_is_as_wide_with_a_panel_open_as_without_and_has_no_sidew
 
 def test_the_live_panel_grows_when_its_text_does():
     async def build(app, pilot):
-        app._deep_view.show("▸ goal\n  ● 1s", n_runs=1)
+        app.show_deep_dashboard("▸ goal\n  ● 1s", n_runs=1)
         await pilot.pause()
         small = app._deep_view.region.height
-        app._deep_view.show("▸ goal\n  ● 1s\n" + "\n".join(f"  → Read: file_{i}.md" for i in range(6)), n_runs=1)
+        app.show_deep_dashboard("▸ goal\n  ● 1s\n" + "\n".join(f"  → Read: file_{i}.md" for i in range(6)), n_runs=1)
         await pilot.pause()
         return small, app._deep_view.region.height
 

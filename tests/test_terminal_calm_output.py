@@ -577,7 +577,7 @@ def test_alt_d_lists_every_metric_result_the_transcript_folded_away():
         app.write_turn_metrics()
         app.action_toggle_deep_detail()
         await pilot.pause()
-        return rec.lines, str(app._deep_detail._body.render())
+        return rec.lines, str(app._deep_detail.body.render())
 
     lines, panel = run_app(build)
     assert "  3 more metric results. Alt+D shows them all." in lines

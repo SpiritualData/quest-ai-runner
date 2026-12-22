@@ -37,12 +37,12 @@ def route_returning(path, monkeypatch):
 
 
 def test_a_documentation_path_reads_the_documentation_and_sets_an_answer_plan(monkeypatch):
-    route_returning("quest_docs", monkeypatch)
+    route_returning("product_docs", monkeypatch)
     asked = []
     orch = turn(NS(query=lambda spec: asked.append(spec) or Read()))
     rs = NS(user_message="how does a workflow start", transcript="", gathered=[], _forced_plan=None)
     Begin.route_to_documentation(orch, rs, Emit())
-    assert asked == [{"text": "how does a workflow start"}] and rs.chosen_path == "quest_docs"
+    assert asked == [{"text": "how does a workflow start"}] and rs.chosen_path == "product_docs"
     assert rs.gathered == [{"kind": "query", "text": "how the product works"}] and rs._forced_plan.action == "answer"
 
 
@@ -63,7 +63,7 @@ def test_a_failure_of_the_arm_leaves_the_turn_to_the_planner(monkeypatch):
 
 
 def test_an_arm_that_does_not_decide_the_path_leaves_every_turn_to_the_planner(monkeypatch):
-    route_returning("quest_docs", monkeypatch)
+    route_returning("product_docs", monkeypatch)
     rs = NS(user_message="how does a workflow start", transcript="", gathered=[], _forced_plan=None)
     with esoi.override("route-a-request", "planner_derived", scope="quest_ai_runner"):
         Begin.route_to_documentation(turn(NS(query=lambda spec: 1 / 0)), rs, Emit())
@@ -72,8 +72,8 @@ def test_an_arm_that_does_not_decide_the_path_leaves_every_turn_to_the_planner(m
 
 def test_the_no_model_vote_arm_also_decides_the_path_first(monkeypatch):
     monkeypatch.setattr(examples_path.NearestPath, "__init__", lambda self, labelled=None, k=8: None)
-    monkeypatch.setattr(examples_path.NearestPath, "route", lambda self, request, context=None: {"path": "quest_docs", "route": "information", "reason": "vote"})
+    monkeypatch.setattr(examples_path.NearestPath, "route", lambda self, request, context=None: {"path": "product_docs", "route": "information", "reason": "vote"})
     rs = NS(user_message="how does a workflow start", transcript="", gathered=[], _forced_plan=None)
     with esoi.override("route-a-request", "nearest_vote", scope="quest_ai_runner"):
         Begin.route_to_documentation(turn(NS(query=lambda spec: Read())), rs, Emit())
-    assert rs.chosen_path == "quest_docs" and rs._forced_plan.action == "answer"
+    assert rs.chosen_path == "product_docs" and rs._forced_plan.action == "answer"

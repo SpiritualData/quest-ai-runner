@@ -50,12 +50,13 @@ from quest_ai_runner.consciousness.terminal.interactive_session import Interacti
 
 from quest_ai_runner.consciousness.terminal.textual_ui_helpers import _missing_model_provider_message
 from quest_ai_runner.consciousness.terminal.textual_ui_widgets import (
-    ActivityBar, DeepActivity, DeepDetailPanel, FutureContextPanel, KeyHints, TurnContext, _READY_PLACEHOLDER, _RichLogConsole, _RichLogHandler)
+    ActivityBar, FutureContextPanel, KeyHints, TurnContext, _READY_PLACEHOLDER, _RichLogConsole, _RichLogHandler)
 from quest_ai_runner.consciousness.terminal.textual_ui_transcript import TranscriptLog
 from quest_ai_runner.consciousness.terminal.textual_ui_prompt import PromptTextArea, _QarKeys
 from quest_ai_runner.consciousness.terminal.textual_ui_startup import StartupMixin
 from quest_ai_runner.consciousness.terminal.textual_ui_commands import CommandsMixin
 from quest_ai_runner.consciousness.terminal.textual_ui_turn import TurnMixin
+from hubofhubs.api import DetailPanel, WorkPanel
 from quest_ai_runner.consciousness.terminal.textual_ui_deep import DeepMixin
 from quest_ai_runner.consciousness.terminal.textual_ui_actions import ActionsMixin
 from quest_ai_runner.consciousness.terminal.textual_ui_control import ControlMixin
@@ -112,7 +113,7 @@ class QuestAITerminal(StartupMixin, CommandsMixin, TurnMixin, DeepMixin, Actions
         scrollbar-size-vertical: 1;
     }
 
-    #deep-detail-body {
+    #detail-body {
         height: auto;
     }
 
@@ -313,8 +314,8 @@ class QuestAITerminal(StartupMixin, CommandsMixin, TurnMixin, DeepMixin, Actions
         # width is then cropped off rather than ever reaching a second visual line.
         yield TranscriptLog(id="transcript", max_lines=20000, wrap=True, min_width=1,
                             highlight=True, markup=True, auto_scroll=True)
-        yield DeepActivity(id="deep")
-        yield DeepDetailPanel(id="deep-detail")
+        yield WorkPanel(id="deep")
+        yield DetailPanel(id="deep-detail")
         yield FutureContextPanel(id="future-context")
         # ActivityBar + the prompt are wrapped in one docked container (rather than each
         # docking to the Screen individually) so the input box always stays pinned to the
@@ -340,8 +341,8 @@ class QuestAITerminal(StartupMixin, CommandsMixin, TurnMixin, DeepMixin, Actions
     def on_mount(self) -> None:
         self._ui_thread_id = threading.get_ident()
         self._tlog = self.query_one("#transcript", TranscriptLog)
-        self._deep_view = self.query_one("#deep", DeepActivity)
-        self._deep_detail = self.query_one("#deep-detail", DeepDetailPanel)
+        self._deep_view = self.query_one("#deep", WorkPanel)
+        self._deep_detail = self.query_one("#deep-detail", DetailPanel)
         self._future_ctx_panel = self.query_one("#future-context", FutureContextPanel)
         self._activity = self.query_one("#activity", ActivityBar)
         self._trail_line = self.query_one("#trail", TrailLine)

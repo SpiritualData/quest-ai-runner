@@ -27,7 +27,7 @@ def test_plan_paths():
         (plan(action="tool", tool_calls=[{"name": "read_a"}]), "quick_operation"),
         (plan(action="tool", tool_calls=[{"name": "read_a"}, {"name": "read_b"}]), "account_read"),
         (plan(action="read", reads=[{"web": "q"}]), "web_search"),
-        (plan(action="read", reads=[{"grep": "x"}, {"rel_path": "p"}]), "quest_docs"),
+        (plan(action="read", reads=[{"grep": "x"}, {"rel_path": "p"}]), "product_docs"),
         (plan(action="read", reads=[{"list_operations": True}]), "account_read"),
         (plan(deferred_deep={"goal": "g"}), "external_environment"), (plan(act_declined=True), "decline"),
         (plan(asks_first=True), "ask_first"), (plan(user_intent="inform"), "no_action"), (plan(), "direct_reply"),

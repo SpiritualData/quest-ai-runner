@@ -207,7 +207,7 @@ class ActionsMixin:
         event.stop()
         delta = self.scroll_sensitivity_y
         if self._deep_detail.display:
-            self._deep_detail._follow = False
+            self._deep_detail.follow = False
             self._deep_detail.scroll_to(
                 y=max(0, self._deep_detail.scroll_target_y - delta),
                 animate=False,
@@ -228,7 +228,7 @@ class ActionsMixin:
                 animate=False,
             )
             if self._deep_detail.scroll_y >= self._deep_detail.max_scroll_y - 1:
-                self._deep_detail._follow = True
+                self._deep_detail.follow = True
         else:
             self._tlog.scroll_to(
                 y=self._tlog.scroll_target_y + delta,

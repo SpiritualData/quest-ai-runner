@@ -17,7 +17,7 @@ action, its deep target, the keys of its reads, ``ToolSpec.mutates``, the verdic
 
     quick_operation       the practiced direct path carried one operation out; a plan that calls one tool; a deep action on the person's own records
     account_read          a status snapshot; a plan that reads the account's sources, cards or capability menu; a plan calling several read tools
-    quest_docs            a plan whose reads are file sections or greps over the product documents
+    product_docs            a plan whose reads are file sections or greps over the product documents
     web_search            a plan with a ``web`` or ``web_page`` read
     external_environment  a deep action, a deferred deep hand-off, or the reach hand-off
     ask_first             a confirm or clarify action, an answer that asks first, a practiced entry that asks first
@@ -30,7 +30,7 @@ from __future__ import annotations
 import time
 from typing import Any, Dict, List, Mapping, Optional
 
-PATHS = ("no_action", "direct_reply", "quick_operation", "account_read", "quest_docs", "web_search",
+PATHS = ("no_action", "direct_reply", "quick_operation", "account_read", "product_docs", "web_search",
          "external_environment", "ask_first", "decline")
 DOC_READ_KEYS = ("rel_path", "grep", "read_section")
 WEB_READ_KEYS = ("web", "web_page")
@@ -45,7 +45,7 @@ def read_path(reads: List[Mapping[str, Any]]) -> str:
     if any(r.get(k) is not None for r in reads for k in WEB_READ_KEYS):
         return "web_search"
     doc_only = bool(reads) and all(any(r.get(k) is not None for k in DOC_READ_KEYS) and not r.get("query") for r in reads)
-    return "quest_docs" if doc_only else "account_read"
+    return "product_docs" if doc_only else "account_read"
 
 
 def tool_path(calls: List[Mapping[str, Any]], registry: Any) -> str:

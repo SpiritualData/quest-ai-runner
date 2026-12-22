@@ -16,7 +16,7 @@ DOCS = "--- documentation excerpts ---\nNotifications: push and email."
 def test_a_name_nothing_placed_is_open_on_a_plain_turn_and_not_on_a_documentation_turn():
     assert open_names_unless_documented(OPEN, "some context", "") == ["SMS"]
     assert open_names_unless_documented(OPEN, DOCS, "") == []
-    assert open_names_unless_documented(OPEN, None, "quest_docs") == []
+    assert open_names_unless_documented(OPEN, None, "product_docs") == []
 
 
 def test_a_plan_that_turns_on_the_persons_own_facts_is_left_to_the_planner():

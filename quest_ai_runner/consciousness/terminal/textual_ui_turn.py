@@ -85,7 +85,7 @@ class TurnMixin:
         self._ctx.reset()
         self.term_begin_turn()
         self._deep_view.hide()
-        self._deep_detail.hide()
+        self._deep_detail.close()
         self._future_ctx_panel.hide()
 
         if auto:
@@ -316,7 +316,7 @@ class TurnMixin:
                 is_heartbeat = isinstance(data, dict) and data.get("phase") == "heartbeat"
                 self._deep.update_run_output(run_id, text, record=not is_heartbeat)
                 # Push to detail panel live (it scrolls / holds full history).
-                self._deep_detail.push_line(run_id, text)
+                self.push_detail_line(run_id, text)
             # Show a run's dashboard the moment its first event lands (a run with fewer than ten
             # events used to show nothing live), then throttle redraws to avoid flicker.
             self._deep_event_count += 1
@@ -448,7 +448,7 @@ class TurnMixin:
         # (incl. cancelled/errored turns) before the live widgets disappear.
         self._flush_pending_deep_runs()
         self._deep_view.hide()
-        self._deep_detail.hide()
+        self._deep_detail.close()
         # Steer, stop, pause: put back what a live worker never confirmed, hold what a paused run
         # keeps for /resume, remember the session a /resume continues.
         ended = self._settle_run_control(final, cancelled, error)
