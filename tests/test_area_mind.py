@@ -60,20 +60,24 @@ class ScriptedModel(StubProvider):
         raise NotImplementedError
 
 
+#: These tests count the model's calls, so an answer kept from an earlier run (``esoi`` reuses the answer of an unchanged event solution) must not stand in.
+NO_KEPT_ANSWERS = {"ESOI_REUSE": "never"}
+
+
 def scripted(*decisions):
     return ScriptedModel(list(decisions) or [{"action": "answer", "rationale": "known", "model_tier": "sonnet"}], answer_text="Start with the outline.")
 
 
 def test_think_runs_one_turn_of_the_loop_and_returns_the_minds_mapping():
     provider = scripted()
-    got = quest_ai_runner.run("plan-and-respond-to-a-request", {"request": "What should I work on first this week?"}, environ={}, provided={"call-a-vendors-model": provider})
+    got = quest_ai_runner.run("plan-and-respond-to-a-request", {"request": "What should I work on first this week?"}, environ=NO_KEPT_ANSWERS, provided={"call-a-vendors-model": provider})
     assert "Start with the outline." in got["text"] and got["pieces"] == [] and got["results"] == [] and got["kind"] == "answer"
     assert provider.answer_calls >= 1
 
 
 def test_the_model_asked_at_a_tier_is_model_plumbings_ask_over_qars_vendor_caller_and_tier_chooser():
     provider = scripted()
-    text = quest_ai_runner.run("send-model-calls-through-one-path", {"prompt": "Reply with the single word: ok", "tier": "cheap"}, environ={},
+    text = quest_ai_runner.run("send-model-calls-through-one-path", {"prompt": "Reply with the single word: ok", "tier": "cheap"}, environ=NO_KEPT_ANSWERS,
                                provided={"call-a-vendors-model": provider})
     assert "Start with the outline." in text and provider.answer_calls == 1
 

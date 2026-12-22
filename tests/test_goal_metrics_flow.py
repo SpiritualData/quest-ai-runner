@@ -430,7 +430,7 @@ def test_the_deep_run_arms_and_the_quest_specification_arm_are_declared_and_the_
     assert default_name("run-applies-esoi") == "slice-and-writeback"
     assert default_name("apply-changes-to-esoi-specifications") == "quest_spec_records"
     assert names("run-applies-esoi") == ["generic-doctrine", "slice-and-writeback", "slice-only"]
-    assert names("apply-changes-to-esoi-specifications") == ["metric_source", "quest_spec_records"]
+    assert names("apply-changes-to-esoi-specifications") == ["append_to_description", "derived_flag", "metric_source", "quest_spec_records", "record_field_edit"]
     assert resolve("run-applies-esoi") is SliceAndWriteback
     assert resolve("run-applies-esoi", "slice-only") is SliceOnly
     assert resolve("run-applies-esoi", "generic-doctrine") is DoctrineOnly
@@ -444,7 +444,7 @@ def test_a_built_orchestrator_follows_the_selection_and_the_doctrine_is_the_off_
 
 
 def test_the_environment_turns_the_measuring_off_for_every_consumer(monkeypatch):
-    monkeypatch.setenv("ESOI_SELECT_QUEST_AI_RUNNER_ITERATE_BY_SPEC", "generic-doctrine")
+    monkeypatch.setenv("ESOI_SELECT_QUEST_AI_RUNNER_RUN_APPLIES_ESOI", "generic-doctrine")
     assert isinstance(build_orchestrator(_cfg()).goal_iteration, DoctrineOnly)
     assert isinstance(Orchestrator(retrieval=StubRetrieval(), provider=StubProvider([]),
                                    registry=ModelRegistry(StubProvider([]))).goal_iteration, DoctrineOnly)

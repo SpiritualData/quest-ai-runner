@@ -469,6 +469,6 @@ def test_a_change_the_rung_landed_counts_even_when_the_run_is_not_verified_met(k
 
 
 def test_the_environment_variable_that_turns_the_measuring_off_leaves_the_gate_alone(tmp_path, monkeypatch):
-    monkeypatch.setenv("ESOI_SELECT_QUEST_AI_RUNNER_ITERATE_BY_SPEC", "generic-doctrine")
+    monkeypatch.setenv("ESOI_SELECT_QUEST_AI_RUNNER_RUN_APPLIES_ESOI", "generic-doctrine")
     out = run_scenario("subprocess", ANSWERS_THE_REQUEST, True, tmp_path, monkeypatch)
     assert out["asked"] and out["sources"] == ["not_applicable"]   # no measured row; the worker's own is the record

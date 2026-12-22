@@ -162,7 +162,7 @@ Every consumer gets it: `build_orchestrator` (the terminal, the poll lanes) and 
 goal whose working folder is not known, has no slice, so such a run reads nothing, announces nothing and waits for nothing;
 the gate and the worker's own record are the same as under any arm.
 
-To turn the measuring off, select the doctrine: `ESOI_SELECT_QUEST_AI_RUNNER_ITERATE_BY_SPEC=generic-doctrine` for a whole
+To turn the measuring off, select the doctrine: `ESOI_SELECT_QUEST_AI_RUNNER_RUN_APPLIES_ESOI=generic-doctrine` for a whole
 process, or `selections={"iterate-by-spec": "generic-doctrine"}` in `RunnerConfig`. To add only the slice to the brief and read
 nothing, select `slice-only`.
 

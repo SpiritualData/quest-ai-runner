@@ -11,7 +11,9 @@ AREA_IDS = ("think-critically-about-a-request", "apply-changes-to-esoi-specifica
 
 
 def strict_outcome(solution_id):
-    example = {sid: example for sid, level, kind, example in targets(quest_ai_runner.assembler())}[solution_id]
+    # ``judge-response-quality`` is the hub's id (QAR adds an arm to it), so it is not among this package's own targets: its example is the hub interface's.
+    examples = {sid: example for sid, level, kind, example in targets(quest_ai_runner.assembler())}
+    example = examples.get(solution_id, "See https://example.org/a for details.") if solution_id == "judge-response-quality" else examples[solution_id]
     try:
         quest_ai_runner.run(solution_id, example, environ={})
     except Pending as pending:
@@ -70,7 +72,7 @@ class Draft:
 
 
 class Gate:
-    def gate(self, quest_id, now=""):
+    def gate(self, quest_id, now="", autopilot_id=""):
         return {"outcome": "skipped", "text": "daily budget spent"}
 
 

@@ -14,7 +14,7 @@ contributes:
 
 ``slice-and-writeback`` is selected by Joshua's direction of 2026-10-21 that every run's metric result before and after is
 recorded by code; the replay metric of the solution is not built, so that is a direction and not a measured win. A lane turns
-it off with ``ESOI_SELECT_QUEST_AI_RUNNER_ITERATE_BY_SPEC=generic-doctrine`` or its ``selections``. Selection goes through
+it off with ``ESOI_SELECT_QUEST_AI_RUNNER_RUN_APPLIES_ESOI=generic-doctrine`` or its ``selections``. Selection goes through
 ``resolve("run-applies-esoi")`` like every swappable part, and ``Orchestrator`` falls back to it when it is built without an
 arm, so a consumer that builds the brain itself gets the same default as ``build_orchestrator``.
 
