@@ -47,3 +47,11 @@ def test_file_ask_hands_stakes_to_the_sink():
                        stakes="people", stakes_reason="A teammate is waiting")
     assert outcome.filed
     assert raised[0].stakes == "people" and raised[0].stakes_reason == "A teammate is waiting"
+
+
+def test_where_the_answer_belongs_reaches_the_create_route_only_with_a_quest():
+    posted = []
+    client = make_client(posted)
+    client.create_decision("How often?", quest_id="q", saves_to={"solution_id": "esr_1"})
+    client.create_decision("How often?", saves_to={"solution_id": "esr_1"})
+    assert posted[0]["saves_to"] == {"solution_id": "esr_1"} and "saves_to" not in posted[1]

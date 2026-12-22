@@ -182,6 +182,8 @@ def create_decision_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
                                   "quest_id": quest_id}
         if args.get("review_url"):
             kwargs["review_url"] = str(args["review_url"])
+        if isinstance(args.get("saves_to"), dict) and args["saves_to"]:
+            kwargs["saves_to"] = {k: str(v) for k, v in args["saves_to"].items() if k in ("origin", "solution_id", "input", "default") and v}
         asker = str(ctx.value("asker_user_id") or ctx.user_id or "")
         if asker:
             kwargs["notify_user_id"] = asker
@@ -308,6 +310,10 @@ def create_decision_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
                              "description": "Optional. Another person in this conversation who is the one to answer "
                                             "(name or id). Left out, or not matched to someone here, the ask goes to "
                                             "the person who gave the input."},
+                "saves_to": {"type": "object",
+                             "description": "Optional. When the ask is for a value a solution needs: where the answer belongs, so it is kept there and nobody asks "
+                                            "again. {\"solution_id\": id} for the application question of one of the quest's own solutions; {\"origin\": origin, "
+                                            "\"input\": name} for a setting of a solution the quest applies. Add \"default\" when a plain yes confirms your value."},
                 "severity": {"type": "string", "enum": ["medium", "high"],
                              "description": "Optional. high only when nothing in this run can proceed without the answer: the ask "
                                             "then blocks the work. Left out (medium), the ask waits for the person while you "

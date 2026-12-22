@@ -15,6 +15,7 @@ def test_the_brief_carries_only_the_trimmed_question():
     ask = lambda prompt: json.dumps({"values": {}, "asked_by": {"place": 1}})
     block = needs_block(applications_for("plan a trip", BRIEFS, CONSIDERED, ask))
     assert "Where do you want to go?" in block and "how many days" not in block and "—" not in block
+    assert 'saves_to {"solution_id": "plan-a-trip"}' in block, "the worker is told where the answer belongs"
 
 
 def test_a_record_becomes_quest_s_answer():

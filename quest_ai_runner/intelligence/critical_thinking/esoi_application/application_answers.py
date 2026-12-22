@@ -58,6 +58,7 @@ def needs_block(applied: Mapping[str, Any]) -> str:
         sid = entry["solution_id"]
         if entry.get("question"):
             lines.append(f"- {sid} still needs {', '.join(entry['missing'])} from the person. Ask only this, in these words: {entry['question']}")
+            lines.append(f"  If you raise it as an ask and {sid} is a solution of the quest itself, pass saves_to {json.dumps({'solution_id': sid})} so the answer is kept on it and not asked for again.")
         for finding in entry.get("findings") or []:
             lines.append(f"- {sid} specification gap: {finding['what']}")
             if finding.get("change"):
