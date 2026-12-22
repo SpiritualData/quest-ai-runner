@@ -6,29 +6,29 @@ complete and the missing seven-eighths were never revisited. These tests pin the
 behaviours that replaced it: no limit unless a deployment asks for one, and a limit that says so
 when it bites.
 """
-import quest_ai_runner.body.internal_context.card_store.file_context_store as fcs
+import quest_ai_runner.body.configuration.card_store_settings as fcs      # the limits are read from the runner's card-store settings
 from quest_ai_runner.body.internal_context.card_store.file_context_store import FileContextStore
 
 
 def test_no_limit_by_default(monkeypatch):
     monkeypatch.delenv("QAR_BOOTSTRAP_MAX_FILES", raising=False)
     monkeypatch.delenv("QAR_BOOTSTRAP_MAX_CARDS", raising=False)
-    assert fcs._bootstrap_max_files() is None
-    assert fcs._bootstrap_max_cards() is None
+    assert fcs.bootstrap_max_files() is None
+    assert fcs.bootstrap_max_cards() is None
 
 
 def test_a_limit_is_honoured_when_asked_for(monkeypatch):
     monkeypatch.setenv("QAR_BOOTSTRAP_MAX_FILES", "250")
     monkeypatch.setenv("QAR_BOOTSTRAP_MAX_CARDS", "10")
-    assert fcs._bootstrap_max_files() == 250
-    assert fcs._bootstrap_max_cards() == 10
+    assert fcs.bootstrap_max_files() == 250
+    assert fcs.bootstrap_max_cards() == 10
 
 
 def test_a_nonsense_or_zero_limit_means_no_limit_not_zero(monkeypatch):
     # A 0 read as a limit would index nothing at all while looking configured.
     for bad in ("junk", "0", "-3", ""):
         monkeypatch.setenv("QAR_BOOTSTRAP_MAX_FILES", bad)
-        assert fcs._bootstrap_max_files() is None
+        assert fcs.bootstrap_max_files() is None
 
 
 def test_a_truncated_walk_warns_loudly(tmp_path, monkeypatch, caplog):

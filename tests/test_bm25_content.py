@@ -95,9 +95,13 @@ def _make_store(repo: Path, **kwargs):
 # ---------------------------------------------------------------------------
 
 class TestImportGuard:
-    def test_adapters_import_without_bm25s(self):
-        """``import quest_ai_runner.adapters`` must not raise even if bm25s is absent."""
-        import quest_ai_runner.adapters  # noqa: F401  -- must not raise
+    def test_the_store_module_imports_without_bm25s(self, monkeypatch):
+        """Importing the BM25 store module must not raise even if bm25s is absent (only constructing the store needs it)."""
+        import importlib
+        import sys
+        monkeypatch.setitem(sys.modules, "bm25s", None)
+        monkeypatch.delitem(sys.modules, "quest_ai_runner.intelligence.subconscious.context_retriever.bm25_content_store", raising=False)
+        importlib.import_module("quest_ai_runner.intelligence.subconscious.context_retriever.bm25_content_store")
 
     def test_constructor_raises_import_error_without_bm25s(self, tmp_path, monkeypatch):
         """Constructor raises ImportError with hint when bm25s is not importable.
