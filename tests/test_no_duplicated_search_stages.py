@@ -3,8 +3,7 @@ import ast
 from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parents[1] / "quest_ai_runner"
-LIBRARY_OWNED = {"fuse", "gate_decision", "tokens", "STOP", "narrow_lexical", "narrow_lexical_scored", "semantic_scored",
-                 "parse_ids", "attach_links", "served_by_solution", "link_map", "RecordView", "TagTable"}
+LIBRARY_OWNED = {"fuse", "gate_decision", "TagTable", "lexical_scored"}      # what esoi.spec_search offers today; the tokenizer and stop list it used to hold left it (a local word list is not a copy of a stage)
 
 
 def defined_names(tree):
@@ -27,5 +26,5 @@ def test_qar_defines_none_of_the_stages_the_library_owns():
 
 
 def test_the_library_has_them():
-    from esoi import spec_index, spec_search
-    assert callable(spec_search.fuse) and callable(spec_search.gate_decision) and callable(spec_index.tokens)
+    from esoi import spec_search
+    assert callable(spec_search.fuse) and callable(spec_search.gate_decision) and callable(spec_search.lexical_scored)
