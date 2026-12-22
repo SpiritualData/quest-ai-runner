@@ -1773,7 +1773,7 @@
 
 ### fit-the-hub-to-quest
 
-<!-- esoi-base: name=258a802a approach=88830adb purpose=0368a8d9 description=f980d2c9 measures_of_success=774596d6 milestones=cd1db2f1 parameters=dc937b59 inputs=686678ab outputs=177066c4 effects=c6a96ee5 application_question=dea9048d problem_ids=be163ec3 ideal_ids=80b918aa metric_ids=c781ba94 implementations=c6f7fdc4 interface_name=31855bcd selected=c6f7fdc4 authoritative_metric_id=c781ba94 milestones_sentence=133783aa -->
+<!-- esoi-base: name=258a802a approach=88830adb purpose=0368a8d9 description=795d59bc measures_of_success=774596d6 milestones=f3dcc620 knowledge=9dc3a7e8 parameters=dc937b59 inputs=686678ab outputs=177066c4 effects=c6a96ee5 application_question=dea9048d problem_ids=be163ec3 ideal_ids=80b918aa metric_ids=c781ba94 implementations=c6f7fdc4 interface_name=31855bcd selected=c6f7fdc4 authoritative_metric_id=c781ba94 milestones_sentence=c9d496b6 -->
 
 > Chosen now: [Transitional Hub Parts](../esoi/transitional-hub-parts/SPECS.md#transitional-hub-parts) (it is the one selected).
 
@@ -1783,15 +1783,25 @@
 
 **Purpose:** Hand each of Quest's declarations to the hub input or parameter that takes it, then run the hub's own whole for each request, so the hub's intelligence serves Quest without Quest AI Runner rebuilding any of it.
 
-**Description:** Quest AI Runner as the AI Hub of Hubs applied to Quest, the general approach to reusing hub solutions inside Quest solutions.
+**Description:** Quest AI Runner as the AI Hub of Hubs applied to Quest. The hub owns how a request is handled. Each declaration here is Quest's own implementation of a solution that flow applies, so the flow finds Quest's operations, records, people and limits where it looks for any product's, and nothing here is a step of the flow.
 
 **Measures of success:** The share of declared fields that reach a named hub input or parameter, with none dropped, the number of hub behaviours rebuilt inside Quest AI Runner, none, and the share of requests in which the hub read, changed or spent nothing beyond what the declarations allowed.
 
 **Milestones:**
 - declared-and-read-offline [metric=metric-fit-the-hub-to-quest@tier-2]
   - **Sentence:** On scripted cases with no model call, quest AI Runner as the AI Hub of Hubs applied to Quest, the general approach to reusing hub solutions inside Quest solutions, as measured.
+- one-list-of-operations [metric=metric-declare-what-quest-can-do@tier-3]
+  - **Sentence:** Everything the assistant can read or change in Quest is one list handed to the hub's Carry out a system's operations, and the separate lists and the code written for single changes are gone.
+- facts-kept-whole [metric=metric-declare-what-quest-holds@tier-3]
+  - **Sentence:** Each record read from Quest reaches the step that writes the reply with who wrote it, its day, and whether anything was left unread.
 - one-real-request [metric=metric-fit-the-hub-to-quest@tier-3]
   - **Sentence:** On one real request against a dev account, the declaration is read by the hub and matches the account.
+- hub-flow-wins [metric=metric-fit-the-hub-to-quest@tier-4]
+  - **Sentence:** Over three runs of the same thirty requests the hub's flow answers at least as many as the loop here with fewer model calls, and the loop is deleted.
+
+**Knowledge:**
+- - 2026-12-22, the owner: "QAR shouldn't actually have a flow for handling a request, it's solutions are around making sure to plug things in at the right places for AHOHS to work effectively for quest".
+- - 2026-12-22, thirty real requests read step by step (15 passed, 17 in the run before, 12 of the thirty changing between the two): the loop here made 822 model calls for 31 messages. Most wrong replies held the right facts at an earlier step and lost them on the way, or needed an operation the chat was never given although this library had it.
 
 **Parameters:** None
 
@@ -1849,7 +1859,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Adopts, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Adopts, Specializes.
 
 ## Implementations
 
@@ -2227,7 +2237,7 @@
 
 ### Metric for Declare what Quest holds
 
-<!-- esoi-base: purpose=bf69cbe2 cascading_conditionals=c6b58924 formula=0099c5fa cascading_conditionals_instruction=c9586095 cascading_conditionals_pass=d9ee9bb1 cascading_conditionals_when=12b697e1 solution_ids=0736ab4b measuring_solution_ids=554efb0d ideal_ids=fb94a054 -->
+<!-- esoi-base: purpose=bf69cbe2 cascading_conditionals=c6b58924 formula=0099c5fa cascading_conditionals_instruction=c9586095 cascading_conditionals_pass=d9ee9bb1 cascading_conditionals_when=12b697e1 solution_ids=0736ab4b measuring_solution_ids=554efb0d ideal_ids=fb94a054 parent_metric_ids=c781ba94 -->
 
 **Metric id:** metric-declare-what-quest-holds · **Measures:** [declare-what-quest-holds](#declare-what-quest-holds)
 
@@ -2259,13 +2269,16 @@
 - [ideal-account-stated-as-it-is](#ideal-account-stated-as-it-is) (Account stated as it is)
 - [ideal-requests-in-their-quest](#ideal-requests-in-their-quest) (Requests in their quest)
 
+**Parent metric ids:**
+- [metric-fit-the-hub-to-quest](#metric-for-fit-the-hub-to-quest)
+
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
-> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command, Parent metric ids.
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command.
 
 ### Metric for Declare what Quest can do
 
-<!-- esoi-base: purpose=b6df7e66 cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=7c0470da solution_ids=ffb1c185 measuring_solution_ids=554efb0d ideal_ids=94e818de -->
+<!-- esoi-base: purpose=b6df7e66 cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=7c0470da solution_ids=ffb1c185 measuring_solution_ids=554efb0d ideal_ids=94e818de parent_metric_ids=c781ba94 -->
 
 **Metric id:** metric-declare-what-quest-can-do · **Measures:** [declare-what-quest-can-do](#declare-what-quest-can-do)
 
@@ -2294,9 +2307,12 @@
 - [ideal-requests-carried-out](#ideal-requests-carried-out) (Requests carried out)
 - [ideal-knows-its-capability](#ideal-knows-its-capability) (Knows its capability)
 
+**Parent metric ids:**
+- [metric-fit-the-hub-to-quest](#metric-for-fit-the-hub-to-quest)
+
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
-> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command, Parent metric ids.
+> Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command.
 
 ### Metric for Declare what the person allows
 
@@ -2502,7 +2518,7 @@
 
 ### Metric for Fit the hub to Quest
 
-<!-- esoi-base: purpose=774596d6 cascading_conditionals=2b4e5f28 formula=0099c5fa cascading_conditionals_when=7c0470da solution_ids=33dc2076 measuring_solution_ids=554efb0d ideal_ids=80b918aa -->
+<!-- esoi-base: purpose=774596d6 cascading_conditionals=afb37c5d formula=0099c5fa cascading_conditionals_when=fcceddbe solution_ids=33dc2076 measuring_solution_ids=554efb0d ideal_ids=80b918aa -->
 
 **Metric id:** metric-fit-the-hub-to-quest · **Measures:** [fit-the-hub-to-quest](#fit-the-hub-to-quest)
 
@@ -2519,6 +2535,8 @@
 - offline [sample=full | real=no | gate=all-pass | tier=2]
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
   - **When:** the cases with no model call pass: one real case runs end to end and is read by the intent owner
+- diverse [sample=sample:30 | real=yes | gate=competitive | tier=4]
+  - **When:** one real request passes: the thirty frozen requests of chat_quality (OVR-01 to OVR-30) are run three times for each alternative, since single runs of the same thirty differ by several requests
 
 **Solution ids:**
 - [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)

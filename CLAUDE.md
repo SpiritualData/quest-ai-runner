@@ -6,11 +6,12 @@ This file orients any contributor (human or AI) working in `quest-ai-runner`, an
 ## What this project is
 
 `quest-ai-runner` is **Quest's connector** and the production consumer of the hub of hubs (`hubofhubs`, a required
-dependency; `quest_ai_runner/self/assembler/hub.py` imports it at startup and registers QAR's parts under names QAR owns): the
-orchestrator **brain** (`intelligence/`) plus the queued-task **executor** (`consciousness/request_intake/`) for Quest AI
-tasks. It is published as open source (Apache-2.0) and is meant to run for *any* org, not one specific deployment. The
-brain (`intelligence/`) holds the plan, gather, answer loop; the Quest-specific parts are the Body arms (the Quest client, card stores, configuration), Request Intake and the terminal. Generic engines
-are moving into the hub seat by seat (`docs/explanation/hub-of-hubs.md`); QAR keeps what knows Quest.
+dependency; `quest_ai_runner/self/assembler/hub.py` imports it at startup and registers QAR's parts under names QAR owns). It is the
+client through which an AI works with Quest, on a person's machine or inside the Quest service. **How a request is handled is the hub's, not QAR's:**
+QAR's solutions plug Quest in at the solutions the hub's flow applies: the operations Quest offers, what it holds, who allows what, where requests and
+decisions go, and what may be spent (the `declare-*` solutions under `fit-the-hub-to-quest`). It is published as open source (Apache-2.0) and is meant to run for *any* org, not one specific deployment.
+- **Standing until the hub's flow replaces it:** the orchestrator loop (`intelligence/mind/`) and the queued-task **executor** (`consciousness/request_intake/`). Fix faults there; add no
+  step, gate or prompt line. A request that Quest could serve and does not gets an operation. The stages are the milestones of `fit-the-hub-to-quest`.
 - **The package mirrors the hub's five containers** (`self/`, `body/`, `intelligence/`, `world/`, `consciousness/`) and holds a
   folder only where QAR overrides or adds a solution; the folder path is the hub's solution path (`intelligence/mind/planner/` is QAR's arm of the
   hub's Planner). A solution's records (`solutions.csv`, `implementations.csv`, `metrics.csv`, generated `README.md`) sit in the folder of its code.
@@ -22,7 +23,7 @@ are moving into the hub seat by seat (`docs/explanation/hub-of-hubs.md`); QAR ke
   names it implements or reads, grouped by solution, never underscore-prefixed, never a capability probe (the interface is the contract). A name is added there only when a consumer outside
   this repository imports it. `python -m quest_ai_runner <cli|tools|lane|requirements>` is the one stable command line (deep workers and lane scripts call it, never a module path).
 - **The flow is code.** `quest_ai_runner/self/respond.py` is the flow of one request (Request intake, Higher mind, Subconscious, Mind, Nervous System, Critical Thinking); the Mind's
-  orchestrator loop is the selected arm and hosts most parts until a hub arm of that part wins by metric. The intent paragraph in `esoi/intent.csv` states the same order.
+  orchestrator loop is the selected arm until the hub's own flow wins by metric on the same cases, and is then deleted. The intent paragraph in `esoi/intent.csv` states the same order.
 - **Autopilot is the hub's.** WHEN standing work starts is the hub's Proactivity solution and WHAT matters first is the hub's Prioritization solution (both reached with `quest_ai_runner.run`); QAR
   supplies only the Quest-specific parts, Quest as the source of events (`feed-context-sources`) and of priorities (`hold-the-intents`), and the run-or-skip gate (`gate-an-autopilot-pass`, which
   delegates to both). New autopilot logic goes to those two hub solutions first; see `docs/explanation/hub-of-hubs.md`.
@@ -121,7 +122,7 @@ of the above, route it through config or an adapter instead.
 
 New capabilities go **behind one of the adapter interfaces** (`RetrievalAdapter`, `ModelProvider`,
 `DeepRunner`, `EscalationSink`, `ContextAssembler`, `CardRepository`, `VectorStore`,
-`ConversationStore`, …) or into `RunnerConfig`, never as a special case inside the brain. The brain
+`ConversationStore`, …) or into `RunnerConfig`, never as a special case inside the loop. The loop
 must stay ignorant of who is calling it.
 
 When we build a feature here and in a consumer we maintain (e.g. quest-backend), put the reusable
