@@ -11,7 +11,7 @@ from datetime import datetime
 from quest_ai_runner.body.intake_sources.context_update_types import (
     BLOCK_END, BLOCK_START, ContextUpdate, MAX_BODY_CHARS, MAX_PERSON_BODY_CHARS, PERSON_BODY_BUDGET, SourceReport, _OLDEST, _utcnow, log)
 from quest_ai_runner.body.intake_sources.context_update_receipts import _OFFER_PREAMBLE, usage_receipt_gate
-from quest_ai_runner.body.intake_sources.context_update_state import PendingMarks, Watermarks
+from hubofhubs.api import PendingMarks, Watermarks
 
 
 def apply_marks(watermarks: "Watermarks", card_id: str, consumer: str,

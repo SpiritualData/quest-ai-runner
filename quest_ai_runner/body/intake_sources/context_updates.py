@@ -60,8 +60,7 @@ from quest_ai_runner.body.intake_sources.context_update_types import (
     SourceReport, _as_utc, _utcnow, log)
 from quest_ai_runner.body.intake_sources.context_update_receipts import (
     parse_dispositions, parse_manifest, parse_usage_notes, render_receipt, strip_usage_block)
-from quest_ai_runner.body.intake_sources.context_update_state import (
-    CollectRequest, PendingMarks, RelayedItems, Watermarks, _card_label, relay_log_path_for)
+from hubofhubs.api import (CollectRequest, PendingMarks, RelayedItems, Watermarks, label_of_card, relay_log_path_for)
 from quest_ai_runner.body.intake_sources.context_update_bundle import ContextUpdates, apply_marks
 from quest_ai_runner.body.intake_sources.context_sources_collections import QuestCollectionsSource
 from quest_ai_runner.body.intake_sources.context_sources_folder import FolderFilesSource
@@ -477,7 +476,7 @@ class UpdateEngine:
             card_id=cid,
             # _card_label, never the outcome: an outcome is a sentence about the future, and it
             # ended up as the label on every note row of a live receipt.
-            card_label=card_label or _card_label(card),
+            card_label=card_label or label_of_card(card),
             collected_at=now,
         )
         bundle.card_kind = card_kind

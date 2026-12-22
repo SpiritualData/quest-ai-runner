@@ -12,7 +12,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Sequence
 
 from quest_ai_runner.body.intake_sources.context_sources_base import _BaseSource
-from quest_ai_runner.body.intake_sources.context_update_state import CollectRequest
+from hubofhubs.api import CollectRequest
 from quest_ai_runner.body.intake_sources.context_update_types import ContextUpdate, _as_utc, log
 
 MAX_FAILURE_CHARS = 600

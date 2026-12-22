@@ -9,7 +9,7 @@ from datetime import datetime
 
 from esoi import implementation
 from quest_ai_runner.body.intake_sources.context_update_types import ContextUpdate, _as_utc, log
-from quest_ai_runner.body.intake_sources.context_update_state import CollectRequest
+from hubofhubs.api import CollectRequest
 
 
 @implementation("feed-context-sources", "base")

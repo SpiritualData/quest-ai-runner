@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import List, Optional, Sequence, Tuple
 
 from quest_ai_runner.body.intake_sources.context_sources_base import _BaseSource
-from quest_ai_runner.body.intake_sources.context_update_state import CollectRequest
+from hubofhubs.api import CollectRequest
 from quest_ai_runner.body.intake_sources.context_update_types import ContextUpdate
 
 EXCERPT_CHARS = 600

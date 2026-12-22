@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 from datetime import datetime, timezone
 
-from quest_ai_runner.body.intake_sources.context_update_state import CollectRequest
+from hubofhubs.api import CollectRequest
 from quest_ai_runner.body.intake_sources.context_update_types import ContextUpdate, KIND_UNKNOWN_SENTINEL, SourceGap, _OLDEST, _as_utc, _clip
 from quest_ai_runner.body.intake_sources.context_sources_quest import _still_open
 from quest_ai_runner.body.intake_sources.context_sources_base import _BaseSource

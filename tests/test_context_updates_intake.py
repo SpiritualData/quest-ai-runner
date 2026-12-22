@@ -5,7 +5,7 @@ import os
 from quest_ai_runner.body.intake_sources.context_sources_collections import (
     QuestCollectionsSource, entry_has_category, render_entry)
 from quest_ai_runner.body.intake_sources.context_sources_folder import FolderFilesSource
-from quest_ai_runner.body.intake_sources.context_update_state import CollectRequest, PendingMarks, Watermarks
+from hubofhubs.api import CollectRequest, PendingMarks, Watermarks
 from quest_ai_runner.body.intake_sources.context_updates import UpdateEngine
 from quest_ai_runner.body.intake_sources.context_updates_file import (
     FILE_NAME, index_block, render_section, write_context_file)

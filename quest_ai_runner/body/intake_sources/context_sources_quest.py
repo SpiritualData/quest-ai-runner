@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from quest_ai_runner.body.intake_sources.context_update_types import (
     ContextUpdate, KIND_UNKNOWN_SENTINEL, MAX_OPEN_PER_SOURCE, OPEN_ITEM_MAX_AGE_DAYS, _as_utc, _clip, _utcnow, log)
 from quest_ai_runner.body.intake_sources.context_sources_base import _BaseSource, _notes_explanation, _reply_channel, _runs_delivered
-from quest_ai_runner.body.intake_sources.context_update_state import CollectRequest, _card_label
+from hubofhubs.api import CollectRequest, label_of_card
 
 
 class QuestNotesSource(_BaseSource):
@@ -67,7 +67,7 @@ class QuestNotesSource(_BaseSource):
         if not callable(lister) or not quest_id:
             return []
         out: List[ContextUpdate] = []
-        where = request.card_label or _card_label(request.card) or "this quest"
+        where = request.card_label or label_of_card(request.card) or "this quest"
         autopilot_id = str(request.opt("autopilot_id") or "").strip()
         notes = self.for_autopilot(lister(quest_id) or [], autopilot_id)
         delivered = _runs_delivered(request)
@@ -413,7 +413,7 @@ class DecisionsSource(_BaseSource):
         except Exception as e:  # noqa: BLE001 -- one broken read never costs the rest of a bundle
             log.info("context updates: could not read decisions for %s (%s)", quest_id, e)
             return []
-        where = request.card_label or _card_label(request.card) or "this quest"
+        where = request.card_label or label_of_card(request.card) or "this quest"
         statuses = [str(r.get("status") or "").strip().lower() for r in rows]
         opens = [r for r, s in zip(rows, statuses) if s == "open"]
         settled = [r for r, s in zip(rows, statuses) if s != "open"]
@@ -703,7 +703,7 @@ class QuestEventsSource(_BaseSource):
         except Exception as e:  # noqa: BLE001 -- one broken read never costs the rest of a bundle
             log.info("context updates: could not read quest events for %s (%s)", quest_id, e)
             return []
-        where = request.card_label or _card_label(request.card) or "this quest"
+        where = request.card_label or label_of_card(request.card) or "this quest"
         out: List[ContextUpdate] = []
         for event in events:
             if not isinstance(event, dict):
