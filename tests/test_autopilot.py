@@ -397,7 +397,7 @@ def test_open_hold_decision_does_not_stop_a_pass_by_default():
     passer = AutopilotPass(client, team_id="team1", now=_now)
     result = passer.run({"text": "pass"})
     assert len(result.created_task_ids) == 1
-    assert not any("HOLD" in s["reason"] for s in result.skipped)
+    assert not any("on hold" in s["reason"] for s in result.skipped)
 
 
 def test_gate_skips_quest_with_open_hold_decision_when_backpressure_is_enabled():
@@ -408,7 +408,7 @@ def test_gate_skips_quest_with_open_hold_decision_when_backpressure_is_enabled()
     passer = AutopilotPass(client, team_id="team1", backpressure=True, now=_now)
     result = passer.run({"text": "pass"})
     assert result.created_task_ids == []
-    assert any("HOLD" in s["reason"] for s in result.skipped)
+    assert any("on hold" in s["reason"] for s in result.skipped)
 
 
 # --- gate ordering: cadence checked before backpressure before HOLD ----------------------------
