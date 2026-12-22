@@ -6,7 +6,7 @@ from typing import Any, Dict, Optional
 from hubofhubs.api import WebCache
 from hubofhubs.api import paginate_text
 from quest_ai_runner.world.tools.web_search.web_research import WebResearchAdapter, build_web_research_from_env
-from quest_ai_runner.world.tools.web_search.web_search_backends import SearchResponse
+from hubofhubs.api import SearchResponse
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import VERIFY_WEB_EVIDENCE_MAX_CHARS
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import describe_read_spec, read_spec_key
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import VERIFY_WEB_PAGE_EVIDENCE_MAX_CHARS

@@ -1,6 +1,6 @@
-"""One production backend (`web_search_backends.SearxngBackend`) behind WebResearchAdapter, served the case's
+"""ALTERNATIVE: the hub's backend, measured on QAR's cases. One production backend (the hub's `SearxngBackend`) behind WebResearchAdapter, served the case's
 searxng payload through the fixture HTTP seam. Zero model calls, zero network."""
-from quest_ai_runner.world.tools.web_search.web_search_backends import SearxngBackend  # noqa: F401  (built by _vendor.backend_for)
+from hubofhubs.api import backends as hub_backends  # noqa: F401  (the hub's backends, built by _vendor.backend_for)
 from web_search.impls._vendor import single
 
 build = single("searxng")

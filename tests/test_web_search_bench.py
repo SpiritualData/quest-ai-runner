@@ -14,7 +14,7 @@ import pytest
 
 from hubofhubs.api import WebCache
 from quest_ai_runner.world.tools.web_search.web_research import WebResearchAdapter
-from quest_ai_runner.world.tools.web_search.web_search_backends import SearchHit, SearchResponse
+from hubofhubs.api import SearchHit, SearchResponse
 
 MODULE_PATH = Path(__file__).resolve().parent.parent / "scripts" / "web_search_bench.py"
 

@@ -1,6 +1,6 @@
-"""Builds one vendor backend over the fixture HTTP seam. Private helper for the single-vendor solutions."""
+"""ALTERNATIVE: the hub's code measured on QAR's cases. Builds one vendor backend over the fixture HTTP seam. Private helper for the single-vendor solutions."""
 from web_search import bench
-from quest_ai_runner.world.tools.web_search import web_search_backends as wsb
+from hubofhubs.api import backends as wsb
 
 
 def backend_for(vendor, payloads):

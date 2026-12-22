@@ -7,9 +7,13 @@ from typing import Any, Dict, List, Optional
 import httpx
 import pytest
 
-from quest_ai_runner.world.tools.web_search.web_search_backends import (
-    BraveBackend, FallbackSearchBackend, GeminiGroundingBackend, ProviderNativeBackend, SearchBackendError, SearchHit, SearchResponse,
-    SearxngBackend, SerperBackend, TavilyBackend, select_search_backend)
+from hubofhubs.api import (FallbackSearchBackend, GeminiGroundingBackend, SearchBackendError, SearchHit, SearchResponse,
+                           backends as hub_backends)
+from quest_ai_runner.world.tools.web_search.web_search_backends import select_search_backend
+
+BraveBackend, ProviderNativeBackend, SearxngBackend, SerperBackend, TavilyBackend = (
+    hub_backends.BraveBackend, hub_backends.ProviderNativeBackend, hub_backends.SearxngBackend, hub_backends.SerperBackend,
+    hub_backends.TavilyBackend)
 
 
 class FakeResponse:

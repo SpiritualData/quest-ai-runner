@@ -54,31 +54,70 @@ def explain_unknown_solution(solution_id: str, error: ValueError) -> ValueError:
     return error
 
 
+def hub_names(solution_id: str) -> List[str]:
+    """The arm names the hub declares for ``solution_id``; none for a solution the hub does not know."""
+    import hubofhubs.api as hub
+    try:
+        return list(hub.names(solution_id))
+    except Exception:  # noqa: BLE001 - the hub raises its own error type for an unknown solution
+        return []
+
+
+def in_hub(solution_id: str, name: Optional[str] = None) -> bool:
+    """True when this scope declares nothing for ``solution_id`` (or ``name``) and the hub declares it: the hub's arm is used as it is."""
+    if selection.names(solution_id, scope=SCOPE) and (name is None or name.strip().lower() in selection.names(solution_id, scope=SCOPE)):
+        return False
+    return name is None and bool(hub_names(solution_id)) or bool(name) and name.strip().lower() in hub_names(solution_id)
+
+
 def default_name(solution_id: str) -> str:
     """The implementation used when nothing asks for another."""
     try:
         return selection.choose(solution_id, scope=SCOPE).name
     except ValueError as error:
-        raise explain_unknown_solution(solution_id, error) from error
+        return hub_default(solution_id, error)
+
+
+def hub_default(solution_id: str, error: ValueError) -> str:
+    """The hub's default arm of ``solution_id`` when this scope selects none; ``error`` (made readable) when the hub has none either."""
+    if hub_names(solution_id):
+        import hubofhubs.api as hub
+        try:
+            return hub.choice(solution_id).name
+        except ValueError:
+            pass
+    raise explain_unknown_solution(solution_id, error) from error
 
 
 def names(solution_id: str) -> List[str]:
-    """Every selectable implementation name for a solution, sorted."""
-    return selection.names(solution_id, scope=SCOPE)
+    """Every selectable implementation name for a solution, sorted: this scope's, else the hub's own arms of that solution."""
+    return sorted(set(selection.names(solution_id, scope=SCOPE)) | set(hub_names(solution_id)))
 
 
 def chosen_name(solution_id: str, name: Optional[str] = None, overrides: Optional[Mapping[str, str]] = None) -> str:
     """The implementation name that ``resolve`` would use (explicit, then override, then default)."""
+    asked = asked_name(solution_id, name, overrides)
+    if asked and in_hub(solution_id, asked):
+        return asked.strip().lower()
     try:
-        return selection.choose(solution_id, asked_name(solution_id, name, overrides), scope=SCOPE).name
+        return selection.choose(solution_id, asked, scope=SCOPE).name
     except ValueError as error:
-        raise explain_unknown_solution(solution_id, error) from error
+        return hub_default(solution_id, error)
 
 
 def resolve(solution_id: str, name: Optional[str] = None, *, overrides: Optional[Mapping[str, str]] = None) -> Any:
-    """The class or factory for the chosen implementation of ``solution_id`` (not an instance)."""
+    """The class or factory for the chosen implementation of ``solution_id`` (not an instance). An arm this scope does not declare is the hub's."""
+    asked = asked_name(solution_id, name, overrides)
+    if not asked and not selection.names(solution_id, scope=SCOPE) is None:
+        try:
+            selection.choose(solution_id, scope=SCOPE)
+        except ValueError as error:
+            asked = hub_default(solution_id, error)
+    if asked and in_hub(solution_id, asked):
+        import hubofhubs.api as hub
+        return hub.resolve(solution_id, asked)
     try:
-        return selection.resolve(solution_id, asked_name(solution_id, name, overrides), scope=SCOPE)
+        return selection.resolve(solution_id, asked, scope=SCOPE)
     except ValueError as error:
         raise explain_unknown_solution(solution_id, error) from error
 

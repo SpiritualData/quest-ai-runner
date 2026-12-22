@@ -89,10 +89,10 @@ def test_a_config_class_comes_with_runners_that_take_one():
 
 
 def test_register_adds_an_implementation_of_the_consumers_own():
-    register("search-the-web", "mine", "quest_ai_runner.world.tools.web_search.web_search_backends:BraveBackend")
+    register("search-the-web", "mine", "hubofhubs.world.tools.web_search.backends:BraveBackend")
     assert "mine" in names("search-the-web")
     assert resolve("search-the-web", "mine").__name__ == "BraveBackend"
-    assert default_name("search-the-web") == "gemini"
+    assert default_name("search-the-web") == "claude_login"      # no QAR choice: the hub's
     assert resolve("search-the-web", overrides={"search-the-web": "mine"}).__name__ == "BraveBackend"
 
 
@@ -100,7 +100,7 @@ def test_a_consumer_registration_replaces_the_librarys_name_even_when_the_librar
     entry = selection.entry_for("edit-files-as-asked", None, resolve_mod.SCOPE)
     saved = dict(entry.implementations)
     try:
-        register("edit-files-as-asked", "files", "quest_ai_runner.world.tools.web_search.web_search_backends:BraveBackend")
+        register("edit-files-as-asked", "files", "hubofhubs.world.tools.web_search.backends:BraveBackend")
         assert resolve("edit-files-as-asked", "files").__name__ == "BraveBackend"
         import quest_ai_runner.world.tools.file_editing.files_writer
         assert resolve("edit-files-as-asked", "files").__name__ == "BraveBackend"
@@ -129,7 +129,9 @@ def test_model_provider_follows_the_declarations(monkeypatch):
 
 
 def test_search_backend_class_comes_from_the_declarations():
-    from quest_ai_runner.world.tools.web_search.web_search_backends import BraveBackend, SerperBackend, select_search_backend
+    from hubofhubs.api import backends as hub_backends
+    from quest_ai_runner.world.tools.web_search.web_search_backends import select_search_backend
+    BraveBackend, SerperBackend = hub_backends.BraveBackend, hub_backends.SerperBackend
     assert isinstance(select_search_backend({"QAR_WEB_SEARCH_BACKEND": "serper", "SERPER_API_KEY": "k"}), SerperBackend)
     assert isinstance(select_search_backend({"QAR_WEB_SEARCH_BACKEND": "brave", "BRAVE_API_KEY": "k"}), BraveBackend)
     assert select_search_backend({"QAR_WEB_SEARCH_BACKEND": "serper"}) is None      # key missing
