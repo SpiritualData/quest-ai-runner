@@ -20,7 +20,6 @@ from hubofhubs.api import DeepResult, DeepRunner, LAUNCH_MISSING_PROGRAM, LAUNCH
 from hubofhubs.api import EVENT_EXEC  # noqa: F401
 from hubofhubs.api import SubprocessGoalRunner as HubSubprocessGoalRunner
 
-from quest_ai_runner.intelligence.mind.delegation.goal_runner_receipts import receipt_ids, receipt_lines, tool_records
 from quest_ai_runner.intelligence.mind.delegation.goal_runner_contract import (
     BALANCED_CLI_MODEL, CANCEL_POLL_SECONDS, DEEP_REVIEW_CALL_TIMEOUT_SECONDS, DEEP_REVIEW_PROMPT, DEFAULT_DEEP_MAX_TURNS,
     DEFAULT_MONITOR_HEARTBEAT_SECONDS, GoalRunner, QAR_DEEP_TIMEOUT_SECONDS_ENV_VAR, SubprocessConfig, WEB_TOOLS,
@@ -62,27 +61,3 @@ class SubprocessGoalRunner(HubSubprocessGoalRunner):
     def cli_safe(self, model: Optional[str]) -> Optional[str]:
         """The value to pass as ``claude --model``: this runner's translator, else the registered one, else the syntactic gate."""
         return cli_safe_model(model, self.model_translator)
-
-    def landed_in(self, working_dir: Optional[str], session_id: Optional[str]):
-        """The hub's already-landed set, plus the tagged ids of every tool use the session holds, so a resumed run's receipts
-        count only its own work (``core/goal_runner_receipts.py``)."""
-        landed = super().landed_in(working_dir, session_id)
-        if not session_id:
-            return landed
-        records = tool_records(self.cfg.working_dir if working_dir is None else working_dir, session_id,
-                               self.goal_settings().claude_config_dir)
-        return set(landed) | receipt_ids(records)
-
-    def count_landed(self, res: DeepResult, working_dir: Optional[str], already) -> None:
-        """The hub's ``changes_landed`` count, then the run's receipts: what it did, counted from its session record and
-        never from its prose. They become ``observations`` (``observations_reported`` True) so the interim policy can say what
-        was done. A run whose record cannot be read keeps the hub's behaviour (no receipts, nothing reported)."""
-        super().count_landed(res, working_dir, already)
-        if not res.session_id:
-            return
-        records = tool_records(self.cfg.working_dir if working_dir is None else working_dir, res.session_id,
-                               self.goal_settings().claude_config_dir)
-        if not records:
-            return
-        res.observations = list(res.observations or []) + receipt_lines(records, already)
-        res.observations_reported = True
