@@ -1223,3 +1223,12 @@ def test_a_progress_turn_with_a_queued_deep_harness_hands_the_deliverable_there_
                           deep_runners={DEFERRED_RUNNER_KEY: queue}).run(CUE, quest_id="q1")
     assert len(queue.calls) == 1 and "Its metric" in queue.calls[0]["brief"] and "Kept by Quest AI:" in queue.calls[0]["brief"]
     assert "background work" in result.text and "I wrote" not in result.text
+
+
+def test_changing_how_the_quest_is_specified_is_named_as_no_order_to_move_a_milestone():
+    """ "Split this solution in two and move its three milestones" was taken as an order to move a milestone forward, so the split never happened (quest-backend qar_eval/spec_changes)."""
+    from quest_ai_runner.intelligence.critical_thinking.esoi_application.milestone_cue import judge
+    asked = []
+    tables = {"solutions": {"esr_a": {"name": "Learn by ear", "milestones": "1. I know five songs."}}}
+    assert judge(tables, "Split Learn by ear in two and move its milestones", ["esr_a"], lambda prompt: asked.append(prompt) or "It changes the spec.\nNONE") is None
+    assert "splitting, merging, rewording" in asked[0]

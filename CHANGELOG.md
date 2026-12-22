@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Fix: a request to change how a quest is specified ("split this solution in two and move its milestones") is no longer taken as an order to move a milestone forward.
 - An ask can say where its answer belongs (`create_decision(saves_to=...)`, on the client and the worker's tool), so Quest keeps the person's answer on the solution it answers and later work does not ask again. The brief names it for a value one of the quest's own solutions needs.
 - A task that stopped and is taken up again no longer pays twice for its consideration passes: their answers are kept in Quest under the task (`OrchestratorConfig.kept_outputs`, `QuestClient.kept_rows`, `put_kept_row`, `claim_kept_row`). Needs a server with `/api/kept-outputs`; an older one keeps nothing.
 - A framed or compared reply, and a deep run in a folder that holds no fitting solution, look at the person's own local solutions before anything new is proposed (`OrchestratorConfig.local_solutions`, `QuestClient.local_solutions`): a ranked few, then one fast call that may say none.
