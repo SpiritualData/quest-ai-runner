@@ -1,21 +1,9 @@
-"""Working inside a quest's folder means working on that quest, in that quest's voice.
+"""Working inside a quest's folder means working on that quest.
 
-Two small pieces that make an ATTENDED session line up with the autonomous one: resolving which
-quest a filesystem path belongs to, and which persona that quest's roster puts on duty today.
-Without them, opening a chat inside a quest gets a generic assistant while its autopilot runs as a
-named character with that character's accumulated corrections, and the two read as unrelated
-systems when they are meant to be one.
+A small piece that makes an ATTENDED session line up with the autonomous one: resolving which quest a filesystem path belongs to.
+(The roster day rule, ``personas_on_duty``, was removed with the named autopilots on 2026-11-15, and its tests with it.)
 """
-from datetime import datetime, timezone
-
-from quest_ai_runner.intelligence.proactivity.autopilot_personas import personas_on_duty
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_sync import quest_for_path
-
-SUNDAY = datetime(2026, 7, 12, 9, 0, tzinfo=timezone.utc)
-MONDAY = datetime(2026, 7, 13, 9, 0, tzinfo=timezone.utc)
-
-
-# --- which quest am I standing in? ---------------------------------------------------------------
 
 def test_a_path_inside_a_mapped_folder_resolves_to_its_quest(tmp_path):
     folder = tmp_path / "stories" / "phd"
@@ -49,30 +37,3 @@ def test_an_empty_map_and_a_bad_path_are_answers_not_crashes(tmp_path):
     assert quest_for_path({}, tmp_path) is None
     assert quest_for_path({"q": str(tmp_path / "does-not-exist")}, tmp_path) is None
     assert quest_for_path({"q": ""}, tmp_path) is None
-
-
-# --- who is on duty today? ------------------------------------------------------------------------
-
-def test_only_todays_personas_are_on_duty():
-    cfg = {"personas": [{"rep_id": "rep_bailey", "days": ["Mon", "Tue", "Wed", "Thu", "Fri"]},
-                        {"rep_id": "rep_batman", "days": ["Sat"]}]}
-    assert personas_on_duty(cfg, MONDAY) == ["rep_bailey"]
-    assert personas_on_duty(cfg, SUNDAY) == []          # nobody is rostered on Sunday
-
-
-def test_a_day_restricted_persona_outranks_an_unrestricted_one():
-    """Same precedence as resolve_persona: an explicit "Bailey on Mondays" beats a catch-all."""
-    cfg = {"personas": [{"rep_id": "rep_anyone"},
-                        {"rep_id": "rep_bailey", "days": ["Mon"]}]}
-    assert personas_on_duty(cfg, MONDAY) == ["rep_bailey", "rep_anyone"]
-
-
-def test_an_unrestricted_persona_is_on_duty_every_day():
-    cfg = {"personas": [{"rep_id": "rep_anyone"}]}
-    assert personas_on_duty(cfg, SUNDAY) == ["rep_anyone"]
-
-
-def test_no_roster_means_nobody_and_duplicates_collapse():
-    assert personas_on_duty({}, MONDAY) == []
-    cfg = {"personas": [{"rep_id": "rep_a", "days": ["Mon"]}, {"rep_id": "rep_a"}]}
-    assert personas_on_duty(cfg, MONDAY) == ["rep_a"]
