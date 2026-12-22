@@ -26,7 +26,7 @@ from typing import Any, Dict, List, Optional
 
 import pytest
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+from hubofhubs.api import usage_limit
 from hubofhubs.api import DeepResult, runner_uses_deep_model
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner, envelope_reports_no_work
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry

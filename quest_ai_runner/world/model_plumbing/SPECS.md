@@ -38,7 +38,7 @@
 
 ### choose-a-model-for-each-tier
 
-<!-- esoi-base: name=2f8e88eb metric_ids=b632b5ac implementations=383092b0 interface_name=7da016d5 selected=03ea82cc adopts=d08056db -->
+<!-- esoi-base: name=2f8e88eb metric_ids=b632b5ac implementations=6686fb16 interface_name=7da016d5 selected=03ea82cc adopts=d08056db -->
 
 > Chosen now: [Live Tier Registry](model_tier_chooser/SPECS.md#choose-a-model-for-each-tiermodel_registry) (it is the one selected). The metric's leader is [Live Selection Evaluation Arm](../../../evaluation/components/choose_a_model_tier/impls/SPECS.md#choose-a-model-for-each-tierqar_selection).
 
@@ -61,7 +61,6 @@
 - [qar_selection](../../../evaluation/components/choose_a_model_tier/impls/SPECS.md#choose-a-model-for-each-tierqar_selection) (Live Selection Evaluation Arm)
 - [deep_model_selection](model_tier_chooser/SPECS.md#choose-a-model-for-each-tierdeep_model_selection) (Hub Tier Rule for a Deep Run)
 - [model_registry](model_tier_chooser/SPECS.md#choose-a-model-for-each-tiermodel_registry) (Live Tier Registry)
-- [usage_limit](model_tier_chooser/SPECS.md#choose-a-model-for-each-tierusage_limit) (Subscription Allowance Limit Detector)
 - [call_roles](model_tier_chooser/SPECS.md#choose-a-model-for-each-tiercall_roles) (Call Roles over the Hub's Tier Table)
 
 **Interface name:** RegistryTierSelection

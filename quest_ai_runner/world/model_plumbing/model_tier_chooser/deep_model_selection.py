@@ -151,7 +151,7 @@ def tier_ladder(registry: Any, rung_key: Callable[[Optional[str]], str] = defaul
 
 def models_not_limited(models: Sequence[Optional[str]], allows: Optional[Callable[[str], bool]] = None) -> List[str]:
     """``models`` without the ones whose own usage limit is in force (and, when ``allows`` is given, without those it refuses), order kept."""
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+    from hubofhubs.api import usage_limit
     return [str(m) for m in models if m and usage_limit.model_limit(str(m)) is None and (allows is None or allows(str(m)))]
 
 

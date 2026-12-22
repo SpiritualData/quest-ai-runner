@@ -16,7 +16,7 @@ from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context im
 from quest_ai_runner.intelligence.mind.delegation import prompt_budget
 from quest_ai_runner.intelligence.mind.delegation.requester import apply_requester_env
 from quest_ai_runner.self.integrity.prompts import standing_instructions
-from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+from hubofhubs.api import usage_limit
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import sub_agent_environment
 
 QAR_DEEP_REVIEW_INTERVAL_SECONDS_ENV_VAR = "QAR_DEEP_REVIEW_INTERVAL_SECONDS"

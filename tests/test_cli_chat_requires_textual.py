@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import logging
 
+import pytest
+
 from quest_ai_runner.consciousness.terminal import cli, cli_chat
 from quest_ai_runner.body.configuration.config import RunnerConfig
 
@@ -20,6 +22,12 @@ def _valid_cfg(config_path=None) -> RunnerConfig:
         retrieval=object(),
         model_provider=object(),
     )
+
+
+@pytest.fixture(autouse=True)
+def _the_textual_screen(monkeypatch):
+    """``auto`` follows the hub's terminal (the opencode client, when it is installed), which would start a real client here; these tests are about the Textual screen."""
+    monkeypatch.setenv("QAR_SCREEN", "chat")
 
 
 def test_chat_starts_the_textual_ui(monkeypatch):

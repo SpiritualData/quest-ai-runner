@@ -14,7 +14,7 @@ from typing import Optional
 from esoi import implementation
 from hubofhubs.api import claude_cli as hub
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+from hubofhubs.api import usage_limit
 from quest_ai_runner.world.tools.delegated_agent_sessions.claude_live_models import newest_claude_id
 
 

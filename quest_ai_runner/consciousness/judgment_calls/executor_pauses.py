@@ -12,9 +12,9 @@ from typing import Any, Dict, List, Optional
 from hubofhubs.api import AuthenticationError, authentication_failed, outage as provider_outage
 
 from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
-from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+from hubofhubs.api import usage_limit
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import any_model_available, tier_models
-from quest_ai_runner.world.model_plumbing.model_tier_chooser.usage_limit import reset_clause
+reset_clause = usage_limit.reset_clause
 from quest_ai_runner.consciousness.request_intake.executor_support import ExecutionOutcome, utc_stamp
 from quest_ai_runner.consciousness.request_intake.executor_contracts import log
 

@@ -44,25 +44,6 @@
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
 
-### choose-a-model-for-each-tier:usage_limit
-
-<!-- esoi-base: name=224ac996 description=2a366d4f advantages=e014cdc9 disadvantages=207d6411 artifacts=ccc82732 solution_id=258a2881 -->
-
-**Name:** Subscription Allowance Limit Detector
-
-**Description:** Detects a subscription usage-limit message in a run's result, parses its reset time and zone, computes a resume time, and records the limit lane-wide with optional persistence so other work waits.
-
-**Advantages:** Resumes after the real reset instead of retrying uselessly, and survives a restart when persistence is configured.
-
-**Disadvantages:** Depends on parsing human-readable wording and time zones, which can change without notice.
-
-**Artifacts:**
-- [quest_ai_runner/world/model_plumbing/model_tier_chooser/usage_limit.py](usage_limit.py)
-
-**Solution id:** [choose-a-model-for-each-tier](../SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
-
 ### choose-a-model-for-each-tier:call_roles
 
 <!-- esoi-base: name=98e551ea description=bf185384 advantages=9f6dd8b1 disadvantages=f62d3175 artifacts=264b9372 solution_id=258a2881 -->

@@ -30,7 +30,7 @@ from typing import Any, Callable, Dict, List, Optional
 from hubofhubs.api import login_failure, outage as provider_outage
 
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import run_for_of
-from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+from hubofhubs.api import usage_limit
 from hubofhubs.api import Mode
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorResult
 from quest_ai_runner.intelligence.mind.delegation.requester import requester_from_task

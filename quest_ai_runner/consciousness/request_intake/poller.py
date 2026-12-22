@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
 
 from quest_ai_runner.body.configuration import config as runner_config   # the one place the brain is built: runner_config.build_orchestrator
-from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+from hubofhubs.api import usage_limit
 from quest_ai_runner.world.tools.tools_status import ToolStatus
 from quest_ai_runner.body.host.resources import ResourceGuard, ResourceLimits
 if TYPE_CHECKING:  # typing only

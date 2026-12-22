@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional
 
 import pytest
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+from hubofhubs.api import usage_limit
 from hubofhubs.api import DeepResult
 from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorConfig, OrchestratorResult
 from quest_ai_runner.intelligence.mind.orchestrator_constants import AUTO_FOLLOWUP_MAX_RUNS

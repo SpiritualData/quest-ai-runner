@@ -6,6 +6,8 @@ boolean computed in cli.py's chat branch, which is threaded through as `rep_spec
 """
 from __future__ import annotations
 
+import pytest
+
 from quest_ai_runner.consciousness.terminal import cli, cli_chat
 from quest_ai_runner.body.configuration.config import RunnerConfig
 
@@ -38,6 +40,12 @@ def _run_chat(argv, monkeypatch):
     assert rc == 0
     assert len(calls) == 1
     return calls[0]
+
+
+@pytest.fixture(autouse=True)
+def _the_textual_screen(monkeypatch):
+    """``auto`` follows the hub's terminal (the opencode client, when it is installed), which would start a real client here; these tests are about the Textual screen."""
+    monkeypatch.setenv("QAR_SCREEN", "chat")
 
 
 def test_no_rep_flag_is_not_specified(monkeypatch):

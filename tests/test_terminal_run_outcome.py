@@ -24,7 +24,7 @@ from types import SimpleNamespace
 import pytest
 
 from quest_ai_runner.intelligence.mind.delegation import launch_failure
-from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+from hubofhubs.api import usage_limit
 from hubofhubs.api import DeepResult, LAUNCH_MISSING_PROGRAM, LAUNCH_PERMISSION_DENIED
 from hubofhubs.api import EVENT_DECISION, EVENT_EXEC, EVENT_MILESTONE
 from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult

@@ -104,7 +104,7 @@ def test_the_effort_setting_is_read_from_the_environment(monkeypatch):
 
 
 def test_the_lanes_usage_limit_is_the_typed_error_of_core():
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+    from hubofhubs.api import usage_limit
     provider = ClaudeCliProvider()
     assert isinstance(provider.usage_limit_error(usage_limit.UsageLimit(message="weekly limit")), usage_limit.UsageLimitError)
     with pytest.raises(usage_limit.UsageLimitError):

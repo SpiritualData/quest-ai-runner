@@ -10,7 +10,7 @@ from typing import Any, Callable, Dict, FrozenSet, List, Optional, Tuple
 
 from hubofhubs.api import outage as provider_outage
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+from hubofhubs.api import usage_limit
 from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
 from quest_ai_runner.intelligence.mind.orchestrator_constants import AUTO_FOLLOWUP_MAX_RUNS, AUTO_FOLLOWUP_TOKEN_BUDGET
 from quest_ai_runner.intelligence.mind.delegation.auto_followup import FollowUpDecision, assess, followup_brief, result_tokens

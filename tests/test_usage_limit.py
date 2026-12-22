@@ -30,7 +30,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+from hubofhubs.api import usage_limit
 from hubofhubs.api import DeepResult
 from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
 

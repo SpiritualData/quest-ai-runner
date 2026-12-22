@@ -15,7 +15,7 @@ from hubofhubs.api import login_failure, outage as provider_outage
 from hubofhubs.api import format_provider_error
 
 from quest_ai_runner.intelligence.mind.delegation import launch_failure
-from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+from hubofhubs.api import usage_limit
 
 # The most passes one request gets without the person asking again: their own, plus one automatic
 # second pass when a plan was written and nothing ran.

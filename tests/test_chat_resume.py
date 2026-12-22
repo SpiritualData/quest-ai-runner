@@ -37,6 +37,12 @@ def write_conv(conv_dir, hexid, turns, corpus_root=None, goal_id=None, age=0.0):
     return path
 
 
+@pytest.fixture(autouse=True)
+def _the_textual_screen(monkeypatch):
+    """``auto`` follows the hub's terminal (the opencode client, when it is installed), which would start a real client here; these tests are about the Textual screen."""
+    monkeypatch.setenv("QAR_SCREEN", "chat")
+
+
 def test_read_pairs_turns_and_keeps_unanswered_question(tmp_path):
     path = write_conv(tmp_path, "aa11", [("hi", "hello"), ("still there?", None)])
     conv = read_conversation(path)

@@ -171,7 +171,7 @@ def test_an_error_is_always_shown_and_never_counted_away(tmp_path):
 
 def test_a_record_that_says_it_is_not_for_the_transcript_goes_to_the_file_only(tmp_path):
     handler, log, path = make_handler(tmp_path)
-    record = make_record("quest_ai_runner.world.model_plumbing.model_tier_chooser.usage_limit", "Claude Code usage limit reached (weekly limit); resets at 20:00")
+    record = make_record("hubofhubs.world.model_plumbing.model_tier_chooser.usage_limit", "Claude Code usage limit reached (weekly limit); resets at 20:00")
     record.in_transcript = False
     handler.handle(record)
     handler.write_summary()
@@ -181,7 +181,7 @@ def test_a_record_that_says_it_is_not_for_the_transcript_goes_to_the_file_only(t
 
 
 def test_the_usage_limit_record_is_marked_for_the_file_only_so_the_closing_line_is_the_only_telling(tmp_path):
-    from quest_ai_runner.world.model_plumbing.model_tier_chooser import usage_limit
+    from hubofhubs.api import usage_limit
     usage_limit.reset_for_tests()
     captured: list = []
 
