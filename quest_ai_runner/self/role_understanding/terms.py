@@ -49,9 +49,16 @@ def person_words(message: str) -> str:
     return text[end:].strip() if cut >= 0 else text
 
 
+def persons_words(request: str) -> str:
+    """The request without the system's own headings (``--- NEW MESSAGES FROM THE USER SINCE YOU STARTED ---`` and the like, which the executor puts around a
+    message it folds in): capital words of a heading are not names a person used, so they are never searched for."""
+    return "\n".join(line for line in str(request or "").splitlines() if not (line.startswith("--- ") and line.rstrip().endswith(" ---")))
+
+
 def ground(request: str, folders: Sequence[str] = ()) -> List[Dict[str, Any]]:
     """One record per name in the request (the hub's ``ground_terms`` shape). The first folder whose files place a name wins; a name no folder placed stays ungrounded."""
     roots = [f for f in folders if f and Path(f).is_dir()] or [os.getcwd()]
+    request = persons_words(request)
     key = (request, "|".join(roots))
     now = time.monotonic()
     hit = remembered.get(key)

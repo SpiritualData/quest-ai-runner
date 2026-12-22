@@ -362,3 +362,9 @@ def test_a_message_with_no_readable_time_claims_neither():
     assert "after the run finished" not in said
     assert "while the run was still working" not in said
     assert "started a new run" in said
+
+
+def test_the_headings_of_a_folded_in_message_are_not_names_to_search_for():
+    from quest_ai_runner.self.role_understanding.terms import persons_words
+    folded = "run the checks\n\n--- NEW MESSAGES FROM THE USER SINCE YOU STARTED (incorporate these) ---\n- also check the staging env"
+    assert persons_words(folded) == "run the checks\n\n- also check the staging env"
