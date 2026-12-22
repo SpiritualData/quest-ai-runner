@@ -115,8 +115,8 @@ def test_a_provider_refusal_is_a_counted_failure_not_a_line():
     assert not sink.acks() and narrator.report()["outcome"] == "failed"
 
 
-def test_the_ack_is_written_at_the_fast_tier_on_every_live_user_turn():
+def test_the_ack_is_written_at_the_tier_tables_tier_on_every_live_user_turn():
     import inspect
     from quest_ai_runner.intelligence.mind.context_intake import orchestrator_run_begin as begin
     source = inspect.getsource(begin)
-    assert 'resolve_tier("fast")' in source and "quick_ack_early" in source and "cheap_information_turns" not in source.split("narrator = Narrator(")[1].split("rs.narrator = narrator")[0]
+    assert 'resolve_role("narrate-a-turn.first-beat")' in source and "quick_ack_early" in source      # the tier table gives the first line at least balanced (tier policy revision 7) and "cheap_information_turns" not in source.split("narrator = Narrator(")[1].split("rs.narrator = narrator")[0]
