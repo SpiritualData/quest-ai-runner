@@ -62,6 +62,18 @@ class ReportingMixin:
             self._start_run_for_leftover_messages(task_id, run_ended_at=report_began)
         return outcome
 
+    def report_spec_refs(self, task_id: str, result: Any) -> None:
+        """Relate the request to the solutions its work was for (``spec_refs`` on the task). A write of its own, before the final report, so a server that does not know the field costs
+        the relation and never the report."""
+        refs = list(dict.fromkeys(ref for done in getattr(result, "deep_results", None) or [] for ref in getattr(done, "spec_refs", None) or []))[:10]
+        update = getattr(self._client, "update_task", None)
+        if not refs or not callable(update):
+            return
+        try:
+            update(task_id, {"spec_refs": refs})
+        except Exception as error:  # noqa: BLE001
+            log.info("the task's solutions were not kept: %s", str(error)[:200])
+
     def _report_progress(self, task_id: str, kind: str, *, text: Optional[str] = None,
                          output: Optional[str] = None,
                          data: Optional[Dict[str, Any]] = None) -> None:
@@ -135,6 +147,7 @@ class ReportingMixin:
         # is sent exactly as it was before this existed.
         # THE END FACTS ride in the same ``result_data`` (``end_reason``, ``resume_handle``, spend, ceilings, ``outside_folder``, ``left``,
         # ``stop_decision``; see ``run_facts.end_facts``): only what the run knows, so a run with none adds nothing.
+        self.report_spec_refs(task_id, result)
         metric_data = {**metric_report_data(result), **end_report_data(result)}
         with_metrics = {"result_data": metric_data} if metric_data else {}
         done_metrics = {"metric_data": metric_data} if metric_data else {}

@@ -286,6 +286,23 @@ def add_sync_quest_folder_command(sub) -> None:
                         help="do not write the quest's specification to ESOI_SPEC.md on a pull")
 
 
+def add_projects_command(sub) -> None:
+    """The `projects` subcommand: how each local project stands with the owner's intents in Quest."""
+    p = sub.add_parser("projects", help="show which local projects (folders with an esoi.toml) Quest knows, and under which intent; --link sends one project's index (a plan unless --write)")
+    p.add_argument("roots", nargs="+", metavar="FOLDER", help="a project folder")
+    p.add_argument("--link", default="", metavar="PROJECT=INTENT", help="link this project to this intent id, or refresh the index of one already linked")
+    p.add_argument("--write", action="store_true", help="make the link (without it nothing is sent)")
+    p.add_argument("--config", default=None, metavar="PATH", help="the lane's TOML config file (QAR_CONFIG_FILE also works)")
+
+
+def add_decide_command(sub) -> None:
+    """The `decide` subcommand: a choice between designs, by a likelihood stated for each."""
+    p = sub.add_parser("decide", help="choose between designs with the hub's Choose approaches by likelihood, or record how an earlier choice turned out")
+    p.add_argument("file", nargs="?", default="", help='a JSON file: {"question", "ideals": [], "settled": [], "facts": [], "candidates": [{"name", "how", "disadvantage"}]}')
+    p.add_argument("--outcome", default="", metavar="ID=yes|no", help="record whether the design chosen in decision ID did what it was chosen for, by its own solution's metric")
+    p.add_argument("--config", default=None, metavar="PATH", help="the lane's TOML config file (QAR_CONFIG_FILE also works)")
+
+
 def add_quest_folder_command(sub) -> None:
     """The `quest-folder` subcommand: `candidates` (read only) and `bind` (the one safe write)."""
     qf = sub.add_parser("quest-folder", help="give a quest a folder: list the existing candidates, or bind one (records it in the lane's folder map, "
@@ -396,6 +413,8 @@ def _build_parser() -> argparse.ArgumentParser:
     add_cards_command(sub)
     add_sync_quest_folder_command(sub)
     add_quest_folder_command(sub)
+    add_projects_command(sub)
+    add_decide_command(sub)
     add_doctor_command(sub)
     add_spend_command(sub)
     add_poll_command(sub)

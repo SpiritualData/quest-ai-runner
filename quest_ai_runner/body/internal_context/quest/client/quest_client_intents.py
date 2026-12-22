@@ -183,6 +183,19 @@ class IntentsMixin:
         """DELETE /api/intents/records/{recordId}: archive one record (refused for the AI unless ``human_statement`` carries the person's words)."""
         return self.intent_write("DELETE", f"/api/intents/records/{record_id}", {}, human_statement=human_statement)
 
+    def put_project_index(self, intent_id: str, index: Dict[str, Any]) -> WriteResult:
+        """PUT /api/intents/{intentId}/project-index: link a local project to this intent and replace the read-only index of its solutions (``projectId``, ``home``, ``version``,
+        ``solutions``). The project's own files stay the home of its specifications. An older server answers 404, which comes back as a refusal."""
+        return self.intent_write("PUT", f"/api/intents/{intent_id}/project-index", dict(index))
+
+    def request_relations(self, days: int = 30) -> Optional[Dict[str, Any]]:
+        """GET /api/intents/requests/relations: how many of the person's tasks and chats relate to a solution, to an intent only, or to nothing that placed them, and the newest left to place."""
+        try:
+            return self._request("GET", "/api/intents/requests/relations", params={"days": int(days)}) or None
+        except (QuestApiError, QuestNotConfigured) as e:
+            self.last_error = str(e)
+            return None
+
     def create_intent(self, name: str, vision_statement: str = "", *, owner_type: str = "user", owner_id: Optional[str] = None,
                       after_intent_id: Optional[str] = None, human_statement: Optional[str] = None) -> WriteResult:
         """POST /api/intents: a new top intent."""

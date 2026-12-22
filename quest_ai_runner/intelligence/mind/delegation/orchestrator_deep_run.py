@@ -482,9 +482,10 @@ class DeepRunMixin:
             # per solution on the prompt its own records form, then the scopes above and the dependents): the worker's brief carries each
             # touched solution's generated prompt and what its pass found. A folder with no ESOI records, no provider or a slow pass adds
             # nothing (bounded, never raises).
+            spec_refs: List[str] = []      # the solutions this goal was judged to concern: the run's result carries them, so the request relates to them in Quest
             brief = brief + solution_consideration.brief_block(
                 f"{user_message}\n{goal}", working_dir_of(terminal_runner, working_dir_override), getattr(self, "provider", None),
-                status=emit.status if emit is not None else None)
+                status=emit.status if emit is not None else None, on_specs=spec_refs.extend)
             # WHERE THINGS ARE: the files earlier runs on this goal used and a map of the working folder, so the worker opens them
             # instead of searching (no model call; "" without a working folder). It rides in the context preamble, where the prompt
             # budget cuts it before the request, and in the brief for a runner that takes no preamble.
@@ -688,6 +689,8 @@ class DeepRunMixin:
                     # the payload handed to the goal verifier, the emit paths, and the consumer can
                     # never carry the section, and the card updater has exactly one place to read.
                     done = mark_ceiling_stop(active_runner.run_goal(**kwargs))   # a run a ceiling shaped is unfinished, and is not a person's stop
+                    if spec_refs:
+                        done.spec_refs = list(dict.fromkeys(spec_refs))
                     # What this run read and changed is kept for the next run on this goal (never fails the run).
                     record_run_trail(run_working_dir, run_goal_key, getattr(done, "session_id", None))
                     if getattr(done, "cancelled", False):

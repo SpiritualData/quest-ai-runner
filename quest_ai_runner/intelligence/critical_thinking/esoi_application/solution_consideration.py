@@ -175,6 +175,10 @@ def chosen_for(request: str, root: Any, min_score: float = 0.0) -> List[Mapping[
     return [{**f, "dependents": {}} for f in selected(found, float(min_score or DEFAULT_MIN_SCORE))]
 
 
+#: How a worker settles a choice between designs: by the hub's Choose approaches by likelihood, so the choice has reasons a later outcome can correct.
+DECISIONS = ("\n\n### If this work must choose between designs\nDo not pick one by impression. Write the question, the ideals, the rules the person settled, the facts you traced and two or more "
+             "candidates to a JSON file, run `quest-ai-runner decide FILE`, and give the person the choice with its likelihood, what was ruled out and whether it was a tie.\n")
+
 NEAREST_BELOW_GATE = 2      # the solutions named when none passes the gate
 
 
@@ -187,7 +191,7 @@ def touched_ids(request: str, working_dir: Optional[str]) -> List[str]:
         root = slice_root(working_dir)
         if root is None:
             return []
-        return [str(f.get("id")) for f in chosen_for(request, root, core_settings().solution_consideration_min_score) if f.get("id")]
+        return [str(f["solution_id"]) for f in chosen_for(request, root, core_settings().solution_consideration_min_score)]
     except Exception:      # noqa: BLE001
         return []
 
@@ -205,15 +209,16 @@ def define_block(request: str, root: Any) -> str:
     return ("\n\n## No recorded solution fits this goal closely\n"
             + ("The nearest solutions in this folder's records, each below the relevance gate:\n" + "\n".join(lines) + "\n" if lines else "")
             + "Before doing the work, either extend the nearest solution (add to its records what this goal needs) or define a new solution in this "
-              "folder's own records: its problem, the solution with its approach and one milestone, its ideal and its metric. Then do the work under that solution.\n")
+              "folder's own records: its problem, the solution with its approach and one milestone, its ideal and its metric. Then do the work under that solution.\n" + DECISIONS)
 
 
 def brief_block(request: str, working_dir: Optional[str], provider: Any, status: Optional[Callable[[str], None]] = None,
-                seconds: float = TIMEOUT_SECONDS, min_score: float = 0.0) -> str:
+                seconds: float = TIMEOUT_SECONDS, min_score: float = 0.0, on_specs: Optional[Callable[[List[str]], Any]] = None) -> str:
     """The block for a deep goal's brief: "" when the folder holds no ESOI records, there is no provider, or it ran out of time. When records exist
     but no solution passes the gate, a short block (``define_block``) names the nearest ones and tells the worker to extend one or define a new
     solution before the work. Capped: one pass per selected solution and at most one
-    parent pass, no dependent passes. A failure is said (a warning once per process), never silent."""
+    parent pass, no dependent passes. ``on_specs`` is given the solutions whose own pass said the goal concerns them (the model's judgment, not the ranking's), so the request can be
+    related to them. A failure is said (a warning once per process), never silent."""
     try:
         from quest_ai_runner.intelligence.critical_thinking.esoi_application.repo_specs import slice_root
         root = slice_root(working_dir)
@@ -228,7 +233,9 @@ def brief_block(request: str, working_dir: Optional[str], provider: Any, status:
         if status is not None:
             status("Reading what each part of the design this touches already knows.")
         got = bounded(lambda: consider(request, root, ask, chosen, limits={"depth": 1, "calls": len(chosen) + 1}, with_values=True), seconds)
-        return render(got["briefs"], got["considered"], got.get("applied")) if got else ""
+        if got and on_specs is not None:
+            on_specs([f["solution_id"] for f in got["considered"].get("findings") or [] if f.get("applies") is not False and not f.get("error")])
+        return render(got["briefs"], got["considered"], got.get("applied")) + DECISIONS if got else ""
     except Exception as error:      # noqa: BLE001
         failed({}, error)
         return ""
