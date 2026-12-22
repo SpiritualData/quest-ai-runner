@@ -135,6 +135,8 @@ class RunAnswerMixin:
             rs.quest_id = ids[0]
         if not rs.quest_id or len([i for i in ids if str(i) != str(rs.quest_id)]) > 0:
             return False
+        if not self.clarify_asks_which_quest(rs):
+            return False      # a question about anything else (which campaign, which date) is the person's to answer
         log.info("Pinned quest %s: final %s on a pinned chat rewritten to an answer (never ask which quest).", rs.quest_id, rs.final)
         if not getattr(rs, "pinned_quest_gate_done", False) and self.tools is not None:
             rs.pinned_quest_gate_done = True

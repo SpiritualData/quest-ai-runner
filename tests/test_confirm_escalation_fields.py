@@ -116,3 +116,18 @@ def test_confirm_carries_a_valid_review_url_and_drops_a_bad_one():
     sink = StubEscalation(decision_id="dec_2")
     make_orchestrator(bad, StubRetrieval(), escalation=sink).run("approve", quest_id="quest_1")
     assert sink.raised[0].review_url is None
+
+
+def test_a_which_quest_question_in_a_chat_pinned_to_one_quest_is_still_never_asked():
+    """The pinned-quest rule is about one question only. The planner's clarify is judged once (cheap tier): when it asks which quest the person means it is
+    answered on the pinned quest; the test above shows a question about anything else standing."""
+    class Judging(StubProvider):
+        def answer(self, messages, *, model, system=None):
+            if "Does the question ask the person which quest they mean?" in "\n".join(str(m.get("content")) for m in messages):
+                return "YES"
+            return super().answer(messages, model=model, system=system)
+    provider = Judging(decisions=[
+        {"action": "clarify", "clarification": {"question": "Which quest do you mean?", "options": ["A", "B"]}, "rationale": "need a quest"},
+    ])
+    res = make_orchestrator(provider, StubRetrieval(), escalation=StubEscalation(decision_id="d")).run("how is it going", quest_id="quest_1")
+    assert res.kind == "answer" and not (res.question or "").strip()

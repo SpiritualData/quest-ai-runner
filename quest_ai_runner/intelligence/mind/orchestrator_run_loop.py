@@ -1223,7 +1223,8 @@ class RunLoopMixin:
             # The quest is already known, so a clarify (a question asked back, "which quest do you mean?") is wrong here. The clarify is rewritten
             # to an answer on that quest (``answer_pinned_quest``). Once per turn.
             if (rs.plan and message_is_user_turn and rs.quest_id and self.tools is not None and not getattr(rs, "pinned_quest_gate_done", False)
-                    and (rs.plan.action == "clarify" or (rs.plan.action == "answer" and getattr(rs.plan, "reply_shape", None) == "clarify"))):
+                    and ((rs.plan.action == "clarify" and self.clarify_asks_which_quest(rs))
+                         or (rs.plan.action == "answer" and getattr(rs.plan, "reply_shape", None) == "clarify"))):
                 rs.pinned_quest_gate_done = True
                 self.answer_pinned_quest(rs, rs._ctx_meta, emit)
             emit.emit(ProgressEvent(type=(EVENT_PLAN if step == 0 else EVENT_REPLAN),

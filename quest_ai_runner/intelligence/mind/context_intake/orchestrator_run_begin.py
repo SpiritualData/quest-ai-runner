@@ -602,6 +602,29 @@ class RunBeginMixin:
                                                structure_move="focus" if rs.status_next_step else "none" if kind == "about" else "review",      # the snapshot is the one home of these turns; the quest's structure feeds it
                                                rationale="A status question: answered from the status snapshot read for this turn.")
 
+    def clarify_asks_which_quest(self, rs: SimpleNamespace) -> bool:
+        """Whether the planner's clarifying question asks the person WHICH QUEST they mean (one cheap judgment over the question and its options). Only that question is
+        wrong in a chat pinned to one quest; a question about anything else (which campaign, which date) is the person's to answer. A judgment that fails keeps the
+        rewrite, which is what every clarify got before."""
+        clarification = getattr(rs.plan, "clarification", None) or {}
+        question = str(clarification.get("question") or "").strip()
+        if not question:
+            return True
+        key = (id(rs.plan), question)
+        if getattr(rs, "_clarify_judged", (None, None))[0] == key:      # one judgment per question, whichever gate asks
+            return rs._clarify_judged[1]
+        options = ", ".join(str(o) for o in (clarification.get("options") or ())[:8])
+        try:
+            reply = self.cheap_decision(
+                "A chat is already about one particular quest. Before answering, the assistant wants to ask the person this question back"
+                + (f" (offered answers: {options})" if options else "") + f":\n\n{question}\n\n"
+                "Does the question ask the person which quest they mean? Answer YES or NO and nothing else.")
+        except Exception:  # noqa: BLE001
+            return True
+        verdict = str(reply or "").strip().upper().startswith("YES")
+        rs._clarify_judged = (key, verdict)
+        return verdict
+
     def answer_pinned_quest(self, rs: SimpleNamespace, ctx_meta: Dict[str, Any], emit: Any) -> None:
         """A chat pinned to one quest is never answered with "which quest do you mean?". The planner can still choose a clarify reply for such a turn (it
         was measured on the dev stack 2026-11-22: "Which quest do you mean? I do not see one in our current conversation." on the dashboard's "How is this
