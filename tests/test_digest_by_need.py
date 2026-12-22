@@ -72,8 +72,9 @@ def test_sixty_entries_reach_the_prompt_as_three_cited_findings():
     assert "filler entry number" not in context.context_view and "knee pain" not in context.context_view and len(context.context_view) < 1500
     assert "\u2014" not in context.context_view and set(context.card_ids) == cited and {m["id"] for m in context.card_metadata} == cited and all(m["title"] for m in context.card_metadata)
     assert len(provider.calls) >= 2 and all(len(c["prompt"]) < 8500 for c in provider.calls)
-    first = provider.calls[0]["prompt"]
+    first, layers = provider.calls[0]["prompt"], provider.calls[0]["layers"]
     assert first.startswith("Question: What in this group of records bears on the need?") and NEED in first and "\u2014" not in first
+    assert layers[0]["cache"] is True and NEED in layers[0]["text"] and "entry:" not in layers[0]["text"] and layers[-1]["cache"] is False and "entry:" in layers[-1]["text"]
     group = [s for s in context.sources if s["label"] == "Training log"][0]
     assert group["status"] == "analysed" and group["units_read"] == group["units_total"] == ENTRIES and context.partial is False
 
