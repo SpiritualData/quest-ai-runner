@@ -1023,19 +1023,17 @@ def revert(before, after, world=None, attempts_left=2):
     for key, now in after["quests"].items():
         was = before["quests"].get(key, {})
         qid = world["quests"][key]
-        for field in ("outcome", "current_state", "acceptance_criteria", "timeline_days"):
-            if was.get(field) != now.get(field) and was.get(field) is not None:
-                api("PATCH", f"/api/quests/{qid}/field", {"field_name": field, "value": was[field]})
+        # A field write by this key is only ever PARKED (the AI field-write gate), so a changed field goes back through the in-process human restore; a REST PATCH left
+        # preferences holding the last run's text, and the next run was judged on a world that already held the answer.
+        fields = ("outcome", "current_state", "acceptance_criteria", "timeline_days", "preferences", "purpose")
+        if any(was.get(field) != now.get(field) for field in fields):
+            restore_quest_fields(key, qid)
         # Measurable outcomes are a list the chat can append to (add_quest_measurable_outcome), so
         # put the seeded list back wholesale rather than leaving an extra one behind for the next case.
         if was.get("measurable_outcomes") and was["measurable_outcomes"] != now.get("measurable_outcomes"):
             api("PUT", f"/api/quests/{qid}/measurable-outcomes", {
                 "outcomes": [{"text": text, "completed": bool(done)}
                              for text, done in was["measurable_outcomes"]]})
-        # preferences and purpose are seeded empty: a case that set one is cleared (best effort).
-        for field in ("preferences", "purpose"):
-            if was.get(field) is None and now.get(field) is not None:
-                api("PATCH", f"/api/quests/{qid}/field", {"field_name": field, "value": ""})
         for nid in set(now["notes"]) - set(was.get("notes", {})):
             api("DELETE", f"/api/quests/{qid}/notes/{nid}")
         # Experiments: delete the ones a case created, put an edited one's details back.
@@ -1103,7 +1101,8 @@ def restore_quest_fields(key, qid):
     spec = QUESTS[key]
     plan = {qid: {"outcome": spec["outcome"], "current_state": spec["current_state"],
                   "timeline_days": spec["timeline_days"],
-                  "acceptance_criteria": f"{spec['acceptance_criteria']} ({TAG})"}}
+                  "acceptance_criteria": f"{spec['acceptance_criteria']} ({TAG})",
+                  "preferences": "", "purpose": ""}}
     python = os.environ.get("QUAL_BACKEND_PYTHON") or str(BACKEND_DIR / "venv" / "bin" / "python3")
     script = Path(__file__).resolve().parent / "restore_own_fields.py"
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:

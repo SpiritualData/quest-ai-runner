@@ -449,7 +449,7 @@ def escalation_route(plan: Any, user_intent: Optional[str], registry: Any, hande
     """Where an escalation to a deep run goes, from structured facts only: the plan's ``deep_target`` (what the deliverable lands on), its staged
     subtasks, the person's ``user_intent`` and the tool set. A deliverable that is text for the reply (``draft_in_chat``) is answered inline. Code
     or files, or staged work of many runs, is deep. Quest-record work (``quest_data``) or an order with no stated target, while a tool could act and
-    none has yet, goes back to the planner once to plan a tool step; after that hand-back, or once a write ran, the answer stands. Anything else is deep."""
+    none has yet, goes back to the planner once to plan a tool step; once a write ran the answer stands, and after that hand-back it stands unless the plan still asks for the run. Anything else is deep."""
     target = getattr(plan, "deep_target", None) if plan is not None else None
     if target == "draft_in_chat" or user_intent == "ask":      # text for the reply, or a question: answered inline, never a background run
         return ROUTE_INLINE
@@ -459,7 +459,11 @@ def escalation_route(plan: Any, user_intent: Optional[str], registry: Any, hande
     if can_act and target in ("quest_data", None) and (target == "quest_data" or user_intent == "act"):
         if wrote:
             return ROUTE_INLINE
-        return ROUTE_INLINE if handed_back else ROUTE_TOOL
+        if not handed_back:
+            return ROUTE_TOOL
+        # Planned as tool steps once, nothing written, and the planner still asks for the run: no listed tool performs it (a quest field or a collection's
+        # shape on a host that registers no tool for it), so its second choice stands and the change is not dropped.
+        return ROUTE_DEEP if getattr(plan, "action", None) == "deep" or getattr(plan, "deferred_deep", None) else ROUTE_INLINE
     return ROUTE_DEEP
 
 

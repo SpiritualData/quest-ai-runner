@@ -624,6 +624,14 @@ class ToolRegistry:
 
     def invoke(self, name: str, args: Optional[Mapping[str, Any]] = None,
                ctx: Optional[ToolContext] = None) -> ToolResult:
+        """Run a tool and say in the log why it refused or failed, so a turn whose write did not happen can be read afterwards."""
+        result = self.invoke_unlogged(name, args, ctx)
+        if not result.ok:
+            log.info("tool %s did not succeed: %s", name, str(result.text)[:400])
+        return result
+
+    def invoke_unlogged(self, name: str, args: Optional[Mapping[str, Any]] = None,
+               ctx: Optional[ToolContext] = None) -> ToolResult:
         spec = self.get(name)
         if spec is None:
             from quest_ai_runner.world.tools import dry_run_writes   # QAR_DRY_RUN_WRITES: a tool the lane lacks is listed apart

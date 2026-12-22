@@ -136,3 +136,18 @@ def test_mutating_tool_ran_reads_the_receipts():
     reg = registry()
     assert tool_guards.mutating_tool_ran([{"locator": "tool:create_quest_workflow"}], reg)
     assert not tool_guards.mutating_tool_ran([{"locator": "tool:list_quest_workflows"}, {"locator": "x"}], reg)
+
+
+def test_a_run_the_planner_still_asks_for_after_the_hand_back_is_not_dropped():
+    """A host with a write tool but none for this change (a quest field, a collection's shape): the second choice stands, so the change is not lost."""
+    from types import SimpleNamespace
+
+    from quest_ai_runner.world.tools import tool_guards
+
+    registry = SimpleNamespace(all=lambda: [SimpleNamespace(mutates=True)])
+    still = SimpleNamespace(deep_target="quest_data", deep_subtasks=None, action="answer", deferred_deep={"goal": "write the preferences"})
+    assert tool_guards.escalation_route(still, "act", registry, True, False) == tool_guards.ROUTE_DEEP
+    assert tool_guards.escalation_route(still, "act", registry, False, False) == tool_guards.ROUTE_TOOL
+    assert tool_guards.escalation_route(still, "act", registry, True, True) == tool_guards.ROUTE_INLINE
+    answered = SimpleNamespace(deep_target="quest_data", deep_subtasks=None, action="answer", deferred_deep=None)
+    assert tool_guards.escalation_route(answered, "act", registry, True, False) == tool_guards.ROUTE_INLINE
