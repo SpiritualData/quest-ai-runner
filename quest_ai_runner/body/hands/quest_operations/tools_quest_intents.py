@@ -427,6 +427,7 @@ def apply_spec_edit_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
     factory = client_factory or (lambda: quest_client_from_env(env))
 
     def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        from hubofhubs.api import EsoiApplying
         from quest_ai_runner.api import run
         quest_id = str(args.get("quest_id") or ctx.quest_id or "").strip()
         change = args.get("change")
@@ -437,7 +438,8 @@ def apply_spec_edit_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
         words = statement_kwargs(args).get("human_statement")
         edit = {**{k: v for k, v in change.items() if k != "words"}, **({"words": words} if words else {})}       # the words come from their own argument, never from inside the change
         try:
-            result = dict(run("apply-changes-to-esoi-specifications", {"subject": quest_id, "edit": edit}, **spec_run_options(factory())))
+            # the arm itself, never run(id, input): run may answer a repeated identical call from a kept output, and a write answered that way was not made
+            result = dict(run(EsoiApplying, **spec_run_options(factory())).apply({"subject": quest_id, "edit": edit}))
         except RuntimeError as error:
             return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"Not changed: {error}")
         if result.get("proposed"):
