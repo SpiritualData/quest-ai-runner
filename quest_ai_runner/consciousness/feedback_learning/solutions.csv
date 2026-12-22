@@ -1,2 +1,2 @@
 solution_id,name,approach,purpose,description,out_of_scope,measures_of_success,milestones,knowledge,tags,parameters,inputs,outputs,effects,usage_notes,application_question,problem_ids,ideal_ids,metric_ids,implementations,interface_name,selected,authoritative_metric_id,adopts,specializes
-learn-from-feedback,Learn from feedback,,,,,,,,,,,"standing_guidance (the corrections a person made, kept as standing guidance)",,,,,,metric-store-feedback,ledger,,ledger,metric-store-feedback,@hub/learn-from-feedback,
+learn-from-feedback,Learn from feedback,,,,,,,,,,,"standing_guidance (the corrections a person made, kept as standing guidance)",,,,,,metric-store-feedback,ledger,FeedbackKeeping,ledger,metric-store-feedback,@hub/learn-from-feedback,
