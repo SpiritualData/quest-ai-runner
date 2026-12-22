@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.18] - 2026-12-21
+
+- Pins esoi v0.19.0 and hubofhubs v0.7.17.
 - Fix: a request of several parts is shown the tools of each part's nearest operation, so "add X today and move my run to 9am" has the tool that moves a goal.
 - Fix: the milestone's own record no longer sets the ranking cut when a deliverable is filed, so the solution already made for that kind of deliverable is found instead of being created again.
 - The reply check's record names the spans its confirmations could not decide (`rs.reply_check["unconfirmed"]`): with the hub's next release a confirmation that cannot be read is no vote, where it used to count as support for the claim. Needs a hubofhubs release after 0.7.16.
