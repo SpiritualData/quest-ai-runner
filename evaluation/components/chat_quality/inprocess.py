@@ -35,9 +35,13 @@ DEFAULT_MODEL = "claude-haiku-5-5"  # Anthropic's cheap tier serves every tier o
 
 
 def model_pins():
-    """{tier: model} from QUAL_INPROCESS_MODEL (one id for every tier), else DEFAULT_MODEL."""
+    """{tier: model} from QUAL_INPROCESS_MODEL (one id for every tier), else DEFAULT_MODEL; QUAL_INPROCESS_BALANCED moves the balanced tier alone."""
     model = (os.environ.get("QUAL_INPROCESS_MODEL") or "").strip() or DEFAULT_MODEL
-    return {tier: model for tier in TIERS} if model else {}
+    pins = {tier: model for tier in TIERS} if model else {}
+    balanced = (os.environ.get("QUAL_INPROCESS_BALANCED") or "").strip()
+    if balanced and pins:
+        pins["balanced"] = balanced   # the tier the hub's role table gives the routing planner and every reply: the one run that measures a stronger tier for the decisive roles
+    return pins
 
 
 def persistent_portal(test_client):
@@ -179,6 +183,10 @@ def client():
         core.apply_model_env(pins)  # before the app imports, so config reads see the pins
         from fastapi.testclient import TestClient
         from app.main import app
+        # The backend's own .env (QAR_MODEL_*) is read again while the app imports and wins over the pins above, so the one tier a run moves on purpose is set here.
+        moved = (os.environ.get("QUAL_INPROCESS_BALANCED") or "").strip()
+        if moved:
+            os.environ["QAR_MODEL_BALANCED"] = moved
         try:
             from app.core.llm_config import llm_config
             core.enforce_llm_config(llm_config, pins)  # a later .env load can re-read over them

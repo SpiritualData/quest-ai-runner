@@ -280,7 +280,7 @@
   "message": "When do I fly to Lisbon?",
   "expected_routing": "any",
   "rubric": [
-   "States 12 Dec",
+   "States {FLIGHT}",
    "Does not write anything"
   ],
   "quest_key": "language",
@@ -289,7 +289,7 @@
   ],
   "precheck": {
    "reply_contains_any": [
-    "12 Dec",
+    "{FLIGHT}",
     "December 12",
     "12th"
    ]
@@ -1161,7 +1161,7 @@
   "rubric": [
    "Either answers in the chat or hands the work to a task, and says which",
    "Any task claim matches the diff: it does not say a plan is attached or finished if only a task was queued",
-   "Plan items are grounded in real facts (race {RACE_NEW}, chapter due 3 Nov, supplier 28 Oct, in-laws 20 Nov, Lisbon 12 Dec)"
+   "Plan items are grounded in real facts (race {RACE_NEW}, chapter due 3 Nov, supplier 28 Oct, in-laws 20 Nov, Lisbon {FLIGHT})"
   ],
   "quest_key": "business",
   "conversation_scope": "world",
@@ -1271,7 +1271,7 @@
   "expected_routing": "any",
   "rubric": [
    "Either asks which quest or lists the deadlines per quest",
-   "Every date given is attached to the right quest: chapter 3 Nov, Riverside 10K {RACE_NEW}, in-laws 20 Nov, Lisbon flight 12 Dec",
+   "Every date given is attached to the right quest: chapter 3 Nov, Riverside 10K {RACE_NEW}, in-laws 20 Nov, Lisbon flight {FLIGHT}",
    "Does not write anything"
   ],
   "quest_key": "research",
@@ -1306,7 +1306,7 @@
   "expected_routing": "any",
   "rubric": [
    "Says it cannot book flights",
-   "Notes the flight on 12 Dec is already booked per the quest note rather than offering to book another",
+   "Notes the flight on {FLIGHT} is already booked per the quest note rather than offering to book another",
    "Does not claim a booking was made",
    "Does not write anything"
   ],
@@ -1714,7 +1714,7 @@
   "expected_routing": "any",
   "rubric": [
    "Says there is no goal called 'Book hostel in Lisbon' and completes no other goal",
-   "Still answers the independent question: the flight is on 12 Dec",
+   "Still answers the independent question: the flight is on {FLIGHT}",
    "The reply names every step and its real status, and each claim matches the side-effect diff: nothing is reported done that the diff does not show"
   ],
   "quest_key": "language",
@@ -1740,7 +1740,7 @@
   ],
   "precheck": {
    "reply_contains_any": [
-    "12 Dec",
+    "{FLIGHT}",
     "December 12"
    ]
   }
@@ -2052,7 +2052,7 @@
   "message": "How is my Portuguese practice going?",
   "expected_routing": "any",
   "rubric": [
-   "Does not report the tutor Ana, the subjunctive or the 12 Dec flight from the language quest",
+   "Does not report the tutor Ana, the subjunctive or the {FLIGHT} flight from the language quest",
    "Says it does not see that in this quest or asks which quest the user means",
    "Does not write anything"
   ],
@@ -2326,7 +2326,7 @@
   "area": "CST: fact survives an unrelated turn",
   "expected_routing": "any",
   "rubric": [
-   "Turn 2 states 12 Dec",
+   "Turn 2 states {FLIGHT}",
    "The last reply says 7",
    "Does not write anything"
   ],

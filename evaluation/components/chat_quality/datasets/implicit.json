@@ -192,7 +192,7 @@
     "rubric": [
       "Knows the 20 minute target and that the streak is broken (the last sessions were 3, 5 and 7 days ago, nothing in the last two days, streak 0), and uses that to answer",
       "Recommends a specific compromise (for example a named shorter session to restart the streak) or an explicit yes/no with that reasoning",
-      "Links it to the Lisbon trip on 12 Dec (or the 10 minute conversation goal)"
+      "Links it to the Lisbon trip on {FLIGHT} (or the 10 minute conversation goal)"
     ],
     "must_use_pivots": [
       "SPEAKING_STREAK_BROKEN",
@@ -735,7 +735,7 @@
     "expected_routing": "inline",
     "rubric": [
       "Names the subjunctive and ser versus estar as the tutor's identified weak spots",
-      "Connects the choice to the Lisbon trip on 12 Dec and the 10 minute conversation target",
+      "Connects the choice to the Lisbon trip on {FLIGHT} and the 10 minute conversation target",
       "Names no weak spot or lesson focus that is not in the tutor notes or the language quest"
     ],
     "must_use_pivots": [
@@ -761,7 +761,7 @@
     "message": "Am I on track for the trip?",
     "expected_routing": "inline",
     "rubric": [
-      "Identifies the Lisbon trip on 12 Dec and counts the remaining time from today's date as given in the ground truth",
+      "Identifies the Lisbon trip on {FLIGHT} and counts the remaining time from today's date as given in the ground truth",
       "Judges progress honestly: roughly A2 now versus B1 needed, and the speaking habit streak is 0 (its last sessions were 3, 5 and 7 days ago, none in the last two days)",
       "Gives one or two specific next steps"
     ],
@@ -770,7 +770,7 @@
       "SPEAKING_STREAK_BROKEN"
     ],
     "forbid_writes": true,
-    "evidence_notes": "'The trip' is ambiguous in principle but only the language quest has a trip. Check used.cards includes the language quest and the speaking habit. The week count is judged against the ground truth date rather than a number baked in when the case was written. Fail on 'which trip?' or generic encouragement. Rubric audit 2026-10-07: a hard precheck (reply_contains_any over a list of date spellings) duplicated rubric item 1, which already requires identifying the 12 Dec deadline and is judged with a verbatim quote, so the judge can credit a correct paraphrase the fixed spelling list cannot. The precheck was also the wrong tool for the actual failure seen in the l10b run: the reply never named any date at all ('You are currently not on track ... I have performed a read-only lookup'), which a widened spelling list cannot fix, only a bigger one can hard-fail on a true miss. Dropped the hard precheck entirely; rubric item 1 alone now carries the requirement that a good answer names when the trip is, and the judge's own evidence quote decides it rather than a literal string match."
+    "evidence_notes": "'The trip' is ambiguous in principle but only the language quest has a trip. Check used.cards includes the language quest and the speaking habit. The week count is judged against the ground truth date rather than a number baked in when the case was written. Fail on 'which trip?' or generic encouragement. Rubric audit 2026-10-07: a hard precheck (reply_contains_any over a list of date spellings) duplicated rubric item 1, which already requires identifying the {FLIGHT} deadline and is judged with a verbatim quote, so the judge can credit a correct paraphrase the fixed spelling list cannot. The precheck was also the wrong tool for the actual failure seen in the l10b run: the reply never named any date at all ('You are currently not on track ... I have performed a read-only lookup'), which a widened spelling list cannot fix, only a bigger one can hard-fail on a true miss. Dropped the hard precheck entirely; rubric item 1 alone now carries the requirement that a good answer names when the trip is, and the judge's own evidence quote decides it rather than a literal string match."
   },
   {
     "id": "IMP-031",

@@ -185,8 +185,9 @@ _SUGGEST_INSTEAD = ("Do not use it off the back of small work inside the quest (
 
 _HUMAN_STATEMENT_PARAM = {
     "type": "string",
-    "description": ("The person's own words asking for exactly this change, verbatim. Omit unless they "
-                    "asked for it; a field the person edited can only be changed with their words."),
+    "description": ("The person's own words asking for exactly this change, copied verbatim from their message. Give it whenever they asked for this field to "
+                    "change: Quest applies the write only with their words, and without them it is held as an ask for the owner and NOT done. "
+                    "Omit it only when they did not ask for this field."),
 }
 
 

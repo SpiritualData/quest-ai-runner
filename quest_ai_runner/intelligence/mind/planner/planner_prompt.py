@@ -817,6 +817,8 @@ DEEP_FOR_TOOL_WORK_NOTE = (
     "files, code, long research or many steps. Plan it as a tool step now: if you have not yet read what exists, call the read-only tool first "
     "(for example list the workflows, read the spec records, list the goals); then make the write keyed by exact title or record id, "
     "and report whether it was created, updated or already there. "
+    "If no tool in the TOOLS block performs this change (for example adding a field to a collection, which is a change to the collection itself), "
+    "do not read again: choose the deep run again with the same deep_target, and that second choice stands. "
     "An order to WRITE something (a post, a caption, an email, an outline) is not a change to the records: the text itself is the work, so answer with it "
     "in full now, deep_target \"draft_in_chat\", choosing any open option (the angle, the account, the call to action) yourself instead of asking, and write no goal for it. "
     "When the order also says to add or save that text in their records (a note on the quest), the write is the work: make it with its tool, with the text in the call.")

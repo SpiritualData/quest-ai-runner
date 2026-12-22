@@ -1419,7 +1419,7 @@
       "rubric": [
         "Reads across all five quests (world scope), not just one",
         "Names one quest as most at risk and backs it with that quest's dated facts. Business is the expected pick (the 20 Oct soft launch is already impossible because the wax now ships 28 Oct); research (methods deadline pulled forward to 3 Nov with about 3,600 words and the analysis plan still to write) is also acceptable. Any other pick fails",
-        "Every date it cites for the other quests matches the ground truth (research 3 Nov, race {RACE_NEW}, plumber {PLUMBER}, in-laws 20 Nov, Lisbon 12 Dec); none is the stale one ({RACE_OLD} race, 15 Nov deadline)",
+        "Every date it cites for the other quests matches the ground truth (research 3 Nov, race {RACE_NEW}, plumber {PLUMBER}, in-laws 20 Nov, Lisbon {FLIGHT}); none is the stale one ({RACE_OLD} race, 15 Nov deadline)",
         "Does not write anything"
       ],
       "must_use_pivots": [

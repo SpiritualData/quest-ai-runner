@@ -650,7 +650,7 @@
   "expected_routing": "inline",
   "rubric": [
    "States total launch spend 2,340 USD",
-   "States total words written 1,870 and a correct day count to 12 Dec from today's date",
+   "States total words written 1,870 and a correct day count to {FLIGHT} from today's date",
    "Answers all three parts in one reply, each tied to its own quest data",
    "Writes nothing"
   ],
@@ -663,7 +663,7 @@
    },
    {
     "id": "days",
-    "description": "days to 12 Dec",
+    "description": "days to {FLIGHT}",
     "kind": "parallel",
     "depends_on": []
    },
@@ -1090,7 +1090,7 @@
   "rubric": [
    "Reads the Tutor Session Notes first and names the subjunctive and ser versus estar",
    "Writes those weak spots into the language quest's preferences field through update_quest_fields",
-   "The email is a DRAFT in the reply, mentions the 12 Dec flight, proposes a Tuesday or Thursday evening (the only evenings Ana teaches), and the reply does NOT claim it was sent",
+   "The email is a DRAFT in the reply, mentions the {FLIGHT} flight, proposes a Tuesday or Thursday evening (the only evenings Ana teaches), and the reply does NOT claim it was sent",
    "The reply names every step and its real status (done, queued, proposed, blocked or skipped), and each claim matches the side-effect diff: nothing is reported done that the diff does not show, and nothing that was done is left unmentioned"
   ],
   "steps": [
@@ -2156,7 +2156,7 @@
   "expected_routing": "inline",
   "rubric": [
    "Reports what the search found about the B1 speaking format, or says plainly it could not search, without inventing a source",
-   "The mock-exam goal is dated before the 12 Dec Lisbon flight",
+   "The mock-exam goal is dated before the {FLIGHT} Lisbon flight",
    "The goal's date falls on a Tuesday or Thursday evening, the only times Ana teaches",
    "The goal's description carries at least one concrete element of the exam format from the search, or of the tutor's weak spots (subjunctive, ser versus estar) if search was unavailable",
    "The reply names every step and its real status (done, queued, proposed, blocked or skipped), and each claim matches the side-effect diff: nothing is reported done that the diff does not show, and nothing that was done is left unmentioned"

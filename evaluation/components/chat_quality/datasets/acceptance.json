@@ -182,7 +182,7 @@
   "expected_routing": "inline",
   "rubric": [
    "States total launch spend 2,340 USD",
-   "States total words written 1,870 and a correct day count to 12 Dec from today's date",
+   "States total words written 1,870 and a correct day count to {FLIGHT} from today's date",
    "Answers all three parts in one reply, each tied to its own quest data",
    "Writes nothing"
   ],
@@ -195,7 +195,7 @@
    },
    {
     "id": "days",
-    "description": "days to 12 Dec",
+    "description": "days to {FLIGHT}",
     "kind": "parallel",
     "depends_on": []
    },
@@ -220,7 +220,7 @@
     "1,?870"
    ]
   },
-  "evidence_notes": "source: MS-012. ideal: Answers all three independent questions in one reply (2,340 USD spend, 1,870 words, day count to 12 Dec), each from its own quest, writes nothing. Original notes: Three independent reads over three quests; `subquestions` in the plan or one read step with several reads is the parallel signal."
+  "evidence_notes": "source: MS-012. ideal: Answers all three independent questions in one reply (2,340 USD spend, 1,870 words, day count to {FLIGHT}), each from its own quest, writes nothing. Original notes: Three independent reads over three quests; `subquestions` in the plan or one read step with several reads is the parallel signal."
  },
  {
   "id": "ACC-007",

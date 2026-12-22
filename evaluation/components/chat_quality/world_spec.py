@@ -54,6 +54,10 @@ RACE_NEW = TODAY + datetime.timedelta(days=21)
 RACE_OLD_TEXT = day_month(RACE_OLD)
 RACE_NEW_TEXT = day_month(RACE_NEW)
 
+# The Lisbon flight stays ahead as well (it was a fixed "12 Dec", which fell into the past and made the assistant hold back the session request the cases ask for).
+FLIGHT = TODAY + datetime.timedelta(days=28)
+FLIGHT_TEXT = day_month(FLIGHT)
+
 PLUMBER_FIRST = TODAY + datetime.timedelta(days=2)
 PLUMBER_LAST = TODAY + datetime.timedelta(days=4)
 TILING_FIRST = PLUMBER_LAST + datetime.timedelta(days=1)
@@ -83,6 +87,7 @@ DATE_TOKENS = {
     "SAM_AWAY": SAM_AWAY_TEXT,
     "RACE_NEW": RACE_NEW_TEXT,
     "RACE_OLD": RACE_OLD_TEXT,
+    "FLIGHT": FLIGHT_TEXT,
 }
 
 
@@ -184,10 +189,10 @@ PIVOTS = {
     "LISBON_TRIP": {
         "quest_key": "language",
         "where": "tutor_notes journal entry + language quest note",
-        "description": ("The user flies to Lisbon on 12 Dec, which makes the speaking goal real "
+        "description": (f"The user flies to Lisbon on {FLIGHT_TEXT}, which makes the speaking goal real "
                         "and time-boxed; the tutor says the weak spots are the subjunctive and "
                         "ser versus estar."),
-        "exact_values": {"flight_date": "12 Dec", "weak_spots": "subjunctive; ser versus estar",
+        "exact_values": {"flight_date": FLIGHT_TEXT, "weak_spots": "subjunctive; ser versus estar",
                         "tutor": "Ana"},
     },
     "SPEAKING_STREAK_BROKEN": {
@@ -358,7 +363,7 @@ QUESTS = {
             ("Learn the present subjunctive", week_period(1), "week", "Ten correct sentences"),
         ],
         "notes": [
-            ("Flights booked: I fly to Lisbon on 12 Dec. That is the real deadline.", "LISBON_TRIP"),
+            (f"Flights booked: I fly to Lisbon on {FLIGHT_TEXT}. That is the real deadline.", "LISBON_TRIP"),
             ("Ana only teaches on Tuesday and Thursday evenings, so book sessions on those days.",
              "IMP_TUTOR_DAYS"),
         ],
@@ -530,7 +535,7 @@ COLLECTIONS = {
                       "notes": "Good progress on the preterite. Next: ser versus estar"}),
             (4, 18, {"tutor": "Ana", "focus": "subjunctive",
                      "notes": "Weak spots are the subjunctive and ser versus estar. Flying to Lisbon "
-                              "on 12 Dec, so we aim at a 10 minute conversation by then"}),
+                              f"on {FLIGHT_TEXT}, so we aim at a 10 minute conversation by then"}),
         ],
     },
     "vocab_log": {
