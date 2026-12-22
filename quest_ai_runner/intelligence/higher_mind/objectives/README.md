@@ -28,6 +28,7 @@ Each solution as a function call: inputs by position, parameters by name, output
 remember_across_requests()
 guide_toward_longer_term_outcomes()
 reply = guide_toward_the_long_term_goal(quest_context, conversation, message, directive_text=directive_text, word_limit=word_limit, model_tier=model_tier)
+priority, applications, next, quiet = know_what_is_next_on_quests(holdings, history)
 ```
 
 ## Problems and ideals
@@ -126,6 +127,29 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-guide-toward-the-long-term-goal)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
+### [Know what is next on a person's quests](next_on_quests/README.md) ([`know-what-is-next-on-quests`](next_on_quests/SPECS.md#know-what-is-next-on-quests))
+
+**Purpose:** Give a person on Quest the same answer to what is next that anyone applying ESOI gets, from everything their quests already hold.
+
+**Approach:** State what Quest holds in the plain terms of Understand next focus, and say its answer in Quest's words.
+
+**Application question:** Whose quests should what is next be found on?
+
+**Out of scope:** What could come next and its order (ESOI), whether it is worth interrupting for (the hub), reading and writing the database (the host).
+
+- **Problems:**
+  - **[Shared intelligence kept in the product](../../../SPECS.md#prob-shared-intelligence-kept-in-the-product):** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
+- **Ideals:**
+  - **[Focused product](../../../SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
+- **Uses:** `@hub/understand-next-focus`
+- **Used by:** [Work from the person's quests](../../SPECS.md#quest-intents)
+- **Entry call:** `quest_ai_runner.run("know-what-is-next-on-quests", ...)`
+- **Selected implementation:** **[Quest Records to the Hub](next_on_quests/SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub):** Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. The hub's Understand next focus is the seat that answers.
+- **Metric:** **[Check answers against labels](next_on_quests/SPECS.md#metric-for-know-what-is-next-on-a-persons-quests):** Show the people who rely on an implementation's answers how well it does on cases it has not seen.
+  - **Formula:** [(labelled-answer-check, 1)]
+  - **Measured by:**
+    - **[labelled-answer-check](../../../self/measuring_methods/SPECS.md#labelled-answer-check)**
+
 ## One level below
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
@@ -133,6 +157,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Remember across requests](SPECS.md#remember-across-requests)**
 - **[Guide toward longer-term outcomes](SPECS.md#guide-toward-longer-term-outcomes)**
 - **[Guide toward the long-term goal](SPECS.md#guide-toward-the-long-term-goal)**: Keeps the person moving toward the end they are working for, without hijacking a simple question or nagging.
+- **[Know what is next on a person's quests](next_on_quests/README.md)** (solution with implementations): Give a person on Quest the same answer to what is next that anyone applying ESOI gets, from everything their quests already hold.
 
 ## Solutions from a library
 
@@ -151,7 +176,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Specification files
 
-- Specifications beside the code: [quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest](place_on_a_quest/README.md)
+- Specifications beside the code: [quest_ai_runner/intelligence/higher_mind/objectives/next_on_quests](next_on_quests/README.md), [quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest](place_on_a_quest/README.md)
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 - Specifications: [intent.csv](intent.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
 - This intent's solutions, problems and ideals are kept in the folders beside the code listed above; `esoi specs where ID` names the file of any specification

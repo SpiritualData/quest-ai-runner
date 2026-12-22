@@ -147,7 +147,7 @@
 
 ### prob-shared-intelligence-kept-in-the-product
 
-<!-- esoi-base: name=a8bfe857 description=c73d44ad who_has_it=7613434d significance=b163be15 impediment=a491f064 constraints=1cd389a4 workarounds=2425b558 solution_ids=9b907bdc ideal_ids=d32f9327 -->
+<!-- esoi-base: name=a8bfe857 description=c73d44ad who_has_it=7613434d significance=b163be15 impediment=a491f064 constraints=1cd389a4 workarounds=2425b558 solution_ids=b7e87b66 ideal_ids=d32f9327 -->
 
 **Name:** Shared intelligence kept in the product
 
@@ -166,6 +166,7 @@
 **Solution ids:**
 - [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
 - [verify-system-integrity](self/SPECS.md#verify-system-integrity) (Verify system integrity)
+- [know-what-is-next-on-quests](intelligence/higher_mind/objectives/next_on_quests/SPECS.md#know-what-is-next-on-quests) (Know what is next on a person's quests)
 
 **Ideal ids:**
 - [ideal-thin-product-layer](#ideal-thin-product-layer) (Focused product)
@@ -666,7 +667,7 @@
 
 ### ideal-thin-product-layer
 
-<!-- esoi-base: name=fd72302f principle=75883b87 state_description=b3350ce4 hints_of_measurement=1ab2d937 problem_ids=5512e7ea solution_ids=9b907bdc -->
+<!-- esoi-base: name=fd72302f principle=75883b87 state_description=b3350ce4 hints_of_measurement=1ab2d937 problem_ids=5512e7ea solution_ids=b7e87b66 -->
 
 **Name:** Focused product
 
@@ -682,6 +683,7 @@
 **Solution ids:**
 - [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
 - [verify-system-integrity](self/SPECS.md#verify-system-integrity) (Verify system integrity)
+- [know-what-is-next-on-quests](intelligence/higher_mind/objectives/next_on_quests/SPECS.md#know-what-is-next-on-quests) (Know what is next on a person's quests)
 
 > Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 

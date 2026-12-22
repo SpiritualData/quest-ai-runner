@@ -85,6 +85,9 @@ from quest_ai_runner.intelligence.higher_mind.objectives.quest_field_instruction
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_judge import JUDGE_WINDOW, clip_text
 # Place on a quest: the host hands the function that places a message on one of the person's quests (its standard function) to the orchestrator as ``quest_placement``
 from quest_ai_runner.intelligence.higher_mind.objectives.place_on_a_quest.quest_placement import HostFunction
+# What is next on quests: the host hands over what Quest holds (``run(QuestNext).next(holdings, history)``); ``offers_in_order`` lists the solutions of My integrated self to take on
+from quest_ai_runner.intelligence.higher_mind.objectives.next_on_quests.interface import QuestNext
+from quest_ai_runner.intelligence.higher_mind.objectives.next_on_quests.quest_situation import offers_in_order
 
 # Guidance: use-case instructions a host supplies
 from hubofhubs.api import GuidanceCard
@@ -208,6 +211,8 @@ __all__ = [
     "GuidanceCardManager",
     "GuidanceProviderBase",
     "HostFunction",
+    "offers_in_order",
+    "QuestNext",
     "HybridContextAssembler",
     "IN_FORCE",
     "IN_PROGRESS",

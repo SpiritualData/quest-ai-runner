@@ -132,6 +132,7 @@
    "edit-files-as-asked": "quest_ai_runner",
    "feed-context-sources": "quest_ai_runner",
    "fit-the-hub-to-quest": "quest_ai_runner",
+   "go-on-with-a-stopped-task": "quest_ai_runner",
    "guide-by-feedback": "quest_ai_runner",
    "guide-toward-longer-term-outcomes": "quest_ai_runner",
    "guide-toward-the-long-term-goal": "quest_ai_runner",
@@ -139,6 +140,7 @@
    "help-people-use-quest": "quest_ai_runner",
    "index-by-meaning": "quest_ai_runner",
    "intent-evolution": "quest_ai_runner",
+   "know-what-is-next-on-quests": "quest_ai_runner",
    "learn-from-feedback": "quest_ai_runner",
    "match-requests-to-labeled-examples": "quest_ai_runner",
    "merge-context-into-one-view": "quest_ai_runner",
@@ -187,6 +189,7 @@
    "think-critically-about-a-request": "quest_ai_runner",
    "translate-success-into-metrics": "quest_ai_runner",
    "use-the-best-tool-of-each-category": "quest_ai_runner",
+   "use-what-the-person-already-has": "quest_ai_runner",
    "verify-system-integrity": "quest_ai_runner",
    "write-in-names": "quest_ai_runner"
   }
@@ -392,6 +395,12 @@
    "quest_collections": "quest_ai_runner.body.intake_sources.context_sources_collections"
   }
  },
+ "go-on-with-a-stopped-task": {
+  "default": "kept_under_the_task",
+  "modules": {
+   "kept_under_the_task": "quest_ai_runner.body.internal_context.quest.client.quest_client_kept"
+  }
+ },
  "guide-by-feedback": {
   "default": "universal",
   "evidence": {
@@ -465,6 +474,12 @@
   },
   "modules": {
    "qar_guards": "quest_ai_runner.intelligence.critical_thinking.area"
+  }
+ },
+ "know-what-is-next-on-quests": {
+  "default": "quest-records-to-the-hub",
+  "modules": {
+   "quest-records-to-the-hub": "quest_ai_runner.intelligence.higher_mind.objectives.next_on_quests.next_on_quests"
   }
  },
  "learn-from-feedback": {
@@ -999,6 +1014,12 @@
   "modules": {
    "coding_agent_prompt_reach": "quest_ai_runner.body.area_body",
    "tools": "quest_ai_runner.intelligence.mind.planner.reach_judge"
+  }
+ },
+ "use-what-the-person-already-has": {
+  "default": "ranked_then_one_call",
+  "modules": {
+   "ranked_then_one_call": "quest_ai_runner.intelligence.higher_mind.objectives.local_solutions"
   }
  },
  "verify-system-integrity": {

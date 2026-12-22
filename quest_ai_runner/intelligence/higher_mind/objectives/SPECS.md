@@ -46,6 +46,7 @@
 > - [remember-across-requests](#remember-across-requests) Chosen now: [Local Session-File Conversation Store](#remember-across-requestssession_file) (it is the one selected).
 > - [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) Chosen now: [Computed Frame in the Prompt](#guide-toward-longer-term-outcomesframe-line) (it is the one selected and it leads the metric, 3 of 3 cases).
 > - [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal): The reply voice answers first. A directive about the long-term goal is added to it, saying when to add one short pointer, at which level, with the real milestone and reading, and when to leave it out; a grader checks both sides on labelled cases. Chosen now: [Long-Term Guidance Section in the Reply Voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 9 of 10 cases).
+> - [know-what-is-next-on-quests](next_on_quests/SPECS.md#know-what-is-next-on-quests): State what Quest holds in the plain terms of Understand next focus, and say its answer in Quest's words. Chosen now: [Quest Records to the Hub](next_on_quests/SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub) (it is the one selected).
 
 ### remember-across-requests
 

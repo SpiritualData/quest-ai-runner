@@ -620,6 +620,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **[Quest Self](self/README.md)** (sub-intent): Each Quest user meets one whole assistant.
 - **[World](world/README.md)** (sub-intent): What lies beyond a person's Quest reaches the AI through one measured path.
 - **[Learn from feedback](consciousness/feedback_learning/README.md)** (solution with implementations)
+- **[Know what is next on a person's quests](intelligence/higher_mind/objectives/next_on_quests/README.md)** (solution with implementations): Give a person on Quest the same answer to what is next that anyone applying ESOI gets, from everything their quests already hold.
 
 ## Diagram
 

@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- What is next on a person's quests (`run(QuestNext).next(holdings, history)`): Quest's records are stated as the plain situation ESOI's Understand next focus reads, the hub answers, and the answer comes back as applications Quest can open. `offers_in_order` lists the solutions of My integrated self in ESOI's order. Needs the next releases of ESOI and the hub.
+
 ## [0.7.22] - 2026-12-22
 
 Pins esoi v0.19.3 and hubofhubs v0.7.20 (the hub release that carries the kept-output, next-question and signals-first names this runner and the Quest backend import).
