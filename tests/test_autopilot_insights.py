@@ -102,7 +102,7 @@ def test_a_pass_with_no_insights_on_record_still_creates_its_batch():
     assert len(result.created_task_ids) == 1
     text = client.created_tasks[0]["text"]
     assert "- Draft ch. 2" in text
-    assert "insight" not in text.lower()
+    assert "Insights the person captured" not in text      # no insight block (the standing ESOI text names insights as a word of its own)
 
 
 def test_an_insights_read_that_blows_up_never_fails_the_pass():

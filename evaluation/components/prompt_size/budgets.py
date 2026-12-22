@@ -52,9 +52,12 @@ def calls_per_run(spec):
     return getattr(OrchestratorConfig(), spec)
 
 
+ALIASES = {"planner": "plan-a-request-into-pieces", "planner_situation": "plan-a-request-into-pieces"}      # the assembly points are named as the cases name them; the inputs by the solution
+
+
 def derive(point):
     """The budget of ``point`` and every input that produced it, as a dict."""
-    spec = INPUTS[point]
+    spec = INPUTS[ALIASES.get(point, point)]
     if "share_of" in spec:
         parent = derive(spec["share_of"])
         tokens = int(parent["budget_tokens"] * spec["share"])

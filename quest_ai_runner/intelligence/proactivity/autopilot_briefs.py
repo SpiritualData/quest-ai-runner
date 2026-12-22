@@ -408,18 +408,100 @@ def packaged_skill(skill: str) -> Tuple[str, str]:
         return "", ""
 
 
-def esoi_skill_section() -> str:
-    """The required brief section that carries the ESOI skill's own text (the skill ``QAR_DEEP_WORK_SKILL`` names, else evolvable-structure), loaded
-    from the ESOI library so it works on every install. Order: the installed esoi's packaged skill; else the lane's ``QAR_SKILLS_ROOT`` path line;
-    else "" with a logged warning. The frontmatter and the generated-file notice are dropped; the text is otherwise as shipped."""
+#: What the skill's selectable parts (its templates and principles) may take of the brief, in tokens. The skill is a catalogue of parts; the run carries the ones its request calls for.
+SKILL_BUDGET_TOKENS = 3000
+SKILL_PARTS_LIMIT = 12
+SKILL_KEPT_HEADINGS = ("Diving Deeper",)      # the pointer to the rest of the skill's files is always kept
+SKILL_PART_START = re.compile(r"(?m)^(?:#{2,4} .*|\d+\. .*|[A-Z][^\n]*template:\s*|- .*)$")
+SKILL_TEMPLATE_TITLE = re.compile(r"^[A-Z][^\n]*template:\s*$")
+
+
+def skill_parts(body: str) -> Tuple[str, List[str], List[Tuple[str, str]], str]:
+    """``(head, statements, parts, tail)`` of the skill's text. The head (title, purpose, background and definitions, which hold the core principle), the numbered
+    principles' own statements and the tail (the pointer to the skill's other files) are always carried: the principles are the ordered rules every run is held to.
+    ``parts`` are ``(id, text)`` of what a run takes only when its request calls for it, in the skill's order: each item of each template (with the template's title)
+    and the notes under a principle."""
+    cut = body.find("\n## Templates")
+    head, rest = (body[:cut], body[cut + 1:]) if cut >= 0 else (body, "")
+    tail = ""
+    pointer = rest.find("\n## " + SKILL_KEPT_HEADINGS[0])
+    if pointer >= 0:
+        rest, tail = rest[:pointer + 1], rest[pointer + 1:]
+    starts = [m.start() for m in SKILL_PART_START.finditer(rest)]
+    statements: List[str] = []
+    parts: List[Tuple[str, str]] = []
+    title = ""
+    for n, start in enumerate(starts):
+        end = starts[n + 1] if n + 1 < len(starts) else len(rest)
+        chunk = rest[start:end].strip("\n")
+        first = chunk.split("\n", 1)[0]
+        if first.startswith("#"):
+            continue      # a heading names the parts under it; it has no text of its own
+        if SKILL_TEMPLATE_TITLE.match(first):
+            title = first
+            continue
+        if re.match(r"\d+\. ", first):
+            statements.append(first)
+            notes = chunk[len(first):].strip("\n")
+            if notes:
+                parts.append((f"skill:{len(parts):02d}", first[:80] + " (notes)\n" + notes))
+            continue
+        parts.append((f"skill:{len(parts):02d}", (title + "\n" if title and first.startswith("- ") else "") + chunk))
+    return head.strip(), statements, parts, tail.strip()
+
+
+def run_request_text(*pieces: Any) -> str:
+    """The words of what this run is about, from the strings the caller holds (the quest's outcome, its goals, its rules), for ranking the skill's parts."""
+    words: List[str] = []
+
+    def take(value: Any) -> None:
+        if isinstance(value, str):
+            words.append(value)
+        elif isinstance(value, dict):
+            for key in ("title", "name", "goal", "text"):
+                take(value.get(key))
+            take(value.get("goals"))
+        elif isinstance(value, (list, tuple)):
+            for item in value:
+                take(item)
+    for piece in pieces:
+        take(piece)
+    return "\n".join(w.strip() for w in words if w and w.strip())
+
+
+def esoi_skill_section(request: str = "", *, pathing: Any = None, practicing: Any = None, retriever: Any = None, budget_tokens: int = SKILL_BUDGET_TOKENS) -> str:
+    """The required brief section that carries the ESOI skill (the skill ``QAR_DEEP_WORK_SKILL`` names, else evolvable-structure), loaded from the ESOI library so
+    it works on every install. It is not the whole catalogue: the head with the core principle and the pointer to the skill's other files are always there, and
+    of the templates and principles only the parts that bear on ``request`` are ranked in (the hub's ranked selection, with the parts Neural Pathways and Muscle
+    Memory offer for the request), within ``budget_tokens``; the rest stays in the skill's folder, named, for the step that needs it. Order: the installed
+    esoi's packaged skill; else the lane's ``QAR_SKILLS_ROOT`` path line; else "" with a logged warning. The frontmatter and the generated-file notice are dropped."""
     import os
+    from hubofhubs.api import KnowledgeItem, offers_from, select_knowledge_items
     from quest_ai_runner.intelligence.critical_thinking.esoi_application.milestone_completion import skill_file
     from quest_ai_runner.intelligence.critical_thinking.esoi_application.milestone_facts import work_skill
     skill = work_skill() or DEFAULT_ESOI_SKILL
     text, folder = packaged_skill(skill)
     if text.strip():
         body = SKILL_GENERATED_NOTICE.sub("", SKILL_FRONTMATTER.sub("", text, count=1), count=1).strip()
-        return f"{ESOI_SKILL_LEAD.format(skill=skill, where=folder)}\n\n{body}"
+        head, statements, parts, tail = skill_parts(body)
+        items = [KnowledgeItem(pid, " ".join(t.split()), "skill", "", "skill") for pid, t in parts]
+        by_text = dict(parts)
+        chosen: List[str] = []
+        if items and request.strip():
+            ranked = select_knowledge_items(items, request, "esoi-skill", 0, SKILL_PARTS_LIMIT, None, offers_from(request, [i.id for i in items], pathing, practicing),
+                                            budget_tokens) if retriever is None else select_knowledge_items(
+                items, request, "esoi-skill", 0, SKILL_PARTS_LIMIT, retriever, offers_from(request, [i.id for i in items], pathing, practicing), budget_tokens)
+            used = 0
+            for item in ranked.picked:
+                cost = prompt_budget.estimate_tokens(by_text[item.id])
+                if used + cost <= budget_tokens:
+                    chosen.append(item.id)
+                    used += cost
+        chosen.sort()      # the skill's own order reads best
+        picked = "\n\n".join(by_text[i] for i in chosen)
+        rest = (f"\n\n(The skill's other templates and principles are in {folder}/SKILL.md; read the part a step needs.)"
+                if len(chosen) < len(parts) else "")
+        return "\n\n".join(p for p in (ESOI_SKILL_LEAD.format(skill=skill, where=folder), head, "## Principles (Ideals), in priority order\n" + "\n".join(statements) if statements else "", picked, tail) if p) + rest
     root = os.environ.get("QAR_SKILLS_ROOT", "").strip()
     path = skill_file(skill, root) if root else ""
     if path:
@@ -699,7 +781,7 @@ def compose_batch_text(quest_outcome: str,
     if esoi_readiness:
         # Required, not optional: it is the choice the rule below asks for, already made by code.
         require(esoi_readiness.strip())
-    if esoi_line := esoi_skill_section():
+    if esoi_line := esoi_skill_section(run_request_text(quest_outcome, scope_label, goal_ladder, routed_goals, instructions, persona_instructions, experiments, asked, adopted_tasks)):
         require(esoi_line)
     require(_SOLUTION_IMPROVEMENT_RULE)
     if STANDING_WORK_STANDARD:

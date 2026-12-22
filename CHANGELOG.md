@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+- The autopilot brief no longer carries the whole ESOI skill: the head with the core principle, every principle's statement and the pointer to the skill's other files are always there, and of the templates and the principles' notes only the parts that bear on the run are ranked in by the hub's ranked selection (`select_knowledge_items`, with the parts Neural Pathways and Muscle Memory offer), within `SKILL_BUDGET_TOKENS`; the rest is named, not carried. With the defaults the brief goes from 16,082 to about 10,450 tokens, and at the production sweep's largest input from 29,760 to 25,733; every principle the ESOI behaviour cases test stays in the brief for its scenario (`tests/test_quest_asks_brief.py`).
+- The prompt-size component reads the planner's budget point by the solution's id again (it failed every case on `KeyError: 'planner'`).
+- `propose-cards-from-files:qar_topic_bootstrap` uses `group-overlapping-topic-cards`, the hub's prompt solution that groups overlapping topic cards.
+
 ## [0.7.17] - 2026-12-21
 
 Pins hubofhubs v0.7.16, which renames every solution id to its purpose slug (`prioritization` is `prioritize-what-competes-for-attention`, `proactivity` is `start-standing-work-when-due`, `esoi-application` is `apply-changes-to-esoi-specifications`, and so on); QAR's own references, selections and the quest-backend callers use the new ids, and an old id no longer resolves. Also carries the ESOI next ask changes below and the hub's Carry an ask to a person and the answer back.
