@@ -6,5 +6,7 @@
 
 **Tags:** unbounded-model-context, token-waste
 **Paths:** quest_ai_runner/**/*.py
-**Rule:** A prompt never lists a whole collection: filter by structure (window, status, scope), rank by rarity-weighted words, and when the relevant set exceeds the token budget show TF-DF-IDF representatives plus a digest of what was left out, through the hub's `shortlist` or `plan_retrieval` (see `QuestRetrievalAdapter.bounded_goal_lines`).
+**Rule:** A prompt never lists a whole collection: filter by structure, rank by rarity-weighted words, and past the token budget show representatives plus a digest of what was left out, through the hub's `shortlist` or `plan_retrieval`.
 **Check:** regex:\bfor \w+ in (everything|all_goals|all_rows|all_notes|every_\w+|all_quests)\b.*\n? => This loops over a whole collection: if it feeds a prompt, bound it with the hub's shortlist (window, status, rarity ranking, representatives, token budget) and say what was left out, or waive with the reason it is code-only counting.
+
+Structure is a window, a status or a scope, and representatives are chosen by TF-DF-IDF. Example: `QuestRetrievalAdapter.bounded_goal_lines`.

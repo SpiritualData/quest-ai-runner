@@ -1,0 +1,4 @@
+tag,mitigates,meaning,keywords
+unbounded-model-context,prob-records-too-large-to-read,Risk of a slow and costly wrong answer because a prompt was given a whole collection,prompt;collection;goals;notes;cards;loop;list
+token-waste,prob-spend-out-of-sight,Risk of spend nobody sees because a call sends more than the request needs,token;prompt;cost;budget;call
+logic-in-wrong-layer,prob-shared-intelligence-kept-in-the-product,Risk of intelligence no other product can use and that disagrees with the hub because it was written here,rank;order;choose;judge;draft;prompt;rule;suggest;confirm;question;solution
