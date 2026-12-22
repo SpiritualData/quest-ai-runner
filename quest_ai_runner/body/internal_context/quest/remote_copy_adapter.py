@@ -67,7 +67,7 @@ LOCAL_ONLY = frozenset({"implementations", "selected", "sub_intent", "implements
 EDGE_COLUMNS = {"solution": {"ideal_limitations": "ideal_ids_limitations", "metric_limitations": "metric_ids_limitations"}}
 EDGE_OF_LIBRARY = {library: quest for per_type in EDGE_COLUMNS.values() for quest, library in per_type.items()}
 FALLBACK_COLUMNS = {
-    "problem": ("name", "description", "who_has_it", "significance", "impediment", "constraints", "workarounds", "ideal_ids", "solution_ids"),
+    "problem": ("name", "description", "who_has_it", "significance", "context", "impediment", "constraints", "workarounds", "ideal_ids", "solution_ids"),
     "ideal": ("name", "principle", "state_description", "hints_of_measurement", "problem_ids", "solution_ids"),
     "solution": ("name", "description", "purpose", "approach", "out_of_scope", "measures_of_success", "milestones", "knowledge", "parameters", "inputs",
                  "outputs", "effects", "usage_notes", "problem_ids", "ideal_ids", "metric_ids", "interface_name", "authoritative_metric_id", "governs_metric_ids"),

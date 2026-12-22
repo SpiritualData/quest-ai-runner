@@ -40,7 +40,7 @@
 
 **Disadvantages:** A large codebase to maintain; chat answer quality is currently weak on the cheapest model; some parts are measured only offline; consumers must keep adapters in step with the library.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Solutions
 

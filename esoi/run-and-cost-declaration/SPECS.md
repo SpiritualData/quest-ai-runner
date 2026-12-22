@@ -27,7 +27,7 @@
 
 **Disadvantages [human]:** A spec-only intent: its code stays in the folders its artifacts name until the declarations move into one folder.
 
-> Not filled in (add a line such as `**Opportunities:** text` to fill one): Opportunities, Solution coherence, Solution diagram, Uses solution ids.
+> Not filled in (add a line such as `**Opportunities:** text` to fill one): Opportunities, Solution coherence, Solution diagram, Definitions, Uses solution ids.
 
 ## Problems
 
@@ -57,7 +57,7 @@
 **Parent problem ids:**
 - [QP1](../../quest_ai_runner/consciousness/request_intake/SPECS.md#qp1) (Lost Or Unreported Tasks)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ## Solutions
 

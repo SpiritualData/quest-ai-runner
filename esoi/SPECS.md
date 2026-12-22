@@ -43,7 +43,7 @@
 
 **Disadvantages:** The hub and this library release separately, so a change in one can break a turn until the two are pinned together. A capability the hub does not yet cover is built here first and moved later, or waits.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Uses solution ids.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions, Uses solution ids.
 
 ## Problems
 

@@ -35,7 +35,7 @@
 
 **Description:** Research and reach: the outside world answered from public research, and a request placed inside or outside the readable sources.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Solutions
 

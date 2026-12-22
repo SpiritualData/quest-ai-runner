@@ -35,7 +35,7 @@
 
 **Disadvantages:** A dependency pinned by commit, and a runtime one because implementations are declared with its decorators; a rule or format change in the library needs a migration here; offline arms only unless a paid arm is run by decision.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Problems
 

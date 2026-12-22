@@ -29,7 +29,7 @@
 
 **Disadvantages [human]:** A spec-only intent: its code stays in the folders its artifacts name until each part moves to the hub.
 
-> Not filled in (add a line such as `**Opportunities:** text` to fill one): Opportunities, Solution coherence, Solution diagram, Uses solution ids.
+> Not filled in (add a line such as `**Opportunities:** text` to fill one): Opportunities, Solution coherence, Solution diagram, Definitions, Uses solution ids.
 
 ## Problems
 
@@ -60,7 +60,7 @@
 **Parent problem ids:**
 - [QP2](../../quest_ai_runner/body/SPECS.md#qp2) (Help That Does Not Know The Person)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ## Solutions
 

@@ -34,7 +34,7 @@
 
 **Disadvantages:** From the second step the planner sees neither the transcript nor the context block, and is told it saw them; continuity across steps is unmeasured.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Problems
 
@@ -67,7 +67,7 @@
 **Parent problem ids:**
 - [QP3](../../../esoi/request-and-decision-routing/SPECS.md#qp3) (Decisions Not Reaching The Person)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ### prob-general-question-answered-as-records-question
 
@@ -94,7 +94,7 @@
 **Parent problem ids:**
 - [QP3](../../../esoi/request-and-decision-routing/SPECS.md#qp3) (Decisions Not Reaching The Person)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ## Ideals
 

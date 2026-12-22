@@ -30,7 +30,7 @@
 
 **Description:** World questions are answered from the model's knowledge and snippet-first web research, and the answer check flags claims the turn's reads do not support and rewrites them once with their basis.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Solutions
 

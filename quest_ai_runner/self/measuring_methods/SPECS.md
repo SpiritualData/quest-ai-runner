@@ -27,7 +27,7 @@
 
 **Description:** The runner's measuring hierarchy, mirroring ESOI's Measuring Solutions: it adopts, by reference, each measuring solution that a metric of the runner applies, from the library or the hub that defines it and keeping that id as the local id, and holds no measuring solution of its own. Each metric names the measuring solutions it applies in measuring_solution_ids and answers their questions in its parameters.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Artifacts.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions, Artifacts.
 
 ## Solutions
 

@@ -27,7 +27,7 @@
 
 **Description:** The hub's arm, selected as it is: every model call asks through the vendor caller and the tier chooser measured best for the tier.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Solutions
 

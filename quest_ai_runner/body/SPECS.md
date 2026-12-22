@@ -33,7 +33,7 @@
 
 **Description:** Builds the Quest client from QUEST_BASE_URL (or QUEST_API_URL), QUEST_API_KEY and, when set, QUEST_TEAM_ID, so the runner works in the account those name. Every write through it reports its outcome as a typed WriteResult (applied, held or noop) or a raised QuestWriteError; the specification and intent writes return the WriteResult for a refusal too (status refused, failed or unknown, falsy, with the server's code and locked fields in its data), so a refused write is never a plain dict that reads as success. It carries the quest creation flow's routes: the strategy map (read, answer, picks, reviewed, the person's own strategies), a habit's update, resume and disable, and a habit created with no strategy (tests/test_quest_client_spec_habit_and_map_writes.py).
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Problems
 
@@ -63,7 +63,7 @@
 **Ideal ids:**
 - [QI2](#qi2) (Personally Grounded Help)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Parent problem ids.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints, Parent problem ids.
 
 ### prob-habit-weekdays-ignored
 
@@ -87,7 +87,7 @@
 **Ideal ids:**
 - [ideal-what-you-set-is-what-you-see](#ideal-what-you-set-is-what-you-see) (What You Set Is What You See)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Parent problem ids.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints, Parent problem ids.
 
 ## Ideals
 

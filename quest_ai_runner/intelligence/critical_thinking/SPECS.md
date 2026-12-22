@@ -36,7 +36,7 @@
 
 **Disadvantages:** Covers only deep runs; nothing acts on a regression or a missing metric; no metric is proposed when none applies.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Solutions
 

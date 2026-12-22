@@ -27,7 +27,7 @@ TABLES = {"problem": "problems", "ideal": "ideals", "solution": "solutions", "im
 RECORD_TYPES = {table: record_type for record_type, table in TABLES.items()}
 KEY_COLUMN = {"problems": "description", "ideals": "name", "solutions": "name", "implementations": "name", "metrics": "name"}
 COLUMNS = {
-    "problems": ("name", "description", "who_has_it", "significance", "impediment", "constraints", "workarounds", "ideal_ids"),
+    "problems": ("name", "description", "who_has_it", "significance", "context", "impediment", "constraints", "workarounds", "ideal_ids"),
     "ideals": ("name", "principle", "state_description", "hints_of_measurement", "problem_ids"),
     "solutions": ("name", "description", "purpose", "approach", "out_of_scope", "milestones", "knowledge", "measures_of_success", "parameters", "inputs",
                   "outputs", "effects", "usage_notes", "problem_ids", "ideal_ids", "interface_name", "selected", "authoritative_metric_id", "owner_user_ids", "source", "measured_through"),

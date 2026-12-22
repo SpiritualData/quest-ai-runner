@@ -37,7 +37,7 @@
 
 **Disadvantages:** Blind to the goal: a finding that matters can be collapsed and a near miss is admitted like a match; the scope fence is applied per store rather than at one gate.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Problems
 
@@ -66,7 +66,7 @@
 **Parent problem ids:**
 - [QP2](../../body/SPECS.md#qp2) (Help That Does Not Know The Person)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ## Ideals
 

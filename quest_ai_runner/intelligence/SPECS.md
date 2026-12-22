@@ -36,7 +36,7 @@
 
 **Description:** A request read against the person's intents, its context chosen, thought through and held to a measure.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Problems
 
@@ -65,7 +65,7 @@
 **Parent problem ids:**
 - [prob-app-help-unreliable](../../esoi/transitional-hub-parts/SPECS.md#prob-app-help-unreliable) (Unreliable Help With The App)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ### prob-work-misses-its-why
 
@@ -94,7 +94,7 @@
 **Parent problem ids:**
 - [QP2](../body/SPECS.md#qp2) (Help That Does Not Know The Person)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ## Ideals
 

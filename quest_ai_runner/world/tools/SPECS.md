@@ -34,7 +34,7 @@
 
 **Disadvantages:** Off by default; settles reach for reads, not capability questions or claimed acts; adds a serial call before planning; measured on routing only.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Problems
 
@@ -61,7 +61,7 @@
 **Ideal ids:**
 - [ideal-names-not-keys](#ideal-names-not-keys) (Names, Not Keys)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Parent problem ids.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints, Parent problem ids.
 
 ### prob-unrequested-or-partial-changes
 
@@ -90,7 +90,7 @@
 **Parent problem ids:**
 - [QP3](../../../esoi/request-and-decision-routing/SPECS.md#qp3) (Decisions Not Reaching The Person)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ## Ideals
 

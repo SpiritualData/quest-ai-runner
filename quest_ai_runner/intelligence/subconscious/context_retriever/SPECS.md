@@ -33,7 +33,7 @@
 
 **Disadvantages:** The assembler the lane runs is still chosen in the lane's configuration, not by this arm.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Ideals
 

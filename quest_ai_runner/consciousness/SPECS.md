@@ -33,7 +33,7 @@
 
 **Description:** One Quest user's alignment: each line is handed to the member that owns it.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Problems
 
@@ -63,7 +63,7 @@
 **Parent problem ids:**
 - [QP2](../body/SPECS.md#qp2) (Help That Does Not Know The Person)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ### prob-long-term-goal-goes-quiet
 
@@ -93,7 +93,7 @@
 **Parent problem ids:**
 - [prob-work-misses-its-why](../intelligence/SPECS.md#prob-work-misses-its-why) (Work Cut Off From Its Purpose)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ### prob-ai-acts-unaddressed-or-ignores
 
@@ -117,7 +117,7 @@
 **Ideal ids:**
 - [ideal-acts-when-addressed](#ideal-acts-when-addressed) (Acts When Addressed)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Parent problem ids.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints, Parent problem ids.
 
 ## Ideals
 

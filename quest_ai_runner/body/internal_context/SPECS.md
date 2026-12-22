@@ -30,7 +30,7 @@
 
 **Description:** Queries the Quest backend for goal metadata, notes, related goals, task history, decisions and reflections, and skips Quest queries when a task is local-only. It is designed to sit inside the composite beside file and database adapters.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Problems
 
@@ -62,7 +62,7 @@
 **Parent problem ids:**
 - [QP2](../SPECS.md#qp2) (Help That Does Not Know The Person)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ## Ideals
 

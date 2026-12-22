@@ -30,7 +30,7 @@
 
 **Description:** Discovers due tasks per scan, deduplicates by signature across restarts, claims through the backend, hands each task to the executor with bounded concurrency, and pauses pickup when the host is overloaded. A task a killed lane left in_progress is re-queued on the next start only through the failed-task automated rerun gate (rerun_gate.py): at most two automated reruns, each with a note the rerun is told, then an ask to the task's creator, settled on each housekeeping pass.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
 
 ## Problems
 
@@ -58,7 +58,7 @@
 **Ideal ids:**
 - [ideal-dependable-delivery](#ideal-dependable-delivery) (Dependable Delivery)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Parent problem ids.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints, Parent problem ids.
 
 ## Ideals
 

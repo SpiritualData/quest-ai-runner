@@ -27,7 +27,7 @@
 
 **Disadvantages [human]:** A spec-only intent: its code stays in the folders its artifacts name until the declarations move into one folder.
 
-> Not filled in (add a line such as `**Opportunities:** text` to fill one): Opportunities, Solution coherence, Solution diagram, Uses solution ids.
+> Not filled in (add a line such as `**Opportunities:** text` to fill one): Opportunities, Solution coherence, Solution diagram, Definitions, Uses solution ids.
 
 ## Problems
 
@@ -58,7 +58,7 @@
 **Parent problem ids:**
 - [QP2](../../quest_ai_runner/body/SPECS.md#qp2) (Help That Does Not Know The Person)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ### prob-message-lands-on-no-quest
 
@@ -83,7 +83,7 @@
 **Ideal ids:**
 - [ideal-message-served-by-its-quest](../../quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#ideal-message-served-by-its-quest) (Message Served By Its Quest)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Parent problem ids.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints, Parent problem ids.
 
 ## Solutions
 

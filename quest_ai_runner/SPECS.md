@@ -31,7 +31,7 @@
 **Parent problem ids:**
 - [QP2](body/SPECS.md#qp2) (Help That Does Not Know The Person)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ### QP4
 
@@ -57,7 +57,7 @@
 **Ideal ids:**
 - [QI4](#qi4) (Same Assistant Everywhere)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Parent problem ids.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints, Parent problem ids.
 
 ### prob-assistant-not-jarvis-from-the-users-seat
 
@@ -85,7 +85,7 @@
 **Parent problem ids:**
 - [QP2](body/SPECS.md#qp2) (Help That Does Not Know The Person)
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
 
 ### prob-intent-carried-alone
 
@@ -114,7 +114,7 @@
 **Ideal ids:**
 - [ideal-accompanied-growth](#ideal-accompanied-growth) (Accompanied growth)
 
-> Not filled in (add a line such as `**Parent problem ids:** text` to fill one): Parent problem ids.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Parent problem ids.
 
 ### prob-reliable-help-out-of-everyday-reach
 
@@ -143,6 +143,8 @@
 **Parent problem ids:**
 - [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
 
+> Not filled in (add a line such as `**Context:** text` to fill one): Context.
+
 ### prob-shared-intelligence-kept-in-the-product
 
 <!-- esoi-base: name=a8bfe857 description=c73d44ad who_has_it=7613434d significance=b163be15 impediment=a491f064 constraints=1cd389a4 workarounds=2425b558 solution_ids=9b907bdc ideal_ids=d32f9327 -->
@@ -168,11 +170,11 @@
 **Ideal ids:**
 - [ideal-thin-product-layer](#ideal-thin-product-layer) (Focused product)
 
-> Not filled in (add a line such as `**Parent problem ids:** text` to fill one): Parent problem ids.
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Parent problem ids.
 
 ### prob-claims-that-do-not-match-the-account
 
-<!-- esoi-base: name=e0851bce description=ab448167 who_has_it=badb6df0 significance=dbb1eed5 impediment=eceba6e1 solution_ids=83fc1f38 ideal_ids=d4180ccb -->
+<!-- esoi-base: name=e0851bce description=ab448167 who_has_it=badb6df0 significance=ea530942 context=b65535e7 impediment=eceba6e1 solution_ids=83fc1f38 ideal_ids=d4180ccb -->
 
 **Name:** Claims that do not match the account
 
@@ -180,7 +182,15 @@
 
 **Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
 
-**Significance:** Evidence: said it removed someone from a recipient list (BAD-10); said recurring reminders were not possible (BAD-03); said it checked and found no replies (BAD-06); blamed settings for a block nobody had hit (BAD-07); an "add goal" that "did not run" (2026-12-05 chat); one account described two ways within 10 minutes and the person asked four times.
+**Significance:** Someone who acts on what the assistant said finds later that it did not happen, and then checks everything it says.
+
+**Context:**
+- (failed conversation BAD-10): Said it removed someone from a recipient list.
+- (failed conversation BAD-03): Said recurring reminders were not possible.
+- (failed conversation BAD-06): Said it checked and found no replies.
+- (failed conversation BAD-07): Blamed settings for a block nobody had hit.
+- 2026-12-05 (chat): An "add goal" that "did not run".
+- (chat): One account described two ways within 10 minutes, and the person asked four times.
 
 **Impediment:** Only Quest knows the account's state and its capability list.
 
@@ -196,7 +206,7 @@
 
 ### prob-requests-that-change-nothing
 
-<!-- esoi-base: name=b2ef4154 description=94fb687a who_has_it=badb6df0 significance=d7a0477d impediment=4adc3379 solution_ids=b209ca52 ideal_ids=f352f54a -->
+<!-- esoi-base: name=b2ef4154 description=94fb687a who_has_it=badb6df0 significance=4526ba7b context=459647b9 impediment=4adc3379 solution_ids=b209ca52 ideal_ids=f352f54a -->
 
 **Name:** Requests that change nothing
 
@@ -204,7 +214,14 @@
 
 **Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
 
-**Significance:** Evidence: asked to create a quest or experiment, it searched or offered and created nothing; an expectation sent under the wrong field name stored nothing and was reported done; adding a goal should finish within 20 seconds (Joshua, 2026-12-05); Zee asked it to create a task and it did something else entirely without saying it could not (2026-11-18), and it could not do two things in one instruction (2026-10-27).
+**Significance:** The person believes the change is in place and plans on it, or gives up and does it by hand.
+
+**Context:**
+- (chat): Asked to create a quest or experiment, it searched or offered and created nothing.
+- (task record): An expectation sent under the wrong field name stored nothing and was reported done.
+- 2026-12-05 (owner's correction): Adding a goal should finish within 20 seconds.
+- 2026-11-18 (team report): Asked it to create a task and it did something else entirely without saying it could not.
+- 2026-10-27 (team report): It could not do two things in one instruction.
 
 **Impediment:** Only Quest defines what can be done to it.
 
@@ -219,7 +236,7 @@
 
 ### prob-requests-that-miss-their-quest
 
-<!-- esoi-base: name=aa433564 description=2ab6e99e who_has_it=badb6df0 significance=fb7f6028 impediment=09d4704e solution_ids=4c32fb97 ideal_ids=7bd5962b -->
+<!-- esoi-base: name=aa433564 description=2ab6e99e who_has_it=badb6df0 significance=94315f5c context=62e2a3cb impediment=09d4704e solution_ids=4c32fb97 ideal_ids=7bd5962b -->
 
 **Name:** Requests that miss their quest
 
@@ -227,7 +244,13 @@
 
 **Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
 
-**Significance:** Evidence: asked outside a quest, it read nothing and answered from a deleted sentence (BAD-11); a cut-off message continued the previous day's different quest (BAD-08); "no goals" answered when no quest was in scope; a recall question became a background task (BAD-02).
+**Significance:** The answer reads well and is about the wrong thing, so the person has to notice and start again.
+
+**Context:**
+- (failed conversation BAD-11): Asked outside a quest, it read nothing and answered from a deleted sentence.
+- (failed conversation BAD-08): A cut-off message continued the previous day's different quest.
+- (chat): "No goals" answered when no quest was in scope.
+- (failed conversation BAD-02): A recall question became a background task.
 
 **Impediment:** Only Quest knows which quest and records a person's request belongs to.
 
@@ -243,7 +266,7 @@
 
 ### prob-one-person-many-voices
 
-<!-- esoi-base: name=6bb9d862 description=758259c8 who_has_it=badb6df0 significance=51f1b4c8 impediment=911e4ea0 solution_ids=802db4c9 ideal_ids=21d1f8ab parent_problem_ids=afa0cf13 -->
+<!-- esoi-base: name=6bb9d862 description=758259c8 who_has_it=badb6df0 significance=a3c43b38 context=5f6ce0c2 impediment=911e4ea0 solution_ids=802db4c9 ideal_ids=21d1f8ab parent_problem_ids=afa0cf13 -->
 
 **Name:** One person, many voices
 
@@ -251,7 +274,15 @@
 
 **Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
 
-**Significance:** Evidence: a chat ran as the default representative while its spawned tasks ran as two other personas and started duplicate tasks (BAD-09); an empty reply (BAD-01); a long bullet list where a few spoken sentences were needed (BAD-04); "access" heard as "axis", so an act request got an information reply (BAD-12); a raw machine id in an email subject (2026-11-16); different science evidence in Quest chat and the research chat.
+**Significance:** The person cannot tell which answer to follow, and work is started twice.
+
+**Context:**
+- (failed conversation BAD-09): A chat ran as the default representative while its spawned tasks ran as two other personas and started duplicate tasks.
+- (failed conversation BAD-01): An empty reply.
+- (failed conversation BAD-04): A long bullet list where a few spoken sentences were needed.
+- (failed conversation BAD-12): "Access" heard as "axis", so an act request got an information reply.
+- 2026-11-16 (email): A raw machine id in an email subject.
+- (chat): Different science evidence in Quest chat and the research chat.
 
 **Impediment:** Only Quest has these surfaces and representatives.
 
@@ -269,7 +300,7 @@
 
 ### prob-acting-beyond-what-was-asked
 
-<!-- esoi-base: name=7ab7ed78 description=bfcc0a0c who_has_it=badb6df0 significance=1f8901d6 impediment=52f0f7b7 solution_ids=9d1d6f20 ideal_ids=af548534 -->
+<!-- esoi-base: name=7ab7ed78 description=bfcc0a0c who_has_it=badb6df0 significance=36e19b5e context=10b8511f impediment=52f0f7b7 solution_ids=9d1d6f20 ideal_ids=af548534 -->
 
 **Name:** Acting beyond what was asked
 
@@ -277,7 +308,14 @@
 
 **Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
 
-**Significance:** Evidence: overwrote the descriptions of three goals a human had written; removed a recipient unasked (BAD-10); offered unasked work (BAD-09); created a quest on its own, which Joshua called a real problem (2026-10-05); Zee saw AI releasing automatically (2026-10-19).
+**Significance:** What a person wrote or decided can be lost without their knowing, so they hesitate to let it act at all.
+
+**Context:**
+- (task record): Overwrote the descriptions of three goals a human had written.
+- (failed conversation BAD-10): Removed a recipient unasked.
+- (failed conversation BAD-09): Offered unasked work.
+- 2026-10-05 (owner's correction): Created a quest on its own, called a real problem.
+- 2026-10-19 (team report): Saw AI releasing automatically.
 
 **Impediment:** Only Quest knows whose records are the person's own words and what its settings allow done unasked.
 
@@ -292,7 +330,7 @@
 
 ### prob-access-that-does-not-match-the-grant
 
-<!-- esoi-base: name=4a740e63 description=4ad81e06 who_has_it=badb6df0 significance=0567956f impediment=731bda4c solution_ids=9d1d6f20 ideal_ids=7a029b80 -->
+<!-- esoi-base: name=4a740e63 description=4ad81e06 who_has_it=badb6df0 significance=42da7619 context=4b6d8612 impediment=731bda4c solution_ids=9d1d6f20 ideal_ids=7a029b80 -->
 
 **Name:** Access that does not match the grant
 
@@ -300,7 +338,12 @@
 
 **Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
 
-**Significance:** Evidence (Zee): it could not read pasted links or Google files on the dev server (2026-10-14 and 10-16); it said it had no access to the Super Psychic Academy quest, which only Joshua as owner can share (2026-10-27); it said his user has no SSH key and no deploy ability although he had been told he could deploy (2026-11-10 and 11-12).
+**Significance:** People do by hand what they had already allowed, or lose trust that a boundary holds.
+
+**Context:**
+- 2026-10-14 to 2026-10-16 (team report): It could not read pasted links or Google files on the dev server.
+- 2026-10-27 (team report): It said it had no access to a quest that only its owner can share.
+- 2026-11-10 to 2026-11-12 (team report): It said the user has no SSH key and no deploy ability although they had been told they could deploy.
 
 **Impediment:** Only Quest holds who has been granted what.
 
@@ -315,7 +358,7 @@
 
 ### prob-asks-that-go-astray
 
-<!-- esoi-base: name=5df3a985 description=2cdab5d2 who_has_it=badb6df0 significance=adc5775d impediment=6384a0ce solution_ids=802db4c9 ideal_ids=c8c98bd5 -->
+<!-- esoi-base: name=5df3a985 description=2cdab5d2 who_has_it=badb6df0 significance=a625cbb3 context=d3eef83a impediment=6384a0ce solution_ids=802db4c9 ideal_ids=c8c98bd5 -->
 
 **Name:** Asks that go astray
 
@@ -323,7 +366,13 @@
 
 **Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
 
-**Significance:** Evidence (Zee): an ask he sent to Joshua was answered by Joshua's AI and he doubted that AI knew the answer (2026-10-23); the ask form showed only Joshua's quests, not his, and he could not tell whether Joshua saw it once his AI drafted a reply (2026-12-17); asks from July and September still pile up; links on the Asks page failed (2026-12-15).
+**Significance:** Work waits on a person who does not know they were asked, or goes on with an answer they never gave.
+
+**Context:**
+- 2026-10-23 (team report): An ask sent to the owner was answered by the owner's AI, and the sender doubted that AI knew the answer.
+- 2026-12-17 (team report): The ask form showed only the owner's quests, and the sender could not tell whether the owner saw it once their AI drafted a reply.
+- (team report): Asks from July and September still pile up.
+- 2026-12-15 (team report): Links on the Asks page failed.
 
 **Impediment:** Only Quest holds the asks and who they belong to.
 
@@ -338,7 +387,7 @@
 
 ### prob-spend-out-of-sight
 
-<!-- esoi-base: name=0b7063da description=9e868c86 who_has_it=badb6df0 significance=0b74454c impediment=674b05aa solution_ids=4900dfa1 ideal_ids=e26dfe99 -->
+<!-- esoi-base: name=0b7063da description=9e868c86 who_has_it=badb6df0 significance=49342156 context=a6767a92 impediment=674b05aa solution_ids=4900dfa1 ideal_ids=e26dfe99 -->
 
 **Name:** Spend out of sight
 
@@ -346,7 +395,13 @@
 
 **Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
 
-**Significance:** Evidence: a month of model calls that Zee audited went unseen until then, split between production and development (2026-10-23); he worries autopilots spend money and are wasted (2026-12-17); one autopilot prompt grew until it held many duplicated context blocks (2026-10-06); the eval autopilot had to be switched off under a cost guard.
+**Significance:** A plan runs out in the middle of work that matters, spent on runs nobody wanted.
+
+**Context:**
+- 2026-10-23 (team report): A month of model calls, split between production and development, went unseen until it was audited.
+- 2026-12-17 (team report): Autopilots may spend money and be wasted.
+- 2026-10-06 (run record): One autopilot prompt grew until it held many duplicated context blocks.
+- (run record): The eval autopilot had to be switched off under a cost guard.
 
 **Impediment:** Only Quest knows the plan and what it covers.
 
@@ -361,7 +416,7 @@
 
 ### prob-work-that-does-not-start-or-stops-unseen
 
-<!-- esoi-base: name=f0f18f15 description=90cd4232 who_has_it=badb6df0 significance=b84b5fb1 impediment=c0ec946d solution_ids=4900dfa1 ideal_ids=783c9201 -->
+<!-- esoi-base: name=f0f18f15 description=90cd4232 who_has_it=badb6df0 significance=07b36466 context=9e05161b impediment=c0ec946d solution_ids=4900dfa1 ideal_ids=783c9201 -->
 
 **Name:** Work that does not start or stops unseen
 
@@ -369,7 +424,14 @@
 
 **Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
 
-**Significance:** Evidence (Zee): a task he started was stuck on the queue and never began (2026-11-02); it lost its ability to run tasks and they ran around in circles (2026-11-19); it was unable to create tasks (2026-12-10); one message sat unanswered for 10 minutes (2026-12-15). Evidence (tasks): the failed tasks mostly ended in worker exits with no error, work stuck for hours, a reached weekly limit, expired sign-ins, and code errors on one day since fixed.
+**Significance:** The person waits for something that is not coming, and finds out when they needed it.
+
+**Context:**
+- 2026-11-02 (team report): A started task was stuck on the queue and never began.
+- 2026-11-19 (team report): It lost its ability to run tasks and they ran around in circles.
+- 2026-12-10 (team report): It was unable to create tasks.
+- 2026-12-15 (team report): One message sat unanswered for 10 minutes.
+- (failed tasks): Most ended in worker exits with no error, work stuck for hours, a reached weekly limit, expired sign-ins, and code errors on one day since fixed.
 
 **Impediment:** Only Quest runs the work and sees its state.
 
@@ -384,7 +446,7 @@
 
 ### prob-answers-that-do-not-carry
 
-<!-- esoi-base: name=6127723a description=a6325c6e who_has_it=badb6df0 significance=4f7c48f5 impediment=9f76d201 solution_ids=5feb0587 ideal_ids=23d9a257 -->
+<!-- esoi-base: name=6127723a description=a6325c6e who_has_it=badb6df0 significance=67e20fec context=c6563232 impediment=9f76d201 solution_ids=5feb0587 ideal_ids=23d9a257 -->
 
 **Name:** Answers that do not carry
 
@@ -392,7 +454,14 @@
 
 **Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
 
-**Significance:** Evidence (Zee): it keeps re-asking what he already answered and asked him for what only Joshua could do (2026-11-09); its questions left him more confused (2026-10-27); too much back and forth, so he pasted prompts into another AI to get better answers (2026-11-18). Evidence (Joshua): he does not want to keep telling the AI what the next run should know (2026-12-03); "the mind has too little context" (2026-10-28).
+**Significance:** The person's time goes to repeating themselves, which is what they wanted help with.
+
+**Context:**
+- 2026-11-09 (team report): It keeps re-asking what was already answered and asked for what only the owner could do.
+- 2026-10-27 (team report): Its questions left the person more confused.
+- 2026-11-18 (team report): Too much back and forth, so prompts were pasted into another AI to get better answers.
+- 2026-12-03 (owner's correction): Does not want to keep telling the AI what the next run should know.
+- 2026-10-28 (owner's correction): "the mind has too little context"
 
 **Impediment:** Only Quest sees these corrections; the hub can use them.
 
@@ -407,7 +476,7 @@
 
 ### prob-quests-features-unknown
 
-<!-- esoi-base: name=6d9c015d description=6465ed60 who_has_it=badb6df0 significance=690d18ee impediment=ff93ab85 solution_ids=eccb4dc7 ideal_ids=e79d278c -->
+<!-- esoi-base: name=6d9c015d description=6465ed60 who_has_it=badb6df0 significance=89e9c6d7 context=6b950c70 impediment=ff93ab85 solution_ids=eccb4dc7 ideal_ids=e79d278c -->
 
 **Name:** Quest's features unknown
 
@@ -415,7 +484,14 @@
 
 **Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
 
-**Significance:** Evidence: said recurring reminders were not possible although the capability exists (BAD-03); invented button names and refused a documented feature when asked about the app itself (test runs); said it lacked the ability to fix a page graphic (Zee, 2026-11-04); "Unreliable help with the app" was named a problem in the 2026-10-27 team meeting; Joshua, 2026-12-21: the AI often says it cannot do something it can, and people may not know how to use Quest.
+**Significance:** A capability that was built helps nobody, and the person looks for it elsewhere.
+
+**Context:**
+- (failed conversation BAD-03): Said recurring reminders were not possible although the capability exists.
+- (test runs): Invented button names and refused a documented feature when asked about the app itself.
+- 2026-11-04 (team report): Said it lacked the ability to fix a page graphic.
+- 2026-10-27 (team meeting): "Unreliable help with the app" was named a problem.
+- 2026-12-21 (owner's correction): The AI often says it cannot do something it can, and people may not know how to use Quest.
 
 **Impediment:** Only Quest knows what it can do and how a person does it.
 
@@ -431,7 +507,7 @@
 
 ### prob-context-split-across-environments
 
-<!-- esoi-base: name=eab38865 description=cdf92806 who_has_it=badb6df0 significance=626e866f impediment=3240be4e solution_ids=c21cb585 ideal_ids=d33c2562 -->
+<!-- esoi-base: name=eab38865 description=cdf92806 who_has_it=badb6df0 significance=f89c2111 context=c54e7b9f impediment=3240be4e solution_ids=c21cb585 ideal_ids=d33c2562 -->
 
 **Name:** Context split across environments
 
@@ -439,7 +515,14 @@
 
 **Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
 
-**Significance:** Evidence: Zee pasted prompts into another AI, Claude Code, to get better answers (2026-11-18) and found Quest AI slower at learning his message style across documents (2026-11); Joshua does not want to keep telling the AI what the next run should know (2026-12-03) and wrote that the mind has too little context (2026-10-28); the same context blocks were repeated 16 times in one prompt (2026-10-06).
+**Significance:** The person becomes the messenger between their own tools, and each answers from part of the picture.
+
+**Context:**
+- 2026-11-18 (team report): Pasted prompts into another AI, Claude Code, to get better answers.
+- 2026-11 (team report): Quest AI was slower at learning their message style across documents.
+- 2026-12-03 (owner's correction): Does not want to keep telling the AI what the next run should know.
+- 2026-10-28 (owner's correction): The mind has too little context.
+- 2026-10-06 (run record): The same context blocks were repeated 16 times in one prompt.
 
 **Impediment:** Only Quest holds a person's collections, habits and quests to centralize.
 
