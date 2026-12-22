@@ -105,7 +105,7 @@ Part of [Quest AI Runner](../esoi/README.md)
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
     - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
     - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
-- Implemented by: [`evaluation/components/act_as_the_body/__init__.py`](../evaluation/components/act_as_the_body/__init__.py), [`evaluation/components/act_as_the_body/broken/__init__.py`](../evaluation/components/act_as_the_body/broken/__init__.py), [`evaluation/components/act_as_the_body/broken/blind_replay.py`](../evaluation/components/act_as_the_body/broken/blind_replay.py), [`evaluation/components/act_as_the_body/cases.json`](../evaluation/components/act_as_the_body/cases.json), [`evaluation/components/act_as_the_body/impls/__init__.py`](../evaluation/components/act_as_the_body/impls/__init__.py), [`evaluation/components/act_as_the_body/impls/card_and_reads.py`](../evaluation/components/act_as_the_body/impls/card_and_reads.py), [`evaluation/components/act_as_the_body/interface.py`](../evaluation/components/act_as_the_body/interface.py), [`evaluation/components/act_as_the_body/score.py`](../evaluation/components/act_as_the_body/score.py) and 1181 more
+- Implemented by: [`evaluation/components/act_as_the_body/__init__.py`](../evaluation/components/act_as_the_body/__init__.py), [`evaluation/components/act_as_the_body/broken/__init__.py`](../evaluation/components/act_as_the_body/broken/__init__.py), [`evaluation/components/act_as_the_body/broken/blind_replay.py`](../evaluation/components/act_as_the_body/broken/blind_replay.py), [`evaluation/components/act_as_the_body/cases.json`](../evaluation/components/act_as_the_body/cases.json), [`evaluation/components/act_as_the_body/impls/__init__.py`](../evaluation/components/act_as_the_body/impls/__init__.py), [`evaluation/components/act_as_the_body/impls/card_and_reads.py`](../evaluation/components/act_as_the_body/impls/card_and_reads.py), [`evaluation/components/act_as_the_body/interface.py`](../evaluation/components/act_as_the_body/interface.py), [`evaluation/components/act_as_the_body/score.py`](../evaluation/components/act_as_the_body/score.py) and 1172 more
 
 ### Top implementations of Hold the assistant to what a Quest user meets in a day
 
@@ -113,7 +113,7 @@ Part of [Quest AI Runner](../esoi/README.md)
 |---|---|---|---|---|
 | 1 | Offline Metric Validity Check (`reference_replies`) | 100% (331 of 331 cases) | free |  |
 | 2 | Planner-Only Route Check on the Chat Dataset (`planner_route`) | 94% (94 of 100 cases) | $0.0007 |  |
-| 3 | Live Chat on a Disposable World (`dev_quest_chat`) | 80% (24 of 30 cases) | 1.2 calls |  |
+| 3 | Live Chat on a Disposable World (`dev_quest_chat`) | score 0.30 (3 of 10 cases) | $0.14 |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
@@ -600,7 +600,7 @@ flowchart LR
 
 ## Metrics
 
-- **[Measure implementations on real cases](SPECS.md#metric-for-take-in-quest-requests-run-queued-tasks):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `qar_runner`, 43 of 43 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-take-in-quest-requests-run-queued-tasks):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `qar_runner`, 46 of 47 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-think-critically-about-a-request):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `every_request_measured`, 7 of 12 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-give-each-request-the-persons-own-quest-context-gather-evidence):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `composite`, 19 of 21 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-use-the-best-tool-of-each-category):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `scripted_ideal`, 12 of 12 cases)

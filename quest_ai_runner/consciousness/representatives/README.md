@@ -18,7 +18,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Offline Lifecycle Harness (`qar_runner`) | 100% (43 of 43 cases) | free | selected |
+| 1 | Offline Lifecycle Harness (`qar_runner`) | 98% (46 of 47 cases) | free | selected |
 
 **How it is scored:** **[Measure implementations on real cases](../../SPECS.md#metric-for-take-in-quest-requests-run-queued-tasks)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.

@@ -860,7 +860,7 @@
 
 <!-- esoi-base: name=e1548c92 approach=6c1faf68 purpose=b292eb5e description=64a1692d out_of_scope=abe6e037 measures_of_success=a96aebbe milestones=9b72ad83 knowledge=203f8bde parameters=8219e355 inputs=79e1edaf outputs=bb965b2f effects=37c9fc4d application_question=b16b14c7 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=e76f295a implementations=b42b232c interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb specializes=bbf4fe75 milestones_sentence=5e381573 -->
 
-> Chosen now: [Quest Self](self/SPECS.md#self) (it is the one selected). The metric's leader is [Offline Metric Validity Check](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies).
+> Chosen now: [Quest Self](self/SPECS.md#self) (it is the one selected). [Live Chat on a Disposable World](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfdev_quest_chat) is a challenger at live.
 
 **Name:** Hold the assistant to what a Quest user meets in a day
 

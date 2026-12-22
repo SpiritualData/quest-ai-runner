@@ -26,7 +26,7 @@ search_the_web()
 
 - **Used by:** [Bring in public science](../SPECS.md#bring-in-public-science)
 - **Entry call:** `quest_ai_runner.run("search-the-web", 'latest Rust release')`
-- **Selected implementation:** **[Gemini Grounded Search Backend](SPECS.md#search-the-webgemini):** Searches via Gemini's native Google Search grounding tool (google.genai) with its own client and resolves redirect links to the real source pages.
+- **Selected implementation:** **[Claude Code Login Search](../tools/web_search/SPECS.md#search-the-webclaude_login):** The hub's keyless search through the Claude Code login: one headless Claude call allowed only the CLI's own web search tool. Chosen by name (QAR_WEB_SEARCH_BACKEND=claude_login), by the hub loop when the lane has no search backend, and by the orchestrator's own wiring when no backend is configured and the Claude Code binary is present (a plain install keeps the live web).
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-search-the-web):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (scripted-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**

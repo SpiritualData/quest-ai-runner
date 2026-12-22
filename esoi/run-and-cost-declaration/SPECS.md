@@ -19,7 +19,7 @@
 
 **Artifacts:**
 - [quest_ai_runner/intelligence/proactivity](../../quest_ai_runner/intelligence/proactivity)
-- [quest_ai_runner/runner](../../quest_ai_runner/runner)
+- quest_ai_runner/runner
 
 **Description [human]:** Spec-only intent: the plan allowance, the spend, the state of each piece of work and the standing work with when it is due; its artifacts name the code folders.
 

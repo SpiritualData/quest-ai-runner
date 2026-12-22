@@ -10,7 +10,7 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 |---|---|---|---|---|
 | 1 | `orchestrator_pre_route` | 100% (22 of 22 cases) | $0.0500 |  |
 | 2 | Direct Tool-Call Ablation (`direct_tool_call`) | 95% (21 of 22 cases) | $0.0027 |  |
-| 3 | Planner-Only Orchestration (`qar_orchestrator`) | 86% (19 of 22 cases) | $0.0679 | selected |
+| 3 | Planner-Only Orchestration (`qar_orchestrator`) | 91% (20 of 22 cases) | $0.21 | selected |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 

@@ -10,7 +10,7 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 |---|---|---|---|---|
 | 1 | Offline Metric Validity Check (`reference_replies`) | 100% (331 of 331 cases) | free |  |
 | 2 | Planner-Only Route Check on the Chat Dataset (`planner_route`) | 94% (94 of 100 cases) | $0.0007 |  |
-| 3 | Live Chat on a Disposable World (`dev_quest_chat`) | 80% (24 of 30 cases) | 1.2 calls |  |
+| 3 | Live Chat on a Disposable World (`dev_quest_chat`) | score 0.30 (3 of 10 cases) | $0.14 |  |
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 

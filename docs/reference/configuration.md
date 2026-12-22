@@ -8,7 +8,7 @@ list cannot drift from the code. Configuration enters through `RunnerConfig` (se
 A variable that is also a `RunnerConfig` field or a config-file key follows the rule in that
 document: the environment wins over the file.
 
-277 variables. "Read in" lists the modules that name the variable; "Explained in" lists
+278 variables. "Read in" lists the modules that name the variable; "Explained in" lists
 the docs and `.env.example` that describe what it does.
 
 | Variable | What it does | Read in | Explained in |
@@ -182,6 +182,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_OVERSEER_MAX_SIGNALS` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/explanation/overseer.md` |
 | `QAR_OVERSEER_TIER` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/explanation/overseer.md` |
 | `QAR_PATH_EXAMPLES_FILE` | A JSON lines file of the deployment's labelled requests for the one-call path choice (Route a Request, examples_classifier): each line has label (one of the nine path names), example (the request) and optionally context (the card text shown for it). Without it a small invented starter set shipped with the library is used. Keep a deployment's real requests in its own file, never in a repository. | `intelligence/mind/request_router/examples_path.py` | - |
+| `QAR_PLANNER_COMPACT_SCHEMA` |  | `body/configuration/cli_config.py` | - |
 | `QAR_PLANNER_MODEL` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
 | `QAR_PLANNER_PROMPT_PROFILE` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
 | `QAR_PLANNER_REACH_JUDGE` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
@@ -196,7 +197,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_QUEST_API_KEY` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_QUEST_API_URL` |  | `body/internal_context/card_store/quest_api_card_repository.py` | `docs/how-to/context-card-stores.md` |
 | `QAR_QUEST_AUTO_MATCH` |  | `consciousness/terminal/interactive_session.py` | `docs/how-to/chat.md` |
-| `QAR_QUEST_CACHE_DIR` | Folder a cached GET /api/quests/me answer is also written to, beside the in-memory cache, so a short-lived process still has one on its next start. | `body/internal_context/quest/client/quest_client_support.py`, `consciousness/terminal/__main__.py` | - |
+| `QAR_QUEST_CACHE_DIR` | Folder a cached GET /api/quests/me answer is also written to, beside the in-memory cache, so a short-lived process still has one on its next start. | `body/internal_context/quest/client/quest_client_read_cache.py`, `body/internal_context/quest/client/quest_client_support.py`, `consciousness/terminal/__main__.py` | - |
 | `QAR_QUEST_FOLDER_MAP` |  | `body/configuration/cli_config.py` | `docs/tutorials/tutorial-your-first-lane.md` |
 | `QAR_QUEST_FOLDER_SYNC_DIRECTION` |  | `body/configuration/cli_config.py` | `docs/tutorials/tutorial-your-first-lane.md` |
 | `QAR_QUEST_JUDGE_TIMEOUT_SECONDS` | Budget for the quest-selection judgment (default 8). CoreSettings.quest_judge_timeout_seconds. | `body/configuration/config_core_settings.py` | `.env.example` |
