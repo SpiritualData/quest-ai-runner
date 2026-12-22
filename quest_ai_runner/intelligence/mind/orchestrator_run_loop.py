@@ -53,7 +53,8 @@ from quest_ai_runner.intelligence.critical_thinking.response_quality.link_proven
 from quest_ai_runner.intelligence.mind.response_writer.unsupported_rewrite import figure_evidence, without_unsupported
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_ADVICE, standard_for, turn_holds_records
 from quest_ai_runner.world.tools.tools import ToolContext
-from quest_ai_runner.body.muscle_memory.standard_operations import RECALL_LABELED_EXAMPLES, practiced_operations_offer, tools_of_fits
+from quest_ai_runner.body.muscle_memory.standard_operations import (RECALL_LABELED_EXAMPLES, candidates_of_parts, practiced_operations_offer,
+                                                                       tools_of_fits)
 from quest_ai_runner.intelligence.subconscious.neural_pathways import turn_pathways
 
 
@@ -533,7 +534,8 @@ class RunLoopMixin:
             # (moving a goal) is in no planner list otherwise.
             # A confirmed operation is the whole of the request (the confirming call is asked exactly that), so its tools are the short list; the near candidates
             # add theirs only when none was confirmed.
-            rs.practiced_tools = list(dict.fromkeys(practiced_tools or tools_of_fits(getattr(rs, "practiced_candidates", None) or (), self.tools.names())))
+            near = [] if _direct_candidate else [*(getattr(rs, "practiced_candidates", None) or ()), *candidates_of_parts(rs.user_message, cfg.practiced_operations)]
+            rs.practiced_tools = list(dict.fromkeys([*practiced_tools, *tools_of_fits(near, self.tools.names())]))
         # NEURAL PATHWAYS: the reads similar earlier requests needed run before the first plan (a supporting step; a failure is skipped).
         turn_pathways.prefetch(self, rs, gathered, emit)
         rs.plan_loop_started = time.monotonic()

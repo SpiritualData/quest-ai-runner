@@ -341,8 +341,10 @@ def deliverable_home(cue: Any, item: Mapping[str, Any], spec_edit: Any, decide: 
     try:
         # The records index ranks the quest's solutions for the deliverable (no model call); the gate the consideration passes use is for scope, not filing,
         # so the best few are offered and Decision Check's views decide.
-        found = [f for f in RecordsIndex().relevant(f"{item.get('name')}. {cue.name}", quest_network(str(cue.quest_id), tables), depth=1)["solutions"]
-                 if str(f.get("solution_id") or "") not in ("", cue.rid) and str(f.get("solution_id")) in solutions][:4]
+        # The milestone's own record is never the home, and it would set the ranking's relative cut (the request names the milestone), so it is left out of the network.
+        others = dict(tables, solutions={rid: row for rid, row in solutions.items() if rid != cue.rid})
+        found = [f for f in RecordsIndex().relevant(f"{item.get('name')}. {cue.name}", quest_network(str(cue.quest_id), others), depth=1)["solutions"]
+                 if str(f.get("solution_id") or "") in others["solutions"]][:4]
     except Exception as error:  # noqa: BLE001  no classification: the solution is created
         log.warning("milestone progress: classifying the deliverable failed: %s: %s", type(error).__name__, error)
         found = []

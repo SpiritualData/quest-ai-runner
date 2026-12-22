@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Fix: a request of several parts is shown the tools of each part's nearest operation, so "add X today and move my run to 9am" has the tool that moves a goal.
+- Fix: the milestone's own record no longer sets the ranking cut when a deliverable is filed, so the solution already made for that kind of deliverable is found instead of being created again.
 - The reply check's record names the spans its confirmations could not decide (`rs.reply_check["unconfirmed"]`): with the hub's next release a confirmation that cannot be read is no vote, where it used to count as support for the claim. Needs a hubofhubs release after 0.7.16.
 - The reply check's actions view names reading in the words a reply uses for it (read, looked up, checked, searched, found): called only "a read", the confirming judge failed 7 of 16 answers on true statements such as "I checked your calendar", so a true sentence could be cut from a reply. With the new text it failed none, and still failed every false claim of a change.
 - The planner's compact profile is described as what it is, the default (`cli` help, `OrchestratorConfig`); the prompt-size component measures the default profile instead of `full`. Measured so, 8 of its 9 budget cases are over budget (deep prompt, autopilot brief and context-updates bundle by about 1.2 to 2.6 times, the planner's largest case by 2 percent).

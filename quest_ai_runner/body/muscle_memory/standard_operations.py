@@ -450,6 +450,20 @@ def practiced_candidates(request: str, operations: Optional[Sequence[Mapping[str
         return []
 
 
+#: Where a request of several parts is cut into its parts, and the most parts looked at.
+PART_BREAKS = re.compile(r"[,.;!?\n]+|\b(?:and|then|also|plus)\b", re.IGNORECASE)
+PARTS_LIMIT = 6
+
+
+def candidates_of_parts(request: str, operations: Optional[Sequence[Mapping[str, Any]]]) -> List[Dict[str, Any]]:
+    """The nearest operation of each part of a request of several parts, found with no model call. A search over the whole message lets the words of one part
+    crowd out another's operation, so a part's tool would be missing from the planner's list. Empty for a request of one part."""
+    parts = [part.strip() for part in PART_BREAKS.split(str(request or "")) if len(part.split()) >= 3]
+    if len(parts) < 2:
+        return []
+    return [row for part in parts[:PARTS_LIMIT] for row in practiced_candidates(part, operations)[:1]]
+
+
 class FixedCandidates:
     """Candidates already found, handed to ``carry_out`` as its candidates arm."""
 
