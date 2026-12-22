@@ -185,7 +185,8 @@ def test_label_is_never_blank():
 
 
 def test_typed_read_of_a_dm_uses_its_label(chat):
-    chat.say(S_DM, "Ana", "Hi", "2026-09-20T09:40:00Z")
+    from datetime import datetime, timezone
+    chat.say(S_DM, "Ana", "Hi", datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))      # a read with no start reaches back a limited time, so the message is recent
     got = adapter(all_spaces=True).fetch_messages_since(S_DM, None)
     assert got.display_name == "direct message DMDM22" and len(got.messages) == 1
 
