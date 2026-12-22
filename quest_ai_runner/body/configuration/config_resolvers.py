@@ -325,14 +325,14 @@ def resolve_mcp_write_runners(cfg: RunnerConfig) -> List[Any]:
         return []
     runners: List[Any] = []
     try:
-        from quest_ai_runner.world.tools.connected_system_operations.mcp_write_adapter import MCPWriteAdapter
+        from quest_ai_runner.world.tools.connected_system_operations.mcp_writers import write_adapter_for
         from hubofhubs.api import MCPOperationRunner
 
         registry = ModelRegistry(cfg.model_provider, fallback=cfg.model_fallback or None)
         for spec in cfg.mcp_servers:
             if not getattr(spec, "writable_tools", None):
                 continue
-            writer = MCPWriteAdapter(alias=spec.alias, spec=spec, writable_tools=spec.writable_tools)
+            writer = write_adapter_for(spec)
             runners.append(MCPOperationRunner(
                 provider=cfg.model_provider, writer=writer, registry=registry,
             ))

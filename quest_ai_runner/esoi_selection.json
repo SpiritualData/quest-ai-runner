@@ -188,8 +188,7 @@
    "translate-success-into-metrics": "quest_ai_runner",
    "use-the-best-tool-of-each-category": "quest_ai_runner",
    "verify-system-integrity": "quest_ai_runner",
-   "write-in-names": "quest_ai_runner",
-   "write-through-mcp": "quest_ai_runner"
+   "write-in-names": "quest_ai_runner"
   }
  },
  "answer-requests-with-practiced-operations": {
@@ -1017,17 +1016,6 @@
    "runtime_settings": "quest_ai_runner.body.configuration.runtime_settings",
    "store_cli": "quest_ai_runner.intelligence.subconscious.cards_from_files.store_cli",
    "tag_list_with_check": "scripts.esoi_tags"
-  }
- },
- "write-through-mcp": {
-  "default": "mcp",
-  "evidence": {
-   "detail": "allowlist_writer is better than real_stdio_server (two-sided exact McNemar test, Holm-adjusted p=0.00781, 8 of 15 cases disagree)",
-   "p": 0.007812,
-   "verdict": "WIN"
-  },
-  "modules": {
-   "mcp": "quest_ai_runner.world.tools.connected_system_operations.mcp_write_adapter"
   }
  }
 }

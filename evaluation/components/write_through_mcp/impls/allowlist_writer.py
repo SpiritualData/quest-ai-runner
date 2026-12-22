@@ -1,7 +1,7 @@
-"""CURRENT: the production ``MCPWriteAdapter`` (``body/mcp_write_adapter.py``) with a fake MCP client
+"""ALTERNATIVE: the hub's (not QAR's own) production ``MCPWriteAdapter`` (``hubofhubs.api.MCPWriteAdapter``) with a fake MCP client
 injected at the process edge. Zero model calls, zero network."""
 from hubofhubs.api import MCPServerSpec
-from quest_ai_runner.world.tools.connected_system_operations.mcp_write_adapter import MCPWriteAdapter
+from hubofhubs.api import MCPWriteAdapter
 from write_through_mcp.fake_mcp import FakeMCPClient
 
 

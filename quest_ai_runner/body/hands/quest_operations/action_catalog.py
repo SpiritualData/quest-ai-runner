@@ -130,8 +130,8 @@ def connector_operations(mcp_servers: Sequence[Any]) -> List[Dict[str, Any]]:
         if not getattr(spec, "writable_tools", None):
             continue
         try:
-            from quest_ai_runner.world.tools.connected_system_operations.mcp_write_adapter import MCPWriteAdapter
-            ops.extend(MCPWriteAdapter(alias=spec.alias, spec=spec, writable_tools=spec.writable_tools).list_writable_operations())
+            from quest_ai_runner.world.tools.connected_system_operations.mcp_writers import write_adapter_for
+            ops.extend(write_adapter_for(spec).list_writable_operations())
         except Exception:  # noqa: BLE001 -- one dead connector never stops the rest from publishing
             log.info("connector %s: operations not listed", getattr(spec, "alias", "?"), exc_info=True)
     return ops

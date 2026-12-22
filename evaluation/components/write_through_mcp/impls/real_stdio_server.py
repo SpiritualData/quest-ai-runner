@@ -1,4 +1,4 @@
-"""REAL SERVER (the single-case arm of ``write-through-mcp``): the production ``MCPWriteAdapter`` over the production ``MCPClient``,
+"""ALTERNATIVE: the hub's MCPWriteAdapter, measured on QAR's cases. REAL SERVER (the single-case arm of ``write-through-mcp``): the production ``MCPWriteAdapter`` over the production ``MCPClient``,
 talking MCP over stdio to a REAL server process (``write_through_mcp/real_server.py``, built on the MCP SDK) that this arm starts. The
 process edge is no longer faked: tool discovery, the allowlist, namespacing, the ``tools/call`` request and the server's refusals or
 errors all cross a real pipe, and the calls are counted by the server writing them to a file, not by a client stand-in. Zero model
@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 
 from hubofhubs.api import MCPClient, MCPServerSpec
-from quest_ai_runner.world.tools.connected_system_operations.mcp_write_adapter import MCPWriteAdapter
+from hubofhubs.api import MCPWriteAdapter
 
 SERVER = Path(__file__).resolve().parent.parent / "real_server.py"
 

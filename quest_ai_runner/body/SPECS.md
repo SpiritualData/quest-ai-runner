@@ -479,7 +479,7 @@
 
 ## Metrics
 
-### Metric for Change a quest as asked, once
+### Metric for Change a quest as asked, once (operate-a-quest)
 
 <!-- esoi-base: purpose=574cc0bd cascading_conditionals=b82d074d formula=392bb512 cascading_conditionals_when=951c85e9 solution_ids=f8318473 measuring_solution_ids=dff9f50a command=b85c170d parent_metric_ids=ef4b8824 -->
 
@@ -592,11 +592,11 @@
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Ideal ids.
 
-### Metric for Write through MCP
+### Metric for Change a quest as asked, once (write-through-mcp)
 
-<!-- esoi-base: purpose=52831360 cascading_conditionals=2b4e5f28 formula=99ce181c cascading_conditionals_when=bbfb1cce solution_ids=8cbf8275 measuring_solution_ids=ef3edf3e command=afb3e2e5 parent_metric_ids=b5259a89 -->
+<!-- esoi-base: purpose=52831360 cascading_conditionals=2b4e5f28 formula=99ce181c cascading_conditionals_when=bbfb1cce solution_ids=f8318473 measuring_solution_ids=ef3edf3e command=afb3e2e5 parent_metric_ids=b5259a89 -->
 
-**Metric id:** metric-write-through-mcp · **Measures:** [write-through-mcp](../world/tools/connected_system_operations/SPECS.md#write-through-mcp)
+**Metric id:** metric-write-through-mcp · **Measures:** [quest-change-executor](../world/tools/SPECS.md#quest-change-executor)
 
 **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
 
@@ -616,7 +616,7 @@
   - **When:** a single real case runs end to end and is hand-read: esoi run write_through_mcp --impl real_stdio_server --only MCP-001 --max-calls 0
 
 **Solution ids:**
-- [write-through-mcp](../world/tools/connected_system_operations/SPECS.md#write-through-mcp) (Write through MCP)
+- [quest-change-executor](../world/tools/SPECS.md#quest-change-executor) (Change a quest as asked, once)
 
 **Measuring solution ids:**
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)

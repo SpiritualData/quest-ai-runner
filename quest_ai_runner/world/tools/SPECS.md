@@ -65,7 +65,7 @@
 
 ### prob-unrequested-or-partial-changes
 
-<!-- esoi-base: name=95b3616a description=f9790828 who_has_it=3fbffa8a significance=d6e50d3c impediment=15de096a workarounds=d19c7b87 solution_ids=cc9c3ce0 ideal_ids=204e0a94 parent_problem_ids=7c37f46d -->
+<!-- esoi-base: name=95b3616a description=f9790828 who_has_it=3fbffa8a significance=d6e50d3c impediment=15de096a workarounds=d19c7b87 solution_ids=8bb0a9c2 ideal_ids=204e0a94 parent_problem_ids=7c37f46d -->
 
 **Name:** Unrequested Or Partial Changes
 
@@ -82,7 +82,6 @@
 **Solution ids:**
 - [quest-change-executor](#quest-change-executor) (Change a quest as asked, once)
 - [replay-known-operations](../../intelligence/mind/SPECS.md#replay-known-operations) (Replay known operations)
-- [write-through-mcp](connected_system_operations/SPECS.md#write-through-mcp) (Write through MCP)
 - [quest-world](../../SPECS.md#quest-world) (Fence what the assistant reaches and changes)
 
 **Ideal ids:**
@@ -97,7 +96,7 @@
 
 ### ideal-exact-change
 
-<!-- esoi-base: name=e7297506 principle=6cbb6f20 state_description=aabcf671 hints_of_measurement=5a79dcef problem_ids=01210caf solution_ids=906abcc4 parent_ideal_ids=5d98769f -->
+<!-- esoi-base: name=e7297506 principle=6cbb6f20 state_description=aabcf671 hints_of_measurement=5a79dcef problem_ids=01210caf solution_ids=caf4b116 parent_ideal_ids=5d98769f -->
 
 **Name:** Exact Change
 
@@ -113,7 +112,6 @@
 **Solution ids:**
 - [replay-known-operations](../../intelligence/mind/SPECS.md#replay-known-operations) (Replay known operations)
 - [quest-change-executor](#quest-change-executor) (Change a quest as asked, once)
-- [write-through-mcp](connected_system_operations/SPECS.md#write-through-mcp) (Write through MCP)
 - [quest-world](../../SPECS.md#quest-world) (Fence what the assistant reaches and changes)
 
 **Parent ideal ids:**
@@ -149,7 +147,6 @@
 > - [detect-a-stalled-run](#detect-a-stalled-run): Reads a run's live activity log and decides whether it should keep running or stop. Chosen now: [Live Model Reviewer Arm](#detect-a-stalled-runlive_reviewer) (it is the one selected). [Keyword and Threshold Rule Floor](#detect-a-stalled-runrule_floor) is a challenger at live.
 > - [write-in-names](#write-in-names): The brief of every autopilot run states the rule (names, never ids). At the send boundary the tools that write for people (the quest mailer, the email draft filer, quest notes, tasks, asks and goals) check each text for record ids and machine header labels and, when one is found, refuse with the offending strings named so the writer replaces each with the record's own name. Ids inside a URL are links and pass. The text is never rewritten, since only the writer can name a record. Chosen now: [Id and Machine-Header Refusal](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (it is the one selected and the metric determines it best, 9 of 9 cases).
 > - [quest-change-executor](#quest-change-executor): Plan the operation from the request, perform only the named operation through the writer, and read the final state back, including an experiment's trial period: a running experiment's held-fixed choices are not reopened before its reevaluation date (the tool refuses and the thought is set aside for the reevaluation), and a due reevaluation is asked for, never recorded unasked. Chosen now: [Planner-Only Orchestration](#quest-change-executorqar_orchestrator) (it is the one selected).
-> - [write-through-mcp](connected_system_operations/SPECS.md#write-through-mcp): Permit a write to an external tool server only when it is on the write allowlist, and run it once with the exact arguments given. Chosen now: [MCP Operation Writer](connected_system_operations/SPECS.md#write-through-mcpmcp) (it is the one selected).
 
 ### delegate-work-to-agent-sessions
 
@@ -359,7 +356,7 @@
 
 ### quest-change-executor
 
-<!-- esoi-base: name=102b9779 approach=472448a6 purpose=59e45fa8 description=6d8f0036 out_of_scope=72fe1a1b measures_of_success=e6222e15 milestones=89930fc1 knowledge=909e6852 tags=1b390617 parameters=373fe71c inputs=9fd32d3b outputs=c8f0a9a1 effects=f896e2d0 usage_notes=0036ccc0 application_question=ccf2332c problem_ids=9547fbbe ideal_ids=204e0a94 metric_ids=c6705e5d implementations=637fca2d interface_name=65e9b55b selected=911a61f2 authoritative_metric_id=c6705e5d specializes=87d757ad milestones_sentence=c1d9bb16 -->
+<!-- esoi-base: name=102b9779 approach=472448a6 purpose=59e45fa8 description=6d8f0036 out_of_scope=72fe1a1b measures_of_success=e6222e15 milestones=89930fc1 knowledge=909e6852 tags=1b390617 parameters=373fe71c inputs=9fd32d3b outputs=c8f0a9a1 effects=f896e2d0 usage_notes=0036ccc0 application_question=ccf2332c problem_ids=9547fbbe ideal_ids=204e0a94 metric_ids=f170e568 implementations=637fca2d interface_name=65e9b55b selected=911a61f2 authoritative_metric_id=c6705e5d specializes=87d757ad milestones_sentence=c1d9bb16 -->
 
 > Chosen now: [Planner-Only Orchestration](#quest-change-executorqar_orchestrator) (it is the one selected).
 
@@ -403,7 +400,8 @@
 - [ideal-exact-change](#ideal-exact-change) (Exact Change)
 
 **Metric ids:**
-- [metric-operate-a-quest](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once)
+- [metric-operate-a-quest](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once-operate-a-quest)
+- [metric-write-through-mcp](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once-write-through-mcp)
 
 **Implementations:**
 - [direct_tool_call](../../../evaluation/components/quest_ops/impls/SPECS.md#quest-change-executordirect_tool_call) (Direct Tool-Call Ablation)
@@ -414,7 +412,7 @@
 
 **Selected:** [qar_orchestrator](#quest-change-executorqar_orchestrator) (Planner-Only Orchestration)
 
-**Authoritative metric id:** [metric-operate-a-quest](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once)
+**Authoritative metric id:** [metric-operate-a-quest](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once-operate-a-quest)
 
 **Specializes:** @hub/operate-connected-systems
 

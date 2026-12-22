@@ -22,7 +22,6 @@ edit_files_as_asked()
 verdict, usage_limit_signal = detect_a_stalled_run(run_signals, review_interval=review_interval, review_model=review_model, call_timeout=call_timeout, prompt_template=prompt_template)
 write_verdict, machine_strings_found = write_in_names(write_texts, hidden_machine_strings=hidden_machine_strings)
 change_and_state = quest_change_executor(change_request, allowed_operations=allowed_operations)
-write_result, writable_operations = write_through_mcp(operation, discovery_call, server=server, write_allowlist=write_allowlist, timeout=timeout)
 ```
 
 ## Problems and ideals
@@ -182,11 +181,16 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Think critically about a request](../../intelligence/SPECS.md#think-critically-about-a-request), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("quest-change-executor", 'Add a goal to ship the launch note by Friday')`
 - **Selected implementation:** **[Planner-Only Orchestration](SPECS.md#quest-change-executorqar_orchestrator):** The whole brain handles the turn: the planner decides, the tool runs through the registry and a reply is composed, with the deep runner disabled so deep requests come back unexecuted. A fresh orchestrator and scratch corpus are built per case so no case sees another's turns.
-- **Metric:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **Metric:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once-operate-a-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (build-a-world-for-a-request-to-act-on, 0.5)]
   - **Measured by:**
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[build-a-world-for-a-request-to-act-on](../../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
+- **Metric:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once-write-through-mcp):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
 
 #### Top implementations of Change a quest as asked, once
 
@@ -198,31 +202,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
-**How it is scored:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once-operate-a-quest)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
-
-### [Write through MCP](connected_system_operations/README.md) (`write-through-mcp`)
-
-**Purpose:** Carry out one named change on an external tool server, and only when an explicit allowlist permits that operation.
-
-**Approach:** Permit a write to an external tool server only when it is on the write allowlist, and run it once with the exact arguments given.
-
-**Application question:** What change do you want made on your connected tool, and what changes may it make at all?
-
-**Out of scope:** Reads from a tool server (quest-context does that), any operation that is not on the write allowlist, and deciding which quest change a request asks for (quest-change-executor does that).
-
-- **Problems:**
-  - **[Unrequested Or Partial Changes](SPECS.md#prob-unrequested-or-partial-changes):** A request to change a quest leads to changes that were not asked for, to only part of what was asked, or to the same change made twice.
-- **Ideals:**
-  - **[Exact Change](SPECS.md#ideal-exact-change):** The final state matches the request: everything asked, nothing else, once.
-- **Used by:** [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
-- **Entry call:** `quest_ai_runner.run("write-through-mcp", ...)`
-- **Selected implementation:** **[MCP Operation Writer](connected_system_operations/SPECS.md#write-through-mcpmcp):** Lists the allow-listed subset of a server's tools as writable operations and executes one by name through the client, refusing anything off the allowlist before the network, with alias namespacing and an audit detail on every result.
-- **Metric:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-write-through-mcp):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
-  - **Measured by:**
-    - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
 
 ## One level below
 
@@ -233,7 +214,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Detect a stalled run](SPECS.md#detect-a-stalled-run)**: Tells a stuck run from a slow one by reading its live activity, so stuck work stops and slow work finishes.
 - **[Write in names](SPECS.md#write-in-names)**: Keep machine keys out of every email, task, note, goal and ask a person reads.
 - **[Change a quest as asked, once](SPECS.md#quest-change-executor)**: Change a quest exactly as the person asked, once.
-- **[Write through MCP](connected_system_operations/README.md)** (solution with implementations): Carry out one named change on an external tool server, and only when an explicit allowlist permits that operation.
 
 ## Solutions from a library
 
@@ -241,11 +221,10 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - [Edit files as asked](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`edit-files-as-asked`): Changes a file by instruction and reports what changed. Adopted from the library `hub`.
 - [Delegate work to agent sessions](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`detect-a-stalled-run`): Hands open-ended work to an agent that runs in its own session and reports back. Specializes the library `hub`.
 - [Operate connected systems](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`quest-change-executor`): Calls an operation of a connected system, such as a write through an MCP server. Specializes the library `hub`.
-- [Operate connected systems](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`write-through-mcp`): Calls an operation of a connected system, such as a write through an MCP server. Specializes the library `hub`.
 
 ## Specification files
 
-- Specifications beside the code: [quest_ai_runner/world/tools/connected_system_operations](connected_system_operations/README.md), [quest_ai_runner/world/tools/delegated_agent_sessions](delegated_agent_sessions/README.md), [quest_ai_runner/world/tools/file_editing](file_editing/README.md), [quest_ai_runner/world/tools/web_search](web_search/README.md)
+- Specifications beside the code: [quest_ai_runner/world/tools/delegated_agent_sessions](delegated_agent_sessions/README.md), [quest_ai_runner/world/tools/file_editing](file_editing/README.md), [quest_ai_runner/world/tools/web_search](web_search/README.md)
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 - Specifications: [intent.csv](intent.csv), [problems.csv](problems.csv), [ideals.csv](ideals.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
 - This intent's solutions, problems and ideals are kept in the folders beside the code listed above; `esoi specs where ID` names the file of any specification

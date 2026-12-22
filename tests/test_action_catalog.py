@@ -166,20 +166,20 @@ def test_a_connector_action_is_refused_unless_the_server_is_write_enabled():
 
 
 def test_a_connector_action_runs_through_the_write_adapter(monkeypatch):
-    from quest_ai_runner.world.tools.connected_system_operations import mcp_write_adapter
+    from quest_ai_runner.world.tools.connected_system_operations import mcp_writers
     from quest_ai_runner.body.hands.quest_operations import action_catalog
     from hubofhubs.api import WriteResult
     seen = {}
 
     class FakeAdapter:
-        def __init__(self, *, alias, spec, writable_tools):
+        def __init__(self, alias, writable_tools):
             seen["init"] = (alias, list(writable_tools))
 
         def write_operation(self, name, args):
             seen["call"] = (name, args)
             return WriteResult(ok=True, rel_path=name, detail={})
 
-    monkeypatch.setattr(mcp_write_adapter, "MCPWriteAdapter", FakeAdapter)
+    monkeypatch.setattr(mcp_writers, "write_adapter_for", lambda spec: FakeAdapter(spec.alias, spec.writable_tools))
     monkeypatch.setattr(action_catalog, "connector_operations", lambda servers: [
         {"name": "issues:create", "description": "d", "input_schema": {"type": "object", "properties": {"title": {"type": "string"}}}}])
     server = SimpleNamespace(alias="issues", writable_tools=["create"])

@@ -566,7 +566,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **[Quest Self](self/README.md)** (sub-intent): Each Quest user meets one whole assistant.
 - **[World](world/README.md)** (sub-intent): What lies beyond a person's Quest reaches the AI through one measured path.
 - **[Learn from feedback](consciousness/feedback_learning/README.md)** (solution with implementations)
-- **[Write through MCP](world/tools/connected_system_operations/README.md)** (solution with implementations): Carry out one named change on an external tool server, and only when an explicit allowlist permits that operation.
 
 ## Diagram
 
@@ -680,7 +679,6 @@ flowchart LR
 - Down: [quest_ai_runner/intelligence/subconscious/neural_pathways](intelligence/subconscious/neural_pathways/README.md)
 - Down: [quest_ai_runner/world/model_plumbing/model_tier_chooser](world/model_plumbing/model_tier_chooser/README.md)
 - Down: [quest_ai_runner/world/model_plumbing/vendor_model_caller](world/model_plumbing/vendor_model_caller/README.md)
-- Down: [quest_ai_runner/world/tools/connected_system_operations](world/tools/connected_system_operations/README.md)
 - Down: [quest_ai_runner/world/tools/delegated_agent_sessions](world/tools/delegated_agent_sessions/README.md)
 - Down: [quest_ai_runner/world/tools/file_editing](world/tools/file_editing/README.md)
 - Down: [quest_ai_runner/world/tools/web_search](world/tools/web_search/README.md)

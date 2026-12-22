@@ -23,7 +23,7 @@ from typing import Any, Dict, List, Optional
 from hubofhubs.api import MCPServerSpec
 from hubofhubs.api import MCPOperationRunner
 from hubofhubs.api import WriteResult
-from quest_ai_runner.world.tools.connected_system_operations.mcp_write_adapter import MCPWriteAdapter
+from hubofhubs.api import MCPWriteAdapter
 from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator, resolve_mcp_write_runners
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, PlanDecision
