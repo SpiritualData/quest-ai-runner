@@ -86,6 +86,12 @@ def test_providing_the_missing_seat_resolves_the_need():
     class Search:
         def search(self, query, max_results=5):
             return []
+
+        def describe(self):
+            return "a stand-in search"
+
+        def fetch(self, url, **kwargs):
+            return None
     search = Search()
     system = qar_hub.child().assemble(AssemblyConfig(solutions=(qar_hub.CARD_STORE,), selections={qar_hub.CARD_STORE: UNMET_STORE}), {"search-the-web": search})
     assert system[qar_hub.CARD_STORE].search is search

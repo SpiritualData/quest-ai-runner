@@ -83,6 +83,9 @@ def test_an_address_is_read_once_even_if_the_verifier_names_it_again():
     assert web.fetched == [URL]
 
 
+NO_FIGURE = "The latest version is named on the release page."
+
+
 class FailingWeb(FakeWeb):
     def fetch(self, url: str, **kw: Any) -> Observation:
         self.fetched.append(url)
@@ -93,12 +96,12 @@ def test_a_page_that_cannot_be_opened_ends_with_an_honest_sentence_and_no_deep_r
     provider = PageProvider(
         plan_decisions=[{"action": "answer", "rationale": "x"}],
         goal_verdicts=[{"met": False, "reason": "link not opened", "unread_pages": [URL]}, {"met": True}],
-        answer_text=FIRST)
+        answer_text=NO_FIGURE)      # a figure in the reply would be held to what the turn read, and its rewrite would lose the note
     web = FailingWeb()
     res, runner = run(provider, web)
     assert web.fetched == [URL]
     assert runner.calls == 0
-    assert res.text.startswith(FIRST) and "could not open the page at releases.example" in res.text
+    assert res.text.startswith(NO_FIGURE) and "could not open the page at releases.example" in res.text
     assert provider.verify_calls == 1
 
 

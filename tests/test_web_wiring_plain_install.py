@@ -26,6 +26,7 @@ def test_no_key_and_a_claude_login_gives_the_keyless_web(plain, monkeypatch):
 
 def test_no_key_and_no_claude_leaves_the_web_unwired(plain, monkeypatch):
     monkeypatch.setattr(wiring, "_claude_cli_present", lambda: False)
+    monkeypatch.setenv("PATH", "")      # the hub's own keyless default looks for the program on the PATH too
     wiring.wire_web_research(plain)
     assert plain.web_research is None
 

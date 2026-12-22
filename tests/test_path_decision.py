@@ -49,11 +49,12 @@ def test_decide_path_uses_the_plan_and_never_raises(monkeypatch):
     assert pd.decide_path(orch, "x")["path"] == "error"
 
 
-def test_the_selected_one_call_arm_decides_the_path_once_from_the_nearest_labelled_requests():
+def test_the_selected_one_call_arm_decides_the_path_once_from_the_nearest_labelled_requests(monkeypatch):
+    monkeypatch.setenv("ESOI_SELECT_ROUTE_A_REQUEST", "examples_classifier")      # the suite pins the arm that adds no call; this test is about the one that adds one
     from hubofhubs.api import LabelledPaths
     asked = []
-    provider = NS(call_count=0, answer=lambda messages, model=None: asked.append(messages[0]["content"]) or '{"path": "web_search", "reason": "needs the web"}')
-    orch = NS(provider=provider, registry=NS(resolve_tier=lambda tier: tier), get_provider_for_model=lambda model: provider,
+    provider = NS(call_count=0, answer=lambda messages, model=None, system=None, **kw: asked.append(messages[0]["content"]) or '{"path": "web_search", "reason": "needs the web"}')
+    orch = NS(provider=provider, registry=NS(resolve_tier=lambda tier: tier, resolve_role=lambda role, tier=None: tier or role), get_provider_for_model=lambda model: provider,
               reach_verdict=lambda m: 1 / 0, _plan=lambda *a, **k: 1 / 0)
     words = ["alpha", "beta"]
     labelled = LabelledPaths([{"label": "web_search", "example": "beta beta one"}, {"label": "no_action", "example": "alpha alpha one"}],

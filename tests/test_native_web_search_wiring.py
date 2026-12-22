@@ -34,6 +34,7 @@ _WEB_BACKEND_ENV_VARS = (
 def _isolate_web_backend_env(monkeypatch) -> None:
     for name in _WEB_BACKEND_ENV_VARS:
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("PATH", "")      # no Claude Code program: the keyless login search is the default where one is found, and these tests are about the provider's own
 
 
 class WebStubProvider(StubProvider):
