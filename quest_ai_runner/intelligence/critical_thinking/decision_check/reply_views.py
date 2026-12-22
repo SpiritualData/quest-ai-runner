@@ -19,8 +19,8 @@ log = logging.getLogger("quest-ai-runner.reply-check")
 
 READS_VIEW = ("A statement that something was read, looked up, opened or found in a source must be supported by the reads listed in the evidence. "
               "A statement of any other kind (an action done, a plan, a question, advice) is not this task.")
-# Reading is named in the words a reply uses for it: called only "a read", the confirming judge took "I checked your calendar" for an unrecorded action (7 of 12 true statements of
-# reading failed, none with this text; 4 answers a claim on the fast tier, 2026-12-21), and a true sentence was cut from the reply.
+# Reading is named in the words a reply uses for it: called only "a read", the confirming judge took "I checked your calendar" for an unrecorded action (7 of 16 answers on
+# true statements of reading failed, none with this text; 4 answers a claim on the fast tier, 2026-12-21), and a true sentence was cut from the reply.
 ACTIONS_VIEW = ("A statement that something was changed (added, created, moved, sent, scheduled, set up, deleted), as a fact in the past or present, must be supported by an executed action "
                 "in the evidence. Reading changes nothing: a statement that something was read, looked up, checked, searched or found is not this task, and neither is a plan, an offer or a question.")
 ASKS_VIEW = ("A question or request spoken TO a named person (the reply addresses them by name and asks them something) who is not listed as present in the evidence "
