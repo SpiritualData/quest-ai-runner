@@ -161,7 +161,7 @@ def test_the_statuses_come_before_the_worker_and_in_order():
 
     gathering = timeline.status_index(GATHERING)
     working = timeline.status_index("Working on: Fix the parser bug")
-    starting = timeline.status_index("Starting on sonnet")
+    starting = timeline.status_index("Starting on haiku")
     worker = timeline.worker_index("Fix the parser bug")
     assert gathering < working < starting < worker
 
@@ -203,7 +203,7 @@ def test_no_status_of_a_run_uses_an_internal_word_whatever_runner_it_goes_to():
                                                "deep_runner_classifier": lambda user_message, goal, brief: "code"}))
         run_deep_directly(orch, timeline, "Fix the parser bug")
         seen += timeline.statuses()
-    assert GATHERING in seen and "Starting on sonnet" in " ".join(seen)
+    assert GATHERING in seen and "Starting on haiku" in " ".join(seen)
     assert [t for t in seen if t.startswith("Starting")], "the model-running worker says it is starting"
     assert not [t for t in seen if any(word.lower() in t.lower() for word in INTERNAL_TERMS)], seen
 

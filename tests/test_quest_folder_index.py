@@ -194,6 +194,7 @@ def test_matched_turn_puts_the_quest_card_first(monkeypatch, corpus, tmp_path):
     preamble, meta = sess.turn_grounding("where is the 1000 subscribers quest")
     assert sess.turn_quest.quest_id == "quest_subs"
     # A guessed match is a nudge only: no quest_ids, so it never binds or fences the turn.
+    assert [c["id"] for c in meta.pop("critical_sources")] == ["quest-asks-quest_subs"]      # what the matched quest's open asks hold is read before the mind plans
     assert meta == {"priority_card_ids": ["quest-folder-quest_subs"],
                     "quest_folder": str((corpus / "quest_subscribers_growth").resolve())}
     assert sess.bound_quest_id() is None
@@ -208,6 +209,7 @@ def test_quest_without_local_folder_goes_in_the_preamble(monkeypatch, corpus, tm
                                                "Two episodes recorded.")]
     sess.cmd_quest("quest_remote")
     preamble, meta = sess.turn_grounding("hi")
+    assert [c["id"] for c in meta.pop("critical_sources")] == ["quest-asks-quest_remote"]
     assert meta == {"quest_ids": ["quest_remote"]} and "Two episodes recorded." in preamble
 
 
@@ -327,6 +329,7 @@ def test_judge_failure_falls_back_to_home_quest_never_to_word_overlap():
             raise RuntimeError("no tier")
     orch = Orchestrator.__new__(Orchestrator)
     orch.registry = Boom()
+    orch.quest_placement = None      # no host placement function: the judge is the model call that fails here
     class Cfg:
         intent_judge_tier = "balanced"
     orch.cfg = Cfg()
