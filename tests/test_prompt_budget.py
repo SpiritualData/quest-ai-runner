@@ -19,17 +19,18 @@ from typing import Any, Dict, List, Optional
 import pytest
 
 from hubofhubs.api import session as hub_session
-from quest_ai_runner.intelligence.mind.delegation import prompt_budget
+from hubofhubs.api import prompt_budget
 from hubofhubs.api import DeepResult
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner, compose_goal_prompt
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.model_registry import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-from quest_ai_runner.intelligence.mind.delegation.prompt_budget import (
-    PRIORITY_HISTORY, PRIORITY_REQUEST, PRIORITY_RETRIEVAL, PRIORITY_UPDATES, Section, count_blocks, estimate_tokens, fit_sections)
+from hubofhubs.api import prompt_budget
+from hubofhubs.api import PRIORITY_HISTORY, PRIORITY_REQUEST, PRIORITY_RETRIEVAL, PRIORITY_UPDATES, Section, count_blocks, fit_sections
+estimate_tokens = prompt_budget.estimate_tokens
 from quest_ai_runner.intelligence.higher_mind.long_term_memory.turn_context_store import TurnContextStore
 from quest_ai_runner.intelligence.proactivity.autopilot import compose_batch_text
 from quest_ai_runner.intelligence.proactivity.autopilot_briefs import render_last_run_output
-from quest_ai_runner.body.intake_sources.managed_blocks import BLOCK_END, BLOCK_START
+from hubofhubs.api import BLOCK_END, BLOCK_START
 from quest_ai_runner.body.intake_sources.context_updates import parse_manifest
 from quest_ai_runner.body.intake_sources.context_update_receipts import usage_receipt_gate
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor, across_pass_resume, task_scope_tags

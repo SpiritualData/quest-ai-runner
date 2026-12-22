@@ -298,7 +298,7 @@ def test_a_person_reply_on_an_existing_ask_starts_a_reactive_pass_and_an_old_one
 
 def test_the_brief_carries_the_esoi_skill_text_from_the_library(monkeypatch):
     import esoi
-    from quest_ai_runner.intelligence.mind.delegation import prompt_budget
+    from hubofhubs.api import prompt_budget
     from quest_ai_runner.intelligence.proactivity import autopilot_briefs as briefs
     monkeypatch.delenv("QAR_DEEP_WORK_SKILL", raising=False)
     monkeypatch.delenv("QAR_SKILLS_ROOT", raising=False)

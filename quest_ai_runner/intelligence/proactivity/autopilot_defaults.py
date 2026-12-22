@@ -8,7 +8,7 @@ import logging
 import re
 from typing import Any, Dict
 
-from quest_ai_runner.intelligence.mind.delegation import prompt_budget
+from hubofhubs.api import prompt_budget
 
 
 log = logging.getLogger("quest-ai-runner.autopilot")

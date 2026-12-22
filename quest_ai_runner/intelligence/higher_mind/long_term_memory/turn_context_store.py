@@ -40,7 +40,8 @@ MAX_STORED_USER_CHARS = 4000
 
 def turn_excerpt(text: str, limit: int) -> str:
     """A past turn's text, cut for display: context-updates blocks removed, whitespace folded."""
-    from quest_ai_runner.intelligence.mind.delegation.prompt_budget import STALE_UPDATES_NOTE, strip_blocks
+    from hubofhubs.api import prompt_budget
+    from hubofhubs.api import STALE_UPDATES_NOTE, strip_blocks
     body = " ".join(strip_blocks(text or "", note=STALE_UPDATES_NOTE).split())
     if len(body) <= limit:
         return body

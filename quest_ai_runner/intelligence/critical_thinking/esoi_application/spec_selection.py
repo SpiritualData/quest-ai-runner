@@ -16,7 +16,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Union
 
 from esoi import implementation, solution, spec_search as search_lib
 
-from quest_ai_runner.intelligence.mind.delegation import prompt_budget
+from hubofhubs.api import prompt_budget
 from quest_ai_runner.self.integrity.prompts.prompt_specs import declare, render_prompt
 from hubofhubs.api import STEP_SELECT, answer_with_reasoning
 

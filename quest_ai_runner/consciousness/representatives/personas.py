@@ -471,7 +471,8 @@ def llm_explicit_ask(registry: PersonaRegistry, provider: Any, text: str,
         if linked_names:
             linked = "Linked goal/quest name(s): " + "; ".join(linked_names) + "\n"
         # The gist of the task, never a whole composed brief (``prompt_budget.decision_excerpt``).
-        from quest_ai_runner.intelligence.mind.delegation.prompt_budget import decision_excerpt
+        from hubofhubs.api import prompt_budget
+        from hubofhubs.api import decision_excerpt
         prompt = render_prompt("select-a-rep.explicit-ask", roster=roster, text=decision_excerpt(text), linked=linked)
         raw = provider.answer([{"role": "user", "content": prompt}],
                               model=_judge_model(provider, tier))

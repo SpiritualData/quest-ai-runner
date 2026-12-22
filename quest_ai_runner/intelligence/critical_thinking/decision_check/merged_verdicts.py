@@ -134,6 +134,8 @@ def make_call(orch: Any, text: str, due: Mapping[str, Mapping[str, Any]]) -> Dic
                                     system="Answer exactly what is asked and nothing else. Never use em dashes.") or ""
         got = read_verdicts(raw, due)
         log.info("Merged verdicts: asked %s, read %s", sorted(due), sorted(got))
+        if not got:
+            log.info("Merged verdicts unread, the reply began: %r", str(raw)[:600])
         return got
     except Exception:  # noqa: BLE001 -- every judgment is then asked the way it always was
         log.warning("merged verdict call failed; the judgments are asked one by one", exc_info=True)

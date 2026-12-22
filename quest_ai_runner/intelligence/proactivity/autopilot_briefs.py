@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from datetime import datetime
 
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_sync import NextSteps
-from quest_ai_runner.intelligence.mind.delegation import prompt_budget
+from hubofhubs.api import prompt_budget
 from quest_ai_runner.intelligence.proactivity.autopilot_defaults import (
     AUTOPILOT_BRIEF_TOKEN_BUDGET, AUTOPILOT_PASS_KIND, AUTOPILOT_WORK_KIND, LAST_RUN_CUT_MARKER, LAST_RUN_OUTPUT_MAX_CHARS, PROPOSAL_TEXT_PREFIX,
     _LADDER_SCOPE_LABELS, _MD_TITLE_FURNITURE_RE, log)

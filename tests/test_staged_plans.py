@@ -416,7 +416,8 @@ def test_the_planner_prompt_stops_calling_every_entry_a_concurrent_run_only_when
 
 def test_turning_staged_plans_off_adds_no_prompt_or_schema_tokens():
     import json
-    from quest_ai_runner.intelligence.mind.delegation.prompt_budget import estimate_tokens
+    from hubofhubs.api import prompt_budget
+    estimate_tokens = prompt_budget.estimate_tokens
     base = estimate_tokens(json.dumps(decide_tool_for(False, False), separators=(",", ":")))
     off = estimate_tokens(json.dumps(decide_tool_for(False, False, staged_plans=False), separators=(",", ":")))
     base_c = estimate_tokens(json.dumps(decide_tool_for(False, False, compact=True), separators=(",", ":")))

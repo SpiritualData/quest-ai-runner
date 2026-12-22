@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from quest_ai_runner.body.intake_sources.managed_blocks import RECEIPT_RULES, block_spans  # noqa: F401  (block_spans re-exported)
+from hubofhubs.api import RECEIPT_RULES, block_spans  # noqa: F401  (block_spans re-exported)
 from quest_ai_runner.body.intake_sources.context_update_types import BLOCK_END, BLOCK_START, USAGE_HEADING, _REF_RE
 
 

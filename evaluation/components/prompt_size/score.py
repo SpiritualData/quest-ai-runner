@@ -12,14 +12,15 @@ from collections import Counter
 from pathlib import Path
 
 from prompt_size import budgets
-from quest_ai_runner.intelligence.mind.delegation import prompt_budget
+from hubofhubs.api import prompt_budget
 
 MIN_BLOCK_CHARS = 200
 
 
 def duplicate_blocks(text):
     """``(extra_update_blocks, extra_identical_paragraphs)`` in ``text``."""
-    from quest_ai_runner.intelligence.mind.delegation.prompt_budget import count_blocks
+    from hubofhubs.api import prompt_budget
+    from hubofhubs.api import count_blocks
     paras = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", text or "")]
     seen = Counter(p for p in paras if len(p) >= MIN_BLOCK_CHARS)
     return max(0, count_blocks(text) - 1), sum(n - 1 for n in seen.values() if n > 1)

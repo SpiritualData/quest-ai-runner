@@ -166,7 +166,8 @@ class FileContextStore(OriginsMixin, CardsMixin, AssemblyMixin, BootstrapMixin, 
 
     def excerpt_of(self, text):
         """The request as a judge needs it (head and tail, context-update blocks left out): where a card's keywords are taken from."""
-        from quest_ai_runner.intelligence.mind.delegation.prompt_budget import decision_excerpt
+        from hubofhubs.api import prompt_budget
+        from hubofhubs.api import decision_excerpt
         return decision_excerpt(text)
 
 

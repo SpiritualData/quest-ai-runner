@@ -1160,8 +1160,12 @@ def teardown(keep_quests=False, decline_asks=False):
                 if note.get("id"):
                     report.append(("note", note["id"], api(
                         "DELETE", f"/api/quests/{qid}/notes/{note['id']}")[0]))
+    foreign = set()   # tagged collections another user owns: the eval key gets a 403 and can never delete them, so they must not block a reset
     for cid in tagged_collections:
-        report.append(("collection", cid, api("DELETE", f"/api/data/collections/{cid}")[0]))
+        status = api("DELETE", f"/api/data/collections/{cid}")[0]
+        if status == 403:
+            foreign.add(cid)
+        report.append(("collection", cid, status))
     for title, ref in state.get("docs", {}).items():
         qid = state["quests"].get(ref["quest"])
         if qid:
@@ -1211,12 +1215,14 @@ def teardown(keep_quests=False, decline_asks=False):
         board = {q.get("quest_id") for q in body} if isinstance(body, list) else set()
         print(f"quests still on the team board: {sorted(tagged_quests & board)}")
         gone &= not (tagged_quests & board)
-    for cid in sorted(tagged_collections):
+    if foreign:
+        print(f"NOTE: {len(foreign)} tagged collection(s) belong to another user (HTTP 403 on delete), left in place and not counted: {sorted(foreign)}")
+    for cid in sorted(tagged_collections - foreign):
         status, _ = api("GET", f"/api/data/collections/{cid}")
         if status not in (404, 403):
             print(f"collection {cid} -> {status} (STILL THERE)")
             gone = False
-    left = [c.get("name") for c in list_collections() if TAG in str(c.get("description") or "")]
+    left = [c.get("name") for c in list_collections() if TAG in str(c.get("description") or "") and c.get("id") not in foreign]
     print(f"{TAG} collections still on the account: {len(left)} {left}")
     gone &= not left
     for qid in tagged_quests:

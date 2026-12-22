@@ -128,7 +128,7 @@ CACHE_TTL_SECONDS = 120
 
 
 # The block delimiters (defined in core.managed_blocks, re-exported here).
-from quest_ai_runner.body.intake_sources.managed_blocks import BLOCK_END, BLOCK_START  # noqa: E402,F401
+from hubofhubs.api import BLOCK_END, BLOCK_START  # noqa: E402,F401
 
 
 # The heading a run writes its usage lines under, and the line shape it uses. Both are stated in

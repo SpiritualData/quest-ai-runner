@@ -14,7 +14,7 @@ from hubofhubs.api import ModelProvider
 from hubofhubs.api import card_selection as hub
 from hubofhubs.api import CardMetadata, stable_card_order  # noqa: F401  (same objects, old import path)
 
-from quest_ai_runner.intelligence.mind.delegation import prompt_budget
+from hubofhubs.api import prompt_budget
 from quest_ai_runner.self.integrity.prompts.prompt_specs import declare, render_prompt
 
 # The tolerant JSON extraction is used across QAR under this name; it is the hub's function.

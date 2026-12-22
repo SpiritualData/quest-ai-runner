@@ -23,7 +23,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from quest_ai_runner.body.intake_sources.managed_blocks import BLOCK_END, BLOCK_START
+from hubofhubs.api import BLOCK_END, BLOCK_START
 from quest_ai_runner.body.intake_sources.context_updates import (
     ContextUpdate, ContextUpdates, SourceReport, UpdateEngine, Watermarks, build_update_engine, default_spec_resolver, parse_manifest,
     parse_usage_notes, render_receipt, strip_usage_block, watermark_path_for)

@@ -14,7 +14,8 @@ Fully offline, no model calls.
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import (
     CUT_READ_NOTE, _render_gathered, _render_gathered_for_planner, _summarize_observation, read_was_cut)
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import PLANNER_PROMPT_COMPACT
-from quest_ai_runner.intelligence.mind.delegation.prompt_budget import estimate_tokens
+from hubofhubs.api import prompt_budget
+estimate_tokens = prompt_budget.estimate_tokens
 
 CUT = {"kind": "query", "rel_path": "entries", "locator": "filter={}",
        "text": '[{"id":"a","notes":"easy run"},{"id":"b","notes":"easy run"}\n…[truncated]'}

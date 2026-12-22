@@ -17,7 +17,8 @@ from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, Orchest
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import decide_tool_for
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import normalize_decision
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import PLANNER_PROFILES
-from quest_ai_runner.intelligence.mind.delegation.prompt_budget import estimate_tokens
+from hubofhubs.api import prompt_budget
+estimate_tokens = prompt_budget.estimate_tokens
 
 from .conftest import StubRetrieval
 

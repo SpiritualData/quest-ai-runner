@@ -451,7 +451,8 @@ class UnderstandingMixin:
         # The gist, never the whole brief: a fast judgment call does not need a 110K-character
         # composed brief, and when it fails the fallback becomes the retrieval query, which must
         # not be the whole brief either (``prompt_budget.decision_excerpt``).
-        from quest_ai_runner.intelligence.mind.delegation.prompt_budget import decision_excerpt
+        from hubofhubs.api import prompt_budget
+        from hubofhubs.api import decision_excerpt
         gist = decision_excerpt(user_message)
         try:
             model = self.registry.resolve_role("ground-in-intent.derive-goal-condition")

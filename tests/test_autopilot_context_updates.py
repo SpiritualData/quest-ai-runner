@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 from quest_ai_runner.body.configuration.config import RunnerConfig
 from .autopilot_effective import AutopilotPass
 from quest_ai_runner.intelligence.proactivity.autopilot import compose_batch_text
-from quest_ai_runner.body.intake_sources.managed_blocks import BLOCK_START
+from hubofhubs.api import BLOCK_START
 from quest_ai_runner.body.intake_sources.context_updates import ContextUpdate, UpdateEngine, Watermarks, build_update_engine
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 

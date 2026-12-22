@@ -23,7 +23,7 @@ from hubofhubs.api import (
     MAX_SEED_ITEMS_DEFAULT, SNIPPET_MAX_CHARS, VECTOR_HIT_MAX_CARD_REF_CHARS, VECTOR_HIT_MAX_CARD_REFS, seed_source_takes_limit, snippet,
     task_slug)
 
-from quest_ai_runner.intelligence.mind.delegation import prompt_budget
+from hubofhubs.api import prompt_budget
 from quest_ai_runner.self.integrity.prompts.prompt_specs import declare, render_prompt
 from quest_ai_runner.body.internal_context.card_store.vector_scopes import CARD_SEED_SCOPE
 

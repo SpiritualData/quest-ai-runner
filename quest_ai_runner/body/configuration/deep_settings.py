@@ -13,7 +13,7 @@ from hubofhubs.api import GoalSettings, run_goal_accepts, set_cli_model_translat
 
 from quest_ai_runner.body.configuration.runtime_settings import core_settings, process_environment
 from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import apply_autopilot_env
-from quest_ai_runner.intelligence.mind.delegation import prompt_budget
+from hubofhubs.api import prompt_budget
 from quest_ai_runner.intelligence.mind.delegation.requester import apply_requester_env
 from quest_ai_runner.self.integrity.prompts import standing_instructions
 from hubofhubs.api import usage_limit
@@ -48,6 +48,7 @@ def goal_settings() -> GoalSettings:
 def register_deep_settings(model_translator: Optional[Callable[[Optional[str]], Optional[str]]] = None) -> None:
     """Hand the hub QAR's settings (read on every use) and, when given, the translator of model ids the Claude Code CLI accepts."""
     set_default_goal_settings(goal_settings)
+    prompt_budget.set_configured_budget(lambda: core_settings().deep_prompt_token_budget)     # QAR_DEEP_PROMPT_TOKEN_BUDGET, read on every resolve
     if model_translator is not None:
         set_cli_model_translator(model_translator)
 
