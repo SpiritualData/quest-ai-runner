@@ -14,7 +14,7 @@ def load_cases():
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import runner
-    return runner.load_cases("all") + runner.load_cases("acceptance") + runner.load_cases("overall") + runner.load_example_cases() + poor_answers.load_cases()
+    return runner.load_cases("all") + runner.load_cases("acceptance") + runner.load_cases("overall") + runner.load_cases("apply") + runner.load_example_cases() + poor_answers.load_cases()
 
 
 def route_summary(record):
