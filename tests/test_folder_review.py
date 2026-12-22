@@ -152,7 +152,8 @@ import pytest
 
 from hubofhubs.api import card_store_mounts as mounts
 from quest_ai_runner.body.internal_context.card_store import card_store_migrate as migrate
-from quest_ai_runner.intelligence.subconscious.cards_from_files import context_risk_gate as gate_mod
+from hubofhubs.api import context_risk_gate as gate_mod
+from quest_ai_runner.body.configuration.card_store_settings import gate_settings
 from quest_ai_runner.body.internal_context.card_store.file_context_store import FileContextStore
 from tests.test_card_store_mounts import card, make_owner, reader_store
 
@@ -324,7 +325,7 @@ def test_discovery_does_not_enter_a_turned_away_folder(tmp_path, monkeypatch):
     monkeypatch.setenv("QAR_FOLDER_REVIEW", "0")
     _series_corpus(tmp_path)
     cards = tmp_path / "cards_elsewhere"
-    gate = gate_mod.folder_gate(tmp_path, set(), None, None, cards)
+    gate = gate_mod.folder_gate(tmp_path, set(), None, None, cards, gate_settings())
     assert "backups" in gate.blocked
     assert mounts.discover_nested_stores(tmp_path, cards, set(), gate, store_dir_name=".quest-context") == []
     assert len(mounts.discover_nested_stores(tmp_path, cards, set(), store_dir_name=".quest-context")) == len(DATES)
@@ -445,7 +446,7 @@ def test_a_lone_backup_copy_of_the_corpus_is_neither_indexed_nor_imported(tmp_pa
     assert not any(i.startswith("snap") for i in store._load_all()), "nothing from the copy is imported"
     assert len(_risk_warnings(caplog)) == 1
     assert "hq_backup_20260930" in _risk_warnings(caplog)[0].getMessage()
-    gate = gate_mod.folder_gate(tmp_path, set(), None, None, own_cards)
+    gate = gate_mod.folder_gate(tmp_path, set(), None, None, own_cards, gate_settings())
     assert gate.excludes_dir(tmp_path / "backups" / "hq_backup_20260930")
     assert not gate.excludes_dir(tmp_path / "docs")
 
@@ -457,7 +458,7 @@ def test_a_lone_backup_copy_is_open_when_a_person_says_index(tmp_path):
     cards.mkdir()
     (cards / "folder_review.json").write_text(json.dumps(
         {"folders": {"backups/hq_backup_20260930": {"index": True}}}))
-    gate = gate_mod.folder_gate(tmp_path, set(), None, None, cards)
+    gate = gate_mod.folder_gate(tmp_path, set(), None, None, cards, gate_settings())
     assert not gate.excludes_dir(tmp_path / "backups" / "hq_backup_20260930")
 
 
@@ -473,7 +474,7 @@ def test_a_nested_store_that_is_not_a_copy_stays_imported(tmp_path, caplog):
         store.bootstrap(root=str(tmp_path))
     assert "prod-card" in " ".join(store._load_all())
     assert _risk_warnings(caplog) == []
-    gate = gate_mod.folder_gate(tmp_path, set(), None, None, tmp_path / "cards_elsewhere")
+    gate = gate_mod.folder_gate(tmp_path, set(), None, None, tmp_path / "cards_elsewhere", gate_settings())
     assert not gate.excludes_dir(tmp_path / "product")
 
 
@@ -504,7 +505,7 @@ def test_a_storeless_copy_is_flagged_by_its_layout_on_a_small_corpus():
 def test_a_storeless_backup_copy_is_not_indexed_when_the_review_cannot_run(tmp_path, caplog):
     _live_corpus(tmp_path)
     _storeless_snapshot(tmp_path)
-    gate = gate_mod.folder_gate(tmp_path, set(), None, None, tmp_path / "cards_elsewhere")
+    gate = gate_mod.folder_gate(tmp_path, set(), None, None, tmp_path / "cards_elsewhere", gate_settings())
     assert "backup_2026-10-16" in gate.blocked and "copy of this corpus" in gate.blocked["backup_2026-10-16"]
     assert not gate.excludes_dir(tmp_path / "docs") and not gate.excludes_dir(tmp_path / "src")
     caplog.clear()
@@ -535,7 +536,7 @@ def test_an_ordinary_docs_folder_that_shares_two_root_names_is_not_a_copy(tmp_pa
     for sub in ("src", "notes", "guides"):                 # docs/src and docs/notes: two names, not three
         (tmp_path / "docs" / sub).mkdir()
         (tmp_path / "docs" / sub / "x.md").write_text("# x\n")
-    gate = gate_mod.folder_gate(tmp_path, set(), None, None, tmp_path / "cards_elsewhere")
+    gate = gate_mod.folder_gate(tmp_path, set(), None, None, tmp_path / "cards_elsewhere", gate_settings())
     assert gate.blocked == {}
     caplog.clear()
     with caplog.at_level(logging.WARNING):

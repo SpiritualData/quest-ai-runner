@@ -20,10 +20,16 @@ from quest_ai_runner.body.configuration.walk_settings import STORE_DIR_NAME, ski
 
 __all__ = [
     "ENV_MAX_CARDS", "STORE_DIR_NAME", "max_cards_per_file", "max_single_file_card_share", "card_shape_min_files", "bootstrap_max_cards", "card_mount_mode", "bootstrap_max_files", "bootstrap_workers", "folder_review_enabled",
-    "max_cards_from_env", "index_llm_max_files", "index_llm_max_cards", "index_max_new_files_per_run", "index_max_stale_cards_per_run", "max_cards_per_folder", "prune_dead_cards", "skip_dirs_from_env", "skip_nested_repos",
+    "max_cards_from_env", "gate_settings", "index_llm_max_files", "index_llm_max_cards", "index_max_new_files_per_run", "index_max_stale_cards_per_run", "max_cards_per_folder", "prune_dead_cards", "skip_dirs_from_env", "skip_nested_repos",
 ]
 
 ENV_MAX_CARDS = "QAR_MAX_CARDS"
+
+
+def gate_settings() -> "GateSettings":
+    """The folder gate's choices as data: QAR's store folder, whether the review runs (``QAR_FOLDER_REVIEW``) and the nested-repository rule."""
+    from hubofhubs.api import GateSettings
+    return GateSettings(store_dir_name=STORE_DIR_NAME, review_enabled=folder_review_enabled(), skip_nested_repos=skip_nested_repos())
 
 
 def max_cards_from_env(env: Optional[dict] = None) -> int:

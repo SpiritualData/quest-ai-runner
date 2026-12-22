@@ -24,7 +24,8 @@ from hubofhubs.api import (
 from hubofhubs.api import extract_topic_cards
 from hubofhubs.api import is_excluded_folder
 from quest_ai_runner.body.configuration.card_store_settings import bootstrap_max_cards, bootstrap_max_files, prune_dead_cards
-from quest_ai_runner.intelligence.subconscious.cards_from_files.context_risk_gate import FolderGate, folder_gate
+from hubofhubs.api import FolderGate, folder_gate
+from quest_ai_runner.body.configuration.card_store_settings import gate_settings
 from hubofhubs.api import folders_for_room
 from hubofhubs.api import first_substantive_line as _first_substantive_line, is_prompt_echo as _is_prompt_echo
 from quest_ai_runner.intelligence.subconscious.cards_from_files.context_card_builder import propose_topic_cards
@@ -91,7 +92,7 @@ class BootstrapWalkMixin:
         # signal (many card stores, a series of dated copies) always put to the model and, if it
         # cannot be asked, kept out, and only what is left reviewed as before. See folder_gate.
         if gate is None:
-            gate = folder_gate(walk_root, skip_dirs, provider, model, self._cards_dir)
+            gate = folder_gate(walk_root, skip_dirs, provider, model, self._cards_dir, gate_settings())
         excluded_folders: Set[str] = gate.excluded
 
         if max_files is None:

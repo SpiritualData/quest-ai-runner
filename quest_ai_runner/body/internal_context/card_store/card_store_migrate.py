@@ -81,9 +81,10 @@ def plan_migrate_imports(cards_dir: str, root: Optional[str],
         plan.problems.append("the root is not an existing directory")
         return plan
     # The same gate every card source asks, from cached verdicts only: a report makes no model call.
-    from quest_ai_runner.intelligence.subconscious.cards_from_files.context_risk_gate import folder_gate
+    from hubofhubs.api import folder_gate
+    from quest_ai_runner.body.configuration.card_store_settings import gate_settings
     skip = effective_skip_dirs(Path(own_root))
-    gate = folder_gate(Path(own_root), skip, None, None, Path(cards_dir), persist=False)
+    gate = folder_gate(Path(own_root), skip, None, None, Path(cards_dir), gate_settings(), persist=False)
     plan.risk_blocked = gate.blocked_report()
     outcome = resolve_mounts(cards_dir, Path(own_root), skip, gate=gate, store_dir_name=STORE_DIR_NAME)
     plan.mounts = outcome.mounts

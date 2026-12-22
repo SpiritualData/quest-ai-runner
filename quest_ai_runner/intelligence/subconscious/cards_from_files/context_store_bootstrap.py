@@ -33,7 +33,8 @@ from hubofhubs.api import (
 from hubofhubs.api import first_substantive_line as _first_substantive_line, is_prompt_echo as _is_prompt_echo
 from hubofhubs.api import MIN_FILES_PER_CARD, apply_card_ceilings, card_is_too_thin
 from hubofhubs.api import dir_file_counts
-from quest_ai_runner.intelligence.subconscious.cards_from_files.context_risk_gate import folder_gate
+from hubofhubs.api import folder_gate
+from quest_ai_runner.body.configuration.card_store_settings import gate_settings
 
 _log = logging.getLogger("quest-ai-runner.context")
 
@@ -800,7 +801,7 @@ class BootstrapMixin:
         # The gate is settled FIRST: a store inside a folder it turns away is neither claimed nor
         # mounted, and the walk below is handed the very same decision.
         skip_dirs = effective_skip_dirs(walk_root)
-        gate = folder_gate(walk_root, skip_dirs, provider, model, self._cards_dir)
+        gate = folder_gate(walk_root, skip_dirs, provider, model, self._cards_dir, gate_settings())
         outcome = resolve_mounts(str(self._cards_dir), walk_root, skip_dirs, gate=gate, store_dir_name=STORE_DIR_NAME)
         if not self._dry_run and outcome.mounts and not read_store_meta(str(self._cards_dir)):
             # A corpus that mounts stores is itself a store with an identity, even before it has a
