@@ -70,9 +70,8 @@ async def test_source_with_items_still_prints_header_and_line():
         ))
 
         body = "\n".join(log.lines)
-        assert "Sources:" in body
-        assert "files" in body
-        assert "c.py" in body
+        assert "Looked at 2 sources" in body      # the one dim sentence that replaced the "Sources:" list (Alt+C lists them all)
+        assert "Sources:" not in body
 
 
 @pytest.mark.asyncio
@@ -90,10 +89,8 @@ async def test_mixed_sources_only_the_one_with_items_is_listed():
         ]))
 
         body = "\n".join(log.lines)
-        assert body.count("Sources:") == 1
-        assert "recent" not in body.split("Sources:")[1]
-        assert "files" in body
-        assert "x.py" in body
+        assert body.count("Looked at") == 1 and "Looked at 1 source" in body      # only the source with items is counted
+        assert "recent" not in body
 
 
 @pytest.mark.asyncio

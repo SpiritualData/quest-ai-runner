@@ -9,8 +9,8 @@ spec = importlib.util.spec_from_file_location("qar_esoi_rules_q4", ROOT / "scrip
 rules = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rules)
 
-OFFLINE = "offline [sample=full | real=no | gate=all-pass | when=no model]"
-ONE = "one [sample=sample:1 | real=yes | gate=all-pass | when=a single real case runs end to end and is hand-read]"
+OFFLINE = "offline [sample=full | real=no | gate=all-pass]"
+ONE = "one [sample=sample:1 | real=yes | gate=all-pass]"
 
 
 def run(cells, waived=()):

@@ -36,6 +36,9 @@ class MockRegistry:
     def resolve_tier(self, tier: str) -> str:
         return f"mock-{tier}-model"
 
+    def resolve_role(self, role: str, *args, **kwargs) -> str:
+        return f"mock-{role}-model"
+
 
 def test_context_card_categorization():
     """Test that edited files are categorized into context cards."""

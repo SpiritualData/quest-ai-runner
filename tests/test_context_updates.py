@@ -21,6 +21,8 @@ Offline, driven against fakes.
 """
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
 from quest_ai_runner.body.intake_sources.managed_blocks import BLOCK_END, BLOCK_START
 from quest_ai_runner.body.intake_sources.context_updates import (
     ContextUpdate, ContextUpdates, SourceReport, UpdateEngine, Watermarks, build_update_engine, default_spec_resolver, parse_manifest,
@@ -32,6 +34,13 @@ NOW = datetime(2026, 9, 9, 9, 0, 0, tzinfo=timezone.utc)
 
 def _now():
     return NOW
+
+
+@pytest.fixture(autouse=True)
+def _fixed_clock(monkeypatch):
+    """The fixtures carry dates of September 2026; an open item older than the age limit is dropped, so a real clock would age them out."""
+    from quest_ai_runner.body.intake_sources import context_updates
+    monkeypatch.setattr(context_updates, "_utcnow", _now)
 
 
 def _iso(days_ago=0, hours_ago=0, minutes_ago=0):

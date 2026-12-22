@@ -106,7 +106,7 @@ def single_case_problems(metrics: list, waived) -> tuple:
         else:
             found = f"its second stage is {second.name}" if second else "it has no second stage"
             bad.append(f"Q4 metrics.csv {metric_id}: {found}; right after the model-free stage put "
-                       "`one [sample=sample:1 | real=yes | gate=all-pass | when=a single real case runs end to end and is hand-read]` "
+                       "`one [sample=sample:1 | real=yes | gate=all-pass]` (a single real case, run end to end and hand-read) "
                        "so one real input is tried end to end before 3, 10 and 30; or waive naming the metric, why no arm "
                        "can run a real case, and what would make one possible")
     return bad, (scanned, with_one, skipped)
