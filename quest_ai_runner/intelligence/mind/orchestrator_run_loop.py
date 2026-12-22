@@ -258,7 +258,14 @@ class RunLoopMixin:
                 res.text = mark_general_knowledge(res.text, rs, _reach)
                 dropped = []
                 if not advice_reply:
-                    res.text, dropped = without_unsupported(rs, res.text, figure_evidence(rs))
+                    # A parked approval card's wording is code-written and goes out verbatim: only the findings in front of it are held to the figures the turn read.
+                    _ask = (getattr(rs, "_parked_ask_text", "") or "").strip()
+                    _tail = f"\n\n{_ask}" if _ask and (res.text or "").rstrip().endswith(_ask) else ""
+                    if _tail:
+                        _front, dropped = without_unsupported(rs, res.text.rstrip()[:-len(_tail)], figure_evidence(rs))
+                        res.text = f"{_front}{_tail}" if _front.strip() else _ask
+                    else:
+                        res.text, dropped = without_unsupported(rs, res.text, figure_evidence(rs))
                 if dropped:
                     log.info("figure pass: took out sentences stating figures no read of this turn holds: %s", dropped)
             rs.alternatives_kept = track_alternatives(self, rs, res)    # alternatives written for the quest are kept by it, keyed, and the reply says which were already there
