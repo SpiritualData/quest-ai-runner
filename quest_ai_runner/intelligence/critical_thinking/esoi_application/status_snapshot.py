@@ -1380,7 +1380,7 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
             if list_goals and not plan and not next_step and everything:
                 # The list is the answer to a question that asks for it, so code names every open goal after the counts (see ``ask_kind``).
                 lead = " ".join(x for x in (lead, list_sentence(list(everything), today)) if x)
-        notes = "" if (bare or plan or next_step) else recent_notes(registry, quest_id)
+        notes = "" if (plan or next_step) else recent_notes(registry, quest_id)      # a question about one thing is often answered only by a note (a date someone gave)
         if notes:
             parts.append("The quest's newest notes:\n" + notes)
         if own and asker_user_id:
