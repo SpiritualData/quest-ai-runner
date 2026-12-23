@@ -48,13 +48,13 @@ dependencies = [
     "openpyxl>=3.1",
     # Declares each swappable implementation beside its code (`@implementation`) and selects one at run time
     # (core/resolve.py) and runs the one-line entry (esoi.entry). Core, since the adapters import it; no dependencies of its own.
-    # Pinned to the release tag v0.18.0, with the string identical to quest-backend's, the hub's and conceptai's: two different direct URLs
+    # Pinned to the release tag, with the string identical to quest-backend's, the hub's and conceptai's: two different direct URLs
     # for one package cannot be installed together (the 2026-10-19 production image build failed that way). Every library tag
     # changes in every consumer at once, at each release.
     "esoi @ git+https://github.com/JoshuaMathias/evolvable-structure.git@v0.19.4#subdirectory=implementations/python",
     # The hub of hubs: the registry of AI-intelligence hubs, the seats (Protocols) and the assembly that wires them. QAR is
     # Quest's connector and the production consumer: quest_ai_runner/self/assembler/hub.py imports it at startup and registers QAR's parts.
-    # Required, not an extra, and pinned to the release tag v0.7.7, the same tag in every consumer (pushed to the hub's remote before QAR's tag).
+    # Required, not an extra, and pinned to the release tag, identical in every consumer (pushed to the hub's remote before QAR's tag).
     # QAR imports the hub only through `hubofhubs.api` and `hubofhubs.run`. Its own dependency is `esoi` (bare), met by the esoi line above.
     # Dev and tests may use the sibling checkout `../ai-hub-of-hubs-structure` on the path (pytest `pythonpath` below) instead of installing it.
     "hubofhubs[locks,science,web] @ git+https://github.com/SpiritualData/ai-hub-of-hubs-structure.git@v0.7.22",
