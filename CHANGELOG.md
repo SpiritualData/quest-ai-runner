@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.24] - 2026-12-23
+
+- What is next works on an installed package: pins esoi 0.19.4 and hubofhubs 0.7.22.
+
 ## [0.7.23] - 2026-12-23
 
 - A turn can be run as one answer, for a plan that includes no actions; nothing is retried or asked about.
