@@ -205,6 +205,24 @@ def fill(value, world, replies):
     return re.sub(r"\{(quest|reply):([\w.]+)\}", found, value)
 
 
+def without_empties(value):
+    """The same response with nothing that says nothing: empty strings, lists and nulls, and a ``what``/``question`` that only repeats ``label``."""
+    if isinstance(value, dict):
+        kept = {k: without_empties(v) for k, v in value.items() if v not in ("", None, [], {})}
+        return {k: v for k, v in kept.items() if not (k in ("what", "question") and v == kept.get("label"))}
+    return [without_empties(v) for v in value] if isinstance(value, list) else value
+
+
+def shown_body(out, limit):
+    """A step's response as the judge reads it. Over the case's limit it is first packed without the empties and repeats, so more of
+    what it says fits; what still does not fit is cut, and the cut is said."""
+    text = json.dumps(out, default=str)
+    if len(text) <= limit:
+        return text
+    text = json.dumps(without_empties(out), default=str, separators=(",", ":"))
+    return text if len(text) <= limit else f"{text[:limit]} [cut here: {limit} of {len(text)} characters shown]"
+
+
 def run_api_steps(case, world):
     """An app action that is not a chat message (quest creation, applying a solution): the calls the screen makes, in order, each
     ``{name, method, path, body?}``. The responses are the evidence, one turn holding them all. ``cleanup`` steps run afterwards
@@ -216,7 +234,7 @@ def run_api_steps(case, world):
             path = fill(step["path"], world, replies)
             status, out = api(step["method"], path, fill(step.get("body"), world, replies))
             replies[step["name"]] = out
-            shown.append(f"{step['method']} {step['path']} -> HTTP {status}: {json.dumps(out, default=str)[:step.get('show', 2500)]}")
+            shown.append(f"{step['method']} {step['path']} -> HTTP {status}: {shown_body(out, step.get('show', 2500))}")
             if status >= 400:
                 events.append({"type": "_http_error", "text": f"{status}: {str(out)[:400]}"})
                 break
