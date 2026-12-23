@@ -167,3 +167,9 @@ def test_a_read_for_another_day_still_runs(monkeypatch, schedule_is_near):
     orch, _ = build([other, ANSWER], tools=registry(schedule_tool(seen)), muscle_memory_enabled=False, gather_ahead_enabled=True)
     orch.run(SCHEDULE_REQUEST)
     assert seen == [{}, {"day": "tomorrow"}]
+
+
+def test_a_data_operation_read_ahead_is_named_like_one_read_in_the_loop():
+    from quest_ai_runner.intelligence.subconscious.neural_pathways.turn_pathways import ahead_locator
+    assert ahead_locator('read {"query": {"operation": "get_insights", "args": {"quest_id": "q1"}}}') == "operation(get_insights)"
+    assert ahead_locator('list_quest_goals {"quest_id": "q1"}') == 'ahead:list_quest_goals {"quest_id": "q1"}'

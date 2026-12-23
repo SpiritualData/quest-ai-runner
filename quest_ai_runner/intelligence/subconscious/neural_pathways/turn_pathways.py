@@ -269,7 +269,7 @@ def prefetch(orch: Any, rs: Any, gathered: List[Dict[str, Any]], emit: Any) -> N
         if ahead:
             fetched = apply_ahead(orch, rs, gathered, emit, ahead)
         if fetched:
-            emit.emit(ProgressEvent(type=EVENT_READ, step=0, data={"reads": len(fetched), "sources": [], "locators": [f"ahead:{label}"[:100] for label in fetched[:12]]}))
+            emit.emit(ProgressEvent(type=EVENT_READ, step=0, data={"reads": len(fetched), "sources": [], "locators": [ahead_locator(label) for label in fetched[:12]]}))
             gathered.append(planner_note_observation(
                 "Fetched ahead because similar earlier requests, or the operations kept for requests like this one, needed it (already in what you were given, with these exact arguments; do not read it again, "
                 "and call it again with other arguments only if this request needs different ones): " + "; ".join(fetched) + ".", "pathway_prefetch"))
@@ -279,6 +279,20 @@ def prefetch(orch: Any, rs: Any, gathered: List[Dict[str, Any]], emit: Any) -> N
                 + "; ".join(f"{c['name']} {json.dumps(c['args'], default=str)[:200]}" for c in listed) + ".", "pathway_hint"))
     except Exception:  # noqa: BLE001 -- a supporting step: the turn goes on without it
         orchestrator_log.debug("pathway prefetch failed", exc_info=True)
+
+
+def ahead_locator(label: str) -> str:
+    """The locator of a read made ahead: a data operation reads ``operation(name)`` as the same read does inside the loop, anything else ``ahead:<what was read>``."""
+    if label.startswith("read "):
+        try:
+            spec = json.loads(label[len("read "):])
+        except ValueError:          # the label is cut at 200 characters
+            spec = {}
+        query = spec.get("query") if isinstance(spec.get("query"), dict) else {}
+        operation = spec.get("operation") or query.get("operation")
+        if operation:
+            return f"operation({operation})"
+    return f"ahead:{label}"[:100]
 
 
 def apply_ahead(orch: Any, rs: Any, gathered: List[Dict[str, Any]], emit: Any, ahead: List[Mapping[str, Any]]) -> List[str]:
