@@ -42,7 +42,7 @@ from quest_ai_runner.world.tools.tools_status import fact_is_held
 
 #: The one line a turn says when it has handed the rest to a longer run: still working, nothing stopped, nothing to approve, no Resume.
 HANDOFF_REPLY = "I've started the rest of this as a longer run, and I'll post the result here as soon as it is done."
-from quest_ai_runner.intelligence.critical_thinking.unmet_goal import pursue_before_giving_up, turn_awaits_person
+from quest_ai_runner.intelligence.critical_thinking.unmet_goal import drop_unneeded_question, pursue_before_giving_up, turn_awaits_person
 from quest_ai_runner.consciousness.feedback_learning.candidate_cases import record_candidate, turn_signals
 
 
@@ -557,7 +557,7 @@ class RunCloseMixin:
                     # A REPLY THAT IS THE ONE QUESTION THE TURN NEEDS (a cut-off or ambiguous message; the planner's ``asks_first``, a clarify,
                     # or the verifier's ``asks_person`` on a turn that is not an order) is terminal and satisfied: the goal condition is that the
                     # person supplies the missing piece. Regenerating it or pursuing a search would only add lines to a question already asked.
-                    if verdict is not None and not verdict.get("met") and turn_awaits_person(rs):
+                    if verdict is not None and not verdict.get("met") and not drop_unneeded_question(rs, verdict) and turn_awaits_person(rs):
                         rs._last_verdict = dict(verdict, met=True, awaiting_person=True)
                         break
                     if verdict is not None and verdict.get("met"):

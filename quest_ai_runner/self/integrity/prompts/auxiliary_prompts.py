@@ -197,7 +197,9 @@ entirely (not shown at all) and the answer could not have known whether history 
       needs_person: the work cannot be finished without something only a person can give: an
         identity, an access grant, a real-world act, a taste or direction call, or sign-off on
         something irreversible. Put the ONE specific question in question. Never use it for work the
-        worker could do itself, and never to hand the worker's own job to a person.
+        worker could do itself, and never to hand the worker's own job to a person. Asking for a value the history, the context or the
+        records shown here already give (a date, a name, an amount) is more_work, not this: the worker uses it and says what looks wrong
+        with it, and asks_person is false.
       tool_failure: the output shows a tool, API or service the work needs failed with an error that
         running the worker again cannot change (a server error, an outage, a missing capability or
         permission), and the worker said so plainly. Put ONE plain sentence in question naming the

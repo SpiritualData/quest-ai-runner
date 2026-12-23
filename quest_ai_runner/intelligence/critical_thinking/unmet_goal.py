@@ -41,6 +41,19 @@ def turn_awaits_person(rs: SimpleNamespace) -> bool:
                 or (verdict.get("asks_person") is True and not user_ordered_work(getattr(rs, "turn_user_intent", None))))
 
 
+def drop_unneeded_question(rs: SimpleNamespace, verdict: Dict[str, Any]) -> bool:
+    """The planner chose to ask before doing what the person ordered, and the verifier, reading the finished question, found nothing only they can give
+    (``more_work``, ``asks_person`` false): the plan stops asking, so the next attempt does the work. True when it did."""
+    plan = getattr(rs, "plan", None)
+    if (plan is None or getattr(rs, "_decision_parked", False) or getattr(rs, "final", None) == "clarify" or verdict.get("asks_person")
+            or str(verdict.get("blocker") or "") != "more_work" or not user_ordered_work(getattr(rs, "turn_user_intent", None))):
+        return False
+    if not (getattr(plan, "asks_first", False) or getattr(plan, "reply_shape", None) == "ask_first"):
+        return False
+    plan.asks_first, plan.reply_shape = False, "default"
+    return True
+
+
 def pursue_before_giving_up(orchestrator: Any, rs: SimpleNamespace, goal: str, exec_record: Any, ctx_meta: Dict[str, Any], emit: Any, cancel_check: Any,
                             take_resume_session: Any, working_dir_override: Any) -> Dict[str, Any]:
     """Runs the hub's bounded replan over the deep search. Returns ``pursuit`` (the hub's result), ``result`` (the deep OrchestratorResult that answers the
