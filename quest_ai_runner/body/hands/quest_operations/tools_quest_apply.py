@@ -1,4 +1,4 @@
-"""Choosing or applying a solution, as one operation of Quest: it opens the app's one apply card on a quest.
+"""Choosing or applying a solution, as one operation of Quest: it offers a button under the reply that opens the app's one apply card on a quest.
 
 Role: it says what the card opens on. The card itself collects every value and saves it; this operation changes nothing."""
 from __future__ import annotations
@@ -35,15 +35,16 @@ def apply_card_spec(client_factory) -> ToolSpec:
         listed = "\n".join(f"{n}. {row.get('name')}: {row.get('purpose') or ''}".rstrip(": ") for n, row in enumerate(offered, 1))
         opened = next((row.get("name") for row in offered if row.get("origin") == card.get("origin")), "")
         return ToolResult(ok=True, data={CARD_KEY: card}, text=(
-            (f"The apply card opens under this reply on the solution \"{opened}\"." if opened else
-             "The apply card opens under this reply on the choice of what to take on next.")
-            + " Nothing is saved until the person saves it there, so report nothing as applied or saved."
+            (f"A button is below your reply. It opens the apply card on the solution \"{opened}\"." if opened else
+             "A button is below your reply. It opens the apply card on the choice of what to take on next.")
+            + " Say in one line why it helps and that the button is below. The card does not open by itself. Offering it is all this request needs from you: "
+              "do not report anything as applied or saved, and do not say that something was not created or that a goal was not met."
             + (f"\nSolutions on offer, best first:\n{listed}" if listed else "\nNo solution is on offer yet; the card lets them add one.")))
 
     return ToolSpec(
         name=APPLY_CARD_TOOL,
         handler=handler,
-        description="Open the app's card for choosing and applying a solution on a quest, where every value is filled in, checked and saved.",
+        description="Put a button under the reply that opens the app's card for choosing and applying a solution on a quest, where every value is filled in, checked and saved.",
         when_to_use=("The person asks to apply a solution, approach, habit or routine, to choose what to take on next among solutions or options for their quest, "
                      "or to fill in or see what an applied solution still needs."),
         when_not_to_use="A plain goal, note or entry they asked to be written, or a general question that needs no solution.",
