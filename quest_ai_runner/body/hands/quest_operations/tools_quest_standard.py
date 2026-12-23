@@ -615,6 +615,53 @@ def create_quest_habit_spec(env: Mapping[str, str], client_factory=None) -> Tool
     )
 
 
+def quest_fields_tool(client_factory: Callable[[], Any]) -> ToolSpec:
+    """The one operation a chat host offers for a quest's own fields, ``update_quest_fields``: the name Quest's API, grants and code helpers give this write. Each
+    field named is written by that field's own tool, so the gate and the receipts are the same; each field's writing standard is a document picked for the request."""
+    from quest_ai_runner.intelligence.higher_mind.objectives.quest_field_instructions import QUEST_FIELD_INSTRUCTIONS, field_documentation
+    singles = {name: quest_field_tool_spec(name, {}, client_factory) for name in QUEST_FIELD_TOOLS}
+    documents: list = []
+    for name in QUEST_FIELD_TOOLS:
+        about, standard = field_documentation(name)[:2]
+        documents += ([about] if not documents else []) + [{**standard, "always": False, "cues": [name.replace("_", " "), QUEST_FIELD_INSTRUCTIONS[name].label]}]
+
+    def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        fields = args.get("fields")
+        unknown = sorted(set(fields) - set(singles)) if isinstance(fields, dict) else []
+        if not isinstance(fields, dict) or not fields or unknown:
+            return ToolResult(ok=False, text=f"Nothing was written: give \"fields\" as an object with keys from {', '.join(singles)}.")
+        shared = {k: v for k, v in args.items() if k != "fields"}
+        results = [singles[name].handler({**shared, "value": value}, ctx) for name, value in fields.items()]
+        worst = next((r for r in results if not r.ok), results[0])
+        return ToolResult(ok=worst.ok, status=worst.status, data=worst.data, text="\n".join(r.text for r in results))
+
+    return ToolSpec(
+        name="update_quest_fields",
+        handler=handler,
+        description="Write a quest's own fields (" + ", ".join(QUEST_FIELD_TOOLS) + ") through Quest's governed field-update route.",
+        documentation=documents,
+        documentation_limit=3,
+        when_to_use="The user asked to set, add to or change one of these fields of a quest. " + _NEVER_CODE,
+        when_not_to_use="The user did not ask for this field to change in this message. " + _SUGGEST_INSTEAD,
+        parameters={
+            "type": "object",
+            "required": ["fields"],
+            "properties": {
+                "quest_id": _QUEST_ID_PARAM,
+                "fields": {"type": "object", "description": ("Field name to its FULL new value. Keep what the current value says and add to it. Fields: "
+                                                              + ", ".join(QUEST_FIELD_TOOLS) + ".")},
+                "user_asked_for_this_field": _ASKED_PARAM,
+                "human_statement": _HUMAN_STATEMENT_PARAM,
+            },
+        },
+        mutates=True,
+        origin="standard",
+        keywords=("quest", "field", "update", *QUEST_FIELD_TOOLS),
+        context_args={"quest_id": "quest_id"},
+        timeout_seconds=45.0,
+    )
+
+
 def _with_credentials(build: Callable[[Mapping[str, str]], ToolSpec]):
     return lambda env: build(env) if quest_credentials_present(env) else None
 
