@@ -31,6 +31,7 @@ sys.path.insert(0, str(HERE))
 import judge as J  # noqa: E402
 import world as W  # noqa: E402
 from devclient import (  # noqa: E402
+    connect_runner,
     INPROCESS,
     QUEST_BASE, WORK_DIR, WorldLock, api, conversation_proposals, create_conversation,
     delete_conversation, sse_send)
@@ -280,6 +281,7 @@ def run_case(case, world, use_judge=True, parallel=False):
     # one case's own before-snapshot cannot tell its drift from a sibling case's.
     cards_before = W.card_snapshot() if not parallel else None
     try:
+        connect_runner()      # before each case: a heartbeat stays fresh for a short window only
         before = W.snapshot(world)
         label_case(case["id"])
         turns = []

@@ -70,6 +70,17 @@ def assert_eval_identity(command=""):
         raise SystemExit(f"REFUSING a destructive eval step: {problem}")
 
 
+def connect_runner():
+    """Check in one environment for the eval team, so work that needs a computer (code, files) can be queued: the account the cases describe has a connected
+    runner. Nothing executes: the harness lists and deletes what a turn queued. Only ever for the eval identity."""
+    if eval_identity_problem() is not None:
+        return
+    status, body = api("POST", f"/api/teams/{QUEST_TEAM}/environment/heartbeat",
+                       {"capabilities": {"code": True, "corpus": True}, "runner_label": "qa-eval runner", "env_id": "qaeval-runner", "minimal": True})
+    if status >= 300:
+        raise RuntimeError(f"could not connect the eval runner: {status} {str(body)[:200]}")
+
+
 # QUAL_INPROCESS=1: serve every call from quest-backend's app in this process (see inprocess.py),
 # so one run can pin its own models without touching the shared dev server's config.
 INPROCESS = os.environ.get("QUAL_INPROCESS") == "1"
