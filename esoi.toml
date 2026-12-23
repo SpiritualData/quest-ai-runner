@@ -28,6 +28,10 @@ prices = { "claude-haiku-5-5" = { input = 0.10, output = 0.50 }, "claude-code-su
 paths = ["quest_ai_runner/core/"]
 hint = 'take the value from RunnerConfig (or add a waiver "migrate into RunnerConfig")'
 
+# The code in other repositories an arm runs, so that a change there makes its earlier passes due for a recheck.
+[harness.also_runs]
+"chat_quality/dev_quest_chat" = ["../quest-backend/app", "../ai-hub-of-hubs-structure/hubofhubs"]
+
 [hermetic]
 prefixes = ["QAR_"]
 names = ["QAR_WEB_SEARCH_BACKEND", "SERPER_API_KEY", "BRAVE_SEARCH_API_KEY", "BRAVE_API_KEY", "TAVILY_API_KEY",

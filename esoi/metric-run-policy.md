@@ -35,7 +35,9 @@ approved.
   - Live arms (model calls: `classification`, `quest_ops`, `recipe_fast_path` real-model arms, `esoi_behavior` chat arm with the
     model judge, `esoi_judge`, `answer-a-turn` dev arm, `chat_quality`): run only when a decision depends on them: a new
     alternative, a selection change, or a suspected regression. Staged: 3 cases, then 10, then 30, by `--sample N` (a stratified
-    sample, the same cases each time) with `--max-calls`. A full run only if a decision still depends on it after the 30 (size is a cost choice, not an approval gate).
+    sample, the same cases each time) with `--max-calls`. Within a stage the cases are worked one at a time in the order `esoi run` gives,
+    stopping at each failure to fix it: `--record` once the stage is settled, and `--keep-going "reason"` only as esoi's
+    `docs/explanation/when-metrics-are-run.md` says it pays. A full run only if a decision still depends on it after the 30 (size is a cost choice, not an approval gate).
     - Pending Joshua's decision: whether this 3, 10, 30 ladder matches his "3/10/30 to 100%" staging. Proposed default: the
       ladder as written.
   - Cost first: estimate calls and price before the first stage and write it in the task.

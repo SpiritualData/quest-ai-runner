@@ -8,8 +8,8 @@ can be run two ways, both through the `chat_quality` metric and the same judge, 
 | `dev_quest_chat` | a disposable development account (the dev eval world) | none that last: the world is put back after each case |
 | `prod_qar_readonly` | the production brain, in one process, with the lane's own configuration, context sources, preamble, personas and Quest account | none: every state change is recorded and not made |
 
-`esoi run chat_quality --impl prod_qar_readonly --only ID,ID --max-calls N --keep-going --record` runs any chat case on the production
-brain. Each case is a fresh conversation of one turn. Results land in `evaluation/components/results.csv` and `per_case.csv` like every other
+`esoi run chat_quality --impl prod_qar_readonly --only ID,ID --max-calls N` runs any chat case on the production
+brain and stops at the first failure, to be fixed. `--record` writes the result; `--keep-going "reason"` goes past failures, when all of them are needed at once. Each case is a fresh conversation of one turn. Recorded results land in `evaluation/components/results.csv` and `per_case.csv` like every other
 arm, and each case appends a line to the private output log (`QAR_EVAL_OUTPUT_DIR`, a folder outside the repository) with its reply, route,
 judge verdict and an `environment` of `production (writes blocked)` beside the reads, the writes it would have made, the model calls and
 the time.

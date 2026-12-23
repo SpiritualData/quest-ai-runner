@@ -2560,7 +2560,7 @@
 - one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
   - **When:** the cases with no model call pass: one real case runs end to end and is read by the intent owner
 - diverse [sample=sample:30 | real=yes | gate=competitive | tier=4]
-  - **When:** one real request passes: the thirty frozen requests of chat_quality (OVR-01 to OVR-30) are run three times for each alternative, since single runs of the same thirty differ by several requests
+  - **When:** one real request passes: each alternative is worked through the thirty frozen requests of chat_quality (OVR-01 to OVR-30) until what it can solve is solved, then both are run on the same thirty once, and the requests on which their results differ are repeated until each is clear
 
 **Solution ids:**
 - [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
