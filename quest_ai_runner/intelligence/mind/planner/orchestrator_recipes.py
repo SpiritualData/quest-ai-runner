@@ -196,6 +196,9 @@ class RecipesMixin:
                 practiced_data["practiced_record"] = outcome.get("record")
             if outcome.get("practiced_target"):
                 practiced_data["practiced_target"] = outcome["practiced_target"]
+            for step in outcome.get("steps") or []:        # each call it made and what came back, as a planned turn shows its calls
+                emit.emit(ProgressEvent(type=EVENT_EXEC, step=0, text=f"tool {step['call']}",
+                                        data={"phase": "done" if step["ok"] else "failed", "tool": step["call"], "output": str(step["text"])[:600]}))
             emit.emit(ProgressEvent(type=EVENT_EXEC, step=0, text=f"practiced operation {outcome.get('operation')}",
                                     data={"phase": "done", "operation": outcome.get("operation")}))
             emit.emit(ProgressEvent(type=EVENT_RESULT, text=res.text, result_kind="answer",
