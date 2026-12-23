@@ -541,6 +541,8 @@ class RunAnswerMixin:
             # cheaper model fails, retry one tier up rather than the same way).
             model = rs.model if steering is None else self.regeneration_model(rs)
             directive = reply_directive
+            if not getattr(rs.plan, "asks_first", False):       # the check found the question unneeded (``drop_unneeded_question``): write the work itself
+                directive = (directive or "").replace(ASK_FIRST_DIRECTIVE, "").strip()
             if rs.plan.action == "answer":
                 # Facts the records give at two dates are resolved by date in code; the writer is told only the latest and its date.
                 try:
