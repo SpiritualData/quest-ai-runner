@@ -209,7 +209,7 @@ def without_empties(value):
     """The same response with nothing that says nothing: empty strings, lists and nulls, and a ``what``/``question`` that only repeats ``label``."""
     if isinstance(value, dict):
         kept = {k: without_empties(v) for k, v in value.items() if v not in ("", None, [], {})}
-        return {k: v for k, v in kept.items() if not (k in ("what", "question") and v == kept.get("label"))}
+        return {k: v for k, v in kept.items() if not (k in ("what", "question") and v == kept.get("label") or k == "question" and v == kept.get("what"))}
     return [without_empties(v) for v in value] if isinstance(value, list) else value
 
 
