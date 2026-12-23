@@ -189,6 +189,7 @@ fields:
       - "Include solutions the person holds for how the thing should be built or done."
       - "Include what they would like measured and benchmarks they admire, as inspiration for metrics."
       - "Record only what the person said or chose. Do not infer personality traits."
+      - "When the person asks for something to go into their preferences, write it there, worded as a preference (what to work on or avoid); never refuse it or move it to another field."
     good:
       - "Prefers a small team and open source tools. Design principle: every screen must work with one hand on a phone. Admires Linear's weekly cycle time as a measure."
     bad:
