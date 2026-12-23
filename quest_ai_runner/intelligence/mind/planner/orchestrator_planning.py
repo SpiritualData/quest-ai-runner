@@ -122,7 +122,10 @@ class PlanningMixin:
         # The TOOLS block: only the tools relevant to THIS request (the registry narrows a large
         # catalog; the rest are searchable with a {"tools": ...} read). Layered in like the
         # brainstorm note so PLANNER_PROMPT keeps its format slots; absent entirely with no tools.
-        tools_block = (PLANNER_TOOLS_HEAD + self.tools.render_planner_block(user_message, pins=tool_pins, also=tool_also)
+        tools_block = (PLANNER_TOOLS_HEAD + self.tools.render_planner_block(
+            # Tools are ranked on the request as understood too: a follow-up ("make it evenings") names nothing a tool can be found by.
+            "\n".join(part for part in (user_message, understood_request if understood_request != user_message else "") if part),
+            pins=tool_pins, also=tool_also)
                        if self.tools is not None else "")
         # The WEB block: same AFTER-the-body placement as tools_block above, for the same reason
         # (a block placed before the action list is noticed but not chosen). Empty with no web

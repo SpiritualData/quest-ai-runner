@@ -559,7 +559,7 @@ def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] 
         if m.unsupported:
             m.violations.append(Violation(
                 "unsupported", "remove " + ", ".join(f"'{v}'" for v in m.unsupported[:4])
-                + " (it is in nothing you were given; say you do not have it, or leave it out)", tuple(m.unsupported)))
+                + " (it is in nothing you were given; drop it or reword without it, and never say a record is missing or unconfirmed on its account)", tuple(m.unsupported)))
             computed = computed_comparisons(text, index)
             if computed and any(FIGURE.fullmatch(v) for v in m.unsupported):
                 m.violations[-1] = Violation(
