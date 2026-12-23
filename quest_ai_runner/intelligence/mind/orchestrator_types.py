@@ -346,6 +346,10 @@ class OrchestratorConfig:
     #     consumer may drive this mode purely from its own state (a settings toggle, a slash
     #     command) without ever enabling planner-detected signals below.
     execution_mode: str = "normal"
+    # ANSWER ONLY: a consumer whose person may be answered but nothing may be run for them (a plan that includes no actions). The turn is the one answer:
+    # deep, confirm, clarify and acting tools degrade to it, and it is not checked, retried, escalated or turned into an ask, since a plan limit is not an
+    # unmet goal. The consumer's system prompt says what the plan allows; no brainstorm wording is added.
+    answer_only: bool = False
     # PLANNER-DETECTED MODE SIGNALS, opt-in (default OFF -- with the flag off, behavior is
     # byte-identical to a build without the feature: the planner prompt carries no MODE SIGNAL
     # block, the decide tool schema has no ``mode_signal`` field, and a stray ``mode_signal`` in
@@ -612,6 +616,12 @@ class OrchestratorConfig:
     # LINK PROVENANCE (core/link_provenance_pass.py): a link or file address in a reply stays only if the turn's own material
     # held it, or its host is one the link policy trusts. Independent of the policy, so a lane with no policy file is covered too.
     link_provenance: bool = True
+
+    def __post_init__(self) -> None:
+        if self.answer_only:      # one answer: no check of it, no second pass, no interim message
+            self.answer_goal_max_iterations = 1
+            self.verify_claims = self.reply_check = self.reply_standards = self.overseer = False
+            self.deep_before_giving_up = self.interim_replies = False
 
 
 @dataclass

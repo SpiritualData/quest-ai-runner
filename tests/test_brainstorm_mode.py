@@ -19,6 +19,8 @@ from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import (
     BRAINSTORM_HELD_WORK_ACK_NOTE, BRAINSTORM_NO_ACTION_ACK_NOTE, MODE_RELEASE_TOOL, Orchestrator, OrchestratorConfig, normalize_decision)
 
+from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import turn_outcome
+
 from .conftest import StubDeepRunner, StubEscalation, StubProvider, StubRetrieval
 
 
@@ -803,3 +805,12 @@ def test_brainstorm_latch_is_introspectable_from_the_packages_own_modules():
     assert auxiliary_prompts.MODE_RELEASE_TOOL["name"] == "brainstorm_release_verdict"
     assert EVENT_MODE_SIGNAL == "mode_signal"
     assert auxiliary_prompts.MODE_RELEASE_PROMPT and planner_prompt.BRAINSTORM_NO_ACTION_ACK_NOTE
+
+
+def test_answer_only_runs_nothing_and_leaves_no_unmet_goal():
+    deep, asks = StubDeepRunner(), StubEscalation()
+    provider = StubProvider([{"action": "deep", "rationale": "r", "goal": "apply a solution", "deep_brief": "apply it"}])
+    result = _orch(provider, StubRetrieval(), deep_runner=deep, escalation=asks,
+                   config=OrchestratorConfig(answer_only=True)).run("Apply a solution to this quest.")
+    assert not result.deep_results and not asks.raised
+    assert turn_outcome(result) == {"outcome": "met"}

@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Fix: a consumer can run a turn as one answer (`OrchestratorConfig.answer_only`, for a plan that includes no actions): nothing runs, and the plan's limit is no longer checked as an unmet goal, retried, shown as "Stopped" or asked about.
 - No reply has a built-in sentence or character limit any more, and nothing is rewritten or cut to meet one: length applies only when the person or their preference asks for it.
 - The chat can open the app's apply card (`open_apply_card`, `apply_card_spec`), and `create_decision` sends an ask's buttons.
 

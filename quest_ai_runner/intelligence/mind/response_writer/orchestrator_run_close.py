@@ -979,7 +979,7 @@ class RunCloseMixin:
                     rs._last_verdict = dict(rs._last_verdict, met=False, reason=critical_reason(getattr(rs, "critical_data", [])))
             except Exception:  # noqa: BLE001 -- the check only adds a verdict; a failure leaves the turn unchecked, which is never shown as met
                 log.warning("critical data check failed", exc_info=True)
-        if unplaced and not rs._deferred_handoff_confirmed and not rs._decision_parked:
+        if unplaced and not rs._deferred_handoff_confirmed and not rs._decision_parked and not self.cfg.answer_only:
             # No verdict (the answer was never checked) or one that missed it: a name nothing placed leaves the goal open, as a structured fact, so the terminal
             # and the task report never say "met" for a reply that guessed it or asked what it means with the files unsearched.
             rs._last_verdict = dict(rs._last_verdict or {}, met=False, names_unplaced=unplaced, stop_decision=(rs.names_decision or {}).get("decision"),

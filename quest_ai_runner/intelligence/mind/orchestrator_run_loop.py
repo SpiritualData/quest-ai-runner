@@ -678,7 +678,7 @@ class RunLoopMixin:
                     rs.plan = self._plan(rs.user_message, transcript, rs.context_view, gathered, step=step,
                                       narrate=narrator.enabled, persona=rep_preamble or "",
                                       already_said=narrator._said if narrator.enabled else None,
-                                      brainstorm=rs.brainstorm_active,
+                                      brainstorm=rs.brainstorm_active and not cfg.answer_only,
                                       user_vetoed_task=(hold_off_active
                                                         and cfg.execution_mode != "brainstorm"),
                                       card_thread_block=rs.card_thread_block,
@@ -904,7 +904,7 @@ class RunLoopMixin:
             # user had put on hold. The release was already decided ONCE, before the loop, by
             # judge_brainstorm_release (fail-safe HOLD). So while cfg.execution_mode is
             # "brainstorm", a planner exit_brainstorm is dropped here.
-            if (cfg.mode_signals_enabled and rs.plan and rs.plan.mode_signal
+            if (cfg.mode_signals_enabled and not cfg.answer_only and rs.plan and rs.plan.mode_signal
                     and rs.mode_signal_detected is None):
                 if (cfg.execution_mode == "brainstorm"
                         and rs.plan.mode_signal == "exit_brainstorm"):

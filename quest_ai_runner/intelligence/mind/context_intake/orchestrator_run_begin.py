@@ -216,7 +216,7 @@ class RunBeginMixin:
         if hold_off_active:
             log.info("User message forbids opening a task this turn; running under the no-action "
                      "gate (planner deep/confirm will degrade to answer).")
-        rs.brainstorm_active = (cfg.execution_mode == "brainstorm") or hold_off_active
+        rs.brainstorm_active = (cfg.execution_mode == "brainstorm") or cfg.answer_only or hold_off_active
         rs.mode_signal_detected: Optional[str] = None
         # --- PER-IDEA THREADING (the idea IS the card; opt-in via cfg.card_thread_enabled) -------
         # ``card_thread_ctx`` is the consumer's per-turn thread context (active card + the cards it
@@ -763,7 +763,7 @@ class RunBeginMixin:
         # actually in. A HOLD verdict (including every failure mode) leaves the latch on; only a
         # release flips it, and that release is what the consumer sees as mode_signal.
         # Cost is bounded to brainstorm turns: nothing here runs in normal mode.
-        if rs.brainstorm_active and cfg.mode_signals_enabled:
+        if rs.brainstorm_active and cfg.mode_signals_enabled and not cfg.answer_only:
             _released, _release_reason = self.judge_brainstorm_release(rs.user_message, transcript)
             log.info("Brainstorm-release judge: %s (%s)",
                      "RELEASE" if _released else "HOLD", _release_reason)

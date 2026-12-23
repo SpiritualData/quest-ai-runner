@@ -56,6 +56,13 @@ def documentation_grounded(rs: SimpleNamespace) -> bool:
     return holds_documentation(getattr(rs, "context_view", None))
 
 
+ANSWER_ONLY_NOTE = (
+    "NOTHING CAN BE RUN OR CHANGED FOR THIS PERSON, AND THEIR RECORDS CANNOT BE READ, ON THEIR PLAN. A question about how the product works is answered "
+    "normally. Anything else gets one short reply of at most four sentences that states the limit once, says what a plan that includes it would do, and "
+    "says what they can still do themselves. Do not ask a question, ask for their records, offer to do any part of it here, or answer it from general knowledge."
+)
+
+
 class RunAnswerMixin:
     """Settling the loop's final action and drafting the answer, with the overseer's answer checkpoint."""
 
@@ -223,7 +230,11 @@ class RunAnswerMixin:
         # comment: the detector missed exactly the phrasings that needed it most), and the two extra
         # steers below are added when the turn ALSO wanted to act or to ask.
         brainstorm_ack_note: Optional[str] = None
-        if rs.brainstorm_active:
+        if cfg.answer_only:
+            brainstorm_ack_note = ANSWER_ONLY_NOTE
+            if rs.plan is not None:      # no question is asked first: nothing the answer leads to could be done here
+                rs.plan.asks_first, rs.plan.reply_shape = False, None
+        elif rs.brainstorm_active:
             # Which reason held the turn decides the wording: the user's own veto is not a mode to
             # explain to them, it is an instruction that was followed.
             user_vetoed = hold_off_active and cfg.execution_mode != "brainstorm"
