@@ -301,6 +301,9 @@ class RunCloseMixin:
                         rs.user_message, prior_answer=rs.text, handoff_output=_handoff_out,
                         transcript=transcript, model=rs.model, rep_preamble=rep_preamble)
                     rs._deferred_handoff_confirmed = True
+                    # The queue receipt is this turn's write receipt: without it on the record the reply check removes a true "queued".
+                    rs.landed_account = "Queued as a background task, not finished yet:\n" + _handoff_out
+                    rs.landed_receipt = True
                 elif deep_output:
                     # FOLD THE DEEP OUTPUT BACK INTO THE FINAL ANSWER. The pre-deep `text` is a proposal
                     # ("shall I proceed?"); the real deliverable is what the deep run just produced. If we

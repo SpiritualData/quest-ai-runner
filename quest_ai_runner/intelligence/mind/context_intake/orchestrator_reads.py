@@ -433,6 +433,11 @@ class ReadsMixin:
             pool.shutdown(wait=False)
         return [_tagged(r, specs[i]) for i, r in enumerate(results) if r is not None]
 
+    def retrieval_reads(self, name: str) -> bool:
+        """Whether an adapter behind ``retrieval`` declares ``name`` as one of its read operations (``reads_operation``, optional)."""
+        adapters = getattr(self.retrieval, "adapters", None) or [self.retrieval]
+        return any(getattr(a, "reads_operation", None) is not None and a.reads_operation(name) for a in adapters)
+
     def run_tool_calls(self, calls: List[Dict[str, Any]], *, gathered: List[Dict[str, Any]],
                         exec_record: ExecutionRecord, tool_ok_signatures: set,
                         emit: "_Emitter", steps: int, ctx: ToolContext,
@@ -472,6 +477,11 @@ class ReadsMixin:
             name = call.get("name") or ""
             args = dict(call.get("args") or {})
             spec = self.tools.get(name) if self.tools is not None else None
+            if spec is None and self.tools is not None and self.retrieval_reads(name):
+                # A read operation asked for as a tool call is the same read: run it, rather than send the planner round to ask again.
+                log.info("tool %s is a read operation: run as a read", name)
+                gathered.extend(self._do_reads([{"query": {"operation": name, "args": args}}]))
+                continue
             if spec is None and self.tools is not None:
                 log.info("tool %s refused: not a registered tool", name)
                 # Not a tool (the planner named a retrieval operation or made one up): say so to the planner, never "not ordered". It is the planner's own slip, not something

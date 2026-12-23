@@ -578,6 +578,7 @@ class RunAnswerMixin:
 
     def _run_check_answer(self, rs: SimpleNamespace) -> Optional[OrchestratorResult]:
         """Check the drafted answer: the overseer's answer checkpoint and the nets that add execution to an answer turn."""
+        rs.overseer_handoff = None
         _ctx_meta = rs._ctx_meta
         _gen_answer = rs._gen_answer
         _prior_escalation_digest_lines = rs._prior_escalation_digest_lines
@@ -703,6 +704,11 @@ class RunAnswerMixin:
                     # Accepted only for files, code, long research or many steps (``tool_guards.escalation_route``): a reply-sized or
                     # tool-sized order keeps its draft, which is the reply, rather than becoming a deep run the person is only told about.
                     log.info("Overseer escalation to deep not accepted at the answer; the draft ships.")
+                elif (_bsig.signal == "escalate_deep" and self.cfg.deferred_deep_queued and user_ordered_work(rs.turn_user_intent)
+                        and str(rs.text or "").strip() and self._has_deep_execution_capability()):
+                    # Work that is queued cannot answer the turn: the draft stays the reply and the hand-off is reported with it.
+                    rs.overseer_handoff = {"goal": rs.plan.goal or f"Carry out the user's request: {rs.user_message}",
+                                           "brief": rs.user_message, "rationale": "overseer escalated the answer to deep execution"}
                 elif _bsig.signal == "escalate_deep" and self._has_deep_execution_capability():
                     if emit is not None:
                         emit.status("Overseer: this needs real execution, running it now…")
@@ -897,6 +903,7 @@ class RunAnswerMixin:
                 tool_guards.mutating_tool_ran(gathered, self.tools)) != tool_guards.ROUTE_DEEP:
             log.info("The planner's deferred deep run is not accepted (tool-sized or reply-sized work); the answer stands.")
             rs.should_defer_deep = None
+        rs.should_defer_deep = rs.should_defer_deep or rs.overseer_handoff
         # Capability for these nets = inline execution OR a wired deferred queue: everything they
         # can set flows through the deferred block below, which reaches the queue runner by explicit
         # override, so a queue-only consumer (no default runner, no classifier) is capable here.
@@ -1023,6 +1030,8 @@ class RunAnswerMixin:
         # (REL-MUL-07: "log Dana ... and tell me how many asked for lavender" ended as a queued task).
         quick_records_change = (getattr(rs.plan, "deep_target", None) == "quest_data"
                                 and getattr(rs.plan, "deep_difficulty", None) in (None, "simple"))
+        # Code or files cannot be done inline by this kind of deployment, whichever net found the work, so the planner's own target pins the queue too.
         pin_queue = _queued_mode and ((bool(rs.plan.deferred_deep) and not quick_records_change)
+                                      or getattr(rs.plan, "deep_target", None) == "code_or_files"
                                       or not self._has_deep_execution_capability())
         rs.pin_queue = pin_queue
