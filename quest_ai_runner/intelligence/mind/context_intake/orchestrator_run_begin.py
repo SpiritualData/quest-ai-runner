@@ -821,11 +821,13 @@ class RunBeginMixin:
                     rs.user_message, conv_id, conv_scope or {}, emit)
             except Exception:  # noqa: BLE001 — understanding must never break the run
                 rs.goal_condition, conv_ctx_text, clarify_q = rs.user_message, "", None
-            # A chat pinned to one quest never stops for "which quest do you mean?": the understanding step does not see the pinned quest, so it
-            # asked that on "How is this quest going?" (dev stack 2026-11-22, the turns that replied "Which quest do you mean?" never reached the planner).
-            import re as _re
-            if clarify_q and (rs.quest_id or self._meta_quest_ids(_ctx_meta)) and _re.search(r"\b(which|what)\b[^?.]*\bquest\b", str(clarify_q), _re.I):
-                log.info("Pinned quest: understanding asked which quest; the question is dropped and the turn runs on the pinned quest.")
+            # With a quest in the chat there are records that may say who or what is meant, and the understanding step has read none of them: the question never ends
+            # the turn there. The planner is told what was unclear, reads, and asks itself only if the records do not settle it.
+            if clarify_q and (rs.quest_id or self._meta_quest_ids(_ctx_meta)):
+                log.info("Understanding asked before any record was read on a quest chat; the turn goes on and the planner is told: %s", str(clarify_q)[:200])
+                conv_ctx_text = "\n\n".join(part for part in (conv_ctx_text, (
+                    f"A first reading of the message found this unclear: {clarify_q}\nRead the quest's records and this conversation before asking: "
+                    "answer it if they settle it.")) if part)
                 clarify_q = None
             if clarify_q and rs.brainstorm_active:
                 # BRAINSTORM: a latched turn escalates NOTHING, so this may not park a decision-
