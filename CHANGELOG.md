@@ -6,13 +6,13 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
-- Fix: a consumer can run a turn as one answer (`OrchestratorConfig.answer_only`, for a plan that includes no actions): nothing runs, and the plan's limit is no longer checked as an unmet goal, retried, shown as "Stopped" or asked about.
-- No reply has a built-in sentence or character limit any more, and nothing is rewritten or cut to meet one: length applies only when the person or their preference asks for it.
-- The chat can open the app's apply card (`open_apply_card`, `apply_card_spec`), and `create_decision` sends an ask's buttons.
+## [0.7.23] - 2026-12-23
 
-- Quest's arm of the hub's Carry out a system's operations (`body/hands/system_operations`): the runner's tools listed as one set of operations, reads and changes alike, and every call answered with a receipt. The chat's planner does not read it yet.
-
-- What is next on a person's quests (`run(QuestNext).next(holdings, history)`): Quest's records are stated as the plain situation ESOI's Understand next focus reads, the hub answers, and the answer comes back as applications Quest can open. `offers_in_order` lists the solutions of My integrated self in ESOI's order. Needs the next releases of ESOI and the hub.
+- A turn can be run as one answer, for a plan that includes no actions; nothing is retried or asked about.
+- Replies have no built-in length limit: length applies only when the person or their preference asks for it.
+- The chat can open the app's apply card, and an ask can carry its buttons.
+- Quest AI answers what is next on your quests, and a status question about one thing reads the newest notes.
+- The runner's tools are listed as one set of operations, each call answered with a receipt.
 
 ## [0.7.22] - 2026-12-22
 
