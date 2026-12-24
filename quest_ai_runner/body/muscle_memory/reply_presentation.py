@@ -112,6 +112,8 @@ class Names:
     def show(self, key: str, value: Any) -> Optional[str]:
         """What a person reads for argument ``key`` with ``value``, or None to show the value as it is."""
         text = str(value)
+        if isinstance(value, Mapping):
+            return "; ".join(f"{name}: {held}" for name, held in value.items()) or None
         if key == "quest_id":
             return self.quests.get(text)
         if key == "goal_id":

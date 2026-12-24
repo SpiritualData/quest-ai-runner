@@ -106,6 +106,8 @@ QUEST_IDS_FOR_READ = ("the id of the quest the person named; when none is named,
 
 
 NEEDS_GOALS = "goals"
+#: The person's collections with their field names, read once (``read_collection`` with no name) so a request's values are placed in the right fields.
+NEEDS_COLLECTIONS = "collections"
 GOAL_ID_FROM_KNOWN = ("the id (the first word of its line) of the one goal listed as already known that the person named; leave it empty when none or several match. "
                       "Also put in the same arguments whatever change the person stated (due_date as YYYY-MM-DD, description, criteria)")
 
@@ -145,7 +147,7 @@ def entry_for_tool(name: str, spec: Any, text: Optional[Mapping[str, Any]] = Non
         "steps": made["steps"], "reply": text.get("reply") or made["reply"],
         **({"template": text["template"]} if text.get("template") else {}),
         **({"repeat": True} if made.get("repeat") else {}),
-        **({"needs": list(made["needs"])} if made.get("needs") else {}),
+        **({"needs": list(made.get("needs") or text.get("needs") or ())} if made.get("needs") or text.get("needs") else {}),
     }
 
 

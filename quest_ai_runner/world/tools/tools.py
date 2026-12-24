@@ -975,6 +975,7 @@ from quest_ai_runner.body.hands.quest_operations import tools_quest_workflows  #
 from quest_ai_runner.body.hands.quest_operations import tools_quest_outcomes  # noqa: E402,F401
 from quest_ai_runner.body.hands.quest_operations import tools_quest_work  # noqa: E402,F401
 from quest_ai_runner.body.hands.quest_operations import tools_quest_goals  # noqa: E402,F401
+from quest_ai_runner.body.hands.quest_operations import tools_quest_records  # noqa: E402,F401
 from quest_ai_runner.body.hands.quest_operations import tools_quest_schedule  # noqa: E402,F401
 from quest_ai_runner.body.hands.quest_operations import tools_quest_intents  # noqa: E402,F401
 from quest_ai_runner.body.hands.quest_operations import tools_milestone_flow  # noqa: E402,F401

@@ -41,7 +41,7 @@ from quest_ai_runner.body.muscle_memory.argument_provenance import apply_to_outc
 from quest_ai_runner.body.muscle_memory.practiced_actions import Kit
 from quest_ai_runner.body.muscle_memory.reply_presentation import Names, has_internal_id, not_for_a_person, plain_text
 from quest_ai_runner.body.muscle_memory.tool_entries import (
-    FIND_QUEST, NEEDS_GOALS, NEEDS_QUESTS, QUEST_ID_FROM_KNOWN, QUEST_IDS_FOR_READ, ROUTE_STEP, generated_entries, is_direct, property_of, standard_specs)
+    FIND_QUEST, NEEDS_COLLECTIONS, NEEDS_GOALS, NEEDS_QUESTS, QUEST_ID_FROM_KNOWN, QUEST_IDS_FOR_READ, ROUTE_STEP, generated_entries, is_direct, property_of, standard_specs)
 
 log = logging.getLogger("quest_ai_runner.muscle_memory")
 
@@ -478,6 +478,8 @@ KNOWN_QUESTS_LIMIT = 4000
 #: The quests are read ahead only when this many best candidates (the first) name a quest. An entry the model picks below them that then asks "which quest?" gets
 #: the list read and one more confirming call (``carry_out_request``), so a request is never asked for a quest the person's quests already name.
 KNOWN_QUESTS_FOR = 1
+#: The collections are read ahead when one of this many best candidates writes into one (never for a request whose best candidate names a goal).
+KNOWN_COLLECTIONS_FOR = 3
 
 
 def known_quests(run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]], quest_id: Optional[str]) -> Optional[str]:
@@ -523,6 +525,18 @@ def known_goals(run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]],
     if not shown:
         return f"No {kind.lower()} share a word with the request ({len(lines)} {kind.lower()} in all)."
     return f"{kind} that may be the one named (id first, then the quest it belongs to):\n" + "\n".join(shown) + (f"\n({left} others not shown)" if left else "")
+
+
+COLLECTIONS_LIMIT = 3000
+
+
+def known_collections(run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]]) -> str:
+    """The person's collections and their field names, for the confirming call (one read, no model call); ``""`` when they cannot be read."""
+    try:
+        listed = run_step("read_collection", {})
+    except Exception:  # noqa: BLE001
+        return ""
+    return f"The person's collections and their fields:\n{str(listed.get('text') or '')[:COLLECTIONS_LIMIT]}" if listed.get("ok") else ""
 
 
 def with_reads(outcome: Dict[str, Any], known: str) -> Dict[str, Any]:
@@ -588,11 +602,15 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
             if NEEDS_GOALS in (declared.get(str(rows[0].get("name")), {}).get("needs") or ()):
                 known += "\n" + known_goals(noting, known, request)
                 goals_read = True
+        collections = ""
+        first_needs = (declared.get(str(rows[0].get("name")), {}).get("needs") or ()) if rows else ()
+        if NEEDS_GOALS not in first_needs and any(NEEDS_COLLECTIONS in (declared.get(str(row.get("name")), {}).get("needs") or ()) for row in rows[:KNOWN_COLLECTIONS_FOR]):
+            collections = known_collections(guarded)
         kit = Kit(noting, names)
 
         def carry(known_text: str) -> Dict[str, Any]:
             kit.read_quests, kit.read_goals = bool(known_text), goals_read          # what this turn already read is not read again for the screen's names and options
-            return carry_out(request, FixedCandidates(unheld(rows, declared)), ask, guarded, context="\n".join(part for part in (context.strip(), known_text) if part),
+            return carry_out(request, FixedCandidates(unheld(rows, declared)), ask, guarded, context="\n".join(part for part in (context.strip(), known_text, collections) if part),
                              show=kit.show, plain=plain_text, unfit=not_for_a_person, approve=approve, last_operation=last_operation, pending=pending,
                              choices=kit.choices, elicit=elicit, capture=original_of, defaults=defaults_for(names.today))
 

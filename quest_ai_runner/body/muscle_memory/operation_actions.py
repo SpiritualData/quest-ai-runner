@@ -9,6 +9,8 @@ be corrected or undone with the standard tools:
 ``add_goal`` and ``place_goal_at_time``: correct renames or retimes the goal in place (``update_goal``); undo removes it (``delete_quest_goal``). ``move_goal``:
 correct moves it again, undo moves it back to the day and time it had (recorded before the move: ``original_of``). ``complete_goal``: undo reopens it. ``update_goal``:
 correct changes it again; it has no undo (its earlier values are not recorded). ``add_quest_note``: neither (the note tools can neither edit nor remove a note).
+The collection and settings writes undo from what their own write returned (``record_original``: the
+entry removed or put back, the new field taken off, the earlier setting set, a booking link put back or turned off); their correction is the hub's own undo and write again.
 A read is corrected by running it again with the new values. Every other write has fields and nothing else: it is neither correctable nor undoable, and says so.
 """
 from __future__ import annotations
@@ -117,6 +119,56 @@ ACTIONS: Mapping[str, Dict[str, Any]] = {
         "title": "Add a note", "question": "What should the note say? Which quest is it for?",
         "fields": [{"name": "quest_id", "label": "Quest", "type": "quest", "required": True}, {"name": "text", "label": "Note", "type": "text", "required": True}],
         "will": "I will add a note to {quest_id}: {text}"},
+    "add_collection_entry": {
+        "title": "Log an entry", "question": "Which collection should it go in?",
+        "fields": [{"name": "collection", "label": "Collection", "type": "text", "required": True}, {"name": "values", "label": "Values", "type": "text", "required": False, "default": {}},
+                   {"name": "date", "label": "Day", "type": "date", "required": False}, {"name": "status", "label": "Ticked", "type": "text", "required": False},
+                   {"name": "minutes", "label": "Minutes", "type": "number", "required": False}],
+        "will": "I will add an entry to {collection}[ for {date}][: {values}][, marked {status}].",
+        "undo": {"for_each": "add_collection_entry", "requires": ["before.undo_mode"], "template": "Undone: {collection} is as it was.",
+                 "steps": [{"call": "revert_collection_entry", "arguments": {"collection_id": "{collection_id}", "entry_id": "{entry_id}",
+                                                                              "mode": "{before.undo_mode}", "restore": "{before.restore}"}}]}},
+    "update_collection_entry": {
+        "title": "Change an entry", "question": "Which entry should change, and to what?",
+        "fields": [{"name": "collection", "label": "Collection", "type": "text", "required": True}, {"name": "where", "label": "Which entry", "type": "text", "required": False, "default": {}},
+                   {"name": "date", "label": "Day", "type": "date", "required": False}, {"name": "values", "label": "New values", "type": "text", "required": False},
+                   {"name": "status", "label": "Ticked", "type": "text", "required": False}],
+        "will": "I will change the entry in {collection}[ for {date}][ with {where}][ to {values}][, marked {status}].",
+        "undo": {"for_each": "update_collection_entry", "requires": ["before.undo_mode"], "template": "Put the entry in {collection} back as it was.",
+                 "steps": [{"call": "revert_collection_entry", "arguments": {"collection_id": "{collection_id}", "entry_id": "{entry_id}",
+                                                                              "mode": "{before.undo_mode}", "restore": "{before.restore}"}}]}},
+    "add_collection_field": {
+        "title": "Add a field", "question": "Which collection? What is the field called?",
+        "fields": [{"name": "collection", "label": "Collection", "type": "text", "required": True}, {"name": "name", "label": "Field name", "type": "text", "required": True},
+                   {"name": "type", "label": "Type", "type": "text", "required": False, "default": "text"}, {"name": "options", "label": "Options", "type": "text", "required": False, "default": []}],
+        "will": "I will add a field called {name} to {collection}[ ({type})].",
+        "undo": {"for_each": "add_collection_field", "requires": ["before.field_id"], "template": "Removed the field {name} from {collection}.",
+                 "steps": [{"call": "remove_collection_field", "arguments": {"collection_id": "{collection_id}", "field_id": "{before.field_id}"}}]}},
+    "change_account_setting": {
+        "title": "Change a setting", "question": "Which setting should change, and to what?",
+        "fields": [{"name": "setting", "label": "Setting", "type": "text", "required": True}, {"name": "value", "label": "New value", "type": "text", "required": True}],
+        "will": "I will set {setting} to {value}.",
+        "correct": {"for_each": "change_account_setting", "changes": ["value"], "template": "Set {setting} to {value}.",
+                    "steps": [{"call": "change_account_setting", "arguments": {"setting": "{setting}", "value": "{value}"}}]},
+        "undo": {"for_each": "change_account_setting", "requires": ["before.key"], "template": "Put {setting} back as it was.",
+                 "steps": [{"call": "revert_account_setting", "arguments": {"key": "{before.key}", "value": "{before.old}", "devices": "{before.devices}"}}]}},
+    "create_scheduling_link": {
+        "title": "Create a booking link", "question": "What should the booking link be called?",
+        "fields": [{"name": "title", "label": "Title", "type": "text", "required": True}, {"name": "duration_minutes", "label": "Length in minutes", "type": "number", "required": False, "default": []},
+                   {"name": "days", "label": "Days", "type": "text", "required": False, "default": []}, {"name": "start", "label": "From", "type": "text", "required": False, "default": []},
+                   {"name": "end", "label": "Until", "type": "text", "required": False, "default": []}, {"name": "description", "label": "Page text", "type": "text", "required": False, "default": []}],
+        "will": "I will create a booking link called {title}[, {duration_minutes} minutes][, on {days}].",
+        "undo": {"for_each": "create_scheduling_link", "requires": ["before.link_id"], "template": "Turned the booking link {title} off.",
+                 "steps": [{"call": "revert_scheduling_link", "arguments": {"link_id": "{before.link_id}", "restore": "{before.restore}"}}]}},
+    "update_scheduling_link": {
+        "title": "Change a booking link", "question": "Which booking link should change, and to what?",
+        "fields": [{"name": "link", "label": "Link", "type": "text", "required": True}, {"name": "title", "label": "New title", "type": "text", "required": False, "default": []},
+                   {"name": "duration_minutes", "label": "Length in minutes", "type": "number", "required": False, "default": []}, {"name": "days", "label": "Days", "type": "text", "required": False, "default": []},
+                   {"name": "start", "label": "From", "type": "text", "required": False, "default": []}, {"name": "end", "label": "Until", "type": "text", "required": False, "default": []},
+                   {"name": "active", "label": "On or off", "type": "text", "required": False, "default": []}, {"name": "description", "label": "Page text", "type": "text", "required": False, "default": []}],
+        "will": "I will change the booking link {link}.",
+        "undo": {"for_each": "update_scheduling_link", "requires": ["before.link_id"], "template": "Put the booking link back as it was.",
+                 "steps": [{"call": "revert_scheduling_link", "arguments": {"link_id": "{before.link_id}", "restore": "{before.restore}"}}]}},
 }
 
 
@@ -154,12 +206,45 @@ def decorate(entry: Dict[str, Any], spec: Any = None) -> Dict[str, Any]:
     return entry
 
 
-# ---------------------------------------------------------------- what the move recorded before it moved
+# ---------------------------------------------------------------- what a change recorded before it changed
+
+RECORD_OPERATIONS = ("add_collection_entry", "update_collection_entry", "add_collection_field", "change_account_setting",
+                     "create_scheduling_link", "update_scheduling_link")
+#: A record cuts longer strings and lists than these, and a cut value put back would not be the earlier value: the undo is then withheld.
+KEPT_LENGTH, KEPT_ITEMS = 400, 20
+
+
+def kept_whole(value: Any) -> bool:
+    if isinstance(value, str):
+        return len(value) <= KEPT_LENGTH
+    if isinstance(value, Mapping):
+        return len(value) <= 2 * KEPT_ITEMS and all(kept_whole(item) for item in value.values())
+    if isinstance(value, list):
+        return len(value) <= KEPT_ITEMS and all(kept_whole(item) for item in value)
+    return True
+
+
+def record_original(operation: str, done: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """What the undo of a collection or settings write needs, from the data the write itself returned (nothing for a write that changed nothing)."""
+    data = next((entry.get("data") for entry in done if entry.get("call") == operation and isinstance(entry.get("data"), Mapping)), {})
+    if operation == "add_collection_field":
+        return {"field_id": data["field_id"]} if data.get("field_id") else {}
+    if operation == "change_account_setting":
+        if not data.get("key") or data.get("old") in (None, "") or not kept_whole(data.get("devices") or {}):
+            return {}
+        return {"key": data["key"], "old": data["old"], **({"devices": data["devices"]} if data.get("devices") else {})}
+    if operation in ("create_scheduling_link", "update_scheduling_link"):
+        return {"link_id": data["link_id"], "restore": data["restore"]} if data.get("restore") and kept_whole(data["restore"]) else {}
+    if not data.get("undo_mode") or not kept_whole(data.get("restore") or {}):
+        return {}
+    return {"undo_mode": data["undo_mode"], **({"restore": data["restore"]} if data.get("restore") else {})}
 
 def original_of(operation: str, arguments: Mapping[str, Any], done: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
     """What to remember from before a change, for an undo that restores it. For a move: the day and time the goal had, read from the schedule step that ran before the
     move (the item with the goal's id: its day, start and length). Nothing for another operation, or when the goal is not in what was read (the undo is then
     withheld: it declares ``requires``)."""
+    if operation in RECORD_OPERATIONS:
+        return record_original(operation, done)
     if operation != "move_goal":
         return {}
     goal_id = next((str((entry.get("arguments") or {}).get("goal_id") or "") for entry in done if entry.get("call") == "update_goal"), "")

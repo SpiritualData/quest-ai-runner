@@ -596,7 +596,7 @@ def create_quest_habit_spec(env: Mapping[str, str], client_factory=None) -> Tool
                                    "strategies when it has any.",
         documentation=field_documentation("habit"),
         when_to_use="The user asked to add a habit or routine to their quest. " + _NEVER_CODE,
-        when_not_to_use=("Logging that a habit was done today (that is a habit entry, not a new "
+        when_not_to_use=("Logging or ticking that a habit was done or skipped (add_collection_entry, not a new "
                          "habit). A one-off action (use create_quest_goal). A habit the user did "
                          "not ask for: suggest it instead."),
         parameters={

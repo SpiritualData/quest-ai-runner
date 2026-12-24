@@ -283,9 +283,9 @@ def complete_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
     return ToolSpec(
         name="complete_goal",
         handler=handler,
-        description="Mark a goal done (or not done), the same as ticking it in the app: the owner is credited.",
+        description="Mark a goal done (or not done), the same as ticking it in the app: the owner is credited. A habit is ticked with add_collection_entry instead.",
         when_to_use="A person asked you to close a goal, or its owner said it is done.",
-        when_not_to_use="Your own judgement that a goal looks finished: goals stay the person's.",
+        when_not_to_use="Your own judgement that a goal looks finished: goals stay the person's. A habit done or skipped for a day is not a goal (add_collection_entry).",
         parameters={"type": "object", "required": ["goal_id"], "properties": {
             "goal_id": {"type": "string", "description": "The goal to close."},
             "completed": {"type": "boolean", "description": "False to reopen it. Default true."}}},

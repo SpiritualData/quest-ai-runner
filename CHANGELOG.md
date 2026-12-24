@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A request that names a practiced operation is carried out even when its caller had read guide sections for it ("turn the email notifications off" was answered with instructions).
+- Collections (habits included), account settings and scheduling links each have direct tools and practiced operations: `read_collection`, `add_collection_entry` (also how a habit day is ticked), `update_collection_entry`, `add_collection_field`, `read_account_settings`, `change_account_setting`, `read_scheduling_links`, `create_scheduling_link`, `update_scheduling_link`, each write undoable. A host offers them with `record_tool_specs(client_factory)`. The settings ones need a server with `/api/preferences/assistant/settings`.
+
 ## [0.7.24] - 2026-12-23
 
 - What is next works on an installed package: pins esoi 0.19.4 and hubofhubs 0.7.22.

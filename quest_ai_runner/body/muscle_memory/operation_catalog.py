@@ -44,6 +44,12 @@ DECLARED: Mapping[str, Tuple[str, str]] = {
     "add_quest_note": (WRITE_STATED, "the person states the note's content"),
     "update_goal": (WRITE_STATED, "the person states the change to an existing goal"),
     "complete_goal": (WRITE_STATED, "the person names the goal to mark done"),
+    "add_collection_entry": (WRITE_STATED, "the person states what to log, or which habit and day to tick"),
+    "update_collection_entry": (WRITE_STATED, "the person states which entry and its new values"),
+    "add_collection_field": (WRITE_STATED, "the person names the collection and the field"),
+    "change_account_setting": (WRITE_STATED, "the person states the setting and its new value; only reversible settings are offered"),
+    "create_scheduling_link": (WRITE_STATED, "the person names the link; the rest are Quest's own defaults, and the reply says which"),
+    "update_scheduling_link": (WRITE_STATED, "the person states which link and what changes; nothing is deleted"),
     "create_or_update_quest_goal": (WRITE_STATED, "the person states the exact title; the tool is safe to repeat"),
     "record_metric_result": (WRITE_STATED, "the person states the figures; the tool only records them"),
     "create_quest_experiment": (WRITE_STATED, "the person's own words are the experiment's question"),
@@ -67,6 +73,10 @@ DECLARED: Mapping[str, Tuple[str, str]] = {
     "mark_quest_investigation_item": (COMPOSED, "needs the investigation's own item ids and a judged account of what a finding changed"),
     "place_quest": (COMPOSED, "choosing the intent a quest belongs under is a judgement"),
 }
+
+
+#: An argument a request must supply, with the optional ones named beside it: every argument a step lists is asked for when missing, so only what is needed is listed.
+ALSO_SAID = "{what}. Also put in the same arguments only what the person said of: {more}"
 
 
 def entry(when: str, examples: Sequence[str], **extra: Any) -> Dict[str, Any]:
@@ -252,10 +262,78 @@ TEXT: Mapping[str, Dict[str, Any]] = {
          "remember on the writing quest that chapter three needs a rewrite", "leave a note that I ran 5k in 31 minutes"],
         reply="template", template="Noted on {quest_id}: {text}"),
     "complete_goal": entry(
-        "mark a goal the person names as done (finding the goal by its words is part of this)",
+        "mark a goal or task the person names as done (finding the goal by its words is part of this); never a habit or a collection entry",
         ["mark call the dentist done", "I finished the passport task, tick it off", "complete the goal book the flights", "mark read chapter 4 as done",
          "close my goal about paying rent", "check off the groceries goal", "the long run goal is done", "set the standup prep goal to done"],
         goal_lookup=True, reply="template", template="Marked '{goal_id}' done."),
+    "read_collection": entry(
+        "what is in one of the person's collections, logs, trackers, journals or habits: its entries, fields, totals, averages or counts, by the collection's name",
+        ["show my run log", "what did I log in expenses this week", "total distance in my Run Log", "how much have I spent in Launch Expenses",
+         "what fields does my reading list have", "how many entries are in the writing log", "read me the last few entries of my sleep tracker", "avg effort in run log?"],
+        args={"collection": ALSO_SAID.format(what="the collection's name in the person's words", more="from_date, to_date (YYYY-MM-DD), field and value (only entries holding it)")},
+        reply="say"),
+    "add_collection_entry": entry(
+        "log or add one entry to one of the person's collections, logs, trackers or journals (including something they just paid, bought or did and want recorded there), or mark or tick one of their habits done or skipped for a day; never a goal",
+        ["log a 6 km run, effort 3", "add to my run log: distance 8, effort 4, notes legs heavy", "mark my reading habit done", "i meditated today, tick it",
+         "skipped the gym habit yesterday", "put a 45 dollar domain cost in my expenses under software", "log 15 minutes on my stretching timer",
+         "can you please record that I did my morning walk this morning, it was a good one", "logg water habit dun", "new entry in customer interviews: Dana wants cedar",
+         "bought printer ink for 25 at the corner shop, can you put it in my spending log under office"],
+        needs=["collections"],
+        args={"collection": "the collection's or habit's name in the person's words",
+              "values": ("object of everything the person said to log, field name to value, using that collection's field names as listed as already known; for a habit "
+                         "also \"status\" (done, partly or skipped) and \"minutes\" when said; \"date\" (YYYY-MM-DD) when a day other than today is meant; {} for a bare tick")}),
+    "update_collection_entry": entry(
+        "fix or change one entry already logged in a collection, picked by its day or a value it holds, or tick an item inside a collection; never a goal",
+        ["the packaging boxes actually came to 135, fix that in my expenses", "change yesterday's run log distance to 7", "correct the effort on today's ride to 2",
+         "mark 'Buy paint' in Bathroom Tasks as done", "that reading list entry for Klein should say year 2019", "edit my expense for jars, vendor was GlassCo",
+         "update the interview with Priya: she would pay 24 dollars", "pls fix my sleep log for monday, it was 7 hours not 5"],
+        needs=["collections"],
+        args={"collection": "the collection's name in the person's words",
+              "values": ("ALWAYS give it: an object of field name to the NEW value the person states, such as {\"Amount USD\": 135}, using the field names listed as "
+                         "already known. Ticking an item off is its status field, such as {\"Status\": \"done\"}"),
+              "where": ("object that picks the entry: field name to a value it holds now (such as {\"Item\": \"Packaging boxes\"}), "
+                        "and \"date\": \"YYYY-MM-DD\" when picked by its day")}),
+    "add_collection_field": entry(
+        "add a field, column or property to an existing collection, tracker, log, journal or habit",
+        ["add a Weather field (text) to my Run Log collection", "add a number field called Cost to my expenses", "my run log needs a heart rate column",
+         "add a yes/no field Paid to Launch Expenses", "can you add a rating field Mood to my journal", "new field in reading list: Verdict with options supports, refutes",
+         "add feild wether to run log", "I'd like the habit to also record how long it took, add a duration field"],
+        args={"collection": "the collection's name in the person's words", "name": "the new field's name",
+              "type": "text, long text, number, rating, yes/no, date, time, choice, multiple choice, tags, link or duration (text when unsaid)",
+              "options": "a choice field's options as a list, else []"}),
+    "read_account_settings": entry(
+        "how the person's account settings are set: notifications, reminders, time zone, language, appearance",
+        ["what are my settings", "are email notifications on", "which notifications do I get", "what time zone am I set to",
+         "is dark mode on", "show my notification settings", "what language is my account in", "can i see my reminder settings"]),
+    "change_account_setting": entry(
+        "change an account setting: turn notifications, reminders or alarms on or off, or set the time zone, language or appearance",
+        ["turn off email notifications", "stop the push notifications", "switch habit reminders back on", "set my timezone to Denver time",
+         "change the app language to Spanish", "use dark mode", "i dont want emails from the community anymore", "plz turn of alarm style reminders",
+         "Could you turn the sound off for notifications? It keeps waking me up."],
+        args={"setting": "the setting in plain words (email notifications, push notifications, habit reminders, alarms, a category such as community, time zone, language, appearance)",
+              "value": "on or off; a time zone as an IANA name such as America/Denver; the language; light or dark"}),
+    "read_scheduling_links": entry(
+        "the person's scheduling (booking) links: URL, days, hours, length, on or off",
+        ["what are my booking links", "send me my scheduling link", "what days can people book me", "show my booking pages",
+         "whats the url for my coffee chat link", "how long is a booking on my intro call link", "is my booking link still on",
+         "Could you list the scheduling links I have and the hours each one offers?"]),
+    "create_scheduling_link": entry(
+        "create a new scheduling (booking) link others can book time through",
+        ["make me a booking link called Coffee chat", "create a 20 minute scheduling link for intro calls", "i need a link people can use to book me",
+         "new booking link: Mentoring, 45 min, tuesdays and thursdays", "set up a scheduling link for office hours on Friday 1pm to 4pm", "bokking link for interviews pls",
+         "Can you create a booking page so people can grab a 30 minute slot with me on weekday mornings?", "add a booking link named Project review"],
+        args={"title": "what the link is called; when the person names none, a short one from the length, such as 30 minute meeting",
+              "duration_minutes": "length of one booking in minutes, else []", "days": "days that can be booked such as Tuesday, Thursday, else []",
+              "start": "earliest time of day HH:MM, else []", "end": "latest time of day HH:MM, else []", "description": "booking page text, else []"}),
+    "update_scheduling_link": entry(
+        "change a scheduling (booking) link: title, length, days, hours, description, or turn it on or off",
+        ["turn off my coffee chat booking link", "make the intro call link 45 minutes", "change my booking hours to 10 to 3", "only allow bookings on wednesdays for office hours",
+         "switch the mentoring link back on", "rename my booking link to Strategy session", "chnage coffee chat link to 15 min",
+         "I no longer want Friday bookings on my project review link, keep Monday to Thursday"],
+        args={"link": "the link's title in the person's words", "title": "new title, else []",
+              "duration_minutes": "length of one booking in minutes, else []", "days": "days that can be booked such as Tuesday, Thursday, else []",
+              "start": "earliest time of day HH:MM, else []", "end": "latest time of day HH:MM, else []", "description": "booking page text, else []",
+              "active": "on or off, else []"}),
     "update_goal": entry(
         "change an existing goal's description, completion criterion or due date to what the person states (never its title or done state); finding the goal by its words is part of this",
         ["change the description of my reading goal to include the second book", "set the due date of the dentist goal to next Friday",

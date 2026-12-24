@@ -89,13 +89,14 @@ from quest_ai_runner.body.internal_context.quest.client.quest_client_reps import
 from quest_ai_runner.body.internal_context.quest.client.quest_client_intents import IntentsMixin
 from quest_ai_runner.body.internal_context.quest.client.quest_client_kept import KeptMixin
 from quest_ai_runner.body.internal_context.quest.client.quest_client_scheduling import SchedulingMixin
+from quest_ai_runner.body.internal_context.quest.client.quest_client_records import RecordsMixin
 from quest_ai_runner.body.internal_context.quest.interface import QuestOperations
 
 
 
 
 class QuestClient(TransportMixin, KeptMixin, TasksMixin, DecisionsMixin, GoalsMixin, QuestsMixin, ContextEntriesMixin, RepsMixin,
-                  IntentsMixin, SchedulingMixin):
+                  IntentsMixin, SchedulingMixin, RecordsMixin):
     """Thin urllib client for the Quest task + decision API. No third-party deps.
 
     The contract every method follows is in ``docs/reference/quest-api-contract.md`` ("Client contract"): a content write returns a

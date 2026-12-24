@@ -1,7 +1,7 @@
-"""Scheduling links (the owner's booking pages): read-only list and bookings.
+"""Scheduling links (the owner's booking pages): list, create, change, and their bookings.
 
 A mixin of ``QuestClient`` (see ``quest_client.py``): methods only, state lives on the instance.
-Read-only: nothing here creates, changes or cancels a link or a booking.
+Nothing here deletes a link or cancels a booking.
 """
 from __future__ import annotations
 
@@ -11,7 +11,15 @@ from quest_ai_runner.body.internal_context.quest.client.quest_client_support imp
 
 
 class SchedulingMixin:
-    """Read the owner's scheduling links and the bookings made on them."""
+    """The owner's scheduling links and the bookings made on them."""
+
+    def create_scheduling_link(self, fields: Dict[str, Any]):
+        """POST /api/scheduling/links: a new booking link; what is not given takes the backend's defaults."""
+        return self._write("POST", "/api/scheduling/links", body=dict(fields), label="Creating the scheduling link")
+
+    def update_scheduling_link(self, link_id: str, fields: Dict[str, Any]):
+        """PATCH /api/scheduling/links/{link_id}: change only the fields given."""
+        return self._write("PATCH", f"/api/scheduling/links/{link_id}", body=dict(fields), label="Changing the scheduling link")
 
     def list_scheduling_links(self) -> List[Dict[str, Any]]:
         """GET /api/scheduling/links: the signed-in owner's scheduling links (id, slug, title, is_active).
