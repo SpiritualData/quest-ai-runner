@@ -793,18 +793,21 @@ Message: {request}
 If it asks for two or more things that can each be done without the result of another, list each as its own request, in the person's words, made complete enough to be read alone
 (keep every value, name and date that belongs to it, and name what a word such as "it" or "there" stands for). Leave out nothing the person asked for.
 Otherwise (one thing, or things that depend on each other, or anything that is not a request) give an empty list.
+"changes" is true for one that asks to add, change, remove, mark, move or send something, and false for one that only asks something.
 
-Reply with JSON only, no markdown, and use no em dashes: {{"requests": ["..."]}}"""
+Reply with JSON only, no markdown, and use no em dashes: {{"requests": [{{"request": "...", "changes": true}}]}}"""
 
 
-def split_request(request: str, ask: Callable[[str], str]) -> List[str]:
-    """The separate requests of a message, or [] (one model call; an unreadable reply is [])."""
+def split_request(request: str, ask: Callable[[str], str]) -> List[Tuple[str, bool]]:
+    """The separate requests of a message, each with whether it changes something; [] when there is one, or when none changes anything (questions alone are answered
+    together by the normal path). One model call; an unreadable reply is []."""
     try:
         raw = str(ask(SPLIT_PROMPT.format(request=request)))
-        parts = [str(part).strip() for part in json.loads(raw[raw.index("{"):raw.rindex("}") + 1])["requests"] if str(part).strip()]
+        rows = json.loads(raw[raw.index("{"):raw.rindex("}") + 1])["requests"]
+        parts = [(str(row["request"]).strip(), row.get("changes") is not False) for row in rows if str(row.get("request") or "").strip()]
     except Exception:  # noqa: BLE001
         return []
-    return parts if 2 <= len(parts) <= PARTS_AT_ONCE else []
+    return parts if 2 <= len(parts) <= PARTS_AT_ONCE and any(changes for _, changes in parts) else []
 
 
 def carry_out_parts(request: str, operations: Optional[Sequence[Mapping[str, Any]]], offered: Optional[set], ask: Callable[[str], str],
@@ -818,8 +821,18 @@ def carry_out_parts(request: str, operations: Optional[Sequence[Mapping[str, Any
     if not parts:
         return None
 
-    def held(part: str) -> Dict[str, Any]:
-        return carry_out_request(part, operations, offered, ask, run_step, approve="always", split=False, **given)
+    # A question may name a list that is one of their collections rather than goals: its confirming call is shown the collections and may read one.
+    lists = known_collections(run_step) if not all(changes for _, changes in parts) else ""
+    reading = [dict(op) for op in (standard_operations() if operations is None else operations) if op.get("name") == "read_collection"]
+
+    def held(part: Tuple[str, bool]) -> Dict[str, Any]:
+        text, changes = part
+        with_lists = dict(given)
+        if not changes and lists:
+            rows = practiced_candidates(text, operations, given.get("recall") or "", given.get("search"))
+            with_lists["found"] = rows + [row for row in reading if not any(row["name"] == kept.get("name") for kept in rows)]
+            with_lists["context"] = "\n".join(part for part in (str(given.get("context") or ""), lists) if part)
+        return carry_out_request(text, operations, offered, ask, run_step, approve="always", split=False, **with_lists)
 
     with ThreadPoolExecutor(max_workers=len(parts)) as pool:
         waiting = [future.result() for future in [pool.submit(contextvars.copy_context().run, held, part) for part in parts]]
@@ -839,7 +852,7 @@ def carry_out_parts(request: str, operations: Optional[Sequence[Mapping[str, Any
         ran = run_proposed(one, {}, noting, ask, kit.show, plain_text, not_for_a_person, capture=original_of, defaults=defaults_for(names.today))
         steps += list(ran.get("steps") or ran.get("done") or [])
         calls += int(one.get("model_calls") or 0) + int(ran.get("model_calls") or 0)
-        replies.append(str(ran.get("reply") or "") if ran.get("direct") else f"I could not do this part: {one.get('request')}.")
+        replies.append(str(ran.get("reply") or "") if ran.get("direct") else f"I could not do this part: {str(one.get('request') or '').rstrip('.?! ')}.")
     return {"direct": True, "state": "done", "operation": "several_operations", "parts": True, "steps": steps, "reply": " ".join(replies), "model_calls": calls}
 
 

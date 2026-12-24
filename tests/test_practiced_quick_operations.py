@@ -279,7 +279,7 @@ def test_the_goals_of_a_confirmed_operation_are_read_when_the_best_candidate_did
 
 
 def test_several_separate_changes_in_one_message_are_each_carried_out_and_none_when_one_cannot_be():
-    split = '{"requests": ["add \'Buy stamps\' to my Spanish quest", "add \'Water the plants\' to my newsletter quest"]}'
+    split = '{"requests": [{"request": "add \'Buy stamps\' to my Spanish quest", "changes": true}, {"request": "add \'Water the plants\' to my newsletter quest", "changes": true}]}'
     none = '{"operation": "", "confidence": 0.9, "whole_request": false, "narrow": false, "inferred": [], "calls": []}'
 
     def answers(second):
@@ -321,3 +321,11 @@ def test_a_bare_yes_is_read_with_the_conversation_and_its_wording_is_never_learn
 
 def test_the_words_of_a_quoted_name_are_the_name_without_its_quotes():
     assert {"book", "plumber"} <= request_words("Mark the 'Book the plumber' goal done")
+
+
+def test_a_message_of_questions_only_is_never_split_into_operations():
+    from quest_ai_runner.body.muscle_memory.standard_operations import split_request
+    questions = '{"requests": [{"request": "what have I spent", "changes": false}, {"request": "how long until I fly", "changes": false}]}'
+    assert split_request("what have I spent and how long until I fly?", lambda prompt: questions) == []
+    mixed = '{"requests": [{"request": "log a 14 km ride", "changes": true}, {"request": "what is left on my bathroom list", "changes": false}]}'
+    assert split_request("log a 14 km ride, what is left?", lambda prompt: mixed) == [("log a 14 km ride", True), ("what is left on my bathroom list", False)]

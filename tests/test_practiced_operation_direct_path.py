@@ -194,7 +194,7 @@ def test_a_read_goes_on_without_asking_the_path_judgment(monkeypatch):
 
 
 def test_a_turn_judged_to_be_declined_writes_nothing_when_it_is_split_into_parts(monkeypatch):
-    split = '{"requests": ["add a goal to run 5k on my fitness quest", "add a goal to run 5k on my running quest"]}'
+    split = '{"requests": [{"request": "add a goal to run 5k on my fitness quest", "changes": true}, {"request": "add a goal to run 5k on my running quest", "changes": true}]}'
     orch, provider = build([NONE, split, CONFIRM_ADD_GOAL, CONFIRM_ADD_GOAL], plan_decisions=[ANSWER])
     asked = scripted_path(monkeypatch, orch, False)
     CALLED.clear()
