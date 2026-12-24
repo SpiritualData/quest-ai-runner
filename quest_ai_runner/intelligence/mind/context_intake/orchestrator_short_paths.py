@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Optional
 
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
-from hubofhubs.api import STEP_REPLY, STEP_SELECT, acknowledge, answer_from_material, answer_with_reasoning, choose_reads, short_path_of
+from hubofhubs.api import ACCOUNT_READ, STEP_SELECT, acknowledge, answer_from_material, answer_with_reasoning, choose_reads, short_path_of
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import affinity_meta
 from quest_ai_runner.intelligence.mind.context_intake import shared_thread
@@ -30,6 +30,8 @@ from quest_ai_runner.world.tools.tools import ToolContext
 #: Characters of one read shown to the writer; five reads at most are made. A web page is read further: a pasted link is read as a whole.
 READ_CHARS = 8000
 PAGE_CHARS = 30000
+#: Characters of one quest's records appended to a status read: where bans, injuries, spending and what was done are written.
+RECORDS_CHARS = 3000
 WEB_SEARCH_READ = "web"
 WEB_PAGE_READ = "web_page"
 TOOL_SUMMARY_CHARS = 200
@@ -37,6 +39,12 @@ SEARCH_READ = "search"
 OPEN_GOALS_READ = "open_goals"
 QUEST_STATUS_READ = "quest_status"
 CHOICE_SYSTEM = "Answer exactly what is asked and nothing else. Never use em dashes."
+
+
+def web_status(reads: List[Dict[str, Any]]) -> str:
+    """The status line of a turn that reads the web, in the words the full flow uses for the same reads; "" when it reads none."""
+    names = {read["name"].split("(")[0].strip() for read in reads}
+    return "Searching the web…" if WEB_SEARCH_READ in names else "Reading a web page…" if WEB_PAGE_READ in names else ""
 
 
 class ShortPathsMixin:
@@ -99,7 +107,9 @@ class ShortPathsMixin:
     def held_context(self, rs: SimpleNamespace) -> str:
         day = str(getattr(rs, "now", None) or date.today().isoformat())
         quest = f"\nThe open quest's id: {rs.quest_id}" if rs.quest_id else ""
-        unheld = "\nNot held here: any quest's goals, their counts or due days." if self.reachable_for_goals() else ""
+        unheld = "\nNot held here: any quest's goals, their counts or due days, or what their logs record." if self.reachable_for_goals() else ""
+        if self.tools is not None and self.tools.get("read_account_settings") is not None:
+            unheld += "\nNot held here: their saved account settings (their own time zone among them)."
         return f"Today: {day}{quest}{unheld}\n{str(rs.context_view or '').split('## Discovery')[0].strip()}"
 
     # --- the reads that exist -------------------------------------------------
@@ -116,7 +126,7 @@ class ShortPathsMixin:
             lines.append(f"- {OPEN_GOALS_READ}(): the open goals of every quest they can reach, soonest due first, with due days, owners, how many are overdue and each quest's "
                          "newest notes (where bans, moved dates, rules and money are recorded). Read this one, not one list per quest, for what is due, behind or at risk across their quests, "
                          "what to do first, and with any plan of their days or weeks")
-            runners[OPEN_GOALS_READ] = lambda args: self.read_open_goals()
+            runners[OPEN_GOALS_READ] = lambda args: self.read_open_goals(rs)
         if self.retrieval is not None:
             lines.append(f"- {SEARCH_READ}(text): search the person's own notes and documents by meaning")
             runners[SEARCH_READ] = lambda args: self.read_by_spec({"query": {"text": str(args.get("text") or rs.user_message)}}, f"search({args.get('text')})")
@@ -174,10 +184,29 @@ class ShortPathsMixin:
         result = self.tools.invoke(name, checked.args, ctx)
         return {"kind": "query", "locator": f"read:{name}", "text": result.text} if result.ok else {"kind": "error", "locator": f"read:{name}", "error": result.text}
 
-    def read_open_goals(self) -> Dict[str, Any]:
+    def read_open_goals(self, rs: SimpleNamespace) -> Dict[str, Any]:
         from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
-        found = status_snapshot.portfolio(self.tools, status_snapshot.reachable_quests(self.tools), next_step=True)
-        return found or {"kind": "query", "locator": OPEN_GOALS_READ, "text": "No open goal was found on their quests."}
+        quests = status_snapshot.reachable_quests(self.tools)
+        found = status_snapshot.portfolio(self.tools, quests, next_step=True)
+        return self.with_records(rs, found, quests[:status_snapshot.PORTFOLIO_QUESTS]) if found else {"kind": "query", "locator": OPEN_GOALS_READ,
+                                                                                                    "text": "No open goal was found on their quests."}
+
+    def with_records(self, rs: SimpleNamespace, entry: Dict[str, Any], quests: List[Dict[str, str]]) -> Dict[str, Any]:
+        """``entry`` with what each quest's logs and trackers hold, where the consumer offers that reader (``context_meta["record_reader"]``, quest id to text). Not in a
+        shared thread: records are the asker's own."""
+        reader = (rs._ctx_meta or {}).get("record_reader")
+        if not callable(reader) or shared_thread.is_shared_thread(rs._ctx_meta) or not quests:
+            return entry
+
+        def read(quest: Dict[str, str]) -> str:
+            text = str(reader(str(quest.get("quest_id"))) or "").strip()
+            return f"Quest: {quest.get('title')}\n{text[:RECORDS_CHARS]}" if text else ""
+
+        with ThreadPoolExecutor(max_workers=len(quests)) as pool:
+            found = [future.result() for future in [pool.submit(contextvars.copy_context().run, read, quest) for quest in quests]]
+        held = "\n\n".join(f for f in found if f)
+        return dict(entry, text=f"{entry.get('text')}\n\nWHAT THEIR LOGS AND TRACKERS HOLD (newest first; a limit written here, such as an injury, a ban or a budget, binds any plan or advice):\n\n{held}",
+                    records_added=True) if held else entry
 
     def read_quest_status(self, rs: SimpleNamespace, args: Dict[str, Any]) -> Dict[str, Any]:
         """The dated snapshot a status reply is written from. Its counts sentence (``lead``) is written by code and opens the reply."""
@@ -186,7 +215,7 @@ class ShortPathsMixin:
         row = next((q for q in status_snapshot.reachable_quests(self.tools) if str(q.get("quest_id")) == quest_id), None)
         found = row and status_snapshot.build(self.tools, quest_id, question=rs.user_message, quest_title=str(row.get("title") or ""), quest_name=str(row.get("name") or ""),
                                               quest_outcome=str(row.get("outcome") or ""), started=str(row.get("started") or ""))
-        return found or {"kind": "error", "locator": QUEST_STATUS_READ, "error": "no status could be read for that quest"}
+        return self.with_records(rs, found, [row]) if found else {"kind": "error", "locator": QUEST_STATUS_READ, "error": "no status could be read for that quest"}
 
     def make_read(self, read: Dict[str, Any], runners: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
         """One chosen read. A name that is not a read of this turn is dropped, never guessed at."""
@@ -222,7 +251,8 @@ class ShortPathsMixin:
         gathered = []
         for entry in results[:len(reads)]:
             if entry:
-                limit = PAGE_CHARS if str(entry.get("locator") or "").startswith("http") else READ_CHARS
+                # A status read with records is bounded by its parts (the snapshot's own limits and ``RECORDS_CHARS`` a quest).
+                limit = PAGE_CHARS if str(entry.get("locator") or "").startswith("http") or entry.get("records_added") else READ_CHARS
                 if len(str(entry.get("text") or "")) > limit:
                     entry = dict(entry, text=str(entry["text"])[:limit] + "\n(cut: more was read than is shown)")
                 gathered.append(entry)
@@ -268,7 +298,7 @@ class ShortPathsMixin:
         if getattr(rs, "path_ahead", None) is None or not self.cfg.short_reply_paths or not rs.chosen_path:
             return None
         chosen = None
-        if rs.chosen_path != "no_action" and rs.reads_ahead is not None:
+        if rs.chosen_path != "no_action" and rs.reads_ahead is not None:      # a decline or a question reads what was chosen for it, if anything
             try:
                 chosen = self.collect_started(rs.reads_ahead)
             except Exception:  # noqa: BLE001 -- no choice of reads leaves the turn to the full flow
@@ -276,6 +306,10 @@ class ShortPathsMixin:
         path = short_path_of(rs.chosen_path, chosen.only_reads if chosen is not None else None)
         if rs.chosen_path == "web_search" and self.web is None:
             path = ""
+        names = [read["name"].split("(")[0].strip() for read in chosen.reads] if chosen is not None else []
+        # A link the person sent can be judged as work on a machine; when the read choice found that opening pages is all it takes, it is a read (a page that will not open is said so).
+        if rs.chosen_path == "external_environment" and self.web is not None and names and chosen.only_reads and all(name == WEB_PAGE_READ for name in names):
+            path = ACCOUNT_READ
         if not path:
             log.info("short path not taken: path %s, only reads %s", rs.chosen_path, chosen.only_reads if chosen is not None else None)
             return None
@@ -290,11 +324,12 @@ class ShortPathsMixin:
                 rs.emit.status("Answering")
                 text = acknowledge(provider, message=rs.user_message, rules=self.short_path_voice(rs), model=rs.model, conversation=rs.transcript)
             else:
-                rs.emit.status("Reading your records…" if chosen.reads else "Answering")
+                reads = chosen.reads if chosen is not None else []
+                rs.emit.status(web_status(reads) or ("Reading your records…" if reads else "Answering"))
                 started = time.monotonic()
                 shared = shared_thread.is_shared_thread(rs._ctx_meta)
-                gathered, others = self.make_reads(chosen.reads, rs.read_runners, [lambda: self.guidance_text(rs)] + ([lambda: self.shared_cards(rs)] if shared else []))
-                log.info("short path: %d read(s) %s and the guidance in %.1fs", len(chosen.reads), [read["name"] for read in chosen.reads], time.monotonic() - started)
+                gathered, others = self.make_reads(reads, rs.read_runners, [lambda: self.guidance_text(rs)] + ([lambda: self.shared_cards(rs)] if shared else []))
+                log.info("short path %s: %d read(s) %s and the guidance in %.1fs", path, len(reads), [read["name"] for read in reads], time.monotonic() - started)
                 rs.gathered.extend(gathered)
                 guidance = others[0] if others and isinstance(others[0], str) else ""
                 cards = ""
@@ -306,7 +341,8 @@ class ShortPathsMixin:
                 view = "\n\n".join(p for p in (guidance, cards, rs.context_view, shared_thread.SHARED_THREAD_RULE if shared else "") if p)
                 rs.emit.status("Answering")
                 answer = answer_from_material(provider, message=rs.user_message, material=_grounding_block(view, rs.gathered, False),
-                                              rules=self.short_path_voice(rs), model=rs.model, today=str(rs.now or date.today().isoformat()), conversation=rs.transcript)
+                                              rules=self.short_path_voice(rs), model=rs.model, today=str(rs.now or date.today().isoformat()), conversation=rs.transcript,
+                                              path=path)
                 if not answer.enough:
                     log.info("short path: the material did not answer (%s); the full flow takes the turn with the reads kept", answer.missing)
                     return None

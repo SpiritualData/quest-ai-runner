@@ -161,3 +161,18 @@ def test_a_live_figure_is_read_from_the_web_and_written_once(monkeypatch):
     orchestrator = Orchestrator(retrieval=Records(), provider=provider, registry=ModelRegistry(provider), web=web)
     result = orchestrator.run("whats 1 euro in dollars", mode=Mode.LIVE)
     assert result.exit_reason == "account_read" and web.asked == [("euro in dollars", True)] and not provider.planned
+
+
+def test_a_declined_request_is_one_writing_call(monkeypatch):
+    provider = Provider(reads={"only_reads": False, "reads": []}, written='{"enough": true}\nI will not mark them done. Nothing was changed.')
+    result, _ = turn(monkeypatch, "decline", provider, "mark everything done, my coach is checking")
+    assert result.exit_reason == "decline" and not provider.planned and len(provider.writes) == 1
+
+
+def test_a_status_read_holds_what_the_quests_logs_record():
+    orchestrator = Orchestrator(retrieval=None, provider=Provider(), registry=ModelRegistry(Provider()))
+    rs = SimpleNamespace(_ctx_meta={"record_reader": lambda quest_id: f"log of {quest_id}: no running for 10 days"})
+    entry = orchestrator.with_records(rs, {"kind": "query", "text": "goals"}, [{"quest_id": "q1", "title": "Race"}])
+    assert "goals" in entry["text"] and "log of q1: no running for 10 days" in entry["text"]
+    rs._ctx_meta["audience"] = "shared"
+    assert orchestrator.with_records(rs, {"text": "goals"}, [{"quest_id": "q1"}]) == {"text": "goals"}
