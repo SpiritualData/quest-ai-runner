@@ -94,11 +94,25 @@ class ShortPathsMixin:
         model = self.registry.resolve_tier("fast")
         provider = self.get_provider_for_model(model)
 
+        def choose(wanted: str = "") -> Any:
+            return choose_reads(ask, f"{message}\n\nWhat was read so far did not hold this, which the answer needs: {wanted}" if wanted else message, catalogue, context=context,
+                                conversation=conversation)
+
         def ask(prompt: str) -> str:
             return str(answer_with_reasoning(provider, [{"role": "user", "content": prompt}], model=model, step=STEP_SELECT, system=CHOICE_SYSTEM) or "")
 
         rs.guidance_ahead = self.start_ahead(lambda: self.guidance_text(rs))       # a search of its own: it runs beside the judgments, so the writer never waits for it alone
-        rs.reads_ahead = self.start_ahead(lambda: choose_reads(ask, message, catalogue, context=context, conversation=conversation))
+        rs.reads_ahead = self.start_ahead(choose)
+        rs.choose_reads_again = choose
+
+    def reads_for_missing(self, rs: SimpleNamespace, missing: str, made: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """The reads that could hold what the writer said is missing, once a turn and never one already made; [] leaves the turn to the full flow. A change the person asked
+        for is no read, so it goes on to the full flow too."""
+        choose = getattr(rs, "choose_reads_again", None)
+        if choose is None or not missing:
+            return []
+        chosen = choose(missing)
+        return [read for read in chosen.reads if read not in made] if chosen is not None and chosen.only_reads else []
 
     def collect_started(self, future: Any) -> Any:
         """The result of a call started for this turn, its tokens counted on the turn now that it is used."""
@@ -194,7 +208,13 @@ class ShortPathsMixin:
     def read_open_goals(self, rs: SimpleNamespace) -> Dict[str, Any]:
         from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
         quests = status_snapshot.reachable_quests(self.tools)
-        found = status_snapshot.portfolio(self.tools, quests, next_step=True)
+        if not quests:
+            listed = self.tools.invoke("find_quest", {"name": ""}, ToolContext())
+            if not listed.ok or listed.data:      # an empty list from a lookup that failed is not a person with no quest
+                return {"kind": "error", "locator": OPEN_GOALS_READ, "error": "their quests could not be listed"}
+            return {"kind": "query", "locator": OPEN_GOALS_READ, "text": "They have no quest yet, so there are no goals either. The first step is a first quest: they say here "
+                                                                         "what they want to reach, and it is set up from that."}
+        found = status_snapshot.portfolio(self.tools, quests, next_step=True, ask_one=getattr(rs, "asks", "") == "next")
         return self.with_records(rs, found, quests[:status_snapshot.PORTFOLIO_QUESTS]) if found else {"kind": "query", "locator": OPEN_GOALS_READ,
                                                                                                     "text": "No open goal was found on their quests."}
 
@@ -350,6 +370,7 @@ class ShortPathsMixin:
                 chosen = self.collect_started(rs.reads_ahead)
             except Exception:  # noqa: BLE001 -- no choice of reads leaves the turn to the full flow
                 log.warning("reads not chosen", exc_info=True)
+        rs.asks = chosen.asks if chosen is not None else ""
         path = short_path_of(rs.chosen_path, chosen.only_reads if chosen is not None else None, len(chosen.reads) if chosen is not None else 0)
         if rs.chosen_path == "web_search" and self.web is None:
             path = ""
@@ -387,11 +408,23 @@ class ShortPathsMixin:
                         log.info("short path not taken: the shared thread's private cards could not be told apart")
                         return None
                     cards, rs.private_cards = others[1]      # the reply's sentences are also held to these when the turn finishes
+                offered = str((rs._ctx_meta or {}).get("changes_offered") or "").strip() if short else ""      # a question or a refusal offers only what can be done here
                 view = "\n\n".join(p for p in (guidance, cards, rs.context_view, shared_thread.SHARED_THREAD_RULE if shared else "") if p)
                 rs.emit.status("Answering")
-                answer = answer_from_material(provider, message=rs.user_message, material=_grounding_block(view, rs.gathered, False),
-                                              rules=self.short_path_voice(rs), model=rs.model, today=str(rs.now or date.today().isoformat()), conversation=rs.transcript,
-                                              path=path)
+                def write() -> Any:
+                    return answer_from_material(provider, message=rs.user_message, material=_grounding_block(view, rs.gathered, False),
+                                                rules="\n\n".join(p for p in (self.short_path_voice(rs), offered) if p), model=rs.model,
+                                                today=str(rs.now or date.today().isoformat()), conversation=rs.transcript, path=path, asks=rs.asks)
+
+                answer = write()
+                if not answer.enough and not short:
+                    more = self.reads_for_missing(rs, answer.missing, made=reads)
+                    if more:
+                        found, _ = self.make_reads(more, rs.read_runners, [])
+                        log.info("short path: read %s for what was missing (%s)", [read["name"] for read in more], answer.missing)
+                        gathered += found
+                        rs.gathered.extend(found)
+                        answer = write()
                 if not answer.enough:
                     log.info("short path: the material did not answer (%s); the full flow takes the turn with the reads kept", answer.missing)
                     return None

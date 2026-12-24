@@ -1,8 +1,11 @@
 """A request whose work lives on a computer the chat cannot reach takes no planner: covered work is queued and then reported, uncovered work gets one writing call."""
 import esoi
+from types import SimpleNamespace
+
 import pytest
 
 from hubofhubs.api import DeepResult, Mode, ModelRegistry
+from quest_ai_runner.intelligence.mind.context_intake.orchestrator_environment_path import EnvironmentPathMixin
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import DEFERRED_RUNNER_KEY
@@ -117,3 +120,11 @@ def test_a_turn_that_rests_on_records_or_is_not_settled_keeps_the_full_flow(monk
 def test_guide_sections_the_caller_read_do_not_keep_the_planner(monkeypatch):
     result, provider = turn(monkeypatch, UNCOVERED, QUESTION, Queue(), meta={"pre_reads": [{"locator": "guide", "text": "No section matched."}]})
     assert result.exit_reason == "out_of_reach" and not provider.planned
+
+
+@pytest.mark.parametrize("only_reads, reads, serves", [(True, [{"name": "web_page", "args": {}}], True), (True, [], False), (False, [{"name": "web_page", "args": {}}], False)])
+def test_a_link_that_reading_serves_is_opened_before_it_is_called_out_of_reach(only_reads, reads, serves):
+    chosen = SimpleNamespace(only_reads=only_reads, reads=reads)
+    host = SimpleNamespace(collect_started=lambda future: future)
+    assert EnvironmentPathMixin.reading_serves(host, SimpleNamespace(reads_ahead=chosen)) is serves
+    assert EnvironmentPathMixin.reading_serves(host, SimpleNamespace(reads_ahead=None)) is False

@@ -240,9 +240,35 @@ def test_operations_are_not_asked_about_when_two_judgments_agree_the_turn_is_wor
     def words_alone(path, only_reads=True, reads=(), meta=None):
         rs = SimpleNamespace(path_ahead={"path": path}, reads_ahead=SimpleNamespace(only_reads=only_reads, reads=list(reads)), context_meta=meta or {},
                              cfg=SimpleNamespace(short_reply_paths=True))
-        return RunBeginMixin.only_words_asked(SimpleNamespace(collect_started=lambda started: started), rs)
+        return RunBeginMixin.only_telling_asked(SimpleNamespace(collect_started=lambda started: started), rs)
     assert words_alone("direct_reply")
     assert not words_alone("direct_reply", only_reads=False)                          # something is to be changed
     assert not words_alone("direct_reply", reads=[{"name": "get_schedule"}])          # something is to be read, which an operation may do
+    assert words_alone("account_read", reads=[{"name": "open_goals"}])                # reading and telling, as both say
+    assert not words_alone("account_read", only_reads=False, reads=[{"name": "open_goals"}])
     assert not words_alone("quick_operation")
     assert not words_alone("direct_reply", meta={"pending_practiced": {"operation": "create_goal"}})      # the value an operation waits for
+
+
+@pytest.mark.parametrize("ok, says", [(True, "no quest yet"), (False, "could not be listed")])
+def test_a_person_with_no_quest_is_told_apart_from_a_lookup_that_failed(ok, says):
+    tools = SimpleNamespace(get=lambda name: object(), invoke=lambda name, args, ctx: SimpleNamespace(ok=ok, data=[], text=""))
+    found = Orchestrator.read_open_goals(SimpleNamespace(tools=tools), SimpleNamespace())
+    assert says in (found.get("text") or found.get("error"))
+
+
+def test_what_the_writer_misses_is_read_once_before_the_full_flow_takes_the_turn(monkeypatch):
+    provider = Provider(reads={"only_reads": True, "reads": []}, written="")
+    choices = iter([{"only_reads": True, "reads": []}, {"only_reads": True, "reads": [{"name": "search", "args": {"text": "the paper"}}]}])
+    replies = iter(['{"enough": false, "missing": "what the paper found"}', '{"enough": true, "limits": [], "answer": "test it"}\nTest it in your own data first.'])
+    answer = provider.answer
+
+    def scripted(messages, **kw):
+        prompt = messages[-1]["content"]
+        if "Reads it can make" in prompt:
+            return json.dumps(next(choices))
+        return next(replies) if "THE MESSAGE TO ANSWER" in prompt else answer(messages, **kw)
+
+    provider.answer = scripted
+    result, records = turn(monkeypatch, "account_read", provider, "help me pick how to handle that paper")
+    assert result.text == "Test it in your own data first." and len(records.asked) == 1 and not provider.planned

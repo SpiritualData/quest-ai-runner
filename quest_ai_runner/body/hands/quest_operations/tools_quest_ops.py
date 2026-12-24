@@ -1053,6 +1053,8 @@ def find_quest_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         only = str(args.get("quest_id") or "")      # not offered to a model: code asking whether one quest is reachable, however many there are
         if only:
             matches = [r for r in matches if str(r.get("quest_id") or r.get("id")) == only]
+        if not rows and not only:
+            return ToolResult(ok=True, data=[], text="They have no quest yet.")
         if not matches:
             return ToolResult(ok=False, data=[], text=(
                 f"No quest you can reach matches {str(args.get('name') or '')!r} ({len(rows)} quests checked). "

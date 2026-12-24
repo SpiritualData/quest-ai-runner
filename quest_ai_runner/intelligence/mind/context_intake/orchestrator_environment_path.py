@@ -39,6 +39,8 @@ class EnvironmentPathMixin:
         nothing waits on the message. None otherwise."""
         if getattr(rs, "chosen_path", "") != ENVIRONMENT_PATH or not self.cfg.short_reply_paths or rs.brainstorm_active:
             return None
+        if self.reading_serves(rs):      # a pasted link is opened, or shown not to open, before anything is called out of reach
+            return None
         verdict = self.reach_verdict(rs.user_message)
         if not verdict or verdict.get("reach") != "outside" or verdict.get("needs_records") is True or verdict.get("asks_own_updates") is True:
             return None
@@ -48,6 +50,18 @@ class EnvironmentPathMixin:
             log.info("environment path not taken: %s", blocked)
             return None
         return verdict
+
+    def reading_serves(self, rs: SimpleNamespace) -> bool:
+        """Whether the read choice found that reads this chat can make answer the message (it named them); False when no choice was made."""
+        ahead = getattr(rs, "reads_ahead", None)
+        if ahead is None:
+            return False
+        try:
+            chosen = self.collect_started(ahead)
+        except Exception:  # noqa: BLE001 -- no choice of reads: the reach verdict decides
+            log.debug("reads not chosen", exc_info=True)
+            return False
+        return bool(chosen is not None and chosen.only_reads and chosen.reads)
 
     def _run_environment_path(self, rs: SimpleNamespace) -> Optional[OrchestratorResult]:
         verdict = self.environment_verdict(rs)

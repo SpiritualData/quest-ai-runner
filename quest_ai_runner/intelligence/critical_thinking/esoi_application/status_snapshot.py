@@ -37,6 +37,8 @@ PORTFOLIO_NEXT_HEAD = ("STATUS SNAPSHOT READ JUST NOW OF THE ASKER'S QUESTS TOGE
                        "is part of it. The question is what to do first: name ONE thing, with the dated fact that puts it first, then at most two more in order, each with its "
                        "date. A note can change what comes first: a window that closes, someone's availability, a moved date, something already done or not allowed now. A goal's "
                        "due day alone is the weakest reason when several goals share it. Name no quest, goal or date that is not listed)")
+PORTFOLIO_NOTES_HEAD = ("SNAPSHOT READ JUST NOW OF THE ASKER'S QUESTS TOGETHER (each quest with its open goals, soonest due first, and its newest notes; nothing older is part of it. "
+                        "Name no quest, goal or date that is not listed)")
 PORTFOLIO_PLAN_HEAD = ("PLANNING SNAPSHOT READ JUST NOW OF THE ASKER'S QUESTS TOGETHER (no quest is open in this chat: each quest with its open goals, soonest "
                        "due first; lay the plan out from these goals only, naming each goal's quest, name no goal that is not listed, and save nothing)")
 PLAN_HEAD = ("PLANNING SNAPSHOT READ JUST NOW (the quest's open work for the period asked about; lay the plan out from these goals only, name no goal that is not "
@@ -1443,14 +1445,14 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
 
 
 def portfolio(registry: Any, quests: List[Mapping[str, str]], plan: bool = False, window_days: int = OVERVIEW_WINDOW_DAYS, one_day: bool = False,      # standards-waive: logic-in-its-layer reads quests, goals and notes through Quest's own tools
-              next_step: bool = False) -> Optional[Dict[str, Any]]:
+              next_step: bool = False, ask_one: bool = True) -> Optional[Dict[str, Any]]:
     """The asker's quests together as one gathered read (locator ``status_snapshot``): per quest (at most ``PORTFOLIO_QUESTS``) its outcome and its open goals, soonest due
     first (at most ``PORTFOLIO_GOALS``), each with its due day, owner and value line. ``quests`` is ``reachable_quests``. None when no quest has an open goal to show.
     With ``plan`` (a request to lay out a coming period in a chat with no quest open) it is a planning snapshot that also lists the days of the period.
     With ``one_day`` (the period is a single day) the period is today alone, with no counts line and no day layout: the goals are listed with their due days for the
     writer to place only where they fit.
     With ``next_step`` ("what should I do first?") each quest also gives its newest notes, where the dated facts that decide an order are kept (a booking window, a moved
-    deadline, an order that slipped). Never raises."""
+    deadline, an order that slipped); ``ask_one`` False keeps the notes and leaves out the order to name one thing, for any other question. Never raises."""
     if registry is None or not quests:
         return None
     window_days = 0 if (plan and one_day) else window_days
@@ -1502,7 +1504,7 @@ def portfolio(registry: Any, quests: List[Mapping[str, str]], plan: bool = False
             blocks.append(f"Today is {today.isoformat()}.")
         opening = (f"THE PERSON HAS ALREADY BEEN TOLD, word for word: \"{lead}\" Continue straight on from it: never repeat its counts, and never "
                    "mention that anything was said before.\n\n" if lead else "")
-        return {"kind": "query", "locator": LOCATOR, "text": (PORTFOLIO_PLAN_HEAD if plan else PORTFOLIO_NEXT_HEAD if next_step else PORTFOLIO_HEAD) + ":\n\n" + opening + "\n\n".join(blocks), "lead": lead}
+        return {"kind": "query", "locator": LOCATOR, "text": (PORTFOLIO_PLAN_HEAD if plan else PORTFOLIO_NEXT_HEAD if next_step and ask_one else PORTFOLIO_NOTES_HEAD if next_step else PORTFOLIO_HEAD) + ":\n\n" + opening + "\n\n".join(blocks), "lead": lead}
     except Exception as error:      # noqa: BLE001  a snapshot is an addition; its failure never stops the turn
         log.info("portfolio snapshot not built: %s: %s", type(error).__name__, error)
         return None
