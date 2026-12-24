@@ -353,9 +353,9 @@ class ShortPathsMixin:
         path = short_path_of(rs.chosen_path, chosen.only_reads if chosen is not None else None, len(chosen.reads) if chosen is not None else 0)
         if rs.chosen_path == "web_search" and self.web is None:
             path = ""
-        names = [read["name"].split("(")[0].strip() for read in chosen.reads] if chosen is not None else []
-        # A link the person sent can be judged as work on a machine; when the read choice found that opening pages is all it takes, it is a read (a page that will not open is said so).
-        if rs.chosen_path == "external_environment" and self.web is not None and names and chosen.only_reads and all(name == WEB_PAGE_READ for name in names):
+        # A link or a stored document can be judged as work on a machine; when the read choice found that reading is all it takes and named the reads, it is a read (the writer's
+        # "enough" stays the way out, and a page that will not open is said so).
+        if rs.chosen_path == "external_environment" and chosen is not None and chosen.only_reads and chosen.reads:
             path = ACCOUNT_READ
         if not path:
             log.info("short path not taken: path %s, only reads %s", rs.chosen_path, chosen.only_reads if chosen is not None else None)
@@ -371,9 +371,9 @@ class ShortPathsMixin:
                 rs.emit.status("Answering")
                 text = acknowledge(provider, message=rs.user_message, rules=self.short_path_voice(rs), model=rs.model, conversation=rs.transcript)
             else:
-                # A decline or a question is written from what is already held: nothing is read or searched for it.
+                # A decline or a question makes the reads chosen for it (they can show there is nothing to act on yet), but no guidance is searched for it.
                 short = path in (DECLINE, ASK_FIRST)
-                reads = [] if short or chosen is None else chosen.reads
+                reads = chosen.reads if chosen is not None else []
                 rs.emit.status(web_status(reads) or ("Reading your records…" if reads else "Answering"))
                 started = time.monotonic()
                 shared = shared_thread.is_shared_thread(rs._ctx_meta)

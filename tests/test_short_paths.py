@@ -225,3 +225,10 @@ def test_guidance_is_searched_beside_the_judgments_and_only_once():
     assert ShortPathsMixin.guidance_for(holder, SimpleNamespace(guidance_ahead=ready)) == "searched ahead" and not searched
     assert ShortPathsMixin.guidance_for(holder, SimpleNamespace(guidance_ahead=broken)) == "searched now"
     assert ShortPathsMixin.guidance_for(holder, SimpleNamespace()) == "searched now"
+
+
+def test_a_question_makes_the_reads_chosen_for_it_and_writes_nothing(monkeypatch):
+    provider = Provider(reads={"only_reads": False, "reads": [{"name": "search", "args": {"text": "the task"}}]},
+                        written='{"settled": false}\nThe task is still waiting, so no goal was added.')
+    result, _ = turn(monkeypatch, "ask_first", provider, "anything back yet? if so add a goal for the best one")
+    assert result.exit_reason == "ask_first" and not provider.planned and len(provider.writes) == 1 and result.gathered
