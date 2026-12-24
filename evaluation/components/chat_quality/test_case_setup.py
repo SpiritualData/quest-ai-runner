@@ -164,7 +164,7 @@ def test_target_seconds_never_fails_and_is_counted():
     assert problems(target_seconds=5) == [] and problems(target_seconds=0) and problems(target_seconds=True)
     assert case_setup.target_met(BASE, [9.0]) is None
     assert case_setup.target_met({**BASE, "target_seconds": 5}, [4.0, 5.0]) and not case_setup.target_met({**BASE, "target_seconds": 5}, [4.0, 6.0])
-    assert sum("target_seconds" in c for c in runner.load_cases("breadth")) == 18
+    assert sum("target_seconds" in c for c in runner.load_cases("breadth")) == 19
     checks = J.precheck({**BASE, "target_seconds": 1}, {"reply": "x", "errors": [], "tools": []}, {}, {}, [], [99.0])
     assert not checks["hard_failures"]
 
