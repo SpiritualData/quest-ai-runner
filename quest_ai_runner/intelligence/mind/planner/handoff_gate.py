@@ -12,7 +12,7 @@ from typing import Any, Mapping, Optional
 HANDOFF_NOTE = (
     "HAND-OFF REQUIRED: the reach check settled that this is an order, that its work lives outside what you can read, and that an attached environment covers it. Do not answer it "
     "as a question and do not say there is nothing to hand over. Plan the hand-off now: set deferred_deep to the work in full (what to build, check and fix, and what done looks like), "
-    "and record the owned next step on the quest the work belongs to (create_or_update_quest_goal, owner and date from the records) or create the task for the covering "
+    "and record the owned next step on the quest the work belongs to (create_quest_goal, owner and date from the records) or create the task for the covering "
     "environment (create_task). Then the reply says what was handed to whom, what already exists in the records and what is still missing, and does not end by asking what to do.")
 
 
@@ -30,7 +30,7 @@ STEPS_NOTE = (
     "HAND-OFF NOT YET COMPLETE: before the work is handed over, {missing}. Do that now (one step), then hand the work over; the reply says what was handed to whom, what already "
     "exists in the records and what is still missing.")
 READ_STEP = "read what the quest's records say exists and what is missing (its goals, notes and specification records)"
-WRITE_STEP = "record exactly one owned next step: the keyed next-step goal on the quest (create_or_update_quest_goal) or the task for the covering environment (create_task)"
+WRITE_STEP = "record exactly one owned next step: the keyed next-step goal on the quest (create_quest_goal) or the task for the covering environment (create_task)"
 
 
 def hands_off(plan: Any) -> bool:

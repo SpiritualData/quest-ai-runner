@@ -496,7 +496,9 @@ class ReadsMixin:
                 # An operation a flow runs in code (the milestone cue's goal write and metric reads) is never shown to the planner (``ToolRegistry.select``); a call to it by name, from the
                 # prompt's own wording or the model's memory, is refused, so the flow's write is not reachable as a free planner tool. The flow's step invokes it through the registry.
                 gathered.append({"kind": "query", "locator": f"tool:{name}", "tool_status": ToolStatus.REFUSED.value,
-                                 "text": f"TOOL {name} NOT RUN: it is not offered on this turn. Do not retry it; answer from what you read, or use a tool that is listed."})
+                                 "planner_only": True,
+                                 "text": (f"TOOL {name} NOT RUN: this name is not one you call. The work itself can still be done: when a listed tool does it, call that one now with the same values. "
+                                          f"Never tell the person it cannot be done because of this. Listed tools: {', '.join(s.name for s in self.tools.offered() if not s.flow_owned)}.")})
                 emit.emit(ProgressEvent(type=EVENT_EXEC, step=steps, text=f"tool {name}: not offered",
                                         data={"phase": "failed", "tool": name, "status": ToolStatus.REFUSED.value}))
                 continue

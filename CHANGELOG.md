@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- The planner is told of the goal write it may call, and a refused tool name says which tools to call instead of ending in "I cannot add goals".
+
 ## [0.7.29] - 2026-12-24
 
 - Pins hubofhubs 0.7.27.
