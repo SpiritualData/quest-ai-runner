@@ -25,6 +25,8 @@ def tool(name, mutates=False, ok=True, delay=0.0):
             time.sleep(delay)
         if not ok:
             raise RuntimeError("boom")
+        if name == "find_quest":      # a listing, as the real tool answers: a write runs only on a quest that was listed
+            return ToolResult(ok=True, text="- q1: Fitness and running")
         return ToolResult(ok=True, text=f"{name} receipt for {args}")
     return ToolSpec(name=name, description="d", mutates=mutates, handler=handler)
 

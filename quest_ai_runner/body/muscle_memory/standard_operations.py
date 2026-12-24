@@ -518,7 +518,9 @@ def known_quests(run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]]
     if not listed.get("ok"):
         return None
     text = str(listed.get("text") or "")[:KNOWN_QUESTS_LIMIT]
-    own = f"This chat is about the quest with id {quest_id}. " if quest_id else "No quest is pinned to this chat. "
+    own = f"This chat is about the quest with id {quest_id}. " if quest_id else (
+        "No quest is pinned to this chat. When the words for a quest or a goal fit more than one of theirs, or none, and nothing else said settles which, "
+        "leave its id out so it is asked: never pick one. ")
     return f"{own}The person's quests (as find_quest lists them):\n{text}"
 
 
@@ -618,12 +620,89 @@ def with_clash(call: str, arguments: Mapping[str, Any], result: Any, days: Dict[
     return {**result, "data": {**(data if isinstance(data, Mapping) else {}), "clash": f"It overlaps {named}.{free}"}}
 
 
+#: With no quest pinned, these writes run only on an id that was listed to the direct path: a name, or an id nobody listed, is asked about instead.
+LISTED_ID_WRITES = {"update_goal": "goal_id", "complete_goal": "goal_id", "create_quest_goal": "quest_id", "add_quest_note": "quest_id"}
+ASKED_AT_MOST = 4
+GOAL_ROW = re.compile(r"^- (?P<id>\S+?):? (?:\[.*? for [^:]*: )?(?P<name>.*?)(?: \(added [^)]*\))?(?: \|.*?)?(?: \(quest (?P<quest>\S+?)\))?$", re.MULTILINE)
+QUEST_ROW = re.compile(r"^- (?P<id>\S+?)(?: \(completed\))?: (?P<name>.+)$", re.MULTILINE)
+
+
+class ListedOnly:
+    """``run_step`` for a chat with no quest pinned: it never lets a write land on a quest or goal that was not listed, so nothing is written on a guess.
+    ``question`` is then what to ask the person, from what was listed."""
+
+    def __init__(self, run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]], request: str, *held: str):
+        self.run_step, self.wanted, self.held = run_step, request_words(request), [text for text in held if text]
+        self.quests = ""
+        self.goals: List[str] = []
+        self.question, self.wrote = "", False
+
+    def __call__(self, call: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
+        field = LISTED_ID_WRITES.get(call)
+        value = str(arguments.get(field) or "") if field else ""
+        if value and field == "quest_id" and not self.quests and not self.listed(value):
+            self("find_quest", {})      # their quests were not read for this request: read them now (no model call) before judging the id
+        if value and not self.listed(value):
+            self.question = self.ask_which(field)
+            return {"ok": False, "text": "which one is meant is not settled"}
+        result = self.run_step(call, arguments)
+        text = str((result or {}).get("text") or "")
+        if call == FIND_QUEST:
+            self.quests = text
+        elif call == "list_quest_goals":      # each line with its quest, which tells two goals of one name apart
+            self.goals.append(re.sub(r"(?m)^(- .*)$", lambda line: f"{line.group(1)} (quest {arguments.get('quest_id')})", text))
+        else:
+            self.held.append(text)
+        self.wrote = self.wrote or bool(field and (result or {}).get("ok"))
+        return result
+
+    def listed(self, value: str) -> bool:
+        if " " in value:
+            return False
+        rows = [match.group("id") for text in [self.quests, *self.goals, *self.held] for match in re.finditer(r"^- (?P<id>[^\s:\[(]+)", text, re.MULTILINE)]
+        return value in rows or any(re.search(rf"(?<![\w-]){re.escape(value)}(?![\w-])", text) for text in self.held)
+
+    def ask_which(self, field: str) -> str:
+        kind = "goal" if field == "goal_id" else "quest"
+        names = {match.group("id"): match.group("name") for match in QUEST_ROW.finditer(self.quests)}
+        if kind == "goal":
+            found = [(match.group("name"), names.get(match.group("quest") or "", "")) for text in self.goals for match in GOAL_ROW.finditer(text)]
+            options = [(name, f"{name} ({quest})" if quest else name) for name, quest in found]
+        else:
+            options = [(name, name) for name in names.values()]
+        ranked = sorted(((len(self.wanted & request_words(label)), label) for _, label in options), key=lambda pair: -pair[0])
+        shown = list(dict.fromkeys(label for score, label in ranked if score > 0 or kind == "quest"))[:ASKED_AT_MOST]
+        which = f" {'; '.join(shown)}." if shown else ""
+        return f"Which {kind} do you mean?{which} Nothing has been changed."
+
+
 def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]],
                       ask: Optional[Callable[[str], str]], run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]],
                       context: str = "", recall: str = RECALL_WORDING,
                       search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None, quest_id: Optional[str] = None,
                       approve: str = "never", last_operation: Optional[Mapping[str, Any]] = None, pending: Optional[Mapping[str, Any]] = None,
                       found: Optional[Sequence[Mapping[str, Any]]] = None, conversation: str = "", split: bool = True) -> Dict[str, Any]:
+    """``carry_out_over``, where with no quest pinned a write runs only on a quest or goal that was listed (``ListedOnly``): otherwise the person is asked which one."""
+    given: Dict[str, Any] = dict(context=context, recall=recall, search=search, quest_id=quest_id, approve=approve, last_operation=last_operation, pending=pending,
+                                 found=found, conversation=conversation, split=split)
+    if quest_id:
+        return carry_out_over(request, operations, tool_names, ask, run_step, **given)
+    guard = ListedOnly(run_step, request, context, conversation, str(last_operation or ""), str(pending or ""))
+    outcome = carry_out_over(request, operations, tool_names, ask, guard, **given)
+    if not guard.question:
+        return outcome
+    if guard.wrote and outcome.get("direct"):
+        return {**outcome, "reply": f"{outcome.get('reply') or ''} {guard.question}".strip()}
+    return {"direct": True, "state": "asking", "operation": str(outcome.get("operation") or outcome.get("candidate") or ""), "reply": guard.question,
+            "steps": [], "model_calls": int(outcome.get("model_calls") or 1)}
+
+
+def carry_out_over(request: str, operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]],
+                   ask: Optional[Callable[[str], str]], run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]],
+                   context: str = "", recall: str = RECALL_WORDING,
+                   search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None, quest_id: Optional[str] = None,
+                   approve: str = "never", last_operation: Optional[Mapping[str, Any]] = None, pending: Optional[Mapping[str, Any]] = None,
+                   found: Optional[Sequence[Mapping[str, Any]]] = None, conversation: str = "", split: bool = True) -> Dict[str, Any]:
     """Carry a request out directly through the hub's ``carry_out``, over ``PracticedCandidates`` (``recall``: ``labeled_examples`` adds the vector arm,
     ``wording`` is the wording arm alone). ``carry_out`` pays for its own confirming call, so nearness only proposes. When a candidate needs the person's
     quests (``needs``) is the best candidate, the list of quests is read once first (``find_quest``, no model call) and given to that call as what is already known, so a quest

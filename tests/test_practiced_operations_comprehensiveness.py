@@ -150,7 +150,7 @@ def test_a_stated_write_is_carried_out_after_the_quests_are_read_with_one_model_
 
     def run_step(name, arguments):
         calls.append((name, dict(arguments)))
-        return {"ok": True, "text": "q-demo: Reach B1 Spanish" if name == "find_quest" else "Note saved."}
+        return {"ok": True, "text": "- q-demo: Reach B1 Spanish" if name == "find_quest" else "Note saved."}
 
     out = carry_out_request("note on the Spanish quest: the tutor moved to Thursdays", None, None, ask, run_step, context="Today is a demo day.")
     assert out["direct"] is True and out["operation"] == "add_quest_note" and out["model_calls"] == 1

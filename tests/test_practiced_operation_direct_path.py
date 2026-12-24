@@ -216,3 +216,46 @@ def test_tokens_already_billed_to_the_turn_stay_counted_on_a_direct_turn():
     orch._practiced_operation_fast_path = billed_first
     res = orch.run("what's on my schedule tomorrow?", context_meta={"user_id": "u1"})
     assert res.exit_reason == "practiced" and res.tokens_in == 7
+
+
+def test_with_no_quest_pinned_and_no_quest_settled_the_confirming_call_is_told_to_ask_and_nothing_is_written():
+    """Two quests or none fit: the confirming call is told never to pick, and a write whose quest it left out is asked about instead of run."""
+    from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_request
+    prompts, ran = [], []
+    replies = ['{"operation": "add_goal", "confidence": 0.95, "whole_request": true, "calls": [{"call": "create_quest_goal", "arguments": '
+               '{"title": "run 5k", "period": "2026_W50", "user_asked_for_this_field": "true"}}]}', "{}"]
+
+    def ask(prompt):
+        prompts.append(prompt)
+        return replies.pop(0) if replies else "{}"
+
+    def run_step(call, arguments):
+        ran.append(call)
+        return {"ok": True, "text": "- q_a: Run a 10K\n- q_b: Run a half marathon" if call == "find_quest" else "", "data": {}}
+
+    outcome = carry_out_request("add a goal to run 5k on my running quest", None, None, ask, run_step, recall="wording")
+    assert "fit more than one of theirs, or none" in prompts[0] and "never pick one" in prompts[0]
+    assert "create_quest_goal" not in ran
+    assert outcome.get("state") == "asking" or not outcome.get("direct"), outcome
+    assert "?" in str(outcome.get("reply") or "?")
+
+
+def test_with_no_quest_pinned_a_name_in_place_of_an_id_asks_which_one_and_writes_nothing():
+    from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_request
+    moved = ('{"operation": "move_goal_to_period", "confidence": 0.95, "whole_request": true, "calls": [{"call": "update_goal", "arguments": '
+             '{"goal_id": "my long run", "period": "2026_W53"}}]}')
+    written = []
+
+    def run_step(call, arguments):
+        if call == "find_quest":
+            return {"ok": True, "text": "- q_a: Run a 10K\n- q_b: Run a half marathon"}
+        if call == "list_quest_goals":
+            return {"ok": True, "text": f"- g_{arguments['quest_id']} [open] due no date (week) for Sam: Do a long run"}
+        if call in ("update_goal", "complete_goal", "create_quest_goal", "add_quest_note"):
+            written.append(call)
+        return {"ok": True, "text": ""}
+
+    outcome = carry_out_request("push my long run to next week", None, None, lambda prompt: moved, run_step, recall="wording")
+    assert written == []
+    assert outcome["state"] == "asking"
+    assert outcome["reply"] == "Which goal do you mean? Do a long run (Run a 10K); Do a long run (Run a half marathon). Nothing has been changed."
