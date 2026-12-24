@@ -356,6 +356,8 @@ NARRATE_BEAT_SPEC = register(PromptSpec(
     template=("{context}What just happened: {moment}\n\nIn one short first-person sentence that "
               "starts with I (I'll, I'm, I found), say, in 20 words or fewer, what you are about to do or "
               "what you noticed, naming something specific from the message. "
+              "Whether what they ask can or should be done is not known yet: when they ask for a change, say what you look at first, "
+              "never that you will make, save, send or mark it. "
               "Do not state today's date, a day count or any figure the person did not give. "
               "Reply with an empty string if nothing fresh is worth saying."),
 ))
