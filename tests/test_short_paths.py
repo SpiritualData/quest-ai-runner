@@ -176,3 +176,12 @@ def test_a_status_read_holds_what_the_quests_logs_record():
     assert "goals" in entry["text"] and "log of q1: no running for 10 days" in entry["text"]
     rs._ctx_meta["audience"] = "shared"
     assert orchestrator.with_records(rs, {"text": "goals"}, [{"quest_id": "q1"}]) == {"text": "goals"}
+
+
+def test_logged_entries_are_a_read_where_the_consumer_offers_them():
+    orchestrator = Orchestrator(retrieval=Records(), provider=Provider(), registry=ModelRegistry(Provider()))
+    rs = SimpleNamespace(context_meta={"record_reader": lambda quest_id: f"entries of {quest_id}"}, quest_id="q1", user_message="x")
+    catalogue, runners = orchestrator.read_catalogue(rs)
+    assert "quest_records(quest_id)" in catalogue and runners["quest_records"]({})["text"] == "entries of q1"
+    rs.context_meta["audience"] = "shared"
+    assert "quest_records" not in orchestrator.read_catalogue(rs)[0]

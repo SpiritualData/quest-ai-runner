@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Tuple
 
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
-from hubofhubs.api import EVENT_CONTEXT, EVENT_MODE_SIGNAL, EVENT_UNDERSTANDING, Mode
+from hubofhubs.api import ASK_FIRST, DECLINE, EVENT_CONTEXT, EVENT_MODE_SIGNAL, EVENT_UNDERSTANDING, Mode
 from hubofhubs.api import ProgressEvent, reply_from_reads
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import affinity_meta
 from quest_ai_runner.intelligence.mind.context_intake import shared_thread
@@ -320,7 +320,8 @@ class RunBeginMixin:
         # its confirmed candidate (if any) rides on ``rs.practiced_direct_outcome`` so the planner note below never recalls and confirms twice.
         rs.practiced_direct_outcome: Optional[Dict[str, Any]] = None
         rs.reply_ahead = None
-        if (self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct and (not written_from_reads or rs.practiced_candidates)
+        # A path that already says the reply is a refusal or a question does not wait on the direct path: the short turn writes it (and hands the turn on when the material settles it).
+        if (not (quick_candidates and self.path_says_reply(rs)) and self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct and (not written_from_reads or rs.practiced_candidates)
                 and mode is Mode.LIVE and message_is_user_turn
                 and not (rs.deep_goal or "").strip()):
             if written_from_reads:
@@ -480,6 +481,15 @@ class RunBeginMixin:
                     return drained
 
                 rs.pending_inputs = _drain_conversation
+
+    def path_says_reply(self, rs: SimpleNamespace) -> bool:
+        """The judged path is ``decline`` or ``ask_first`` and short turns are on."""
+        if getattr(rs, "path_ahead", None) is None or not rs.cfg.short_reply_paths:
+            return False
+        try:
+            return (self.collect_started(rs.path_ahead) or {}).get("path") in (DECLINE, ASK_FIRST)
+        except Exception:  # noqa: BLE001 -- routing only informs
+            return False
 
     def route_to_documentation(self, rs: SimpleNamespace, emit: Any) -> None:
         """Ask the selected Route a Request arm for the turn's path, when that arm decides the path in one call (it declares ``DECIDES_PATH``); when the path is ``product_docs``, read

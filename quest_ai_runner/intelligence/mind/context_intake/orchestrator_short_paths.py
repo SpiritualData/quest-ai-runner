@@ -38,6 +38,7 @@ TOOL_SUMMARY_CHARS = 200
 SEARCH_READ = "search"
 OPEN_GOALS_READ = "open_goals"
 QUEST_STATUS_READ = "quest_status"
+QUEST_RECORDS_READ = "quest_records"
 CHOICE_SYSTEM = "Answer exactly what is asked and nothing else. Never use em dashes."
 
 
@@ -127,6 +128,11 @@ class ShortPathsMixin:
                          "newest notes (where bans, moved dates, rules and money are recorded). Read this one, not one list per quest, for what is due, behind or at risk across their quests, "
                          "what to do first, and with any plan of their days or weeks")
             runners[OPEN_GOALS_READ] = lambda args: self.read_open_goals(rs)
+        meta = getattr(rs, "context_meta", None) or {}
+        if callable(meta.get("record_reader")) and not shared_thread.is_shared_thread(meta):
+            lines.append(f"- {QUEST_RECORDS_READ}(quest_id): the entries and totals of one quest's logs and trackers (spending, sessions, runs, journals). Read it to add up, count "
+                         "or list what was logged")
+            runners[QUEST_RECORDS_READ] = lambda args: self.read_quest_records(rs, args)
         if self.retrieval is not None:
             lines.append(f"- {SEARCH_READ}(text): search the person's own notes and documents by meaning")
             runners[SEARCH_READ] = lambda args: self.read_by_spec({"query": {"text": str(args.get("text") or rs.user_message)}}, f"search({args.get('text')})")
@@ -216,6 +222,12 @@ class ShortPathsMixin:
         found = row and status_snapshot.build(self.tools, quest_id, question=rs.user_message, quest_title=str(row.get("title") or ""), quest_name=str(row.get("name") or ""),
                                               quest_outcome="", started=str(row.get("started") or ""))
         return self.with_records(rs, found, [row]) if found else {"kind": "error", "locator": QUEST_STATUS_READ, "error": "no status could be read for that quest"}
+
+    def read_quest_records(self, rs: SimpleNamespace, args: Dict[str, Any]) -> Dict[str, Any]:
+        """What one quest's logs and trackers hold, from the consumer's reader (``context_meta["record_reader"]``)."""
+        quest_id = str(args.get("quest_id") or rs.quest_id or "")
+        text = str((rs.context_meta or {}).get("record_reader")(quest_id) or "").strip()
+        return {"kind": "query", "locator": f"{QUEST_RECORDS_READ}({quest_id})", "text": text or "Nothing is logged on this quest."}
 
     def make_read(self, read: Dict[str, Any], runners: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
         """One chosen read. A name that is not a read of this turn is dropped, never guessed at."""
