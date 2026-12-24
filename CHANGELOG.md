@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.25] - 2026-12-24
+
+- Pins hubofhubs 0.7.23.
+
 - A request whose work lives on a computer the chat cannot reach takes no planner: an order a connected environment covers is queued there and reported once the queue confirms, and when nothing covers it one reply says so and gives what works now (attach the file or paste the text).
 - More everyday changes are carried out directly: a goal with its done condition for a week or a month, a goal moved to a later week or month, a daily habit added from the chat, a quest's timeline, start date or area of life, and several separate changes in one message.
 - Short turns: a message that asks for nothing is answered by one writing call, and one answered by reading the person's own data by reads chosen beside the request's path judgment, run together, and one writing call. No planner or model check runs on them; when the writer says the material was not enough, the full flow takes the turn with the reads kept (`OrchestratorConfig.short_reply_paths`).
