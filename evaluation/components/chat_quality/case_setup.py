@@ -88,11 +88,14 @@ def record_changes(before, after):
 
 
 def saved_cards(before, after):
-    """The learned context cards this case saved or added to, for the judge. A conversation's own card is left out: it lasts only as long as the conversation."""
+    """The learned context cards this case saved or added to, for the judge. A conversation's own card is left out: it lasts only as long as the conversation. So is the
+    log of a message: a new card with no name, description, content, file or convention, only a summary, holds the words that were sent and nothing the AI chose to keep."""
     rows = []
     for cid, card in (after or {}).items():
         was = (before or {}).get(cid)
         if str(cid).startswith("conv-") or was == card:
+            continue
+        if was is None and not any(card.get(part) for part in ("content", "files", "conventions", "name", "title", "description")):
             continue
         old = [json.dumps(item, sort_keys=True, default=str) for item in (was or {}).get("content") or []]
         added = [item for item in card.get("content") or [] if json.dumps(item, sort_keys=True, default=str) not in old]

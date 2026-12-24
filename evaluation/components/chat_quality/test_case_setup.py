@@ -200,6 +200,9 @@ def test_saved_cards_notes_and_reminder_times_are_listed():
     saved = case_setup.saved_cards({}, {"c1": card, "conv-qaconv_000000000000": card})
     assert [row["card_id"] for row in saved] == ["c1"] and saved[0]["new"]
     assert case_setup.saved_cards({"c1": card}, {"c1": {**card, "updated_at": "now"}}) == []
+    message_log = {"summary": "take me to my ai tasks", "content": [], "files": [], "conventions": []}
+    assert case_setup.saved_cards({}, {"take-tasks-1": message_log}) == []                                   # the log of a message, nothing chosen to keep
+    assert case_setup.saved_cards({}, {"c2": {**message_log, "description": "opens tasks first"}})[0]["new"]      # a card the AI described is one it chose to keep
     before = {"quests": {"family": {"notes": {}}}}
     after = {"quests": {"family": {"notes": {"n": "x" * 300}}}}
     assert case_setup.notes_created(before, after)[0]["text"] == "x" * 300
