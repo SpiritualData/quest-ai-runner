@@ -78,6 +78,7 @@ from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities impo
     verify_context_max_chars)
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import Narrator, TurnCardCache, _Emitter
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_reads import ReadsMixin
+from quest_ai_runner.intelligence.mind.context_intake.orchestrator_short_paths import ShortPathsMixin
 from quest_ai_runner.intelligence.mind.planner.orchestrator_recipes import RecipesMixin
 from quest_ai_runner.intelligence.mind.planner.orchestrator_planning import PlanningMixin
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_answering import AnsweringMixin
@@ -94,7 +95,7 @@ from quest_ai_runner.intelligence.mind.context_intake.orchestrator_run import Ru
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_stream import StreamMixin
 
 
-class Orchestrator(ReadsMixin, RecipesMixin, PlanningMixin, AnsweringMixin, JudgesMixin, PreflightMixin, DeepModelsMixin, DeepContextMixin, DeepRunMixin, StagedHandOffMixin, CardsMixin, OverseeMixin, UnderstandingMixin, RunMixin, StreamMixin):
+class Orchestrator(ReadsMixin, RecipesMixin, PlanningMixin, AnsweringMixin, JudgesMixin, PreflightMixin, DeepModelsMixin, DeepContextMixin, DeepRunMixin, StagedHandOffMixin, CardsMixin, OverseeMixin, UnderstandingMixin, ShortPathsMixin, RunMixin, StreamMixin):
     """The domain-free brain. Construct with adapters; call ``run`` per request."""
 
     def __init__(

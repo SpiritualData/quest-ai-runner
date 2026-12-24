@@ -5,6 +5,7 @@ import esoi
 import pytest
 
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_run_begin import RunBeginMixin as Begin
+from quest_ai_runner.intelligence.mind.context_intake.orchestrator_short_paths import ShortPathsMixin as Short
 from quest_ai_runner.intelligence.mind.request_router import examples_path
 
 
@@ -21,7 +22,14 @@ class Read:
 
 
 def turn(retrieval):
-    return NS(route_to_documentation=Begin.route_to_documentation, retrieval=retrieval, registry=None)
+    return NS(retrieval=retrieval, registry=None, collect_started=lambda future: future.result(), own_words=Short.own_words)
+
+
+def route(orch, rs):
+    """The path call starts at the turn's start, then the documentation step reads its result, as ``_run_begin`` does it."""
+    call = Short.path_call(orch, rs)
+    rs.path_ahead = None if call is None else NS(result=call)
+    Begin.route_to_documentation(orch, rs, Emit())
 
 
 @pytest.fixture(autouse=True)
@@ -41,7 +49,7 @@ def test_a_documentation_path_reads_the_documentation_and_sets_an_answer_plan(mo
     asked = []
     orch = turn(NS(query=lambda spec: asked.append(spec) or Read()))
     rs = NS(user_message="how does a workflow start", transcript="", gathered=[], _forced_plan=None)
-    Begin.route_to_documentation(orch, rs, Emit())
+    route(orch, rs)
     assert asked == [{"text": "how does a workflow start"}] and rs.chosen_path == "product_docs"
     assert rs.gathered == [{"kind": "query", "text": "how the product works"}] and rs._forced_plan.action == "answer"
 
@@ -51,14 +59,14 @@ def test_any_other_path_leaves_the_turn_to_the_planner(path, monkeypatch):
     route_returning(path, monkeypatch)
     orch = turn(NS(query=lambda spec: 1 / 0))
     rs = NS(user_message="x", transcript="", gathered=[], _forced_plan=None)
-    Begin.route_to_documentation(orch, rs, Emit())
+    route(orch, rs)
     assert rs.chosen_path == path and rs._forced_plan is None and rs.gathered == []
 
 
 def test_a_failure_of_the_arm_leaves_the_turn_to_the_planner(monkeypatch):
     monkeypatch.setattr(examples_path.ExamplesPath, "__init__", lambda self, plumbing, labelled=None, k=8: 1 / 0)
     rs = NS(user_message="x", transcript="", gathered=[], _forced_plan=None)
-    Begin.route_to_documentation(turn(None), rs, Emit())
+    route(turn(None), rs)
     assert rs._forced_plan is None and not hasattr(rs, "chosen_path")
 
 
@@ -66,7 +74,7 @@ def test_an_arm_that_does_not_decide_the_path_leaves_every_turn_to_the_planner(m
     route_returning("product_docs", monkeypatch)
     rs = NS(user_message="how does a workflow start", transcript="", gathered=[], _forced_plan=None)
     with esoi.override("route-a-request", "planner_derived", scope="quest_ai_runner"):
-        Begin.route_to_documentation(turn(NS(query=lambda spec: 1 / 0)), rs, Emit())
+        route(turn(NS(query=lambda spec: 1 / 0)), rs)
     assert rs._forced_plan is None and not hasattr(rs, "chosen_path")
 
 
@@ -75,5 +83,5 @@ def test_the_no_model_vote_arm_also_decides_the_path_first(monkeypatch):
     monkeypatch.setattr(examples_path.NearestPath, "route", lambda self, request, context=None: {"path": "product_docs", "route": "information", "reason": "vote"})
     rs = NS(user_message="how does a workflow start", transcript="", gathered=[], _forced_plan=None)
     with esoi.override("route-a-request", "nearest_vote", scope="quest_ai_runner"):
-        Begin.route_to_documentation(turn(NS(query=lambda spec: Read())), rs, Emit())
+        route(turn(NS(query=lambda spec: Read())), rs)
     assert rs.chosen_path == "product_docs" and rs._forced_plan.action == "answer"

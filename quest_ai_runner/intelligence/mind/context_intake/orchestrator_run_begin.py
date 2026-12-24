@@ -291,6 +291,10 @@ class RunBeginMixin:
         if direct_possible:
             quick_candidates = practiced_candidates(rs.user_message, cfg.practiced_operations, cfg.practiced_operations_recall)
         rs.practiced_candidates = list(quick_candidates or [])        # the planner is shown their tools if the direct path declines
+        # THE PATH, judged once and now, beside the other opening judgments; the read choice of a turn a short path may take starts with it (``orchestrator_short_paths``).
+        rs.path_ahead = rs.reads_ahead = None
+        if live_typed:
+            self.start_path_judgments(rs)
         if live_typed and not (quick_candidates or (context_meta or {}).get("pending_practiced")):
             self.start_understanding_ahead(rs)
 
@@ -475,15 +479,13 @@ class RunBeginMixin:
         the documentation now (the retrieval's own query, the same read a planner step would make) and set the turn's plan to answer from it. Any other path, an arm that does not decide
         the path in one call (``planner_derived`` and the rest: the planner decides), or a failure leaves the turn to the planner, exactly as before. The path is kept on ``rs.chosen_path``."""
         try:
-            from quest_ai_runner.self.assembler.resolve import resolve
-            from quest_ai_runner.intelligence.mind.request_router.examples_path import ModelPlumbing
-            arm = resolve("route-a-request")
-            if not getattr(getattr(arm, "func", arm), "DECIDES_PATH", False):      # a variant comes back as a partial over the class
+            if getattr(rs, "path_ahead", None) is None:
                 return
-            context = {"before": str(getattr(rs, "transcript", "") or "").strip()[-250:]}
-            got = (arm(ModelPlumbing(self)) if getattr(arm, "PAID", False) else arm()).route(rs.user_message, context)
+            got = self.collect_started(rs.path_ahead)
         except Exception:  # noqa: BLE001 -- routing only informs; the planner decides when it cannot
             log.warning("route by path skipped", exc_info=True)
+            return
+        if not got:
             return
         rs.chosen_path = got["path"]
         log.info("Route by path: %s (%s)", got["path"], got["reason"])
@@ -783,7 +785,7 @@ class RunBeginMixin:
         transcript = rs.transcript
 
         # --- THE PERSON'S OWN UPDATES, before anything can ask or plan --------------------------------
-        early = self._run_reply_from_reads(rs) or self._run_own_updates_early(rs)
+        early = self._run_reply_from_reads(rs) or self._run_short_path(rs) or self._run_own_updates_early(rs)
         if early is not None:
             return early
 

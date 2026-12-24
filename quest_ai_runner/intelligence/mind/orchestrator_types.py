@@ -580,6 +580,8 @@ class OrchestratorConfig:
     # the run, beside the direct path's own confirming call, instead of one after another (each is collected where it used to be called; a turn the direct path takes discards them,
     # unbilled). Off restores the order they ran in.
     preplan_parallel: bool = True
+    #: A message that asks for nothing gets one writing call, and one answered by reading gets the chosen reads and one writing call (``orchestrator_short_paths``).
+    short_reply_paths: bool = True
     # ONE VERDICT CALL AFTER THE ANSWER (``intelligence/critical_thinking/decision_check/merged_verdicts.py``): the found-constraint judgment, the reply check's views and the critical
     # data check's answer judgment ask a model about the same reply and the same evidence; with this on they are asked in one call that returns one field per judgment (each keeps its own
     # question and pass rule), read strictly, and a field that does not read is asked the way it always was. A failing view's span still goes to the hub's confirmations and repair.
