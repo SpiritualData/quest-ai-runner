@@ -168,6 +168,22 @@ def block_outbound_email():
     resend.Emails.send = record_instead_of_sending
 
 
+def hold_queued_tasks():
+    """No task a turn queues ever runs: each is stored with a start an hour away, the hold every lane honours. The dev server's own scheduler reads the same database, so without
+    it a queued web task would start under the turn that asks about it. The harness deletes the tasks when the case ends."""
+    from datetime import datetime, timedelta, timezone
+
+    from app.storage import assistant_task_storage as tasks
+    create = tasks.create_assistant_task
+    if getattr(create, "holds", False):
+        return
+
+    async def held(doc):
+        return await create({**doc, "start_at": doc.get("start_at") or tasks.format_start_at(datetime.now(timezone.utc) + timedelta(hours=1))})
+    held.holds = True
+    tasks.create_assistant_task = held
+
+
 def subscription_only():
     """Whether this run's model calls go to the Claude Code subscription alone (the default; ``QUAL_INPROCESS_API=1`` allows the API key, which spends cash)."""
     return os.environ.get("QUAL_INPROCESS_API") != "1"
@@ -257,6 +273,7 @@ def client():
         import faulthandler
         import signal
         faulthandler.register(signal.SIGUSR1, all_threads=True)  # kill -USR1 <pid>: dump stacks
+        hold_queued_tasks()
         from app.business.quests.quest_ai_orchestrator_builder import warm_quest_ai
         warm_quest_ai()        # what the server does at startup (its hooks are not run here), so the first case is timed like the rest
         STATE["client"] = persistent_portal(TestClient(timed(app), raise_server_exceptions=False))
