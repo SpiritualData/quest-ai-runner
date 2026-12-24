@@ -1360,7 +1360,7 @@ def update_quest_settings_spec(env: Mapping[str, str], client_factory=None) -> T
             if "timeline_days" in fields:
                 new_start = fields.get("start_date") if any(key == "start_date" and status in DONE_STATUSES for key, status, _ in outcomes) else None
                 begins = quest_day(new_start or pick(quest, "start_date", "startDate") or pick(quest, "created_at", "createdAt"))
-                ends = f", so it runs until {(begins + timedelta(days=fields['timeline_days'])).strftime('%B %d, %Y').replace(' 0', ' ')}" if begins else ""
+                ends = f", counted from its start on {begins.strftime('%B %d, %Y').replace(' 0', ' ')}, so it runs until {(begins + timedelta(days=fields['timeline_days'])).strftime('%B %d, %Y').replace(' 0', ' ')}" if begins else ""
                 was = f" (was {before['timeline_days']} days)" if before.get("timeline_days") else ""
                 said["timeline_days"] = f"The quest's timeline is now {fields['timeline_days']} days{was}{ends}."
             result = settings_result(outcomes, said)

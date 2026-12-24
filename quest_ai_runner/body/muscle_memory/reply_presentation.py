@@ -62,6 +62,17 @@ def today_from(context: str) -> date:
     return date.today()
 
 
+def periods_now(today: date) -> str:
+    """The goal periods around ``today`` as Quest writes them, worked out here: a model counting weeks took the week after the 52nd for the first of next year in a year of 53."""
+    def week(ahead: int) -> str:
+        monday = today + timedelta(days=7 * ahead - today.weekday())
+        year, number, _ = monday.isocalendar()
+        return f"{year}_W{number:02d} ({monday.isoformat()} to {(monday + timedelta(days=6)).isoformat()})"
+
+    after = date(today.year + today.month // 12, today.month % 12 + 1, 1)
+    return f"Periods: this week {week(0)}; next week {week(1)}; the week after {week(2)}; this month {today.year}_{today.month:02d}; next month {after.year}_{after.month:02d}."
+
+
 def day_words(day: date, today: date) -> str:
     """A day as a person says it: ``today, Monday, December 14`` (or ``tomorrow``, ``yesterday``), the weekday and date alone for any other."""
     stem = f"{day.strftime('%A')}, {MONTHS[day.month - 1]} {day.day}" + ("" if day.year == today.year else f", {day.year}")

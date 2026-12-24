@@ -43,7 +43,7 @@ from quest_ai_runner.body.muscle_memory.operation_wordings import REAL_ASK_WORDI
 from quest_ai_runner.body.muscle_memory.operation_actions import defaults_for, original_of
 from quest_ai_runner.body.muscle_memory.argument_provenance import apply_to_outcome
 from quest_ai_runner.body.muscle_memory.practiced_actions import Kit
-from quest_ai_runner.body.muscle_memory.reply_presentation import Names, clock_words, has_internal_id, not_for_a_person, plain_text
+from quest_ai_runner.body.muscle_memory.reply_presentation import Names, clock_words, has_internal_id, not_for_a_person, periods_now, plain_text
 from quest_ai_runner.body.muscle_memory.tool_entries import (
     FIND_QUEST, NEEDS_COLLECTIONS, NEEDS_GOALS, NEEDS_QUESTS, QUEST_ID_FROM_KNOWN, QUEST_IDS_FOR_READ, ROUTE_STEP, generated_entries, is_direct, property_of, standard_specs)
 
@@ -864,7 +864,7 @@ def carry_out_over(request: str, operations: Optional[Sequence[Mapping[str, Any]
         def carry(known_text: str) -> Dict[str, Any]:
             kit.read_quests, kit.read_goals = bool(known_text), goals_read          # what this turn already read is not read again for the screen's names and options
             seen.append(known_text)
-            return carry_out(request, FixedCandidates(unheld(rows, declared)), ask, guarded, context="\n".join(part for part in (context.strip(), known_text, collections) if part),
+            return carry_out(request, FixedCandidates(unheld(rows, declared)), ask, guarded, context="\n".join(part for part in (context.strip(), periods_now(names.today), known_text, collections) if part),
                              show=kit.show, plain=plain_text, unfit=not_for_a_person, approve=approve, last_operation=last_operation, pending=pending,
                              choices=kit.choices, elicit=elicit, capture=original_of, defaults=defaults_for(names.today),
                              **({"conversation": conversation} if conversation else {}))
@@ -940,6 +940,7 @@ def carry_out_over(request: str, operations: Optional[Sequence[Mapping[str, Any]
 #: Why the one confirming call did not take a message that may still be several changes, each of them one practiced operation.
 SEVERAL_WHY = ("no practiced operation confirmed", "the request asks for more than this operation does")
 PARTS_AT_ONCE = 5
+LOG_NOTE = "Something to log goes into the one of their collections whose fields hold it: name that collection."
 LIST_NOTE = "A list the person names is their collection of that name when there is one: read it, not a quest's goals."
 
 SPLIT_PROMPT = """A person wrote one message to an assistant. It may ask for several separate things.
@@ -978,7 +979,8 @@ def carry_out_parts(request: str, operations: Optional[Sequence[Mapping[str, Any
         return None
 
     # A question may name a list that is one of their collections rather than goals: its confirming call is shown the collections and may read one.
-    lists = known_collections(run_step) if not all(changes for _, changes in parts) else ""
+    # A part to log names what was done, seldom the log: it is shown them too, so it need not be asked for.
+    lists = known_collections(run_step)
     reading = [dict(op) for op in (standard_operations() if operations is None else operations) if op.get("name") == "read_collection"]
 
     def held(part: Tuple[str, bool]) -> Dict[str, Any]:
@@ -988,12 +990,16 @@ def carry_out_parts(request: str, operations: Optional[Sequence[Mapping[str, Any
             rows = practiced_candidates(text, operations, given.get("recall") or "", given.get("search"))
             with_lists["found"] = rows + [row for row in reading if not any(row["name"] == kept.get("name") for kept in rows)]
             with_lists["context"] = "\n".join(part for part in (str(given.get("context") or ""), lists, LIST_NOTE) if part)
+        elif lists:
+            with_lists["context"] = "\n".join(part for part in (str(given.get("context") or ""), lists, LOG_NOTE) if part)
         return carry_out_request(text, operations, offered, ask, run_step, approve="always", split=False, **with_lists)
 
     with ThreadPoolExecutor(max_workers=len(parts)) as pool:
         waiting = [future.result() for future in [pool.submit(contextvars.copy_context().run, held, part) for part in parts]]
     # A change is held back until every part is known to be possible; a question only reads, so it may be answered already.
     if not all(one.get("direct") and (one.get("state") == "awaiting_approval" or (not changes and one.get("state", "done") == "done")) for one, (_, changes) in zip(waiting, parts)):
+        log.info("several requests not carried out as operations: %s", "; ".join(f"{one.get('candidate') or one.get('operation') or 'none'}: "
+                                                                                f"{one.get('state') or one.get('why') or ''}" for one in waiting))
         return None
     names = Names(str(given.get("context") or ""))
 

@@ -48,7 +48,7 @@ from quest_ai_runner.world.tools import tool_guards
 from quest_ai_runner.intelligence.mind.planner import handoff_gate
 from quest_ai_runner.intelligence.mind.planner.handoff_gate import HANDOFF_NOTE, must_hand_off
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import ensure_from_read, milestone_cue
-from hubofhubs.api import relativize, remove_em_dashes
+from hubofhubs.api import relativize, remove_em_dashes, without_id_asides
 from quest_ai_runner.intelligence.critical_thinking.response_quality.link_provenance_pass import without_link_notes
 from quest_ai_runner.intelligence.mind.response_writer.unsupported_rewrite import figure_evidence, without_unsupported
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_ADVICE, standard_for, turn_holds_records
@@ -245,6 +245,8 @@ class RunLoopMixin:
             if rs.trace is not None:
                 rs.trace.links_checked(res.link_checks)
                 rs.trace.finish("\n".join([str(res.text or "")] + [str(getattr(d, "output", "") or "") for d in res.deep_results]))
+            if res.kind == "answer" and res.text:
+                res.text = without_id_asides(res.text)      # before the figure pass and after the links, whose addresses may hold ids
             # --- EM DASH PASS (the hub's Response Quality em_dash_free arm): brand rule, enforced once on the words the reader gets -------------
             # Runs after the link guard so a URL is never touched, and before the write-back and EVENT_RESULT so the text shown,
             # persisted and learned from is the same. Tool arguments are cleaned where the tool runs (ToolRegistry.invoke).

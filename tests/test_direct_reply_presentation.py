@@ -99,3 +99,10 @@ def test_a_tools_own_goal_list_lines_are_not_a_reply_even_when_their_ids_are_sho
     assert not not_for_a_person("You have one open goal, a long easy ride due December 18.")
     assert not_for_a_person("ok: update_goal") and not_for_a_person("get_schedule: nothing to show")
     assert not not_for_a_person("Added the goal to your quest.")
+
+
+def test_the_week_after_the_52nd_is_the_53rd_in_a_year_that_has_one():
+    from datetime import date
+    from quest_ai_runner.body.muscle_memory.reply_presentation import periods_now
+    said = periods_now(date(2026, 12, 24))
+    assert "this week 2026_W52" in said and "next week 2026_W53" in said and "the week after 2027_W01" in said and "next month 2027_01" in said

@@ -11,7 +11,7 @@ from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Mapping, Optional
 
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
-from hubofhubs.api import OwnRead, ShortReply, ShortTurn, Turn
+from hubofhubs.api import EVENT_READ, OwnRead, ProgressEvent, ShortReply, ShortTurn, Turn
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import affinity_meta
 from quest_ai_runner.intelligence.mind.context_intake import shared_thread
@@ -74,6 +74,10 @@ class QuestTurnSystem:
             facts.append("Not held here: any quest's goals, their counts or due days, or what their logs record.")
         if tools is not None and tools.get("read_account_settings") is not None:
             facts.append("Not held here: their saved account settings (their own time zone among them).")
+        if not rs.attachments:
+            facts.append("No file or picture came with this message.")
+        if (getattr(rs, "context_meta", None) or {}).get("thread"):
+            facts.append("Not held here, and no read below gets it: what the assistant itself is working on in this thread. A message that asks that is not answered by reading alone.")
         return facts
 
     def own_reads(self) -> List[OwnRead]:
@@ -183,6 +187,9 @@ class ShortPathsMixin:
         own = str((getattr(rs, "context_meta", None) or {}).get("latest_message") or "").strip()
         if not own or own == message.strip():
             return message, before
+        thread = str(rs.context_meta.get("thread") or "").strip()      # the thread alone: the instructions around it name tools these turns do not have
+        if thread:
+            return own, "\n\n".join(p for p in (before, thread) if p)
         return own, "\n\n".join(p for p in (before, message.replace(own, "").strip()) if p)
 
     def path_call(self, rs: SimpleNamespace) -> Optional[Callable[[], Any]]:
@@ -204,7 +211,8 @@ class ShortPathsMixin:
     def turn_values(self, rs: SimpleNamespace) -> Dict[str, Any]:
         """What the hub's ``Turn`` holds of this turn now."""
         own, before = self.own_words(rs)
-        return {"message": rs.user_message, "own": own, "before": before, "conversation": str(getattr(rs, "transcript", "") or ""),
+        threaded = bool((getattr(rs, "context_meta", None) or {}).get("thread"))
+        return {"message": own if threaded else rs.user_message, "own": own, "before": before, "conversation": before if threaded else str(getattr(rs, "transcript", "") or ""),
                 "context_view": str(rs.context_view or ""), "today": str(getattr(rs, "now", None) or date.today().isoformat())}
 
     def start_path_judgments(self, rs: SimpleNamespace) -> None:
@@ -357,10 +365,19 @@ class ShortPathsMixin:
         for name, value in self.turn_values(rs).items():      # what the turn holds by now
             setattr(short.turn, name, value)
         short.turn.gathered, short.turn.shared = rs.gathered, shared_thread.is_shared_thread(rs._ctx_meta)
+        held = len(rs.gathered)
         reply = short.take()
+        self.show_reads(rs, rs.gathered[held:])
         if short.turn.private is not None:
             rs.private_cards = short.turn.private      # the reply's sentences are also held to these when the turn finishes
         return self.finish_short_turn(rs, reply) if reply is not None else None
+
+    @staticmethod
+    def show_reads(rs: SimpleNamespace, made: List[Dict[str, Any]]) -> None:
+        """The reads this turn made, shown on its progress stream like those of a planned step."""
+        if made:
+            named = [str(entry.get("locator") or entry.get("kind") or "read") for entry in made]
+            rs.emit.emit(ProgressEvent(type=EVENT_READ, step=0, data={"reads": len(made), "sources": [], "locators": named[:12]}))
 
     def finish_short_turn(self, rs: SimpleNamespace, reply: ShortReply) -> OrchestratorResult:
         rs.text, rs.model = reply.text, reply.model

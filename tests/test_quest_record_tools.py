@@ -221,7 +221,7 @@ class QuestClientFake:
 def test_a_quests_timeline_and_area_change_and_can_be_put_back():
     client = QuestClientFake()
     out = call(client, "update_quest_settings", quest_id="q-1", timeline_days=90, area_of_life=[], start_date=[])
-    assert out.ok and "90 days (was 70 days), so it runs until April 1, 2026" in out.text
+    assert out.ok and "90 days (was 70 days), counted from its start on January 1, 2026, so it runs until April 1, 2026" in out.text
     assert client.calls == [("edit_quest_field", "q-1", {"timeline_days": 90})] and out.data["restore"] == {"timeline_days": 70}
     assert call(client, "update_quest_settings", quest_id="q-1", area_of_life="health").ok
     assert client.calls[-1] == ("set_quest_area", "q-1", "cat_health")
