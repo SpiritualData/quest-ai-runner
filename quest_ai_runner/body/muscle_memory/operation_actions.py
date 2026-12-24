@@ -76,6 +76,14 @@ ACTIONS: Mapping[str, Dict[str, Any]] = {
         "correct": {"for_each": "create_quest_goal", "changes": ["title"], "template": "Renamed the goal to '{title}'.",
                     "steps": [{"call": "update_goal", "arguments": {"goal_id": "{id}", "title": "{title}"}}]},
         "undo": UNDO_GOAL},
+    "add_missing_goal": {
+        "title": "Add the goal that was missing", "question": "What should the goal be called? Which quest is it on?",
+        "questions": {"title": "What should the goal be called?", "quest_id": "Which quest is it on?"},
+        "fields": QUEST_AND_TITLE + [{"name": "period", "label": "Day, week or month", "type": "text", "required": False}],
+        "will": "I will add '{title}' to {quest_id} for {period}.",
+        "correct": {"for_each": "create_quest_goal", "changes": ["title"], "template": "Renamed the goal to '{title}'.",
+                    "steps": [{"call": "update_goal", "arguments": {"goal_id": "{id}", "title": "{title}"}}]},
+        "undo": UNDO_GOAL},
     "create_quest_habit": {
         "title": "Add a habit", "question": "What should the habit be? Which quest is it on?",
         "questions": {"name": "What should the habit be?", "quest_id": "Which quest is it on?", "duration": "How many minutes each time?"},

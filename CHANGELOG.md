@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A goal the chat said it added but that is not there is added once, and the reply says it had not been saved.
 - With no quest open, a goal or note is written only on a quest or goal that was listed: when the words fit none or several, the reply asks which one and nothing changes.
 - The read of a quest's logs (`quest_records`) is made only for a quest in the turn's scope or one the asker can reach (`find_quest`), and a failed read is reported as unread.
 - A habit's days and time are converted to what Quest stores (weekday codes and `HH:MM`) on creation and change, and a value that cannot be read is refused.

@@ -26,7 +26,7 @@ def test_the_catalog_holds_no_stale_row():
     specs = standard_specs()
     assert set(DECLARED) <= set(specs) and set(TEXT) <= set(specs)
     hand = {operation["name"] for operation in standard_operations()} - set(specs)
-    assert hand == {"current_goals", "recent_changes", "add_goal", "place_goal_at_time", "move_goal", "move_goal_to_period"}
+    assert hand == {"current_goals", "recent_changes", "add_goal", "add_missing_goal", "place_goal_at_time", "move_goal", "move_goal_to_period"}
 
 
 def test_a_read_is_derived_from_the_spec_and_a_mutating_tool_needs_a_declaration():
@@ -118,7 +118,7 @@ def test_the_coverage_table_lists_every_tool_once():
     by_name = {row["tool"]: row for row in rows}
     assert by_name["get_schedule"]["exercised"] is True and by_name["get_schedule"]["direct"] is True
     assert by_name["send_quest_email"]["property"] == ASK_FIRST and by_name["send_quest_email"]["direct"] is False
-    assert by_name["create_quest_goal"]["entries"] == ["place_goal_at_time", "add_goal"] or set(by_name["create_quest_goal"]["entries"]) == {"add_goal", "place_goal_at_time"}
+    assert set(by_name["create_quest_goal"]["entries"]) == {"add_goal", "add_missing_goal", "place_goal_at_time"}
 
 
 def test_carry_out_request_runs_a_direct_read_with_one_model_call():

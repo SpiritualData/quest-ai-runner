@@ -176,6 +176,27 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "template": "Added '{title}' to {quest_id} for {period}.[ It is done when: {criteria}]",
     },
     {
+        "name": "add_missing_goal",
+        "property": "write_stated",
+        "tools": ["find_quest", "create_quest_goal"],
+        "when": "the person says that a goal the conversation said was added is not there (they looked and cannot find it), and no known goal is it: it is added once, now, with the title and period the conversation gave. When a known goal is it, this is not this operation",
+        "examples": ["its not there, i just looked", "i don't see it anywhere", "that goal never showed up", "you said you added it but it isn't there",
+                     "i can't find the goal you just made", "nothing new in my goals, did it save?", "checked the list and it's missing", "where is it? it never appeared",
+                     "it didn't save, the goal isn't on my list", "not seeing that one in the app"],
+        "call": 'first action "tool" list_quest_goals to check the goal is missing; then, only when it is, tool_calls with ONE create_quest_goal of the title and period the conversation gave',
+        "parameters": {"title": "the title the conversation gave", "period": "the period the conversation gave"},
+        "response": "that it had not been saved, and that it is added now",
+        "read_only": False,
+        "steps": [{"call": "create_quest_goal",
+                   "arguments": {"quest_id": QUEST_ID, "title": "the title of the goal the conversation said was added",
+                                 "period": "the period the conversation gave: the day as YYYY-MM-DD, a month named (or this month) as YYYY_MM, a quarter as YYYY_Q#, else the week as YYYY_W##",
+                                 "user_asked_for_this_field": "true, because the person asked for this goal"},
+                   "from": "request"}],
+        "needs": ["quests", "goals"],
+        "reply": "template",
+        "template": "It was not there: it had not been saved. I added '{title}' to {quest_id} for {period} just now.",
+    },
+    {
         "name": "place_goal_at_time",
         "property": "write_stated",
         "tools": ["get_schedule", "create_quest_goal"],
@@ -272,6 +293,7 @@ HAND_REASONS: Mapping[str, str] = {
     "current_goals": "reads only: every quest's open goals, one find_quest then one list_quest_goals per quest",
     "recent_changes": "reads only: the quest's goals marked done or added in the period and its notes written in it, two reads of one quest",
     "add_goal": "the person states the title, the day and the quest; one goal is created",
+    "add_missing_goal": "the person asked for this goal earlier and says it is not there; it is checked and made once",
     "place_goal_at_time": "the person states the goals and the day; the times come from the day's schedule just read",
     "move_goal": "the person names the goal and where it goes; the new time comes from the schedules just read",
     "move_goal_to_period": "the person names the goal and the week or month it goes to; only its period changes",
@@ -769,7 +791,7 @@ def carry_out_over(request: str, operations: Optional[Sequence[Mapping[str, Any]
             if known is None:
                 return {"direct": False, "why": "the person's quests could not be listed", "candidate": ""}
             if NEEDS_GOALS in (declared.get(str(rows[0].get("name")), {}).get("needs") or ()):
-                known += "\n" + known_goals(noting, known, request)
+                known += "\n" + known_goals(noting, known, f"{request}\n{prior}" if prior else request)      # a short message names its goal in what came before
                 goals_read = True
         collections = ""
         first_needs = (declared.get(str(rows[0].get("name")), {}).get("needs") or ()) if rows else ()
