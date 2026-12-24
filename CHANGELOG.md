@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.29] - 2026-12-24
+
+- Pins hubofhubs 0.7.27.
 - A weekday that does not belong to the date beside it is put right by code in every reply (`right_weekdays` of the hub).
 - A quest proposed with an end date and no date in its outcome gets the date in the outcome.
 - Setting a quest to the length or start it already has says so instead of reporting a change.
