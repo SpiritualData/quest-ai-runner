@@ -524,8 +524,19 @@ class CaseSetup:
     # account settings ---------------------------------------------------------------------
 
     def set_settings(self, user):
+        self.undo_interrupted_settings()
+        user = collection_call("USERS", "find_one", {"_id": self.object_id()})
         original = {field: user.get(field, ABSENT) for field in SETTING_FIELDS}
-        self.undo.append(lambda: self.restore_settings(original))
+        kept = self.settings_kept()
+        if kept:
+            from bson import json_util
+            kept.write_text(json_util.dumps({field: value for field, value in original.items() if value is not ABSENT}), encoding="utf-8")
+
+        def restore():
+            self.restore_settings(original)
+            if kept:
+                kept.unlink(missing_ok=True)
+        self.undo.append(restore)
         settings = self.case.get("account_settings") or {}
         start = {k: v for k, v in settings.items() if v is not None} if isinstance(settings, dict) else {}
         if "preferences.assistant_tasks_enabled" in start:
@@ -539,6 +550,20 @@ class CaseSetup:
             collection_call("USERS", "update_one", {"_id": self.object_id()}, {"$set": {"notification_settings": {}}})
         if start:
             self.write_settings({"$set": start})
+
+    def settings_kept(self):
+        """The file that holds the account's own settings while a case changes them, or None without a work folder."""
+        folder = os.environ.get("QUAL_WORK_DIR", "").strip()
+        return Path(folder) / f"settings_before_{self.uid}.json" if folder else None
+
+    def undo_interrupted_settings(self):
+        """Put back the settings a case left changed when its run was stopped in the middle: the file that holds them is only there then."""
+        kept = self.settings_kept()
+        if kept and kept.exists():
+            from bson import json_util
+            stored = json_util.loads(kept.read_text(encoding="utf-8"))
+            self.restore_settings({field: stored.get(field, ABSENT) for field in SETTING_FIELDS})
+            kept.unlink()
 
     def devices(self):
         from app.storage.base import storage
