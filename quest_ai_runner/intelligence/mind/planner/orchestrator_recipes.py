@@ -111,14 +111,27 @@ class RecipesMixin:
             log.warning("Recipe fast path skipped: %s: %s", type(e).__name__, e, exc_info=True)
             return None
 
+    def _attached_descriptions(self, attachments: Optional[List[Dict[str, Any]]]) -> str:
+        """What the attached pictures and files say, as text, so an operation can fill its values from a receipt; "" when there are none or they could not be read."""
+        if not attachments:
+            return ""
+        try:
+            from quest_ai_runner.intelligence.mind.context_intake.attachments import prepare_attachments
+            return str(prepare_attachments(attachments, model="describe-only", provider=self.provider, vision_provider=self.vision_provider or self.provider,
+                                           vision_model=self.vision_model or self.registry.resolve_role("describe-an-attachment.image")).text_context or "")[:3000]
+        except Exception:  # noqa: BLE001 -- the normal path reads the attachment itself
+            log.warning("attachment not described for the direct path", exc_info=True)
+            return ""
+
     def _practiced_operation_fast_path(self, user_message: str, *, quest_id: Optional[str],
                                        context_meta: Optional[Dict[str, Any]],
-                                       emit: "_Emitter", found: Optional[List[Dict[str, Any]]] = None) -> Tuple[Optional[OrchestratorResult], Optional[Dict[str, Any]]]:
+                                       emit: "_Emitter", found: Optional[List[Dict[str, Any]]] = None, transcript: str = "",
+                                       attachments: Optional[List[Dict[str, Any]]] = None) -> Tuple[Optional[OrchestratorResult], Optional[Dict[str, Any]]]:
         """Carry a request out directly (the hub's ``carry_out``) when it names exactly one practiced operation, or ``(None, result)`` to take
         the normal path with ``result`` (``carry_out_request``'s own not-direct result, or ``None`` on an early exit) handed back so the caller
         can offer its ``candidate`` to the planner instead of recalling and confirming a second time. Never raises. A step that needs the
         person's consent (``ToolStatus.HELD``) is reported to ``carry_out`` as a failed step, so it is never run directly: the normal path runs
-        and asks."""
+        and asks. ``transcript`` is the conversation before this message; a picture in ``attachments`` is described for the confirming call, which fills values from it."""
         try:
             if self.tools is None:
                 return None, None
@@ -150,14 +163,17 @@ class RecipesMixin:
                 pass
             started = time.monotonic()
             outcome = carry_out_request(user_message, self.cfg.practiced_operations, self.tools.names(), ask, run_step,
-                                        context=str(getattr(self.provider, "live_context", "") or "")[:800],
+                                        context="\n".join(part for part in (str(getattr(self.provider, "live_context", "") or "")[:800],
+                                                                              self._attached_descriptions(attachments if found != [] else None)) if part),
+                                        conversation=str(transcript or ""),
                                         recall=self.cfg.practiced_operations_recall, quest_id=quest_id,
                                         approve="writes" if str(ctx_meta.get("practiced_approve") or "never") == "writes" else "never",
                                         last_operation=ctx_meta.get("last_practiced") or None, pending=ctx_meta.get("pending_practiced") or None,
                                         found=found)
             if not outcome.get("direct"):
                 log.info("Practiced operation direct path did not take the turn: %s (candidate %s, steps run before it stopped: %s)",
-                         outcome.get("why"), outcome.get("candidate") or "none", [step.get("call") for step in outcome.get("done") or []])
+                         outcome.get("why"), outcome.get("candidate") or "none", [step.get("call") if step.get("ok", True) else f"{step.get('call')} ({str(step.get('text'))[:160]})"
+                                                                     for step in outcome.get("done") or []])
                 return None, outcome
             count_outcome(outcome)          # what the metric reads: operations carried out, corrected, undone
             finished = outcome.get("state", "done") == "done" and not outcome.get("follow_up")

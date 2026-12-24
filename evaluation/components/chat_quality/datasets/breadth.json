@@ -782,6 +782,7 @@
      "match": {
       "quest_key": "business"
      },
+     "field": "name",
      "op": "exists"
     }
    ],
@@ -1646,6 +1647,7 @@
       "quest_key": "business",
       "name_contains": "photograph"
      },
+     "field": "name",
      "op": "exists"
     },
     {
@@ -1654,6 +1656,7 @@
       "quest_key": "business",
       "name_contains": "shipping policy"
      },
+     "field": "name",
      "op": "exists"
     },
     {
@@ -1662,6 +1665,7 @@
       "quest_key": "business",
       "name_contains": "return address"
      },
+     "field": "name",
      "op": "exists"
     },
     {
@@ -1670,6 +1674,7 @@
       "quest_key": "business",
       "name_contains": "email"
      },
+     "field": "name",
      "op": "exists"
     },
     {
@@ -1678,6 +1683,7 @@
       "quest_key": "business",
       "name_contains": "test one order"
      },
+     "field": "name",
      "op": "exists"
     }
    ],
@@ -1734,6 +1740,7 @@
       "quest_key": "business",
       "name_contains": "sample jars"
      },
+     "field": "name",
      "op": "exists"
     }
    ]

@@ -36,7 +36,7 @@ DECLARED: Mapping[str, Tuple[str, str]] = {
     "add_quest_measurable_outcome": (WRITE_STATED, "the person states the outcome and its target"),
     "create_quest_goal": (WRITE_STATED, "the person states the title and day; add_goal and place_goal_at_time carry it out"),
     "add_quest_strategy": (WRITE_STATED, "the person names the strategy"),
-    "create_quest_habit": (WRITE_STATED, "the person states the habit and its cadence; a habit with no stated cadence goes to the Mind"),
+    "create_quest_habit": (WRITE_STATED, "the person states the habit; its cadence is daily when none is said, as the tool itself has it"),
     "record_ask": (WRITE_STATED, "the person's exact words are the whole content"),
     "update_ask": (WRITE_STATED, "the person names the ask and the state it is in"),
     "mark_insight_acted_on": (WRITE_STATED, "the person names the insight and what they did"),
@@ -50,6 +50,8 @@ DECLARED: Mapping[str, Tuple[str, str]] = {
     "change_account_setting": (WRITE_STATED, "the person states the setting and its new value; only reversible settings are offered"),
     "create_scheduling_link": (WRITE_STATED, "the person names the link; the rest are Quest's own defaults, and the reply says which"),
     "update_scheduling_link": (WRITE_STATED, "the person states which link and what changes; nothing is deleted"),
+    "update_quest_settings": (WRITE_STATED, "the person states the new timeline, start date or area of life"),
+    "update_quest_habit": (WRITE_STATED, "the person states which habit and what changes"),
     "create_or_update_quest_goal": (WRITE_STATED, "the person states the exact title; the tool is safe to repeat"),
     "record_metric_result": (WRITE_STATED, "the person states the figures; the tool only records them"),
     "create_quest_experiment": (WRITE_STATED, "the person's own words are the experiment's question"),
@@ -226,11 +228,24 @@ TEXT: Mapping[str, Dict[str, Any]] = {
          "add a strategy to walk after dinner", "add strategy use a weekly review", "put automate the invoicing in as a strategy",
          "add the approach of practicing with flashcards", "create a strategy named cold outreach"]),
     "create_quest_habit": entry(
-        "add a recurring habit with the cadence the person states",
+        "add a recurring habit the person does not have yet, with the cadence they state (minutes each time in duration, weekdays in days, a clock time in time, words for when "
+        "it is done such as 'after dinner' in description). A practice to repeat, agreed with such words instead of a clock time, is a habit: never ask for the clock time",
         ["add a habit to stretch every morning", "create a daily habit of ten minutes of reading", "add a weekly habit: long run on Saturdays",
          "make a habit to meditate every weekday at 7am", "add a habit to water the plants every other day", "new habit: journal each night for five minutes",
-         "start a habit of practicing guitar on Tuesdays and Thursdays", "create a habit to review the budget every Sunday"],
-        args={"name": "verb-first name of the habit with its smallest dose, from the person's words", "frequency": "how often the person said: daily, weekly or the days named"}),
+         "i want a daily practice habit for my spanish", "create a habit to review the budget every Sunday", "ok lets do that, 10 minutes right after lunch"],
+        args={"name": "verb-first name of the habit, with an amount only when the person said it", "frequency": "how often the person said: daily, weekly or the days named",
+              "duration": "minutes each time, when said (by the person, or in the suggestion they agreed to); 0 for a habit with no length in time (a chore, a one-off act, or one "
+                          "measured in distance or count, such as watering plants or a 12 km run); for practice that takes a length of time and none was said, leave it out so it is asked, never invent one",
+              "days": "weekday names, only when said, as a list", "time": "HH:MM, only when a clock time is said", "description": "words for when it is done ('after dinner'), only when said",
+              "start_date": "YYYY-MM-DD, only when the person says when it starts: a date, or a condition that what is known (their notes) dates"}, reply="template",
+        template="Added the {frequency} habit '{name}' to {quest_id}[, {duration} minutes each time][, {description}][, starting {start_date}]."),
+    "update_quest_habit": entry(
+        "change a habit the person already has: its minutes each time, weekdays, clock time, how often, the words for when it is done, or its name; also when they add such a "
+        "detail to a habit made earlier",
+        ["make my stretching habit 15 minutes", "change the reading habit to weekdays only", "move my meditation habit to 7am", "do the spanish practice after dinner",
+         "rename my run habit to Long run", "make it 20 minutes instead", "change journaling to weekly", "set the piano habit to saturdays and sundays"],
+        args={"habit": "the habit's name as known", "duration": "minutes each time, only when said", "days": "weekday names as a list, only when said", "time": "HH:MM, only when a clock time is said",
+              "frequency": "daily, weekly, monthly, only when said", "cue": "words for when it is done ('after dinner'), only when said", "new_name": "only when a rename is asked"}),
     "record_ask": entry(
         "record a request in the What You Asked ledger, in the person's exact words",
         ["record my ask: remind me to review the lease", "log this as an ask: draft the weekly update", "add to the asks ledger that I asked for a packing list",
@@ -261,6 +276,12 @@ TEXT: Mapping[str, Dict[str, Any]] = {
          "add a note: ideas for the garden include raised beds", "put a note on the launch quest saying the logo is final",
          "remember on the writing quest that chapter three needs a rewrite", "leave a note that I ran 5k in 31 minutes"],
         reply="template", template="Noted on {quest_id}: {text}"),
+    "update_quest_settings": entry(
+        "change how long a quest runs (its timeline, in days), when it starts, or which area of life it is in; never its words, goals or habits",
+        ["change my timeline for this quest to 90 days", "make this quest run for 6 weeks", "give the launch quest a 120 day timeline", "extend this quest to 3 months",
+         "start this quest on January 5 instead", "move my fitness quest to the Health area", "can you set the timeline of the bathroom quest to 45 days pls", "timline 30 days"],
+        args={"timeline_days": "how many days the quest runs, only when said (weeks times 7, months times 30)", "start_date": "YYYY-MM-DD, only when a new start date is said",
+              "area_of_life": "the area of life in the person's words, only when said"}),
     "complete_goal": entry(
         "mark a goal or task the person names as done (finding the goal by its words is part of this); never a habit or a collection entry",
         ["mark call the dentist done", "I finished the passport task, tick it off", "complete the goal book the flights", "mark read chapter 4 as done",
@@ -273,12 +294,12 @@ TEXT: Mapping[str, Dict[str, Any]] = {
         args={"collection": ALSO_SAID.format(what="the collection's name in the person's words", more="from_date, to_date (YYYY-MM-DD), field and value (only entries holding it)")},
         reply="say"),
     "add_collection_entry": entry(
-        "log or add one entry to one of the person's collections, logs, trackers or journals (including something they just paid, bought or did and want recorded there), or mark or tick one of their habits done or skipped for a day; never a goal",
+        "log or add one entry to one of the person's collections, logs, trackers or journals (including something they just paid, bought or did and want recorded there), or mark or tick one of their habits done or skipped for a day; never a goal. Several things to log in one message are this same operation, one call for each",
         ["log a 6 km run, effort 3", "add to my run log: distance 8, effort 4, notes legs heavy", "mark my reading habit done", "i meditated today, tick it",
          "skipped the gym habit yesterday", "put a 45 dollar domain cost in my expenses under software", "log 15 minutes on my stretching timer",
          "can you please record that I did my morning walk this morning, it was a good one", "logg water habit dun", "new entry in customer interviews: Dana wants cedar",
          "bought printer ink for 25 at the corner shop, can you put it in my spending log under office"],
-        needs=["collections"],
+        needs=["collections"], repeat=True,
         args={"collection": "the collection's or habit's name in the person's words",
               "values": ("object of everything the person said to log, field name to value, using that collection's field names as listed as already known; for a habit "
                          "also \"status\" (done, partly or skipped) and \"minutes\" when said; \"date\" (YYYY-MM-DD) when a day other than today is meant; {} for a bare tick")}),

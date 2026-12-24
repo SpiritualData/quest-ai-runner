@@ -25,9 +25,12 @@ confirming call decides, so a request that is not one operation is never carried
 """
 from __future__ import annotations
 
+import contextvars
+import json
 import logging
 import re
 import threading
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from esoi import implementation
@@ -150,7 +153,7 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "name": "add_goal",
         "property": "write_stated",
         "tools": ["find_quest", "create_quest_goal"],
-        "when": "add, create or make a one-off goal or task with no time of day, no position among the day's items and no request for a free or non-clashing time stated (a quest is named by words, or the turn already has one pinned); a request that gives no title for the goal is still this operation, and the title is then asked of the person",
+        "when": "add, create or make a one-off goal or task with no time of day, no position among the day's items and no request for a free or non-clashing time stated (a quest is named by words, or the turn already has one pinned); a request that gives no title for the goal is still this operation, and the title is then asked of the person. A month, quarter or year named for it is its period. Several goals listed in one message are this same operation, one call each. When the person says how to tell it is done, or wants that to be clear, add criteria (what can be checked, with their numbers) and description (one line of what the goal is, with their numbers) to the same call",
         "examples": ["add 'call the dentist' to my Spanish quest today", "create a goal on the fitness quest to run 5k",
                      "add a task to the launch quest", "put 'book the flights' on my travel quest", "make a goal to read chapter 4 on my reading quest",
                      "add a goal to pay rent this week", "add a reminder to renew my passport on the admin quest", "create a one-off goal for tomorrow",
@@ -164,12 +167,13 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "read_only": False,
         "steps": [{"call": "create_quest_goal",
                    "arguments": {"quest_id": QUEST_ID, "title": "the goal's title in the person's own words, verb first; EMPTY when the person did not say what the goal is (the words \"a goal\" are not a title)",
-                                 "period": "the day named as YYYY-MM-DD, else the week as YYYY_W## (its ISO week number)",
+                                 "period": "the day named as YYYY-MM-DD; a month named (or this month) as YYYY_MM; a quarter as YYYY_Q#; else the week as YYYY_W## (its ISO week number)",
                                  "user_asked_for_this_field": "true, because the person asked for this goal"},
                    "from": "request"}],
         "needs": ["quests"],
         "reply": "template",
-        "template": "Added '{title}' to {quest_id} for {period}.",
+        "repeat": True,
+        "template": "Added '{title}' to {quest_id} for {period}.[ It is done when: {criteria}]",
     },
     {
         "name": "place_goal_at_time",
@@ -206,7 +210,7 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "name": "move_goal",
         "property": "write_stated",
         "tools": ["get_schedule", "update_goal"],
-        "when": "move, reschedule or retime an existing goal to a new day and/or time; this operation itself reads the days, finds the goal, picks a time that overlaps nothing and updates the goal, so a request to move a goal is all of it",
+        "when": "move, reschedule or retime an existing goal to a named day and/or time (to a week or a month with no day is move_goal_to_period); this operation itself reads the days, finds the goal, picks a time that overlaps nothing and updates the goal, so a request to move a goal is all of it",
         "examples": ["move my long run tomorrow to after the conversation class", "reschedule my dentist goal to 3pm",
                      "push my standup goal to friday", "move the passport task to next monday morning", "retime my run to right after lunch",
                      "move today's call the dentist goal to tomorrow", "can you move my reading goal to this evening", "shift my goal to after my meeting"],
@@ -233,6 +237,27 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "reply": "template",
         "template": "Moved '{goal_id}' to {due_date}[ at {start_time}].[ {clash}]",
     },
+    {
+        "name": "move_goal_to_period",
+        "property": "write_stated",
+        "tools": ["update_goal"],
+        "when": "move an existing goal to another week, month, quarter or year, with no one day or time named (next week, next month, to January)",
+        "examples": ["move my tempo run goal to next week, I am not going to get to it", "push the reading goal to next week", "move the pricing goal to next month",
+                     "shift my taxes goal to January", "can you bump the garden goal to next quarter", "roll the newsletter goal over to the week after",
+                     "not this week: put the invoicing goal in next week", "defer my passport goal to February"],
+        "call": ('tool steps, never as a background task: list_quest_goals with text_contains to find the goal\'s id; then action "tool", tool_calls '
+                 '[{"name": "update_goal", "args": {"goal_id": "<that id>", "period": "<YYYY_W## or YYYY_MM>"}}]'),
+        "parameters": {"goal_id": "found by listing the quests' goals for the words the person used", "period": "the week, month, quarter or year it moves to"},
+        "response": "the goal named with the week or month it moved to",
+        "read_only": False,
+        "steps": [{"call": "update_goal",
+                   "arguments": {"goal_id": "the id (the first word of its line) of the one goal listed as already known that the person named",
+                                 "period": "where it moves, counted from today: a week as YYYY_W## (ISO week number; next week is the week after the current one), a month as YYYY_MM, a quarter as YYYY_Q#, a year as YYYY"},
+                   "from": "request"}],
+        "needs": ["quests", "goals"],
+        "reply": "template",
+        "template": "Moved '{goal_id}' to {period}.",
+    },
 )
 
 
@@ -249,6 +274,7 @@ HAND_REASONS: Mapping[str, str] = {
     "add_goal": "the person states the title, the day and the quest; one goal is created",
     "place_goal_at_time": "the person states the goals and the day; the times come from the day's schedule just read",
     "move_goal": "the person names the goal and where it goes; the new time comes from the schedules just read",
+    "move_goal_to_period": "the person names the goal and the week or month it goes to; only its period changes",
 }
 #: Standard tools whose entry is a hand-declared one above, so no generated entry is made for them.
 HAND_TOOLS = ("get_schedule", "find_quest", "list_quest_goals", "create_quest_goal")
@@ -501,7 +527,8 @@ STOP_WORDS = frozenset("the and for with that this from into onto your mine goal
 
 
 def request_words(request: str) -> set:
-    return {word for word in re.findall(r"[a-z0-9']+", str(request).lower()) if len(word) > 2 and word not in STOP_WORDS}
+    words = (word.strip("'") for word in re.findall(r"[a-z0-9']+", str(request).lower()))      # quotes around a name are not part of its words
+    return {word for word in words if len(word) > 2 and word not in STOP_WORDS}
 
 
 def known_goals(run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]], quests_text: str, request: str, include_done: bool = False) -> str:
@@ -539,6 +566,28 @@ def known_collections(run_step: Callable[[str, Mapping[str, Any]], Mapping[str, 
     return f"The person's collections and their fields:\n{str(listed.get('text') or '')[:COLLECTIONS_LIMIT]}" if listed.get("ok") else ""
 
 
+#: A message this short may only answer what was just said ("yes", "ok do that, 10 minutes"), so the operation is looked for in that too.
+SHORT_REPLY_WORDS = 14
+PRIOR_KEPT, PRIOR_SEARCHED = 1500, 600
+PRIOR_NOTE = ("The conversation just before this message, which a short answer such as a yes answers. Take values from this message, from that conversation "
+              "(only what was offered or agreed there) and from what is known, never invent one. "
+              "A habit the conversation shows was already made is changed, never made again:")
+#: The operations that set up or change a habit: the confirming call is given the habits the person has, and the quest's newest notes (a start condition lives there).
+HABIT_OPERATIONS = ("create_quest_habit", "update_quest_habit")
+NOTES_KEPT = 1500
+
+
+def known_notes(run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]], quest_id: Optional[str]) -> str:
+    """The quest's newest notes, for the confirming call (one read, no model call); ``""`` when there is no quest or they cannot be read."""
+    if not quest_id:
+        return ""
+    try:
+        listed = run_step("list_quest_notes", {"quest_id": quest_id})
+    except Exception:  # noqa: BLE001
+        return ""
+    return f"The newest notes on this quest:\n{str(listed.get('text') or '')[:NOTES_KEPT]}" if listed.get("ok") else ""
+
+
 def with_reads(outcome: Dict[str, Any], known: str) -> Dict[str, Any]:
     """A request the direct path did not take, with what it already read (the person's quests, and the goals that may be the thing named) as ``reads``: the normal path is handed
     them (``{"locator", "text"}``, the shape of a caller's ``pre_reads``), so the reads are kept and not made twice, and what the request asks beyond them is read next."""
@@ -569,7 +618,7 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
                       context: str = "", recall: str = RECALL_WORDING,
                       search: Optional[Callable[[str, int], Sequence[Mapping[str, Any]]]] = None, quest_id: Optional[str] = None,
                       approve: str = "never", last_operation: Optional[Mapping[str, Any]] = None, pending: Optional[Mapping[str, Any]] = None,
-                      found: Optional[Sequence[Mapping[str, Any]]] = None) -> Dict[str, Any]:
+                      found: Optional[Sequence[Mapping[str, Any]]] = None, conversation: str = "", split: bool = True) -> Dict[str, Any]:
     """Carry a request out directly through the hub's ``carry_out``, over ``PracticedCandidates`` (``recall``: ``labeled_examples`` adds the vector arm,
     ``wording`` is the wording arm alone). ``carry_out`` pays for its own confirming call, so nearness only proposes. When a candidate needs the person's
     quests (``needs``) is the best candidate, the list of quests is read once first (``find_quest``, no model call) and given to that call as what is already known, so a quest
@@ -579,7 +628,9 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
     record of one that waits for a value or a yes (the person's message may answer it); the result carries ``practiced`` (the screen's object) and, for a follow-up,
     ``practiced_target`` (the earlier operation's updated record and view). ``found`` is the candidates the caller already looked up with ``practiced_candidates`` (the lookup is
     then not made twice). An entry that is ``ask_first`` or ``composed`` is recognised but never run: the result is ``{"direct": False, "candidate": <entry>,
-    "route": <its property>}`` so the normal path offers it to the planner at once. Never raises; see ``hubofhubs.api.carry_out`` for the result shape."""
+    "route": <its property>}`` so the normal path offers it to the planner at once. ``conversation`` is what was said before this message, when there was anything. A message of
+    several changes that do not depend on each other is carried out part by part (``split``; ``carry_out_parts``). Never raises; see ``hubofhubs.api.carry_out`` for the
+    result shape."""
     from hubofhubs.api import carry_out
     routed: Dict[str, str] = {}
 
@@ -587,11 +638,15 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
     names = Names(context)
 
     days: Dict[str, Any] = {}
+    seen: List[str] = [context, str(last_operation or ""), str(pending or "")]      # where a goal's id can honestly come from
+    unread = {"goals": False}
+    goals_read = False
 
     def noting(call: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
         """``run_step`` that keeps the names (quests, goals) in each structured result, to word the reply with, and says what a goal placed at a time overlaps."""
         result = with_clash(call, arguments, run_step(call, arguments), days)
         names.note(call, (result or {}).get("data"), str((result or {}).get("text") or ""))
+        seen.append(str((result or {}).get("text") or ""))
         return result
 
     def guarded(call: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -600,6 +655,10 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
             return {"ok": False, "text": "recognised, not carried out directly"}
         if offered is not None and call not in offered:
             return {"ok": False, "text": f"{call} is not offered in this chat"}      # nothing is run for an entry whose tool this chat lacks
+        goal_id = str(arguments.get("goal_id") or "")
+        if goal_id and not goals_read and (goal_id.lower() in request.lower() or not any(goal_id in text for text in seen)):      # a title is not an id
+            unread["goals"] = True          # the confirmed operation needs the goals and they were not read: nothing is run on a guessed goal
+            return {"ok": False, "text": "the goals were not read yet"}
         return noting(call, arguments)
 
     try:
@@ -608,12 +667,17 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
         # Every declared entry is a candidate, offered in this chat or not: when the entry a request really asks for is missing here, the confirming call
         # must say "this one, not available" (which stops the direct path) rather than take the nearest entry that is available.
         rows = list(found) if found is not None else practiced_candidates(request, operations, recall, search)
+        own = {str(row.get("name")) for row in rows}
+        words = len(str(request).split())
+        prior = str(conversation or "").strip()[-PRIOR_KEPT:] if words <= SHORT_REPLY_WORDS else ""
+        if prior:
+            rows = list(rows) + [row for row in practiced_candidates(prior[-PRIOR_SEARCHED:], operations, recall, search) if str(row.get("name")) not in own]
         if last_operation and last_operation.get("state") in ("done", "corrected"):      # a short follow-up may be a correction or an undo of it
             rows = list(rows) + [dict(row) for row in follow_up_operations() if not any(row["name"] == kept.get("name") for kept in rows)]
         if not rows and not pending:
             return {"direct": False, "why": "no practiced operation close enough", "candidate": ""}
         declared = {str(op.get("name", "")): op for op in (standard_operations() if operations is None else operations)}
-        known, goals_read = "", False
+        known = ""
         if any(NEEDS_QUESTS in (declared.get(str(row.get("name")), {}).get("needs") or ()) for row in rows[:KNOWN_QUESTS_FOR]):
             known = known_quests(noting, quest_id)
             if known is None:
@@ -625,15 +689,38 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
         first_needs = (declared.get(str(rows[0].get("name")), {}).get("needs") or ()) if rows else ()
         if NEEDS_GOALS not in first_needs and any(NEEDS_COLLECTIONS in (declared.get(str(row.get("name")), {}).get("needs") or ()) for row in rows[:KNOWN_COLLECTIONS_FOR]):
             collections = known_collections(guarded)
+        if prior and any(str(row.get("name")) in HABIT_OPERATIONS for row in rows):          # making and changing a habit are offered together after a conversation
+            rows = list(rows) + [dict(declared[name]) for name in HABIT_OPERATIONS if name in declared and not any(row.get("name") == name for row in rows)]
+        if any(str(row.get("name")) in HABIT_OPERATIONS for row in rows[:KNOWN_COLLECTIONS_FOR]):
+            if not collections:
+                collections = known_collections(guarded)
+            collections = "\n".join(part for part in (collections, known_notes(guarded, quest_id)) if part)
+        if prior:
+            collections = "\n".join(part for part in (collections, f"{PRIOR_NOTE}\n{prior}") if part)
         kit = Kit(noting, names)
 
         def carry(known_text: str) -> Dict[str, Any]:
             kit.read_quests, kit.read_goals = bool(known_text), goals_read          # what this turn already read is not read again for the screen's names and options
+            seen.append(known_text)
             return carry_out(request, FixedCandidates(unheld(rows, declared)), ask, guarded, context="\n".join(part for part in (context.strip(), known_text, collections) if part),
                              show=kit.show, plain=plain_text, unfit=not_for_a_person, approve=approve, last_operation=last_operation, pending=pending,
-                             choices=kit.choices, elicit=elicit, capture=original_of, defaults=defaults_for(names.today))
+                             choices=kit.choices, elicit=elicit, capture=original_of, defaults=defaults_for(names.today),
+                             **({"conversation": conversation} if conversation else {}))
 
         outcome = carry(known)
+
+        confirmed = declared.get(str(outcome.get("operation") or outcome.get("candidate") or ""), {})
+        lacks_goal = NEEDS_GOALS in (confirmed.get("needs") or ()) and outcome.get("state", "") != "done" and (
+            outcome.get("state") in ("asking", "awaiting_approval") or "goal_id" in str(outcome.get("why") or ""))
+        if (unread["goals"] or lacks_goal) and not goals_read and not pending:
+            # The operation the model confirmed names a goal and the best candidate did not, so the goals were not read: read them (no model call) and fill again.
+            quests = known or known_quests(noting, quest_id) or ""
+            if quests:
+                goals_read = True
+                known = f"{quests}\n{known_goals(noting, quests, request)}"
+                extra = int(outcome.get("model_calls") or 0)
+                outcome = carry(known)
+                outcome["model_calls"] = int(outcome.get("model_calls") or 0) + extra
 
         def asks_for_quest(result: Mapping[str, Any]) -> bool:
             return bool(result.get("direct") and result.get("state") == "asking" and "quest_id" in (result.get("missing") or ()))
@@ -662,6 +749,8 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
             # when it cannot.
             return with_reads({"direct": False, "why": "no quest is named: the normal path places the request on one", "candidate": str(outcome.get("operation") or "")}, known)
         if outcome.get("direct"):
+            if prior and (words <= 6 or str(outcome.get("operation") or "") not in own):
+                outcome["from_conversation"] = True          # its wording means nothing without what came before: never learned
             kit.prime(outcome.get("record") or {})       # the quests are read once, for the names the labels compare with and the screen shows
             apply_to_outcome(outcome, request, names, quest_id, last_operation, pending)        # where each argument came from, decided by comparing it with the request
             outcome["practiced"] = practiced_of(outcome, kit) if outcome.get("record") else None
@@ -674,10 +763,77 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
         if routed:
             kind = str((declared.get(routed["entry"]) or {}).get("property") or COMPOSED)
             return with_reads({"direct": False, "why": f"recognised as {kind} work: the normal path takes it", "candidate": routed["entry"], "route": kind}, known)
+        if split and not outcome.get("direct") and approve == "never" and not pending and ask is not None and str(outcome.get("why") or "") in SEVERAL_WHY:
+            several = carry_out_parts(request, operations, offered, ask, run_step, context=context, recall=recall, search=search, quest_id=quest_id,
+                                      conversation=conversation)
+            if several is not None:
+                several["model_calls"] += int(outcome.get("model_calls") or 1)
+                return several
         return outcome if outcome.get("direct") else with_reads(outcome, known)
     except Exception as error:  # noqa: BLE001 -- the direct path never breaks a turn
         log.debug("carry_out_request failed", exc_info=True)
         return {"direct": False, "why": f"carry_out failed: {error}", "candidate": ""}
+
+
+#: Why the one confirming call did not take a message that may still be several changes, each of them one practiced operation.
+SEVERAL_WHY = ("no practiced operation confirmed", "the request asks for more than this operation does")
+PARTS_AT_ONCE = 5
+
+SPLIT_PROMPT = """A person wrote one message to an assistant. It may ask for several separate things.
+
+Message: {request}
+
+If it asks for two or more things that can each be done without the result of another, list each as its own request, in the person's words, made complete enough to be read alone
+(keep every value, name and date that belongs to it, and name what a word such as "it" or "there" stands for). Leave out nothing the person asked for.
+Otherwise (one thing, or things that depend on each other, or anything that is not a request) give an empty list.
+
+Reply with JSON only, no markdown, and use no em dashes: {{"requests": ["..."]}}"""
+
+
+def split_request(request: str, ask: Callable[[str], str]) -> List[str]:
+    """The separate requests of a message, or [] (one model call; an unreadable reply is [])."""
+    try:
+        raw = str(ask(SPLIT_PROMPT.format(request=request)))
+        parts = [str(part).strip() for part in json.loads(raw[raw.index("{"):raw.rindex("}") + 1])["requests"] if str(part).strip()]
+    except Exception:  # noqa: BLE001
+        return []
+    return parts if 2 <= len(parts) <= PARTS_AT_ONCE else []
+
+
+def carry_out_parts(request: str, operations: Optional[Sequence[Mapping[str, Any]]], offered: Optional[set], ask: Callable[[str], str],
+                    run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]], **given: Any) -> Optional[Dict[str, Any]]:
+    """A message of several separate things, each one practiced operation, carried out as those operations; None when it is not that. Every part is first
+    confirmed and filled with every step that writes held back, so nothing changes unless all of them can be done."""
+    from hubofhubs.body.muscle_memory.operation_records import run_proposed
+    if len(candidates_of_parts(request, operations)) < 2:
+        return None
+    parts = split_request(request, ask)
+    if not parts:
+        return None
+
+    def held(part: str) -> Dict[str, Any]:
+        return carry_out_request(part, operations, offered, ask, run_step, approve="always", split=False, **given)
+
+    with ThreadPoolExecutor(max_workers=len(parts)) as pool:
+        waiting = [future.result() for future in [pool.submit(contextvars.copy_context().run, held, part) for part in parts]]
+    if not all(one.get("direct") and one.get("state") == "awaiting_approval" for one in waiting):
+        return None
+    names = Names(str(given.get("context") or ""))
+
+    def noting(call: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
+        result = run_step(call, arguments)
+        names.note(call, (result or {}).get("data"), str((result or {}).get("text") or ""))
+        return result
+
+    kit = Kit(noting, names)
+    replies, steps, calls = [], [], 1
+    for one in waiting:
+        kit.prime(one.get("record") or {})
+        ran = run_proposed(one, {}, noting, ask, kit.show, plain_text, not_for_a_person, capture=original_of, defaults=defaults_for(names.today))
+        steps += list(ran.get("steps") or ran.get("done") or [])
+        calls += int(one.get("model_calls") or 0) + int(ran.get("model_calls") or 0)
+        replies.append(str(ran.get("reply") or "") if ran.get("direct") else f"I could not do this part: {one.get('request')}.")
+    return {"direct": True, "state": "done", "operation": "several_operations", "parts": True, "steps": steps, "reply": " ".join(replies), "model_calls": calls}
 
 
 def unheld(rows: Sequence[Mapping[str, Any]], declared: Mapping[str, Mapping[str, Any]]) -> List[Dict[str, Any]]:
@@ -729,7 +885,7 @@ def learnable_wording(request: str, outcome: Mapping[str, Any]) -> str:
     person asked, not what they asked to be written. Nothing a tool returned is ever kept."""
     text = " ".join(str(request or "").split())
     steps = list(outcome.get("steps") or ())
-    if not outcome.get("direct") or not text or len(text) > LEARN_LIMIT or not steps or not all(step.get("ok") for step in steps):
+    if outcome.get("parts") or outcome.get("from_conversation") or not outcome.get("direct") or not text or len(text) > LEARN_LIMIT or not steps or not all(step.get("ok") for step in steps):
         return ""
     entry = next((op for op in standard_operations() if op["name"] == str(outcome.get("operation") or "")), {})
     if entry.get("property") == READ:

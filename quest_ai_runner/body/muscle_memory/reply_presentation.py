@@ -125,6 +125,9 @@ class Names:
                     return day_words(date(int(found.group(1)), int(found.group(2)), int(found.group(3))), self.today)
                 except ValueError:
                     return None
+            month = re.match(r"^(\d{4})_(\d{2})$", text)
+            if month and 1 <= int(month.group(2)) <= 12:
+                return f"{MONTHS[int(month.group(2)) - 1]} {month.group(1)}"
             week = WEEK_PERIOD.match(text)
             if week:
                 this = self.today.isocalendar()

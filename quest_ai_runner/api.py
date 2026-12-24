@@ -133,7 +133,7 @@ from quest_ai_runner.body.hands.quest_operations.tools_quest_workflows import cr
 from quest_ai_runner.body.hands.quest_operations.tools_quest_outcomes import list_quest_outcomes_spec
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.tools_metric_values import get_metric_card_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_work import complete_goal_spec, delete_quest_goal_spec
-from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import create_quest_goal_spec, quest_fields_tool
+from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import create_quest_goal_spec, create_quest_habit_spec, quest_fields_tool
 from quest_ai_runner.body.hands.quest_operations.tools_quest_records import record_tool_specs
 from quest_ai_runner.body.muscle_memory.practiced_actions import (
     cancel_item as practiced_cancel, correct_item as practiced_correct, run_waiting as practiced_run, undo_item as practiced_undo, view_of as practiced_view)
@@ -284,6 +284,7 @@ __all__ = [
     "create_decision_spec",
     "record_turn_ask",
     "create_quest_goal_spec",
+    "create_quest_habit_spec",
     "update_goal_spec",
     "complete_goal_spec",
     "delete_quest_goal_spec",

@@ -195,3 +195,57 @@ def test_reading_without_a_name_lists_the_collections_with_their_fields(client):
 def test_a_field_named_by_part_of_its_name_is_found_when_only_one_has_those_words(client):
     assert call(client, "add_collection_entry", collection="Run Log", values={"distance": 4}).ok
     assert client.calls[-1][2] == {"distance": 4}
+
+
+class QuestClientFake:
+    """A quest's settings and the areas of life."""
+
+    def __init__(self):
+        self.calls = []
+
+    def get_my_quest(self, quest_id):
+        return {"state": {"timeline_days": 70, "start_date": "2026-01-01", "category": "Career", "category_id": "cat_career"}}
+
+    def edit_quest_field(self, quest_id, fields, **kwargs):
+        self.calls.append(("edit_quest_field", quest_id, fields))
+        return WriteResult.from_payload({"quest_id": quest_id})
+
+    def list_areas(self):
+        return [{"id": "cat_career", "name": "Career"}, {"id": "cat_health", "name": "Health"}]
+
+    def set_quest_area(self, quest_id, category_id):
+        self.calls.append(("set_quest_area", quest_id, category_id))
+        return WriteResult.from_payload({"quest_id": quest_id})
+
+
+def test_a_quests_timeline_and_area_change_and_can_be_put_back():
+    client = QuestClientFake()
+    out = call(client, "update_quest_settings", quest_id="q-1", timeline_days=90, area_of_life=[], start_date=[])
+    assert out.ok and "90 days (was 70 days), so it runs until April 1, 2026" in out.text
+    assert client.calls == [("edit_quest_field", "q-1", {"timeline_days": 90})] and out.data["restore"] == {"timeline_days": 70}
+    assert call(client, "update_quest_settings", quest_id="q-1", area_of_life="health").ok
+    assert client.calls[-1] == ("set_quest_area", "q-1", "cat_health")
+    assert not call(client, "update_quest_settings", quest_id="q-1", area_of_life="gardening").ok
+    assert call(client, "revert_quest_settings", quest_id="q-1", restore={"timeline_days": 70}).ok
+    assert client.calls[-1] == ("edit_quest_field", "q-1", {"timeline_days": 70})
+
+
+def test_an_existing_habit_is_changed_only_in_what_was_said_and_can_be_put_back():
+    changed = []
+
+    class Habits:
+        def list_collections(self):
+            return [{"id": "h1", "name": "Spanish practice", "type": "habit", "description": "Speak aloud", "frequency": {"type": "daily", "duration_minutes": 10}}]
+
+        def update_habit(self, habit_id, **changes):
+            changed.append((habit_id, changes))
+            return WriteResult.from_payload({"id": habit_id})
+
+    specs = {spec.name: spec for spec in record_tool_specs(Habits)}
+    out = specs["update_quest_habit"].handler({"habit": "spanish practice", "duration": 15, "cue": "after dinner"}, ToolContext())
+    assert out.ok, out.text
+    assert changed[0] == ("h1", {"duration": 15, "description": "Speak aloud\nWhen: after dinner"})
+    assert out.data["restore"] == {"duration": 10, "description": "Speak aloud"}
+    assert specs["revert_quest_habit"].handler({"habit_id": "h1", "restore": out.data["restore"]}, ToolContext()).ok
+    assert changed[1][1] == out.data["restore"]
+    assert not specs["update_quest_habit"].handler({"habit": "spanish practice"}, ToolContext()).ok

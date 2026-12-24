@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- More everyday changes are carried out directly: a goal with its done condition for a week or a month, a goal moved to a later week or month, a daily habit added from the chat, a quest's timeline, start date or area of life, and several separate changes in one message.
 - Short turns: a message that asks for nothing is answered by one writing call, and one answered by reading the person's own data by reads chosen beside the request's path judgment, run together, and one writing call. No planner or model check runs on them; when the writer says the material was not enough, the full flow takes the turn with the reads kept (`OrchestratorConfig.short_reply_paths`).
 - A request that names a practiced operation is carried out even when its caller had read guide sections for it ("turn the email notifications off" was answered with instructions).
 - Collections (habits included), account settings and scheduling links each have direct tools and practiced operations: `read_collection`, `add_collection_entry` (also how a habit day is ticked), `update_collection_entry`, `add_collection_field`, `read_account_settings`, `change_account_setting`, `read_scheduling_links`, `create_scheduling_link`, `update_scheduling_link`, each write undoable. A host offers them with `record_tool_specs(client_factory)`. The settings ones need a server with `/api/preferences/assistant/settings`.

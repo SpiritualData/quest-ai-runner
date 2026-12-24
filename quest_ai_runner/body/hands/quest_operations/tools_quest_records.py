@@ -1073,9 +1073,215 @@ def revert_scheduling_link_spec(client_factory: Callable[[], Any]) -> ToolSpec:
         mutates=True, workflow_step=False, origin="standard", on_request_only=True, keywords=("undo", "link"), timeout_seconds=45.0)
 
 
+# ---------------------------------------------------------------- a quest's plain settings
+
+def quest_of_person(client: Any, quest_id: str) -> Mapping[str, Any]:
+    state = client.get_my_quest(quest_id)
+    quest = (state.get("state") if isinstance(state, Mapping) else None) or state
+    if not isinstance(quest, Mapping) or not quest:
+        raise Unfit("That quest could not be read, so nothing was changed.")
+    return quest
+
+
+def quest_day(value: Any) -> Optional[date]:
+    try:
+        return date.fromisoformat(str(value or "")[:10])
+    except ValueError:
+        return None
+
+
+def update_quest_settings_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
+    factory = client_factory or (lambda: quest_client_from_env(env))
+
+    def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        def work() -> ToolResult:
+            quest_id = str(args.get("quest_id") or ctx.quest_id or "").strip()
+            if not quest_id:
+                raise Unfit("Say which quest.")
+            days, start, area = args.get("timeline_days"), args.get("start_date"), args.get("area_of_life")
+            if days in UNSAID and start in UNSAID and area in UNSAID:
+                raise Unfit("Say what to change: the timeline in days, the start date or the area of life.")
+            client = factory()
+            quest = quest_of_person(client, quest_id)
+            fields: Dict[str, Any] = {}
+            before: Dict[str, Any] = {}
+            if days not in UNSAID:
+                try:
+                    number = int(float(str(days).split()[0]))
+                except (ValueError, IndexError):
+                    raise Unfit("The timeline is a number of days.")
+                if not 1 <= number <= 3650:
+                    raise Unfit("The timeline is between 1 and 3650 days.")
+                fields["timeline_days"], before["timeline_days"] = number, pick(quest, "timeline_days", "timelineDays")
+            if start not in UNSAID:
+                day = quest_day(start)
+                if day is None:
+                    raise Unfit("The start date is a day, such as 2027-01-15.")
+                fields["start_date"], before["start_date"] = day.isoformat(), pick(quest, "start_date", "startDate")
+            chosen = None
+            if area not in UNSAID:
+                areas = [row for row in (client.list_areas() or []) if isinstance(row, Mapping) and row.get("id")]
+                chosen = resolve_one(str(area), areas)
+                if chosen is None:
+                    raise Unfit(f"{area!r} does not name exactly one area of life, so nothing was changed. The areas are: {listed([str(a.get('name')) for a in areas])}.")
+                before["area_of_life"] = pick(quest, "category_id", "categoryId")
+            said: List[str] = []
+            written = None
+            if fields:
+                written = client.edit_quest_field(quest_id, fields, actor="ai", user_requested=True)
+            if chosen is not None:
+                written = client.set_quest_area(quest_id, str(chosen["id"]))
+                said.append(f"The area of life is now {chosen.get('name')}" + (f" (was {quest.get('category')})." if quest.get("category") else "."))
+            if "start_date" in fields:
+                said.append(f"The start date is now {fields['start_date']}" + (f" (was {str(before['start_date'])[:10]})." if before.get("start_date") else "."))
+            if "timeline_days" in fields:
+                begins = quest_day(fields.get("start_date") or pick(quest, "start_date", "startDate") or pick(quest, "created_at", "createdAt"))
+                ends = f", so it runs until {(begins + timedelta(days=fields['timeline_days'])).strftime('%B %d, %Y').replace(' 0', ' ')}" if begins else ""
+                was = f" (was {before['timeline_days']} days)" if before.get("timeline_days") else ""
+                said.append(f"The quest's timeline is now {fields['timeline_days']} days{was}{ends}.")
+            result = result_of_write(written, " ".join(said), held="Not changed yet: the change to the quest is waiting for a person to approve it.",
+                                     empty="The quest was not changed.")
+            if result.ok:
+                restore = {key: value for key, value in before.items() if value not in (None, "")}
+                result.data = {"quest_id": quest_id, "old": before, "new": {**fields, **({"area_of_life": chosen["id"]} if chosen else {})},
+                               "restore": restore if len(restore) == len(before) else {}}
+            return result
+
+        return guarded("Nothing was changed", work)
+
+    return ToolSpec(
+        name="update_quest_settings", handler=handler,
+        description="Change a quest's plain settings: its timeline (how many days it runs), its start date, or its area of life.",
+        when_to_use="The person asks to change how long a quest runs, when it starts or which area of life it is in. Never generated code for this.",
+        when_not_to_use="The quest's own words (vision, name, purpose, current state, preferences, criteria, scope) and its goals or habits.",
+        parameters={"type": "object", "required": [], "properties": {
+            "quest_id": {"type": "string", "description": "The quest (defaults to this chat's quest)."},
+            "timeline_days": {"type": "integer", "description": "How many days the quest runs, only if said (weeks times 7, months times 30)."},
+            "start_date": {"type": "string", "description": "YYYY-MM-DD, only if a new start date is said."},
+            "area_of_life": {"type": "string", "description": "The area of life in the person's words, only if said."}}},
+        mutates=True, workflow_step=False, origin="standard", context_args={"quest_id": "quest_id"},
+        keywords=("quest", "timeline", "days", "duration", "start", "date", "area", "life"), timeout_seconds=45.0)
+
+
+def revert_quest_settings_spec(client_factory: Callable[[], Any]) -> ToolSpec:
+    def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        def work() -> ToolResult:
+            quest_id, restore = str(args.get("quest_id") or ""), dict(args.get("restore") or {})
+            if not quest_id or not restore:
+                return ToolResult(ok=False, text="Needs quest_id and the earlier values.")
+            client = client_factory()
+            area = restore.pop("area_of_life", None)
+            written = client.edit_quest_field(quest_id, restore, actor="ai", user_requested=True) if restore else None
+            if area:
+                written = client.set_quest_area(quest_id, str(area))
+            return result_of_write(written, "Put the quest back as it was.", held="Not restored yet: it is waiting for a person to approve it.")
+
+        return guarded("The quest was not put back", work)
+
+    return ToolSpec(
+        name="revert_quest_settings", handler=handler, description="Undo a change of a quest's settings just made for the person.",
+        when_to_use="Only the undo of a quick operation.", when_not_to_use="Anything else.",
+        parameters={"type": "object", "required": ["quest_id", "restore"], "properties": {
+            "quest_id": {"type": "string"}, "restore": {"type": "object", "description": "The earlier values."}}},
+        mutates=True, workflow_step=False, origin="standard", on_request_only=True, timeout_seconds=45.0)
+
+
+def habit_description(earlier: str, cue: str) -> str:
+    """The habit's description with its cue (when in the day or after what it is done), kept on its own line."""
+    kept = [line for line in str(earlier or "").splitlines() if not line.startswith("When: ")]
+    return "\n".join(kept + [f"When: {cue}"]).strip()
+
+
+def update_quest_habit_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
+    factory = client_factory or (lambda: quest_client_from_env(env))
+
+    def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        def work() -> ToolResult:
+            given = {key: args.get(key) for key in ("duration", "days", "time", "frequency", "new_name", "cue") if args.get(key) not in UNSAID and args.get(key) not in ([], 0)}
+            if not given:
+                raise Unfit("Say what to change on the habit: its length, days, time, when it is done or its name.")
+            client = factory()
+            habit = find_collection(client, args.get("habit"), habits_first=True)
+            if not is_habit(habit):
+                raise Unfit(f"{habit.get('name')} is not a habit, so nothing was changed.")
+            schedule = habit.get("frequency") or {}
+            changes: Dict[str, Any] = {}
+            before: Dict[str, Any] = {}
+            said: List[str] = []
+            if "duration" in given:
+                try:
+                    changes["duration"] = int(float(str(given["duration"]).split()[0]))
+                except (ValueError, IndexError):
+                    raise Unfit("The length is a number of minutes.")
+                before["duration"] = pick(schedule, "duration_minutes", "durationMinutes")
+                said.append(f"{changes['duration']} minutes each time")
+            if "days" in given:
+                changes["days"] = list(given["days"]) if isinstance(given["days"], (list, tuple)) else [d.strip() for d in str(given["days"]).split(",") if d.strip()]
+                before["days"] = pick(schedule, "days", "days")
+                said.append("on " + ", ".join(changes["days"]))
+            if "frequency" in given:
+                changes["frequency"], before["frequency"] = str(given["frequency"]).lower(), pick(schedule, "type", "type")
+                said.append(changes["frequency"])
+            if "time" in given:
+                changes["time"], before["time"] = str(given["time"]), pick(schedule, "time", "time")
+                said.append(f"at {changes['time']}")
+            if "cue" in given:
+                earlier = str(habit.get("description") or "")
+                changes["description"], before["description"] = habit_description(earlier, str(given["cue"]).strip()), earlier
+                said.append(str(given["cue"]).strip())
+            if "new_name" in given:
+                changes["name"], before["name"] = str(given["new_name"]).strip(), str(habit.get("name"))
+                said.append(f"now called {changes['name']}")
+            written = client.update_habit(str(habit["id"]), **changes)
+            result = result_of_write(written, f"Changed the habit '{habit.get('name')}': {', '.join(said)}.",
+                                     held="Not changed yet: the change to the habit is waiting for a person to approve it.", empty="The habit was not changed.")
+            if result.ok:
+                restore = {key: value for key, value in before.items() if value is not None}
+                result.data = {"habit_id": str(habit["id"]), "old": before, "new": changes, "restore": restore if len(restore) == len(before) else {}}
+            return result
+
+        return guarded("Nothing was changed", work)
+
+    return ToolSpec(
+        name="update_quest_habit", handler=handler,
+        description="Change one habit the person already has: its minutes each time, weekdays, time of day, how often, when in the day it is done, or its name.",
+        when_to_use="The person asks to change an existing habit, or adds a detail to a habit that already exists. Never generated code for this.",
+        when_not_to_use="Making a new habit (create_quest_habit). Ticking a day done or logging minutes (add_collection_entry).",
+        parameters={"type": "object", "required": ["habit"], "properties": {
+            "habit": {"type": "string", "description": "The habit's name in the person's words (or its id)."},
+            "duration": {"type": "integer", "description": "Minutes each time, only if said."},
+            "days": {"type": "array", "items": {"type": "string"}, "description": "Weekday names, only if said."},
+            "time": {"type": "string", "description": "A clock time HH:MM, only if said."},
+            "frequency": {"type": "string", "enum": ["daily", "weekly", "monthly", "quarterly", "yearly"], "description": "Only if said."},
+            "cue": {"type": "string", "description": "When it is done, in words (after dinner), only if said."},
+            "new_name": {"type": "string", "description": "Only if a rename is asked."}}},
+        mutates=True, workflow_step=False, origin="standard",
+        keywords=("habit", "change", "edit", "length", "minutes", "days", "time", "rename", "routine"), timeout_seconds=45.0)
+
+
+def revert_quest_habit_spec(client_factory: Callable[[], Any]) -> ToolSpec:
+    def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        def work() -> ToolResult:
+            habit_id, restore = str(args.get("habit_id") or ""), dict(args.get("restore") or {})
+            if not habit_id or not restore:
+                return ToolResult(ok=False, text="Needs habit_id and the earlier values.")
+            return result_of_write(client_factory().update_habit(habit_id, **restore), "Put the habit back as it was.",
+                                   held="Not restored yet: it is waiting for a person to approve it.")
+
+        return guarded("The habit was not put back", work)
+
+    return ToolSpec(
+        name="revert_quest_habit", handler=handler, description="Undo a change of a habit just made for the person.",
+        when_to_use="Only the undo of a quick operation.", when_not_to_use="Anything else.",
+        parameters={"type": "object", "required": ["habit_id", "restore"], "properties": {
+            "habit_id": {"type": "string"}, "restore": {"type": "object", "description": "The earlier values."}}},
+        mutates=True, workflow_step=False, origin="standard", on_request_only=True, timeout_seconds=45.0)
+
+
 QUEST_RECORD_SPECS = (read_collection_spec, add_collection_entry_spec, update_collection_entry_spec, add_collection_field_spec,
                       read_account_settings_spec, change_account_setting_spec,
-                      read_scheduling_links_spec, create_scheduling_link_spec, update_scheduling_link_spec)
+                      read_scheduling_links_spec, create_scheduling_link_spec, update_scheduling_link_spec,
+                      update_quest_settings_spec, update_quest_habit_spec)
 
 
 def record_tool_specs(client_factory: Callable[[], Any], reads_only: bool = False) -> List[ToolSpec]:
@@ -1083,7 +1289,7 @@ def record_tool_specs(client_factory: Callable[[], Any], reads_only: bool = Fals
     specs = [build({}, client_factory) for build in QUEST_RECORD_SPECS]
     if reads_only:
         return [spec for spec in specs if not spec.mutates]
-    return specs + [build(client_factory) for build in (revert_collection_entry_spec, remove_collection_field_spec, revert_account_setting_spec, revert_scheduling_link_spec)]
+    return specs + [build(client_factory) for build in (revert_collection_entry_spec, remove_collection_field_spec, revert_account_setting_spec, revert_scheduling_link_spec, revert_quest_settings_spec, revert_quest_habit_spec)]
 
 
 def with_credentials(build):

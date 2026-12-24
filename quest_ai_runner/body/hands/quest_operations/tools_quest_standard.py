@@ -576,7 +576,7 @@ def create_quest_habit_spec(env: Mapping[str, str], client_factory=None) -> Tool
             strategy_id = str((accepted[0] if accepted else {}).get("id") or "")
         fields = {k: args[k] for k in ("description", "days", "time", "duration", "start_date",
                                        "linked_goal_id", "assigned_to_user_ids")
-                  if args.get(k) not in (None, "", [])}
+                  if args.get(k) not in (None, "", [], 0)}
         try:
             # A quest with no strategies still takes a habit: with no strategy id Quest lists it as uncategorized.
             habit = client.create_habit(quest_id, strategy_id or None, name,

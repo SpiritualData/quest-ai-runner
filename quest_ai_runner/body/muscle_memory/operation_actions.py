@@ -69,11 +69,31 @@ ACTIONS: Mapping[str, Dict[str, Any]] = {
     "add_goal": {
         "title": "Add a goal", "question": "What should the goal be called? Which quest is it on?",
         "questions": {"title": "What should the goal be called?", "quest_id": "Which quest is it on?"},
-        "fields": QUEST_AND_TITLE + [{"name": "period", "label": "Day or week", "type": "text", "required": False}],
+        "fields": QUEST_AND_TITLE + [{"name": "period", "label": "Day, week or month", "type": "text", "required": False},
+                                     {"name": "criteria", "label": "How to tell it is done", "type": "text", "required": False, "default": []},
+                                     {"name": "description", "label": "Details", "type": "text", "required": False, "default": []}],
         "will": "I will add '{title}' to {quest_id} for {period}.",
         "correct": {"for_each": "create_quest_goal", "changes": ["title"], "template": "Renamed the goal to '{title}'.",
                     "steps": [{"call": "update_goal", "arguments": {"goal_id": "{id}", "title": "{title}"}}]},
         "undo": UNDO_GOAL},
+    "create_quest_habit": {
+        "title": "Add a habit", "question": "What should the habit be? Which quest is it on?",
+        "questions": {"name": "What should the habit be?", "quest_id": "Which quest is it on?", "duration": "How many minutes each time?"},
+        "fields": [{"name": "quest_id", "label": "Quest", "type": "quest", "required": True}, {"name": "name", "label": "Name", "type": "text", "required": True},
+                   {"name": "frequency", "label": "How often", "type": "text", "required": False, "default": "daily"},
+                   {"name": "duration", "label": "Minutes each time", "type": "number", "required": True},
+                   {"name": "days", "label": "Days", "type": "text", "required": False, "default": []}, {"name": "time", "label": "Time", "type": "time", "required": False, "default": []},
+                   {"name": "description", "label": "When it is done", "type": "text", "required": False, "default": []},
+                   {"name": "start_date", "label": "Starts", "type": "date", "required": False, "default": []}]},
+    "update_quest_habit": {
+        "title": "Change a habit", "question": "Which habit, and what should change?",
+        "fields": [{"name": "habit", "label": "Habit", "type": "text", "required": True}, {"name": "duration", "label": "Minutes each time", "type": "number", "required": False, "default": []},
+                   {"name": "days", "label": "Days", "type": "text", "required": False, "default": []}, {"name": "time", "label": "Time", "type": "time", "required": False, "default": []},
+                   {"name": "frequency", "label": "How often", "type": "text", "required": False, "default": []}, {"name": "cue", "label": "When it is done", "type": "text", "required": False, "default": []},
+                   {"name": "new_name", "label": "New name", "type": "text", "required": False, "default": []}],
+        "will": "I will change the habit '{habit}'.",
+        "undo": {"for_each": "update_quest_habit", "requires": ["before.habit_id"], "template": "Put the habit back as it was.",
+                 "steps": [{"call": "revert_quest_habit", "arguments": {"habit_id": "{before.habit_id}", "restore": "{before.restore}"}}]}},
     "place_goal_at_time": {
         "title": "Place a goal at a time", "question": "What should the goal be called? Which quest is it on? What time should it start?",
         "questions": {"title": "What should the goal be called?", "quest_id": "Which quest is it on?", "start_time": "What time should it start?", "due_date": "Which day is it for?"},
@@ -99,6 +119,19 @@ ACTIONS: Mapping[str, Dict[str, Any]] = {
         "undo": {"for_each": "update_goal", "requires": ["before.due_date"], "template": "Moved '{goal_id}' back to where it was.",
                  "steps": [{"call": "update_goal", "arguments": {"goal_id": "{goal_id}", "due_date": "{before.due_date}", "start_time": "{before.start_time}",
                                                                 "duration_minutes": "{before.duration_minutes}"}}]}},
+    "move_goal_to_period": {
+        "title": "Move a goal to a week or month", "question": "Which goal should move, and to which week or month?",
+        "fields": [{"name": "goal_id", "label": "Goal", "type": "goal", "required": True}, {"name": "period", "label": "New week or month", "type": "text", "required": True}],
+        "will": "I will move '{goal_id}' to {period}.",
+        "correct": {"for_each": "update_goal", "changes": ["period"], "template": "Moved '{goal_id}' to {period}.",
+                    "steps": [{"call": "update_goal", "arguments": {"goal_id": "{goal_id}", "period": "{period}"}}]}},
+    "update_quest_settings": {
+        "title": "Change a quest's settings", "question": "Which quest, and what should change?",
+        "fields": [{"name": "quest_id", "label": "Quest", "type": "quest", "required": True}, {"name": "timeline_days", "label": "Timeline in days", "type": "number", "required": False, "default": []},
+                   {"name": "start_date", "label": "Start date", "type": "date", "required": False, "default": []}, {"name": "area_of_life", "label": "Area of life", "type": "text", "required": False, "default": []}],
+        "will": "I will change the settings of {quest_id}.",
+        "undo": {"for_each": "update_quest_settings", "requires": ["before.quest_id"], "template": "Put the quest back as it was.",
+                 "steps": [{"call": "revert_quest_settings", "arguments": {"quest_id": "{before.quest_id}", "restore": "{before.restore}"}}]}},
     "complete_goal": {
         "title": "Mark a goal done", "question": "Which goal should be marked done?", "fields": [{"name": "goal_id", "label": "Goal", "type": "goal", "required": True}],
         "will": "I will mark '{goal_id}' done.",
@@ -209,7 +242,7 @@ def decorate(entry: Dict[str, Any], spec: Any = None) -> Dict[str, Any]:
 # ---------------------------------------------------------------- what a change recorded before it changed
 
 RECORD_OPERATIONS = ("add_collection_entry", "update_collection_entry", "add_collection_field", "change_account_setting",
-                     "create_scheduling_link", "update_scheduling_link")
+                     "create_scheduling_link", "update_scheduling_link", "update_quest_settings", "update_quest_habit")
 #: A record cuts longer strings and lists than these, and a cut value put back would not be the earlier value: the undo is then withheld.
 KEPT_LENGTH, KEPT_ITEMS = 400, 20
 
@@ -226,13 +259,20 @@ def kept_whole(value: Any) -> bool:
 
 def record_original(operation: str, done: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
     """What the undo of a collection or settings write needs, from the data the write itself returned (nothing for a write that changed nothing)."""
-    data = next((entry.get("data") for entry in done if entry.get("call") == operation and isinstance(entry.get("data"), Mapping)), {})
+    written = [entry.get("data") for entry in done if entry.get("call") == operation and isinstance(entry.get("data"), Mapping)]
+    data = written[0] if written else {}
+    if len(written) > 1 and not all(row.get("undo_mode") == "delete" for row in written):
+        return {}      # one undo takes back every entry the same way, so it is offered only when every one of them was newly added
     if operation == "add_collection_field":
         return {"field_id": data["field_id"]} if data.get("field_id") else {}
     if operation == "change_account_setting":
         if not data.get("key") or data.get("old") in (None, "") or not kept_whole(data.get("devices") or {}):
             return {}
         return {"key": data["key"], "old": data["old"], **({"devices": data["devices"]} if data.get("devices") else {})}
+    if operation == "update_quest_habit":
+        return {"habit_id": data["habit_id"], "restore": data["restore"]} if data.get("restore") and kept_whole(data["restore"]) else {}
+    if operation == "update_quest_settings":
+        return {"quest_id": data["quest_id"], "restore": data["restore"]} if data.get("restore") else {}
     if operation in ("create_scheduling_link", "update_scheduling_link"):
         return {"link_id": data["link_id"], "restore": data["restore"]} if data.get("restore") and kept_whole(data["restore"]) else {}
     if not data.get("undo_mode") or not kept_whole(data.get("restore") or {}):

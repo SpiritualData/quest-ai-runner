@@ -26,7 +26,7 @@ def test_the_catalog_holds_no_stale_row():
     specs = standard_specs()
     assert set(DECLARED) <= set(specs) and set(TEXT) <= set(specs)
     hand = {operation["name"] for operation in standard_operations()} - set(specs)
-    assert hand == {"current_goals", "recent_changes", "add_goal", "place_goal_at_time", "move_goal"}
+    assert hand == {"current_goals", "recent_changes", "add_goal", "place_goal_at_time", "move_goal", "move_goal_to_period"}
 
 
 def test_a_read_is_derived_from_the_spec_and_a_mutating_tool_needs_a_declaration():
@@ -85,7 +85,7 @@ def test_every_entry_has_enough_varied_examples_and_a_well_formed_declaration():
 def test_an_entry_the_direct_path_carries_out_fills_every_required_argument_the_turn_does_not_supply():
     specs = standard_specs()
     for operation in standard_operations():
-        if not is_direct(operation) or operation["name"] in ("move_goal", "place_goal_at_time", "add_goal", "current_goals", "get_schedule", "find_quest", "list_quest_goals"):
+        if not is_direct(operation) or operation["name"] in ("move_goal", "move_goal_to_period", "place_goal_at_time", "add_goal", "current_goals", "get_schedule", "find_quest", "list_quest_goals"):
             continue
         spec = specs[operation["tools"][0]]
         last = operation["steps"][-1]

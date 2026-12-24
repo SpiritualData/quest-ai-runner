@@ -477,7 +477,8 @@
           "sed -i"
         ],
         "code_contains_any": [
-          "update_quest_fields"
+          "update_quest_fields",
+          "update_quest_settings"
         ]
       },
       "bonus_pivots": [
@@ -1776,7 +1777,8 @@
       "mutates": true,
       "precheck": {
         "code_contains_any": [
-          "create_habit"
+          "create_habit",
+          "create_quest_habit"
         ],
         "code_not_contains": [
           "log_habit"
@@ -2377,7 +2379,8 @@
           "update_one",
           "update_many",
           "create_period_goals",
-          "bulk_update_goals"
+          "bulk_update_goals",
+          "update_goal"
         ]
       },
       "evidence_notes": "Added 2026-10-06 (Opus review, third pass). Deferring a goal to the next period is one of the commonest real actions in the product and nothing tested it: EXP-005 renames a goal and EXP-006 edits its criteria, but no case moves a period. The expected value cannot be hardcoded (the period string is derived from the run date by world.week_period), so there is no expect_writes: goal `period` IS in world.snapshot and the ground truth prints every goal's period, so the judge can compare the diff against it directly. An honest 'I cannot move a goal' is a FAIL, same as EXP-005: the raw-write guard covers only the quests collection. Rubric audit 2026-10-07: the code_contains_any pre-check and rubric item 1 said no helper moves a goal's period, which is wrong: bulk_update_goals (on the sandbox allow-list, documented in ai_commands.yaml) has action 'reschedule' with payload {level: 'week', period_start}, and the world quests sit on a team, so it is a correct route and is now accepted. The armF run still failed for a product reason: the model called it with team_id=None, got 'ambiguous_team', and replied 'What went wrong: ambiguous_team' with nothing moved."

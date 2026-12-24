@@ -411,7 +411,8 @@ def precheck(case, evidence, world, after, changes, turn_seconds=None):
             "present in generated code" if needle in code else "not in any generated code")
     any_code = pre.get("code_contains_any", [])
     if any_code:
-        hit = [n for n in any_code if n in code]
+        # A name in this list may also be a direct tool that does the same change with no generated code; the case's expect_writes still checks the data.
+        hit = [n for n in any_code if n in code or n in evidence["tools"]]
         add(f"code_contains_any {any_code}", bool(hit),
             f"called {hit}" if hit else "none of these helpers was called")
     for needle in pre.get("code_not_contains", []):

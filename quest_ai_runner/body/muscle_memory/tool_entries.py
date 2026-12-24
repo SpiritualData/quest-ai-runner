@@ -68,19 +68,16 @@ def property_of(name: str, spec: Any) -> Dict[str, str]:
 def request_arguments(spec: Any, text: Mapping[str, Any], prop: str) -> Dict[str, str]:
     """The arguments a request itself supplies: the catalog's own list when it gives one, else the spec's required parameters that the turn does not
     fill from its own context, each with the spec's first sentence about it (a governed write also takes the person's own statement)."""
-    if text.get("args"):
-        return dict(text["args"])
     properties = (spec.parameters or {}).get("properties", {})
+    governed = {name: description for name, description in GOVERNED_ARGUMENTS.items() if name in properties} if prop == WRITE_STATED else {}
+    if text.get("args"):
+        return {**text["args"], **{name: value for name, value in governed.items() if name not in text["args"]}}
     out: Dict[str, str] = {}
     for required in (spec.parameters or {}).get("required", []):
         if required in (spec.context_args or {}):
             continue
         out[required] = first_sentence(str(properties.get(required, {}).get("description") or ""), 110) or required
-    if prop == WRITE_STATED:
-        for name, description in GOVERNED_ARGUMENTS.items():
-            if name in properties:
-                out[name] = description
-    return out
+    return {**out, **governed}
 
 
 def call_text(name: str, prop: str, arguments: Mapping[str, str], two_step: bool) -> str:
@@ -146,7 +143,7 @@ def entry_for_tool(name: str, spec: Any, text: Optional[Mapping[str, Any]] = Non
         "read_only": prop == READ,
         "steps": made["steps"], "reply": text.get("reply") or made["reply"],
         **({"template": text["template"]} if text.get("template") else {}),
-        **({"repeat": True} if made.get("repeat") else {}),
+        **({"repeat": True} if made.get("repeat") or text.get("repeat") else {}),
         **({"needs": list(made.get("needs") or text.get("needs") or ())} if made.get("needs") or text.get("needs") else {}),
     }
 

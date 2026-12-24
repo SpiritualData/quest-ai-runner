@@ -1152,6 +1152,10 @@ def not_a_goal_id(goal_id: str) -> str:
             "(text_contains: a distinctive word of the title; one call per quest that may hold it) and pass the id it shows.")
 
 
+#: A goal's period that is not a single day.
+GOAL_PERIOD = re.compile(r"\d{4}(_W\d{2}|_\d{2}|_Q[1-4])?")
+
+
 def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
     factory = client_factory or (lambda: quest_client_from_env(env))
     editable = ("outcome_id", "parent_goal_id", "criteria", "description", "title")
@@ -1160,6 +1164,11 @@ def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         goal_id = str(args.get("goal_id") or "").strip()
         quest_id = quest_id_of(args, ctx)
         fields = {k: args[k] for k in editable if args.get(k) not in (None, "")}
+        period = str(args.get("period") or "").strip()
+        if period:
+            if not GOAL_PERIOD.fullmatch(period):
+                return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"Not moved: {period!r} is not a week (YYYY_W##), month (YYYY_MM), quarter (YYYY_Q#) or year (YYYY).")
+            fields["period"] = period
         target = str(args.get("target_date") or "").strip()
         if target:
             # A milestone's new date: the goal becomes a custom period ending that day (Quest sets the deadline from the period). Joshua,
@@ -1216,6 +1225,7 @@ def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
             "criteria": {"type": "string", "description": "How anyone can check it is done."},
             "description": {"type": "string", "description": "Detail."},
             "title": {"type": "string", "description": "The goal's new title (only when the person asked to rename it)."},
+            "period": {"type": "string", "description": "Move the goal to this week (YYYY_W##), month (YYYY_MM), quarter (YYYY_Q#) or year (YYYY), when no single day is meant."},
             "target_date": {"type": "string", "description": "YYYY-MM-DD: the goal's new target date. It becomes a custom-period goal ending that day, scheduled on that day."},
             "due_date": {"type": "string", "description": "YYYY-MM-DD: move the goal to this day, without changing its period or target date."},
             "start_time": {"type": "string",

@@ -36,3 +36,13 @@ class RecordsMixin:
         if devices:
             body["devices"] = devices
         return self._write("PATCH", "/api/preferences/assistant/settings", body=body, label="Changing the setting")
+
+    def list_areas(self):
+        """The areas of life a quest can be in: ``[{"id", "name"}]`` (GET /api/categories/explore/planets)."""
+        self._require()
+        answer = self._request("GET", "/api/categories/explore/planets") or {}
+        return [{"id": row.get("id"), "name": row.get("name")} for row in answer.get("items") or []]
+
+    def set_quest_area(self, quest_id: str, category_id: str) -> WriteResult:
+        """PUT /api/quests/{quest_id}/area-of-life: the quest's one area of life."""
+        return self._write("PUT", f"/api/quests/{quest_id}/area-of-life", body={"categoryId": category_id}, label="Changing the area of life")

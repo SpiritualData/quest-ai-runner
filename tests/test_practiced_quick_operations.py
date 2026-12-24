@@ -5,7 +5,7 @@ import pytest
 
 from quest_ai_runner.body.muscle_memory import practiced_actions, practiced_outcomes
 from quest_ai_runner.body.muscle_memory.operation_actions import original_of
-from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_request, count_outcome, standard_operations
+from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_request, count_outcome, standard_operations, learnable_wording, request_words
 
 QUESTS = "- q-spa: Reach B1 Spanish (learn)\n- q-news: Launch the weekly newsletter (publish)"
 CONFIRM_ADD = ('{"operation": "add_goal", "confidence": 0.95, "whole_request": true, "calls": [{"call": "create_quest_goal", "arguments": '
@@ -43,7 +43,7 @@ def world():
 
 def test_the_declared_operations_carry_fields_correct_and_undo():
     by = {operation["name"]: operation for operation in standard_operations()}
-    assert [f["name"] for f in by["add_goal"]["fields"]] == ["title", "quest_id", "period"]
+    assert [f["name"] for f in by["add_goal"]["fields"]] == ["title", "quest_id", "period", "criteria", "description"]
     assert by["add_goal"]["undo"]["steps"][0]["call"] == "delete_quest_goal" and by["add_goal"]["correct"]["steps"][0]["call"] == "update_goal"
     assert by["place_goal_at_time"]["undo"] and by["move_goal"]["undo"]["requires"] == ["before.due_date"] and by["complete_goal"]["undo"]["steps"][0]["arguments"]["completed"] is False
     assert "undo" not in by["add_quest_note"] and "correct" not in by["add_quest_note"]
@@ -260,3 +260,64 @@ def test_a_goal_sharing_the_requests_words_hands_the_turn_on_to_place_the_quest_
     out = carry_out_request("what is next for the newsletter stickers?", None, None, ask, run_step, context=CONTEXT, found=goals_entry())
     assert out["direct"] is False and "places the request" in out["why"]
     assert "stickers" in out["reads"][0]["text"]
+
+
+ADD_COMPLETE = ('{"operation": "complete_goal", "confidence": 0.95, "whole_request": true, "narrow": false, "inferred": [], '
+                '"calls": [{"call": "complete_goal", "arguments": {%s}}]}')
+
+
+def test_the_goals_of_a_confirmed_operation_are_read_when_the_best_candidate_did_not_need_them():
+    wanted = [dict(next(o for o in standard_operations() if o["name"] == name)) for name in ("add_quest_note", "complete_goal")]
+    run_step, log = goals_world()
+    listed = run_step("list_quest_goals", {"quest_id": "q-news", "open_only": True})["text"]
+    goal_id = listed.splitlines()[0].split()[1] if listed.startswith("- ") else listed.split("- ")[1].split()[0]
+    log.clear()
+    ask, calls = scripted([ADD_COMPLETE % '"goal_id": "the stickers one"', ADD_COMPLETE % f'"goal_id": "{goal_id}"'])
+    out = carry_out_request("the newsletter stickers goal is done", None, None, ask, run_step, context=CONTEXT, found=wanted)
+    assert out["direct"] and out["state"] == "done" and len(calls) == 2
+    assert [args["goal_id"] for name, args in log if name == "complete_goal"] == [goal_id]
+
+
+def test_several_separate_changes_in_one_message_are_each_carried_out_and_none_when_one_cannot_be():
+    split = '{"requests": ["add \'Buy stamps\' to my Spanish quest", "add \'Water the plants\' to my newsletter quest"]}'
+    none = '{"operation": "", "confidence": 0.9, "whole_request": false, "narrow": false, "inferred": [], "calls": []}'
+
+    def answers(second):
+        def ask(prompt):
+            if prompt.startswith("A person wrote one message"):
+                return split
+            both = "stamps" in prompt and "plants" in prompt          # the whole message: nothing takes it
+            if both:
+                return none
+            if "stamps" in prompt:
+                return CONFIRM_ADD
+            if "plants" in prompt:
+                return second
+            return none
+        return ask
+
+    message = "add 'Buy stamps' to my Spanish quest, and add 'Water the plants' to my newsletter quest"
+    run_step, log = world()
+    out = carry_out_request(message, None, None, answers(CONFIRM_ADD.replace("Buy stamps", "Water the plants").replace("q-spa", "q-news")), run_step, context=CONTEXT)
+    assert out["direct"] and out["parts"] and [a["title"] for n, a in log if n == "create_quest_goal"] == ["Buy stamps", "Water the plants"]
+    run_step, log = world()
+    out = carry_out_request(message, None, None, answers(none), run_step, context=CONTEXT)
+    assert not out["direct"] and "create_quest_goal" not in [n for n, _ in log]
+
+
+def test_a_bare_yes_is_read_with_the_conversation_and_its_wording_is_never_learned():
+    seen = []
+
+    def ask(prompt):
+        seen.append(prompt)
+        return CONFIRM_ADD
+
+    run_step, log = world()
+    out = carry_out_request("yes go ahead", None, None, ask, run_step, context=CONTEXT,
+                            conversation="user: what goal would you add to my Spanish quest?\nassistant: I suggest the goal 'Buy stamps'. Add a goal?")
+    assert out["direct"] and out["from_conversation"] and "I suggest the goal" in seen[0]
+    assert learnable_wording("yes go ahead", out) == ""
+
+
+def test_the_words_of_a_quoted_name_are_the_name_without_its_quotes():
+    assert {"book", "plumber"} <= request_words("Mark the 'Book the plumber' goal done")
