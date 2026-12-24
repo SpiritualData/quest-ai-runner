@@ -6,6 +6,7 @@ supplies what is Quest's: the reads that exist, who may make them, the data the 
 from __future__ import annotations
 
 import contextvars
+import re
 from datetime import date
 from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Mapping, Optional
@@ -41,6 +42,18 @@ RECORDS_LINE = (f"{QUEST_RECORDS_READ}(quest_id): the entries and totals of one 
 THREAD_READS_AS = ("(The team's thread, oldest first. The name before a colon is the teammate who posted that message. A text they paste is by whoever it says it is from, "
                    "outside the team: a reply to it goes to them.)")
 CONNECT_HINT = "To have such work done on the computer itself, that computer has to be connected (by running Quest AI Runner on it)."
+
+
+WEB_ADDRESS = re.compile(r"https?://[^\s)\]>\"']+")
+WEB_HELD_CHARS = 20000
+
+
+def web_addresses(entry: Mapping[str, Any]) -> List[str]:
+    """The pages a web read found or opened; [] for a read of the person's own records."""
+    if not entry.get("from_web"):
+        return []
+    hits = [str(hit.get("url")) for hit in entry.get("hits") or () if isinstance(hit, Mapping) and hit.get("url")]
+    return hits or WEB_ADDRESS.findall(f"{entry.get('locator') or ''} {str(entry.get('text') or '')[:WEB_HELD_CHARS]}")
 
 
 class QuestTurnSystem:
@@ -259,6 +272,7 @@ class ShortPathsMixin:
         found = self._exec_one_read(spec, card_context=cards)
         entry = found.to_dict() if found is not None else {"kind": "error", "error": "nothing could be read"}
         entry.setdefault("locator", address)
+        entry["from_web"] = True
         return entry
 
     def read_by_tool(self, rs: SimpleNamespace, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
@@ -380,7 +394,8 @@ class ShortPathsMixin:
         """The reads this turn made, shown on its progress stream like those of a planned step."""
         if made:
             named = [str(entry.get("locator") or entry.get("kind") or "read") for entry in made]
-            rs.emit.emit(ProgressEvent(type=EVENT_READ, step=0, data={"reads": len(made), "sources": [], "locators": named[:12]}))
+            pages = [url for entry in made for url in web_addresses(entry)]
+            rs.emit.emit(ProgressEvent(type=EVENT_READ, step=0, data={"reads": len(made), "sources": list(dict.fromkeys(pages))[:8], "locators": named[:12]}))
 
     def finish_short_turn(self, rs: SimpleNamespace, reply: ShortReply) -> OrchestratorResult:
         rs.text, rs.model = reply.text, reply.model

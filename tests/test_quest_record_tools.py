@@ -500,3 +500,11 @@ def test_news_that_changes_what_the_text_says_is_left_to_be_rewritten_and_writes
 def test_a_booking_link_nobody_named_gets_a_name_from_its_length(client):
     out = call(client, "create_scheduling_link", duration_minutes=30, days="Tue and Thu")
     assert out.ok and client.calls[-1][1]["title"] == "30 minute meeting"
+
+
+def test_a_list_read_by_part_of_its_name_is_the_one_collection_sharing_that_word():
+    from quest_ai_runner.body.hands.quest_operations.tools_quest_records import only_sharing_a_word
+    rows = [{"id": "1", "name": "Bathroom Tasks"}, {"id": "2", "name": "Run Log"}, {"id": "3", "name": "Reading"}]
+    assert only_sharing_a_word("bathroom list", rows)["id"] == "1"
+    assert only_sharing_a_word("kitchen list", rows) is None
+    assert only_sharing_a_word("bathroom reading", rows) is None

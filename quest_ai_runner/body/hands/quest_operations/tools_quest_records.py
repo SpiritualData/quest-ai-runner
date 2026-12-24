@@ -90,7 +90,14 @@ def fields_of(collection: Mapping[str, Any]) -> List[Dict[str, Any]]:
     return [f for f in (pick(collection, "custom_fields", "customFields") or []) if isinstance(f, dict) and not pick(f, "archived", "isArchived")]
 
 
-def find_collection(client: Any, words: str, habits_first: bool = False) -> Mapping[str, Any]:
+def only_sharing_a_word(words: str, rows: Sequence[Mapping[str, Any]]) -> Optional[Mapping[str, Any]]:
+    """The one row whose name shares a telling word with ``words`` ("bathroom list" for Bathroom Tasks), or None. Good enough to read from, never to write to."""
+    asked = {w for w in re.findall(r"[\w']{4,}", words.lower()) if w not in NAME_WRAPPERS}
+    sharing = [row for row in rows if asked & set(re.findall(r"[\w']{4,}", str(row.get("name") or "").lower()))]
+    return sharing[0] if len(sharing) == 1 else None
+
+
+def find_collection(client: Any, words: str, habits_first: bool = False, reading: bool = False) -> Mapping[str, Any]:
     words = str(words or "").strip()
     if not words:
         raise Unfit("Say which collection.")
@@ -106,6 +113,9 @@ def find_collection(client: Any, words: str, habits_first: bool = False) -> Mapp
         found = resolve_one(words, group)
         if found is not None:
             return found
+    shared = only_sharing_a_word(words, own) if reading else None
+    if shared is not None:
+        return shared
     raise Unfit(f"{words!r} does not name exactly one collection, so nothing was changed. The collections are: {listed([str(c.get('name')) for c in own])}.")
 
 
@@ -406,7 +416,7 @@ def read_collection_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
             if not str(args.get("collection") or "").strip():
                 linked = str(args.get("quest_logs") or "").strip()
                 return quest_log_entries(client, linked) if linked else collections_listed(client)
-            collection = find_collection(client, args.get("collection"))
+            collection = find_collection(client, args.get("collection"), reading=True)
             today, zone = person_day(client)
             entries = all_entries(client, str(collection["id"]))
             start = day_of(args.get("from_date"), today, "The first day") if args.get("from_date") else ""

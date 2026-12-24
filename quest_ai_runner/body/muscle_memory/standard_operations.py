@@ -948,7 +948,7 @@ SPLIT_PROMPT = """A person wrote one message to an assistant. It may ask for sev
 Message: {request}
 
 If it asks for two or more things that can each be done without the result of another, list each as its own request, in the person's words, made complete enough to be read alone
-(keep every value, name and date that belongs to it, and name what a word such as "it" or "there" stands for). Leave out nothing the person asked for.
+(keep every value, name and date that belongs to it, add nothing they did not say, such as what kind of ride, run or meeting it was, and name what a word such as "it" or "there" stands for). Leave out nothing the person asked for.
 Otherwise (one thing, or things that depend on each other, or anything that is not a request) give an empty list.
 "changes" is true for one that asks to add, change, remove, mark, move or send something, and false for one that only asks something.
 

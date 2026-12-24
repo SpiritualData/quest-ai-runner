@@ -814,7 +814,7 @@ def list_quest_notes_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
             return ToolResult(ok=True, data=[], text=f"Quest {quest_id} has no notes{window}.")
         lines = [f"- {n.get('author_label') or n.get('author_kind') or 'someone'} "
                  f"({str(n.get('created_at') or '')[:10]}): {trim(n.get('text'), 220)}" for n in notes[-limit:]]
-        return ToolResult(ok=True, data=notes, text=f"Newest notes{window}, oldest first:\n" + "\n".join(lines))
+        return ToolResult(ok=True, data=notes, text=f"Newest notes{window}, oldest first (the day is when the note was written, not when what it tells happened):\n" + "\n".join(lines))
 
     return ToolSpec(
         name="list_quest_notes",
