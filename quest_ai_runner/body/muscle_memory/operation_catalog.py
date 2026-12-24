@@ -51,7 +51,7 @@ DECLARED: Mapping[str, Tuple[str, str]] = {
     "update_collection_entry": (WRITE_STATED, "the person states which entry and its new values"),
     "add_collection_field": (WRITE_STATED, "the person names the collection and the field"),
     "change_account_setting": (WRITE_STATED, "the person states the setting and its new value; only reversible settings are offered"),
-    "create_scheduling_link": (WRITE_STATED, "the person names the link; the rest are Quest's own defaults, and the reply says which"),
+    "create_scheduling_link": (WRITE_STATED, "what the person did not say (name, length, days, hours) gets Quest's own default, and the reply says which"),
     "update_scheduling_link": (WRITE_STATED, "the person states which link and what changes; nothing is deleted"),
     "update_quest_settings": (WRITE_STATED, "the person states the new timeline, start date or area of life"),
     "update_quest_habit": (WRITE_STATED, "the person states which habit and what changes"),
@@ -365,7 +365,7 @@ TEXT: Mapping[str, Dict[str, Any]] = {
         ["make me a booking link called Coffee chat", "create a 20 minute scheduling link for intro calls", "i need a link people can use to book me",
          "new booking link: Mentoring, 45 min, tuesdays and thursdays", "set up a scheduling link for office hours on Friday 1pm to 4pm", "bokking link for interviews pls",
          "Can you create a booking page so people can grab a 30 minute slot with me on weekday mornings?", "add a booking link named Project review"],
-        args={"title": "what the link is called; when the person names none, a short one from the length, such as 30 minute meeting",
+        args={"title": "what the person calls the link, else []",
               "duration_minutes": "length of one booking in minutes, else []", "days": "days that can be booked such as Tuesday, Thursday, else []",
               "start": "earliest time of day HH:MM, else []", "end": "latest time of day HH:MM, else []", "description": "booking page text, else []"}),
     "update_scheduling_link": entry(

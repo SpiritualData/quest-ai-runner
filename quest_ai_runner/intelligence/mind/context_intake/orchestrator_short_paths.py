@@ -36,6 +36,7 @@ WEB_SEARCH_READ = "web"
 WEB_PAGE_READ = "web_page"
 TOOL_SUMMARY_CHARS = 200
 SEARCH_READ = "search"
+VOICE_SEARCH = "brand voice notes, writing preferences, words to avoid and sign-off for messages"
 OPEN_GOALS_READ = "open_goals"
 QUEST_STATUS_READ = "quest_status"
 QUEST_RECORDS_READ = "quest_records"
@@ -105,14 +106,14 @@ class ShortPathsMixin:
         rs.reads_ahead = self.start_ahead(choose)
         rs.choose_reads_again = choose
 
-    def reads_for_missing(self, rs: SimpleNamespace, missing: str, made: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """The reads that could hold what the writer said is missing, once a turn and never one already made; [] leaves the turn to the full flow. A change the person asked
-        for is no read, so it goes on to the full flow too."""
+    def reads_for_missing(self, rs: SimpleNamespace, missing: str, made: List[Dict[str, Any]]) -> Optional[List[Dict[str, Any]]]:
+        """The reads that could hold what the writer said is missing, once a turn and never one already made. [] says that nothing more can be read, so the writer answers
+        from what there is; None leaves the turn to the full flow (a change the person asked for is no read)."""
         choose = getattr(rs, "choose_reads_again", None)
         if choose is None or not missing:
-            return []
+            return None
         chosen = choose(missing)
-        return [read for read in chosen.reads if read not in made] if chosen is not None and chosen.only_reads else []
+        return [read for read in chosen.reads if read not in made] if chosen is not None and chosen.only_reads else None
 
     def collect_started(self, future: Any) -> Any:
         """The result of a call started for this turn, its tokens counted on the turn now that it is used."""
@@ -371,7 +372,7 @@ class ShortPathsMixin:
             except Exception:  # noqa: BLE001 -- no choice of reads leaves the turn to the full flow
                 log.warning("reads not chosen", exc_info=True)
         rs.asks = chosen.asks if chosen is not None else ""
-        path = short_path_of(rs.chosen_path, chosen.only_reads if chosen is not None else None, len(chosen.reads) if chosen is not None else 0)
+        path = short_path_of(rs.chosen_path, chosen.tells(rs.chosen_path) if chosen is not None else None, len(chosen.reads) if chosen is not None else 0)
         if rs.chosen_path == "web_search" and self.web is None:
             path = ""
         # A link or a stored document can be judged as work on a machine; when the read choice found that reading is all it takes and named the reads, it is a read (the writer's
@@ -394,7 +395,9 @@ class ShortPathsMixin:
             else:
                 # A decline or a question makes the reads chosen for it (they can show there is nothing to act on yet), but no guidance is searched for it.
                 short = path in (DECLINE, ASK_FIRST)
-                reads = chosen.reads if chosen is not None else []
+                reads = list(chosen.reads) if chosen is not None else []
+                if rs.asks == "text" and SEARCH_READ in rs.read_runners:      # a text in their name follows how they said they write, wherever they said it
+                    reads.append({"name": SEARCH_READ, "args": {"text": VOICE_SEARCH}})
                 rs.emit.status(web_status(reads) or ("Reading your records…" if reads else "Answering"))
                 started = time.monotonic()
                 shared = shared_thread.is_shared_thread(rs._ctx_meta)
@@ -411,20 +414,20 @@ class ShortPathsMixin:
                 offered = str((rs._ctx_meta or {}).get("changes_offered") or "").strip() if short else ""      # a question or a refusal offers only what can be done here
                 view = "\n\n".join(p for p in (guidance, cards, rs.context_view, shared_thread.SHARED_THREAD_RULE if shared else "") if p)
                 rs.emit.status("Answering")
-                def write() -> Any:
+                def write(all_read: bool = False) -> Any:
                     return answer_from_material(provider, message=rs.user_message, material=_grounding_block(view, rs.gathered, False),
                                                 rules="\n\n".join(p for p in (self.short_path_voice(rs), offered) if p), model=rs.model,
-                                                today=str(rs.now or date.today().isoformat()), conversation=rs.transcript, path=path, asks=rs.asks)
+                                                today=str(rs.now or date.today().isoformat()), conversation=rs.transcript, path=path, asks=rs.asks, all_read=all_read)
 
                 answer = write()
                 if not answer.enough and not short:
                     more = self.reads_for_missing(rs, answer.missing, made=reads)
-                    if more:
+                    if more is not None:
                         found, _ = self.make_reads(more, rs.read_runners, [])
                         log.info("short path: read %s for what was missing (%s)", [read["name"] for read in more], answer.missing)
                         gathered += found
                         rs.gathered.extend(found)
-                        answer = write()
+                        answer = write(all_read=True)
                 if not answer.enough:
                     log.info("short path: the material did not answer (%s); the full flow takes the turn with the reads kept", answer.missing)
                     return None

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import esoi
 import pytest
 
-from hubofhubs.api import Mode, ModelRegistry
+from hubofhubs.api import Mode, ModelRegistry, ReadsChosen
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 from quest_ai_runner.intelligence.mind.request_router import examples_path
 
@@ -238,7 +238,7 @@ def test_operations_are_not_asked_about_when_two_judgments_agree_the_turn_is_wor
     from quest_ai_runner.intelligence.mind.context_intake.orchestrator_run_begin import RunBeginMixin
 
     def words_alone(path, only_reads=True, reads=(), meta=None):
-        rs = SimpleNamespace(path_ahead={"path": path}, reads_ahead=SimpleNamespace(only_reads=only_reads, reads=list(reads)), context_meta=meta or {},
+        rs = SimpleNamespace(path_ahead={"path": path}, reads_ahead=ReadsChosen(only_reads, list(reads)), context_meta=meta or {},
                              cfg=SimpleNamespace(short_reply_paths=True))
         return RunBeginMixin.only_telling_asked(SimpleNamespace(collect_started=lambda started: started), rs)
     assert words_alone("direct_reply")

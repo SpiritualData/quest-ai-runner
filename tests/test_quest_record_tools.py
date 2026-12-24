@@ -495,3 +495,8 @@ def test_news_that_changes_what_the_text_says_is_left_to_be_rewritten_and_writes
     specs = {spec.name: spec for spec in record_tool_specs(lambda: client)}
     result = specs["quick_write_current_state"].handler({"quest_id": "q1", "value": "The date slipped.", "change": "merge", "user_asked_for_this_field": True}, ToolContext())
     assert not result.ok and client.text == LONG and not client.revisions
+
+
+def test_a_booking_link_nobody_named_gets_a_name_from_its_length(client):
+    out = call(client, "create_scheduling_link", duration_minutes=30, days="Tue and Thu")
+    assert out.ok and client.calls[-1][1]["title"] == "30 minute meeting"

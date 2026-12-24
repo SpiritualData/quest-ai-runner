@@ -229,11 +229,11 @@ ACTIONS: Mapping[str, Dict[str, Any]] = {
                  "steps": [{"call": "revert_account_setting", "arguments": {"key": "{before.key}", "value": "{before.old}", "devices": "{before.devices}"}}]}},
     "create_scheduling_link": {
         "title": "Create a booking link", "question": "What should the booking link be called?",
-        "fields": [{"name": "title", "label": "Title", "type": "text", "required": True}, {"name": "duration_minutes", "label": "Length in minutes", "type": "number", "required": False, "default": []},
+        "fields": [{"name": "title", "label": "Title", "type": "text", "required": False, "default": []}, {"name": "duration_minutes", "label": "Length in minutes", "type": "number", "required": False, "default": []},
                    {"name": "days", "label": "Days", "type": "text", "required": False, "default": []}, {"name": "start", "label": "From", "type": "text", "required": False, "default": []},
                    {"name": "end", "label": "Until", "type": "text", "required": False, "default": []}, {"name": "description", "label": "Page text", "type": "text", "required": False, "default": []}],
-        "will": "I will create a booking link called {title}[, {duration_minutes} minutes][, on {days}].",
-        "undo": {"for_each": "create_scheduling_link", "requires": ["before.link_id"], "template": "Turned the booking link {title} off.",
+        "will": "I will create a booking link[ called {title}][, {duration_minutes} minutes][, on {days}].",
+        "undo": {"for_each": "create_scheduling_link", "requires": ["before.link_id"], "template": "Turned the booking link[ {title}] off.",
                  "steps": [{"call": "revert_scheduling_link", "arguments": {"link_id": "{before.link_id}", "restore": "{before.restore}"}}]}},
     "update_scheduling_link": {
         "title": "Change a booking link", "question": "Which booking link should change, and to what?",

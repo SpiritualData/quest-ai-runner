@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 from quest_ai_runner.world.tools.tools import STANDARD_TOOL_BUILDERS, ToolContext, ToolResult, ToolSpec, quest_client_from_env
 from quest_ai_runner.world.tools.tools import data_of, quest_credentials_present, result_of_write, write_failed
 from quest_ai_runner.world.tools.tools_status import DONE_STATUSES, ToolStatus, status_of_error
+from quest_ai_runner.body.internal_context.quest.logged_days import counts_as_done, logged_days_line
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import QUEST_OPERATION_BUILDERS, quest_id_of, trim
 
 #: Most entries one read returns, and most names listed when words fit none or several.
@@ -422,6 +423,9 @@ def read_collection_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
                 count += f" (the newest of {len(entries)} that fit; the figures below cover only these)"
             lines = [f"{collection.get('name')}{' (habit)' if is_habit(collection) else ''}. Fields: {described_fields(collection)}.", f"{count}, newest first:"]
             lines += [f"- {day_label(entry_day(e, zone))}: {values_text(collection, entry_values(e)) or 'no values'}" for e in shown]
+            if not (start or end or args.get("field")):
+                counted = logged_days_line((entry_day(e, zone) for e in entries if counts_as_done(entry_values(e))), today)
+                lines += [counted] if counted else []
             figures: Dict[str, Any] = {}
             for field in fields_of(collection):
                 if field.get("type") not in (*NUMBER_TYPES, "rating"):
@@ -1152,8 +1156,8 @@ def create_scheduling_link_spec(env: Mapping[str, str], client_factory=None) -> 
     def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
         def work() -> ToolResult:
             fields = link_fields(args, {})
-            if not fields.get("title"):
-                raise Unfit("Say what the booking link is called.")
+            if not fields.get("title"):      # what people see when they book; the reply names it, and it can be renamed
+                fields["title"] = f"{fields['duration_minutes']} minute meeting" if fields.get("duration_minutes") else "Meeting"
             written = factory().create_scheduling_link(fields)
             link = data_of(written) or {}
             hours = link_hours(link)
@@ -1179,7 +1183,7 @@ def create_scheduling_link_spec(env: Mapping[str, str], client_factory=None) -> 
         description="Create a scheduling (booking) link others can book time with the person through.",
         when_to_use="The person asks for a new booking or scheduling link. Never generated code for this.",
         when_not_to_use="Putting a meeting or goal on their own schedule. Changing a link that exists (update_scheduling_link).",
-        parameters={"type": "object", "required": ["title"], "properties": {"title": {"type": "string", "description": "What the link is called."}, **LINK_PARAMETERS}},
+        parameters={"type": "object", "required": [], "properties": {"title": {"type": "string", "description": "What the link is called; left out when the person names none."}, **LINK_PARAMETERS}},
         mutates=True, workflow_step=False, origin="standard",
         keywords=("booking", "scheduling", "link", "create", "book", "availability"), timeout_seconds=45.0)
 

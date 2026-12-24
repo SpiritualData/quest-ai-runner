@@ -33,6 +33,7 @@ from quest_ai_runner.body.internal_context.quest.client.quest_client import Ques
 from quest_ai_runner.body.internal_context.quest.client.quest_client_support import DECISION_KIND_RE
 from quest_ai_runner.body.intake_sources.context_sources_quest import MAX_AWAITING_ACTION
 from quest_ai_runner.body.internal_context.adapters_values import Escalation
+from quest_ai_runner.body.internal_context.quest.logged_days import counts_as_done, logged_days_line
 from quest_ai_runner.body.internal_context.interface import OwnUpdates
 
 # Internal Context: the retrieval sources a host composes

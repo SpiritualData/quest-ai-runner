@@ -494,7 +494,7 @@ class RunBeginMixin:
 
     def only_telling_asked(self, rs: SimpleNamespace) -> bool:
         """Two judgments made apart agree that the turn only tells: the path is ``direct_reply`` with nothing to read, or ``account_read`` with its reads chosen, and the read
-        choice found nothing to change. The operations are then not asked about: a listing operation answers a question of judgment ("am I behind?") with its list, and costs
+        choice found nothing to change; or the read choice names a text written in the reply ("put that as one shopping line"), which a path judged from the message alone takes for a change. The operations are then not asked about: a listing operation answers a question of judgment ("am I behind?") with its list, and costs
         a call more. An operation that waits for a value is always asked about."""
         if getattr(rs, "path_ahead", None) is None or getattr(rs, "reads_ahead", None) is None or not rs.cfg.short_reply_paths:
             return False
@@ -502,10 +502,10 @@ class RunBeginMixin:
             return False
         try:
             path = (self.collect_started(rs.path_ahead) or {}).get("path")
-            if path not in ("direct_reply", "account_read"):
-                return False
             chosen = self.collect_started(rs.reads_ahead)
-            return chosen.only_reads is True and bool(chosen.reads) == (path == "account_read")
+            if path not in ("direct_reply", "account_read"):
+                return path == "quick_operation" and chosen.only_reads and chosen.asks == "text"
+            return chosen.tells(path) and bool(chosen.reads) == (path == "account_read")
         except Exception:  # noqa: BLE001 -- the judgments only inform; the direct path asks for itself
             return False
 
