@@ -117,8 +117,10 @@ class RecipesMixin:
             return ""
         try:
             from quest_ai_runner.intelligence.mind.context_intake.attachments import prepare_attachments
-            return str(prepare_attachments(attachments, model="describe-only", provider=self.provider, vision_provider=self.vision_provider or self.provider,
-                                           vision_model=self.vision_model or self.registry.resolve_role("describe-an-attachment.image")).text_context or "")[:3000]
+            shown = str(prepare_attachments(attachments, model="describe-only", provider=self.provider, vision_provider=self.vision_provider or self.provider,
+                                            vision_model=self.vision_model or self.registry.resolve_role("describe-an-attachment.image")).text_context or "")[:3000]
+            return ("The person sent this with their message. It is part of what they said: fill the values it gives from it, under the field names listed as already known "
+                    f"(a receipt or bill is one entry holding the whole amount), and invent none.\n{shown}") if shown else ""
         except Exception:  # noqa: BLE001 -- the normal path reads the attachment itself
             log.warning("attachment not described for the direct path", exc_info=True)
             return ""

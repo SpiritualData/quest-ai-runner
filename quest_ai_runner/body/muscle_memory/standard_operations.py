@@ -526,7 +526,8 @@ KNOWN_QUESTS_LIMIT = 4000
 #: The quests are read ahead only when this many best candidates (the first) name a quest. An entry the model picks below them that then asks "which quest?" gets
 #: the list read and one more confirming call (``carry_out_request``), so a request is never asked for a quest the person's quests already name.
 KNOWN_QUESTS_FOR = 1
-#: The collections are read ahead when one of this many best candidates writes into one (never for a request whose best candidate names a goal).
+#: The collections are read ahead when a candidate writes into one (never for a request whose best candidate names a goal): without their field names a value read from a
+#: receipt has no field to go in. A habit entry among this many best candidates reads them too.
 KNOWN_COLLECTIONS_FOR = 3
 
 
@@ -795,7 +796,7 @@ def carry_out_over(request: str, operations: Optional[Sequence[Mapping[str, Any]
                 goals_read = True
         collections = ""
         first_needs = (declared.get(str(rows[0].get("name")), {}).get("needs") or ()) if rows else ()
-        if NEEDS_GOALS not in first_needs and any(NEEDS_COLLECTIONS in (declared.get(str(row.get("name")), {}).get("needs") or ()) for row in rows[:KNOWN_COLLECTIONS_FOR]):
+        if NEEDS_GOALS not in first_needs and any(NEEDS_COLLECTIONS in (declared.get(str(row.get("name")), {}).get("needs") or ()) for row in rows):
             collections = known_collections(guarded)
         if prior and any(str(row.get("name")) in HABIT_OPERATIONS for row in rows):          # making and changing a habit are offered together after a conversation
             rows = list(rows) + [dict(declared[name]) for name in HABIT_OPERATIONS if name in declared and not any(row.get("name") == name for row in rows)]
