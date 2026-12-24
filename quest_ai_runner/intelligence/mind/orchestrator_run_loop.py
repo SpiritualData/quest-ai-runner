@@ -48,7 +48,7 @@ from quest_ai_runner.world.tools import tool_guards
 from quest_ai_runner.intelligence.mind.planner import handoff_gate
 from quest_ai_runner.intelligence.mind.planner.handoff_gate import HANDOFF_NOTE, must_hand_off
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import ensure_from_read, milestone_cue
-from hubofhubs.api import relativize, remove_em_dashes, without_id_asides
+from hubofhubs.api import relativize, remove_em_dashes, right_weekdays, today_of, without_id_asides
 from quest_ai_runner.intelligence.critical_thinking.response_quality.link_provenance_pass import without_link_notes
 from quest_ai_runner.intelligence.mind.response_writer.unsupported_rewrite import figure_evidence, without_unsupported
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_ADVICE, standard_for, turn_holds_records
@@ -270,6 +270,9 @@ class RunLoopMixin:
                         res.text = f"{_front}{_tail}" if _front.strip() else _ask
                     else:
                         res.text, dropped = without_unsupported(rs, res.text, figure_evidence(rs))
+                if not advice_reply:
+                    said = figure_evidence(rs)
+                    res.text = right_weekdays(res.text, today_of(f"Today: {getattr(rs, 'now', None) or ''}")[0], said)      # a weekday beside a date is looked up, not trusted
                 if dropped:
                     log.info("figure pass: took out sentences stating figures no read of this turn holds: %s", dropped)
             rs.alternatives_kept = track_alternatives(self, rs, res)    # alternatives written for the quest are kept by it, keyed, and the reply says which were already there

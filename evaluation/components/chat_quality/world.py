@@ -1151,6 +1151,17 @@ def restore_quest_fields(key, qid):
             api("DELETE", f"/api/quests/{qid}/notes/{note['id']}")
 
 
+def restore_drifted_fields(state):
+    """Put back each quest field an earlier, interrupted run left changed: a case that asks for the value the world already holds shows no change and fails a right reply."""
+    for key, qid in state["quests"].items():
+        now, spec = quest_state(qid), QUESTS[key]
+        want = {"outcome": spec["outcome"], "current_state": spec["current_state"], "timeline_days": spec["timeline_days"]}
+        drifted = [field for field, value in want.items() if now.get(field) != value]
+        if drifted:
+            print(f"quest {key}: {', '.join(drifted)} left changed by an earlier run, restored")
+            restore_quest_fields(key, qid)
+
+
 def teardown(keep_quests=False, decline_asks=False):
     """Delete the world and PROVE it is gone. ``keep_quests`` leaves the five quests (whose
     creation needed a person's approval) in place with their fields restored, so a re-setup needs

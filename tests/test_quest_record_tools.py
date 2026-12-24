@@ -262,7 +262,7 @@ def test_a_new_quest_is_only_ever_proposed():
     specs = {spec.name: spec for spec in record_tool_specs(Proposals)}
     out = specs["propose_quest"].handler({"outcome": "Walk daily", "end_date": "2027-03-31", "area_of_life": []}, ToolContext(meta={"conv_id": "c1"}))
     assert out.ok and "It is not created yet" in out.text and "March 31, 2027" in out.text and out.data["decision_id"] == "dec_1"
-    assert asked == [("Walk daily", {"end_date": "2027-03-31", "area": None, "conv_id": "c1"})]
+    assert asked == [("Walk daily by March 31, 2027", {"end_date": "2027-03-31", "area": None, "conv_id": "c1"})]
     assert not specs["propose_quest"].handler({}, ToolContext()).ok
 
 

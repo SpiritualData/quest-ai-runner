@@ -828,6 +828,7 @@ def run_command(args):
             if W.contents_are_stale(W.load()):
                 print("the world was seeded on an earlier day: resetting it, so its dates match the cases' dates")
                 W.reset()
+            W.restore_drifted_fields(W.load())
             tidy_leftover_asks()
         stash = WORK_DIR / "cards_stash.json"
         if args.isolate_cards:

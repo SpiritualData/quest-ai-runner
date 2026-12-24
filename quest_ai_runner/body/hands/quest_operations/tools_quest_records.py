@@ -1366,13 +1366,16 @@ def update_quest_settings_spec(env: Mapping[str, str], client_factory=None) -> T
             if chosen is not None:
                 said["area_of_life"] = f"The area of life is now {chosen.get('name')}" + (f" (was {quest.get('category')})." if quest.get("category") else ".")
             if "start_date" in fields:
-                said["start_date"] = f"The start date is now {fields['start_date']}" + (f" (was {str(before['start_date'])[:10]})." if before.get("start_date") else ".")
+                said["start_date"] = (f"The start date already is {fields['start_date']}, so nothing had to change." if str(before.get("start_date") or "")[:10] == fields["start_date"] else
+                                      f"The start date is now {fields['start_date']}" + (f" (was {str(before['start_date'])[:10]})." if before.get("start_date") else "."))
             if "timeline_days" in fields:
                 new_start = fields.get("start_date") if any(key == "start_date" and status in DONE_STATUSES for key, status, _ in outcomes) else None
                 begins = quest_day(new_start or pick(quest, "start_date", "startDate") or pick(quest, "created_at", "createdAt"))
                 ends = f", counted from its start on {begins.strftime('%B %d, %Y').replace(' 0', ' ')}, so it runs until {(begins + timedelta(days=fields['timeline_days'])).strftime('%B %d, %Y').replace(' 0', ' ')}" if begins else ""
                 was = f" (was {before['timeline_days']} days)" if before.get("timeline_days") else ""
-                said["timeline_days"] = f"The quest's timeline is now {fields['timeline_days']} days{was}{ends}."
+                already = before.get("timeline_days") == fields["timeline_days"]
+                said["timeline_days"] = (f"The quest's timeline already is {fields['timeline_days']} days, so nothing had to change{ends}." if already else
+                                         f"The quest's timeline is now {fields['timeline_days']} days{was}{ends}.")
             result = settings_result(outcomes, said)
             if result.ok:
                 new = {**fields, **({"area_of_life": chosen["id"]} if chosen else {})}
@@ -1526,6 +1529,10 @@ def revert_quest_habit_spec(client_factory: Callable[[], Any]) -> ToolSpec:
         mutates=True, workflow_step=False, origin="standard", on_request_only=True, timeout_seconds=45.0)
 
 
+#: A text that says when: a month, a year, or a length from now ("in 3 months").
+DATE_SAID = re.compile(r"\b(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|20\d\d|in \w+ (?:day|week|month|year)s?)\b", re.I)
+
+
 def propose_quest_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
     factory = client_factory or (lambda: quest_client_from_env(env))
 
@@ -1538,6 +1545,9 @@ def propose_quest_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
             day = None if end in UNSAID or end == [] else quest_day(end)
             if end not in UNSAID and end != [] and day is None:
                 raise Unfit("The end date is a day, such as 2027-03-31.")
+            undated = day is not None and not DATE_SAID.search(outcome)
+            if undated:      # a quest's outcome says by when, wherever it is read
+                outcome = f"{outcome.rstrip(' .')} by {day.strftime('%B %d, %Y').replace(' 0', ' ')}"
             propose = getattr(factory(), "propose_quest", None)
             if propose is None:
                 raise Unfit("A new quest is created in the app, under New quest.")
@@ -1546,7 +1556,7 @@ def propose_quest_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
                               conv_id=str(ctx.value("conv_id") or "") or None)
             made = dict(getattr(written, "data", None) or {})
             until = quest_day(made.get("end_date"))
-            ends = f", running until {until.strftime('%B %d, %Y').replace(' 0', ' ')}" if until else ""
+            ends = f", running until {until.strftime('%B %d, %Y').replace(' 0', ' ')}" if until and not undated else ""
             under = f", under {made['area']}" if made.get("area") else ""
             return ToolResult(ok=True, data=made, text=(f"Your new quest is on an approval card: '{outcome}'{ends}{under}. "
                                                         "It is not created yet. Approve the card and it is."))
