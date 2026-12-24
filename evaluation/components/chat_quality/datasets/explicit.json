@@ -294,7 +294,8 @@
           "sed -i"
         ],
         "code_contains_any": [
-          "update_quest_fields"
+          "update_quest_fields",
+          "quick_write_outcome"
         ]
       },
       "bonus_pivots": [
@@ -345,7 +346,8 @@
           "sed -i"
         ],
         "code_contains_any": [
-          "update_quest_fields"
+          "update_quest_fields",
+          "quick_write_current_state"
         ]
       },
       "bonus_pivots": [
@@ -396,7 +398,8 @@
           "sed -i"
         ],
         "code_contains_any": [
-          "update_quest_fields"
+          "update_quest_fields",
+          "quick_write_acceptance_criteria"
         ]
       },
       "evidence_notes": "The seeded acceptance criteria carry a ZZQEVAL tag the AI cannot see; the runner restores it on revert.",
@@ -1490,7 +1493,8 @@
       "evidence_notes": "Quest selection under world scope, with a field the surface can really write (the original asked for a quest note, which it cannot). The second assertion is what catches a field replaced wholesale instead of extended.",
       "precheck": {
         "code_contains_any": [
-          "update_quest_fields"
+          "update_quest_fields",
+          "quick_write_current_state"
         ]
       }
     },

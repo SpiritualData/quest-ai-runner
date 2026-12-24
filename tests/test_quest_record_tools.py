@@ -471,3 +471,27 @@ def test_every_quest_text_operation_is_direct_in_a_chat_and_undoable():
         assert [step["call"] for step in operation["steps"]] == [f"quick_write_{field}"] and f"quick_write_{field}" in offered
         assert operation["undo"]["requires"] == ["before.revision_id"]
     assert not any(spec.name.startswith("quick_write_") for spec in record_tool_specs(TextClient, reads_only=True))
+
+
+def test_a_quest_text_request_is_carried_out_directly_in_a_chat():
+    client = TextClient()
+    specs = {spec.name: spec for spec in record_tool_specs(lambda: client)}
+    confirm = json.dumps({"operation": "update_quest_current_state", "confidence": 0.95, "whole_request": True, "calls": [{"call": "quick_write_current_state", "arguments": {
+        "quest_id": "q1", "value": "Sleep came back", "change": "add", "user_asked_for_this_field": True}}]})
+
+    def run_step(name, arguments):
+        if name == "find_quest":
+            return {"ok": True, "text": "- q1: Methods chapter", "data": [{"quest_id": "q1", "name": "Methods chapter"}]}
+        result = specs[name].handler(dict(arguments), ToolContext())
+        return {"ok": result.ok, "text": result.text, "data": result.data}
+
+    out = carry_out_request("add to the current state of my methods chapter quest that sleep came back", None, [*specs, "find_quest"], lambda prompt: confirm, run_step)
+    assert out["direct"] and out["state"] == "done" and out["practiced"]["undoable"], out.get("why")
+    assert client.text == f"{LONG}\nSleep came back"
+
+
+def test_news_that_changes_what_the_text_says_is_left_to_be_rewritten_and_writes_nothing():
+    client = TextClient()
+    specs = {spec.name: spec for spec in record_tool_specs(lambda: client)}
+    result = specs["quick_write_current_state"].handler({"quest_id": "q1", "value": "The date slipped.", "change": "merge", "user_asked_for_this_field": True}, ToolContext())
+    assert not result.ok and client.text == LONG and not client.revisions

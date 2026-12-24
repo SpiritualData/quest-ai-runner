@@ -893,7 +893,7 @@ def remember_preference_spec(env: Mapping[str, str], client_factory=None) -> Too
 # ---------------------------------------------------------------- a quest's own texts, added to or replaced, with an undo
 
 #: Field -> what a person calls it: the texts a quick operation writes, each through its own tool ``quick_write_<field>``.
-QUEST_TEXTS: Mapping[str, str] = {"outcome": "vision statement", "name": "name", "purpose": "purpose", "current_state": "current state",
+QUEST_TEXTS: Mapping[str, str] = {"outcome": "outcome", "name": "name", "purpose": "purpose", "current_state": "current state",
                                   "acceptance_criteria": "acceptance criteria", "scope": "scope"}
 #: The long texts words can be added to. A name and a vision statement are one sentence, only ever set whole.
 ADDABLE_TEXTS = ("purpose", "current_state", "acceptance_criteria", "scope")
@@ -912,7 +912,10 @@ def quick_write_spec(field: str, env: Mapping[str, str], client_factory=None) ->
             requested = str(args.get("user_asked_for_this_field") or "").strip().lower() in ("true", "yes", "1")
             if field == "scope" and not requested:      # the server's field gate does not cover the scope, so it is held here
                 return ToolResult(ok=False, text="Not written: the person did not ask to change the scope. Suggest it in your reply instead.")
-            add = field in ADDABLE_TEXTS and not str(args.get("change") or "").strip().lower().startswith("replace")
+            change = str(args.get("change") or "").strip().lower()
+            if change.startswith("merge") and field in ADDABLE_TEXTS:      # neither adding nor replacing keeps the text right: the full flow rewrites it
+                return ToolResult(ok=False, text=f"Not written: the {label} has to be rewritten around this, keeping what still holds.")
+            add = field in ADDABLE_TEXTS and not change.startswith("replace")
             written = factory().edit_quest_text(field, value, quest_id=quest_id, add=add, user_requested=requested,
                                                 human_statement=str(args.get("human_statement") or "").strip())
             done = data_of(written) or {}
@@ -939,7 +942,7 @@ def quick_write_spec(field: str, env: Mapping[str, str], client_factory=None) ->
         parameters={"type": "object", "required": ["value"], "properties": {
             "quest_id": {"type": "string", "description": "The quest it is about."},
             "value": {"type": "string", "description": "The words to add, or the whole new text, in the person's own words."},
-            "change": {"type": "string", "description": "add or replace."},
+            "change": {"type": "string", "description": "add, replace, or merge when the words change something already there."},
             "user_asked_for_this_field": {"type": "boolean", "description": "True when the person asked for this change."},
             "human_statement": {"type": "string", "description": "The person's own words asking for it."}}},
         mutates=True, workflow_step=False, origin="standard", on_request_only=True, context_args={"quest_id": "quest_id"},

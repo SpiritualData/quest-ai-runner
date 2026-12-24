@@ -316,8 +316,10 @@ def text_entry(field: str, label: str) -> Dict[str, Any]:
     """The quick operation on one of a quest's own texts: the words added to what is there, or set whole, with an undo either way."""
     name, declared = f"update_quest_{field}", TEXT[f"update_quest_{field}"]
     addable = field in ADDABLE_TEXTS
-    change = ('"add" when they say add, also or include, or give one more thing; "replace" only when they give it as the whole new text or ask to replace it'
-              if addable else '"replace"')
+    # No human_statement argument: it repeats the request, which the direct path reads as no value at all, and the whole operation would be dropped.
+    change = ('"add" when they say add, also or include, or give one more thing that stands beside what is there; "replace" only when they give the words as the whole new '
+              'text ("set it to", "change it to", "it should now read") or ask to replace it; "merge" when the words are news that changes something the text may already '
+              'say ("update it: the date slipped"), because the text then has to be rewritten around the news' if addable else '"replace"')
     return {
         "name": name, "property": WRITE_STATED, "tools": [f"quick_write_{field}", name],
         "when": declared["when"] + (", or add to what it says, keeping what is there" if addable else ""),
@@ -328,8 +330,7 @@ def text_entry(field: str, label: str) -> Dict[str, Any]:
         "read_only": False,
         "steps": [{"call": f"quick_write_{field}",
                    "arguments": {"quest_id": QUEST_ID, "value": f"only the words they gave for the {label} (what to add, or the whole new text), never text they did not say",
-                                 "change": change, "user_asked_for_this_field": "true, because the person asked for this change",
-                                 "human_statement": "the person's own words asking for it"},
+                                 "change": change, "user_asked_for_this_field": "true, because the person asked for this change"},
                    "from": "request"}],
         "needs": ["quests"],
         "reply": "result",

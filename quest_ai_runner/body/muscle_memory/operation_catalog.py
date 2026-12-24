@@ -217,8 +217,8 @@ TEXT: Mapping[str, Dict[str, Any]] = {
          "fyi I can't do anything long on weekdays, keep those short", "from now on put exercise in the evenings", "please keep in mind i hate early meetings",
          "i always rest on sundays, dont schedule anything then", "for the future: I prefer audio over reading", "note that i work best in 25 minute blocks"],
         args={"text": "the preference as one or two plain sentences in the person's own words, with everything they said of it",
-              "about": "quest when a quest is open or named and it is about how or when they do that quest's work (writing times in a writing quest); "
-                       "schedule when it is about their day or week in general (calls, meetings, breaks, everything they do) or no quest fits",
+              "about": "quest whenever a quest is open or named and the words concern the activity of that quest (when they write, on a writing quest), even when they name times of day; "
+                       "schedule only for what reaches beyond that quest (calls, meetings, meals, their whole day) or when no quest is open",
               "quest_id": "the quest it is about, when it names one; else leave out",
               "replace": "true only when they ask to replace or overwrite what is saved; else leave out"}),
     "update_quest_acceptance_criteria": entry(
