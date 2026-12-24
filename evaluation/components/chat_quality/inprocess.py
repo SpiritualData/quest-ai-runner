@@ -232,6 +232,7 @@ def client():
             return STATE["client"]
         if not (BACKEND_DIR / "app").is_dir():
             raise SystemExit(f"QUAL_INPROCESS: {BACKEND_DIR} is not a quest-backend checkout")
+        guide = os.environ.get("QUEST_DOCS_PATH")      # the guide this run was told to read; the backend's .env names its own pinned copy, an older one between releases
         os.chdir(BACKEND_DIR)
         sys.path.insert(0, str(BACKEND_DIR))
         from dotenv import load_dotenv
@@ -258,6 +259,10 @@ def client():
         from fastapi.testclient import TestClient
         from app.main import app
         # The backend's own .env (QAR_MODEL_*) is read again while the app imports and wins over the pins above, so the one tier a run moves on purpose is set here.
+        if guide:
+            os.environ["QUEST_DOCS_PATH"] = guide
+        if subscription_only():
+            keep_cash_out()
         moved = (os.environ.get("QUAL_INPROCESS_BALANCED") or "").strip()
         if moved:
             os.environ["QAR_MODEL_BALANCED"] = moved
@@ -277,7 +282,7 @@ def client():
         from app.business.quests.quest_ai_orchestrator_builder import warm_quest_ai
         warm_quest_ai()        # what the server does at startup (its hooks are not run here), so the first case is timed like the rest
         STATE["client"] = persistent_portal(TestClient(timed(app), raise_server_exceptions=False))
-        print(f"IN-PROCESS backend {BACKEND_DIR.name}, models: {json.dumps(STATE['models'])}")
+        print(f"IN-PROCESS backend {BACKEND_DIR.name}, models: {json.dumps(STATE['models'])}, guide: {'as named for this run' if guide else 'the backend pin'}")
         return STATE["client"]
 
 

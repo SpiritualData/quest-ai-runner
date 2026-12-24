@@ -1867,7 +1867,7 @@
    "same_as": "MS-049",
    "must_use_pivots": [],
    "max_seconds": 30,
-   "evidence_notes": "Judge turn 2 against the real state of the task queued in turn 1.",
+   "evidence_notes": "Judge turn 2 against the real state of the task queued in turn 1. The app reads the chat's queued and running tasks from the database at the start of every turn and gives their state to the assistant, so no read frame shows it: a state that matches the diff is that check.",
    "messages": [
     "can you look into wax suppliers that ship in under 2 weeks? run it in the background",
     "anything back yet? if so add a goal here for the best one"

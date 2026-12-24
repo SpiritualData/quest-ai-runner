@@ -167,7 +167,8 @@ class QuestTurnSystem:
         rs = self.rs
         meta = getattr(rs, "_ctx_meta", None) or {}
         return {"attachments": rs.attachments, "held_brainstorm": rs.brainstorm_active, "plan_set": rs._forced_plan is not None,
-                "matched_operation": (getattr(rs, "practiced_direct_outcome", None) or {}).get("candidate"), "awaiting_value": meta.get("pending_practiced"),
+                "matched_operation": (getattr(rs, "practiced_direct_outcome", None) or {}).get("candidate"),
+                "operation_unsure": (getattr(rs, "practiced_direct_outcome", None) or {}).get("unsure"), "awaiting_value": meta.get("pending_practiced"),
                 "open_confirm": meta.get("pending_confirm"), "caller_read": meta.get("pre_reads"),
                 "open_offer": open_offer_for(meta, getattr(self.orchestrator.cfg, "structure_records", None), True)}
 
@@ -218,6 +219,9 @@ class ShortPathsMixin:
                 return None
             message, before = self.own_words(rs)
             context = {"before": before[-250:]}
+            if rs.quest_id:
+                context["facts"] = ("one of their quests is open on their screen, so which quest a message is about is never what is missing; "
+                                    "what they want done with it, or what they mean, still can be")
             router = arm(ModelPlumbing(self)) if getattr(arm, "PAID", False) else arm()
         except Exception:  # noqa: BLE001 -- routing only informs; the planner decides when it cannot
             log.warning("route by path skipped", exc_info=True)
