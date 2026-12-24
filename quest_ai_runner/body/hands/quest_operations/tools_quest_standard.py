@@ -449,8 +449,7 @@ def create_quest_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolS
         description=("Create one goal on a quest's plan for one period (day, week, month, quarter or "
              "year). Follow the nuance for the goal's period. Optionally name its owner (assignee) and the "
              "strategy and metric it serves (spec_solution_id, spec_metric_id, metric_target_value). This "
-             "tool always makes a new goal; to make sure ONE goal with a given title exists, use "
-             "create_or_update_quest_goal."),
+             "tool always makes a new goal: list the goals first when one with that title may exist."),
         documentation=field_documentation("goal"),
         when_to_use=("The user asked to add a goal (or a day's, week's, month's, quarter's or "
                      "year's goal) to their quest. " + _NEVER_CODE),

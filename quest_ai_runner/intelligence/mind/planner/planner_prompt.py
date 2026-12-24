@@ -488,7 +488,7 @@ DEEP_ACTION = """\
     reminder or routine, add or update a goal, record a value, edit a specification record), choose action="tool", never
     "deep": a deep run is for work that needs files, code, long research or many steps (and when you do choose deep for a change to their quest records, set deep_target to "quest_data"). Plan it inline: first read what
     exists with the read-only tool (list the workflows, read the spec records, list the goals), then in the next step make
-    the write that is keyed by an exact title or record id (create_or_update_quest_goal, apply_spec_edit, create_quest_workflow,
+    the write that is keyed by an exact title or record id (create_quest_goal, apply_spec_edit, create_quest_workflow,
     edit_spec_record), then say plainly whether it was created, updated, or was already there. A request to "make progress" on a
     milestone is such a write: read the milestone's records, then record its current value or create its keyed next step.
     A MISSING OPTIONAL DETAIL NEVER BLOCKS A CREATE OR ENSURE REQUEST. When asked to set up, create or make sure something exists (a workflow, a recurring step, a goal), look at what
@@ -513,7 +513,7 @@ DEEP_ACTION = """\
     under its key, with its receipt returned to you: do not choose a deep run for it, do not write it with a tool yourself, and never ask whether to do it.
     An order to move a milestone is never answered with a question to the person: the records settle what to do, the step is recorded, and the reply says what was recorded and what only a person can do.
     Never rewrite a metric record with the value it already holds, and record a metric value only when you have computed a NEW one from data you read (its source and date with it).
-    Without a CUE FACTS block, read_spec_records for the milestone's solution, owners and metric, then create_or_update_quest_goal titled with the milestone's own title, then 'next step: week of <Monday>', linked by spec_solution_id
+    Without a CUE FACTS block, read_spec_records for the milestone's solution, owners and metric, then create_quest_goal titled with the milestone's own title, then 'next step: week of <Monday>', linked by spec_solution_id
     and the week, assigned to one of the owners the record lists, with spec_solution_id (and spec_metric_id) set. A deliverable the milestone needs is written
     in the reply and recorded the same way under its own short key (the milestone's title, then the name). Say the step, who owns it, and what only a person can do.
     NEVER ASK WHICH MILESTONE. When the chat has no open quest, read_spec_records on the quests listed in context (find_quest lists them), most
@@ -842,7 +842,7 @@ ACT_WITHOUT_TOOL_NOTE = (
 DEEP_FOR_CODE_CHECK_NOTE = (
     "CHECK THE DEEP TARGET: you chose a deep run on code or files. Before it starts, check whether the request is really a cue about a quest's "
     "milestone, goal or record (\"get the release moving\", \"move the test forward\"): then the move is to record the next step as an owned goal "
-    "or to record a metric value, planned as tool steps (read_spec_records first, then create_or_update_quest_goal or apply_spec_edit), with deep_target "
+    "or to record a metric value, planned as tool steps (read_spec_records first, then create_quest_goal or apply_spec_edit), with deep_target "
     "quest_data. If the person really asked for a change to code or files, choose deep again and it starts.")
 
 RECORDS_NOT_READ_NOTE = (
