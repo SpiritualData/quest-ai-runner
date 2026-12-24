@@ -382,7 +382,8 @@ class RunBeginMixin:
         # first _plan() only collects a result that is normally already there. No-op when off.
         # Known cost, accepted: a turn that ends before planning (an understanding clarify) has
         # paid for one judge call (~1k input tokens) that nobody reads.
-        self.prefetch_reach_verdict(rs.user_message)
+        if not (context_meta or {}).get("reply_rules"):         # a turn written from its reads is never planned
+            self.prefetch_reach_verdict(rs.user_message)
 
         # --- ContextAssembler: pre-flight context injection (optional fifth adapter) -----------
         # When a ContextAssembler is wired, call assemble() once before the loop so task-specific
