@@ -9,7 +9,7 @@ import time
 from concurrent.futures import TimeoutError as FuturesTimeoutError
 from datetime import datetime
 from types import SimpleNamespace
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
 from hubofhubs.api import EVENT_CONTEXT, EVENT_MODE_SIGNAL, EVENT_UNDERSTANDING, Mode
@@ -285,8 +285,10 @@ class RunBeginMixin:
         rs.ahead_calls = {}
         # A turn its caller already read for and gave the rules of (``reply_rules``) is written from those reads (``_run_reply_from_reads``): nothing below is started for it.
         written_from_reads = bool((context_meta or {}).get("reply_rules"))
-        live_typed = mode is Mode.LIVE and message_is_user_turn and not attachments and not written_from_reads and not (rs.deep_goal or "").strip()
-        direct_possible = bool(live_typed and self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct)
+        typed_now = mode is Mode.LIVE and message_is_user_turn and not (rs.deep_goal or "").strip()
+        live_typed = typed_now and not attachments and not written_from_reads
+        # A request to change something is carried out even when its caller read guide sections for it: a quick operation among the candidates still goes to the direct path.
+        direct_possible = bool(typed_now and self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct)
         quick_candidates: Optional[List[Dict[str, Any]]] = None
         if direct_possible:
             quick_candidates = practiced_candidates(rs.user_message, cfg.practiced_operations, cfg.practiced_operations_recall)
@@ -317,11 +319,16 @@ class RunBeginMixin:
         # argument, a tool that needs the person's consent, or a failing step all return "not direct" and the normal path runs unchanged;
         # its confirmed candidate (if any) rides on ``rs.practiced_direct_outcome`` so the planner note below never recalls and confirms twice.
         rs.practiced_direct_outcome: Optional[Dict[str, Any]] = None
-        if (self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct and not written_from_reads
-                and mode is Mode.LIVE and message_is_user_turn and not attachments
+        rs.reply_ahead = None
+        if (self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct and (not written_from_reads or rs.practiced_candidates)
+                and mode is Mode.LIVE and message_is_user_turn
                 and not (rs.deep_goal or "").strip()):
+            if written_from_reads:
+                # The reply is written while the operation is confirmed, and held: an operation carried out drops it (``_run_reply_from_reads`` collects it otherwise).
+                rs.reply_ahead = self.start_ahead(lambda: self.write_from_reads(rs, context_meta))
             _direct, _outcome = self._practiced_operation_fast_path(rs.user_message, quest_id=quest_id,
-                                                                     context_meta=context_meta, emit=emit, found=quick_candidates)
+                                                                     context_meta=context_meta, emit=emit, found=quick_candidates,
+                                                                     transcript=str(getattr(rs, "transcript", "") or ""), attachments=attachments)
             if _direct is not None:
                 return _direct
             rs.practiced_direct_outcome = _outcome
@@ -715,6 +722,9 @@ class RunBeginMixin:
             if verdict.get("asks_own_updates") is not True:
                 log.info("Own-updates short circuit skipped: the judge says the request does not ask for them")
                 return None
+            if verdict.get("asks_change") is True:
+                log.info("Own-updates short circuit skipped: the request also asks for a change, which the read alone does not answer")
+                return None
             updates = self.read_own_updates(rs.user_message)
             if updates is None:
                 log.info("Own-updates short circuit skipped: the read failed or came back empty")
@@ -740,6 +750,13 @@ class RunBeginMixin:
             log.warning("Own-updates short circuit failed, planning normally: %s: %s", type(e).__name__, str(e)[:200])
             return None
 
+    def write_from_reads(self, rs: SimpleNamespace, meta: Dict[str, Any]) -> Tuple[Any, str]:
+        """``(model, text)``: the one writing call over ``meta["pre_reads"]`` under ``meta["reply_rules"]``. Only reads; a provider failure is raised."""
+        reads = [pre for pre in (meta or {}).get("pre_reads") or [] if isinstance(pre, dict) and str(pre.get("text") or "").strip()]
+        model = self._answer_model(None, hint=rs.model_hint)
+        return model, reply_from_reads(self.get_provider_for_model(model), message=rs.user_message, reads=reads, rules=str(meta.get("reply_rules") or "").strip(),
+                                       model=model, conversation=rs.transcript)
+
     def _run_reply_from_reads(self, rs: SimpleNamespace) -> Optional[OrchestratorResult]:
         """A turn its caller already read for (``context_meta["pre_reads"]``) and gave the rules of (``context_meta["reply_rules"]``, the reply's whole system prompt): one writing call,
         with no understanding, planning or checks in between. The links and the words still pass through ``finish``. None when no rules came, or the writing failed: the turn is then planned."""
@@ -749,8 +766,8 @@ class RunBeginMixin:
         reads = [pre for pre in (rs._ctx_meta or {}).get("pre_reads") or [] if isinstance(pre, dict) and str(pre.get("text") or "").strip()]
         rs.emit.status("Answering")
         try:
-            rs.model = self._answer_model(None, hint=rs.model_hint)
-            rs.text = reply_from_reads(self.get_provider_for_model(rs.model), message=rs.user_message, reads=reads, rules=rules, model=rs.model, conversation=rs.transcript)
+            ahead = getattr(rs, "reply_ahead", None)
+            rs.model, rs.text = self.collect_started(ahead) if ahead is not None else self.write_from_reads(rs, rs._ctx_meta)
         except Exception:  # noqa: BLE001 -- the planner path answers when the short one cannot
             log.warning("reply from reads failed, planning normally", exc_info=True)
             return None

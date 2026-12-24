@@ -797,6 +797,13 @@ def build_direct(reach_response, result):
     return orch, retrieval, provider
 
 
+def test_a_message_that_also_asks_for_a_change_is_not_answered_by_the_update_read_alone():
+    from quest_ai_runner.body.internal_context.interface import OwnUpdates
+    orch, retrieval, provider = build_direct({"reach": "inside", "asks_own_updates": True, "asks_change": True}, OwnUpdates(text="One task needs you."))
+    result = orch.run("anything back yet? if so add a goal for it")
+    assert result.text != "One task needs you." and planner_calls(provider)
+
+
 def planner_calls(provider):
     return [s for s in provider.schemas if s.get("name") != "reach"]
 
