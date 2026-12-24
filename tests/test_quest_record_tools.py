@@ -264,3 +264,97 @@ def test_a_new_quest_is_only_ever_proposed():
     assert out.ok and "It is not created yet" in out.text and "March 31, 2027" in out.text and out.data["decision_id"] == "dec_1"
     assert asked == [("Walk daily", {"end_date": "2027-03-31", "area": None, "conv_id": "c1"})]
     assert not specs["propose_quest"].handler({}, ToolContext()).ok
+
+
+class HabitsFake:
+    """One weekly habit and one monthly habit, and the writes made to them."""
+
+    def __init__(self):
+        self.calls = []
+
+    def list_collections(self):
+        return [{"id": "h1", "name": "Spanish practice", "type": "habit", "frequency": {"type": "weekly", "days": ["Mon"], "time": "08:00"}},
+                {"id": "h2", "name": "Pay bills", "type": "habit", "frequency": {"type": "monthly", "days": ["1"]}}]
+
+    def update_habit(self, habit_id, **changes):
+        self.calls.append(("update_habit", habit_id, changes))
+        return WriteResult.from_payload({"id": habit_id})
+
+    def create_habit(self, quest_id, strategy_id, name, **fields):
+        self.calls.append(("create_habit", name, fields))
+        return WriteResult.from_payload({"id": "h3"})
+
+
+def habit_tool(client, tool, **args):
+    from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import create_quest_habit_spec
+    spec = create_quest_habit_spec({}, client_factory=lambda: client) if tool == "create_quest_habit" else {s.name: s for s in record_tool_specs(lambda: client)}[tool]
+    return spec.handler(args, ToolContext())
+
+
+def test_a_habits_days_and_time_are_stored_the_way_quest_stores_them():
+    client = HabitsFake()
+    assert habit_tool(client, "update_quest_habit", habit="spanish practice", days=["weekdays"], time="7am").ok
+    assert client.calls[-1][2] == {"days": ["Mon", "Tue", "Wed", "Thu", "Fri"], "time": "07:00"}
+    assert habit_tool(client, "update_quest_habit", habit="pay bills", days=["1st", "15"]).ok
+    assert client.calls[-1][2] == {"days": ["1", "15"]}
+    assert habit_tool(client, "create_quest_habit", quest_id="q-1", strategy_id="s-1", name="Stretch", days=["tuesday", "Thursdays"], time="2:30 pm",
+                      user_asked_for_this_field=True).ok
+    assert client.calls[-1][2]["days"] == ["Tue", "Thu"] and client.calls[-1][2]["time"] == "14:30"
+
+
+@pytest.mark.parametrize("values", [{"days": ["someday"]}, {"time": "after lunch"}, {"time": "25:00"}, {"days": ["Mon"], "time": "early"}])
+def test_a_habit_value_that_cannot_be_read_is_refused_and_nothing_is_stored(values):
+    client = HabitsFake()
+    changed = habit_tool(client, "update_quest_habit", habit="spanish practice", duration=15, **values)
+    made = habit_tool(client, "create_quest_habit", quest_id="q-1", strategy_id="s-1", name="Stretch", user_asked_for_this_field=True, **values)
+    assert not changed.ok and not made.ok and changed.text and made.text.startswith("Nothing was created") and client.calls == []
+    assert not habit_tool(client, "update_quest_habit", habit="pay bills", days=["Monday"]).ok and client.calls == []
+
+
+class PartlyWritingQuest(QuestClientFake):
+    """``outcomes`` says, per setting, how its write ends: a payload, or an error."""
+
+    def __init__(self, **outcomes):
+        super().__init__()
+        self.outcomes = outcomes
+
+    def end(self, key):
+        outcome = self.outcomes.get(key, {"ok": True})
+        if isinstance(outcome, Exception):
+            raise outcome
+        return WriteResult.from_payload(outcome)
+
+    def edit_quest_field(self, quest_id, fields, **kwargs):
+        super().edit_quest_field(quest_id, fields)
+        return self.end(next(iter(fields)))
+
+    def set_quest_area(self, quest_id, category_id):
+        super().set_quest_area(quest_id, category_id)
+        return self.end("area_of_life")
+
+
+def settings(client, **args):
+    return call(client, "update_quest_settings", quest_id="q-1", **args)
+
+
+def test_a_failed_area_write_says_what_did_change_and_keeps_its_undo():
+    client = PartlyWritingQuest(area_of_life=RuntimeError("Quest did not answer."))
+    out = settings(client, timeline_days=90, start_date="2026-02-01", area_of_life="health")
+    assert out.ok and out.text.startswith("Only part of this was changed.") and "The area of life was not changed: Quest did not answer." in out.text
+    assert "90 days (was 70 days)" in out.text and "start date is now 2026-02-01" in out.text and "Nothing was changed" not in out.text
+    assert out.data["restore"] == {"timeline_days": 70, "start_date": "2026-01-01"} and "area_of_life" not in out.data["new"]
+
+
+def test_a_held_write_is_not_overwritten_by_the_next_one():
+    held = {"applied": False, "pending_approval": True, "decision_id": "d-1"}
+    out = settings(PartlyWritingQuest(start_date=held), timeline_days=90, start_date="2026-02-01", area_of_life="health")
+    assert out.ok and "change to the start date is waiting" in out.text and "start date is now" not in out.text and "runs until April 1, 2026" in out.text
+    assert out.data["restore"] == {"timeline_days": 70, "area_of_life": "cat_career"}
+    waiting = settings(PartlyWritingQuest(timeline_days=held), timeline_days=90)
+    assert not waiting.ok and waiting.status.value == "held" and waiting.data is None
+
+
+def test_when_no_write_lands_nothing_is_reported_as_changed():
+    broken = RuntimeError("Quest is down")
+    out = settings(PartlyWritingQuest(timeline_days=broken, area_of_life=broken), timeline_days=90, area_of_life="health")
+    assert not out.ok and "now" not in out.text and "Only part" not in out.text and "The timeline was not changed" in out.text

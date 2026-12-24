@@ -566,6 +566,17 @@ def create_quest_habit_spec(env: Mapping[str, str], client_factory=None) -> Tool
         if not args.get("user_asked_for_this_field"):
             return ToolResult(ok=False, text=(f"Not created: the user did not ask for the habit "
                                               f"{name!r}. Suggest it in your reply instead."))
+        from quest_ai_runner.body.hands.quest_operations.tools_quest_records import Unfit, habit_days, habit_time
+        fields = {k: args[k] for k in ("description", "days", "time", "duration", "start_date",
+                                       "linked_goal_id", "assigned_to_user_ids")
+                  if args.get(k) not in (None, "", [], 0)}
+        try:
+            if "days" in fields:
+                fields["days"] = habit_days(fields["days"], args.get("frequency") or "daily")
+            if "time" in fields:
+                fields["time"] = habit_time(fields["time"])
+        except Unfit as why:
+            return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"Nothing was created. {why}")
         client = factory()
         strategy_id = str(args.get("strategy_id") or "").strip()
         if not strategy_id:
@@ -574,9 +585,6 @@ def create_quest_habit_spec(env: Mapping[str, str], client_factory=None) -> Tool
             strategies = [s for s in (quest.get("strategies") or []) if isinstance(s, dict)]
             accepted = [s for s in strategies if s.get("accepted") is True] or strategies
             strategy_id = str((accepted[0] if accepted else {}).get("id") or "")
-        fields = {k: args[k] for k in ("description", "days", "time", "duration", "start_date",
-                                       "linked_goal_id", "assigned_to_user_ids")
-                  if args.get(k) not in (None, "", [], 0)}
         try:
             # A quest with no strategies still takes a habit: with no strategy id Quest lists it as uncategorized.
             habit = client.create_habit(quest_id, strategy_id or None, name,

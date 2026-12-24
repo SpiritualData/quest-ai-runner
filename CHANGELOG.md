@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- The read of a quest's logs (`quest_records`) is made only for a quest in the turn's scope or one the asker can reach (`find_quest`), and a failed read is reported as unread.
+- A habit's days and time are converted to what Quest stores (weekday codes and `HH:MM`) on creation and change, and a value that cannot be read is refused.
+- A change of a quest's settings reports each write's own outcome (changed, waiting for approval, not changed) and keeps the undo for what was written.
 - A change the turn's path judgment says to decline or ask about first is never carried out directly: nothing is written and the turn takes the normal path.
 
 ## [0.7.25] - 2026-12-24

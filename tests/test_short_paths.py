@@ -185,3 +185,30 @@ def test_logged_entries_are_a_read_where_the_consumer_offers_them():
     assert "quest_records(quest_id)" in catalogue and runners["quest_records"]({})["text"] == "entries of q1"
     rs.context_meta["audience"] = "shared"
     assert "quest_records" not in orchestrator.read_catalogue(rs)[0]
+
+
+def test_the_records_of_a_quest_the_asker_cannot_reach_are_never_read(monkeypatch):
+    """The quest id is the model's choice: a message naming someone else's id must not return that person's logs."""
+    from quest_ai_runner.body.hands.quest_operations import tools_quest_ops
+    from quest_ai_runner.world.tools.tools import ToolRegistry
+
+    mine = [{"quest_id": f"mine-{n}", "outcome": f"Plan {n}"} for n in range(20)]
+    monkeypatch.setattr(tools_quest_ops, "reachable_quest_rows", lambda client: mine)
+    registry = ToolRegistry([tools_quest_ops.find_quest_spec({}, client_factory=lambda: object())])
+    orchestrator = Orchestrator(retrieval=Records(), provider=Provider(), registry=ModelRegistry(Provider()))
+    orchestrator.tools = registry
+    asked = []
+
+    def reader(quest_id):
+        asked.append(quest_id)
+        return f"entries of {quest_id}"
+
+    rs = SimpleNamespace(context_meta={"record_reader": reader, "quest_ids": ["in-scope"]}, quest_id="open", user_message="x")
+    refused = orchestrator.read_quest_records(rs, {"quest_id": "someone-elses"})
+    assert refused["kind"] == "error" and "entries of" not in str(refused) and asked == []
+    for reachable in ("open", "in-scope", "mine-19"):      # the last is beyond the quests a listing shows
+        assert orchestrator.read_quest_records(rs, {"quest_id": reachable})["text"] == f"entries of {reachable}"
+    orchestrator.tools = None
+    assert orchestrator.read_quest_records(rs, {"quest_id": "mine-1"})["kind"] == "error"
+    rs.context_meta["record_reader"] = lambda quest_id: None
+    assert orchestrator.read_quest_records(rs, {})["kind"] == "error"      # a failed read is never "nothing is logged"

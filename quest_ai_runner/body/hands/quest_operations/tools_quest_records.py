@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 
 from quest_ai_runner.world.tools.tools import STANDARD_TOOL_BUILDERS, ToolContext, ToolResult, ToolSpec, quest_client_from_env
 from quest_ai_runner.world.tools.tools import data_of, quest_credentials_present, result_of_write, write_failed
-from quest_ai_runner.world.tools.tools_status import ToolStatus
+from quest_ai_runner.world.tools.tools_status import DONE_STATUSES, ToolStatus, status_of_error
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import QUEST_OPERATION_BUILDERS, trim
 
 #: Most entries one read returns, and most names listed when words fit none or several.
@@ -870,7 +870,7 @@ def weekdays_of(value: Any) -> List[int]:
         else:
             days.add(day(part))
     if not days:
-        raise Unfit("Say which days can be booked.")
+        raise Unfit("Say which days.")
     return sorted(days)
 
 
@@ -887,6 +887,38 @@ def clock_of(value: Any, what: str) -> str:
     if hour > 23 or minute > 59:
         raise Unfit(f"{what} {value!r} is not a time of day.")
     return f"{hour:02d}:{minute:02d}"
+
+
+def habit_time(value: Any) -> str:
+    """A habit's time of day as the backend stores it (HH:MM)."""
+    return clock_of(value, "The time")
+
+
+def habit_days(value: Any, frequency: Any) -> List[str]:
+    """A habit's days as the backend stores them for its frequency: weekday codes (``Mon`` to ``Sun``), or for a monthly, quarterly or yearly habit its dates
+    (``15``; ``2-15``, the month of the quarter and the day; ``01-15``). The backend stores whatever it is sent, so anything else is refused here."""
+    kind = str(frequency or "").strip().lower()
+    if kind not in ("monthly", "quarterly", "yearly"):
+        return [WEEKDAYS[d][:3].capitalize() for d in weekdays_of(value)]
+    items = value if isinstance(value, (list, tuple)) else str(value or "").split(",")
+    out: List[str] = []
+    for word in (str(item).strip().lower() for item in items):
+        if not word:
+            continue
+        day = re.fullmatch(r"(\d{1,2})(?:st|nd|rd|th)?", word)
+        dated = re.fullmatch(r"(\d{1,2})-(\d{1,2})", word)
+        if day and 1 <= int(day.group(1)) <= 31:
+            out.append(str(int(day.group(1))))
+        elif dated and kind == "quarterly" and 1 <= int(dated.group(1)) <= 3 and 1 <= int(dated.group(2)) <= 31:
+            out.append(f"{int(dated.group(1))}-{int(dated.group(2))}")
+        elif dated and kind == "yearly" and quest_day(f"2028-{int(dated.group(1)):02d}-{int(dated.group(2)):02d}"):     # a leap year, so 02-29 counts
+            out.append(f"{int(dated.group(1)):02d}-{int(dated.group(2)):02d}")
+        else:
+            example = {"monthly": "1 or 15", "quarterly": "15, or 2-15 for the second month", "yearly": "01-15"}[kind]
+            raise Unfit(f"This habit repeats {kind}, so its days are dates such as {example}, not {word!r}. Nothing was saved.")
+    if not out:
+        raise Unfit("Say which days.")
+    return out
 
 
 def days_text(days: Sequence[int]) -> str:
@@ -1107,6 +1139,44 @@ def quest_day(value: Any) -> Optional[date]:
         return None
 
 
+#: What each quest setting is called in a reply.
+SETTING_NAMES: Mapping[str, str] = {"timeline_days": "the timeline", "start_date": "the start date", "area_of_life": "the area of life"}
+
+
+def quest_field_write(client: Any, quest_id: str, key: str, value: Any) -> Callable[[], Any]:
+    return lambda: client.edit_quest_field(quest_id, {key: value}, actor="ai", user_requested=True)
+
+
+def write_each(writes: Sequence[Tuple[str, Callable[[], Any]]]) -> List[Tuple[str, ToolStatus, str]]:
+    """``(setting, status, why)`` for every write. Each is its own request to Quest, so one that fails or waits says nothing about the others."""
+    out: List[Tuple[str, ToolStatus, str]] = []
+    for key, write in writes:
+        try:
+            out.append((key, result_of_write(write(), "", empty="").status, ""))
+        except Exception as error:  # noqa: BLE001 -- QuestWriteError: the message carries Quest's reason
+            out.append((key, status_of_error(error), str(error).rstrip(". ")))
+    return out
+
+
+def settings_result(outcomes: Sequence[Tuple[str, ToolStatus, str]], said: Mapping[str, str]) -> ToolResult:
+    """One result saying what happened to each setting. It is ok when something was written (what to undo then travels with it), with the unwritten ones named."""
+    lines: List[str] = []
+    for key, status, why in outcomes:
+        name, reason = SETTING_NAMES[key], f": {why}" if why else ""
+        lines.append(said[key] if status in DONE_STATUSES else
+                     f"The change to {name} is waiting for a person to approve it, so it has not changed yet." if status is ToolStatus.HELD else
+                     f"It is not known whether {name} changed{reason}." if status is ToolStatus.UNKNOWN else
+                     f"{name.capitalize()} was not changed{reason}.")
+    statuses = [status for _, status, _ in outcomes]
+    if ToolStatus.APPLIED in statuses:
+        overall = ToolStatus.APPLIED
+        if any(status not in DONE_STATUSES for status in statuses):
+            lines.insert(0, "Only part of this was changed.")
+    else:
+        overall = next((s for s in (ToolStatus.UNKNOWN, ToolStatus.HELD, ToolStatus.REFUSED, ToolStatus.FAILED) if s in statuses), ToolStatus.NOOP)
+    return ToolResult(ok=overall in DONE_STATUSES, status=overall, text=" ".join(lines))
+
+
 def update_quest_settings_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
     factory = client_factory or (lambda: quest_client_from_env(env))
 
@@ -1142,26 +1212,28 @@ def update_quest_settings_spec(env: Mapping[str, str], client_factory=None) -> T
                 if chosen is None:
                     raise Unfit(f"{area!r} does not name exactly one area of life, so nothing was changed. The areas are: {listed([str(a.get('name')) for a in areas])}.")
                 before["area_of_life"] = pick(quest, "category_id", "categoryId")
-            said: List[str] = []
-            written = None
-            if fields:
-                written = client.edit_quest_field(quest_id, fields, actor="ai", user_requested=True)
+            said: Dict[str, str] = {}
+            writes = [(key, quest_field_write(client, quest_id, key, value)) for key, value in fields.items()]
             if chosen is not None:
-                written = client.set_quest_area(quest_id, str(chosen["id"]))
-                said.append(f"The area of life is now {chosen.get('name')}" + (f" (was {quest.get('category')})." if quest.get("category") else "."))
+                writes.append(("area_of_life", lambda: client.set_quest_area(quest_id, str(chosen["id"]))))
+            outcomes = write_each(writes)
+            written = [key for key, status, _ in outcomes if status is ToolStatus.APPLIED]
+            if chosen is not None:
+                said["area_of_life"] = f"The area of life is now {chosen.get('name')}" + (f" (was {quest.get('category')})." if quest.get("category") else ".")
             if "start_date" in fields:
-                said.append(f"The start date is now {fields['start_date']}" + (f" (was {str(before['start_date'])[:10]})." if before.get("start_date") else "."))
+                said["start_date"] = f"The start date is now {fields['start_date']}" + (f" (was {str(before['start_date'])[:10]})." if before.get("start_date") else ".")
             if "timeline_days" in fields:
-                begins = quest_day(fields.get("start_date") or pick(quest, "start_date", "startDate") or pick(quest, "created_at", "createdAt"))
+                new_start = fields.get("start_date") if any(key == "start_date" and status in DONE_STATUSES for key, status, _ in outcomes) else None
+                begins = quest_day(new_start or pick(quest, "start_date", "startDate") or pick(quest, "created_at", "createdAt"))
                 ends = f", so it runs until {(begins + timedelta(days=fields['timeline_days'])).strftime('%B %d, %Y').replace(' 0', ' ')}" if begins else ""
                 was = f" (was {before['timeline_days']} days)" if before.get("timeline_days") else ""
-                said.append(f"The quest's timeline is now {fields['timeline_days']} days{was}{ends}.")
-            result = result_of_write(written, " ".join(said), held="Not changed yet: the change to the quest is waiting for a person to approve it.",
-                                     empty="The quest was not changed.")
+                said["timeline_days"] = f"The quest's timeline is now {fields['timeline_days']} days{was}{ends}."
+            result = settings_result(outcomes, said)
             if result.ok:
-                restore = {key: value for key, value in before.items() if value not in (None, "")}
-                result.data = {"quest_id": quest_id, "old": before, "new": {**fields, **({"area_of_life": chosen["id"]} if chosen else {})},
-                               "restore": restore if len(restore) == len(before) else {}}
+                new = {**fields, **({"area_of_life": chosen["id"]} if chosen else {})}
+                restore = {key: before[key] for key in written if before.get(key) not in (None, "")}
+                result.data = {"quest_id": quest_id, "old": {key: before[key] for key in written}, "new": {key: new[key] for key in written},
+                               "restore": restore if len(restore) == len(written) else {}}
             return result
 
         return guarded("Nothing was changed", work)
@@ -1188,10 +1260,14 @@ def revert_quest_settings_spec(client_factory: Callable[[], Any]) -> ToolSpec:
                 return ToolResult(ok=False, text="Needs quest_id and the earlier values.")
             client = client_factory()
             area = restore.pop("area_of_life", None)
-            written = client.edit_quest_field(quest_id, restore, actor="ai", user_requested=True) if restore else None
+            writes = [(key, quest_field_write(client, quest_id, key, value)) for key, value in restore.items()]
             if area:
-                written = client.set_quest_area(quest_id, str(area))
-            return result_of_write(written, "Put the quest back as it was.", held="Not restored yet: it is waiting for a person to approve it.")
+                writes.append(("area_of_life", lambda: client.set_quest_area(quest_id, str(area))))
+            outcomes = write_each(writes)
+            result = settings_result(outcomes, {key: f"Put {SETTING_NAMES[key]} back as it was." for key, _ in writes})
+            if all(status in DONE_STATUSES for _, status, _ in outcomes):
+                result.text = "Put the quest back as it was."
+            return result
 
         return guarded("The quest was not put back", work)
 
@@ -1233,14 +1309,14 @@ def update_quest_habit_spec(env: Mapping[str, str], client_factory=None) -> Tool
                 before["duration"] = pick(schedule, "duration_minutes", "durationMinutes")
                 said.append(f"{changes['duration']} minutes each time")
             if "days" in given:
-                changes["days"] = list(given["days"]) if isinstance(given["days"], (list, tuple)) else [d.strip() for d in str(given["days"]).split(",") if d.strip()]
+                changes["days"] = habit_days(given["days"], given.get("frequency") or pick(schedule, "type", "type"))
                 before["days"] = pick(schedule, "days", "days")
                 said.append("on " + ", ".join(changes["days"]))
             if "frequency" in given:
                 changes["frequency"], before["frequency"] = str(given["frequency"]).lower(), pick(schedule, "type", "type")
                 said.append(changes["frequency"])
             if "time" in given:
-                changes["time"], before["time"] = str(given["time"]), pick(schedule, "time", "time")
+                changes["time"], before["time"] = habit_time(given["time"]), pick(schedule, "time", "time")
                 said.append(f"at {changes['time']}")
             if "cue" in given:
                 earlier = str(habit.get("description") or "")
@@ -1267,7 +1343,7 @@ def update_quest_habit_spec(env: Mapping[str, str], client_factory=None) -> Tool
         parameters={"type": "object", "required": ["habit"], "properties": {
             "habit": {"type": "string", "description": "The habit's name in the person's words (or its id)."},
             "duration": {"type": "integer", "description": "Minutes each time, only if said."},
-            "days": {"type": "array", "items": {"type": "string"}, "description": "Weekday names, only if said."},
+            "days": {"type": "array", "items": {"type": "string"}, "description": "Weekday names (dates for a monthly, quarterly or yearly habit), only if said."},
             "time": {"type": "string", "description": "A clock time HH:MM, only if said."},
             "frequency": {"type": "string", "enum": ["daily", "weekly", "monthly", "quarterly", "yearly"], "description": "Only if said."},
             "cue": {"type": "string", "description": "When it is done, in words (after dinner), only if said."},

@@ -10,7 +10,7 @@ import time
 from concurrent.futures import TimeoutError as FuturesTimeoutError
 from datetime import date
 from types import SimpleNamespace
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Mapping, Optional
 
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
 from hubofhubs.api import ACCOUNT_READ, ASK_FIRST, DECLINE, STEP_SELECT, acknowledge, answer_from_material, answer_with_reasoning, choose_reads, short_path_of
@@ -226,8 +226,32 @@ class ShortPathsMixin:
     def read_quest_records(self, rs: SimpleNamespace, args: Dict[str, Any]) -> Dict[str, Any]:
         """What one quest's logs and trackers hold, from the consumer's reader (``context_meta["record_reader"]``)."""
         quest_id = str(args.get("quest_id") or rs.quest_id or "")
-        text = str((rs.context_meta or {}).get("record_reader")(quest_id) or "").strip()
-        return {"kind": "query", "locator": f"{QUEST_RECORDS_READ}({quest_id})", "text": text or "Nothing is logged on this quest."}
+        locator = f"{QUEST_RECORDS_READ}({quest_id})"
+        if not self.may_read_records(rs, quest_id):
+            return {"kind": "error", "locator": locator, "error": "that is not a quest they can reach, so nothing of it was read"}
+        found = (rs.context_meta or {}).get("record_reader")(quest_id)
+        if found is None:
+            return {"kind": "error", "locator": locator, "error": "the logs of that quest could not be read"}
+        return {"kind": "query", "locator": locator, "text": str(found).strip() or "Nothing is logged on this quest."}
+
+    def may_read_records(self, rs: SimpleNamespace, quest_id: str) -> bool:
+        """Whether the asker can reach ``quest_id``, which the model chose: a quest the consumer put in this turn's scope, or one ``find_quest`` returns for that id. No
+        way to check means no."""
+        from quest_ai_runner.world.tools.tools import ToolContext
+        if not quest_id:
+            return False
+        if quest_id in {str(q) for q in (rs.quest_id, *((rs.context_meta or {}).get("quest_ids") or ())) if q}:
+            return True
+        finder = self.tools.get("find_quest") if self.tools is not None else None
+        if finder is None:
+            return False
+        try:
+            # The handler, not ``invoke``: ``quest_id`` is no argument a model is offered, and the registry drops those from a read.
+            result = finder.handler({"name": "", "quest_id": quest_id}, ToolContext())
+        except Exception as error:  # noqa: BLE001 -- a check that fails lets nothing through
+            log.info("quest not checked: %s: %s", type(error).__name__, error)
+            return False
+        return bool(result.ok) and any(str(row.get("quest_id") or row.get("id")) == quest_id for row in result.data or () if isinstance(row, Mapping))
 
     def make_read(self, read: Dict[str, Any], runners: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
         """One chosen read. A name that is not a read of this turn is dropped, never guessed at."""

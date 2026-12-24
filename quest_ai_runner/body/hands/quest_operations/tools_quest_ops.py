@@ -1050,6 +1050,9 @@ def find_quest_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         wanted = words_of(args.get("name"))
         rows = reachable_quest_rows(client)
         matches = [r for r in rows if not wanted or wanted <= words_of(f"{r.get('name') or ''} {r.get('outcome') or ''}")]
+        only = str(args.get("quest_id") or "")      # not offered to a model: code asking whether one quest is reachable, however many there are
+        if only:
+            matches = [r for r in matches if str(r.get("quest_id") or r.get("id")) == only]
         if not matches:
             return ToolResult(ok=False, data=[], text=(
                 f"No quest you can reach matches {str(args.get('name') or '')!r} ({len(rows)} quests checked). "
