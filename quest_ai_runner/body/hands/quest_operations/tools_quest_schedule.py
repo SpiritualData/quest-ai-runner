@@ -9,13 +9,14 @@ model that answers "do any of these conflict" reads the answer and never has to 
 from __future__ import annotations
 
 import re
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from quest_ai_runner.world.tools.tools import STANDARD_TOOL_BUILDERS, ToolContext, ToolResult, ToolSpec, quest_client_from_env, quest_credentials_present
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import QUEST_OPERATION_BUILDERS, read_failure_reason
 
 
 MAX_OVERLAPS_LISTED = 20
+DEFAULT_MINUTES = 30        # the length of a goal placed without one
 
 
 def minute_of(clock: Any) -> Optional[int]:
@@ -24,17 +25,47 @@ def minute_of(clock: Any) -> Optional[int]:
     return int(match.group(1)) * 60 + int(match.group(2)) if match and int(match.group(1)) <= 24 else None
 
 
-def overlaps_of(scheduled: Any) -> List[str]:
-    """One text per pair of timed items whose spans share time, in start order: ``Long run 07:00-08:30 with Team call 08:00-08:30``. Items that only touch (one ends as the
-    next starts) do not overlap; an item the calendar marks free (``transparent``) or one with no readable start and end is left out."""
+def spans_of(scheduled: Any) -> List[Tuple[int, int, str]]:
+    """``(start, end, name)`` in minutes of every timed item that takes the person's time (one the calendar marks free does not), in start order."""
     spans = []
     for item in scheduled if isinstance(scheduled, list) else []:
         if not isinstance(item, dict) or item.get("transparent"):
             continue
         start, end = minute_of(item.get("start")), minute_of(item.get("end"))
         if start is not None and end is not None and end > start:
-            spans.append((start, end, f"{str(item.get('name') or 'Untitled').strip()} {item.get('start')}-{item.get('end')}"))
-    spans.sort(key=lambda s: (s[0], s[1], s[2]))
+            spans.append((start, end, str(item.get("name") or "Untitled").strip()))
+    return sorted(spans)
+
+
+def clash_at(scheduled: Any, start_time: Any, minutes: Any) -> Optional[Dict[str, Any]]:
+    """What a new item at ``start_time`` for ``minutes`` would overlap: ``{"items": [(name, start, end)], "free": the first start after them that overlaps nothing}``
+    (``free`` None when none is left before midnight), or None when it overlaps nothing."""
+    start = minute_of(start_time)
+    if start is None:
+        return None
+    try:
+        length = max(1, int(float(minutes or DEFAULT_MINUTES)))
+    except (TypeError, ValueError):
+        length = DEFAULT_MINUTES
+    spans = spans_of(scheduled)
+    hit = [span for span in spans if span[0] < start + length and start < span[1]]
+    if not hit:
+        return None
+    free = max(end for _start, end, _name in hit)
+    for begins, ends, _name in spans:
+        if begins < free + length and free < ends:
+            free = ends
+    return {"items": [(name, clock_of(begins), clock_of(ends)) for begins, ends, name in hit], "free": clock_of(free) if free + length <= 24 * 60 else None}
+
+
+def clock_of(minute: int) -> str:
+    return f"{minute // 60:02d}:{minute % 60:02d}"
+
+
+def overlaps_of(scheduled: Any) -> List[str]:
+    """One text per pair of timed items whose spans share time, in start order: ``Long run 07:00-08:30 with Team call 08:00-08:30``. Items that only touch (one ends as the
+    next starts) do not overlap; an item the calendar marks free (``transparent``) or one with no readable start and end is left out."""
+    spans = [(start, end, f"{name} {clock_of(start)}-{clock_of(end)}") for start, end, name in spans_of(scheduled)]
     found = [f"{a[2]} with {b[2]}" for i, a in enumerate(spans) for b in spans[i + 1:] if b[0] < a[1]]
     return found
 

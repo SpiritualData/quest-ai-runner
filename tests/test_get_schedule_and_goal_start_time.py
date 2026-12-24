@@ -164,3 +164,16 @@ def test_ensure_refuses_a_bad_time_and_writes_nothing():
     assert not result.ok and client.calls == []
     result = ensure(client, due_date="2026-12-09", start_time="09:00", duration_minutes=2000)
     assert not result.ok and client.calls == []
+
+
+def test_a_goal_placed_over_something_says_what_it_overlaps_and_the_next_free_time():
+    from quest_ai_runner.body.muscle_memory.standard_operations import with_clash
+    day = {"day": "2026-01-08", "scheduled": [{"start": "13:45", "end": "15:00", "name": "Dentist"}, {"start": "15:10", "end": "16:00", "name": "Team call"},
+                                              {"start": "14:00", "end": "17:00", "name": "Reading week", "transparent": True}]}
+    days = {}
+    with_clash("get_schedule", {"day": "tomorrow"}, {"ok": True, "data": day}, days)
+    placed = with_clash("create_quest_goal", {"due_date": "2026-01-08", "start_time": "14:00", "duration_minutes": 30}, {"ok": True, "data": {"id": "g1"}}, days)
+    assert placed["data"]["clash"] == "It overlaps Dentist (1:45 PM to 3:00 PM). The next free time is 4:00 PM, if you want me to move it." and placed["data"]["id"] == "g1"
+    clear = {"ok": True, "data": {"id": "g2"}}
+    assert with_clash("create_quest_goal", {"due_date": "2026-01-08", "start_time": "12:00", "duration_minutes": 30}, clear, days) is clear
+    assert with_clash("create_quest_goal", {"due_date": "2026-01-09", "start_time": "14:00"}, clear, days) is clear

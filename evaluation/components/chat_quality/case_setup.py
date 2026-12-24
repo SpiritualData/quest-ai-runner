@@ -527,6 +527,8 @@ class CaseSetup:
         start = {k: v for k, v in settings.items() if v is not None} if isinstance(settings, dict) else {}
         if "preferences.assistant_tasks_enabled" in start:
             start["preferences.assistant_tasks_opt_out"] = not start["preferences.assistant_tasks_enabled"]
+        if "preferences.scheduling_instructions" in start:       # stored per period; what the Daily Plan and the schedule read is the daily text
+            start["preferences.scheduling_instructions"] = {"daily": start["preferences.scheduling_instructions"]}
         if any(path in settings for path in DEVICE_SETTINGS):
             self.add_device({path.split(".")[1]: value for path, value in start.items() if path in DEVICE_SETTINGS})
         start = {k: v for k, v in start.items() if k not in DEVICE_SETTINGS}

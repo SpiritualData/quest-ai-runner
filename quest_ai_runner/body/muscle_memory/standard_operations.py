@@ -39,7 +39,7 @@ from quest_ai_runner.body.muscle_memory.operation_wordings import REAL_ASK_WORDI
 from quest_ai_runner.body.muscle_memory.operation_actions import defaults_for, original_of
 from quest_ai_runner.body.muscle_memory.argument_provenance import apply_to_outcome
 from quest_ai_runner.body.muscle_memory.practiced_actions import Kit
-from quest_ai_runner.body.muscle_memory.reply_presentation import Names, has_internal_id, not_for_a_person, plain_text
+from quest_ai_runner.body.muscle_memory.reply_presentation import Names, clock_words, has_internal_id, not_for_a_person, plain_text
 from quest_ai_runner.body.muscle_memory.tool_entries import (
     FIND_QUEST, NEEDS_COLLECTIONS, NEEDS_GOALS, NEEDS_QUESTS, QUEST_ID_FROM_KNOWN, QUEST_IDS_FOR_READ, ROUTE_STEP, generated_entries, is_direct, property_of, standard_specs)
 
@@ -200,7 +200,7 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "needs": ["quests"],
         "repeat": True,
         "reply": "template",
-        "template": "Added '{title}' to {quest_id} for {due_date}[ at {start_time}].",
+        "template": "Added '{title}' to {quest_id} for {due_date}[ at {start_time}].[ {clash}]",
     },
     {
         "name": "move_goal",
@@ -231,7 +231,7 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         ],
         "needs": ["quests", "goals"],
         "reply": "template",
-        "template": "Moved '{goal_id}' to {due_date}[ at {start_time}].",
+        "template": "Moved '{goal_id}' to {due_date}[ at {start_time}].[ {clash}]",
     },
 )
 
@@ -547,6 +547,23 @@ def with_reads(outcome: Dict[str, Any], known: str) -> Dict[str, Any]:
     return outcome
 
 
+def with_clash(call: str, arguments: Mapping[str, Any], result: Any, days: Dict[str, Any]) -> Any:
+    """``result`` with ``data["clash"]``, a sentence naming what a goal just placed at a time overlaps on the day this turn read (``days`` keeps each day read) and the next
+    time that is free. Found by comparing times, so the person always hears of it and no model has to notice. A result with no clash is returned as it is."""
+    from quest_ai_runner.body.hands.quest_operations.tools_quest_schedule import clash_at
+    data = (result or {}).get("data")
+    if call == "get_schedule" and isinstance(data, Mapping) and data.get("day"):
+        days[str(data["day"])] = data.get("scheduled")
+    if call not in ("create_quest_goal", "update_goal") or not (result or {}).get("ok") or not arguments.get("start_time"):
+        return result
+    clash = clash_at(days.get(str(arguments.get("due_date") or "")), arguments["start_time"], arguments.get("duration_minutes"))
+    if not clash:
+        return result
+    named = ", ".join(f"{name} ({clock_words(start)} to {clock_words(end)})" for name, start, end in clash["items"])
+    free = f" The next free time is {clock_words(clash['free'])}, if you want me to move it." if clash["free"] else " Tell me another time if you want it moved."
+    return {**result, "data": {**(data if isinstance(data, Mapping) else {}), "clash": f"It overlaps {named}.{free}"}}
+
+
 def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, Any]]], tool_names: Optional[Iterable[str]],
                       ask: Optional[Callable[[str], str]], run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]],
                       context: str = "", recall: str = RECALL_WORDING,
@@ -569,9 +586,11 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
     offered = None if tool_names is None else set(tool_names)
     names = Names(context)
 
+    days: Dict[str, Any] = {}
+
     def noting(call: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
-        """``run_step`` that keeps the names (quests, goals) in each structured result, to word the reply with."""
-        result = run_step(call, arguments)
+        """``run_step`` that keeps the names (quests, goals) in each structured result, to word the reply with, and says what a goal placed at a time overlaps."""
+        result = with_clash(call, arguments, run_step(call, arguments), days)
         names.note(call, (result or {}).get("data"), str((result or {}).get("text") or ""))
         return result
 
