@@ -232,3 +232,17 @@ def test_a_question_makes_the_reads_chosen_for_it_and_writes_nothing(monkeypatch
                         written='{"settled": false}\nThe task is still waiting, so no goal was added.')
     result, _ = turn(monkeypatch, "ask_first", provider, "anything back yet? if so add a goal for the best one")
     assert result.exit_reason == "ask_first" and not provider.planned and len(provider.writes) == 1 and result.gathered
+
+
+def test_operations_are_not_asked_about_when_two_judgments_agree_the_turn_is_words_alone():
+    from quest_ai_runner.intelligence.mind.context_intake.orchestrator_run_begin import RunBeginMixin
+
+    def words_alone(path, only_reads=True, reads=(), meta=None):
+        rs = SimpleNamespace(path_ahead={"path": path}, reads_ahead=SimpleNamespace(only_reads=only_reads, reads=list(reads)), context_meta=meta or {},
+                             cfg=SimpleNamespace(short_reply_paths=True))
+        return RunBeginMixin.only_words_asked(SimpleNamespace(collect_started=lambda started: started), rs)
+    assert words_alone("direct_reply")
+    assert not words_alone("direct_reply", only_reads=False)                          # something is to be changed
+    assert not words_alone("direct_reply", reads=[{"name": "get_schedule"}])          # something is to be read, which an operation may do
+    assert not words_alone("quick_operation")
+    assert not words_alone("direct_reply", meta={"pending_practiced": {"operation": "create_goal"}})      # the value an operation waits for

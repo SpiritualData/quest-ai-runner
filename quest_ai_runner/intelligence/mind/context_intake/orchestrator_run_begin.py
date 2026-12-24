@@ -321,7 +321,7 @@ class RunBeginMixin:
         rs.practiced_direct_outcome: Optional[Dict[str, Any]] = None
         rs.reply_ahead = None
         # A path that already says the reply is a refusal or a question does not wait on the direct path: the short turn writes it (and hands the turn on when the material settles it).
-        if (not (quick_candidates and self.path_says_reply(rs)) and self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct and (not written_from_reads or rs.practiced_candidates)
+        if (not (quick_candidates and (self.path_says_reply(rs) or self.only_words_asked(rs))) and self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct and (not written_from_reads or rs.practiced_candidates)
                 and mode is Mode.LIVE and message_is_user_turn
                 and not (rs.deep_goal or "").strip()):
             if written_from_reads:
@@ -490,6 +490,21 @@ class RunBeginMixin:
         try:
             return (self.collect_started(rs.path_ahead) or {}).get("path") in (DECLINE, ASK_FIRST)
         except Exception:  # noqa: BLE001 -- routing only informs
+            return False
+
+    def only_words_asked(self, rs: SimpleNamespace) -> bool:
+        """Two judgments made apart agree that the turn is words alone: the path is ``direct_reply`` and the read choice found nothing to change and nothing to read. The
+        operations are then not asked about. An operation that waits for a value is always asked about."""
+        if getattr(rs, "path_ahead", None) is None or getattr(rs, "reads_ahead", None) is None or not rs.cfg.short_reply_paths:
+            return False
+        if (getattr(rs, "context_meta", None) or {}).get("pending_practiced"):
+            return False
+        try:
+            if (self.collect_started(rs.path_ahead) or {}).get("path") != "direct_reply":
+                return False
+            chosen = self.collect_started(rs.reads_ahead)
+            return chosen.only_reads is True and not chosen.reads
+        except Exception:  # noqa: BLE001 -- the judgments only inform; the direct path asks for itself
             return False
 
     def route_to_documentation(self, rs: SimpleNamespace, emit: Any) -> None:
