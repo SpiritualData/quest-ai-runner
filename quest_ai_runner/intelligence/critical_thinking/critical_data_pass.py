@@ -51,6 +51,13 @@ def read_source(orchestrator: Any, source: str, menu: Any = None) -> Optional[st
     return text or None
 
 
+def offered_text(orchestrator: Any, rs: SimpleNamespace, limit: int = 3000) -> str:
+    """What every offered source holds, each clipped to ``limit``: for a step that rests on where the work stands (what to do next), which no one source decides. "" when none is offered."""
+    menu = getattr(rs, "critical_menu", None) or []
+    texts = [read_source(orchestrator, str(m["id"]), menu) for m in menu]
+    return "\n\n".join(t[:limit] for t in texts if t)
+
+
 def surface(orchestrator: Any, rs: SimpleNamespace, ctx_meta: Optional[Mapping[str, Any]], emit: Any = None) -> None:
     """Declare what the request depends on, read it, and put it into the turn. Leaves ``rs.critical_data`` as the declared items with ``consulted`` or ``unreadable`` set."""
     rs.critical_data = []

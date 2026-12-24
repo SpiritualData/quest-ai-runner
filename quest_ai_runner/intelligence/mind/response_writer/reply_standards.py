@@ -27,7 +27,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
-from hubofhubs.api import Unit, clock_times, cohere, dangling, dates_in, day_count_errors, event_offset_errors, joined, units_of
+from hubofhubs.api import AFTER_END, Unit, clock_times, cohere, dangling, dates_in, day_count_errors, event_offset_errors, joined, units_of
 
 SHAPE_YES_NO = "yes_no"
 SHAPE_ONE_STEP = "one_step"
@@ -196,7 +196,7 @@ MAX_WINDOW_LINES = 20000
 QUOTED_NAME = re.compile(r"[\"“](?P<name>[^\"“”\n]{3,80})[\"”]")
 QUOTED_SPAN = re.compile(r"[\"“](?P<name>[^\"“”\n]{3,240})[\"”]")      # a quoted sentence (a sample request the documentation shows), longer than a name
 LIST_LINE = re.compile(r"^\s*(?:[-*•]|\d{1,2}[.)])\s+\S", re.MULTILINE)
-SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9\"“(*\[])|\n+")
+SENTENCE_END = re.compile(AFTER_END + r"\s+(?=[A-Z0-9\"“(*\[])|\n+")
 
 
 

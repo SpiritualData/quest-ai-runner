@@ -1002,3 +1002,44 @@ def test_a_one_day_portfolio_plan_has_no_counts_line_and_no_week_layout():
     assert week["lead"] and not day["lead"]
     assert "The period asked about is one day" in day["text"] and "Day layout across these quests" not in day["text"]
     assert "Day layout across these quests" in week["text"] or not week.get("lead") is False
+
+
+def test_a_what_first_question_across_quests_reads_each_quests_newest_notes_and_a_status_one_does_not():
+    class WithNotes(Registry):
+        def get(self, name):
+            return object() if name == "list_quest_notes" else super().get(name)
+
+        def invoke(self, name, args, ctx):
+            if name == "list_quest_notes":
+                return SimpleNamespace(ok=True, data=[], text=f"- 2026-12-20: note of {args['quest_id']}, the plumber is only free 25 to 27 December")
+            return super().invoke(name, args, ctx)
+    registry = WithNotes()
+    quests = status_snapshot.reachable_quests(registry)
+    text = status_snapshot.portfolio(registry, quests, next_step=True)["text"]
+    assert text.startswith(status_snapshot.PORTFOLIO_NEXT_HEAD) and all(f"note of {q['quest_id']}" in text for q in quests)
+    assert "Newest notes" not in status_snapshot.portfolio(registry, quests)["text"]
+
+
+def test_a_goal_the_person_says_is_done_is_not_their_next_step():
+    def decide(prompt):
+        if "has already finished" not in prompt:
+            return "NONE"
+        return next(line.split(".")[0] for line in prompt.splitlines() if "Unrelated task" in line and line[:1].isdigit())
+    said = "I just finished the unrelated task. What next?"
+    before = status_snapshot.build(Registry(), "q1", question=said, next_step=True)
+    after = status_snapshot.build(Registry(), "q1", question=said, decide=decide, next_step=True)
+    assert 'do "Unrelated task" next' in before["lead"].replace("Do ", "do ")
+    assert "Unrelated task" not in after["lead"] and 'these are done, though their goals are still open in the quest: "Unrelated task"' in after["text"]
+    assert status_snapshot.goals_said_done("x", list(GOALS), lambda p: "Goal 3 looks done") == [] == status_snapshot.goals_said_done("x", list(GOALS), None)
+
+
+def test_the_next_action_is_written_from_what_the_records_already_hold():
+    seen = []
+
+    def decide(prompt):
+        seen.append(prompt)
+        return "Book the sixth talk with a neighbour who has not been asked yet." if "first concrete action" in prompt else "NONE"
+    snap = status_snapshot.build(Registry(), "q1", question="What next?", decide=decide, next_step=True, held="Current state: not launched", recorded="Interviews: 5 entries")
+    prompt = next(p for p in seen if "first concrete action" in p)
+    assert "Interviews: 5 entries" in prompt and "not launched" in prompt and "Interviews: 5 entries" in snap["text"]
+    assert "Interviews" not in status_snapshot.build(Registry(), "q1", question="How is it going?", recorded="Interviews: 5 entries")["text"]

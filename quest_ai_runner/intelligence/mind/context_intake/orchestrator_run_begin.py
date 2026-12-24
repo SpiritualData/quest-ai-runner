@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional
 
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
 from hubofhubs.api import EVENT_CONTEXT, EVENT_MODE_SIGNAL, EVENT_UNDERSTANDING, Mode
-from hubofhubs.api import ProgressEvent
+from hubofhubs.api import ProgressEvent, reply_from_reads
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import affinity_meta
 from quest_ai_runner.intelligence.mind.context_intake import shared_thread
 from quest_ai_runner.body.internal_context.interface import OwnUpdates
@@ -23,7 +23,7 @@ from quest_ai_runner.intelligence.mind.context_intake.context_doctrine import CA
 from hubofhubs.api import ExecutionRecord
 from quest_ai_runner.self.role_understanding.terms import ground as ground_names, person_words, view_block
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import (
-    context_assembly_timeout_seconds, guidance_selection_timeout_seconds, record_context_assembly_timeout, with_assembly_deadline)
+    context_assembly_timeout_seconds, guidance_selection_timeout_seconds, record_context_assembly_timeout, pre_read_observation, with_assembly_deadline)
 from quest_ai_runner.intelligence.mind.orchestrator_constants import DEEP_GOAL_CONDENSE_CHARS, RECIPE_SKIP_GOAL_CONTEXT, log
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import milestone_cue
 from quest_ai_runner.body.muscle_memory.standard_operations import practiced_candidates
@@ -283,7 +283,9 @@ class RunBeginMixin:
         # A request with a quick operation among its candidates (found with no model call) goes to the direct path first and the judgments start only when it declines:
         # started beside it they would be three model calls thrown away on every quick request. With no candidate they start at once.
         rs.ahead_calls = {}
-        live_typed = mode is Mode.LIVE and message_is_user_turn and not attachments and not (rs.deep_goal or "").strip()
+        # A turn its caller already read for and gave the rules of (``reply_rules``) is written from those reads (``_run_reply_from_reads``): nothing below is started for it.
+        written_from_reads = bool((context_meta or {}).get("reply_rules"))
+        live_typed = mode is Mode.LIVE and message_is_user_turn and not attachments and not written_from_reads and not (rs.deep_goal or "").strip()
         direct_possible = bool(live_typed and self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct)
         quick_candidates: Optional[List[Dict[str, Any]]] = None
         if direct_possible:
@@ -297,7 +299,7 @@ class RunBeginMixin:
         # the turn; only a strong nominee pays for one small fast-tier call (same operation? what
         # arguments?). A hit returns the tool's receipt now; a miss, a failure, or a near-miss
         # falls through to the unchanged run below.
-        if (self.recipes is not None and self.tools is not None and cfg.recipe_fast_path
+        if (self.recipes is not None and self.tools is not None and cfg.recipe_fast_path and not written_from_reads
                 and mode is Mode.LIVE and message_is_user_turn and not attachments
                 and not (rs.deep_goal or "").strip()):
             _fast = self._recipe_fast_path(rs.user_message, quest_id=quest_id,
@@ -311,7 +313,7 @@ class RunBeginMixin:
         # argument, a tool that needs the person's consent, or a failing step all return "not direct" and the normal path runs unchanged;
         # its confirmed candidate (if any) rides on ``rs.practiced_direct_outcome`` so the planner note below never recalls and confirms twice.
         rs.practiced_direct_outcome: Optional[Dict[str, Any]] = None
-        if (self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct
+        if (self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct and not written_from_reads
                 and mode is Mode.LIVE and message_is_user_turn and not attachments
                 and not (rs.deep_goal or "").strip()):
             _direct, _outcome = self._practiced_operation_fast_path(rs.user_message, quest_id=quest_id,
@@ -333,7 +335,7 @@ class RunBeginMixin:
                 deep_brief=rs.user_message, rationale="the caller started this deep run directly",
                 deep_difficulty=(context_meta or {}).get("deep_difficulty") or None)      # the caller's kind of work picks the start the cascade measured for it
             rs._forced_plan = rs.caller_deep_plan
-        if (self.recipes is not None and cfg.recipe_fast_path and cfg.recipe_deep
+        if (self.recipes is not None and cfg.recipe_fast_path and cfg.recipe_deep and not written_from_reads
                 and mode is Mode.LIVE and message_is_user_turn and not attachments
                 and rs.caller_deep_plan is None and self._has_deep_execution_capability()):
             rs._forced_plan = self._recipe_deep_plan(rs.user_message, quest_id=quest_id,
@@ -519,7 +521,7 @@ class RunBeginMixin:
             # by code into one dated snapshot and the reply is written from it. A snapshot that cannot be read leaves the turn to the planner, which reads the goals itself.
             from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
             emit.status("Reading your quests and goals…")
-            portfolio = status_snapshot.portfolio(self.tools, status_snapshot.reachable_quests(self.tools))
+            portfolio = status_snapshot.portfolio(self.tools, status_snapshot.reachable_quests(self.tools), next_step=bool(status_flags.get("asks_next_step")))
             log.info("Status turn across the asker's quests: snapshot %s", "read" if portfolio is not None else "not read")
             if portfolio is not None:
                 rs.gathered.append(portfolio)
@@ -540,6 +542,7 @@ class RunBeginMixin:
             # open first places the question on one of the asker's quests (the quest placement); when none fits, the turn asks one short question.
             from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
             from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import quest_state_lines
+            from quest_ai_runner.intelligence.critical_thinking.critical_data_pass import offered_text
             kind = ""
             snapshot_quest = rs.quest_id
             quests = status_snapshot.reachable_quests(self.tools)
@@ -559,7 +562,7 @@ class RunBeginMixin:
                     # it is answered from all their quests' open goals (the portfolio snapshot), choosing among them, never by asking which quest
                     # (measured 2026-11-11: the clarify reply said it had no material about their quests, with four quests reachable).
                     emit.status("Reading your quests and goals…")
-                    snapshot = status_snapshot.portfolio(self.tools, quests, plan=plan, one_day=one_day)
+                    snapshot = status_snapshot.portfolio(self.tools, quests, plan=plan, one_day=one_day, next_step=bool(status_flags.get("asks_next_step")))
                     log.info("Status turn: no quest fits; portfolio snapshot %s", "read" if snapshot is not None else "not read")
                     if snapshot is None:
                         rs._forced_plan = PlanDecision(action="answer", user_intent="ask", needs_records=False, reply_shape="clarify", asks_first=False,
@@ -575,7 +578,8 @@ class RunBeginMixin:
                                                  question=rs.user_message, decide=self.cheap_decision, plan=plan, one_day=one_day, quest_title=str(row.get("title") or ""),
                                                  quest_name=str(row.get("name") or ""), quest_outcome=str(row.get("outcome") or ""),
                                                  next_step=kind == "next", started=str(row.get("started") or ""), list_goals=kind == "list", bare=kind == "about",
-                                                 held=quest_state_lines(getattr(rs, "context_view", "") or ""))
+                                                 held=quest_state_lines(getattr(rs, "context_view", "") or ""),
+                                                 recorded=offered_text(self, rs) if kind == "next" else "")
             if snapshot is not None and rs.trace is not None:
                 rs.trace.records_read(snapshot.get("records"))     # what the snapshot read, shown under the reply when the reply draws on it
             if snapshot is not None and status_flags.get("plans_period") and not one_day and status_snapshot.plan_turns_on_person(rs.user_message, snapshot, self.cheap_decision):
@@ -733,6 +737,33 @@ class RunBeginMixin:
             log.warning("Own-updates short circuit failed, planning normally: %s: %s", type(e).__name__, str(e)[:200])
             return None
 
+    def _run_reply_from_reads(self, rs: SimpleNamespace) -> Optional[OrchestratorResult]:
+        """A turn its caller already read for (``context_meta["pre_reads"]``) and gave the rules of (``context_meta["reply_rules"]``, the reply's whole system prompt): one writing call,
+        with no understanding, planning or checks in between. The links and the words still pass through ``finish``. None when no rules came, or the writing failed: the turn is then planned."""
+        rules = str((rs._ctx_meta or {}).get("reply_rules") or "").strip()
+        if not rules or not rs.message_is_user_turn or rs.caller_deep_plan is not None:
+            return None
+        reads = [pre for pre in (rs._ctx_meta or {}).get("pre_reads") or [] if isinstance(pre, dict) and str(pre.get("text") or "").strip()]
+        rs.emit.status("Answering")
+        try:
+            rs.model = self._answer_model(None, hint=rs.model_hint)
+            rs.text = reply_from_reads(self.get_provider_for_model(rs.model), message=rs.user_message, reads=reads, rules=rules, model=rs.model, conversation=rs.transcript)
+        except Exception:  # noqa: BLE001 -- the planner path answers when the short one cannot
+            log.warning("reply from reads failed, planning normally", exc_info=True)
+            return None
+        if not rs.text:
+            return None
+        rs.gathered.extend(pre_read_observation(str(pre.get("locator") or "pre_read"), str(pre["text"])) for pre in reads)
+        rs.card_context = TurnCardCache(self.context_assembler, rs._ctx_meta)
+        rs.retrieval_constraints = None
+        self._run_define_finish(rs)
+        rs.plan = PlanDecision(action="answer", user_intent="ask", needs_records=False, rationale="Answered from what was read for this turn.")
+        rs.final = "answer"
+        rs.written_from_reads = True
+        if rs.trace is not None:
+            rs.trace.answered()
+        return rs.finish(OrchestratorResult(kind="answer", text=rs.text, rationale=rs.plan.rationale, model=rs.model, exit_reason="from_reads"))
+
     def _run_gather_context(self, rs: SimpleNamespace) -> Optional[OrchestratorResult]:
         """Understand the request and gather the turn's context: conversation slice, recent cards, anticipation, assembled context and guidance."""
         _ctx_meta = rs._ctx_meta
@@ -751,7 +782,7 @@ class RunBeginMixin:
         transcript = rs.transcript
 
         # --- THE PERSON'S OWN UPDATES, before anything can ask or plan --------------------------------
-        early = self._run_own_updates_early(rs)
+        early = self._run_reply_from_reads(rs) or self._run_own_updates_early(rs)
         if early is not None:
             return early
 

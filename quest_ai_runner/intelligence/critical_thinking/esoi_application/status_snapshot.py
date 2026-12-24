@@ -17,6 +17,7 @@ import re
 from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Mapping, Optional
 
+from hubofhubs.api import AFTER_END, said_done
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import milestone_cue, status_reading
 
 log = logging.getLogger("quest-ai-runner.status-snapshot")
@@ -32,6 +33,10 @@ HEAD = "STATUS SNAPSHOT READ JUST NOW (every figure carries its own date; nothin
 PORTFOLIO_HEAD = ("STATUS SNAPSHOT READ JUST NOW OF THE ASKER'S QUESTS TOGETHER (each quest with its open goals, soonest due first; nothing older is part of it; "
                   "the question is about all of these quests, so the reply covers each quest that has an open goal, by its most pressing goal and that goal's due day, "
                   "and says which to start with, and it names no quest or goal that is not listed)")
+PORTFOLIO_NEXT_HEAD = ("STATUS SNAPSHOT READ JUST NOW OF THE ASKER'S QUESTS TOGETHER (each quest with its open goals, soonest due first, and its newest notes; nothing older "
+                       "is part of it. The question is what to do first: name ONE thing, with the dated fact that puts it first, then at most two more in order, each with its "
+                       "date. A note can change what comes first: a window that closes, someone's availability, a moved date, something already done or not allowed now. A goal's "
+                       "due day alone is the weakest reason when several goals share it. Name no quest, goal or date that is not listed)")
 PORTFOLIO_PLAN_HEAD = ("PLANNING SNAPSHOT READ JUST NOW OF THE ASKER'S QUESTS TOGETHER (no quest is open in this chat: each quest with its open goals, soonest "
                        "due first; lay the plan out from these goals only, naming each goal's quest, name no goal that is not listed, and save nothing)")
 PLAN_HEAD = ("PLANNING SNAPSHOT READ JUST NOW (the quest's open work for the period asked about; lay the plan out from these goals only, name no goal that is not "
@@ -40,6 +45,7 @@ OVERVIEW_WINDOW_DAYS = 7
 OVERVIEW_MAX = 8
 PORTFOLIO_QUESTS = 8
 PORTFOLIO_GOALS = 6
+PORTFOLIO_NOTES = 5
 
 
 def reachable_quests(registry: Any) -> List[Dict[str, str]]:
@@ -560,6 +566,12 @@ def list_sentence(rows: List[Mapping[str, Any]], today: date) -> str:
     return ("Your open goal is " if len(open_rows) == 1 else "Your open goals are ") + body + (f", and {more} more." if more else ".")
 
 
+def goals_said_done(question: str, rows: Optional[List[Mapping[str, Any]]], decide: Any) -> List[str]:
+    """The titles of the open goals the person's own message says are finished (the hub's ``said_done`` over the quest's open goals)."""
+    titles = [str(g["title"]) for g in rows or [] if not g.get("completed") and not g.get("abandoned") and g.get("title")]
+    return [titles[n] for n in said_done(question, titles, decide)]
+
+
 def next_goal(rows: Optional[List[Mapping[str, Any]]], today: date) -> Optional[Mapping[str, Any]]:
     """The one open goal to do next: the longest overdue, else the soonest due, else the first open goal. None when no goal is open."""
     open_rows = [g for g in rows or [] if not g.get("completed") and not g.get("abandoned") and g.get("title")]
@@ -575,10 +587,12 @@ INSIGHT_MAX_WORDS = 40
 INSIGHT_TRIES = 3       # a sentence that fails a check is asked for once more (the model's wording varies turn to turn)
 NO_DASHES = "Never use an em dash or an en dash."
 NEXT_ACTION_PROMPT = (
-    "A person's quest is named \"{quest}\"{toward}. The goal they will do now is \"{goal}\"{due}.\n\n"
+    "A person's quest is named \"{quest}\"{toward}. The goal they will do now is \"{goal}\"{due}.\n{known}\n"
     "Write ONE sentence of at most 30 words telling them the first concrete action to take on that goal today: a specific step that does part of "
     "the goal itself, small enough to start within the hour, drawn from the goal's own words and the outcome's (never a step about the goal, such as "
-    "bookmarking, planning or scheduling it). Start with a verb. Name no date, deadline or day: they were just told them. Refer to the goal by a few of its words, "
+    "bookmarking, planning or scheduling it). When what is known shows part of the goal already done, the step is the next part that is not done. Name only people, "
+    "places, tools and things the text above names: when it does not say who or what, say it generally, and never suppose a customer, a contact, a supplier or an earlier "
+    "event it does not state. Start with a verb. Name no date, deadline or day: they were just told them. Refer to the goal by a few of its words, "
     "never its full name in quotation marks. Name no other goal. Use no number, date or price that is not in the text above, no percentage, and never "
     "say that one thing depends on, blocks or unblocks another. No question and no offer. " + NO_DASHES + " Write only the sentence.")
 PROGRESS_PROMPT = (
@@ -653,12 +667,13 @@ def insight(decide: Any, quest_name: str, outcome: str, rows: Optional[List[Mapp
                 return ""
             title = " ".join(str(g.get("title")).split()).replace('"', "'")
             due = f", due {said_date(g.get('due'))}" if g.get("due") else ""
-            prompt = NEXT_ACTION_PROMPT.format(quest=name or "this quest", toward=toward, goal=title, due=due)
+            prompt = NEXT_ACTION_PROMPT.format(quest=name or "this quest", toward=toward, goal=title, due=due,
+                                               known=f"What is known about the quest now:\n{held}\n" if held else "")
             for _ in range(INSIGHT_TRIES):
                 got = said_lines(decide(prompt))
-                # numbers only from the goal's own name ("12 km", "ten pieces"): measured live 2026-11-11, "select an event that falls before
+                # numbers only from the goal's own name ("12 km", "ten pieces") and what is known, which the snapshot shows the reply check too: measured live 2026-11-11, "select an event that falls before
                 # 14 March" (the race IS on 14 March) was removed by the reply check and the reply was left with no action
-                said = checked_sentence(without_goal_name(got[-1], title), title) if got else ""
+                said = checked_sentence(without_goal_name(got[-1], title), title + " " + held) if got else ""
                 if said:
                     return said
             return ""
@@ -766,7 +781,7 @@ def started_day(started: str, today: date) -> str:
     return "today" if d == today else "yesterday" if (today - d).days == 1 else f"on {d.day} {d.strftime('%B')}"
 
 
-LEAD_SENTENCE_SPLIT = re.compile(r"(?:(?<=[.!?])|(?<=[.!?][\"\u201d]))\s+(?=[A-Z\"\u201c])")
+LEAD_SENTENCE_SPLIT = re.compile(r"(?:" + AFTER_END + r"|(?<=[.!?][\"\u201d]))\s+(?=[A-Z\"\u201c])")
 LEAD_NUMBER = re.compile(r"\d+")
 LEAD_TITLE = re.compile(r"\"([^\"]+)\"")
 
@@ -1332,12 +1347,13 @@ def recent_notes(registry: Any, quest_id: str, limit: int = 6) -> str:
 def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = False, question: str = "", decide: Any = None,
           window_days: int = OVERVIEW_WINDOW_DAYS, plan: bool = False, today: Optional[date] = None, quest_title: str = "",
           quest_name: str = "", quest_outcome: str = "", next_step: bool = False, started: str = "",
-          list_goals: bool = False, bare: bool = False, held: str = "", one_day: bool = False) -> Optional[Dict[str, Any]]:
+          list_goals: bool = False, bare: bool = False, held: str = "", one_day: bool = False, recorded: str = "") -> Optional[Dict[str, Any]]:
     """The snapshot as one gathered read (locator ``status_snapshot``), or None when no part could be read. With ``question`` and ``decide``, a question about one
     milestone also gets that milestone's records (what blocks it, who owns it, its next step and date). ``plan`` (a request to lay out a coming period, ``window_days``
     long) adds the open goals with no date to the goals at a glance. ``quest_title`` (its name and outcome, ``quest_label``) heads the snapshot, so the reply
     names the quest by name: without it a quest with no name was written as its id (measured 2026-11-11). ``one_day`` (the period is a single day) makes the period
-    today alone and states no counts line. Never raises."""
+    today alone and states no counts line. ``recorded`` (for a next step) is what the quest's logs and open asks hold, so the step starts from what is already done and
+    supposes nothing. Never raises."""
     if registry is None or not quest_id:
         return None
     window_days = 0 if (plan and one_day) else window_days
@@ -1360,11 +1376,17 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
         if measure is not None:
             parts.append(measure["text"])
         active = priorities(registry, quest_id, tables)
-        if active:
-            parts.append("Active priorities, most important first:\n" + "\n".join(goal_line(g, today) for g in active))
         everything = all_goal_rows(registry, quest_id)
         if everything is not None:
             everything = collapse_carried(everything)
+        gone = set(goals_said_done(question, everything, decide)) if (next_step or plan) else set()
+        if gone:
+            everything = [dict(g, completed=True) if str(g.get("title")) in gone else g for g in everything or []]      # standards-waive: bounded-model-context marks rows in code, no prompt is built here
+            active = [g for g in active if str(g.get("title")) not in gone]
+            parts.append("The person's message says these are done, though their goals are still open in the quest: " + "; ".join(f'"{t}"' for t in sorted(gone))
+                         + ". Take them as done: never tell the person to do them.")
+        if active:
+            parts.append("Active priorities, most important first:\n" + "\n".join(goal_line(g, today) for g in active))
         lead = ""
         if bare:
             parts = [about_goals(everything, question, today)]      # only the goals the question is about: the others are not shown, so none is offered unasked
@@ -1380,9 +1402,12 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
             if list_goals and not plan and not next_step and everything:
                 # The list is the answer to a question that asks for it, so code names every open goal after the counts (see ``ask_kind``).
                 lead = " ".join(x for x in (lead, list_sentence(list(everything), today)) if x)
-        notes = "" if (plan or next_step) else recent_notes(registry, quest_id)      # a question about one thing is often answered only by a note (a date someone gave)
+        notes = "" if plan else recent_notes(registry, quest_id)      # a question about one thing is often answered only by a note (a date someone gave)
         if notes:
             parts.append("The quest's newest notes:\n" + notes)
+        recorded = str(recorded or "").strip() if (next_step and not plan) else ""
+        if recorded:
+            parts.append("What the quest's own records hold:\n" + recorded)
         if own and asker_user_id:
             mine = [g for g in goal_rows(registry, quest_id, open_only=True, assignee_user_id=asker_user_id) if not g.get("completed") and not g.get("abandoned")][:OWN_MAX]
             if mine:
@@ -1401,7 +1426,7 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
                    "anything was said before.\n\n" if (lead and not bare) else "")
         if bare:
             lead = ""      # a question about one thing is answered about that thing: no counts, no goal after, no advice it did not ask for
-        known = " ".join(x for x in (str(held or "").strip(), notes) if x)
+        known = "\n".join(x for x in (str(held or "").strip(), notes, recorded) if x)
         said = insight(decide, quest_name, quest_outcome, list(everything) if everything is not None else None, today, next_step=next_step, held=known) if not (plan or bare) else ""
         if said and not everything:
             lead = lead.replace(" " + NO_GOALS_STEP, "")      # the proposed first goal says it, concretely
@@ -1417,18 +1442,27 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
         return None
 
 
-def portfolio(registry: Any, quests: List[Mapping[str, str]], plan: bool = False, window_days: int = OVERVIEW_WINDOW_DAYS, one_day: bool = False) -> Optional[Dict[str, Any]]:
+def portfolio(registry: Any, quests: List[Mapping[str, str]], plan: bool = False, window_days: int = OVERVIEW_WINDOW_DAYS, one_day: bool = False,      # standards-waive: logic-in-its-layer reads quests, goals and notes through Quest's own tools
+              next_step: bool = False) -> Optional[Dict[str, Any]]:
     """The asker's quests together as one gathered read (locator ``status_snapshot``): per quest (at most ``PORTFOLIO_QUESTS``) its outcome and its open goals, soonest due
     first (at most ``PORTFOLIO_GOALS``), each with its due day, owner and value line. ``quests`` is ``reachable_quests``. None when no quest has an open goal to show.
     With ``plan`` (a request to lay out a coming period in a chat with no quest open) it is a planning snapshot that also lists the days of the period.
     With ``one_day`` (the period is a single day) the period is today alone, with no counts line and no day layout: the goals are listed with their due days for the
-    writer to place only where they fit. Never raises."""
+    writer to place only where they fit.
+    With ``next_step`` ("what should I do first?") each quest also gives its newest notes, where the dated facts that decide an order are kept (a booking window, a moved
+    deadline, an order that slipped). Never raises."""
     if registry is None or not quests:
         return None
     window_days = 0 if (plan and one_day) else window_days
     try:
         blocks: List[str] = []
         today = date.today()
+        notes: Dict[str, str] = {}
+        if next_step and not plan:
+            from concurrent.futures import ThreadPoolExecutor
+            shown = [str(q.get("quest_id") or "") for q in quests[:PORTFOLIO_QUESTS] if q.get("quest_id")]
+            with ThreadPoolExecutor(max_workers=max(1, len(shown))) as pool:
+                notes = dict(zip(shown, pool.map(lambda q: recent_notes(registry, q, PORTFOLIO_NOTES), shown)))
         every: List[Mapping[str, Any]] = []      # every quest's open goals, each title carrying its quest, for a plan's day layout
         for quest in quests[:PORTFOLIO_QUESTS]:
             quest_id = str(quest.get("quest_id") or "")
@@ -1446,7 +1480,9 @@ def portfolio(registry: Any, quests: List[Mapping[str, str]], plan: bool = False
                 blocks.append(f"Quest: {title}\n{counts}\n" + "\n".join(goal_line(g, today) for g in rows[:PORTFOLIO_GOALS]) + (f"\n(and {len(rows) - PORTFOLIO_GOALS} more open goals)" if len(rows) > PORTFOLIO_GOALS else ""))
             else:
                 blocks.append(f"Quest: {title}\nNo open goals.")
-        if not any("No open goals." not in b for b in blocks):
+            if notes.get(quest_id):
+                blocks[-1] += "\nNewest notes:\n" + notes[quest_id]
+        if not every:
             return None
         lead = ""
         if plan and one_day:
@@ -1466,7 +1502,7 @@ def portfolio(registry: Any, quests: List[Mapping[str, str]], plan: bool = False
             blocks.append(f"Today is {today.isoformat()}.")
         opening = (f"THE PERSON HAS ALREADY BEEN TOLD, word for word: \"{lead}\" Continue straight on from it: never repeat its counts, and never "
                    "mention that anything was said before.\n\n" if lead else "")
-        return {"kind": "query", "locator": LOCATOR, "text": (PORTFOLIO_PLAN_HEAD if plan else PORTFOLIO_HEAD) + ":\n\n" + opening + "\n\n".join(blocks), "lead": lead}
+        return {"kind": "query", "locator": LOCATOR, "text": (PORTFOLIO_PLAN_HEAD if plan else PORTFOLIO_NEXT_HEAD if next_step else PORTFOLIO_HEAD) + ":\n\n" + opening + "\n\n".join(blocks), "lead": lead}
     except Exception as error:      # noqa: BLE001  a snapshot is an addition; its failure never stops the turn
         log.info("portfolio snapshot not built: %s: %s", type(error).__name__, error)
         return None

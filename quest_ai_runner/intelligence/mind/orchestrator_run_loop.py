@@ -255,7 +255,7 @@ class RunLoopMixin:
                 # (the first 5,000 characters of the context, 2,500 of each read) made true figures read as unsupported and took whole sentences out.
                 # Not held to an ADVICE reply (a general how-to answer): its amounts and times ("ten minutes a day") are suggestions, not readings
                 # of the person's records, and cutting them took the sentence (and the list item) out of the very answer the person asked for.
-                _reach = self.reach_verdict(rs.user_message)
+                _reach = None if getattr(rs, "written_from_reads", False) else self.reach_verdict(rs.user_message)
                 advice_reply = figures_exempt(rs, _reach)
                 res.text = mark_general_knowledge(res.text, rs, _reach)
                 dropped = []
