@@ -166,3 +166,53 @@ def test_every_stated_write_declares_it_writes_only_inside_quests_and_the_confir
     assert outcome["direct"] is False
     assert "another target for the item (a calendar" in prompts[0]
     assert "create_quest_goal" not in ran
+
+
+def scripted_path(monkeypatch, orch, verdict):
+    """The turn's path judgment answers ``verdict`` only when the direct path asks right before writing (the earlier skip is left out, so the write gate alone is tested)."""
+    asked = []
+    orch._practiced_operation_fast_path, direct = (lambda *a, **k: direct(*a, **{**k, "may_write": lambda: asked.append(1) or verdict})), orch._practiced_operation_fast_path
+    return asked
+
+
+def test_a_turn_judged_to_be_declined_writes_nothing_on_the_direct_path(monkeypatch):
+    orch, provider = build([CONFIRM_ADD_GOAL], plan_decisions=[ANSWER])
+    asked = scripted_path(monkeypatch, orch, False)
+    CALLED.clear()
+    res = orch.run("add a goal to run 5k on my fitness quest", context_meta={"user_id": "u1"})
+    assert asked == [1]
+    assert res.exit_reason != "practiced"
+    assert "create_quest_goal" not in [name for name, _ in CALLED]
+
+
+def test_a_read_goes_on_without_asking_the_path_judgment(monkeypatch):
+    orch, provider = build([CONFIRM_SCHEDULE])
+    asked = scripted_path(monkeypatch, orch, False)
+    res = orch.run("what's on my schedule tomorrow?", context_meta={"user_id": "u1"})
+    assert res.exit_reason == "practiced"
+    assert asked == []
+
+
+def test_a_turn_judged_to_be_declined_writes_nothing_when_it_is_split_into_parts(monkeypatch):
+    split = '{"requests": ["add a goal to run 5k on my fitness quest", "add a goal to run 5k on my running quest"]}'
+    orch, provider = build([NONE, split, CONFIRM_ADD_GOAL, CONFIRM_ADD_GOAL], plan_decisions=[ANSWER])
+    asked = scripted_path(monkeypatch, orch, False)
+    CALLED.clear()
+    res = orch.run("add a goal to run 5k on my fitness quest, and also add a goal to run 5k on my running quest", context_meta={"user_id": "u1"})
+    assert asked == [1]                                                             # both parts were confirmed, and the gate was asked once, before the first write
+    assert res.exit_reason != "practiced"
+    assert "create_quest_goal" not in [name for name, _ in CALLED]
+
+
+def test_tokens_already_billed_to_the_turn_stay_counted_on_a_direct_turn():
+    """The path judgment is collected, and billed, before the direct path runs: the direct path must not wipe it."""
+    orch, provider = build([CONFIRM_SCHEDULE])
+    direct = orch._practiced_operation_fast_path
+
+    def billed_first(*a, **k):
+        provider.tokens_in += 7
+        return direct(*a, **k)
+
+    orch._practiced_operation_fast_path = billed_first
+    res = orch.run("what's on my schedule tomorrow?", context_meta={"user_id": "u1"})
+    assert res.exit_reason == "practiced" and res.tokens_in == 7

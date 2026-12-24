@@ -329,7 +329,8 @@ class RunBeginMixin:
                 rs.reply_ahead = self.start_ahead(lambda: self.write_from_reads(rs, context_meta))
             _direct, _outcome = self._practiced_operation_fast_path(rs.user_message, quest_id=quest_id,
                                                                      context_meta=context_meta, emit=emit, found=quick_candidates,
-                                                                     transcript=str(getattr(rs, "transcript", "") or ""), attachments=attachments)
+                                                                     transcript=str(getattr(rs, "transcript", "") or ""), attachments=attachments,
+                                                                     may_write=lambda: not self.path_says_reply(rs))      # nothing is written on a turn judged a refusal or a question
             if _direct is not None:
                 return _direct
             rs.practiced_direct_outcome = _outcome

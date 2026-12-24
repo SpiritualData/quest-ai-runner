@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A change the turn's path judgment says to decline or ask about first is never carried out directly: nothing is written and the turn takes the normal path.
+
 ## [0.7.25] - 2026-12-24
 
 - Pins hubofhubs 0.7.23.

@@ -126,12 +126,14 @@ class RecipesMixin:
     def _practiced_operation_fast_path(self, user_message: str, *, quest_id: Optional[str],
                                        context_meta: Optional[Dict[str, Any]],
                                        emit: "_Emitter", found: Optional[List[Dict[str, Any]]] = None, transcript: str = "",
-                                       attachments: Optional[List[Dict[str, Any]]] = None) -> Tuple[Optional[OrchestratorResult], Optional[Dict[str, Any]]]:
+                                       attachments: Optional[List[Dict[str, Any]]] = None,
+                                       may_write: Optional[Callable[[], bool]] = None) -> Tuple[Optional[OrchestratorResult], Optional[Dict[str, Any]]]:
         """Carry a request out directly (the hub's ``carry_out``) when it names exactly one practiced operation, or ``(None, result)`` to take
         the normal path with ``result`` (``carry_out_request``'s own not-direct result, or ``None`` on an early exit) handed back so the caller
         can offer its ``candidate`` to the planner instead of recalling and confirming a second time. Never raises. A step that needs the
         person's consent (``ToolStatus.HELD``) is reported to ``carry_out`` as a failed step, so it is never run directly: the normal path runs
-        and asks. ``transcript`` is the conversation before this message; a picture in ``attachments`` is described for the confirming call, which fills values from it."""
+        and asks. ``transcript`` is the conversation before this message; a picture in ``attachments`` is described for the confirming call, which fills values from it. ``may_write`` is asked right before the first call
+        that changes anything (the turn's path judgment may say the request is to be declined or asked about): when it says no, nothing is written and the turn takes the normal path."""
         try:
             if self.tools is None:
                 return None, None
@@ -143,7 +145,14 @@ class RecipesMixin:
                 ctx_meta.setdefault("scope_tags", tags)
             tool_ctx = ToolContext(quest_id=quest_id, user_id=ctx_meta.get("user_id"), task_id=ctx_meta.get("task_id"), meta=ctx_meta)
 
+            judged: Dict[str, bool] = {}
+
             def run_step(call: str, arguments: Mapping[str, Any]) -> Dict[str, Any]:
+                if may_write is not None and getattr(self.tools.get(call), "mutates", True):
+                    if "allowed" not in judged:
+                        judged["allowed"] = bool(may_write())
+                    if not judged["allowed"]:
+                        return {"ok": False, "text": "the request is not to be carried out directly"}
                 result = self.tools.invoke(call, dict(arguments), tool_ctx)
                 if result.status is ToolStatus.HELD:
                     return {"ok": False, "text": result.text}      # needs a person: the direct path falls back, the normal path asks
@@ -155,12 +164,6 @@ class RecipesMixin:
             def ask(prompt: str) -> str:
                 return str(provider.answer([{"role": "user", "content": prompt}], model=model) or "")
 
-            try:
-                if hasattr(self.provider, "tokens_in"):
-                    self.provider.tokens_in = 0
-                    self.provider.tokens_out = 0
-            except Exception:  # noqa: BLE001
-                pass
             started = time.monotonic()
             outcome = carry_out_request(user_message, self.cfg.practiced_operations, self.tools.names(), ask, run_step,
                                         context="\n".join(part for part in (str(getattr(self.provider, "live_context", "") or "")[:800],
@@ -170,6 +173,8 @@ class RecipesMixin:
                                         approve="writes" if str(ctx_meta.get("practiced_approve") or "never") == "writes" else "never",
                                         last_operation=ctx_meta.get("last_practiced") or None, pending=ctx_meta.get("pending_practiced") or None,
                                         found=found)
+            if judged.get("allowed") is False:
+                outcome = {"direct": False, "why": "the path judgment says this is to be declined or asked about", "candidate": ""}
             if not outcome.get("direct"):
                 log.info("Practiced operation direct path did not take the turn: %s (candidate %s, steps run before it stopped: %s)",
                          outcome.get("why"), outcome.get("candidate") or "none", [step.get("call") if step.get("ok", True) else f"{step.get('call')} ({str(step.get('text'))[:160]})"
