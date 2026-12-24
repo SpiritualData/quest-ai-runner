@@ -134,7 +134,8 @@ class RecipesMixin:
         the normal path with ``result`` (``carry_out_request``'s own not-direct result, or ``None`` on an early exit) handed back so the caller
         can offer its ``candidate`` to the planner instead of recalling and confirming a second time. Never raises. A step that needs the
         person's consent (``ToolStatus.HELD``) is reported to ``carry_out`` as a failed step, so it is never run directly: the normal path runs
-        and asks. ``transcript`` is the conversation before this message; a picture in ``attachments`` is described for the confirming call, which fills values from it. ``may_write`` is asked right before the first call
+        and asks. ``transcript`` is the conversation before this message (a host whose transcript also carries other conversations passes this one alone as ``context_meta["current_conversation"]``: a short answer
+        answers only what was just said); a picture in ``attachments`` is described for the confirming call, which fills values from it. ``may_write`` is asked right before the first call
         that changes anything (the turn's path judgment may say the request is to be declined or asked about): when it says no, nothing is written and the turn takes the normal path."""
         try:
             if self.tools is None:
@@ -170,7 +171,7 @@ class RecipesMixin:
             outcome = carry_out_request(user_message, self.cfg.practiced_operations, self.tools.names(), ask, run_step,
                                         context="\n".join(part for part in (str(getattr(self.provider, "live_context", "") or "")[:800],
                                                                               self._attached_descriptions(attachments if found != [] else None)) if part),
-                                        conversation=str(transcript or ""),
+                                        conversation=str(ctx_meta.get("current_conversation", transcript) or ""),
                                         recall=self.cfg.practiced_operations_recall, quest_id=quest_id,
                                         approve="writes" if str(ctx_meta.get("practiced_approve") or "never") == "writes" else "never",
                                         last_operation=ctx_meta.get("last_practiced") or None, pending=ctx_meta.get("pending_practiced") or None,

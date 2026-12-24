@@ -259,3 +259,12 @@ def test_with_no_quest_pinned_a_name_in_place_of_an_id_asks_which_one_and_writes
     assert written == []
     assert outcome["state"] == "asking"
     assert outcome["reply"] == "Which goal do you mean? Do a long run (Run a 10K); Do a long run (Run a half marathon). Nothing has been changed."
+
+
+def test_a_short_message_is_read_with_this_conversation_alone_when_the_host_says_which_it_is():
+    """A new chat's transcript may hold other conversations: a short message must not be taken as answering one of them."""
+    orch, provider = build([CONFIRM_SCHEDULE])
+    prompts, scripted = [], provider.answer
+    provider.answer = lambda messages, **k: (prompts.append(messages[0]["content"]), scripted(messages, **k))[1]
+    orch.run("what's on my schedule tomorrow?", transcript="user: add a goal to run 5k", context_meta={"user_id": "u1", "current_conversation": ""})
+    assert "add a goal to run 5k" not in prompts[0]
