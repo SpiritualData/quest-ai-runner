@@ -605,7 +605,7 @@
 
 ### Metric for Hold the assistant to what a Quest user meets in a day (QME1)
 
-<!-- esoi-base: purpose=0cb48b63 cascading_conditionals=40659f31 formula=6fe32c5e cascading_conditionals_when=917c89c7 solution_ids=bb6b8d80 measuring_solution_ids=f643791d ideal_ids=4b361c2b command=8ff211d9 parent_metric_ids=535fc9fb -->
+<!-- esoi-base: purpose=0cb48b63 cascading_conditionals=b3d6c2b5 formula=6fe32c5e cascading_conditionals_when=1870366a solution_ids=bb6b8d80 measuring_solution_ids=f643791d ideal_ids=4b361c2b command=8ff211d9 parent_metric_ids=535fc9fb -->
 
 **Metric id:** QME1 · **Measures:** [quest-self](../SPECS.md#quest-self)
 
@@ -620,7 +620,7 @@
 
 **Purpose:** share of realistic chat turns that pass their rubric (grounded facts, right handling, exact changes), and cost per passing turn. Read from the metric of answer-a-turn.
 
-**Cascading conditionals:**
+**Cascading conditionals [human]:**
 - idea [kind=idea | scale=default | tier=1]
   - **When:** a new alternative is described: rate its description on the five questions of the scale before it is built
 - offline [sample=full | real=no | gate=all-pass | tier=2]
@@ -629,8 +629,8 @@
   - **When:** a single real case runs end to end and is hand-read
 - private [sample=full | real=yes | gate=all-pass | tier=4]
   - **When:** the private poorly-answered set is present (QAR_PRIVATE_POOR_ANSWERS_DATASET names its file or folder): its cases join the same chat_quality run as a case source at the poor_answers share set in esoi.toml under balance.chat_quality (one balanced number and not a stage with its own pass test) and when it is absent no case is added and nothing fails
-- live [real=yes | max-age-days=90 | tier=5]
-  - **When:** a person approved the spend under the metric run policy
+- live [sample=full | real=yes | gate=all-pass | max-age-days=90 | tier=5]
+  - **When:** the 100 breadth cases (evaluation/components/chat_quality/datasets/breadth.json, run with --only 'BRD-*') all pass on current code: they cover every kind of request a person brings to Quest (each kind and the reason for its share is in the file's coverage list), common kinds hold more cases, and a question about Quest or a quick operation must also answer within its time limit. A failing case is fixed at its cause and rerun alone before the whole set is run
 
 **Solution ids:**
 - [quest-self](../SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)

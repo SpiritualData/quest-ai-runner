@@ -2542,7 +2542,7 @@
 
 ### Metric for Fit the hub to Quest
 
-<!-- esoi-base: purpose=774596d6 cascading_conditionals=afb37c5d formula=0099c5fa cascading_conditionals_when=fcceddbe solution_ids=33dc2076 measuring_solution_ids=554efb0d ideal_ids=80b918aa -->
+<!-- esoi-base: purpose=774596d6 cascading_conditionals=afb37c5d formula=0099c5fa cascading_conditionals_when=24f7b7bf solution_ids=33dc2076 measuring_solution_ids=554efb0d ideal_ids=80b918aa -->
 
 **Metric id:** metric-fit-the-hub-to-quest · **Measures:** [fit-the-hub-to-quest](#fit-the-hub-to-quest)
 
