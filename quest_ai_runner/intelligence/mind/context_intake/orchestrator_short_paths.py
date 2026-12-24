@@ -81,7 +81,7 @@ class ShortPathsMixin:
 
     def start_path_judgments(self, rs: SimpleNamespace) -> None:
         """Start the path call and, for a turn a short path may take, the read choice beside it."""
-        rs.path_ahead = rs.reads_ahead = None
+        rs.path_ahead = rs.reads_ahead = rs.guidance_ahead = None
         rs.chosen_path = ""
         call = self.path_call(rs)
         if call is None:
@@ -97,6 +97,7 @@ class ShortPathsMixin:
         def ask(prompt: str) -> str:
             return str(answer_with_reasoning(provider, [{"role": "user", "content": prompt}], model=model, step=STEP_SELECT, system=CHOICE_SYSTEM) or "")
 
+        rs.guidance_ahead = self.start_ahead(lambda: self.guidance_text(rs))       # a search of its own: it runs beside the judgments, so the writer never waits for it alone
         rs.reads_ahead = self.start_ahead(lambda: choose_reads(ask, message, catalogue, context=context, conversation=conversation))
 
     def collect_started(self, future: Any) -> Any:
@@ -321,11 +322,21 @@ class ShortPathsMixin:
     def short_path_voice(self, rs: SimpleNamespace) -> str:
         return "\n\n".join(p for p in (rs.rep_preamble or "", REPLY_VOICE_SYSTEM) if p)
 
+    def guidance_for(self, rs: SimpleNamespace) -> str:
+        """The guidance searched for ahead of this turn, or searched for now when that was not started or failed."""
+        ahead = getattr(rs, "guidance_ahead", None)
+        if ahead is not None:
+            try:
+                return self.collect_started(ahead)
+            except Exception:  # noqa: BLE001 -- searched for again below, where a failure is seen
+                log.debug("guidance not searched ahead", exc_info=True)
+        return self.guidance_text(rs)
+
     def guidance_text(self, rs: SimpleNamespace) -> str:
         """The guidance cards a normal reply gets for this message."""
         if self.guidance is None:
             return ""
-        meta = rs._ctx_meta or {}
+        meta = getattr(rs, "_ctx_meta", None) or getattr(rs, "context_meta", None) or {}
         cards = self.guidance.select(rs.user_message, team_id=meta.get("team_id"), org_id=meta.get("org_id"), limit=self.cfg.guidance_topk) or []
         return "\n\n".join(["--- APPLICABLE GUIDANCE ---"] + [f"[{c.id}] {c.title}\n(applies when: {c.relevance})\n{c.body}" for c in cards]) if cards else ""
 
@@ -366,7 +377,7 @@ class ShortPathsMixin:
                 rs.emit.status(web_status(reads) or ("Reading your records…" if reads else "Answering"))
                 started = time.monotonic()
                 shared = shared_thread.is_shared_thread(rs._ctx_meta)
-                gathered, others = self.make_reads(reads, rs.read_runners, [lambda: "" if short else self.guidance_text(rs)] + ([lambda: self.shared_cards(rs)] if shared else []))
+                gathered, others = self.make_reads(reads, rs.read_runners, [lambda: "" if short else self.guidance_for(rs)] + ([lambda: self.shared_cards(rs)] if shared else []))
                 log.info("short path %s: %d read(s) %s and the guidance in %.1fs", path, len(reads), [read["name"] for read in reads], time.monotonic() - started)
                 rs.gathered.extend(gathered)
                 guidance = others[0] if others and isinstance(others[0], str) else ""

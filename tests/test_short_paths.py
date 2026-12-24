@@ -212,3 +212,16 @@ def test_the_records_of_a_quest_the_asker_cannot_reach_are_never_read(monkeypatc
     assert orchestrator.read_quest_records(rs, {"quest_id": "mine-1"})["kind"] == "error"
     rs.context_meta["record_reader"] = lambda quest_id: None
     assert orchestrator.read_quest_records(rs, {})["kind"] == "error"      # a failed read is never "nothing is logged"
+
+
+def test_guidance_is_searched_beside_the_judgments_and_only_once():
+    from concurrent.futures import Future
+    from quest_ai_runner.intelligence.mind.context_intake.orchestrator_short_paths import ShortPathsMixin
+    searched = []
+    holder = SimpleNamespace(collect_started=lambda future: future.result(), guidance_text=lambda rs: searched.append(1) or "searched now")
+    ready, broken = Future(), Future()
+    ready.set_result("searched ahead")
+    broken.set_exception(RuntimeError("search down"))
+    assert ShortPathsMixin.guidance_for(holder, SimpleNamespace(guidance_ahead=ready)) == "searched ahead" and not searched
+    assert ShortPathsMixin.guidance_for(holder, SimpleNamespace(guidance_ahead=broken)) == "searched now"
+    assert ShortPathsMixin.guidance_for(holder, SimpleNamespace()) == "searched now"
