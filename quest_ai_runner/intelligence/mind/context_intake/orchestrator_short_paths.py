@@ -37,6 +37,9 @@ GOALS_LINE = (f"{OPEN_GOALS_READ}(): the open goals of every quest they can reac
               "what to do first, and with any plan of their days or weeks")
 RECORDS_LINE = (f"{QUEST_RECORDS_READ}(quest_id): the entries and totals of one quest's logs and trackers (spending, sessions, runs, journals). Read it to add up, count "
                 "or list what was logged")
+#: How the thread is read: a pasted email was taken to be by the teammate who posted it, and the team was told to answer the teammate.
+THREAD_READS_AS = ("(The team's thread, oldest first. The name before a colon is the teammate who posted that message. A text they paste is by whoever it says it is from, "
+                   "outside the team: a reply to it goes to them.)")
 CONNECT_HINT = "To have such work done on the computer itself, that computer has to be connected (by running Quest AI Runner on it)."
 
 
@@ -189,7 +192,7 @@ class ShortPathsMixin:
             return message, before
         thread = str(rs.context_meta.get("thread") or "").strip()      # the thread alone: the instructions around it name tools these turns do not have
         if thread:
-            return own, "\n\n".join(p for p in (before, thread) if p)
+            return own, "\n\n".join(p for p in (before, THREAD_READS_AS, thread) if p)
         return own, "\n\n".join(p for p in (before, message.replace(own, "").strip()) if p)
 
     def path_call(self, rs: SimpleNamespace) -> Optional[Callable[[], Any]]:
