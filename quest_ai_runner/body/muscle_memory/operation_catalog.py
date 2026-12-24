@@ -52,6 +52,7 @@ DECLARED: Mapping[str, Tuple[str, str]] = {
     "update_scheduling_link": (WRITE_STATED, "the person states which link and what changes; nothing is deleted"),
     "update_quest_settings": (WRITE_STATED, "the person states the new timeline, start date or area of life"),
     "update_quest_habit": (WRITE_STATED, "the person states which habit and what changes"),
+    "propose_quest": (WRITE_STATED, "the person states what the new quest is for; nothing exists until they approve its card"),
     "create_or_update_quest_goal": (WRITE_STATED, "the person states the exact title; the tool is safe to repeat"),
     "record_metric_result": (WRITE_STATED, "the person states the figures; the tool only records them"),
     "create_quest_experiment": (WRITE_STATED, "the person's own words are the experiment's question"),
@@ -228,7 +229,7 @@ TEXT: Mapping[str, Dict[str, Any]] = {
          "add a strategy to walk after dinner", "add strategy use a weekly review", "put automate the invoicing in as a strategy",
          "add the approach of practicing with flashcards", "create a strategy named cold outreach"]),
     "create_quest_habit": entry(
-        "add a recurring habit the person does not have yet, with the cadence they state (minutes each time in duration, weekdays in days, a clock time in time, words for when "
+        "add a recurring habit the person does not have yet (never one they already have, even one made a moment ago in this conversation: a detail added to it is update_quest_habit), with the cadence they state (minutes each time in duration, weekdays in days, a clock time in time, words for when "
         "it is done such as 'after dinner' in description). A practice to repeat, agreed with such words instead of a clock time, is a habit: never ask for the clock time",
         ["add a habit to stretch every morning", "create a daily habit of ten minutes of reading", "add a weekly habit: long run on Saturdays",
          "make a habit to meditate every weekday at 7am", "add a habit to water the plants every other day", "new habit: journal each night for five minutes",
@@ -237,7 +238,7 @@ TEXT: Mapping[str, Dict[str, Any]] = {
               "duration": "minutes each time, when said (by the person, or in the suggestion they agreed to); 0 for a habit with no length in time (a chore, a one-off act, or one "
                           "measured in distance or count, such as watering plants or a 12 km run); for practice that takes a length of time and none was said, leave it out so it is asked, never invent one",
               "days": "weekday names, only when said, as a list", "time": "HH:MM, only when a clock time is said", "description": "words for when it is done ('after dinner'), only when said",
-              "start_date": "YYYY-MM-DD, only when the person says when it starts: a date, or a condition that what is known (their notes) dates"}, reply="template",
+              "start_date": "YYYY-MM-DD, only when the person says when it starts: a date, or a condition that what is known (their notes and log entries) dates, such as the day a rest period ends"}, reply="template",
         template="Added the {frequency} habit '{name}' to {quest_id}[, {duration} minutes each time][, {description}][, starting {start_date}]."),
     "update_quest_habit": entry(
         "change a habit the person already has: its minutes each time, weekdays, clock time, how often, the words for when it is done, or its name; also when they add such a "
@@ -246,6 +247,13 @@ TEXT: Mapping[str, Dict[str, Any]] = {
          "rename my run habit to Long run", "make it 20 minutes instead", "change journaling to weekly", "set the piano habit to saturdays and sundays"],
         args={"habit": "the habit's name as known", "duration": "minutes each time, only when said", "days": "weekday names as a list, only when said", "time": "HH:MM, only when a clock time is said",
               "frequency": "daily, weekly, monthly, only when said", "cue": "words for when it is done ('after dinner'), only when said", "new_name": "only when a rename is asked"}),
+    "propose_quest": entry(
+        "start a new quest (a new aim of the person's, with its own end date); never a goal or habit on a quest they already have",
+        ["start a new quest for me: sell 20 paintings at the summer market by June", "can you make a new quest for me?", "i want a new quest to run a half marathon in april",
+         "create a quest: finish my novel draft in 3 months", "new quest pls, learn to cook 10 dinners", "set up a quest for getting the garage cleared out before spring",
+         "make me a quest to save 5000 dollars this year", "Start a quest about sleeping 8 hours a night"],
+        args={"outcome": "what the quest is for, in the person's own words, with any figure and date they gave; leave out when they have not said what it is for",
+              "end_date": "YYYY-MM-DD, only when a date or a length is said", "area_of_life": "the area of life, only when said"}),
     "record_ask": entry(
         "record a request in the What You Asked ledger, in the person's exact words",
         ["record my ask: remind me to review the lease", "log this as an ask: draft the weekly update", "add to the asks ledger that I asked for a packing list",

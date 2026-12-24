@@ -249,3 +249,18 @@ def test_an_existing_habit_is_changed_only_in_what_was_said_and_can_be_put_back(
     assert specs["revert_quest_habit"].handler({"habit_id": "h1", "restore": out.data["restore"]}, ToolContext()).ok
     assert changed[1][1] == out.data["restore"]
     assert not specs["update_quest_habit"].handler({"habit": "spanish practice"}, ToolContext()).ok
+
+
+def test_a_new_quest_is_only_ever_proposed():
+    asked = []
+
+    class Proposals:
+        def propose_quest(self, outcome, **kwargs):
+            asked.append((outcome, kwargs))
+            return WriteResult.from_payload({"decision_id": "dec_1", "area": "Health", "end_date": "2027-03-31"})
+
+    specs = {spec.name: spec for spec in record_tool_specs(Proposals)}
+    out = specs["propose_quest"].handler({"outcome": "Walk daily", "end_date": "2027-03-31", "area_of_life": []}, ToolContext(meta={"conv_id": "c1"}))
+    assert out.ok and "It is not created yet" in out.text and "March 31, 2027" in out.text and out.data["decision_id"] == "dec_1"
+    assert asked == [("Walk daily", {"end_date": "2027-03-31", "area": None, "conv_id": "c1"})]
+    assert not specs["propose_quest"].handler({}, ToolContext()).ok

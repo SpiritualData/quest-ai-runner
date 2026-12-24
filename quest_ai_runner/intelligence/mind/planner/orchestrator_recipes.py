@@ -9,7 +9,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 
 from quest_ai_runner.intelligence.mind.planner.recipes import DEEP_PREFIX, RECIPE_ARGS_TOOL, RecipeRunner
 from hubofhubs.api import STEP_JUDGE, plan_with_step
-from hubofhubs.api import EVENT_DONE, EVENT_EXEC, EVENT_RESULT
+from hubofhubs.api import EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_RESULT
 from hubofhubs.api import ProgressEvent
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from hubofhubs.api import ExecutionFact, ExecutionRecord
@@ -100,7 +100,7 @@ class RecipesMixin:
             emit.emit(ProgressEvent(type=EVENT_EXEC, step=0, text=f"tool {outcome.tool}",
                                     data={"phase": "done", "tool": outcome.tool,
                                           "recipe": outcome.recipe_id}))
-            emit.emit(ProgressEvent(type=EVENT_RESULT, text=res.text, result_kind="answer",
+            emit.emit(ProgressEvent(type=EVENT_DECISION if card else EVENT_RESULT, text=res.text, result_kind=res.kind, **({"decision_id": card} if card else {}),
                                     data={"exit_reason": "recipe", "recipe_id": outcome.recipe_id,
                                           "llm_calls": outcome.llm_calls}))
             emit.emit(ProgressEvent(type=EVENT_DONE, result_kind="answer", step=0))
@@ -196,6 +196,9 @@ class RecipesMixin:
             except Exception:  # noqa: BLE001
                 pass
             res.gathered = []
+            card = next((str((step.get("data") or {}).get("decision_id") or "") for step in outcome.get("steps") or [] if isinstance(step.get("data"), Mapping)), "")
+            if card:          # an approval card was raised: the turn ends on it, as a planned confirm does
+                res.kind, res.decision_id, res.question = "confirm", card, res.text
             # NEURAL PATHWAYS, TURN END: the direct path owes the same record a planned turn does. ``carry_out``'s own steps are already
             # in the shape the hub's ``entry_for`` wants ({kind, name, args}), so this calls the hub's ``turn_support`` directly rather
             # than ``turn_pathways.record_turn`` (which rebuilds steps from planner-shaped observations this turn never produced).
@@ -220,7 +223,7 @@ class RecipesMixin:
             emit.emit(ProgressEvent(type=EVENT_RESULT, text=res.text, result_kind="answer",
                                     data={"exit_reason": "practiced", "operation": outcome.get("operation"),
                                           "llm_calls": outcome.get("model_calls"), **practiced_data}))
-            emit.emit(ProgressEvent(type=EVENT_DONE, result_kind="answer", step=0))
+            emit.emit(ProgressEvent(type=EVENT_DONE, result_kind=res.kind, step=0))
             log.info("Practiced operation fast path: %s in %.2fs (%d model call(s))",
                      outcome.get("operation"), time.monotonic() - started, outcome.get("model_calls") or 0)
             return res, outcome

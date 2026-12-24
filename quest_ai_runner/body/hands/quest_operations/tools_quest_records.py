@@ -380,6 +380,21 @@ def collections_listed(client: Any) -> ToolResult:
     return ToolResult(ok=True, text=text, data={"count": len(rows)})
 
 
+QUEST_LOGS, LOG_ENTRIES = 4, 3
+
+
+def quest_log_entries(client: Any, quest_id: str) -> ToolResult:
+    """The newest entries of a quest's logs and journals (habits left out): where what happened lately is written, such as an injury that holds something back."""
+    today, zone = person_day(client)
+    logs = [c for c in (client.list_collections() or []) if isinstance(c, Mapping) and c.get("id") and not is_habit(c)
+            and quest_id in (pick(c, "linked_quest_ids", "linkedQuestIds") or [])][:QUEST_LOGS]
+    lines: List[str] = []
+    for log_of in logs:
+        newest = sorted(all_entries(client, str(log_of["id"])), key=lambda e: (entry_day(e, zone), str(pick(e, "created_at", "createdAt") or "")), reverse=True)
+        lines += [f"- {log_of.get('name')}, {day_label(entry_day(e, zone))}: {values_text(log_of, entry_values(e))}" for e in newest[:LOG_ENTRIES]]
+    return ToolResult(ok=True, text="\n".join(lines) or "The quest's logs hold no entries.")
+
+
 def read_collection_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
     factory = client_factory or (lambda: quest_client_from_env(env))
 
@@ -387,7 +402,8 @@ def read_collection_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
         def work() -> ToolResult:
             client = factory()
             if not str(args.get("collection") or "").strip():
-                return collections_listed(client)
+                linked = str(args.get("quest_logs") or "").strip()
+                return quest_log_entries(client, linked) if linked else collections_listed(client)
             collection = find_collection(client, args.get("collection"))
             today, zone = person_day(client)
             entries = all_entries(client, str(collection["id"]))
@@ -433,7 +449,8 @@ def read_collection_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
             "to_date": {"type": "string", "description": "Only entries up to this day, YYYY-MM-DD."},
             "field": {"type": "string", "description": "Only entries whose field of this name holds `value`."},
             "value": {"type": "string", "description": "The value `field` must hold."},
-            "limit": {"type": "integer", "description": f"Newest entries to return (at most {ENTRIES_SHOWN})."}}},
+            "limit": {"type": "integer", "description": f"Newest entries to return (at most {ENTRIES_SHOWN})."},
+            "quest_logs": {"type": "string", "description": "A quest id, with no collection: the newest entries of that quest's logs and journals."}}},
         mutates=False, origin="standard",
         keywords=("collection", "log", "tracker", "journal", "habit", "entries", "total", "average", "read"),
         timeout_seconds=45.0)
@@ -1278,10 +1295,49 @@ def revert_quest_habit_spec(client_factory: Callable[[], Any]) -> ToolSpec:
         mutates=True, workflow_step=False, origin="standard", on_request_only=True, timeout_seconds=45.0)
 
 
+def propose_quest_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
+    factory = client_factory or (lambda: quest_client_from_env(env))
+
+    def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        def work() -> ToolResult:
+            outcome = str(args.get("outcome") or "").strip()
+            if not outcome:
+                raise Unfit("Say what the new quest is for.")
+            end = args.get("end_date")
+            day = None if end in UNSAID or end == [] else quest_day(end)
+            if end not in UNSAID and end != [] and day is None:
+                raise Unfit("The end date is a day, such as 2027-03-31.")
+            propose = getattr(factory(), "propose_quest", None)
+            if propose is None:
+                raise Unfit("A new quest is created in the app, under New quest.")
+            area = args.get("area_of_life")
+            written = propose(outcome, end_date=day.isoformat() if day else None, area=None if area in UNSAID or area == [] else str(area),
+                              conv_id=str(ctx.value("conv_id") or "") or None)
+            made = dict(getattr(written, "data", None) or {})
+            until = quest_day(made.get("end_date"))
+            ends = f", running until {until.strftime('%B %d, %Y').replace(' 0', ' ')}" if until else ""
+            under = f", under {made['area']}" if made.get("area") else ""
+            return ToolResult(ok=True, data=made, text=(f"Your new quest is on an approval card: '{outcome}'{ends}{under}. "
+                                                        "It is not created yet. Approve the card and it is."))
+
+        return guarded("No quest was proposed", work)
+
+    return ToolSpec(
+        name="propose_quest", handler=handler,
+        description="Put a new quest on an approval card for the person: nothing is created until they approve it.",
+        when_to_use="The person asks to start or create a new quest. Never generated code for this.",
+        when_not_to_use="A goal, habit or anything else on a quest that already exists. Help with shaping what the quest should be.",
+        parameters={"type": "object", "required": ["outcome"], "properties": {
+            "outcome": {"type": "string", "description": "What the quest is for, in the person's words."},
+            "end_date": {"type": "string", "description": "YYYY-MM-DD, only if a date or length is said."},
+            "area_of_life": {"type": "string", "description": "Only if said."}}},
+        mutates=True, workflow_step=False, origin="standard", keywords=("new", "quest", "create", "start"), timeout_seconds=60.0)
+
+
 QUEST_RECORD_SPECS = (read_collection_spec, add_collection_entry_spec, update_collection_entry_spec, add_collection_field_spec,
                       read_account_settings_spec, change_account_setting_spec,
                       read_scheduling_links_spec, create_scheduling_link_spec, update_scheduling_link_spec,
-                      update_quest_settings_spec, update_quest_habit_spec)
+                      update_quest_settings_spec, update_quest_habit_spec, propose_quest_spec)
 
 
 def record_tool_specs(client_factory: Callable[[], Any], reads_only: bool = False) -> List[ToolSpec]:

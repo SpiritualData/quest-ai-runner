@@ -2260,5 +2260,8 @@
  {"id": "update_quest_settings-3", "request": "file the pottery quest under the Career area instead", "expect": "update_quest_settings", "wording": "plain"},
  {"id": "update_quest_habit-1", "request": "make my stretching habit twenty minutes", "expect": "update_quest_habit", "wording": "plain"},
  {"id": "update_quest_habit-2", "request": "guitar practice should only be tuesdays and fridays now", "expect": "update_quest_habit", "wording": "plain"},
- {"id": "update_quest_habit-3", "request": "pls move the meditaton habit to 6:30", "expect": "update_quest_habit", "wording": "typos"}
+ {"id": "update_quest_habit-3", "request": "pls move the meditaton habit to 6:30", "expect": "update_quest_habit", "wording": "typos"},
+ {"id": "propose_quest-1", "request": "open a new quest for me, I want to read 12 books before July", "expect": "propose_quest", "wording": "plain"},
+ {"id": "propose_quest-2", "request": "new quest: get my pottery stall going by the end of march", "expect": "propose_quest", "wording": "plain"},
+ {"id": "propose_quest-3", "request": "pls mak a new quest to walk evry day", "expect": "propose_quest", "wording": "typos"}
 ]

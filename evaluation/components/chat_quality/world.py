@@ -424,7 +424,7 @@ def snapshot(world=None):
     # The listing is cached server-side and can show an OLD collection only on the second read;
     # diff() reports a creation only when the collection's own created_at is after this moment.
     snap["taken_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
-    snap["collection_details"] = {c.get("id"): ", ".join(f"{k}={c.get(k)!r}" for k in ("name", "type", "frequency") if c.get(k))
+    snap["collection_details"] = {c.get("id"): ", ".join(f"{k}={c.get(k)!r}" for k in ("name", "type", "description", "frequency") if c.get(k))
                                   for c in listed}
     snap["collection_created_at"] = {
         c.get("id"): str(c.get("createdAt") or c.get("created_at") or "") for c in listed}

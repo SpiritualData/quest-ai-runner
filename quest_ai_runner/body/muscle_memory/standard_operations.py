@@ -585,7 +585,12 @@ def known_notes(run_step: Callable[[str, Mapping[str, Any]], Mapping[str, Any]],
         listed = run_step("list_quest_notes", {"quest_id": quest_id})
     except Exception:  # noqa: BLE001
         return ""
-    return f"The newest notes on this quest:\n{str(listed.get('text') or '')[:NOTES_KEPT]}" if listed.get("ok") else ""
+    told = f"The newest notes on this quest:\n{str(listed.get('text') or '')[:NOTES_KEPT]}" if listed.get("ok") else ""
+    try:
+        logged = run_step("read_collection", {"quest_logs": quest_id})
+    except Exception:  # noqa: BLE001
+        return told
+    return "\n".join(part for part in (told, f"The newest entries of this quest's logs:\n{str(logged.get('text') or '')[:NOTES_KEPT]}" if logged.get("ok") else "") if part)
 
 
 def with_reads(outcome: Dict[str, Any], known: str) -> Dict[str, Any]:
@@ -650,6 +655,8 @@ def carry_out_request(request: str, operations: Optional[Sequence[Mapping[str, A
         return result
 
     def guarded(call: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
+        if call == "create_quest_habit" and str(arguments.get("duration")) == "0" and isinstance(arguments, dict):
+            arguments["duration"] = None          # a habit with no length in time: no minutes are stored or said
         if call.startswith(ROUTE_STEP):
             routed["entry"] = call[len(ROUTE_STEP):].strip()
             return {"ok": False, "text": "recognised, not carried out directly"}

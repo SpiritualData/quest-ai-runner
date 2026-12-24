@@ -237,7 +237,7 @@ def test_every_operation_is_complete_and_named_after_the_client_method_it_wraps(
             continue  # the asks client methods are added by the asks work; the tool checks for them
         if name in ("find_quest", "read_spec_records", "apply_spec_edit"):
             continue  # find_quest composes two reads; the two spec tools read and write a quest's specification records, not one client method
-        if name in ("read_collection", "add_collection_entry", "update_collection_entry", "add_collection_field", "read_scheduling_links", "update_quest_settings", "update_quest_habit"):
+        if name in ("read_collection", "add_collection_entry", "update_collection_entry", "add_collection_field", "read_scheduling_links", "update_quest_settings", "update_quest_habit", "propose_quest"):
             continue  # each finds what the person's words name, then calls more than one client method
         assert hasattr(QuestClient, name), f"{name} should match a QuestClient method"
 
