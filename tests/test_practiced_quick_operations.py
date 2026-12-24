@@ -329,3 +329,24 @@ def test_a_message_of_questions_only_is_never_split_into_operations():
     assert split_request("what have I spent and how long until I fly?", lambda prompt: questions) == []
     mixed = '{"requests": [{"request": "log a 14 km ride", "changes": true}, {"request": "what is left on my bathroom list", "changes": false}]}'
     assert split_request("log a 14 km ride, what is left?", lambda prompt: mixed) == [("log a 14 km ride", True), ("what is left on my bathroom list", False)]
+
+
+def test_a_question_beside_a_change_is_answered_from_its_own_read_in_one_reply():
+    run_step, log = world()
+    split = ('{"requests": [{"request": "add \'Buy stamps\' to my Spanish quest", "changes": true}, '
+             '{"request": "what is on my schedule today", "changes": false}]}')
+    read = '{"operation": "get_schedule", "confidence": 0.95, "whole_request": true, "calls": [{"call": "get_schedule", "arguments": {"day": "today"}}]}'
+
+    def ask(prompt):
+        if "may ask for several separate things" in prompt:
+            return split
+        adds, asks = "add 'Buy stamps'" in prompt, "what is on my schedule today" in prompt
+        if adds and asks:                     # the whole message: no one operation covers it
+            return '{"operation": "", "confidence": 0.9, "whole_request": false, "calls": []}'
+        return read if asks else CONFIRM_ADD
+
+    out = carry_out_request("add 'Buy stamps' to my Spanish quest, and what is on my schedule today?", None, None, ask, run_step, context=CONTEXT)
+    called = [name for name, _ in log]
+    assert out["direct"] and out["operation"] == "several_operations", out
+    assert "create_quest_goal" in called and "get_schedule" in called
+    assert "Buy stamps" in out["reply"]

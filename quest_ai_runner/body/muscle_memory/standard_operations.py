@@ -864,6 +864,7 @@ def carry_out_over(request: str, operations: Optional[Sequence[Mapping[str, Any]
 #: Why the one confirming call did not take a message that may still be several changes, each of them one practiced operation.
 SEVERAL_WHY = ("no practiced operation confirmed", "the request asks for more than this operation does")
 PARTS_AT_ONCE = 5
+LIST_NOTE = "A list the person names is their collection of that name when there is one: read it, not a quest's goals."
 
 SPLIT_PROMPT = """A person wrote one message to an assistant. It may ask for several separate things.
 
@@ -910,12 +911,13 @@ def carry_out_parts(request: str, operations: Optional[Sequence[Mapping[str, Any
         if not changes and lists:
             rows = practiced_candidates(text, operations, given.get("recall") or "", given.get("search"))
             with_lists["found"] = rows + [row for row in reading if not any(row["name"] == kept.get("name") for kept in rows)]
-            with_lists["context"] = "\n".join(part for part in (str(given.get("context") or ""), lists) if part)
+            with_lists["context"] = "\n".join(part for part in (str(given.get("context") or ""), lists, LIST_NOTE) if part)
         return carry_out_request(text, operations, offered, ask, run_step, approve="always", split=False, **with_lists)
 
     with ThreadPoolExecutor(max_workers=len(parts)) as pool:
         waiting = [future.result() for future in [pool.submit(contextvars.copy_context().run, held, part) for part in parts]]
-    if not all(one.get("direct") and one.get("state") == "awaiting_approval" for one in waiting):
+    # A change is held back until every part is known to be possible; a question only reads, so it may be answered already.
+    if not all(one.get("direct") and (one.get("state") == "awaiting_approval" or (not changes and one.get("state", "done") == "done")) for one, (_, changes) in zip(waiting, parts)):
         return None
     names = Names(str(given.get("context") or ""))
 
@@ -927,6 +929,11 @@ def carry_out_parts(request: str, operations: Optional[Sequence[Mapping[str, Any
     kit = Kit(noting, names)
     replies, steps, calls = [], [], 1
     for one in waiting:
+        if one.get("state", "done") == "done":
+            steps += list(one.get("steps") or [])
+            calls += int(one.get("model_calls") or 0)
+            replies.append(str(one.get("reply") or ""))
+            continue
         kit.prime(one.get("record") or {})
         ran = run_proposed(one, {}, noting, ask, kit.show, plain_text, not_for_a_person, capture=original_of, defaults=defaults_for(names.today))
         steps += list(ran.get("steps") or ran.get("done") or [])
