@@ -36,7 +36,8 @@ from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Seque
 from esoi import implementation
 from hubofhubs.api import DeclaredOperations, available_operations, elicit, follow_up_operations, offer_note
 
-from quest_ai_runner.body.muscle_memory.operation_catalog import ASK_FIRST, COMPOSED, READ, WRITE_STATED
+from quest_ai_runner.body.hands.quest_operations.tools_quest_records import ADDABLE_TEXTS, QUEST_TEXTS
+from quest_ai_runner.body.muscle_memory.operation_catalog import ASK_FIRST, COMPOSED, READ, TEXT, WRITE_STATED
 from quest_ai_runner.body.muscle_memory.operation_examples import EXTRA_EXAMPLES
 from quest_ai_runner.body.muscle_memory.operation_wordings import REAL_ASK_WORDINGS
 from quest_ai_runner.body.muscle_memory.operation_actions import defaults_for, original_of
@@ -309,18 +310,48 @@ WRITE_SCOPE = ("It writes only inside the person's quests, through the tools it 
                "an email or a message to someone) asks for something beyond it, and is none of these operations")
 
 #: Why each hand-declared entry has the property it has (a tool-named entry takes its tool's reason from its ToolSpec).
+
+
+def text_entry(field: str, label: str) -> Dict[str, Any]:
+    """The quick operation on one of a quest's own texts: the words added to what is there, or set whole, with an undo either way."""
+    name, declared = f"update_quest_{field}", TEXT[f"update_quest_{field}"]
+    addable = field in ADDABLE_TEXTS
+    change = ('"add" when they say add, also or include, or give one more thing; "replace" only when they give it as the whole new text or ask to replace it'
+              if addable else '"replace"')
+    return {
+        "name": name, "property": WRITE_STATED, "tools": [f"quick_write_{field}", name],
+        "when": declared["when"] + (", or add to what it says, keeping what is there" if addable else ""),
+        "examples": list(declared["examples"]),
+        "call": f'action "tool", tool_calls with ONE {{"name": "quick_write_{field}", "args": {{"quest_id": "<quest id>", "value": "<their words>", "change": "add or replace"}}}}',
+        "parameters": {"value": f"the words for the {label}, in their words"},
+        "response": "what was written and where",
+        "read_only": False,
+        "steps": [{"call": f"quick_write_{field}",
+                   "arguments": {"quest_id": QUEST_ID, "value": f"only the words they gave for the {label} (what to add, or the whole new text), never text they did not say",
+                                 "change": change, "user_asked_for_this_field": "true, because the person asked for this change",
+                                 "human_statement": "the person's own words asking for it"},
+                   "from": "request"}],
+        "needs": ["quests"],
+        "reply": "result",
+    }
+
+
+HAND_ENTRIES = (*HAND_ENTRIES, *(text_entry(field, label) for field, label in QUEST_TEXTS.items()))
+
 HAND_REASONS: Mapping[str, str] = {
     "current_goals": "reads only: every quest's open goals, one find_quest then one list_quest_goals per quest",
     "recent_changes": "reads only: the quest's goals marked done or added in the period and its notes written in it, two reads of one quest",
     "add_goal": "the person states the title, the day and the quest; one goal is created",
     "update_quest_preferences": "the person states the preference; it is added to what the quest's preferences say",
+    **{f"update_quest_{field}": "the person states the words; added or set, the earlier text is kept for an undo" for field in QUEST_TEXTS},
     "add_missing_goal": "the person asked for this goal earlier and says it is not there; it is checked and made once",
     "place_goal_at_time": "the person states the goals and the day; the times come from the day's schedule just read",
     "move_goal": "the person names the goal and where it goes; the new time comes from the schedules just read",
     "move_goal_to_period": "the person names the goal and the week or month it goes to; only its period changes",
 }
 #: Standard tools whose entry is a hand-declared one above, so no generated entry is made for them.
-HAND_TOOLS = ("get_schedule", "find_quest", "list_quest_goals", "create_quest_goal", "update_quest_preferences")
+HAND_TOOLS = ("get_schedule", "find_quest", "list_quest_goals", "create_quest_goal", "update_quest_preferences",
+              *(f"{prefix}_{field}" for prefix in ("update_quest", "quick_write") for field in QUEST_TEXTS))
 
 cache: Dict[str, List[Dict[str, Any]]] = {}
 

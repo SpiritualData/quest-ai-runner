@@ -34,6 +34,8 @@ DECLARED: Mapping[str, Tuple[str, str]] = {
     "remember_preference": (WRITE_STATED, "the person states the preference; it is added to what is saved, never written over it"),
     "update_quest_acceptance_criteria": (WRITE_STATED, "the person states the criteria"),
     "update_quest_scope": (WRITE_STATED, "the person states the scope"),
+    **{f"quick_write_{field}": (WRITE_STATED, "the person states the words; added or set, the earlier text is kept for an undo")
+       for field in ("outcome", "name", "purpose", "current_state", "acceptance_criteria", "scope")},
     "add_quest_measurable_outcome": (WRITE_STATED, "the person states the outcome and its target"),
     "create_quest_goal": (WRITE_STATED, "the person states the title and day; add_goal and place_goal_at_time carry it out"),
     "add_quest_strategy": (WRITE_STATED, "the person names the strategy"),

@@ -377,11 +377,6 @@ class PreferenceClient:
             self.saved = text if replace or not before else f"{before}\n{text}"
         return WriteResult.from_payload({"added": "" if duplicate else text, "before": before, "where": "the preferences of Methods chapter", "duplicate": duplicate})
 
-    def forget_preference(self, added, quest_id="", before=""):
-        self.calls.append(("forget", added, quest_id, before))
-        self.saved = before if self.saved == added else "\n".join(line for line in self.saved.split("\n") if line != added)
-        return WriteResult.from_payload({"where": "the preferences of Methods chapter"})
-
 
 def preference_tool(client, name):
     spec = next(spec for spec in record_tool_specs(lambda: client) if spec.name == name)
@@ -405,7 +400,7 @@ def test_the_quick_preference_operations_never_write_the_whole_value():
     by = {operation["name"]: operation for operation in standard_operations()}
     for name in ("remember_preference", "update_quest_preferences"):
         assert [step["call"] for step in by[name]["steps"]] == ["remember_preference"]
-        assert by[name]["undo"]["steps"][0]["call"] == "revert_preference"
+        assert by[name]["undo"]["steps"][0]["call"] == "revert_quest_text"
 
 
 def test_a_new_length_also_replaces_the_timer_target_and_the_minutes_the_description_states():
@@ -425,3 +420,54 @@ def test_a_new_length_also_replaces_the_timer_target_and_the_minutes_the_descrip
     changes = client.calls[-1][2]
     assert changes["duration"] == 10 and changes["duration_goal_minutes"] == 10
     assert changes["description"] == "speaking aloud, 10 minutes\nWhen: after dinner"
+
+
+LONG = "We tried a morning routine and it lapsed. " * 60      # far longer than a chat record keeps
+
+
+class TextClient:
+    """The server's side of a quest text: add or replace, keeping the earlier text whole under a revision id."""
+
+    def __init__(self):
+        self.text, self.revisions = LONG, {}
+
+    def find_quest(self, *args, **kwargs):
+        return [{"quest_id": "q1", "name": "Methods chapter"}]
+
+    def edit_quest_text(self, field, value, *, quest_id="", add=True, user_requested=False, human_statement=""):
+        before, revision = self.text, f"qt_{len(self.revisions) + 1}"
+        self.text = f"{before}\n{value}" if add else value
+        self.revisions[revision] = before
+        return WriteResult.from_payload({"where": "the current state of Methods chapter", "before": before, "duplicate": False, "revision_id": revision})
+
+    def restore_quest_text(self, revision_id):
+        self.text = self.revisions[revision_id]
+        return WriteResult.from_payload({})
+
+
+@pytest.mark.parametrize("field,change,added", [("current_state", "add", True), ("current_state", "", True), ("current_state", "replace", False),
+                                                ("acceptance_criteria", "add", True), ("name", "add", False), ("outcome", "", False)])
+def test_a_quest_text_is_added_to_or_replaced_and_a_long_earlier_text_comes_back_whole(field, change, added):
+    client = TextClient()
+    specs = {spec.name: spec for spec in record_tool_specs(lambda: client)}
+    written = specs[f"quick_write_{field}"].handler({"quest_id": "q1", "value": "Sleep came back.", "change": change, "user_asked_for_this_field": True}, ToolContext())
+    assert written.ok, written.text
+    assert client.text == (f"{LONG}\nSleep came back." if added else "Sleep came back.")
+    assert written.data["new"] == "Sleep came back." and written.data["old"].startswith("We tried")
+    operation = f"update_quest_{field}"
+    before = original_of(operation, {}, [{"call": f"quick_write_{field}", "data": written.data}])
+    assert before == {"revision_id": "qt_1"}
+    step = {op["name"]: op for op in standard_operations()}[operation]["undo"]["steps"][0]
+    assert step["call"] == "revert_quest_text"
+    assert specs["revert_quest_text"].handler({"revision_id": before["revision_id"]}, ToolContext()).ok
+    assert client.text == LONG
+
+
+def test_every_quest_text_operation_is_direct_in_a_chat_and_undoable():
+    offered = {spec.name for spec in record_tool_specs(TextClient)}
+    by = {operation["name"]: operation for operation in standard_operations()}
+    for field in ("outcome", "name", "purpose", "current_state", "acceptance_criteria", "scope"):
+        operation = by[f"update_quest_{field}"]
+        assert [step["call"] for step in operation["steps"]] == [f"quick_write_{field}"] and f"quick_write_{field}" in offered
+        assert operation["undo"]["requires"] == ["before.revision_id"]
+    assert not any(spec.name.startswith("quick_write_") for spec in record_tool_specs(TextClient, reads_only=True))

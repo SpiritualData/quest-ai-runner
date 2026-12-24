@@ -15,6 +15,7 @@ import json
 import re
 import uuid
 from datetime import date, datetime, time, timedelta, timezone
+from functools import partial
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 from zoneinfo import ZoneInfo
 
@@ -867,7 +868,7 @@ def remember_preference_spec(env: Mapping[str, str], client_factory=None) -> Too
             result = result_of_write(written, f"Saved to {where}: \"{text}\" {what}".strip(), held="Not saved yet: it is waiting for a person to approve it.",
                                      empty="The preference was not saved.")
             if result.ok:
-                result.data = {"added": text, "quest_id": quest_id, **({"before": before} if replace and before else {})}
+                result.data = {"revision_id": str(done.get("revision_id") or ""), "added": text, "quest_id": quest_id}
             return result
 
         return guarded("Nothing was saved", work)
@@ -889,24 +890,80 @@ def remember_preference_spec(env: Mapping[str, str], client_factory=None) -> Too
         timeout_seconds=30.0)
 
 
-def revert_preference_spec(client_factory: Callable[[], Any]) -> ToolSpec:
-    """The undo of a preference a quick operation saved: that line is taken out again (a replaced text is put back). Offered only to that undo."""
+# ---------------------------------------------------------------- a quest's own texts, added to or replaced, with an undo
+
+#: Field -> what a person calls it: the texts a quick operation writes, each through its own tool ``quick_write_<field>``.
+QUEST_TEXTS: Mapping[str, str] = {"outcome": "vision statement", "name": "name", "purpose": "purpose", "current_state": "current state",
+                                  "acceptance_criteria": "acceptance criteria", "scope": "scope"}
+#: The long texts words can be added to. A name and a vision statement are one sentence, only ever set whole.
+ADDABLE_TEXTS = ("purpose", "current_state", "acceptance_criteria", "scope")
+
+
+def quick_write_spec(field: str, env: Mapping[str, str], client_factory=None) -> ToolSpec:
+    factory = client_factory or (lambda: quest_client_from_env(env))
+    label = QUEST_TEXTS[field]
 
     def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
         def work() -> ToolResult:
-            added = str(args.get("added") or "")
-            if not added:
-                return ToolResult(ok=False, text="Needs the preference that was added.")
-            written = client_factory().forget_preference(added, quest_id=str(args.get("quest_id") or "") or None, before=str(args.get("before") or "") or None)
-            return result_of_write(written, "Took that preference out again.", held="Not restored yet: it is waiting for a person to approve it.")
+            quest_id = quest_id_of(args, ctx)
+            value = str(args.get("value") or "").replace("\u2014", ", ").strip()
+            if not quest_id or not value:
+                return ToolResult(ok=False, text=f"Needs the quest and the words for its {label}; nothing was written.")
+            requested = str(args.get("user_asked_for_this_field") or "").strip().lower() in ("true", "yes", "1")
+            if field == "scope" and not requested:      # the server's field gate does not cover the scope, so it is held here
+                return ToolResult(ok=False, text="Not written: the person did not ask to change the scope. Suggest it in your reply instead.")
+            add = field in ADDABLE_TEXTS and not str(args.get("change") or "").strip().lower().startswith("replace")
+            written = factory().edit_quest_text(field, value, quest_id=quest_id, add=add, user_requested=requested,
+                                                human_statement=str(args.get("human_statement") or "").strip())
+            done = data_of(written) or {}
+            where = str(done.get("where") or f"the quest's {label}")
+            if done.get("duplicate"):
+                return ToolResult(ok=True, status=ToolStatus.NOOP, text=f"{where[0].upper()}{where[1:]} already says that, so nothing changed.")
+            before = str(done.get("before") or "")
+            said = before if len(before) <= SHOWN_BEFORE else before[:SHOWN_BEFORE].rstrip() + "..."
+            if add and before:
+                text = f"Added to {where}: \"{value}\" What was there is kept."
+            else:
+                text = f"Changed {where} to: \"{value}\"" + (f" It read: \"{said}\"" if before else "")
+            result = result_of_write(written, text, held=f"Not changed yet: the change to {where} is waiting for a person to approve it.", empty="Nothing was written.")
+            if result.ok:
+                result.data = {"revision_id": str(done.get("revision_id") or ""), "quest_id": quest_id, "old": said, "new": value}
+            return result
 
-        return guarded("The preference was not taken out", work)
+        return guarded("Nothing was written", work)
 
     return ToolSpec(
-        name="revert_preference", handler=handler, description="Undo a preference just saved for the person.",
+        name=f"quick_write_{field}", handler=handler,
+        description=f"Add to or set a quest's {label}, keeping the earlier text for an undo.",
+        when_to_use="Only a quick operation.", when_not_to_use="Anything else: use update_quest_fields.",
+        parameters={"type": "object", "required": ["value"], "properties": {
+            "quest_id": {"type": "string", "description": "The quest it is about."},
+            "value": {"type": "string", "description": "The words to add, or the whole new text, in the person's own words."},
+            "change": {"type": "string", "description": "add or replace."},
+            "user_asked_for_this_field": {"type": "boolean", "description": "True when the person asked for this change."},
+            "human_statement": {"type": "string", "description": "The person's own words asking for it."}}},
+        mutates=True, workflow_step=False, origin="standard", on_request_only=True, context_args={"quest_id": "quest_id"},
+        keywords=("quest", field.replace("_", " "), "add", "set", "change"), timeout_seconds=45.0)
+
+
+def revert_quest_text_spec(client_factory: Callable[[], Any]) -> ToolSpec:
+    """The undo of a preference or a quest text a quick operation wrote: the server puts the earlier text back from the copy it kept. Offered only to that undo."""
+
+    def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        def work() -> ToolResult:
+            revision_id = str(args.get("revision_id") or "")
+            if not revision_id:
+                return ToolResult(ok=False, text="Needs the change to undo.")
+            return result_of_write(client_factory().restore_quest_text(revision_id), "Put the earlier text back.",
+                                   held="Not restored yet: it is waiting for a person to approve it.")
+
+        return guarded("The earlier text was not put back", work)
+
+    return ToolSpec(
+        name="revert_quest_text", handler=handler, description="Undo a text just written for the person.",
         when_to_use="Only the undo of a quick operation.", when_not_to_use="Anything else.",
-        parameters={"type": "object", "required": ["added"], "properties": {"added": {"type": "string"}, "quest_id": {"type": "string"}, "before": {"type": "string"}}},
-        mutates=True, workflow_step=False, origin="standard", on_request_only=True, keywords=("undo", "preference"), timeout_seconds=30.0)
+        parameters={"type": "object", "required": ["revision_id"], "properties": {"revision_id": {"type": "string"}}},
+        mutates=True, workflow_step=False, origin="standard", on_request_only=True, keywords=("undo", "text"), timeout_seconds=30.0)
 
 
 # ---------------------------------------------------------------- scheduling (booking) links
@@ -1495,14 +1552,16 @@ QUEST_RECORD_SPECS = (read_collection_spec, add_collection_entry_spec, update_co
                       read_account_settings_spec, change_account_setting_spec,
                       read_scheduling_links_spec, create_scheduling_link_spec, update_scheduling_link_spec,
                       update_quest_settings_spec, update_quest_habit_spec, propose_quest_spec, remember_preference_spec)
+#: The quick writes of a quest's own texts, one tool each.
+QUICK_WRITE_SPECS = tuple(partial(quick_write_spec, field) for field in QUEST_TEXTS)
 
 
 def record_tool_specs(client_factory: Callable[[], Any], reads_only: bool = False) -> List[ToolSpec]:
     """The collection and settings tools over one client, for a chat host; the undo tools come along where writes are offered."""
-    specs = [build({}, client_factory) for build in QUEST_RECORD_SPECS]
+    specs = [build({}, client_factory) for build in (*QUEST_RECORD_SPECS, *QUICK_WRITE_SPECS)]
     if reads_only:
         return [spec for spec in specs if not spec.mutates]
-    return specs + [build(client_factory) for build in (revert_collection_entry_spec, remove_collection_field_spec, revert_account_setting_spec, revert_scheduling_link_spec, revert_quest_settings_spec, revert_quest_habit_spec, revert_preference_spec)]
+    return specs + [build(client_factory) for build in (revert_collection_entry_spec, remove_collection_field_spec, revert_account_setting_spec, revert_scheduling_link_spec, revert_quest_settings_spec, revert_quest_habit_spec, revert_quest_text_spec)]
 
 
 def with_credentials(build):
@@ -1511,4 +1570,5 @@ def with_credentials(build):
 
 QUEST_RECORD_BUILDERS = {build({}).name: with_credentials(build) for build in QUEST_RECORD_SPECS}
 STANDARD_TOOL_BUILDERS.update(QUEST_RECORD_BUILDERS)
+STANDARD_TOOL_BUILDERS.update({build({}).name: with_credentials(build) for build in QUICK_WRITE_SPECS})
 QUEST_OPERATION_BUILDERS.update(QUEST_RECORD_BUILDERS)

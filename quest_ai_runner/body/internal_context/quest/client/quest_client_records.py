@@ -38,14 +38,19 @@ class RecordsMixin:
         return self._write("PATCH", "/api/preferences/assistant/settings", body=body, label="Changing the setting")
 
     def remember_preference(self, text: str, *, quest_id: Optional[str] = None, replace: bool = False) -> WriteResult:
-        """POST /api/preferences/assistant/remembered: one stated preference, added to what is saved."""
-        body: Dict[str, Any] = {"text": text, "replace": replace, **({"questId": quest_id} if quest_id else {})}
-        return self._write("POST", "/api/preferences/assistant/remembered", body=body, label="Saving the preference")
+        """One stated preference added to the quest's preferences, or with no quest to the scheduling instructions."""
+        return self.edit_quest_text("preferences" if quest_id else "scheduling", text, quest_id=quest_id, add=not replace, user_requested=True)
 
-    def forget_preference(self, added: str, *, quest_id: Optional[str] = None, before: Optional[str] = None) -> WriteResult:
-        """POST /api/preferences/assistant/remembered/forget: that preference taken out again."""
-        body: Dict[str, Any] = {"added": added, **({"questId": quest_id} if quest_id else {}), **({"before": before} if before else {})}
-        return self._write("POST", "/api/preferences/assistant/remembered/forget", body=body, label="Taking the preference out")
+    def edit_quest_text(self, field: str, value: str, *, quest_id: Optional[str] = None, add: bool = True, user_requested: bool = False,
+                        human_statement: str = "") -> WriteResult:
+        """POST /api/preferences/assistant/quest-text: add to a text or replace it; the server keeps the earlier text and answers its ``revision_id``."""
+        body: Dict[str, Any] = {"field": field, "value": value, "add": add, "userRequested": user_requested, "humanStatement": human_statement,
+                                **({"questId": quest_id} if quest_id else {})}
+        return self._write("POST", "/api/preferences/assistant/quest-text", body=body, label="Writing the text")
+
+    def restore_quest_text(self, revision_id: str) -> WriteResult:
+        """POST /api/preferences/assistant/quest-text/restore: the earlier text put back."""
+        return self._write("POST", "/api/preferences/assistant/quest-text/restore", body={"revisionId": revision_id}, label="Putting the earlier text back")
 
     def list_areas(self):
         """The areas of life a quest can be in: ``[{"id", "name"}]`` (GET /api/categories/explore/planets)."""
