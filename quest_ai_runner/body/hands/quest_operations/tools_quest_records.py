@@ -1379,6 +1379,15 @@ def update_quest_habit_spec(env: Mapping[str, str], client_factory=None) -> Tool
                     raise Unfit("The length is a number of minutes.")
                 before["duration"] = pick(schedule, "duration_minutes", "durationMinutes")
                 said.append(f"{changes['duration']} minutes each time")
+                # A timer habit keeps its target and often its description in minutes too: leaving them would contradict the new length.
+                goal = pick(schedule, "duration_goal_minutes", "durationGoalMinutes")
+                if goal is not None and goal != changes["duration"]:
+                    changes["duration_goal_minutes"], before["duration_goal_minutes"] = changes["duration"], goal
+                old = goal if goal is not None else before["duration"]
+                earlier = str(habit.get("description") or "")
+                renewed = re.sub(rf"\b{old}(?=[ -]?min)", str(changes["duration"]), earlier) if old is not None else earlier
+                if renewed != earlier:
+                    changes["description"], before["description"] = renewed, earlier
             if "days" in given:
                 changes["days"] = habit_days(given["days"], given.get("frequency") or pick(schedule, "type", "type"))
                 before["days"] = pick(schedule, "days", "days")
@@ -1391,7 +1400,8 @@ def update_quest_habit_spec(env: Mapping[str, str], client_factory=None) -> Tool
                 said.append(f"at {changes['time']}")
             if "cue" in given:
                 earlier = str(habit.get("description") or "")
-                changes["description"], before["description"] = habit_description(earlier, str(given["cue"]).strip()), earlier
+                changes["description"] = habit_description(changes.get("description", earlier), str(given["cue"]).strip())
+                before["description"] = earlier
                 said.append(str(given["cue"]).strip())
             if "new_name" in given:
                 changes["name"], before["name"] = str(given["new_name"]).strip(), str(habit.get("name"))

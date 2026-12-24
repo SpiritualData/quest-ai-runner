@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format is based on
 ## [Unreleased]
 
 - A lasting preference or rule said in passing is saved and added to what is already there, with an undo: in the preferences of the quest whose work it is about, or in scheduling instructions when it is about the day or week in general. A quick request to set a quest's preferences now adds to them and no longer replaces them.
+- Changing a timer habit's length also updates its target and the minutes its description states. A new habit's name carries the amount the person said.
 
 ## [0.7.27] - 2026-12-24
 

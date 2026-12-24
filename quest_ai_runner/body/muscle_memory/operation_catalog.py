@@ -246,7 +246,7 @@ TEXT: Mapping[str, Dict[str, Any]] = {
         ["add a habit to stretch every morning", "create a daily habit of ten minutes of reading", "add a weekly habit: long run on Saturdays",
          "make a habit to meditate every weekday at 7am", "add a habit to water the plants every other day", "new habit: journal each night for five minutes",
          "i want a daily practice habit for my spanish", "create a habit to review the budget every Sunday", "ok lets do that, 10 minutes right after lunch"],
-        args={"name": "verb-first name of the habit, with an amount only when the person said it", "frequency": "how often the person said: daily, weekly or the days named",
+        args={"name": "verb-first name of the habit; when the person said an amount the name carries it (10 minutes of listening, read 5 pages), and never an amount they did not say", "frequency": "how often the person said: daily, weekly or the days named",
               "duration": "minutes each time, when said (by the person, or in the suggestion they agreed to); 0 for a habit with no length in time (a chore, a one-off act, or one "
                           "measured in distance or count, such as watering plants or a 12 km run); for practice that takes a length of time and none was said, leave it out so it is asked, never invent one",
               "days": "weekday names, only when said, as a list", "time": "HH:MM, only when a clock time is said", "description": "words for when it is done ('after dinner'), only when said",

@@ -406,3 +406,22 @@ def test_the_quick_preference_operations_never_write_the_whole_value():
     for name in ("remember_preference", "update_quest_preferences"):
         assert [step["call"] for step in by[name]["steps"]] == ["remember_preference"]
         assert by[name]["undo"]["steps"][0]["call"] == "revert_preference"
+
+
+def test_a_new_length_also_replaces_the_timer_target_and_the_minutes_the_description_states():
+    class Timer(FakeClient):
+        def __init__(self):
+            super().__init__()
+            self.collections = [{"id": "h1", "name": "Speaking", "type": "habit", "description": "speaking aloud, 20 minutes",
+                                 "frequency": {"type": "daily", "durationGoalMinutes": 20}, "customFields": []}]
+
+        def update_habit(self, habit_id, **changes):
+            self.calls.append(("update_habit", habit_id, changes))
+            return WriteResult.from_payload({"id": habit_id})
+
+    client = Timer()
+    spec = next(spec for spec in record_tool_specs(lambda: client) if spec.name == "update_quest_habit")
+    assert spec.handler({"habit": "Speaking", "duration": 10, "cue": "after dinner"}, ToolContext()).ok
+    changes = client.calls[-1][2]
+    assert changes["duration"] == 10 and changes["duration_goal_minutes"] == 10
+    assert changes["description"] == "speaking aloud, 10 minutes\nWhen: after dinner"
