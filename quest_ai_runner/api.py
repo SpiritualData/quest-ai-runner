@@ -96,6 +96,7 @@ from quest_ai_runner.intelligence.higher_mind.guidance.guidance_card_manager imp
 from hubofhubs.api import GuidanceProviderBase
 
 # Mind: the orchestrator loop, its configuration and its result
+from quest_ai_runner.intelligence.mind.orchestrator_types import TurnWithdrawn
 from quest_ai_runner.intelligence.mind.orchestrator import (
     Orchestrator, OrchestratorConfig, OrchestratorResult, DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION, DEFERRED_RUNNER_KEY, MODE_RELEASE_PROMPT,
     MODE_RELEASE_TOOL, QUEST_DATA_WRITE_SURFACE_INSTRUCTION, apply_quest_data_ladder_guard, unconfirmed_no_change_text)
@@ -278,6 +279,7 @@ __all__ = [
     "ToolResult",
     "ToolSpec",
     "ToolStatus",
+    "TurnWithdrawn",
     "WriteResult",
     "checked_reading",
     "milestone_flow_tools",

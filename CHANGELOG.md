@@ -9,6 +9,9 @@ All notable changes to this project are documented here. The format is based on
 - A weekday that does not belong to the date beside it is put right by code in every reply (`right_weekdays` of the hub).
 - A quest proposed with an end date and no date in its outcome gets the date in the outcome.
 - Setting a quest to the length or start it already has says so instead of reporting a change.
+- A host can start a run beside a check of its own and let it act only when that check leaves it the turn (`context_meta["clear_to_act"]`, `TurnWithdrawn`).
+- An operation is confirmed beside the turn's other judgments and not waited for when they give the turn to another step: questions answered by reading come 4 to 6 seconds sooner.
+- A provider with one tally no longer has a call started ahead counted twice.
 
 ## [0.7.28] - 2026-12-24
 

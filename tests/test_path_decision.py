@@ -60,5 +60,6 @@ def test_the_selected_one_call_arm_decides_the_path_once_from_the_nearest_labell
     labelled = LabelledPaths([{"label": "web_search", "example": "beta beta one"}, {"label": "no_action", "example": "alpha alpha one"}],
                              lambda texts: [[float(t.count(w)) for w in words] for t in texts])
     out = pd.decide_path(orch, "beta beta two", {"labelled": labelled, "facts": "a shared team chat", "before": "an earlier line"})
+    asked = [prompt for prompt in asked if "Decide the path" in prompt or "path for this request" in prompt]      # the vague-ending question runs beside it
     assert out["path"] == "web_search" and len(asked) == 1
     assert "Path: web_search" in asked[0] and "Place: a shared team chat" in asked[0] and "Earlier message: an earlier line" in asked[0]

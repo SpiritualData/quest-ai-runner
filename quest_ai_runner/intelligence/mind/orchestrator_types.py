@@ -626,6 +626,10 @@ class OrchestratorConfig:
             self.deep_before_giving_up = self.interim_replies = False
 
 
+class TurnWithdrawn(Exception):
+    """The caller, asked before the run could act (``context_meta["clear_to_act"]``), said the turn is answered another way."""
+
+
 @dataclass
 class OrchestratorResult:
     """What the loop produced. Exactly one terminal kind."""

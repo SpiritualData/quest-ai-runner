@@ -32,7 +32,7 @@ from quest_ai_runner.intelligence.mind.response_writer import work_trace
 from quest_ai_runner.intelligence.mind.response_writer.structure_reply import open_offer_for
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import _project_card_metadata_for_event, _project_sources_for_event, holds_documentation
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import Narrator, TurnCardCache, _Emitter
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult, TurnWithdrawn
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import (
     _prior_escalation_lines, _recent_conversation_turns, declined_proposals_block)
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import _CARD_THREAD_PLANNER_BLOCK_TEMPLATE
@@ -299,6 +299,20 @@ class RunBeginMixin:
             self.start_path_judgments(rs)
         if live_typed and not (quick_candidates or (context_meta or {}).get("pending_practiced")):
             self.start_understanding_ahead(rs)
+        # A caller that started this run beside a check of its own (is the message a hand-off to a queued task?) is waited for before anything but a read or the
+        # confirming call of an operation, which runs beside that check too.
+        clear_to_act, cleared = (context_meta or {}).get("clear_to_act"), {}
+
+        def the_turn_is_ours() -> bool:
+            if "turn" not in cleared:
+                cleared["turn"] = not callable(clear_to_act) or bool(clear_to_act())
+            return cleared["turn"]
+
+        def leave_unless_ours() -> None:
+            if not the_turn_is_ours():
+                raise TurnWithdrawn("the caller answered the turn another way")
+        if self.recipes is not None or not quick_candidates:
+            leave_unless_ours()
 
         # --- RECIPE FAST PATH (core/recipes.py): a known operation runs BEFORE any context search ---
         # The lookup is lexical and model-free, so it costs microseconds ahead of everything else in
@@ -320,9 +334,11 @@ class RunBeginMixin:
         # its confirmed candidate (if any) rides on ``rs.practiced_direct_outcome`` so the planner note below never recalls and confirms twice.
         rs.practiced_direct_outcome: Optional[Dict[str, Any]] = None
         rs.reply_ahead = None
-        # A path that already says the reply is a refusal or a question does not wait on the direct path: the short turn writes it (and hands the turn on when the material settles it).
-        if (not (quick_candidates and rs.short_turn is not None and (rs.short_turn.path_says_reply()
-                                                                                or rs.short_turn.only_telling_asked((rs.context_meta or {}).get("pending_practiced")))) and self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct and (not written_from_reads or rs.practiced_candidates)
+        # A path that says the reply is a refusal or a question, or a turn that only tells, is the short turn's. The operation is confirmed beside those judgments and does nothing more before they are in.
+        def not_the_short_turns() -> bool:
+            return the_turn_is_ours() and not (quick_candidates and rs.short_turn is not None and (rs.short_turn.path_says_reply()
+                                                                            or rs.short_turn.only_telling_asked((rs.context_meta or {}).get("pending_practiced"))))
+        if (self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct and (not written_from_reads or rs.practiced_candidates)
                 and mode is Mode.LIVE and message_is_user_turn
                 and not (rs.deep_goal or "").strip()):
             if written_from_reads:
@@ -331,12 +347,15 @@ class RunBeginMixin:
             _direct, _outcome = self._practiced_operation_fast_path(rs.user_message, quest_id=quest_id,
                                                                      context_meta=context_meta, emit=emit, found=quick_candidates,
                                                                      transcript=str(getattr(rs, "transcript", "") or ""), attachments=attachments,
-                                                                     may_write=lambda: rs.short_turn is None or not rs.short_turn.path_says_reply())      # nothing is written on a turn judged a refusal or a question
+                                                                     may_write=lambda: rs.short_turn is None or not rs.short_turn.path_says_reply(),      # nothing is written on a turn judged a refusal or a question
+                                                                     may_take=not_the_short_turns)
             if _direct is not None:
                 return _direct
+            leave_unless_ours()
             rs.practiced_direct_outcome = _outcome
-            if not rs.ahead_calls and live_typed:
+            if not rs.ahead_calls and live_typed and not_the_short_turns():
                 self.start_understanding_ahead(rs)          # the direct path declined: the normal path's judgments start now
+        leave_unless_ours()
         # DEEP RECIPE: a request that repeats a saved quest-data operation gets a ready plan, so the
         # planner call and the turn-start context search below never run for it.
         rs._forced_plan: Optional[PlanDecision] = None

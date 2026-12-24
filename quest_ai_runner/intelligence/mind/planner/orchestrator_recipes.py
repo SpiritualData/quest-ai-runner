@@ -24,6 +24,10 @@ from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_req
 from hubofhubs.api import remove_em_dashes
 
 
+class TurnNotTaken(Exception):
+    """The turn's judgments came in and say another step takes it."""
+
+
 class RecipesMixin:
     """Recipe fast path: recognised requests that skip the open planner."""
 
@@ -129,14 +133,22 @@ class RecipesMixin:
                                        context_meta: Optional[Dict[str, Any]],
                                        emit: "_Emitter", found: Optional[List[Dict[str, Any]]] = None, transcript: str = "",
                                        attachments: Optional[List[Dict[str, Any]]] = None,
-                                       may_write: Optional[Callable[[], bool]] = None) -> Tuple[Optional[OrchestratorResult], Optional[Dict[str, Any]]]:
+                                       may_write: Optional[Callable[[], bool]] = None,
+                                       may_take: Optional[Callable[[], bool]] = None) -> Tuple[Optional[OrchestratorResult], Optional[Dict[str, Any]]]:
         """Carry a request out directly (the hub's ``carry_out``) when it names exactly one practiced operation, or ``(None, result)`` to take
         the normal path with ``result`` (``carry_out_request``'s own not-direct result, or ``None`` on an early exit) handed back so the caller
         can offer its ``candidate`` to the planner instead of recalling and confirming a second time. Never raises. A step that needs the
         person's consent (``ToolStatus.HELD``) is reported to ``carry_out`` as a failed step, so it is never run directly: the normal path runs
         and asks. ``transcript`` is the conversation before this message (a host whose transcript also carries other conversations passes this one alone as ``context_meta["current_conversation"]``: a short answer
         answers only what was just said); a picture in ``attachments`` is described for the confirming call, which fills values from it. ``may_write`` is asked right before the first call
-        that changes anything (the turn's path judgment may say the request is to be declined or asked about): when it says no, nothing is written and the turn takes the normal path."""
+        that changes anything (the turn's path judgment may say the request is to be declined or asked about): when it says no, nothing is written and the turn takes the normal path. ``may_take``
+        is asked while the first confirming call runs, before its answer, any step, second call or reply is used: the call runs beside the judgments it waits for, and is left when they give the turn to another step. When it says no the result is ``(None, None)``."""
+        taking: Dict[str, bool] = {}
+
+        def takes() -> bool:
+            if "turn" not in taking:
+                taking["turn"] = may_take is None or bool(may_take())
+            return taking["turn"]
         try:
             if self.tools is None:
                 return None, None
@@ -149,8 +161,11 @@ class RecipesMixin:
             tool_ctx = ToolContext(quest_id=quest_id, user_id=ctx_meta.get("user_id"), task_id=ctx_meta.get("task_id"), meta=ctx_meta)
 
             judged: Dict[str, bool] = {}
+            asked = {"calls": 0}
 
             def run_step(call: str, arguments: Mapping[str, Any]) -> Dict[str, Any]:
+                if asked["calls"] and not takes():
+                    raise TurnNotTaken()
                 if may_write is not None and getattr(self.tools.get(call), "mutates", True):
                     if "allowed" not in judged:
                         judged["allowed"] = bool(may_write())
@@ -165,7 +180,15 @@ class RecipesMixin:
             provider = self.get_provider_for_model(model)
 
             def ask(prompt: str) -> str:
-                return str(provider.answer([{"role": "user", "content": prompt}], model=model) or "")
+                if asked["calls"] and not takes():
+                    raise TurnNotTaken()
+                asked["calls"] += 1
+                if asked["calls"] > 1 or may_take is None:
+                    return str(provider.answer([{"role": "user", "content": prompt}], model=model) or "")
+                confirming = self.start_ahead(lambda: provider.answer([{"role": "user", "content": prompt}], model=model))
+                if not takes():      # the judgments are in and the turn is another step's: its confirming call is not waited for
+                    raise TurnNotTaken()
+                return str(self.collect_started(confirming) or "")
 
             started = time.monotonic()
             outcome = carry_out_request(user_message, self.cfg.practiced_operations, self.tools.names(), ask, run_step,
@@ -176,6 +199,8 @@ class RecipesMixin:
                                         approve="writes" if str(ctx_meta.get("practiced_approve") or "never") == "writes" else "never",
                                         last_operation=ctx_meta.get("last_practiced") or None, pending=ctx_meta.get("pending_practiced") or None,
                                         found=found)
+            if not takes():
+                return None, None
             if judged.get("allowed") is False:
                 outcome = {"direct": False, "why": "the path judgment says this is to be declined or asked about", "candidate": ""}
             if not outcome.get("direct"):
@@ -235,6 +260,8 @@ class RecipesMixin:
             log.info("Practiced operation fast path: %s in %.2fs (%d model call(s))",
                      outcome.get("operation"), time.monotonic() - started, outcome.get("model_calls") or 0)
             return res, outcome
+        except TurnNotTaken:
+            return None, None
         except Exception as e:  # noqa: BLE001 -- the direct path must never break a turn
             log.warning("Practiced operation fast path skipped: %s: %s", type(e).__name__, e, exc_info=True)
             return None, None

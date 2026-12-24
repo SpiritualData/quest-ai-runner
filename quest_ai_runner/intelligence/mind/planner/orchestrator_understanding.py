@@ -54,8 +54,11 @@ class UnderstandingMixin:
             return
         future.ahead_billed = True
         try:
-            with bound_usage_scope(scope):
-                spent = {name: getattr(self.provider, name, 0) or 0 for name in ("tokens_in", "tokens_out", "call_count")}
+            def counted(within: AheadScope) -> Dict[str, int]:
+                with bound_usage_scope(within):
+                    return {name: getattr(self.provider, name, 0) or 0 for name in ("tokens_in", "tokens_out", "call_count")}
+            unscoped = counted(AheadScope())      # what a provider that keeps one tally shows in any scope: it already counted the call
+            spent = {name: amount - unscoped[name] for name, amount in counted(scope).items()}
             for name, amount in spent.items():
                 if amount:
                     setattr(self.provider, name, (getattr(self.provider, name, 0) or 0) + amount)
