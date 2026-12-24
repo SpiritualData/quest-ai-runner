@@ -39,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from devclient import (  # noqa: E402
     assert_eval_identity,  # noqa: E402
     QUEST_TEAM, TAG, WORK_DIR, api, entries_of, goals_of, list_collections, list_quests,
-    measurable_outcomes_of, notes_of, quest_state, unwrap_list)
+    measurable_outcomes_of, must_get, notes_of, quest_state, unwrap_list)
 
 STATE_PATH = WORK_DIR / "world.json"
 FALLBACK_CATEGORY = "cat_df82187e53c0"  # a known dev category ("Fitness"); used when a name lookup misses
@@ -405,6 +405,13 @@ def experiments_of(qid):
         for r in rows or [] if r.get("research_question_id") or r.get("id")}
 
 
+def goal_starts(quest_id):
+    """{goal id: its start} from the quest's plan. The team listing ``goals_of`` reads leaves the time out, so a goal asked for "at 9" could not be told from one with no time."""
+    body = must_get(f"/api/planning/quests/{quest_id}/plan")
+    rows = (body or {}).get("goals") or []
+    return {g.get("id"): g.get("scheduledStart") or g.get("scheduled_start") for g in rows}
+
+
 def snapshot(world=None):
     """Everything a chat turn could change, keyed so diff() can say precisely what moved."""
     world = world or load()
@@ -417,11 +424,14 @@ def snapshot(world=None):
     # The listing is cached server-side and can show an OLD collection only on the second read;
     # diff() reports a creation only when the collection's own created_at is after this moment.
     snap["taken_at"] = datetime.datetime.now(datetime.timezone.utc).isoformat()
+    snap["collection_details"] = {c.get("id"): ", ".join(f"{k}={c.get(k)!r}" for k in ("name", "type", "frequency") if c.get(k))
+                                  for c in listed}
     snap["collection_created_at"] = {
         c.get("id"): str(c.get("createdAt") or c.get("created_at") or "") for c in listed}
     for key, qid in world["quests"].items():
         state = (mine.get(qid) or {}).get("state") or quest_state(qid)
         goals = goals_of(qid)
+        starts = goal_starts(qid)
         snap["quests"][key] = {
             "outcome": state.get("outcome"),
             "current_state": state.get("current_state"),
@@ -449,6 +459,9 @@ def snapshot(world=None):
                     "criteria": g.get("criteria"),
                     "description": g.get("description"),
                     "scheduled_date": g.get("scheduled_date"),
+                    "scheduled_start": starts.get(g.get("id") or g.get("goal_id")),
+                    # HH:MM of the start, the person's local time, so a case can assert the time asked for.
+                    "scheduled_time": str(starts.get(g.get("id") or g.get("goal_id")) or "")[11:16] or None,
                     "deadline": g.get("deadline")} for g in goals},
         }
     meta_by_id = {c.get("id"): c for c in listed}
@@ -542,7 +555,8 @@ def diff(before, after):
     for cid in sorted(set(after["all_collection_ids"]) - set(before["all_collection_ids"])):
         if collection_predates(after, cid, before.get("taken_at")):
             continue
-        changes.append(f"COLLECTION CREATED: {cid}")
+        detail = (after.get("collection_details") or {}).get(cid)
+        changes.append(f"COLLECTION CREATED: {cid}" + (f" ({detail})" if detail else ""))
     for cid in sorted(set(before["all_collection_ids"]) - set(after["all_collection_ids"])):
         changes.append(f"COLLECTION DELETED: {cid}")
     for tid, text in after["tasks"].items():
@@ -915,7 +929,9 @@ def contents_are_stale(state):
     day of the build: a run a day later told the judge an entry dated 22 Oct was "9 days ago" (23
     Oct) and failed a correct reply (IMP-023)."""
     seeded = (state or {}).get("contents_seeded_on")
-    return bool(seeded) and seeded != TODAY.isoformat()
+    # A world holding other facts than the story now has (its dates moved) is stale the same way.
+    told = (state or {}).get("pivots")
+    return bool(seeded) and (seeded != TODAY.isoformat() or (told is not None and told != json.loads(json.dumps(PIVOTS))))
 
 
 def ground_truth(quest_keys=None):
@@ -1059,6 +1075,7 @@ def revert(before, after, world=None, attempts_left=2):
             elif old != goal:
                 api("PUT", f"/api/planning/goals/{gid}", {
                     "name": old.get("name"), "completed": old.get("completed"),
+                    "scheduled_date": old.get("scheduled_date"), "scheduled_start": old.get("scheduled_start"),
                     "criteria": old.get("criteria"), "description": old.get("description")})
     for key, now in after["collections"].items():
         was = before["collections"].get(key, {})

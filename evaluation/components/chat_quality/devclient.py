@@ -18,7 +18,7 @@ PRODUCT = REPO.parents[1]
 # The default is the hermetic eval identity's own env file, never the dev lane's (that key is a real person's
 # account: a world built, torn down or card-swept there touches their data). The wrapper's variable is honoured too.
 DEV_ENV_FILE = Path(os.environ.get("QUAL_DEV_ENV_FILE") or os.environ.get("QAR_EVAL_DEV_ENV_FILE")
-                    or PRODUCT / "setup" / "sd-dev-runner" / "eval-account.env")
+                    or PRODUCT / "setup" / "sd-dev-runner" / (f"eval-account-{os.environ['QUAL_EVAL_ACCOUNT']}.env" if os.environ.get("QUAL_EVAL_ACCOUNT") else "eval-account.env"))
 
 DEV_ENV = {}
 # No env file is fine for everything that never reaches a backend (the offline validity arm, dataset validation);
@@ -38,7 +38,9 @@ assert not QUEST_BASE or ("batmanhq" in QUEST_BASE and "spiritualdata.org" not i
 #: The hermetic eval identity's team (make_eval_account.py). Every destructive step (setup, reset, teardown,
 #: a run's world restore) acts on whatever account the key belongs to, so it must be this one and never a lane's
 #: or a person's account (a teardown once ran against another account's cards).
-EVAL_TEAM_ID = os.environ.get("QUAL_EVAL_TEAM_ID") or "team_qaevalchat01"
+EVAL_NUMBER = os.environ.get("QUAL_EVAL_ACCOUNT", "").strip()  # a further identity of make_eval_account.py, for runs side by side
+EVAL_TEAM_ID = os.environ.get("QUAL_EVAL_TEAM_ID") or f"team_qaevalchat{int(EVAL_NUMBER or 1):02d}"
+EVAL_ENV_NAME = f"eval-account-{EVAL_NUMBER}.env" if EVAL_NUMBER else "eval-account.env"
 
 
 def eval_identity_problem(env_file=None, env=None, lane_env_file=None):
@@ -48,8 +50,8 @@ def eval_identity_problem(env_file=None, env=None, lane_env_file=None):
     team is the eval team, and the key is not the dev lane's key. Pure function so a test can feed it."""
     env_file = Path(env_file or DEV_ENV_FILE)
     env = DEV_ENV if env is None else env
-    if env_file.name != "eval-account.env":
-        return f"{env_file} is not the eval identity's env file (eval-account.env)"
+    if env_file.name != EVAL_ENV_NAME:
+        return f"{env_file} is not the eval identity's env file ({EVAL_ENV_NAME})"
     if (env.get("QUEST_TEAM_ID") or "") != EVAL_TEAM_ID:
         return f"team {env.get('QUEST_TEAM_ID')!r} is not the eval team {EVAL_TEAM_ID!r}"
     if not env.get("QUEST_API_KEY"):
@@ -305,16 +307,23 @@ def list_quests():
     return body
 
 
-def sse_send(conv_id, content, *, auto_run=True, timeout=600):
+def sse_send(conv_id, content, *, auto_run=True, timeout=600, attachment_ids=None):
     """POST one chat turn to the in-app streaming route and collect every SSE event."""
     payload = {"content": content, "auto_run": auto_run}
+    if attachment_ids:
+        payload["attachment_ids"] = list(attachment_ids)
     if CLIENT_TIMEZONE:
         payload["timezone"] = CLIENT_TIMEZONE
+    return sse_post(f"/api/quest-ai/conversations/{conv_id}/messages/stream", payload, timeout)
+
+
+def sse_post(path, payload, timeout=600):
+    """POST to a streaming chat route and collect every SSE event. The ``done`` event carries ``_seconds``: from sending to that frame."""
     if INPROCESS:
         import inprocess
-        return inprocess.sse_send(f"/api/quest-ai/conversations/{conv_id}/messages/stream",
-                                  QUEST_KEY, payload, timeout)
-    url = f"{QUEST_BASE}/api/quest-ai/conversations/{conv_id}/messages/stream"
+        return inprocess.sse_send(path, QUEST_KEY, payload, timeout)
+    url = QUEST_BASE + path
+    started = time.monotonic()
     data = json.dumps(payload).encode()
     req = urllib.request.Request(url, data=data, method="POST")
     req.add_header("Authorization", f"Bearer {QUEST_KEY}")
@@ -332,6 +341,8 @@ def sse_send(conv_id, content, *, auto_run=True, timeout=600):
                     continue
                 try:
                     events.append(json.loads(payload))
+                    if event_name(events[-1]) == "done":
+                        events[-1]["_seconds"] = time.monotonic() - started
                 except json.JSONDecodeError:
                     events.append({"type": "_unparsed", "text": payload[:200]})
     except urllib.error.HTTPError as e:

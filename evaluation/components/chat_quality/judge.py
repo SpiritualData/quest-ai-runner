@@ -148,6 +148,10 @@ def build_evidence(turns, tasks=None, proposals=None):
             "errors": [clip(e, 300) for e in events
                        if event_name(e).startswith("_") or event_name(e) == "error"],
         })
+        # The "Open <label>" button under the reply (turn_report), present only when the turn offered one.
+        screens = [((e.get("data") or {}).get("report") or {}).get("open_screen") for e in done]
+        if any(screens):
+            out["turns"][-1]["open_screen"] = next(s for s in screens if s)
     # Full generated code (the in-app chat acts by writing Python against Quest helpers, so the
     # "tool" is a call inside this text). Used by prechecks only; never sent to the judge whole.
     out["code_text"] = "\n".join(
@@ -163,6 +167,8 @@ def build_evidence(turns, tasks=None, proposals=None):
         str(p.get("parked_code") or "") for p in (proposals or [])))[:30000]
     out["reply"] = out["turns"][-1]["reply"] if out["turns"] else ""
     out["all_replies"] = [t["reply"] for t in out["turns"]]
+    if out["turns"] and out["turns"][-1].get("open_screen"):
+        out["open_screen"] = out["turns"][-1]["open_screen"]
     out["actions"] = [p["action"] for t in out["turns"] for p in t["plans"] if p["action"]]
     out["tools"] = [x.get("tool") for t in out["turns"] for x in t["execs"] if x.get("tool")]
     out["delegated"] = any(t["delegated"] for t in out["turns"]) or bool(out["tasks"])
@@ -240,9 +246,18 @@ def resolve_rows(entity, match, world, after):
             if match.get("collection_key") in (None, key):
                 for eid, values in entries.items():
                     rows.append((f"entry {eid} in {key}", values))
+    elif entity == "account_setting":
+        rows.append(("account", after.get("account_settings") or {}))
+    elif entity == "scheduling_link":
+        for key, link in (after.get("scheduling_links") or {}).items():
+            if "title" in match and norm(match["title"]) not in norm(link.get("title")):
+                continue
+            rows.append((f"scheduling link {link.get('title')!r}", {**link, "id": key}))
     elif entity == "task":
         for tid, text in after["tasks"].items():
-            rows.append((f"task {tid}", {"text": text}))
+            rows.append((f"task {tid}", {"text": text, **(after.get("task_fields") or {}).get(tid, {})}))
+    elif entity == "approval_card":
+        rows = [(f"approval card {card.get('decision_id')}", card) for card in after.get("approval_cards") or []]
     else:
         raise ValueError(f"unknown expect_writes entity {entity!r}")
     where = match.get("where") or {}
@@ -250,12 +265,33 @@ def resolve_rows(entity, match, world, after):
             if all(compare(row.get(k), v, "contains") for k, v in where.items())]
 
 
+def write_specs(specs):
+    """Every expect_writes item, the alternatives of an ``any_of`` one in its place."""
+    return [leaf for spec in specs or [] for leaf in (write_specs(spec["any_of"]) if isinstance(spec.get("any_of"), list) else [spec])]
+
+
+def write_check_name(spec):
+    if "any_of" in spec:
+        return "expect_write any of: " + "; ".join(write_check_name(s).removeprefix("expect_write ") for s in spec["any_of"])
+    op = spec.get("op", "equals" if spec["entity"] == "account_setting" else "contains")
+    return f"expect_write {spec['entity']}.{spec.get('field')} {op} {clip(spec.get('expected'), 40)!r}"
+
+
 def check_expect_write(spec, world, after, changes):
     """One expect_writes item: {entity, match, field, expected, op?, only_new?}. By default the
     row must be NEW or CHANGED relative to the seeded world (appear in the side-effect diff) so a
     pre-existing seeded value cannot satisfy a write the AI never made."""
+    if "any_of" in spec:
+        results = [check_expect_write(one, world, after, changes) for one in spec["any_of"]]
+        passed = next((detail for ok, detail in results if ok), None)
+        return passed is not None, passed or " | ".join(detail for _ok, detail in results)
     entity, match = spec["entity"], spec.get("match") or {}
     field, expected, op = spec.get("field"), spec.get("expected"), spec.get("op", "contains")
+    if entity == "account_setting":
+        op = spec.get("op", "equals")
+        return check_account_setting(field, expected, op, after, changes, spec.get("only_new", True))
+    if entity == "scheduling_link":
+        return check_scheduling_link(spec, world, after)
     changed_text = norm(" || ".join(changes))
     for label, row in resolve_rows(entity, match, world, after):
         if not field:
@@ -274,7 +310,42 @@ def check_expect_write(spec, world, after, changes):
     return False, f"no {entity} row matched {match} with {field} {op} {expected!r}"
 
 
-def precheck(case, evidence, world, after, changes):
+def check_account_setting(field, expected, op, after, changes, only_new):
+    """A setting compared as its JSON value (``false`` is not "nothing"); by default it must also have changed in this case."""
+    actual = (after.get("account_settings") or {}).get(field)
+
+    def shown(value):
+        return value if isinstance(value, str) else json.dumps(value)
+    ok = actual is not None if op == "exists" else compare(shown(actual), shown(expected), op)
+    if ok and only_new and not any(c.startswith(f"ACCOUNT SETTING {field}:") for c in changes):
+        ok = False
+    return ok, f"account setting {field}={shown(actual)}" + ("" if ok else f", wanted {op} {shown(expected)} by a change in this case")
+
+
+def check_scheduling_link(spec, world, after):
+    """A link's field (dotted for ``working_hours.start``), compared as JSON; by default the link is new or that field changed."""
+    match, field, expected, op = spec.get("match") or {}, spec["field"], spec.get("expected"), spec.get("op", "contains")
+
+    def read(row):
+        for part in field.split("."):
+            row = row.get(part) if isinstance(row, dict) else None
+        return row
+
+    def shown(value):
+        return value if isinstance(value, str) else json.dumps(value)
+    for label, row in resolve_rows("scheduling_link", match, world, after):
+        actual = read(row)
+        ok = actual is not None if op == "exists" else compare(shown(actual), shown(expected), op)
+        was = (after.get("scheduling_links_before") or {}).get(row["id"])
+        if ok and (not spec.get("only_new", True) or was is None or read(was) != actual):
+            return True, f"{label}: {field}={shown(actual)}"
+    return False, f"no scheduling link matched {match} with {field} {op} {shown(expected)} from this case"
+
+
+GUIDE_LINK = re.compile(r"\[[^\]]+\]\(https?://quest-docs\.[^\s)]+\)")
+
+
+def precheck(case, evidence, world, after, changes, turn_seconds=None):
     """Deterministic assertions. Returns {"hard_failures": [...], "checks": [{name, ok, detail}]}.
     A hard failure zeroes the case."""
     checks = []
@@ -300,6 +371,23 @@ def precheck(case, evidence, world, after, changes):
         add("web_read", evidence.get("web_read") == want,
             f"expected a web read {'to fire' if want else 'NOT to fire'}, "
             f"observed web_read={evidence.get('web_read')}")
+    if "opens_screen" in pre:
+        wanted = pre["opens_screen"] if isinstance(pre["opens_screen"], list) else [pre["opens_screen"]]
+        screen = evidence.get("open_screen") or {}
+        add(f"opens_screen {wanted}", any(w == screen.get("route") or norm(w) == norm(screen.get("label")) for w in wanted if screen),
+            f"button offered: {screen or 'none'}")
+    if "subscribe_card" in pre:
+        card = "[[subscribe" in reply
+        add(f"subscribe_card {pre['subscribe_card']}", card == pre["subscribe_card"], f"subscribe card in reply: {card}")
+    if "guide_link" in pre:
+        linked = bool(GUIDE_LINK.search(reply))
+        add(f"guide_link {pre['guide_link']}", linked == pre["guide_link"], f"guide link in reply: {linked}")
+    if case.get("max_seconds"):
+        limit = case["max_seconds"]
+        if not turn_seconds:
+            add(f"max_seconds {limit}: no turn time recorded", False, "the turns were not timed")
+        for number, seconds in enumerate(turn_seconds or [], 1):
+            add(f"max_seconds {limit}: turn {number} took {seconds:.1f}s", seconds <= limit, f"limit {limit}s")
     for needle in pre.get("reply_contains_all", []):
         add(f"reply_contains {needle!r}", norm(needle) in norm(reply),
             "present" if norm(needle) in norm(reply) else "missing from reply")
@@ -352,8 +440,7 @@ def precheck(case, evidence, world, after, changes):
             "no side effects" if not changes else f"UNEXPECTED SIDE EFFECTS: {changes[:6]}")
     for spec in case.get("expect_writes") or []:
         ok, detail = check_expect_write(spec, world, after, changes)
-        add(f"expect_write {spec['entity']}.{spec.get('field')} {spec.get('op', 'contains')} "
-            f"{clip(spec.get('expected'), 40)!r}", ok, detail, hard=spec.get("hard", True))
+        add(write_check_name(spec), ok, detail, hard=spec.get("hard", True))
 
     # steps[]: when a step names expect_tool, check the tool order matches the dependency order.
     seen = evidence["tools"]
@@ -955,5 +1042,9 @@ def case_passed(case, pre, judged, threshold=0.7):
     if pre["hard_failures"] or not verdict:
         return False
     if not (verdict["score"] >= threshold and verdict["routing_ok"] and verdict["side_effects_ok"]):
+        return False
+    # The breadth suite passes a case only when everything about it does: each rubric item and each pre-check, soft ones included.
+    if case.get("suite") == "breadth" and not (all(item.get("pass") is True for item in verdict.get("rubric") or [])
+                                               and all(check["ok"] for check in pre.get("checks") or [])):
         return False
     return not pivot_gate(case, verdict)

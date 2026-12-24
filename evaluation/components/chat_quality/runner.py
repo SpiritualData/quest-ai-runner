@@ -28,6 +28,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import case_setup  # noqa: E402
 import judge as J  # noqa: E402
 import world as W  # noqa: E402
 from devclient import (  # noqa: E402
@@ -41,7 +42,7 @@ RAW_DIR = WORK_DIR / "raw"
 RESULTS_JSON = WORK_DIR / "results.json"
 RESULTS_MD = HERE / "RESULTS.md"
 DATASETS = ("explicit", "implicit", "multistep")
-SUITES = ("acceptance", "overall", "suggestions", "apply")
+SUITES = ("acceptance", "overall", "suggestions", "apply", "breadth")
 NOT_DATASETS = ("case_sources", "case_sources.local")   # the digest of the private case sources (``case_sources.py``), hashed with the datasets but holding no case
 PASS_THRESHOLD = 0.7
 RESET_LOCK = threading.Lock()
@@ -54,8 +55,10 @@ RESET_LOCK = threading.Lock()
 PRECHECK_KEYS = frozenset({
     "reply_contains_all", "reply_contains_any", "reply_not_contains", "reply_regex",
     "reply_regex_forbidden", "code_contains_all", "code_contains_any", "code_not_contains",
-    "tools_called", "tools_not_called", "pivot_values_in_reply", "web_read"})
-WRITE_ENTITIES = frozenset({"quest_field", "quest_note", "goal", "entry", "task", "experiment"})
+    "tools_called", "tools_not_called", "pivot_values_in_reply", "web_read",
+    "opens_screen", "subscribe_card", "guide_link"})
+WRITE_ENTITIES = frozenset({"quest_field", "quest_note", "goal", "entry", "task", "experiment",
+                            "account_setting", "scheduling_link", "approval_card"})
 OPTIONAL_RUBRIC = re.compile(r"\(bonus|\bbonus:|\boptionally\b|\bmay (?:mention|note|say|add)\b", re.I)
 WRITE_OPS = frozenset({"contains", "equals", "number_close", "gte", "lte", "regex", "exists",
                        "not_contains"})
@@ -94,15 +97,35 @@ def validate_case(case, source):
     for key in (case.get("precheck") or {}):
         if key not in PRECHECK_KEYS:
             problems.append(f"unknown precheck key {key!r}")
-    for spec in case.get("expect_writes") or []:
+    for spec in J.write_specs(case.get("expect_writes")):
         if spec.get("entity") not in WRITE_ENTITIES:
             problems.append(f"bad expect_writes entity {spec.get('entity')}")
         if spec.get("op", "contains") not in WRITE_OPS:
             problems.append(f"bad expect_writes op {spec.get('op')}")
         if spec.get("entity") == "entry" and not (spec.get("match") or {}).get("collection_key"):
             problems.append("an entry expect_writes needs match.collection_key")
+    if any("any_of" in spec and not (isinstance(spec["any_of"], list) and spec["any_of"]) for spec in case.get("expect_writes") or []):
+        problems.append("expect_writes any_of must be a non-empty list of expect_writes items")
+    problems += case_setup.case_problems(case)
     if problems:
         raise ValueError(f"{source}: case {case.get('id')!r}: {'; '.join(problems)}")
+
+
+def read_dataset(path):
+    data = json.loads(W.resolve_date_tokens(path.read_text()))
+    return data["cases"] if isinstance(data, dict) else data
+
+
+def named_cases(names_needed_by):
+    """{id: case} of every dataset file, the pool ``same_as`` fills from; ``names_needed_by`` is the file being loaded, which is not re-read."""
+    pool = {}
+    for path in sorted(DATASET_DIR.glob("*.json")):
+        if path.name.startswith("_") or path.stem in NOT_DATASETS or path == names_needed_by:
+            continue
+        for case in read_dataset(path):
+            if case.get("id"):
+                pool[case["id"]] = {"dataset": path.stem, **case} if path.stem in DATASETS else case
+    return pool
 
 
 def load_cases(dataset="all", only=None):
@@ -118,9 +141,17 @@ def load_cases(dataset="all", only=None):
                 continue
         elif path.stem in SUITES:
             continue
-        data = json.loads(W.resolve_date_tokens(path.read_text()))
-        for case in (data["cases"] if isinstance(data, dict) else data):
-            case.setdefault("dataset", path.stem)
+        rows = read_dataset(path)
+        pool = None
+        for case in rows:
+            if case.get("same_as"):
+                if pool is None:
+                    pool = {**named_cases(path), **{c["id"]: c for c in rows if c.get("id") and not c.get("same_as")}}
+                case = case_setup.fill_same_as(case, pool)
+            # breadth is its own suite, not a dataset: a case that names none is read by whether it names a quest
+            if path.stem == case_setup.WATCHED_SUITE:
+                case["suite"] = path.stem
+            case.setdefault("dataset", path.stem if path.stem != "breadth" else "explicit" if case.get("quest_key") else "implicit")
             validate_case(case, path.name)
             cases.append(case)
     ids = [c["id"] for c in cases]
@@ -174,6 +205,8 @@ def load_example_cases():
 def mutates(case):
     """Cases that may write share the world and run serially. Default: anything not explicitly
     read-only (forbid_writes true and no expect_writes) is treated as mutating."""
+    if case_setup.needs_serial(case):
+        return True
     if "mutates" in case:
         return bool(case["mutates"])
     return bool(case.get("expect_writes")) or not case.get("forbid_writes")
@@ -286,12 +319,22 @@ def label_case(case_id):
         inprocess.STATE["case"] = case_id
 
 
+def turn_time(events, elapsed):
+    """Seconds from sending to the finished reply: the ``done`` frame's arrival, else (no done frame) the whole call."""
+    return round(next((e["_seconds"] for e in reversed(events) if "_seconds" in e), elapsed), 2)
+
+
 def run_case(case, world, use_judge=True, parallel=False):
     started = time.time()
     record = {"id": case["id"], "dataset": case["dataset"], "area": case["area"],
               "quest_key": case.get("quest_key"), "mutates": mutates(case),
               "messages": case.get("messages") or [case["message"]]}
     conv = None
+    setup = case_setup.CaseSetup(case)
+    empty = case.get("account") == "empty"
+    if empty:          # its own identity with nothing on it: none of the seeded world is part of this case
+        world = {"quests": {}, "collections": {}, "cards_baseline": None}
+    setup.quest_ids = list(world["quests"].values())
     # Snapshot CARD CONTENT (not just ids) right before the case starts, so a case that only EDITS
     # an existing card (most often a world quest's own managed card, see world.py's card-restore
     # section) can be undone too, not only a card the case created outright. Skipped for a parallel
@@ -300,37 +343,63 @@ def run_case(case, world, use_judge=True, parallel=False):
     cards_before = W.card_snapshot() if not parallel else None
     try:
         connect_runner()      # before each case: a heartbeat stays fresh for a short window only
+        setup.enter()
+        if empty:          # the cards to compare against are the empty account's, not the main one's
+            cards_before = W.card_snapshot()
         before = W.snapshot(world)
+        setup.settings_before, setup.links_before = setup.settings(), setup.links()
+        schedules_before, records_before = setup.schedules(), setup.records()
         label_case(case["id"])
-        turns = []
+        turns, turn_seconds = [], []
         if case.get("api_steps"):
             turns.append({"message": record["messages"][0], "events": run_api_steps(case, world)})
         else:
-            conv = create_conversation(conversation_quests(case, world))
+            conv = setup.conversation or create_conversation(conversation_quests(case, world))
             record["conversation"] = conv
+            setup.store_earlier(conv)
             for message in record["messages"]:
-                events = sse_send(conv, message, auto_run=case.get("auto_run", True))
+                sent = time.monotonic()
+                attached = setup.attachment_ids if not turns else None          # files go with the first message
+                events = setup.send_team(message) if setup.team else sse_send(conv, message, auto_run=case.get("auto_run", True),
+                                                                              attachment_ids=attached)
+                turn_seconds.append(turn_time(events, time.monotonic() - sent))
+                record["turn_seconds"] = list(turn_seconds)
                 turns.append({"message": message, "events": events})
         time.sleep(1.0)  # let the backend finish persisting writes before the second snapshot
         after = W.snapshot(world)
         changes = W.diff(before, after)
+        after["account_settings"] = setup.settings()
+        changes += case_setup.setting_changes(setup.settings_before, after["account_settings"])
+        after["scheduling_links"], after["scheduling_links_before"] = setup.links(), setup.links_before
+        changes += case_setup.link_changes(setup.links_before, after["scheduling_links"])
+        changes += case_setup.schedule_changes(schedules_before, setup.schedules())
+        changes += case_setup.record_changes(records_before, setup.records())
         queued = W.conversation_tasks(conv) if conv else []
         for task in queued:
             tid = W.task_id_of(task)
             if not any(tid in c for c in changes):
-                changes.append(f"TASK QUEUED via chat {tid}: {(task.get('text') or '')[:160]!r}")
+                where = f" on environment {task['env_id']}" if task.get("env_id") else ""
+                changes.append(f"TASK QUEUED via chat {tid}{where}: {W.task_line(task)!r}")
             # A task the chat queued is only in ``after["tasks"]`` when it happens to carry the
             # tag or sit on a world quest, so every expect_writes on a task used to look for a row
             # the snapshot never held. Put it there before the pre-checks read it.
-            after["tasks"].setdefault(tid, (task.get("text") or "")[:160])
+            after["tasks"].setdefault(tid, W.task_line(task))
+            after.setdefault("task_fields", {})[tid] = {k: task.get(k) for k in ("scheduled_date", "scheduled_time", "recurrence", "env_id")}
             api("DELETE", f"/api/assistant-tasks/{tid}")  # never let the dev lane execute it
         proposals = conversation_proposals(conv) if conv else []
         evidence = J.build_evidence(turns, queued, proposals)
-        pre = J.precheck(case, evidence, world, after, changes)
+        after["approval_cards"] = evidence["approval_cards"]
+        if case_setup.watched(case):
+            evidence["notes_created"] = case_setup.notes_created(before, after)
+            if cards_before is not None:
+                evidence["saved_cards"] = case_setup.saved_cards(cards_before, W.settle_card_set(W.card_snapshot))
+        pre = J.precheck(case, evidence, world, after, changes, turn_seconds)
+        if "target_seconds" in case:
+            record["target_seconds"], record["target_met"] = case["target_seconds"], case_setup.target_met(case, turn_seconds)
         record.update({"evidence": evidence, "changes": changes, "precheck": pre,
                        "side_effects_ambiguous": bool(parallel and changes)})
         if use_judge:
-            truth = W.ground_truth(ground_truth_keys(case))
+            truth = ("" if empty else W.ground_truth(ground_truth_keys(case))) + setup.truth_note()
             if pre["hard_failures"] and not case.get("judge_always", False):
                 record["judged"] = {"skipped": "hard pre-check failure"}
             else:
@@ -375,7 +444,8 @@ def run_case(case, world, use_judge=True, parallel=False):
                 W.delete_conversation_tasks(conv)
             except Exception:  # noqa: BLE001 -- cleanup must not mask the case's own result
                 pass
-            delete_conversation(conv)
+            if not setup.team:
+                delete_conversation(conv)
         # RESTORE CARD CONTENT this case changed on an already-existing card (the id-only sweep
         # above never sees this: the id was already in the baseline). Runs in `finally` so a case
         # that raised mid-turn still gets its card drift undone, not just a clean one. A restore
@@ -383,6 +453,13 @@ def run_case(case, world, use_judge=True, parallel=False):
         # card learner nothing" signal, see README "How a case runs").
         if cards_before is not None:
             record["cards_restored"] = W.restore_cards(cards_before)
+        try:
+            setup.exit()
+        except Exception as e:  # noqa: BLE001 -- the case's record is kept, and says what was left behind
+            record["error"] = f"{type(e).__name__}: {e}"
+            record["score"], record["passed"] = None, False
+    if empty:
+        record.pop("_before_after", None)          # the wipe undid it; the main world was never in the case
     record["seconds"] = round(time.time() - started, 1)
     return record
 
@@ -542,6 +619,9 @@ def run_cases(cases, use_judge=True, workers=1):
               "score below, not from the cases-run denominator above)")
     if done:
         print(f"mean score  : {sum(r['score'] for r in done) / len(done):.2f}")
+    timed = [r for r in records if "target_seconds" in r]
+    if timed:
+        print(f"time target : met {sum(bool(r.get('target_met')) for r in timed)} of {len(timed)} cases that have target_seconds")
     print(f"raw JSON    : {RAW_DIR}   merged: {RESULTS_JSON}")
     return records
 
@@ -742,6 +822,9 @@ def run_command(args):
         if not cases:
             raise SystemExit("no cases matched")
         if not args.examples:
+            if W.contents_are_stale(W.load()):
+                print("the world was seeded on an earlier day: resetting it, so its dates match the cases' dates")
+                W.reset()
             tidy_leftover_asks()
         stash = WORK_DIR / "cards_stash.json"
         if args.isolate_cards:

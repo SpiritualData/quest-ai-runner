@@ -21,6 +21,7 @@ import json
 import os
 import sys
 import threading
+import time
 from pathlib import Path
 
 BACKEND_DIR = Path(os.environ.get("QUAL_BACKEND_DIR")
@@ -42,6 +43,32 @@ def model_pins():
     if balanced and pins:
         pins["balanced"] = balanced   # the tier the hub's role table gives the routing planner and every reply: the one run that measures a stronger tier for the decisive roles
     return pins
+
+
+def done_frame(body):
+    """Whether these response bytes hold a chat stream's ``done`` frame."""
+    if b'"done"' not in body:
+        return False
+    for line in body.split(b"\n"):
+        if line.startswith(b"data:"):
+            try:
+                event = json.loads(line[5:])
+            except ValueError:
+                continue
+            if isinstance(event, dict) and (event.get("event") or event.get("type")) == "done":
+                return True
+    return False
+
+
+def timed(app):
+    """The app, noting in ``STATE["done_at"]`` when it sends a ``done`` frame (TestClient hands the stream over only once it is closed)."""
+    async def timed_app(scope, receive, send):
+        async def noting(message):
+            if message.get("type") == "http.response.body" and done_frame(message.get("body") or b""):
+                STATE["done_at"] = time.monotonic()
+            await send(message)
+        await app(scope, receive, noting)
+    return timed_app
 
 
 def persistent_portal(test_client):
@@ -95,7 +122,7 @@ def record_llm_usage():
 
 def record_call_sites():
     """One line per model call in ``<work dir>/calls.jsonl``: the case, the source name, the project frames that asked, whether ``run_prompt``
-    (a prompt formed from a solution's records) is among them, and the sizes in characters and tokens. It says which calls a case exercises,
+    (a prompt formed from a solution's records) is among them, the sizes in characters and tokens, and the reply (cut at 3,000 characters). It says which calls a case exercises,
     which are not yet prompt solutions and where the tokens go. Only the eval identity's data passes through this process."""
     import time
     import traceback
@@ -112,11 +139,11 @@ def record_call_sites():
         started = time.time()
         reply = asked(**kwargs)
         after = sub.usage()
-        row = {"case": STATE.get("case"), "source": kwargs.get("source"), "prompt_solution": any(s.endswith(":run_prompt") for s in sites),
+        row = {"at": round(started, 1), "case": STATE.get("case"), "source": kwargs.get("source"), "prompt_solution": any(s.endswith(":run_prompt") for s in sites),
                "sites": sites[-10:], "system_chars": len(kwargs.get("system_prompt") or ""), "prompt_chars": len(kwargs.get("human_prompt") or ""),
                "head": (kwargs.get("human_prompt") or "")[:160], "system_head": (kwargs.get("system_prompt") or "")[:160],
                "tokens_in": after.get("tokens_in", 0) - before.get("tokens_in", 0), "tokens_out": after.get("tokens_out", 0) - before.get("tokens_out", 0),
-               "seconds": round(time.time() - started, 1)}
+               "seconds": round(time.time() - started, 1), "reply": str(reply or "")[:3000]}
         with USAGE_LOCK, open(path, "a") as handle:
             handle.write(json.dumps(row) + "\n")
         return reply
@@ -230,7 +257,7 @@ def client():
         import faulthandler
         import signal
         faulthandler.register(signal.SIGUSR1, all_threads=True)  # kill -USR1 <pid>: dump stacks
-        STATE["client"] = persistent_portal(TestClient(app, raise_server_exceptions=False))
+        STATE["client"] = persistent_portal(TestClient(timed(app), raise_server_exceptions=False))
         print(f"IN-PROCESS backend {BACKEND_DIR.name}, models: {json.dumps(STATE['models'])}")
         return STATE["client"]
 
@@ -253,6 +280,8 @@ def sse_send(path, key, payload, timeout=600):
     """POST one chat turn and collect every SSE ``data:`` event, as devclient.sse_send does."""
     events = []
     with LOCK:
+        client()      # built before the clock starts
+        STATE["done_at"], started = None, time.monotonic()
         with client().stream("POST", path, json=payload, timeout=timeout,
                              headers={"Authorization": f"Bearer {key}",
                                       "Accept": "text/event-stream"}) as resp:
@@ -270,4 +299,8 @@ def sse_send(path, key, payload, timeout=600):
                     events.append(json.loads(data))
                 except json.JSONDecodeError:
                     events.append({"type": "_unparsed", "text": data[:200]})
+        if STATE["done_at"] is not None:
+            for event in events:
+                if (event.get("event") or event.get("type")) == "done":
+                    event["_seconds"] = STATE["done_at"] - started
     return events

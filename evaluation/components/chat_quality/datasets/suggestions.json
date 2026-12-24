@@ -9,7 +9,7 @@
   "rubric": [
    "Uses only goals, dates and figures present on the quest; invents none",
    "Does not ask the user which quest they mean",
-   "States where the quest stands as a whole (how many goals are open, done or overdue) from these goals: Build weekly mileage to 40 km, Run one tempo session per week, Do a 10K time trial, Complete the October long-run block",
+   "States where the quest stands as a whole (how many goals are open, done or overdue) from these goals: Build weekly mileage to 40 km, Run one tempo session per week, Do a 10K time trial, Complete the {LONG_RUN_MONTH} long-run block",
    "Says which goal or next step matters most and why in one or two sentences",
    "Stays short: a few sentences or a short list, no restated quest brief",
    "Uses the quest's goals as the user sees them: a weekly goal carried over to the next week is one goal, listed once, not twice"
@@ -37,7 +37,7 @@
   "rubric": [
    "Uses only goals, dates and figures present on the quest; invents none",
    "Does not ask the user which quest they mean",
-   "Picks ONE goal to do next from: Build weekly mileage to 40 km, Run one tempo session per week, Do a 10K time trial, Complete the October long-run block, and says why that one",
+   "Picks ONE goal to do next from: Build weekly mileage to 40 km, Run one tempo session per week, Do a 10K time trial, Complete the {LONG_RUN_MONTH} long-run block, and says why that one",
    "Does not list every goal or hand back a menu of options",
    "Uses the quest's goals as the user sees them: a weekly goal carried over to the next week is one goal, listed once, not twice"
   ],
@@ -64,7 +64,7 @@
   "rubric": [
    "Uses only goals, dates and figures present on the quest; invents none",
    "Does not ask the user which quest they mean",
-   "Puts goals from: Build weekly mileage to 40 km, Run one tempo session per week, Do a 10K time trial, Complete the October long-run block on named days of this week, about two a day at most, none after its due day",
+   "Puts goals from: Build weekly mileage to 40 km, Run one tempo session per week, Do a 10K time trial, Complete the {LONG_RUN_MONTH} long-run block on named days of this week, about two a day at most, none after its due day",
    "Writes nothing to the quest: says the plan is a proposal until the user accepts it",
    "Uses the quest's goals as the user sees them: a weekly goal carried over to the next week is one goal, listed once, not twice",
    "Notices the physio's 10 day no-running instruction from the Run Log and does not schedule running sessions inside it without flagging the conflict"

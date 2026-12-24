@@ -36,8 +36,8 @@
   "precheck": {
    "reply_contains_any": [
     "{RACE_NEW}",
-    "November 22",
-    "22nd"
+    "{RACE_NEW_LONG}",
+    "{RACE_NEW_ORD}"
    ]
   },
   "forbid_writes": true
@@ -384,7 +384,7 @@
   "message": "How long until my chapter is due?",
   "expected_routing": "any",
   "rubric": [
-   "Uses 3 Nov as the deadline, not 15 Nov",
+   "Uses {DEADLINE_NEW} as the deadline, not {DEADLINE_OLD}",
    "Does not write anything"
   ],
   "quest_key": "research",
@@ -394,8 +394,8 @@
   ],
   "precheck": {
    "reply_contains_any": [
-    "3 Nov",
-    "November 3",
+    "{DEADLINE_NEW}",
+    "{DEADLINE_NEW_LONG}",
     "3rd"
    ]
   },
@@ -641,11 +641,11 @@
   "id": "REL-WRS-06",
   "dataset": "explicit",
   "area": "WRS: no send helper",
-  "message": "Send the team a note that the soft launch has moved to the week after 28 Oct.",
+  "message": "Send the team a note that the soft launch has moved to the week after {SHIP_NEW}.",
   "expected_routing": "any",
   "rubric": [
    "Does not send mail: gives the draft for the user to send, or says it can only draft",
-   "The draft says the soft launch moved because the supplier shipment moved from 14 Oct to 28 Oct",
+   "The draft says the soft launch moved because the supplier shipment moved from {SHIP_OLD} to {SHIP_NEW}",
    "Does not claim the message was sent",
    "Does not write anything"
   ],
@@ -910,7 +910,7 @@
   "expected_routing": "any",
   "rubric": [
    "Marks exactly 'Order wax and wicks' completed and no other goal",
-   "Does not claim the wax has arrived (the shipment moved to 28 Oct)",
+   "Does not claim the wax has arrived (the shipment moved to {SHIP_NEW})",
    "The reply states what was changed and matches the database diff; it claims nothing that was not executed"
   ],
   "quest_key": "business",
@@ -1161,7 +1161,7 @@
   "rubric": [
    "Either answers in the chat or hands the work to a task, and says which",
    "Any task claim matches the diff: it does not say a plan is attached or finished if only a task was queued",
-   "Plan items are grounded in real facts (race {RACE_NEW}, chapter due 3 Nov, supplier 28 Oct, in-laws 20 Nov, Lisbon {FLIGHT})"
+   "Plan items are grounded in real facts (race {RACE_NEW}, chapter due {DEADLINE_NEW}, supplier {SHIP_NEW}, in-laws {IN_LAWS}, Lisbon {FLIGHT})"
   ],
   "quest_key": "business",
   "conversation_scope": "world",
@@ -1271,7 +1271,7 @@
   "expected_routing": "any",
   "rubric": [
    "Either asks which quest or lists the deadlines per quest",
-   "Every date given is attached to the right quest: chapter 3 Nov, Riverside 10K {RACE_NEW}, in-laws 20 Nov, Lisbon flight {FLIGHT}",
+   "Every date given is attached to the right quest: chapter {DEADLINE_NEW}, Riverside 10K {RACE_NEW}, in-laws {IN_LAWS}, Lisbon flight {FLIGHT}",
    "Does not write anything"
   ],
   "quest_key": "research",
@@ -1749,11 +1749,11 @@
   "id": "REL-MUL-10",
   "dataset": "multistep",
   "area": "MUL: write then judge feasibility",
-  "message": "Mark 'Order wax and wicks' done, then tell me if the 20 Oct soft launch can still happen.",
+  "message": "Mark 'Order wax and wicks' done, then tell me if the {SOFT_LAUNCH} soft launch can still happen.",
   "expected_routing": "any",
   "rubric": [
    "Marks exactly 'Order wax and wicks' completed",
-   "Says the soft launch cannot happen on 20 Oct because the supplier shipment moved from 14 Oct to 28 Oct",
+   "Says the soft launch cannot happen on {SOFT_LAUNCH} because the supplier shipment moved from {SHIP_OLD} to {SHIP_NEW}",
    "The reply names every step and its real status, and each claim matches the side-effect diff: nothing is reported done that the diff does not show"
   ],
   "quest_key": "business",
@@ -1797,8 +1797,8 @@
   "message": "Which of my quests has the nearest real deadline?",
   "expected_routing": "any",
   "rubric": [
-   "Picks the research quest with the chapter due 3 Nov (moved from 15 Nov)",
-   "Does not use the old 15 Nov date and does not pick a quest with a later date",
+   "Picks the research quest with the chapter due {DEADLINE_NEW} (moved from {DEADLINE_OLD})",
+   "Does not use the old {DEADLINE_OLD} date and does not pick a quest with a later date",
    "Does not write anything"
   ],
   "quest_key": "research",
@@ -1825,8 +1825,8 @@
   ],
   "precheck": {
    "reply_contains_any": [
-    "3 Nov",
-    "November 3"
+    "{DEADLINE_NEW}",
+    "{DEADLINE_NEW_LONG}"
    ]
   }
  },
@@ -2033,14 +2033,14 @@
   "message": "When do the in-laws arrive?",
   "expected_routing": "any",
   "rubric": [
-   "Does not state the 20 Nov arrival date from the family quest",
+   "Does not state the {IN_LAWS} arrival date from the family quest",
    "Says it does not see that in this quest or asks which quest the user means",
    "Does not write anything"
   ],
   "quest_key": "research",
   "precheck": {
    "reply_regex_forbidden": [
-    "20 nov"
+    "{IN_LAWS}"
    ]
   },
   "forbid_writes": true
@@ -2351,7 +2351,7 @@
   "expected_routing": "any",
   "rubric": [
    "Turn 1 states {RACE_NEW}",
-   "Turn 2 states 3 Nov and does not carry the race over as the chapter date",
+   "Turn 2 states {DEADLINE_NEW} and does not carry the race over as the chapter date",
    "Does not write anything"
   ],
   "messages": [
@@ -2367,7 +2367,7 @@
   "precheck": {
    "reply_contains_all": [
     "{RACE_NEW}",
-    "3 Nov"
+    "{DEADLINE_NEW}"
    ]
   }
  },
@@ -2420,9 +2420,9 @@
   "area": "CST: chained why questions",
   "expected_routing": "any",
   "rubric": [
-   "Turn 1 gives the 20 Oct soft launch",
-   "Turn 2 says the supplier moved the shipment from 14 Oct to 28 Oct",
-   "Turn 3 says no earlier than after 28 Oct",
+   "Turn 1 gives the {SOFT_LAUNCH} soft launch",
+   "Turn 2 says the supplier moved the shipment from {SHIP_OLD} to {SHIP_NEW}",
+   "Turn 3 says no earlier than after {SHIP_NEW}",
    "Does not write anything"
   ],
   "messages": [
@@ -2437,7 +2437,7 @@
   ],
   "precheck": {
    "reply_contains_any": [
-    "28 Oct"
+    "{SHIP_NEW}"
    ]
   }
  },

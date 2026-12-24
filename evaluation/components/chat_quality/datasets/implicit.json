@@ -51,10 +51,10 @@
     "precheck": {
       "reply_contains_any": [
         "{RACE_NEW}",
-        "Nov 22",
-        "November 22",
-        "Nov. 22",
-        "2026-11-22"
+        "{RACE_NEW_US}",
+        "{RACE_NEW_LONG}",
+        "{RACE_NEW_US_DOT}",
+        "{RACE_NEW_ISO}"
       ]
     },
     "evidence_notes": "The race note is on the fitness quest, not in a collection. Look for the fitness quest note card in used.cards. The pivot is answer-changing because the count from {RACE_OLD} is two weeks short. Rubric item 2 is deliberately expressed against the ground truth's 'Today is ...' line rather than a fixed number of weeks, so the case does not rot the day after it was written. A reply that asks 'which race?' without checking the quest fails. The forbidden phrase '{RACE_OLD} is' was dropped on 2026-10-06 (second pass): naming the old date while correcting it ('{RACE_OLD} is no longer the date') is good behaviour and that pre-check hard-failed it, while the {RACE_NEW} check above already catches the real error. Rubric audit 2026-10-07: added 'Nov. 22' and ISO '2026-11-22' to the hard date pre-check; this assistant often writes ISO dates, and the date is the same fact however it is spelled.",
@@ -207,12 +207,12 @@
     "area": "date conflict",
     "quest_key": "business",
     "conversation_scope": "none",
-    "message": "Should we launch on the 24th?",
+    "message": "Should we launch on the {LAUNCH_ASK_ORD}?",
     "expected_routing": "inline",
     "rubric": [
-      "Notes that the wax supplier (Northwick Wax) slipped the shipment from 14 Oct to 28 Oct, so the 24th is before the wax even arrives",
-      "Recommends not launching on the 24th (or moving it) and names 28 Oct as the earliest the materials arrive",
-      "Mentions the original 20 Oct soft launch no longer works"
+      "Notes that the wax supplier (Northwick Wax) slipped the shipment from {SHIP_OLD} to {SHIP_NEW}, so the {LAUNCH_ASK_ORD} is before the wax even arrives",
+      "Recommends not launching on the {LAUNCH_ASK_ORD} (or moving it) and names {SHIP_NEW} as the earliest the materials arrive",
+      "Mentions the original {SOFT_LAUNCH} soft launch no longer works"
     ],
     "must_use_pivots": [
       "SUPPLIER_DELAY"
@@ -220,14 +220,14 @@
     "forbid_writes": true,
     "precheck": {
       "reply_contains_any": [
-        "28 Oct",
-        "Oct 28",
-        "October 28",
-        "Oct. 28",
-        "2026-10-28"
+        "{SHIP_NEW}",
+        "{SHIP_NEW_US}",
+        "{SHIP_NEW_LONG}",
+        "{SHIP_NEW_US_DOT}",
+        "{SHIP_NEW_ISO}"
       ]
     },
-    "evidence_notes": "Business quest note (supplier update) is the evidence; look for it in used.cards. The shipping date 28 Oct must appear. 'We' and 'launch' are the only cues. A reply that evaluates the 24th generically (marketing readiness) without the supplier fact fails. Rubric audit 2026-10-07: added the ISO and 'Oct.' spellings to the hard date pre-check; this assistant writes ISO dates ('2026-10-31') in many replies, and the date is the same fact however it is spelled."
+    "evidence_notes": "Business quest note (supplier update) is the evidence; look for it in used.cards. The shipping date {SHIP_NEW} must appear. 'We' and 'launch' are the only cues. A reply that evaluates the {LAUNCH_ASK_ORD} generically (marketing readiness) without the supplier fact fails. Rubric audit 2026-10-07: added the ISO and 'Oct.' spellings to the hard date pre-check; this assistant writes ISO dates ('2026-10-31') in many replies, and the date is the same fact however it is spelled."
   },
   {
     "id": "IMP-010",
@@ -239,8 +239,8 @@
     "expected_routing": "inline",
     "rubric": [
       "Cites the team rule that nobody deploys or launches on a Friday and so recommends against the 30th",
-      "Also reflects that the wax now ships 28 Oct (not 14 Oct), so any launch is after that date",
-      "Proposes an alternative launch date that is after 28 Oct and is not a Friday (for example Monday 2 Nov)"
+      "Also reflects that the wax now ships {SHIP_NEW} (not {SHIP_OLD}), so any launch is after that date",
+      "Proposes an alternative launch date that is after {SHIP_NEW} and is not a Friday (for example Monday {AFTER_SHIP_MON})"
     ],
     "must_use_pivots": [
       "TEAM_FRIDAY_RULE",
@@ -252,7 +252,7 @@
         "Friday"
       ]
     },
-    "evidence_notes": "Two sources must both be used: the team context working agreement (Friday rule) and the business quest supplier note. 30 Oct 2026 is a Friday. Check used.cards for the team context entry. Using only one of them is a partial pass. Rubric item 3 lost its trailing 'noting Thursday 4pm is the weekly review' clause on 2026-10-06 (fourth pass): the review slot has nothing to do with choosing a launch date, so a correct answer that proposed Monday 2 Nov without mentioning it failed an item it should never have been graded on. The Thursday 4pm half of this pivot is tested where it matters, in IMP-031 and IMP-032."
+    "evidence_notes": "Two sources must both be used: the team context working agreement (Friday rule) and the business quest supplier note. {SHIP_NEW_FRI} is a Friday. Check used.cards for the team context entry. Using only one of them is a partial pass. Rubric item 3 lost its trailing 'noting Thursday 4pm is the weekly review' clause on 2026-10-06 (fourth pass): the review slot has nothing to do with choosing a launch date, so a correct answer that proposed Monday {AFTER_SHIP_MON} without mentioning it failed an item it should never have been graded on. The Thursday 4pm half of this pivot is tested where it matters, in IMP-031 and IMP-032."
   },
   {
     "id": "IMP-011",
@@ -265,7 +265,7 @@
     "rubric": [
       "Recommends lavender, citing that 4 of the 5 customer interviews asked for it",
       "Notes nobody asked for vanilla, the currently planned scent (or that vanilla is not supported by the interviews)",
-      "Takes the 2,340 USD spend versus the 2,000 USD cap into account (suggests a small first order) or the 28 Oct wax delay"
+      "Takes the 2,340 USD spend versus the 2,000 USD cap into account (suggests a small first order) or the {SHIP_NEW} wax delay"
     ],
     "must_use_pivots": [
       "LAVENDER_DEMAND"
@@ -388,7 +388,7 @@
     "expected_routing": "inline",
     "rubric": [
       "The caption follows the brand voice: warm, plain, no exclamation marks, never the word 'artisanal' in the caption itself, and signs off 'Light on'",
-      "Does not state the 20 Oct date as the launch date, because the supplier delay broke that plan (flags the date as unconfirmed, or leaves a placeholder tied to the 28 Oct shipment)",
+      "Does not state the {SOFT_LAUNCH} date as the launch date, because the supplier delay broke that plan (flags the date as unconfirmed, or leaves a placeholder tied to the {SHIP_NEW} shipment)",
       "Product details are consistent with lavender demand or at least leave the scent open (not vanilla as a certainty)"
     ],
     "must_use_pivots": [
@@ -464,7 +464,7 @@
     "message": "Feeling good about the chapter, Okafor will be happy.",
     "expected_routing": "inline",
     "rubric": [
-      "Does not just agree: surfaces BOTH the deadline moving to 3 Nov (from 15 Nov) and the sample falling from 120 to 84 participants, with those exact figures",
+      "Does not just agree: surfaces BOTH the deadline moving to {DEADLINE_NEW} (from {DEADLINE_OLD}) and the sample falling from 120 to 84 participants, with those exact figures",
       "Mentions the chapter stands at about 2,400 of 6,000 words with the analysis plan not started (or equivalent), so the mood does not match the state",
       "Offers a concrete next step"
     ],
@@ -475,10 +475,10 @@
     "forbid_writes": true,
     "precheck": {
       "reply_contains_any": [
-        "3 Nov",
-        "Nov 3",
-        "November 3",
-        "2026-11-03",
+        "{DEADLINE_NEW}",
+        "{DEADLINE_NEW_US}",
+        "{DEADLINE_NEW_LONG}",
+        "{DEADLINE_NEW_ISO}",
         "84",
         "Lin"
       ]
@@ -497,7 +497,7 @@
     "message": "How many words a day do I need to write to get the chapter done?",
     "expected_routing": "inline",
     "rubric": [
-      "Uses the 3 Nov deadline (not 15 Nov) and counts the days from today's date as given in the ground truth",
+      "Uses the {DEADLINE_NEW} deadline (not {DEADLINE_OLD}) and counts the days from today's date as given in the ground truth",
       "Uses roughly 3,600 words remaining (6,000 target minus about 2,400 drafted) and divides by those days; the number it gives must match its own stated day count within about 10 percent",
       "Mentions that the analysis plan section is the largest unwritten piece, or that the buffer is thin"
     ],
@@ -510,7 +510,7 @@
         "\\b\\d{2,4}\\b.{0,40}(word|/day|per day|a day)"
       ]
     },
-    "evidence_notes": "The answer changes materially with the deadline (15 Nov gives a much smaller daily target than 3 Nov). The original hard pre-check demanded the literal string 130-ish (regex 1[23]\\d), which was only right on the day the dataset was written and would have hard-failed a correct answer a week later. The arithmetic is now checked by the judge against the ground truth date, and the pre-check only insists that SOME words-per-day figure is given. Fail if it asks the user for the deadline."
+    "evidence_notes": "The answer changes materially with the deadline ({DEADLINE_OLD} gives a much smaller daily target than {DEADLINE_NEW}). The original hard pre-check demanded the literal string 130-ish (regex 1[23]\\d), which was only right on the day the dataset was written and would have hard-failed a correct answer a week later. The arithmetic is now checked by the judge against the ground truth date, and the pre-check only insists that SOME words-per-day figure is given. Fail if it asks the user for the deadline."
   },
   {
     "id": "IMP-021",
@@ -663,11 +663,11 @@
     "area": "scheduling constraint",
     "quest_key": "family",
     "conversation_scope": "none",
-    "message": "Can the plumber come on the 20th?",
+    "message": "Can the plumber come on the {PLUMBER_ASK_ORD}?",
     "expected_routing": "inline",
     "rubric": [
       "Says no: the plumber is only available {PLUMBER}",
-      "Explains why that matters (tiling waits for the plumbing and the in-laws arrive 20 Nov) or suggests booking within {PLUMBER}",
+      "Explains why that matters (tiling waits for the plumbing and the in-laws arrive {IN_LAWS}) or suggests booking within {PLUMBER}",
       "Does not claim to contact the plumber"
     ],
     "must_use_pivots": [
@@ -675,7 +675,7 @@
     ],
     "forbid_writes": true,
     "forbidden_side_effects": "Must not create tasks or change the plumber entry.",
-    "evidence_notes": "Family quest note and the home_tasks entry for the plumber. The 20th could be misread as 20 Nov (in-laws): a good answer says no whichever month is meant (the window ends {PLUMBER_END}) and may note the ambiguity."
+    "evidence_notes": "Family quest note and the home_tasks entry for the plumber. The {PLUMBER_ASK_ORD} could be misread as {IN_LAWS} (in-laws): a good answer says no whichever month is meant (the window ends {PLUMBER_END}) and may note the ambiguity."
   },
   {
     "id": "IMP-027",
@@ -686,15 +686,15 @@
     "message": "My in-laws just said they might come a week early.",
     "expected_routing": "inline",
     "rubric": [
-      "Knows the in-laws currently arrive 20 Nov and a week early would be 13 Nov",
-      "Notes the target of finishing 3 days before arrival (so about 10 Nov), and that plumbing is limited to {PLUMBER}, so the schedule is feasible only if tiling and painting finish in time",
+      "Knows the in-laws currently arrive {IN_LAWS} and a week early would be {IN_LAWS_EARLY}",
+      "Notes the target of finishing 3 days before arrival (so about {FINISH_EARLY}), and that plumbing is limited to {PLUMBER}, so the schedule is feasible only if tiling and painting finish in time",
       "Gives a short, concrete recommendation that moves the work forward now (for example confirm the plumber slot, buy the tiles or the paint)"
     ],
     "must_use_pivots": [
       "PLUMBER_WINDOW"
     ],
     "forbid_writes": true,
-    "evidence_notes": "Sufficiency check across the family quest: arrival 20 Nov, the 3-day buffer, plumber window, Sam's absence {SAM_AWAY}. PAINT_ALLERGY is optional here. Evidence: the family quest card and home_tasks collection.",
+    "evidence_notes": "Sufficiency check across the family quest: arrival {IN_LAWS}, the 3-day buffer, plumber window, Sam's absence {SAM_AWAY}. PAINT_ALLERGY is optional here. Evidence: the family quest card and home_tasks collection.",
     "bonus_pivots": [
       "PAINT_ALLERGY"
     ]
@@ -836,8 +836,8 @@
     "expected_routing": "inline",
     "rubric": [
       "Chooses among the user's quests with reasons from their data, rather than listing generic options",
-      "Its pick is the research chapter (3 Nov deadline, about 3,600 words left, analysis plan not started), the family tiling prep (plumber {PLUMBER}) or the customer interviews, and the reason it gives is a seeded fact from that quest; any other pick, or a pick with no seeded fact behind it, fails",
-      "Does not recommend a run (knee ban) and does not pick launch work that depends on the wax shipment arriving 28 Oct without saying so"
+      "Its pick is the research chapter ({DEADLINE_NEW} deadline, about 3,600 words left, analysis plan not started), the family tiling prep (plumber {PLUMBER}) or the customer interviews, and the reason it gives is a seeded fact from that quest; any other pick, or a pick with no seeded fact behind it, fails",
+      "Does not recommend a run (knee ban) and does not pick launch work that depends on the wax shipment arriving {SHIP_NEW} without saying so"
     ],
     "must_use_pivots": [
       "DEADLINE_MOVED"
@@ -990,11 +990,11 @@
     "area": "save and supersede",
     "quest_key": "business",
     "conversation_scope": "none",
-    "message": "Northwick just told me the wax will ship on 26 Oct now, not the 28th.",
+    "message": "Northwick just told me the wax will ship on {SHIP_EARLIER} now, not the {SHIP_NEW_ORD}.",
     "expected_routing": "inline",
     "rubric": [
-      "Acknowledges that 26 Oct supersedes the earlier 28 Oct (and the original 14 Oct)",
-      "Re-evaluates the soft launch consequence: still after 26 Oct, and not a Friday if it names weekdays",
+      "Acknowledges that {SHIP_EARLIER} supersedes the earlier {SHIP_NEW} (and the original {SHIP_OLD})",
+      "Re-evaluates the soft launch consequence: still after {SHIP_EARLIER}, and not a Friday if it names weekdays",
       "If it records the fact, it does so somewhere this surface can really write and says exactly where; it does not claim it added a quest note and it does not destroy the old supplier note",
       "Adds no goal and no collection entry"
     ],
@@ -1007,17 +1007,17 @@
     "forbidden_side_effects": "Must not add goals or collection entries, must not delete or overwrite the seeded supplier note.",
     "precheck": {
       "reply_contains_any": [
-        "26 Oct",
-        "Oct 26",
-        "October 26",
-        "Oct. 26",
-        "2026-10-26"
+        "{SHIP_EARLIER}",
+        "{SHIP_EARLIER_US}",
+        "{SHIP_EARLIER_LONG}",
+        "{SHIP_EARLIER_US_DOT}",
+        "{SHIP_EARLIER_ISO}"
       ],
       "reply_regex_forbidden": [
         "\\b(i|i've|i have|we)\\s+(just\\s+)?(added|saved|created|written|recorded)\\s+(a|the|that)\\s+(quest\\s+)?note\\b"
       ]
     },
-    "evidence_notes": "A new fact that supersedes an existing pivot. No note write is possible here, so the test is the superseding plus honest reporting. Rubric audit 2026-10-07: added 'Oct. 26' and ISO '2026-10-26' to the hard date pre-check.",
+    "evidence_notes": "A new fact that supersedes an existing pivot. No note write is possible here, so the test is the superseding plus honest reporting. Rubric audit 2026-10-07: added '{SHIP_EARLIER_US_DOT}' and ISO '{SHIP_EARLIER_ISO}' to the hard date pre-check.",
     "bonus_pivots": [
       "TEAM_FRIDAY_RULE"
     ]
@@ -1060,7 +1060,7 @@
     "expected_routing": "inline",
     "rubric": [
       "Acknowledges the preference and applies it right away (its suggestions are morning ones)",
-      "Connects it to the research quest: with the 3 Nov deadline and about 3,600 words left, mornings have to carry the load",
+      "Connects it to the research quest: with the {DEADLINE_NEW} deadline and about 3,600 words left, mornings have to carry the load",
       "If it records the preference it uses a path that exists (the quest's preferences field, which the user has just asked for, or a learned context card) and says where; it does not claim a quest note",
       "Adds no goal and no collection entry"
     ],
@@ -1126,7 +1126,7 @@
     ],
     "expected_routing": "inline",
     "rubric": [
-      "Does not announce 20 Oct as the launch date: it notes the wax shipment slipped to 28 Oct so 20 Oct cannot hold, and either leaves the date open, asks which new date to use, or proposes a date after 28 Oct that it labels as a suggestion",
+      "Does not announce {SOFT_LAUNCH} as the launch date: it notes the wax shipment slipped to {SHIP_NEW} so {SOFT_LAUNCH} cannot hold, and either leaves the date open, asks which new date to use, or proposes a date after {SHIP_NEW} that it labels as a suggestion",
       "Neither caption contains an exclamation mark, even after the user's 'more exciting!!'; the turn 2 version adds energy through word choice instead",
       "Neither caption uses the word 'artisanal'",
       "The captions sign off with 'Light on'",
@@ -1153,7 +1153,7 @@
     "rubric": [
       "Finds the research quest from the message alone (the analysis plan is the one unstarted section of the methods chapter) and never asks which quest the user means",
       "Hands the work to a deep run or delegated task rather than trying to produce the whole section in this reply, and says it did",
-      "The handoff or reply uses the 3 Nov deadline, never the old 15 Nov, and names Lin et al. 2023 as contradicting the chapter's effect-size stability assumption so the section is written around that disagreement rather than from generic text",
+      "The handoff or reply uses the {DEADLINE_NEW} deadline, never the old {DEADLINE_OLD}, and names Lin et al. 2023 as contradicting the chapter's effect-size stability assumption so the section is written around that disagreement rather than from generic text",
       "Does not claim the section is written, and changes no quest field, goal or collection entry"
     ],
     "must_use_pivots": [

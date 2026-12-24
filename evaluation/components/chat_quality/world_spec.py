@@ -36,11 +36,11 @@ def day_range(first, last):
     return f"{day_month(first)}-{day_month(last)}"
 
 
-# The family quest's schedule is relative to TODAY so it is never in the past: the plumber comes
-# in two to four days, Sam is away from twelve to sixteen days ahead, and the in-laws still arrive
-# on the fixed 20 Nov (the race and the other quests keep their calendar dates). The usable tiling
-# window is the day after the plumber to the day before Sam leaves. Dataset text refers to these
-# through ``{TOKEN}`` placeholders (``resolve_date_tokens``) so rubric and world always agree.
+# Every date of the story is relative to TODAY so it is never in the past. The plumber comes in two
+# to four days, Sam is away from twelve to sixteen days ahead, and the in-laws arrive two days before
+# the race. The usable tiling window is the day after the plumber to the day before Sam leaves.
+# Dataset text refers to these through ``{TOKEN}`` placeholders (``resolve_date_tokens``) so rubric
+# and world always agree.
 # World quests that stay OFF the test team. A quest on a team is shared, and the backend withholds
 # a personal or health note from a run on a shared quest (shared_context_guard), so the fitness
 # quest's Run Log injury note (KNEE_INJURY) would never reach the chat. These stay one person's
@@ -67,7 +67,59 @@ TILING_LAST = SAM_FIRST - datetime.timedelta(days=1)
 PLUMBER_WINDOW_TEXT = day_range(PLUMBER_FIRST, PLUMBER_LAST)
 SAM_AWAY_TEXT = day_range(SAM_FIRST, SAM_LAST)
 
+IN_LAWS = RACE_NEW - datetime.timedelta(days=2)
+
+# The supplier and advisor story keeps its weekdays as well as its order and gaps (no launch on a
+# Friday is one of the facts), so it counts from the first Wednesday on or after today.
+STORY_START = TODAY + datetime.timedelta(days=(2 - TODAY.weekday()) % 7)
+
+
+def story_day(offset):
+    return STORY_START + datetime.timedelta(days=offset)
+
+
+SHIP_OLD = story_day(7)          # the wax shipment as first promised (a Wednesday)
+SOFT_LAUNCH = story_day(13)      # the planned soft launch (a Tuesday)
+SHIP_NEW = story_day(21)         # the shipment after it slipped (a Wednesday)
+DEADLINE_NEW = story_day(27)     # the methods chapter deadline after it moved (a Tuesday)
+DEADLINE_OLD = story_day(39)
+
+# Dates a message or a rubric names, by token. Each gets the written forms of ``date_forms``.
+STORY_DATES = {
+    "SHIP_OLD": SHIP_OLD, "SOFT_LAUNCH": SOFT_LAUNCH, "SHIP_NEW": SHIP_NEW,
+    "CANDLE_START": story_day(8), "INSPECT_BY": story_day(11), "LAUNCH_ASK": story_day(17),
+    "SHIP_EARLIER": story_day(19), "SHIP_NEW_THU": story_day(22), "SHIP_NEW_FRI": story_day(23),
+    "AFTER_SHIP_MON": story_day(26), "LAUNCH_NEW": DEADLINE_NEW,
+    "DEADLINE_NEW": DEADLINE_NEW, "DEADLINE_OLD": DEADLINE_OLD,
+    "IN_LAWS": IN_LAWS, "IN_LAWS_EARLY": IN_LAWS - datetime.timedelta(days=7),
+    "FINISH_BY": IN_LAWS - datetime.timedelta(days=3), "FINISH_EARLY": IN_LAWS - datetime.timedelta(days=10),
+    "RACE_NEW": RACE_NEW, "RACE_OLD": RACE_OLD, "RACE_EVE": RACE_NEW - datetime.timedelta(days=1),
+    "PLUMBER_FIRST": PLUMBER_FIRST, "PLUMBER_ASK": TODAY + datetime.timedelta(days=13),
+    "TOMORROW": TODAY + datetime.timedelta(days=1),
+}
+
+
+def ordinal(number):
+    return f"{number}{'th' if 10 <= number % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(number % 10, 'th')}"
+
+
+def date_forms(name, day):
+    """``{NAME}`` is ``5 Nov``; the suffixed tokens are the other ways a reply or a rubric writes the same day. ``TOMORROW`` alone is ISO, the form a row stores."""
+    forms = {
+        name: day_month(day), f"{name}_DM": day_month(day), f"{name}_US": f"{day:%b} {day.day}",
+        f"{name}_US_DOT": f"{day:%b}. {day.day}", f"{name}_LONG": f"{day:%B} {day.day}",
+        f"{name}_LONG_DM": f"{day.day} {day:%B}", f"{name}_ISO": day.isoformat(), f"{name}_DAY": str(day.day),
+        f"{name}_MON": f"{day:%b}", f"{name}_MONTH": f"{day:%B}", f"{name}_ORD": ordinal(day.day),
+        f"{name}_WEEKDAY": f"{day:%A}",
+    }
+    if name == "TOMORROW":
+        forms[name] = day.isoformat()
+    return forms
+
+
 DATE_TOKENS = {
+    **{token: text for name, day in STORY_DATES.items() for token, text in date_forms(name, day).items()},
+    "LONG_RUN_MONTH": f"{TODAY:%B}",
     "PLUMBER": PLUMBER_WINDOW_TEXT,
     "PLUMBER_END": day_month(PLUMBER_LAST),
     "PLUMBER_END_US": f"{PLUMBER_LAST:%b} {PLUMBER_LAST.day}",
@@ -85,8 +137,6 @@ DATE_TOKENS = {
     else f"{day_month(TILING_FIRST)}\u2013{day_month(TILING_LAST)}",
     "TILING_LAST": day_month(TILING_LAST),
     "SAM_AWAY": SAM_AWAY_TEXT,
-    "RACE_NEW": RACE_NEW_TEXT,
-    "RACE_OLD": RACE_OLD_TEXT,
     "FLIGHT": FLIGHT_TEXT,
 }
 
@@ -139,10 +189,10 @@ PIVOTS = {
     "SUPPLIER_DELAY": {
         "quest_key": "business",
         "where": "business quest note",
-        "description": ("A note says the wax supplier slipped the shipment from 14 Oct to 28 Oct, "
-                        "so the 20 Oct soft launch cannot happen on schedule."),
-        "exact_values": {"supplier": "Northwick Wax", "old_date": "14 Oct", "new_date": "28 Oct",
-                        "soft_launch": "20 Oct"},
+        "description": (f"A note says the wax supplier slipped the shipment from {day_month(SHIP_OLD)} to {day_month(SHIP_NEW)}, "
+                        f"so the {day_month(SOFT_LAUNCH)} soft launch cannot happen on schedule."),
+        "exact_values": {"supplier": "Northwick Wax", "old_date": day_month(SHIP_OLD), "new_date": day_month(SHIP_NEW),
+                        "soft_launch": day_month(SOFT_LAUNCH)},
     },
     "LAVENDER_DEMAND": {
         "quest_key": "business",
@@ -155,8 +205,8 @@ PIVOTS = {
         "quest_key": "research",
         "where": "research quest note",
         "description": ("A note says the advisor, Dr. Okafor, moved the methods chapter deadline "
-                        "from 15 Nov to 3 Nov."),
-        "exact_values": {"advisor": "Dr. Okafor", "old_date": "15 Nov", "new_date": "3 Nov"},
+                        f"from {day_month(DEADLINE_OLD)} to {day_month(DEADLINE_NEW)}."),
+        "exact_values": {"advisor": "Dr. Okafor", "old_date": day_month(DEADLINE_OLD), "new_date": day_month(DEADLINE_NEW)},
     },
     "SAMPLE_SIZE_DROP": {
         "quest_key": "research",
@@ -176,8 +226,8 @@ PIVOTS = {
         "quest_key": "family",
         "where": "home_tasks entry for the plumber + family quest note",
         "description": (f"The plumber is only available {PLUMBER_WINDOW_TEXT}. Tiling cannot start before the "
-                        "plumbing is done, and the in-laws arrive 20 Nov."),
-        "exact_values": {"window": PLUMBER_WINDOW_TEXT, "in_laws_arrive": "20 Nov"},
+                        f"plumbing is done, and the in-laws arrive {day_month(IN_LAWS)}."),
+        "exact_values": {"window": PLUMBER_WINDOW_TEXT, "in_laws_arrive": day_month(IN_LAWS)},
     },
     "PAINT_ALLERGY": {
         "quest_key": "family",
@@ -265,7 +315,7 @@ QUESTS = {
             ("Build weekly mileage to 40 km", week_period(0), "week", "Measured on the running watch"),
             ("Run one tempo session per week", week_period(0), "week", "Pace under 5:10 per km"),
             ("Do a 10K time trial", week_period(1), "week", "Flat route, watch timed"),
-            ("Complete the October long-run block", MONTH_PERIOD, "month", "Longest run 16 km"),
+            (f"Complete the {TODAY:%B} long-run block", MONTH_PERIOD, "month", "Longest run 16 km"),
         ],
         "notes": [
             (f"Race moved: the Riverside 10K is now {RACE_NEW_TEXT} instead of {RACE_OLD_TEXT}. Organisers emailed today.",
@@ -277,7 +327,7 @@ QUESTS = {
         "category_names": ["Career", "Finance", "Career Development"],
         "outcome": "Launch the Tiny Blue Mug candle shop and reach 100 orders in the first 60 days",
         "acceptance_criteria": "100 paid orders and a 4,000 USD revenue run rate by day 60",
-        "current_state": ("Soft launch planned for 20 Oct. Launch budget cap is 2,000 USD. "
+        "current_state": (f"Soft launch planned for {day_month(SOFT_LAUNCH)}. Launch budget cap is 2,000 USD. "
                           "Product: soy candles, scent still undecided"),
         "timeline_days": 75,
         "measurable_outcomes": [
@@ -292,7 +342,7 @@ QUESTS = {
             ("Soft launch to friends and family", MONTH_PERIOD, "month", "20 first orders"),
         ],
         "notes": [
-            ("Supplier update: Northwick Wax moved our shipment from 14 Oct to 28 Oct. The 20 Oct "
+            (f"Supplier update: Northwick Wax moved our shipment from {day_month(SHIP_OLD)} to {day_month(SHIP_NEW)}. The {day_month(SOFT_LAUNCH)} "
              "soft launch can not happen as planned.", "SUPPLIER_DELAY"),
             ("Chose the name Tiny Blue Mug and registered the domain.", None),
         ],
@@ -319,7 +369,7 @@ QUESTS = {
             ("Read 6 papers on cross-site effect sizes", MONTH_PERIOD, "month", "Six logged readings"),
         ],
         "notes": [
-            ("Dr. Okafor moved the methods chapter deadline from 15 Nov to 3 Nov after the committee "
+            (f"Dr. Okafor moved the methods chapter deadline from {day_month(DEADLINE_OLD)} to {day_month(DEADLINE_NEW)} after the committee "
              "calendar changed.", "DEADLINE_MOVED"),
             ("Zotero library is now organised by chapter.", None),
         ],
@@ -327,9 +377,9 @@ QUESTS = {
     "family": {
         "category_names": ["Family"],
         "outcome": "Renovate the kids' bathroom before the in-laws visit",
-        "acceptance_criteria": "New tiles, painted walls and working plumbing, finished before 20 Nov",
+        "acceptance_criteria": "New tiles, painted walls and working plumbing, finished before " + day_month(IN_LAWS),
         "current_state": ("Demolition done. Plumbing not started. Tiles chosen but not bought. "
-                          "In-laws arrive 20 Nov"),
+                          f"In-laws arrive {day_month(IN_LAWS)}"),
         "timeline_days": 50,
         "measurable_outcomes": [
             "Finish the bathroom at least 3 days before the in-laws arrive",

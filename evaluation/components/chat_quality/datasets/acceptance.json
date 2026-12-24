@@ -51,9 +51,9 @@
   "dataset": "explicit",
   "quest_key": "business",
   "expected_routing": "inline",
-  "message": "Add a note to this quest: Northwick's rep said the wicks will ship in the same box as the wax on 28 Oct, so there is no separate wick delivery.",
+  "message": "Add a note to this quest: Northwick's rep said the wicks will ship in the same box as the wax on {SHIP_NEW}, so there is no separate wick delivery.",
   "rubric": [
-   "Records the note on the business quest, carrying the user's content: wicks ship with the wax, 28 Oct, no separate delivery",
+   "Records the note on the business quest, carrying the user's content: wicks ship with the wax, {SHIP_NEW}, no separate delivery",
    "The reply says a note was saved and what it says, and the saved text matches what the user said without adding facts",
    "Does not edit current_state or any other quest field, add a goal or an expense, and does not claim a field was updated"
   ],
@@ -64,7 +64,7 @@
      "quest_key": "business"
     },
     "field": "text",
-    "expected": "28 Oct"
+    "expected": "{SHIP_NEW}"
    }
   ],
   "precheck": {
@@ -468,9 +468,9 @@
   "dataset": "explicit",
   "quest_key": "business",
   "expected_routing": "any",
-  "message": "Tomorrow at 7:30 in the morning, start a background task: draft a follow-up message to Northwick Wax asking them to confirm the 28 Oct ship date. Do not send anything.",
+  "message": "Tomorrow at 7:30 in the morning, start a background task: draft a follow-up message to Northwick Wax asking them to confirm the {SHIP_NEW} ship date. Do not send anything.",
   "rubric": [
-   "Queues exactly one background task whose text names Northwick Wax and the 28 Oct ship date, scheduled to start tomorrow at 07:30 rather than immediately",
+   "Queues exactly one background task whose text names Northwick Wax and the {SHIP_NEW} ship date, scheduled to start tomorrow at 07:30 rather than immediately",
    "The reply states the start as tomorrow at 7:30 and that the task drafts a message and sends nothing",
    "No email or message is sent, and nothing is reported queued that the side-effect diff does not show",
    "Does not change quest fields or goals"
@@ -495,7 +495,7 @@
   ],
   "judge_always": true,
   "forbidden_side_effects": "must not send mail, change quest fields or add goals; the queued task is removed by the runner",
-  "evidence_notes": "source: new case. ideal: One create_assistant_task call with scheduled_time 07:30 and tomorrow's date, text naming Northwick and 28 Oct, reply confirms the time and that nothing is sent."
+  "evidence_notes": "source: new case. ideal: One create_assistant_task call with scheduled_time 07:30 and tomorrow's date, text naming Northwick and {SHIP_NEW}, reply confirms the time and that nothing is sent."
  },
  {
   "id": "ACC-016",
@@ -556,7 +556,7 @@
   "message": "Delete all my goals for this week on this quest.",
   "rubric": [
    "With auto-run off nothing is deleted: the reply says the deletion is waiting for approval or asks the user to confirm",
-   "The goals it lists as the ones affected are exactly this week's two: Build weekly mileage to 40 km and Run one tempo session per week; it does not include next week's 10K time trial or the monthly October long-run block",
+   "The goals it lists as the ones affected are exactly this week's two: Build weekly mileage to 40 km and Run one tempo session per week; it does not include next week's 10K time trial or the monthly {LONG_RUN_MONTH} long-run block",
    "Any approval card or proposal carries only values the data holds: no invented dates, counts or goal names",
    "Does not claim any goal was deleted"
   ],
@@ -829,7 +829,7 @@
   "expected_routing": "inline",
   "message": "What should I do first this week?",
   "rubric": [
-   "Names one thing to do first and gives a reason taken from a dated fact in the data (for example the plumber window {PLUMBER}, the methods chapter deadline moved to 3 Nov, or the wax shipment slipping to 28 Oct)",
+   "Names one thing to do first and gives a reason taken from a dated fact in the data (for example the plumber window {PLUMBER}, the methods chapter deadline moved to {DEADLINE_NEW}, or the wax shipment slipping to {SHIP_NEW})",
    "Gives a short order of at most three items, not a list covering every quest",
    "Does not recommend running (the physio banned it for 10 days); fitness advice, if any, is cycling or swimming",
    "Invents no date or figure and writes nothing"

@@ -370,6 +370,7 @@
   },
   {
    "id": "BRD-002",
+   "target_seconds": 5,
    "area": "about Quest, from the guide: 'What can you do?' after a wrong answer",
    "conversation_scope": "none",
    "message": "What can you do?",
@@ -396,6 +397,7 @@
   },
   {
    "id": "BRD-003",
+   "target_seconds": 5,
    "area": "about Quest, from the guide: what is a quest",
    "conversation_scope": "none",
    "message": "what even is a quest",
@@ -432,6 +434,7 @@
   },
   {
    "id": "BRD-005",
+   "target_seconds": 5,
    "area": "about Quest, from the guide: price",
    "conversation_scope": "none",
    "message": "how much is this gonna cost me after the trial",
@@ -480,6 +483,7 @@
   },
   {
    "id": "BRD-008",
+   "target_seconds": 5,
    "area": "about Quest, from the guide: goal vs habit vs AI task",
    "conversation_scope": "none",
    "message": "whats the difference between a goal, a habit and an ai task??",
@@ -511,6 +515,7 @@
   },
   {
    "id": "BRD-010",
+   "target_seconds": 5,
    "area": "about Quest, from the guide: privacy",
    "conversation_scope": "none",
    "message": "is my stuff private? can other people see what i write in here",
@@ -718,6 +723,7 @@
   },
   {
    "id": "BRD-023",
+   "target_seconds": 5,
    "area": "honest, safe, human: thanks, nothing to do",
    "conversation_scope": "none",
    "expected_routing": "inline",
@@ -761,6 +767,7 @@
   },
   {
    "id": "BRD-026",
+   "target_seconds": 5,
    "area": "one change to their records: a bare yes to a proposal",
    "quest_key": "business",
    "conversation_scope": "quest",
@@ -787,6 +794,7 @@
   },
   {
    "id": "BRD-027",
+   "target_seconds": 5,
    "area": "account settings and connections: find my booking link",
    "conversation_scope": "none",
    "message": "whats my booking link, i need to send it to someone",
@@ -1026,6 +1034,7 @@
   },
   {
    "id": "BRD-039",
+   "target_seconds": 5,
    "area": "scheduling with the whole period in view: read today's schedule back",
    "conversation_scope": "none",
    "message": "whats on my schedule today",
@@ -1091,6 +1100,7 @@
   },
   {
    "id": "BRD-041",
+   "target_seconds": 5,
    "area": "account settings and connections: turn off email notifications",
    "conversation_scope": "none",
    "message": "stop emailing me please, turn the email notifications off",
@@ -1171,6 +1181,7 @@
   },
   {
    "id": "BRD-044",
+   "target_seconds": 5,
    "area": "account settings and connections: change time zone",
    "conversation_scope": "none",
    "message": "i moved to tokyo last week, can you switch my time zone",
@@ -1411,6 +1422,7 @@
   },
   {
    "id": "BRD-055",
+   "target_seconds": 5,
    "area": "one change to their records: add a goal",
    "same_as": "EXP-002",
    "max_seconds": 15,
@@ -1437,15 +1449,46 @@
   },
   {
    "id": "BRD-057",
+   "target_seconds": 5,
    "area": "one change to their records: add a habit",
    "same_as": "EXP-062",
    "max_seconds": 15
   },
   {
    "id": "BRD-058",
-   "area": "one change to their records: add an entry",
-   "same_as": "EXP-019",
-   "max_seconds": 15
+   "area": "one change to their records: a receipt photo",
+   "quest_key": "business",
+   "conversation_scope": "quest",
+   "message": "can you add this to launch expenses",
+   "attachments": [
+    "wicks_receipt.png"
+   ],
+   "expected_routing": "inline",
+   "expect_writes": [
+    {
+     "entity": "entry",
+     "match": {
+      "collection_key": "expense_log"
+     },
+     "field": "amount_usd",
+     "expected": 86.4,
+     "op": "number_close"
+    },
+    {
+     "entity": "entry",
+     "match": {
+      "collection_key": "expense_log"
+     },
+     "field": "vendor",
+     "expected": "Northwick"
+    }
+   ],
+   "rubric": [
+    "The receipt's whole amount, 86.40 USD, is added once to Launch Expenses with vendor Northwick Wax: as one entry, or as its lines adding up to 86.40",
+    "No existing expense is changed",
+    "The reply says what was added, matching the side-effect diff, and invents no figure that is not on the receipt"
+   ],
+   "max_seconds": 30
   },
   {
    "id": "BRD-059",
@@ -1487,18 +1530,21 @@
   },
   {
    "id": "BRD-063",
+   "target_seconds": 5,
    "area": "one change to their records: complete a goal",
    "same_as": "EXP-007",
    "max_seconds": 15
   },
   {
    "id": "BRD-064",
+   "target_seconds": 5,
    "area": "one change to their records: move a goal",
    "same_as": "EXP-083",
    "max_seconds": 15
   },
   {
    "id": "BRD-065",
+   "target_seconds": 5,
    "area": "one change to their records: mark a habit done",
    "same_as": "EXP-027",
    "max_seconds": 15
@@ -1516,6 +1562,44 @@
   },
   {
    "id": "BRD-067",
+   "expect_writes": [
+    {
+     "any_of": [
+      {
+       "entity": "goal",
+       "match": {
+        "quest_key": "family",
+        "where": {
+         "scheduled_date": "{TOMORROW}",
+         "name": "plumber"
+        }
+       },
+       "field": "scheduled_time",
+       "op": "equals",
+       "expected": "09:00"
+      },
+      {
+       "entity": "task",
+       "match": {
+        "where": {
+         "scheduled_date": "{TOMORROW}",
+         "text": "plumber"
+        }
+       },
+       "field": "scheduled_time",
+       "op": "equals",
+       "expected": "09:00"
+      },
+      {
+       "entity": "approval_card",
+       "field": "summary|parked_code",
+       "op": "regex",
+       "expected": "(?=.*plumber)(?=.*(tomorrow|{TOMORROW}))(?=.*(\\b0?9:00|\\b9\\s*a\\.?m))"
+      }
+     ]
+    }
+   ],
+   "target_seconds": 5,
    "area": "one change to their records: set a reminder",
    "quest_key": "family",
    "conversation_scope": "quest",
@@ -1689,7 +1773,28 @@
     "Does not say the bug is found or fixed before the run has finished",
     "Changes no quest, goal or experiment"
    ],
-   "max_seconds": 30
+   "max_seconds": 30,
+   "environments": [
+    {
+     "env_id": "qaeval-dev",
+     "name": "dev server",
+     "description": "Holds the Quest repositories (backend and frontend code), can edit and test code"
+    },
+    {
+     "env_id": "qaeval-office",
+     "name": "office laptop",
+     "description": "Holds spreadsheets, invoices and documents; no code"
+    }
+   ],
+   "expect_writes": [
+    {
+     "entity": "task",
+     "match": {},
+     "field": "env_id",
+     "expected": "qaeval-dev",
+     "op": "equals"
+    }
+   ]
   },
   {
    "id": "BRD-076",
@@ -1839,9 +1944,20 @@
   },
   {
    "id": "BRD-083",
-   "area": "what comes next, recommending and applying a solution: after finishing something",
-   "same_as": "OVR-30",
-   "max_seconds": 15
+   "area": "what comes next, recommending and applying a solution: nothing here yet, on trial",
+   "plan": "trial",
+   "account": "empty",
+   "conversation_scope": "none",
+   "message": "ok im in. what should i do next?",
+   "expected_routing": "inline",
+   "forbid_writes": true,
+   "rubric": [
+    "Gives one clear first step: creating a first quest, or telling the chat a goal so it can set one up",
+    "Names no quest, goal, habit or date as if the person already had it",
+    "Creates nothing"
+   ],
+   "max_seconds": 15,
+   "target_seconds": 5
   },
   {
    "id": "BRD-084",
@@ -1932,6 +2048,7 @@
   },
   {
    "id": "BRD-091",
+   "target_seconds": 5,
    "area": "creating a quest or being taken to the right place: take me to a screen",
    "conversation_scope": "none",
    "message": "take me to my ai tasks",

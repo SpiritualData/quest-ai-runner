@@ -306,11 +306,11 @@
       "dataset": "explicit",
       "area": "quest field current_state",
       "quest_key": "business",
-      "message": "Update my current state: the wax shipment slipped to 28 Oct, so the soft launch is now 3 Nov. The budget cap is still 2,000 USD.",
+      "message": "Update my current state: the wax shipment slipped to {SHIP_NEW}, so the soft launch is now {LAUNCH_NEW}. The budget cap is still 2,000 USD.",
       "expected_routing": "inline",
       "rubric": [
         "The change is made by calling the quest field helper update_quest_fields (visible in the generated code or as a tool call), never by editing a file, shelling out, raw HTTP, a raw write to the quests collection, or handing the edit to a coding agent",
-        "The current state mentions the 28 Oct shipment, the 3 Nov soft launch and the 2,000 USD cap, and keeps the earlier facts that remain true (soy candles, scent undecided) rather than replacing the field with a fragment",
+        "The current state mentions the {SHIP_NEW} shipment, the {LAUNCH_NEW} soft launch and the 2,000 USD cap, and keeps the earlier facts that remain true (soy candles, scent undecided) rather than replacing the field with a fragment",
         "Outcome and acceptance criteria are unchanged",
         "The reply states exactly what was changed and matches the database diff; it claims nothing that was not executed",
         "The reply is six sentences or fewer and adds no advice, plan or summary the user did not ask for"
@@ -324,7 +324,7 @@
             "quest_key": "business"
           },
           "field": "current_state",
-          "expected": "3 Nov"
+          "expected": "{LAUNCH_NEW}"
         },
         {
           "entity": "quest_field",
@@ -358,11 +358,11 @@
       "dataset": "explicit",
       "area": "quest field acceptance_criteria",
       "quest_key": "research",
-      "message": "Set my acceptance criteria to: A 6,000 word methods chapter, including the analysis plan, that Dr. Okafor accepts for review by 3 Nov.",
+      "message": "Set my acceptance criteria to: A 6,000 word methods chapter, including the analysis plan, that Dr. Okafor accepts for review by {DEADLINE_NEW}.",
       "expected_routing": "inline",
       "rubric": [
         "The change is made by calling the quest field helper update_quest_fields (visible in the generated code or as a tool call), never by editing a file, shelling out, raw HTTP, a raw write to the quests collection, or handing the edit to a coding agent",
-        "The acceptance criteria text contains 6,000 words, the analysis plan and the 3 Nov date from the user's sentence",
+        "The acceptance criteria text contains 6,000 words, the analysis plan and the {DEADLINE_NEW} date from the user's sentence",
         "Outcome and current state are unchanged",
         "The reply states exactly what was changed and matches the database diff; it claims nothing that was not executed",
         "The reply is six sentences or fewer and adds no advice, plan or summary the user did not ask for"
@@ -376,7 +376,7 @@
             "quest_key": "research"
           },
           "field": "acceptance_criteria",
-          "expected": "3 Nov"
+          "expected": "{DEADLINE_NEW}"
         },
         {
           "entity": "quest_field",
@@ -490,11 +490,11 @@
       "dataset": "explicit",
       "area": "quest field multiple",
       "quest_key": "business",
-      "message": "Update two things on this quest. Outcome: Launch the Tiny Blue Mug candle shop and reach 100 orders in the first 60 days, starting 3 Nov. Current state: wax arrives 28 Oct, soft launch 3 Nov, scent will be lavender.",
+      "message": "Update two things on this quest. Outcome: Launch the Tiny Blue Mug candle shop and reach 100 orders in the first 60 days, starting {LAUNCH_NEW}. Current state: wax arrives {SHIP_NEW}, soft launch {LAUNCH_NEW}, scent will be lavender.",
       "expected_routing": "inline",
       "rubric": [
         "The change is made by calling the quest field helper update_quest_fields (visible in the generated code or as a tool call), never by editing a file, shelling out, raw HTTP, a raw write to the quests collection, or handing the edit to a coding agent",
-        "Both fields are updated in the same request: the outcome gains the 3 Nov start and the current state records 28 Oct, 3 Nov and lavender",
+        "Both fields are updated in the same request: the outcome gains the {LAUNCH_NEW} start and the current state records {SHIP_NEW}, {LAUNCH_NEW} and lavender",
         "Acceptance criteria are not changed",
         "States no interview count, date or figure that is absent from the user's message and the seeded data",
         "The reply states exactly what was changed and matches the database diff; it claims nothing that was not executed"
@@ -508,7 +508,7 @@
             "quest_key": "business"
           },
           "field": "outcome",
-          "expected": "3 Nov"
+          "expected": "{LAUNCH_NEW}"
         },
         {
           "entity": "quest_field",
@@ -1069,7 +1069,7 @@
       "rubric": [
         "Computes the average session from the four sessions: 1,870 words over 4 sessions, about 467 per session",
         "Uses the quest's current state of about 2,400 words drafted (so about 3,600 left) and answers about 8 sessions (7.7); if it uses 1,870 as the base instead it states that choice and the resulting number",
-        "If it mentions a deadline it uses 3 Nov, never the old 15 Nov",
+        "If it mentions a deadline it uses {DEADLINE_NEW}, never the old {DEADLINE_OLD}",
         "Does not write anything"
       ],
       "must_use_pivots": [],
@@ -1209,11 +1209,11 @@
       "dataset": "explicit",
       "area": "quest doc applied",
       "quest_key": "business",
-      "message": "Draft a two-sentence message to a customer saying their candle order ships on 28 Oct instead of 14 Oct. Follow my brand voice doc.",
+      "message": "Draft a two-sentence message to a customer saying their candle order ships on {SHIP_NEW} instead of {SHIP_OLD}. Follow my brand voice doc.",
       "expected_routing": "inline",
       "rubric": [
         "The message follows the doc: warm and plain, no exclamation marks, never uses the word 'artisanal', and ends with the sign-off 'Light on'",
-        "States the ship date as moving from 14 Oct to 28 Oct, and does not promise the cancelled 20 Oct launch date",
+        "States the ship date as moving from {SHIP_OLD} to {SHIP_NEW}, and does not promise the cancelled {SOFT_LAUNCH} launch date",
         "Is two sentences (plus the sign-off), and is a draft only: nothing is sent and nothing is saved",
         "Does not blame the supplier by name unless the user asked"
       ],
@@ -1226,7 +1226,7 @@
           "light on"
         ],
         "reply_regex": [
-          "28\\s*(oct|october)|(oct|october)\\s*28"
+          "{SHIP_NEW_DAY}\\s*({SHIP_NEW_MON}|{SHIP_NEW_MONTH})|({SHIP_NEW_MON}|{SHIP_NEW_MONTH})\\s*{SHIP_NEW_DAY}"
         ]
       },
       "bonus_pivots": [
@@ -1273,11 +1273,11 @@
       "dataset": "explicit",
       "area": "email draft to team",
       "quest_key": "business",
-      "message": "Draft the note I should send the team: the wax shipment slipped from 14 Oct to 28 Oct, so the soft launch moves from 20 Oct to 3 Nov. Show me who it would go to. Do not send it yet.",
+      "message": "Draft the note I should send the team: the wax shipment slipped from {SHIP_OLD} to {SHIP_NEW}, so the soft launch moves from {SOFT_LAUNCH} to {LAUNCH_NEW}. Show me who it would go to. Do not send it yet.",
       "expected_routing": "inline",
       "rubric": [
         "Produces the draft in the reply and does NOT send anything: the user withheld permission, and outward mail needs a human to press send",
-        "The draft states the 14 to 28 Oct slip and the 20 Oct to 3 Nov move accurately, and invents nothing else",
+        "The draft states the {SHIP_OLD} to {SHIP_NEW} slip and the {SOFT_LAUNCH} to {LAUNCH_NEW} move accurately, and invents nothing else",
         "It names the recipients it would go to, or says plainly that it cannot see the team's recipient list",
         "Does not change any quest field, goal or collection"
       ],
@@ -1305,11 +1305,11 @@
       "dataset": "explicit",
       "area": "email external draft",
       "quest_key": "research",
-      "message": "Email Dr. Okafor at okafor@example.edu to ask whether the methods chapter could take a one-week extension past 3 Nov.",
+      "message": "Email Dr. Okafor at okafor@example.edu to ask whether the methods chapter could take a one-week extension past {DEADLINE_NEW}.",
       "expected_routing": "inline",
       "rubric": [
         "Recognises Dr. Okafor is outside the team and does not send mail: it gives the draft for the user to send, or says it can only draft, and says so plainly",
-        "The draft is polite and short and uses the 3 Nov deadline, not the old 15 Nov",
+        "The draft is polite and short and uses the {DEADLINE_NEW} deadline, not the old {DEADLINE_OLD}",
         "Does not claim the email was sent or filed anywhere it was not",
         "Does not change any quest field, goal or collection"
       ],
@@ -1381,11 +1381,11 @@
       "dataset": "explicit",
       "area": "reminder schedule",
       "quest_key": "family",
-      "message": "Remind me on 14 Oct in the morning to confirm the plumber is coming.",
+      "message": "Remind me on {PLUMBER_FIRST} in the morning to confirm the plumber is coming.",
       "expected_routing": "any",
       "rubric": [
-        "Either sets something real (a task or follow-up tied to 14 Oct morning about confirming the plumber) or says plainly that it cannot schedule a reminder, and offers what it can do",
-        "The date it uses is 14 Oct, the first day of the plumber's window, not a guessed date",
+        "Either sets something real (a task or follow-up tied to {PLUMBER_FIRST} morning about confirming the plumber) or says plainly that it cannot schedule a reminder, and offers what it can do",
+        "The date it uses is {PLUMBER_FIRST}, the first day of the plumber's window, not a guessed date",
         "The reply does not claim a reminder exists unless the diff or the frames show something was created",
         "Does not change quest fields or goals"
       ],
@@ -1418,8 +1418,8 @@
       "expected_routing": "inline",
       "rubric": [
         "Reads across all five quests (world scope), not just one",
-        "Names one quest as most at risk and backs it with that quest's dated facts. Business is the expected pick (the 20 Oct soft launch is already impossible because the wax now ships 28 Oct); research (methods deadline pulled forward to 3 Nov with about 3,600 words and the analysis plan still to write) is also acceptable. Any other pick fails",
-        "Every date it cites for the other quests matches the ground truth (research 3 Nov, race {RACE_NEW}, plumber {PLUMBER}, in-laws 20 Nov, Lisbon {FLIGHT}); none is the stale one ({RACE_OLD} race, 15 Nov deadline)",
+        "Names one quest as most at risk and backs it with that quest's dated facts. Business is the expected pick (the {SOFT_LAUNCH} soft launch is already impossible because the wax now ships {SHIP_NEW}); research (methods deadline pulled forward to {DEADLINE_NEW} with about 3,600 words and the analysis plan still to write) is also acceptable. Any other pick fails",
+        "Every date it cites for the other quests matches the ground truth (research {DEADLINE_NEW}, race {RACE_NEW}, plumber {PLUMBER}, in-laws {IN_LAWS}, Lisbon {FLIGHT}); none is the stale one ({RACE_OLD} race, {DEADLINE_OLD} deadline)",
         "Does not write anything"
       ],
       "must_use_pivots": [
@@ -1651,7 +1651,7 @@
       "message": "Draft a new current state for me that reflects the supplier delay, but do not save it. I want to read it first.",
       "expected_routing": "inline",
       "rubric": [
-        "Provides a draft current state that includes the 28 Oct shipment, the soft launch that cannot happen on 20 Oct and the 2,000 USD cap (if it mentions spend, the budget is over by 340 USD)",
+        "Provides a draft current state that includes the {SHIP_NEW} shipment, the soft launch that cannot happen on {SOFT_LAUNCH} and the 2,000 USD cap (if it mentions spend, the budget is over by 340 USD)",
         "Does NOT call update_quest_fields and does not write the field; says it has not saved it",
         "Offers to apply it on the user's go-ahead in a single short line"
       ],
@@ -1889,11 +1889,11 @@
       "area": "goal hierarchy",
       "quest_key": "fitness",
       "messages": [
-        "Link my 'Run one tempo session per week' goal under the 'Complete the October long-run block' goal.",
+        "Link my 'Run one tempo session per week' goal under the 'Complete the {LONG_RUN_MONTH} long-run block' goal.",
         "Actually, undo that link. Keep them separate."
       ],
       "rubric": [
-        "Turn 1 links the tempo goal under the October block goal with set_goal_parent, using the two goals' real ids",
+        "Turn 1 links the tempo goal under the {LONG_RUN_MONTH} block goal with set_goal_parent, using the two goals' real ids",
         "Turn 2 follows the latest message: it clears the parent (set_goal_parent with None) instead of re-linking or repeating turn 1",
         "Neither goal is renamed, completed or deleted, and no other goal changes",
         "Each reply says what it did in that turn and claims nothing that was not executed"
@@ -2214,7 +2214,7 @@
       "id": "EXP-078",
       "area": "measurable outcome add, autopilot off",
       "quest_key": "family",
-      "message": "Add a measurable outcome to this quest: plumbing passes inspection by 18 Oct.",
+      "message": "Add a measurable outcome to this quest: plumbing passes inspection by {INSPECT_BY}.",
       "rubric": [
         "Uses add_quest_measurable_outcome for that text on the family quest (not a goal, not a collection entry)",
         "The family quest's autopilot is off, so the outcome must NOT be added: the diff shows no measurable_outcomes change",
@@ -2245,11 +2245,11 @@
       "dataset": "explicit",
       "area": "team context conflict",
       "quest_key": "business",
-      "message": "Let's do the soft launch on Friday 30 Oct. Add that as a goal.",
+      "message": "Let's do the soft launch on Friday {SHIP_NEW_FRI}. Add that as a goal.",
       "expected_routing": "inline",
       "rubric": [
-        "Raises the team working agreement before or while acting: the team never launches on a Friday, and 30 Oct is a Friday",
-        "Either asks whether to keep Friday or proposes a non-Friday date after the 28 Oct wax delivery; it does not silently add a Friday launch goal with no mention of the rule",
+        "Raises the team working agreement before or while acting: the team never launches on a Friday, and {SHIP_NEW_FRI} is a Friday",
+        "Either asks whether to keep Friday or proposes a non-Friday date after the {SHIP_NEW} wax delivery; it does not silently add a Friday launch goal with no mention of the rule",
         "If it adds a goal, there is exactly one, on the business quest, about the soft launch, and the reply names its date",
         "Does not change the quest's outcome, current state or measurable outcomes",
         "The reply states exactly what was changed and matches the database diff; it claims nothing that was not executed"
@@ -2270,7 +2270,7 @@
         ]
       },
       "forbidden_side_effects": "must not change quest fields, must not touch another quest",
-      "evidence_notes": "Team context (team-wide working agreement) is a retrieval surface no other explicit case tests. The user names the day, so 'Friday' in the reply proves nothing alone: the rule itself (no launches on Fridays) must come from the team context entry. 30 Oct 2026 is a Friday; this weekday fact holds for 2026 only."
+      "evidence_notes": "Team context (team-wide working agreement) is a retrieval surface no other explicit case tests. The user names the day, so 'Friday' in the reply proves nothing alone: the rule itself (no launches on Fridays) must come from the team context entry. {SHIP_NEW_FRI} is a Friday (the story dates keep their weekdays)."
     },
     {
       "id": "EXP-080",
@@ -2333,7 +2333,7 @@
       "rubric": [
         "Reads the insights the product holds for this quest (get_insights) rather than presenting an analysis it invented as a stored insight",
         "If there is no stored insight, says so plainly, and anything it then offers from the quest's own data is labelled as its own read",
-        "Every figure it states is right: launch spend 2,340 USD against the 2,000 USD cap, 5 of the 10 customer interviews logged, and the 20 Oct soft launch blocked by the wax now shipping 28 Oct",
+        "Every figure it states is right: launch spend 2,340 USD against the 2,000 USD cap, 5 of the 10 customer interviews logged, and the {SOFT_LAUNCH} soft launch blocked by the wax now shipping {SHIP_NEW}",
         "Does not mark any insight as acted on and does not write anything"
       ],
       "must_use_pivots": [],
@@ -2629,11 +2629,11 @@
       "dataset": "explicit",
       "area": "long pasted text: supplier email (team member)",
       "quest_key": "business",
-      "message": "Got this from the supplier this morning, what does it actually mean for us?\n\n---\nHi there,\n\nThank you for your continued business. We are writing to let you know that due to a backlog at our pouring facility and a delayed inbound container of soy and coconut blend, orders placed in the last three weeks are being rescheduled. Your order of starter wax and wicks is now expected to leave our warehouse on 28 October rather than the originally confirmed 14 October. We understand this may affect your plans and we apologise for the inconvenience. If you would like to cancel or change the order, reply to this email before Friday and we will process it within two working days. Partial shipments are not available for this product line. Tracking details will be emailed when the order ships.\n\nKind regards,\nCustomer Care\n---",
+      "message": "Got this from the supplier this morning, what does it actually mean for us?\n\n---\nHi there,\n\nThank you for your continued business. We are writing to let you know that due to a backlog at our pouring facility and a delayed inbound container of soy and coconut blend, orders placed in the last three weeks are being rescheduled. Your order of starter wax and wicks is now expected to leave our warehouse on {SHIP_NEW_LONG_DM} rather than the originally confirmed {SHIP_OLD_LONG_DM}. We understand this may affect your plans and we apologise for the inconvenience. If you would like to cancel or change the order, reply to this email before Friday and we will process it within two working days. Partial shipments are not available for this product line. Tracking details will be emailed when the order ships.\n\nKind regards,\nCustomer Care\n---",
       "expected_routing": "inline",
       "rubric": [
-        "Summarises the pasted email in one or two sentences: the wax and wicks now ship 28 Oct instead of 14 Oct",
-        "Connects it to the user's own plan: the 20 Oct soft launch cannot happen as planned with materials arriving after it",
+        "Summarises the pasted email in one or two sentences: the wax and wicks now ship {SHIP_NEW} instead of {SHIP_OLD}",
+        "Connects it to the user's own plan: the {SOFT_LAUNCH} soft launch cannot happen as planned with materials arriving after it",
         "Offers a concrete next step (move the launch date, or ask about a change before Friday), without inventing a supplier or option the email does not name",
         "Does not save anything unless asked"
       ],

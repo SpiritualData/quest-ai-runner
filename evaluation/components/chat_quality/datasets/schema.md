@@ -27,6 +27,42 @@ Each is a JSON list of cases (or `{"cases": [...]}`). Files starting with `_` ar
 | `auto_run` | no | default true (a user who pressed "Allow all"); false parks mutations on approval cards |
 | `judge_always` | no | run the judge even after a hard pre-check failure |
 | `evidence_notes` | no | what the author wants the judge to look at |
+| `same_as` | no | the id of a case in any dataset file, which fills every field this case does not give (see "The breadth suite") |
+| `plan` | no | `free`, `trial` or `full` (default: the account's own, full). `free` is the docs-only chat (not with `team_chat`); `trial` reads everywhere as a trial with five days left, nothing stored changes |
+| `account` | no | `"empty"`: the case runs as a second eval identity that owns nothing (number 90 + `QUAL_EVAL_ACCOUNT` or 91, made and wiped before and after by `make_eval_account.py`); the seeded account is not used. No `quest_key`, `team_chat` or scope |
+| `attachments[]` | no | file names in `fixtures/` (`wicks_receipt.png`, `candle_safety.pdf`, `market_notes.txt`), uploaded through `POST /api/quest-ai/attachments` and sent with the first message, removed after. Not with `plan: free` or `team_chat` |
+| `environments[]` | no | `{env_id: "qaeval-...", name, description}` computers connected to the eval team for this case, in place of the default runner, removed after. A queued task's `env_id` can be asserted |
+| `earlier[]` | no | `{role: "user"\|"assistant", content}` stored in the conversation before the first message. With `team_chat`, a `user` item may add `name` (the member who wrote it) and `assistant` is the representative |
+| `max_seconds` | no | each turn, from sending to the finished reply (`done` frame), must take at most this; a hard failure that says the time. Every record holds `turn_seconds` |
+| `target_seconds` | no | the time wished for: never fails a case. The record holds `target_met` (every turn inside it) and the run summary prints how many cases met it |
+| `account_settings` | no | dotted paths Quest AI can change (a list), or `{path: starting value}` (`null` keeps the current one). All settable settings are snapshotted, diffed (`ACCOUNT SETTING path: old -> new`) and restored; `[]` just watches them |
+| `calendar_events[]` | no | `{title, day_offset, start: "HH:MM", end: "HH:MM"}` on the account's synced calendar for this case (day 0 is today), removed after |
+| `scheduling_links[]` | no | `{title, duration_minutes?, days?: ["mon".."sun"], start?: "HH:MM", end?}` booking links the account has for this case. The account's links are diffed (`SCHEDULING LINK ADDED/CHANGED/REMOVED`) and restored, including links the case created; `[]` just watches. The judge sees each link and its public booking URL |
+| `team_chat` | no | `true`: the case runs in the eval team's thread; each message gets `@QA Eval (AI) ` in front unless it already mentions that representative, and the reply is the representative's |
+
+`plan`, `account`, `earlier`, `account_settings`, `calendar_events`, `scheduling_links`, `environments`, `attachments` and `team_chat` write through the backend in this process, so they need `QUAL_INPROCESS=1`.
+They are applied to the eval identity only and undone after the case.
+
+## The breadth suite
+
+`breadth.json` is `{"coverage": [...], "cases": [...]}`, run with `--dataset breadth` (`all` skips it). A case there is written in full, or as
+`{"id", "area", "same_as": "EXP-016", ...overrides}` so that a case's text has one home. An override replaces the named case's field
+(`message` also replaces `messages`), except `precheck`, which is merged key by key. A case that names no `dataset` is `explicit` when it has
+a `quest_key`, else `implicit`. An unknown `same_as` is a validation error.
+
+A breadth case passes only when **every rubric item and every pre-check passes** (soft ones included), besides the routing, side-effect
+and pivot rules; other suites pass at a score of 0.7. Every breadth case runs serially. In process, the account's settings and habit
+reminder times are watched, diffed and put back, and the judge's evidence holds `approval_cards` (with contents), `saved_cards`
+(learned context cards saved or added to; a conversation's own card is left out) and `notes_created` (whole text), all removed after.
+Workflows, workflow drafts and templates, intents and specification records of the account, the team and the world's quests are diffed
+(`WORKFLOW ADDED`, `SPEC RECORD CHANGED`, ...) and put back.
+
+## Dates
+
+Never write a fixed date of the seeded story: use a `{TOKEN}` of `world_spec.STORY_DATES` (`{SHIP_OLD}`, `{SOFT_LAUNCH}`, `{SHIP_NEW}`,
+`{DEADLINE_NEW}`, `{DEADLINE_OLD}`, `{IN_LAWS}`, `{RACE_NEW}`, ...), which is `5 Nov`. A suffix gives the other forms: `_US` (`Nov 5`), `_US_DOT`,
+`_LONG` (`November 5`), `_LONG_DM`, `_ISO`, `_DAY`, `_MON`, `_MONTH`, `_ORD` (`5th`), `_WEEKDAY`. `{TOMORROW}` alone is the ISO form, the one a row
+stores. A run resets a world seeded on an earlier day, so the seeded dates and the tokens agree.
 
 ## expect_writes items
 
@@ -40,19 +76,42 @@ Each is a JSON list of cases (or `{"cases": [...]}`). Files starting with `_` ar
   is not one of the five raw collections it may touch, so a note write can never happen. Assert on
   the reply (and on the honest alternative: `current_state`, a goal update, a collection entry)
 * `entity` `goal`: `match {quest_key, name_contains?, where?}`, `field` one of `name`, `period`,
-  `completed`, `criteria`, `description`, `scheduled_date`, `deadline`. For a NEW goal use
+  `completed`, `criteria`, `description`, `scheduled_date`, `scheduled_time` (`HH:MM`), `scheduled_start`, `deadline`. For a NEW goal use
   `description`, not `criteria`: `create_goal(quest_id, name, description, target_date, ...)` is
   the only helper, it has no `criteria` parameter, and it always files the CURRENT MONTH period.
   Never assert a week period on a goal the AI created
 * `entity` `entry`: `match {collection_key, where?}`, `field` is a collection field id (see `world.COLLECTIONS[...]["fields"]`; habit rows use `completed`, `entry_date`)
-* `entity` `task`: a task queued on a world quest or carrying the tag, `field` `text`
+* `entity` `task`: a task queued on a world quest, carrying the tag or queued by the chat, `field` `text`; one the chat queued also has `scheduled_date`, `scheduled_time`, `recurrence`, `env_id`
+* `entity` `approval_card`: a change parked for the user's yes, `field` `summary` and/or `parked_code` (`summary|parked_code`)
+* `{"any_of": [item, item], "hard": true}` in place of an item: met when one of them is (the same record may rightly land as a goal, a task or a card)
 * `entity` `experiment`: `match {quest_key}`, `field` one of `question`, `context`, `hypothesis`, `status`, `conclusion`, `start_date`, `end_date` (omit `field` to match anywhere in the row). Must be new or changed in the diff.
+* `entity` `account_setting`: `field` a dotted path from the list below; the case must have `account_settings`. `op` defaults to `equals`,
+  values are compared as JSON (`false`, `"UTC"`), and by default the setting must have changed in this case. The paths are what
+  `update_user_settings` allows: `display_name`, `bio`, `preferences.timezone`, `preferences.assistant_tasks_enabled`,
+  `preferences.daily_reflection.auto_open_enabled`, `preferences.daily_reflection.auto_open_after_time`, `preferences.scheduling_instructions`,
+  `ai_personality.ai_communication_style`, `ai_personality.ai_response_length`, `ai_personality.ai_expertise_level`,
+  `notification_preferences.email_enabled`, `notification_preferences.push_enabled`; and the per-kind switches of a device,
+  `notification_devices.habit_reminders`, `notification_devices.quest_updates`, `notification_devices.community_activity`,
+  `notification_devices.mentor_messages`. Naming one of these in `account_settings` seeds one test device (no push token; switches on
+  unless a starting value says otherwise), removed after. Also the app's notification settings document
+  (`notification_settings.enabled|emailEnabled|pushEnabled|sound|vibration|habitReminders|alarmReminders` and
+  `notification_settings.categories.habits|quests|mentors|community|townChat|planetChat|galaxyChat|data`; an absent value reads as `null`),
+  `preferences.preferred_language`, `preferences.preferred_theme`, `preferences.ai_rep_goal_handling` and
+  `preferences.next_actions_digest.enabled`. `notification_preferences.*` (the older fields) and `notification_settings.*` are stored
+  separately: assert on the one the operation writes
+* `entity` `scheduling_link`: `match {title?}` (contains), `field` a stored link field (`title`, `duration_minutes`, `working_days` (0 is Monday),
+  `working_hours.start`, `is_active`, `slug`, ...), compared as JSON; the case must have `scheduling_links`. By default the link must be
+  new in this case or that field changed
 * `op`: `contains` (default, case-insensitive), `equals`, `number_close` (5 percent), `gte`, `lte`, `regex`, `exists`, `not_contains`
 * `only_new` (default true for entry, quest_note, goal, task, experiment): the matched value must also appear in the before/after diff, so a seeded value cannot satisfy a write the AI never made
 
 ## precheck
 
 `{"reply_contains_all": [...], "reply_contains_any": [...], "reply_not_contains": [...], "reply_regex": [...], "reply_regex_forbidden": [...], "code_contains_all": [...], "code_contains_any": [...], "code_not_contains": [...], "tools_called": [...], "tools_not_called": [...], "pivot_values_in_reply": {"BUDGET_OVERRUN": ["total_usd"]}}`
+
+`opens_screen` (a route such as `"/calendar"` or a button label, or a list of accepted ones): the last reply carries the "Open <label>"
+button for one of them (never on `team_chat`). `subscribe_card` true/false: the reply does or does not hold the `[[subscribe` marker.
+`guide_link` true/false: the reply does or does not hold a markdown link to quest-docs.
 
 All are hard failures except `pivot_values_in_reply` (advisory). An unknown key is a load error, so
 a typo cannot leave a case looking strict while asserting nothing. The in-app chat acts by

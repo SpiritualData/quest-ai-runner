@@ -34,6 +34,7 @@ def build(meter):  # noqa: ARG001
         runner.validate_case(case, "reference_replies")
         reply_only = dict(case, precheck={k: v for k, v in (case.get("precheck") or {}).items() if k in REPLY_CHECKS},
                           expect_writes=[], steps=[])
+        reply_only.pop("max_seconds", None)          # a time limit is not a reply check: this arm runs no turn to time
         accepted = judge.precheck(reply_only, evidence(case, reference_reply(case)), None, None, [])
         rejected = judge.precheck(reply_only, evidence(case, ""), None, None, [])
         ok = not accepted["hard_failures"] and bool(rejected["hard_failures"])

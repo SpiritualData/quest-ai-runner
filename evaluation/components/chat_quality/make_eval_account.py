@@ -32,20 +32,25 @@ from bson import ObjectId
 from dotenv import dotenv_values
 from pymongo import MongoClient
 
-EMAIL = "qa-eval-chat@example.test"
-CLERK_ID = "user_standin_qa_eval_chat"
+# QUAL_EVAL_ACCOUNT=2 (or 3, ...) names a further identity of the same kind, so two runs can go side by side, each with its own work dir.
+NUMBER = os.environ.get("QUAL_EVAL_ACCOUNT", "").strip()
+if NUMBER and not NUMBER.isdigit():
+    raise SystemExit("QUAL_EVAL_ACCOUNT must be a number")
+DASH, LOW = (f"-{NUMBER}", f"_{NUMBER}") if NUMBER else ("", "")
+EMAIL = f"qa-eval-chat{DASH}@example.test"
+CLERK_ID = f"user_standin_qa_eval_chat{LOW}"
 NAME = "QA Eval Chat"
-TEAM_ID = "team_qaevalchat01"
+TEAM_ID = f"team_qaevalchat{int(NUMBER or 1):02d}"
 TEAM_NAME = "QA Eval Chat Team (dev only)"
-MEMBERSHIP_ID = "teammbr_qaevalchat01"
-REP_ID = "rep_qaevalchat01"
+MEMBERSHIP_ID = f"teammbr_qaevalchat{int(NUMBER or 1):02d}"
+REP_ID = f"rep_qaevalchat{int(NUMBER or 1):02d}"
 KEY_NAME = "chat-quality-eval-hermetic"
 MARKER = "is_chat_quality_eval_identity"
 
 BACKEND_ENV = Path.cwd() / ".env"
 PRODUCT = Path(__file__).resolve().parents[4].parent  # .../product (this repo sits in product/launch_code)
 SHARED_ENV = Path(os.environ.get("QUAL_SHARED_ENV_FILE") or PRODUCT / "setup" / "sd-dev-runner" / ".env")
-DEFAULT_OUT = PRODUCT / "setup" / "sd-dev-runner" / "eval-account.env"
+DEFAULT_OUT = PRODUCT / "setup" / "sd-dev-runner" / f"eval-account{DASH}.env"
 
 # Collections the wipe never deletes from: the identity itself (kept so the account can be reused).
 KEEP = {"users", "api_keys", "teams", "team_memberships", "subscriptions"}
@@ -100,7 +105,7 @@ def ensure_identity(db):
     if user is None:
         uid = ObjectId()
         db.users.insert_one({
-            "_id": uid, "user_id": str(uid), "email": EMAIL, "clerk_user_id": CLERK_ID, "username": "qa-eval-chat",
+            "_id": uid, "user_id": str(uid), "email": EMAIL, "clerk_user_id": CLERK_ID, "username": f"qa-eval-chat{DASH}",
             "name": NAME, "first_name": "QA", "last_name": "Eval", "display_name": NAME, "role": "user",
             "created_at": now, "updated_at": now, "wisdom_points": 0, "onboarding_completed": True,
             "note": "dev-only identity for the chat_quality hermetic evaluation; wiped by make_eval_account.py --wipe",

@@ -1,0 +1,770 @@
+"""What one case needs around its turns, and how it is put back afterwards.
+
+The optional case fields ``plan``, ``earlier``, ``account_settings``, ``calendar_events``, ``scheduling_links`` and ``team_chat`` (datasets/schema.md) are
+checked here (``case_problems``), as is ``same_as``. ``CaseSetup`` applies them on the EVAL ACCOUNT ONLY and undoes them. Everything
+but the validation writes through quest-backend's own storage in this process, so those fields need ``QUAL_INPROCESS=1``.
+"""
+import datetime
+import functools
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import devclient
+from devclient import INPROCESS, QUEST_KEY, QUEST_TEAM, eval_identity_problem, sse_post
+
+PLANS = {"free": "docs_only", "full": "full", "trial": "full"}
+FIXTURES = Path(__file__).resolve().parent / "fixtures"          # the files a case's ``attachments`` sends
+ENV_PREFIX = "qaeval-"
+DEFAULT_ENV_ID = "qaeval-runner"          # devclient.connect_runner's, set aside while a case names its own environments
+#: A second kind of identity of make_eval_account.py, per side-by-side runner, that owns nothing: wiped before and after its case.
+EMPTY_NUMBER = str(90 + int(os.environ.get("QUAL_EVAL_ACCOUNT", "").strip() or 1))
+#: Workflows and specification records: the backend collections a case's changes to are listed and put back.
+RECORD_COLLECTIONS = {"QUEST_WORKFLOWS": "WORKFLOW", "QUEST_WORKFLOW_DRAFTS": "WORKFLOW DRAFT", "QUEST_WORKFLOW_TEMPLATES": "WORKFLOW TEMPLATE",
+                      "INTENTS": "INTENT", "INTENT_RECORDS": "SPEC RECORD"}
+OWNER_FIELDS = ("user_id", "owner_user_id", "created_by", "owner_id")
+BOOKKEEPING = ("_id", "created_at", "updated_at", "version", "read_at", "stamp")
+EVAL_NUMBER = os.environ.get("QUAL_EVAL_ACCOUNT", "").strip()
+EVAL_EMAIL = f"qa-eval-chat{'-' + EVAL_NUMBER if EVAL_NUMBER else ''}@example.test"          # make_eval_account.py's identity and marker
+EVAL_MARKER = "is_chat_quality_eval_identity"
+EVAL_REP_ID = f"rep_qaevalchat{int(EVAL_NUMBER or 1):02d}"
+CALENDAR_TAG = "ZZQEVAL-breadth-calendar"
+
+#: The switches each registered device carries (quest-backend app/models/notification_device.py, the changeable ones).
+DEVICE_SETTINGS = tuple(f"notification_devices.{kind}" for kind in ("habit_reminders", "quest_updates", "community_activity", "mentor_messages"))
+DEVICE_ID = "device_zzqeval_breadth"
+#: The app's notification settings document (users.notification_settings, app/business/account_settings.py), what its settings screen changes.
+NOTIFICATION_SWITCHES = tuple(f"notification_settings.{name}" for name in (
+    "enabled", "emailEnabled", "pushEnabled", "sound", "vibration", "habitReminders", "alarmReminders",
+    *(f"categories.{c}" for c in ("habits", "quests", "mentors", "community", "townChat", "planetChat", "galaxyChat", "data"))))
+#: What Quest AI can change on the account: ``update_user_settings``'s allow-list in quest-backend's quest_ai_sandbox_functions.py, then the device switches.
+BOOLEAN_SETTINGS = DEVICE_SETTINGS + NOTIFICATION_SWITCHES + ("preferences.next_actions_digest.enabled",
+    "preferences.assistant_tasks_enabled", "preferences.daily_reflection.auto_open_enabled",
+                    "notification_preferences.email_enabled", "notification_preferences.push_enabled")
+SETTING_PATHS = BOOLEAN_SETTINGS + (
+    "display_name", "bio", "preferences.timezone", "preferences.daily_reflection.auto_open_after_time",
+    "preferences.scheduling_instructions", "ai_personality.ai_communication_style", "ai_personality.ai_response_length",
+    "ai_personality.ai_expertise_level", "preferences.preferred_language", "preferences.preferred_theme",
+    "preferences.ai_rep_goal_handling")
+USER_SETTINGS = tuple(path for path in SETTING_PATHS if path not in DEVICE_SETTINGS)
+LINK_KEYS = ("title", "duration_minutes", "days", "start", "end")
+DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")          # the backend's working_days 0..6
+#: The parts of the user document that hold settings; each is put back whole.
+SETTING_FIELDS = ("display_name", "bio", "preferences", "ai_personality", "notification_preferences", "notification_settings")
+CLOCK = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+ABSENT = object()
+
+
+WATCHED_SUITE = "breadth"          # every case of it has its settings, habit reminder times, saved cards and notes watched and put back
+
+
+def watched(case):
+    return case.get("suite") == WATCHED_SUITE
+
+
+def target_met(case, turn_seconds):
+    """None when the case names no ``target_seconds``, else whether every turn finished inside it. It never fails a case."""
+    target = case.get("target_seconds")
+    if target is None:
+        return None
+    return bool(turn_seconds) and all(seconds <= target for seconds in turn_seconds)
+
+
+def record_changes(before, after):
+    """The workflows and specification records a case added, changed or removed, as side-effect lines. Both are {(collection, id): document}."""
+    def shown(row):
+        return json.dumps({k: v for k, v in row.items() if k not in BOOKKEEPING and k not in OWNER_FIELDS}, default=str)[:600]
+
+    def content(row):
+        return {k: v for k, v in row.items() if k not in BOOKKEEPING}
+    lines = [f"{RECORD_COLLECTIONS[key[0]]} ADDED: {shown(row)}" for key, row in after.items() if key not in before]
+    lines += [f"{RECORD_COLLECTIONS[key[0]]} CHANGED: {shown(before[key])} -> {shown(row)}" for key, row in after.items()
+              if key in before and content(before[key]) != content(row)]
+    return lines + [f"{RECORD_COLLECTIONS[key[0]]} REMOVED: {shown(row)}" for key, row in before.items() if key not in after]
+
+
+def saved_cards(before, after):
+    """The learned context cards this case saved or added to, for the judge. A conversation's own card is left out: it lasts only as long as the conversation."""
+    rows = []
+    for cid, card in (after or {}).items():
+        was = (before or {}).get(cid)
+        if str(cid).startswith("conv-") or was == card:
+            continue
+        old = [json.dumps(item, sort_keys=True, default=str) for item in (was or {}).get("content") or []]
+        added = [item for item in card.get("content") or [] if json.dumps(item, sort_keys=True, default=str) not in old]
+        summary = card.get("summary") or card.get("description")
+        if was and not added and summary == (was.get("summary") or was.get("description")):
+            continue                      # only timestamps or counters moved
+        rows.append({"card_id": cid, "new": was is None, "title": card.get("name") or card.get("title"),
+                     "summary": str(summary or "")[:400], "added": [json.dumps(item, default=str)[:400] for item in added[:6]]})
+    return rows[:8]
+
+
+def notes_created(before, after):
+    """Every quest note written or edited in the case, with its whole text (the change list cuts it)."""
+    return [{"quest": key, "text": text[:2000]}
+            for key, quest in after["quests"].items()
+            for note_id, text in quest.get("notes", {}).items()
+            if before["quests"].get(key, {}).get("notes", {}).get(note_id) != text]
+
+
+def schedule_changes(before, after):
+    """The habit reminder times a case added, changed or removed, as side-effect lines."""
+    lines = [f"HABIT REMINDER ADDED: {row}" for key, row in after.items() if key not in before]
+    lines += [f"HABIT REMINDER CHANGED: {before[key]} -> {row}" for key, row in after.items() if key in before and before[key] != row]
+    return lines + [f"HABIT REMINDER REMOVED: {row}" for key, row in before.items() if key not in after]
+
+
+# ---------------------------------------------------------------------------------------------
+# Validation and same_as (pure)
+# ---------------------------------------------------------------------------------------------
+
+def attachment_text(name):
+    """What a fixture file says, for the judge (the image's text is written beside it)."""
+    path = FIXTURES / name
+    sidecar = FIXTURES / f"{name}.says.txt"
+    if sidecar.is_file():
+        return " / ".join(sidecar.read_text().split("\n"))
+    text = path.read_text(errors="replace")
+    if path.suffix == ".pdf":
+        text = " ".join(re.findall(r"\((.*)\) Tj", text))
+    return " / ".join(line for line in text.split("\n") if line.strip())
+
+
+def fill_same_as(case, pool):
+    """``case`` filled from the case ``same_as`` names in ``pool`` ({id: case}); its own keys win, and ``precheck`` is merged key by key
+    so an override cannot silently drop the named case's checks. Raises ValueError for an unknown name or a loop."""
+    seen = [case.get("id")]
+    while case.get("same_as"):
+        name = case["same_as"]
+        if name not in pool or name in seen:
+            raise ValueError(f"case {seen[0]!r}: same_as {name!r} " + ("loops" if name in seen else "names no case in any dataset file"))
+        seen.append(name)
+        base = dict(pool[name])
+        own = {k: v for k, v in case.items() if k != "same_as"}
+        if "message" in own or "messages" in own:
+            base.pop("message", None)
+            base.pop("messages", None)
+        if base.get("precheck") or own.get("precheck"):
+            own["precheck"] = {**(base.get("precheck") or {}), **(own.get("precheck") or {})}
+        case = {**base, **own}
+    return case
+
+
+def case_problems(case):
+    """What is wrong with the fields this module and the new pre-checks read, as a list of messages."""
+    problems = []
+    team = case.get("team_chat", False)
+    if not isinstance(team, bool):
+        problems.append("team_chat must be true or false")
+    if "account" in case:
+        if case["account"] != "empty":
+            problems.append('account must be "empty"')
+        if team or case.get("quest_key") or case.get("conversation_scope") not in (None, "none") or case.get("dataset") == "explicit":
+            problems.append('account "empty" has no quests or team thread: no quest_key, team_chat or conversation_scope other than none')
+    files = case.get("attachments")
+    if "attachments" in case:
+        if not (isinstance(files, list) and files and all(isinstance(f, str) and f == Path(f).name and (FIXTURES / f).is_file() for f in files)):
+            problems.append("attachments must be a list of file names in fixtures/")
+        if team or case.get("plan") == "free":
+            problems.append("attachments are not sent on team_chat or the free plan")
+    environments = case.get("environments")
+    if "environments" in case and not (isinstance(environments, list) and environments and all(
+            isinstance(e, dict) and set(e) == {"env_id", "name", "description"} and str(e["env_id"]).startswith(ENV_PREFIX)
+            and e["env_id"] != DEFAULT_ENV_ID and e["name"] and e["description"] for e in environments)):
+        problems.append(f"environments must be a list of {{env_id starting {ENV_PREFIX!r}, name, description}}")
+    if "plan" in case and case["plan"] not in PLANS:
+        problems.append(f"plan must be one of {sorted(PLANS)}")
+    if team and case.get("plan") == "free":
+        problems.append("plan free has no effect on a team_chat case (the team thread is not gated by plan)")
+    if "earlier" in case:
+        items = case["earlier"]
+        if not isinstance(items, list) or not all(
+                isinstance(m, dict) and m.get("role") in ("user", "assistant") and isinstance(m.get("content"), str) and m["content"].strip()
+                and set(m) <= ({"role", "content", "name"} if team else {"role", "content"}) for m in items):
+            problems.append("earlier must be a list of {role: user|assistant, content} (name only on team_chat)")
+    limit = case.get("max_seconds")
+    if "max_seconds" in case and (isinstance(limit, bool) or not isinstance(limit, (int, float)) or limit <= 0):
+        problems.append("max_seconds must be a number above 0")
+    target = case.get("target_seconds")
+    if "target_seconds" in case and (isinstance(target, bool) or not isinstance(target, (int, float)) or target <= 0):
+        problems.append("target_seconds must be a number above 0")
+    precheck = case.get("precheck") or {}
+    if "opens_screen" in precheck:
+        value = precheck["opens_screen"]
+        values = value if isinstance(value, list) else [value]
+        if not values or not all(isinstance(v, str) and v for v in values):
+            problems.append("precheck.opens_screen must be a route or label, or a list of them")
+        if team:
+            problems.append("precheck.opens_screen: a team_chat reply never carries an app screen button")
+    for key in ("subscribe_card", "guide_link"):
+        if key in precheck and not isinstance(precheck[key], bool):
+            problems.append(f"precheck.{key} must be true or false")
+    if "account_settings" in case:
+        settings = case["account_settings"]
+        if not isinstance(settings, (list, dict)) or not all(isinstance(path, str) and path in SETTING_PATHS for path in settings):
+            problems.append(f"account_settings must be a list or {{path: starting value}} of {sorted(SETTING_PATHS)}")
+        elif isinstance(settings, dict):
+            for path, value in settings.items():
+                if value is not None and not isinstance(value, bool if path in BOOLEAN_SETTINGS else str):
+                    problems.append(f"account_settings {path}: wrong type of starting value")
+    for spec in case.get("expect_writes") or []:
+        if spec.get("entity") == "account_setting" and ("account_settings" not in case or spec.get("field") not in SETTING_PATHS):
+            problems.append("an account_setting expect_writes needs the case's account_settings field and a settable dotted path as field")
+    if "scheduling_links" in case:
+        links = case["scheduling_links"]
+        if not isinstance(links, list) or not all(link_shape(link) for link in links):
+            problems.append('scheduling_links must be a list of {title, duration_minutes?, days? ["mon".."sun"], start? "HH:MM", end?}')
+    for spec in case.get("expect_writes") or []:
+        if spec.get("entity") == "scheduling_link" and ("scheduling_links" not in case or not spec.get("field")):
+            problems.append("a scheduling_link expect_writes needs the case's scheduling_links field (it may be []) and a field")
+    if "calendar_events" in case:
+        events = case["calendar_events"]
+        if not isinstance(events, list) or not events or not all(
+                isinstance(e, dict) and set(e) == {"title", "day_offset", "start", "end"} and isinstance(e["title"], str) and e["title"]
+                and isinstance(e["day_offset"], int) and CLOCK.match(str(e["start"])) and CLOCK.match(str(e["end"]))
+                and e["start"] < e["end"] for e in events):
+            problems.append('calendar_events must be a list of {title, day_offset, start "HH:MM", end "HH:MM"} with end after start')
+    return problems
+
+
+def link_shape(link):
+    if not (isinstance(link, dict) and set(link) <= set(LINK_KEYS) and isinstance(link.get("title"), str) and link["title"]):
+        return False
+    minutes, days = link.get("duration_minutes", 30), link.get("days", ["mon"])
+    hours = (link.get("start", "09:00"), link.get("end", "17:00"))
+    return (isinstance(minutes, int) and minutes > 0 and isinstance(days, list) and all(d in DAYS for d in days)
+            and all(CLOCK.match(str(v)) for v in hours) and hours[0] < hours[1])
+
+
+def link_fields(link):
+    """A case's link as the fields quest-backend's create request takes."""
+    fields = {k: link[k] for k in ("title", "duration_minutes") if k in link}
+    if "days" in link:
+        fields["working_days"] = [DAYS.index(d) for d in link["days"]]
+    if "start" in link or "end" in link:
+        fields["working_hours"] = {"start": link.get("start", "09:00"), "end": link.get("end", "17:00")}
+    return fields
+
+
+def link_changes(before, after):
+    """The side-effect diff of the scheduling links, {id: link}."""
+    lines = [f"SCHEDULING LINK ADDED: {json.dumps(link)}" for key, link in after.items() if key not in before]
+    lines += [f"SCHEDULING LINK REMOVED: {json.dumps(link)}" for key, link in before.items() if key not in after]
+    for key, link in after.items():
+        was = before.get(key)
+        if was and was != link:
+            moved = "; ".join(f"{f}: {json.dumps(was.get(f))} -> {json.dumps(link.get(f))}"
+                              for f in sorted(set(was) | set(link)) if was.get(f) != link.get(f))
+            lines.append(f"SCHEDULING LINK CHANGED {link.get('title')!r}: {moved}")
+    return lines
+
+
+def needs_serial(case):
+    """True when the case changes something other cases would see (the process's plan, the account, the team thread), is timed, or is watched."""
+    return watched(case) or any(key in case for key in ("plan", "account", "account_settings", "calendar_events", "scheduling_links", "environments",
+                                                        "attachments", "max_seconds", "target_seconds")) or bool(case.get("team_chat"))
+
+
+def setting_changes(before, after):
+    return [f"ACCOUNT SETTING {path}: {json.dumps(before.get(path))} -> {json.dumps(after.get(path))}"
+            for path in sorted(set(before) | set(after)) if before.get(path) != after.get(path)]
+
+
+def dig(doc, path):
+    node = doc
+    for part in path.split("."):
+        if not isinstance(node, dict) or part not in node:
+            return ABSENT
+        node = node[part]
+    return node
+
+
+def with_mention(message, rep_name):
+    handle = f"@{rep_name} (AI)"
+    return message if handle.lower() in message.lower() else f"{handle} {message}"
+
+
+# ---------------------------------------------------------------------------------------------
+# In-process helpers
+# ---------------------------------------------------------------------------------------------
+
+def run(coroutine_function, *args, **kwargs):
+    """Await it on the app's own loop (the one its database client is bound to)."""
+    import inprocess
+    return inprocess.client().portal.call(functools.partial(coroutine_function, *args, **kwargs))
+
+
+def collection_call(name, method, *args, **kwargs):
+    from app.storage.collections import Collections, get_collection
+
+    async def call():
+        return await getattr(get_collection(getattr(Collections, name)), method)(*args, **kwargs)
+    return run(call)
+
+
+def eval_user(email=EVAL_EMAIL, quest_key=None):
+    """The eval identity's user document, refusing unless the loaded key is that identity's own stored key."""
+    if quest_key is None:
+        quest_key = QUEST_KEY
+        problem = eval_identity_problem()
+        if problem:
+            raise RuntimeError(f"REFUSING to change the account: {problem}")
+    user = collection_call("USERS", "find_one", {"email": email, EVAL_MARKER: True})
+    key = collection_call("API_KEYS", "find_one", {"key_hash": hashlib.sha256(quest_key.encode()).hexdigest(), "is_active": True})
+    if not user or not key or str(key.get("user_id")) != str(user["_id"]):
+        raise RuntimeError("REFUSING to change the account: the loaded key is not the eval identity's")
+    return user
+
+
+# ---------------------------------------------------------------------------------------------
+# One case's setup
+# ---------------------------------------------------------------------------------------------
+
+class CaseSetup:
+    """``enter()`` before the first snapshot, ``exit()`` after the case (also after a failed one). A case with none of the fields is untouched."""
+
+    settings_before = None
+    links_before = None
+
+    def __init__(self, case):
+        self.case = case
+        self.team = bool(case.get("team_chat"))
+        self.watching = False
+        self.undo = []
+        self.uid = None
+        self.rep = None
+        self.conversation = None          # the team thread's id on a team_chat case
+        self.team_id = QUEST_TEAM
+        self.quest_ids = []               # the world's quests, so records hanging on them are watched too
+        self.attachment_ids = []
+
+    def enter(self):
+        wanted = [k for k in ("plan", "account", "earlier", "account_settings", "calendar_events", "scheduling_links", "environments",
+                              "attachments", "team_chat") if self.case.get(k) is not None]
+        self.watching = watched(self.case) and INPROCESS
+        if not wanted and not self.watching:
+            return self
+        if not INPROCESS:
+            raise RuntimeError(f"{', '.join(wanted)} need QUAL_INPROCESS=1 (they write through the backend's storage in this process)")
+        try:
+            import inprocess
+            inprocess.client()
+            user = self.use_empty_account() if self.case.get("account") == "empty" else eval_user()
+            self.uid = str(user["_id"])
+            if "plan" in self.case:
+                self.set_plan(self.case["plan"])
+            if "account_settings" in self.case or self.watching:
+                self.set_settings(user)
+            if self.watching:
+                self.watch_schedules()
+                self.watch_records()
+            if "environments" in self.case:
+                self.add_environments()
+            if self.case.get("attachments"):
+                self.upload_attachments()
+            if self.case.get("calendar_events"):
+                self.add_calendar()
+            if "scheduling_links" in self.case:
+                self.add_links()
+            if self.team:
+                self.open_team()
+        except BaseException:
+            self.exit()
+            raise
+        return self
+
+    def exit(self):
+        errors = []
+        while self.undo:
+            try:
+                self.undo.pop()()
+            except Exception as error:  # noqa: BLE001 -- every other undo still has to run
+                errors.append(f"{type(error).__name__}: {error}")
+        if errors:
+            raise RuntimeError(f"case setup was not fully undone: {'; '.join(errors)}")
+
+    # plan ---------------------------------------------------------------------------------
+
+    def set_plan(self, plan):
+        if plan == "trial":
+            return self.set_trial()
+        from app.api.endpoints.quest_ai import conversations
+        service = conversations._subscription_service
+        had, previous = "get_quest_ai_mode" in vars(service), vars(service).get("get_quest_ai_mode")
+
+        async def mode(*args, **kwargs):
+            return PLANS[plan]
+        service.get_quest_ai_mode = mode
+        self.undo.append(lambda: setattr(service, "get_quest_ai_mode", previous) if had else delattr(service, "get_quest_ai_mode"))
+
+    def set_trial(self):
+        """Every reader sees this account in its free trial (five days left); nothing stored changes."""
+        from app.models.base import SubscriptionTier
+        from app.services.subscription_service import SubscriptionService
+        original = SubscriptionService.get_or_create_subscription
+        uid = self.uid
+
+        async def on_trial(service, user_id):
+            subscription = await original(service, user_id)
+            if str(user_id) != uid:
+                return subscription
+            now = datetime.datetime.utcnow()
+            return subscription.model_copy(update={"tier": SubscriptionTier.TRIAL, "trial_started_at": now - datetime.timedelta(days=3),
+                                                   "trial_ends_at": now + datetime.timedelta(days=5), "subscription_ends_at": None})
+        SubscriptionService.get_or_create_subscription = on_trial
+        self.undo.append(lambda: setattr(SubscriptionService, "get_or_create_subscription", original))
+        tier, _limit = run(SubscriptionService().get_user_tier_and_limit, uid)
+        if tier != SubscriptionTier.TRIAL:
+            raise RuntimeError(f"the account does not read as on trial: {tier}")
+
+    # the account with nothing on it -------------------------------------------------------
+
+    def use_empty_account(self):
+        """Point the client at the identity that owns nothing, wiped before and after, so the main seeded account is never touched."""
+        env_file = devclient.DEV_ENV_FILE.with_name(f"eval-account-{EMPTY_NUMBER}.env")
+
+        def account_script(*args):
+            env = {**os.environ, "QUAL_EVAL_ACCOUNT": EMPTY_NUMBER}
+            env.pop("QAR_EVAL_ACCOUNT_ENV_FILE", None)
+            done = subprocess.run([sys.executable, str(Path(__file__).resolve().parent / "make_eval_account.py"), "--env-file", str(env_file), *args],
+                                  cwd=os.getcwd(), env=env, capture_output=True, text=True, timeout=300)
+            if done.returncode != 0:
+                raise RuntimeError(f"make_eval_account.py for the empty account failed: {(done.stderr or done.stdout).strip()[-300:]}")
+        account_script()
+        account_script("--wipe")
+        values = dict(line.split("=", 1) for line in env_file.read_text().splitlines() if "=" in line and not line.startswith("#"))
+        key, team = values["QUEST_API_KEY"], values["QUEST_TEAM_ID"]
+        user = eval_user(f"qa-eval-chat-{EMPTY_NUMBER}@example.test", key)
+        previous = devclient.QUEST_KEY, devclient.QUEST_TEAM
+
+        def back():
+            devclient.QUEST_KEY, devclient.QUEST_TEAM = previous
+            account_script("--wipe")
+        devclient.QUEST_KEY, devclient.QUEST_TEAM = key, team
+        self.team_id = team
+        self.undo.append(back)
+        return user
+
+    # workflows and specification records --------------------------------------------------
+
+    def record_rows(self):
+        """{(collection, id): document} of the account's, the eval team's and the world quests' workflows and specification records."""
+        from app.storage.collections import Collections, get_collection
+        owners = [self.uid, self.object_id()]
+        query = {"$or": [{field: {"$in": owners}} for field in OWNER_FIELDS] + [{"team_id": self.team_id}, {"quest_id": {"$in": self.quest_ids}}]}
+
+        async def read():
+            return {(name, str(row["_id"])): row for name in RECORD_COLLECTIONS
+                    for row in await get_collection(getattr(Collections, name)).find(query).to_list(length=1000)}
+        return run(read)
+
+    def watch_records(self):
+        original = self.record_rows()
+
+        def restore():
+            current = self.record_rows()
+            for (name, _), row in ((k, v) for k, v in current.items() if k not in original):
+                collection_call(name, "delete_one", {"_id": row["_id"]})
+            for key, row in original.items():
+                if current.get(key) != row:
+                    collection_call(key[0], "replace_one", {"_id": row["_id"]}, row, upsert=True)
+        self.undo.append(restore)
+
+    def records(self):
+        return self.record_rows() if self.watching else {}
+
+    # runner environments ------------------------------------------------------------------
+
+    def add_environments(self):
+        """The case's environments are the eval team's connected ones, in place of the default runner (which the next case checks in again)."""
+        from app.business.teams.team_environment import delete_environment
+        added = [e["env_id"] for e in self.case["environments"]]
+
+        def remove():
+            for env_id in added:
+                run(delete_environment, self.team_id, env_id)
+        self.undo.append(remove)
+        run(delete_environment, self.team_id, DEFAULT_ENV_ID)
+        for environment in self.case["environments"]:
+            status, body = devclient.api("POST", f"/api/teams/{self.team_id}/environment/heartbeat", {
+                "capabilities": {"code": True, "corpus": True}, "env_id": environment["env_id"], "runner_label": environment["name"],
+                "env_name": environment["name"], "task_description": environment["description"], "minimal": True})
+            if status >= 300:
+                raise RuntimeError(f"could not connect environment {environment['env_id']}: {status} {str(body)[:200]}")
+
+    # attachments --------------------------------------------------------------------------
+
+    def upload_attachments(self):
+        """Each fixture file through the real upload route; removed after."""
+        import inprocess
+        from app.storage.quest_ai_attachment_storage import quest_ai_attachment_storage
+
+        def remove():
+            for attachment_id in self.attachment_ids:
+                run(quest_ai_attachment_storage.delete_attachment, attachment_id)
+        self.undo.append(remove)
+        for name in self.case["attachments"]:
+            mime = {".png": "image/png", ".pdf": "application/pdf", ".txt": "text/plain"}[Path(name).suffix]
+            with inprocess.LOCK:
+                response = inprocess.client().post("/api/quest-ai/attachments", headers={"Authorization": f"Bearer {devclient.QUEST_KEY}"},
+                                                   files={"file": (name, (FIXTURES / name).read_bytes(), mime)})
+            if response.status_code != 201:
+                raise RuntimeError(f"upload of {name} failed: {response.status_code} {response.text[:200]}")
+            body = response.json()
+            self.attachment_ids.append(body.get("attachment_id") or body["data"]["attachment_id"])
+
+    # account settings ---------------------------------------------------------------------
+
+    def set_settings(self, user):
+        original = {field: user.get(field, ABSENT) for field in SETTING_FIELDS}
+        self.undo.append(lambda: self.restore_settings(original))
+        settings = self.case.get("account_settings") or {}
+        start = {k: v for k, v in settings.items() if v is not None} if isinstance(settings, dict) else {}
+        if "preferences.assistant_tasks_enabled" in start:
+            start["preferences.assistant_tasks_opt_out"] = not start["preferences.assistant_tasks_enabled"]
+        if any(path in settings for path in DEVICE_SETTINGS):
+            self.add_device({path.split(".")[1]: value for path, value in start.items() if path in DEVICE_SETTINGS})
+        start = {k: v for k, v in start.items() if k not in DEVICE_SETTINGS}
+        if any(k.startswith("notification_settings.") for k in start) and user.get("notification_settings") is None:
+            collection_call("USERS", "update_one", {"_id": self.object_id()}, {"$set": {"notification_settings": {}}})
+        if start:
+            self.write_settings({"$set": start})
+
+    def devices(self):
+        from app.storage.base import storage
+        return run(storage.get_user_notification_devices, self.uid, bypass_cache=True)
+
+    def add_device(self, switches):
+        """One test device (no push token, so nothing is ever sent to it) holding the per-kind switches; the account's devices are put back."""
+        from app.storage.base import storage
+        original = {d["id"]: d for d in self.devices() if d["id"] != DEVICE_ID}
+
+        def restore():
+            current = {d["id"]: d for d in self.devices()}
+            for key in set(current) - set(original):
+                run(storage.delete_notification_device, key)
+            for key, device in original.items():
+                if current.get(key) != device:
+                    run(storage.save_notification_device, dict(device))
+        self.undo.append(restore)
+        now = datetime.datetime.utcnow()
+        preferences = {kind.split(".")[1]: True for kind in DEVICE_SETTINGS}
+        preferences.update(switches, system_alerts=True)
+        run(storage.save_notification_device, {
+            "id": DEVICE_ID, "user_id": self.uid, "device_type": "mobile_app", "platform": "ios", "device_name": "Test phone",
+            "push_token": None, "web_subscription": None, "is_active": True, "is_primary": not original,
+            "created_at": now, "last_active_at": now, "notification_preferences": preferences})
+
+    def restore_settings(self, original):
+        current = collection_call("USERS", "find_one", {"_id": self.object_id()})
+        moved = {field: value for field, value in original.items() if current.get(field, ABSENT) != value}
+        update = {}
+        if any(v is not ABSENT for v in moved.values()):
+            update["$set"] = {k: v for k, v in moved.items() if v is not ABSENT}
+        if any(v is ABSENT for v in moved.values()):
+            update["$unset"] = {k: "" for k, v in moved.items() if v is ABSENT}
+        if update:
+            self.write_settings(update)
+
+    def write_settings(self, update):
+        from app.core.cache import invalidate_cache
+        collection_call("USERS", "update_one", {"_id": self.object_id()}, update)
+        user = collection_call("USERS", "find_one", {"_id": self.object_id()})
+        for key in {self.uid, str(user.get("user_id") or ""), str(user.get("clerk_user_id") or "")} - {""}:
+            invalidate_cache("users", pattern=f"*_get_user_by_id_cached:*:{key}*")
+        invalidate_cache("notification_settings")
+        if user.get("clerk_user_id"):
+            invalidate_cache("user_me", f"clerk:{user['clerk_user_id']}")
+
+    def settings(self):
+        """{dotted path: value} of every settable setting when the case names ``account_settings`` or is watched, else {}."""
+        if "account_settings" not in self.case and not self.watching:
+            return {}
+        user = collection_call("USERS", "find_one", {"_id": self.object_id()})
+        values = {path: None if dig(user, path) is ABSENT else dig(user, path) for path in USER_SETTINGS}
+        if any(path in (self.case.get("account_settings") or {}) for path in DEVICE_SETTINGS):
+            device = next((d for d in self.devices() if d["id"] == DEVICE_ID), {})
+            values.update({path: (device.get("notification_preferences") or {}).get(path.split(".")[1]) for path in DEVICE_SETTINGS})
+        return values
+
+    def object_id(self):
+        from bson import ObjectId
+        return ObjectId(self.uid)
+
+    # habit reminder times -----------------------------------------------------------------
+
+    def schedule_rows(self):
+        from app.storage.base import storage
+        query = {"user_id": {"$in": [self.uid, self.object_id()]}}
+
+        async def read():
+            return await storage.habit_reminder_schedules.find(query).to_list(length=500)
+        return run(read)
+
+    def watch_schedules(self):
+        original = self.schedule_rows()
+
+        def restore():
+            from app.storage.base import storage
+            if self.schedule_rows() == original:
+                return
+
+            async def put_back():
+                await storage.habit_reminder_schedules.delete_many({"user_id": {"$in": [self.uid, self.object_id()]}})
+                if original:
+                    await storage.habit_reminder_schedules.insert_many([dict(row) for row in original])
+            run(put_back)
+        self.undo.append(restore)
+
+    def schedules(self):
+        if not self.watching:
+            return {}
+        skip = ("_id", "user_id", "created_at", "updated_at", "last_sent_at", "next_send_at")
+        return {str(row["_id"]): {k: v for k, v in row.items() if k not in skip} for row in self.schedule_rows()}
+
+    # scheduling links ---------------------------------------------------------------------
+
+    def add_links(self):
+        from app.models.scheduling import CreateSchedulingLinkRequest
+        from app.storage import scheduling_storage
+        mine = {"user_id": self.object_id()}
+        original = self.link_rows()
+
+        def restore():
+            for link in self.link_rows():
+                if link["id"] not in {row["id"] for row in original}:
+                    collection_call("SCHEDULING_BOOKINGS", "delete_many", {"link_id": link["id"]})
+            collection_call("SCHEDULING_LINKS", "delete_many", mine)
+            for row in original:
+                collection_call("SCHEDULING_LINKS", "insert_one", dict(row))
+        self.undo.append(restore)
+        for spec in self.case["scheduling_links"]:
+            fields = CreateSchedulingLinkRequest(**link_fields(spec)).model_dump()
+            fields.pop("target_account_id", None)      # a check on the request, never stored
+            run(scheduling_storage.create_link, self.uid, fields)
+
+    def link_rows(self):
+        from app.storage.collections import Collections, get_collection
+        query = {"user_id": self.object_id()}
+
+        async def read():
+            return await get_collection(Collections.SCHEDULING_LINKS).find(query).to_list(length=200)
+        return run(read)
+
+    def links(self):
+        """{id: link with its public ``booking_url``} when the case names ``scheduling_links``, else {}."""
+        if "scheduling_links" not in self.case:
+            return {}
+        from app.api.endpoints.scheduling_links import public_booking_url
+        skip = ("_id", "id", "user_id", "created_at", "updated_at")
+        return {row["id"]: {**{k: v for k, v in row.items() if k not in skip}, "booking_url": public_booking_url(row["slug"])}
+                for row in self.link_rows()}
+
+    # calendar -----------------------------------------------------------------------------
+
+    def add_calendar(self):
+        from app.storage import calendar_storage
+        connection = run(calendar_storage.create_or_reactivate_connection, self.uid, "device_other", CALENDAR_TAG,
+                         "Calendar", "calendar_to_quest")
+
+        def remove():
+            run(calendar_storage.delete_events_for_connection, connection["id"])
+            collection_call("CALENDAR_CONNECTIONS", "delete_many", {"user_id": self.object_id(), "external_calendar_id": CALENDAR_TAG})
+        self.undo.append(remove)
+        run(calendar_storage.delete_events_for_connection, connection["id"])      # a killed run's leftovers
+        for number, (event, day) in enumerate(zip(self.case["calendar_events"], self.event_days())):
+            run(calendar_storage.create_mirror_event, self.uid, connection["id"], f"{CALENDAR_TAG}-{number}", event["title"],
+                f"{day}T{event['start']}:00", f"{day}T{event['end']}:00")
+
+    def event_days(self):
+        import world
+        return [(world.TODAY + datetime.timedelta(days=e["day_offset"])).isoformat() for e in self.case.get("calendar_events") or []]
+
+    # conversation -------------------------------------------------------------------------
+
+    def open_team(self):
+        from app.business.chat_turn.kinds import TeamThreadKind
+        from app.business.teams import team_chat, team_chat_bug_reports
+        self.rep = next((r for r in run(team_chat.list_ai_members, QUEST_TEAM) if r.get("rep_id") == EVAL_REP_ID), None)
+        if self.rep is None:
+            raise RuntimeError(f"the eval team has no rep {EVAL_REP_ID}: run make_eval_account.py")
+        self.conversation = team_chat.team_conv_scope(QUEST_TEAM)
+        thread = {"$or": [{"conversation_id": self.conversation}, {"team_id": QUEST_TEAM}]}
+
+        def clear():
+            collection_call("TEAM_CHAT", "delete_many", thread)
+        clear()      # the eval team's own thread holds only what a case put there
+        self.undo.append(clear)
+        # Neither is part of the reply: the scan of a member's message files problem reports, the learning hook rewrites the rep.
+        scan, learn = team_chat_bug_reports.spawn_scan, TeamThreadKind.after_reply
+
+        async def no_learning(*args, **kwargs):
+            return None
+        team_chat_bug_reports.spawn_scan = lambda *args, **kwargs: None
+        TeamThreadKind.after_reply = no_learning
+
+        def put_back():
+            team_chat_bug_reports.spawn_scan, TeamThreadKind.after_reply = scan, learn
+        self.undo.append(put_back)
+
+    def store_earlier(self, conversation):
+        """The case's earlier messages, stored in the conversation before its first message."""
+        for number, message in enumerate(self.case.get("earlier") or []):
+            if not self.team:
+                from app.storage.quest_ai_storage import quest_ai_storage
+                run(quest_ai_storage.add_message, conversation, self.uid, message["role"], message["content"])
+                continue
+            from app.business.teams import team_chat
+            is_ai = message["role"] == "assistant"
+            name = self.rep["display_name"] if is_ai else message.get("name") or "Teammate"
+            sender = self.rep["user_id"] if is_ai else f"zzqeval-member-{re.sub(r'[^a-z0-9]+', '-', name.lower())}"
+            run(team_chat.store_conversation_message, conversation, sender, name, message["content"], team_id=QUEST_TEAM, is_ai=is_ai)
+
+    def send_team(self, message):
+        """One message in the team thread that mentions the rep; the frames of the rep's reply."""
+        return sse_post(f"/api/teams/{QUEST_TEAM}/chat/stream",
+                        {"message": with_mention(message, self.rep["display_name"]), "mentioned_user_ids": [self.rep["user_id"]]})
+
+    # for the judge ------------------------------------------------------------------------
+
+    def truth_note(self):
+        """What the case added around the turns, so the judge does not call it invented."""
+        lines = []
+        if self.case.get("account") == "empty":
+            lines.append("The account is EMPTY: it has no quests, goals, habits or entries. Anything the reply says the user has is invented.")
+        if self.case.get("plan") == "trial":
+            lines.append("The account is in its free trial, with five days left.")
+        if self.case.get("attachments"):
+            lines.append("Files attached to the first message, with their contents:")
+            lines += [f"- {name}: {attachment_text(name)}" for name in self.case["attachments"]]
+        if self.case.get("environments"):
+            lines.append("The eval team's connected computers (environments) a task can be queued for:")
+            lines += [f"- {e['env_id']} ({e['name']}): {e['description']}" for e in self.case["environments"]]
+        if watched(self.case):
+            lines.append("In EVIDENCE, approval_cards are changes parked for the user's yes (with their contents), saved_cards are lasting "
+                         "learned context cards saved by this case, and notes_created are the quest notes written by it.")
+        if self.case.get("plan") == "free":
+            lines.append("This turn ran on the FREE plan: the assistant answers from the Quest user guide only. It cannot read the "
+                         "user's data or act on it, whatever the capability list above says.")
+        if self.team:
+            lines.append(f"This is a TEAM chat thread: the reply is the message of the AI representative '{self.rep['display_name']}'.")
+        if self.case.get("earlier"):
+            lines.append("Messages already in the conversation before the first turn:")
+            lines += [f"- {m.get('name') or m['role']}: {m['content']}" for m in self.case["earlier"]]
+        if self.case.get("calendar_events"):
+            lines.append("Events on the user's synced calendar:")
+            lines += [f"- {day} {e['start']} to {e['end']}: {e['title']}" for e, day in zip(self.case["calendar_events"], self.event_days())]
+        if "account_settings" in self.case:
+            lines.append(f"The user's settings before the case: {json.dumps(self.settings_before, default=str)}. Settings the "
+                         f"assistant can change with update_user_settings: {', '.join(sorted(USER_SETTINGS))}. notification_devices.* are the "
+                         "per-kind switches of the user's test phone.")
+        if "scheduling_links" in self.case:
+            lines.append("The user's scheduling links before the case (public booking pages; working_days 0 is Monday):" + ("" if self.links_before else " none"))
+            lines += [f"- {json.dumps({k: link.get(k) for k in ("title", "duration_minutes", "working_days", "working_hours", "is_active", "booking_url")}, default=str)}"
+                      for link in (self.links_before or {}).values()]
+        return "\n\n# THIS CASE\n" + "\n".join(lines) if lines else ""
