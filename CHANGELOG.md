@@ -6,7 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.27] - 2026-12-24
+
+- Pins hubofhubs 0.7.25.
+- When the host names the current conversation (`context_meta["current_conversation"]`), a short message is read with it alone, not with the digest of earlier chats.
 - A receipt or other attachment sent with a request fills the entry directly, under the collection's own field names.
+
 ## [0.7.26] - 2026-12-24
 
 - Pins hubofhubs 0.7.24.
