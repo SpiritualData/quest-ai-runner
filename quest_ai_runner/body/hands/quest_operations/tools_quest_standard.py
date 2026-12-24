@@ -231,6 +231,25 @@ def _quest_id(args: Mapping[str, Any], ctx: ToolContext) -> Optional[str]:
     return chosen or None
 
 
+def field_text(value: Any) -> str:
+    """The text a field write carries. A quest is READ with some fields as an object (``preferences`` holds its text under ``beliefs`` beside settings that
+    are not text), so a caller gives that shape back: the one text in it is the value. A list of texts is its lines. Anything else is no text."""
+    if isinstance(value, Mapping):
+        texts = [v for v in value.values() if isinstance(v, (str, list)) and field_text(v)]
+        return field_text(texts[0]) if len(texts) == 1 else ""
+    if isinstance(value, list) and all(isinstance(item, str) for item in value):
+        value = "\n".join(item.strip() for item in value if item.strip())
+    return value.strip() if isinstance(value, str) else ""
+
+
+def no_text_refusal(field_name: str, value: Any) -> str:
+    """Why nothing was written, saying what was received and what to send, so the caller can call again instead of asking the person."""
+    got = f"an object with the keys {', '.join(map(str, value)) or 'none'}" if isinstance(value, Mapping) else (
+        "an empty value" if value in (None, "", []) else f"a value of type {type(value).__name__}")
+    return (f"Nothing was written to {field_name}: it takes one plain text and was given {got}. Call again with the full new text of {field_name} as a string. "
+            "Do not ask the person for wording their message or the records already give.")
+
+
 def quest_field_tool_spec(field_name: str, env: Mapping[str, str],
                           client_factory=None) -> ToolSpec:
     """The tool that writes ONE quest field through ``PATCH /api/quests/{id}/field``."""
@@ -242,16 +261,15 @@ def quest_field_tool_spec(field_name: str, env: Mapping[str, str],
         quest_id = _quest_id(args, ctx)
         if not quest_id:
             return ToolResult(ok=False, text="No quest was named, so there is nothing to update." + NO_QUEST_HINT)
-        value = args.get("value")
-        if not isinstance(value, str) or not value.strip():
-            return ToolResult(ok=False, text=f"No new {spec_text.label} was given, so nothing was "
-                                             f"written.")
+        value = field_text(args.get("value"))
+        if not value:
+            return ToolResult(ok=False, text=no_text_refusal(field_name, args.get("value")))
         requested = bool(args.get("user_asked_for_this_field"))
         if field_name in UNGATED_QUEST_FIELDS and not requested:
             return ToolResult(ok=False, text=(f"Not written: the user did not ask to change the "
                                               f"{spec_text.label}. Suggest it in your reply instead."))
         try:
-            result = factory().edit_quest_field(quest_id, {field_name: value.strip()},
+            result = factory().edit_quest_field(quest_id, {field_name: value},
                                                 actor="ai", user_requested=requested,
                                                 **_statement_kwargs(args))
         except Exception as e:  # QuestWriteError: refused, failed, or sent and not answered
@@ -648,7 +666,7 @@ def quest_fields_tool(client_factory: Callable[[], Any]) -> ToolSpec:
             "required": ["fields"],
             "properties": {
                 "quest_id": _QUEST_ID_PARAM,
-                "fields": {"type": "object", "description": ("Field name to its FULL new value. Keep what the current value says and add to it. Fields: "
+                "fields": {"type": "object", "description": ("Field name to its FULL new value, always one plain text, also for a field that reads as an object. Keep what the current value says and add to it. Fields: "
                                                               + ", ".join(QUEST_FIELD_TOOLS) + ".")},
                 "user_asked_for_this_field": _ASKED_PARAM,
                 "human_statement": _HUMAN_STATEMENT_PARAM,
