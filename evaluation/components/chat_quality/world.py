@@ -476,6 +476,11 @@ def snapshot(world=None):
             # every schema change, including a write that wiped a collection's fields, invisible.
             "fields": sorted(str(f.get("id") or f.get("name")) for f in (
                 c.get("customFields") or c.get("custom_fields") or c.get("fields") or []))}
+        # A habit's schedule, length and description are what a change to the habit writes, so a case can see it (and revert puts them back).
+        for extra, value in (("description", c.get("description")),
+                             ("frequency", {k: v for k, v in (c.get("frequency") or {}).items() if v not in (None, "", [])})):
+            if value:
+                snap["collection_meta"][key][extra] = value
     return snap
 
 
@@ -1087,6 +1092,11 @@ def revert(before, after, world=None, attempts_left=2):
                 api("PUT", f"/api/data/entries/{eid}", {"field_values": was[eid]},
                     params={"collection_id": cid})
     # collections the chat created (an explicit "create a collection" request) are deleted
+    for key, was in before.get("collection_meta", {}).items():
+        now = after.get("collection_meta", {}).get(key) or was
+        changed = {name: was.get(name) for name in ("name", "description", "frequency") if was.get(name) and was.get(name) != now.get(name)}
+        if changed:
+            api("PUT", f"/api/data/collections/{world['collections'][key]}", changed)
     for cid in set(after["all_collection_ids"]) - set(before["all_collection_ids"]):
         api("DELETE", f"/api/data/collections/{cid}")
     again = snapshot(world)
