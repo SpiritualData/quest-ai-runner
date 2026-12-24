@@ -377,9 +377,12 @@ def run_case(case, world, use_judge=True, parallel=False):
         queued = W.conversation_tasks(conv) if conv else []
         for task in queued:
             tid = W.task_id_of(task)
-            if not any(tid in c for c in changes):
-                where = f" on environment {task['env_id']}" if task.get("env_id") else ""
+            where = f" on environment {task['env_id']}" if task.get("env_id") else ""
+            listed = [i for i, c in enumerate(changes) if tid in c]
+            if not listed:
                 changes.append(f"TASK QUEUED via chat {tid}{where}: {W.task_line(task)!r}")
+            elif where and not any(task["env_id"] in changes[i] for i in listed):
+                changes[listed[0]] += where      # a task on a world quest is listed by the world diff, which does not say where it runs
             # A task the chat queued is only in ``after["tasks"]`` when it happens to carry the
             # tag or sit on a world quest, so every expect_writes on a task used to look for a row
             # the snapshot never held. Put it there before the pre-checks read it.
