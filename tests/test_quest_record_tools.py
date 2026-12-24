@@ -358,3 +358,51 @@ def test_when_no_write_lands_nothing_is_reported_as_changed():
     broken = RuntimeError("Quest is down")
     out = settings(PartlyWritingQuest(timeline_days=broken, area_of_life=broken), timeline_days=90, area_of_life="health")
     assert not out.ok and "now" not in out.text and "Only part" not in out.text and "The timeline was not changed" in out.text
+
+
+class PreferenceClient:
+    """What the server keeps: remembered texts, one per line, added and never written over."""
+
+    def __init__(self, saved="Longhand drafts first."):
+        self.saved = saved
+        self.calls = []
+
+    def find_quest(self, *args, **kwargs):
+        return [{"quest_id": "q1", "name": "Methods chapter"}]
+
+    def remember_preference(self, text, quest_id="", replace=False):
+        self.calls.append(("remember", text, quest_id, replace))
+        before, duplicate = self.saved, text.lower() in self.saved.lower()
+        if not duplicate:
+            self.saved = text if replace or not before else f"{before}\n{text}"
+        return WriteResult.from_payload({"added": "" if duplicate else text, "before": before, "where": "the preferences of Methods chapter", "duplicate": duplicate})
+
+    def forget_preference(self, added, quest_id="", before=""):
+        self.calls.append(("forget", added, quest_id, before))
+        self.saved = before if self.saved == added else "\n".join(line for line in self.saved.split("\n") if line != added)
+        return WriteResult.from_payload({"where": "the preferences of Methods chapter"})
+
+
+def preference_tool(client, name):
+    spec = next(spec for spec in record_tool_specs(lambda: client) if spec.name == name)
+    return lambda args: spec.handler(args, ToolContext())
+
+
+def test_a_remembered_preference_is_added_skipped_when_said_and_replaced_only_on_request():
+    client = PreferenceClient()
+    remember = preference_tool(client, "remember_preference")
+    added = remember({"text": "Writing before 10.", "quest_id": "q1", "about": "quest"})
+    assert added.ok and "Methods chapter" in added.text and client.saved == "Longhand drafts first.\nWriting before 10."
+    again = remember({"text": "Writing before 10.", "quest_id": "q1", "about": "quest"})
+    assert again.ok and "already saved" in again.text and client.saved.count("Writing before 10.") == 1
+    remember({"text": "Audio only.", "quest_id": "q1", "about": "quest", "replace": True})
+    assert client.saved == "Audio only."
+    remember({"text": "No calls on Fridays.", "quest_id": "q1", "about": "schedule"})
+    assert not client.calls[-1][2], "a preference about the week in general is kept with no quest"
+
+
+def test_the_quick_preference_operations_never_write_the_whole_value():
+    by = {operation["name"]: operation for operation in standard_operations()}
+    for name in ("remember_preference", "update_quest_preferences"):
+        assert [step["call"] for step in by[name]["steps"]] == ["remember_preference"]
+        assert by[name]["undo"]["steps"][0]["call"] == "revert_preference"

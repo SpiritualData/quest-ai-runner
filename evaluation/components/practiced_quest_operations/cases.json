@@ -2266,5 +2266,8 @@
  {"id": "propose_quest-3", "request": "pls mak a new quest to walk evry day", "expect": "propose_quest", "wording": "typos"},
  {"id": "add_missing_goal-1", "request": "hm, the goal you said you put in isn't showing for me", "expect": "add_missing_goal", "wording": "plain"},
  {"id": "add_missing_goal-2", "request": "I refreshed twice and that goal is still nowhere", "expect": "add_missing_goal", "wording": "plain"},
- {"id": "add_missing_goal-3", "request": "u sed it was added but i dont see it", "expect": "add_missing_goal", "wording": "typos"}
+ {"id": "add_missing_goal-3", "request": "u sed it was added but i dont see it", "expect": "add_missing_goal", "wording": "typos"},
+ {"id": "remember_preference-1", "request": "just so you know, I never want anything planned before 9 in the morning", "expect": "remember_preference", "wording": "plain"},
+ {"id": "remember_preference-2", "request": "keep in mind for later that I do my deep work on tuesdays and thursdays", "expect": "remember_preference", "wording": "plain"},
+ {"id": "remember_preference-3", "request": "pls rember im no good after 8pm, put nuthing hard there", "expect": "remember_preference", "wording": "typos"}
 ]

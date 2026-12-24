@@ -21,7 +21,7 @@ from zoneinfo import ZoneInfo
 from quest_ai_runner.world.tools.tools import STANDARD_TOOL_BUILDERS, ToolContext, ToolResult, ToolSpec, quest_client_from_env
 from quest_ai_runner.world.tools.tools import data_of, quest_credentials_present, result_of_write, write_failed
 from quest_ai_runner.world.tools.tools_status import DONE_STATUSES, ToolStatus, status_of_error
-from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import QUEST_OPERATION_BUILDERS, trim
+from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import QUEST_OPERATION_BUILDERS, quest_id_of, trim
 
 #: Most entries one read returns, and most names listed when words fit none or several.
 ENTRIES_SHOWN = 50
@@ -838,6 +838,77 @@ def revert_account_setting_spec(client_factory: Callable[[], Any]) -> ToolSpec:
         mutates=True, workflow_step=False, origin="standard", on_request_only=True, keywords=("undo", "setting"), timeout_seconds=30.0)
 
 
+# ---------------------------------------------------------------- a lasting preference
+
+#: A preference about the person's day or week in general is their own, for every quest: it is kept where the planners read it.
+SCHEDULE_ABOUT = ("schedule", "scheduling", "time", "times")
+SHOWN_BEFORE = 300
+
+
+def remember_preference_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
+    factory = client_factory or (lambda: quest_client_from_env(env))
+
+    def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        def work() -> ToolResult:
+            text = " ".join(str(args.get("text") or "").replace("\u2014", ", ").split())
+            if not text:
+                return ToolResult(ok=False, text="Needs the preference in the person's words.")
+            about = str(args.get("about") or "").strip().lower()
+            quest_id = "" if about in SCHEDULE_ABOUT else quest_id_of(args, ctx)
+            replace = str(args.get("replace") or "").strip().lower() in ("true", "yes", "1")
+            written = factory().remember_preference(text, quest_id=quest_id or None, replace=replace)
+            done = data_of(written) or {}
+            where = str(done.get("where") or "your preferences")
+            if done.get("duplicate"):
+                return ToolResult(ok=True, status=ToolStatus.NOOP, text=f"That is already saved in {where}, so nothing changed.")
+            before = str(done.get("before") or "")
+            said = before if len(before) <= SHOWN_BEFORE else before[:SHOWN_BEFORE].rstrip() + "..."
+            what = (f"It replaced what was there, which read: \"{said}\"." if replace and before else "It was added to what was there." if before else "")
+            result = result_of_write(written, f"Saved to {where}: \"{text}\" {what}".strip(), held="Not saved yet: it is waiting for a person to approve it.",
+                                     empty="The preference was not saved.")
+            if result.ok:
+                result.data = {"added": text, "quest_id": quest_id, **({"before": before} if replace and before else {})}
+            return result
+
+        return guarded("Nothing was saved", work)
+
+    return ToolSpec(
+        name="remember_preference",
+        handler=handler,
+        description=("Keep a lasting preference or rule the person states about how to plan or do things, added to what is already saved (never replacing it unless "
+                     "they ask to replace it): in the preferences of the quest whose work it is about, or, when it is about their day or week in general, in their scheduling instructions."),
+        when_to_use="The person states how things should be from now on (always, never, only, do not schedule), even in passing, or asks to remember it. Never generated code for this.",
+        when_not_to_use="How to word this one reply. A one-off change to a goal, habit, collection or setting.",
+        parameters={"type": "object", "required": ["text"], "properties": {
+            "text": {"type": "string", "description": "The preference as one or two plain sentences in the person's own words, everything they said of it."},
+            "about": {"type": "string", "description": "quest when a quest is open or named and it is about how or when they do that quest's work; schedule when it is about their day or week in general."},
+            "quest_id": {"type": "string", "description": "The quest it is about."},
+            "replace": {"type": "string", "description": "true only when the person asks to replace or overwrite what is saved."}}},
+        mutates=True, workflow_step=False, origin="standard", context_args={"quest_id": "quest_id"},
+        keywords=("preference", "preferences", "prefer", "remember", "always", "never", "only", "from", "now", "on"),
+        timeout_seconds=30.0)
+
+
+def revert_preference_spec(client_factory: Callable[[], Any]) -> ToolSpec:
+    """The undo of a preference a quick operation saved: that line is taken out again (a replaced text is put back). Offered only to that undo."""
+
+    def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
+        def work() -> ToolResult:
+            added = str(args.get("added") or "")
+            if not added:
+                return ToolResult(ok=False, text="Needs the preference that was added.")
+            written = client_factory().forget_preference(added, quest_id=str(args.get("quest_id") or "") or None, before=str(args.get("before") or "") or None)
+            return result_of_write(written, "Took that preference out again.", held="Not restored yet: it is waiting for a person to approve it.")
+
+        return guarded("The preference was not taken out", work)
+
+    return ToolSpec(
+        name="revert_preference", handler=handler, description="Undo a preference just saved for the person.",
+        when_to_use="Only the undo of a quick operation.", when_not_to_use="Anything else.",
+        parameters={"type": "object", "required": ["added"], "properties": {"added": {"type": "string"}, "quest_id": {"type": "string"}, "before": {"type": "string"}}},
+        mutates=True, workflow_step=False, origin="standard", on_request_only=True, keywords=("undo", "preference"), timeout_seconds=30.0)
+
+
 # ---------------------------------------------------------------- scheduling (booking) links
 
 WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday")
@@ -1413,7 +1484,7 @@ def propose_quest_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
 QUEST_RECORD_SPECS = (read_collection_spec, add_collection_entry_spec, update_collection_entry_spec, add_collection_field_spec,
                       read_account_settings_spec, change_account_setting_spec,
                       read_scheduling_links_spec, create_scheduling_link_spec, update_scheduling_link_spec,
-                      update_quest_settings_spec, update_quest_habit_spec, propose_quest_spec)
+                      update_quest_settings_spec, update_quest_habit_spec, propose_quest_spec, remember_preference_spec)
 
 
 def record_tool_specs(client_factory: Callable[[], Any], reads_only: bool = False) -> List[ToolSpec]:
@@ -1421,7 +1492,7 @@ def record_tool_specs(client_factory: Callable[[], Any], reads_only: bool = Fals
     specs = [build({}, client_factory) for build in QUEST_RECORD_SPECS]
     if reads_only:
         return [spec for spec in specs if not spec.mutates]
-    return specs + [build(client_factory) for build in (revert_collection_entry_spec, remove_collection_field_spec, revert_account_setting_spec, revert_scheduling_link_spec, revert_quest_settings_spec, revert_quest_habit_spec)]
+    return specs + [build(client_factory) for build in (revert_collection_entry_spec, remove_collection_field_spec, revert_account_setting_spec, revert_scheduling_link_spec, revert_quest_settings_spec, revert_quest_habit_spec, revert_preference_spec)]
 
 
 def with_credentials(build):

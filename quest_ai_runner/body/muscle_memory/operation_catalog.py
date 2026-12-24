@@ -31,6 +31,7 @@ DECLARED: Mapping[str, Tuple[str, str]] = {
     "update_quest_purpose": (WRITE_STATED, "the person states the purpose"),
     "update_quest_current_state": (WRITE_STATED, "the person states the current state"),
     "update_quest_preferences": (WRITE_STATED, "the person states the preference"),
+    "remember_preference": (WRITE_STATED, "the person states the preference; it is added to what is saved, never written over it"),
     "update_quest_acceptance_criteria": (WRITE_STATED, "the person states the criteria"),
     "update_quest_scope": (WRITE_STATED, "the person states the scope"),
     "add_quest_measurable_outcome": (WRITE_STATED, "the person states the outcome and its target"),
@@ -207,6 +208,17 @@ TEXT: Mapping[str, Dict[str, Any]] = {
          "change the preferences to prefer free tools", "update preferences: no apps that need a subscription",
          "add to the quest preferences that I want weekends off", "the preference is to work in 25 minute blocks, set it",
          "set preferences to handwritten notes over typing", "preferences: keep it simple, one metric at a time"]),
+    "remember_preference": entry(
+        "keep a lasting preference or rule the person states about how things should be planned or done from now on, said in passing or with a request to remember it "
+        "(always, never, only, do not schedule, I work best when); not how to word or lengthen this one reply, and not a one-off change to a goal, habit, collection or setting",
+        ["btw i only ever study after lunch, so don't plan study before noon", "remember that I never do phone calls on Fridays",
+         "fyi I can't do anything long on weekdays, keep those short", "from now on put exercise in the evenings", "please keep in mind i hate early meetings",
+         "i always rest on sundays, dont schedule anything then", "for the future: I prefer audio over reading", "note that i work best in 25 minute blocks"],
+        args={"text": "the preference as one or two plain sentences in the person's own words, with everything they said of it",
+              "about": "quest when a quest is open or named and it is about how or when they do that quest's work (writing times in a writing quest); "
+                       "schedule when it is about their day or week in general (calls, meetings, breaks, everything they do) or no quest fits",
+              "quest_id": "the quest it is about, when it names one; else leave out",
+              "replace": "true only when they ask to replace or overwrite what is saved; else leave out"}),
     "update_quest_acceptance_criteria": entry(
         "set the quest's own acceptance criteria, how the person will know the quest is done, to what they state (never a specification record's wording)",
         ["set the acceptance criteria to: ten paying subscribers by March", "acceptance criteria: finish a 10k in under an hour",

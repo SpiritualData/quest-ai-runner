@@ -84,6 +84,22 @@ ACTIONS: Mapping[str, Dict[str, Any]] = {
         "correct": {"for_each": "create_quest_goal", "changes": ["title"], "template": "Renamed the goal to '{title}'.",
                     "steps": [{"call": "update_goal", "arguments": {"goal_id": "{id}", "title": "{title}"}}]},
         "undo": UNDO_GOAL},
+    "remember_preference": {
+        "title": "Remember a preference", "question": "What should be remembered?",
+        "fields": [{"name": "quest_id", "label": "Quest", "type": "quest", "required": False, "default": []}, {"name": "text", "label": "Preference", "type": "text", "required": True},
+                   {"name": "about", "label": "About", "type": "text", "required": False, "default": []},
+                   {"name": "replace", "label": "Replace what is saved", "type": "text", "required": False, "default": []}],
+        "will": "I will save: {text}",
+        "undo": {"for_each": "remember_preference", "requires": ["before.added"], "template": "Took that preference out again.",
+                 "steps": [{"call": "revert_preference", "arguments": {"added": "{before.added}", "quest_id": "{before.quest_id}", "before": "{before.before}"}}]}},
+    "update_quest_preferences": {
+        "title": "Change a quest's preferences", "question": "What should be remembered?",
+        "fields": [{"name": "quest_id", "label": "Quest", "type": "quest", "required": True}, {"name": "text", "label": "Preference", "type": "text", "required": True},
+                   {"name": "about", "label": "About", "type": "text", "required": False, "default": []},
+                   {"name": "replace", "label": "Replace what is saved", "type": "text", "required": False, "default": []}],
+        "will": "I will save: {text}",
+        "undo": {"for_each": "update_quest_preferences", "requires": ["before.added"], "template": "Took that preference out again.",
+                 "steps": [{"call": "revert_preference", "arguments": {"added": "{before.added}", "quest_id": "{before.quest_id}", "before": "{before.before}"}}]}},
     "create_quest_habit": {
         "title": "Add a habit", "question": "What should the habit be? Which quest is it on?",
         "questions": {"name": "What should the habit be?", "quest_id": "Which quest is it on?", "duration": "How many minutes each time?"},
@@ -255,7 +271,8 @@ def decorate(entry: Dict[str, Any], spec: Any = None) -> Dict[str, Any]:
 # ---------------------------------------------------------------- what a change recorded before it changed
 
 RECORD_OPERATIONS = ("add_collection_entry", "update_collection_entry", "add_collection_field", "change_account_setting",
-                     "create_scheduling_link", "update_scheduling_link", "update_quest_settings", "update_quest_habit")
+                     "create_scheduling_link", "update_scheduling_link", "update_quest_settings", "update_quest_habit",
+                     "remember_preference", "update_quest_preferences")
 #: A record cuts longer strings and lists than these, and a cut value put back would not be the earlier value: the undo is then withheld.
 KEPT_LENGTH, KEPT_ITEMS = 400, 20
 
@@ -272,10 +289,13 @@ def kept_whole(value: Any) -> bool:
 
 def record_original(operation: str, done: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
     """What the undo of a collection or settings write needs, from the data the write itself returned (nothing for a write that changed nothing)."""
-    written = [entry.get("data") for entry in done if entry.get("call") == operation and isinstance(entry.get("data"), Mapping)]
+    call = "remember_preference" if operation == "update_quest_preferences" else operation
+    written = [entry.get("data") for entry in done if entry.get("call") == call and isinstance(entry.get("data"), Mapping)]
     data = written[0] if written else {}
     if len(written) > 1 and not all(row.get("undo_mode") == "delete" for row in written):
         return {}      # one undo takes back every entry the same way, so it is offered only when every one of them was newly added
+    if call == "remember_preference":      # a replaced text too long to keep whole is not put back, so no undo is offered for it
+        return {"added": data["added"], "quest_id": data.get("quest_id") or "", "before": data.get("before") or ""} if data.get("added") and kept_whole(data.get("before") or "") else {}
     if operation == "add_collection_field":
         return {"field_id": data["field_id"]} if data.get("field_id") else {}
     if operation == "change_account_setting":

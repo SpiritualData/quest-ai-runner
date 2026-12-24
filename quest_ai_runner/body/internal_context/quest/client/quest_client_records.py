@@ -37,6 +37,16 @@ class RecordsMixin:
             body["devices"] = devices
         return self._write("PATCH", "/api/preferences/assistant/settings", body=body, label="Changing the setting")
 
+    def remember_preference(self, text: str, *, quest_id: Optional[str] = None, replace: bool = False) -> WriteResult:
+        """POST /api/preferences/assistant/remembered: one stated preference, added to what is saved."""
+        body: Dict[str, Any] = {"text": text, "replace": replace, **({"questId": quest_id} if quest_id else {})}
+        return self._write("POST", "/api/preferences/assistant/remembered", body=body, label="Saving the preference")
+
+    def forget_preference(self, added: str, *, quest_id: Optional[str] = None, before: Optional[str] = None) -> WriteResult:
+        """POST /api/preferences/assistant/remembered/forget: that preference taken out again."""
+        body: Dict[str, Any] = {"added": added, **({"questId": quest_id} if quest_id else {}), **({"before": before} if before else {})}
+        return self._write("POST", "/api/preferences/assistant/remembered/forget", body=body, label="Taking the preference out")
+
     def list_areas(self):
         """The areas of life a quest can be in: ``[{"id", "name"}]`` (GET /api/categories/explore/planets)."""
         self._require()

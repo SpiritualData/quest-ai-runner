@@ -176,6 +176,26 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
         "template": "Added '{title}' to {quest_id} for {period}.[ It is done when: {criteria}]",
     },
     {
+        "name": "update_quest_preferences",
+        "property": "write_stated",
+        "tools": ["remember_preference", "update_quest_preferences"],
+        "when": "set, add to or change what a quest's preferences say, as the person states it, naming the quest or speaking of the open one; what is already saved is kept unless they ask to replace it",
+        "examples": ["set my quest preferences to: short sessions, no early mornings", "preferences should say I like audio lessons over reading",
+                     "change the preferences to prefer free tools", "update preferences: no apps that need a subscription",
+                     "add to the quest preferences that I want weekends off", "the preference is to work in 25 minute blocks, set it",
+                     "set preferences to handwritten notes over typing", "preferences: keep it simple, one metric at a time"],
+        "call": 'action "tool", tool_calls with ONE {"name": "remember_preference", "args": {"quest_id": "<quest id>", "text": "<what they prefer>", "about": "quest"}}',
+        "parameters": {"text": "what the person prefers, in their words"},
+        "response": "what was saved and where",
+        "read_only": False,
+        "steps": [{"call": "remember_preference",
+                   "arguments": {"quest_id": QUEST_ID, "text": "what they prefer, in their words, everything they said of it", "about": "quest",
+                                 "replace": "true only when they ask to replace or overwrite what is saved; else leave out"},
+                   "from": "request"}],
+        "needs": ["quests"],
+        "reply": "result",
+    },
+    {
         "name": "add_missing_goal",
         "property": "write_stated",
         "tools": ["find_quest", "create_quest_goal"],
@@ -293,13 +313,14 @@ HAND_REASONS: Mapping[str, str] = {
     "current_goals": "reads only: every quest's open goals, one find_quest then one list_quest_goals per quest",
     "recent_changes": "reads only: the quest's goals marked done or added in the period and its notes written in it, two reads of one quest",
     "add_goal": "the person states the title, the day and the quest; one goal is created",
+    "update_quest_preferences": "the person states the preference; it is added to what the quest's preferences say",
     "add_missing_goal": "the person asked for this goal earlier and says it is not there; it is checked and made once",
     "place_goal_at_time": "the person states the goals and the day; the times come from the day's schedule just read",
     "move_goal": "the person names the goal and where it goes; the new time comes from the schedules just read",
     "move_goal_to_period": "the person names the goal and the week or month it goes to; only its period changes",
 }
 #: Standard tools whose entry is a hand-declared one above, so no generated entry is made for them.
-HAND_TOOLS = ("get_schedule", "find_quest", "list_quest_goals", "create_quest_goal")
+HAND_TOOLS = ("get_schedule", "find_quest", "list_quest_goals", "create_quest_goal", "update_quest_preferences")
 
 cache: Dict[str, List[Dict[str, Any]]] = {}
 
@@ -644,7 +665,7 @@ def with_clash(call: str, arguments: Mapping[str, Any], result: Any, days: Dict[
 
 
 #: With no quest pinned, these writes run only on an id that was listed to the direct path: a name, or an id nobody listed, is asked about instead.
-LISTED_ID_WRITES = {"update_goal": "goal_id", "complete_goal": "goal_id", "create_quest_goal": "quest_id", "add_quest_note": "quest_id"}
+LISTED_ID_WRITES = {"remember_preference": "quest_id", "update_goal": "goal_id", "complete_goal": "goal_id", "create_quest_goal": "quest_id", "add_quest_note": "quest_id"}
 ASKED_AT_MOST = 4
 GOAL_ROW = re.compile(r"^- (?P<id>\S+?):? (?:\[.*? for [^:]*: )?(?P<name>.*?)(?: \(added [^)]*\))?(?: \|.*?)?(?: \(quest (?P<quest>\S+?)\))?$", re.MULTILINE)
 QUEST_ROW = re.compile(r"^- (?P<id>\S+?)(?: \(completed\))?: (?P<name>.+)$", re.MULTILINE)
