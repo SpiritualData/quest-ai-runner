@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Optional
 
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
-from hubofhubs.api import ACCOUNT_READ, STEP_SELECT, acknowledge, answer_from_material, answer_with_reasoning, choose_reads, short_path_of
+from hubofhubs.api import ACCOUNT_READ, ASK_FIRST, DECLINE, STEP_SELECT, acknowledge, answer_from_material, answer_with_reasoning, choose_reads, short_path_of
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import affinity_meta
 from quest_ai_runner.intelligence.mind.context_intake import shared_thread
@@ -214,7 +214,7 @@ class ShortPathsMixin:
         quest_id = str(args.get("quest_id") or rs.quest_id or "")
         row = next((q for q in status_snapshot.reachable_quests(self.tools) if str(q.get("quest_id")) == quest_id), None)
         found = row and status_snapshot.build(self.tools, quest_id, question=rs.user_message, quest_title=str(row.get("title") or ""), quest_name=str(row.get("name") or ""),
-                                              quest_outcome=str(row.get("outcome") or ""), started=str(row.get("started") or ""))
+                                              quest_outcome="", started=str(row.get("started") or ""))
         return self.with_records(rs, found, [row]) if found else {"kind": "error", "locator": QUEST_STATUS_READ, "error": "no status could be read for that quest"}
 
     def make_read(self, read: Dict[str, Any], runners: Dict[str, Callable[[Dict[str, Any]], Dict[str, Any]]]) -> Optional[Dict[str, Any]]:
@@ -303,7 +303,7 @@ class ShortPathsMixin:
                 chosen = self.collect_started(rs.reads_ahead)
             except Exception:  # noqa: BLE001 -- no choice of reads leaves the turn to the full flow
                 log.warning("reads not chosen", exc_info=True)
-        path = short_path_of(rs.chosen_path, chosen.only_reads if chosen is not None else None)
+        path = short_path_of(rs.chosen_path, chosen.only_reads if chosen is not None else None, len(chosen.reads) if chosen is not None else 0)
         if rs.chosen_path == "web_search" and self.web is None:
             path = ""
         names = [read["name"].split("(")[0].strip() for read in chosen.reads] if chosen is not None else []
@@ -324,11 +324,13 @@ class ShortPathsMixin:
                 rs.emit.status("Answering")
                 text = acknowledge(provider, message=rs.user_message, rules=self.short_path_voice(rs), model=rs.model, conversation=rs.transcript)
             else:
-                reads = chosen.reads if chosen is not None else []
+                # A decline or a question is written from what is already held: nothing is read or searched for it.
+                short = path in (DECLINE, ASK_FIRST)
+                reads = [] if short or chosen is None else chosen.reads
                 rs.emit.status(web_status(reads) or ("Reading your records…" if reads else "Answering"))
                 started = time.monotonic()
                 shared = shared_thread.is_shared_thread(rs._ctx_meta)
-                gathered, others = self.make_reads(reads, rs.read_runners, [lambda: self.guidance_text(rs)] + ([lambda: self.shared_cards(rs)] if shared else []))
+                gathered, others = self.make_reads(reads, rs.read_runners, [lambda: "" if short else self.guidance_text(rs)] + ([lambda: self.shared_cards(rs)] if shared else []))
                 log.info("short path %s: %d read(s) %s and the guidance in %.1fs", path, len(reads), [read["name"] for read in reads], time.monotonic() - started)
                 rs.gathered.extend(gathered)
                 guidance = others[0] if others and isinstance(others[0], str) else ""
