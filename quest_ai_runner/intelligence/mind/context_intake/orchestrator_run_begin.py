@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Tuple
 
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
-from hubofhubs.api import ASK_FIRST, DECLINE, EVENT_CONTEXT, EVENT_MODE_SIGNAL, EVENT_UNDERSTANDING, Mode
+from hubofhubs.api import EVENT_CONTEXT, EVENT_MODE_SIGNAL, EVENT_UNDERSTANDING, Mode
 from hubofhubs.api import ProgressEvent, reply_from_reads
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import affinity_meta
 from quest_ai_runner.intelligence.mind.context_intake import shared_thread
@@ -294,7 +294,7 @@ class RunBeginMixin:
             quick_candidates = practiced_candidates(rs.user_message, cfg.practiced_operations, cfg.practiced_operations_recall)
         rs.practiced_candidates = list(quick_candidates or [])        # the planner is shown their tools if the direct path declines
         # THE PATH, judged once and now, beside the other opening judgments; the read choice of a turn a short path may take starts with it (``orchestrator_short_paths``).
-        rs.path_ahead = rs.reads_ahead = None
+        rs.short_turn = rs.path_ahead = None
         if live_typed:
             self.start_path_judgments(rs)
         if live_typed and not (quick_candidates or (context_meta or {}).get("pending_practiced")):
@@ -321,7 +321,8 @@ class RunBeginMixin:
         rs.practiced_direct_outcome: Optional[Dict[str, Any]] = None
         rs.reply_ahead = None
         # A path that already says the reply is a refusal or a question does not wait on the direct path: the short turn writes it (and hands the turn on when the material settles it).
-        if (not (quick_candidates and (self.path_says_reply(rs) or self.only_telling_asked(rs))) and self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct and (not written_from_reads or rs.practiced_candidates)
+        if (not (quick_candidates and rs.short_turn is not None and (rs.short_turn.path_says_reply()
+                                                                                or rs.short_turn.only_telling_asked((rs.context_meta or {}).get("pending_practiced")))) and self.tools is not None and cfg.muscle_memory_enabled and cfg.practiced_operations_direct and (not written_from_reads or rs.practiced_candidates)
                 and mode is Mode.LIVE and message_is_user_turn
                 and not (rs.deep_goal or "").strip()):
             if written_from_reads:
@@ -330,7 +331,7 @@ class RunBeginMixin:
             _direct, _outcome = self._practiced_operation_fast_path(rs.user_message, quest_id=quest_id,
                                                                      context_meta=context_meta, emit=emit, found=quick_candidates,
                                                                      transcript=str(getattr(rs, "transcript", "") or ""), attachments=attachments,
-                                                                     may_write=lambda: not self.path_says_reply(rs))      # nothing is written on a turn judged a refusal or a question
+                                                                     may_write=lambda: rs.short_turn is None or not rs.short_turn.path_says_reply())      # nothing is written on a turn judged a refusal or a question
             if _direct is not None:
                 return _direct
             rs.practiced_direct_outcome = _outcome
@@ -482,32 +483,6 @@ class RunBeginMixin:
                     return drained
 
                 rs.pending_inputs = _drain_conversation
-
-    def path_says_reply(self, rs: SimpleNamespace) -> bool:
-        """The judged path is ``decline`` or ``ask_first`` and short turns are on."""
-        if getattr(rs, "path_ahead", None) is None or not rs.cfg.short_reply_paths:
-            return False
-        try:
-            return (self.collect_started(rs.path_ahead) or {}).get("path") in (DECLINE, ASK_FIRST)
-        except Exception:  # noqa: BLE001 -- routing only informs
-            return False
-
-    def only_telling_asked(self, rs: SimpleNamespace) -> bool:
-        """Two judgments made apart agree that the turn only tells: the path is ``direct_reply`` with nothing to read, or ``account_read`` with its reads chosen, and the read
-        choice found nothing to change; or the read choice names a text written in the reply ("put that as one shopping line"), which a path judged from the message alone takes for a change. The operations are then not asked about: a listing operation answers a question of judgment ("am I behind?") with its list, and costs
-        a call more. An operation that waits for a value is always asked about."""
-        if getattr(rs, "path_ahead", None) is None or getattr(rs, "reads_ahead", None) is None or not rs.cfg.short_reply_paths:
-            return False
-        if (getattr(rs, "context_meta", None) or {}).get("pending_practiced"):
-            return False
-        try:
-            path = (self.collect_started(rs.path_ahead) or {}).get("path")
-            chosen = self.collect_started(rs.reads_ahead)
-            if path not in ("direct_reply", "account_read"):
-                return path == "quick_operation" and chosen.only_reads and chosen.asks == "text"
-            return chosen.tells(path) and bool(chosen.reads) == (path == "account_read")
-        except Exception:  # noqa: BLE001 -- the judgments only inform; the direct path asks for itself
-            return False
 
     def route_to_documentation(self, rs: SimpleNamespace, emit: Any) -> None:
         """Ask the selected Route a Request arm for the turn's path, when that arm decides the path in one call (it declares ``DECIDES_PATH``); when the path is ``product_docs``, read

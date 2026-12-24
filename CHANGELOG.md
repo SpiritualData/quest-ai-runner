@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.28] - 2026-12-24
+
+- Pins hubofhubs 0.7.26.
+- The short turns (a message that asks for nothing, one answered by reading, and work out of reach) are the hub's flow (`ShortTurn`). The runner supplies Quest's reads, who may make them, the turn's data, the voice and the hand-over.
+- Days logged are counted by code (`counts_as_done`, `logged_days_line` in `quest_ai_runner.api`); what the writer misses is read once more; a booking link needs no name; a text to write skips the operation question.
 - The quick operations on a quest's outcome, name, purpose, current state, acceptance criteria and scope add to the long texts when asked to add, replace only when given the whole new text, and can all be undone from the earlier text the server keeps. They are now available in chats. Needs a Quest server with the quest-text routes.
 - A lasting preference or rule said in passing is saved and added to what is already there, with an undo: in the preferences of the quest whose work it is about, or in scheduling instructions when it is about the day or week in general. A quick request to set a quest's preferences now adds to them and no longer replaces them.
 - Changing a timer habit's length also updates its target and the minutes its description states. A new habit's name carries the amount the person said.

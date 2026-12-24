@@ -1,12 +1,12 @@
 """The short turns: a message that asks for nothing and one answered by reading take no planner; anything else keeps the full flow, with what was read."""
-import contextvars
 import json
 from types import SimpleNamespace
 
 import esoi
 import pytest
 
-from hubofhubs.api import Mode, ModelRegistry, ReadsChosen
+from hubofhubs.api import Mode, ModelRegistry, ShortTurn, Turn
+from quest_ai_runner.intelligence.mind.context_intake.orchestrator_short_paths import QuestTurnSystem
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 from quest_ai_runner.intelligence.mind.request_router import examples_path
 
@@ -59,6 +59,14 @@ def classifier_arm_selected(monkeypatch):
         yield
 
 
+def a_turn():
+    return Turn(message="x", own="x", before="", conversation="", context_view="", today="2030-01-01")
+
+
+def catalogue(orchestrator, rs):
+    return ShortTurn(QuestTurnSystem(orchestrator, rs), a_turn()).catalogue()
+
+
 def turn(monkeypatch, path, provider, message):
     monkeypatch.setattr(examples_path.ExamplesPath, "route", lambda self, request, context=None: {"path": path, "route": "information", "reason": "test"})
     records = Records()
@@ -109,14 +117,15 @@ def test_a_declined_practiced_operation_holds_back_only_the_turn_that_asks_for_n
     """It matched and did not take the turn: a turn that only reads is still answered short."""
     orchestrator = Orchestrator(retrieval=Records(), provider=Provider(), registry=ModelRegistry(Provider()))
     rs = SimpleNamespace(_ctx_meta={}, practiced_direct_outcome={"candidate": "list_quest_goals"}, attachments=None, brainstorm_active=False, _forced_plan=None)
-    assert (orchestrator.short_path_blocked(rs, path) == "") is taken
+    system = QuestTurnSystem(orchestrator, rs)
+    assert (ShortTurn(system, a_turn()).waiting_on(path) == "") is taken
 
 
 def test_the_status_reads_are_offered_first_where_the_tools_that_make_them_exist():
     tools = SimpleNamespace(get=lambda name: object() if name in ("find_quest", "list_quest_goals") else None, offered=lambda: [])
     orchestrator = Orchestrator(retrieval=None, provider=Provider(), registry=ModelRegistry(Provider()))
     orchestrator.tools = tools
-    text, runners = orchestrator.read_catalogue(SimpleNamespace())
+    text, runners = catalogue(orchestrator, SimpleNamespace())
     assert text.startswith("- quest_status(quest_id)") and {"quest_status", "open_goals"} <= set(runners)
 
 
@@ -135,14 +144,6 @@ def test_a_shared_thread_is_written_under_its_rule(monkeypatch):
     orchestrator = Orchestrator(retrieval=Records(), provider=provider, registry=ModelRegistry(provider))
     result = orchestrator.run("Which day is the market?", mode=Mode.LIVE, context_meta={"audience": "shared"})
     assert result.exit_reason == "account_read" and "Every participant of this conversation reads this reply" in provider.writes[0]
-
-
-def test_a_read_runs_with_the_turns_context_variables():
-    chat_audience = contextvars.ContextVar("chat_audience", default="private")
-    orchestrator = Orchestrator(retrieval=None, provider=Provider(), registry=ModelRegistry(Provider()))
-    chat_audience.set("shared")
-    gathered, _ = orchestrator.make_reads([{"name": "who", "args": {}}], {"who": lambda args: {"text": chat_audience.get()}}, [])
-    assert gathered == [{"text": "shared"}]
 
 
 class Web:
@@ -181,10 +182,10 @@ def test_a_status_read_holds_what_the_quests_logs_record():
 def test_logged_entries_are_a_read_where_the_consumer_offers_them():
     orchestrator = Orchestrator(retrieval=Records(), provider=Provider(), registry=ModelRegistry(Provider()))
     rs = SimpleNamespace(context_meta={"record_reader": lambda quest_id: f"entries of {quest_id}"}, quest_id="q1", user_message="x")
-    catalogue, runners = orchestrator.read_catalogue(rs)
-    assert "quest_records(quest_id)" in catalogue and runners["quest_records"]({})["text"] == "entries of q1"
+    text, runners = catalogue(orchestrator, rs)
+    assert "quest_records(quest_id)" in text and runners["quest_records"]({})["text"] == "entries of q1"
     rs.context_meta["audience"] = "shared"
-    assert "quest_records" not in orchestrator.read_catalogue(rs)[0]
+    assert "quest_records" not in catalogue(orchestrator, rs)[0]
 
 
 def test_the_records_of_a_quest_the_asker_cannot_reach_are_never_read(monkeypatch):
@@ -214,40 +215,11 @@ def test_the_records_of_a_quest_the_asker_cannot_reach_are_never_read(monkeypatc
     assert orchestrator.read_quest_records(rs, {})["kind"] == "error"      # a failed read is never "nothing is logged"
 
 
-def test_guidance_is_searched_beside_the_judgments_and_only_once():
-    from concurrent.futures import Future
-    from quest_ai_runner.intelligence.mind.context_intake.orchestrator_short_paths import ShortPathsMixin
-    searched = []
-    holder = SimpleNamespace(collect_started=lambda future: future.result(), guidance_text=lambda rs: searched.append(1) or "searched now")
-    ready, broken = Future(), Future()
-    ready.set_result("searched ahead")
-    broken.set_exception(RuntimeError("search down"))
-    assert ShortPathsMixin.guidance_for(holder, SimpleNamespace(guidance_ahead=ready)) == "searched ahead" and not searched
-    assert ShortPathsMixin.guidance_for(holder, SimpleNamespace(guidance_ahead=broken)) == "searched now"
-    assert ShortPathsMixin.guidance_for(holder, SimpleNamespace()) == "searched now"
-
-
 def test_a_question_makes_the_reads_chosen_for_it_and_writes_nothing(monkeypatch):
     provider = Provider(reads={"only_reads": False, "reads": [{"name": "search", "args": {"text": "the task"}}]},
                         written='{"settled": false}\nThe task is still waiting, so no goal was added.')
     result, _ = turn(monkeypatch, "ask_first", provider, "anything back yet? if so add a goal for the best one")
     assert result.exit_reason == "ask_first" and not provider.planned and len(provider.writes) == 1 and result.gathered
-
-
-def test_operations_are_not_asked_about_when_two_judgments_agree_the_turn_is_words_alone():
-    from quest_ai_runner.intelligence.mind.context_intake.orchestrator_run_begin import RunBeginMixin
-
-    def words_alone(path, only_reads=True, reads=(), meta=None):
-        rs = SimpleNamespace(path_ahead={"path": path}, reads_ahead=ReadsChosen(only_reads, list(reads)), context_meta=meta or {},
-                             cfg=SimpleNamespace(short_reply_paths=True))
-        return RunBeginMixin.only_telling_asked(SimpleNamespace(collect_started=lambda started: started), rs)
-    assert words_alone("direct_reply")
-    assert not words_alone("direct_reply", only_reads=False)                          # something is to be changed
-    assert not words_alone("direct_reply", reads=[{"name": "get_schedule"}])          # something is to be read, which an operation may do
-    assert words_alone("account_read", reads=[{"name": "open_goals"}])                # reading and telling, as both say
-    assert not words_alone("account_read", only_reads=False, reads=[{"name": "open_goals"}])
-    assert not words_alone("quick_operation")
-    assert not words_alone("direct_reply", meta={"pending_practiced": {"operation": "create_goal"}})      # the value an operation waits for
 
 
 @pytest.mark.parametrize("ok, says", [(True, "no quest yet"), (False, "could not be listed")])
