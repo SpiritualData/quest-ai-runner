@@ -221,7 +221,7 @@ class DeepRunMixin:
         turn_context = card_context if goal_count == 1 else None
         # Whether the async post-deep card updater is active (toggle on + provider + card-update
         # store). Computed once: it gates appending the FUTURE-CONTEXT instruction to each deep brief.
-        card_update_active = self._card_updater_active()
+        card_update_active = self.card_updater().active()
 
         # The model ladder for THIS deep run, resolved ONCE (every subgoal of a fan-out shares it):
         # an explicit per-task / guidance model pins it (no escalation); otherwise the planner's

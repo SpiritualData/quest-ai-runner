@@ -30,7 +30,7 @@ from quest_ai_runner.intelligence.critical_thinking.goal_completion.result_form 
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import Asks, Measure, WorkPorts, WorkRules, work_until_met
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, working_dir_of
 from quest_ai_runner.intelligence.higher_mind.guidance.selection import guidance_block, selected_cards
-from quest_ai_runner.intelligence.subconscious.context_retriever.card_store import card_update_store
+from quest_ai_runner.intelligence.subconscious.context_retriever.card_update import CardUpdater
 from quest_ai_runner.intelligence.subconscious.context_retriever.exploration_trail import record_run_trail, scope_keys, where_things_are
 from quest_ai_runner.intelligence.subconscious.context_retriever.goal_context import GoalContext
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION, DEEP_FUTURE_CONTEXT_INSTRUCTION
@@ -152,12 +152,16 @@ class KeptMetrics(Measure):
         self.metrics.finish(result)
 
 
-def notes_asked(orch: Any, runner: Any) -> str:
+def notes_asked(updater: CardUpdater, runner: Any) -> str:
     """The instruction to leave notes for later runs, for the channel the runner declares; "" where no store keeps context cards."""
-    if not (getattr(orch.cfg, "async_card_update", False) and card_update_store(getattr(orch, "context_assembler", None)) is not None):
+    if not updater.active():
         return ""
     by_field = future_context_channel(runner) == FUTURE_CONTEXT_VIA_FIELD
     return DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION if by_field else DEEP_FUTURE_CONTEXT_INSTRUCTION
+
+
+def card_updater(orch: Any) -> CardUpdater:
+    return CardUpdater(orch.cfg, orch.provider, orch.registry, getattr(orch, "context_assembler", None))
 
 
 def raising(models: DeepModels, selection: Optional[Mapping[str, Any]]) -> Callable[[str, str], Optional[Mapping[str, Any]]]:
@@ -209,7 +213,7 @@ def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, s
         keys = scope_keys(meta)
         where = where_things_are(folder, keys)      # in the preamble, or in the brief of a runner that takes none
         takes_preamble = run_goal_accepts(runners[0], "context_preamble")
-        brief = "\n\n".join(part for part in (brief, "" if takes_preamble else where) if part) + notes_asked(orch, runners[-1]) + RECORDS_THROUGH_OPERATIONS
+        brief = "\n\n".join(part for part in (brief, "" if takes_preamble else where) if part) + notes_asked(card_updater(orch), runners[-1]) + RECORDS_THROUGH_OPERATIONS
 
         options = {"context_preamble": "\n\n".join(part for part in (preamble or run.voice, own, where) if part), "requester_user_id": requester,
                    "quest_id": quest_id or run.quest_id, "working_dir": run.working_dir, "run_id": run_id, "control": run.control,
@@ -263,6 +267,8 @@ def run_queued_task(orch: Any, run: TaskRun) -> TaskResult:
     if worker.refused_login is not None:
         raise worker.refused_login      # the executor holds the task until someone signs in again
     learn(assembler, getattr(orch.cfg, "pathway_log", None), task, result)
+    card_updater(orch).after_runs(result.deep_results, task.brief, ctx_meta=meta,
+                                  written=lambda count: log.info("Updated %d context card(s) for next time.", count))
     return result
 
 

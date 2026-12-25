@@ -14,17 +14,17 @@ The capability detection is exercised generically: the fake store exposes ``upda
 """
 from typing import Any, Dict, List, Optional
 
-from hubofhubs.api import AssembledContext
+from hubofhubs.api import DEFAULT_CARD_MERGE_SIMILARITY, AssembledContext
 from hubofhubs.api import DeepResult
 from hubofhubs.api import ModelRegistry
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import DEEP_FUTURE_CONTEXT_INSTRUCTION
-from quest_ai_runner.intelligence.mind.orchestrator_constants import DEFAULT_CARD_MERGE_SIMILARITY
 from quest_ai_runner.intelligence.mind.orchestrator import FUTURE_CONTEXT_DELIMITER, Orchestrator, OrchestratorConfig
 from quest_ai_runner.world.tools.worker_result import cut_future_context
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _future_context_for_display
 from quest_ai_runner.intelligence.subconscious.context_retriever.card_store import card_update_store
 from quest_ai_runner.world.tools.worker_result import parse_future_context
-from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _normalize_card_edits, _proposed_card_text
+from quest_ai_runner.intelligence.subconscious.context_retriever.card_edits import proposed_card_text, read_edits
+from quest_ai_runner.intelligence.subconscious.context_retriever.card_update import Learning
 
 from .conftest import StubRetrieval
 
@@ -267,12 +267,12 @@ def test_updater_applies_edits_including_correction_and_fields():
     store = RecordingCardStore(current_cards=[{"id": "pricing", "title": "Pricing", "files": []}])
     orch = _orch(provider, _Runner(_WORKER_OUTPUT), assembler=store)
 
-    n = orch._update_cards_after_deep(
+    n = orch.card_updater().update(Learning(
         request="update the pricing docs",
         executed="BRIEF: implement it\n\nRESULT: done",
         future_context=parse_future_context(_WORKER_OUTPUT),
         ctx_meta={"user_id": "u1"},
-    )
+    ))
 
     assert n == 1
     assert provider.updater_calls == 1
@@ -297,8 +297,8 @@ def test_updater_no_edits_on_empty_plan():
     provider = CardEditProvider({"edits": []})
     store = RecordingCardStore()
     orch = _orch(provider, _Runner(_WORKER_OUTPUT), assembler=store)
-    n = orch._update_cards_after_deep(request="x", executed="y", future_context="",
-                                      ctx_meta={"user_id": "u1"})
+    n = orch.card_updater().update(Learning(request="x", executed="y", future_context="",
+                                      ctx_meta={"user_id": "u1"}))
     assert n == 0
     assert store.update_calls == []
 
@@ -309,7 +309,7 @@ def test_updater_user_scoping_no_user_id_unchanged_id():
                                                      "locator": {"text": "fact"}}]}]})
     store = RecordingCardStore()
     orch = _orch(provider, _Runner(_WORKER_OUTPUT), assembler=store)
-    n = orch._update_cards_after_deep(request="x", executed="y", future_context="", ctx_meta={})
+    n = orch.card_updater().update(Learning(request="x", executed="y", future_context="", ctx_meta={}))
     assert n == 1
     # No user_id -> id is not prefixed (single-tenant / unscoped behavior).
     assert store.update_calls[0]["card_id"] == "topic"
@@ -328,8 +328,8 @@ def test_failing_updater_never_raises_and_returns_zero():
     store = _Boom()
     orch = _orch(provider, _Runner(_WORKER_OUTPUT), assembler=store)
     # Must not raise; a per-edit failure just yields 0 written.
-    n = orch._update_cards_after_deep(request="x", executed="y", future_context="",
-                                      ctx_meta={"user_id": "u1"})
+    n = orch.card_updater().update(Learning(request="x", executed="y", future_context="",
+                                      ctx_meta={"user_id": "u1"}))
     assert n == 0
 
 
@@ -424,20 +424,20 @@ class SimilarCardStore(RecordingCardStore):
 
 def _run_updater(provider, store, *, cfg_kw=None, ctx_meta=None):
     orch = _orch(provider, _Runner(_WORKER_OUTPUT), assembler=store, cfg_kw=cfg_kw or {})
-    return orch._update_cards_after_deep(
+    return orch.card_updater().update(Learning(
         request="capture this", executed="BRIEF: x\n\nRESULT: y",
         future_context="", ctx_meta=ctx_meta or {"user_id": "u1"},
-    )
+    ))
 
 
 def test_proposed_card_text_builds_from_name_description_and_notes():
-    text = _proposed_card_text({
+    text = proposed_card_text({
         "card_id": "x", "name": "Dreams and stress", "description": "How they correlate.",
         "add": [{"type": "note", "locator": {"text": "runs 5k"}, "why": "habit"}],
     })
     assert "Dreams and stress" in text and "How they correlate." in text
     assert "habit" in text and "runs 5k" in text
-    assert _proposed_card_text({"card_id": "x"}) == ""  # nothing to match on
+    assert proposed_card_text({"card_id": "x"}) == ""  # nothing to match on
 
 
 def test_merge_redirects_create_to_similar_existing_card():
@@ -524,28 +524,28 @@ def test_merge_disabled_at_threshold_one():
 
 def test_normalize_card_edits_accepts_edits_object():
     edit = {"card_id": "c1", "add": [{"type": "note", "locator": {"text": "x"}}]}
-    assert _normalize_card_edits({"edits": [edit]}) == [edit]
+    assert read_edits({"edits": [edit]}) == [edit]
 
 
 def test_normalize_card_edits_accepts_bare_list():
     edits = [{"card_id": "c1"}, {"card_id": "c2"}]
-    assert _normalize_card_edits(edits) == edits
+    assert read_edits(edits) == edits
 
 
 def test_normalize_card_edits_accepts_single_edit_dict():
     edit = {"card_id": "dreams", "name": "Dreams"}
-    assert _normalize_card_edits(edit) == [edit]
+    assert read_edits(edit) == [edit]
 
 
 def test_normalize_card_edits_unwraps_list_with_wrapper():
-    assert _normalize_card_edits([{"edits": [{"card_id": "c1"}]}]) == [{"card_id": "c1"}]
+    assert read_edits([{"edits": [{"card_id": "c1"}]}]) == [{"card_id": "c1"}]
 
 
 def test_normalize_card_edits_rejects_junk():
-    assert _normalize_card_edits(None) == []
-    assert _normalize_card_edits("nope") == []
-    assert _normalize_card_edits({"nothing": 1}) == []
-    assert _normalize_card_edits([1, 2, "x"]) == []
+    assert read_edits(None) == []
+    assert read_edits("nope") == []
+    assert read_edits({"nothing": 1}) == []
+    assert read_edits([1, 2, "x"]) == []
 
 
 # =========================================================================== #

@@ -1,5 +1,5 @@
 """LIVE ARM: the original standalone-script flow behind the component interface. (1) The real async card
-updater (``Orchestrator._update_cards_after_deep``, a model call per learned task) writes cards into a Qdrant
+updater (``CardUpdater.update``, a model call per learned task) writes cards into a Qdrant
 card repository; (2) the store is the production backend recipe: a keyword ``FileContextStore`` over that
 repository fused with a query-only Voyage vector arm (``HybridContextAssembler``, vector floor 0.45), both
 resolving ``collection`` references through the stub resolver; (3) each query is assembled and the view returned.
@@ -19,7 +19,8 @@ def build(meter):
     if not os.environ.get("VOYAGE_API_KEY"):
         raise SystemExit("live_updater_hybrid needs VOYAGE_API_KEY (and a model backend); use --impl seeded_keyword_store offline")
     from qdrant_client import QdrantClient
-    from quest_ai_runner.body.internal_context.card_store.qdrant_card_repository import QdrantCardRepository, QdrantCardVectorStore
+    from quest_ai_runner.intelligence.subconscious.context_retriever.card_update import Learning
+from quest_ai_runner.body.internal_context.card_store.qdrant_card_repository import QdrantCardRepository, QdrantCardVectorStore
     from quest_ai_runner.intelligence.subconscious.context_retriever.hybrid_context_assembler import HybridContextAssembler
     from quest_ai_runner.intelligence.subconscious.context_retriever.vector_context_assembler import VectorContextAssembler
     from quest_ai_runner.body.internal_context.card_store.file_context_store import FileContextStore
@@ -44,8 +45,7 @@ def build(meter):
         store = HybridContextAssembler(keyword=keyword, vector=vec)
         orch.context_assembler = store
         for item in world["learn"]:
-            orch._update_cards_after_deep(request=item["request"], executed=item["executed"],
-                                          future_context=item["future_context"], ctx_meta={"user_id": "evaluser"})
+            orch.card_updater().update(Learning(item["request"], item["executed"], item["future_context"], {"user_id": "evaluser"}))
         return store
 
     def select(query, world):

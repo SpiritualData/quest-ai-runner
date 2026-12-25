@@ -2,7 +2,7 @@
 # The baseline only shrinks: delete a line when its site migrates; never add one.
 intelligence/subconscious/cards_from_files/context_card_dedup.py::_dedup_cluster_llm
 body/configuration/config_resolvers.py::_resolve_anticipation_refiner
-intelligence/subconscious/context_retriever/orchestrator_cards.py::CardsMixin._call_card_updater
+intelligence/subconscious/context_retriever/card_update.py::CardUpdater.called
 intelligence/mind/planner/orchestrator_planning.py::PlanningMixin._plan
 intelligence/mind/planner/orchestrator_planning.py::PlanningMixin.cascade_review
 intelligence/mind/planner/orchestrator_planning.py::PlanningMixin.judge_reach

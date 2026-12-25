@@ -478,58 +478,6 @@ def apply_quest_data_ladder_guard(
     return ladder, brief
 
 
-def _normalize_card_edits(raw: Any) -> List[Dict[str, Any]]:
-    """Coerce a card-updater LLM result into a list of edit dicts. Accepts every shape models
-    actually return: a ``{"edits": [...]}`` object, a BARE list of edit objects, a single
-    ``{"card_id": ...}`` edit, or a list that contains a wrapper object. Returns [] on anything else.
-    Never raises."""
-    try:
-        if isinstance(raw, dict):
-            if isinstance(raw.get("edits"), list):
-                return [e for e in raw["edits"] if isinstance(e, dict)]
-            return [raw] if raw.get("card_id") else []
-        if isinstance(raw, list):
-            out: List[Dict[str, Any]] = []
-            for el in raw:
-                if isinstance(el, dict):
-                    if isinstance(el.get("edits"), list):
-                        out.extend(e for e in el["edits"] if isinstance(e, dict))
-                    elif el.get("card_id"):
-                        out.append(el)
-            return out
-    except Exception:  # noqa: BLE001
-        pass
-    return []
-
-
-def _proposed_card_text(edit: Dict[str, Any]) -> str:
-    """Build the text that REPRESENTS a would-be-created card from a card-updater edit, for the
-    semantic-merge similarity check. Mirrors ``card_repository.card_embed_text`` (the canonical card
-    embed text) WITHOUT importing it, so the brain keeps no dependency on a concrete adapter module:
-    the topic NAME and DESCRIPTION, then each ``add`` item's ``why`` and any ``note`` text. Returns
-    "" when there is nothing to match on (then the caller skips the merge and creates as before).
-    Never raises."""
-    try:
-        parts: List[str] = []
-        for _k in ("name", "description"):
-            v = edit.get(_k)
-            if isinstance(v, str) and v.strip():
-                parts.append(v.strip())
-        for it in (edit.get("add") or []):
-            if not isinstance(it, dict):
-                continue
-            why = it.get("why")
-            if isinstance(why, str) and why.strip():
-                parts.append(why.strip())
-            if it.get("type") == "note":
-                note_text = (it.get("locator") or {}).get("text")
-                if isinstance(note_text, str) and note_text.strip():
-                    parts.append(note_text.strip())
-        return " ".join(parts).strip()
-    except Exception:  # noqa: BLE001
-        return ""
-
-
 # The keys/values ``parse_goal_condition_reply`` accepts from the OPTIONAL constraints line above.
 # Anything else (an unrecognized key, or a value outside these enums) is DROPPED, not passed
 # through opaquely -- a hallucinated field must never reach a store as a real filter.

@@ -12,6 +12,7 @@ from hubofhubs.api import AuthenticationError, ModelRegistry, Operation, Parts, 
 
 from quest_ai_runner.body.hands.system_operations import goal_worker, task_operations
 from quest_ai_runner.consciousness.request_intake import task_edge, task_host, task_turn
+from quest_ai_runner.intelligence.subconscious.context_retriever.card_update import CardUpdater
 from quest_ai_runner.body.internal_context.run_store.task_result import TaskResult
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.consciousness.request_intake.task_edge import TaskAsks, TaskRun
@@ -19,6 +20,7 @@ from quest_ai_runner.consciousness.request_intake.task_host import TaskHost
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
 from .conftest import StubRetrieval
+from .test_async_card_update import RecordingCardStore
 from .test_chat_turn import Vendor, calls, says
 from .test_executor_pause import PauseClient
 
@@ -349,3 +351,17 @@ def test_the_flow_and_the_worker_are_told_the_workers_folder_and_how_records_are
     worker = Worker()
     run(worker, calls(HAND), says(TOLD))
     assert "changed through the system's operations" in worker.calls[0]["brief"]
+
+
+def test_the_notes_a_worker_leaves_become_cards(monkeypatch):
+    monkeypatch.setattr(CardUpdater, "in_background", lambda self, learning, written=None: self.update(learning))
+    worker = Worker(DeepResult(met=True, output="wrote the report", future_context="- the reports live in reports/", observations=["wrote report.md"],
+                               observations_reported=True))
+    store = RecordingCardStore()
+    ex, _, provider = executor(worker, calls(HAND), says(TOLD))
+    ex._orch.context_assembler = store
+    edit = {"card_id": "reports", "add": [{"type": "note", "locator": {"text": "reports live in reports/"}}]}
+    provider.plan = lambda prompt, *, model, tool_schema, **kw: (dict(provider.verdict) if tool_schema.get("name") == "goal_verdict" else
+                                                                 {"edits": [edit]} if tool_schema.get("name") == "card_edits" else {})
+    ex.execute({"id": "t1", "text": "Write the weekly report.", "status": "in_progress"})
+    assert "FUTURE" in worker.calls[0]["brief"].upper() and [c["card_id"] for c in store.update_calls] == ["reports"]

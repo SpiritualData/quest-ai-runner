@@ -11,11 +11,13 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from hubofhubs.api import DeepResult, usage_limit
 
-from quest_ai_runner.consciousness.request_intake.host_means import Wired, optional
-from quest_ai_runner.consciousness.request_intake.task_edge import KeptMetrics
+from quest_ai_runner.consciousness.request_intake.host_means import UNKNOWN_PERSON, Wired, optional
+from quest_ai_runner.consciousness.request_intake.task_edge import KeptMetrics, notes_asked
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.goal_verifier import Judge, Judged, check
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import Asks, Measure, WorkPorts, WorkRules, work_until_met
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, working_dir_of
+from quest_ai_runner.intelligence.higher_mind.long_term_memory.recent_context import quest_scope_key
+from quest_ai_runner.intelligence.subconscious.context_retriever.card_update import CardUpdater
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import fallback_ladder, plan_start, pure_tier
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.provider_call import provider_for_model
 
@@ -114,6 +116,12 @@ def verifier(work: Work, context: str) -> Callable[[str, str, DeepResult], Mappi
     return verify
 
 
+def learned_meta(requester: str, quest_id: str) -> Dict[str, Any]:
+    """Whose cards a run's notes are written to, as the turn's reads scope them."""
+    meta: Dict[str, Any] = {"user_id": requester} if requester and requester != UNKNOWN_PERSON else {}
+    return {**meta, "scope_tags": [quest_scope_key(quest_id)]} if quest_id else meta
+
+
 def working(work: Work) -> Callable[..., DeepResult]:
     """``one(goal, brief, preamble, requester, quest_id, run_id, emit)`` works one goal to its end. A stored session is gone on with once."""
     session = [work.session] if work.session else []
@@ -128,7 +136,10 @@ def working(work: Work) -> Callable[..., DeepResult]:
             measure=measure_for(work, goal, run_id, quest_id), options={name: value for name, value in options.items() if value},
             cancelled=work.cancelled, added=lambda: work.heard.read("worker"), limited=lambda model: usage_limit.model_limit(model) is not None,
             fallback=lambda current: tuple(fallback_ladder(wired.registry, list(current)) or fallback_ladder(wired.registry, [])))
-        result = work_until_met(goal, brief, ports, rules_for(work), session.pop() if session else "")
+        updater = CardUpdater(wired.config, work.vendor.provider, wired.registry, wired.context_assembler)
+        result = work_until_met(goal, brief + notes_asked(updater, ladder[-1]), ports, rules_for(work), session.pop() if session else "")
         result.model_written = not getattr(ladder[-1], "uses_deep_model", True)
+        updater.after_runs([result], goal, ctx_meta=learned_meta(requester, quest_id),
+                           written=lambda count: log.info("Updated %d context card(s) for next time.", count))
         return result
     return one
