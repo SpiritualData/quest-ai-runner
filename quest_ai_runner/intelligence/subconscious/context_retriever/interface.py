@@ -4,7 +4,7 @@ from __future__ import annotations
 import typing
 from typing import Any, Dict, Optional
 from esoi import solution
-from hubofhubs.api import AssembledContext, ContextAssembler, VectorStore
+from hubofhubs.api import AssembledContext, ContextAssembler
 
 
 @solution("choose-the-context", kind="event", entry="choose", example="What should I work on first this week?")
@@ -25,9 +25,3 @@ class ContextSelecting(typing.Protocol):
     def assemble(self, task_text: str, *, meta: Optional[Dict[str, Any]] = None) -> AssembledContext: ...
 
     def record(self, task_text: str, outcome: Dict[str, Any]) -> None: ...
-
-
-@solution("index-by-meaning", kind="event", entry="search", example="rust release")
-@typing.runtime_checkable
-class MeaningIndexing(VectorStore, typing.Protocol):
-    """The hub's vector-store interface (search by meaning, upsert, sync) over the index a lane keeps beside its cards."""

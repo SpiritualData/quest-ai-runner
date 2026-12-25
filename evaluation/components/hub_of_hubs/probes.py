@@ -63,7 +63,7 @@ def context_assembly():
     from quest_ai_runner.self.assembler.resolve import resolve
     with registered("retrieve-context-within-a-token-budget", "fakehub", "hub_of_hubs.fake_hub:FakeVectorStore"):
         got = resolve("retrieve-context-within-a-token-budget", overrides={"retrieve-context-within-a-token-budget": "fakehub"})
-    return got.__name__ == "FakeVectorStore", "chosen by cfg.selections for index-by-meaning"
+    return got.__name__ == "FakeVectorStore", "chosen by cfg.selections for the context assembly"
 
 
 def evals():

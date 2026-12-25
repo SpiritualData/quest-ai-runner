@@ -138,7 +138,6 @@
    "guide-toward-the-long-term-goal": "quest_ai_runner",
    "hand-off-a-goal": "quest_ai_runner",
    "help-people-use-quest": "quest_ai_runner",
-   "index-by-meaning": "quest_ai_runner",
    "intent-evolution": "quest_ai_runner",
    "know-what-is-next-on-quests": "quest_ai_runner",
    "learn-from-feedback": "quest_ai_runner",
@@ -399,8 +398,7 @@
    "folder_files": "quest_ai_runner.body.intake_sources.context_sources_folder",
    "quest_channels": "quest_ai_runner.body.intake_sources.context_updates",
    "quest_collections": "quest_ai_runner.body.intake_sources.context_sources_collections"
-  },
-  "specializes": "@hub/give-the-ai-a-systems-internal-context"
+  }
  },
  "go-on-with-a-stopped-task": {
   "default": "kept_under_the_task",
@@ -454,20 +452,7 @@
   },
   "modules": {
    "model_judge": "quest_ai_runner.body.area_body"
-  },
-  "specializes": "@hub/act-as-a-representative"
- },
- "index-by-meaning": {
-  "default": "qdrant",
-  "evidence": {
-   "detail": "memory_cosine is exactly equal to qdrant_embedded on the metric (memory_cosine 0.941 (95% 0.73 to 0.99) against qdrant_embedded 0.941 (95% 0.73 to 0.99), difference +0), so qdrant_embedded stays",
-   "p": 1.0,
-   "verdict": "TIE"
-  },
-  "modules": {
-   "qdrant": "quest_ai_runner.body.internal_context.card_store.qdrant_vector_store"
-  },
-  "specializes": "@hub/retrieve-context-within-a-token-budget"
+  }
  },
  "intent-evolution": {
   "default": "history_floor",
@@ -650,15 +635,13 @@
   },
   "modules": {
    "qar_orchestrator": "quest_ai_runner.body.area_body"
-  },
-  "specializes": "@hub/operate-connected-systems"
+  }
  },
  "quest-consciousness": {
   "default": "consciousness",
   "modules": {
    "consciousness": "quest_ai_runner.consciousness.flow"
-  },
-  "specializes": "@hub/align-with-the-people-served"
+  }
  },
  "quest-context": {
   "default": "composite",
@@ -674,7 +657,7 @@
    "note": "quest_ai_runner.body.configuration.config_assembler",
    "quest_client_empty_id": "quest_ai_runner.body.internal_context.quest.client.quest_client_transport"
   },
-  "specializes": "@hub/give-the-ai-a-systems-internal-context"
+  "specializes": "@hub/read-from-a-connected-source"
  },
  "quest-decision-requests": {
   "default": "quest_decision",
@@ -691,8 +674,7 @@
   "default": "intelligence",
   "modules": {
    "intelligence": "quest_ai_runner.intelligence.flow"
-  },
-  "specializes": "@hub/turn-a-request-into-a-response"
+  }
  },
  "quest-intents": {
   "default": "objectives",
@@ -703,8 +685,7 @@
   },
   "modules": {
    "objectives": "quest_ai_runner.intelligence.higher_mind.objectives.area"
-  },
-  "specializes": "@hub/track-live-objectives"
+  }
  },
  "quest-representatives": {
   "default": "persona_resolver_precedence",
@@ -746,8 +727,7 @@
    "qar_live": "quest_ai_runner.intelligence.mind.orchestrator",
    "self": "quest_ai_runner.self.respond",
    "shipped_path": "quest_ai_runner.intelligence.mind.area_mind"
-  },
-  "specializes": "@hub/run-the-parts-as-one-whole"
+  }
  },
  "quest-work-shown": {
   "default": "trail",
@@ -762,15 +742,13 @@
    "run_facts": "quest_ai_runner.intelligence.mind.delegation.run_facts",
    "terminal_trail": "quest_ai_runner.consciousness.terminal.textual_ui_trail",
    "trail": "quest_ai_runner.intelligence.mind.response_writer.work_trace"
-  },
-  "specializes": "@hub/write-the-response"
+  }
  },
  "quest-world": {
   "default": "world",
   "modules": {
    "world": "quest_ai_runner.world.flow"
-  },
-  "specializes": "@hub/bring-in-the-outside-world"
+  }
  },
  "recall-recent-context": {
   "default": "file",
@@ -816,8 +794,7 @@
   },
   "modules": {
    "stored_recipes": "quest_ai_runner.intelligence.mind.area_mind"
-  },
-  "specializes": "@hub/plan-a-request-into-pieces"
+  }
  },
  "reply-in-steps": {
   "default": "gated",
@@ -829,8 +806,7 @@
   "modules": {
    "gated": "quest_ai_runner.intelligence.mind.response_writer.interim_policy",
    "plain-status-from-records": "quest_ai_runner.intelligence.mind.response_writer.act_status"
-  },
-  "specializes": "@hub/write-the-response"
+  }
  },
  "retrieve-context-within-a-token-budget": {
   "default": "blind_grep",
@@ -938,8 +914,7 @@
   "modules": {
    "milestone": "quest_ai_runner.consciousness.terminal.adapters_sinks",
    "stream": "quest_ai_runner.consciousness.terminal.adapters_sinks"
-  },
-  "specializes": "@hub/write-the-response"
+  }
  },
  "signal-risks-before-risky-steps": {
   "default": "overseer",
@@ -1044,8 +1019,7 @@
   "default": "ranked_then_one_call",
   "modules": {
    "ranked_then_one_call": "quest_ai_runner.intelligence.higher_mind.objectives.local_solutions"
-  },
-  "specializes": "@hub/find-relevant-solutions"
+  }
  },
  "verify-system-integrity": {
   "default": "integrity",

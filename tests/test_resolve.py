@@ -162,10 +162,6 @@ def test_selections_can_come_from_a_config_file(tmp_path):
     assert cfg.selections == {"delegate-work-to-agent-sessions": "acp", "retrieve-context-within-a-token-budget": "qdrant"}
 
 
-def test_vector_store_class_is_resolved_through_the_declarations():
-    assert resolve("index-by-meaning", "qdrant").__name__ == "QdrantVectorStore"
-
-
 # --- the project default is written once, in the records ------------------------------------------------
 
 def test_every_declaration_has_a_record_and_the_default_is_one_of_them():

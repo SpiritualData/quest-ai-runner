@@ -179,7 +179,6 @@ The flow of one request is `quest_ai_runner/self/respond.py`: Request intake, Hi
 | `guide-by-feedback` | `GuidanceProvider` | `select` | `quest_ai_runner/intelligence/higher_mind/guidance/interface.py` |
 | `guide-toward-the-long-term-goal` | `LongTermGuiding` | `directive` | `quest_ai_runner/intelligence/higher_mind/guidance/interface.py` |
 | `hand-off-a-goal` | `GoalHandingOff` | `assign` | `quest_ai_runner/consciousness/interface.py` |
-| `index-by-meaning` | `MeaningIndexing` | `search` | `quest_ai_runner/intelligence/subconscious/context_retriever/interface.py` |
 | `declare-and-read-request-sources` | `ChannelTransport` | `send` | `quest_ai_runner/consciousness/request_intake/interface.py` |
 | `intent-evolution` | `IntentEvolving` | `suggest` | `quest_ai_runner/consciousness/intent_evolution/interface.py` |
 | `remember-across-requests` | `ConversationRemembering` | `current_slice` | `quest_ai_runner/intelligence/higher_mind/long_term_memory/interface.py` |

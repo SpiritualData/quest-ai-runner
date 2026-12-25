@@ -84,7 +84,6 @@ S26,replay-known-operations,"R3: Its problem, a request that worked before plann
 S26,choose-the-context,"R3: The problem it answers, context found too broad or too narrow, is the hub's, so QAR keeps none of its own."
 S26,describe-an-attachment,"R3: The problem it answers is the hub's request intake gap, proposed to the hub, so QAR keeps none of its own."
 S26,detect-a-stalled-run,"R3: Its problem, long autonomous work drifting without notice, is general and is proposed to the hub, so QAR keeps none of its own."
-S26,index-by-meaning,"R3: The problem it answers, relevant knowledge not found when worded differently, is the hub's, so QAR keeps none of its own."
 S26,take-in-the-world,"R3: the problem it answers, the same request getting a different answer on each Quest surface, is stated once at the top intent, where Quest Requests and Quest Consciousness also meet it, so this intent keeps no copy."
 S26,recall-recent-context,"R3: the problem it answers, one person's records reaching another's prompt, is stated once in Quest Context, where Quest Context, Feed Context Sources and Persist Cards meet it, so this intent keeps no copy."
 S26,guide-toward-the-long-term-goal,"R3: the problem it answers, the long-term goal going quiet, is stated once in Quest Consciousness, where Intent Evolution and Guide By Feedback meet it, so this intent keeps no copy."

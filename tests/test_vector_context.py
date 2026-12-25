@@ -2442,10 +2442,8 @@ class TestVectorBackendEnvSwitch:
         # Patch the class config.py imports (from .adapters import QdrantVectorStore)
         # so the tests are deterministic whether or not the [qdrant] extra is installed.
         monkeypatch.setattr(adapters_mod, "QdrantVectorStore", qdrant_cls)
-        import quest_ai_runner.body.configuration.config_assembler as config_assembler_mod
-        real_resolve = config_assembler_mod.resolve      # the assembler obtains the class by the "index-by-meaning" selection, not by import
-        monkeypatch.setattr(config_assembler_mod, "resolve",
-                            lambda slot, *a, **k: qdrant_cls if slot == "index-by-meaning" else real_resolve(slot, *a, **k))
+        import quest_ai_runner.body.internal_context.card_store.qdrant_vector_store as qvs
+        monkeypatch.setattr(qvs, "QdrantVectorStore", qdrant_cls)
 
         repo = tmp_path / "repo"
         repo.mkdir(exist_ok=True)
@@ -2572,10 +2570,8 @@ class TestAutoBuiltQdrantDeclaresRealVectorSize:
         if voyage_size_env is not None:
             monkeypatch.setenv("VOYAGE_EMBEDDING_SIZE", str(voyage_size_env))
         monkeypatch.setattr(adapters_mod, "QdrantVectorStore", qdrant_cls)
-        import quest_ai_runner.body.configuration.config_assembler as config_assembler_mod
-        real_resolve = config_assembler_mod.resolve      # the assembler obtains the class by the "index-by-meaning" selection, not by import
-        monkeypatch.setattr(config_assembler_mod, "resolve",
-                            lambda slot, *a, **k: qdrant_cls if slot == "index-by-meaning" else real_resolve(slot, *a, **k))
+        import quest_ai_runner.body.internal_context.card_store.qdrant_vector_store as qvs
+        monkeypatch.setattr(qvs, "QdrantVectorStore", qdrant_cls)
 
         repo = tmp_path / "repo"
         repo.mkdir(exist_ok=True)

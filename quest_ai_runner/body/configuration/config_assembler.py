@@ -267,127 +267,126 @@ def _resolve_context_assembler_base(
             vector_store = _cards_vector_store
         if vector_store is None and vector_backend not in ("none", "off"):
             try:
-                # The vector store class is the "index-by-meaning" selection (the declared implementations, core/resolve.py).
-                _QdrantVS = resolve("index-by-meaning", overrides=cfg.selections)
-                if _QdrantVS is not None:
-                    if notify:
-                        notify("Loading context index...")
-                    # QAR_QDRANT_URL / QDRANT_URL: connect to a running Qdrant server.
-                    # Preferred over embedded path — supports concurrent QAR instances.
-                    # Falls back to an embedded local path when neither is set.
-                    qdrant_url = (
-                        os.getenv("QAR_QDRANT_URL")
-                        or os.getenv("QAR_VECTOR_QDRANT_URL")
-                        or os.getenv("QDRANT_URL")
-                        or ""
-                    ).strip() or None
-                    qdrant_path = os.path.join(cards_dir, "qdrant")
-                    # QAR_EMBEDDER_BACKEND selects the embedding backend for the auto-built
-                    # vector store: "voyage" uses Voyage AI (asymmetric document/query embedders,
-                    # matching the backend's production setup), anything else (unset or
-                    # "fastembed") uses the bare store's default local fastembed embedder.
-                    backend = (os.getenv("QAR_EMBEDDER_BACKEND") or "").strip().lower()
-                    _LOCAL_QDRANT_URL = "http://localhost:6333"
+                # The hub's "index-by-meaning" store, with QAR's settings. Imported here so the optional extra is only needed now.
+                from quest_ai_runner.body.internal_context.card_store.qdrant_vector_store import QdrantVectorStore as _QdrantVS
+                if notify:
+                    notify("Loading context index...")
+                # QAR_QDRANT_URL / QDRANT_URL: connect to a running Qdrant server.
+                # Preferred over embedded path — supports concurrent QAR instances.
+                # Falls back to an embedded local path when neither is set.
+                qdrant_url = (
+                    os.getenv("QAR_QDRANT_URL")
+                    or os.getenv("QAR_VECTOR_QDRANT_URL")
+                    or os.getenv("QDRANT_URL")
+                    or ""
+                ).strip() or None
+                qdrant_path = os.path.join(cards_dir, "qdrant")
+                # QAR_EMBEDDER_BACKEND selects the embedding backend for the auto-built
+                # vector store: "voyage" uses Voyage AI (asymmetric document/query embedders,
+                # matching the backend's production setup), anything else (unset or
+                # "fastembed") uses the bare store's default local fastembed embedder.
+                backend = (os.getenv("QAR_EMBEDDER_BACKEND") or "").strip().lower()
+                _LOCAL_QDRANT_URL = "http://localhost:6333"
 
-                    ensure_durable_fastembed_cache()
+                ensure_durable_fastembed_cache()
 
-                    def _open_qdrant(**kw):
-                        """Open QdrantVectorStore via URL (preferred) or embedded path.
+                def _open_qdrant(**kw):
+                    """Open QdrantVectorStore via URL (preferred) or embedded path.
 
-                        URL mode (QAR_QDRANT_URL / QDRANT_URL set): connects to a running
-                        Qdrant server — supports concurrent QAR instances with no locking.
+                    URL mode (QAR_QDRANT_URL / QDRANT_URL set): connects to a running
+                    Qdrant server — supports concurrent QAR instances with no locking.
 
-                        Embedded mode (no URL): opens the local path. On lock contention
-                        (another QAR instance holds it), falls back to localhost:6333 and,
-                        if that is also unavailable, emits a visible warning and returns None.
-                        """
-                        if qdrant_url:
-                            try:
-                                return _QdrantVS(url=qdrant_url, **kw)
-                            except Exception as e:  # noqa: BLE001
-                                _log.warning("context index: Qdrant server at %s failed: %s",
-                                             qdrant_url, e)
-                                return None
-                        # Embedded path.
+                    Embedded mode (no URL): opens the local path. On lock contention
+                    (another QAR instance holds it), falls back to localhost:6333 and,
+                    if that is also unavailable, emits a visible warning and returns None.
+                    """
+                    if qdrant_url:
                         try:
-                            return _QdrantVS(path=qdrant_path, **kw)
-                        except RuntimeError as e:
-                            if "already accessed" not in str(e):
-                                _log.warning("context index: Qdrant open failed: %s", e)
-                                return None
+                            return _QdrantVS(url=qdrant_url, **kw)
                         except Exception as e:  # noqa: BLE001
+                            _log.warning("context index: Qdrant server at %s failed: %s",
+                                         qdrant_url, e)
+                            return None
+                    # Embedded path.
+                    try:
+                        return _QdrantVS(path=qdrant_path, **kw)
+                    except RuntimeError as e:
+                        if "already accessed" not in str(e):
                             _log.warning("context index: Qdrant open failed: %s", e)
                             return None
-                        # Embedded path locked — try the local server as a fallback.
-                        try:
-                            store = _QdrantVS(url=_LOCAL_QDRANT_URL, **kw)
-                            _log.info("context index: embedded Qdrant locked; connected to "
-                                      "local server at %s", _LOCAL_QDRANT_URL)
-                            return store
-                        except Exception:  # noqa: BLE001
-                            pass
-                        msg = (
-                            "Vector search unavailable: Qdrant path is locked by another QAR "
-                            "instance and no local server responded at %s. "
-                            "Set QDRANT_URL or QAR_QDRANT_URL to a running Qdrant server "
-                            "(e.g. docker run -p 6333:6333 qdrant/qdrant)." % _LOCAL_QDRANT_URL
-                        )
-                        _log.warning("context index: %s", msg)
-                        if notify:
-                            notify(msg)
+                    except Exception as e:  # noqa: BLE001
+                        _log.warning("context index: Qdrant open failed: %s", e)
                         return None
+                    # Embedded path locked — try the local server as a fallback.
+                    try:
+                        store = _QdrantVS(url=_LOCAL_QDRANT_URL, **kw)
+                        _log.info("context index: embedded Qdrant locked; connected to "
+                                  "local server at %s", _LOCAL_QDRANT_URL)
+                        return store
+                    except Exception:  # noqa: BLE001
+                        pass
+                    msg = (
+                        "Vector search unavailable: Qdrant path is locked by another QAR "
+                        "instance and no local server responded at %s. "
+                        "Set QDRANT_URL or QAR_QDRANT_URL to a running Qdrant server "
+                        "(e.g. docker run -p 6333:6333 qdrant/qdrant)." % _LOCAL_QDRANT_URL
+                    )
+                    _log.warning("context index: %s", msg)
+                    if notify:
+                        notify(msg)
+                    return None
 
-                    if backend == "voyage":
+                if backend == "voyage":
+                    try:
+                        from quest_ai_runner.body.internal_context.card_store.qdrant_vector_store import (
+                            make_voyage_embedder, voyage_embedder_id)
+                        # Declare the REAL dimension up front. _open_qdrant used to omit
+                        # vector_size here, so this always fell through to the constructor's
+                        # 384 default and _adopt_embedding_dim logged a mismatch-and-adopt
+                        # warning on every single process start once Voyage's actual 1024-dim
+                        # output arrived -- correct behavior, but a warning that could never
+                        # NOT fire is a config bug, not a real anomaly worth surfacing every
+                        # run. Mirrors _qar_embedders' own VOYAGE_EMBEDDING_SIZE resolution.
                         try:
-                            from quest_ai_runner.body.internal_context.card_store.qdrant_vector_store import (
-                                make_voyage_embedder, voyage_embedder_id)
-                            # Declare the REAL dimension up front. _open_qdrant used to omit
-                            # vector_size here, so this always fell through to the constructor's
-                            # 384 default and _adopt_embedding_dim logged a mismatch-and-adopt
-                            # warning on every single process start once Voyage's actual 1024-dim
-                            # output arrived -- correct behavior, but a warning that could never
-                            # NOT fire is a config bug, not a real anomaly worth surfacing every
-                            # run. Mirrors _qar_embedders' own VOYAGE_EMBEDDING_SIZE resolution.
-                            try:
-                                _voyage_vsize = int(os.getenv("VOYAGE_EMBEDDING_SIZE") or 1024)
-                            except (TypeError, ValueError):
-                                _voyage_vsize = 1024
-                            vector_store = _open_qdrant(
-                                vector_size=_voyage_vsize,
-                                embedder=make_voyage_embedder(input_type="document"),
-                                query_embedder=make_voyage_embedder(input_type="query"),
-                                embedder_id=voyage_embedder_id(),
-                            )
-                        except Exception:  # noqa: BLE001 — voyageai missing/misconfigured
-                            _log.warning(
-                                "context index: QAR_EMBEDDER_BACKEND=voyage but the voyageai "
-                                "embedder could not be built — falling back to fastembed",
-                            )
-                        if vector_store is None:
-                            vector_store = _open_qdrant()
-                    elif backend == "openai":
-                        try:
-                            from quest_ai_runner.body.internal_context.card_store.qdrant_vector_store import (
-                                make_openai_embedder, openai_embedder_id)
-                            embedder = make_openai_embedder()
-                            # Same fix as the voyage branch above: declare the real (fixed) OpenAI
-                            # embedding dimension up front instead of relying on the 384 default
-                            # and a same-process "adopting 1536" warning every run.
-                            vector_store = _open_qdrant(
-                                vector_size=1536,
-                                embedder=embedder,
-                                query_embedder=embedder,
-                                embedder_id=openai_embedder_id(),
-                            )
-                        except Exception:  # noqa: BLE001 — openai missing/misconfigured
-                            _log.warning(
-                                "context index: QAR_EMBEDDER_BACKEND=openai but the openai "
-                                "embedder could not be built — falling back to fastembed",
-                            )
-                        if vector_store is None:
-                            vector_store = _open_qdrant()
-                    else:
+                            _voyage_vsize = int(os.getenv("VOYAGE_EMBEDDING_SIZE") or 1024)
+                        except (TypeError, ValueError):
+                            _voyage_vsize = 1024
+                        vector_store = _open_qdrant(
+                            vector_size=_voyage_vsize,
+                            embedder=make_voyage_embedder(input_type="document"),
+                            query_embedder=make_voyage_embedder(input_type="query"),
+                            embedder_id=voyage_embedder_id(),
+                        )
+                    except Exception:  # noqa: BLE001 — voyageai missing/misconfigured
+                        _log.warning(
+                            "context index: QAR_EMBEDDER_BACKEND=voyage but the voyageai "
+                            "embedder could not be built — falling back to fastembed",
+                        )
+                    if vector_store is None:
                         vector_store = _open_qdrant()
+                elif backend == "openai":
+                    try:
+                        from quest_ai_runner.body.internal_context.card_store.qdrant_vector_store import (
+                            make_openai_embedder, openai_embedder_id)
+                        embedder = make_openai_embedder()
+                        # Same fix as the voyage branch above: declare the real (fixed) OpenAI
+                        # embedding dimension up front instead of relying on the 384 default
+                        # and a same-process "adopting 1536" warning every run.
+                        vector_store = _open_qdrant(
+                            vector_size=1536,
+                            embedder=embedder,
+                            query_embedder=embedder,
+                            embedder_id=openai_embedder_id(),
+                        )
+                    except Exception:  # noqa: BLE001 — openai missing/misconfigured
+                        _log.warning(
+                            "context index: QAR_EMBEDDER_BACKEND=openai but the openai "
+                            "embedder could not be built — falling back to fastembed",
+                        )
+                    if vector_store is None:
+                        vector_store = _open_qdrant()
+                else:
+                    vector_store = _open_qdrant()
             except (ImportError, Exception):  # noqa: BLE001
                 # qdrant-client / fastembed not installed, or construction failed: keyword-only.
                 vector_store = None

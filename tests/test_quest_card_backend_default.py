@@ -40,12 +40,10 @@ def local_vector(monkeypatch):
         monkeypatch.delenv(name, raising=False)
     store_cls = MagicMock(name="QdrantVectorStore")
     monkeypatch.setattr(qdrant_store_module, "QdrantVectorStore", store_cls)
-    import quest_ai_runner.body.configuration.config_assembler as config_assembler_mod
-    real_resolve = config_assembler_mod.resolve      # the vector class comes from the "index-by-meaning" selection, so the stand-in is put there
-    monkeypatch.setattr(config_assembler_mod, "resolve", lambda slot, *a, **k: store_cls if slot == "index-by-meaning" else real_resolve(slot, *a, **k))
+    import quest_ai_runner.body.internal_context.card_store.qdrant_vector_store as qvs
+    monkeypatch.setattr(qvs, "QdrantVectorStore", store_cls)
     monkeypatch.setattr("quest_ai_runner.body.configuration.config_assembler._bootstrap_if_needed", lambda *a, **k: None)
     embedder = MagicMock(name="make_voyage_embedder")
-    import quest_ai_runner.body.internal_context.card_store.qdrant_vector_store as qvs
     monkeypatch.setattr(qvs, "make_voyage_embedder", embedder)
     return store_cls, embedder
 
