@@ -360,7 +360,8 @@ LEAN: Tuple[Lean, ...] = (
     lean("read_guidance", "The assistant's own guidance is listed or read.", "reads", "read_guidance", guidance_id=text()),
     lean("take_in_words", "Something new they want, or a solution they want to apply, said openly, is taken in for them to check.", "changes", "take_in_words",
          new=flag("It is a new quest of its own.")),
-    lean("hand_to_deep_worker", "An AI agent does a piece of real work now and reports back: writes and runs code, makes files, researches in depth.", "hands_on", "hand_to_deep_worker", required="goal", goal=text(), brief=text()),
+    lean("work_through_records", "Many of their records are worked through at once while they wait, when no other operation can. It keeps no script or file: hand_to_ai_agent makes those.",
+         "hands_on", "hand_to_deep_worker", required="goal", goal=text(), brief=text()),
     lean("hand_to_ai_agent", "A task for an AI agent: it does a piece of work in the background, now or from the time they say, and reports back here. It drafts, writes and runs code "
          "or a script, makes or exports a file, researches in depth, uses their own files or apps.", "hands_on", "hand_to_environment create_task", hand_to_ai_agent, "goal",
          goal=text("What is true when it is done, with the names, dates and limits they gave."), brief=text("What the agent needs to know."),

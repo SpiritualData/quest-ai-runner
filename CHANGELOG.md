@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Request flow: a script or file is made by one operation (`hand_to_ai_agent`). The worker that acts while the person waits is `work_through_records`, which says that it keeps no file.
 - Request flow: where one quest stands includes the current state written on it, beside its logs, so a figure that differs between the two is seen; the operations that only find a record say so (`finds`).
 - Request flow: the standard of a quest field, and of a goal for a week or longer, reaches the writer only when such a text is written: it is judged in the same call as the asking and said once in the refusal. Words the person gave are kept. No em dash is written whichever operation writes, and the worker is told the open quest by its name.
 - Request flow: one operation for each thing a person can do (`system_operations/lean.py`, the whole list held under 45,000 characters), receipts of goal changes that say the day, the time and what it was before, and `undo_last_change`, which runs the calls that take the last change back. A goal listing shows the time and length of a goal that has one.
