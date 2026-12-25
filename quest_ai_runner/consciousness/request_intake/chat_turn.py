@@ -73,8 +73,8 @@ class Models:
     sees_pictures: bool = False
 
 
-def asked_of(chat: Chat) -> Asked:
-    return Asked(chat.words, person=chat.person, subject=chat.subject, conversation=tuple(map(with_its_changes, chat.conversation)),
+def asked_of(chat: Chat, about: str = "") -> Asked:
+    return Asked(chat.words, person=chat.person, subject=chat.subject, about=about, conversation=tuple(map(with_its_changes, chat.conversation)),
                  attachments=tuple({"name": name_of_item(item)} for item in chat.attachments),
                  now=f"{chat.now.isoformat(timespec='minutes')} ({chat.now:%A})", shared=chat.shared, only_talk=chat.only_talk,
                  changes_wait=chat.changes_wait, already_done=done_before_stopping(chat.conversation))
@@ -117,7 +117,7 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
         parts = reading_first(parts, len(chat.attachments), limits.steps_at_once)
     used = tokens_of(models.vendor)
     try:
-        response = respond_to_request(asked_of(chat), system, parts, limits, host)
+        response = respond_to_request(asked_of(chat, quest.named(chat.subject)), system, parts, limits, host)
     except Exception as error:
         host.send("turn_health", data={"failed": True, "failures": {"request": type(error).__name__}})
         raise

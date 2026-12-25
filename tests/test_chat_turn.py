@@ -37,7 +37,7 @@ class Vendor:
         if isinstance(messages[0]["content"], list):
             self.pictures += 1
             return "A receipt for 12 dollars."
-        return json.dumps({"verdicts": [{"n": n, "fails": False, "quote": ""} for n in range(1, 41)]})
+        return json.dumps({"verdicts": [{"n": n, "fails": False, "quote": ""} for n in range(1, 41)], "failing": [], "judged": 40})
 
 
 def turn(words, vendor, quest=None, pictures=False, **chat):
@@ -52,14 +52,14 @@ def of(events, type):
     return [e for e in events if e["type"] == type]
 
 
-ADD_NOTE = ("add_quest_note", {"text": "gutter fixed", "their_words": "note that the gutter is fixed", "settles": True})
+ADD_NOTE = ("add_note", {"text": "gutter fixed", "their_words": "note that the gutter is fixed", "settles": True})
 
 
 def test_a_change_is_streamed_as_it_happens_and_told_from_its_receipt():
     response, events, quest = turn("note that the gutter is fixed", Vendor(calls(ADD_NOTE)))
     assert events[0]["type"] == "status" and events[0]["data"]["kind"] == "ack"
     assert [e["data"]["phase"] for e in of(events, "exec")] == ["tool_call", "done"]
-    assert of(events, "exec")[1]["data"]["writes"] == ["add_quest_note"]
+    assert of(events, "exec")[1]["data"]["writes"] == ["add_note"]
     result, = of(events, "result")
     assert result["result_kind"] == "answer" and result["data"]["outcome"] == "met" and result["text"] == response.text
     assert result["data"]["changes"][0]["asked_with"] == "note that the gutter is fixed"
@@ -67,7 +67,7 @@ def test_a_change_is_streamed_as_it_happens_and_told_from_its_receipt():
 
 
 def test_a_read_says_what_was_read():
-    response, events, _ = turn("what do the notes say?", Vendor(calls(("list_quest_notes", {})), says("The roof leaks.")))
+    response, events, _ = turn("what do the notes say?", Vendor(calls(("read_notes", {})), says("The roof leaks.")))
     read, = of(events, "read")
     assert read["data"]["reads"] == 1 and read["data"]["sources"] and response.text == "The roof leaks."
     assert "writes" not in of(events, "exec")[1]["data"]
@@ -122,7 +122,7 @@ def test_words_typed_while_it_runs_reach_the_worker():
 def test_a_stopped_turn_gives_no_reply():
     events, quest = [], Quest()
     answer_chat(Chat("u1", "what do the notes say?", NOW, quest_ids=(HOME,)), Means(registry=registry_for(quest), client_factory=lambda: quest),
-                Models(Vendor(calls(("list_quest_notes", {}))), lambda tier: tier), events.append, cancelled=lambda: True)
+                Models(Vendor(calls(("read_notes", {}))), lambda tier: tier), events.append, cancelled=lambda: True)
     assert not of(events, "result") and events[-1]["type"] == "done"
 
 

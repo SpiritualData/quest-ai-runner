@@ -8,7 +8,7 @@ from dataclasses import replace
 from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 
 from esoi import implementation
-from hubofhubs.api import Operation, Receipt, SystemOperating
+from hubofhubs.api import Operation, Receipt, SystemOperating, clean_value
 
 from quest_ai_runner.body.hands.system_operations.cards import Waiting, taken_back
 from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, OPENING_ACCESS, PEOPLE_INPUTS, others_named, with_consent
@@ -17,13 +17,15 @@ from quest_ai_runner.body.hands.system_operations.hand_off import acting_entries
 from quest_ai_runner.body.hands.system_operations.held import ASKED_FLAGS, NOT_NAMED, held_for_yes, words_for
 from quest_ai_runner.body.hands.system_operations.reads import own_entries, reading_entries
 from quest_ai_runner.body.hands.system_operations.tool_operations import tool_entries
-from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, reachable, which_quest
+from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, name_of, reachable, which_quest
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolSpec
 
 DOCS_ONLY = "their plan uses the public documentation only; a subscription opens their records and changes"
 ANSWERS_ONLY = "their plan answers questions and does not make changes or run work; a subscription turns that on"
 #: Tools that are a second way to choose a solution and ask what applying it needs. ESOI's own way, reached by taking in their words, is the one offered.
 SECOND_ROUTES = frozenset(("open_apply_card",))
+#: The inputs of a write that are not text of ours: what names the quest, and the person's own statement. Keys ending in ``id`` are left alone too.
+AS_GIVEN = frozenset(("quest", "quest_logs", "human_statement"))
 
 
 def closed_by_plan(operation: Operation, turn: Turn) -> str:
@@ -74,6 +76,11 @@ class QuestOperations(SystemOperating):
             found = self.listed["quests"] = reachable(self.means.client_factory)
         return found
 
+    def named(self, quest_id: str) -> str:
+        """The quest as a person names it, empty when the chat is on none or it cannot be told."""
+        quests = self.quests() if quest_id else None
+        return f"the quest {name_of(quest_id, quests)}" if any(q.quest_id == quest_id for q in quests or ()) else ""
+
     def offered(self, request: str = "", person: str = "", subject: str = "") -> Sequence[Operation]:
         return likeliest_first(tuple(self.entries().values()), request)
 
@@ -116,6 +123,8 @@ class QuestOperations(SystemOperating):
     def settle(self, entry: Entry, inputs: Dict[str, Any], person: str, subject: str):
         """The call with its quest settled, or the receipt that says what it lacks."""
         name, effect, quest_id = entry.operation.name, entry.operation.effect, subject
+        if effect != "reads":      # no em dash is written into their records, whichever operation writes
+            inputs = clean_value(inputs, AS_GIVEN)
         if entry.takes_quest:
             named = str(inputs.get("quest") or inputs.get("quest_id") or inputs.get("quest_logs") or "").strip()
             quest_id, why_not = which_quest(named, self.quests, subject, self.turn.shared)

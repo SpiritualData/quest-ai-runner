@@ -72,6 +72,10 @@ class ConversationOperations(SystemOperating):
                           effect="changes")]
         return {operation.name: operation for operation in found}
 
+    def standards(self, name: str, inputs: Mapping[str, Any]) -> Sequence[Mapping[str, Any]]:
+        say = getattr(self.system, "standards", None)
+        return say(name, inputs) if say else ()
+
     def offered(self, request: str = "", person: str = "", subject: str = "") -> Sequence[Operation]:
         return (*self.own().values(), *self.system.offered(request, person, subject))
 

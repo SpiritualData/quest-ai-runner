@@ -90,3 +90,18 @@ def test_a_goal_that_has_a_time_is_listed_with_it():
     row = goal_row({"id": "g1", "name": "Run", "scheduled_date": "2026-12-26", "scheduled_start": "2026-12-26T07:00:00", "scheduled_duration": 30}, {})
     assert "due 2026-12-26 at 07:00 for 30 minutes" in goal_line(row)
     assert " at " not in goal_line(goal_row({"id": "g2", "name": "Rest", "scheduled_date": "2026-12-26"}, {}))
+
+
+def test_a_goal_of_a_week_and_a_quest_text_carry_their_standard_and_a_goal_of_a_day_none():
+    of = lean()[0].standards
+    assert of("add_goal", {"title": "Stretch", "when": "2026-12-26"}) == []
+    week = of("add_goal", {"title": "Write my book", "when": "week"})
+    assert [(s["input"], s["keeps_their_words"]) for s in week] == [("title", False)] and "WEEK goal" in week[0]["standard"]
+    outcome = of("change_quest", {"outcome": "I run marathons.", "start_date": "2027-01-01"})
+    assert [s["input"] for s in outcome] == ["outcome"] and outcome[0]["keeps_their_words"] and "end state" in outcome[0]["standard"]
+
+
+def test_no_em_dash_is_written_whatever_operation_writes():
+    quest = Quest()
+    lean(quest)[0].carry_out("add_goal", {"title": "Rest \u2014 then run", "when": "2026-12-26"}, "u1", RUN)
+    assert "\u2014" not in json.dumps(quest.goals, ensure_ascii=False)

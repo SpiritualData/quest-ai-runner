@@ -69,6 +69,10 @@ class WithAttachments(SystemOperating):
                             inputs={"type": "object", "required": ["number"], "properties": {"number": {"type": "integer"}}})
         return (reading, *self.system.offered(request, person, subject))
 
+    def standards(self, name: str, inputs: Mapping[str, Any]) -> Sequence[Mapping[str, Any]]:
+        say = getattr(self.system, "standards", None)
+        return say(name, inputs) if say else ()
+
     def hold(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
         return self.system.hold(name, inputs, person, subject)      # only changes are held, and reading what was sent is none
 

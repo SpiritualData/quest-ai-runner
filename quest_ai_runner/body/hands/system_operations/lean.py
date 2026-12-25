@@ -12,6 +12,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 from hubofhubs.api import Operation, Receipt, SystemOperating
 
 from quest_ai_runner.body.hands.system_operations.entries import QUEST_INPUT, Turn
+from quest_ai_runner.body.hands.system_operations.field_standards import standards_for
 from quest_ai_runner.body.hands.system_operations.quest_operations import QuestOperations
 
 #: The most characters the whole list of offered tools may be (``tests/test_lean_operations.py`` holds it).
@@ -398,6 +399,10 @@ class LeanOperations(SystemOperating):
     def routed(self, name: str, inputs: Mapping[str, Any]) -> Optional[Routed]:
         entry = self.by_name.get(name)
         return None if entry is None else entry.route(dict(inputs or {}), self.has, self.quest.turn)
+
+    def standards(self, name: str, inputs: Mapping[str, Any]) -> Sequence[Mapping[str, Any]]:
+        """How the texts this call writes are written well, for the flow to judge with the asking; nothing for a call that writes none."""
+        return standards_for(name, inputs)
 
     def carry_out(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
         return self.through(self.quest.carry_out, name, inputs, person, subject)
