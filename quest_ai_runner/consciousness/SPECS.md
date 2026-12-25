@@ -559,7 +559,7 @@
 
 ### quest-requests:qar_runner
 
-<!-- esoi-base: name=b47990ea description=b6b561a0 advantages=7adffca2 disadvantages=afcc55ea artifacts=1a824bfd solution_id=a3990cad uses_solution_ids=abfa9f54 -->
+<!-- esoi-base: name=b47990ea description=b6b561a0 advantages=7adffca2 disadvantages=afcc55ea artifacts=1a824bfd solution_id=a3990cad uses_solution_ids=896f5f9b -->
 
 **Name:** Offline Lifecycle Harness
 
@@ -578,7 +578,6 @@
 - [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 - [send-model-calls-through-one-path](../world/SPECS.md#send-model-calls-through-one-path) (Send model calls through one path)
-- @hub/take-in-requests-once
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
