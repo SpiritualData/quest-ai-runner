@@ -25,7 +25,7 @@ from hubofhubs.api import DeepResult
 from hubofhubs.api import EVENT_CONTEXT
 from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
 from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import ellipsize, sentence
+from hubofhubs.api import ellipsize, sentence
 from quest_ai_runner.consciousness.terminal.textual_ui import ActivityBar, PromptTextArea, QuestAITerminal
 from quest_ai_runner.consciousness.terminal.textual_ui_helpers import HangingText, clean_title, context_block_lines, indented_line, person_line
 from quest_ai_runner.consciousness.terminal.textual_ui_widgets import NEW_OUTPUT_BELOW

@@ -12,7 +12,7 @@ from typing import Any, List, Mapping, Optional, Sequence
 from rich.text import Text
 
 from esoi import NOT_RECORDED_LINE, SOURCE_MEASURED, SOURCE_NOT_APPLICABLE, SOURCE_RECORDED
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import ellipsize, sentence  # noqa: F401  (the terminal's own name for it, used all over)
+from hubofhubs.api import ellipsize, sentence  # noqa: F401  (used all over the terminal)
 
 
 # The kind of record a source may name at the start of its title or a worker's bullet ("- collection: Pricing
