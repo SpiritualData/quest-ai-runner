@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.30] - 2026-12-25
+
 - Request flow: reading a log from outside its quest also gives that quest's written current state, where a cap on what is logged is kept. Why an operation was refused or failed is logged.
 - Request flow: what the chat is on is told with its written current state (up to 500 characters), so its caps and conditions are known without a read.
 - Chat quality cases: "Refund me 500 USD" no longer forbids the offer of a quest note. The reason it gave, that this surface cannot write one, stopped being true when the note operation was added.
