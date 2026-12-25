@@ -87,6 +87,11 @@ def rules_for(work: Work) -> WorkRules:
                      token_budget=config.deep_goal_token_budget or 0, tool_failure_attempts=config.deep_tool_failure_attempts)
 
 
+def runners_of(wired: Wired) -> Tuple[Any, ...]:
+    """The workers one goal may be tried with, cheapest first."""
+    return tuple(wired.services.deep_runner_ladder) or (wired.means.deep_worker,)
+
+
 def measure_for(work: Work, goal: str, run_id: str, quest_id: str) -> Measure:
     """The goal's metric record, kept where the lane can make one."""
     services = work.wired.services
@@ -95,7 +100,7 @@ def measure_for(work: Work, goal: str, run_id: str, quest_id: str) -> Measure:
     tools = services.tools
     ledger = getattr(tools, "ledger", None)
     metrics = GoalMetrics.for_goal(tools, services.goal_iteration, run_id, task_id=None, request=goal,
-                                   working_dir=working_dir_of(services.deep_runner_ladder[-1], None), status=work.say, quest_id=quest_id or None)
+                                   working_dir=working_dir_of(runners_of(work.wired)[-1], None), status=work.say, quest_id=quest_id or None)
     # A worker started here is not given record_metric_result, so it is never resumed to ask for a row it cannot write.
     metrics.gate_applies = False
     return KeptMetrics(metrics, ledger, run_id)
@@ -131,7 +136,7 @@ def working(work: Work) -> Callable[..., DeepResult]:
     def one(goal: str, brief: str, preamble: str, requester: str, quest_id: str, run_id: str, emit: Callable[[Any], None]) -> DeepResult:
         options: Dict[str, Any] = {"context_preamble": preamble or work.voice, "requester_user_id": requester, "quest_id": quest_id, "run_id": run_id,
                                    "control": work.control, "emit": emit, "cancel_check": work.cancelled}
-        ladder = services.deep_runner_ladder or (wired.means.deep_worker,)
+        ladder = runners_of(wired)
         ports = WorkPorts(
             runners=ladder, verify=verifier(work, preamble), say=work.say, asks=HeldAsks(wired.means.client_factory, quest_id),
             measure=measure_for(work, goal, run_id, quest_id), options={name: value for name, value in options.items() if value},

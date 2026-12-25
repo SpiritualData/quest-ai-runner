@@ -6,7 +6,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Callable, Dict, List, Mapping, Sequence
 
-from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Host, ProgressEvent, Receipt,
+from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_EXPLANATION, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Host, ProgressEvent, Receipt,
                            RequestRecord, Response, request_flow_Step)
 
 from quest_ai_runner.body.hands.system_operations.quest_operations import ANSWERS_ONLY, DOCS_ONLY
@@ -24,10 +24,13 @@ MAY_HAVE_WRITTEN = frozenset(("done", "handed_on", "unknown"))
 class ChatHost(Host):
     """A chat on screen. ``cancelled`` says whether the person pressed stop, ``drain`` gives what they typed since it was last asked."""
 
-    def __init__(self, emit: Emit, person: str, cancelled: Callable[[], bool], drain: Callable[[], Sequence[str]], trace_audience: str = ""):
+    def __init__(self, emit: Emit, person: str, cancelled: Callable[[], bool], drain: Callable[[], Sequence[str]], trace_audience: str = "",
+                 shared: bool = False):
         self.emit, self.person, self.cancelled, self.drain = emit, person, cancelled, drain
         self.round = 0
+        self.shared = shared
         self.trace = Trace(emit, trace_audience) if trace_audience else None
+        self.reads: List[Mapping[str, Any]] = []          # what each step read, for "How I got this"
 
     def send(self, type: str, **fields: Any) -> None:
         self.emit(ProgressEvent(type=type, **fields).to_dict())
@@ -55,7 +58,8 @@ class ChatHost(Host):
         sources = [p.where for r in receipts if r.effect == "reads" for p in r.passages if p.where]
         reads = sum(r.effect == "reads" and r.state == "done" for r in receipts)
         if reads:
-            self.send(EVENT_READ, step=self.round, data={"reads": reads, "sources": list(dict.fromkeys(sources))})
+            self.reads.append({"reads": reads, "sources": list(dict.fromkeys(sources))})
+            self.send(EVENT_READ, step=self.round, data=self.reads[-1])
 
 
 def note_rewrites(record: RequestRecord) -> None:
@@ -91,6 +95,14 @@ def asks_of(changes: Sequence[Receipt]) -> List[Receipt]:
     return list(changes) if waiting else []
 
 
+def how_it_was_got(reads: Sequence[Mapping[str, Any]], changes: Sequence[Mapping[str, Any]]) -> Optional[Mapping[str, Any]]:
+    """"How I got this" from the record alone, with no model call: how much was read, what was changed and whether the web was used."""
+    count = sum(int(data.get("reads") or 0) for data in reads)
+    done = [change for change in changes if change.get("state") == "done"]
+    web = any("the web" in (data.get("sources") or ()) for data in reads)
+    return {"used": {"sources": [{"item_count": count}], "actions": done, "web": web}} if count or done else None
+
+
 def close(response: Response, host: ChatHost, plan_feature: str = "", records: Mapping[str, Any] = {}) -> None:
     """The end of a turn: the plan notice, the ask, the reply with its record of changes, and done. A turn the person stopped only ends."""
     receipts = response.record.receipts
@@ -103,5 +115,9 @@ def close(response: Response, host: ChatHost, plan_feature: str = "", records: M
         outcome = {"outcome": "asked"} if asks else {"outcome": "stopped", "stop_reason": "budget"} if response.stopped else {"outcome": "met"}
         text = records.get("sentence") if all(r.state == "waiting" and r.effect != "reads" for r in receipts) else ""
         kept = {key: value for key, value in records.items() if key != "sentence"}      # the card, its record and what became of an earlier one
-        host.send(EVENT_RESULT, text=text or response.text, result_kind="answer", data={**outcome, **kept, "changes": changes_of(receipts)})
+        changes = changes_of(receipts)
+        host.send(EVENT_RESULT, text=text or response.text, result_kind="answer", data={**outcome, **kept, "changes": changes})
+        got = how_it_was_got(host.reads, changes)
+        if got and not host.shared:
+            host.send(EVENT_EXPLANATION, data=got)
     host.send(EVENT_DONE, result_kind="answer")

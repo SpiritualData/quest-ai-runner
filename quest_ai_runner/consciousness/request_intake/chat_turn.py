@@ -113,7 +113,7 @@ def turn_of(chat: Chat) -> Turn:
 def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancelled: Callable[[], bool] = lambda: False,
                 drain: Callable[[], Sequence[str]] = lambda: (), limits: Limits = Limits(), pathways: Any = None) -> Response:
     """Answer one chat turn, emitting its events as they happen. A model call that fails is reported as a failed turn and raised, never saved as a reply."""
-    host = ChatHost(emit, chat.person, cancelled, drain, chat.work_trace)
+    host = ChatHost(emit, chat.person, cancelled, drain, chat.work_trace, chat.shared)
     if not chat.words.strip() and not chat.attachments:
         host.send(EVENT_RESULT, text=DID_NOT_CATCH, result_kind="answer")
         host.send(EVENT_DONE, result_kind="answer")
@@ -130,7 +130,7 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
         parts = handing_first(parts, chat.hand_first, chat.words, WORKER if chat.local_worker else "work_through_records")
     used = tokens_of(models.vendor)
     try:
-        response = respond_to_request(asked_of(chat, quest.named(chat.subject)), system, parts, limits, host)
+        response = respond_to_request(asked_of(chat, quest.about(chat.subject, chat.person)), system, parts, limits, host)
     except Exception as error:
         host.send("turn_health", data={"failed": True, "failures": {"request": type(error).__name__}})
         raise
@@ -140,6 +140,8 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
             host.send("tokens", data={**spent, "total": spent["tokens_in"] + spent["tokens_out"], "final": True})
     note_rewrites(response.record)
     records = dict(finished(chat, means, quest))
+    if quest.worked_on:      # what the conversation is about now: the quest worked on last comes first
+        records["quest_ids"] = list(dict.fromkeys(reversed(quest.worked_on)))
     if state.target:
         records["practiced_target"] = state.target
     if response.stopped and records.get("practiced_record"):      # kept with the reply, so going on with it starts from what was done

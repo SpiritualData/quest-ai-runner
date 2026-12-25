@@ -11,7 +11,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 
-from hubofhubs.api import EVENT_DECISION, EVENT_EXEC, EVENT_INTENT, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Limits
+from hubofhubs.api import EVENT_DECISION, EVENT_EXEC, EVENT_EXPLANATION, EVENT_INTENT, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Limits
 
 from quest_ai_runner.body.configuration.runtime_settings import core_settings
 from quest_ai_runner.consciousness.request_intake.chat_state import BRAINSTORM, NORMAL
@@ -101,16 +101,6 @@ def shown(event: Mapping[str, Any]) -> Iterator[Mapping[str, Any]]:
         yield {"type": EVENT_INTENT, "text": event["text"]}
 
 
-def how_it_was_got(events: Sequence[Mapping[str, Any]], changes: Sequence[Mapping[str, Any]]) -> Optional[Mapping[str, Any]]:
-    """"How I got this" from the record alone, with no model call: how much was read, what was changed and whether the web was used."""
-    reads = [event.get("data") or {} for event in events if event.get("type") == EVENT_READ]
-    count = sum(int(data.get("reads") or 0) for data in reads)
-    done = [change for change in changes if change.get("state") == "done"]
-    web = any("the web" in (data.get("sources") or ()) for data in reads)
-    used = {"sources": [{"item_count": count}], "actions": done, "web": web}
-    return {"used": used} if count or done else None
-
-
 def end_of(events: Sequence[Mapping[str, Any]], stopped: bool, worker: Optional[WatchedWorker], model: str, explain: bool = False) -> TurnEnd:
     """The end of a turn, told from what was streamed and what the worker reported."""
     last = {event.get("type"): event for event in events}
@@ -122,7 +112,7 @@ def end_of(events: Sequence[Mapping[str, Any]], stopped: bool, worker: Optional[
                    goals=tuple(worker.goals) if worker else (), deep_results=runs, decision_id=str(ask.get("decision_id") or ""),
                    question=str(ask.get("text") or ""), tokens_in=int(tokens.get("tokens_in") or 0), tokens_out=int(tokens.get("tokens_out") or 0),
                    model=model, record=data.get("practiced_record"), earlier_record=earlier.get("record"),
-                   explanation=how_it_was_got(events, data.get("changes") or ()) if explain else None)
+                   explanation=(last.get(EVENT_EXPLANATION) or {}).get("data") if explain else None)
 
 
 class FlowBrain:

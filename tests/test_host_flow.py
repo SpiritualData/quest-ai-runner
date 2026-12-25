@@ -341,7 +341,8 @@ def test_a_reply_that_already_says_what_is_asked_does_not_get_it_twice():
 def test_a_worker_not_given_the_metric_tool_is_not_resumed_to_record_one():
     brain, _, _ = brain_with(runner=Runner())
     tools = SimpleNamespace(ledger=None, metric_ledger=object(), get=lambda name: object())
-    wired = replace(brain.wired, goal_iteration=SimpleNamespace(source=None, meters=(), measures=False), runners=(Runner(),),
-                    means=replace(brain.wired.means, registry=tools))
+    services = replace(brain.wired.services, goal_iteration=SimpleNamespace(source=None, meters=(), measures=False),
+                       deep_runner_ladder=(Runner(),), tools=tools)
+    wired = replace(brain.wired, services=services)
     measure = measure_for(Work(wired, None, None, None, print), "fix it", "run-1", "")
     assert measure.metrics.gate_applies is False

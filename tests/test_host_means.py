@@ -29,7 +29,7 @@ def test_a_model_the_person_picked_answers_the_turn_and_a_tier_stays_a_tier(cfg)
     wired = wire_turns(cfg)
     _, models = means_and_models(wired, model="vendor/model-x")
     assert models.worker == "vendor/model-x" and models.resolve_tier("vendor/model-x") == "vendor/model-x"
-    assert models.resolve_tier("fast") == wired.registry.resolve_tier("fast")
+    assert models.resolve_tier("fast") == wired.services.registry.resolve_tier("fast")
 
 
 def test_a_routed_provider_answers_tool_calls_through_its_routing():
