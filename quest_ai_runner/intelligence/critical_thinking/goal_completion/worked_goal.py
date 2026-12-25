@@ -10,11 +10,13 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple
 
 from hubofhubs.api import (
-    CONTINUE, DeepResult, STUCK_OUTPUT_ALIKE, STUCK_REASON_ALIKE, alike, continue_decision, coverage_gap, coverage_progress, render_continue_plan,
-    render_coverage_line, run_goal_accepts, runner_uses_deep_model)
+    DeepResult, STUCK_OUTPUT_ALIKE, STUCK_REASON_ALIKE, alike, coverage_gap, run_goal_accepts, runner_uses_deep_model)
 
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.attempt_briefs import (
     DEEP_ATTEMPT_BACKSTOP, augment_brief, continuation_brief, drained_block)
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.coverage_rule import partly_covered
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.port_defaults import (
+    never, no_form_fix, no_limit, no_other_model, no_widening, nothing_added, plain_raise, quiet)
 from quest_ai_runner.world.tools.worker_result import mark_ceiling_stop, normalize_future_context
 
 log = logging.getLogger("quest_ai_runner.goal_completion")
@@ -67,34 +69,6 @@ class Measure:
         """Close the record onto the result."""
 
 
-def quiet(line: str) -> None:
-    """Say nothing."""
-
-
-def never() -> bool:
-    return False
-
-
-def nothing_added() -> Sequence[str]:
-    return ()
-
-
-def no_limit(model: str) -> bool:
-    return False
-
-
-def no_other_model(models: Sequence[str]) -> Sequence[str]:
-    return ()
-
-
-def no_widening(query: str, attempt: int) -> str:
-    return ""
-
-
-def no_form_fix(output: str, gap: str, brief: str) -> str:
-    return ""
-
-
 @dataclass(frozen=True)
 class WorkPorts:
     """Everything the work of one goal reaches outside itself."""
@@ -110,6 +84,7 @@ class WorkPorts:
     fallback: Callable[[Sequence[str]], Sequence[str]] = no_other_model
     widen: Callable[[str, int], str] = no_widening
     fix_form: Callable[[str, str, str], str] = no_form_fix
+    raise_tier: Callable[[str, str], Optional[Mapping[str, Any]]] = plain_raise   # model, finding -> the record, or None to keep the model
 
 
 class GoalRun:
@@ -122,6 +97,8 @@ class GoalRun:
         self.brief, self.resume, self.turns, self.continued = self.base, session, rules.max_turns, 0
         self.models, self.tier, self.tokens, self.tool_failures = tuple(rules.models), 0, 0, 0
         self.extra: list = []
+        self.unseen: list = []      # added words a worker took and never read: the next attempt is given them
+        self.raised: list = []      # why the model tier was raised, each time
         self.prior_gap: Optional[Tuple[str, str]] = None
         self.prior_coverage: Optional[Mapping[str, Any]] = None
         self.runner: Any = None
@@ -140,6 +117,8 @@ class GoalRun:
             if self.decide(result, attempt) == STOP:
                 break
         self.ports.measure.finish(result)
+        result.unseen_inputs = list(dict.fromkeys([*self.unseen, *(result.unseen_inputs or [])]))
+        result.tier_raises = self.raised
         return result
 
     # -- one attempt ----------------------------------------------------------
@@ -157,7 +136,7 @@ class GoalRun:
         at = min(attempt - 1, len(self.ports.runners) - 1)
         self.runner, self.more_runners = self.ports.runners[at], at < len(self.ports.runners) - 1
         model = self.model()
-        block = drained_block(self.ports.added)
+        block, self.unseen = drained_block(lambda: [*self.unseen, *self.ports.added()]), []
         brief = "\n\n".join(part for part in (self.brief, *self.extra, block) if part)
         kwargs = self.call_options(model)
         self.resume = ""      # a continuation is offered for one attempt
@@ -171,6 +150,7 @@ class GoalRun:
         if runner_uses_deep_model(self.runner):
             result.model = result.model or model
         self.tokens += max(0, result.tokens or 0)
+        self.unseen = list(result.unseen_inputs or [])
         return result
 
     def call_options(self, model: str) -> Dict[str, Any]:
@@ -316,22 +296,13 @@ class GoalRun:
         return self.fell_short(result, verdict, attempt, advancing)
 
     def covered(self, result: DeepResult, verdict: Mapping[str, Any], attempt: int) -> Tuple[Optional[Mapping[str, Any]], bool]:
-        """Part of a set is not the set. The verdict to carry on with and whether coverage advanced, or no verdict when the work stops here."""
-        progressed = coverage_progress(self.prior_coverage, result.coverage)
-        self.prior_coverage = result.coverage
+        """The coverage rule's verdict to carry on with and True, or no verdict when the work stops here."""
         left = self.rules.token_budget - self.tokens if self.rules.token_budget else None
-        choice, why = continue_decision(coverage_gap(result.coverage), attempts_left=self.most - attempt, budget_left=left, progressed=progressed)
-        plan = render_continue_plan(result.coverage)
-        if choice != CONTINUE:
-            result.met = False
-            result.verdict_reason, result.verdict_next_action = "only part of the set was covered: " + why, plan
-            result.error = result.error or ("Partial: " + render_coverage_line(result.coverage))
+        carried, why = partly_covered(result, verdict, self.prior_coverage, self.most - attempt, left)
+        self.prior_coverage = result.coverage
+        if carried is None:
             self.ports.say(f"Stopping with partial coverage ({why}).")
-            return None, False
-        line = "only part of the set is covered so far: " + render_coverage_line(result.coverage)
-        return dict(verdict, met=False, blocker="more_work", need_more_context=False,
-                    reason=(not verdict.get("met") and verdict.get("reason")) or line,
-                    next_action=" ".join(t for t in (not verdict.get("met") and verdict.get("next_action"), plan) if t)), True
+        return carried, carried is not None
 
     def fell_short(self, result: DeepResult, verdict: Mapping[str, Any], attempt: int, advancing: bool) -> str:
         reason = str(verdict.get("reason") or "the done-standard was not satisfied")
@@ -384,13 +355,20 @@ class GoalRun:
             if widened:
                 self.extra.append(widened)
         if blocker != "tool_failure" and self.tier < len(self.models) - 1:      # a broken tool is not a capability gap
-            self.tier += 1
+            self.climb(str(verdict.get("next_action") or result.verdict_reason), attempt)
         budget = self.rules.token_budget
         if budget and self.tokens >= budget:
             self.ports.say(f"The budget for this work is used up ({self.tokens}/{budget} tokens); stopping.")
             return STOP
         self.brief = augment_brief(self.base, result.output or "", dict(verdict))
         return AGAIN
+
+    def climb(self, finding: str, attempt: int) -> None:
+        moved = self.ports.raise_tier(self.models[self.tier], finding)
+        if moved is None:
+            return
+        self.tier += 1
+        self.raised.append({**moved, "attempt": attempt, "model": self.models[self.tier]})
 
 
 def work_until_met(goal: str, brief: str, ports: WorkPorts, rules: WorkRules, session: str = "") -> DeepResult:

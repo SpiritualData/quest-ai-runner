@@ -9,8 +9,9 @@ import uuid
 from dataclasses import dataclass, field
 from typing import Any, Callable, Mapping, Optional, Sequence
 
-from hubofhubs.api import DeepResult, Mode, ProgressEvent, usage_limit
+from hubofhubs.api import FUTURE_CONTEXT_VIA_FIELD, DeepResult, Mode, ProgressEvent, run_goal_accepts, usage_limit
 
+from quest_ai_runner.body.configuration.runtime_settings import core_settings
 from quest_ai_runner.body.hands.system_operations.entries import Means
 from quest_ai_runner.body.hands.system_operations.goal_worker import GoalWorker
 from quest_ai_runner.body.internal_context.run_store.task_result import TaskResult
@@ -28,11 +29,16 @@ from quest_ai_runner.intelligence.critical_thinking.goal_completion.goal_verifie
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.result_form import fixed_form
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import Asks, Measure, WorkPorts, WorkRules, work_until_met
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, working_dir_of
+from quest_ai_runner.intelligence.higher_mind.guidance.selection import guidance_block, selected_cards
+from quest_ai_runner.intelligence.subconscious.context_retriever.card_store import card_update_store
+from quest_ai_runner.intelligence.subconscious.context_retriever.exploration_trail import record_run_trail, scope_keys, where_things_are
 from quest_ai_runner.intelligence.subconscious.context_retriever.goal_context import GoalContext
+from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION, DEEP_FUTURE_CONTEXT_INSTRUCTION
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import fallback_ladder
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_models import DeepModels
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import rung_allowed
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.provider_call import provider_for_model
+from quest_ai_runner.world.tools.worker_result import future_context_channel
 
 log = logging.getLogger("quest-ai-runner.task_edge")
 
@@ -120,8 +126,8 @@ class Emitting:
 class KeptMetrics(Measure):
     """The metric record of one goal, kept by ``GoalMetrics`` from the runner's own record of its tool calls."""
 
-    def __init__(self, metrics: GoalMetrics, ledger: Any, key: str):
-        self.metrics, self.ledger, self.key = metrics, ledger, key
+    def __init__(self, metrics: GoalMetrics, ledger: Any, key: str, trail: Callable[[DeepResult], Any] = lambda result: None):
+        self.metrics, self.ledger, self.key, self.trail = metrics, ledger, key, trail
         self.start = 0
 
     def begin(self) -> str:
@@ -130,6 +136,7 @@ class KeptMetrics(Measure):
         return str(head or "").strip()
 
     def after(self, result: DeepResult) -> DeepResult:
+        self.trail(result)      # what this attempt read and changed is where the next run starts
         result = self.metrics.merge(result)
         self.metrics.note_attempt(result, self.ledger.since(self.key, self.start) if self.ledger is not None else [])
         self.start = self.ledger.mark(self.key) if self.ledger is not None else 0
@@ -142,6 +149,26 @@ class KeptMetrics(Measure):
         self.metrics.finish(result)
 
 
+def notes_asked(orch: Any, runner: Any) -> str:
+    """The instruction to leave notes for later runs, for the channel the runner declares; "" where no store keeps context cards."""
+    if not (getattr(orch.cfg, "async_card_update", False) and card_update_store(getattr(orch, "context_assembler", None)) is not None):
+        return ""
+    by_field = future_context_channel(runner) == FUTURE_CONTEXT_VIA_FIELD
+    return DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION if by_field else DEEP_FUTURE_CONTEXT_INSTRUCTION
+
+
+def raising(models: DeepModels, selection: Optional[Mapping[str, Any]]) -> Callable[[str, str], Optional[Mapping[str, Any]]]:
+    """One rung up for this task only, through the hub's escalation rule: it needs a specific finding and records why."""
+    chosen = [selection]
+
+    def raise_tier(model: str, finding: str) -> Optional[Mapping[str, Any]]:
+        moved = models.escalate_deep_choice(chosen[0], model, "stop_decision", finding)
+        if moved:
+            chosen[0] = {**(chosen[0] or {}), **moved}
+        return moved
+    return raise_tier
+
+
 def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, str, str, str], DeepResult]:
     """How one goal of this task is worked: the config's worker ladder, verifier, model ladder and limits."""
     session = [run.resume_session_id] if run.resume_session_id else []      # a stored session is gone on with once, by the first piece
@@ -151,15 +178,20 @@ def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, s
     judge = Judge(orch.registry, provider_for, orch.cfg.verify_tier, orch.cfg.planner_tier)
     context = GoalContext(orch.cfg, getattr(orch, "context_assembler", None), getattr(orch, "recent_context", None),
                           getattr(orch, "conversation_store", None), orch.retrieval)
+    standards = guidance_block(selected_cards(getattr(orch, "guidance", None), run.brief, run.meta, orch.cfg.guidance_topk,
+                                              core_settings().guidance_selection_timeout_seconds))
+
     def work(goal: str, brief: str, preamble: str, requester: str, quest_id: str) -> DeepResult:
         run_id = uuid.uuid4().hex
         meta = dict(run.meta)
         own = optional("the goal's context", lambda: context.assemble_for_goal(goal, ctx_meta=meta)) or ""
         allowed = meta.get("deep_allowed_models")
-        models, selection = DeepModels(orch.registry, orch.cfg).deep_model_plan(run.model_hint or None, "", None, standing_model=meta.get("deep_standing_model"), allowed_models=allowed)
+        chooser = DeepModels(orch.registry, orch.cfg)
+        models, selection = chooser.deep_model_plan(run.model_hint or None, standards, None, standing_model=meta.get("deep_standing_model"),
+                                                    allowed_models=allowed)
 
         def verify(wanted: str, task_brief: str, result: DeepResult) -> Optional[Mapping[str, Any]]:
-            verdict, why = check(judge, Judged(wanted or "", task_brief or "", result.output or "", persona=run.voice or "", context=own,
+            verdict, why = check(judge, Judged(wanted or "", task_brief or "", result.output or "", persona=run.voice or "", standards=standards, context=own,
                                                observations=result.observations, observations_reported=bool(result.observations_reported),
                                                coverage=result.coverage))
             if verdict is None:
@@ -169,17 +201,24 @@ def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, s
         def relay(event: Any) -> None:
             host.sink.update(event, Mode.BACKGROUND)
 
-        options = {"context_preamble": "\n\n".join(part for part in (preamble or run.voice, own) if part), "requester_user_id": requester,
+        runners = tuple(getattr(orch, "deep_runner_ladder", None) or (orch.deep_runner,))
+        folder = working_dir_of(runners[-1], run.working_dir or None)
+        keys = scope_keys(meta)
+        where = where_things_are(folder, keys)      # in the preamble, or in the brief of a runner that takes none
+        takes_preamble = run_goal_accepts(runners[0], "context_preamble")
+        brief = "\n\n".join(part for part in (brief, "" if takes_preamble else where) if part) + notes_asked(orch, runners[-1])
+
+        options = {"context_preamble": "\n\n".join(part for part in (preamble or run.voice, own, where) if part), "requester_user_id": requester,
                    "quest_id": quest_id or run.quest_id, "working_dir": run.working_dir, "run_id": run_id, "control": run.control,
                    "emit": relay, "cancel_check": host.stopped}
-        runners = tuple(getattr(orch, "deep_runner_ladder", None) or (orch.deep_runner,))
         ledger = getattr(orch.tools, "ledger", None) if orch.tools is not None else None
         key = str(meta.get("task_id") or run_id)
         metrics = GoalMetrics.for_goal(orch.tools, orch.goal_iteration, run_id, task_id=meta.get("task_id"), request=f"{run.brief}\n{goal}",
-                                       working_dir=working_dir_of(runners[-1], run.working_dir or None), status=host.say, quest_id=run.quest_id or None)
+                                       working_dir=folder, status=host.say, quest_id=run.quest_id or None)
         allows = None if allowed is None else (lambda model: rung_allowed(model, allowed))
         ports = WorkPorts(
-            runners=runners, verify=verify, say=host.say, asks=TaskAsks(orch.escalation, orch.registry, provider_for, orch.cfg.planner_tier, run, host), measure=KeptMetrics(metrics, ledger, key),
+            runners=runners, verify=verify, say=host.say, asks=TaskAsks(orch.escalation, orch.registry, provider_for, orch.cfg.planner_tier, run, host), measure=KeptMetrics(metrics, ledger, key, lambda result: record_run_trail(folder, keys, result.session_id)),
+            raise_tier=raising(chooser, selection),
             options={name: value for name, value in options.items() if value}, cancelled=host.stopped, added=lambda: host.added("worker"),
             limited=lambda model: usage_limit.model_limit(model) is not None,
             fallback=lambda current: tuple(m for m in (fallback_ladder(orch.registry, list(current), allows) or fallback_ladder(orch.registry, [], allows))

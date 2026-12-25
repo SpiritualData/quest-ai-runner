@@ -13,6 +13,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional
 
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
 from hubofhubs.api import EVENT_READ, OwnRead, ProgressEvent, ShortReply, ShortTurn, Turn
+from quest_ai_runner.intelligence.higher_mind.guidance.selection import guidance_block
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import affinity_meta
 from quest_ai_runner.intelligence.mind.context_intake import shared_thread
@@ -391,7 +392,7 @@ class ShortPathsMixin:
             return ""
         meta = getattr(rs, "_ctx_meta", None) or getattr(rs, "context_meta", None) or {}
         cards = self.guidance.select(rs.user_message, team_id=meta.get("team_id"), org_id=meta.get("org_id"), limit=self.cfg.guidance_topk) or []
-        return "\n\n".join(["--- APPLICABLE GUIDANCE ---"] + [f"[{c.id}] {c.title}\n(applies when: {c.relevance})\n{c.body}" for c in cards]) if cards else ""
+        return guidance_block(cards)
 
     def _run_short_path(self, rs: SimpleNamespace) -> Optional[OrchestratorResult]:
         """The reply of a turn that needs no plan, or None for the full flow (which keeps whatever was read)."""

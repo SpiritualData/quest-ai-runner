@@ -15,7 +15,7 @@ from hubofhubs.api import OBSERVATIONS_HEADING, narrow_edits_to_removals, render
 from hubofhubs.api import STEP_SUMMARIZE, answer_with_reasoning, plan_with_step
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.intelligence.subconscious.context_retriever.card_filter import _extract_json
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import card_update_store
+from quest_ai_runner.intelligence.subconscious.context_retriever.card_store import card_update_store
 from quest_ai_runner.world.tools.worker_result import deep_future_context
 from quest_ai_runner.intelligence.mind.orchestrator_constants import DEFAULT_CARD_MERGE_SIMILARITY, log
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _normalize_card_edits, _proposed_card_text

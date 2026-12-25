@@ -24,7 +24,7 @@ from quest_ai_runner.intelligence.higher_mind.objectives import local_solutions
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, run_hint, working_dir_of
 from quest_ai_runner.world.tools import launch_failure
 from quest_ai_runner.intelligence.mind.delegation.run_facts import RunFacts
-from quest_ai_runner.intelligence.mind.delegation.exploration_trail import record_run_trail, scope_keys, where_things_are
+from quest_ai_runner.intelligence.subconscious.context_retriever.exploration_trail import record_run_trail, scope_keys, where_things_are
 from hubofhubs.api import usage_limit
 from hubofhubs.api import cli_safe_model
 from hubofhubs.api import ExecutionFact, ExecutionRecord, classify_exec_phase
@@ -39,9 +39,9 @@ from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities impo
     _run_goal_accepts_context_preamble, _run_goal_accepts_emit, _run_goal_accepts_resume_session_id, _run_goal_accepts_run_id,
     _run_goal_accepts_working_dir, run_goal_accepts_control, run_goal_accepts_gathered_observations,
     run_goal_accepts_is_subgoal, run_goal_accepts_quest_id, run_goal_accepts_requested_model, run_goal_accepts_requester_user_id)
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import future_context_channel, ellipsize, sentence
+from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import ellipsize, sentence
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.attempt_briefs import DEEP_ATTEMPT_BACKSTOP
-from quest_ai_runner.world.tools.worker_result import mark_ceiling_stop, normalize_future_context, cut_future_context
+from quest_ai_runner.world.tools.worker_result import cut_future_context, future_context_channel, mark_ceiling_stop, normalize_future_context
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import TurnCardCache, _Emitter
 from quest_ai_runner.consciousness.request_intake.requester import requester_from_meta
 from hubofhubs.api import (

@@ -38,7 +38,7 @@ def stop_decision_of(end_reason: str, left: str = "") -> Optional[Dict[str, Any]
 def end_facts(results: Iterable[Any]) -> Dict[str, Any]:
     """How a run ended, from its deep results, for the terminal report of a task and the result event of a chat turn. Only what is known is present:
     ``end_reason``, ``resume_handle`` (only for a run that did not finish and is not parked on a person's answer), ``spend_usd``, ``elapsed_seconds``,
-    ``ceiling_usd`` and ``ceiling_seconds`` (set by ``RunFacts.finish``), ``outside_folder``, ``left`` and ``stop_decision``."""
+    ``ceiling_usd`` and ``ceiling_seconds`` (set by ``RunFacts.finish``), ``outside_folder``, ``tier_raised``, ``left`` and ``stop_decision``."""
     done = [r for r in results or [] if r is not None]
     if not done:
         return {}
@@ -72,6 +72,10 @@ def end_facts(results: Iterable[Any]) -> Dict[str, Any]:
                 outside.append(line)
     if outside:
         out["outside_folder"] = outside
+    raised = [" ".join(str(move.get("tier_reason") or move.get("reason") or "").split())[:LEFT_CHARS]
+              for r in done for move in getattr(r, "tier_raises", None) or []]
+    if raised:
+        out["tier_raised"] = raised
     left = ""
     for r in unfinished:
         left = " ".join(str(getattr(r, "verdict_next_action", "") or getattr(r, "verdict_reason", "") or "").split())[:LEFT_CHARS]

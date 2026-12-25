@@ -1,6 +1,7 @@
 """A goal is worked until it is met, or until a stated rule says stop. The worker and the verifier are scripted; nothing calls a model."""
 from hubofhubs.api import DeepResult
 
+from quest_ai_runner.body.internal_context.run_store.end_facts import end_facts
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import Asks, Measure, WorkPorts, WorkRules, work_until_met
 
 MET = {"met": True}
@@ -191,3 +192,21 @@ def test_a_change_with_no_metric_record_is_asked_for_once_in_its_session():
     worker = Worker(done(session_id="s1"), done("recorded", session_id="s1"))
     result, _ = work(worker, [MET], measure=Record())
     assert result.met and [c["brief"] for c in worker.calls][1] == "record the metric" and worker.calls[1]["resume"] == "s1"
+
+
+def test_why_the_model_tier_was_raised_is_on_the_result_and_a_refused_raise_keeps_the_model():
+    result, _ = work(Worker(done("half"), done("all")), [MISSING, MET])
+    assert result.tier_raises == [{"reason": "write it", "attempt": 1, "model": "strong"}]
+    assert end_facts([result])["tier_raised"] == ["write it"]
+    worker = Worker(done("half"), done("all"))
+    result, _ = work(worker, [MISSING, MET], raise_tier=lambda model, finding: None)
+    assert [c["model"] for c in worker.calls] == ["fast", "fast"] and result.tier_raises == []
+
+
+def test_words_a_worker_took_and_never_read_go_to_the_next_attempt_and_else_stay_on_the_result():
+    unread = done("half", unseen_inputs=["use the blue one"])
+    worker = Worker(unread, done("all"))
+    result, _ = work(worker, [MISSING, MET])
+    assert "use the blue one" in worker.calls[1]["brief"] and result.unseen_inputs == []
+    result, _ = work(Worker(unread), [MET])
+    assert result.unseen_inputs == ["use the blue one"]

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
+from hubofhubs.api import FUTURE_CONTEXT_VIA_FIELD, FUTURE_CONTEXT_VIA_OUTPUT
 from hubofhubs.api import DeepResult
 
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import FUTURE_CONTEXT_DELIMITER
@@ -129,3 +130,18 @@ def deep_future_context(result: Any) -> str:
         return fc or parse_future_context(getattr(result, "output", None))
     except Exception:  # noqa: BLE001
         return ""
+
+
+def future_context_channel(runner: Any) -> str:
+    """Which FUTURE-CONTEXT channel this deep runner declares (see adapters.FUTURE_CONTEXT_VIA_*).
+
+    Read with ``getattr`` so DUCK-TYPED runners (the common case; most consumers never subclass
+    ``DeepRunnerBase``) keep working: anything that does not declare a channel is a prose runner and
+    gets exactly today's behaviour. Never raises.
+    """
+    try:
+        ch = getattr(runner, "future_context_channel", FUTURE_CONTEXT_VIA_OUTPUT)
+        return ch if ch in (FUTURE_CONTEXT_VIA_OUTPUT, FUTURE_CONTEXT_VIA_FIELD) \
+            else FUTURE_CONTEXT_VIA_OUTPUT
+    except Exception:  # noqa: BLE001 — a weird runner attribute must never break a deep run
+        return FUTURE_CONTEXT_VIA_OUTPUT

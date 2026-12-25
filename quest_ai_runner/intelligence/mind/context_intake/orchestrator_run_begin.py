@@ -6,7 +6,6 @@ run-local namespace ``rs`` that ``RunMixin.run`` builds and hands from one phase
 from __future__ import annotations
 
 import time
-from concurrent.futures import TimeoutError as FuturesTimeoutError
 from datetime import datetime
 from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Tuple
@@ -14,6 +13,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
 from hubofhubs.api import EVENT_CONTEXT, EVENT_MODE_SIGNAL, EVENT_UNDERSTANDING, Mode
 from hubofhubs.api import ProgressEvent, reply_from_reads
+from quest_ai_runner.intelligence.higher_mind.guidance.selection import guidance_block, selected_cards
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import affinity_meta
 from quest_ai_runner.intelligence.mind.context_intake import shared_thread
 from quest_ai_runner.body.internal_context.interface import OwnUpdates
@@ -1229,47 +1229,10 @@ class RunBeginMixin:
         # the same standards the planner was given (see _run_deep / _verify_goal).
         rs.quality_standards: Optional[str] = None
         if self.guidance is not None and not rs.records_free:      # a general question is written from the question alone: no guidance is selected
-            # Bounded, like the concurrent context-assembly fetch above: select() is a
-            # caller-supplied GuidanceProvider implementation that may block on I/O (a
-            # dynamic_guidance_loader hitting a DB/network, or its own LLM filtering call)
-            # with no timeout of its own. Called directly with no bound, that hangs the whole
-            # turn indefinitely -- in the SAME "Searching context…" status the concurrent
-            # context-assembly fetch already shows, making it look identical to that fetch
-            # stalling even though it was never protected by that fetch's timeout.
-            _guidance_timeout = guidance_selection_timeout_seconds()
-            # Not a `with ThreadPoolExecutor(...)` block: its __exit__ calls shutdown(wait=True),
-            # which would block on the SAME hung call this is meant to bound. shutdown(wait=False)
-            # below lets a genuinely stuck select() keep running in the background (Python threads
-            # cannot be force-killed) without the timeout itself becoming just as blocking.
-            _guidance_pool = ThreadPoolExecutor(max_workers=1)
-            try:
-                _cards = _guidance_pool.submit(
-                    self.guidance.select,
-                    rs.user_message,
-                    team_id=_ctx_meta.get("team_id") if _ctx_meta else None,
-                    org_id=_ctx_meta.get("org_id") if _ctx_meta else None,
-                    limit=cfg.guidance_topk,
-                ).result(timeout=_guidance_timeout) or []
-            except FuturesTimeoutError:
-                log.warning(
-                    "Guidance selection timed out after %.1fs; this turn proceeds without "
-                    "guidance (QAR_GUIDANCE_SELECTION_TIMEOUT_SECONDS to adjust)",
-                    _guidance_timeout)
-                _cards = []
-            except Exception as e:  # noqa: BLE001 -- a provider must never break the run
-                log.warning(f"Guidance selection failed: {type(e).__name__}: {e}", exc_info=True)
-                _cards = []
-            finally:
-                try:
-                    _guidance_pool.shutdown(wait=False)
-                except Exception:  # noqa: BLE001
-                    pass
+            _cards = selected_cards(self.guidance, rs.user_message, _ctx_meta, cfg.guidance_topk, guidance_selection_timeout_seconds())
             if _cards:
-                _blocks = ["--- APPLICABLE GUIDANCE ---"]
-                for _c in _cards:
-                    guidance_selected_ids.add(_c.id)
-                    _blocks.append(f"[{_c.id}] {_c.title}\n(applies when: {_c.relevance})\n{_c.body}")
-                _guidance_view = "\n\n".join(_blocks)
+                guidance_selected_ids.update(_c.id for _c in _cards)
+                _guidance_view = guidance_block(_cards)
                 rs.quality_standards = _guidance_view  # rolls into goal verification as the quality bar
                 rs.context_view = (_guidance_view + "\n\n" + rs.context_view if rs.context_view
                                 else _guidance_view)

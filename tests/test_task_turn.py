@@ -267,3 +267,26 @@ def test_the_queued_path_imports_nothing_of_the_request_loop_and_calls_no_method
              if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name)
              and node.func.value.id == "orch"]
     assert not calls
+
+
+def test_the_guidance_that_applies_is_the_quality_bar_the_work_is_verified_against():
+    class Guidance:
+        def select(self, message, **kw):
+            return [SimpleNamespace(id="g1", title="Reports", relevance="a report", body="Every report names its sources.")]
+    worker = Worker()
+    ex, _, provider = executor(worker, calls(HAND), says(TOLD))
+    ex._orch.guidance = Guidance()
+    judged = []
+    provider.plan = lambda prompt, *, model, tool_schema, **kw: judged.append(prompt) or (dict(provider.verdict) if tool_schema.get("name") == "goal_verdict" else {})
+    ex.execute({"id": "t1", "text": "Write the weekly report.", "status": "in_progress"})
+    assert any("QUALITY STANDARDS" in p and "Every report names its sources." in p for p in judged)
+
+
+def test_a_worker_starts_with_where_things_are_and_what_it_reads_is_kept_for_the_next_run(monkeypatch):
+    kept = []
+    monkeypatch.setattr(task_edge, "where_things_are", lambda folder, keys: "--- WHERE THINGS ARE ---\nreport.md")
+    monkeypatch.setattr(task_edge, "record_run_trail", lambda folder, keys, session: kept.append(session))
+    worker = Worker()
+    run(worker, calls(HAND), says(TOLD))
+    call = worker.calls[0]
+    assert "report.md" in call["brief"] + call.get("context_preamble", "") and kept == ["s1"]

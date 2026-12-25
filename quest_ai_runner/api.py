@@ -104,7 +104,8 @@ from quest_ai_runner.intelligence.mind.orchestrator_types import TurnWithdrawn
 from quest_ai_runner.intelligence.mind.orchestrator import (
     Orchestrator, OrchestratorConfig, OrchestratorResult, DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION, DEFERRED_RUNNER_KEY, MODE_RELEASE_PROMPT,
     MODE_RELEASE_TOOL, QUEST_DATA_WRITE_SURFACE_INSTRUCTION, apply_quest_data_ladder_guard, unconfirmed_no_change_text)
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import card_update_store, future_context_channel
+from quest_ai_runner.intelligence.subconscious.context_retriever.card_store import card_update_store
+from quest_ai_runner.world.tools.worker_result import future_context_channel
 from quest_ai_runner.world.tools.worker_result import deep_future_context, normalize_future_context
 from quest_ai_runner.body.configuration.config import RunnerConfig
 from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox

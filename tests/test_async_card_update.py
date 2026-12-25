@@ -21,7 +21,8 @@ from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import DEEP_FUTURE
 from quest_ai_runner.intelligence.mind.orchestrator_constants import DEFAULT_CARD_MERGE_SIMILARITY
 from quest_ai_runner.intelligence.mind.orchestrator import FUTURE_CONTEXT_DELIMITER, Orchestrator, OrchestratorConfig
 from quest_ai_runner.world.tools.worker_result import cut_future_context
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _future_context_for_display, card_update_store
+from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _future_context_for_display
+from quest_ai_runner.intelligence.subconscious.context_retriever.card_store import card_update_store
 from quest_ai_runner.world.tools.worker_result import parse_future_context
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _normalize_card_edits, _proposed_card_text
 
@@ -567,7 +568,7 @@ import ast
 
 from hubofhubs.api import FUTURE_CONTEXT_VIA_FIELD, FUTURE_CONTEXT_VIA_OUTPUT
 from quest_ai_runner.intelligence.mind.orchestrator import DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import future_context_channel
+from quest_ai_runner.world.tools.worker_result import future_context_channel
 from quest_ai_runner.world.tools.worker_result import deep_future_context, normalize_future_context
 
 # What a code-generating deep runner produces: a payload that must parse as Python, and NOTHING else.

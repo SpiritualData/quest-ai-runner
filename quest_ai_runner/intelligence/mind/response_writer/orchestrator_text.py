@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Any, List, Optional
 
 from hubofhubs.api import clip_head_and_tail, ellipsize, sentence  # noqa: F401  (the hub's)
-from hubofhubs.api import DeepResult, FUTURE_CONTEXT_VIA_FIELD, FUTURE_CONTEXT_VIA_OUTPUT
+from hubofhubs.api import DeepResult, FUTURE_CONTEXT_VIA_OUTPUT
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import FUTURE_CONTEXT_DELIMITER
 from quest_ai_runner.world.tools.tools_status import HELD_PHASE
 from quest_ai_runner.world.tools.worker_result import cut_future_context, deep_future_context
@@ -82,21 +82,6 @@ def _answer_describes_unexecuted_work(text: Optional[str]) -> bool:
     except Exception:  # noqa: BLE001
         pass
     return False
-
-
-def future_context_channel(runner: Any) -> str:
-    """Which FUTURE-CONTEXT channel this deep runner declares (see adapters.FUTURE_CONTEXT_VIA_*).
-
-    Read with ``getattr`` so DUCK-TYPED runners (the common case; most consumers never subclass
-    ``DeepRunnerBase``) keep working: anything that does not declare a channel is a prose runner and
-    gets exactly today's behaviour. Never raises.
-    """
-    try:
-        ch = getattr(runner, "future_context_channel", FUTURE_CONTEXT_VIA_OUTPUT)
-        return ch if ch in (FUTURE_CONTEXT_VIA_OUTPUT, FUTURE_CONTEXT_VIA_FIELD) \
-            else FUTURE_CONTEXT_VIA_OUTPUT
-    except Exception:  # noqa: BLE001 — a weird runner attribute must never break a deep run
-        return FUTURE_CONTEXT_VIA_OUTPUT
 
 
 # The lead line for a deep result the verifier did NOT confirm, whose own receipts say it changed
@@ -237,23 +222,3 @@ def _future_context_for_display(results: Any) -> str:
         return "\n".join(parts).strip()
     except Exception:  # noqa: BLE001
         return ""
-
-
-def card_update_store(assembler: Any) -> Optional[Any]:
-    """Return the underlying card store that exposes the card-update API, or None. Never raises.
-
-    GENERIC capability detection (no hardcoded ``FileContextStore`` type check): an object is
-    card-update-capable when it exposes callable ``update_card`` AND ``add_content``. The wired
-    ``context_assembler`` may BE such a store, or may be a composite/hybrid that wraps one, so this
-    unwraps the known wrapper shapes (a ``CompositeContextAssembler``'s ``_assemblers`` list, a
-    ``HybridContextAssembler``'s ``_keyword``/``_vector`` arms) and returns the first capable inner
-    store it finds. Returns None when nothing card-update-capable is reachable.
-    """
-    from hubofhubs.api import find_assembler
-
-    def _is_capable(obj: Any) -> bool:
-        return bool(obj is not None
-                    and callable(getattr(obj, "update_card", None))
-                    and callable(getattr(obj, "add_content", None)))
-
-    return find_assembler(assembler, _is_capable)
