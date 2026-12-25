@@ -38,6 +38,7 @@ class Wired:
     private_roots: Tuple[str, ...] = ()
     runners: Tuple[Any, ...] = ()            # the workers one goal may be tried with, cheapest first
     goal_iteration: Any = None               # what keeps a goal's metric record
+    folder: str = ""                         # the folder the worker runs in
 
 
 class TurnVendor:
@@ -124,7 +125,8 @@ def wire_turns(cfg: Any, notify: Optional[Callable[[str], None]] = None) -> Wire
                   guidance=optional("the guidance cards", lambda: default_guidance(cfg)), deep_worker=cfg.deep_runner, ask_model=ask)
     person = optional("who the account is", lambda: person_of(factory)) or UNKNOWN_PERSON
     return Wired(provider, registry, means, cfg.orchestrator, assembler, cfg.orchestrator.pathway_log, person, tuple(cfg.orchestrator.private_path_roots),
-                 runners, optional("the metric record", lambda: resolve("run-applies-esoi")()))
+                 runners, optional("the metric record", lambda: resolve("run-applies-esoi")()),
+                 str(getattr(getattr(cfg.deep_runner, "cfg", None), "working_dir", "") or cfg.corpus_root or "") if cfg.deep_runner else "")
 
 
 def means_and_models(wired: Wired, model: str = "") -> Tuple[Means, Models]:

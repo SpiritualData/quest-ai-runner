@@ -13,6 +13,8 @@ from hubofhubs.api import (EVENT_DONE, EVENT_RESULT, Asked, Decision, Limits, Op
 
 from quest_ai_runner.body.configuration.runtime_settings import process_environment
 from quest_ai_runner.body.hands.system_operations.cards import finished, last_change_of, take_backs_of, with_its_changes
+from quest_ai_runner.body.hands.system_operations.local_operations import LocalOperations
+from quest_ai_runner.body.hands.system_operations.task_operations import WORKER
 from quest_ai_runner.body.hands.system_operations.lean import LeanOperations
 from quest_ai_runner.body.hands.system_operations.quest_operations import DOCS_ONLY, Means, QuestOperations, Turn
 from quest_ai_runner.consciousness.request_intake.chat_attachments import WithAttachments, looking_with, name_of_item, reading_first
@@ -59,6 +61,8 @@ class Chat:
     release_waiting: Callable[[], None] = lambda: None           # gives the card back when its change did not run
     private_roots: Tuple[str, ...] = ()                          # folders of the machine a reply never shows
     hand_first: str = ""                                         # a goal that goes to a worker before anything is decided (the terminal's resume)
+    local_worker: bool = False                                   # the worker runs on their own computer, so it is offered for any work, files included
+    folder: str = ""                                             # the folder on their computer that worker runs in
 
     @property
     def subject(self) -> str:
@@ -83,14 +87,14 @@ def asked_of(chat: Chat, about: str = "") -> Asked:
                  changes_wait=chat.changes_wait, already_done=done_before_stopping(chat.conversation))
 
 
-def handing_first(parts: Parts, goal: str, words: str) -> Parts:
+def handing_first(parts: Parts, goal: str, words: str, operation: str) -> Parts:
     """``parts`` whose first decision hands ``goal`` to a worker, with no model call, as the person's own command asks."""
     left = [goal]
 
     def decide(record: Any, operations: Sequence[Operation]) -> Decision:
         if not left:
             return parts.decide(record, operations)
-        return Decision((request_flow_Step("work_through_records", {"goal": left.pop()}, words),))
+        return Decision((request_flow_Step(operation, {"goal": left.pop()}, words),))
 
     return replace(parts, decide=decide)
 
@@ -124,14 +128,14 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
         return Response(DID_NOT_CATCH, RequestRecord(asked_of(chat)))
     emit(ack_event().to_dict())
     quest = LeanOperations(QuestOperations(means, replace(turn_of(chat), cancelled=cancelled)), done_before_stopping(chat.conversation), last_change_of(chat.conversation))
-    system = state = ConversationOperations(quest, chat, means, emit)
+    system = state = ConversationOperations(LocalOperations(quest, chat.folder) if chat.local_worker else quest, chat, means, emit)
     parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=chat.preferences, private_roots=chat.private_roots), models.worker, models.checker)
     if chat.attachments:
         look = looking_with(models.vendor, models.resolve_tier(models.worker)) if models.sees_pictures else None
         system = WithAttachments(system, chat.attachments, look, DOCS_ONLY if chat.docs_only else "")
         parts = reading_first(parts, len(chat.attachments), limits.steps_at_once)
     if chat.hand_first:
-        parts = handing_first(parts, chat.hand_first, chat.words)
+        parts = handing_first(parts, chat.hand_first, chat.words, WORKER if chat.local_worker else "work_through_records")
     used = tokens_of(models.vendor)
     try:
         response = respond_to_request(asked_of(chat, quest.named(chat.subject)), system, parts, limits, host)

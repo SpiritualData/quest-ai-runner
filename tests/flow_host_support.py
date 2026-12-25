@@ -37,7 +37,12 @@ class Judged(Vendor):
 
     def __init__(self, *turns, verdicts=()):
         super().__init__(*turns)
-        self.verdicts, self.judged = list(verdicts), []
+        self.verdicts, self.judged, self.offered, self.shown = list(verdicts), [], [], []
+
+    def tool_turn(self, transcript, *, model, system="", tools=None):
+        self.offered.append(" ".join(str(tool.get("name") if isinstance(tool, dict) else getattr(tool, "name", tool)) for tool in tools or ()))
+        self.shown.append(f"{system} {transcript} {tools}")
+        return super().tool_turn(transcript, model=model, system=system, tools=tools)
 
     def plan(self, prompt, *, model, tool_schema):
         self.judged.append(prompt)
@@ -57,7 +62,7 @@ REMOVE_EXPERIMENT = ("delete_experiment", {"research_question_id": "rq_1", "conf
 
 
 def hand(words, goal="fix the gutter"):
-    return calls(("work_through_records", {"goal": goal, "their_words": words}))
+    return calls(("hand_to_deep_worker", {"goal": goal, "their_words": words}))
 
 
 __all__ = ["ADD_NOTE", "REMOVE_EXPERIMENT", "Assembler", "HOME", "Quest", "Runner", "Vendor", "brain_with", "calls", "hand", "says"]

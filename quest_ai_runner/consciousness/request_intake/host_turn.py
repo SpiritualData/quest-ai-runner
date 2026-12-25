@@ -145,7 +145,7 @@ class FlowBrain:
         return Chat(person=self.person, words=turn.words, now=datetime.now().astimezone(), conv_id=turn.conv_id, conversation=turn.conversation,
                     quest_ids=turn.quest_ids, attachments=turn.attachments, voice=turn.voice, meta={**turn.meta, "conv_id": turn.conv_id},
                     cards=True, work_trace="owner" if turn.meta.get("work_trace") else "", mode=BRAINSTORM if talking else NORMAL,
-                    only_talk=talking, hand_first=turn.deep_goal, private_roots=self.wired.private_roots)
+                    only_talk=talking, hand_first=turn.deep_goal, local_worker=True, folder=self.wired.folder, private_roots=self.wired.private_roots)
 
     def stream(self, turn: HostTurn) -> Iterator[Any]:
         """The events of one turn as they happen, then its ``TurnEnd``. A failed model call is raised, and no end is given. Closing it stops the turn."""

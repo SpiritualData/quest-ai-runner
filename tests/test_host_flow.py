@@ -304,3 +304,17 @@ def test_logs_that_cannot_be_read_are_not_told_as_empty():
         raise TimeoutError("no answer")
 
     assert logs_reader(broken)(HOME) is None
+
+
+def test_the_worker_on_their_own_computer_is_offered_for_work_on_files():
+    brain, vendor, _ = brain_with(says("Nothing is due."), runner=Runner())
+    run(brain, "what is due?")
+    offered = vendor.offered[0]
+    assert "hand_to_deep_worker" in offered and "work_through_records" not in offered
+
+
+def test_the_deciding_model_is_told_the_folder_the_worker_runs_in(tmp_path):
+    brain, vendor, _ = brain_with(says("Nothing is due."), runner=Runner())
+    brain.wired = replace(brain.wired, folder=str(tmp_path))
+    list(brain.stream(HostTurn("what is due?", conv_id="c1")))
+    assert str(tmp_path) in vendor.shown[0]
