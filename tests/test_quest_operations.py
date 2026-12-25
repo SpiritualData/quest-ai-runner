@@ -1,0 +1,310 @@
+"""Quest's operations as the hub's flow meets them: what is offered, what each call's receipt says, and what may never happen. Fakes only."""
+import copy
+import re
+
+import pytest
+from hubofhubs.api import Observation, SystemOperating
+from hubofhubs.world.tools.deep import DeepResult
+
+from quest_ai_runner.body.hands.system_operations.quest_operations import Means, QuestOperations, Turn
+from quest_ai_runner.body.hands.system_operations.sentences import OWN_WORDS
+from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, build_tool_registry, set_quest_client_factory
+from quest_ai_runner.world.tools.tools_status import ToolStatus
+
+IDS = re.compile(r"\b(?:quest|goal|task|dec)_\w+|\b[0-9a-f]{24}\b")
+HOME, RUN, SWIM = "quest_home", "quest_run", "quest_swim"
+
+
+class Quest:
+    """Three quests in memory: two of them about running."""
+
+    configured = True
+
+    def __init__(self):
+        self.notes = {HOME: [{"text": "the roof leaks", "author_label": "Ana", "created_at": "2026-03-04T10:00:00Z"}], RUN: [], SWIM: []}
+        self.goals = [{"id": f"goal_{n}", "name": f"step {n}", "description": "", "completed": False, "scheduled_date": f"2026-04-0{n}"} for n in range(1, 4)]
+        self.broken = set()
+
+    def list_my_quests(self):
+        return [{"quest_id": HOME, "name": "Fix the house"}, {"quest_id": RUN, "name": "Run a marathon"}, {"quest_id": SWIM, "name": "Run a swim club"}]
+
+    def list_teams(self):
+        return []
+
+    def add_quest_note(self, quest_id, text):
+        if "write" in self.broken:
+            raise TimeoutError("no answer")
+        self.notes[quest_id].append({"text": text})
+        return self.notes[quest_id]
+
+    def list_quest_notes(self, quest_id, limit=15):
+        if "read" in self.broken:
+            raise RuntimeError("the server did not answer")
+        return self.notes[quest_id][-limit:]
+
+    def list_quest_goals(self, quest_id, **kwargs):
+        return {"period_groups": [{"goals": copy.deepcopy(self.goals)}]}
+
+    def list_assignable_members(self, quest_id):
+        return []
+
+
+def registry_for(quest):
+    set_quest_client_factory(lambda env: quest)
+    return build_tool_registry({"QUEST_BASE_URL": "http://quest.invalid", "QUEST_API_KEY": "key"})
+
+
+@pytest.fixture(autouse=True)
+def restore_factory():
+    from quest_ai_runner.world.tools import tools
+    earlier = tools._quest_client_factory
+    yield
+    set_quest_client_factory(earlier)
+
+
+class Web:
+    backend_name = "fake"
+
+    def search(self, queries, **kwargs):
+        return Observation(kind="query", text="Paris is the capital.", hits=[{"title": "Paris", "url": "https://example.org/p"}])
+
+    def fetch(self, url, **kwargs):
+        return Observation(kind="error", error="the page did not load")
+
+
+class Worker:
+    def __init__(self, result):
+        self.result, self.calls = result, []
+
+    def run_goal(self, *, goal, brief, context_preamble=None, requester_user_id=None, quest_id=None):
+        self.calls.append((goal, context_preamble, requester_user_id, quest_id))
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
+class Cards:
+    def assemble(self, text, *, meta=None):
+        from hubofhubs.api import AssembledContext
+        return AssembledContext(context_view="both cards", card_metadata=[
+            {"id": "c1", "name": "House rules", "rendered_section": "shoes off", "visible_to_all": True},
+            {"id": "c2", "name": "Diary", "rendered_section": "a private day"}])
+
+    def render_card(self, card_id, *, meta=None):
+        return None
+
+
+def operations(quest=None, turn=Turn(), **means):
+    quest = quest or Quest()
+    means.setdefault("registry", registry_for(quest))
+    means.setdefault("client_factory", lambda: quest)
+    return QuestOperations(Means(**means), turn)
+
+
+def listed(system, request="", subject=HOME):
+    return {o.name: o for o in system.offered(request, "u1", subject)}
+
+
+def call(system, name, inputs=None, subject=HOME):
+    return system.carry_out(name, inputs or {}, "u1", subject)
+
+
+# ---- the list ------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def test_every_operation_of_the_chat_stands_in_one_list():
+    quest = Quest()
+    registry = registry_for(quest)
+    system = operations(quest, registry=registry)
+    names = listed(system)
+    assert isinstance(system, SystemOperating)
+    assert {s.name for s in registry.all() if not s.flow_owned} <= set(names)
+    assert {"quest_records", "search_my_records", "quest_status", "recommend_next", "search_files", "read_file", "web_search", "read_web_page",
+            "quest_guide", "take_in_words", "hand_to_deep_worker", "hand_to_environment"} <= set(names)
+    for o in names.values():
+        assert o.does and o.serves and o.not_for, o.name
+        assert "quest_id" not in (o.inputs.get("required") or ()), o.name
+
+
+def test_what_cannot_be_done_now_stays_listed_with_why():
+    names = listed(operations())
+    for name in ("hand_to_environment", "hand_to_deep_worker", "web_search", "quest_guide", "search_files", "quest_records"):
+        assert not names[name].open and names[name].closed_because, name
+    assert "connected" in names["hand_to_environment"].closed_because
+    receipt = call(operations(), "hand_to_environment", {"goal": "back up the photos"})
+    assert receipt.state == "refused" and receipt.why == names["hand_to_environment"].closed_because
+
+
+def test_a_plan_that_only_answers_changes_nothing_and_docs_only_reads_no_records():
+    answers = listed(operations(turn=Turn(answers_only=True), web=Web()))
+    assert answers["list_quest_notes"].open and answers["web_search"].open and not answers["add_quest_note"].open
+    assert "plan" in answers["add_quest_note"].closed_because
+    docs = listed(operations(turn=Turn(docs_only=True), web=Web(), guide=lambda q: Observation(kind="query", text="Press the plus.")))
+    assert [n for n, o in docs.items() if o.open] == ["quest_guide"]
+
+
+def test_the_likeliest_operations_come_first():
+    assert list(listed(operations(), "add a note to the quest"))[0] == "add_quest_note"
+
+
+# ---- which quest ---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def test_a_quest_named_by_words_is_one_quest_or_no_call():
+    quest = Quest()
+    system = operations(quest)
+    done = call(system, "add_quest_note", {"text": "buy shoes", "quest": "marathon"}, subject="")
+    assert done.state == "done" and quest.notes[RUN] == [{"text": "buy shoes"}] and "Run a marathon" in done.said
+    several = call(system, "add_quest_note", {"text": "x", "quest": "run"})
+    assert several.state == "refused" and "Run a marathon" in several.why and "Run a swim club" in several.why
+    none = call(system, "add_quest_note", {"text": "x", "quest": "sailing"})
+    assert none.state == "refused" and "sailing" in none.why
+    assert quest.notes[HOME] == Quest().notes[HOME]              # the quest of the chat never stands in for a name that did not fit
+
+
+def test_words_in_the_id_input_are_resolved_and_an_invented_id_is_refused():
+    quest = Quest()
+    system = operations(quest)
+    assert call(system, "add_quest_note", {"text": "x", "quest_id": "Fix the house"}, subject="").state == "done"
+    assert call(system, "add_quest_note", {"text": "x", "quest_id": "quest_invented"}).state == "refused"
+    nowhere = call(system, "add_quest_note", {"text": "x"}, subject="")
+    assert nowhere.state == "refused" and nowhere.missing == ("quest",)
+
+
+# ---- the receipt of a change ---------------------------------------------------------------------------------------------------------------------------------------------
+
+def answering(name, result):
+    """Operations whose tool ``name`` answers with ``result``."""
+    quest = Quest()
+    registry = registry_for(quest)
+
+    def handler(args, ctx):
+        if isinstance(result, Exception):
+            raise result
+        return result
+    registry.get(name).handler = handler
+    return operations(quest, registry=registry)
+
+
+@pytest.mark.parametrize("result,state", [
+    (ToolResult(True, "Added a note to quest quest_home."), "done"),
+    (ToolResult(True, "x", status=ToolStatus.NOOP), "already_so"),
+    (ToolResult(False, "x", status=ToolStatus.HELD, data={"decision_id": "dec_1"}), "waiting"),
+    (ToolResult(False, "Not allowed on quest_home.", status=ToolStatus.REFUSED), "refused"),
+    (ToolResult(False, "The server said no.", status=ToolStatus.FAILED), "failed"),
+    (ToolResult(False, "timed out", status=ToolStatus.UNKNOWN), "unknown"),
+])
+def test_each_outcome_of_a_tool_is_the_receipt_of_it(result, state):
+    receipt = call(answering("add_quest_note", result), "add_quest_note", {"text": "call Ana"})
+    assert receipt.state == state and receipt.effect == "adds"
+    assert not IDS.search(receipt.said + receipt.why), receipt
+    if state in ("done", "already_so"):
+        assert "call Ana" in receipt.said and "Fix the house" in receipt.said
+    else:
+        assert "call Ana" in receipt.why
+    assert receipt.reference == ("dec_1" if state == "waiting" else "")
+
+
+def test_every_writing_operation_says_what_is_now_so_in_words_and_with_no_id():
+    quest = Quest()
+    registry = registry_for(quest)
+    for spec in registry.all():
+        spec.handler = lambda args, ctx: ToolResult(True, "Did something to quest quest_home, goal goal_1.", data={"goal_id": "goal_1", "id": "task_9"})
+    system = operations(quest, registry=registry)
+    wrote = [o for o in system.offered("", "u1", HOME) if o.effect != "reads" and registry.get(o.name) and o.open]
+    assert len(wrote) > 40
+    for o in wrote:
+        inputs = {key: ("goal_1" if key.endswith("_id") else "blue door") for key in o.inputs.get("required") or ()}
+        receipt = call(system, o.name, inputs)
+        assert receipt.state == ("handed_on" if o.effect == "hands_on" else "done"), (o.name, receipt)
+        assert receipt.said.endswith((".", "?", "!", "\u201d")) and not IDS.search(receipt.said), (o.name, receipt.said)
+        assert o.name in OWN_WORDS or "Did something" not in receipt.said, o.name
+
+
+def test_a_fault_is_never_raised_and_a_change_sent_without_an_answer_is_unknown():
+    quest = Quest()
+    quest.broken.add("write")
+    assert call(operations(quest), "add_quest_note", {"text": "x"}).state in ("failed", "unknown")
+    assert call(answering("add_quest_note", RuntimeError("boom")), "add_quest_note", {"text": "x"}).state == "failed"
+    assert call(operations(), "fly_to_the_moon").state == "refused"
+    assert call(operations(client_factory=lambda: 1 / 0), "add_quest_note", {"text": "x", "quest": "house"}).state == "refused"
+    assert call(operations(), "list_quest_notes", None).state == "done"
+
+
+# ---- reads ---------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+def test_a_record_of_the_quest_the_chat_is_on_may_be_seen_by_all_and_no_other_record():
+    quest = Quest()
+    quest.notes[RUN] = [{"text": "knee hurts", "author_kind": "person", "created_at": "2026-03-05"}]
+    system = operations(quest, web=Web(), record_reader=lambda q: "ran 5 km", assembler=Cards())
+    note, = call(system, "list_quest_notes").passages
+    assert (note.text, note.written_by, note.written_on, note.open_to_all) == ("the roof leaks", "Ana", "2026-03-04", True)
+    assert "Fix the house" in note.where
+    assert [p.open_to_all for p in call(system, "list_quest_notes", {"quest": "marathon"}).passages] == [False]
+    assert [p.open_to_all for p in call(system, "list_quest_notes", subject="").passages] == []
+    assert [p.open_to_all for p in call(system, "quest_records").passages] == [False]
+    assert [p.open_to_all for p in call(system, "web_search", {"query": "capital"}).passages] == [True]
+    assert [p.open_to_all for p in call(system, "search_my_records", {"query": "house"}).passages] == [True, False]
+
+
+def test_others_reading_the_conversation_keeps_the_logs_closed():
+    system = operations(turn=Turn(shared=True), record_reader=lambda q: "ran 5 km")
+    assert not listed(system)["quest_records"].open
+
+
+def test_where_others_read_no_earlier_value_and_no_other_quest_is_told():
+    quest = Quest()
+    registry = registry_for(quest)
+    registry.get("quick_write_current_state").handler = lambda args, ctx: ToolResult(True, 'Changed it to: "tired" It read: "a private worry"')
+    registry.get("add_quest_note").handler = lambda args, ctx: ToolResult(False, "a private reason", status=ToolStatus.REFUSED)
+    system = operations(quest, turn=Turn(shared=True), registry=registry)
+    assert "private" not in call(system, "quick_write_current_state", {"value": "tired"}).said
+    assert "private" not in call(system, "add_quest_note", {"text": "x"}).why
+    assert "swim" not in call(system, "add_quest_note", {"text": "x", "quest": "run"}).why
+
+
+def test_a_read_that_failed_is_not_an_empty_one_and_a_part_says_how_many_there_are():
+    quest = Quest()
+    quest.broken.add("read")
+    failed = call(operations(quest), "list_quest_notes")
+    assert failed.state == "failed" and failed.why and not failed.passages
+    assert call(operations(web=Web()), "read_web_page", {"url": "https://example.org"}).state == "failed"
+    assert "older" in call(operations(), "list_quest_notes", {"limit": 1}).why
+    part = call(operations(), "list_quest_goals", {"limit": 2})
+    assert (len(part.passages), part.total, part.partial) == (2, 3, True)
+    assert part.passages[0].about == "2026-04-01" and "goal_1" in part.passages[0].text
+
+
+# ---- handing work on -----------------------------------------------------------------------------------------------------------------------------------------------------
+
+GOAL = {"goal": "back up the photos"}
+
+
+@pytest.mark.parametrize("result,state", [
+    (DeepResult(met=True, deferred=True, output="task queued"), "handed_on"),
+    (DeepResult(met=True, output="All copied."), "done"),
+    (DeepResult(met=False, deferred=True, error="the queue refused it"), "failed"),
+    (DeepResult(met=False, output="ran out"), "failed"),
+    (DeepResult(met=False, output="May I delete the old ones?", decision_id="dec_2"), "waiting"),
+    (RuntimeError("lost"), "unknown"),
+])
+def test_handed_on_work_reads_as_what_became_of_it(result, state):
+    worker = Worker(result)
+    system = operations(turn=Turn(persona="You are Sam."), environment=worker)
+    receipt = call(system, "hand_to_environment", GOAL)
+    assert (receipt.state, receipt.effect) == (state, "hands_on")
+    assert "back up the photos" in receipt.said + receipt.why
+    assert worker.calls == [("back up the photos", "You are Sam.", "u1", HOME)]
+    if state == "handed_on":
+        assert "not run yet" in receipt.said
+    if state == "waiting":
+        assert receipt.reference == "dec_2"
+
+
+def test_the_flow_carries_out_a_change_once_and_tells_it_from_its_receipt():
+    from hubofhubs.api import Asked
+    from hubofhubs.intelligence.mind.request_flow import Decision, Parts, Step, respond_to_request
+    quest = Quest()
+    step = Step("add_quest_note", {"text": "buy paint"}, "note that I should buy paint")
+    parts = Parts(lambda record, offered: Decision((step,), settled=True), lambda record: "written", lambda record, text: ())
+    response = respond_to_request(Asked("Please note that I should buy paint", person="u1", subject=HOME), operations(quest), parts)
+    assert response.text == "Your note \u201cbuy paint\u201d is saved on \u201cFix the house\u201d."
+    assert quest.notes[HOME][-1] == {"text": "buy paint"}

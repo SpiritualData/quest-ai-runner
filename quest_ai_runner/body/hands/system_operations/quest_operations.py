@@ -1,0 +1,95 @@
+"""Quest's arm of the hub's SystemOperating: everything the chat can read, change or hand on in one list, and a receipt for every call.
+
+Role: it lists the operations, settles which quest a call means, and calls the handler that already does the work. Quest's API and the readers decide who may
+do what; the plan and the deployment decide what is closed."""
+from __future__ import annotations
+
+from dataclasses import replace
+from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
+
+from esoi import implementation
+from hubofhubs.api import Operation, Receipt, SystemOperating
+
+from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn
+from quest_ai_runner.body.hands.system_operations.hand_off import acting_entries
+from quest_ai_runner.body.hands.system_operations.reads import own_entries, reading_entries
+from quest_ai_runner.body.hands.system_operations.tool_operations import tool_entries
+from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, reachable, which_quest
+from quest_ai_runner.world.tools.tools import ToolRegistry, ToolSpec
+
+DOCS_ONLY = "their plan uses the public documentation only; a subscription opens their records and changes"
+ANSWERS_ONLY = "their plan answers questions and does not make changes or run work; a subscription turns that on"
+
+
+def closed_by_plan(operation: Operation, turn: Turn) -> str:
+    """Why the person's plan does not include an operation, empty when it does."""
+    if turn.docs_only and operation.name != "quest_guide":
+        return DOCS_ONLY
+    return ANSWERS_ONLY if turn.answers_only and operation.effect != "reads" else ""
+
+
+def within_plan(entry: Entry, turn: Turn) -> Entry:
+    why = closed_by_plan(entry.operation, turn)
+    return replace(entry, operation=replace(entry.operation, open=False, closed_because=why)) if why else entry
+
+
+def likeliest_first(entries: Sequence[Entry], request: str) -> Sequence[Operation]:
+    """Every operation, those whose words the request shares first. None is left out."""
+    specs = [ToolSpec(e.operation.name, e.operation.does, handler=lambda args, ctx: None, when_to_use=e.operation.serves, keywords=e.keywords)
+             for e in entries]
+    ranked = [spec.name for spec in ToolRegistry(specs).search(request, k=len(specs))]
+    place = {name: at for at, name in enumerate(ranked)}
+    return tuple(sorted((e.operation for e in entries), key=lambda o: place.get(o.name, len(place))))
+
+
+@implementation("carry-out-a-systems-operations", "quest_operations")
+class QuestOperations(SystemOperating):
+    """Quest's operations for one turn. It is a class because the list and the reachable quests are read once and kept for the turn."""
+
+    def __init__(self, means: Means, turn: Turn = Turn()):
+        self.means, self.turn = means, turn
+        self.known: Optional[Mapping[str, Entry]] = None
+        self.listed: Dict[str, Optional[Tuple[ReachableQuest, ...]]] = {}
+
+    def entries(self) -> Mapping[str, Entry]:
+        if self.known is None:
+            means, turn = self.means, self.turn
+            every = (*tool_entries(means, turn), *own_entries(means, turn), *reading_entries(means), *acting_entries(means, turn))
+            self.known = {entry.operation.name: within_plan(entry, turn) for entry in every}
+        return self.known
+
+    def quests(self) -> Optional[Tuple[ReachableQuest, ...]]:
+        """The quests the person can reach; a listing that failed is tried again next time."""
+        found = self.listed.get("quests")
+        if found is None:
+            found = self.listed["quests"] = reachable(self.means.client_factory)
+        return found
+
+    def offered(self, request: str = "", person: str = "", subject: str = "") -> Sequence[Operation]:
+        return likeliest_first(tuple(self.entries().values()), request)
+
+    def carry_out(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
+        entry = self.entries().get(name)
+        if entry is None:
+            return Receipt(name, "refused", why=f"there is no operation called {name}")
+        operation, effect = entry.operation, entry.operation.effect
+        if not operation.open:
+            return Receipt(name, "refused", effect, why=operation.closed_because)
+        try:
+            return self.run_entry(entry, dict(inputs or {}), person, subject)
+        except Exception as error:      # noqa: BLE001  a receipt is promised, and a change that broke midway may have happened
+            state, why = ("failed", "it could not be read") if effect == "reads" else ("unknown", "it was started, and nobody knows whether it happened")
+            return Receipt(name, state, effect, why=f"{why} ({type(error).__name__})")
+
+    def run_entry(self, entry: Entry, inputs: Dict[str, Any], person: str, subject: str) -> Receipt:
+        """Settle the quest and the missing inputs, then run."""
+        name, effect, quest_id = entry.operation.name, entry.operation.effect, subject
+        if entry.takes_quest:
+            named = str(inputs.get("quest") or inputs.get("quest_id") or inputs.get("quest_logs") or "").strip()
+            quest_id, why_not = which_quest(named, self.quests, subject, self.turn.shared)
+            if why_not:
+                return Receipt(name, "refused", effect, why=why_not)
+        missing = entry.operation.missing(inputs) + (("quest",) if entry.needs_quest and not quest_id else ())
+        if missing:
+            return Receipt(name, "refused", effect, missing=missing, why="required inputs were not given")
+        return entry.run(Call(inputs, person, subject, quest_id, self.quests))

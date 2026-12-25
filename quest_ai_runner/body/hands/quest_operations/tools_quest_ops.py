@@ -944,7 +944,7 @@ def list_quest_goals_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
         head = (f"{len(rows)} matching goals on quest {quest_id} ({total} in all); showing "
                 f"{offset + 1}-{offset + len(page)}, soonest due first"
                 + (f". {more} more: call again with offset={offset + len(page)}." if more > 0 else "."))
-        return ToolResult(ok=True, data=page, text=head + "\n" + "\n".join(goal_line(r) for r in (page[:GOALS_DEFAULT_LIMIT] if everything else page)))      # whatever the call, the text a model reads is one page
+        return ToolResult(ok=True, data=page, total=len(rows), text=head + "\n" + "\n".join(goal_line(r) for r in (page[:GOALS_DEFAULT_LIMIT] if everything else page)))      # whatever the call, the text a model reads is one page
 
     return ToolSpec(
         name="list_quest_goals",

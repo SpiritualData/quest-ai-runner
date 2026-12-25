@@ -124,6 +124,7 @@ class ToolResult:
     text: str = ""
     data: Any = None
     status: Any = None
+    total: Optional[int] = None    # for a read that gave a part: how many there are, when known
 
     def __post_init__(self) -> None:
         self.status = as_status(self.status) or (ToolStatus.APPLIED if self.ok else ToolStatus.FAILED)
@@ -710,8 +711,10 @@ class ToolRegistry:
         if spec.mutates:
             from hubofhubs.api import clear_resolution_memo      # a write changes the data references point at: nothing remembered outlives it
             clear_resolution_memo()
-        if len(result.text) > MAX_RESULT_CHARS:
-            result.text = result.text[:MAX_RESULT_CHARS] + " …[truncated]"
+        # A caller that keeps a read whole says so (``read_chars``); a change's answer is always capped.
+        cap = MAX_RESULT_CHARS if spec.mutates else int(ctx.value("read_chars") or MAX_RESULT_CHARS)
+        if len(result.text) > cap:
+            result.text = result.text[:cap] + " …[truncated]"
         if self.ledger is not None:
             # By the task, else by the run: a deep run with no task is read back under its run id.
             self.ledger.record(ctx.task_id or ctx.value("run_id"),

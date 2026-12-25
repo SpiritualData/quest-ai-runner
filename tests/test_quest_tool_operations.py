@@ -1,4 +1,4 @@
-"""Quest's arm of the hub's SystemOperating over the runner's own tools: thirty written calls, each with the right receipt, the quest's data compared before and after."""
+"""Quest's operations over the runner's own tools: thirty written calls, each with the right receipt, the quest's data compared before and after."""
 import copy
 
 import pytest
@@ -8,7 +8,7 @@ from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import add_ques
 from quest_ai_runner.body.hands.quest_operations.tools_quest_outcomes import list_quest_outcomes_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import add_measurable_outcome_spec, quest_field_tool_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_work import complete_goal_spec, delete_quest_goal_spec
-from quest_ai_runner.body.hands.system_operations.tool_operations import ToolOperations
+from quest_ai_runner.body.hands.system_operations.quest_operations import Means, QuestOperations
 from quest_ai_runner.world.tools.tools import ToolRegistry
 
 
@@ -68,7 +68,7 @@ def operations(quest):
     specs = [quest_field_tool_spec(f, {}, factory) for f in FIELDS]
     specs += [build({}, factory) for build in (add_measurable_outcome_spec, add_quest_note_spec, list_quest_notes_spec, list_quest_outcomes_spec,
                                                complete_goal_spec, delete_quest_goal_spec)]
-    return ToolOperations(ToolRegistry(specs), closed={"run_on_my_computer": ("Run work on a connected computer.", "no computer is connected")})
+    return QuestOperations(Means(registry=ToolRegistry(specs), client_factory=factory))
 
 
 def field_tool(name):
@@ -121,7 +121,7 @@ CALLS = [
     ("complete_goal", {}, "refused", NOTHING, None),
     ("delete_quest_goal", {"goal_id": "g2", **ASKED}, "done", only("goals", {"g1": False}), None),
     ("delete_quest_goal", {"goal_id": "g2"}, "failed", NOTHING, None),
-    ("run_on_my_computer", {}, "refused", NOTHING, None),
+    ("hand_to_environment", {"goal": "x"}, "refused", NOTHING, None),
     ("invent_a_quest_field", {}, "refused", NOTHING, None),
     ("add_quest_note", {"text": "ok then", "colour": "red"}, "failed", NOTHING, None),
 ]
@@ -146,5 +146,5 @@ def test_reads_and_changes_stand_in_one_list_and_a_closed_one_says_why():
     listed = {o.name: o for o in operations(Quest()).offered()}
     assert isinstance(operations(Quest()), SystemOperating)
     assert listed["list_quest_notes"].effect == "reads" and listed["add_quest_note"].effect == "adds"
-    assert "delete_quest_goal" not in listed  # offered only when asked for by name
-    assert not listed["run_on_my_computer"].open and listed["run_on_my_computer"].closed_because
+    assert listed["delete_quest_goal"].effect == "removes"
+    assert not listed["hand_to_environment"].open and listed["hand_to_environment"].closed_because

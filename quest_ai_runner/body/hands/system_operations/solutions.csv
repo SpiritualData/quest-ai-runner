@@ -1,0 +1,2 @@
+solution_id,name,approach,purpose,description,out_of_scope,measures_of_success,milestones,knowledge,tags,parameters,inputs,outputs,effects,usage_notes,application_question,problem_ids,ideal_ids,metric_ids,implementations,interface_name,selected,authoritative_metric_id,adopts,specializes
+carry-out-a-systems-operations,Carry out a system's operations,,,,,,,,,,,,,,,,,metric-system-operations,quest_operations,SystemOperating,,,,@hub/carry-out-a-systems-operations

@@ -1,76 +1,74 @@
-"""Quest's arm of the hub's SystemOperating: the runner's tools as one list of operations, and a receipt for every call.
-
-Role: it declares what a Quest tool does to Quest and states what became of a call. The tool and Quest's own routes decide who may do what; nothing is added here."""
+"""The runner's tools as the operations Quest declares: what each does, what it serves, what it changes, and how a call of one is carried out."""
 from __future__ import annotations
 
-from typing import Any, Mapping, Optional, Sequence
+from functools import partial
+from typing import Sequence
 
 from esoi import implementation
-from hubofhubs.api import Operation, Passage, Receipt, SystemOperating
+from hubofhubs.api import Operation, Receipt
 
-from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolResult, ToolSpec
-from quest_ai_runner.world.tools.tools_status import ToolStatus
+from quest_ai_runner.body.hands.system_operations.entries import READ_CHARS, Call, Entry, Means, Turn, with_quest_input
+from quest_ai_runner.body.hands.system_operations.receipts import ReadFrom, change_receipt, read_receipt
+from quest_ai_runner.body.hands.system_operations.which_quest import name_of
+from quest_ai_runner.world.tools.tools import ToolContext, ToolSpec
 
 #: What a tool that writes does, by the first word of its name. A writing tool that fits none changes something.
-EFFECT_OF_VERB = {"add": "adds", "create": "adds", "record": "adds", "file": "adds", "delete": "removes", "send": "sends"}
-#: The tools that give the work to another worker, where the verb alone would not say so.
-HANDED_ON_TOOLS = frozenset({"create_task"})
-STATE_OF_STATUS = {ToolStatus.APPLIED: "done", ToolStatus.NOOP: "already_so", ToolStatus.HELD: "waiting",
-                   ToolStatus.REFUSED: "refused", ToolStatus.FAILED: "failed", ToolStatus.UNKNOWN: "failed"}
+EFFECT_OF_VERB = {"add": "adds", "create": "adds", "record": "adds", "remember": "adds", "propose": "adds", "delete": "removes",
+                  "remove": "removes", "send": "sends"}
+#: The tools the verb alone would get wrong: work given to another worker, and a draft that goes outside once approved.
+EFFECT_OF_TOOL = {"create_task": "hands_on", "file_email_draft": "sends"}
+#: Writes that go ahead with no quest.
+QUEST_OPTIONAL = frozenset(("create_decision", "remember_preference", "create_task"))
 
 
 def effect_of(spec: ToolSpec) -> str:
     if not spec.mutates:
         return "reads"
-    if spec.name in HANDED_ON_TOOLS:
-        return "hands_on"
-    return EFFECT_OF_VERB.get(spec.name.split("_", 1)[0], "changes")
+    return EFFECT_OF_TOOL.get(spec.name) or EFFECT_OF_VERB.get(spec.name.split("_", 1)[0], "changes")
 
 
 def operation_of(spec: ToolSpec) -> Operation:
-    return Operation(name=spec.name, does=spec.description, serves=spec.when_to_use, not_for=spec.when_not_to_use,
-                     inputs=spec.parameters, effect=effect_of(spec))
+    schema = spec.public_parameters()
+    filled = set(spec.defaults)
+    schema["required"] = [name for name in schema.get("required") or () if name not in filled]
+    if "quest_id" in (schema.get("properties") or {}):
+        schema = with_quest_input(schema)
+    return Operation(name=spec.name, does=spec.full_description(), serves=spec.when_to_use or spec.description,
+                     not_for=spec.when_not_to_use or "What another operation names as its own purpose.", inputs=schema, effect=effect_of(spec))
+
+
+def run_tool(means: Means, turn: Turn, spec: ToolSpec, call: Call) -> Receipt:
+    """Call the tool through the registry, which keeps its guards, and state what came of it."""
+    given = {key: value for key, value in call.inputs.items() if key != "quest"}
+    if "quest_id" in spec.properties() and call.quest_id:
+        given["quest_id"] = call.quest_id
+    if "quest_logs" in given:
+        given["quest_logs"] = call.quest_id
+    context = ToolContext(user_id=call.person or None, quest_id=call.quest_id or None, task_id=turn.meta.get("task_id"),
+                          meta={**turn.meta, "read_chars": READ_CHARS})
+    result = means.registry.invoke(spec.name, given, context)
+    quests = call.quests() if call.quest_id else None
+    if not spec.mutates:
+        return read_receipt(result, ReadFrom(spec.name, call.quest_id, call.subject, quests), int(given.get("limit") or 15))
+    return change_receipt(spec.name, effect_of(spec), means.registry.effective_args(spec, given, context), result, name_of(call.quest_id, quests), quests,
+                          turn.shared)
+
+
+def tool_entry(means: Means, turn: Turn, spec: ToolSpec) -> Entry:
+    """One tool as an operation."""
+    takes = "quest_id" in spec.properties() or "quest_logs" in spec.properties()
+    needs = bool(spec.mutates) and "quest_id" in (spec.context_args or {}) and spec.name not in QUEST_OPTIONAL
+    return Entry(operation_of(spec), partial(run_tool, means, turn, spec), takes_quest=takes, needs_quest=needs, keywords=tuple(spec.keywords))
 
 
 @implementation("declare-what-quest-can-do", "operations_over_tools")
-class ToolOperations(SystemOperating):
-    """The registry's tools for one turn. ``closed`` holds the operations a deployment cannot carry out now, as ``{name: (does, why)}``: they stay listed."""
-
-    def __init__(self, registry: ToolRegistry, closed: Optional[Mapping[str, tuple]] = None):
-        self.registry = registry
-        self.closed = dict(closed or {})
-
-    def offered(self, request: str = "", person: str = "", subject: str = "") -> Sequence[Operation]:
-        operations = [operation_of(spec) for spec in self.registry.offered() if spec.name not in self.closed]
-        return operations + [Operation(name=name, does=does, effect="hands_on", open=False, closed_because=why) for name, (does, why) in self.closed.items()]
-
-    def carry_out(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
-        if name in self.closed:
-            return Receipt(name, "refused", "hands_on", why=self.closed[name][1])
-        spec = self.registry.get(name)
-        if spec is None:
-            return Receipt(name, "refused", why=f"there is no operation called {name}")
-        effect = effect_of(spec)
-        context = ToolContext(user_id=person or None, quest_id=subject or None)
-        given = self.registry.effective_args(spec, inputs or {}, context)
-        missing = operation_of(spec).missing(given)
-        if missing:
-            return Receipt(name, "refused", effect, missing=missing, why="required inputs were not given")
-        return receipt_of(name, effect, self.registry.invoke(name, inputs or {}, context))
-
-
-def receipt_of(name: str, effect: str, result: ToolResult) -> Receipt:
-    state = STATE_OF_STATUS[result.status]
-    text = (result.text or "").strip()
-    if effect == "reads":
-        if state != "done":
-            return Receipt(name, "failed" if state != "refused" else state, effect, why=text or "the read gave no answer")
-        return Receipt(name, "done", effect, passages=(Passage(text, where=name),) if text else ())
-    if state == "done" and effect == "hands_on":
-        state = "handed_on"
-    if state in ("refused", "failed", "waiting"):
-        why = text or "no reason was given"
-        if result.status == ToolStatus.UNKNOWN:
-            why = f"sent and not answered, so it may have happened. {why}"
-        return Receipt(name, state, effect, why=why)
-    return Receipt(name, state, effect, said=text or f"{name} was carried out")
+def tool_entries(means: Means, turn: Turn) -> Sequence[Entry]:
+    """Every tool of the runner a model may call, and each one this deployment lacks, closed with what the registry says of it."""
+    if means.registry is None:
+        return ()
+    listed = [tool_entry(means, turn, spec) for spec in means.registry.all() if not spec.flow_owned]
+    for missing in means.registry.unavailable.values():
+        closed = Operation(missing.name, missing.name.replace("_", " ").capitalize() + ".", serves=missing.note, not_for="Anything else.",
+                           open=False, closed_because=missing.note)
+        listed.append(Entry(closed, lambda call: Receipt(closed.name, "refused", why=closed.closed_because)))
+    return listed
