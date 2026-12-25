@@ -24,7 +24,7 @@ from quest_ai_runner.body.configuration.runtime_settings import process_environm
 from esoi import spec_index as spec_index_lib, spec_search as search_lib
 
 from quest_ai_runner.intelligence.critical_thinking.esoi_application.spec_selection import SpecSelection, VectorSearch, card_line, select_specs
-from quest_ai_runner.intelligence.subconscious.context_retriever.unified_search import solutions_and_problems_with_links
+from quest_ai_runner.intelligence.subconscious.context_retriever.unified_search import search_cards_and_specs
 
 log = logging.getLogger("quest-ai-runner.repo-specs")
 CONFIG_NAME = "esoi.toml"
@@ -168,7 +168,7 @@ def search(task: str, root: Optional[Path] = None, *, cards: List[search_lib.Vie
     table = repo_tag_table(root) if tags else None
     views = list(cards) + search_lib.views_from_index(index, table)
     vector = None if cards else local_vector_search(index)
-    return solutions_and_problems_with_links(task, views, provider=provider, model=model, vector_search=vector,
+    return search_cards_and_specs(task, views, provider=provider, model=model, vector_search=vector,
                                              tags=tags, tag_table=table, tag_mode=tag_mode, max_ranked=max_ranked, expand=expand)
 
 

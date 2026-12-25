@@ -60,22 +60,15 @@ not named in a brief at all when no root is found (`ToolSpec.needs_spec_root`): 
 It is the slice source that `iterate-by-spec` and `ground-in-intent` were waiting for. `iterate-by-spec` calls it, lexical only
 and for deep goals only (`esoi.spec_slice`, wired by `critical_thinking/goal_iteration.py`); `ground-in-intent` does not. A record is otherwise not part of the context a run
 is assembled with: it reaches a run only through the tools above. Searching cards and records in one pipeline, with a record as
-a read-only view of its row, is the solution `search-cards-and-specs` (in `quest_ai_runner/select_context/`), decided by its own metric; its
-first implementation is below.
+a read-only view of its row, is below.
 
-## Cards and records in one ranking (`core/unified_search.py`, built, not selected)
+## Cards and records in one ranking (`unified_search.py`)
 
-`solutions_and_problems_with_links` ranks context cards and ESOI records in one list. It is not a third pipeline: it runs the
-stages above (the library's `esoi.spec_search.search`, strategy `gated`) over a list of
-views instead of an index's entries. Nothing selects it: `find_specs` and the context assembler are unchanged. Its metric,
-`esoi run context_and_specs --impl solutions_and_problems_with_links` (and `--impl two_pipelines`, the two pipelines side by
-side), scores both offline on mixed requests over fixture cards and the spec_selection fixture index; the results log has the
-numbers. The metric also requires the merged arm to hold the two halves on their own cases, and it does not: run free with
-the local embedder and no provider (`esoi run spec_selection --impl solutions_and_problems_with_links`, `esoi run
-context_selection --impl solutions_and_problems_with_links`), it passed 30 of the 76 spec_selection requests against 56 for
-the free `lexical_vector` arm (five ranked items break the ceiling of four, and a request that matches only an ideal or a
-metric finds nothing, those being linked rather than ranked) and 49 of the 65 context_selection tasks against 50 for
-`hybrid_union` and `idf_docstrings`. So `two_pipelines` stays selected, though the merged arm leads the mixed cases.
+`search_cards_and_specs` ranks context cards and ESOI records in one list, a second application of `@esoi/spec-search`. It is not a third pipeline: it runs the
+stages above (the library's `esoi.spec_search.search`, strategy `gated`) over a list of views instead of an index's entries. It answers the tool of the same
+name; a run's context is still assembled by its context assembler. Its cases are `esoi run context_and_specs --impl solutions_and_problems_with_links`, mixed
+requests over fixture cards and the spec_selection fixture index, and the same arm on the spec_selection and context_selection cases shows what the merged
+ranking does not yet hold: the records-only and cards-only halves score below the selections that do only one of them.
 
 - **A view, never a copy.** `esoi.spec_search.View` (`kind`, `id`, `title`, `text`, `source`, `links`, `tags`) points at its item's own
   fields and weighted terms. `views_from_index(index)` makes one per record of every kind (source `records`, shown as `esoi` by the tool);

@@ -1,4 +1,4 @@
-"""CANDIDATE: the unified card and specification search (``core/unified_search.solutions_and_problems_with_links``) on this
+"""CANDIDATE: the unified card and specification search (``unified_search.search_cards_and_specs``) on this
 component's own tasks, the context_selection half of metric-search-cards-and-specs. Records are absent: the views are the
 corpus cards (``esoi.spec_search.views_from_items`` with ``card_embed_text``, the text the production vector arm embeds), the vector search
 is cosine over the same local bge-small embedder the free arms use, keyed by view key, and no provider is passed, so the arm
@@ -8,7 +8,7 @@ itself (``uncached_embedder``), so the run never writes the shared text-hash cac
 from context_selection.embedder import uncached_embedder
 from hubofhubs.api import card_embed_text
 from esoi import spec_search
-from quest_ai_runner.intelligence.subconscious.context_retriever.unified_search import solutions_and_problems_with_links
+from quest_ai_runner.intelligence.subconscious.context_retriever.unified_search import search_cards_and_specs
 from context_selection.store_cost import store_charged
 
 
@@ -34,7 +34,7 @@ def build(meter):  # noqa: ARG001
 
     def select(task, corpus):
         views, vector_search = world_for(corpus)
-        got = solutions_and_problems_with_links(task, views, vector_search=vector_search)
+        got = search_cards_and_specs(task, views, vector_search=vector_search)
         paths = []
         for item in got.items:
             for f in corpus.cards.get(item.id, {}).get("files", []):

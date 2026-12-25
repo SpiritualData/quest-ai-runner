@@ -175,7 +175,6 @@
    "route-a-request": "quest_ai_runner",
    "run-an-ai-session-in-a-terminal": "quest_ai_runner",
    "run-applies-esoi": "quest_ai_runner",
-   "search-cards-and-specs": "quest_ai_runner",
    "search-the-web": "quest_ai_runner",
    "send-model-calls-through-one-path": "quest_ai_runner",
    "show-progress": "quest_ai_runner",
@@ -863,19 +862,6 @@
    "slice-and-writeback": "quest_ai_runner.intelligence.critical_thinking.goal_iteration",
    "slice-only": "quest_ai_runner.intelligence.critical_thinking.goal_iteration"
   }
- },
- "search-cards-and-specs": {
-  "default": "solutions_and_problems_with_links",
-  "evidence": {
-   "detail": "solutions_and_problems_with_links is better than context_and_specs.broken.keyword_overlap:build (context_and_specs.broken.keyword_overlap:build 0.235 (95% 0.10 to 0.47) against solutions_and_problems_with_links 0.824 (95% 0.59 to 0.94), difference -0.588; two-sided exact McNemar test, Holm-adjusted p=0.00391, 10 of 17 cases disagree); solutions_and_problems_with_links leads two_pipelines (two_pipelines 0.588 (95% 0.36 to 0.78) against solutions_and_problems_with_links 0.824 (95% 0.59 to 0.94), difference -0.235; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.219, 6 of 17 cases disagree)",
-   "p": 0.003906,
-   "verdict": "WIN"
-  },
-  "modules": {
-   "solutions_and_problems_with_links": "quest_ai_runner.intelligence.subconscious.context_retriever.unified_search",
-   "two_pipelines": "quest_ai_runner.intelligence.subconscious.context_retriever.unified_search"
-  },
-  "specializes": "@hub/retrieve-context-within-a-token-budget"
  },
  "search-the-web": {
   "default": "claude_login",
