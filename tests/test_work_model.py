@@ -12,7 +12,7 @@ applies it. These tests pin:
 
 import pytest
 
-from quest_ai_runner.intelligence.mind.delegation.work_model import (
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import (
     RUNNABLE_MODELS, WorkModelUnavailable, anthropic_options, apply_work_model, default_effective, is_tier_word)
 from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestClient
 from tests.test_runner import MockQuestClient, _brain, _ModelCapturingProvider
@@ -253,13 +253,13 @@ def test_executor_refuses_run_when_no_claude_model_is_allowed():
 
 
 def test_a_specific_version_of_an_allowed_family_is_used_as_asked():
-    from quest_ai_runner.intelligence.mind.delegation.work_model import apply_work_model, default_effective
+    from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import apply_work_model, default_effective
     choice = apply_work_model("claude-opus-4-8", default_effective(), configured=False)
     assert (choice.model, choice.source) == ("claude-opus-4-8", "requested")
 
 
 def test_a_version_of_a_family_the_environment_excludes_falls_back():
-    from quest_ai_runner.intelligence.mind.delegation.work_model import apply_work_model, default_effective
+    from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import apply_work_model, default_effective
     eff = default_effective()
     eff["allowed_models"] = [m for m in eff["allowed_models"] if m["model"] != "opus"]
     choice = apply_work_model("claude-opus-4-8", eff, configured=True)
@@ -267,7 +267,7 @@ def test_a_version_of_a_family_the_environment_excludes_falls_back():
 
 
 def test_an_environment_that_allows_a_specific_version_keeps_it():
-    from quest_ai_runner.intelligence.mind.delegation.work_model import apply_work_model, anthropic_options
+    from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import apply_work_model, anthropic_options
     eff = {"default_model": {"provider": "anthropic", "model": "claude-sonnet-5-5"},
            "allowed_models": [{"provider": "anthropic", "model": "claude-sonnet-5-5"},
                               {"provider": "openai", "model": "gpt-5.2"}]}

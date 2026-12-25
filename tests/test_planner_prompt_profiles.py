@@ -23,8 +23,7 @@ from typing import Any, Dict, List, Optional
 
 from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import (
-    DECIDE_TOOL, PLANNER_DECISION_RUBRIC, PLANNER_PROFILES, PLANNER_PROMPT, Orchestrator, OrchestratorConfig, decide_tool_for,
-    planner_prompt_defaults)
+    DECIDE_TOOL, PLANNER_DECISION_RUBRIC, PLANNER_PROFILES, PLANNER_PROMPT, Orchestrator, OrchestratorConfig, decide_tool_for, planner_prompt_defaults)
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import DEFAULT_PLANNER_PROMPT_PROFILE, PLANNER_BOUNDARY_EXAMPLES, PLANNER_PROMPT_COMPACT
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import planner_prompt_for_profile, strip_schema_descriptions
 

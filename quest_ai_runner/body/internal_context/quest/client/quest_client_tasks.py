@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 import time as _time
 
 from quest_ai_runner.world.tools.tools_status import ToolStatus
-from quest_ai_runner.intelligence.mind.delegation.work_model import RUNNABLE_MODELS
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import RUNNABLE_MODELS
 from quest_ai_runner.body.internal_context.quest.client.quest_client_support import (
     QuestApiError, QuestNotConfigured, QuestWriteError, WriteResult, _as_task_list, log)
 
@@ -715,7 +715,7 @@ class TasksMixin:
 
         GETs ``/api/teams/{team_id}/environments/{env_id}/work-model``. The backend resolves the
         team override, else the org's config for that env, else the Claude default, and returns it
-        under ``effective`` (see ``quest_ai_runner.intelligence.mind.delegation.work_model.apply_work_model``). ``env_id``
+        under ``effective`` (see ``quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model.apply_work_model``). ``env_id``
         omitted means the default environment. Raises on failure: the caller decides the fallback.
         """
         tid = team_id or self.team_id

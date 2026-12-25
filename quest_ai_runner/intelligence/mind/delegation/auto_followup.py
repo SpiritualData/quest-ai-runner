@@ -174,16 +174,16 @@ def followup_brief(original_ask: str, result: Any, remaining: List[str], *,
     Carries the original ask, what the previous run did (its own report, which may be partial) and
     the explicit remaining items, so the worker finishes those and does not redo finished work.
     """
-    from quest_ai_runner.intelligence.mind.orchestrator import _strip_future_context
+    from quest_ai_runner.world.tools.worker_result import cut_future_context
 
     outputs: List[str] = []
     if getattr(result, "kind", None) == "deep":
         for d in getattr(result, "deep_results", None) or []:
-            out = _strip_future_context(getattr(d, "output", "") or "").strip()
+            out = cut_future_context(getattr(d, "output", "") or "").strip()
             if out:
                 outputs.append(out)
     else:
-        text = _strip_future_context(getattr(result, "text", "") or "").strip()
+        text = cut_future_context(getattr(result, "text", "") or "").strip()
         if text:
             outputs.append(text)
     done = _cap("\n\n".join(outputs), AUTO_FOLLOWUP_DONE_MAX_CHARS) or "(the previous run reported nothing)"

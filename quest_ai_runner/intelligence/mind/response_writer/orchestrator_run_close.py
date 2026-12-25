@@ -26,7 +26,9 @@ from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import (
     DEFERRED_RUNNER_KEY, OWN_ESCALATION_KEPT_STATUS, own_escalation_adds_nothing)
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _truncate_goal, is_information_turn, user_ordered_work
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import grounding_context_layer
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _strip_future_context, plain_landed_reply, receipts_reply, unconfirmed_no_change_text
+from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import (
+    plain_landed_reply, receipts_reply, unconfirmed_no_change_text)
+from quest_ai_runner.world.tools.worker_result import cut_future_context
 from quest_ai_runner.world.science.investigate import research_reply
 from quest_ai_runner.world.tools import tool_guards
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import (
@@ -290,7 +292,7 @@ class RunCloseMixin:
                                 and not result_landed_work(d)) if s
                 ).strip()
                 deep_output = "\n\n".join(
-                    s for s in (_strip_future_context(d.output) for d in landed_results) if s
+                    s for s in (cut_future_context(d.output) for d in landed_results) if s
                 ).strip()
                 if _confirmed:
                     _handoff_out = "\n\n".join(
@@ -693,7 +695,7 @@ class RunCloseMixin:
                             _rem_out = ""
                             if _rem_res and _rem_res.deep_results:
                                 _rem_out = "\n\n".join(
-                                    s for s in (_strip_future_context(d.output)
+                                    s for s in (cut_future_context(d.output)
                                                 for d in _rem_res.deep_results) if s).strip()
                             if _rem_out:
                                 if emit is not None:

@@ -718,3 +718,8 @@ class OrchestratorResult:
     # Written by the loop when it finishes, from the deep results alone. Empty/False for a turn with no deep goal.
     metric_results: List[Dict[str, Any]] = field(default_factory=list)
     metric_missing: bool = False
+
+    def end_data(self) -> Dict[str, Any]:
+        """The end facts of this turn for a task's terminal report (``run_facts.end_report_data``)."""
+        from quest_ai_runner.intelligence.mind.delegation.run_facts import end_report_data
+        return end_report_data(self)

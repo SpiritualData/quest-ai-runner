@@ -104,8 +104,8 @@ from quest_ai_runner.intelligence.mind.orchestrator_types import TurnWithdrawn
 from quest_ai_runner.intelligence.mind.orchestrator import (
     Orchestrator, OrchestratorConfig, OrchestratorResult, DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION, DEFERRED_RUNNER_KEY, MODE_RELEASE_PROMPT,
     MODE_RELEASE_TOOL, QUEST_DATA_WRITE_SURFACE_INSTRUCTION, apply_quest_data_ladder_guard, unconfirmed_no_change_text)
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import (
-    card_update_store, deep_future_context, future_context_channel, normalize_future_context)
+from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import card_update_store, future_context_channel
+from quest_ai_runner.world.tools.worker_result import deep_future_context, normalize_future_context
 from quest_ai_runner.body.configuration.config import RunnerConfig
 from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
 from quest_ai_runner.intelligence.mind.planner.recipes import RecipeStore
@@ -121,7 +121,7 @@ from quest_ai_runner.self.integrity.prompts.prompt_layers import compose_layers
 from hubofhubs.api import ModelRegistry, LEGACY_TIER_ALIASES
 from hubofhubs.api import model_registry as _hub_model_registry
 TIERS = _hub_model_registry.TIERS
-from quest_ai_runner.intelligence.mind.delegation.work_model import TIER_WORDS, RUNNABLE_MODELS
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import TIER_WORDS, RUNNABLE_MODELS
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider import ClaudeCliProvider
 
 # Tools and Web Search: the tool registry and the web readers

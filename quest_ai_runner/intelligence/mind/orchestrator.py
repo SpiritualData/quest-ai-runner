@@ -70,7 +70,8 @@ from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import (
     DECIDE_TOOL, DECIDE_TOOL_WITH_MODE_SIGNAL, DEFERRED_RUNNER_KEY, decide_tool_for, planner_prompt_defaults, render_planner_prompt)
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import (
     apply_quest_data_ladder_guard, normalize_decision, parse_goal_condition_reply)
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _strip_future_context, sentence, unconfirmed_no_change_text
+from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import sentence, unconfirmed_no_change_text
+from quest_ai_runner.world.tools.worker_result import cut_future_context
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import (
     _grounding_block, _oversee_worth_a_look, _project_card_metadata_for_event, _project_sources_for_event, grounding_answer_tail)
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import (

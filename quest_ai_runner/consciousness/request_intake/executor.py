@@ -33,10 +33,10 @@ from quest_ai_runner.consciousness.judgment_calls.ask_policy import run_for_of
 from hubofhubs.api import usage_limit
 from hubofhubs.api import Mode
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorResult
-from quest_ai_runner.intelligence.mind.delegation.requester import requester_from_task
-from quest_ai_runner.intelligence.mind.delegation.resume_request import is_resume_request, resume_note
+from quest_ai_runner.consciousness.request_intake.requester import requester_from_task
+from quest_ai_runner.consciousness.request_intake.resume_request import is_resume_request, resume_note
 from hubofhubs.api import ControlMessage, RunControl
-from quest_ai_runner.intelligence.mind.delegation.work_model import DeepModelAsk, WorkModelUnavailable, deep_model_ask, is_tier_word
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import DeepModelAsk, WorkModelUnavailable, deep_model_ask, is_tier_word
 
 from quest_ai_runner.consciousness.request_intake.executor_contracts import (
     AUTOMATIC_DELIVERY_NOTE, CANCEL_CHECK_INTERVAL_SECONDS, RESULT_IS_THE_WORK_CONTRACT, earlier_run_block, log)

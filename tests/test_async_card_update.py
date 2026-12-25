@@ -19,9 +19,10 @@ from hubofhubs.api import DeepResult
 from hubofhubs.api import ModelRegistry
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import DEEP_FUTURE_CONTEXT_INSTRUCTION
 from quest_ai_runner.intelligence.mind.orchestrator_constants import DEFAULT_CARD_MERGE_SIMILARITY
-from quest_ai_runner.intelligence.mind.orchestrator import (
-    FUTURE_CONTEXT_DELIMITER, Orchestrator, OrchestratorConfig, _strip_future_context)
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _future_context_for_display, _parse_future_context, card_update_store
+from quest_ai_runner.intelligence.mind.orchestrator import FUTURE_CONTEXT_DELIMITER, Orchestrator, OrchestratorConfig
+from quest_ai_runner.world.tools.worker_result import cut_future_context
+from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _future_context_for_display, card_update_store
+from quest_ai_runner.world.tools.worker_result import parse_future_context
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _normalize_card_edits, _proposed_card_text
 
 from .conftest import StubRetrieval
@@ -141,7 +142,7 @@ _WORKER_OUTPUT = (
 
 
 def test_parser_extracts_future_context_section():
-    section = _parse_future_context(_WORKER_OUTPUT)
+    section = parse_future_context(_WORKER_OUTPUT)
     assert "Pricing tiers" in section
     assert "col-123" in section
     # The delimiter line itself is sliced off.
@@ -149,9 +150,9 @@ def test_parser_extracts_future_context_section():
 
 
 def test_parser_absent_section_returns_empty():
-    assert _parse_future_context("just a normal result, no section") == ""
-    assert _parse_future_context("") == ""
-    assert _parse_future_context(None) == ""
+    assert parse_future_context("just a normal result, no section") == ""
+    assert parse_future_context("") == ""
+    assert parse_future_context(None) == ""
 
 
 def test_parser_uses_last_delimiter_occurrence():
@@ -161,7 +162,7 @@ def test_parser_uses_last_delimiter_occurrence():
         "did the work\n\n"
         f"{FUTURE_CONTEXT_DELIMITER}\n- real: keep this (id: x9)\n"
     )
-    section = _parse_future_context(out)
+    section = parse_future_context(out)
     assert "keep this" in section
     assert "x9" in section
     assert "just the instruction" not in section
@@ -173,7 +174,7 @@ def test_parser_uses_last_delimiter_occurrence():
 def test_strip_removes_future_context_from_user_output():
     # The FUTURE-CONTEXT section is internal plumbing for the card updater; it must be removed from
     # any deep output shown to the user. The deliverable above the delimiter is kept verbatim.
-    shown = _strip_future_context(_WORKER_OUTPUT)
+    shown = cut_future_context(_WORKER_OUTPUT)
     assert "I implemented the thing and verified it." in shown
     assert FUTURE_CONTEXT_DELIMITER not in shown
     assert "col-123" not in shown                 # the internal bullets are gone
@@ -181,16 +182,16 @@ def test_strip_removes_future_context_from_user_output():
 
 
 def test_strip_is_noop_without_delimiter():
-    assert _strip_future_context("just a normal result") == "just a normal result"
-    assert _strip_future_context("") == ""
-    assert _strip_future_context(None) == ""
+    assert cut_future_context("just a normal result") == "just a normal result"
+    assert cut_future_context("") == ""
+    assert cut_future_context(None) == ""
 
 
 def test_strip_and_parse_are_complementary():
     # Stripping (user-facing) and parsing (learning) split the same output at the same point:
     # together they cover it with no overlap of the delimiter line.
-    shown = _strip_future_context(_WORKER_OUTPUT)
-    learned = _parse_future_context(_WORKER_OUTPUT)
+    shown = cut_future_context(_WORKER_OUTPUT)
+    learned = parse_future_context(_WORKER_OUTPUT)
     assert FUTURE_CONTEXT_DELIMITER not in shown
     assert FUTURE_CONTEXT_DELIMITER not in learned
     assert "col-123" in learned and "col-123" not in shown
@@ -268,7 +269,7 @@ def test_updater_applies_edits_including_correction_and_fields():
     n = orch._update_cards_after_deep(
         request="update the pricing docs",
         executed="BRIEF: implement it\n\nRESULT: done",
-        future_context=_parse_future_context(_WORKER_OUTPUT),
+        future_context=parse_future_context(_WORKER_OUTPUT),
         ctx_meta={"user_id": "u1"},
     )
 
@@ -566,7 +567,8 @@ import ast
 
 from hubofhubs.api import FUTURE_CONTEXT_VIA_FIELD, FUTURE_CONTEXT_VIA_OUTPUT
 from quest_ai_runner.intelligence.mind.orchestrator import DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import deep_future_context, future_context_channel, normalize_future_context
+from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import future_context_channel
+from quest_ai_runner.world.tools.worker_result import deep_future_context, normalize_future_context
 
 # What a code-generating deep runner produces: a payload that must parse as Python, and NOTHING else.
 _GENERATED_CODE = (

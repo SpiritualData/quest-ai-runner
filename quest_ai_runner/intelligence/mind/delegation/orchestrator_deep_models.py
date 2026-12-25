@@ -9,7 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import (
     choice_of, escalate_choice, normalize_difficulty, plan_start, pure_tier, tier_models, tier_name_of, tier_of_model)
-from quest_ai_runner.intelligence.mind.delegation.work_model import rung_allowed
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import rung_allowed
 from quest_ai_runner.world.model_plumbing.spend.llm_budget import mark_user_requested_best
 from hubofhubs.api import LEGACY_TIER_ALIASES, ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator_constants import CONFIGURED_LADDER_SOURCE, FALLBACK_LADDER_SOURCE, log

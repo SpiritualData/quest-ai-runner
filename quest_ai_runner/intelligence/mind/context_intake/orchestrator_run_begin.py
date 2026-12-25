@@ -40,7 +40,8 @@ from quest_ai_runner.intelligence.higher_mind.long_term_memory.recent_context im
     build_item_usage_hint, filter_relevant, quest_scope_key, render_recent_cards)
 from hubofhubs.api import AbridgedTurnState, collect_abridged_items, render_abridged_notice
 
-from quest_ai_runner.intelligence.mind.delegation.resume_request import LEDGER as RESUME_LEDGER, is_resume_request
+from quest_ai_runner.intelligence.mind.delegation.resume_request import LEDGER as RESUME_LEDGER
+from quest_ai_runner.consciousness.request_intake.resume_request import is_resume_request
 
 class RunBeginMixin:
     """Starting a turn: set-up of run-local state and the context gathered before planning."""

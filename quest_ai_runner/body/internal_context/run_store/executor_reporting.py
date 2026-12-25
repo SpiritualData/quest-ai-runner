@@ -8,8 +8,9 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import Assignee, file_ask
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult, _strip_future_context
-from quest_ai_runner.intelligence.mind.delegation.run_facts import end_report_data
+from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
+from quest_ai_runner.world.tools.worker_result import cut_future_context
+from quest_ai_runner.body.internal_context.run_store.end_facts import end_data_of
 from quest_ai_runner.world.tools.tools_status import record_worked
 from hubofhubs.api import ProgressEvent
 from quest_ai_runner.body.intake_sources.context_updates import parse_manifest, parse_usage_notes, render_receipt, strip_usage_block
@@ -148,7 +149,7 @@ class ReportingMixin:
         # THE END FACTS ride in the same ``result_data`` (``end_reason``, ``resume_handle``, spend, ceilings, ``outside_folder``, ``left``,
         # ``stop_decision``; see ``run_facts.end_facts``): only what the run knows, so a run with none adds nothing.
         self.report_spec_refs(task_id, result)
-        metric_data = {**metric_report_data(result), **end_report_data(result)}
+        metric_data = {**metric_report_data(result), **end_data_of(result)}
         with_metrics = {"result_data": metric_data} if metric_data else {}
         done_metrics = {"metric_data": metric_data} if metric_data else {}
         if result.kind == "answer":
@@ -267,7 +268,7 @@ class ReportingMixin:
         # resumes the thread) instead of burning attempts and then reporting a bare shortfall.
         asks = [d.needs_person for d in deep if getattr(d, "needs_person", "")]
         if asks:
-            work = "\n\n".join(_strip_future_context(d.output).strip()
+            work = "\n\n".join(cut_future_context(d.output).strip()
                                 for d in deep if (d.output or "").strip()).strip()
             question = " ".join(asks)
             summary = f"I need one thing from you to finish this: {question}"
@@ -299,7 +300,7 @@ class ReportingMixin:
         # fixes the cause; the task stays non-done ("incomplete") and is not billed further.
         broken = [d.tool_failure for d in deep if getattr(d, "tool_failure", "") and not d.met]
         if broken:
-            work = "\n\n".join(_strip_future_context(d.output).strip()
+            work = "\n\n".join(cut_future_context(d.output).strip()
                                 for d in deep if (d.output or "").strip()).strip()
             msg = ("I stopped because something this task needs is failing, and trying again would "
                    "not change that: " + " ".join(broken) + " Nothing further was run. Once that is "
@@ -315,7 +316,7 @@ class ReportingMixin:
         # stopped (``DeepResult.stalled``): say so, plainly, rather than a bare failure.
         stalled = [d.stalled for d in deep if getattr(d, "stalled", "") and not d.met]
         if stalled:
-            work = "\n\n".join(_strip_future_context(d.output).strip()
+            work = "\n\n".join(cut_future_context(d.output).strip()
                                 for d in deep if (d.output or "").strip()).strip()
             msg = ("I stopped because two attempts in a row ended at the same point with nothing new "
                    "done, so trying again would not change it: " + " ".join(stalled) + " Nothing "
@@ -350,7 +351,7 @@ class ReportingMixin:
         # bare failure, with what it did and the session a reply continues.
         capped = [d for d in deep if getattr(d, "ceiling_stop", "") and not d.met]
         if capped:
-            work = "\n\n".join(_strip_future_context(d.output).strip() for d in deep if (d.output or "").strip()).strip()
+            work = "\n\n".join(cut_future_context(d.output).strip() for d in deep if (d.output or "").strip()).strip()
             why = " ".join(d.error.strip() for d in capped if d.error) or "The run reached its spend or time limit."
             msg = (work + "\n\n" if work else "") + why
             self._report_progress(task_id, "done", text="Stopped at its limit: the work so far is kept.", output=msg)
@@ -366,7 +367,7 @@ class ReportingMixin:
         # that away, so the person saw "the task failed" with no way to find what had been done and
         # no way to pick it up. The work account travels WITH the failure, under a heading that says
         # plainly it is unfinished.
-        work = "\n\n".join(_strip_future_context(d.output).strip()
+        work = "\n\n".join(cut_future_context(d.output).strip()
                             for d in deep if (d.output or "").strip()).strip()
         failed_text = errs
         # A verdict-driven stop says what is LEFT, not only that the goal was not met, and that a

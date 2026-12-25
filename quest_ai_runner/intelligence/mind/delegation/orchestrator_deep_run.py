@@ -17,7 +17,7 @@ from hubofhubs.api import (
 from hubofhubs.api import EVENT_EXEC, EVENT_INTERIM, EVENT_MILESTONE, EVENT_STATUS
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import fallback_ladder, pure_tier, start_status_text
-from quest_ai_runner.intelligence.mind.delegation.work_model import rung_allowed
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import rung_allowed
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import solution_consideration
 from quest_ai_runner.intelligence.higher_mind.objectives import local_solutions
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, run_hint, working_dir_of
@@ -38,15 +38,15 @@ from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities impo
     _run_goal_accepts_context_preamble, _run_goal_accepts_emit, _run_goal_accepts_resume_session_id, _run_goal_accepts_run_id,
     _run_goal_accepts_working_dir, run_goal_accepts_cancel_check, run_goal_accepts_control, run_goal_accepts_gathered_observations,
     run_goal_accepts_is_subgoal, run_goal_accepts_quest_id, run_goal_accepts_requested_model, run_goal_accepts_requester_user_id)
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import (
-    future_context_channel, mark_ceiling_stop, normalize_future_context, _strip_future_context, ellipsize, sentence)
+from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import future_context_channel, ellipsize, sentence
+from quest_ai_runner.world.tools.worker_result import mark_ceiling_stop, normalize_future_context, cut_future_context
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import TurnCardCache, _Emitter
-from quest_ai_runner.intelligence.mind.delegation.requester import requester_from_meta
+from quest_ai_runner.consciousness.request_intake.requester import requester_from_meta
 from hubofhubs.api import (
     STUCK_OUTPUT_ALIKE, STUCK_REASON_ALIKE, ToolOutcome, alike, changed_something, describe_failure, repeated_failure, unrecovered_failures)
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import blocks_on_person, stop_reason_of
-from quest_ai_runner.intelligence.mind.delegation.worker_ask_adoption import adopt_worker_asks
+from quest_ai_runner.consciousness.judgment_calls.worker_ask_adoption import adopt_worker_asks
 from quest_ai_runner.consciousness.judgment_calls.run_asks import mark as run_asks_mark
 from types import SimpleNamespace
 
@@ -55,7 +55,7 @@ from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_message
 
 def interim_text(output: str, coverage: Any, next_step: str) -> str:
     """The text of an interim event: the partial output, the coverage line, and a code-written "still working" line."""
-    parts = [_strip_future_context(output).strip(), render_coverage_line(coverage)]
+    parts = [cut_future_context(output).strip(), render_coverage_line(coverage)]
     step = (next_step or "").strip().rstrip(".")
     parts.append("This is a partial result and the goal is not met yet. Still working"
                  + (f": {step}." if step else "."))
@@ -1203,7 +1203,7 @@ class DeepRunMixin:
                 stop_after_this = bool(getattr(res, "exhausted", False)) and not has_more_rungs
                 if emit is not None:
                     # Always show what was attempted (the output) first
-                    output_text = _strip_future_context(res.output).strip()
+                    output_text = cut_future_context(res.output).strip()
                     if output_text:
                         emit.emit(ProgressEvent(type=EVENT_MILESTONE,
                                                text=f"Worker output:\n{output_text}",
@@ -1326,7 +1326,7 @@ class DeepRunMixin:
                 emit.emit(ProgressEvent(type=EVENT_MILESTONE, text=f"Completed: {goal}",
                                         data={"goal": goal,
                                               "run_id": captured_run_id["id"],
-                                              "deep_output": _strip_future_context(res.output).strip() or None,
+                                              "deep_output": cut_future_context(res.output).strip() or None,
                                               "model": res.model,
                                               "resolved_model": res.resolved_model,
                                               **metrics.event_data(res)}))

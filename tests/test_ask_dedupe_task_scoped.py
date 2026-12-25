@@ -7,7 +7,7 @@ task run is named by its task id.
 from types import SimpleNamespace
 
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import ask_dedupe_key
-from quest_ai_runner.intelligence.mind.delegation.worker_ask_adoption import adopt_worker_asks
+from quest_ai_runner.consciousness.judgment_calls.worker_ask_adoption import adopt_worker_asks
 
 
 def test_named_turn_keeps_one_key():

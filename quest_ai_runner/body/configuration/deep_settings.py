@@ -14,7 +14,7 @@ from hubofhubs.api import GoalSettings, run_goal_accepts, set_cli_model_translat
 from quest_ai_runner.body.configuration.runtime_settings import core_settings, process_environment
 from quest_ai_runner.body.internal_context.quest.client.autopilot_ask_context import apply_autopilot_env
 from hubofhubs.api import prompt_budget
-from quest_ai_runner.intelligence.mind.delegation.requester import apply_requester_env
+from quest_ai_runner.consciousness.request_intake.requester import apply_requester_env
 from quest_ai_runner.self.integrity.prompts import standing_instructions
 from hubofhubs.api import usage_limit
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import sub_agent_environment

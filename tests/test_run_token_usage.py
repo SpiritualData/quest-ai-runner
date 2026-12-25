@@ -10,7 +10,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from hubofhubs.api import DeepResult, ProgressEvent
-from quest_ai_runner.intelligence.mind.delegation.run_facts import RunFacts, end_report_data, usage_facts
+from quest_ai_runner.intelligence.mind.delegation.run_facts import RunFacts
+from quest_ai_runner.body.internal_context.run_store.end_facts import usage_facts
+from quest_ai_runner.intelligence.mind.delegation.run_facts import end_report_data
 
 KEYS = ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")
 

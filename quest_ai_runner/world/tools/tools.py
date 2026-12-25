@@ -72,7 +72,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 from hubofhubs.api import clean_value, documentation_for
-from quest_ai_runner.intelligence.mind.delegation.requester import apply_requester_env, requester_from_meta
+from quest_ai_runner.consciousness.request_intake.requester import apply_requester_env, requester_from_meta
 from quest_ai_runner.body.configuration.runtime_settings import process_environment
 from quest_ai_runner.world.tools.tools_status import (
     ACCEPTED_STATUSES, DONE_STATUSES, RECEIPT_WORDS, ToolStatus, as_status, status_of_error, write_status_of)

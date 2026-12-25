@@ -23,8 +23,10 @@ import pytest
 from hubofhubs.api import DeepResult, Mode, ProgressEvent
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
-from quest_ai_runner.intelligence.mind.delegation import resume_request
-from quest_ai_runner.intelligence.mind.delegation.run_facts import RunFacts, end_facts, stop_decision_of
+from quest_ai_runner.consciousness.request_intake import resume_request
+from quest_ai_runner.intelligence.mind.delegation.resume_request import ResumeLedger
+from quest_ai_runner.intelligence.mind.delegation.run_facts import RunFacts
+from quest_ai_runner.body.internal_context.run_store.end_facts import end_facts, stop_decision_of
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, OrchestratorResult
 from hubofhubs.api import ModelRegistry
 
@@ -357,7 +359,7 @@ def test_a_resume_is_recognised_from_the_persons_short_message_only():
 
 
 def test_the_ledger_hands_a_handle_back_once_and_forgets_a_run_that_finished():
-    ledger = resume_request.ResumeLedger(size=2)
+    ledger = ResumeLedger(size=2)
     ledger.note("c1", {"resume_handle": "s1", "left": "x"})
     assert ledger.take("c1") == {"handle": "s1", "left": "x", "end_reason": ""} and ledger.take("c1") is None
     ledger.note("c1", {"resume_handle": "s1"})

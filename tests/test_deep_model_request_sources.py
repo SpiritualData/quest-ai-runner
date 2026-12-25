@@ -12,7 +12,7 @@ from __future__ import annotations
 import pytest
 
 from hubofhubs.api import role_tiers
-from quest_ai_runner.intelligence.mind.delegation.work_model import (
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import (
     DeepModelAsk, deep_model_ask, default_effective, rung_allowed, split_requested)
 
 from .test_deep_difficulty_model_selection import (
