@@ -76,7 +76,7 @@ fields:
     summary: "One sentence naming an end state that gets reached, not a permanent quality, not a task."
     rules:
       - "One sentence, short, in the present tense, written as the reached end state."
-      - "Name the specific thing and the result. Hint at how anyone would know it is real, without literal metrics (those are acceptance criteria)."
+      - "Name the specific thing and the result. Hint at how anyone would know it is real, without literal metrics (those are acceptance criteria). A number or a day the person gave for this result themselves is not such a metric: it stays."
       - "Describe a condition that is achieved in the future and then holds. Do not describe a permanent quality ('has an excellent X', 'is always Y')."
       - "Short and specific to this one intention: ideally under 20 words, one sentence, naming its niche. Drop the methods and means (structure, coaching, protocols) and keep the result."
       - "One intention per sentence. Treat 'and' as a red flag unless it only clarifies the scope of one thing."
@@ -95,7 +95,7 @@ fields:
     does_not_belong:
       - "Tasks, to-dos, or how to get there."
       - "How Quest or any of its features is used."
-      - "Literal metrics or thresholds (acceptance criteria hold those)."
+      - "Literal metrics or thresholds that the person did not say themselves (acceptance criteria hold those)."
       - "Permanent qualities that never get reached."
 
   name:

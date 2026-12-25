@@ -255,7 +255,7 @@ LEAN: Tuple[Lean, ...] = (
          timeline_days=number(), start_date=text("YYYY-MM-DD."), area_of_life=text()),
     lean("find_quest", "A quest is found by words of its name or outcome.", "reads", "find_quest", name=text()),
     lean("propose_quest", "A new quest is put on a card for them to approve.", "adds", "propose_quest", required="outcome",
-         outcome=text("The end state, their words."), end_date=text(), area_of_life=text()),
+         outcome=text("One short sentence that is true once it is reached, in the present or present perfect, in their words with their numbers and days: I have run a 10 km race by June."), end_date=text(), area_of_life=text()),
     lean("add_note", "A note is saved on a quest.", "adds", "add_quest_note", required="text", text=text()),
     lean("read_notes", "A quest's newest notes are read.", "reads", "list_quest_notes", limit=number(), since_days=number()),
     lean("add_outcome", "A measurable outcome is added to a quest.", "adds", "add_quest_measurable_outcome", asked("add_quest_measurable_outcome"), "text",
@@ -374,7 +374,8 @@ LEAN: Tuple[Lean, ...] = (
          "hands_on", "hand_to_deep_worker", required="goal", goal=text(), brief=text()),
     lean("hand_to_ai_agent", "A task for an AI agent: it does a piece of work in the background, now or from the time they say, and reports back here. It drafts, writes and runs code "
          "or a script, makes or exports a file, researches in depth, uses their own files or apps.", "hands_on", "hand_to_environment create_task", hand_to_ai_agent, "goal",
-         goal=text("What is true when it is done, with the names, dates and limits they gave."), brief=text("What the agent needs to know."),
+         goal=text("What is true when it is done, with the names, dates and limits they gave."),
+         brief=text("What they said that the agent needs. Of the quest, only what you have read in its records now: a date or plan in its current state may have been overtaken."),
          start=text("YYYY-MM-DD or YYYY-MM-DDTHH:MM, when they say a later start."), assignee_user_id=text("A teammate whose AI does it."), related_goal_id=text("The goal it serves.")),
 )
 
