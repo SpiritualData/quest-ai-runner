@@ -149,6 +149,15 @@ def read_spec(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) ->
     return [("get_spec" if has("get_spec") else "read_spec_records", given(values))]
 
 
+def hand_to_ai_agent(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:
+    """Queued work, through the task list where it is for a teammate's AI, serves a goal or no queue of its own is connected."""
+    values = given(inputs)
+    if has("hand_to_environment") and not (values.get("assignee_user_id") or values.get("related_goal_id")):
+        return [("hand_to_environment", values)]
+    goal, brief, (day, _, clock) = values.pop("goal", ""), values.pop("brief", ""), values.pop("start", "").partition("T")
+    return [("create_task", {**values, "text": f"{brief}\n\nDone when: {goal}" if brief else goal, **given({"scheduled_date": day, "scheduled_time": clock})})] if goal else []
+
+
 def by(key: str, then: str, otherwise: str, **renamed: str) -> Route:
     """``then`` when the call gives ``key``, else ``otherwise``."""
     return lambda inputs, has, turn: [(then if inputs.get(key) else otherwise, given(inputs, **renamed))]
@@ -224,9 +233,6 @@ LEAN: Tuple[Lean, ...] = (
          open_only=flag("false to include done goals."), assignee_user_id=text(), spec_solution_id=text(), offset=number(), limit=number()),
     lean("read_schedule", "One day of their schedule is read, across quests, with free time and overlaps.", "reads", "get_schedule",
          day=text("today (default), tomorrow, yesterday or YYYY-MM-DD.")),
-    lean("queue_ai_task", "Background work for the AI is queued as a task, to run later.", "hands_on", "create_task", required="text",
-         text=text("What has to be done."), title=text(), related_goal_id=text(), new_goal=record(), assignee_user_id=text(), scheduled_date=text("YYYY-MM-DD."),
-         scheduled_time=text(CLOCK)),
     # ---- the quest
     lean("change_quest", "A quest's own text or settings are changed.", "changes",
          " ".join(["update_quest_fields", "update_quest_settings", *(f"quick_write_{f}" for f in QUEST_TEXT_FIELDS), *(f"update_quest_{f}" for f in QUEST_TEXT_FIELDS)]),
@@ -270,7 +276,7 @@ LEAN: Tuple[Lean, ...] = (
          by("collection", "read_collection", "quest_records"), collection=text(), from_date=text(), to_date=text(), field=text(), value=text(), limit=number(),
          quest_logs=text("The quest whose log, by name.")),
     # ---- where things stand
-    lean("quest_status", "How a quest or every quest is going is read: open, done, overdue.", "reads", "quest_status", all_quests=flag()),
+    lean("quest_status", "How a quest or every quest is going is read: open, done, overdue, newest notes and what was logged.", "reads", "quest_status", all_quests=flag()),
     lean("recommend_next", "What to do next is worked out from goals, due days and notes.", "reads", "recommend_next", all_quests=flag()),
     # ---- people and their answers
     lean("ask_person", "A question, approval or action is raised with a person in their asks.", "adds", "create_decision", required="summary",
@@ -351,7 +357,10 @@ LEAN: Tuple[Lean, ...] = (
     lean("take_in_words", "Something new they want, or a solution they want to apply, said openly, is taken in for them to check.", "changes", "take_in_words",
          new=flag("It is a new quest of its own.")),
     lean("hand_to_deep_worker", "An AI agent does a piece of real work now and reports back: writes and runs code, makes files, researches in depth.", "hands_on", "hand_to_deep_worker", required="goal", goal=text(), brief=text()),
-    lean("hand_to_environment", "An AI agent is given a piece of real work and reports back here when it is done: writes and runs code or a script, makes or exports a file, builds something, researches in depth, uses their own files or apps.", "hands_on", "hand_to_environment", required="goal", goal=text(), brief=text()),
+    lean("hand_to_ai_agent", "A task for an AI agent: it does a piece of work in the background, now or from the time they say, and reports back here. It drafts, writes and runs code "
+         "or a script, makes or exports a file, researches in depth, uses their own files or apps.", "hands_on", "hand_to_environment create_task", hand_to_ai_agent, "goal",
+         goal=text("What is true when it is done, with the names, dates and limits they gave."), brief=text("What the agent needs to know."),
+         start=text("YYYY-MM-DD or YYYY-MM-DDTHH:MM, when they say a later start."), assignee_user_id=text("A teammate whose AI does it."), related_goal_id=text("The goal it serves.")),
 )
 
 #: Declared operations that are no tool of the flow: the undo of one change (``undo_last_change`` runs the calls a change recorded) and what only a scheduled run asks for.

@@ -110,3 +110,19 @@ def test_no_em_dash_is_written_whatever_operation_writes():
     quest = Quest()
     lean(quest)[0].carry_out("add_goal", {"title": "Rest \u2014 then run", "when": "2026-12-26"}, "u1", RUN)
     assert "\u2014" not in json.dumps(quest.goals, ensure_ascii=False)
+
+
+def test_work_for_an_ai_agent_goes_to_the_connected_queue_and_to_the_task_list_for_a_teammate():
+    route = next(entry for entry in LEAN if entry.name == "hand_to_ai_agent").route
+    work = {"goal": "A draft to the supplier exists, nothing sent", "start": "2026-12-25T07:30"}
+    assert route(work, lambda target: True, Turn()) == [("hand_to_environment", work)]
+    name, given = route({**work, "brief": "Ask for the date.", "assignee_user_id": "u2"}, lambda target: True, Turn())[0]
+    assert name == "create_task" and (given["scheduled_date"], given["scheduled_time"], given["assignee_user_id"]) == ("2026-12-25", "07:30", "u2")
+    assert given["text"].startswith("Ask for the date.") and "nothing sent" in given["text"]
+
+
+def test_where_one_quest_stands_includes_what_was_logged_on_it():
+    quest = Day()
+    system = LeanOperations(QuestOperations(Means(registry=registry_for(quest), client_factory=lambda: quest, record_reader=lambda quest_id: "Knee hurt, no running."),
+                                            Turn(message="I missed a run")))
+    assert any("Knee hurt" in passage.text for passage in system.carry_out("quest_status", {}, "u1", RUN).passages)

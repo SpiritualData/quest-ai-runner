@@ -168,7 +168,10 @@ def standing(name: str, means: Means, turn: Turn, call: Call) -> Receipt:
     if not found:
         return failed(name, "no status could be read")
     text = "\n".join(str(found.get(key) or "") for key in ("lead", "text")).strip()
-    return given(name, [Passage(text, where=where, open_to_all=public)], "No open goal was found.")
+    passages = [Passage(text, where=where, open_to_all=public)]
+    if not every and means.record_reader is not None:      # what they logged says why a day was missed, or what is not allowed now
+        passages += quest_records(means, call).passages
+    return given(name, passages, "No open goal was found.")
 
 
 # ---- the list ------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -229,7 +232,7 @@ def own_entries(means: Means, turn: Turn) -> Sequence[Entry]:
         offer("quest_records", "The entries and totals of a quest's logs and trackers are read.",
               "Adding up, counting or listing what was logged, and a time or a best result of theirs.", "One named collection: read_collection.",
               partial(quest_records, means), quest="may", closed=logs, keywords=("log", "logged", "spent", "total", "journal")),
-        offer("quest_status", "Where one quest stands, or all of them, is read: open, done and overdue goals and newest notes.",
+        offer("quest_status", "Where one quest stands, or all of them, is read: open, done and overdue goals, newest notes and, for one quest, what was logged.",
               "How a quest is going and what is due or at risk.", "Choosing what to do first: recommend_next.",
               partial(standing, "quest_status", means, turn), properties=standing_inputs, quest="may", closed=unlisted,
               keywords=("status", "going", "due", "overdue", "progress")),

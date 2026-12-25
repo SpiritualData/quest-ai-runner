@@ -133,7 +133,7 @@ def create_task_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
             elif current.get("related_goal_id"):
                 # The follow-up serves the goal the task that spawned it served.
                 kwargs["related_goal_id"] = served = str(current["related_goal_id"])
-            else:
+            elif ctx.task_id:      # work that work starts; a person who asks for a task has said what they want
                 return ToolResult(ok=False, text=(
                     "Nothing was created. Work on a quest must say which goal it serves: pass related_goal_id "
                     "(an existing goal; list_quest_goals shows them) or new_goal (title, and where known "

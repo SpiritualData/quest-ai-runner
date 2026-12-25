@@ -10,6 +10,7 @@ from hubofhubs.api import Passage, Receipt
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_words import take_in_words_spec
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn, offer
+from quest_ai_runner.body.hands.system_operations.goal_facts import clock_words, day_words
 from quest_ai_runner.body.hands.system_operations.sentences import plain, sentence, shown
 from quest_ai_runner.body.hands.system_operations.which_quest import name_of
 from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolSpec
@@ -24,11 +25,19 @@ def accepted(function: Any, offered: Mapping[str, Any]) -> Mapping[str, Any]:
     return {key: value for key, value in offered.items() if value and (every or key in parameters)}
 
 
+def start_words(start: str) -> str:
+    """`` to start on Friday 25 December 2026 at 7:30 am`` for the day, or day and time, work was set to start; empty for now."""
+    return f" to start on {day_words(start)}" + (f" at {clock_words(start)}" if "T" in start else "") if start else ""
+
+
 def hand_work(name: str, runner: Any, turn: Turn, call: Call) -> Receipt:
     """Give the goal to ``runner`` and say what became of it. Work that was queued has not run, and a run that did not reach the goal is never done."""
     goal = str(call.inputs["goal"])
     named = f"\u201c{shown(goal)}\u201d"
-    extra = accepted(runner.run_goal, {"context_preamble": turn.persona, "requester_user_id": call.person, "quest_id": call.quest_id})
+    start = str(call.inputs.get("start") or "")
+    extra = accepted(runner.run_goal, {"context_preamble": turn.persona, "requester_user_id": call.person, "quest_id": call.quest_id, "start": start})
+    if start and "start" not in extra:
+        return Receipt(name, "refused", "hands_on", why="work can't be set to start later here")
     try:
         result = runner.run_goal(goal=goal, brief=str(call.inputs.get("brief") or turn.message or goal), **extra)
     except Exception as error:      # noqa: BLE001  nobody knows how far it got
@@ -42,7 +51,7 @@ def hand_work(name: str, runner: Any, turn: Turn, call: Call) -> Receipt:
         return Receipt(name, "failed", "hands_on", why=f"{lead} {sentence(plain(result.error or output))}".strip())
     passages = (Passage(output, where="the worker's report"),) if output else ()
     if result.deferred:
-        return Receipt(name, "handed_on", "hands_on", said=f"The work {named} is queued and has not run yet.", passages=passages,
+        return Receipt(name, "handed_on", "hands_on", said=f"The work {named} is queued{start_words(start)} and has not run yet.", passages=passages,
                        reference=str(result.session_id or ""))
     return Receipt(name, "done", "hands_on", said=f"The work {named} is done.", passages=passages, reference=str(result.session_id or ""))
 
@@ -90,6 +99,7 @@ def acting_entries(means: Means, turn: Turn) -> Sequence[Entry]:
               closed="" if means.deep_worker else "there is no worker here that can do this, so nothing would run", keywords=("build", "fix", "research")),
         offer("hand_to_environment", "The work is queued for their connected computer, which runs it later and reports back.",
               "Work that needs their own computer, files or signed-in apps.", "Work that can be done here and now.",
-              partial(hand_work, "hand_to_environment", means.environment, turn), effect="hands_on", properties=goal, required=("goal",), quest="may",
+              partial(hand_work, "hand_to_environment", means.environment, turn), effect="hands_on",
+              properties={**goal, "start": "When it starts, YYYY-MM-DD or YYYY-MM-DDTHH:MM. Empty for now."}, required=("goal",), quest="may",
               closed="" if means.environment else CONNECT_FIRST, keywords=("computer", "tonight", "later", "background")),
     )

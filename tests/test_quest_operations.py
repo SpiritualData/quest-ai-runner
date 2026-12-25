@@ -352,6 +352,18 @@ def test_a_read_that_failed_is_not_an_empty_one_and_a_part_says_how_many_there_a
 GOAL = {"goal": "back up the photos"}
 
 
+def test_work_set_to_start_later_is_queued_with_its_start_and_never_started_at_once_where_that_cannot_be():
+    class Queue:
+        def run_goal(self, *, goal, brief, quest_id=None, start=""):
+            self.start = start
+            return DeepResult(met=True, deferred=True, output="task queued")
+    queue = Queue()
+    receipt = call(operations(environment=queue), "hand_to_environment", {**GOAL, "start": "2026-12-25T07:30"})
+    assert queue.start == "2026-12-25T07:30" and "start on Friday 25 December 2026 at 7:30 am" in receipt.said and "not run yet" in receipt.said
+    worker = Worker(DeepResult(met=True, deferred=True))
+    assert call(operations(environment=worker), "hand_to_environment", {**GOAL, "start": "2026-12-25"}).state == "refused" and not worker.calls
+
+
 @pytest.mark.parametrize("result,state", [
     (DeepResult(met=True, deferred=True, output="task queued"), "handed_on"),
     (DeepResult(met=True, output="All copied."), "done"),
