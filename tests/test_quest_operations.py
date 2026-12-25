@@ -140,6 +140,12 @@ def test_a_solution_is_applied_one_way_only():
     assert "apply" in listed(system)["take_in_words"].serves
 
 
+def test_taking_in_their_words_asks_for_no_yes_before_the_check_is_shown():
+    system = operations(turn=Turn(message="I want a calm house", conv_id="c1", cards=True), ask_model=lambda prompt: "")
+    system.hold("take_in_words", {}, "u1", HOME)
+    assert system.waiting == []
+
+
 def test_what_cannot_be_done_now_stays_listed_with_why():
     names = listed(operations())
     for name in ("hand_to_environment", "hand_to_deep_worker", "web_search", "quest_guide", "search_files", "quest_records"):

@@ -4,6 +4,8 @@ Role: it lists the operations, settles which quest a call means, and calls the h
 do what; the plan and the deployment decide what is closed, and ``consent`` what waits for a yes."""
 from __future__ import annotations
 
+import logging
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 
@@ -18,7 +20,9 @@ from quest_ai_runner.body.hands.system_operations.held import ASKED_FLAGS, NOT_N
 from quest_ai_runner.body.hands.system_operations.reads import own_entries, reading_entries
 from quest_ai_runner.body.hands.system_operations.tool_operations import tool_entries
 from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, name_of, reachable, which_quest, which_to_ask
-from quest_ai_runner.world.tools.tools import ToolRegistry, ToolSpec
+from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolSpec
+
+log = logging.getLogger("quest-ai-runner.operations")
 
 DOCS_ONLY = "their plan uses the public documentation only; a subscription opens their records and changes"
 ANSWERS_ONLY = "their plan answers questions and does not make changes or run work; a subscription turns that on"
@@ -26,6 +30,15 @@ ANSWERS_ONLY = "their plan answers questions and does not make changes or run wo
 SECOND_ROUTES = frozenset(("open_apply_card",))
 #: The inputs of a write that are not text of ours: what names the quest, and the person's own statement. Keys ending in ``id`` are left alone too.
 AS_GIVEN = frozenset(("quest", "quest_logs", "human_statement"))
+#: What a turn knows of the answers the person's solutions rest on before anything is decided, so that a remark that answers or changes one is kept as that and nobody is asked again.
+KEPT_ANSWERS = "read_open_questions"
+ANSWERS_GUIDE = ("What their solutions ask, with the answer kept for each, in the order they come next. Work from the answers kept and don't ask for one again. When this message states an answer to one, "
+                 "or changes one, also in passing, keep it with save_answer, and do nothing else with it (no goal, habit or note) unless they ask. Thinking aloud, a question or a maybe is no answer. "
+                 "Asked what is next here, begin with the first that is not answered.")
+ANSWERS_SHOWN = 14
+#: Changes that hold only what the person said about their own solutions, and that one press takes back or whose check is shown to them at once. They don't wait for a yes: asking to
+#: confirm words just said would make a form of the talk, and asking before the check is shown would ask twice.
+IN_THEIR_WORDS = frozenset(("save_answer", "take_back_answer", "take_in_words"))
 
 
 def closed_by_plan(operation: Operation, turn: Turn) -> str:
@@ -58,6 +71,7 @@ class QuestOperations(SystemOperating):
         self.known: Optional[Mapping[str, Entry]] = None
         self.listed: Dict[str, Optional[Tuple[ReachableQuest, ...]]] = {}
         self.waiting: list = []                              # the changes that wait on this turn's card
+        self.worked_on: list = []                            # the quests this turn's calls were about, the last one last
 
     def entries(self) -> Mapping[str, Entry]:
         if self.known is None:
@@ -84,6 +98,27 @@ class QuestOperations(SystemOperating):
             return ""
         return f"the quest {name_of(quest_id, quests)}" + (f". Its current state, as last written on it (a newer record wins, a limit in it still holds; an amount or a count so far in it may be out of date, so read what the quest logs before you give one, and where the two differ give both): {quest.stands}" if quest.stands else "")
 
+    def answers_kept(self, quest_id: str, person: str) -> str:
+        """What the solutions of the quest the chat is on ask, or of all their quests when it is on none, with the answers kept. Empty where others read along, since they may not see those quests, and
+        where the deployment has no such read."""
+        entry = None if self.turn.shared or self.means.registry is None else self.entries().get(KEPT_ANSWERS)
+        if entry is None or not entry.operation.open:
+            return ""
+        try:
+            result = self.means.registry.invoke(KEPT_ANSWERS, {"quest_id": quest_id} if quest_id else {}, ToolContext(user_id=person or None, quest_id=quest_id or None, meta=dict(self.turn.meta)))
+        except Exception as error:      # noqa: BLE001  the turn goes on, and the read stays offered
+            log.warning("the answers kept could not be read: %s: %s", type(error).__name__, error)
+            return ""
+        rows = [line for line in result.text.splitlines() if line.strip()] if result.ok and (result.data or {}).get("questions") else []
+        more = [f"({len(rows) - ANSWERS_SHOWN} more: {KEPT_ANSWERS})"] if len(rows) > ANSWERS_SHOWN else []
+        return "\n".join([ANSWERS_GUIDE, *rows[:ANSWERS_SHOWN], *more]) if rows else ""
+
+    def about(self, quest_id: str, person: str) -> str:
+        """Where the person is: the quest the chat is on, and what their solutions ask with the answers kept."""
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            quest, kept = pool.submit(self.named, quest_id), pool.submit(self.answers_kept, quest_id, person)
+            return "\n\n".join(part for part in (quest.result(), kept.result()) if part)
+
     def offered(self, request: str = "", person: str = "", subject: str = "") -> Sequence[Operation]:
         return likeliest_first(tuple(self.entries().values()), request)
 
@@ -104,7 +139,7 @@ class QuestOperations(SystemOperating):
         """A change while the person's changes wait for their yes: onto this turn's card where the surface shows one, else into their asks."""
         entry = self.entries().get(name)
         given = dict(inputs or {})
-        if (entry is None or not entry.operation.open or name in HELD_BY_THE_SYSTEM or name in OPENING_ACCESS or entry.operation.effect in FINAL_EFFECTS
+        if (entry is None or not entry.operation.open or name in IN_THEIR_WORDS or name in HELD_BY_THE_SYSTEM or name in OPENING_ACCESS or entry.operation.effect in FINAL_EFFECTS
                 or others_named(given, person)):      # refused, or waiting for a yes already
             return self.carry_out(name, given, person, subject)
         effect = entry.operation.effect
@@ -133,6 +168,8 @@ class QuestOperations(SystemOperating):
             quest_id, why_not = which_quest(named, self.quests, subject, self.turn.shared)
             if why_not:
                 return Receipt(name, "refused", effect, why=why_not)
+        if quest_id:
+            self.worked_on.append(quest_id)
         lacks_quest = entry.needs_quest and not quest_id
         missing = entry.operation.missing(inputs) + (("quest",) if lacks_quest else ())
         if missing:
