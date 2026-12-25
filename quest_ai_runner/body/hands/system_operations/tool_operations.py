@@ -55,7 +55,8 @@ def run_tool(means: Means, turn: Turn, spec: ToolSpec, call: Call) -> Receipt:
         given.update({"due_date": str(day)[:10]} if day else {})
     before = before_of(spec.name, given, earlier)
     result = means.registry.invoke(spec.name, given, context)
-    quests = call.quests() if call.quest_id else None
+    of_quests = isinstance(result.data, Mapping) and result.data.get("quest_ids")      # a log says which quests it belongs to
+    quests = call.quests() if call.quest_id or of_quests else None
     if not spec.mutates:
         return read_receipt(result, ReadFrom(spec.name, call.quest_id, call.subject, quests), int(given.get("limit") or 15))
     quest = name_of(call.quest_id, quests)

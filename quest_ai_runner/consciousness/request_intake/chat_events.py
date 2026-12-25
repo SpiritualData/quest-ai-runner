@@ -3,6 +3,7 @@
 Role: the hub's ``Host`` for a chat. It only shows: what happened is read from the receipts, never from a model's words."""
 from __future__ import annotations
 
+import logging
 from typing import Any, Callable, Dict, List, Mapping, Sequence
 
 from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Host, ProgressEvent, Receipt,
@@ -11,6 +12,7 @@ from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_READ, E
 from quest_ai_runner.body.hands.system_operations.quest_operations import ANSWERS_ONLY, DOCS_ONLY
 from quest_ai_runner.consciousness.request_intake.chat_progress import SAID_STATES, Trace, doing
 
+log = logging.getLogger("quest-ai-runner.chat")
 Emit = Callable[[Dict[str, Any]], None]
 #: A receipt's state as the status word of a tool call.
 STATUS_OF_STATE = {"done": "applied", "already_so": "noop", "handed_on": "applied", "waiting": "held", "refused": "refused", "failed": "failed",
@@ -59,6 +61,8 @@ class ChatHost(Host):
 def outcome_of(receipt: Receipt) -> Dict[str, Any]:
     """What became of one call. ``writes`` and ``parked`` are what the backend reads to know that the turn changed, or is about to change, something."""
     phase = "held" if receipt.state == "waiting" else "done" if receipt.state in ("done", "already_so", "handed_on") else "failed"
+    if phase == "failed":
+        log.info("%s: %s, because %s%s", receipt.operation, receipt.state, receipt.why[:200], f" (missing: {', '.join(receipt.missing)})" if receipt.missing else "")
     data = {"phase": phase, "tool": receipt.operation, "status": STATUS_OF_STATE[receipt.state]}
     if receipt.effect != "reads":
         data["writes"] = [receipt.operation] if receipt.state in MAY_HAVE_WRITTEN else []

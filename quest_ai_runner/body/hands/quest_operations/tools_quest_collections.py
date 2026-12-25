@@ -441,7 +441,8 @@ def read_collection_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
                 figures[str(field.get("name"))] = {"sum": total, "average": average, "count": len(numbers)}
                 said = f"average {average:g}" if field.get("type") == "rating" else f"total {total:g}, average {average:g}"
                 lines.append(f"{field.get('name')}: {said} over {len(numbers)} of these entries.")
-            return ToolResult(ok=True, text="\n".join(lines), data={"collection_id": collection["id"], "count": len(shown), "matched": len(entries), "figures": figures})
+            return ToolResult(ok=True, text="\n".join(lines), data={"collection_id": collection["id"], "count": len(shown), "matched": len(entries), "figures": figures,
+                                                                        "quest_ids": list(pick(collection, "linked_quest_ids", "linkedQuestIds") or [])})
 
         return guarded("The collection could not be read", work)
 

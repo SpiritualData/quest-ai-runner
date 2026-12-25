@@ -10,7 +10,7 @@ from typing import Any, Mapping, Sequence, Tuple
 from hubofhubs.api import Passage, Receipt
 
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn, offer
-from quest_ai_runner.body.hands.system_operations.which_quest import name_of
+from quest_ai_runner.body.hands.system_operations.which_quest import name_of, states_of
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
 
 
@@ -142,6 +142,8 @@ def quest_records(means: Means, call: Call) -> Receipt:
             passages.append(Passage(str(text).strip(), where=f"the logs of {name_of(quest_id, quests)}"))
     if unread and not passages:
         return failed("quest_records", f"the logs of {', '.join(unread)} could not be read")
+    if len(ids) == 1 and passages:
+        passages += states_of(ids, quests, call.subject)
     receipt = given("quest_records", passages, "Nothing is logged there.")
     return replace(receipt, why=f"not read: {', '.join(unread)}", total=len(passages) + len(unread)) if unread else receipt
 
@@ -172,7 +174,7 @@ def standing(name: str, means: Means, turn: Turn, call: Call) -> Receipt:
     if not every and row["stands"]:
         passages.append(Passage(row["stands"], where=f"the current state written on {name_of(call.quest_id, call.quests())}", open_to_all=public))
     if not every and means.record_reader is not None:      # what they logged says why a day was missed, or what is not allowed now
-        passages += quest_records(means, call).passages
+        passages += [p for p in quest_records(means, call).passages if p.text != row["stands"]]
     return given(name, passages, "No open goal was found.")
 
 

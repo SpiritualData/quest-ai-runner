@@ -6,6 +6,8 @@ import re
 from dataclasses import dataclass
 from typing import Any, Callable, Optional, Sequence, Tuple
 
+from hubofhubs.api import Passage
+
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import reachable_quest_rows
 from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import stands_text
 
@@ -42,6 +44,11 @@ def name_of(quest_id: str, quests: Optional[Sequence[ReachableQuest]]) -> str:
         if quest.quest_id == quest_id and (quest.name or quest.outcome):
             return f"\u201c{quest.name or quest.outcome}\u201d"
     return "your quest"
+
+
+def states_of(quest_ids: Sequence[str], quests: Optional[Sequence[ReachableQuest]], subject: str) -> Tuple[Passage, ...]:
+    """What is written as the current state of the quests a log belongs to, since a cap or a condition on what is logged is kept there. The quest the chat is on is told already."""
+    return tuple(Passage(q.stands, where=f"the current state written on {name_of(q.quest_id, quests)}") for q in quests or () if q.stands and q.quest_id in quest_ids and q.quest_id != subject)
 
 
 def words_of(text: str) -> frozenset:

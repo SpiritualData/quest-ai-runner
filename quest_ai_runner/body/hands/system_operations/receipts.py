@@ -7,7 +7,7 @@ from typing import Any, Callable, Mapping, Optional, Sequence, Tuple
 from hubofhubs.api import Passage, Receipt
 
 from quest_ai_runner.body.hands.system_operations.sentences import ID_TOKEN, OWN_WORDS, plain, sentence, sentences_for, values_of
-from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, name_of
+from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, name_of, states_of
 from quest_ai_runner.world.tools.tools import ToolResult
 from quest_ai_runner.world.tools.tools_status import ToolStatus, decision_id_of
 
@@ -82,7 +82,9 @@ def read_receipt(result: ToolResult, source: ReadFrom, limit: int = 0) -> Receip
     total = result.total if result.total is not None and result.total >= len(passages) else None
     newest = source.operation == "list_quest_notes" and limit and len(passages) >= limit
     why = f"only the newest {len(passages)} notes were read, and there may be older ones" if newest else ""
-    return Receipt(source.operation, "done", said=said, why=why, passages=passages, total=total, open_to_all=source.open_to_all)
+    logged_on = result.data.get("quest_ids") or () if isinstance(result.data, Mapping) else ()
+    states = states_of(logged_on, source.quests, source.subject) if passages else ()
+    return Receipt(source.operation, "done", said=said, why=why, passages=passages + states, total=total + len(states) if total is not None else None, open_to_all=source.open_to_all)
 
 
 def change_receipt(name: str, effect: str, inputs: Mapping[str, Any], result: ToolResult, quest: str,

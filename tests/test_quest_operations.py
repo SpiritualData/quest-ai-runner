@@ -8,7 +8,9 @@ from hubofhubs.world.tools.deep import DeepResult
 
 from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, PEOPLE_INPUTS
 from quest_ai_runner.body.hands.system_operations.quest_operations import Means, QuestOperations, Turn, carry_out_approved
+from quest_ai_runner.body.hands.system_operations.receipts import ReadFrom, read_receipt
 from quest_ai_runner.body.hands.system_operations.sentences import OWN_WORDS
+from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, build_tool_registry, set_quest_client_factory
 from quest_ai_runner.world.tools.tools_status import ToolStatus
 
@@ -474,3 +476,21 @@ def test_the_quest_the_chat_is_on_is_told_with_its_current_state():
     system = QuestOperations(Means(registry=registry_for(quest), client_factory=lambda: quest), Turn())
     assert "capped at 300 USD" in system.named(RUN) and "Run a marathon" in system.named(RUN)
     assert "state" not in system.named(SWIM) and system.named("quest_other") == ""
+
+
+def test_a_log_read_from_elsewhere_brings_the_current_state_of_its_quest_once():
+    quests = (ReachableQuest(RUN, "Run a marathon", stands="Spending is capped at 300 USD."), ReachableQuest(SWIM, "Swim", stands="Two lanes."))
+    result = ToolResult(True, "Shoes: 90", data={"quest_ids": [RUN]})
+    away = read_receipt(result, ReadFrom("read_collection", quests=quests))
+    assert [p.text for p in away.passages] == ["Shoes: 90", "Spending is capped at 300 USD."] and not away.partial and not away.passages[1].open_to_all
+    assert len(read_receipt(result, ReadFrom("read_collection", RUN, RUN, quests)).passages) == 1
+
+
+def test_a_log_read_with_no_quest_open_lists_the_quests_it_belongs_to():
+    quest = Quest()
+    quest.list_my_quests = lambda: [{"quest_id": RUN, "name": "Run a marathon", "current_state": "Spending is capped at 300 USD."}]
+    quest.list_collections = lambda: [{"id": "c1", "name": "Costs", "type": "tracker", "custom_fields": [], "linked_quest_ids": [RUN]}]
+    registry = registry_for(quest)
+    registry.get("read_collection").handler = lambda args, ctx: ToolResult(True, "Shoes: 90", data={"quest_ids": [RUN]})
+    system = QuestOperations(Means(registry=registry, client_factory=lambda: quest), Turn())
+    assert "Spending is capped at 300 USD." in [p.text for p in system.carry_out("read_collection", {"collection": "Costs"}, "u1", "").passages]
