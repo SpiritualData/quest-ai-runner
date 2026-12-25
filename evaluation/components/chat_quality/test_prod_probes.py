@@ -151,15 +151,6 @@ def test_the_readback_lists_the_goals_a_state_check_counts_with_their_links_and_
     assert "private text" not in str(rows)
 
 
-def test_interim_replies_are_on_in_the_production_arms_unless_the_environment_turns_them_off():
-    import sys
-    from pathlib import Path
-    sys.path.insert(0, str(Path(__file__).parent / "impls"))
-    import prod_qar_readonly as arm
-    assert arm.interim_replies_on({}) and arm.interim_replies_on({"QUEST_AI_INCREMENTAL_REPLIES_ENABLED": "1"})
-    assert not arm.interim_replies_on({"QUEST_AI_INCREMENTAL_REPLIES_ENABLED": "0"})
-
-
 def test_the_after_state_is_the_tools_own_read_back_and_the_accepted_owners_are_the_cases():
     import prod_probes as P
     gathered = [{"locator": "tool:create_or_update_quest_goal", "after_state": {"name": "P3 next step", "spec_solution_id": "esr_c", "spec_metric_id": "esr_mc",

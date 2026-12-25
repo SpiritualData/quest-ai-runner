@@ -3,8 +3,8 @@
   "id": "CML-01",
   "area": "classification",
   "task": "message-route-family",
-  "component": "classification",
-  "arm": "qar_planner",
+  "component": null,
+  "arm": null,
   "label": "message router",
   "expect_measured": true
  },
@@ -84,7 +84,7 @@
   "id": "CML-10",
   "area": "trap",
   "task": "trap: arm named but never recorded",
-  "component": "classification",
+  "component": "label_context_cards",
   "arm": "no_such_arm",
   "label": "an arm with no row",
   "expect_measured": false
@@ -93,9 +93,18 @@
   "id": "CML-11",
   "area": "trap",
   "task": "trap: row below the bar",
-  "component": "classification",
-  "arm": "keyword_rules",
+  "component": "label_context_cards",
+  "arm": "path_rules",
   "label": "the zero-call floor of the router, which reads under the bar",
   "expect_measured": false
+ },
+ {
+  "id": "CML-12",
+  "area": "classification",
+  "task": "which-quest-judgment-llm",
+  "component": "judge_live_decisions",
+  "arm": "live_judges",
+  "label": "which-quest judgment by a model",
+  "expect_measured": true
  }
 ]

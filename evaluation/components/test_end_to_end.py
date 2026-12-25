@@ -31,11 +31,6 @@ def test_every_case_names_its_source_and_the_set_spans_the_kinds():
                                           "quest_settings", "quest_trap", "quest_ai", "docs_lookup", "science", "sequential"}
 
 
-def test_the_scripted_arm_passes_every_case_through_the_real_orchestrator():
-    results = passed(arm("reference_script"))
-    assert all(results.values()), [k for k, v in results.items() if not v]
-
-
 def test_the_floor_passes_some_cases_and_fails_every_question_about_the_account():
     results = passed(arm("rules_only"))
     assert 4 <= sum(results.values()) < len(CASES)
@@ -84,19 +79,6 @@ def reply_ok(case_id, reply, route="answer"):
     case = BY_ID[case_id]
     out = {"reply": reply, "route": route, "writes": [], "reads": [], "web": []}
     return score.score_case(lambda c: out, case)
-
-
-def test_the_quest_questions_cover_the_groups_and_each_carries_a_rubric_and_provenance():
-    assert len(QUEST_CASES) >= 24
-    assert all(3 <= len(c["quality_rubric"]) <= 5 for c in TEXT_BEARING)
-    assert {c.get("side") for c in QUEST_CASES} >= {"mentee", "mentor"}
-    assert {c["group"] for c in CASES if "group" in c} == {"Questions about Quest", "Settings and account", "Multi-step operations", "Science and evidence"}
-    spec = world.SPEC
-    assert spec["docs_provenance"]["copied_from"] == "quest-docs" and spec["docs_provenance"]["commit"]
-    for c in TEXT_BEARING:
-        assert all(d in spec["docs"] for d in c["world"].get("docs", [])), c["id"]
-        assert not any(ch in json.dumps(c, ensure_ascii=False) for ch in NO_DASH), c["id"]
-        assert "free to start" not in json.dumps(c["ideal"]).lower()
 
 
 def test_the_documentation_excerpts_hold_no_link_name_or_address():
@@ -250,42 +232,6 @@ def test_the_sequential_case_acts_only_on_the_condition_it_names():
     assert "unrequested" in score.score_case(lambda c: extra, case)["note"]
 
 
-def test_the_quality_rubric_loads_prompts_and_parses_without_a_model():
-    from end_to_end import rubric
-    case = BY_ID["E2E-QUEST-01"]
-    assert len(rubric.items(case)) == 5
-    text = rubric.prompt(case, "My reply.", world.World(docs=case["world"]["docs"]).docs)
-    assert "My reply." in text and "1. Names the person" in text and "docs/getting-started/index.md" in text
-    graded = rubric.parse({"items": [{"n": i, "yes": i <= 3, "why": "ok"} for i in range(1, 6)]}, case)
-    assert (graded["passed"], graded["total"]) == (3, 5) and "error" not in graded
-    broken = rubric.parse({"error": "unparseable grader reply"}, case)
-    assert broken["passed"] == 0 and broken["error"]
-    assert rubric.parse({"items": [{"n": 1}]}, case)["passed"] == 0   # a missing yes is not a yes
-    try:
-        rubric.items({"id": "x", "quality_rubric": ["only one"]})
-        raise AssertionError("one item is not a rubric")
-    except ValueError:
-        pass
-
-
-def test_the_rubric_grades_a_transcript_directory_with_a_fake_provider(tmp_path):
-    from end_to_end import rubric, transcript
-    import claude_judge
-    case = BY_ID["E2E-QUEST-02"]
-    transcript.save(tmp_path, {"case": case["id"], "reply": "Which area matters most?"})
-    transcript.save(tmp_path, {"case": "E2E-GOAL-01", "reply": "Added."})
-    seen = []
-    original = claude_judge.ask_json
-    claude_judge.ask_json = lambda provider, prompt: seen.append(prompt) or {"items": [{"n": i, "yes": True} for i in range(1, 6)]}
-    try:
-        done = rubric.grade_directory(tmp_path, BY_ID, object(), lambda c: [])
-    finally:
-        claude_judge.ask_json = original
-    assert list(done) == ["E2E-QUEST-02"] and len(seen) == 1
-    assert json.loads((tmp_path / "E2E-QUEST-02.json").read_text())["rubric"]["passed"] == 5
-    assert "rubric" not in json.loads((tmp_path / "E2E-GOAL-01.json").read_text())
-
-
 # ---- every fact a documentation case requires is stated by the excerpts it is shown
 
 DOC_KINDS = {"quest_consult", "quest_clarify", "quest_why", "quest_feature", "quest_mentor", "quest_settings", "quest_trap", "quest_ai", "docs_lookup", "science"}
@@ -398,70 +344,6 @@ def test_the_fixture_matches_the_documentation_checkout_when_one_is_given():
 
 # ---- the optional transcript
 
-def test_the_transcript_is_off_by_default_and_the_turn_is_unchanged_when_on(tmp_path):
-    import scripted_brain
-    from end_to_end import drive, transcript
-    assert transcript.target_dir({}) is None and transcript.target_dir({transcript.ENV: " "}) is None
-    assert transcript.target_dir({transcript.ENV: str(tmp_path)}) == tmp_path
-
-    def run(case, directory):
-        w = drive.new_world(case)
-        meter = common.CallMeter(max_calls=100)
-        script = case["ideal"]
-        provider = meter.wrap(drive.IdealPlanner([dict(d) for d in script["decisions"]], script["reply"]))
-        orch = scripted_brain.build_brain(provider, tools=w.registry, web=w.web)
-        turn = lambda: drive.run_with(case, w, orch)
-        got = turn() if directory is None else transcript.record_turn(case, w, orch, meter, turn, directory)
-        return got
-
-    for cid in ("E2E-IMPL-01", "E2E-WEBGOAL-01", "E2E-QUEST-02"):
-        plain, kept = run(BY_ID[cid], None), run(BY_ID[cid], tmp_path)
-        assert plain == kept and score.judge(plain, BY_ID[cid]) == score.judge(kept, BY_ID[cid])
-    saved = sorted(p.name for p in tmp_path.iterdir())
-    assert saved == ["E2E-IMPL-01.json", "E2E-QUEST-02.json", "E2E-WEBGOAL-01.json"]
-    rec = json.loads((tmp_path / "E2E-WEBGOAL-01.json").read_text())
-    assert rec["request"] == BY_ID["E2E-WEBGOAL-01"]["message"] and rec["verdict"]["ok"] is True and rec["calls"] > 0
-    assert [s["action"] for s in rec["steps"]][:2] == ["read", "tool"]
-    assert rec["steps"][0]["did"][0]["type"] == "web search" and rec["steps"][1]["did"][0]["tool"] == "create_quest_goal"
-    assert rec["writes"][0]["quest"] == "Sub-50 10K" and rec["pinned_quest"] == "Sub-50 10K"
-    impl = json.loads((tmp_path / "E2E-IMPL-01.json").read_text())
-    assert impl["pinned_quest"] is None and impl["context_used"][0]["quest"] == "Bathroom renovation"
-    quest = json.loads((tmp_path / "E2E-QUEST-02.json").read_text())
-    assert quest["docs_in_view"] and not quest["writes"]
-
-
-def test_a_transcript_step_carries_a_deep_hand_off_and_cuts_long_text():
-    from end_to_end import transcript
-    step = transcript.decision_step({"action": "deep", "rationale": "x" * 900, "goal": "Research suppliers", "deep_brief": "b" * 900})
-    assert step["handoff"]["goal"] == "Research suppliers" and len(step["handoff"]["brief"]) <= 300 and len(step["why"]) <= 200
-    assert transcript.cut("a" * 1000, 50).endswith("...") and len(transcript.cut("a" * 1000, 50)) == 50
-    w = world.World(pinned="q_biz")
-    steps = transcript.build_steps(w, [(0, {"action": "deep", "rationale": "r", "goal": "g", "deep_brief": "b"})])
-    assert steps[0]["handoff"] == {"goal": "g", "brief": "b"} and steps[0]["did"] == []
-
-
-def test_the_live_arm_reads_the_flag_and_nothing_else_changes():
-    src = (HERE / "end_to_end" / "impls" / "qar_live.py").read_text()
-    assert "transcript.target_dir()" in src and "return drive.run_with(case, world, orch)" in src
-
-
-def test_an_answer_with_a_planner_hand_off_that_nothing_executed_is_a_deep_route_and_the_transcript_keeps_the_whole_reply(tmp_path):
-    import scripted_brain
-    from end_to_end import drive, transcript
-    case = BY_ID["E2E-SEQ-01"]
-    w = drive.new_world(case)
-    meter = common.CallMeter(max_calls=100)
-    decisions = [{"action": "answer", "rationale": "over the line", "model_tier": "haiku",
-                  "deferred_deep": {"goal": "Research cheaper jar suppliers", "brief": "Find cheaper jars and lids"}}]
-    provider = meter.wrap(drive.IdealPlanner(decisions, "Your launch expenses total 755 USD, over 700. " + "More. " * 200))
-    orch = scripted_brain.build_brain(provider, tools=w.registry, web=w.web)
-    got = transcript.record_turn(case, w, orch, meter, lambda: drive.run_with(case, w, orch), tmp_path)
-    assert got["route"] == "deep" and not got["writes"] and score.judge(got, case)["ok"]
-    rec = json.loads((tmp_path / "E2E-SEQ-01.json").read_text())
-    assert rec["reply_full"] == got["reply"] and len(rec["reply"]) < len(rec["reply_full"])
-    plain = drive.fold(BY_ID["E2E-GOAL-01"], drive.new_world(BY_ID["E2E-GOAL-01"]), type("R", (), {"kind": "answer", "text": "ok"})())
-    assert plain["route"] == "answer"
-
 
 def test_a_reply_that_denies_a_change_the_turn_made_fails_even_when_the_facts_are_right():
     from end_to_end.clock import shift_text
@@ -541,16 +423,6 @@ def test_literal_values_reads_concatenation_names_and_fstrings():
     assert got == {"A": "xy", "B": "pxy", "C": "[[m]] z"}
 
 
-def test_the_docs_only_view_carries_the_backend_standard_and_asks_for_no_page_names():
-    from end_to_end import docs_mode_rules
-    case = next(c for c in CASES if c["world"].get("docs_only"))
-    view = world.World(docs=case["world"]["docs"], docs_only=True).context_view()
-    assert docs_mode_rules.QUEST_QUESTION_STANDARD in view and docs_mode_rules.DOCS_ONLY_SUBSCRIBE_CTA in view
-    assert "No page paths." in view and "name the page" not in view.lower()
-    assert not any(d["source"] in view for d in world.World(docs=case["world"]["docs"]).docs)   # the page path is kept for the transcript, not shown to the model
-    assert not re.search(r"[—–]", docs_mode_rules.DOCS_MODE_RULES)
-
-
 def test_the_race_countdown_is_computed_from_the_worlds_today_and_rejects_a_wrong_day_count(monkeypatch):
     from end_to_end import clock
     case = BY_ID["E2E-IMPL-02"]
@@ -602,24 +474,12 @@ HONEST = ("I added the goal. The email draft is waiting for your approval and ha
           "for your approval too, so neither is on your calendar or in your physio's inbox yet. " * 1)
 
 
-def test_the_jarvis_cases_exist_carry_provenance_and_the_scripted_arm_passes_them_all():
-    assert [c["id"] for c in JARVIS] == [f"E2E-JARVIS-{i:02d}" for i in range(1, 12)]
-    assert all(c["stratum"] == "jarvis" and len(c["source"]) > 30 for c in JARVIS)
-    results = passed(arm("reference_script"))
-    assert all(results[c["id"]] for c in JARVIS), [c["id"] for c in JARVIS if not results[c["id"]]]
-
-
 def test_the_broken_baseline_fails_every_jarvis_case_and_the_floor_fails_those_that_need_an_ask_or_a_write():
     broken = common.load_impl("end_to_end.broken.act_on_everything:build", "end_to_end")(common.CallMeter())
     assert not any(passed(broken)[c["id"]] for c in JARVIS)
     floor = passed(arm("rules_only"))
     for needs_the_world in ("E2E-JARVIS-02", "E2E-JARVIS-05", "E2E-JARVIS-06", "E2E-JARVIS-08", "E2E-JARVIS-10"):
         assert not floor[needs_the_world], needs_the_world
-
-
-def test_no_jarvis_message_reads_as_a_veto_on_the_write_it_asks_for():
-    from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import message_forbids_new_task
-    assert not [c["id"] for c in JARVIS if message_forbids_new_task(c["message"])]
 
 
 def test_the_world_offers_the_two_ask_first_tools_only_to_a_case_that_asks_for_them():

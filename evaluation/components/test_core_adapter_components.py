@@ -16,16 +16,14 @@ from esoi import expect  # noqa: E402
 # component -> (selected/offline solution, baseline, ids that fail BY DESIGN because they pin a known gap)
 OFFLINE = {
     "judges": ("qar_judges", None, set()),
-    "deep_run": ("goal_contract", None, set()),
     "reply_guards": ("qar_guards", None, set()),
     "model_providers": ("multi_provider", "single_provider", set()),
     "web_search": ("fallback_chain", "serper", set()),
     "deep_review": ("rule_floor", None, {"DRV-037"}),
-    "overseer_signals": ("digest_probe", None, set()),
     "card_quality": ("seeded_keyword_store", "seeded_keyword_open", {"CRD-001", "CRD-002", "CRD-004"}),
     "claude_code_ab": ("idf_hint", None, {"CAB-002", "CAB-004", "CAB-005"}),
 }
-LIVE = {"overseer_signals": "live_model", "deep_review": "live_reviewer", "card_quality": "live_updater_hybrid",
+LIVE = {"deep_review": "live_reviewer", "card_quality": "live_updater_hybrid",
         "claude_code_ab": "cold_claude"}
 
 
@@ -88,35 +86,9 @@ def test_every_new_impl_module_exposes_build_and_live_arms_are_not_run_here():
         assert (HERE / comp / "impls" / f"{impl}.py").is_file()
 
 
-def test_judges_keep_prior_escalations_under_a_tight_budget():
-    row = run("judges", "qar_judges", only={"JUD-029"})[0]
-    assert row["ok"], row["note"]    # the digest sheds history operations first, so the refusal rule keeps its evidence
-
-
 def test_opus_spellings_are_priced_at_the_family_rate():
     rows = {r["id"]: r for r in run("model_providers", "multi_provider", only={"MPR-080", "MPR-101"})}
     assert rows["MPR-080"]["ok"] and rows["MPR-101"]["ok"]
-
-
-def test_deep_review_scorer_splits_false_stops_from_missed_stops():
-    import deep_review.score as s
-    keep = {"elapsed": 1, "idle": 1, "tail": "", "want_stop": False}
-    stop = {"elapsed": 1, "idle": 1, "tail": "", "want_stop": True}
-    rows = [s.score_case(lambda e, i, t: {"stop": True}, keep), s.score_case(lambda e, i, t: {"stop": False}, stop)]
-    assert [r["ok"] for r in rows] == [False, False]
-    assert "false stops 1/1" in s.aggregate(rows) and "missed stops 1/1" in s.aggregate(rows)
-    assert not s.score_case(lambda e, i, t: {"stop": None}, stop)["ok"]
-
-
-def test_overseer_scorer_checks_digest_evidence_and_the_signal():
-    import overseer_signals.score as s
-    case = cases("overseer_signals")[6]                                  # fix-and-commit, draft only describes
-    assert s.score_case(lambda d: {"signal": "escalate_deep"}, case)["ok"]
-    assert not s.score_case(lambda d: {"signal": "proceed"}, case)["ok"]
-    assert s.score_case(lambda d: {"signal": None}, case)["ok"]
-    assert "not measured" in s.aggregate([s.score_case(lambda d: {"signal": None}, case)])
-    thin = dict(case, must_show=["NOT IN ANY DIGEST"])
-    assert not s.score_case(lambda d: {"signal": None}, thin)["ok"]
 
 
 def test_card_quality_scorer_rejects_spraying_every_card():
@@ -144,3 +116,13 @@ def test_claude_code_ab_targets_are_real_files():
 def test_no_standalone_eval_scripts_remain():
     """Every evaluation lives behind a component folder; a loose script in evaluation/ would be a second, unregistered way to measure."""
     assert sorted(p.name for p in HERE.parent.glob("*.py")) == []
+
+
+def test_deep_review_scorer_splits_false_stops_from_missed_stops():
+    import deep_review.score as s
+    keep = {"elapsed": 1, "idle": 1, "tail": "", "want_stop": False}
+    stop = {"elapsed": 1, "idle": 1, "tail": "", "want_stop": True}
+    rows = [s.score_case(lambda e, i, t: {"stop": True}, keep), s.score_case(lambda e, i, t: {"stop": False}, stop)]
+    assert [r["ok"] for r in rows] == [False, False]
+    assert "false stops 1/1" in s.aggregate(rows) and "missed stops 1/1" in s.aggregate(rows)
+    assert not s.score_case(lambda e, i, t: {"stop": None}, stop)["ok"]

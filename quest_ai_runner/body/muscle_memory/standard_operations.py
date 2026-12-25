@@ -25,16 +25,14 @@ confirming call decides, so a request that is not one operation is never carried
 """
 from __future__ import annotations
 
-import contextvars
 import json
 import logging
 import re
 import threading
-from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from esoi import implementation
-from hubofhubs.api import DeclaredOperations, available_operations, elicit, follow_up_operations, offer_note
+from hubofhubs.api import DeclaredOperations, ScopedThreadPoolExecutor, available_operations, elicit, follow_up_operations, offer_note
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_records import ADDABLE_TEXTS, QUEST_TEXTS
 from quest_ai_runner.body.muscle_memory.operation_catalog import ASK_FIRST, COMPOSED, READ, TEXT, WRITE_STATED
@@ -994,8 +992,8 @@ def carry_out_parts(request: str, operations: Optional[Sequence[Mapping[str, Any
             with_lists["context"] = "\n".join(part for part in (str(given.get("context") or ""), lists, LOG_NOTE) if part)
         return carry_out_request(text, operations, offered, ask, run_step, approve="always", split=False, **with_lists)
 
-    with ThreadPoolExecutor(max_workers=len(parts)) as pool:
-        waiting = [future.result() for future in [pool.submit(contextvars.copy_context().run, held, part) for part in parts]]
+    with ScopedThreadPoolExecutor(max_workers=len(parts)) as pool:
+        waiting = [future.result() for future in [pool.submit(held, part) for part in parts]]
     # A change is held back until every part is known to be possible; a question only reads, so it may be answered already.
     if not all(one.get("direct") and (one.get("state") == "awaiting_approval" or (not changes and one.get("state", "done") == "done")) for one, (_, changes) in zip(waiting, parts)):
         log.info("several requests not carried out as operations: %s", "; ".join(f"{one.get('candidate') or one.get('operation') or 'none'}: "

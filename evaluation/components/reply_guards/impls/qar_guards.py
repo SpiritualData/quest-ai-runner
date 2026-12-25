@@ -1,5 +1,5 @@
 """CURRENT: the production engines, called directly. ``LinkGuard.sanitize`` with a fake HTTP probe (the one
-network seam), ``link_detect.links_in_message``, an in-memory ``RecipeStore``, and the pure anticipation
+network seam), ``link_detect.links_in_message``, and the pure anticipation
 functions (``reinforce_or_create``, ``chips_for_now``, ``match_actual``, ``update_weight``). Zero model
 calls, zero network."""
 from datetime import datetime
@@ -7,7 +7,6 @@ from datetime import datetime
 from quest_ai_runner.intelligence.subconscious.intuition import anticipation as ant
 from hubofhubs.api import links_in_message
 from hubofhubs.api import LinkGuard, LinkPolicy
-from quest_ai_runner.intelligence.mind.planner.recipes import RecipeStore
 
 
 def build(meter):  # noqa: ARG001
@@ -24,14 +23,6 @@ def build(meter):  # noqa: ARG001
         if kind == "link_extract":
             pairs = links_in_message(args["text"])
             return {"urls": [u for u, _ in pairs], "labels": [lab for _, lab in pairs]}
-        if kind in ("recipe_match", "recipe_learn"):
-            store = RecipeStore()
-            for request, tool, targs in args["learned"]:
-                store.learn(request, tool, targs, scope_tags=args.get("learn_scope"))
-            if kind == "recipe_learn":
-                return {"recipes": len(store.all())}
-            found = store.match(args["request"], scope_tags=args.get("scope"))
-            return {"tool": found[0][0].tool if found else None, "n": len(found)}
         if kind == "anticipation_chips":
             scope, patterns = "conv:eval", []
             for text, when in args["asks"]:

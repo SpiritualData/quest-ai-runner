@@ -4,7 +4,7 @@
 
 A case is a recorded task shape: the goal text and brief as a test or fixture of this repository wrote them, a scratch
 workspace built from that fixture, and (where the source test asserted one) the literal condition the finished work must meet.
-The arm runs the task through the real deep-run path (the orchestrator's goal loop, a Claude Code worker in the scratch
+The arm runs the task through the real deep-run path (a queued task through the request flow, a Claude Code worker in the scratch
 folder, the done verifier) with the Quest boundary faked, and returns:
 
   verdicts      every verdict of the done verifier, in order: {"met": bool|None, "error", "reason"}

@@ -21,4 +21,3 @@ def run(component, impl, ids):
 ])
 def test_live_implementation_passes_its_cases(component, impl, ids):
     assert all(run(component, impl, ids).values())
-

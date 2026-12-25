@@ -65,14 +65,6 @@ def test_think_critically_live_arm_holds_deep_runs_and_nothing_else():
     assert not score.score_case(live, by_id["TCR-06"])["ok"]   # a chat turn passes through nothing
 
 
-def test_claim_reach_ideal_floor_and_broken_separate():
-    n = len(cases("claim_reach"))
-    live = passed("claim_reach", arm("claim_reach", "scripted_ideal"))
-    floor = passed("claim_reach", arm("claim_reach", "rules_only"))
-    broken = passed("claim_reach", arm("claim_reach", "claim_reach.broken.act_on_everything:build"))
-    assert live == n and floor < live and broken < floor
-
-
 def test_claim_reach_ids_point_at_end_to_end_cases():
     known = {c["id"] for c in common.load_cases("end_to_end")}
     assert all(c["source"] in known for c in cases("claim_reach"))

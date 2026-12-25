@@ -1,36 +1,11 @@
-"""CURRENT: the production deterministic halves of the four judges, driven with a scripted provider.
-``oversee`` is called for real (prompt, tool schema, parsing, degrade-to-proceed), the reach judge's
-``normalize_verdict`` / ``verdict_block``, the quest judge's ``rank_quests`` and the sufficiency gate's
-``collect_abridged_items`` / ``unfetched_abridged`` are the live functions. Zero model calls."""
+"""CURRENT: the production deterministic halves of the judges, driven with a scripted provider: the quest judge's ``rank_quests`` and the sufficiency
+gate's ``collect_abridged_items`` / ``unfetched_abridged`` are the live functions. Zero model calls."""
 from hubofhubs.api import sufficiency
-from quest_ai_runner.intelligence.mind.delegation import overseer
 from quest_ai_runner.intelligence.higher_mind.objectives import quest_judge
-from quest_ai_runner.intelligence.mind.planner import reach_judge
-
-
-class ScriptedProvider:
-    """A ModelProvider whose ``plan`` returns a fixed object, or raises when told to."""
-
-    def __init__(self, raw):
-        self.raw = raw
-
-    def plan(self, prompt, *, model, tool_schema, layers=None):  # noqa: ARG002
-        if self.raw == "__raise__":
-            raise RuntimeError("provider down")
-        return self.raw
 
 
 def build(meter):  # noqa: ARG001
     def judge(kind, args):
-        if kind == "overseer_parse":
-            sig = overseer.oversee(ScriptedProvider(args["raw"]), "m", "digest")
-            return dict(signal=sig.signal, hint=sig.hint, reason=sig.reason, degraded=sig.degraded, text=sig.hint)
-        if kind == "overseer_digest":
-            return {"text": overseer.build_digest(**args)}
-        if kind == "reach_parse":
-            return {"verdict": reach_judge.parse_judge_text(args["raw"])}
-        if kind == "reach_block":
-            return {"text": reach_judge.verdict_block(args["verdict"], web_configured=bool(args.get("web")))}
         if kind == "quest_rank":
             def call(prompt, tool):  # noqa: ARG001
                 if args["raw"] == "__raise__":

@@ -172,7 +172,7 @@ partial write. Fixes are in quest-backend history.
 
 ## Why it cannot start a deep run
 
-* `common.build_offline_orchestrator` sets `cfg.deep_runner = None` (the deliberate "execution
+* `offline_services.build_offline_services` sets `cfg.deep_runner = None` (the deliberate "execution
   disabled" value) and refuses to return if a deep runner is wired.
 * The Quest URL is `http://quest.invalid`, which never resolves; quest operations run against an
   in-memory `FakeQuest` that sits behind the REAL standard tool catalog (same names, descriptions and

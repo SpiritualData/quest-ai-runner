@@ -2,9 +2,9 @@
  {
   "id": "CAB-001",
   "area": "locate",
-  "label": "orchestrator loop",
-  "task": "Locate the file that implements the plan-gather-replan loop (the orchestrator).",
-  "target": "quest_ai_runner/intelligence/mind/orchestrator.py",
+  "label": "chat turn",
+  "task": "Locate the file that answers one chat turn through the request flow.",
+  "target": "quest_ai_runner/consciousness/request_intake/chat_turn.py",
   "wrong_hint": null
  },
  {

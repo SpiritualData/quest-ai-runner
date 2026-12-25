@@ -1,5 +1,4 @@
-"""Offline tests for feedback_loop, feed_context_sources, receive_input_mid_run and the offline arm of
-recipe_fast_path. No model call, no network. Pins each live implementation's score, the known gaps it keeps on
+"""Offline tests for feedback_loop, and feed_context_sources. No model call, no network. Pins each live implementation's score, the known gaps it keeps on
 purpose, and that the floor/baseline discriminate (the floors of the invariant components are in ``broken/`` and
 are failed by test_components.py).
 Run: .venv/bin/python3 -m pytest evaluation/components/test_loop_components.py -q -p no:cacheprovider"""
@@ -18,9 +17,6 @@ import common  # noqa: E402
 EXPECTED_FAILS = {
     ("feedback_loop", "ledger_guidance"): {"FL-06", "FL-09", "FL-10", "FL-16"},
     ("feed_context_sources", "update_engine"): set(),
-    ("receive_input_mid_run", "in_memory"): set(),
-    ("recipe_fast_path", "recipe_replay_offline"): set(),
-    ("recipe_fast_path", "planner_only_offline"): set(),
 }
 BASELINES = {"feedback_loop": ("no_memory", "dump_all")}
 
@@ -48,16 +44,3 @@ def test_floors_and_baselines_discriminate(comp):
     live_passed = sum(r["ok"] for r in run(comp, live))
     for impl in BASELINES[comp]:
         assert sum(r["ok"] for r in run(comp, impl)) < live_passed
-
-
-def test_offline_recipe_arm_replays_and_saves_calls():
-    meter_replay, meter_plain = common.CallMeter(), common.CallMeter()
-    score = importlib.import_module("recipe_fast_path.score")
-    cases = json.loads((HERE / "recipe_fast_path" / "cases.json").read_text())
-    replay = common.load_impl("recipe_replay_offline", "recipe_fast_path")(meter_replay)
-    plain = common.load_impl("planner_only_offline", "recipe_fast_path")(meter_plain)
-    replayed = sum(bool(score.score_case(replay, c).get("recipe")) for c in cases)
-    for c in cases:
-        score.score_case(plain, c)
-    assert replayed >= 15
-    assert meter_replay.calls < meter_plain.calls

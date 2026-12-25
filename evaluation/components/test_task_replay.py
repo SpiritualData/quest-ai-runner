@@ -102,3 +102,34 @@ def test_the_broken_baseline_fails_every_case():
 def test_the_arms_differ_only_in_what_surrounds_the_goal():
     assert replay.CURRENT["iteration"] == "slice-and-writeback" and replay.CURRENT["tool"]
     assert replay.FLOOR["iteration"] == "generic-doctrine" and not replay.FLOOR["tool"] and replay.FLOOR["max_iterations"] == 1
+
+
+def test_a_replay_runs_the_worker_in_the_scratch_folder_and_keeps_the_verdict():
+    """The harness against the shipped queued path, with a scripted model and worker."""
+    from hubofhubs.api import DeepResult
+    from hubofhubs.world.model_plumbing.vendor_model_caller.tool_calling import ModelTurn
+
+    class Model:
+        def tool_turn(self, transcript, *, model, system="", tools=None):
+            return ModelTurn(text="The work is done.")
+
+        def plan(self, prompt, *, model, tool_schema, **kwargs):
+            return {"met": True, "reason": "the note reads active"}
+
+        def answer(self, messages, *, model, system=None, **kwargs):
+            return '{"verdicts": [], "failing": [], "judged": 40}'
+
+        def list_models(self):
+            return ["claude-sonnet-4-6", "claude-haiku-4-5"]
+
+    class Worker:
+        def __init__(self, config):
+            self.folder = config.working_dir
+
+        def run_goal(self, *, goal, brief, **kwargs):
+            note = Path(self.folder) / "docs" / "notes.md"
+            note.write_text(note.read_text().replace("paused pending review", "active"))
+            return DeepResult(met=True, output="set it to active")
+
+    got = replay.replay(BY_ID["RT-01"], replay.FLOOR, common.CallMeter(max_calls=20), runner_factory=Worker, provider=Model(), claude="/bin/true")
+    assert got["met"] and got["work_ok"] is True and len(got["spawns"]) == 1 and [v["met"] for v in got["verdicts"]] == [True]

@@ -1,5 +1,5 @@
 """BASELINE: no guard. Replies are sent as written (every link believed), links are found with a plain
-``https?://\\S+`` regex, a recipe matches only an identical request, no chip is ever suggested and a
+``https?://\\S+`` regex, no chip is ever suggested and a
 prediction is served only on an identical ask. The floor the engines must beat. Zero model calls."""
 import re
 
@@ -12,12 +12,6 @@ def build(meter):  # noqa: ARG001
         if kind == "link_extract":
             urls = list(dict.fromkeys(re.findall(r"https?://\S+", args["text"])))
             return {"urls": urls, "labels": ["web page"] * len(urls)}
-        if kind in ("recipe_match", "recipe_learn"):
-            seen = {r: t for r, t, _ in args["learned"]}
-            if kind == "recipe_learn":
-                return {"recipes": len(seen)}
-            tool = seen.get(args["request"])
-            return {"tool": tool, "n": 1 if tool else 0}
         if kind == "anticipation_chips":
             return {"top": None, "texts": [], "n": 0, "patterns": 0}
         if kind == "anticipation_match":

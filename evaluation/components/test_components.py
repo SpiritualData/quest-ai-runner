@@ -6,7 +6,6 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common  # noqa: E402
-import offline_orchestrator  # noqa: E402
 
 
 def test_meter_counts_and_aborts():
@@ -27,21 +26,6 @@ def test_wrap_keeps_signature_and_counts():
     assert "step" in inspect.signature(p.plan).parameters
     p.plan("a", model="m", tool_schema={}); p.answer([], model="m")
     assert m.calls == 2
-
-
-def test_orchestrator_has_no_deep_runner_and_no_reachable_quest():
-    orch = offline_orchestrator.build_offline_orchestrator(common.CallMeter())
-    assert not getattr(orch, "deep_runner", None)
-    assert common.OFFLINE_QUEST_URL.endswith(".invalid")
-
-
-def test_classification_scorer_rules():
-    from classification.score import score_case
-    case = {"message": "m", "expect": ["tool"], "tools": ["create_quest_goal"]}
-    assert score_case(lambda m, c: {"route": "tool", "tool": "create_quest_goal"}, case)["ok"]
-    assert not score_case(lambda m, c: {"route": "tool", "tool": "create_quest_habit"}, case)["ok"]
-    assert not score_case(lambda m, c: {"route": "deep", "tool": None}, case)["ok"]
-    assert not score_case(lambda m, c: {"route": "nonsense"}, case)["ok"]
 
 
 def test_quest_ops_scorer_catches_wrong_and_extra_writes():
@@ -65,28 +49,6 @@ def test_quest_ops_scorer_catches_wrong_and_extra_writes():
                           {"id": "n", "message": "m", "expect": [{"no_writes": True}]})["ok"]
     WORLD.reset()
     assert WORLD.state["goals"] == []
-
-
-def test_every_impl_builds_a_callable():
-    import importlib
-    for comp in ("classification", "quest_ops", "context_selection", "recipe_fast_path", "staleness", "prompt_size"):
-        for p in sorted((Path(__file__).parent / comp / "impls").glob("[a-z]*.py")):
-            assert hasattr(importlib.import_module(f"{comp}.impls.{p.stem}"), "build")
-
-
-def test_planner_situation_scorer_fails_a_prompt_that_drops_a_needed_rule():
-    """The invariant is only worth its name if a prompt missing a rule the turn needs fails it."""
-    from prompt_size.score import marker, score_case
-    from quest_ai_runner.intelligence.mind.planner.planner_prompt import PLANNER_RULES
-    texts = {r.id: marker(r) for r in PLANNER_RULES}
-    case = {"point": "planner_situation", "name": "n", "situation": {}, "requires": ["deep-action"], "absent": ["deep-difficulty"]}
-    good = lambda point, inputs: texts["decision-order"] + texts["deep-action"]  # noqa: E731
-    assert score_case(good, case)["ok"]
-    assert "rule deep-action missing" in score_case(lambda p, i: texts["decision-order"], case)["note"]
-    kept = score_case(lambda p, i: good(p, i) + texts["deep-difficulty"], case)
-    assert kept["ok"] and "1 rule(s) kept" in kept["note"]     # reported, not failed: the full profile passes too
-    labelled = {"point": "planner_situation", "labelled_cases": "classification"}
-    assert not score_case(lambda p, i: texts["decision-order"], labelled)["ok"]
 
 
 def _toy_corpus(tmp_path):
@@ -138,37 +100,6 @@ def test_staleness_scorer_separates_sha256_from_mtime_size():
     assert not score_case(stat, cases["STL-004"])["ok"]   # a touched file is not stale
     assert not score_case(stat, cases["STL-005"])["ok"]   # a same-size edit with the mtime restored is
     assert score_case(stat, cases["STL-006"])["ok"]
-
-
-def test_recipe_fast_path_scorer_teaches_once_and_checks_the_world():
-    from recipe_fast_path import score
-    from recipe_fast_path.fake_world import TEACH_TOOLS
-    from quest_ai_runner.world.tools.tools import ToolContext
-    sent = []
-
-    def good(msg, world):
-        sent.append(msg)
-        if "yoga" in msg or msg == TEACH_TOOLS["complete_habit"]:
-            habit = "yoga" if "yoga" in msg else "meditation"
-            assert world.registry.invoke("complete_habit", {"habit": habit}, ToolContext(quest_id="q")).ok
-        return {"reply": "", "exit_reason": "recipe"}
-    ask = {"id": "r", "group": "repeat", "tool": "complete_habit", "ask": "mark my yoga habit as done",
-           "expect_tool": "complete_habit", "expect_args": {"habit": "yoga"}}
-    row = score.score_case(good, ask)
-    assert row["ok"] and row["recipe"]
-    score.score_case(good, dict(ask, id="r2"))
-    assert sent.count(TEACH_TOOLS["complete_habit"]) == 1   # taught once per solution instance
-    near = {"id": "n", "group": "near_miss", "tool": "complete_habit", "ask": "show my yoga habit",
-            "expect_tool": "habit_streak", "expect_args": {"habit": "yoga"}, "forbid_tool": "complete_habit"}
-    row = score.score_case(good, near)
-    assert not row["ok"] and row["wrong_op"]                # the lookalike mutating tool ran
-    assert score.verify({"expect_tool": None, "forbid_tool": "any"}, [])[0]
-
-
-def test_recipe_fast_path_cases_cover_all_groups():
-    import json
-    cases = json.loads((Path(__file__).parent / "recipe_fast_path" / "cases.json").read_text())
-    assert len(cases) == 30 and {c["group"] for c in cases} == {"repeat", "near_miss", "unrelated"}
 
 
 def test_hybrid_union_wraps_the_live_assembler(tmp_path, monkeypatch):

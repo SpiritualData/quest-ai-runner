@@ -20,6 +20,7 @@ import logging
 import os
 import sys
 from collections import Counter
+from dataclasses import replace
 import tempfile
 import time
 import uuid
@@ -128,11 +129,6 @@ def stop_after_unexpected_write(record, dry):
     return RUN_STOPPED["why"]
 
 
-def interim_replies_on(environ):
-    """Interim replies (the status-first message) are on in this arm as in the Quest app's chat, unless the environment turns them off."""
-    return str(environ.get("QUEST_AI_INCREMENTAL_REPLIES_ENABLED", "")).strip().lower() not in ("0", "false", "no", "off")
-
-
 def build(meter):
     return build_arm(meter, bounded=False)
 
@@ -182,13 +178,10 @@ def build_arm(meter, bounded):
     J.OTHER_ACCOUNT_DATA.update(built=True, section="")      # the dev-account listing is for the dev world; production has no seeded data
     from quest_ai_runner.body.configuration.cli_config import _config_from_env
     from quest_ai_runner.consciousness.terminal.interactive_session import InteractiveSession
-    from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
+    from quest_ai_runner.consciousness.request_intake.host_turn import is_turn_end
+    from quest_ai_runner.consciousness.terminal.session_turn import session_turn
     cfg = _config_from_env(os.environ["QAR_CONFIG_FILE"])
-    if (rules.get("_arm") or {}).get("measure_every_request"):      # the metric of a change is read before and after by code (think-critically-about-a-request: every_request_measured)
-        cfg.selections = {**(cfg.selections or {}), "think-critically-about-a-request": "every_request_measured"}
     session = InteractiveSession(cfg, rep_name=os.environ.get("QAR_REP_NAME") or "Assistant", rep_specified=False, persona_specified=False)
-    if interim_replies_on(os.environ):
-        session._orch.cfg.interim_replies = True      # on unless the environment turns it off: the Quest app's chat sets it (backend incremental_replies), so an act turn sends its status first
     print(f"chat_quality: acting as {acted_as} on {os.environ.get('QUEST_BASE_URL')}")
     print(f"chat_quality: production lane configuration, {'only the case-allowed writes made, the rest' if bounded else 'writes'} blocked, Quest {os.environ.get('QUEST_BASE_URL', '?')}, "
           f"per-case caps {CASE_MODEL_CALL_CAP} model calls / {CASE_SECONDS_CAP}s, run budget "
@@ -196,7 +189,7 @@ def build_arm(meter, bounded):
 
     context_views = []              # the context the run was handed, kept as part of what the turn read
     assemblies = Counter()          # how often the turn asked the context assembler, and from where
-    assembler = getattr(session._orch, "context_assembler", None)
+    assembler = getattr(session._brain, "context_assembler", None)
     if assembler is not None and hasattr(assembler, "assemble"):
         assemble_real = assembler.assemble
 
@@ -280,13 +273,12 @@ def build_arm(meter, bounded):
             pinned = None if case.get("pinned") is False else PC.target("QAR_PROD_QUEST_ID")      # a case whose live input was asked with no quest open ("pinned": false) runs unpinned, as it was asked
             if pinned:
                 grounding = {**(grounding or {}), "quest_id": pinned, "quest_ids": [pinned]}
-            stream = session._orch.run_stream(
-                message, transcript="", quest_id=pinned or session.bound_quest_id(), rep_preamble=preamble, conv_id=session._conv_id,
-                context_meta=grounding,
-                cancel_check=lambda: dry.RECORDER.model_calls >= CASE_MODEL_CALL_CAP or time.time() - started > CASE_SECONDS_CAP)
+            turn = session_turn(session, message, voice=preamble, meta=grounding, model=None, drain=None,
+                                cancelled=lambda: dry.RECORDER.model_calls >= CASE_MODEL_CALL_CAP or time.time() - started > CASE_SECONDS_CAP)
+            stream = session._brain.stream(replace(turn, quest_ids=(pinned,)) if pinned else turn)
             try:
                 for item in stream:
-                    if isinstance(item, OrchestratorResult):
+                    if is_turn_end(item):
                         final = item
                     else:
                         frames.append(dict(frames_of(item), t=P.stamp(started)))

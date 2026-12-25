@@ -1,14 +1,11 @@
-"""LIVE, on the Claude Code subscription (``judge-a-decision:live_judges``): the shipped quest-ranking and reach-judge prompts with a
-small model behind them (`claude -p`, cheapest tier), over the 12 hand-labelled cases. Its no-call floor is
-``no_call_floor`` on the same cases. PAID in the sense of the run policy (subscription calls, no API dollars): pass
-``--max-calls``. The eval model is not the deployment's configured tier (the reach judge ships
-on the balanced tier), so the statistics say what the prompt costs on the cheapest tier."""
+"""LIVE, on the Claude Code subscription (``judge-a-decision:live_judges``): the shipped quest-ranking prompt with a small model behind it
+(`claude -p`, cheapest tier), over the hand-labelled cases. Its no-call floor is ``no_call_floor`` on the same cases. PAID in the sense of
+the run policy (subscription calls, no API dollars): pass ``--max-calls``."""
 PAID = True
 import json
 
 import live_arm
 from quest_ai_runner.intelligence.higher_mind.objectives import quest_judge
-from quest_ai_runner.intelligence.mind.planner import reach_judge
 from quest_ai_runner.intelligence.subconscious.context_retriever.card_filter import _extract_json
 
 
@@ -25,10 +22,5 @@ def build(meter):
         if kind == "quest_rank":
             rows = quest_judge.rank_quests(args["items"], args["quests"], call_judge, home_quest_id=args.get("home"))
             return {"chosen": [chosen for chosen, ranking in rows]}
-        if kind == "reach":
-            raw = provider.plan(reach_judge.judge_prompt(args["message"], args["reach_summary"]), model=model,
-                                tool_schema=reach_judge.REACH_JUDGE_TOOL)
-            verdict = reach_judge.normalize_verdict(raw) or reach_judge.parse_judge_text(raw) or {"reach": "inside", "covered_by": None}
-            return {"reach": verdict["reach"], "covered": bool(verdict["covered_by"])}
-        raise ValueError(f"live_judges only answers the two kinds, not {kind}")
+        raise ValueError(f"live_judges only answers quest_rank, not {kind}")
     return judge

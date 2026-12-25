@@ -2,7 +2,7 @@
 
 The measuring machinery (call meter, case loading, sampling, recording, the leaderboard) is the ``esoi`` package;
 this module re-exports what the components and their tests import and holds the unroutable Quest URL
-the offline orchestrator (``offline_orchestrator.py``) uses as its safety latch. Run a component with ``esoi run <component> --impl <name>``.
+the offline services (``offline_services.py``) uses as its safety latch. Run a component with ``esoi run <component> --impl <name>``.
 """
 import os
 import sys

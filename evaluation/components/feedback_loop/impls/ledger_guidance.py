@@ -1,17 +1,14 @@
 """CURRENT: the live loop. A correction is observed in the real ``FeedbackLedger``; the run's receipt
 (``record_run_account`` with the real ``guidance_writer_for`` and ``GuidanceCardManager``) turns a standing
-one into a guidance card; the next turn goes through a real ``Orchestrator`` wired to the real
-``UniversalGuidanceProvider``, and the guidance it was shown is read from the planner prompt it sent. The
-only fake is the model (scripted, no network). Zero model calls."""
+one into a guidance card; the next turn's guidance is chosen from the real ``UniversalGuidanceProvider`` and rendered the way a run is given it.
+Zero model calls."""
 import os
 import tempfile
 
-import scripted_brain
+from quest_ai_runner.intelligence.higher_mind.guidance.selection import guidance_block, selected_cards
 from quest_ai_runner.intelligence.higher_mind.guidance.guidance_card_manager import GuidanceCardManager, relevance_filter
 from hubofhubs.api import UniversalGuidanceProvider
 from hubofhubs.api import FeedbackLedger, guidance_writer_for, record_run_account
-
-MARKER = "--- APPLICABLE GUIDANCE ---"
 
 
 def build(meter):  # noqa: ARG001
@@ -34,10 +31,6 @@ def build(meter):  # noqa: ARG001
                                    dispositions={ref: [tuple(d) for d in step["dispositions"]]},
                                    guidance_writer=writer)
             else:
-                brain = scripted_brain.ScriptedProvider([{"action": "answer", "rationale": "ok", "model_tier": "sonnet"}])
-                scripted_brain.build_brain(brain, guidance=provider).run(step["message"], quest_id="quest_a")
-                prompt = brain.plan_prompts[0] if brain.plan_prompts else ""
-                shown = prompt[prompt.index(MARKER):] if MARKER in prompt else ""
-                turns.append(shown.split("--- GATHERED SO FAR")[0])
+                turns.append(guidance_block(selected_cards(provider, step["message"], {"quest_id": "quest_a"}, 5, 30)))
         return {"turns": turns}
     return replay

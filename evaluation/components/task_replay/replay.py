@@ -82,18 +82,27 @@ def work_check(check: Optional[Dict[str, Any]], before: Dict[str, str], after: D
 
 
 class VerdictLog:
-    """Wraps the orchestrator's done verifier to keep every verdict it returns, in order. It changes nothing it returns."""
+    """Wraps the model seat to keep every done verdict it returns, in order. It changes nothing it returns."""
 
-    def __init__(self, orch: Any):
+    def __init__(self, provider: Any):
         self.verdicts: List[Dict[str, Any]] = []
-        original = orch._verify_goal
+        original = provider.plan
 
-        def logged(*args: Any, **kwargs: Any):
-            verdict, error = original(*args, **kwargs)
-            self.verdicts.append({"met": None if verdict is None else bool(verdict.get("met")), "error": error,
-                                  "reason": str((verdict or {}).get("reason") or "")[:240]})
-            return verdict, error
-        orch._verify_goal = logged
+        def logged(prompt: str, *, model: str, tool_schema: Dict[str, Any], **kwargs: Any):
+            raw = original(prompt, model=model, tool_schema=tool_schema, **kwargs)
+            if tool_schema.get("name") == "goal_verdict":
+                verdict = raw if isinstance(raw, dict) else {}
+                self.verdicts.append({"met": None if "met" not in verdict else bool(verdict["met"]), "error": None,
+                                      "reason": str(verdict.get("reason") or "")[:240]})
+            return raw
+        provider.plan = logged
+
+
+class Silent:
+    """The sink of a replayed task: nothing is shown to anyone."""
+
+    def __getattr__(self, name: str) -> Callable[..., None]:
+        return lambda *args, **kwargs: None
 
 
 def find_claude() -> Optional[str]:
@@ -113,10 +122,10 @@ def scratch_env(scratch: Path, claude: str) -> Dict[str, str]:
             "QUEST_AI_DOCS_CARDS_DIR": str(scratch / "docs_cards"), "QAR_DEEP_REVIEW_INTERVAL_SECONDS": "0", "QAR_DEEP_INSTRUCTIONS_FILES": ""}
 
 
-def build_orchestrator(arm: Dict[str, Any], workspace: Path, claude: str, timeout: float, runner_factory: Optional[Callable] = None):
-    """The real orchestrator for one replay: a Claude Code worker in ``workspace`` and the arm's iterate-by-spec."""
+def build_services(arm: Dict[str, Any], workspace: Path, claude: str, timeout: float, runner_factory: Optional[Callable] = None):
+    """A lane's services for one replay: a Claude Code worker in ``workspace`` and the arm's iterate-by-spec."""
     from quest_ai_runner.consciousness.terminal.cli import _config_from_env
-    from quest_ai_runner.body.configuration.config import build_orchestrator as build
+    from quest_ai_runner.body.configuration.services import wire_services
     from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
     from quest_ai_runner.self.assembler.resolve import resolve
     cfg = _config_from_env()
@@ -124,15 +133,15 @@ def build_orchestrator(arm: Dict[str, Any], workspace: Path, claude: str, timeou
     worker_cfg = SubprocessConfig(working_dir=str(workspace), claude_path=claude, timeout_seconds=timeout,
                                   review_interval_seconds=0, extra_path_dirs=[str(common.REPO / ".venv" / "bin")])
     cfg.deep_runner = (runner_factory or SubprocessGoalRunner)(worker_cfg)
-    orch = build(cfg)
-    orch.goal_iteration = resolve("run-applies-esoi", overrides=cfg.selections)()
+    services = wire_services(cfg)
+    services.goal_iteration = resolve("run-applies-esoi", overrides=cfg.selections)()
     if arm["max_iterations"] is not None:
-        orch.cfg.deep_goal_max_iterations = arm["max_iterations"]
-    registry = orch.tools
+        services.config.deep_goal_max_iterations = arm["max_iterations"]
+    registry = services.tools
     for name in list(registry.names()):
         if name != "record_metric_result" or not arm["tool"]:
             registry.unregister(name)
-    return orch
+    return services
 
 
 def count_spawns(runner: Any, meter: Any, spawned: List[Dict[str, Any]]) -> None:
@@ -152,7 +161,7 @@ def count_spawns(runner: Any, meter: Any, spawned: List[Dict[str, Any]]) -> None
 def replay(case: Dict[str, Any], arm: Dict[str, Any], meter: Any, *, timeout: float = 420.0,
            runner_factory: Optional[Callable] = None, provider: Any = None, claude: Optional[str] = None) -> Dict[str, Any]:
     """Replay one case with one arm. Returns the facts the scorer reads; never raises for a worker that failed."""
-    from quest_ai_runner.intelligence.mind.orchestrator import PlanDecision
+    from quest_ai_runner.consciousness.request_intake.task_edge import TaskRun, run_queued_task
     claude = claude or find_claude()
     if not claude:
         raise SystemExit("task_replay needs the claude CLI on the path")
@@ -165,18 +174,18 @@ def replay(case: Dict[str, Any], arm: Dict[str, Any], meter: Any, *, timeout: fl
         materialize(case, workspace)
         before = snapshot(workspace)
         with common.hermetic_env(scratch_env(scratch, claude)):
-            orch = build_orchestrator(arm, workspace, claude, timeout, runner_factory)
+            services = build_services(arm, workspace, claude, timeout, runner_factory)
             if provider is not None:
-                orch.provider = provider
-            meter.wrap(orch.provider)
-            log = VerdictLog(orch)
+                services.provider = provider
+            meter.wrap(services.provider)
+            log = VerdictLog(services.provider)
             spawned: List[Dict[str, Any]] = []
-            count_spawns(orch.deep_runner, meter, spawned)
-            if orch.deep_runner_ladder and orch.deep_runner_ladder[0] is not orch.deep_runner:
-                count_spawns(orch.deep_runner_ladder[0], meter, spawned)
-            plan = PlanDecision(action="deep", goal=case["goal"], deep_brief=case.get("brief") or case["goal"])
-            result = orch._run_deep(plan, case["goal"], "sonnet", ctx_meta={"task_id": f"replay-{case['id']}"},
-                                    working_dir_override=str(workspace))
+            count_spawns(services.deep_runner, meter, spawned)
+            if services.deep_runner_ladder and services.deep_runner_ladder[0] is not services.deep_runner:
+                count_spawns(services.deep_runner_ladder[0], meter, spawned)
+            result = run_queued_task(services, TaskRun(case.get("brief") or case["goal"], client=None, sink=Silent(), cancelled=lambda: False,
+                                                       drain=lambda: [], meta={"task_id": f"replay-{case['id']}"}, working_dir=str(workspace),
+                                                       goal=case["goal"]))
             done = result.deep_results[0] if result.deep_results else None
         after = snapshot(workspace)
         # The CLI reports a list-price figure for each call; on a subscription login nothing is charged, so it is kept in the

@@ -103,6 +103,5 @@ def test_real_console_script_exits_with_a_real_code_and_prints_to_a_real_stream(
 def test_live_model_arm_of_claim_reach_is_paid_and_scored_by_the_components_rule():
     path = HERE / "claim_reach" / "impls" / "live_model.py"
     assert harness.declares_paid(path)
-    assert harness.declares_paid(HERE / "end_to_end" / "impls" / "qar_live.py")
     from claim_reach import score
     assert score.score_case.__module__ == "claim_reach.score"
