@@ -65,7 +65,6 @@ from quest_ai_runner.consciousness.terminal.textual_ui_trail import TrailLine, T
 
 if TYPE_CHECKING:
     from quest_ai_runner.body.configuration.config import RunnerConfig
-    from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
 
 
 

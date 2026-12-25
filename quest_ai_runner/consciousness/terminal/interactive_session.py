@@ -82,7 +82,6 @@ from quest_ai_runner.consciousness.terminal.interactive_session_status import St
 if TYPE_CHECKING:
     from quest_ai_runner.intelligence.higher_mind.long_term_memory.chat_conversations import SavedConversation
     from quest_ai_runner.body.configuration.config import RunnerConfig
-    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorResult, ProgressEvent
 
 
 def _hub_requirements_notice():
@@ -175,8 +174,8 @@ class InteractiveSession(QuestsMixin, CommandsMixin, PersistenceMixin, StatusMix
         # build_orchestrator() so the orchestrator picks it up.
         cfg.conversation_store = ChatSessionStore(self._session_history, conv_dir=_conv_dir)
 
-        self._orch: "Orchestrator" = (FlowBrain.from_config(cfg, notify=notify_and_log) if one_request_flow_selected()
-                                      else build_orchestrator(cfg, notify=notify_and_log))
+        self._orch = (      # a FlowBrain, or the request loop with the setting off
+            FlowBrain.from_config(cfg, notify=notify_and_log) if one_request_flow_selected() else build_orchestrator(cfg, notify=notify_and_log))
         self._orch.cfg.instant_ack = True
         if resume is not None:
             self.flow_restore(resume.meta)
