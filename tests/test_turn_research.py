@@ -7,7 +7,6 @@ from types import SimpleNamespace
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_investigations import investigate_for_quest_spec
 from quest_ai_runner.world.science.research_memory import ResearchMemory
-from quest_ai_runner.world.science.turn_research import TurnResearch, observed_from, outcome_of, wanted
 from quest_ai_runner.world.tools.tools import ToolContext
 
 QUEST, FUEL = "quest_a", "strategy_fuel"
@@ -52,73 +51,6 @@ def ask(prompt):
 
 def memory(client):
     return ResearchMemory(client, QUEST, ask, TODAY)
-
-
-def test_the_web_reads_of_a_turn_are_found_in_what_it_gathered():
-    observed, pages = observed_from(GATHERED)
-    assert observed == [{"query": "carbs long run", "hits": HITS}] and pages == {"https://example.org/fuel": "The page text in full."}
-
-
-def test_only_an_answer_with_a_research_decision_and_reads_is_kept():
-    answer, observed = SimpleNamespace(kind="answer"), [{"query": "q", "hits": HITS}]
-    assert wanted(PLAN, answer, memory(Client()), observed)
-    assert not wanted(SimpleNamespace(research_decision=""), answer, memory(Client()), observed)      # a quick fact
-    assert not wanted(PLAN, answer, None, observed) and not wanted(PLAN, answer, memory(Client()), []) and not wanted(PLAN, SimpleNamespace(kind="deep"), memory(Client()), observed)
-
-
-def test_the_research_is_recorded_once_from_its_own_reads_with_the_discipline_stated_before_reading():
-    client = Client()
-    done = TurnResearch().record(memory(client), "What should I eat on long runs?", PLAN, "Carbohydrates help on long runs.", *observed_from(GATHERED), ask=ask, today=TODAY)
-    assert done["recorded"] and done["investigation_id"] == "inv_new" and len(client.recorded) == 1
-    body = client.recorded[0]
-    assert body["solution_ids"] == [FUEL] and body["carried_out_by"] == "quest_ai" and body["decision"] == "what to eat on long runs"
-    assert [q["query"] for q in body["queries"]] == ["carbs long run"] and "independent guides or studies" in body["criteria"]
-    assert body["synthesis"]["known"] == ["Carbohydrates help on long runs."] and body["synthesis"]["unknown"] == ["How much per hour."]
-    assert any("a study that finds no benefit" in line for line in body["limitations"])
-    assert body["refresh_on"] == (date.fromisoformat(TODAY) + timedelta(days=365)).isoformat()      # a slow subject is revisited late
-    assert {i["verified"] for i in body["items"]} >= {"opened", "snippet"}                        # the page the turn opened in full, and the snippets
-
-
-def test_the_same_research_asked_again_is_not_duplicated():
-    first = Client()
-    TurnResearch().record(memory(first), "What should I eat on long runs?", PLAN, "x", *observed_from(GATHERED), ask=ask, today=TODAY)
-    body = first.recorded[0]
-    held = {"investigation_id": "inv_new", "question": body["question"], "decision": body["decision"], "size": body["size"], "done_on": TODAY, "refresh_on": body["refresh_on"],
-            "status": "open", "solution_ids": [FUEL], "synthesis": body["synthesis"], "limitations": body["limitations"], "items": body["items"]}
-    second = Client(earlier=[held])
-    done = TurnResearch().record(memory(second), "What should I eat on long runs?", PLAN, "x", *observed_from(GATHERED), ask=ask, today=TODAY)
-    assert done["reused"] and second.recorded == []
-
-
-def test_the_recording_runs_after_the_answer_in_one_thread_and_a_failure_is_kept_not_raised():
-    holder, client = TurnResearch(), Client()
-    assert holder.kickoff(memory(client), "What should I eat on long runs?", PLAN, SimpleNamespace(kind="answer", text="Carbohydrates help."), GATHERED, ask)
-    for _ in range(100):
-        if holder.last:
-            break
-        time.sleep(0.05)
-    assert holder.last["recorded"] and not holder.running.is_set()
-    broken = Client()
-    broken.investigation_solutions = lambda quest_id: (_ for _ in ()).throw(RuntimeError("down"))
-    assert TurnResearch().record(memory(broken), "q", PLAN, "x", *observed_from(GATHERED), ask=ask, today=TODAY)["recorded"] is False
-
-
-def test_the_outcome_is_reported_when_the_recording_ends_and_the_reply_never_claims_it_early():
-    reported = []
-    holder, client = TurnResearch(), Client()
-    mem = ResearchMemory(client, QUEST, ask, TODAY, report=reported.append)
-    assert holder.kickoff(mem, "What should I eat on long runs?", PLAN, SimpleNamespace(kind="answer", text="Carbohydrates help."), GATHERED, ask)
-    for _ in range(100):
-        if reported:
-            break
-        time.sleep(0.05)
-    assert reported[0]["outcome"] == "kept" and reported[0]["investigation_id"] == "inv_new"
-    failing = Client()
-    failing.investigation_solutions = lambda quest_id: (_ for _ in ()).throw(RuntimeError("down"))
-    lost = outcome_of(TurnResearch().record(memory(failing), "q", PLAN, "x", *observed_from(GATHERED), ask=ask, today=TODAY))
-    assert lost["outcome"] == "not_kept" and "down" in lost["reason"]
-    assert outcome_of({"recorded": True, "reused": True, "investigation_id": "inv_1"})["outcome"] == "reused"
-    assert outcome_of({"recorded": True, "extended": True, "investigation_id": "inv_1"})["outcome"] == "extended"
 
 
 def test_a_deferred_investigation_task_records_through_the_same_quest_call_and_says_what_became_of_the_knowledge():

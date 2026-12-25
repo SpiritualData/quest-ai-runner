@@ -9,8 +9,6 @@ import pytest
 from hubofhubs.api import ExecutionRecord
 
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
-from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import grounding_answer_tail, tool_receipts_that_ran
 from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolResult, ToolSpec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import (
     add_quest_note_spec, create_decision_spec, create_goal_spec, update_outcome_progress_spec)
@@ -105,128 +103,9 @@ class Silent:
     def emit(self, *a, **k): pass
 
 
-def run_one(result, mutates=True, signatures=None):
-    spec = ToolSpec(name="do_it", description="d", mutates=mutates, handler=lambda args, ctx: result)
-    orch = Orchestrator(retrieval=StubRetrieval(), provider=StubProvider([]),
-                        registry=ModelRegistry(StubProvider([])), tools=ToolRegistry([spec]))
-    gathered, record = [], ExecutionRecord()
-    sigs = {} if signatures is None else signatures
-    orch.run_tool_calls([{"name": "do_it", "args": {"a": 1}}], gathered=gathered, exec_record=record,
-                        tool_ok_signatures=sigs, emit=Silent(), steps=1, ctx=ToolContext())
-    return gathered, record, sigs
-
-
-@pytest.mark.parametrize("status,word", [
-    (ToolStatus.APPLIED, "SUCCEEDED"), (ToolStatus.NOOP, "NO CHANGE NEEDED"),
-    (ToolStatus.HELD, "HELD FOR APPROVAL"), (ToolStatus.REFUSED, "REFUSED"),
-    (ToolStatus.FAILED, "FAILED"), (ToolStatus.UNKNOWN, "OUTCOME UNKNOWN")])
-def test_the_receipt_names_the_status_and_carries_it_as_data(status, word):
-    gathered, record, _ = run_one(ToolResult(ok=True, text="x", status=status))
-    assert gathered[0]["text"].startswith(f"TOOL do_it {word} (")
-    assert gathered[0]["tool_status"] == status.value
-    assert record.facts[0].succeeded is (status in (ToolStatus.APPLIED, ToolStatus.NOOP))
-
-
-def test_a_held_write_is_neither_a_success_nor_a_failure_and_counts_as_work_done():
-    """The request was made and a person's yes is outstanding: not succeeded, not failed (a failure stamps the run
-    "nothing done" and tells a deep run its command broke), phase held, and the run is still recorded as having worked."""
-    _, record, _ = run_one(ToolResult(ok=True, text="waiting", status=ToolStatus.HELD))
-    fact = record.facts[0]
-    assert fact.succeeded is False and fact.failed is False and fact.phases[-1] == "held" and not fact.error
-    assert not record.any_success and not record.any_failure and record_worked(record)
-
-
-def test_a_failed_or_refused_write_is_not_work_done():
-    for status in (ToolStatus.FAILED, ToolStatus.REFUSED, ToolStatus.UNKNOWN):
-        _, record, _ = run_one(ToolResult(ok=False, text="no", status=status))
-        assert record.facts[0].failed is True and not record_worked(record)
-
-
-def test_a_mutating_call_with_an_unknown_outcome_is_never_repeated_in_the_turn():
-    """It was sent and not answered, so it MAY have happened: a re-plan that proposes the identical call does not send it again."""
-    runs = []
-    spec = ToolSpec(name="do_it", description="d", mutates=True,
-                    handler=lambda args, ctx: runs.append(1) or ToolResult(ok=False, text="timed out", status=ToolStatus.UNKNOWN))
-    orch = Orchestrator(retrieval=StubRetrieval(), provider=StubProvider([]),
-                        registry=ModelRegistry(StubProvider([])), tools=ToolRegistry([spec]))
-    gathered, sigs = [], {}
-    for _ in range(3):
-        orch.run_tool_calls([{"name": "do_it", "args": {"a": 1}}], gathered=gathered, exec_record=ExecutionRecord(),
-                            tool_ok_signatures=sigs, emit=Silent(), steps=1, ctx=ToolContext())
-    assert len(runs) == 1
-    assert [g["tool_status"] for g in gathered] == ["unknown"] * 3 and "OUTCOME UNKNOWN" in gathered[2]["text"]
-
-
-def test_a_read_with_a_failed_or_unknown_result_may_be_run_again():
-    runs = []
-    spec = ToolSpec(name="look", description="d", mutates=False,
-                    handler=lambda args, ctx: runs.append(1) or ToolResult(ok=False, text="slow", status=ToolStatus.UNKNOWN))
-    orch = Orchestrator(retrieval=StubRetrieval(), provider=StubProvider([]),
-                        registry=ModelRegistry(StubProvider([])), tools=ToolRegistry([spec]))
-    sigs = {}
-    for _ in range(2):
-        orch.run_tool_calls([{"name": "look", "args": {}}], gathered=[], exec_record=ExecutionRecord(),
-                            tool_ok_signatures=sigs, emit=Silent(), steps=1, ctx=ToolContext())
-    assert len(runs) == 2
-
-
-def test_an_identical_call_that_was_held_or_unchanged_is_not_run_again():
-    runs = []
-    spec = ToolSpec(name="do_it", description="d", mutates=True,
-                    handler=lambda args, ctx: runs.append(1) or ToolResult(
-                        ok=False, text="waiting", status=ToolStatus.HELD))
-    orch = Orchestrator(retrieval=StubRetrieval(), provider=StubProvider([]),
-                        registry=ModelRegistry(StubProvider([])), tools=ToolRegistry([spec]))
-    gathered, sigs = [], {}
-    for _ in range(2):
-        orch.run_tool_calls([{"name": "do_it", "args": {"a": 1}}], gathered=gathered,
-                            exec_record=ExecutionRecord(), tool_ok_signatures=sigs, emit=Silent(),
-                            steps=1, ctx=ToolContext())
-    assert len(runs) == 1
-    assert gathered[1]["tool_status"] == "held" and "HELD" in gathered[1]["text"]
-
-
 def obs(name, status, text=None):
     return {"kind": "query", "locator": f"tool:{name}", "tool_status": status,
             "text": text or f"TOOL {name} SUCCEEDED (args {{}}):\nok"}
-
-
-def test_only_an_applied_receipt_counts_as_done():
-    gathered = [obs("a", "applied"), obs("b", "held"), obs("c", "noop"), obs("d", "refused"),
-                obs("e", "failed"), obs("f", "unknown")]
-    assert tool_receipts_that_ran(gathered) == ["a"]
-
-
-def test_the_status_is_data_so_a_receipt_with_only_matching_words_is_not_done():
-    words_only = {"kind": "query", "locator": "tool:a", "text": "TOOL a SUCCEEDED (args {}):\nok"}
-    assert tool_receipts_that_ran([words_only]) == []
-    held_with_done_words = obs("a", "held", "TOOL a SUCCEEDED (args {}):\nit says succeeded")
-    assert tool_receipts_that_ran([held_with_done_words]) == []
-
-
-def test_the_answer_step_calls_a_held_write_waiting_not_done():
-    tail = grounding_answer_tail([obs("create_quest_goal", "held",
-                                      "TOOL create_quest_goal HELD FOR APPROVAL (args {}):\nwaiting")],
-                                 partial=False)
-    assert "EXCEPTION to the rule above" not in tail
-    assert "HELD FOR APPROVAL (create_quest_goal)" in tail
-    assert "waiting for a person to approve" in tail and "never say it is done" in tail
-
-
-def test_the_answer_step_explains_each_other_status_once_it_is_present():
-    gathered = [obs("a", "applied"), obs("b", "held"), obs("c", "noop"), obs("d", "refused"),
-                obs("e", "failed"), obs("f", "unknown")]
-    tail = grounding_answer_tail(gathered, partial=False)
-    assert "SUCCEEDED (a)" in tail and "EXCEPTION to the rule above" in tail
-    for fragment in ("HELD FOR APPROVAL (b)", "NO CHANGE NEEDED (c)", "already existed",
-                     "REFUSED (d)", "say why", "FAILED (e)", "did not happen",
-                     "OUTCOME UNKNOWN (f)", "may or may not"):
-        assert fragment in tail, fragment
-
-
-def test_no_receipt_no_status_text():
-    tail = grounding_answer_tail([], partial=False)
-    assert "HELD FOR APPROVAL" not in tail and "OUTCOME UNKNOWN" not in tail
 
 
 # --- the standard tools: held, noop, refused and unknown are never "done" ------------------------

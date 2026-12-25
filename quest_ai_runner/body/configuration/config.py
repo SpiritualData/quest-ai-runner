@@ -30,32 +30,27 @@ from quest_ai_runner.body.internal_context.interface import RetrievalAdapter
 # package -- hubofhubs.act.mcp_client only imports that lazily, inside its own connection seam.
 from hubofhubs.api import MCPServerSpec
 from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
-from quest_ai_runner.self.assembler.resolve import resolve
 from quest_ai_runner.body.configuration.runtime_settings import CoreSettings
-from quest_ai_runner.body.configuration.config_core_settings import install_for_config
 from quest_ai_runner.body.configuration.config_assembler import resolve_context_assembler  # noqa: F401
-from quest_ai_runner.body.configuration.config_orchestrator import default_guidance, wire_mcp_and_channels, wire_providers, wire_web_research
 from quest_ai_runner.body.host.resources import ResourceLimits
 
-from quest_ai_runner.body.configuration.config_support import _AUTO_CONTEXT, _AUTO_DEEP_RUNNER, _log, check_for_brain, hide_own_folders
-from quest_ai_runner.intelligence.subconscious.cards_from_files.context_card_updater import update_cards_from_deep_edits
-from quest_ai_runner.body.configuration.config_context_index import _bootstrap_if_needed, _register_index_thread, shutdown_background_index
+from quest_ai_runner.body.configuration.config_support import _AUTO_CONTEXT, _AUTO_DEEP_RUNNER
+from quest_ai_runner.body.configuration.config_context_index import _bootstrap_if_needed, shutdown_background_index
 from quest_ai_runner.body.configuration.config_resolvers import (
-    resolve_anticipator, resolve_pathway_log, resolve_deep_runner, resolve_deep_runner_ladder, resolve_mcp_write_runners, resolve_recent_context_store,
+    resolve_anticipator, resolve_deep_runner, resolve_deep_runner_ladder, resolve_mcp_write_runners,
     resolve_rep_sync_resolver, resolve_tool_registry)
 
 from quest_ai_runner.body.configuration.config_errors import ConfigFileError, MAX_ATTACHMENT_BYTES
 from quest_ai_runner.body.configuration.config_environment import (
     apply_config_environment, load_quest_client, parse_decision_assignees, resolve_config_objects)
-from quest_ai_runner.body.configuration.config_retrieval import apply_file_defaults, build_registry, derive_capabilities, get_retrieval_adapter
+from quest_ai_runner.body.configuration.config_retrieval import apply_file_defaults, derive_capabilities
 
 
 if TYPE_CHECKING:
-    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
     # Type-checking only: importing runner.personas for real at module level would be circular
     # (quest_ai_runner.runner's __init__ imports .poller, which imports RunnerConfig from THIS
     # module). Every runtime use below imports it lazily instead, matching how this file already
-    # defers its other runner/adapter imports (e.g. QuestClient inside build_orchestrator).
+    # defers its other runner/adapter imports (e.g. QuestClient where one is built).
     from quest_ai_runner.consciousness.representatives.personas import PersonaResolverConfig
 
 
@@ -195,7 +190,7 @@ class RunnerConfig:
     # Generic MCP (Model Context Protocol) servers to fold into the retrieval stack -- READ-ONLY
     # foundation phase (see hubofhubs.act.mcp_client + body/mcp_retrieval_adapter.py). Each spec
     # becomes its own namespaced MCPRetrievalAdapter, folded into cfg.retrieval via
-    # CompositeRetrievalAdapter by build_orchestrator -- the same fold-in mechanism the native web
+    # CompositeRetrievalAdapter by wire_services -- the same fold-in mechanism the native web
     # search adapter uses, not a parallel one. Needs the optional [mcp] extra only if this list is
     # non-empty; an empty list (the default) touches nothing MCP-related.
     mcp_servers: List[MCPServerSpec] = field(default_factory=list)
@@ -204,10 +199,10 @@ class RunnerConfig:
     # own two read keys (``{"web": ...}``, ``{"web_page": ...}``) -- NEVER folded into
     # ``retrieval``/``CompositeRetrievalAdapter``, because that composite broadcasts every
     # grep/query to every member adapter, which would fire a paid, slow web search on an ordinary
-    # corpus grep. Leave unset (the default) and ``build_orchestrator`` auto-builds one from env
+    # corpus grep. Leave unset (the default) and ``wire_services`` auto-builds one from env
     # via ``science.web_research.build_web_research_from_env`` (unless ``WEB_SEARCH_ENABLED=false``
     # or no backend is configured, both of which leave this ``None``). Set it explicitly to supply
-    # a custom ``WebResearch`` (or a test fake); ``build_orchestrator`` never overwrites an
+    # a custom ``WebResearch`` (or a test fake); ``wire_services`` never overwrites an
     # already-set value.
     web_research: Optional[Any] = None
     # A ``core.recipes.RecipeStore`` (operations replayed before context search). None builds one from
@@ -219,7 +214,7 @@ class RunnerConfig:
     model_provider_overrides: Optional[dict] = None  # per-tier provider routing (e.g. {"best": "anthropic", "fast": "gemini"})
     # The deep worker — ON BY DEFAULT. ``core.goal_runner.SubprocessGoalRunner`` (Claude Code
     # headless via ``claude -p``) is the reference, and a consumer that leaves this unset gets one
-    # wired automatically by ``build_orchestrator`` (see ``resolve_deep_runner``), pointed at
+    # wired automatically by ``wire_services`` (see ``resolve_deep_runner``), pointed at
     # ``claude`` on PATH. ``adapters.AcpDeepRunner`` is an opt-in alternative that runs the same
     # contract over the Agent Client Protocol, which buys MID-TURN STEERING (a message queued while
     # the deep turn runs is injected into that turn instead of waiting for the next attempt); it
@@ -260,7 +255,7 @@ class RunnerConfig:
     vision_provider: Optional[ModelProvider] = None
     # PRE-FLIGHT CONTEXT adapter (the fifth adapter role) — ON BY DEFAULT. Context handling is
     # core to running well, so a consumer that leaves this unset gets a default FileContextStore
-    # wired automatically by ``build_orchestrator`` (cards under ``context_cards_dir`` or
+    # wired automatically by ``wire_services`` (cards under ``context_cards_dir`` or
     # ``<corpus_root|cwd>/.quest-context``). The orchestrator calls assemble() once before the loop
     # to inject reusable, file-pinned context and record() after the run to accumulate it.
     #   * leave UNSET (the _AUTO sentinel) → the default FileContextStore is built and used;
@@ -328,7 +323,7 @@ class RunnerConfig:
     # is a no-op (self-contained inputs add ZERO latency), exactly today's behavior.
     conversation_store: Optional[Any] = None
     # DIRECT TOOLS (core/tools.py): the catalog the brain can call in-process and deep runs can
-    # call from their shell. None = build it from env in build_orchestrator (the standard tools
+    # call from their shell. None = build it from env in wire_services (the standard tools
     # when Quest credentials exist, plus QAR_TOOLS_FILE custom tools; QAR_STANDARD_TOOLS=0 turns
     # the standard ones off). Pass a ToolRegistry to wire one in code (an empty one = no tools).
     tool_registry: Optional[Any] = None
@@ -740,7 +735,7 @@ class RunnerConfig:
 
     # The tunables ``core`` reads (timeouts, caps, floors; see ``core.runtime_settings``). None keeps the
     # QAR_* environment variables as the source, re-read on every use. Set a ``CoreSettings`` to pin
-    # them: ``build_orchestrator`` then installs it for the process.
+    # them: ``wire_services`` then installs it for the process.
     core_settings: Optional[CoreSettings] = None
 
     extra: Dict[str, Any] = field(default_factory=dict)
@@ -791,98 +786,3 @@ class RunnerConfig:
 
         return load_runner_config_file(cls, path, scalar_fields=_FILE_SCALAR_FIELDS,
                                        special_fields=_FILE_SPECIAL_FIELDS)
-
-
-def build_orchestrator(
-    cfg: RunnerConfig,
-    *,
-    status=None,
-    notify: Optional[Callable[[str], None]] = None,
-) -> Orchestrator:
-    """Wire a domain-free Orchestrator from the consumer's adapters.
-
-    Quest credentials and a retrieval adapter are NOT required here — they are
-    needed only for the poller/runner lane. The brain works without a corpus
-    (it simply won't do grounded read steps), making ``quest-ai-runner chat``
-    usable without any Quest API key or corpus configured.
-
-    When Quest credentials are configured, QuestRetrievalAdapter is automatically
-    added to the retrieval stack via CompositeRetrievalAdapter, enabling Quest-aware
-    context retrieval without explicit configuration.
-
-    Guidance: When cfg.guidance_provider is None, automatically builds a
-    UniversalGuidanceProvider (loads guidance from standard locations, supports
-    dynamic guidance via pluggable loaders). Guidance is injected into the system
-    prompt as core behavior instructions.
-
-    ``notify`` (optional): forwarded to ``resolve_context_assembler`` and then to
-    ``_bootstrap_if_needed``. Interactive callers (e.g. the CLI session) pass a
-    console-print callback so bootstrap events appear as visible system messages
-    rather than silent log entries.
-    """
-    # the request loop is loaded only where one is built: the request flow's paths never import it
-    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
-    from quest_ai_runner.intelligence.mind.planner.recipes import build_recipe_store_from_env
-    from quest_ai_runner.world.tools import dry_run_writes
-    dry_run_writes.install()   # QAR_DRY_RUN_WRITES=1 closes the process to writes; unset, this does nothing
-    install_for_config(cfg.core_settings)
-    check_for_brain(cfg)
-
-    wire_providers(cfg)
-    wire_web_research(cfg)
-    wire_mcp_and_channels(cfg)
-    guidance = default_guidance(cfg)
-
-    # A default in-process inbox for mid-run user messages, so any interface (chat, Quest frontend,
-    # ...) can push new messages and have them folded into the running goal loop automatically. A
-    # consumer that already supplied one keeps it; a distributed deployment can pass its own.
-    from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
-    input_inbox = getattr(cfg, "input_inbox", None) or InMemoryInbox()
-
-    hide_own_folders(cfg)
-    context_assembler = resolve_context_assembler(cfg, notify=notify)
-    # Resolve the deep worker's tri-state and WRITE IT BACK onto the config (the same in-place
-    # style as the MultiProvider wrap above). Consumers and the chat UIs read ``cfg.deep_runner``
-    # directly to decide whether execution is available, so the sentinel must never survive past
-    # here — after build_orchestrator, that field is always a real runner or a real None.
-    cfg.deep_runner = dry_run_writes.wrap_deep(resolve_deep_runner(cfg))
-    cfg.deep_runners = dry_run_writes.wrap_deep(cfg.deep_runners)
-    # The LADDER the goal loop indexes by attempt. Built from the already-resolved ``deep_runner``
-    # plus, only if the consumer wired a ``file_writer``, the in-process fast editor in front of
-    # it. ``cfg.deep_runner`` stays exactly what it was — a single runner — because consumers and
-    # the chat UIs read that field to decide whether execution is available; the ladder is the
-    # orchestrator's business, not a redefinition of the config field.
-    deep_runner_ladder = dry_run_writes.wrap_deep(resolve_deep_runner_ladder(cfg, warn=False))
-    # think-critically-about-a-request: ``critical_thinking`` is selected; ``every_request_measured`` (chat turns that plan a change read their metric before and
-    # after by the deep goal's own code) is switched on by naming it in ``selections``.
-    if (cfg.selections or {}).get("think-critically-about-a-request") == "every_request_measured":
-        cfg.orchestrator.measure_every_request = True
-    cfg.orchestrator.pathway_log = resolve_pathway_log(cfg)   # a consumer's own log stays; the terminal and lanes get the file arm beside the card store
-    return Orchestrator(
-        retrieval=get_retrieval_adapter(cfg),
-        provider=cfg.model_provider,
-        registry=build_registry(cfg),
-        deep_runner=cfg.deep_runner,
-        deep_runner_ladder=deep_runner_ladder,
-        deep_runners=cfg.deep_runners,
-        deep_runner_classifier=cfg.deep_runner_classifier,
-        escalation=cfg.escalation,
-        config=cfg.orchestrator,
-        status=status,
-        vision_provider=cfg.vision_provider,
-        context_assembler=context_assembler,
-        guidance=guidance,
-        input_inbox=input_inbox,
-        conversation_store=cfg.conversation_store,
-        recent_context=resolve_recent_context_store(cfg),
-        anticipator=resolve_anticipator(cfg, context_assembler),
-        tools=resolve_tool_registry(cfg),
-        web=cfg.web_research,
-        recipes=cfg.recipe_store or build_recipe_store_from_env(os.environ),
-        # How much the code adds around a deep goal: the selected iterate-by-spec implementation (or
-        # ``cfg.selections["run-applies-esoi"]``); the default measures the metric before and after the work,
-        # and ``generic-doctrine`` (the standing instructions alone) is the off switch.
-        goal_iteration=resolve("run-applies-esoi", overrides=cfg.selections)(),
-        edited_files_card_updater=update_cards_from_deep_edits,
-        background_thread_registrar=_register_index_thread,
-    )

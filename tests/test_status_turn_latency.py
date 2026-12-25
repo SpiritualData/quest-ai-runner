@@ -10,29 +10,12 @@ from types import SimpleNamespace
 from hubofhubs.api import Mode
 
 from .conftest import StubRetrieval
-from .test_answer_explanation import RecordingSink
+from .explanation_support import RecordingSink
 from .test_status_snapshot import Registry, StatusProvider, _tools
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import reachable_quest_rows
 from quest_ai_runner.consciousness.terminal import opencode_terminal
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from hubofhubs.api import ModelRegistry
-
-
-def test_the_understanding_is_said_before_the_status_snapshot_is_read():
-    sink = RecordingSink()
-    seen = []
-    base = _tools()
-    original = base.invoke
-
-    def watching(name, args, ctx):
-        if name in ("read_spec_records", "list_quest_goals") and not seen:
-            seen.append("understanding" in sink.types())
-        return original(name, args, ctx)
-    base.invoke = watching
-    provider = StatusProvider("Say where the quest stands.\n" + '{"asks_status": true}')
-    orch = Orchestrator(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), tools=base, config=OrchestratorConfig(overseer=True))
-    orch.run("where are we with the big quest?", mode=Mode.LIVE, sink=sink, quest_id="q1", context_meta={"user_id": "u1"})
-    assert seen == [True], "the snapshot was read before the turn said what it understood"
 
 
 class SlowClient:

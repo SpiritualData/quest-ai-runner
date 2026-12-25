@@ -45,11 +45,6 @@ def test_no_instructions_is_byte_identical_to_before_the_parameter_existed():
 # --- the always-work rule (AutopilotPass) ---------------------------------------------------------
 
 
-
-
-
-
-
 # --- title fallback: adopted title -> persona brief -> quest brief -> "Autopilot run" -----------
 
 def test_batch_title_falls_back_to_the_instructions_first_line_stripped_of_markdown():
@@ -79,11 +74,7 @@ def test_batch_title_is_autopilot_run_when_the_person_wrote_no_brief_at_all():
 # --- truncation ------------------------------------------------------------------------------
 
 
-
-
-
 # --- the goal-proposal path is not reached by a quest that carries instructions -------------------
-
 
 
 # --- the default briefs require one Solution, a before/after metric report, and filling thin specs --
@@ -162,8 +153,6 @@ def test_batch_title_names_the_autopilot_and_the_solution_it_iterates():
     # A task the run took over still names the batch.
     assert _batch_title([{"title": "Email the morning brief"}], solution_name="Onboarding emails",
                         persona_label="Mary") == "Email the morning brief"
-
-
 
 
 def test_a_named_autopilots_title_is_autopilot_prefix_plus_its_exact_name():

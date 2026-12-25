@@ -69,7 +69,6 @@ from quest_ai_runner.consciousness.terminal.interactive_session_render import (
     _BOLD, _CYAN, _Console, _DIM, _RESET, _model_display, _model_label, _parse_skill_frontmatter, _HAS_RICH, _RichConsole, _RichMarkdown, yaml)
 from quest_ai_runner.consciousness.terminal.interactive_session_tracker import _DeepRunTracker
 from quest_ai_runner.consciousness.terminal.interactive_session_text import _BANNER, _HELP, _SLASH_COMMANDS
-from quest_ai_runner.intelligence.higher_mind.long_term_memory.conversation_session_store import ChatSessionStore  # noqa: F401
 from quest_ai_runner.consciousness.terminal.interactive_session_persona import (
     _PERSONA_RESOLUTION_TIMEOUT_SECONDS, _make_startup_notifier, _read_persona_file_in_corpus, _resolve_persona_from_corpus,
     _suppress_background_bootstrap_logs)
@@ -90,18 +89,16 @@ def _hub_requirements_notice():
 
 
 class InteractiveSession(QuestsMixin, CommandsMixin, PersistenceMixin, StatusMixin):
-    """Multi-turn interactive session over a RunnerConfig's orchestrator."""
+    """Multi-turn interactive session over a RunnerConfig."""
 
     def __init__(self, cfg: "RunnerConfig", *, rep_name: str = "Assistant",
                  persona: Optional[str] = None, goal_id: Optional[str] = None,
                  _startup_notify=None, verbose: bool = False,
                  rep_specified: bool = True, persona_specified: bool = True,
                  resume: Optional["SavedConversation"] = None) -> None:
-        from quest_ai_runner.body.configuration.config import build_orchestrator
-        from quest_ai_runner.consciousness.request_intake.chat_turn import one_request_flow_selected
         from quest_ai_runner.consciousness.request_intake.host_turn import FlowBrain
 
-        # Must run before build_orchestrator() spawns the background indexing thread(s).
+        # Must run before the wiring spawns the background indexing thread(s).
         _suppress_background_bootstrap_logs(verbose)
 
         # Collect bootstrap/index notices so the UI can show them under its header.
@@ -169,19 +166,12 @@ class InteractiveSession(QuestsMixin, CommandsMixin, PersistenceMixin, StatusMix
             except Exception:
                 pass
 
-        # Wire Stage 1 anaphora resolution: in-memory current-session context +
-        # past QAR session files for cross-session recall.  Must be set before
-        # build_orchestrator() so the orchestrator picks it up.
-        cfg.conversation_store = ChatSessionStore(self._session_history, conv_dir=_conv_dir)
-
-        self._orch = (      # a FlowBrain, or the request loop with the setting off
-            FlowBrain.from_config(cfg, notify=notify_and_log) if one_request_flow_selected() else build_orchestrator(cfg, notify=notify_and_log))
-        self._orch.cfg.instant_ack = True
+        self._brain = FlowBrain.from_config(cfg, notify=notify_and_log)
         if resume is not None:
             self.flow_restore(resume.meta)
 
         # Auto-persona resolution: only when the caller supplied NEITHER an explicit rep name
-        # nor an explicit persona file. Runs after build_orchestrator() so cfg.model_provider is
+        # nor an explicit persona file. Runs after the wiring so cfg.model_provider is
         # the wrapped MultiProvider. Best-effort: falls back to today's exact behavior on any
         # failure, never raises, never blocks startup more than a few seconds (see
         # _resolve_persona_from_corpus's own timeout).

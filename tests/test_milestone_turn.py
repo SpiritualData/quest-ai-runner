@@ -10,20 +10,8 @@ import pytest
 
 from quest_ai_runner.consciousness.judgment_calls import blocked_ask
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import milestone_cue as cue
-from quest_ai_runner.intelligence.mind.response_writer import act_status
-from quest_ai_runner.intelligence.mind.response_writer import orchestrator_turn_messages as messages
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
 from quest_ai_runner.world.tools.tools_status import ToolStatus
-
-@pytest.fixture(autouse=True)
-def cheap_model(monkeypatch):
-    """The turn's one cheap model call, answered offline: the milestone judgment picks the first candidate listed, any other question is answered NONE."""
-    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
-
-    def fake(self, prompt):
-        found = re.search(r"^(esr_\w+):", prompt, re.M) if "These are milestones of the quest" in prompt else None
-        return found.group(1) if found else "NONE"
-    monkeypatch.setattr(Orchestrator, "cheap_decision", fake)
 
 
 TABLES = {
@@ -82,35 +70,6 @@ def answer_for(prompt):
     return json.dumps({"draft": "Pitch.", "human_step": "Send it."})
 
 
-def test_the_planners_source_read_is_taken_out_so_the_source_is_read_once():
-    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from hubofhubs.api import ModelRegistry
-    from .conftest import StubProvider, StubRetrieval
-    calls, reads = [], []
-    provider = StubProvider([{"action": "tool", "user_intent": "act", "rationale": "r", "tool_calls": [{"name": "read_metric_source", "args": {}}]}])
-    config = OrchestratorConfig()
-    config.overseer = False
-    Orchestrator(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider), config=config, tools=sourced_tools(calls, reads)).run("get the partner users moving", quest_id="q1")
-    assert reads == [{"name": "cov_source"}]      # read once, by the progress step's code
-
-
-def test_the_first_message_never_carries_the_planners_fact_text_even_when_the_plan_still_reads():
-    from hubofhubs.api import EVENT_INTERIM
-    from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
-    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from hubofhubs.api import ModelRegistry
-    from .conftest import StubProvider, StubRetrieval
-    leak = "CUE FACTS: milestone 'P3', solution esr_c, metric source cov_source. Code reads it via read_metric_source"
-    provider = StubProvider([{"action": "tool", "user_intent": "act", "rationale": "r", "facts_read": [leak],
-                              "tool_calls": [{"name": "list_quest_goals", "args": {"quest_id": "q1"}}]}])
-    orch = Orchestrator(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider), tools=sourced_tools([], []),
-                        config=OrchestratorConfig(interim_replies=True, overseer=False, min_seconds_between_interims=0.0))
-    events = []
-    orch.run("get the partner users moving", sink=StreamSink(events.append), quest_id="q1")
-    first = next(e for e in events if e["type"] == EVENT_INTERIM)["text"]
-    assert "CUE FACTS" not in first and "esr_" not in first and "read_metric_source" not in first and "Where it stands now" in first      # the progress message states the value in plain words (act_status), never the fact text
-
-
 def test_record_text_is_never_cut_inside_a_word_or_an_identifier():
     text = "none 344, botswana 14 (existing pool, not the new source), mentee-launch 0, and more words after that"
     for limit in range(20, len(text)):
@@ -120,4 +79,3 @@ def test_record_text_is_never_cut_inside_a_word_or_an_identifier():
     assert cue.first_sentence(text, 60) == "none 344, botswana 14 (existing pool"
     assert cue.first_sentence("Short value. More.") == "Short value"
     assert cue.clip("fits", 10) == "fits"
-

@@ -23,7 +23,7 @@ from quest_ai_runner.intelligence.subconscious.intuition.anticipation import (
     similarity, update_weight)
 from hubofhubs.api import AskFeatures
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import scope_tags_from_keys
 
 from .conftest import StubProvider, StubRetrieval
@@ -814,29 +814,6 @@ class _QuietProvider:
         return ["claude-opus-4-8", "claude-sonnet-4-6", "claude-haiku-4-5"]
 
 
-def test_anticipation_disabled_by_default_never_touches_store_dir(tmp_path):
-    """The inertness guarantee: with the flag OFF (the default) but an Anticipator wired, a run
-    never creates the predictions directory at all."""
-    store_root = tmp_path / "context-root"
-    store = FilePredictionStore(str(store_root))
-    assembler = _StubAssembler()
-    anticipator = Anticipator(store, assembler=assembler)
-    provider = _one_answer_provider()
-
-    orch = Orchestrator(
-        retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider),
-        anticipator=anticipator,
-        config=OrchestratorConfig(anticipation_enabled=False),
-    )
-
-    res = orch.run("what is our roadmap", quest_id="quest-1")
-    shutdown_background_index(timeout=5.0)
-
-    assert res.kind == "answer"
-    assert not store._dir.exists(), "flag off must touch zero store files, not just skip serving"
-    assert assembler.calls == []
-
-
 def _wait_until(predicate, timeout: float = 5.0, interval: float = 0.02) -> bool:
     """Poll ``predicate`` (a zero-arg callable) until it's truthy or ``timeout`` elapses.
 
@@ -855,87 +832,6 @@ def _wait_until(predicate, timeout: float = 5.0, interval: float = 0.02) -> bool
             return True
         time.sleep(interval)
     return predicate()
-
-
-def test_anticipation_enabled_learns_and_serves_context_on_repeat_ask(tmp_path):
-    """End-to-end: turn 1 (flag on, no patterns yet) answers normally and its turn-end background
-    thread learns a pattern + plans a precomputed prediction; after joining that thread, turn 2
-    asking the SAME thing gets the anticipated context injected into the planner prompt."""
-    store = FilePredictionStore(str(tmp_path))
-    assembler = _StubAssembler()
-    anticipator = Anticipator(store, assembler=assembler)
-
-    provider1 = _QuietProvider(
-        decisions=[{"action": "answer", "model_tier": "sonnet", "rationale": "answer"}])
-    orch1 = Orchestrator(
-        retrieval=StubRetrieval(), provider=provider1, registry=ModelRegistry(provider1),
-        anticipator=anticipator,
-        config=OrchestratorConfig(anticipation_enabled=True),
-    )
-    res1 = orch1.run("what is our roadmap", quest_id="quest-1")
-    assert res1.kind == "answer"
-
-    # Turn 1 has no live predictions yet, so nothing was anticipated.
-    assert "ANTICIPATED CONTEXT" not in provider1.plan_prompts[0]
-
-    # Wait for the background thread to actually finish planning (see _wait_until), then join it
-    # via shutdown_background_index() (a fast no-op by the time the predicate is satisfied).
-    assert _wait_until(lambda: len(store.load_predictions("global")) > 0), (
-        "the turn-end background thread never planned a prediction")
-    shutdown_background_index(timeout=10.0)
-
-    patterns = store.load_patterns("global")
-    assert len(patterns) == 1
-    assert patterns[0].canonical_text == "what is our roadmap"
-    live = store.load_predictions("global")
-    assert len(live) == 1
-    assert live[0].text == "what is our roadmap"
-
-    # Turn 2: the SAME anticipator/store, a fresh orchestrator (a new turn), asking the same thing.
-    provider2 = _QuietProvider(
-        decisions=[{"action": "answer", "model_tier": "sonnet", "rationale": "answer"}])
-    orch2 = Orchestrator(
-        retrieval=StubRetrieval(), provider=provider2, registry=ModelRegistry(provider2),
-        anticipator=anticipator,
-        config=OrchestratorConfig(anticipation_enabled=True),
-    )
-    res2 = orch2.run("what is our roadmap", quest_id="quest-1")
-    assert res2.kind == "answer"
-
-    assert "ANTICIPATED CONTEXT" in provider2.plan_prompts[0]
-    assert "BUNDLE FOR: what is our roadmap" in provider2.plan_prompts[0]
-
-    shutdown_background_index(timeout=10.0)
-
-    # The outcome log recorded a match for this served prediction.
-    lines = store.log_path.read_text(encoding="utf-8").strip().splitlines()
-    records = [json.loads(line) for line in lines]
-    assert any(r["matched"] is True for r in records)
-
-
-def test_anticipation_flag_off_run_is_byte_for_byte_identical_prompt(tmp_path):
-    """Same setup as the enabled test but with the flag OFF: even with patterns/predictions
-    already sitting in the store, a run must never surface anticipated context."""
-    store = FilePredictionStore(str(tmp_path))
-    assembler = _StubAssembler()
-    anticipator = Anticipator(store, assembler=assembler)
-    pred = Prediction(prediction_id="pr1", text="what is our roadmap", confidence=0.8,
-                      created_ts=1000.0, expires_ts=time_far_future())
-    store.save_predictions("global", [pred], views={"pr1": "precomputed bundle"})
-
-    provider = _one_answer_provider()
-    orch = Orchestrator(
-        retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider),
-        anticipator=anticipator,
-        config=OrchestratorConfig(anticipation_enabled=False),
-    )
-    res = orch.run("what is our roadmap", quest_id="quest-1")
-    shutdown_background_index(timeout=5.0)
-
-    assert res.kind == "answer"
-    assert "ANTICIPATED CONTEXT" not in provider.plan_prompts[0]
-    # The store's existing predictions are untouched (observe() never ran).
-    assert len(store.load_predictions("global")) == 1
 
 
 # =================================================================================================

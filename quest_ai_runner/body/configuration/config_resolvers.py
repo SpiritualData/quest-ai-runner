@@ -253,7 +253,7 @@ def resolve_rep_sync_resolver(cfg: RunnerConfig, *, quest_client: Any = None):
       * neither set → ``None`` (unchanged): no persona routing, exactly today's behavior.
 
     Like ``resolve_deep_runner``, this does not mutate ``cfg`` itself — the caller (``Poller``)
-    writes the result back, the same in-place style ``build_orchestrator`` uses for ``deep_runner``.
+    writes the result back, the same in-place style ``wire_services`` uses for ``deep_runner``.
     ``runner.personas`` is imported LAZILY, only when ``cfg.personas`` is actually set, so building
     a RunnerConfig with no persona policy never pays for (or requires) that import — see the
     ``TYPE_CHECKING`` import note near the top of this module for why it can't be a top-level import.
@@ -291,7 +291,7 @@ def resolve_fast_edit_runner(cfg: RunnerConfig):
         from hubofhubs.api import StrReplaceEditRunner as FastEditRunner
 
         # ``cfg.model_provider`` is the MultiProvider-wrapped provider by the time this is called
-        # from build_orchestrator (the wrap happens in place, earlier in that function), so the
+        # from wire_services (the wrap happens in place, earlier in that function), so the
         # model id this runner resolves routes to whichever backend owns it.
         return FastEditRunner(
             provider=cfg.model_provider,
@@ -421,7 +421,7 @@ def resolve_anticipator(cfg: RunnerConfig, context_assembler: Any = None):
     ``cli.py``'s ``_config_from_env``) does this build an ``Anticipator`` over a
     ``FilePredictionStore`` rooted at the same ``cards_dir`` the card/recent-context stores use
     (predictions live under ``<cards_dir>/predictions``). ``context_assembler`` is the ALREADY
-    RESOLVED assembler build_orchestrator wired (passed in so the assembler is never constructed
+    RESOLVED assembler wire_services wired (passed in so the assembler is never constructed
     twice); it powers per-prediction context precompute and may be None (predictions then carry no
     precomputed bundle, matching still works). Construction never raises -- any failure yields
     ``None`` (the orchestrator behaves exactly as if no engine were wired).
@@ -445,7 +445,7 @@ def _resolve_anticipation_refiner(cfg: RunnerConfig):
     Only when ``cfg.orchestrator.anticipation_llm_enabled`` is True (env ``QAR_ANTICIPATION_LLM``,
     default OFF -- the lane stays zero-LLM by default) AND a ``model_provider`` is configured. The
     provider is ``cfg.model_provider`` (already wrapped with ``MultiProvider`` by
-    ``build_orchestrator`` before this runs, per the repo's MultiProvider rule), and the model is
+    ``wire_services`` before this runs, per the repo's MultiProvider rule), and the model is
     resolved via ``ModelRegistry.resolve_tier("balanced")`` -- never a hardcoded model id. Returns
     the callable ``Anticipator`` expects: ``(candidates, recent_texts) -> (refinements, drops,
     followups)``. None (so the engine stays model-free) on any failure or when disabled."""

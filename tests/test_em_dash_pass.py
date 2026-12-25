@@ -16,18 +16,3 @@ def test_a_tool_that_changes_data_receives_text_without_a_dash_and_a_read_is_lef
     registry.invoke("add_note", {"text": f"Cleared cycling {D} no running."}, ToolContext())
     registry.invoke("search_notes", {"text": f"cycling {D} running"}, ToolContext())
     assert got == ["Cleared cycling, no running.", f"cycling {D} running"]
-
-
-def test_the_final_reply_of_a_turn_carries_no_em_dash():
-    from hubofhubs.api import ModelRegistry
-    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-
-    from .conftest import StubProvider, StubRetrieval
-
-    provider = StubProvider([{"action": "answer", "user_intent": "ask", "rationale": "r", "pending_read": []}],
-                            answer_text=f"Quest can help {D} start with one goal {D} and grow from there.")
-    config = OrchestratorConfig()
-    config.overseer = False
-    result = Orchestrator(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider), config=config).run("Can Quest help?")
-    assert result.kind == "answer" and D not in result.text
-    assert result.text.startswith("Quest can help (start with one goal) and grow")

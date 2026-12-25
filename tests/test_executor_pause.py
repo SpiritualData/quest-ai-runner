@@ -28,7 +28,8 @@ from hubofhubs.api import DeepResult
 from hubofhubs.api import SubprocessConfig
 from hubofhubs.api import StreamJsonGoalRunner
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, OrchestratorResult
+from tests.services_support import services_for
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.consciousness.request_intake import executor as executor_module
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestApiError, QuestClient
@@ -77,146 +78,6 @@ class PauseClient(MockQuestClient):
 
     def progress_texts(self, kind: Optional[str] = None) -> List[str]:
         return [text for _, k, text, _ in self.progress if kind is None or k == kind]
-
-
-class FixedOrchestrator:
-    """Returns a scripted result and refuses to be asked anything else (no verifier, no planner)."""
-
-    def __init__(self, result: OrchestratorResult, while_running=None) -> None:
-        self.result = result
-        self.while_running = while_running
-
-    def run(self, *args, **kwargs):
-        if self.while_running is not None:
-            self.while_running()
-        return self.result
-
-    def __getattr__(self, name):
-        # The executor probes its brain for optional attributes at construction; only the methods
-        # that would judge or write up a result are off limits to a paused run.
-        if name.startswith(("verify", "synthesize", "report_claims", "judge")):
-            raise AssertionError(f"a paused run must not reach the brain's {name}")
-        raise AttributeError(name)
-
-
-def paused_result(session: str = "sess-9", unseen: Optional[List[str]] = None) -> OrchestratorResult:
-    deep = DeepResult(met=False, session_id=session, cancelled=True, paused=True,
-                      unseen_inputs=list(unseen or []),
-                      error="The run was paused on request. Changes it had already finished are kept; "
-                            "resume it to continue from the same session.")
-    return OrchestratorResult(kind="cancelled", goals=["G"], deep_results=[deep],
-                              exit_reason="cancelled")
-
-
-def execute(client: PauseClient, result: OrchestratorResult, task: Optional[Dict[str, Any]] = None,
-            while_running=None):
-    return TaskExecutor(client, FixedOrchestrator(result, while_running)).execute(
-        task or {"task_id": "atask_1", "text": "write the report", "conv_id": "conv_1"})
-
-
-def test_a_paused_run_is_handed_back_queued_with_its_session():
-    client = PauseClient()
-    outcome = execute(client, paused_result("sess-9"))
-    assert outcome.status == "paused"
-    assert client.requeued == [{"task_id": "atask_1", "resume_session_id": "sess-9"}]
-
-
-def test_a_paused_run_says_so_and_reports_nothing_else():
-    client = PauseClient()
-    outcome = execute(client, paused_result())
-    assert client.reports == []                       # no done, failed, needs_you or incomplete
-    assert [p for p in client.posts if p[2] != "started"] == []   # the chat hears nothing new
-    paused_lines = [t for t in client.progress_texts("status") if t.startswith("Paused.")]
-    assert len(paused_lines) == 1
-    assert outcome.result == paused_lines[0]
-    assert not any("cancel" in (t or "").lower() for t in client.progress_texts())
-
-
-def test_a_message_steered_in_around_the_pause_is_left_unclaimed_for_the_resume():
-    client = PauseClient()
-    steered = {"message_id": "m2", "text": "also check the logs"}
-
-    def person_types_while_it_stops():
-        client.waiting = [steered]
-
-    outcome = execute(client, paused_result(), while_running=person_types_while_it_stops)
-    assert outcome.status == "paused"
-    assert client.claim_calls == 1                    # only the opening drain, before the run
-    assert client.waiting == [steered]                # still unclaimed: the resume's drain delivers it
-    assert client.sent_messages == []                 # and nothing was re-posted in its place
-
-
-def test_the_resumed_run_delivers_a_message_that_waited_through_the_pause():
-    client = PauseClient()
-    client.waiting = [{"message_id": "m2", "text": "also check the logs"}]
-    seen: Dict[str, Any] = {}
-
-    class Recording(FixedOrchestrator):
-        def run(self, text, *args, **kwargs):
-            seen["text"] = text
-            seen["resume_session_id"] = kwargs.get("resume_session_id")
-            return OrchestratorResult(kind="cancelled", exit_reason="cancelled")
-
-    TaskExecutor(client, Recording(paused_result())).execute(
-        {"task_id": "atask_1", "text": "write the report", "resume_session_id": "sess-9"})
-    assert "also check the logs" in seen["text"]
-    assert seen["resume_session_id"] == "sess-9"
-
-
-def test_a_refused_hand_back_is_reported_failed_not_paused():
-    client = PauseClient(accept_requeue=False)
-    outcome = execute(client, paused_result())
-    assert outcome.status == "failed"
-    assert [r[1] for r in client.reports] == ["failed"]
-    assert not any(t.startswith("Paused.") for t in client.progress_texts("status"))
-
-
-def test_a_client_without_the_hand_back_is_reported_failed():
-    class Old(PauseClient):
-        requeue_paused_task = None
-
-    client = Old()
-    assert execute(client, paused_result()).status == "failed"
-    assert [r[1] for r in client.reports] == ["failed"]
-
-
-def test_a_cancel_is_still_a_cancel_and_is_not_requeued():
-    client = PauseClient()
-    stopped = OrchestratorResult(kind="cancelled", deep_results=[
-        DeepResult(met=False, session_id="sess-9", cancelled=True)], exit_reason="cancelled")
-    outcome = execute(client, stopped)
-    assert outcome.status == "cancelled"
-    assert client.requeued == [] and client.reports == []
-
-
-def test_a_task_cancelled_while_it_was_pausing_stays_cancelled():
-    client = PauseClient()
-    client.cancelled = True
-    outcome = execute(client, paused_result())
-    assert outcome.status == "cancelled"
-    assert client.requeued == [] and client.reports == []
-
-
-def test_a_message_the_run_never_confirmed_goes_back_on_the_task():
-    client = PauseClient()
-    execute(client, paused_result(unseen=["skip step3", "skip step3", "and add a summary"]))
-    assert client.sent_messages == [("atask_1", "skip step3"), ("atask_1", "and add a summary")]
-
-
-def test_an_unconfirmed_message_that_cannot_be_returned_is_quoted_on_the_feed():
-    client = PauseClient(accept_message=False)
-    outcome = execute(client, paused_result(unseen=["skip step3"]))
-    assert outcome.status == "paused"
-    errors = client.progress_texts("error")
-    assert len(errors) == 1 and "skip step3" in errors[0] and errors[0][0].isupper()
-
-
-def test_the_session_falls_back_to_the_one_the_task_was_resumed_with():
-    client = PauseClient()
-    result = OrchestratorResult(kind="cancelled", deep_results=[
-        DeepResult(met=False, cancelled=True, paused=True)], exit_reason="cancelled")
-    execute(client, result, {"task_id": "atask_1", "text": "x", "resume_session_id": "older"})
-    assert client.requeued[0]["resume_session_id"] == "older"
 
 
 # --- the client's write ---------------------------------------------------------------------------
@@ -270,7 +131,7 @@ def deep_orchestrator(runner: StreamJsonGoalRunner) -> Orchestrator:
     ])
     cfg = OrchestratorConfig(deep_goal_max_iterations=1)
     cfg.overseer = False
-    brain = Orchestrator(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider),
+    brain = services_for(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider),
                          deep_runner=runner, config=cfg)
     brain.stub_provider = provider
     return brain
@@ -313,37 +174,3 @@ def test_pause_then_resume_continues_the_same_claude_session(tmp_path, monkeypat
     assert "--resume" in argv and session in argv      # the SAME session, on the same thread
     saved = json.loads((tmp_path / "sessions" / f"{session}.json").read_text())
     assert saved["ran"][0] == "a" and "b" not in saved["ran"]   # a was kept, b never ran
-
-
-def test_a_milestone_work_task_runs_as_a_caller_deep_run_of_its_kind_with_the_lanes_skill(tmp_path, monkeypatch):
-    from quest_ai_runner.intelligence.critical_thinking.esoi_application import milestone_completion
-    (tmp_path / "method-x").mkdir()
-    (tmp_path / "method-x" / "SKILL.md").write_text("# Method X")
-    monkeypatch.setenv("QAR_SKILLS_ROOT", str(tmp_path))
-    seen: Dict[str, Any] = {}
-
-    class Recording(FixedOrchestrator):
-        def run(self, text, *args, deep_goal=None, **kwargs):
-            seen.update(text=text, deep_goal=deep_goal, meta=kwargs.get("context_meta") or {})
-            return OrchestratorResult(kind="cancelled", exit_reason="cancelled")
-    record = {"quest_id": "q1", "title": "G", "item": "the scripts", "requirements": ["r"], "before": 0, "skill": "method-x", "kind": "hard"}
-    TaskExecutor(PauseClient(), Recording(paused_result())).execute(
-        {"task_id": "atask_9", "text": "Make it.\n" + milestone_completion.work_record_line(record)})
-    assert seen["deep_goal"] == "Complete this task: the scripts" and seen["meta"].get("deep_difficulty") == "hard"
-    assert seen["text"].startswith(f"First read the skill at {tmp_path}/method-x/SKILL.md")
-
-
-def test_the_topics_attached_to_a_task_are_selected_first_by_its_context_assembly():
-    """The AI task form's Topics (``card_ids``) reach every assembly of the run as ``priority_card_ids``."""
-    seen: Dict[str, Any] = {}
-
-    class Recording(FixedOrchestrator):
-        def run(self, text, *args, deep_goal=None, **kwargs):
-            seen.update(meta=kwargs.get("context_meta") or {})
-            return OrchestratorResult(kind="cancelled", exit_reason="cancelled")
-    TaskExecutor(PauseClient(), Recording(paused_result())).execute(
-        {"task_id": "atask_10", "text": "Summarize the topic.", "card_ids": ["card_a", "", "card_b"]})
-    assert seen["meta"].get("priority_card_ids") == ["card_a", "card_b"]
-    seen.clear()
-    TaskExecutor(PauseClient(), Recording(paused_result())).execute({"task_id": "atask_11", "text": "No topics."})
-    assert "priority_card_ids" not in seen["meta"]

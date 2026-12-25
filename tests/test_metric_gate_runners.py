@@ -41,12 +41,10 @@ from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metr
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 from hubofhubs.api import StreamJsonGoalRunner
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import PlanDecision
 from quest_ai_runner.world.tools.tools import ToolContext, build_tool_registry
 
 from .conftest import StubProvider
 from .test_acp_deep_runner import FakeConn, config as acp_config, install_fake_connection
-from .test_fast_edit_ladder import _orch
 
 SHORT_DOC = """# Project notes
 
@@ -313,53 +311,7 @@ def build_ladder(kind: str, world: ScriptedWorld, work_dir: Path, monkeypatch) -
     return [first, behind]
 
 
-def run_scenario(kind: str, behavior: str, with_slice: bool, root: Path, monkeypatch) -> Dict[str, Any]:
-    """One file-changing deep goal through the real goal loop. Returns what the metric record ended as."""
-    monkeypatch.setenv("HOME", str(root))
-    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(root / "claude"))
-    world = ScriptedWorld(root, behavior)
-    work_dir = root / "work"
-    if with_slice:
-        scaffold.init(work_dir, "demo_pkg", say=lambda *_: None)
-    else:
-        work_dir.mkdir()
-    ladder = build_ladder(kind, world, work_dir, monkeypatch)
-    orch = _orch(StubProvider([]), ladder, [{"met": True}] * 4)
-    orch.tools = world.registry
-    if hasattr(orch.goal_iteration, "meters"):   # the arm that measures: read with a stub, not a real arm
-        orch.goal_iteration.meters = [StubMeter()]
-    plan = PlanDecision(action="deep", goal=GOAL, deep_brief=GOAL)
-    done = orch._run_deep(plan, REQUEST, "sonnet", ctx_meta={"task_id": TASK}).deep_results[0]
-    sources = [m["source"] for m in done.metric_results]
-    return {"sources": sources, "ended_with_a_row": bool(sources), "marked_missing": bool(done.metric_missing),
-            "asked": world.asked(), "worker_starts": len(world.runs), "result": done, "runs": world.runs,
-            "changes_landed": getattr(done, "changes_landed", None)}
-
-
 # -- the Claude Code runners ----------------------------------------------------------------------------
-
-@pytest.mark.parametrize("kind", ["subprocess", "stream_json"])
-def test_a_claude_code_worker_that_edited_is_asked_once_in_its_own_session_and_its_answer_is_kept(kind, tmp_path, monkeypatch):
-    out = run_scenario(kind, ANSWERS_THE_REQUEST, False, tmp_path, monkeypatch)
-    assert out["asked"] and out["worker_starts"] == 2   # started, then resumed with the one request
-    first, second = out["runs"]
-    assert not first["resumed"] and second["resumed"] and second["session"] == first["session"]   # the same session
-    assert NUDGE_BRIEF in second["prompt"] and NUDGE_BRIEF not in first["prompt"]
-    assert out["sources"] == ["not_applicable"] and not out["marked_missing"]
-    assert out["changes_landed"] == 1   # counted from its session record: the resumed run added none
-
-
-@pytest.mark.parametrize("kind", ["subprocess", "stream_json"])
-def test_a_claude_code_worker_that_ignores_the_request_is_marked_and_not_asked_again(kind, tmp_path, monkeypatch):
-    out = run_scenario(kind, IGNORES, False, tmp_path, monkeypatch)
-    assert out["worker_starts"] == 2 and out["asked"]   # one request; never a loop
-    assert out["sources"] == [] and out["marked_missing"]
-
-
-@pytest.mark.parametrize("kind", ["subprocess", "stream_json"])
-def test_a_claude_code_worker_that_records_on_its_own_is_not_asked(kind, tmp_path, monkeypatch):
-    out = run_scenario(kind, RECORDS_FIRST, False, tmp_path, monkeypatch)
-    assert not out["asked"] and out["worker_starts"] == 1 and out["sources"] == ["not_applicable"]
 
 
 @pytest.mark.parametrize("kind", ["subprocess", "stream_json"])
@@ -409,11 +361,6 @@ def test_a_worker_that_changed_nothing_is_never_asked(tmp_path, monkeypatch):
 
 # -- the ACP runner -------------------------------------------------------------------------------------
 
-def test_an_acp_agent_that_completed_an_edit_call_is_known_to_have_changed_something(tmp_path, monkeypatch):
-    out = run_scenario("acp", IGNORES, False, tmp_path, monkeypatch)
-    assert out["changes_landed"] == 1
-    assert not out["asked"] and out["marked_missing"]   # it cannot resume a session, so it is marked, not asked
-
 
 def test_the_acp_agent_is_given_the_run_id_in_its_environment(tmp_path):
     runner = acp.AcpDeepRunner(acp_config(working_dir=str(tmp_path)))
@@ -445,30 +392,3 @@ def test_an_acp_tool_named_as_a_file_edit_counts_when_it_declares_no_kind():
 
 
 # -- the first rung of a ladder -------------------------------------------------------------------------
-
-@pytest.mark.parametrize("kind", ["fast_edit", "mcp_write"])
-def test_a_rung_that_changed_something_and_has_no_worker_to_ask_is_marked(kind, tmp_path, monkeypatch):
-    out = run_scenario(kind, IGNORES, False, tmp_path, monkeypatch)
-    assert out["changes_landed"] == 1 and out["worker_starts"] == 0   # it landed the change; the worker behind it never ran
-    assert not out["asked"] and out["sources"] == [] and out["marked_missing"]
-
-
-@pytest.mark.parametrize("kind", KINDS)
-def test_the_selected_arm_writes_a_measured_row_for_every_runner_type_when_a_slice_resolves(kind, tmp_path, monkeypatch):
-    out = run_scenario(kind, IGNORES, True, tmp_path, monkeypatch)
-    assert out["sources"] == ["measured"] and not out["marked_missing"]
-    entry = out["result"].metric_results[0]
-    assert (entry["before"], entry["after"], entry["solution_id"]) == (0.5, 0.6, "greet-a-person")
-
-
-@pytest.mark.parametrize("kind", ["fast_edit", "mcp_write"])
-def test_a_change_the_rung_landed_counts_even_when_the_run_is_not_verified_met(kind, tmp_path, monkeypatch):
-    """The count is the runner's record of what landed, not of whether the goal was met."""
-    out = run_scenario(kind, IGNORES, False, tmp_path, monkeypatch)
-    assert out["result"].changes_landed >= 1
-
-
-def test_the_environment_variable_that_turns_the_measuring_off_leaves_the_gate_alone(tmp_path, monkeypatch):
-    monkeypatch.setenv("ESOI_SELECT_QUEST_AI_RUNNER_RUN_APPLIES_ESOI", "generic-doctrine")
-    out = run_scenario("subprocess", ANSWERS_THE_REQUEST, True, tmp_path, monkeypatch)
-    assert out["asked"] and out["sources"] == ["not_applicable"]   # no measured row; the worker's own is the record

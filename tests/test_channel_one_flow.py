@@ -11,7 +11,7 @@ from tests.test_quest_operations import HOME, restore_factory  # noqa: F401  the
 def runner_for(brain, tmp_path, **config):
     cfg = RunnerConfig(channel_allowed_senders=["alice"], channel_ack_after_seconds=0, **config)
     transport = FakeTransport()
-    return ChannelRunner(cfg, transport=transport, orchestrator=brain, state_path=str(tmp_path / "state.json")), transport
+    return ChannelRunner(cfg, transport=transport, brain=brain, state_path=str(tmp_path / "state.json")), transport
 
 
 def send(runner, **message):

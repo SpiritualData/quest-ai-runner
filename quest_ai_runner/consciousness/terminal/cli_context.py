@@ -48,9 +48,9 @@ def select_card_ids_for_text(text: str, *, corpus: Optional[str] = None,
     filter_model = None
     if use_llm:
         try:
-            from quest_ai_runner.body.configuration.config import build_orchestrator
+            from quest_ai_runner.body.configuration.services import wire_services
             cfg = _config_from_env()
-            build_orchestrator(cfg)  # wraps cfg.model_provider with MultiProvider
+            wire_services(cfg)
             provider = cfg.model_provider
             if provider is not None:
                 from hubofhubs.api import ModelRegistry
@@ -150,7 +150,7 @@ def _cmd_context(args, log) -> int:
     import json as _json
     from datetime import datetime, timedelta, timezone
 
-    from quest_ai_runner.body.configuration.config import build_orchestrator
+    from quest_ai_runner.body.configuration.services import wire_services
     from quest_ai_runner.body.intake_sources.context_updates import build_update_engine, collect_quest_context
 
     if getattr(args, "answered_asks", False):
@@ -163,7 +163,7 @@ def _cmd_context(args, log) -> int:
     cfg = _config_from_env(getattr(args, "config", None))
     # Per CLAUDE.md: wrap the provider with MultiProvider before any model call. The relevance
     # judge is a model call, and unwrapped it 404s on half the model ids a deployment pins.
-    build_orchestrator(cfg)
+    wire_services(cfg)
 
     if args.sources:
         engine = build_update_engine(cfg, None, read_only=True)
@@ -622,13 +622,13 @@ def _cmd_context_updates(args, log) -> int:
     import json as _json
     from datetime import datetime, timezone
 
-    from quest_ai_runner.body.configuration.config import build_orchestrator
+    from quest_ai_runner.body.configuration.services import wire_services
     from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestClient
     from quest_ai_runner.body.intake_sources.context_updates import build_update_engine
     from quest_ai_runner.body.intake_sources.context_updates_file import counts_line, index_block, write_context_file
 
     cfg = _config_from_env(getattr(args, "config", None))
-    build_orchestrator(cfg)
+    wire_services(cfg)
     since = None
     if args.since:
         try:

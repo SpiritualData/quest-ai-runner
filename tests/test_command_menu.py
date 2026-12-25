@@ -189,7 +189,7 @@ def test_slash_command_during_a_turn_runs_instead_of_going_to_the_ai():
             app.sess = SimpleNamespace(
                 quest_choices=lambda: [], quest_match_mode="auto", pinned_quest=None,
                 cmd_quest=lambda arg: None, no_quests_reason=lambda: "none here",
-                _orch=SimpleNamespace(input_inbox=SimpleNamespace(push=lambda sid, l: pushed.append(l))))
+                _brain=SimpleNamespace(input_inbox=SimpleNamespace(push=lambda sid, l: pushed.append(l))))
             app._turn_active = True
             await pilot.press(*list("/quest"), "enter")
             await pilot.pause()

@@ -93,27 +93,3 @@ def test_gate_builds_a_find_per_file_source_from_the_message(remote):
 def test_newest_dated_needs_three_files_per_folder():
     rows = newest_dated(["a/2026-11-01-x", "a/2026-11-02-x", "a/2026-11-03-x", "b/2026-11-05-x"], FRIDAY)
     assert rows == [("a", ["2026-11-03-x", "2026-11-02-x", "2026-11-01-x"], 3)]
-
-
-def test_the_loop_searches_by_date_before_asking_the_person_to_paste():
-    """A planner that would answer "paste it" for a file named by yesterday's date runs the dated find first."""
-    import json
-    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from hubofhubs.api import ModelRegistry
-    from .conftest import StubProvider
-
-    calls = []
-
-    def transport(url, headers, body, timeout):
-        calls.append((url.rsplit("/", 1)[-1], json.loads(body)))
-        return 200, json.dumps({"ok": True, "results": [{"path": "m/2026-11-05-office-hour.txt", "size": 5, "modified": "x"}]}).encode()
-
-    remote = RemoteFilesAdapter(alias="box", base_url="http://example.invalid", token=TOKEN, transport=transport)
-    ask = {"action": "answer", "user_intent": "ask", "rationale": "asks", "pending_read": []}
-    provider = StubProvider([ask, ask])
-    config = OrchestratorConfig()
-    config.overseer = False
-    orch = Orchestrator(retrieval=CompositeRetrievalAdapter([remote]), provider=provider, registry=ModelRegistry(provider), config=config)
-    orch.run("what did we agree in the meeting transcript from yesterday?")
-    finds = [body for op, body in calls if op == "find"]
-    assert finds and finds[0]["pattern"] == f"*{(date.today() - timedelta(days=1)).isoformat()}*"

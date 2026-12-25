@@ -1,6 +1,6 @@
 """What one queued task's run came to, as the executor's reports and pauses read it.
 
-Role: it is built once from the flow's record and the worker's results and never changed. The reports read the same names the request loop's result had."""
+Role: it is built once from the flow's record and the worker's results and never changed. The reports read these names."""
 from __future__ import annotations
 
 from dataclasses import FrozenInstanceError, dataclass, replace
@@ -13,7 +13,7 @@ ANSWER, DEEP, CONFIRM, CANCELLED = "answer", "deep", "confirm", "cancelled"
 
 @dataclass(frozen=True)
 class TaskResult:
-    """``kind`` says which report it is. ``reply_written``: ``text`` was already written and checked from the record, so no report is composed over it."""
+    """``kind`` says which report it is. ``text`` is what was written and checked from the record."""
     kind: str
     text: str = ""
     question: str = ""
@@ -27,7 +27,6 @@ class TaskResult:
     metric_results: Tuple[Mapping[str, Any], ...] = ()
     metric_missing: bool = False
     execution_record: Any = None
-    reply_written: bool = False
     worked: Optional[bool] = None             # whether anything was changed or run; None where the run keeps no such record
     tokens_in: int = 0                        # the run's own model calls, apart from the workers'
     tokens_out: int = 0

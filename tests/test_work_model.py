@@ -15,7 +15,7 @@ import pytest
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import (
     RUNNABLE_MODELS, WorkModelUnavailable, anthropic_options, apply_work_model, default_effective, is_tier_word)
 from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestClient
-from tests.test_runner import MockQuestClient, _brain, _ModelCapturingProvider
+from tests.test_runner import MockQuestClient, _ModelCapturingProvider
 
 
 def _claude(model, tier):
@@ -106,35 +106,6 @@ def test_runnable_models_are_the_claude_family():
 
 # --- resolution order: which configured view counts as "configured" ---------
 
-@pytest.mark.parametrize("source", ["team", "org"])
-def test_team_or_org_configuration_counts_as_configured(source, monkeypatch):
-    # The backend resolves team override then org; a result from either is an explicit configuration.
-    from quest_ai_runner.consciousness.request_intake import executor as ex_mod
-
-    class _Client(MockQuestClient):
-        def get_work_model_config(self, **kw):
-            return {"source": source, "config": None, "effective": _view(
-                [_claude("haiku", "economy")], default="haiku")}
-
-    provider = _ModelCapturingProvider(decisions=[{"action": "answer", "model_tier": "haiku", "rationale": "ok"}])
-    ex = ex_mod.TaskExecutor(_Client([]), _brain(provider))
-    ask = ex._deep_model_ask({"id": "t1"})
-    # A configured default is standing guidance (reaches the run as ``standing``), never a pin or a tier request.
-    assert (ask.pin, ask.tier, ask.standing, ask.hint) == (None, None, "haiku", None)
-
-
-def test_built_in_default_source_pins_nothing(monkeypatch):
-    from quest_ai_runner.consciousness.request_intake import executor as ex_mod
-
-    class _Client(MockQuestClient):
-        def get_work_model_config(self, **kw):
-            return {"source": "default", "config": {}, "effective": default_effective()}
-
-    provider = _ModelCapturingProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    ex = ex_mod.TaskExecutor(_Client([]), _brain(provider))
-    ask = ex._deep_model_ask({"id": "t2"})
-    assert (ask.pin, ask.tier, ask.standing) == (None, None, None)
-
 
 # --- client -----------------------------------------------------------------
 
@@ -191,65 +162,6 @@ class _ConfigClient(MockQuestClient):
 def _premium_excluded_payload():
     return {"source": "org", "config": {}, "effective": _view(
         [_claude("haiku", "economy"), _claude("sonnet", "standard")], default="sonnet", excluded=["premium"])}
-
-
-def test_executor_excluded_opus_pin_runs_on_the_default_instead():
-    from hubofhubs.api import ModelRegistry
-    from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
-    provider = _ModelCapturingProvider(decisions=[{"action": "answer", "model_tier": "haiku", "rationale": "ok"}])
-    ex = TaskExecutor(_ConfigClient(_premium_excluded_payload()), _brain(provider))
-    out = ex.execute({"id": "wm1", "text": "say hi", "deep_run_model": "opus"})
-    assert out.status == "done"
-    registry = ModelRegistry(provider)
-    # The first call is the goal-condition derivation, on the fast tier the hub's role table gives it (tier policy revision 7), whatever the hint.
-    assert provider.answer_models == [registry.resolve_tier("fast"), registry.resolve_tier("sonnet")]
-
-
-def test_executor_allowed_pin_is_kept():
-    from hubofhubs.api import ModelRegistry
-    from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
-    provider = _ModelCapturingProvider(decisions=[{"action": "answer", "model_tier": "haiku", "rationale": "ok"}])
-    ex = TaskExecutor(_ConfigClient(_premium_excluded_payload()), _brain(provider))
-    out = ex.execute({"id": "wm2", "text": "say hi", "deep_run_model": "haiku"})
-    assert out.status == "done"
-    registry = ModelRegistry(provider)
-    assert provider.answer_models == [registry.resolve_tier("fast"), registry.resolve_tier("balanced")]   # the goal-condition call is fast; a reply is never below balanced
-
-
-def test_executor_read_failure_restricts_nothing():
-    from hubofhubs.api import ModelRegistry
-    from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
-    provider = _ModelCapturingProvider(decisions=[{"action": "answer", "model_tier": "haiku", "rationale": "ok"}])
-    ex = TaskExecutor(_ConfigClient(error=RuntimeError("backend down")), _brain(provider))
-    out = ex.execute({"id": "wm3", "text": "say hi", "deep_run_model": "opus"})
-    assert out.status == "done"
-    registry = ModelRegistry(provider)
-    assert provider.answer_models == [registry.resolve_tier("fast"), registry.resolve_tier("opus")]
-
-
-def test_executor_tier_word_leaves_work_model_alone():
-    from hubofhubs.api import ModelRegistry
-    from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
-    provider = _ModelCapturingProvider(decisions=[{"action": "answer", "model_tier": "haiku", "rationale": "ok"}])
-    ex = TaskExecutor(_ConfigClient(_premium_excluded_payload()), _brain(provider))
-    out = ex.execute({"id": "wm4", "text": "say hi", "model": "best"})
-    assert out.status == "done"
-    registry = ModelRegistry(provider)
-    assert provider.answer_models[-1] == registry.resolve_tier("best")
-
-
-def test_executor_refuses_run_when_no_claude_model_is_allowed():
-    from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
-    provider = _ModelCapturingProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    payload = {"source": "org", "config": {}, "effective": _view(
-        [{"provider": "ollama", "model": "llama-3", "tier": "standard"}], default="llama-3")}
-    payload["effective"]["default_model"] = {"provider": "ollama", "model": "llama-3", "tier": "standard"}
-    client = _ConfigClient(payload)
-    ex = TaskExecutor(client, _brain(provider))
-    out = ex.execute({"id": "wm5", "text": "say hi", "deep_run_model": "sonnet"})
-    assert out.status == "failed"
-    assert "no Claude model" in out.result
-    assert provider.answer_models == []
 
 
 def test_a_specific_version_of_an_allowed_family_is_used_as_asked():

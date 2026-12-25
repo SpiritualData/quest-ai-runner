@@ -15,11 +15,11 @@ from hubofhubs.api import DeepResult
 from hubofhubs.api import EVENT_DECISION
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.consciousness.judgment_calls.worker_ask_adoption import adopt_worker_asks
 
 from .conftest import StubRetrieval
-from .test_done_evidence import ANALYSIS, Provider
+from .done_evidence_support import ANALYSIS, Provider
 
 PEOPLE = [{"user_id": "u1", "name": "Ana"}, {"user_id": "u2", "name": "Bram"}]
 META = {"asker_user_id": "u1", "user_id": "u1", "conv_id": "c1", "turn_id": "t1", "participants": PEOPLE}
@@ -91,15 +91,6 @@ class ScriptedRunner:
         return self.results.pop(0) if self.results else DeepResult(met=True, output="done")
 
 
-def build(provider, runner, sink, **cfg):
-    cfg.setdefault("deep_goal_max_iterations", 3)
-    cfg.setdefault("interim_replies", True)
-    config = OrchestratorConfig(**cfg)
-    config.overseer = False
-    return Orchestrator(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), config=config,
-                        deep_runner=runner, escalation=sink)
-
-
 def run(orch, meta=META):
     events: List[Dict[str, Any]] = []
     # nobody reads this thread live: the question is filed as an ask (a live chat asks it in the reply, see test_inline_ask_and_landed_receipt)
@@ -108,26 +99,6 @@ def run(orch, meta=META):
 
 
 # ---- (1) the worker's own row is adopted by the runner
-
-def test_a_row_the_worker_filed_is_refiled_through_the_runner_path_and_the_workers_row_withdrawn():
-    sink = RowSink()
-    runner = FilingRunner(sink, DeepResult(met=True, output="Drafted the request."))
-    result, events = run(build(Provider([dict(ANALYSIS)], verdicts=[{"met": True}]), runner, sink))
-    mine = sink.open_rows()
-    assert len(mine) == 1 and mine[0]["dedupe_key"] == "turn-ask:t1" and mine[0]["notify_user_id"] == "u1"
-    assert mine[0]["assigned_to"] == "u2"                           # a participant other than the asker keeps the teammate
-    assert sink.withdrawn == ["d-1"]
-    asks = [e for e in events if e["type"] == EVENT_DECISION]
-    assert len(asks) == 1 and asks[0]["decision_id"] == mine[0]["decision_id"] and asks[0]["data"]["asker_user_id"] == "u1"
-    assert result.deep_results[0].decision_id == mine[0]["decision_id"]
-
-
-def test_a_worker_row_addressed_to_a_stranger_or_nobody_goes_to_the_asker():
-    for assigned in ("u9", None):
-        sink = RowSink()
-        run(build(Provider([dict(ANALYSIS)], verdicts=[{"met": True}]), FilingRunner(sink, DeepResult(met=True, output="x"), assigned_to=assigned), sink))
-        rows = sink.open_rows()
-        assert len(rows) == 1 and rows[0]["assigned_to"] == "u1" and rows[0]["dedupe_key"] == "turn-ask:t1"
 
 
 def test_two_rows_from_one_worker_collapse_into_the_turns_one_ask():
@@ -189,38 +160,6 @@ def test_the_quest_sink_lists_rows_and_withdraws_through_the_client():
 
 # ---- (2) the verifier's asks_person covers the deep path
 
-def test_a_met_deep_final_that_asks_the_person_files_one_ask_and_stays_met():
-    sink = RowSink()
-    verdict = {"met": True, "asks_person": True, "question": "Which logo do we use?"}
-    runner = ScriptedRunner([DeepResult(met=True, output="Draft ready. Which logo do we use?")])
-    result, events = run(build(Provider([dict(ANALYSIS)], verdicts=[dict(verdict)]), runner, sink))
-    final = result.deep_results[0]
-    assert final.met and final.decision_id and final.needs_person == "Which logo do we use?"
-    assert final.output == "Draft ready. Which logo do we use?"                     # the answer stays as the worker wrote it
-    assert len(sink.open_rows()) == 1 and sink.open_rows()[0]["dedupe_key"] == "turn-ask:t1"
-    assert len([e for e in events if e["type"] == EVENT_DECISION]) == 1
-
-
-def test_a_deep_run_whose_verdict_asks_the_person_stops_and_files_one_ask():
-    sink = RowSink()
-    verdict = {"met": False, "blocker": "more_work", "asks_person": True, "question": "Which venue do you want?", "reason": "needs a choice"}
-    runner = ScriptedRunner([DeepResult(met=False, output="Two venues fit. Which one?"), DeepResult(met=True, output="again")])
-    result, events = run(build(Provider([dict(ANALYSIS)], verdicts=[dict(verdict)]), runner, sink))
-    assert runner.runs == 1                                                           # another attempt cannot answer the question
-    assert result.deep_results[0].decision_id and len(sink.open_rows()) == 1
-    assert len([e for e in events if e["type"] == EVENT_DECISION]) == 1
-
-
-def test_a_deep_final_that_only_offers_help_files_nothing_and_streaming_off_no_longer_stops_a_real_ask():
-    sink = RowSink()
-    run(build(Provider([dict(ANALYSIS)], verdicts=[{"met": True, "asks_person": False, "question": ""}]), ScriptedRunner([DeepResult(met=True, output="done")]), sink))
-    assert not sink.rows
-    off = RowSink()
-    run(build(Provider([dict(ANALYSIS)], verdicts=[{"met": True, "asks_person": True, "question": "Which logo?"}]),
-              ScriptedRunner([DeepResult(met=True, output="done")]), off, interim_replies=False))
-    # interim_replies controls streaming only (cbff0e07): a real ask is filed on every lane that has an escalation sink.
-    assert len(off.rows) == 1
-
 
 # ---- (3) no ask filed: the hub's Judgment Calls (stubbed here) reads the finished output and the runner files what it says
 
@@ -241,21 +180,3 @@ class JudgingProvider(Provider):
             if marker in prompt:
                 return json.dumps({"pick": pick, "quote": quote})
         return json.dumps({"pick": "ABSTAIN", "quote": ""})
-
-
-def test_a_finished_output_that_needs_a_person_files_the_judges_question_through_the_runner_path():
-    sink = RowSink()
-    out = "Booked nothing yet. I need Ana's approval for 350 USD."
-    provider = JudgingProvider([dict(ANALYSIS)], verdicts=[{"met": True}], picks=[("OUTPUT:", "person", "I need Ana's approval")])
-    result, events = run(build(provider, ScriptedRunner([DeepResult(met=True, output=out)]), sink))
-    final = result.deep_results[0]
-    assert final.decision_id and final.met is False
-    assert len(sink.open_rows()) == 1 and sink.open_rows()[0]["dedupe_key"] == "turn-ask:t1"
-    assert "350 USD" in sink.open_rows()[0]["summary"]
-
-
-def test_a_finished_output_the_judge_calls_done_files_nothing():
-    sink = RowSink()
-    provider = JudgingProvider([dict(ANALYSIS)], verdicts=[{"met": True}], picks=[("OUTPUT:", "done", "Booked")])
-    result, events = run(build(provider, ScriptedRunner([DeepResult(met=True, output="Booked the photographer for Friday.")]), sink))
-    assert result.deep_results[0].decision_id is None and result.deep_results[0].met is True and sink.open_rows() == []

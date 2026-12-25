@@ -74,14 +74,6 @@ def test_the_library_takes_its_model_and_recall_by_the_interfaces_of_their_own_s
     assert hints["memory"] is CardRecall and issubclass(CardRecall, Remembering)
 
 
-def test_the_step_reasoning_arm_asks_no_model_of_its_own():
-    """The model asked at a tier is Model Plumbing's ``ask``; the Mind arm holds the parts of one step of the loop and the tier chooser."""
-    import typing
-    from quest_ai_runner.intelligence.mind.area_mind import RebuiltPerStep
-    hints = typing.get_type_hints(RebuiltPerStep.__init__)
-    assert "model" not in hints and "tiers" in hints and not hasattr(RebuiltPerStep, "reason") and hasattr(RebuiltPerStep, "think")
-
-
 def test_the_flow_names_its_parts_in_the_order_of_the_intent_paragraph():
     """``respond`` is the flow: the parts serve a request in this order, and the answer says where each ran."""
     from quest_ai_runner.self.respond import FLOW, LOOP, OWN, PENDING

@@ -7,8 +7,6 @@ by the solution whose interface they belong to. A name is listed only while a co
 prefixed, and nothing here probes a runner or a provider for what it can do: the interface is the contract. Hub names (``DeepResult``,
 ``AssembledContext`` and the rest) come from ``hubofhubs.api``, not from here.
 """
-import importlib
-
 from quest_ai_runner import run
 
 # Front door: one line for any solution (``run("<id>", input)`` or ``run(Interface)``), the hub's and QAR's own
@@ -18,7 +16,7 @@ from quest_ai_runner.self.assembler.resolve import names, register, resolve
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.consciousness.request_intake.poller import Poller
 from quest_ai_runner.consciousness.request_intake.async_bridge import run_coro_sync, run_detached
-from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, Models, answer_chat, one_request_flow_selected
+from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, Models, answer_chat
 from quest_ai_runner.body.hands.system_operations.entries import Held
 from quest_ai_runner.body.hands.system_operations.quest_operations import Means, carry_out_approved
 from quest_ai_runner.body.hands.system_operations.cards import run_step_of
@@ -90,8 +88,6 @@ from quest_ai_runner.intelligence.higher_mind.long_term_memory.recent_context im
 # Objectives (hold-the-intents): quests and goals as live objectives
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_field_instructions import ITEM_INSTRUCTIONS, field_instructions_text
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_judge import JUDGE_WINDOW, clip_text
-# Place on a quest: the host hands the function that places a message on one of the person's quests (its standard function) to the orchestrator as ``quest_placement``
-from quest_ai_runner.intelligence.higher_mind.objectives.place_on_a_quest.quest_placement import HostFunction
 # What is next on quests: the host hands over what Quest holds (``run(QuestNext).next(holdings, history)``); ``offers_in_order`` lists the solutions of My integrated self to take on
 from quest_ai_runner.intelligence.higher_mind.objectives.next_on_quests.interface import QuestNext
 from quest_ai_runner.intelligence.higher_mind.objectives.next_on_quests.quest_situation import offers_in_order
@@ -101,9 +97,8 @@ from hubofhubs.api import GuidanceCard
 from quest_ai_runner.intelligence.higher_mind.guidance.guidance_card_manager import GuidanceCardManager
 from hubofhubs.api import GuidanceProviderBase
 
-# Mind: the request loop's settings and result. The loop itself (``Orchestrator``, ``RecipeStore``, the names in ``REQUEST_LOOP``) is imported when a host
-# first asks for it, so a host on the request flow never loads it
-from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig, OrchestratorResult, TurnWithdrawn
+# The settings of a lane's turns and workers
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import (
     DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION, FUTURE_CONTEXT_DELIMITER, MODE_RELEASE_PROMPT, MODE_RELEASE_TOOL, QUEST_DATA_WRITE_SURFACE_INSTRUCTION)
 from quest_ai_runner.intelligence.subconscious.context_retriever.card_store import card_update_store
@@ -177,22 +172,6 @@ from quest_ai_runner.body.muscle_memory.standard_operations import default_pract
 # imports them from here, never from the hub directly.
 from hubofhubs.api import PathwayLog, FilePathwayLog
 
-REQUEST_LOOP = {
-    "Orchestrator": "quest_ai_runner.intelligence.mind.orchestrator",
-    "DEFERRED_RUNNER_KEY": "quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool",
-    "apply_quest_data_ladder_guard": "quest_ai_runner.intelligence.mind.planner.orchestrator_decisions",
-    "unconfirmed_no_change_text": "quest_ai_runner.intelligence.mind.response_writer.orchestrator_text",
-    "RecipeStore": "quest_ai_runner.intelligence.mind.planner.recipes",
-}
-
-
-def __getattr__(name):
-    """A name of ``REQUEST_LOOP``, imported on first use."""
-    if name not in REQUEST_LOOP:
-        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    return getattr(importlib.import_module(REQUEST_LOOP[name]), name)
-
-
 __all__ = [
     "apply_card_spec", "take_in_words", "take_in_words_spec",
     "FilePathwayLog",
@@ -223,7 +202,6 @@ __all__ = [
     "DECLINED",
     "DEFAULT_DRIVE_SCOPES",
     "DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION",
-    "DEFERRED_RUNNER_KEY",
     "DONE",
     "DigestSourceGroup",
     "DigestUnit",
@@ -240,7 +218,6 @@ __all__ = [
     "GuidanceCard",
     "GuidanceCardManager",
     "GuidanceProviderBase",
-    "HostFunction",
     "offers_in_order",
     "QuestNext",
     "HybridContextAssembler",
@@ -251,7 +228,6 @@ __all__ = [
     "Means",
     "Models",
     "answer_chat",
-    "one_request_flow_selected",
     "InMemoryInbox",
     "JUDGE_WINDOW",
     "KIND_CONTEXT",
@@ -271,9 +247,7 @@ __all__ = [
     "NOTED",
     "OPEN",
     "OPEN_STATES",
-    "Orchestrator",
     "OrchestratorConfig",
-    "OrchestratorResult",
     "OwnUpdates",
     "PARTIALLY_APPLIED",
     "PROPOSAL_TEXT_PREFIX",
@@ -295,7 +269,6 @@ __all__ = [
     "QuestWriteError",
     "QuestClient",
     "RUNNABLE_MODELS",
-    "RecipeStore",
     "RemoteFilesAdapter",
     "RunnerConfig",
     "SUPERSEDED",
@@ -309,7 +282,6 @@ __all__ = [
     "ToolResult",
     "ToolSpec",
     "ToolStatus",
-    "TurnWithdrawn",
     "WriteResult",
     "checked_reading",
     "milestone_flow_tools",
@@ -351,7 +323,6 @@ __all__ = [
     "list_quest_outcomes_spec",
     "get_metric_card_spec",
     "VectorContextAssembler",
-    "apply_quest_data_ladder_guard",
     "assemble_with_scope_tags",
     "build_personal_lexicon",
     "build_web_research_from_env",
@@ -392,6 +363,5 @@ __all__ = [
     "strip_future_context",
     "terms_within_budget",
     "turn_teaches_new_facts",
-    "unconfirmed_no_change_text",
     "voyage_embedder_id",
 ]

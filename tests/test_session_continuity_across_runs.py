@@ -29,7 +29,7 @@ from typing import Any, Dict, List, Optional
 from hubofhubs.api import DeepResult
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner, resume_target_missing
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
+from tests.services_support import services_for
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor, terminal_session_id
 from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestClient
 
@@ -84,7 +84,7 @@ def deep_brain(deep_runner, decisions=None):
         {"action": "deep", "goal": "do the work", "deep_brief": "x", "rationale": "work"},
         {"met": True, "reason": "did it"},
     ])
-    return Orchestrator(retrieval=StubRetrieval({"README.md": "fact"}), provider=provider,
+    return services_for(retrieval=StubRetrieval({"README.md": "fact"}), provider=provider,
                         registry=ModelRegistry(provider), deep_runner=deep_runner)
 
 
@@ -132,7 +132,7 @@ def test_a_run_with_no_session_reports_none_rather_than_an_empty_string():
 def test_a_plain_answer_turn_carries_no_session():
     client = SessionAwareClient()
     provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    ex = TaskExecutor(client, Orchestrator(retrieval=StubRetrieval({}), provider=provider,
+    ex = TaskExecutor(client, services_for(retrieval=StubRetrieval({}), provider=provider,
                                            registry=ModelRegistry(provider)))
 
     ex.execute({"id": "t4", "text": "say hi"})

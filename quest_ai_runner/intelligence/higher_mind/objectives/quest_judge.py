@@ -14,8 +14,11 @@ import json
 import logging
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from hubofhubs.api import STEP_JUDGE, ScopedThreadPoolExecutor, plan_with_step
+
 from quest_ai_runner.intelligence.subconscious.context_retriever.card_filter import _extract_json
 from quest_ai_runner.self.integrity.prompts.prompt_specs import declare, render_prompt
+from quest_ai_runner.world.model_plumbing.vendor_model_caller.provider_call import provider_for_model
 
 log = logging.getLogger("quest-ai-runner.quest_judge")
 
@@ -252,3 +255,33 @@ QUEST_RANKING_SPEC = declare(
     "judge-a-decision.quest-ranking", solution="check-goal-completion",
     metric="metric-judge-a-decision", tier="caller", cache_layer="none",
     template=QUEST_RANKING_PROMPT, output_schema=QUEST_RANKING_TOOL)
+
+
+def judge_quest_for_turn(registry: Any, provider: Any, tier: str, user_message: str, previous_message: str, quests: List[Dict[str, str]],
+                         home_quest_id: Optional[str] = None, *, timeout: float = 20.0) -> Optional[str]:
+    """Which quest id of ``quests`` this message is about, from one structured model judgment at ``tier``, or None.
+
+    On any failure, a timeout or an id that is not in the list it is the home quest when there is one, else None: never a guess by shared words."""
+    known = {q["quest_id"] for q in quests if q.get("quest_id")}
+    fallback = home_quest_id if home_quest_id in known else None
+    if not known:
+        return None
+
+    def call_judge(prompt: str, tool_schema: Dict[str, Any]) -> Dict[str, Any]:
+        raw = plan_with_step(provider_for_model(registry, provider, model), prompt, model=model, tool_schema=tool_schema, step=STEP_JUDGE)
+        if isinstance(raw, str):
+            raw = json.loads(_extract_json(raw) or "{}")
+        return raw if isinstance(raw, dict) else {}
+
+    pool = ScopedThreadPoolExecutor(max_workers=1)
+    try:
+        model = registry.resolve_role("judge-a-decision.quest-ranking", tier)
+        if not model:
+            return fallback
+        return pool.submit(select_quest, quests, user_message, call_judge, previous_message=previous_message,
+                           home_quest_id=home_quest_id).result(timeout=timeout)
+    except Exception as error:      # noqa: BLE001  the choice of a quest never breaks a turn
+        log.warning("quest selection failed (%s: %s); using the home quest", type(error).__name__, error)
+        return fallback
+    finally:
+        pool.shutdown(wait=False)

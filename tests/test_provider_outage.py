@@ -21,7 +21,6 @@ import pytest
 from hubofhubs.api import outage as provider_outage
 from quest_ai_runner.consciousness.judgment_calls import executor_pauses
 from hubofhubs.api import DeepResult
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
 
 OVERLOADED = "Error code: 529 - overloaded_error: Overloaded"
 UNAVAILABLE = "503 Service Unavailable: the model is temporarily unavailable"
@@ -93,34 +92,6 @@ def test_a_run_that_raises_on_an_outage_is_requeued_to_retry_not_failed():
     assert kwargs["start_at"] > datetime.now(timezone.utc) + timedelta(minutes=5)
     assert kwargs["resume_session_id"] == "sess-1"
     assert not client.named("report_failed")
-
-
-def test_an_empty_run_after_an_outage_is_requeued_to_retry():
-    result = OrchestratorResult(kind="answer", text="")
-    outcome, client = execute(FixedOrchestrator(result, records=RuntimeError(UNAVAILABLE)))
-    assert outcome.status == "waiting"
-    assert client.named("requeue_for_provider_outage")
-
-
-def test_an_unmet_deep_run_after_an_outage_is_requeued_to_retry():
-    result = OrchestratorResult(kind="deep", deep_results=[DeepResult(met=False, error="no result")])
-    outcome, client = execute(FixedOrchestrator(result, records=RuntimeError(OVERLOADED)))
-    assert outcome.status == "waiting"
-    assert client.named("requeue_for_provider_outage")
-
-
-def test_a_run_that_succeeded_is_reported_even_if_an_outage_happened_meanwhile():
-    result = OrchestratorResult(kind="deep", deep_results=[DeepResult(met=True, output="Done.")])
-    outcome, client = execute(FixedOrchestrator(result, records=RuntimeError(OVERLOADED)))
-    assert outcome.status == "done"
-    assert not client.named("requeue_for_provider_outage")
-
-
-def test_an_answer_with_text_is_reported_even_if_an_outage_happened_meanwhile():
-    result = OrchestratorResult(kind="answer", text="Here is the summary.")
-    outcome, client = execute(FixedOrchestrator(result, records=RuntimeError(OVERLOADED)))
-    assert outcome.status == "done"
-    assert not client.named("requeue_for_provider_outage")
 
 
 def test_an_ordinary_failure_is_still_reported_failed():

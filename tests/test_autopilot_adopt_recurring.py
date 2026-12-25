@@ -49,10 +49,6 @@ def test_recurring_tasks_are_left_alone_unless_the_quest_opts_in():
     assert "adopted task" not in client.created_tasks[0]["text"]
 
 
-
-
-
-
 def test_an_explicit_quest_setting_beats_the_consumer_default():
     q1 = _quest("q1", adopt_recurring=False)             # the quest opted OUT explicitly
     client = FakeAutopilotClient(
@@ -120,7 +116,6 @@ def test_adopted_task_alone_still_produces_a_batch_when_no_goal_is_eligible():
 # --- persona routing of adopted tasks ----------------------------------------------------------
 
 
-
 def test_an_unassigned_adopted_task_rides_along_with_todays_persona():
     """Otherwise the same character would get two separate deep runs for the same period, which is
     exactly the duplication adoption exists to remove."""
@@ -135,9 +130,6 @@ def test_an_unassigned_adopted_task_rides_along_with_todays_persona():
 
 
 # --- failure direction --------------------------------------------------------------------------
-
-
-
 
 
 # --- previous-period context ---------------------------------------------------------------------
@@ -246,10 +238,6 @@ def test_an_unresolvable_name_degrades_to_the_id_rather_than_failing():
     client.profile_error = RuntimeError("reps endpoint down")
     _passer(client).run({"text": "pass"})
     assert "Act as rep_unknown." in client.created_tasks[0]["text"]
-
-
-
-
 
 
 def test_the_period_is_not_presented_as_this_runs_workload():

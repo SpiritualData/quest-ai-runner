@@ -56,10 +56,10 @@ def _cmd_decide(args, log) -> int:
         log.error("the decision file needs a question")
         return 1
     from quest_ai_runner.body.configuration.cli_config import _config_from_env
-    from quest_ai_runner.body.configuration.config import build_orchestrator
+    from quest_ai_runner.body.configuration.services import wire_services
     from quest_ai_runner.intelligence.critical_thinking.esoi_application.solution_consideration import ask_for
     cfg = _config_from_env(args.config)
-    build_orchestrator(cfg)          # wraps the provider so each tier reaches its own model
+    wire_services(cfg)
     raters = [ask for ask in (ask_for(cfg.model_provider, tier) for tier in kept_decisions.RATER_TIERS) if ask]
     if not raters:
         log.error("this lane has no model provider")

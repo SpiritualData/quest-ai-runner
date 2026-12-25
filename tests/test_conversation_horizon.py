@@ -24,7 +24,7 @@ from hubofhubs.api import rank_candidates_by_digest, truncate_transcript_middle
 from quest_ai_runner.intelligence.higher_mind.long_term_memory.session_file_conversation_store import SessionFileConversationStore
 from quest_ai_runner.body.internal_context.adapters_values import Observation
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
+from tests.services_support import services_for
 from quest_ai_runner.consciousness.request_intake.executor_support import CONV_CONTEXT_MAX_BYTES
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 
@@ -293,7 +293,7 @@ class MinimalClient:
 def test_executor_fallback_conv_read_passes_byte_cap():
     provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
     retrieval = RecordingConvRetrieval()
-    orch = Orchestrator(retrieval=retrieval, provider=provider,
+    orch = services_for(retrieval=retrieval, provider=provider,
                         registry=ModelRegistry(provider))
     assert getattr(orch, "conversation_store", None) is None
     ex = TaskExecutor(MinimalClient(), orch)

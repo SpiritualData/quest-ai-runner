@@ -8,17 +8,10 @@ import logging
 from dataclasses import dataclass
 from typing import Any, Callable, Optional, Tuple
 
-from quest_ai_runner.body.configuration.config_assembler import resolve_context_assembler
-from quest_ai_runner.body.configuration.config_core_settings import install_for_config
-from quest_ai_runner.body.configuration.config_orchestrator import default_guidance, wire_mcp_and_channels, wire_providers, wire_web_research
-from quest_ai_runner.body.configuration.config_resolvers import (
-    resolve_deep_runner, resolve_deep_runner_ladder, resolve_pathway_log, resolve_tool_registry)
-from quest_ai_runner.body.configuration.config_retrieval import build_registry, get_retrieval_adapter
-from quest_ai_runner.body.configuration.config_support import check_for_brain, hide_own_folders
+from quest_ai_runner.body.configuration.services import Services, optional, wire_services
 from quest_ai_runner.body.hands.quest_operations.tools_quest_collections import quest_log_entries
 from quest_ai_runner.body.hands.system_operations.entries import Means
 from quest_ai_runner.consciousness.request_intake.chat_turn import Models
-from quest_ai_runner.self.assembler.resolve import resolve
 
 log = logging.getLogger("quest-ai-runner.host_means")
 #: The person's id where Quest cannot say who the account is. Not empty, so that their earlier words still count as theirs.
@@ -27,17 +20,11 @@ UNKNOWN_PERSON = "person"
 
 @dataclass(frozen=True)
 class Wired:
-    """Everything built once from the config and used by every turn of a lane. ``config`` is the config's ``orchestrator`` settings, which the screens read."""
-    provider: Any
-    registry: Any
+    """Everything built once from the config and used by every turn of a lane: the lane's services and what only a turn needs."""
+    services: Services
     means: Means
-    config: Any = None
-    context_assembler: Any = None
-    pathways: Any = None
     person: str = UNKNOWN_PERSON
     private_roots: Tuple[str, ...] = ()
-    runners: Tuple[Any, ...] = ()            # the workers one goal may be tried with, cheapest first
-    goal_iteration: Any = None               # what keeps a goal's metric record
     folder: str = ""                         # the folder the worker runs in
 
 
@@ -90,43 +77,19 @@ def logs_reader(factory: Optional[Callable[[], Any]]) -> Optional[Callable[[str]
     return lambda quest_id: optional("the quest's logs", lambda: quest_log_entries(factory(), quest_id).text)
 
 
-def optional(what: str, build: Callable[[], Any]) -> Any:
-    """``build()``, or None when it cannot be built: the flow then says that operation is not connected, and the lane goes on."""
-    try:
-        return build()
-    except Exception as error:      # noqa: BLE001
-        log.warning("%s is not connected: %s: %s", what, type(error).__name__, error)
-        return None
-
-
 def wire_turns(cfg: Any, notify: Optional[Callable[[str], None]] = None) -> Wired:
-    """What a lane's turns use, wired from ``cfg`` in the order the orchestrator's builder wires it. Writes the resolved provider and worker back onto ``cfg``."""
-    from quest_ai_runner.world.tools import dry_run_writes
-    dry_run_writes.install()
-    install_for_config(cfg.core_settings)
-    check_for_brain(cfg)
-    wire_providers(cfg)
-    wire_web_research(cfg)
-    wire_mcp_and_channels(cfg)
-    hide_own_folders(cfg)
-    assembler = resolve_context_assembler(cfg, notify=notify)
-    cfg.deep_runner = dry_run_writes.wrap_deep(resolve_deep_runner(cfg))
-    runners = tuple(dry_run_writes.wrap_deep(resolve_deep_runner_ladder(cfg, warn=False)))
-    cfg.orchestrator.pathway_log = resolve_pathway_log(cfg)
-    registry = build_registry(cfg)
+    """What a lane's turns use, wired from ``cfg``."""
+    services = wire_services(cfg, notify=notify)
     factory = quest_client_factory(cfg)
-    provider = cfg.model_provider
 
     def ask(prompt: str) -> str:
-        return provider.answer([{"role": "user", "content": prompt}], model=registry.resolve_tier("fast"))
+        return services.provider.answer([{"role": "user", "content": prompt}], model=services.registry.resolve_tier("fast"))
 
-    means = Means(registry=optional("the tools", lambda: resolve_tool_registry(cfg)), client_factory=factory,
-                  retrieval=optional("record search", lambda: get_retrieval_adapter(cfg)), assembler=assembler, web=cfg.web_research, record_reader=logs_reader(factory),
-                  guidance=optional("the guidance cards", lambda: default_guidance(cfg)), deep_worker=cfg.deep_runner, ask_model=ask)
+    means = Means(registry=services.tools, client_factory=factory, retrieval=services.retrieval, assembler=services.context_assembler, web=services.web,
+                  record_reader=logs_reader(factory), guidance=services.guidance, deep_worker=services.deep_runner, ask_model=ask)
     person = optional("who the account is", lambda: person_of(factory)) or UNKNOWN_PERSON
-    return Wired(provider, registry, means, cfg.orchestrator, assembler, cfg.orchestrator.pathway_log, person, tuple(cfg.orchestrator.private_path_roots),
-                 runners, optional("the metric record", lambda: resolve("run-applies-esoi")()),
-                 str(getattr(getattr(cfg.deep_runner, "cfg", None), "working_dir", "") or cfg.corpus_root or "") if cfg.deep_runner else "")
+    worker_folder = getattr(getattr(services.deep_runner, "cfg", None), "working_dir", "") or cfg.corpus_root or ""
+    return Wired(services, means, person, tuple(cfg.orchestrator.private_path_roots), str(worker_folder) if services.deep_runner else "")
 
 
 def means_and_models(wired: Wired, model: str = "") -> Tuple[Means, Models]:
@@ -134,6 +97,6 @@ def means_and_models(wired: Wired, model: str = "") -> Tuple[Means, Models]:
     tiers = ("fast", "balanced", "quality", "best")
 
     def resolve_tier(tier: str) -> str:
-        return tier if model and tier == model and model not in tiers else wired.registry.resolve_tier(tier)
+        return tier if model and tier == model and model not in tiers else wired.services.registry.resolve_tier(tier)
 
-    return wired.means, Models(TurnVendor(wired.provider), resolve_tier, worker=model or "fast", sees_pictures=True)
+    return wired.means, Models(TurnVendor(wired.services.provider), resolve_tier, worker=model or "fast", sees_pictures=True)

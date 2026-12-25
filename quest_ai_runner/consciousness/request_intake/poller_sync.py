@@ -124,7 +124,7 @@ class SyncMixin:
             # the same turns is not rendered again. Otherwise it is, fenced to this task's quest:
             # a rep works many quests, and its turns on one must not ride into a run on another.
             from quest_ai_runner.intelligence.higher_mind.long_term_memory.turn_context_store import assembler_renders_turns
-            lane_assembler = getattr(self._orch(), "context_assembler", None)
+            lane_assembler = self.services().context_assembler
             turn_view = ""
             if not assembler_renders_turns(lane_assembler):
                 turn_view = rep_turn_store.assemble(

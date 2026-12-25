@@ -215,23 +215,3 @@ def test_folding_into_an_empty_stack_and_a_single_adapter_stack(token_env):
     assert cfg.retrieval is cfg.notion_adapter
     fold_into_retrieval(cfg, [None])                                              # nothing to add
     assert cfg.retrieval is cfg.notion_adapter
-
-
-def test_build_orchestrator_puts_the_configured_adapters_in_the_brains_retrieval(token_env, sa_file, monkeypatch):
-    from tests.conftest import StubEscalation, StubProvider, StubRetrieval
-    from quest_ai_runner.body.configuration.config import build_orchestrator
-
-    monkeypatch.setenv("WEB_SEARCH_ENABLED", "false")
-    cfg = resolve_config_objects(RunnerConfig(
-        notion=notion_block(),
-        google_chat={"service_account_file": sa_file, "space_names": ["spaces/AAAA1111"]},
-        retrieval=StubRetrieval({"README.md": "hi"}),
-        model_provider=StubProvider([]),
-        model_fallback={"balanced": "gemini-3.5-flash"},
-        escalation=StubEscalation(),
-        deep_runner=None,
-    ))
-    orch = build_orchestrator(cfg)
-    members = orch.retrieval.adapters
-    assert cfg.notion_adapter in members and cfg.google_chat_adapter in members
-    assert sum(isinstance(a, NotionAdapter) for a in members) == 1

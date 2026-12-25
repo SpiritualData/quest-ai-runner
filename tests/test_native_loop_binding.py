@@ -16,11 +16,10 @@ from hubofhubs.api import DeepResult
 from quest_ai_runner.body.configuration import config_resolvers
 from quest_ai_runner.body.configuration.config import RunnerConfig, resolve_deep_runner
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult, PlanDecision
 from quest_ai_runner.world.tools.worker_result import mark_ceiling_stop
 from quest_ai_runner.world.tools.delegated_agent_sessions import native_loop_runner
 from tests.conftest import StubProvider, StubRetrieval
-from tests.test_fast_edit_ladder import RecordingRunner, _orch
+from tests.test_fast_edit_ladder import RecordingRunner
 
 
 @pytest.fixture
@@ -122,49 +121,6 @@ def test_the_runner_hands_the_frame_both_the_skills_and_the_lane_operations(prog
 WRAPPED = DeepResult(met=True, output="Done: steps 1 to 9. Left: 10 to 20. To resume: continue.", session_id="s-1", end_reason="wrapped_up_at_soft_limit")
 HARD = DeepResult(met=False, cancelled=True, output="partial work", session_id="s-2", end_reason="stopped_at_hard_limit:time",
                   error="The run was stopped at its hard limit (time). Work already finished is kept; resume session s-2 to continue.")
-
-
-def run_loop(result, verdicts=()):
-    runner = RecordingRunner(result)
-    verified = []
-    orch = _orch(StubProvider([]), [runner], [])
-    orch._verify_goal = lambda *a, **k: (verified.append(1) or {"met": True}, None)
-    res = orch._run_deep(PlanDecision(action="deep", goal="g", deep_brief="b"), "g", "sonnet", cancel_check=None)
-    return runner, verified, res
-
-
-def reported(res):
-    class Client:
-        def report_incomplete(self, task_id, result, session_id=None):
-            self.session = session_id
-    executor = TaskExecutor(Client(), None)
-    executor._post_conv = executor._report_progress = lambda *a, **k: None
-    executor._with_context_receipt = lambda text, *a, **k: text
-    return executor._report("t1", OrchestratorResult(kind="deep", deep_results=res.deep_results, goals=["g"]))
-
-
-def test_a_run_wrapped_up_at_the_soft_limit_is_not_done_and_is_not_verified_or_retried():
-    runner, verified, res = run_loop(WRAPPED)
-    done = res.deep_results[0]
-    assert len(runner.calls) == 1 and not verified                    # not verified as done, not run again past its ceiling
-    assert done.met is False and done.ceiling_stop == "wrapped_up_at_soft_limit" and "wrapped up" in done.error
-    outcome = reported(res)
-    assert outcome.status == "incomplete" and "Done: steps 1 to 9" in outcome.result and "a reply continues the same session" in outcome.result
-
-
-def test_a_run_stopped_at_the_hard_limit_is_incomplete_with_its_resume_handle_not_a_persons_cancel():
-    runner, verified, res = run_loop(HARD)
-    assert res.kind == "deep" and len(runner.calls) == 1 and not verified          # "cancelled" would be read as the person's stop and end silently
-    done = res.deep_results[0]
-    assert done.cancelled is False and done.met is False and done.session_id == "s-2"
-    outcome = reported(res)
-    assert outcome.status == "incomplete" and "partial work" in outcome.result and "resume session s-2" in outcome.result
-
-
-def test_the_hard_stop_with_no_output_is_still_incomplete_not_failed():
-    bare = DeepResult(met=False, cancelled=True, session_id="s-3", end_reason="stopped_at_hard_limit:spend", error="The run was stopped at its hard limit (spend).")
-    _, _, res = run_loop(bare)
-    assert reported(res).status == "incomplete"
 
 
 def test_a_raised_decision_and_a_persons_pause_are_left_alone_and_other_runs_are_untouched():

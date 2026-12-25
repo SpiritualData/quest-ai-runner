@@ -1,9 +1,9 @@
-"""The wiring steps ``build_orchestrator`` runs before it constructs the brain.
+"""The wiring steps ``services.wire_services`` runs first.
 
 Each function takes the consumer's ``RunnerConfig`` and, in place, completes what it left unset:
 multi-provider routing, live web research, MCP and opt-in channel adapters folded into retrieval, and
 the default guidance provider. Split out of ``config.py`` so that module keeps the config dataclass,
-the file loader and the one ``build_orchestrator`` seam; the steps and their order are unchanged.
+and the file loader; the steps and their order are unchanged.
 """
 from __future__ import annotations
 

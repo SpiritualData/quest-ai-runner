@@ -22,8 +22,6 @@ from hubofhubs.api import trim_content_by_recency
 from hubofhubs.api import AssembledContext
 
 
-
-
 # ---------------------------------------------------------------------------
 # Helpers / stub resolvers
 # ---------------------------------------------------------------------------

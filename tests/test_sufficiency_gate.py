@@ -12,7 +12,7 @@ from hubofhubs.api import NoteResolver
 from hubofhubs.api import AssembledContext
 from quest_ai_runner.body.internal_context.adapters_values import Observation
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 
 from .conftest import StubProvider
 
@@ -83,10 +83,6 @@ class RecordingRetrieval:
         return Observation(kind="query", locator="goal_context", text=FULL_NOTE)
 
 
-def _orch(provider, retrieval, assembler, **kw):
-    return Orchestrator(retrieval=retrieval, provider=provider,
-                        registry=ModelRegistry(provider), context_assembler=assembler, **kw)
-
 # --- the note resolver (the unit tests of the gate live in the hub: tests/test_critique_sufficiency.py) ---
 
 def test_note_resolver_marks_an_abridged_note_and_leaves_a_plain_one_alone():
@@ -102,80 +98,3 @@ def test_note_resolver_marks_an_abridged_note_and_leaves_a_plain_one_alone():
 
 
 # --- the orchestrator gate -------------------------------------------------------------------
-
-def test_forces_the_full_read_instead_of_answering_from_the_summary():
-    # The planner would answer immediately, twice over. The gate turns the FIRST one into a read.
-    provider = StubProvider(decisions=[
-        {"action": "answer", "model_tier": "sonnet", "rationale": "I have the note header"},
-        {"action": "answer", "model_tier": "sonnet", "rationale": "now I have the gap list"},
-        {"met": True, "reason": "answered from the full note"},
-    ])
-    retrieval = RecordingRetrieval()
-    res = _orch(provider, retrieval, StubAssembler([_abridged_card()])).run("what should I do next")
-
-    assert res.kind == "answer"
-    # It actually went and got the full text, using the spec the item itself declared.
-    assert retrieval.query_specs, "the declared full_ref fetch was never executed"
-    assert retrieval.query_specs[0].get("kind") == "goal_context"
-    assert retrieval.query_specs[0].get("goal_id") == "g1"
-    # ... and the answer was grounded in what came back, not in the summary.
-    joined = "\n".join(str(m["content"]) for m in provider.last_answer_messages)
-    assert FULL_NOTE in joined
-    # The planner was also TOLD which item was a summary and how to open it.
-    assert "ABRIDGED CONTEXT ITEMS" in provider.plan_prompts[0]
-
-
-def test_no_forced_read_when_the_planner_already_fetched_it():
-    provider = StubProvider(decisions=[
-        {"action": "read", "reads": [{"query": {"kind": "goal_context", "goal_id": "g1",
-                                                "quest_id": "q1", "include_notes": True}}],
-         "rationale": "pull the notes"},
-        {"action": "answer", "rationale": "have the gap list"},
-        {"met": True, "reason": "ok"},
-    ])
-    retrieval = RecordingRetrieval()
-    res = _orch(provider, retrieval, StubAssembler([_abridged_card()])).run("what should I do next")
-    assert res.kind == "answer"
-    assert len(retrieval.query_specs) == 1  # the gate added nothing on top of the planner's own read
-
-
-def test_gate_is_inert_for_a_card_that_declares_nothing():
-    plain = {"id": "c", "title": "Facts",
-             "items": [{"id": "i", "type": "note", "why": "a fact", "text": "the fact",
-                        "locator": {"text": "the fact"}}]}
-    provider = StubProvider(decisions=[
-        {"action": "answer", "rationale": "chit-chat"},
-        {"met": True, "reason": "ok"},
-    ])
-    retrieval = RecordingRetrieval()
-    res = _orch(provider, retrieval, StubAssembler([plain])).run("Write up my open goals for the week")
-    assert res.kind == "answer"
-    assert retrieval.query_specs == []
-    assert "ABRIDGED CONTEXT ITEMS" not in provider.plan_prompts[0]
-
-
-def test_a_failed_fetch_does_not_loop_the_turn():
-    # The fetch is attempted ONCE. If the source is down, the turn still answers (honestly, with
-    # the failure in GATHERED) rather than re-forcing the same read forever.
-    provider = StubProvider(decisions=[
-        {"action": "answer", "rationale": "answer now"},
-        {"action": "answer", "rationale": "answer anyway"},
-        {"met": True, "reason": "ok"},
-    ])
-    retrieval = RecordingRetrieval(fail=True)
-    res = _orch(provider, retrieval, StubAssembler([_abridged_card()])).run("what should I do next")
-    assert res.kind == "answer"
-    assert len(retrieval.query_specs) == 1
-
-
-def test_the_gate_can_be_turned_off():
-    provider = StubProvider(decisions=[
-        {"action": "answer", "rationale": "answer from the summary"},
-        {"met": True, "reason": "ok"},
-    ])
-    retrieval = RecordingRetrieval()
-    orch = _orch(provider, retrieval, StubAssembler([_abridged_card()]),
-                 config=OrchestratorConfig(full_read_before_answer=False))
-    res = orch.run("what should I do next")
-    assert res.kind == "answer"
-    assert retrieval.query_specs == []

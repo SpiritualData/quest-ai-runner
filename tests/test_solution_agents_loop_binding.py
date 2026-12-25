@@ -78,30 +78,6 @@ def test_a_brief_with_no_quest_reads_nothing():
     assert client.asked == []
 
 
-def test_the_run_names_its_quest_as_data(monkeypatch):
-    """``run_goal`` takes ``quest_id``; ``prepare`` reads it first and the brief's sentence only when it is absent; the deep run offers it to this runner alone."""
-    import inspect
-    from hubofhubs.api import SubprocessGoalRunner
-    from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import run_goal_accepts_quest_id
-    assert run_goal_accepts_quest_id(make_runner(SPEC)) and not run_goal_accepts_quest_id(SubprocessGoalRunner(SubprocessConfig(working_dir="/w")))
-
-    class Loose:
-        def run_goal(self, **kwargs):
-            return None
-    assert not run_goal_accepts_quest_id(Loose())            # a bare **kwargs is not an opt-in
-    hub = SolutionAgentsLoopRunner.__mro__[1]
-    assert "quest_id" not in inspect.signature(hub.run_goal).parameters
-    client = Client(SPEC)
-    runner = SolutionAgentsLoopRunner(SubprocessConfig(working_dir="/tmp"), client_factory=lambda: client)
-    monkeypatch.setattr(hub, "prepare", lambda self, *a: None)
-    monkeypatch.setattr(hub, "run_goal", lambda self, **kw: runner.prepare(kw["goal"], kw["brief"], "", "/tmp", "k"))
-    runner.run_goal(goal="g", brief="This run's quest is quest_fromthebrief: add", quest_id="quest_fromdata")
-    assert client.asked == [("quest", "quest_fromdata")]
-    runner.run_goal(goal="g", brief="This run's quest is quest_fromthebrief: add")
-    assert client.asked[-1] == ("quest", "quest_fromthebrief")
-    assert runner.view.quest_id == ""
-
-
 def test_a_failure_inside_the_hubs_own_prepare_runs_it_once_and_surfaces_its_error(monkeypatch):
     """The quest read is guarded; the hub's prepare is not. Re-running it on its own failure repeated its side effects and hid the real error."""
     import pytest

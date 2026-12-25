@@ -10,7 +10,6 @@ from typing import List, Optional
 from hubofhubs.api import GuidanceCard
 from hubofhubs.api import GuidanceProviderBase
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 
 from .conftest import StubProvider, StubRetrieval
 
@@ -47,11 +46,6 @@ class FakeGuidance(GuidanceProviderBase):
         return [self._cards[i] for i in self._select_ids[:limit] if i in self._cards]
 
 
-def _orch(provider, retrieval, **kw):
-    return Orchestrator(retrieval=retrieval, provider=provider,
-                        registry=ModelRegistry(provider), **kw)
-
-
 def _cards():
     return [
         GuidanceCard(id="quest_creation", title="Creating a quest",
@@ -65,116 +59,14 @@ def _cards():
 
 # --- (a) guidance=None is byte-for-byte the prior behavior --------------------------------
 
-def test_no_guidance_is_unchanged_behavior():
-    provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    res = _orch(provider, StubRetrieval()).run("Write up my open goals for the week")
-    assert res.kind == "answer"
-    # No guidance wired → no APPLICABLE GUIDANCE block anywhere in the planner context.
-    assert "--- APPLICABLE GUIDANCE ---" not in provider.plan_prompts[0]
-
-
-def test_list_read_guidance_verbs_inert_without_provider():
-    # Even if the planner asks for guidance verbs, an orchestrator with guidance=None returns a
-    # benign Observation and answers — never raises.
-    provider = StubProvider(decisions=[
-        {"action": "read", "reads": [{"list_guidance": True}], "rationale": "try"},
-        {"action": "read", "reads": [{"read_guidance": "x"}], "rationale": "try"},
-        {"action": "answer", "rationale": "done"},
-    ])
-    res = _orch(provider, StubRetrieval()).run("what guidance is there?")
-    assert res.kind == "answer"
-    joined = "\n".join(m["content"] for m in provider.last_answer_messages)
-    assert "No guidance is available" in joined
-
 
 # --- (b) the verbs return the expected Observations ---------------------------------------
-
-def test_list_guidance_returns_catalog():
-    provider = StubProvider(decisions=[
-        {"action": "read", "reads": [{"list_guidance": True}], "rationale": "catalog"},
-        {"action": "answer", "rationale": "now I know"},
-    ])
-    g = FakeGuidance(_cards())
-    res = _orch(provider, StubRetrieval(), guidance=g).run("what can you help with?")
-    assert res.kind == "answer"
-    assert g.list_calls == 1
-    # The catalog is a capability MENU: it informs the PLANNER (so the brain knows which cards it
-    # could read_guidance) but is kept out of the answer grounding, so the brain reads the matching
-    # card for real content before answering rather than answering from the menu.
-    planner_view = "\n".join(provider.plan_prompts)
-    # Catalog carries id + title + relevance (no body).
-    assert "quest_creation" in planner_view and "Creating a quest" in planner_view
-    assert "Ask for the outcome" not in planner_view    # body is NOT in the catalog
-    answer = "\n".join(m["content"] for m in provider.last_answer_messages)
-    assert "quest_creation" not in answer               # menu is excluded from the answer
-
-
-def test_read_guidance_returns_card_body():
-    provider = StubProvider(decisions=[
-        {"action": "read", "reads": [{"read_guidance": "daily_reflection"}], "rationale": "read"},
-        {"action": "answer", "rationale": "done"},
-    ])
-    g = FakeGuidance(_cards())
-    res = _orch(provider, StubRetrieval(), guidance=g).run("help me reflect")
-    assert res.kind == "answer"
-    assert g.read_calls == ["daily_reflection"]
-    joined = "\n".join(m["content"] for m in provider.last_answer_messages)
-    assert "Parse the plan into goals" in joined        # the body reached the grounding
-
-
-def test_read_guidance_unknown_id_is_benign():
-    provider = StubProvider(decisions=[
-        {"action": "read", "reads": [{"read_guidance": "nope"}], "rationale": "read"},
-        {"action": "answer", "rationale": "done"},
-    ])
-    g = FakeGuidance(_cards())
-    res = _orch(provider, StubRetrieval(), guidance=g).run("x")
-    assert res.kind == "answer"
-    joined = "\n".join(m["content"] for m in provider.last_answer_messages)
-    assert "No guidance card with id 'nope'" in joined
 
 
 # --- (c) select() pre-selection prepends the guidance block --------------------------------
 
-def test_select_prepends_applicable_guidance_block():
-    provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    g = FakeGuidance(_cards(), select_ids=["quest_creation"])
-    res = _orch(provider, StubRetrieval(), guidance=g).run("I want to start a new quest")
-    assert res.kind == "answer"
-    assert g.select_calls == 1
-    # The pre-selected card (title + relevance + body) is in the planner context, under the block.
-    step1 = provider.plan_prompts[0]
-    assert "--- APPLICABLE GUIDANCE ---" in step1
-    assert "Creating a quest" in step1
-    assert "Ask for the outcome" in step1               # the body is included on pre-selection
-    # And it reaches the final answer grounding too.
-    joined = "\n".join(m["content"] for m in provider.last_answer_messages)
-    assert "--- APPLICABLE GUIDANCE ---" in joined
-
-
-def test_select_empty_adds_no_block():
-    provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    g = FakeGuidance(_cards())                            # select() returns []
-    res = _orch(provider, StubRetrieval(), guidance=g).run("unrelated chit-chat")
-    assert res.kind == "answer"
-    assert g.select_calls == 1
-    assert "--- APPLICABLE GUIDANCE ---" not in provider.plan_prompts[0]
-
 
 # --- (d) read_guidance for an already-selected id returns the de-dupe note -----------------
-
-def test_read_guidance_of_preselected_id_returns_dedupe_note():
-    provider = StubProvider(decisions=[
-        {"action": "read", "reads": [{"read_guidance": "quest_creation"}], "rationale": "read"},
-        {"action": "answer", "rationale": "done"},
-    ])
-    g = FakeGuidance(_cards(), select_ids=["quest_creation"])
-    res = _orch(provider, StubRetrieval(), guidance=g).run("start a new quest")
-    assert res.kind == "answer"
-    # The card was pre-selected, so read_guidance of the same id must NOT re-fetch the body.
-    assert g.read_calls == []
-    joined = "\n".join(m["content"] for m in provider.last_answer_messages)
-    assert "already provided above under APPLICABLE GUIDANCE" in joined
 
 
 def test_universal_provider_select_takes_the_interfaces_k_and_meta(tmp_path):

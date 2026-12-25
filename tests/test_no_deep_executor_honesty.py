@@ -30,8 +30,7 @@ import pytest
 from hubofhubs.api import EVENT_INTENT, EVENT_RESULT, SURFACING_EVENTS, Mode
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.body.configuration.orchestrator_constants import NO_DEEP_EXECUTOR_TEXT
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.consciousness.terminal.interactive_session import _DeepRunTracker
 from quest_ai_runner.consciousness.terminal.textual_ui import QuestAITerminal
 from tests.conftest import StubDeepRunner, StubEscalation, StubProvider, StubRetrieval
@@ -50,62 +49,6 @@ class _RecordingSink(StreamSink):
 
     def texts(self, event_type: str) -> List[str]:
         return [(e.get("text") or "") for e in self.events if e.get("type") == event_type]
-
-
-def _deep_orchestrator(**kwargs: Any) -> tuple[Orchestrator, _RecordingSink]:
-    """An orchestrator whose planner always chooses to execute, with NO deep runner wired."""
-    provider = StubProvider(decisions=[{
-        "action": "deep",
-        "goal": "Update CLAUDE.md's Current situation section",
-        "deep_brief": "rewrite the Current situation paragraph",
-        "rationale": "the user asked for a file change",
-    }])
-    orch = Orchestrator(
-        retrieval=StubRetrieval({"CLAUDE.md": "Current situation: unchanged."}),
-        provider=provider,
-        registry=ModelRegistry(provider),
-        escalation=StubEscalation(),
-        config=OrchestratorConfig(max_steps=3),
-        **kwargs,
-    )
-    return orch, _RecordingSink()
-
-
-def test_no_executing_claim_is_emitted_when_nothing_can_execute():
-    orch, sink = _deep_orchestrator()
-    orch.run("update the Current situation in CLAUDE.md", mode=Mode.LIVE, sink=sink)
-
-    # The heart of the bug: an "Executing: ..." sentence typed as a RESULT, emitted although no
-    # runner existed. Neither the claim nor that typing may appear.
-    assert not any(t.startswith("Executing:") for t in sink.texts(EVENT_RESULT)), (
-        f"a result event claimed execution: {sink.texts(EVENT_RESULT)!r}")
-    assert not any(t.startswith("Executing:") for t in sink.texts(EVENT_INTENT)), (
-        "an intent to execute was announced although nothing could execute")
-
-
-def test_intent_is_announced_when_a_runner_is_actually_wired():
-    """The announcement is not simply deleted: with a real runner it still fires, as EVENT_INTENT."""
-
-    orch, sink = _deep_orchestrator(
-        deep_runner=StubDeepRunner(met=True, output="edited CLAUDE.md"))
-    orch.run("update the Current situation in CLAUDE.md", mode=Mode.LIVE, sink=sink)
-
-    assert any(t.startswith("Executing:") for t in sink.texts(EVENT_INTENT)), (
-        "a turn that really executes should still announce what it is about to do")
-    assert not any(t.startswith("Executing:") for t in sink.texts(EVENT_RESULT)), (
-        "the announcement must never be typed as the turn's result")
-
-
-def test_no_executor_result_explains_itself():
-    orch, sink = _deep_orchestrator()
-    res = orch.run("update the Current situation in CLAUDE.md", mode=Mode.LIVE, sink=sink)
-
-    assert res.kind == "deep"
-    assert res.deep_results == []            # nothing ran
-    assert res.goals                          # but the goals are surfaced
-    assert res.text == NO_DEEP_EXECUTOR_TEXT  # and the result says so itself
-    assert "did not execute" in res.text
-    assert "nothing actually ran" in res.text
 
 
 def test_intent_is_a_surfacing_event():
@@ -150,18 +93,6 @@ class _FakeConsole:
         pass
 
 
-class _NoExecutorDeepFinal:
-    """What ``Orchestrator._run_deep`` returns with no execution capability wired."""
-    kind = "deep"
-    text = NO_DEEP_EXECUTOR_TEXT
-    deep_results: List[Any] = []
-    goals = ["Update CLAUDE.md's Current situation section"]
-    tokens_in = 10
-    tokens_out = 20
-    model = "claude-sonnet-4-6"
-    steps = 1
-
-
 class _FakeSessionForFinishTurn:
     _rep_name = "Tester"
     # deep_runner=None on the config is what the resolved tri-state leaves behind when no worker
@@ -176,7 +107,7 @@ class _FakeSessionForFinishTurn:
         self._session_history: List[Any] = []
         self._turn_count = 0
         self._turns: List[Any] = []
-        self._orch = type("Orch", (), {"context_assembler": None})()
+        self._brain = type("Orch", (), {"context_assembler": None})()
 
     def _write_session_file(self) -> None:
         pass
@@ -211,35 +142,3 @@ def test_textual_intent_event_never_becomes_the_answer():
         "an announcement of intent must never be a candidate for the turn's answer")
     assert any("Executing: Update CLAUDE.md" in ln for ln in log.lines), (
         "the announcement should still be visible as progress")
-
-
-@pytest.mark.asyncio
-async def test_textual_no_executor_turn_shows_the_honest_text_not_the_announcement():
-    app = QuestAITerminal(_FakeSessionForFinishTurn())
-    async with app.run_test():
-        log = _RecordingLog()
-        console = _FakeConsole(log)
-        app._tlog = log
-        app._console = console
-        app._deep = _DeepRunTracker()
-        app._deep_flushed = set()      # nothing was ever flushed: nothing ran
-        app._ev = None
-        app._answer_parts = []
-        app._partial_started = False
-        app._auto_pass = 1
-
-        goal = "Update CLAUDE.md's Current situation section"
-        app._handle_event({"type": EVENT_INTENT, "text": f"Executing: {goal}"})
-        final = _NoExecutorDeepFinal()
-        app._finish_turn("update the Current situation in CLAUDE.md", final, 3.4,
-                         cancelled=False, error=None)
-
-        # The bug, stated as an assertion: the announcement must not be the answer.
-        assert f"Executing: {goal}" not in console.markdown_calls, (
-            "the interim 'Executing: ...' line was rendered as the turn's answer")
-        # And the turn does say, in the answer position, that nothing ran.
-        assert NO_DEEP_EXECUTOR_TEXT in console.markdown_calls
-
-        # The session history the NEXT turn reads back must not claim an attempt either.
-        assert "Attempted" not in app.sess._last_assistant
-        assert "NOT executed" in app.sess._last_assistant

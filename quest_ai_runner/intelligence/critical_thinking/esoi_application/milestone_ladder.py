@@ -119,7 +119,7 @@ def make_progress(cue: Any, registry: Any, decide: Callable[[str], str], groundi
     # work is framed by: it runs on its own tier (``specify``, the balanced tier), never on the cheap one the judgments use.
     specify = specify or decide
     from hubofhubs.api import CriticalThinkingComposition, MajorityVote, RecordFieldUpkeep, doable_by_ai
-    from quest_ai_runner.intelligence.critical_thinking.decision_check.reply_views import grounded_text
+    from quest_ai_runner.intelligence.critical_thinking.esoi_application.draft_claims import grounded_text
     from quest_ai_runner.intelligence.critical_thinking.esoi_application import milestone_cue
     from quest_ai_runner.world.tools.tools import ToolContext
 

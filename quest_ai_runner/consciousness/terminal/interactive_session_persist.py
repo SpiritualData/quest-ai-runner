@@ -57,7 +57,7 @@ class PersistenceMixin:
 
     def flow_kept(self) -> dict:
         """What the request flow keeps of this conversation; empty on the request loop, so its files are as before."""
-        kept = getattr(getattr(self, "_orch", None), "kept", None)
+        kept = getattr(getattr(self, "_brain", None), "kept", None)
         return {"flow": kept(self._conv_id or "")} if callable(kept) else {}
 
     def flow_restore(self, saved: dict) -> None:
@@ -66,7 +66,7 @@ class PersistenceMixin:
         self._records_by_turn.clear()
         if isinstance(records, dict):
             self._records_by_turn.update({int(i): (kept[0], kept[1]) for i, kept in records.items() if str(i).isdigit() and len(kept) == 2})
-        restore = getattr(getattr(self, "_orch", None), "restore", None)
+        restore = getattr(getattr(self, "_brain", None), "restore", None)
         if callable(restore):
             restore(self._conv_id or "", saved.get("flow") or {})
 
@@ -228,7 +228,7 @@ def record_stopped_turn(session, user_text: str, paused: bool = False) -> None:
     session._last_assistant = marker
     session._session_history.append((user_text, marker))
     session._write_session_file()
-    ctx = getattr(session._orch, "context_assembler", None)
+    ctx = getattr(session._brain, "context_assembler", None)
     if ctx is not None:
         try:
             ctx.record(user_text, {"kind": "cancelled",

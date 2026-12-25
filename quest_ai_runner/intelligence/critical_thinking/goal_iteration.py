@@ -16,7 +16,7 @@ contributes:
 recorded by code; the replay metric of the solution is not built, so that is a direction and not a measured win. A lane turns
 it off with ``ESOI_SELECT_QUEST_AI_RUNNER_RUN_APPLIES_ESOI=generic-doctrine`` or its ``selections``. Selection goes through
 ``resolve("run-applies-esoi")`` like every swappable part, and ``Orchestrator`` falls back to it when it is built without an
-arm, so a consumer that builds the brain itself gets the same default as ``build_orchestrator``.
+arm, so a consumer that builds the brain itself gets the same default as ``wire_services``.
 
 A repository without ESOI records, or a goal whose working folder is not known, has no slice, and an arm that measures then
 reads nothing, announces nothing and waits for nothing. When there is a slice, a reading is bounded (``read_value``): it is

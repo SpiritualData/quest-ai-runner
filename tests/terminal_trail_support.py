@@ -10,7 +10,6 @@ from types import SimpleNamespace
 from hubofhubs.api import ProgressEvent
 from hubofhubs.api import EVENT_DECISION, EVENT_INTERIM, EVENT_RESULT, EVENT_WORK_TRACE
 
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
 from quest_ai_runner.consciousness.terminal.textual_ui import QuestAITerminal
 
 
@@ -34,7 +33,7 @@ class Session:
         self._cfg = SimpleNamespace(corpus_root=None, deep_runner=None)
         self._last_user, self._last_assistant = "", ""
         self._session_history, self._turns, self._turn_count = [], [], 0
-        self._orch = SimpleNamespace(context_assembler=None, input_inbox=None, cfg=SimpleNamespace(interim_replies=False))
+        self._brain = SimpleNamespace(context_assembler=None, input_inbox=None, cfg=SimpleNamespace(interim_replies=False))
         self._client = client
 
     def _write_session_file(self):
@@ -74,37 +73,3 @@ def result_event(outcome="met", reason=""):
 
 def transcript(app) -> list:
     return [s.text.rstrip() for s in app._tlog.lines]
-
-
-class Harness:
-    """``async with Harness() as h``: a mounted app; ``h.begin()`` starts a turn's state, ``h.feed(*events)``, ``h.finish(text)``."""
-
-    def __init__(self, client=None, size=(100, 34)):
-        self.app = QuestAITerminal(Session(client))
-        self.app._build_session_worker = lambda: None
-        self.size = size
-
-    async def __aenter__(self):
-        self.ctx = self.app.run_test(size=self.size)
-        self.pilot = await self.ctx.__aenter__()
-        await self.pilot.pause()
-        self.app._console = self.app._console or None
-        return self
-
-    async def __aexit__(self, *exc):
-        return await self.ctx.__aexit__(*exc)
-
-    def begin(self):
-        self.app._turn_active = True
-        self.app.term_begin_turn()
-
-    def feed(self, *events):
-        for e in events:
-            self.app._handle_event(e)
-
-    def finish(self, text="Here is the answer.", kind="answer"):
-        final = OrchestratorResult(kind=kind, text=text)
-        self.app._finish_turn("question", final, 4.0, False, None)
-
-    def lines(self):
-        return transcript(self.app)

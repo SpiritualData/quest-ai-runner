@@ -19,7 +19,6 @@ import quest_ai_runner
 from hubofhubs.api import role_tiers
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_models import DeepModels
 from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_answering import AnsweringMixin
 from quest_ai_runner.self.integrity.prompts.prompt_specs import SPECS_BY_ID
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles import (
     CALL_OWNERS, CALL_ROLES, ORDER, PERSON_SET_CALLS, STRUCTURE_WATCH_CALL, TIERS, call_audit, calls_at, owner_of, role_of, tier_for_call)
@@ -101,41 +100,6 @@ def test_a_response_is_never_below_balanced_and_only_a_person_raises_it():
         assert tier_for_call(call, "quality") == "quality"
         assert tier_for_call(call, "fast") == "balanced"
         assert (tier_for_call(call, "best") == "best") == (call in PERSON_SET_CALLS)   # best only on the person's own work
-
-
-def test_the_reply_ignores_the_planners_own_tier_and_never_runs_on_fast():
-    registry = Recorder()
-    orch = SimpleNamespace(registry=registry)
-    plan = SimpleNamespace(model_tier="haiku")
-    assert AnsweringMixin._answer_model(orch, plan, "sonnet") == "model-for-balanced"          # the planner's haiku picks nothing
-    assert AnsweringMixin._answer_model(orch, plan, "balanced", hint="fast") == "model-for-balanced"   # a person's fast is lifted to the floor
-    assert AnsweringMixin._answer_model(orch, plan, "balanced", hint="quality") == "model-for-quality"
-
-
-def test_deep_work_defaults_to_the_tables_tier_and_the_persons_or_tasks_tier_wins():
-    registry = Recorder()
-    orch = SimpleNamespace(registry=registry)
-    plan = SimpleNamespace(model_tier="opus")
-    deep = role_tiers.tier_for("main_session", table=TABLE)                         # no known task kind: the implementation role's tier (hub role_tiers.csv)
-    assert AnsweringMixin._deep_model(orch, plan) == f"model-for-{deep}"          # the planner's own opus does not pick the work's tier
-    assert AnsweringMixin._deep_model(orch, plan, hint="quality") == "model-for-quality"
-    assert AnsweringMixin._deep_model(orch, plan, hint="fast") == "model-for-fast"
-    assert AnsweringMixin._deep_model(orch, plan, hint="best") == "model-for-best"
-    assert tier_for_call("deep-run.sub-agent") == deep and tier_for_call("deep-run.sub-agent", "quality") == "quality"
-
-
-def test_a_deep_runs_tier_follows_its_task_kind_and_a_persons_tier_still_wins():
-    kinds = role_tiers.task_kinds(TABLE)
-    assert set(kinds) == {"gather", "implementation", "structure", "review"}
-    for kind, role in kinds.items():
-        assert tier_for_call("deep-run.session", task_kind=kind) == role_tiers.tier_for(role, table=TABLE)
-        assert tier_for_call("deep-run.session", "balanced", task_kind=kind) == "balanced"           # a person's tier wins whatever the kind
-    assert tier_for_call("deep-run.session", task_kind="not-a-kind") == tier_for_call("deep-run.session")
-    assert tier_for_call("answer.response", task_kind="structure") == tier_for_call("answer.response")   # only deep work reads the kind
-    registry = Recorder()
-    plan = SimpleNamespace(model_tier="opus", deep_task_kind="structure")
-    assert AnsweringMixin._deep_model(SimpleNamespace(registry=registry), plan) == f"model-for-{tier_for_call('deep-run.session', task_kind='structure')}"
-    assert AnsweringMixin._deep_model(SimpleNamespace(registry=Recorder()), SimpleNamespace(model_tier="opus")) == f"model-for-{tier_for_call('deep-run.session')}"
 
 
 def test_the_difficulty_rating_alone_never_picks_the_start():

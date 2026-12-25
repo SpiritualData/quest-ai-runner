@@ -23,7 +23,7 @@ from hubofhubs.api import prompt_budget
 from hubofhubs.api import DeepResult
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner, compose_goal_prompt
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from hubofhubs.api import prompt_budget
 from hubofhubs.api import PRIORITY_HISTORY, PRIORITY_REQUEST, PRIORITY_RETRIEVAL, PRIORITY_UPDATES, Section, count_blocks, fit_sections
 estimate_tokens = prompt_budget.estimate_tokens
@@ -272,28 +272,6 @@ def test_prompt_too_long_retries_fresh_then_tighter_then_says_why(monkeypatch, t
 
 # --- the deep model the task asked for ----------------------------------------------------------
 
-def test_an_opus_request_is_not_run_on_a_lanes_cheap_quality_tier():
-    """The SD shared lane maps every shallow tier to haiku; a thread asking for opus got haiku."""
-    provider = ScriptedProvider(plans=[PLAN], verdicts=[{"met": True}])
-    runner = RecordingRunner()
-    orch = Orchestrator(retrieval=StubRetrieval({}), provider=provider,
-                        registry=ModelRegistry(provider, fallback={"quality": "haiku",
-                                                                   "best": "haiku"}),
-                        deep_runner=runner, config=OrchestratorConfig())
-
-    orch.run("write the hour plan", model_hint="opus")
-
-    assert [c["model"] for c in runner.calls] == ["opus"]
-
-
-def test_a_family_request_that_resolves_within_its_family_keeps_the_lanes_version():
-    provider = ScriptedProvider(plans=[], verdicts=[])
-    orch = Orchestrator(retrieval=StubRetrieval({}), provider=provider,
-                        registry=ModelRegistry(provider), deep_runner=RecordingRunner(),
-                        config=OrchestratorConfig())
-    assert orch.resolve_deep_ladder("opus", None, "claude-opus-4-8") == (["claude-opus-4-8"], True)
-    assert orch.resolve_deep_ladder("opus", None, "haiku") == (["opus"], True)
-
 
 # --- several consecutive passes on one work thread ----------------------------------------------
 
@@ -328,63 +306,6 @@ def compose_pass(day: int, last_result: Optional[str]) -> str:
                   if last_result else None),
         previous={"period": f"day:2026-10-0{day}",
                   "tasks": [{"title": "Hour plan", "status": "done", "result": "plan " * 200}]})
-
-
-def test_consecutive_passes_on_one_thread_stay_bounded(tmp_path):
-    """Six daily passes on one autopilot work thread, the way prod ran them: each pass's text is
-    the thread's legacy standing text (pass 1's whole brief), the backend's earlier-run excerpts
-    and the new brief; every finished turn is recorded into the same turn store, alongside turns
-    from another quest the same persona works; and the thread hands back its last session each
-    time. The prompt must stay inside its budget, hold exactly one context-updates block, not grow
-    from pass to pass, and never carry the other quest's work."""
-    turns = TurnContextStore(turns_dir=str(tmp_path / "turns"))
-    turns.record("Work the paid-subscriber KPI as Zee's representative " * 200,
-                 {"response": "KPI pass", "scope_tags": ["quest:quest_other"]})
-    standing: Optional[str] = None
-    last_result: Optional[str] = None
-    history: List[str] = []
-    sizes: List[int] = []
-    for day in range(1, 7):
-        brief = compose_pass(day, last_result)
-        if standing is None:
-            # Pass 1 creates the thread; before the backend fix its standing_text froze this
-            # whole brief and every later run's text was composed from it.
-            standing = text = brief
-        else:
-            text = standing + "\n\nWhat earlier runs on this same thread reported, newest " \
-                "first:\n" + "\n".join(history[:3])
-            text += f"\n\nThis is the scheduled run for 2026-10-0{day}.\n" + brief
-        result = (f"**Day {day} hour plan.**\n" + "1. Do the thing. 10 min.\n" * 80
-                  + "\nContext used:\n" + "\n".join(f"  [U{i}] not used" for i in range(1, 21)))
-        runner = CapturingRunner(result)
-        provider = StubProvider(decisions=[
-            {"action": "deep", "goal": "Write today's hour plan", "rationale": "work"},
-            {"met": True, "reason": "did it"},
-        ])
-        brain = Orchestrator(retrieval=StubRetrieval({}), provider=provider,
-                             registry=ModelRegistry(provider), deep_runner=runner,
-                             context_assembler=turns)
-        TaskExecutor(MockQuestClient([]), brain).execute({
-            "id": f"atask_{day}", "task_id": "atask_thread", "text": text,
-            "goal_id": "quest_funding", "task_kind": "autopilot_work",
-            "resume_session_id": "sess-pass" if day > 1 else None, "limit_hit_count": 0})
-
-        prompt = runner.prompts[0]
-        sizes.append(estimate_tokens(prompt))
-        assert count_blocks(prompt) == 1, f"pass {day}: one context-updates block"
-        assert f"body day{day}" in prompt, f"pass {day}: and it is today's"
-        assert prompt.count(f"body day{day}") == 1, f"pass {day}: today's updates appear once"
-        if day > 1:
-            assert prompt.count(f"This is the scheduled run for 2026-10-0{day}") == 1, \
-                f"pass {day}: the request is in the prompt once, not twice"
-        assert "paid-subscriber KPI" not in prompt, f"pass {day}: another quest's turn leaked"
-        assert runner.resumes == [None], f"pass {day}: a work thread starts each pass fresh"
-        assert sizes[-1] <= prompt_budget.DEFAULT_DEEP_PROMPT_TOKEN_BUDGET
-        history.insert(0, f"Run {day}, status done:\n{result[:1500]}\n[trimmed]")
-        last_result = result
-
-    assert max(sizes[2:]) - min(sizes[2:]) < 0.1 * max(sizes), \
-        f"the prompt keeps growing across passes: {sizes}"
 
 
 # --- what an autopilot run accounts for is recorded, so it is not re-offered forever ------------
@@ -477,20 +398,3 @@ def test_a_threads_run_record_is_one_card_and_never_retrieved_by_that_thread(tmp
     own = store.assemble("funding hour plan grant", meta={"task_id": "atask_thread"})
     assert "atask_thread" not in (own.context_view or "")
     assert not any("record" in cid for cid in (own.card_ids or []))
-
-
-def test_the_goal_condition_judge_gets_the_gist(monkeypatch):
-    provider = StubProvider(decisions=[])
-    seen: List[str] = []
-    provider.answer = lambda messages, **kw: seen.append(messages[-1]["content"]) or ""
-    orch = Orchestrator(retrieval=StubRetrieval({}), provider=provider,
-                        registry=ModelRegistry(provider), deep_runner=None)
-    brief = "Act as Zee. " + ("middle " * 30_000) + "Today: the plan."
-
-    condition, _ = orch._derive_goal_condition(brief)
-    orch._derive_goal_condition("x" * 40 + " plan")
-
-    # What the brief adds to the call is its gist, held on its own so the prompt's own wording cannot hide a growing gist (nor a longer wording be read as one).
-    assert len(seen) == 2 and len(seen[0]) - len(seen[1]) <= 4_100
-    assert len(seen[1]) < 7_000, "the prompt's own wording"
-    assert len(condition) < 6_000, "a failed derivation must not hand the whole brief onward"

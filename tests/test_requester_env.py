@@ -4,7 +4,6 @@ import subprocess
 
 from quest_ai_runner.world.tools.delegated_agent_sessions.acp_deep_runner import AcpDeepRunner
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
-from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import run_goal_accepts_requester_user_id
 from quest_ai_runner.consciousness.request_intake.requester import REQUESTER_ENV, apply_requester_env, requester_from_meta, requester_from_task
 
 ENV = "QAR_REQUESTER_USER_ID"
@@ -59,16 +58,6 @@ def test_acp_environment_carries_the_requester():
     runner = AcpDeepRunner.__new__(AcpDeepRunner)
     runner.cfg = type("Cfg", (), {"extra_path_dirs": [], "node_path": None})()
     assert runner.build_env("u-acp")[ENV] == "u-acp"
-
-
-def test_runners_opt_in_by_signature():
-    assert run_goal_accepts_requester_user_id(SubprocessGoalRunner(SubprocessConfig(working_dir="/w")))
-
-    class Old:
-        def run_goal(self, *, goal, brief):
-            ...
-
-    assert not run_goal_accepts_requester_user_id(Old())
 
 
 def test_command_tool_environment_carries_the_requester():

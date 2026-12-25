@@ -24,29 +24,12 @@ from quest_ai_runner.body.internal_context.quest.client.quest_client import Ques
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import (
     ASK_BLOCKS_GUIDANCE, ASK_WAITS_GUIDANCE, Assignee, file_ask, timing_guidance)
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
-from quest_ai_runner.intelligence.mind.delegation.orchestrator_deep_run import ask_ownership_note
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import DEEP_ASK_OWNERSHIP_NOTE, STANDING_ASK_NOTE
 from quest_ai_runner.world.tools.tools import ToolContext
 from quest_ai_runner.world.tools.tools_status import ToolStatus
 
 
 # ---- (1) the closing note of a deep brief --------------------------------------------------------------------------------------
-
-def test_a_thread_turn_leaves_the_ask_to_the_runner():
-    for meta in ({"asker_user_id": "u1"}, {"requester_user_id": "u1"}):
-        note = ask_ownership_note(meta)
-        assert note == DEEP_ASK_OWNERSHIP_NOTE and "do not raise a decision-request yourself" in note
-
-
-def test_standing_work_raises_its_own_ask_and_keeps_working():
-    note = ask_ownership_note({"requester_user_id": "u_ai", "standing_work": True})
-    assert note == STANDING_ASK_NOTE and DEEP_ASK_OWNERSHIP_NOTE not in note
-    assert "create_decision" in note and "does not depend on the answer" in note
-    assert "do not raise" not in note and chr(8212) not in note
-
-
-def test_a_run_for_nobody_gets_no_note():
-    assert ask_ownership_note(None) == "" and ask_ownership_note({"task_id": "t1"}) == ""
 
 
 # ---- (2) the executor marks standing work from the task's kind ------------------------------------------------------------------

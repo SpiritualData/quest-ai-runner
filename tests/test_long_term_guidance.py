@@ -26,13 +26,6 @@ def test_the_reply_voice_asks_first_when_the_next_step_needs_the_person():
     assert "the question alone" in REPLY_VOICE_SYSTEM
 
 
-def test_the_planner_rubric_asks_what_only_the_person_knows_instead_of_handing_off():
-    from quest_ai_runner.intelligence.mind.planner.planner_prompt import PLANNER_DECISION_RUBRIC, PLANNER_PROMPT_COMPACT
-    for text in (PLANNER_DECISION_RUBRIC, PLANNER_PROMPT_COMPACT):
-        assert "ASK WHAT ONLY THEY KNOW" in text
-    assert "never hand it to" in PLANNER_DECISION_RUBRIC
-
-
 def test_the_closing_sentence_is_left_out_when_nothing_moved():
     assert "nothing moved" in LONG_TERM_GUIDANCE and "never ends with the sentence" in LONG_TERM_GUIDANCE
 

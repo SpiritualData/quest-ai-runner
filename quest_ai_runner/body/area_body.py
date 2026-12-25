@@ -26,9 +26,8 @@ from quest_ai_runner.body.configuration.config import RunnerConfig
 from quest_ai_runner.body.internal_context.interface import RetrievalAdapter
 from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestClient
 from quest_ai_runner.body.internal_context.quest.interface import QuestOperations
-from quest_ai_runner.self.loop_wiring import NoContext, goal_answer, orchestrator_over
+from quest_ai_runner.self.one_message import NoContext, answer_message
 from quest_ai_runner.self.interface import GoalAnswer
-from quest_ai_runner.intelligence.mind.planner.message_routing import route_message
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.interface import RoutedModelCalling
 from quest_ai_runner.intelligence.higher_mind.objectives.goal_handoff import choose_assignee, make_judge
 from quest_ai_runner.consciousness.request_intake.poller import Poller
@@ -58,30 +57,16 @@ def quest_config(model: Any, quest: Any) -> RunnerConfig:
                         team_id=getattr(quest, "team_id", "") or "", model_provider=model, context_assembler=NoContext())
 
 
-@implementation("quest-change-executor", "qar_orchestrator")
-class OrchestratorOperating:
-    """The orchestrator over the model and the Quest account: the planner picks a Quest tool, the registry runs it and the reply reports it."""
+@implementation("quest-change-executor", "request_flow")
+class FlowOperating:
+    """The request flow over the model and the Quest account: the model calls a Quest operation, code runs it and the reply reports it."""
     REQUIRES = ()     # the seats it is handed
 
-    def __init__(self, model: ModelCalling, quest: QuestOperations) -> None:
+    def __init__(self, model: RoutedModelCalling, quest: QuestOperations) -> None:
         self.model, self.quest = model, quest
 
     def operate(self, message: str, quest_id: str = "") -> GoalAnswer:
-        from quest_ai_runner.body.configuration.config import build_orchestrator
-        return goal_answer(build_orchestrator(quest_config(self.model, self.quest)).run(message, quest_id=quest_id or None))
-
-
-
-@implementation("use-the-best-tool-of-each-category", "coding_agent_prompt_reach")
-class PromptReach:
-    """The model infers what it can reach from each effector's own description in the planner prompt, and the route its planner decides is the claim."""
-    REQUIRES = ()     # the model it is handed
-
-    def __init__(self, model: ModelCalling) -> None:
-        self.model = model
-
-    def claim(self, message: str) -> Mapping[str, Any]:
-        return route_message(self.model, message)
+        return answer_message(quest_config(self.model, self.quest), message, quest_id)
 
 
 

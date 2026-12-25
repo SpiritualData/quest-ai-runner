@@ -3,7 +3,6 @@ the run made a successful mutating call (or a deep goal was verified met) and ``
 answer that only talked. Quest Workflows reads it so a step is not recorded done on a reply like
 "I can send it if you'd like"."""
 from hubofhubs.api import ExecutionFact, ExecutionRecord
-from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 
 
@@ -23,32 +22,6 @@ def run(result):
     ex._with_context_receipt = lambda text, *a, **k: text
     ex._report("t1", result)
     return client.done[-1]
-
-
-def test_an_answer_with_a_successful_mutating_call_is_done():
-    record = ExecutionRecord(facts=[ExecutionFact(goal="tool send_message", succeeded=True)])
-    _, data = run(OrchestratorResult(kind="answer", text="Sent.", execution_record=record))
-    assert data == {"outcome": "done"}
-
-
-def test_an_answer_that_only_talked_is_nothing_done():
-    _, data = run(OrchestratorResult(kind="answer", text="Nothing has been sent. I can send it if you'd like.", execution_record=ExecutionRecord()))
-    assert data == {"outcome": "nothing_done"}
-    _, data = run(OrchestratorResult(kind="answer", text="No record at all"))
-    assert data == {"outcome": "nothing_done"}
-
-
-def test_a_write_held_for_approval_is_work_done():
-    """A requested draft or proposal that Quest took and holds for a person did its work: it is not stamped nothing_done."""
-    record = ExecutionRecord(facts=[ExecutionFact(goal="tool propose_value: raised for approval", phases=["tool_call", "held"])])
-    _, data = run(OrchestratorResult(kind="answer", text="Proposed; waiting for you.", execution_record=record))
-    assert data == {"outcome": "done"}
-
-
-def test_a_failed_mutating_call_is_not_work_done():
-    record = ExecutionRecord(facts=[ExecutionFact(goal="tool send_message", failed=True)])
-    _, data = run(OrchestratorResult(kind="answer", text="It failed.", execution_record=record))
-    assert data == {"outcome": "nothing_done"}
 
 
 def test_a_backend_that_refuses_result_data_still_gets_the_task_reported_done(monkeypatch):

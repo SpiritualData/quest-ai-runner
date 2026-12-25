@@ -107,7 +107,7 @@ def result_of(response: Response, worker: GoalWorker) -> TaskResult:
         done = all(r.met for r in runs)
         if done and short:
             return TaskResult(ANSWER, response.text, exit_reason="max_turns", goal_verdict=verdict, goals=goals, worked=True)
-        return TaskResult(DEEP, response.text, deep_results=runs, goals=goals, reply_written=done, worked=True)
+        return TaskResult(DEEP, response.text, deep_results=runs, goals=goals, worked=True)
     waiting = next((r for r in record.receipts if r.state == "waiting" and r.reference), None)
     if waiting:
         return TaskResult(CONFIRM, response.text, question=waiting.why, decision_id=waiting.reference)

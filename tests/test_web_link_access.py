@@ -15,7 +15,6 @@ from hubofhubs.api import WebCache
 from hubofhubs.api import link_access_ALL_REASONS as ALL_REASONS, REASON_MESSAGES, extract_pdf_text, link_not_read_error, rewrite_for_export
 from hubofhubs.api import FetchedPage, PageFetchError, UnsupportedContentTypeError, default_page_fetcher
 from quest_ai_runner.world.tools.web_search.web_research import WebResearchAdapter
-from quest_ai_runner.intelligence.mind import orchestrator as orch
 
 ID = "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
 
@@ -449,69 +448,3 @@ def test_unsupported_content_type_error_still_surfaces_its_own_message():
 
     obs = adapter(fetcher).fetch("https://example.com/doc.bin")
     assert "deep run" in obs.error and obs.error.startswith("LINK NOT READ [unsupported_type]")
-
-
-def test_links_block_lists_the_links_for_the_planner():
-    block = orch.planner_links_block(f"summarize https://docs.google.com/document/d/{ID}/edit", object())
-    assert "LINKS IN THIS MESSAGE" in block and f"1. https://docs.google.com/document/d/{ID}/edit (Google Doc)" in block
-    assert "READ it first" in block and "web_page" in block
-
-
-def test_links_block_absent_without_links_and_honest_without_a_reader():
-    assert orch.planner_links_block("no link here", object()) == ""
-    no_reader = orch.planner_links_block("see https://example.org/a", None)
-    assert "have NOT read these" in no_reader and "paste the text" in no_reader
-
-
-def test_links_block_caps_the_list():
-    msg = " ".join(f"https://example.org/{i}" for i in range(8))
-    block = orch.planner_links_block(msg, object())
-    assert "5. https://example.org/4" in block and "6. " not in block and "+3 more" in block
-
-
-def test_one_consistent_link_rule_across_the_prompt():
-    block = orch.planner_links_block("https://example.org/a", object())
-    # The ONE rule: read with or without a question; on failure, say why using the typed reason.
-    assert "with or without a question" in block
-    assert "LINK NOT READ [reason]" in block
-    assert "Never say you cannot open Google links" in block
-    # The two older rules now defer to it instead of contradicting it.
-    import inspect
-    # The prompt text lives in planner_prompt.py; the loop in orchestrator.py.
-    from quest_ai_runner.intelligence.mind.planner import planner_prompt
-    src = inspect.getsource(orch) + inspect.getsource(planner_prompt)
-    assert "A bare pasted file or quoted text with no" in src
-    assert "A bare pasted link, file" not in src
-    assert "this hand-off rule never overrides it" in src.lower().replace("\n", " ").replace("  ", " ")
-    assert "LINKS IN THIS MESSAGE" in orch.PLANNER_WEB_HEAD
-
-
-def test_prompt_constants_have_no_em_dashes():
-    for text in (orch.PLANNER_LINKS_HEAD, orch.PLANNER_LINKS_NO_READER, orch.LINK_NOT_READ_ANSWER_RULE,
-                 orch.PLANNER_WEB_HEAD):
-        assert "\u2014" not in text
-
-
-def test_marker_matches_the_error_prefix_and_the_answer_rule_is_added():
-    err = link_not_read_error("https://x.org", wla.REASON_NOT_SHARED)
-    assert err.startswith(orch.LINK_NOT_READ_MARKER)
-    tail = orch.grounding_answer_tail([{"kind": "error", "error": err}], False)
-    assert orch.LINK_NOT_READ_ANSWER_RULE in tail
-    assert orch.LINK_NOT_READ_ANSWER_RULE not in orch.grounding_answer_tail(
-        [{"kind": "read", "text": "fine"}], False)
-
-
-def test_a_link_only_the_understood_request_carries_is_listed_for_the_planner():
-    from quest_ai_runner.intelligence.mind.context_intake.planner_context import planner_links_block
-    follow_up = "also this is for all languages not just English"
-    understood = "Estimate how many cases can be found, using the tab at https://docs.google.com/spreadsheets/d/abc123456789/edit#gid=5, for all languages."
-    assert planner_links_block(follow_up, object()) == ""
-    block = planner_links_block(follow_up, object(), understood_request=understood)
-    assert "https://docs.google.com/spreadsheets/d/abc123456789/edit" in block and "LINKS RULE" in block
-
-
-def test_a_link_only_the_earlier_exchange_holds_is_listed_for_the_planner():
-    from quest_ai_runner.intelligence.mind.context_intake.planner_context import planner_links_block
-    earlier = "USER: look at https://docs.google.com/spreadsheets/d/abc123456789/edit#gid=5 please\nASSISTANT: ok"
-    block = planner_links_block("also all languages", object(), understood_request="Estimate the cases for all languages.", conversation_text=earlier)
-    assert "docs.google.com/spreadsheets/d/abc123456789" in block

@@ -6,7 +6,6 @@ from types import SimpleNamespace
 
 from quest_ai_runner.consciousness.terminal import cli_chat
 from quest_ai_runner.consciousness.terminal.opencode_terminal import AUTO, Owner, QuestCommands, QuestSessionHarness
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
 
 
 class Inbox:
@@ -39,7 +38,7 @@ QUEST = SimpleNamespace(quest_id="quest_1", title="Garden", folder="/tmp/garden"
 
 class Session:
     def __init__(self, orch):
-        self._orch, self._model_hint, self._replan_next = orch, None, False
+        self._brain, self._model_hint, self._replan_next = orch, None, False
         self._persona, self._persona_file, self._rep_name = "p", None, "Zee"
         self.pinned_quest, self.turn_quest, self.quest_match_mode = None, None, "auto"
         self._session_history, self._turn_count, self._conv_id = [], 0, "qar_chat_abc"
@@ -93,23 +92,6 @@ def run_turn(events, final, goal="what is next for the garden?"):
     return session, owner, said, sent, done
 
 
-def test_a_turn_is_one_run_that_ends_with_the_answer_and_is_kept_like_the_textual_screens_turn():
-    events = [SimpleNamespace(type="partial", text="Watering ", data={}), SimpleNamespace(type="partial", text="is next.", data={})]
-    session, owner, said, sent, done = run_turn(events, OrchestratorResult(kind="answer", text="Watering is next."))
-    assert done.outcome == "met" and "Watering is next." in done.report and done.session_id == "abc"
-    assert [e.type for e in sent][0] == "run-started"
-    assert session._session_history == [("what is next for the garden?", "Watering is next.")] and session.saved == 1
-    assert any("Matched quest: Garden" in line for line in said)
-    assert session._orch.calls[0][1]["rep_preamble"] == "preamble" and session._orch.calls[0][1]["context_meta"] == {"quest_folder": "/tmp/garden"}
-
-
-def test_the_saved_notes_line_is_said_once_and_kept_for_the_header():
-    context = SimpleNamespace(type="context", text="", data={"card_metadata": [{"title": "Tomatoes", "score": 1}, {"title": "Soil", "score": 0.5}], "sources": []})
-    session, owner, said, sent, done = run_turn([context], OrchestratorResult(kind="answer", text="ok"))
-    assert any(line.startswith("Looked at 2 sources: Tomatoes") for line in said)
-    assert owner.header()[-1].startswith("Looked at 2 sources")
-
-
 def test_the_header_names_the_quest_the_persona_and_the_model():
     session = Session(Orchestrator([], None))
     owner = owner_with(session)
@@ -118,37 +100,9 @@ def test_the_header_names_the_quest_the_persona_and_the_model():
     assert owner.header()[1] == "Quest: Garden (selected)" and "Model: fast" in owner.header()
 
 
-def test_a_question_waits_for_the_next_typed_line_and_is_not_a_permission_prompt():
-    asked = SimpleNamespace(type="decision", text="Which bed?", data={}, decision_id="d1")
-    session, owner, said, sent, done = run_turn([asked], OrchestratorResult(kind="confirm", text="", decision_id="d1", question="Which bed?"))
-    assert done.outcome == "unmet" and "Which bed?" in done.report and not [e for e in sent if e.type == "waiting"]
-
-
-def test_a_stop_ends_the_turn_stopped_and_keeps_the_marker():
-    session = Session(Orchestrator([], OrchestratorResult(kind="answer", text="late")))
-    owner = owner_with(session)
-    harness = QuestSessionHarness(owner)
-    original = session._orch.run_stream
-
-    def stopping(goal, **kwargs):
-        harness.control(__import__("hubofhubs.api", fromlist=["Stop"]).Stop())
-        return original(goal, **kwargs)
-    session._orch.run_stream = stopping
-    done = harness.start("go", lambda event: None)
-    assert done.outcome == "stopped" and session._session_history == [("go", "[cancelled by user]")]
-
-
-def test_a_steering_note_goes_to_the_sessions_inbox_and_is_said_taken_up_when_the_worker_confirms():
-    from hubofhubs.api import Steer
-    session = Session(Orchestrator([], OrchestratorResult(kind="answer", text="ok")))
-    harness = QuestSessionHarness(owner_with(session))
-    assert harness.capabilities.steer and harness.control(Steer(text="water first", message_id="m1"))
-    assert session._orch.input_inbox.items == ["water first"] and harness.sent == {"water first": "m1"}
-
-
 def test_a_failed_model_call_is_said_in_plain_words_and_the_session_goes_on():
     session = Session(Orchestrator([], None))
-    session._orch.run_stream = lambda goal, **kw: (_ for _ in ()).throw(RuntimeError("boom"))
+    session._brain.run_stream = lambda goal, **kw: (_ for _ in ()).throw(RuntimeError("boom"))
     owner = owner_with(session)
     done = QuestSessionHarness(owner).start("go", lambda event: None)
     assert done.outcome == "failed" and "couldn't answer" in done.report

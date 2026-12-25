@@ -6,7 +6,7 @@ import time
 from hubofhubs.api import FilePathwayLog, PathwayLog, offer_note
 
 from quest_ai_runner.body.muscle_memory.standard_operations import QuestPracticedOperations, RECALL_LABELED_EXAMPLES, practiced_operations_note, recall_arm
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from hubofhubs.api import ModelRegistry
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
 
@@ -62,16 +62,6 @@ SCHEDULE_STEP = {"kind": "read", "name": "get_schedule", "args": {"day": "tomorr
 HISTORY = [earlier("what is on my schedule tomorrow", [SCHEDULE_STEP]), earlier("what's on my schedule tomorrow", [SCHEDULE_STEP])]
 
 
-def build(decisions, tools=None, **config):
-    provider = StubProvider(decisions)
-    config.setdefault("practiced_operations_direct", False)         # these tests are about the note and Neural Pathways; the direct path has its own test below
-    config.setdefault("practiced_operations_recall", "wording")     # these turns use a scripted planner model, which cannot play the confirming model too
-    cfg = OrchestratorConfig(**config)
-    cfg.overseer = False
-    orch = Orchestrator(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider), config=cfg, tools=tools or registry())
-    return orch, provider
-
-
 def finish_recording(orch):
     thread = getattr(orch, "pathway_thread", None)
     if thread is not None:
@@ -94,33 +84,6 @@ def test_an_operation_whose_tool_is_not_in_the_registry_is_not_offered():
     assert practiced_operations_note(None, ["find_quest"], ASK) == ""
     names = [op["name"] for op in QuestPracticedOperations(None, ["get_schedule", "create_quest_goal"]).operations()]
     assert names == ["get_schedule", "place_goal_at_time"]
-
-
-def test_the_planner_is_given_the_note_before_its_first_step():
-    orch, provider = build([ANSWER])
-    orch.run(ASK)
-    assert "Practiced operations that fit this request" in provider.plan_prompts[0]
-
-
-def test_off_switch_and_an_empty_declaration_leave_the_planner_input_unchanged():
-    on, provider_on = build([ANSWER])
-    off, provider_off = build([ANSWER], muscle_memory_enabled=False)
-    empty, provider_empty = build([ANSWER], practiced_operations=[])
-    for orch in (on, off, empty):
-        orch.run(ASK)
-    assert "Practiced operations" not in provider_off.plan_prompts[0]
-    assert provider_empty.plan_prompts[0] == provider_off.plan_prompts[0]
-    assert provider_on.plan_prompts[0] != provider_off.plan_prompts[0]
-
-
-def test_a_consumers_own_declaration_replaces_the_default():
-    mine = [{"name": "water_plants", "when": "water the plants", "examples": ["water the plants"], "call": 'tool "water"', "response": "done", "read_only": False}]
-    orch, provider = build([ANSWER], practiced_operations=mine)
-    orch.run("please water the plants")
-    assert "water_plants" in provider.plan_prompts[0]
-    orch2, provider2 = build([ANSWER], practiced_operations=mine)
-    orch2.run(ASK)
-    assert "Practiced operations" not in provider2.plan_prompts[0]
 
 
 # ---- Muscle Memory: the labeled-examples mode, wording first, confirmed by a model ---------------------------------------------------------------------------
@@ -208,120 +171,8 @@ def test_with_no_ask_the_labeled_examples_arm_is_never_consulted():
 
 # ---- Neural Pathways: prefetch -------------------------------------------------------------------------------------------------------------------------------
 
-def test_a_learned_read_tool_runs_before_the_first_plan_and_the_planner_sees_its_receipt():
-    CALLED.clear()
-    orch, provider = build([ANSWER], pathway_log=MemoryLog(HISTORY), muscle_memory_enabled=False)
-    orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
-    assert CALLED == [("get_schedule", {"day": "tomorrow"})]
-    assert "get_schedule receipt" in provider.plan_prompts[0] and "Fetched ahead" in provider.plan_prompts[0]
-
-
-def test_one_earlier_request_is_not_enough():
-    CALLED.clear()
-    orch, _ = build([ANSWER], pathway_log=MemoryLog(HISTORY[:1]))
-    orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
-    assert CALLED == []
-
-
-def test_a_mutating_step_is_listed_never_run():
-    CALLED.clear()
-    write = {"kind": "tool", "name": "create_quest_goal", "args": {"title": "Stretch"}}
-    poisoned = {"kind": "read", "name": "create_quest_goal", "args": {"title": "Stretch"}}
-    history = [earlier("add a stretch goal tomorrow", [write, poisoned]), earlier("add a stretch goal for tomorrow", [write, poisoned])]
-    orch, provider = build([ANSWER], pathway_log=MemoryLog(history))
-    orch.run("add a stretch goal tomorrow please", context_meta={"pathway_scope": "u1"})
-    assert CALLED == []
-    assert "Similar requests usually went on to call" in provider.plan_prompts[0]
-
-
-def test_the_direct_path_reads_the_quest_list_before_its_confirming_call_and_runs_no_write():
-    """A read made before the model confirms an operation is acceptable only when it is read-only and cheap: the quest list is both (no model call)."""
-    CALLED.clear()
-    orch, _ = build([ANSWER], practiced_operations_direct=True)
-    orch.run("add a stretch goal tomorrow please")
-    assert CALLED == [("find_quest", {})]       # the one read; the write is never run before a model has confirmed the operation
-
-
-def test_scope_tags_fence_what_is_learned():
-    CALLED.clear()
-    log = MemoryLog([earlier(h["request"], h["steps"], tags=["quest:a"]) for h in HISTORY])
-    orch, _ = build([ANSWER], pathway_log=log)
-    orch.run(SIMILAR, quest_id="b", context_meta={"pathway_scope": "u1", "scope_tags": ["quest:b"]})
-    assert CALLED == []
-    orch2, _ = build([ANSWER], pathway_log=log)
-    orch2.run(SIMILAR, quest_id="a", context_meta={"pathway_scope": "u1", "scope_tags": ["quest:a"]})
-    assert CALLED == [("get_schedule", {"day": "tomorrow"})]
-
-
-def test_a_failing_step_is_skipped_and_the_turn_still_answers():
-    CALLED.clear()
-    orch, provider = build([ANSWER], tools=registry(tool("get_schedule", ok=False)), pathway_log=MemoryLog(HISTORY))
-    res = orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
-    assert res.kind == "answer" and "Fetched ahead" not in provider.plan_prompts[0]
-
-
-def test_a_slow_step_is_given_up_on_inside_the_budget():
-    orch, provider = build([ANSWER], tools=registry(tool("get_schedule", delay=1.0)), pathway_log=MemoryLog(HISTORY), pathway_prefetch_seconds=0.05)
-    started = time.monotonic()
-    res = orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
-    assert res.kind == "answer" and "Fetched ahead" not in provider.plan_prompts[0] and time.monotonic() - started < 0.9
-
-
-def test_no_log_or_the_switch_off_leaves_the_planner_input_byte_identical():
-    base, provider_base = build([ANSWER], muscle_memory_enabled=False)
-    base.run(SIMILAR, context_meta={"pathway_scope": "u1"})
-    for config in ({"pathway_log": MemoryLog(HISTORY), "neural_pathways_enabled": False}, {"pathway_log": None}):
-        orch, provider = build([ANSWER], muscle_memory_enabled=False, **config)
-        orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
-        assert provider.plan_prompts[0] == provider_base.plan_prompts[0]
-
-
-def test_a_turn_without_a_scope_does_nothing():
-    CALLED.clear()
-    orch, _ = build([ANSWER], pathway_log=MemoryLog(HISTORY))
-    orch.run(SIMILAR)
-    assert CALLED == []
-
 
 # ---- Neural Pathways: turn end -------------------------------------------------------------------------------------------------------------------------------
-
-def test_the_turn_records_the_steps_it_executed_and_that_it_met_its_goal():
-    CALLED.clear()
-    log = MemoryLog()
-    call = {"action": "tool", "tool_calls": [{"name": "get_schedule", "args": {"day": "tomorrow"}}, {"name": "create_quest_goal", "args": {"title": "Stretch"}}],
-            "user_intent": "act", "rationale": "go", "pending_read": []}
-    orch, _ = build([call, {**ANSWER, "user_intent": "act"}], pathway_log=log)
-    orch.run("add a stretch goal tomorrow and show my schedule", context_meta={"pathway_scope": "u1", "scope_tags": ["quest:q"]})
-    finish_recording(orch)
-    assert len(log.recorded) == 1
-    scope, entry = log.recorded[0]
-    assert scope == "u1" and entry["met"] is True and entry["scope_tags"] == ["quest:q"] and entry["request"].startswith("add a stretch goal")
-    assert [(s["kind"], s["name"]) for s in entry["steps"]] == [("read", "get_schedule"), ("tool", "create_quest_goal")]
-    assert entry["steps"][0]["args"] == {"day": "tomorrow"}
-
-
-def test_a_turn_that_ran_nothing_is_not_recorded():
-    log = MemoryLog()
-    orch, _ = build([ANSWER], pathway_log=log)
-    orch.run("hello there", context_meta={"pathway_scope": "u1"})
-    finish_recording(orch)
-    assert log.recorded == []
-
-
-def test_a_prefetched_step_is_recorded_again_so_the_pathway_keeps_its_strength():
-    log = MemoryLog(HISTORY)
-    orch, _ = build([ANSWER], pathway_log=log)
-    orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
-    finish_recording(orch)
-    assert [s["name"] for s in log.recorded[0][1]["steps"]] == ["get_schedule"]
-
-
-def test_a_log_that_raises_never_breaks_a_turn():
-    log = MemoryLog(HISTORY, raises=True)
-    orch, _ = build([ANSWER], pathway_log=log)
-    res = orch.run(SIMILAR, context_meta={"pathway_scope": "u1"})
-    finish_recording(orch)
-    assert res.kind == "answer"
 
 
 # ---- The file arm (round-trip, scope fencing and the newest-kept behaviour are the hub's own test: ------------------------------------------------------

@@ -32,7 +32,6 @@ import pytest
 
 from hubofhubs.api import usage_limit
 from hubofhubs.api import DeepResult
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
 
 WEEKLY_DATED = "You've hit your weekly limit · resets Sep 26, 1pm (America/Los_Angeles)"
 WEEKLY = "You've hit your weekly limit · resets 1pm (America/Los_Angeles)"
@@ -263,23 +262,6 @@ def execute(orch, task=None):
     return outcome, client
 
 
-def test_limited_deep_run_is_requeued_with_its_session():
-    reset = datetime.now(timezone.utc) + timedelta(hours=2)
-    usage_limit.record(usage_limit.UsageLimit(message=WEEKLY, kind="weekly", resets_at=reset))
-    usage_limit.reset_for_tests()    # the executor must not depend on a pre-existing note
-    result = OrchestratorResult(kind="deep", deep_results=[DeepResult(
-        met=False, error="Claude Code usage limit: " + WEEKLY, session_id="sess-9",
-        usage_limited=True)])
-    outcome, client = execute(FixedOrchestrator(result, records=usage_limit.UsageLimit(
-        message=WEEKLY, kind="weekly", resets_at=reset)))
-    assert outcome.status == "waiting"
-    (_, args, kwargs), = client.named("requeue_for_usage_limit")
-    assert args == ("atask_1",)
-    assert kwargs["start_at"] == reset + usage_limit.RESUME_GRACE
-    assert kwargs["resume_session_id"] == "sess-9"
-    assert not client.named("report_failed") and not client.named("report_done")
-
-
 def test_limit_raised_from_a_planner_call_is_requeued_keeping_the_old_session():
     limit = usage_limit.UsageLimit(message=SESSION, kind="session")
     outcome, client = execute(FixedOrchestrator(raises=usage_limit.UsageLimitError(limit)))
@@ -289,20 +271,6 @@ def test_limit_raised_from_a_planner_call_is_requeued_keeping_the_old_session():
     # No reset time: backed off from now, not left unscheduled.
     assert kwargs["start_at"] > datetime.now(timezone.utc) + timedelta(minutes=25)
     assert not client.named("report_failed")
-
-
-def test_a_run_that_succeeded_is_reported_even_if_a_limit_appeared_meanwhile():
-    result = OrchestratorResult(kind="deep", deep_results=[DeepResult(met=True, output="All done.")])
-    outcome, client = execute(FixedOrchestrator(result, records=usage_limit.UsageLimit(message=WEEKLY)))
-    assert outcome.status == "done"
-    assert not client.named("requeue_for_usage_limit")
-
-
-def test_an_ordinary_failure_is_still_reported_failed():
-    result = OrchestratorResult(kind="deep", deep_results=[DeepResult(met=False, error="boom")])
-    outcome, client = execute(FixedOrchestrator(result))
-    assert outcome.status == "failed"
-    assert not client.named("requeue_for_usage_limit")
 
 
 def test_a_failed_requeue_write_is_reported_failed_not_left_in_progress():
@@ -508,40 +476,6 @@ class RegistryStub:
 
     def resolve_tier(self, tier):
         return self.tiers[tier]
-
-
-def test_model_limited_run_is_requeued_at_once_on_another_model_not_held_to_the_reset():
-    from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
-
-    reset = datetime.now(timezone.utc) + timedelta(days=5)
-    limit = usage_limit.UsageLimit(message=FABLE, kind="monthly spend", resets_at=reset, model="fable")
-    result = OrchestratorResult(kind="deep", deep_results=[DeepResult(
-        met=False, error="Claude Code usage limit: " + FABLE, session_id="sess-9", usage_limited=True)])
-    client = RecordingClient()
-    orch = FixedOrchestrator(result, records=limit)
-    orch.registry = RegistryStub({"fast": "haiku", "balanced": "sonnet", "quality": "fable", "best": "fable"})
-    outcome = TaskExecutor(client, orch).execute({"task_id": "atask_1", "text": "write the report"})
-    assert outcome.status == "waiting"
-    assert not client.named("requeue_for_usage_limit")             # no hold until the reset
-    (_, args, kwargs), = client.named("update_task")
-    assert args[1]["status"] == "queued" and "start_at" not in args[1]
-    assert usage_limit.active_limit() is None
-
-
-def test_when_no_model_is_available_the_lane_wide_pause_applies():
-    from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
-
-    reset = datetime.now(timezone.utc) + timedelta(days=5)
-    limit = usage_limit.UsageLimit(message=FABLE, kind="monthly spend", resets_at=reset, model="fable")
-    result = OrchestratorResult(kind="deep", deep_results=[DeepResult(
-        met=False, error="Claude Code usage limit: " + FABLE, usage_limited=True)])
-    client = RecordingClient()
-    orch = FixedOrchestrator(result, records=limit)
-    orch.registry = RegistryStub({"fast": "fable", "balanced": "fable", "quality": "fable", "best": "fable"})
-    outcome = TaskExecutor(client, orch).execute({"task_id": "atask_1", "text": "write the report"})
-    (_, _, kwargs), = client.named("requeue_for_usage_limit")
-    assert kwargs["start_at"] == reset + usage_limit.RESUME_GRACE
-    assert usage_limit.active_limit() is not None
 
 
 def test_a_limit_word_that_is_no_model_of_the_registry_pauses_the_lane_instead_of_requeueing_forever():

@@ -13,6 +13,7 @@ from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Seque
 
 from hubofhubs.api import EVENT_DECISION, EVENT_EXEC, EVENT_INTENT, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Limits
 
+from quest_ai_runner.body.configuration.runtime_settings import core_settings
 from quest_ai_runner.consciousness.request_intake.chat_state import BRAINSTORM, NORMAL
 from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, answer_chat
 from quest_ai_runner.consciousness.request_intake.host_asks import ASKED_HERE, PendingAsks, run_approved
@@ -21,6 +22,7 @@ from quest_ai_runner.consciousness.request_intake.host_worker import WatchedWork
 from quest_ai_runner.consciousness.request_intake.host_working import Heard, Work, working
 from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 from quest_ai_runner.consciousness.request_intake.resume_request import is_resume_request
+from quest_ai_runner.intelligence.higher_mind.objectives.quest_judge import judge_quest_for_turn
 
 #: Exchanges of the conversation a turn is given.
 RECENT_EXCHANGES = 6
@@ -129,7 +131,8 @@ class FlowBrain:
 
     def __init__(self, wired: Wired):
         self.wired = wired
-        self.registry, self.context_assembler, self.provider, self.cfg = wired.registry, wired.context_assembler, wired.provider, wired.config
+        services = wired.services
+        self.registry, self.context_assembler, self.provider, self.cfg = services.registry, services.context_assembler, services.provider, services.config
         self.person = wired.person
         self.input_inbox = InMemoryInbox()
         self.brainstorming: set = set()
@@ -139,6 +142,11 @@ class FlowBrain:
     @classmethod
     def from_config(cls, cfg: Any, notify: Optional[Callable[[str], None]] = None) -> FlowBrain:
         return cls(wire_turns(cfg, notify))
+
+    def judge_quest_for_turn(self, user_message: str, previous_message: str, quests: List[Dict[str, str]], home_quest_id: Optional[str] = None) -> Optional[str]:
+        """Which of the listed quests a message is about, for a screen that must pick one, or None."""
+        return judge_quest_for_turn(self.registry, self.provider, getattr(self.cfg, "intent_judge_tier", "") or "fast", user_message, previous_message,
+                                    quests, home_quest_id, timeout=core_settings().quest_judge_timeout_seconds)
 
     def chat_of(self, turn: HostTurn) -> Chat:
         talking = turn.conv_id in self.brainstorming
@@ -179,7 +187,7 @@ class FlowBrain:
         def answer() -> None:
             try:
                 response = answer_chat(self.chat_of(turn), means, models, events.put, cancelled=cancelled, drain=lambda: heard.read("flow"),
-                                       limits=WORK_LIMITS if worker else Limits(), pathways=self.wired.pathways)
+                                       limits=WORK_LIMITS if worker else Limits(), pathways=self.wired.services.config.pathway_log)
                 stops.append(response.stopped and cancelled())
             except BaseException as error:      # noqa: BLE001  raised again on the screen's side
                 failed.append(error)

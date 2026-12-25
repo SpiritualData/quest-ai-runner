@@ -1,4 +1,4 @@
-"""A queued task run through the request flow by the executor, off by default. The model is scripted, the worker and Quest are fakes; nothing calls a model."""
+"""A queued task run through the request flow by the executor. The model is scripted, the worker and Quest are fakes; nothing calls a model."""
 from __future__ import annotations
 
 import ast
@@ -17,14 +17,13 @@ from quest_ai_runner.body.internal_context.run_store.task_result import TaskResu
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.consciousness.request_intake.task_edge import TaskAsks, TaskRun
 from quest_ai_runner.consciousness.request_intake.task_host import TaskHost
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from tests.services_support import services_for
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 
 from .conftest import StubRetrieval
 from .test_async_card_update import RecordingCardStore
 from .test_chat_turn import Vendor, calls, says
 from .test_executor_pause import PauseClient
-
-SETTING = "QAR_ONE_REQUEST_FLOW"
 
 
 class Provider(Vendor):
@@ -48,16 +47,11 @@ class Worker:
         return DeepResult(**vars(self.result))
 
 
-class Old(Orchestrator):
-    def run(self, *args, **kwargs):
-        raise AssertionError("the request loop ran")
-
-
 def executor(worker, *turns, verdict=None):
     provider = Provider(*turns)
     if verdict:
         provider.verdict = verdict
-    orch = Old(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), deep_runner=worker, config=OrchestratorConfig())
+    orch = services_for(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), deep_runner=worker, config=OrchestratorConfig())
     client = PauseClient()
     return TaskExecutor(client, orch), client, provider
 
@@ -70,7 +64,6 @@ def run(worker, *turns, task=None, **kw):
 
 @pytest.fixture(autouse=True)
 def flow(monkeypatch, tmp_path):
-    monkeypatch.setenv(SETTING, "1")
     monkeypatch.setattr(task_edge, "needs_person", lambda *args, **kwargs: {"person_needed": False})
     monkeypatch.setenv("QAR_TOOL_LEDGER_DIR", str(tmp_path))
     usage_limit.reset_for_tests()      # a limit one test records is the whole process's
@@ -82,7 +75,7 @@ TOLD = "The work \u201cThe weekly report is written\u201d is done."
 HAND = ("hand_to_deep_worker", {"goal": "The weekly report is written", "their_words": "Write the weekly report."})
 
 
-def test_a_task_the_worker_finishes_is_reported_done_without_the_request_loop():
+def test_a_task_the_worker_finishes_is_reported_done_by_the_flow():
     worker = Worker()
     outcome, _, _ = run(worker, calls(HAND), says(TOLD))
     assert outcome.status == "done" and len(worker.calls) == 1
@@ -128,12 +121,6 @@ def test_a_paused_worker_hands_the_task_back_with_its_session():
     worker = Worker(DeepResult(met=False, output="half", paused=True, session_id="s9"))
     outcome, client, _ = run(worker, calls(HAND))
     assert outcome.status == "paused"
-
-
-def test_with_the_setting_off_the_request_loop_runs(monkeypatch):
-    monkeypatch.delenv(SETTING)
-    outcome, _, _ = run(Worker())
-    assert outcome.status == "failed" and "the request loop ran" in outcome.result
 
 
 def test_the_requester_reaches_the_worker():
@@ -218,7 +205,7 @@ def test_a_run_that_needs_a_person_files_one_decision_request():
     worker = Worker()
     ex, client, _ = executor(worker, calls(HAND), says("I need one answer."),
                              verdict={"met": False, "reason": "no date", "blocker": "needs_person", "question": "Which date?"})
-    ex._orch.escalation = SimpleNamespace(escalate=lambda item: filed.append(item) or "d5", decision_exists=lambda decision: True)
+    ex._services.escalation = SimpleNamespace(escalate=lambda item: filed.append(item) or "d5", decision_exists=lambda decision: True)
     outcome = ex.execute({"id": "t1", "text": "Write the weekly report.", "status": "in_progress"})
     assert outcome.status == "needs_you" and outcome.decision_id == "d5" and len(filed) == 1
 
@@ -226,7 +213,7 @@ def test_a_run_that_needs_a_person_files_one_decision_request():
 def test_the_run_is_written_back():
     recorded = []
     ex, _, _ = executor(Worker(), calls(HAND), says(TOLD))
-    ex._orch.context_assembler = SimpleNamespace(record=lambda words, outcome: recorded.append((words, outcome)),
+    ex._services.context_assembler = SimpleNamespace(record=lambda words, outcome: recorded.append((words, outcome)),
                                                  assemble=lambda *a, **k: None)
     ex.execute({"id": "t1", "text": "Write the weekly report.", "status": "in_progress"})
     for thread in threading.enumerate():
@@ -277,7 +264,7 @@ def test_the_guidance_that_applies_is_the_quality_bar_the_work_is_verified_again
             return [SimpleNamespace(id="g1", title="Reports", relevance="a report", body="Every report names its sources.")]
     worker = Worker()
     ex, _, provider = executor(worker, calls(HAND), says(TOLD))
-    ex._orch.guidance = Guidance()
+    ex._services.guidance = Guidance()
     judged = []
     provider.plan = lambda prompt, *, model, tool_schema, **kw: judged.append(prompt) or (dict(provider.verdict) if tool_schema.get("name") == "goal_verdict" else {})
     ex.execute({"id": "t1", "text": "Write the weekly report.", "status": "in_progress"})
@@ -316,7 +303,7 @@ def test_a_spent_budget_still_ends_in_a_reply_that_says_the_work_is_not_done():
     worker = Worker(DeepResult(met=False, output="wrote half the report", tokens=900))
     told = "The report is not done: only half of it was written before the budget ran out."
     ex, client, _ = executor(worker, calls(HAND), says(told), says(told), verdict={"met": False, "reason": "half a report", "blocker": "more_work"})
-    ex._orch.cfg.deep_goal_token_budget = 500
+    ex._services.config.deep_goal_token_budget = 500
     outcome = ex.execute({"id": "t1", "text": "Write the weekly report.", "status": "in_progress"})
     assert len(worker.calls) == 1 and outcome.status == "incomplete"
     assert "What is still open: half a report" in outcome.result and "not verified" in outcome.result
@@ -359,7 +346,7 @@ def test_the_notes_a_worker_leaves_become_cards(monkeypatch):
                                observations_reported=True))
     store = RecordingCardStore()
     ex, _, provider = executor(worker, calls(HAND), says(TOLD))
-    ex._orch.context_assembler = store
+    ex._services.context_assembler = store
     edit = {"card_id": "reports", "add": [{"type": "note", "locator": {"text": "reports live in reports/"}}]}
     provider.plan = lambda prompt, *, model, tool_schema, **kw: (dict(provider.verdict) if tool_schema.get("name") == "goal_verdict" else
                                                                  {"edits": [edit]} if tool_schema.get("name") == "card_edits" else {})

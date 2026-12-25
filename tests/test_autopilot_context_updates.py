@@ -115,10 +115,6 @@ def test_the_watermark_moves_only_once_a_batch_carrying_the_material_was_created
     assert any(key.startswith("q1") and key.endswith(":quest_notes") and when == NOW.isoformat() for key, when in marks._data.items())
 
 
-
-
-
-
 def test_an_unanswered_note_is_still_offered_on_the_next_pass():
     """A pass CREATING a task that carries the note has not answered it -- the run will.
 

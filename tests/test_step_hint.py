@@ -19,7 +19,6 @@ from typing import Any, Dict, List, Optional
 from hubofhubs.api import MultiProvider
 from hubofhubs.api import STEP_PLAN, STEP_REPLY, STEP_VERIFY
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 
 from .conftest import StubProvider, StubRetrieval
 
@@ -44,38 +43,9 @@ class StepRecordingProvider(StubProvider):
         return super().answer(messages, model=model, system=system)
 
 
-def make_orchestrator(provider, **kw) -> Orchestrator:
-    return Orchestrator(retrieval=StubRetrieval(), provider=provider,
-                        registry=ModelRegistry(provider), **kw)
-
-
 # ---------------------------------------------------------------------------
 # A provider that DECLARES ``step`` receives the right role string.
 # ---------------------------------------------------------------------------
-
-def test_plan_passes_step_plan_to_a_provider_that_declares_it():
-    provider = StepRecordingProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    orch = make_orchestrator(provider)
-    orch._plan("a flight plan for Thursday's launch", "", "", [])
-    assert provider.plan_steps == [STEP_PLAN]
-
-
-def test_verify_goal_passes_step_verify_to_a_provider_that_declares_it():
-    provider = StepRecordingProvider(decisions=[{"met": True, "reason": "done"}])
-    orch = make_orchestrator(provider)
-    verdict, error = orch._verify_goal("the goal", "the brief", "the worker output")
-    assert verdict is not None and verdict["met"] is True
-    assert error is None
-    assert provider.plan_steps == [STEP_VERIFY]
-
-
-def test_grounded_answer_passes_step_reply_to_a_provider_that_declares_it():
-    provider = StepRecordingProvider()
-    orch = make_orchestrator(provider)
-    model = ModelRegistry(provider).resolve_tier("sonnet")
-    out = orch._grounded_answer("what's the launch window?", "", "", [], model, False)
-    assert isinstance(out, str) and out
-    assert provider.answer_steps == [STEP_REPLY]
 
 
 # ---------------------------------------------------------------------------
@@ -86,29 +56,6 @@ def test_grounded_answer_passes_step_reply_to_a_provider_that_declares_it():
 # TypeError if a caller ever forwarded ``step`` to one of these anyway. A plain pass (no
 # exception) is the proof the hint was withheld, not just a happy coincidence.
 # ---------------------------------------------------------------------------
-
-def test_plan_omits_step_for_a_provider_that_does_not_declare_it():
-    provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    orch = make_orchestrator(provider)
-    orch._plan("a flight plan for Thursday's launch", "", "", [])  # no TypeError
-    assert provider.plan_calls == 1
-
-
-def test_verify_goal_omits_step_for_a_provider_that_does_not_declare_it():
-    provider = StubProvider(decisions=[{"met": True, "reason": "done"}])
-    orch = make_orchestrator(provider)
-    verdict, error = orch._verify_goal("the goal", "the brief", "the worker output")  # no TypeError
-    assert verdict is not None and verdict["met"] is True
-    assert error is None
-
-
-def test_grounded_answer_omits_step_for_a_provider_that_does_not_declare_it():
-    provider = StubProvider(decisions=[])
-    orch = make_orchestrator(provider)
-    model = ModelRegistry(provider).resolve_tier("sonnet")
-    out = orch._grounded_answer("what's the launch window?", "", "", [], model, False)  # no TypeError
-    assert isinstance(out, str) and out
-    assert provider.answer_calls == 1
 
 
 # ---------------------------------------------------------------------------

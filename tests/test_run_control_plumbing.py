@@ -9,7 +9,8 @@ from typing import Any, Dict, List
 
 from hubofhubs.api import DeepResult
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from tests.services_support import services_for
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from hubofhubs.api import ControlMessage, RunControl
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 
@@ -42,7 +43,7 @@ def deep_orchestrator(runner):
     ])
     cfg = OrchestratorConfig(deep_goal_max_iterations=1)
     cfg.overseer = False
-    return Orchestrator(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider),
+    return services_for(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider),
                         deep_runner=runner, config=cfg)
 
 
@@ -94,7 +95,7 @@ class ControlClient(MockQuestClient):
 def test_the_executor_builds_a_control_bound_to_its_own_task():
     client = ControlClient()
     provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    ex = TaskExecutor(client, Orchestrator(retrieval=StubRetrieval(), provider=provider,
+    ex = TaskExecutor(client, services_for(retrieval=StubRetrieval(), provider=provider,
                                            registry=ModelRegistry(provider)))
     control = ex._build_run_control("task-7")
     messages = control.claim_inputs()
@@ -112,7 +113,7 @@ def test_the_executor_builds_a_control_bound_to_its_own_task():
 def test_a_client_without_the_new_methods_still_gives_a_safe_control():
     client = MockQuestClient([])
     provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    ex = TaskExecutor(client, Orchestrator(retrieval=StubRetrieval(), provider=provider,
+    ex = TaskExecutor(client, services_for(retrieval=StubRetrieval(), provider=provider,
                                            registry=ModelRegistry(provider)))
     control = ex._build_run_control("task-8")
     assert control.claim_inputs() == []
@@ -126,7 +127,7 @@ def test_message_claims_are_throttled_but_never_lost(monkeypatch):
     monkeypatch.setattr(exmod.time, "monotonic", lambda: now[0])
     client = ControlClient()
     provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    ex = TaskExecutor(client, Orchestrator(retrieval=StubRetrieval(), provider=provider,
+    ex = TaskExecutor(client, services_for(retrieval=StubRetrieval(), provider=provider,
                                            registry=ModelRegistry(provider)))
     control = ex._build_run_control("task-9")
     assert control.claim_inputs() == [ControlMessage(id="m1", text="also check the logs")]

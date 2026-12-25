@@ -26,7 +26,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
 
-from quest_ai_runner.body.configuration import config as runner_config   # the one place the brain is built: runner_config.build_orchestrator
+from quest_ai_runner.body.configuration import config as runner_config
+from quest_ai_runner.body.configuration import services as wiring   # the one place a lane's parts are built: wiring.wire_services
 from hubofhubs.api import usage_limit
 from quest_ai_runner.world.tools.tools_status import ToolStatus
 from quest_ai_runner.body.host.resources import ResourceGuard, ResourceLimits
@@ -138,7 +139,7 @@ class Poller(PassesMixin, SyncMixin):
                 default_deadline_hours=config.decision_default_deadline_hours)
         # Personas (opt-in; see runner/personas.py + RunnerConfig.personas): compose a
         # rep_sync_resolver from declarative config when the consumer did not already wire one by
-        # hand. Same in-place write-back style build_orchestrator uses for deep_runner — a consumer
+        # hand. Same in-place write-back style wire_services uses for deep_runner — a consumer
         # or test that reads config.rep_sync_resolver after construction sees the resolved callable.
         config.rep_sync_resolver = runner_config.resolve_rep_sync_resolver(config, quest_client=self.client)
         self.state = StateStore(state_path)
@@ -156,7 +157,7 @@ class Poller(PassesMixin, SyncMixin):
                 str(Path(state_path).with_name(Path(state_path).stem + "_usage_limit.json")))
         # One-shot: abandoned claims are reconciled on this process's first scan (_recover_orphans).
         self._orphans_reconciled = False
-        self._orchestrator = None  # built lazily so an unconfigured poll degrades cleanly
+        self._services = None  # wired lazily so an unconfigured poll degrades cleanly
         # Autopilot: built once (stateless other than the injected client/config) and handed to
         # every TaskExecutor this poller builds, so a task with ``handler == "autopilot"`` routes
         # to it instead of a deep run. Inert unless such a task is ever discovered.
@@ -219,10 +220,10 @@ class Poller(PassesMixin, SyncMixin):
         # (another account owns it, so the PATCH 404s) must not keep taking a worker slot.
         self._claim_cooldown: Dict[str, float] = {}
 
-    def _orch(self):
-        if self._orchestrator is None:
-            self._orchestrator = runner_config.build_orchestrator(self.cfg)
-        return self._orchestrator
+    def services(self):
+        if self._services is None:
+            self._services = wiring.wire_services(self.cfg)
+        return self._services
 
     # --- one scan ------------------------------------------------------------
 
@@ -819,7 +820,7 @@ class Poller(PassesMixin, SyncMixin):
     def task_executor(self) -> TaskExecutor:
         """The executor this lane runs a claimed task with (its client, brain, folder map, autopilot, update engine and guidance), one per task. Also
         the entry point for running one task the way the lane would without claiming it, such as a replay of a queued task in a dry run."""
-        return TaskExecutor(self.client, self._orch(),
+        return TaskExecutor(self.client, self.services(),
                             quest_folder_map=getattr(self.cfg, "quest_folder_map", None),
                             autopilot_pass=self._autopilot,
                             quest_folder_zones=getattr(self.cfg, "quest_folder_zones", True),
@@ -884,8 +885,7 @@ class Poller(PassesMixin, SyncMixin):
             self.client.report_done_with_data(task_id, "")
             return task_id
         try:
-            orch = self._orch()
-            assembler = getattr(orch, "context_assembler", None)
+            assembler = self.services().context_assembler
             if assembler is None:
                 self.client.report_done_with_data(task_id, "")
                 return task_id

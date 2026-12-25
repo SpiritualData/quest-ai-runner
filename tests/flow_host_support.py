@@ -7,6 +7,7 @@ from quest_ai_runner.body.hands.system_operations.entries import Means
 from quest_ai_runner.consciousness.request_intake.host_means import Wired
 from quest_ai_runner.consciousness.request_intake.host_turn import FlowBrain
 from tests.test_chat_turn import Vendor, calls, says
+from tests.services_support import services_for
 from tests.test_quest_operations import HOME, Quest, registry_for
 
 
@@ -54,7 +55,8 @@ def brain_with(*turns, runner=None, quest=None, assembler=None, person="u1", ver
     quest, vendor = quest or Quest(), Judged(*turns, verdicts=verdicts)
     registry = SimpleNamespace(resolve_tier=lambda tier: tier, explicit_model=lambda name: None, resolve_role=lambda call, tier: tier)
     means = Means(registry=registry_for(quest), client_factory=lambda: quest, deep_worker=runner, assembler=assembler)
-    return FlowBrain(Wired(provider=vendor, registry=registry, means=means, context_assembler=assembler, person=person)), vendor, quest
+    services = services_for(provider=vendor, registry=registry, context_assembler=assembler)
+    return FlowBrain(Wired(services, means, person)), vendor, quest
 
 
 ADD_NOTE = ("add_note", {"text": "gutter fixed", "their_words": "note that the gutter is fixed", "settles": True})

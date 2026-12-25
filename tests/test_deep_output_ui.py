@@ -517,7 +517,7 @@ class _FakeSessionForFinishTurn:
         self._session_history: list = []
         self._turn_count = 0
         self._turns: list = []
-        self._orch = type("Orch", (), {"context_assembler": None})()
+        self._brain = type("Orch", (), {"context_assembler": None})()
 
     def _write_session_file(self) -> None:
         pass

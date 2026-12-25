@@ -129,7 +129,6 @@ from types import SimpleNamespace
 
 from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestDecisionSink
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import block_type_of, blocked_goal_of
-from quest_ai_runner.intelligence.mind.response_writer import orchestrator_turn_messages as messages
 
 
 def stuck_turn(meta, verdict=None, **verdict_fields):
@@ -185,13 +184,6 @@ def test_the_person_typing_is_still_asked_in_the_reply_not_through_a_block(monke
     filed, res = stuck_turn({"related_goal_id": "g1", "live_user_turn": True})
     assert filed is False and res.decision_id is None and "store login" in res.output
     assert not [r for r in seen if r[0] == "POST"]
-
-
-def test_a_block_a_worker_raised_with_its_own_tool_is_adopted_as_the_turns_ask():
-    res = SimpleNamespace(output="", decision_id=None, observations=[], observations_reported=False, coverage=None)
-    entry = {"decision_id": "d_block", "assignee_user_id": OWNER, "summary": "Blocked: needs the store login"}
-    assert messages.adopt_turn_ask(SimpleNamespace(), None, {"asker_user_id": OWNER}, res, [entry]) is True
-    assert res.decision_id == "d_block"
 
 
 def test_an_ask_for_the_runners_own_account_goes_to_the_goals_owner_as_a_block(monkeypatch):

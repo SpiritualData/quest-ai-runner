@@ -20,7 +20,7 @@ from hubofhubs.api import locator_label, mark_items_used, normalize_content, ran
 from quest_ai_runner.body.internal_context.card_store.file_context_store import FileContextStore
 from hubofhubs.api import DeepResult
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, PlanDecision
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 
 from .conftest import StubRetrieval
 
@@ -89,19 +89,6 @@ class _Provider:
         return ["claude-sonnet-4-6"]
 
 
-def _orch(store, runner, provider=None):
-    provider = provider or _Provider()
-    return Orchestrator(
-        retrieval=StubRetrieval({}),
-        provider=provider,
-        registry=ModelRegistry(provider),
-        deep_runner=runner,
-        config=OrchestratorConfig(deep_goal_max_iterations=1, deep_model_ladder=["sonnet"],
-                                  async_card_update=False),
-        context_assembler=store,
-    )
-
-
 def _decoy_cards(cards_dir):
     """Bootstrapped file cards on OTHER topics: a learned card has to win against them, and their
     presence makes the IDF/gate arithmetic the real one (a single-card store has no IDF signal)."""
@@ -141,68 +128,6 @@ def test_learned_reference_card_is_retrievable(tmp_path):
     assert "learned-skew" in assembled.card_ids
     # Findable by the PATH it points at, too (nobody has to know the card's name).
     assert "learned-skew" in store.assemble("what is in config/relay.toml").card_ids
-
-
-def test_reference_card_renders_into_a_deep_brief_naming_the_paths(tmp_path):
-    """The deep worker's context_preamble must NAME each reference (the path), not just paste text:
-    a body of code with no path is not a reference, it is a snippet the worker cannot act on."""
-    proj = _project(tmp_path)
-    cards = proj / ".cards"
-    _decoy_cards(cards)
-    _learned_card(cards)
-    runner = _CapturingRunner()
-    orch = _orch(_store(proj, cards), runner)
-
-    orch._run_deep(
-        PlanDecision(action="deep", goal="explain the clock-skew correction and its config",
-                     deep_brief="explain it"),
-        "explain the clock-skew correction and its config", "sonnet",
-        ctx_meta={"user_id": "u1", "conv_id": "conv-A"},
-    )
-
-    preamble = runner.calls[0]["context_preamble"]
-    assert "src/telemetry/correction.py" in preamble
-    assert "config/relay.toml" in preamble
-    # And the reference resolved LIVE: the worker gets the file's current contents, not a snapshot.
-    assert "correct_clock_skew" in preamble
-    assert "max_skew_ms" in preamble
-
-
-def test_second_deep_run_from_a_different_conversation_gets_the_first_runs_references(tmp_path):
-    """Cards are USER-scoped and conversation-independent. The whole point of the loop is that a
-    LATER run, in a conversation that never saw the exploration, still starts with its findings."""
-    proj = _project(tmp_path)
-    cards = proj / ".cards"
-    _decoy_cards(cards)
-    store = _store(proj, cards)
-    runner = _CapturingRunner()
-    orch = _orch(store, runner)
-
-    # Run 1 (conversation A) finishes and its future context is turned into reference items by the
-    # card-update API, exactly as _apply_card_edits does.
-    store.update_card(
-        "learned-skew",
-        fields={"name": "Relay clock-skew correction",
-                "description": "Where clock-skew correction lives and what tunes it."},
-        add=[
-            {"type": "file", "locator": {"path": "src/telemetry/correction.py"}, "ts": 100.0,
-             "why": "the clock-skew algorithm lives here"},
-            {"type": "file", "locator": {"path": "config/relay.toml"}, "ts": 100.0,
-             "why": "the [skew] tuning values"},
-        ],
-    )
-
-    # Run 2: a DIFFERENT conversation, a related goal.
-    orch._run_deep(
-        PlanDecision(action="deep", goal="which config values does clock-skew correction depend on",
-                     deep_brief="explain the config"),
-        "which config values does clock-skew correction depend on", "sonnet",
-        ctx_meta={"user_id": "u1", "conv_id": "conv-B-never-saw-run-1"},
-    )
-
-    preamble = runner.calls[0]["context_preamble"]
-    assert "config/relay.toml" in preamble
-    assert "src/telemetry/correction.py" in preamble
 
 
 def test_unresolvable_reference_degrades_gracefully(tmp_path):

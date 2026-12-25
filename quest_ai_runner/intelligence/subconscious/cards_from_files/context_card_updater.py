@@ -393,7 +393,7 @@ def update_cards_from_deep_edits(
     """Discover the files a deep run edited, categorize them into the cards used, update the cards.
 
     The composed pipeline the orchestrator's ``edited_files_card_updater`` hook runs in the
-    background (wired by ``config.build_orchestrator``). Silent no-op when nothing was edited or
+    background (wired by ``services.wire_services``). Silent no-op when nothing was edited or
     categorized. May raise; the caller's background wrapper swallows it.
     """
     edited_files = extract_edited_files(

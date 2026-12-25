@@ -30,10 +30,8 @@ from hubofhubs.api import ModelCalling
 
 from quest_ai_runner.body.internal_context.quest.interface import QuestOperations
 from quest_ai_runner.intelligence.higher_mind.objectives import quest_judge
-from quest_ai_runner.intelligence.mind.planner import reach_judge
 from quest_ai_runner.intelligence.critical_thinking.goal_iteration_interface import GoalIteration
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics
-from quest_ai_runner.intelligence.critical_thinking.metric_translation.turn_metrics import TurnMetrics
 from quest_ai_runner.intelligence.critical_thinking.esoi_application.spec_selection import select_specs
 from quest_ai_runner.intelligence.proactivity.autopilot import AutopilotPass
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.metric_draft import MetricDraft
@@ -41,7 +39,7 @@ from quest_ai_runner.intelligence.higher_mind.objectives.interface import Intent
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.interface import MetricDrafting
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.interface import DecisionJudging
 from quest_ai_runner.intelligence.critical_thinking.response_quality.interface import ReplyGuarding
-from quest_ai_runner.intelligence.mind.delegation.interface import StallDetecting
+from quest_ai_runner.world.tools.interface import StallDetecting
 from quest_ai_runner.intelligence.proactivity.interface import PassGating
 
 
@@ -84,17 +82,9 @@ class CaseIteration:
         return SpecSlice(root="", solution_id="s", metric_id="m", metric_name="metric")
 
 
-def hold_case(case: Mapping[str, Any], every_request: bool = False) -> Dict[str, Any]:
+def hold_case(case: Mapping[str, Any]) -> Dict[str, Any]:
     """What is on record for one request after the flow ran: the rows kept, whether a change ended with none, and what answered a regression.
-    A chat turn and in-process work pass through nothing under ``critical_thinking``, so they come back with no rows; under ``every_request_measured``
-    (``every_request``) they pass the same begin and finish through ``TurnMetrics``."""
-    if case["kind"] != "deep" and every_request:
-        turn = TurnMetrics(None, CaseIteration(case), "run1", request="r")
-        turn.begin()
-        result = SimpleNamespace(metric_results=None)
-        rows = turn.finish(result, changed=bool(case["changed"]))
-        return {"rows": [{"before": row.get("before"), "after": row.get("after"), "source": row.get("source")} for row in rows],
-                "missing": False, "proposed": False, "response": ""}
+    A chat turn and in-process work pass through nothing under ``critical_thinking``, so they come back with no rows."""
     if case["kind"] != "deep":
         return {"rows": [], "missing": False, "proposed": False, "response": ""}
     metrics = GoalMetrics(CaseIteration(case), MemoryLedger(), "run1", request="r", gate_applies=True)
@@ -109,11 +99,8 @@ def hold_case(case: Mapping[str, Any], every_request: bool = False) -> Dict[str,
 
 @implementation("check-goal-completion", "qar_judges")
 class QarJudges:
-    """The deterministic halves of QAR's judges: the reach judge's parse, the quest judge's ranking and the sufficiency gate's abridged check."""
+    """The deterministic halves of QAR's judges: the quest judge's ranking and the sufficiency gate's abridged check."""
     REQUIRES = ()     # no seat: the model's answer is handed in
-
-    def reach_verdict(self, raw: str) -> Optional[Dict[str, Any]]:
-        return reach_judge.parse_judge_text(raw)
 
     def rank(self, items: Sequence[Any], quests: Sequence[Any], call: Callable[[str, Any], str], home_quest_id: Optional[str] = None,
              fallback_order: Optional[Sequence[str]] = None) -> Any:
@@ -229,7 +216,7 @@ class DeepRunsOnly:
     def pursue(self, goal: str, done_standard: str, draft: Any, attempt: Optional[Callable[[Mapping[str, Any]], Mapping[str, Any]]] = None,
                means: Sequence[Mapping[str, Any]] = (), budget: Optional[Mapping[str, Any]] = None,
                announce: Optional[Callable[[str], Any]] = None, check: Optional[Callable[[Any], Mapping[str, Any]]] = None) -> Mapping[str, Any]:
-        """Keeps working on an unmet goal with the hub's bounded replan; the orchestrator's last net calls it (``unmet_goal.pursue_before_giving_up``)."""
+        """Keeps working on an unmet goal with the hub's bounded replan."""
         return BoundedReplan().pursue(goal, done_standard, draft, attempt, means, budget, announce, check)
 
     def slice_for(self, request: str, working_dir: Optional[str] = None) -> Optional[SpecSlice]:
@@ -237,9 +224,6 @@ class DeepRunsOnly:
 
     def select(self, task: str, index: Dict[str, Any]) -> Any:
         return select_specs(task, index)
-
-    def reach_verdict(self, raw: str) -> Optional[Dict[str, Any]]:
-        return self.judges.reach_verdict(raw)
 
     def links(self, text: str) -> List[Any]:
         return self.guards.links(text)
@@ -255,13 +239,3 @@ class DeepRunsOnly:
 
     def gate(self, quest_id: str, now: str = "", autopilot_id: str = "") -> Mapping[str, Any]:
         return self.gates.gate(quest_id, now, autopilot_id)
-
-
-@implementation("think-critically-about-a-request", "every_request_measured")
-class EveryRequestMeasured(DeepRunsOnly):
-    """Chat turns and in-process work that plan a change pass the same begin and finish as a deep goal (``TurnMetrics``): the metric is read
-    before the work and again when the reply is built, and both readings are rows of the run's ledger. Not selected: ``critical_thinking`` stays
-    the default until this arm wins on the metric's cases. Switched on in a lane by naming it in ``selections``."""
-
-    def hold(self, case: Mapping[str, Any]) -> Mapping[str, Any]:
-        return hold_case(case, every_request=True)

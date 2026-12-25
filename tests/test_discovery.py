@@ -12,7 +12,6 @@ from pathlib import Path
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 from quest_ai_runner.body.internal_context.adapters_values import Observation
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 
 from .conftest import StubProvider, StubRetrieval
 
@@ -43,82 +42,6 @@ class DiscoveryStubRetrieval(StubRetrieval):
         self.discovery_calls.append(f"describe_operation:{name}")
         return Observation(kind="query", locator=f"describe_operation({name})",
                            text=f"SIGNATURE OF {name}")
-
-
-def _orch(provider, retrieval, **kw):
-    return Orchestrator(retrieval=retrieval, provider=provider,
-                        registry=ModelRegistry(provider), **kw)
-
-
-def test_list_sources_informs_planner_not_answer():
-    provider = StubProvider(decisions=[
-        {"action": "read", "reads": [{"list_sources": True}], "rationale": "what exists?"},
-        {"action": "answer", "rationale": "now I know"},
-    ])
-    retrieval = DiscoveryStubRetrieval()
-    res = _orch(provider, retrieval).run("what can you see?")
-    assert res.kind == "answer"
-    assert retrieval.discovery_calls == ["list_operations", "list_sources"]
-    # The listing reaches the PLANNER (so the brain knows what it can call) ...
-    planner_view = "\n".join(provider.plan_prompts)
-    assert "the planning tree" in planner_view
-    # ... but a capability menu is NEVER presented to the answer LLM as content to answer from.
-    answer = "\n".join(m["content"] for m in provider.last_answer_messages)
-    assert "the planning tree" not in answer
-
-
-def test_describe_specs_fan_out_in_parallel():
-    provider = StubProvider(decisions=[
-        {"action": "read", "reads": [
-            {"describe_source": "goals"},
-            {"describe_source": "quests"},
-            {"list_operations": True},
-        ], "rationale": "drill down"},
-        {"action": "answer", "rationale": "have it"},
-    ])
-    retrieval = DiscoveryStubRetrieval()
-    res = _orch(provider, retrieval).run("what fields do goals and quests have?")
-    assert res.kind == "answer"
-    assert set(retrieval.discovery_calls) == {
-        "describe_source:goals", "describe_source:quests", "list_operations"}
-    # The fanned-out describe results inform the planner, but stay out of the answer grounding.
-    planner_view = "\n".join(provider.plan_prompts)
-    assert "FIELDS OF goals" in planner_view and "FIELDS OF quests" in planner_view
-    answer = "\n".join(m["content"] for m in provider.last_answer_messages)
-    assert "FIELDS OF goals" not in answer
-
-
-def test_describe_operation_drilldown():
-    provider = StubProvider(decisions=[
-        {"action": "read", "reads": [{"list_operations": True}], "rationale": "catalog"},
-        {"action": "read", "reads": [{"describe_operation": "get_insights"}], "rationale": "detail"},
-        {"action": "answer", "rationale": "done"},
-    ])
-    retrieval = DiscoveryStubRetrieval()
-    res = _orch(provider, retrieval).run("how do I get insights?")
-    assert res.kind == "answer"
-    assert retrieval.discovery_calls == ["list_operations", "list_operations", "describe_operation:get_insights"]
-    # The drilled-down signature informs the planner; it is not answer grounding content.
-    planner_view = "\n".join(provider.plan_prompts)
-    assert "SIGNATURE OF get_insights" in planner_view
-    answer = "\n".join(m["content"] for m in provider.last_answer_messages)
-    assert "SIGNATURE OF get_insights" not in answer
-
-
-def test_discovery_on_legacy_adapter_degrades_gracefully():
-    # A structural adapter with NO discovery methods (the back-compat case): a discovery spec
-    # returns a benign "not supported" observation and the loop still answers — never raises.
-    provider = StubProvider(decisions=[
-        {"action": "read", "reads": [{"list_sources": True}], "rationale": "try discovery"},
-        {"action": "answer", "rationale": "fallback"},
-    ])
-    retrieval = StubRetrieval({"README.md": "x"})   # plain stub, no list_sources
-    res = _orch(provider, retrieval).run("what exists?")
-    assert res.kind == "answer"                      # degrades gracefully, never raises
-    # The benign "not supported" observation is a capability listing: it informs the planner
-    # (so it stops trying discovery), but is excluded from the answer grounding like any menu.
-    planner_view = "\n".join(provider.plan_prompts)
-    assert "not supported" in planner_view
 
 
 def test_files_adapter_discovery():
@@ -238,27 +161,3 @@ def test_cached_db_describe_operation():
     assert obs.kind == "query"
     # Points to the operations listing (no per-op registry by default).
     assert "add_goal" in obs.text
-
-
-def test_cached_db_discovery_via_orchestrator():
-    # Prove CachedDbAdapter discovery flows all the way through the orchestrator.
-    provider = StubProvider(decisions=[
-        {"action": "read",
-         "reads": [{"list_sources": True}, {"list_operations": True}],
-         "rationale": "discover"},
-        {"action": "answer", "rationale": "done"},
-    ])
-    db = _make_db(
-        sources={"goals": "user goals"},
-        operations="add_goal(title) — creates a goal",
-    )
-    orch = _orch(provider, db)
-    res = orch.run("what can I store and do?")
-    assert res.kind == "answer"
-    # CachedDbAdapter discovery flows through the orchestrator into the PLANNER view (a capability
-    # menu), but is kept out of the answer grounding like any other discovery listing.
-    planner_view = "\n".join(provider.plan_prompts)
-    assert "user goals" in planner_view
-    assert "add_goal" in planner_view
-    answer = "\n".join(m["content"] for m in provider.last_answer_messages)
-    assert "user goals" not in answer

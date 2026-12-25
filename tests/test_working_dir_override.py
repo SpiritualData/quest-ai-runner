@@ -9,7 +9,7 @@ real ``Orchestrator``/``TaskExecutor``/``SubprocessGoalRunner``. No network, no 
 """
 from hubofhubs.api import DeepResult
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
+from tests.services_support import services_for
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 
 from .conftest import StubDeepRunner, StubProvider, StubRetrieval
@@ -39,7 +39,7 @@ def _deep_task_provider():
 
 def _brain(deep_runner):
     provider = _deep_task_provider()
-    return Orchestrator(retrieval=StubRetrieval({"README.md": "fact"}),
+    return services_for(retrieval=StubRetrieval({"README.md": "fact"}),
                         provider=provider, registry=ModelRegistry(provider),
                         deep_runner=deep_runner)
 

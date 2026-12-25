@@ -130,7 +130,7 @@ def derive_capabilities(cfg: RunnerConfig) -> Dict[str, bool]:
             corpus = True
 
     # code: some execution path is wired. Resolve the tri-state first (``warn=False``: this is a
-    # capability PROBE — the wiring path in build_orchestrator owns the one loud warning), so an
+    # capability PROBE — the wiring path in wire_services owns the one loud warning), so an
     # unset field reports the capability the auto-built default actually provides rather than the
     # sentinel object. The LADDER is what is probed, not just the single deep runner: a consumer
     # that wired only a file_writer (fast edits, no Claude Code) really can execute.

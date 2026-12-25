@@ -1,7 +1,7 @@
 """One chat turn answered through the hub's request flow, from what the host has for it to the events it streams.
 
 Role: the host edge. It builds what the flow is asked, Quest's operations for the turn and the models of the tiers the deployment gives, and shows the steps
-and the reply as chat events. The flow itself is the hub's ``respond_to_request``. It is chosen instead of the orchestrator by one setting, off by default."""
+and the reply as chat events. The flow itself is the hub's ``respond_to_request``."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
@@ -11,7 +11,6 @@ from typing import Any, Callable, Mapping, Optional, Sequence, Tuple
 from hubofhubs.api import (EVENT_DONE, EVENT_RESULT, Asked, Decision, Limits, Operation, Parts, Reader, Response, RequestRecord, ack_event, parts_for_tiers,
                            request_flow_Step, request_flow_STOPPED_BY_PERSON, respond_to_request)
 
-from quest_ai_runner.body.configuration.runtime_settings import process_environment
 from quest_ai_runner.body.hands.system_operations.cards import finished, last_change_of, take_backs_of, with_its_changes
 from quest_ai_runner.body.hands.system_operations.local_operations import LocalOperations
 from quest_ai_runner.body.hands.system_operations.task_operations import WORKER
@@ -22,14 +21,7 @@ from quest_ai_runner.consciousness.request_intake.chat_events import ChatHost, E
 from quest_ai_runner.consciousness.request_intake.chat_learning import learn_after
 from quest_ai_runner.consciousness.request_intake.chat_state import ConversationOperations
 
-#: The one setting that chooses this flow for chat turns. Off unless it is "1".
-SETTING = "QAR_ONE_REQUEST_FLOW"
 DID_NOT_CATCH = "I didn't catch that. Could you say it again?"
-
-
-def one_request_flow_selected(environ: Optional[Mapping[str, str]] = None) -> bool:
-    """Whether this deployment answers chat turns through the hub's request flow."""
-    return str((process_environment() if environ is None else environ).get(SETTING) or "").strip() == "1"
 
 
 @dataclass(frozen=True)

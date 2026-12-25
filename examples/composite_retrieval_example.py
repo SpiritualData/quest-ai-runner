@@ -17,7 +17,7 @@ from pathlib import Path
 from quest_ai_runner.intelligence.subconscious.context_retriever.claude_conversations_adapter import ClaudeConversationsAdapter
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 from hubofhubs.api import CompositeRetrievalAdapter
-from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator
+from quest_ai_runner.body.configuration.config import RunnerConfig
 
 
 def setup_example_corpus():
@@ -31,7 +31,7 @@ def setup_example_corpus():
 
 Our system uses a pattern-based design with three layers:
 1. Retrieval layer - adapters query the source
-2. Orchestration layer - plans, gathers, re-plans
+2. Request layer - calls operations and writes the reply
 3. Model layer - LLM calls for reasoning
 
 Key design decision: no lossy summarization. The brain sees full context from all sources.
@@ -40,11 +40,10 @@ Key design decision: no lossy summarization. The brain sees full context from al
     (tmpdir / "docs" / "api.md").write_text("""
 # API Contract
 
-The orchestrator implements the following pattern:
-- plan(): structured decision on what to read/compute
-- gather(): read from adapters (files, DB, conversations, etc.)
-- replan(): refine based on what was gathered
-- answer(): generate final response
+A request is answered in this order:
+- the model calls a read: adapters are queried (files, DB, conversations, etc.)
+- the model writes the reply from what was read
+- code checks the reply before it is sent
     """)
 
     # Create a conversations subdirectory
@@ -119,7 +118,7 @@ def main():
 
     print("✓ CompositeRetrievalAdapter: queries both in parallel")
 
-    # Create orchestrator with composite retrieval
+    # A runner configuration with composite retrieval
     cfg = RunnerConfig(
         retrieval=retrieval,
         # Note: in a real setup, you'd wire a model_provider here
@@ -160,11 +159,11 @@ def main():
 
     print("\n✓ Multi-source retrieval working!\n")
     print(f"Corpus location: {corpus_root}")
-    print("To use this in a real orchestrator:")
+    print("To use this in a lane:")
     print("  1. Wire a ModelProvider (e.g., AnthropicProvider)")
-    print("  2. Pass the retrieval + model to build_orchestrator()")
-    print("  3. Call orch.run(user_question)")
-    print("\nThe orchestrator will now ground on files AND conversations automatically.")
+    print("  2. Put the retrieval and the model on a RunnerConfig")
+    print("  3. Run `quest-ai-runner chat`, or a FlowBrain over the config")
+    print("\nA turn will then ground on files AND conversations automatically.")
 
 
 if __name__ == "__main__":

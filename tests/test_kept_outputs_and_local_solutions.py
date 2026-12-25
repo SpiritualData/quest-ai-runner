@@ -126,26 +126,3 @@ def test_a_worker_asks_what_is_worth_asking_and_lists_the_rest():
     many = draft_lines([entry(f"v{n}", 0.0) for n in range(8)])
     assert sum("ask the person before" in line for line in many) == 3 and sum("list it at the end" in line for line in many) == 5
     assert draft_lines([{"solution_id": "s", "drafts": []}]) == []
-
-
-def test_a_framed_reply_names_the_persons_own_solution_and_offers_nothing_new(monkeypatch):
-    from quest_ai_runner.intelligence.mind.response_writer import structure_reply as S
-
-    class Records:
-        def read(self, quest):
-            return {"solutions": {"a": {"name": "Run", "purpose": "Run far"}, "b": {"name": "Sleep", "purpose": "Sleep well"}}, "problems": {"p": {"name": "Dry plants", "description": "Plants die"}}}
-
-        def write_mode(self, quest):
-            return "auto"
-
-        def declined(self, quest):
-            return []
-
-    class Plan:
-        structure_move, action, reply_shape = "frame", "answer", None
-    monkeypatch.setattr(S, "solution_choice", lambda records, message="", ask=None: "")
-    monkeypatch.setattr(S, "asks_definition", lambda message, ask: False)
-    read = lambda source: S.structure_reply(Plan(), {"quest_ids": ["q"]}, Records(), True, "my plants dry out", lambda prompt: '{"number": 1}', local_source=source)  # noqa: E731
-    with_own, without = read(lambda request: FOUND), read(None)
-    assert "Water on time" in with_own.facts and with_own.offer is None and S.NONE_FITS not in with_own.facts
-    assert without.offer and S.NONE_FITS in without.facts

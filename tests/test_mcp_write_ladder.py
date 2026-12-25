@@ -24,9 +24,8 @@ from hubofhubs.api import MCPServerSpec
 from hubofhubs.api import MCPOperationRunner
 from hubofhubs.api import WriteResult
 from hubofhubs.api import MCPWriteAdapter
-from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator, resolve_mcp_write_runners
+from quest_ai_runner.body.configuration.config import RunnerConfig, resolve_mcp_write_runners
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, PlanDecision
 
 from .conftest import StubProvider, StubRetrieval
 
@@ -110,76 +109,5 @@ def test_read_allowlist_alone_never_implies_write_capability():
 
 # --- 2. the gate: a plain answer/gather turn can never reach a write -----------------------------
 
-def test_plain_answer_turn_never_reaches_write_operation():
-    """THE critical proof: driving the REAL orchestrator loop through a plain answer (no 'deep')
-    must never call write_operation, even with a write-capable runner sitting in the ladder."""
-    writer = FakeWriter()
-    runner_provider = StubProvider([])
-    write_runner = MCPOperationRunner(provider=runner_provider, registry=ModelRegistry(runner_provider), writer=writer)
-    provider = StubProvider(decisions=[
-        {"action": "answer", "model_tier": "sonnet", "rationale": "just answer"},
-    ])
-    orch = Orchestrator(retrieval=StubRetrieval({"README.md": "hi"}), provider=provider,
-                        registry=ModelRegistry(provider), deep_runner_ladder=[write_runner])
-
-    res = orch.run("what's in the readme?")
-
-    assert res.kind == "answer"
-    assert writer.write_calls == [], "a plain answer turn must never execute an MCP write"
-
-
-def test_plain_read_turn_never_reaches_write_operation():
-    writer = FakeWriter()
-    runner_provider = StubProvider([])
-    write_runner = MCPOperationRunner(provider=runner_provider, registry=ModelRegistry(runner_provider), writer=writer)
-    provider = StubProvider(decisions=[
-        {"action": "read", "reads": [{"rel_path": "README.md"}], "model_tier": "sonnet",
-         "rationale": "need the doc"},
-        {"action": "answer", "model_tier": "sonnet", "rationale": "have it"},
-    ])
-    orch = Orchestrator(retrieval=StubRetrieval({"README.md": "GROUNDING: hi"}), provider=provider,
-                        registry=ModelRegistry(provider), deep_runner_ladder=[write_runner])
-
-    res = orch.run("what's in the readme?")
-
-    assert res.kind == "answer"
-    assert writer.write_calls == []
-
-
-def test_positive_control_deep_action_does_reach_the_write_runner():
-    """Same wiring as the negative tests above, but driven through ``_run_deep`` (the planner's
-    OWN structured "deep" decision) -- proving the ladder genuinely CAN execute a write when the
-    real gate is taken, so the negative results above are not just a broken/unreachable runner."""
-    writer = FakeWriter()
-    runner_provider = StubProvider([{"operation": "srv:comment", "args": {"body": "hi"}}])
-    write_runner = MCPOperationRunner(
-        provider=runner_provider,
-        registry=ModelRegistry(runner_provider),
-        writer=writer,
-    )
-    provider = StubProvider([])
-    orch = Orchestrator(retrieval=StubRetrieval(), provider=provider,
-                        registry=ModelRegistry(provider), deep_runner_ladder=[write_runner])
-    orch._verify_goal = lambda goal, brief, output, **kwargs: ({"met": True}, None)
-
-    res = orch._run_deep(PlanDecision(action="deep", goal="post a comment saying hi",
-                                      deep_brief="post a comment saying hi"),
-                         "post a comment saying hi", "sonnet")
-
-    assert res.deep_results[0].met is True
-    assert writer.write_calls == [("srv:comment", {"body": "hi"})]
-
 
 # --- build_orchestrator wiring end to end ---------------------------------------------------------
-
-def test_build_orchestrator_wires_the_write_runner_into_the_ladder(monkeypatch):
-    monkeypatch.setenv("QAR_CLAUDE_PATH", "qar-test-no-such-claude-binary")
-    cfg = _cfg(mcp_servers=[_mcp_spec(writable_tools=["comment"])])
-    orch = build_orchestrator(cfg)
-    assert any(isinstance(r, MCPOperationRunner) for r in orch.deep_runner_ladder)
-
-
-def test_build_orchestrator_default_consumer_has_no_write_runner(monkeypatch):
-    monkeypatch.setenv("QAR_CLAUDE_PATH", "qar-test-no-such-claude-binary")
-    orch = build_orchestrator(_cfg())
-    assert not any(isinstance(r, MCPOperationRunner) for r in orch.deep_runner_ladder)

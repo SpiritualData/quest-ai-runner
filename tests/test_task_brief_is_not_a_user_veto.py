@@ -17,7 +17,6 @@ Offline: the real Orchestrator/TaskExecutor with a capturing deep runner, mirror
 ``test_working_dir_override``. The deep runner being called at all IS the assertion -- a vetoed
 turn never reaches it.
 """
-from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import message_forbids_new_task
 
 from .test_working_dir_override import CapturingDeepRunner, _brain
 from .test_runner import MockQuestClient
@@ -31,12 +30,6 @@ BRIEF_WITH_HOLD_PHRASES = (
     "Insights the person captured since 2026-08-25 and has not yet marked acted on:\n"
     "Task [failed] Daily brief -> goal not yet met: the worker's output was truncated."
 )
-
-
-def test_the_heuristic_really_does_trip_on_a_real_brief():
-    """Pin the premise: this is not a hypothetical. If this ever goes False the guard below is
-    still correct, but it has stopped testing the thing that actually broke."""
-    assert message_forbids_new_task(BRIEF_WITH_HOLD_PHRASES) is True
 
 
 def test_a_task_brief_containing_hold_phrases_still_runs_deep():

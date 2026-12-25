@@ -9,16 +9,11 @@ import os
 import pytest
 from esoi import MAX_METRICS, SOURCE_NOT_APPLICABLE, SOURCE_RECORDED, FileMetricLedger
 
-from quest_ai_runner.intelligence.mind.response_writer import answer_explanation
 from quest_ai_runner.world.tools.tools import ToolContext, build_tool_registry
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.tools_metric_results import metric_ledger_from_env
 
 PAYLOAD_KEYS = {"solution_id", "metric_id", "name", "milestone", "before", "after", "delta", "source", "reason",
                 "disagrees"}
-
-
-def test_the_payload_cap_is_the_explanation_cap():
-    assert MAX_METRICS == answer_explanation.MAX_ITEMS_PER_KIND
 
 
 def test_the_directory_comes_from_the_environment(tmp_path):

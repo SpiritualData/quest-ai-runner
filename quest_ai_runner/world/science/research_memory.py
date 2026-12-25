@@ -19,6 +19,7 @@ import logging
 from datetime import date
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
+from hubofhubs.api import RecordsThenModel, SolutionNetwork
 from quest_ai_runner.body.internal_context.adapters_values import Observation
 from quest_ai_runner.world.science import investigate
 
@@ -94,11 +95,44 @@ def hub_earlier(store: Any, question: str, decision: str, size: str, solution_id
     return arm.earlier(store, question, decision, size, list(solution_ids), (), today or date.today().isoformat()), arm
 
 
+#: The id column of each table of a quest's records.
+KEYED = {"problems": "problem_id", "ideals": "ideal_id", "solutions": "solution_id", "implementations": "implementation_id", "metrics": "metric_id"}
+
+
+def cell(value: Any) -> str:
+    return ";".join(str(v) for v in value) if isinstance(value, (list, tuple)) else ("" if value is None else str(value))
+
+
+def rows_of(records: Mapping[str, Any]) -> Dict[str, List[Dict[str, str]]]:
+    """The quest's records as the rows the hub's relevance network reads (``{table: [row]}``, a record id in each row's own id column, lists as semicolon text)."""
+    return {table: [dict({key: cell(value) for key, value in row.items()}, **{column: str(record_id)}) for record_id, row in (records.get(table) or {}).items()]
+            for table, column in KEYED.items()}
+
+
+class Plumbing:
+    """The one-argument model call of the turn as the hub's Relevant Solutions arm asks for it (``ask(prompt, tier)``)."""
+
+    def __init__(self, ask: Callable[[str], str]):
+        self.ask_once = ask
+
+    def ask(self, prompt: str, tier: str = "fast") -> str:
+        return self.ask_once(prompt)
+
+
 def choose_solution(records: Mapping[str, Any], text: str, ask: Optional[Callable[[str], str]] = None) -> str:
-    """The one solution of the quest's records that ``text`` informs, by the same matcher the structure reply uses (the hub's Relevant Solutions arm: the records' shortlist, then one
-    fast-tier call), or '' when none fits. ``records`` is ``{table: {record id: row}}``."""
-    from quest_ai_runner.intelligence.mind.response_writer.structure_reply import solution_choice
-    return solution_choice(records, text, ask or investigate.world_ask)
+    """The one solution of the quest's records that ``text`` informs: the only one a quest holds, else the one the hub's Relevant Solutions arm (the records' shortlist, then
+    one fast-tier call) says it concerns, else '' (none fits, or nothing could be asked). ``records`` is ``{table: {record id: row}}``."""
+    solutions = records.get("solutions") or {}
+    if len(solutions) == 1:
+        return next(iter(solutions))
+    if len(solutions) < 2 or not text:
+        return ""
+    try:
+        hits = RecordsThenModel(Plumbing(ask or investigate.world_ask), "fast").relevant(text, SolutionNetwork.from_rows(rows_of(records)), 1).get("solutions") or []
+    except Exception as error:  # noqa: BLE001 -- a failed match is "none fits", never a failed turn
+        log.warning("relevant solution not chosen, none fits: %s: %s", type(error).__name__, str(error)[:200])
+        return ""
+    return str(hits[0]["solution_id"]) if hits and str(hits[0]["solution_id"]) in solutions else ""
 
 
 def earlier_text(earlier: Mapping[str, str], state: str) -> str:

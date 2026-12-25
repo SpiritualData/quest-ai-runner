@@ -5,25 +5,10 @@ from types import SimpleNamespace
 import pytest
 
 from hubofhubs.api import route_from_report
-from quest_ai_runner.intelligence.mind.request_router.planner_derived import report_of
 
 
 def plan(**fields):
     return SimpleNamespace(**{"action": "answer", "user_intent": None, "deep_target": None, **fields})
-
-
-@pytest.mark.parametrize("decision,route", [
-    (plan(action="answer", user_intent="ask"), "information"),
-    (plan(action="read", user_intent="ask"), "information"),
-    (plan(action="answer", user_intent="inform"), "information"),
-    (plan(action="deep", user_intent="act"), "act"),
-    (plan(action="tool"), "act"),
-    (plan(action="confirm"), "act"),
-    (plan(action="answer", user_intent="act", deep_target="draft_in_chat"), "draft"),
-    (plan(action="clarify", user_intent="act"), "clarify"),
-])
-def test_the_route_is_read_off_the_planner_decision_by_structure(decision, route):
-    assert route_from_report(report_of(decision))["route"] == route
 
 
 def test_the_private_routes_are_found_through_the_environment_and_carry_no_text_into_a_label(tmp_path, monkeypatch):

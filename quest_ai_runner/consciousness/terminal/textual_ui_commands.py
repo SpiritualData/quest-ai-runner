@@ -66,7 +66,7 @@ class CommandsMixin:
             # goal loop (a long deep run mid-step); whatever it leaves untouched is picked up
             # and acted on the moment this turn ends (see _finish_turn) — a queued message is
             # never simply dropped once the AI stops, even outside a loop that drains it itself.
-            inbox = getattr(self.sess._orch, "input_inbox", None)
+            inbox = getattr(self.sess._brain, "input_inbox", None)
             if inbox is None:
                 self._tlog.write(Text(f"  Not kept: this session cannot take a note while it works. Send it again after: {line}",
                                       style="yellow"))

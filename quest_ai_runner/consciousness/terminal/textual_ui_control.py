@@ -157,7 +157,7 @@ class ControlMixin:
 
     def _new_terminal_control(self) -> Optional[TerminalRunControl]:
         """Build this turn's control, or None when the session has no input inbox."""
-        orch = getattr(self.sess, "_orch", None) if self.sess is not None else None
+        orch = getattr(self.sess, "_brain", None) if self.sess is not None else None
         inbox = getattr(orch, "input_inbox", None)
         if inbox is None:
             return None

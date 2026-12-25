@@ -17,7 +17,7 @@ from quest_ai_runner.body.intake_sources.context_updates import parse_manifest, 
 from quest_ai_runner.consciousness.request_intake.executor_support import (
     ExecutionOutcome, _model_used_note, client_accepts_named_param, client_accepts_session_id, metric_facts, metric_report_data,
     terminal_session_id)
-from quest_ai_runner.consciousness.request_intake.executor_contracts import REPORT_STYLE_PERSON, log
+from quest_ai_runner.consciousness.request_intake.executor_contracts import log
 
 
 class ReportingMixin:
@@ -26,7 +26,6 @@ class ReportingMixin:
     def report(self, task_id: str, result: TaskResult,
                conv_id: Optional[str] = None, *,
                request_text: Optional[str] = None,
-               rep_preamble: Optional[str] = None,
                card_id: Optional[str] = None,
                autopilot_composed: bool = False,
                ask_scope: Optional[Dict[str, Any]] = None) -> ExecutionOutcome:
@@ -40,9 +39,7 @@ class ReportingMixin:
         call ``report(...)`` so async and in-loop runs report IDENTICALLY. Thin, deliberate
         wrapper over the internal ``_report`` so the policy lives in exactly one place.
 
-        ``request_text`` (optional) is the task's original instruction text; when given, a fully
-        met deep result's done message is folded through the report synthesis + claim check (see
-        ``_compose_done_report``). ``rep_preamble`` rides into that synthesis. ``card_id``
+        ``request_text`` (optional) is the task's original instruction text. ``card_id``
         (optional, reserved) is stamped on the conversation progress posts. ``autopilot_composed``
         (default False) tells the context-updates receipt whether ``request_text`` is trustworthy
         as the record of what was offered -- true only when the caller knows this task's text was
@@ -54,7 +51,7 @@ class ReportingMixin:
         # arrived WHILE the run was working, one sent after it arrived after the run finished.
         report_began = datetime.now(timezone.utc)
         outcome = self._report(task_id, result, conv_id, request_text=request_text,
-                               rep_preamble=rep_preamble, card_id=card_id,
+                               card_id=card_id,
                                autopilot_composed=autopilot_composed, ask_scope=ask_scope)
         # Only after the terminal report: a steer that landed after the run's last drain point
         # has to be claimed now, or it sits on a finished task forever. See the helper.
@@ -120,8 +117,7 @@ class ReportingMixin:
     def _report(self, task_id: str, result: TaskResult,
                 conv_id: Optional[str] = None, *,
                 request_text: Optional[str] = None,
-                rep_preamble: Optional[str] = None,
-                card_id: Optional[str] = None,
+                 card_id: Optional[str] = None,
                 autopilot_composed: bool = False,
                 ask_scope: Optional[Dict[str, Any]] = None) -> ExecutionOutcome:
         # ``ask_scope`` (``quest_id``, ``rep_id``, ``run_for_user_ids``) is what an ask raised at the end of the run is filed against and routed by.
@@ -213,7 +209,7 @@ class ReportingMixin:
                                      session_id=session_id, **with_metrics)
                 return ExecutionOutcome(task_id, "needs_you", summary, result.decision_id)
             # No decision id (no sink wired, or nobody could be asked): say so on the task, never a silent hold.
-            sink = getattr(self._orch, "escalation", None)
+            sink = self._services.escalation
             why = str(getattr(sink, "last_refusal", "") or "") or "no escalation sink filed the ask"
             summary += f"\n\nNobody has been asked: {why}."
             self._report_progress(task_id, "error", text=f"Waiting on a person, but no ask was filed: {why}")
@@ -225,15 +221,10 @@ class ReportingMixin:
         deep = result.deep_results
         if deep and all(d.met for d in deep):
             summary = "\n\n".join(d.output for d in deep if d.output) or "Goal(s) met."
-            # FOLD-BACK: the raw deep output is a worker transcript tail; the done post into the
-            # chat should read as the AI reporting its own finished work. The synthesized report
-            # is CLAIM-CHECKED against the run's execution record before it replaces the raw
-            # summary; any doubt keeps the raw (already goal-verified) output.
-            done_report = (result.text if getattr(result, "reply_written", False) and result.text
-                           else self._compose_done_report(request_text, summary, result, rep_preamble, for_person=bool(conv_id)))
-            # Read the usage lines from the RAW summary, not the fold-back: the receipt is the
-            # run's own account of what it did with the person's material, and the rewrite that
-            # makes a transcript tail read as a report is free to drop it.
+            # What the flow wrote from the record is what they read; a run with no reply reports the workers' own output.
+            done_report = result.text or summary
+            # Read the usage lines from the RAW summary, not the reply: the receipt is the
+            # run's own account of what it did with the person's material, and a written reply is free to drop it.
             done_report = self._with_context_receipt(done_report, request_text, run_output=summary,
                                                       autopilot_composed=autopilot_composed)
             # The model that ran the work is part of the run record (the task's own stream), never of the report a person reads.
@@ -278,7 +269,7 @@ class ReportingMixin:
             # A text that looks like an ask but files nothing is no ask: file the real decision-request first (one
             # per task and gap, so a retry reuses the open one). Only when that fails does the message say so.
             filed = file_ask(
-                getattr(self._orch, "escalation", None), question=question, why_only_you="", done=work, options=None,
+                self._services.escalation, question=question, why_only_you="", done=work, options=None,
                 quest_id=(ask_scope or {}).get("quest_id") or None, conv_id=conv_id or "", turn_id=str(task_id), asker_user_id="",
                 assignee=Assignee("", "asker"), summary=question, run_for_user_ids=list((ask_scope or {}).get("run_for_user_ids") or []),
                 rep_id=str((ask_scope or {}).get("rep_id") or ""))
@@ -528,45 +519,6 @@ class ReportingMixin:
             return None
         from hubofhubs.api import guidance_writer_for
         return guidance_writer_for(manager)
-
-    def _compose_done_report(self, request_text: Optional[str], raw_summary: str,
-                             result: TaskResult,
-                             rep_preamble: Optional[str] = None, for_person: bool = False) -> str:
-        """Fold a fully met deep run's raw output into the done message posted back to the user.
-
-        ``for_person`` is the request's origin, a structured fact: the task came from a person's chat (it has a conversation), so the report is the short
-        one written for that person (what was done, what it added and where, one real caveat), not the engineering shape with test steps.
-
-        Uses the orchestrator's report synthesis (same prompt shape as the interactive after-deep
-        fold-back, worker tier) so the message reads as the AI reporting its own finished work,
-        then CLAIM-CHECKS the rewrite against the run's execution record (claims_unexecuted): a
-        rewrite that claims work the record does not back, or that cannot be checked at all, is
-        discarded for the raw summary, which is the goal-verified output itself. Never raises and
-        never loses the substance: any failure returns ``raw_summary`` unchanged.
-        """
-        request = (request_text or "").strip()
-        if not request or not (raw_summary or "").strip():
-            return raw_summary
-        synthesize = getattr(self._orch, "synthesize_task_report", None)
-        claim_check = getattr(self._orch, "report_claims_unbacked", None)
-        if not callable(synthesize) or not callable(claim_check):
-            return raw_summary        # older/stub brains: keep the raw verified output
-        try:
-            synthesized = (synthesize(request, raw_summary, rep_preamble=rep_preamble,
-                                      **({"report_style": REPORT_STYLE_PERSON} if for_person and client_accepts_named_param(synthesize, "report_style") else {})) or "").strip()
-            if not synthesized or synthesized == raw_summary:
-                return raw_summary
-            unbacked = claim_check(request, synthesized,
-                                   getattr(result, "execution_record", None))
-            if unbacked is False:
-                return synthesized
-            # True (unbacked claim) or None (check could not run): never post an unchecked
-            # rewrite; the raw summary is the output the goal loop already verified.
-            log.info("done-report rewrite discarded (claim check: %s); posting raw output",
-                     "unbacked claim" if unbacked else "not checkable")
-        except Exception:  # noqa: BLE001 — report composition must never affect the outcome
-            log.warning("done-report composition failed; posting raw output", exc_info=True)
-        return raw_summary
 
     # --- safety wrappers (reporting must not crash the poller) ---------------
 

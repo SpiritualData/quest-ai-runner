@@ -236,9 +236,6 @@ def _goals_payload(*groups):
 # --- gate: team daily budget -----------------------------------------------------------------
 
 
-
-
-
 def test_budget_gate_ignores_tasks_created_on_a_different_day():
     q1 = _quest("q1")
     goals = {"q1": _goals_payload(("day", "2026-07-12", [_goal("g1")]))}
@@ -251,23 +248,6 @@ def test_budget_gate_ignores_tasks_created_on_a_different_day():
 
 
 # --- gate: cadence -----------------------------------------------------------------------------
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 # --- new_ask_since (the reactive trigger, the hub's Proactivity over Quest's events) ------------------------------------------------------------------
@@ -303,7 +283,6 @@ def test_new_ask_since_true_when_any_one_of_several_is_new():
 # --- gate: reactive mode ----------------------------------------------------------------------
 
 
-
 def test_reactive_gate_runs_when_a_new_ask_landed_since_the_last_pass():
     q1 = _quest("q1", mode="reactive", last_pass_at="2026-07-01T09:00:00Z")
     goals = {"q1": _goals_payload(("day", "2026-07-12", [_goal("g1")]))}
@@ -313,8 +292,6 @@ def test_reactive_gate_runs_when_a_new_ask_landed_since_the_last_pass():
     result = passer.run({"text": "pass"})
     assert len(result.created_task_ids) == 1
     assert result.skipped == []
-
-
 
 
 def test_reactive_gate_is_bypassed_by_an_explicit_run_now():
@@ -370,8 +347,6 @@ def test_an_unanswered_question_does_not_stop_the_quest_by_default():
     assert not any("backpressure" in s["reason"] for s in result.skipped)
 
 
-
-
 def test_backpressure_gate_ignores_terminal_autopilot_tasks():
     q1 = _quest("q1")
     goals = {"q1": _goals_payload(("day", "2026-07-12", [_goal("g1")]))}
@@ -414,7 +389,6 @@ def test_gate_skips_quest_with_open_hold_decision_when_backpressure_is_enabled()
 # --- gate ordering: cadence checked before backpressure before HOLD ----------------------------
 
 
-
 # --- opt-in filtering: only suggest/act quests are scanned at all ------------------------------
 
 def test_quests_with_mode_off_or_unset_are_never_touched():
@@ -429,9 +403,6 @@ def test_quests_with_mode_off_or_unset_are_never_touched():
 
 
 # --- _eligible_quests -----------------------------------------------------------------------
-
-
-
 
 
 # --- the scope label ------------------------------------------------------------------------------
@@ -474,15 +445,6 @@ def test_scope_label_is_unscoped_when_no_group_is_current():
 # --- who gets a batch -----------------------------------------------------------------------------
 
 
-
-
-
-
-
-
-
-
-
 def test_every_character_on_duty_today_gets_one_batch():
     """With a default brief nobody on duty is idle, so the roster decides how many batches a pass
     makes. Three unrestricted personas produce three."""
@@ -492,10 +454,6 @@ def test_every_character_on_duty_today_gets_one_batch():
     result = AutopilotPass(client, team_id="team1", daily_budget=5, now=_now).run({"text": "pass"})
     assert len(result.created_task_ids) == 3
     assert [t["assignee_rep_id"] for t in client.created_tasks] == ["rep_a", "rep_b", "rep_c"]
-
-
-
-
 
 
 def test_default_quest_instructions_tell_a_run_to_iterate_rather_than_fragment():
@@ -532,10 +490,6 @@ def _defaulted_quest(quest_id="q1", **kwargs):
                   default_persona_instructions=SERVED_PERSONA_DEFAULT, **kwargs)
 
 
-
-
-
-
 def test_a_written_persona_brief_leaves_the_quest_slot_on_its_default():
     """The mirror: a character with their own job still gets the quest's standing rules about how
     to work and how to deliver, which is what the quest-wide default is."""
@@ -563,10 +517,6 @@ def test_both_levels_written_puts_no_default_text_in_the_run_at_all():
         assert absent not in text
     assert "written by the person who owns it" in text
     assert "Nobody has written a brief" not in text
-
-
-
-
 
 
 def test_a_written_brief_still_titles_its_own_batch():
@@ -624,12 +574,6 @@ def test_act_mode_creates_the_task_queued():
     assert client.created_tasks[0]["status"] == "queued"
 
 
-
-
-
-
-
-
 def test_a_quest_with_no_autopilot_model_creates_a_task_with_no_model_key_at_all():
     """Unset means the lane's own default model ladder applies -- the create call must OMIT both
     keys entirely rather than send ``model: None``, matching the create_task contract."""
@@ -679,12 +623,6 @@ def test_the_default_assistant_entry_runs_as_the_plain_assistant():
     assert len(result.created_task_ids) == 1
     assert "assignee_rep_id" not in client.created_tasks[0]
     assert f"Act as {DEFAULT_ASSISTANT_REP_ID}" not in client.created_tasks[0]["text"]
-
-
-
-
-
-
 
 
 def test_a_real_rep_alongside_the_default_assistant_still_gets_its_own_batch():
@@ -751,22 +689,6 @@ def test_a_due_pass_always_produces_work_so_no_goal_is_proposed():
     assert not any(c.get("kind") == "goal_proposal" for c in result.created)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 # --- the proposal's REAL goal object (QuestClient.create_goal) -----------------------------------
 
 class StrictGoalClient(FakeAutopilotClient):
@@ -794,24 +716,7 @@ class StrictGoalClient(FakeAutopilotClient):
         return WriteResult.from_payload({"id": f"goal_{len(self.created_goals)}"}, 201)   # the real client's typed result
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 # --- dry-run creates nothing ---------------------------------------------------------------------
-
-
-
-
-
 
 
 # --- compose_batch_text ---------------------------------------------------------------------
@@ -1004,10 +909,6 @@ def test_no_per_goal_document_is_ever_fetched():
     assert client.goal_list_calls == ["q1"]
 
 
-
-
-
-
 def test_a_human_task_on_the_quest_does_not_trigger_backpressure():
     """Backpressure is about OUR unread output, not the human's own tasks."""
     q1 = _quest("q1")
@@ -1018,10 +919,6 @@ def test_a_human_task_on_the_quest_does_not_trigger_backpressure():
     passer = AutopilotPass(client, team_id="team1", now=_now)
     result = passer.run({"text": "pass"})
     assert len(result.created_task_ids) == 1
-
-
-
-
 
 
 def test_period_keys_match_the_backends_underscore_format():
@@ -1057,15 +954,9 @@ def test_the_current_month_group_is_recognized_with_the_real_underscore_period()
 # --- per-quest error isolation: one quest's failure never aborts the pass -----------------------
 
 
-
 # --- what the pass REPORTS ---------------------------------------------------------------------
 # The pass row is read by a person, in their quest. "Created 1 task(s): atask_d2014273cff6" names an
 # internal id instead of the work and presents the scanner's bookkeeping as the outcome.
-
-
-
-
-
 
 
 def test_a_client_whose_create_task_predates_parent_task_id_still_gets_its_task():
@@ -1086,8 +977,6 @@ def test_a_client_whose_create_task_predates_parent_task_id_still_gets_its_task(
     assert len(result.created_task_ids) == 1
 
 
-
-
 def test_daily_budget_defaults_to_the_documented_default():
     client = FakeAutopilotClient(quests=[])
     passer = AutopilotPass(client, team_id="team1")
@@ -1095,13 +984,6 @@ def test_daily_budget_defaults_to_the_documented_default():
 
 
 # --- executor routing: handler == "autopilot" replaces the normal deep-run path ------------------
-
-
-
-
-
-
-
 
 
 def test_autopilot_created_work_is_never_routed_back_into_another_pass():
@@ -1113,25 +995,6 @@ def test_autopilot_created_work_is_never_routed_back_into_another_pass():
 
     assert _is_autopilot_pass({"task_kind": "autopilot"}) is True
     assert _is_autopilot_pass({"task_kind": AUTOPILOT_WORK_KIND}) is False
-
-
-def test_executor_ordinary_handler_value_is_not_routed_to_autopilot():
-    """A normal rep-label handler (e.g. stamped by the poller's claim()) must NOT be mistaken for
-    the autopilot route — only the exact value "autopilot" triggers it. Proof: with NO
-    autopilot_pass wired, a misrouted task would report failed ("autopilot is not configured");
-    instead it completes normally through the answer path."""
-    from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
-
-    from .conftest import StubProvider
-    from .test_runner import MockQuestClient, _brain
-
-    provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    client = MockQuestClient([])
-    ex = TaskExecutor(client, _brain(provider))  # no autopilot_pass wired
-
-    out = ex.execute({"id": "t1", "text": "say hi", "handler": "alex"})
-    assert out.status == "done"
-    assert client.reports[0][1] == "done"
 
 
 # --- the quest's canonical next-steps artifact --------------------------------------------------
@@ -1167,8 +1030,6 @@ class _ContextEntryClient(FakeAutopilotClient):
     def add_quest_note(self, quest_id, text):
         self.notes.append((quest_id, text))
         return [{"note_id": "note_1", "text": text}]
-
-
 
 
 def test_a_second_pass_replaces_the_artifact_instead_of_adding_another(tmp_path):
@@ -1207,8 +1068,6 @@ def test_the_batch_reads_the_standing_artifact_as_the_plan_of_record(tmp_path):
     assert "plan of record" in text
 
 
-
-
 def test_only_a_short_task_text_asks_for_a_dry_run_never_long_standing_instructions():
     from quest_ai_runner.intelligence.proactivity.autopilot import is_dry_run_task
     assert is_dry_run_task({"text": "dry-run pass"}) and is_dry_run_task({"text": "", "title": "Dry-run"})
@@ -1226,12 +1085,7 @@ def test_a_dry_run_does_not_touch_the_artifact(tmp_path):
     assert client.entries == []
 
 
-
-
-
-
 # --- "Run now": a pending request satisfies the cadence gate -------------------------------------
-
 
 
 def test_a_pending_run_request_runs_the_quest_the_cadence_gate_would_have_skipped():
@@ -1280,16 +1134,7 @@ def _resolver(team_by_quest):
     return lambda quest_id: team_by_quest.get(quest_id, "")
 
 
-
-
-
-
-
-
-
-
 # --- the work a pass creates must be runnable by the lane that created it -----------------------
-
 
 
 def test_created_work_has_no_assignee_when_the_lane_names_no_account():
@@ -1304,7 +1149,6 @@ def test_created_work_has_no_assignee_when_the_lane_names_no_account():
 
 
 # --- two passes for one quest due at the same minute (incident 2026-09-25) ----------------------
-
 
 
 # --- the budget stop is visible ---------------------------------------------------------------
@@ -1330,14 +1174,8 @@ def _three_persona_client():
         quests=[q1], goals_by_quest={"q1": _goals_payload(("day", "2026-07-12", [_goal("g1")]))})
 
 
-
-
-
-
 def test_no_budget_stop_raises_no_ask():
     sink = RecordingSink()
     AutopilotPass(_three_persona_client(), team_id="team1", daily_budget=5, now=_now,
                   escalation=sink).run({"text": "pass"})
     assert sink.escalations == []
-
-

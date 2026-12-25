@@ -12,9 +12,9 @@ from typing import Any, Mapping, Optional, Sequence
 from esoi import Lazy, implementation
 from hubofhubs.api import Proactive
 
+from hubofhubs.api import Reasoning
 from quest_ai_runner.intelligence.critical_thinking.interface import MetricHolding
 from quest_ai_runner.intelligence.higher_mind.objectives.interface import IntentHolding
-from quest_ai_runner.intelligence.mind.interface import StepReasoning
 from quest_ai_runner.intelligence.nervous_system.interface import RunWatching
 from quest_ai_runner.intelligence.proactivity.interface import PassGating
 from quest_ai_runner.intelligence.subconscious.interface import CardRecall
@@ -25,7 +25,7 @@ class IntelligenceFlow:
     """A request read against the person's intents, its context prepared, thought through, watched and held to a measure."""
     REQUIRES = ()     # the seats it is handed
 
-    def __init__(self, intents: Lazy[IntentHolding], recall: Lazy[CardRecall], reasoning: Lazy[StepReasoning],
+    def __init__(self, intents: Lazy[IntentHolding], recall: Lazy[CardRecall], reasoning: Lazy[Reasoning],
                  risk: Lazy[RunWatching], critic: Lazy[MetricHolding], autopilot: Lazy[PassGating], proactivity: Lazy[Proactive]) -> None:
         self.intents, self.recall, self.reasoning, self.risk, self.critic, self.autopilot = intents, recall, reasoning, risk, critic, autopilot
         self.proactivity = proactivity

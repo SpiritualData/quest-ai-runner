@@ -50,7 +50,7 @@ def _model_provider_from_env() -> ModelProvider:
     backend = (os.getenv("QAR_MODEL_BACKEND") or "").strip().lower() or _auto_backend()
 
     if backend == "multi_provider":
-        raise ValueError("QAR_MODEL_BACKEND names the primary vendor; multi_provider is the router build_orchestrator "
+        raise ValueError("QAR_MODEL_BACKEND names the primary vendor; multi_provider is the router wire_services "
                          "wraps around it, so choose anthropic, claude_cli, gemini, openai or deepseek.")
     if backend != "claude_cli":
         try:
@@ -151,10 +151,10 @@ ASK_CLASSIFY_SPEC = register(PromptSpec(
 def _quest_model():
     """(provider, model) for the balanced tier, or (None, None) when no model is configured. Never raises."""
     try:
-        from quest_ai_runner.body.configuration.config import build_orchestrator
+        from quest_ai_runner.body.configuration.services import wire_services
         from hubofhubs.api import ModelRegistry
         cfg = _config_from_env()
-        build_orchestrator(cfg)
+        wire_services(cfg)
         provider = cfg.model_provider
         if provider is None:
             return None, None
@@ -309,7 +309,7 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
     retrieval = FilesAdapter(corpus) if corpus else None
 
     # Live web search is NOT folded in here: broadcasting it through CompositeRetrievalAdapter
-    # would fire a paid, slow web search on every ordinary corpus grep/query. ``build_orchestrator``
+    # would fire a paid, slow web search on every ordinary corpus grep/query. ``wire_services``
     # wires ``cfg.web_research`` separately (see ``science/web_research.build_web_research_from_env``),
     # reached only by the planner's own {"web": ...}/{"web_page": ...} read keys.
 
@@ -393,50 +393,12 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
         decision_default_deadline_hours=float_or_none(
             os.getenv("QAR_DECISION_DEFAULT_DEADLINE_HOURS")),
     )
-    if os.getenv("QAR_MAX_PARALLEL"):
-        cfg.orchestrator.max_parallel = int(os.environ["QAR_MAX_PARALLEL"])
     if os.getenv("QAR_POLL_INTERVAL"):
         cfg.poll_interval_seconds = float(os.environ["QAR_POLL_INTERVAL"])
-    # Routing cost and small-model reliability (see docs/explanation/cheap-model-routing.md). Both live on
-    # OrchestratorConfig, like QAR_MAX_PARALLEL above. The reach judge is left inert unless the
-    # consumer also supplies ``read_reach_summary``: the library cannot write that statement for a
-    # deployment it knows nothing about, and a judge given a generic guess is worse than none.
+    # A queued task's first run goes straight to a worker (OrchestratorConfig.task_direct_deep).
     if os.getenv("QAR_TASK_DIRECT_DEEP"):
         cfg.orchestrator.task_direct_deep = (
             os.environ["QAR_TASK_DIRECT_DEEP"].strip().lower() in ("1", "true", "on", "yes"))
-    if os.getenv("QAR_PLANNER_PROMPT_PROFILE"):
-        cfg.orchestrator.planner_prompt_profile = (
-            os.environ["QAR_PLANNER_PROMPT_PROFILE"].strip().lower())
-    if os.getenv("QAR_PLANNER_COMPACT_SCHEMA"):
-        cfg.orchestrator.planner_compact_schema = (
-            os.environ["QAR_PLANNER_COMPACT_SCHEMA"].strip().lower() in ("1", "true", "on", "yes"))
-    if os.getenv("QAR_PLANNER_REACH_JUDGE"):
-        cfg.orchestrator.planner_reach_judge = (
-            os.environ["QAR_PLANNER_REACH_JUDGE"].strip().lower()
-            in ("1", "true", "on", "yes"))
-    if os.getenv("QAR_PLANNER_REACH_JUDGE_TIER"):
-        cfg.orchestrator.planner_reach_judge_tier = (
-            os.environ["QAR_PLANNER_REACH_JUDGE_TIER"].strip().lower())
-    # What THIS lane's reads reach, for the reach judge: inline, or a file (the usual form, since
-    # it is a paragraph about the lane's own corpus and the environments it hands work to). A file
-    # that cannot be read is logged and ignored, which leaves the judge inert, never guessing.
-    reach_summary = (os.getenv("QAR_READ_REACH_SUMMARY") or "").strip()
-    reach_file = (os.getenv("QAR_READ_REACH_SUMMARY_FILE") or "").strip()
-    if reach_file:
-        try:
-            from_file = Path(reach_file).expanduser().read_text(encoding="utf-8").strip()
-        except OSError as e:
-            from_file = ""
-            logging.getLogger("quest-ai-runner.cli").warning(
-                "QAR_READ_REACH_SUMMARY_FILE could not be read (%s)", e)
-        if from_file:
-            reach_summary = from_file
-        else:
-            logging.getLogger("quest-ai-runner.cli").warning(
-                "QAR_READ_REACH_SUMMARY_FILE gave no summary; %s", "using QAR_READ_REACH_SUMMARY"
-                if reach_summary else "the reach judge stays inert")
-    if reach_summary:
-        cfg.orchestrator.read_reach_summary = reach_summary
     # QAR_DEEP_MAX_TURNS: hard per-attempt turn cap for the deep goal loop (lives on
     # OrchestratorConfig, not RunnerConfig directly, same as QAR_GOAL_TOKEN_BUDGET/
     # QAR_GOAL_MAX_ATTEMPTS below). The library default (30) is tight for a lane whose tasks
@@ -545,8 +507,6 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
     # QAR_PLANNER_MODEL pins the ROUTING DECISION alone to one model id, leaving everything else
     # on QAR_PLANNER_TIER's model (docs/explanation/cheap-model-routing.md).
     planner_model = (os.getenv("QAR_PLANNER_MODEL") or "").strip()
-    if planner_model:
-        cfg.orchestrator.planner_model = planner_model
 
     # --- Deep goal loop tuning (our own /goal replacement) -------------------------------------
     # The deep worker is Claude Code, so it can ONLY run Claude models. QAR_DEEP_MODELS is the
@@ -606,35 +566,13 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
         cfg.orchestrator.async_card_update = False
     elif _acu in ("1", "true", "on", "yes"):
         cfg.orchestrator.async_card_update = True
-    # --- Minimal-intervention overseer (the simulated-conscious judge) -------------------------
-    # QAR_OVERSEER=0/false disables it (library default: ON). A high-quality model reads a tiny
-    # capped digest of the run and almost always stays silent; occasionally it sends ONE signal
-    # (redirect / answer_now / escalate_deep / escalate_human). Consults are non-blocking (a
-    # background thread polled without waiting), pre-filtered by a free heuristic gate, and capped
-    # at QAR_OVERSEER_MAX_SIGNALS per run, so the risk coverage costs at most a few small calls.
-    _ovr = (os.getenv("QAR_OVERSEER") or "").strip().lower()
-    if _ovr in ("1", "true", "on", "yes"):
-        cfg.orchestrator.overseer = True
-    elif _ovr in ("0", "false", "off", "no"):
-        cfg.orchestrator.overseer = False
-    # QAR_OVERSEER_TIER: the judge's model tier (default "quality": judgment is where the stronger
-    # model pays; the digest keeps its token cost tiny regardless).
-    if (os.getenv("QAR_OVERSEER_TIER") or "").strip():
-        from quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles import tier_for_call
-        # The hub resolves this tier by name, so the guard is applied here: a lane's setting can move it but never to best.
-        cfg.orchestrator.overseer_tier = tier_for_call("watch-a-run.overseer", os.environ["QAR_OVERSEER_TIER"])
-    if os.getenv("QAR_OVERSEER_MAX_SIGNALS"):
-        try:
-            cfg.orchestrator.overseer_max_signals = int(os.environ["QAR_OVERSEER_MAX_SIGNALS"])
-        except ValueError:
-            pass
     # QAR_VERIFY_TIER: the goal/claims verification judge's tier (default "balanced": this one small
     # hard-capped call gates done vs needs_you/failed and claim honesty). Set "quality" to strengthen.
     if (os.getenv("QAR_VERIFY_TIER") or "").strip():
         cfg.orchestrator.verify_tier = os.environ["QAR_VERIFY_TIER"].strip().lower()
     # --- Warm recent-turn context fallback (see core/recent_context.py) ------------------------
     # ON by default (library default: True). QAR_RECENT_CONTEXT=0/false disables it entirely (no
-    # store is wired by build_orchestrator's resolve_recent_context_store, so recent-turn cards are
+    # store is wired by wire_services's resolve_recent_context_store, so recent-turn cards are
     # never consulted or recorded). QAR_RECENT_CONTEXT_MAX_CARDS caps how many recent-turn cards
     # filter_relevant may let through in one turn (default 6; these are ADDITIONAL to whatever the
     # fresh assembly finds).
@@ -660,23 +598,13 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
     # QAR_MUSCLE_MEMORY: the practiced-operations offer (Muscle Memory, body/muscle_memory/) is ON by default. "0"/"false" turns it off: the planner is then
     # never told which practiced operation fits the request, and its input is what it was before.
     _mm = (os.getenv("QAR_MUSCLE_MEMORY") or "").strip().lower()
-    if _mm in ("0", "false", "off", "no"):
-        cfg.orchestrator.muscle_memory_enabled = False
-    elif _mm in ("1", "true", "on", "yes"):
-        cfg.orchestrator.muscle_memory_enabled = True
     # QAR_PRACTICED_OPERATIONS_RECALL: which arm offers operations in a turn: "labeled_examples" (the default: candidates from the wording and from the
     # labeled examples in the vector store QAR_QDRANT_URL/QAR_EMBEDDER_BACKEND name, confirmed by one fast model call) or "wording" (DeclaredOperations
     # alone, no model call). Any other value is ignored, keeping the default.
     _recall = (os.getenv("QAR_PRACTICED_OPERATIONS_RECALL") or "").strip().lower()
-    if _recall in ("wording", "labeled_examples"):
-        cfg.orchestrator.practiced_operations_recall = _recall
     # QAR_PRACTICED_OPERATIONS_DIRECT: the direct path (a confirmed practiced operation is carried out itself, before the planner) is ON by default.
     # "0"/"false" turns it off: a practiced operation is only ever offered to the planner, never carried out directly.
     _direct = (os.getenv("QAR_PRACTICED_OPERATIONS_DIRECT") or "").strip().lower()
-    if _direct in ("0", "false", "off", "no"):
-        cfg.orchestrator.practiced_operations_direct = False
-    elif _direct in ("1", "true", "on", "yes"):
-        cfg.orchestrator.practiced_operations_direct = True
     # QAR_NEURAL_PATHWAYS: reading ahead what similar earlier requests needed (Neural Pathways, intelligence/subconscious/neural_pathways/) is ON by default
     # wherever a pathway log is wired. "0"/"false" turns it off: nothing is read ahead and nothing is recorded.
     _np = (os.getenv("QAR_NEURAL_PATHWAYS") or "").strip().lower()
@@ -686,12 +614,8 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
         cfg.orchestrator.neural_pathways_enabled = True
     # QAR_GATHER_AHEAD: before the first plan, run the read-only operations nearest the request in meaning (needs Neural Pathways on). "1"/"0" sets it.
     _gather = (os.getenv("QAR_GATHER_AHEAD") or "").strip().lower()
-    if _gather in ("0", "false", "off", "no"):
-        cfg.orchestrator.gather_ahead_enabled = False
-    elif _gather in ("1", "true", "on", "yes"):
-        cfg.orchestrator.gather_ahead_enabled = True
     # QAR_ANTICIPATION: the anticipation engine (see core/anticipation.py) -- OFF by default.
-    # "1"/"true" enables it: build_orchestrator's resolve_anticipator then wires an Anticipator
+    # "1"/"true" enables it: wire_services's resolve_anticipator then wires an Anticipator
     # (file store under <cards_dir>/predictions, precompute via the resolved context assembler),
     # so each turn observes/learns ask patterns and pre-plans the next predictions. With the flag
     # off (or unset) no Anticipator is wired and the run is byte-for-byte identical.
@@ -721,8 +645,6 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
     elif _explain in ("0", "false", "off", "no"):
         cfg.orchestrator.explain_answer = False
     _explain_tier = (os.getenv("QAR_EXPLAIN_TIER") or "").strip().lower()
-    if _explain_tier:
-        cfg.orchestrator.explain_tier = _explain_tier
     # QAR_LINK_GUARD / QAR_LINK_POLICY_FILE: the link guard (see hubofhubs.critique.link_guard) -- ON by
     # default, because a fabricated URL that reads perfectly is worse than no URL at all. "0"
     # turns it off. QAR_LINK_POLICY_FILE names the JSON that says what "verified" means for this
@@ -731,13 +653,7 @@ def _config_from_env(config_path: Optional[str] = None) -> RunnerConfig:
     # fetched and checked, while in-app paths have no route table to be checked against, so they
     # come back unverified and are stripped.
     _link_guard = (os.getenv("QAR_LINK_GUARD") or "").strip().lower()
-    if _link_guard in ("1", "true", "on", "yes"):
-        cfg.orchestrator.link_guard = True
-    elif _link_guard in ("0", "false", "off", "no"):
-        cfg.orchestrator.link_guard = False
     _link_policy = (os.getenv("QAR_LINK_POLICY_FILE") or "").strip()
-    if _link_policy:
-        cfg.orchestrator.link_policy_file = _link_policy
     # Config FILE last: fills any field no environment variable above touched, from config_path/
     # QAR_CONFIG_FILE (see RunnerConfig.from_file + config.apply_file_defaults). A field an env var
     # set always wins; this never overrides one.

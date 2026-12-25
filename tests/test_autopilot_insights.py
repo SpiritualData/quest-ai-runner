@@ -80,18 +80,6 @@ def _pass_with(client, **kwargs):
     return AutopilotPass(client, team_id="team1", now=_now, **kwargs)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
 def test_a_pass_with_no_insights_on_record_still_creates_its_batch():
     client = CapturingClient(
         quests=[_quest("q1")],

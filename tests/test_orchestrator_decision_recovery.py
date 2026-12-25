@@ -12,7 +12,6 @@ from typing import Any, FrozenSet, List
 
 from quest_ai_runner.body.internal_context.adapters_values import Escalation
 from quest_ai_runner.consciousness.judgment_calls import run_asks
-from quest_ai_runner.intelligence.mind.planner.orchestrator_understanding import UnderstandingMixin
 
 
 class Sink:
@@ -30,47 +29,6 @@ class Sink:
         return "The person said: routine letters need no approval.", "Open asks:\n- Which list?"
 
 
-def orch(sink):
-    return SimpleNamespace(escalation=sink, real_decision_id=lambda i: UnderstandingMixin.real_decision_id(SimpleNamespace(escalation=sink), i))
-
-
-def test_the_ask_this_run_filed_is_found_by_its_record(tmp_path, monkeypatch):
-    monkeypatch.setenv("QAR_TOOL_LEDGER_DIR", str(tmp_path))
-    start = run_asks.mark("task_1")
-    run_asks.record_run_ask("task_1", "dec_1", run_id="run_a", summary="Approve the letter?")
-    found = UnderstandingMixin.run_filed_ask_id(orch(Sink()), "task_1", start, "run_a")
-    assert found == "dec_1"
-
-
-def test_an_earlier_attempts_ask_and_another_runs_ask_are_not_this_attempts(tmp_path, monkeypatch):
-    monkeypatch.setenv("QAR_TOOL_LEDGER_DIR", str(tmp_path))
-    run_asks.record_run_ask("task_1", "dec_1", run_id="run_a")
-    start = run_asks.mark("task_1")
-    assert UnderstandingMixin.run_filed_ask_id(orch(Sink()), "task_1", start, "run_a") is None
-    run_asks.record_run_ask("task_1", "dec_1", run_id="run_other")
-    assert UnderstandingMixin.run_filed_ask_id(orch(Sink()), "task_1", start, "run_a") is None
-
-
-def test_a_recorded_ask_quest_has_no_row_for_is_no_stop(tmp_path, monkeypatch):
-    monkeypatch.setenv("QAR_TOOL_LEDGER_DIR", str(tmp_path))
-    run_asks.record_run_ask("task_2", "dec_gone", run_id="run_a")
-    assert UnderstandingMixin.run_filed_ask_id(orch(Sink(existing=())), "task_2", 0, "run_a") is None
-
-
-def test_the_guess_that_attached_the_first_new_ask_is_gone():
-    assert not hasattr(UnderstandingMixin, "find_new_decision_id")
-
-
-class FakeOrch:
-    """Just what judge_needs_person uses; the model is a stub that answers the hub's view prompts."""
-    registry = SimpleNamespace(resolve_role=lambda role: "fast-model")
-    get_provider_for_model = staticmethod(lambda model: "provider")
-
-    def __init__(self, sink):
-        self.escalation = sink
-        self.standing_context_for = lambda quest_id: UnderstandingMixin.standing_context_for(self, quest_id)
-
-
 def stub_model(monkeypatch, replies):
     from quest_ai_runner.consciousness.judgment_calls import finished_work_judgment as ou
     seen = []
@@ -86,25 +44,6 @@ def stub_model(monkeypatch, replies):
         return json.dumps({"pick": "ABSTAIN", "quote": ""})
     monkeypatch.setattr(ou, "answer_with_reasoning", fake)
     return seen
-
-
-def test_the_judge_files_the_question_when_the_output_needs_a_person(monkeypatch):
-    seen = stub_model(monkeypatch, {"OUTPUT:": ("person", "I need the signer's approval")})
-    got = UnderstandingMixin.judge_needs_person(FakeOrch(Sink()), "Drafted the letter. I need the signer's approval before sending.", "send the letter", "q1", "u1")
-    assert got["person_needed"] and got["question"] == "May the letter go to the board?" and got["decision"] == "ask"
-    joined = "\n".join(seen)
-    assert "routine letters need no approval" in joined and "Which list?" in joined and "send the letter" in joined   # standing answers, open asks and the brief reach the views
-
-
-def test_the_judge_says_no_person_for_finished_work_and_never_raises(monkeypatch):
-    stub_model(monkeypatch, {"OUTPUT:": ("done", "Sent the letter")})
-    assert not UnderstandingMixin.judge_needs_person(FakeOrch(Sink()), "Sent the letter to the board.", "b", "q1")["person_needed"]
-    from quest_ai_runner.intelligence.mind.planner import orchestrator_understanding as ou
-
-    def boom(*a, **k):
-        raise RuntimeError("down")
-    monkeypatch.setattr(ou, "answer_with_reasoning", boom)
-    assert not UnderstandingMixin.judge_needs_person(FakeOrch(Sink()), "I need approval.", "b", "q1")["person_needed"]
 
 
 def test_create_decision_records_the_ask_against_the_task_and_run(tmp_path, monkeypatch):

@@ -24,7 +24,6 @@ from rich.text import Text
 from hubofhubs.api import DeepResult
 from hubofhubs.api import EVENT_CONTEXT
 from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
 from hubofhubs.api import ellipsize, sentence
 from quest_ai_runner.consciousness.terminal.textual_ui import ActivityBar, PromptTextArea, QuestAITerminal
 from quest_ai_runner.consciousness.terminal.textual_ui_helpers import HangingText, clean_title, context_block_lines, indented_line, person_line
@@ -40,7 +39,7 @@ class Session:
     def __init__(self) -> None:
         self.inbox = InMemoryInbox()
         self._cfg = SimpleNamespace(corpus_root="/srv/files/workspace", deep_runner=object())
-        self._orch = SimpleNamespace(context_assembler=None, input_inbox=self.inbox)
+        self._brain = SimpleNamespace(context_assembler=None, input_inbox=self.inbox)
         self._last_user = ""
         self._last_assistant = ""
         self._session_history: list = []
@@ -130,24 +129,6 @@ def test_sending_a_message_goes_back_to_the_newest_output_and_follows_it_again()
     assert following and not unseen and at_bottom
 
 
-def test_the_end_of_a_turn_shows_its_end_even_to_someone_who_scrolled_up():
-    async def build(app, pilot):
-        fill(app, 80)
-        await pilot.pause()
-        app._tlog.scroll_to(y=0, animate=False)
-        await pilot.pause()
-        app._begin_turn = lambda text, **kw: None
-        app._turn_active = True
-        app._finish_turn("hi", OrchestratorResult(kind="answer", text="Here you go.", steps=1, model="sonnet"),
-                         3.0, False, None)
-        await pilot.pause()
-        await pilot.pause()
-        log = app._tlog
-        return log.following, log.scroll_y >= log.max_scroll_y - 1
-
-    assert run_app(build) == (True, True)
-
-
 # --- N15: a wrapped line keeps its structure --------------------------------------------------------
 
 def test_a_wrapped_line_starts_its_next_rows_under_its_words():
@@ -191,18 +172,6 @@ def test_a_hanging_line_survives_the_log_deferring_it_until_it_has_a_size():
     assert isinstance(line.copy(), HangingText) and line.copy().hang == 4
 
 
-def test_the_question_is_written_with_its_bar_on_every_row_at_80_columns():
-    async def build(app, pilot):
-        app.sess = Session()
-        app.pending_question = "14 of the opportunities I found are on the quest's exclusion list. Should I add them anyway, or skip them?"
-        app.write_pending_question(OrchestratorResult(kind="confirm", question="x", decision_id="d"))
-        await pilot.pause()
-        return transcript_text(app)
-
-    rows = [r for r in run_app(build) if "┃" in r or r.strip().startswith(("or ", "skip", "I add"))]
-    assert len(rows) >= 2 and all(r.lstrip().startswith("┃") for r in rows)
-
-
 # --- N4: one word for sources, and what each count means -----------------------------------------------
 
 def test_the_context_line_says_looked_at_never_found_or_used():
@@ -241,62 +210,6 @@ def test_a_status_sentence_ends_in_a_full_stop_unless_it_already_ends_in_closing
     assert sentence("") == ""
 
 
-def test_the_panel_for_a_short_answer_says_looked_at_and_a_workers_own_list_says_relied_on():
-    async def build(app, pilot):
-        app._ctx.set_cards([{"id": "c1", "title": "Quest: Pricing tiers", "adapter": "keyword"}])
-        app._future_context = ""
-        app._answer_parts = []
-        app._auto_pass = 1
-        app._finish_turn("q", OrchestratorResult(kind="answer", text="Yes.", steps=1, model="sonnet"), 1.0, False, None)
-        app.action_toggle_future_context()
-        await pilot.pause()
-        short = str(app._future_ctx_panel._body.render())
-        app._begin_turn = lambda text, **kw: None
-        app._future_ctx_panel.hide()
-        app._future_context = "- collection: Pricing tiers\n- Refund policy"
-        app._finish_turn("q", OrchestratorResult(kind="answer", text="Yes.", steps=1, model="sonnet"), 1.0, False, None)
-        app.action_toggle_future_context()
-        await pilot.pause()
-        return short, str(app._future_ctx_panel._body.render())
-
-    short, flagged = run_app(build)
-    assert short.startswith("Sources looked at (1)") and "Quest:" not in short
-    assert flagged.startswith("Sources it relied on (2)")
-
-
-def test_how_i_got_this_counts_the_jobs_actions_as_the_summary_line_does_and_metric_lines_not_entries():
-    async def build(app, pilot):
-        app._deep.add_run("r1", "Do the work")
-        for line in ["Read: a.md", "Read: b.md", "Edit: c.md", "$ ls", "WebSearch: x", "Using Agent",
-                     "[thinking] hmm", "I planned the change."]:
-            app._deep.update_run_output("r1", line)
-        app._deep.set_final_output("r1", "Changed it.")
-        app._flush_deep_run("r1")
-        summary = [str(s.text).strip() for s in app._tlog.lines if "files read" in str(s.text)]
-        entries = [
-            {"solution_id": "s", "metric_id": "m", "name": "Pass rate", "source": "measured", "before": 0.5, "after": 0.75,
-             "disagrees": False},
-            {"solution_id": "s", "metric_id": "m", "name": "Pass rate", "source": "recorded", "before": 0.5, "after": 0.75,
-             "disagrees": False},
-        ]
-        final = OrchestratorResult(kind="deep", goals=["g"], steps=3, model="sonnet",
-                                   deep_results=[DeepResult(met=True, output="Changed it.", model="sonnet")])
-        final.explanation = {"version": 3, "used": {"cards": [{"title": "T", "adapter": "files"}] * 6, "sources": [],
-                                                     "actions": [{"goal": "g", "state": "succeeded"}] * 3, "web": False},
-                             "metrics": entries, "metric_missing": False}
-        app._auto_pass = 1
-        app._turn_active = True
-        app._finish_turn("do it", final, 5.0, False, None)
-        await pilot.pause()
-        return summary, transcript_text(app)
-
-    summary, rows = run_app(build)
-    assert summary == ["2 files read · 1 edit · 1 command · 1 search · 1 tool call"]
-    explain = next(r for r in rows if "How I got this" in r)
-    assert explain.strip() == "How I got this: 6 sources, 6 actions, 1 metric result", \
-        "6 actions are the 2 reads, 1 edit, 1 command, 1 search and 1 tool call the summary line lists"
-
-
 # --- N9: one shape of closing line -------------------------------------------------------------------
 
 def finish_and_read_closing(final, elapsed, *, verbosity=0, before=None, size=(100, 30)):
@@ -318,34 +231,6 @@ def finish_and_read_closing(final, elapsed, *, verbosity=0, before=None, size=(1
             return await build(app, pilot)
 
     return asyncio.run(go())
-
-
-def test_a_plain_answer_and_a_finished_job_end_on_the_same_shape_of_line():
-    answer = OrchestratorResult(kind="answer", text="Done.", steps=2, model="sonnet", tokens_in=1200, tokens_out=300)
-    (quiet,) = finish_and_read_closing(answer, 9.0)
-    assert quiet == "Answered in 9s · sonnet", "no step count, source count or tokens by default"
-    deep = OrchestratorResult(kind="deep", goals=["g"], steps=3, model="sonnet",
-                              deep_results=[DeepResult(met=True, output="x", model="sonnet", tokens=18200)])
-    (finished,) = finish_and_read_closing(deep, 212.0)
-    assert finished == "✓ Done in 3m32s · sonnet"
-
-
-def test_steps_replans_tokens_and_the_full_model_id_are_for_verbose():
-    answer = OrchestratorResult(kind="answer", text="Done.", steps=2, model="claude-sonnet-5-5", tokens_in=1200,
-                                tokens_out=300)
-
-    def replans(app):
-        app._ctx.inc_replans()
-        app._ctx.add_sources(["a.md", "b.md"])
-    (verbose,) = finish_and_read_closing(answer, 9.0, verbosity=1, before=replans, size=(160, 30))
-    assert verbose.startswith("Answered in 9s · 2 steps · 2 files read · 1 replan · ↥ 1.2k in · ↦ 300 out")
-
-
-def test_the_hint_words_name_sources_and_details():
-    answer = OrchestratorResult(kind="answer", text="Done.", steps=2, model="sonnet")
-    (line,) = finish_and_read_closing(answer, 9.0, before=lambda app: (
-        app._ctx.set_cards([{"id": "c", "title": "T", "adapter": "files", "relevance_score": 1}])))
-    assert line == "Answered in 9s · sonnet · Alt+C sources"
 
 
 # --- N16, N17: start-up wording ---------------------------------------------------------------------

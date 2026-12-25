@@ -26,8 +26,7 @@ import os
 
 import pytest
 
-from quest_ai_runner.body.configuration.config import (
-    _AUTO_DEEP_RUNNER, RunnerConfig, build_orchestrator, derive_capabilities, resolve_deep_runner)
+from quest_ai_runner.body.configuration.config import _AUTO_DEEP_RUNNER, RunnerConfig, derive_capabilities, resolve_deep_runner
 from hubofhubs.api import SubprocessGoalRunner
 from tests.conftest import StubDeepRunner, StubProvider, StubRetrieval
 
@@ -143,24 +142,6 @@ def test_explicit_instance_is_returned_unchanged(fake_claude):
 
 
 # --- integration: the sentinel never escapes build_orchestrator ------------
-
-def test_build_orchestrator_resolves_and_writes_back(fake_claude, tmp_path, monkeypatch):
-    """Consumers and both chat UIs read ``cfg.deep_runner`` directly to decide whether execution
-    is available, so the sentinel must not survive the build."""
-    monkeypatch.setenv("QAR_DEEP_WORKING_DIR", str(tmp_path))
-    cfg = _cfg()
-    orch = build_orchestrator(cfg)
-    assert isinstance(cfg.deep_runner, SubprocessGoalRunner)
-    assert orch.deep_runner is cfg.deep_runner
-    assert orch._has_deep_execution_capability()
-
-
-def test_build_orchestrator_leaves_an_explicit_none_alone(fake_claude):
-    cfg = _cfg(deep_runner=None)
-    orch = build_orchestrator(cfg)
-    assert cfg.deep_runner is None
-    assert orch.deep_runner is None
-    assert not orch._has_deep_execution_capability()
 
 
 def test_capabilities_report_the_resolved_default(fake_claude, tmp_path, monkeypatch):

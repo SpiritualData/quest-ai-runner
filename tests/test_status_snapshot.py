@@ -7,11 +7,10 @@ from typing import Any, List
 from hubofhubs.api import Mode
 
 from .conftest import StubProvider, StubRetrieval
-from .test_answer_explanation import RecordingSink
+from .explanation_support import RecordingSink
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_wording
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import parse_goal_condition_reply, take_status_flags
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from hubofhubs.api import ModelRegistry
 
 TABLES = {"solutions": {"s_top": {"name": "Plan", "solution_ids": ["s_a"], "authoritative_metric_id": "m"}, "s_a": {"name": "First"}, "s_b": {"name": "Second"}},
@@ -58,18 +57,6 @@ def test_the_snapshot_holds_the_live_key_measure_the_priorities_in_ladder_order_
     assert status_snapshot.build(None, "q1") is None
 
 
-def test_the_analyser_reports_the_status_shape_and_the_spoken_delivery_as_fields_not_filters():
-    _, constraints = parse_goal_condition_reply('A script.\n{"asks_status": true, "read_aloud": true, "actor": "me"}')
-    flags, rest = take_status_flags(constraints)
-    assert flags == {"asks_status": True, "asks_next_step": False, "across_quests": False, "saves_to_records": False, "needs_live_facts": False, "read_aloud": True, "writes_text": False, "plans_period": False, "plans_one_day": False} and rest == {"actor": "me"}
-    assert take_status_flags(None)[0] == {"asks_status": False, "asks_next_step": False, "across_quests": False, "saves_to_records": False, "needs_live_facts": False, "read_aloud": False, "writes_text": False, "plans_period": False, "plans_one_day": False}
-    _, constraints = parse_goal_condition_reply('Which goal comes first.\n{"asks_status": true, "across_quests": true}')
-    assert take_status_flags(constraints)[0]["across_quests"] is True
-    _, constraints = parse_goal_condition_reply('An Instagram post about the product.\n{"writes_text": true}')
-    flags, rest = take_status_flags(constraints)
-    assert flags["writes_text"] is True and rest is None
-
-
 class StatusProvider(StubProvider):
     def __init__(self, analyser):
         super().__init__(decisions=[{"action": "read", "reads": [{"rel_path": "n.md"}], "rationale": "must not run"}])
@@ -94,14 +81,6 @@ class StatusProvider(StubProvider):
         return "There are 0 paid subscribers as of 7 November."
 
 
-def run_status(analyser, message, quest_id="q1", placement=None):
-    provider = StatusProvider(analyser)
-    orch = Orchestrator(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), tools=_tools(), quest_placement=placement,
-                        config=OrchestratorConfig(overseer=True))
-    res = orch.run(message, mode=Mode.LIVE, sink=RecordingSink(), quest_id=quest_id, context_meta={"user_id": "u1"})
-    return provider, res
-
-
 def _tools():
     from quest_ai_runner.world.tools.tools import ToolResult, ToolRegistry, ToolSpec
     registry = Registry()
@@ -111,19 +90,6 @@ def _tools():
     return ToolRegistry([make(n) for n in ("read_spec_records", "read_metric_source", "list_quest_goals", "find_quest")])
 
 
-def test_a_status_question_a_status_script_and_a_my_priority_question_each_get_the_snapshot_and_no_planner_loop():
-    shapes = [("Say where the quest stands.", '{"asks_status": true}', "where are we with the big quest?"),
-              ("A script to read out.", '{"asks_status": true, "read_aloud": true}', "what should i say on my call about where we are, keep it short"),
-              ("What my priority is.", '{"asks_status": true, "actor": "me"}', "what is my priority right now")]
-    for restated, flags, message in shapes:
-        provider, res = run_status(restated + "\n" + flags, message)
-        assert res.kind == "answer" and provider.planner_calls == 0
-        assert any("STATUS SNAPSHOT" in o.get("text", "") for o in res.gathered)
-        assert provider.answer_prompts and "STATUS FROM A SNAPSHOT" in provider.answer_prompts[0]
-        assert ("READ ALOUD" in provider.answer_prompts[0]) == ("read_aloud" in flags)
-        assert ("The asker's own open goals" in provider.answer_prompts[0]) == ('"actor": "me"' in flags)
-
-
 class Placement:
     def __init__(self, picked):
         self.picked, self.asked = picked, []
@@ -131,18 +97,6 @@ class Placement:
     def place(self, message, previous="", home_quest_id=None, max_quests=1):
         self.asked.append(message)
         return {"picked": self.picked, "ranked": self.picked}
-
-
-def test_a_status_question_in_a_chat_with_no_quest_is_placed_on_a_quest_and_gets_its_snapshot_or_asks_one_short_question():
-    placement = Placement(["q1"])
-    provider, res = run_status('Where it stands.\n{"asks_status": true}', "where are we with the release?", quest_id=None, placement=placement)
-    assert placement.asked and res.kind == "answer" and provider.planner_calls == 0
-    assert any("STATUS SNAPSHOT" in o.get("text", "") for o in res.gathered)
-    # No quest fits: the question is answered from all the asker's quests together (the portfolio snapshot), never by asking which quest (2026-11-11).
-    abstain = Placement([])
-    provider, res = run_status('Where it stands.\n{"asks_status": true}', "where are we with the release?", quest_id=None, placement=abstain)
-    assert abstain.asked and provider.planner_calls == 0 and any("QUESTS TOGETHER" in o.get("text", "") for o in res.gathered)
-    assert res.kind == "answer" and "STATUS FROM A SNAPSHOT" in "".join(provider.writer_prompts)
 
 
 class JudgeProvider(StatusProvider):
@@ -156,28 +110,6 @@ class JudgeProvider(StatusProvider):
         if "Decide ONE thing" in prompt:
             return dict(self.verdict)
         return super().plan(prompt, model=model, tool_schema=tool_schema)
-
-
-def run_judged(verdict, message="whats our top priority right now?"):
-    provider = JudgeProvider(verdict)
-    orch = Orchestrator(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), tools=_tools(),
-                        config=OrchestratorConfig(overseer=True, planner_reach_judge=True, read_reach_summary="the quest's own records"))
-    res = orch.run(message, mode=Mode.LIVE, sink=RecordingSink(), quest_id="q1", context_meta={"user_id": "u1"})
-    return provider, res
-
-
-def test_a_status_question_the_analyser_did_not_flag_gets_the_snapshot_when_the_reach_judge_reports_the_status_shape():
-    provider, res = run_judged({"reach": "inside", "asks_status": True, "asks_change": False})
-    assert res.kind == "answer" and provider.planner_calls == 0
-    assert any("STATUS SNAPSHOT" in o.get("text", "") for o in res.gathered)
-    assert provider.answer_prompts and "STATUS FROM A SNAPSHOT" in provider.answer_prompts[0]
-
-
-def test_the_reach_judge_report_starts_no_snapshot_for_an_order_or_a_turn_it_did_not_flag():
-    for verdict in ({"reach": "inside", "asks_status": True, "asks_change": True}, {"reach": "inside", "asks_status": False}, {"reach": "inside"}):
-        provider, res = run_judged(verdict)
-        assert not any("STATUS SNAPSHOT" in o.get("text", "") for o in res.gathered)
-        assert provider.planner_calls >= 1
 
 
 def test_a_quest_with_hundreds_of_goals_keeps_its_priority_steps_past_the_first_page():
@@ -233,18 +165,6 @@ def test_when_the_key_measure_cannot_be_read_the_dated_reading_its_record_holds_
     assert "KEY MEASURE AS LAST RECORDED" in text and "Paid subscribers: 0 (as of 2026-11-07, from Revenue analytics)" in text
 
 
-def test_a_request_the_analyser_reads_as_status_but_the_reach_judge_reads_as_a_change_is_work_not_a_snapshot():
-    class AnalyserSaysStatus(JudgeProvider):
-        def __init__(self, verdict):
-            super().__init__(verdict)
-            self.analyser = 'Get the first item moving.\n{"asks_status": true}'
-    provider = AnalyserSaysStatus({"reach": "inside", "asks_status": False, "asks_change": True})
-    orch = Orchestrator(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), tools=_tools(),
-                        config=OrchestratorConfig(overseer=True, planner_reach_judge=True, read_reach_summary="the quest's own records"))
-    res = orch.run("can we get the first item moving?", mode=Mode.LIVE, sink=RecordingSink(), quest_id="q1", context_meta={"user_id": "u1"})
-    assert not any("STATUS SNAPSHOT" in o.get("text", "") for o in res.gathered) and provider.planner_calls >= 1
-
-
 def test_the_portfolio_snapshot_reads_the_open_goals_of_every_quest_soonest_due_first_and_none_when_nothing_is_open():
     registry = Registry()
     quests = status_snapshot.reachable_quests(registry)
@@ -259,28 +179,6 @@ def test_the_portfolio_snapshot_reads_the_open_goals_of_every_quest_soonest_due_
     GOALS.clear()
     try:
         assert status_snapshot.portfolio(registry, quests) is None      # no open goal anywhere: nothing to show
-    finally:
-        GOALS.extend(GOALS_BACKUP)
-
-
-def test_a_question_across_the_askers_quests_reads_their_goals_whether_or_not_a_quest_is_open_and_never_asks_which_quest():
-    message = "look at my quests and tell me which one goal i should work on first this week"
-    for quest_id in (None, "q1"):
-        abstain = Placement([])
-        provider, res = run_status('Which goal comes first.\n{"asks_status": true, "across_quests": true}', message, quest_id=quest_id, placement=abstain)
-        assert not abstain.asked and provider.planner_calls == 0 and res.kind == "answer"
-        snapshot = next(o["text"] for o in res.gathered if "STATUS SNAPSHOT" in o.get("text", ""))
-        assert "Quest: Reach the target" in snapshot and "Quest: Another aim" in snapshot
-        assert provider.answer_prompts and "STATUS FROM A SNAPSHOT" in provider.answer_prompts[0] and "asker's quests together" in provider.answer_prompts[0]
-
-
-def test_an_across_quests_question_whose_goals_cannot_be_read_goes_to_the_planner_not_to_a_question_about_which_quest():
-    GOALS_BACKUP = list(GOALS)
-    GOALS.clear()
-    try:
-        abstain = Placement([])
-        provider, res = run_status('Which goal comes first.\n{"asks_status": true, "across_quests": true}', "which goal should i work on first?", quest_id=None, placement=abstain)
-        assert not abstain.asked and provider.planner_calls >= 1
     finally:
         GOALS.extend(GOALS_BACKUP)
 
@@ -319,24 +217,6 @@ def test_the_goals_at_a_glance_count_done_open_and_overdue_and_list_overdue_befo
     assert "4 goals: 1 done, 3 open, 1 overdue, 1 due by 18 November" in text
     assert text.index("Book the plumber") < text.index("Buy tiles") and "- Demolition" in text and text.index("Demolition") < text.index("Book the plumber") and text.index("Buy tiles") < text.index("Pick a colour")   # done goals are named under "Done so far" (2026-11-11: a status that never said what was achieved read as only a list of what is late)
     assert "Pick a colour" in status_snapshot.overview(rows, date(2026, 11, 11), plan=True)
-
-
-def test_a_plan_my_week_turn_is_answered_from_the_planning_snapshot_with_the_plan_standard_and_no_planner_loop():
-    from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_PLAN, STANDARDS
-    provider, res = run_status('Lay out the week.\n{"plans_period": true}', "Plan my week for this quest")
-    assert res.kind == "answer" and provider.planner_calls == 0
-    assert any("PLANNING SNAPSHOT" in o.get("text", "") for o in res.gathered)
-    assert provider.answer_prompts and "A PLAN FROM A PLANNING SNAPSHOT" in provider.answer_prompts[0] and "STATUS FROM A SNAPSHOT" not in provider.answer_prompts[0]
-    assert STANDARDS[SHAPE_PLAN].max_list_lines is None      # a capped plan is cut mid-list: days go missing
-
-
-def test_a_plan_snapshot_holds_the_days_of_the_period_so_day_labels_pass_the_date_check_and_a_date_outside_it_does_not():
-    from datetime import date
-    from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_PLAN, STANDARDS, measure
-    rows = [{"id": "a", "title": "Book the plumber", "due": "2026-11-01", "completed": False}, {"id": "b", "title": "Buy tiles", "due": "2026-11-15", "completed": False}]
-    draft = "- **Fri 13 Nov:** Book the plumber.\n- **Sun 15 Nov:** Buy tiles.\n- **Fri 20 Nov:** Paint."
-    assert measure(draft, STANDARDS[SHAPE_PLAN], status_snapshot.overview(rows, date(2026, 11, 11), plan=True)).unsupported == ["20 Nov"]
-    assert "13 Nov" in measure(draft, STANDARDS[SHAPE_PLAN], status_snapshot.overview(rows, date(2026, 11, 11))).unsupported
 
 
 def test_overdue_goals_carry_their_days_overdue_and_the_snapshot_names_the_quest_never_its_id():

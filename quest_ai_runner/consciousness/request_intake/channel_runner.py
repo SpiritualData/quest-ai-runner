@@ -2,7 +2,7 @@
 
 Structurally mirrors ``runner.poller.Poller._fast_lane_loop``'s never-die shape (long-poll,
 fast-failure backoff, one bad iteration never kills the process) but for a channel instead of the
-Quest task queue: receive a batch, AUTHORIZE + DEDUP each message, run at most one orchestrator
+Quest task queue: receive a batch, AUTHORIZE + DEDUP each message, run at most one
 turn per ``chat_ref`` at a time (a message that arrives mid-turn folds into the running turn via
 ``InputInbox`` instead of starting a second one), and guarantee exactly one terminal reply per
 turn (see ``channel_session.ChannelSink``).
@@ -30,14 +30,12 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING, Any, Optional
 
-from quest_ai_runner.body.configuration import config as runner_config
 
 if TYPE_CHECKING:  # typing only
     from quest_ai_runner.body.configuration.config import RunnerConfig
 from quest_ai_runner.consciousness.request_intake.interface import ChannelTransport, InboundBatch, InboundMessage
 from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 from quest_ai_runner.consciousness.request_intake.channel_session import ChannelSessionState, ChannelSessionStore, ChannelSink
-from quest_ai_runner.consciousness.request_intake.chat_turn import one_request_flow_selected
 from quest_ai_runner.consciousness.request_intake.host_turn import FlowBrain, HostTurn, conversation_of
 from quest_ai_runner.body.internal_context.run_store.state_store import StateStore
 
@@ -60,7 +58,7 @@ class ChannelRunner:
 
     ``transport`` defaults to ``config.channel_transport`` (``None`` = the lane has nothing to do
     -- ``run_forever``/``run_once`` degrade to a clean no-op, exactly like the poller's own
-    "unconfigured key -> log + exit" discipline). ``orchestrator``/``session_store`` are
+    "unconfigured key -> log + exit" discipline). ``brain``/``session_store`` are
     injectable for tests; production callers leave them unset and get the config-built defaults.
     """
 
@@ -69,7 +67,7 @@ class ChannelRunner:
         config: RunnerConfig,
         *,
         transport: Optional[ChannelTransport] = None,
-        orchestrator: Optional[Any] = None,
+        brain: Optional[Any] = None,
         session_store: Optional[ChannelSessionStore] = None,
         state_path: Optional[str] = None,
         max_workers: int = 4,
@@ -82,33 +80,23 @@ class ChannelRunner:
             str(s) for s in (config.channel_allowed_senders or []) if str(s).strip())
         self.state = StateStore(state_path if state_path is not None else config.channel_state_path)
         self.sessions = session_store or ChannelSessionStore()
-        # Give the orchestrator's anaphora resolution (Step 1) something to resolve against, the
-        # same way the interactive terminal session does -- but only if the consumer didn't
-        # already wire their OWN ConversationStore (an explicit choice always wins).
-        if self.cfg.conversation_store is None:
-            self.cfg.conversation_store = self.sessions
-        self._orchestrator = orchestrator
+        self._brain = brain
         self._inbox = InMemoryInbox()
         self._pool = ThreadPoolExecutor(max_workers=max(1, int(max_workers)))
         self._inflight_lock = threading.Lock()
         self._inflight_chats: set = set()
         self.receive_timeout_seconds = receive_timeout_seconds
 
-    def _orch(self) -> Any:
-        if self._orchestrator is None:
-            self._orchestrator = (FlowBrain.from_config(self.cfg) if one_request_flow_selected()
-                                  else runner_config.build_orchestrator(self.cfg))
-        return self._orchestrator
+    def _flow(self) -> FlowBrain:
+        if self._brain is None:
+            self._brain = FlowBrain.from_config(self.cfg)
+        return self._brain
 
-    def turn_stream(self, brain: Any, msg: InboundMessage, session: ChannelSessionState):
-        """The events of one message's turn and then its end, from the request flow or from the orchestrator."""
-        def drain():
-            return self._inbox.drain(msg.chat_ref)
-        if not isinstance(brain, FlowBrain):
-            return brain.run_stream(msg.text, conv_id=msg.chat_ref, attachments=(msg.attachments or None), pending_inputs=drain)
+    def turn_stream(self, brain: FlowBrain, msg: InboundMessage, session: ChannelSessionState):
+        """The events of one message's turn and then its end."""
         talk = conversation_of(session.history, session.records, brain.person)
-        return brain.stream(HostTurn(msg.text, conv_id=msg.chat_ref, conversation=talk, attachments=tuple(msg.attachments or ()), drain=drain,
-                                     sender=msg.sender_id))
+        return brain.stream(HostTurn(msg.text, conv_id=msg.chat_ref, conversation=talk, attachments=tuple(msg.attachments or ()),
+                                     drain=lambda: self._inbox.drain(msg.chat_ref), sender=msg.sender_id))
 
     # --- one receive -> dispatch pass ---------------------------------------------------------
 
@@ -187,10 +175,10 @@ class ChannelRunner:
                 self._inflight_chats.discard(msg.chat_ref)
 
     def _run_turn(self, msg: InboundMessage) -> None:
-        """Run ONE orchestrator turn for ``msg`` and guarantee exactly one terminal reply.
+        """Run ONE turn for ``msg`` and guarantee exactly one terminal reply.
 
         Whatever happens -- a clean answer, a deep run, a raised decision, an unexpected exception
-        from the orchestrator itself, or the configured turn timeout -- something is always sent
+        from the request flow itself, or the configured turn timeout -- something is always sent
         back (``ChannelSink.finish``/``error``), and this method never raises: the caller
         (``_run_turn_guarded``) has a backstop too, but the terminal guarantee is enforced HERE.
         """
@@ -205,23 +193,22 @@ class ChannelRunner:
         terminal_result: Any = None
         failed = False
         try:
-            orch = self._orch()
+            brain = self._flow()
             turn_deadline: Optional[float] = None
             if self.cfg.channel_turn_timeout_seconds and self.cfg.channel_turn_timeout_seconds > 0:
                 turn_deadline = time.monotonic() + self.cfg.channel_turn_timeout_seconds
 
-            stream = self.turn_stream(orch, msg, session)
+            stream = self.turn_stream(brain, msg, session)
             for item in stream:
                 if isinstance(item, dict):
                     sink.on_event(item)
                 else:
                     terminal_result = item
                     break
-                if isinstance(orch, FlowBrain) and isinstance(item, dict) and "run_id" in (item.get("data") or {}):
+                if isinstance(item, dict) and "run_id" in (item.get("data") or {}):
                     turn_deadline = None      # a worker's run is long work, ended by its own rules or the person, not by a chat turn's seconds
                 if turn_deadline is not None and time.monotonic() > turn_deadline:
-                    if isinstance(orch, FlowBrain):
-                        stream.close()      # ends the worker and the flow's thread
+                    stream.close()      # ends the worker and the flow's thread
                     answer_text = sink.error(
                         "This is taking longer than the configured channel turn timeout. "
                         "Check Quest for progress, or try again.")
@@ -234,7 +221,7 @@ class ChannelRunner:
         except Exception as e:  # noqa: BLE001 — THE terminal guarantee: whatever goes wrong here,
                                   # the human gets something back, and the loop keeps running.
             log.error("channel turn crashed for chat %s: %s", msg.chat_ref, e, exc_info=True)
-            failed = isinstance(self._orchestrator, FlowBrain)      # a failed turn can be tried again and is never kept as an answer
+            failed = True      # a failed turn can be tried again and is never kept as an answer
             answer_text = sink.error(f"Something went wrong on my end: {type(e).__name__}: {e}")
         finally:
             if not failed:

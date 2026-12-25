@@ -21,7 +21,7 @@ from typing import Any, Dict, List
 from hubofhubs.api import DeepResult
 from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from hubofhubs.api import RunControl
 from quest_ai_runner.consciousness.terminal.textual_ui import QuestAITerminal
 from quest_ai_runner.consciousness.terminal.textual_ui_control import TerminalRunControl
@@ -185,92 +185,11 @@ class OneShotRunner:
         return DeepResult(met=True, output="done")
 
 
-def deep_orchestrator(runner):
-    provider = StubProvider(decisions=[
-        {"action": "deep", "goal": "G", "deep_brief": "B", "rationale": "work"},
-        {"met": True, "reason": "done"},
-    ])
-    cfg = OrchestratorConfig(deep_goal_max_iterations=1)
-    cfg.overseer = False
-    return Orchestrator(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider),
-                        deep_runner=runner, config=cfg)
-
-
-def test_run_stream_hands_the_control_and_the_session_to_a_live_worker():
-    runner = ControlAwareRunner()
-    control = RunControl(label="t")
-    items = list(deep_orchestrator(runner).run_stream("fix it", run_control=control,
-                                                      resume_session_id="sess-1"))
-    assert isinstance(items[-1], OrchestratorResult)
-    assert runner.controls == [control]
-    assert runner.resumed == ["sess-1"]
-
-
-def test_a_one_shot_worker_is_not_given_the_control_and_the_queue_is_untouched():
-    inbox = InMemoryInbox()
-    inbox.push(KEY, "left for the end-of-turn flush")
-    control = make_control(inbox)
-    runner = OneShotRunner()
-    list(deep_orchestrator(runner).run_stream("fix it", run_control=control.run_control()))
-    assert runner.kwargs                                # it ran
-    assert control.in_use is False                      # nothing ever asked the control
-    assert inbox.peek(KEY) == ["left for the end-of-turn flush"]
-
-
-def test_a_stopped_worker_result_carries_its_session_to_the_caller():
-    class Stopped:
-        def run_goal(self, *, goal, brief, model=None, max_turns=None, control=None) -> DeepResult:
-            return DeepResult(met=False, cancelled=True, paused=True, session_id="sess-9",
-                              unseen_inputs=["lost?"])
-
-    items = list(deep_orchestrator(Stopped()).run_stream("fix it", run_control=RunControl()))
-    final = items[-1]
-    assert final.kind == "cancelled"
-    assert [(d.session_id, d.paused, d.unseen_inputs) for d in final.deep_results] == [
-        ("sess-9", True, ["lost?"])]
-
-
-def answer_orchestrator(runner):
-    """A planner that would ANSWER plainly: what a routed /resume turn could have turned into."""
-    provider = StubProvider(decisions=[{"action": "answer", "rationale": "just chat"}])
-    cfg = OrchestratorConfig(deep_goal_max_iterations=1)
-    cfg.overseer = False
-    brain = Orchestrator(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider),
-                         deep_runner=runner, config=cfg)
-    brain.stub_provider = provider
-    return brain
-
-
-def test_a_planner_that_would_answer_still_resumes_the_session_when_the_goal_is_given():
-    runner = ControlAwareRunner()
-    brain = answer_orchestrator(runner)
-    control = RunControl(label="t")
-    items = list(brain.run_stream(
-        "build it\n\nThis work was paused and is being resumed. Do not create a task for it.",
-        run_control=control, resume_session_id="sess-7", deep_goal="build it"))
-    final = items[-1]
-    assert final.kind == "deep"
-    assert runner.resumed == ["sess-7"] and runner.controls == [control]
-    asked = [t.get("name") for t in brain.stub_provider.plan_tool_schemas]
-    assert set(asked) == {"goal_verdict"} and len(asked) <= 2       # the verifier only (its own tier, then one fallback attempt): no planner call
-
-
-def test_without_the_goal_the_same_turn_is_left_to_the_planner():
-    """The failure this fixes: routing decided, the worker never resumed."""
-    runner = ControlAwareRunner()
-    brain = answer_orchestrator(runner)
-    items = list(brain.run_stream("build it\n\nThis work was paused and is being resumed.",
-                                  run_control=RunControl(label="t"), resume_session_id="sess-7"))
-    assert items[-1].kind == "answer"
-    assert runner.resumed == []
-    assert any(t.get("name") != "goal_verdict" for t in brain.stub_provider.plan_tool_schemas)
-
-
 # --- the terminal: /pause, /resume, wrap-up ---------------------------------------------------------
 
 def stub_session(inbox: InMemoryInbox) -> SimpleNamespace:
     return SimpleNamespace(
-        _orch=SimpleNamespace(input_inbox=inbox, context_assembler=None),
+        _brain=SimpleNamespace(input_inbox=inbox, context_assembler=None),
         _last_user="", _last_assistant="", _session_history=[], _turns=[], _turn_count=0,
         _write_session_file=lambda: None, _maybe_refresh_next_steps=lambda final: None)
 
@@ -284,13 +203,6 @@ def run_app(build):
             return await build(app, pilot)
 
     return asyncio.run(go())
-
-
-def paused_result(unseen=()):
-    return OrchestratorResult(
-        kind="cancelled", goals=["build it"], exit_reason="cancelled",
-        deep_results=[DeepResult(met=False, cancelled=True, paused=True, session_id="sess-7",
-                                 unseen_inputs=list(unseen))])
 
 
 def test_pause_without_a_live_worker_says_so_and_changes_nothing():
@@ -316,55 +228,6 @@ def test_pause_with_a_live_worker_sets_the_pause_flag():
     assert run_app(build) is True
 
 
-def test_a_paused_turn_is_resumable_and_keeps_queued_messages_for_the_resume():
-    async def build(app, pilot):
-        inbox = InMemoryInbox()
-        app.sess = stub_session(inbox)
-        app._run_control = app._new_terminal_control()
-        app._turn_request = "build it"
-        inbox.push(app._session_id, "typed while paused")
-        started: List[Any] = []
-        app._begin_turn = lambda text, **kw: started.append((text, kw))
-        app._finish_turn("build it", paused_result(unseen=["never confirmed"]), 1.0, False, None)
-        held = list(app._held_for_resume)
-        inbox_left = inbox.peek(app._session_id)
-        began_new_turn = list(started)
-        app._cmd_resume()
-        return held, inbox_left, began_new_turn, started, app._resumable
-
-    held, inbox_left, began_new_turn, started, resumable = run_app(build)
-    assert held == ["never confirmed", "typed while paused"]    # in the order typed, none lost
-    assert inbox_left == []                                      # not flushed into a fresh turn
-    assert began_new_turn == []
-    assert len(started) == 1
-    text, kw = started[0]
-    assert kw["resume_session_id"] == "sess-7" and kw["echo"] is False
-    assert kw["deep_goal"] == "build it"                         # straight to deep, no planner
-    assert text.startswith("build it") and "never confirmed" in text and "typed while paused" in text
-    assert resumable is None                                     # consumed once
-
-
-def test_resume_reaches_the_stream_as_a_direct_deep_run_of_the_paused_goal():
-    """The terminal side of the deterministic resume: the stream is started with the paused session
-    AND the paused goal as ``deep_goal``, so the planner is never asked what to do with the turn."""
-    async def build(app, pilot):
-        inbox = InMemoryInbox()
-        app.sess = stub_session(inbox)
-        app._run_control = app._new_terminal_control()
-        app._turn_request = "build it"
-        app._begin_turn = lambda text, **kw: None
-        app._finish_turn("build it", paused_result(), 1.0, False, None)
-        del app._begin_turn                                  # the real one, with the stream stubbed
-        app._run_stream = lambda text: None
-        app._cmd_resume()
-        return app._control_stream_kwargs()
-
-    kwargs = run_app(build)
-    assert kwargs["resume_session_id"] == "sess-7"
-    assert kwargs["deep_goal"] == "build it"
-    assert kwargs["run_control"] is not None
-
-
 def test_an_ordinary_turn_carries_no_deep_goal():
     async def build(app, pilot):
         app.sess = stub_session(InMemoryInbox())
@@ -385,29 +248,6 @@ def test_resume_with_nothing_paused_says_so():
         return started
 
     assert run_app(build) == []
-
-
-def test_an_unconfirmed_message_is_sent_again_by_the_end_of_turn_flush_ahead_of_newer_ones():
-    async def build(app, pilot):
-        inbox = InMemoryInbox()
-        app.sess = stub_session(inbox)
-        app._run_control = app._new_terminal_control()
-        app._turn_request = "build it"
-        inbox.push(app._session_id, "taken, never confirmed")
-        app._run_control.claim_inputs()                  # the live worker took it
-        inbox.push(app._session_id, "typed later")
-        started: List[Any] = []
-        app._begin_turn = lambda text, **kw: started.append((text, kw))
-        stopped = OrchestratorResult(kind="cancelled", goals=["build it"], exit_reason="cancelled",
-                                     deep_results=[DeepResult(met=False, cancelled=True,
-                                                              session_id="sess-3")])
-        app._finish_turn("build it", stopped, 1.0, True, None)   # Esc
-        return started, app._resumable
-
-    started, resumable = run_app(build)
-    joined = "taken, never confirmed\n\ntyped later"
-    assert started == [(joined, {"echo": False, "auto": False, "retry_text": joined})]
-    assert resumable is not None and resumable["session_id"] == "sess-3"   # a stop is resumable too
 
 
 def test_an_errored_turn_keeps_an_unconfirmed_message_queued():

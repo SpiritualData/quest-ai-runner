@@ -47,7 +47,7 @@ class ContextViewMixin:
         # orchestrator's Step 1 (User Input Understanding) pulls the relevant slice itself (and
         # resolves the request from it), so we must not also dump the full transcript here.
         if (conv_id and self._retrieval
-                and getattr(self._orch, "conversation_store", None) is None):
+                and self._services.conversation_store is None):
             try:
                 # Try to read the EXACT conversation by its conv_id. BOUNDED: max_bytes caps the
                 # transcript at the source, so a long conversation can never grow this task's

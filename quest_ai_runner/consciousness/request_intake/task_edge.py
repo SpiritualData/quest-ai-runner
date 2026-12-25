@@ -27,6 +27,8 @@ from quest_ai_runner.consciousness.request_intake.task_host import TaskHost
 from quest_ai_runner.consciousness.request_intake.task_turn import QueuedTask, run_task
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.goal_verifier import Judge, Judged, check
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.result_form import fixed_form
+from quest_ai_runner.body.configuration.services import Services
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.records_brief import records_brief
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import Asks, Measure, WorkPorts, WorkRules, work_until_met
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, working_dir_of
 from quest_ai_runner.intelligence.higher_mind.guidance.selection import guidance_block, selected_cards
@@ -160,8 +162,8 @@ def notes_asked(updater: CardUpdater, runner: Any) -> str:
     return DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION if by_field else DEEP_FUTURE_CONTEXT_INSTRUCTION
 
 
-def card_updater(orch: Any) -> CardUpdater:
-    return CardUpdater(orch.cfg, orch.provider, orch.registry, getattr(orch, "context_assembler", None))
+def card_updater(services: Services) -> CardUpdater:
+    return CardUpdater(services.config, services.provider, services.registry, services.context_assembler)
 
 
 def raising(models: DeepModels, selection: Optional[Mapping[str, Any]]) -> Callable[[str, str], Optional[Mapping[str, Any]]]:
@@ -176,16 +178,15 @@ def raising(models: DeepModels, selection: Optional[Mapping[str, Any]]) -> Calla
     return raise_tier
 
 
-def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, str, str, str], DeepResult]:
+def working_of(services: Services, run: TaskRun, host: TaskHost) -> Callable[[str, str, str, str, str], DeepResult]:
     """How one goal of this task is worked: the config's worker ladder, verifier, model ladder and limits."""
     session = [run.resume_session_id] if run.resume_session_id else []      # a stored session is gone on with once, by the first piece
     def provider_for(model: str) -> Any:
-        return provider_for_model(orch.registry, orch.provider, model)
+        return provider_for_model(services.registry, services.provider, model)
 
-    judge = Judge(orch.registry, provider_for, orch.cfg.verify_tier, orch.cfg.planner_tier)
-    context = GoalContext(orch.cfg, getattr(orch, "context_assembler", None), getattr(orch, "recent_context", None),
-                          getattr(orch, "conversation_store", None), orch.retrieval)
-    standards = guidance_block(selected_cards(getattr(orch, "guidance", None), run.brief, run.meta, orch.cfg.guidance_topk,
+    judge = Judge(services.registry, provider_for, services.config.verify_tier, services.config.planner_tier)
+    context = GoalContext(services.config, services.context_assembler, services.recent_context, services.conversation_store, services.retrieval)
+    standards = guidance_block(selected_cards(services.guidance, run.brief, run.meta, services.config.guidance_topk,
                                               core_settings().guidance_selection_timeout_seconds))
 
     def work(goal: str, brief: str, preamble: str, requester: str, quest_id: str) -> DeepResult:
@@ -193,7 +194,7 @@ def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, s
         meta = dict(run.meta)
         own = optional("the goal's context", lambda: context.assemble_for_goal(goal, ctx_meta=meta)) or ""
         allowed = meta.get("deep_allowed_models")
-        chooser = DeepModels(orch.registry, orch.cfg)
+        chooser = DeepModels(services.registry, services.config)
         models, selection = chooser.deep_model_plan(run.model_hint or None, standards, None, standing_model=meta.get("deep_standing_model"),
                                                     allowed_models=allowed)
 
@@ -208,66 +209,76 @@ def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, s
         def relay(event: Any) -> None:
             host.sink.update(event, Mode.BACKGROUND)
 
-        runners = tuple(getattr(orch, "deep_runner_ladder", None) or (orch.deep_runner,))
+        runners = services.deep_runner_ladder or (services.deep_runner,)
         folder = working_dir_of(runners[-1], run.working_dir or None)
         keys = scope_keys(meta)
         where = where_things_are(folder, keys)      # in the preamble, or in the brief of a runner that takes none
         takes_preamble = run_goal_accepts(runners[0], "context_preamble")
-        brief = "\n\n".join(part for part in (brief, "" if takes_preamble else where) if part) + notes_asked(card_updater(orch), runners[-1]) + RECORDS_THROUGH_OPERATIONS
+        brief = "\n\n".join(part for part in (brief, "" if takes_preamble else where) if part) + notes_asked(card_updater(services), runners[-1]) + RECORDS_THROUGH_OPERATIONS
 
+        pins = meta.get("tool_pins") or ()
+        ids = "".join(f"\nThis run's {name} is {value}: add --{name} {value} to a call that takes it." for name, value in
+                      (("quest", quest_id or run.quest_id), ("task", meta.get("task_id"))) if value)
+        if pins and services.tools is not None:
+            block = services.tools.render_deep_block(f"{run.brief}\n{goal}", k=0, pins=pins)
+            brief += f"\n\n{block}{ids}" if block else ""
+        own_request = str(meta.get("task_request") or "") or run.brief
+        records, specs = records_brief(own_request, goal, folder, services, status=host.say, path=f"task:{meta.get('task_id')}" if meta.get("task_id") else "")
+        brief += records
         options = {"context_preamble": "\n\n".join(part for part in (preamble or run.voice, own, where) if part), "requester_user_id": requester,
                    "quest_id": quest_id or run.quest_id, "working_dir": run.working_dir, "run_id": run_id, "control": run.control,
                    "emit": relay, "cancel_check": host.stopped}
-        ledger = getattr(orch.tools, "ledger", None) if orch.tools is not None else None
+        ledger = getattr(services.tools, "ledger", None) if services.tools is not None else None
         key = str(meta.get("task_id") or run_id)
-        metrics = GoalMetrics.for_goal(orch.tools, orch.goal_iteration, run_id, task_id=meta.get("task_id"), request=f"{run.brief}\n{goal}",
+        metrics = GoalMetrics.for_goal(services.tools, services.goal_iteration, run_id, task_id=meta.get("task_id"), request=f"{run.brief}\n{goal}",
                                        working_dir=folder, status=host.say, quest_id=run.quest_id or None)
         metrics.gate_applies = False      # this worker is not given record_metric_result, so it is never resumed to write a row it cannot
         allows = None if allowed is None else (lambda model: rung_allowed(model, allowed))
         ports = WorkPorts(
-            runners=runners, verify=verify, say=host.say, asks=TaskAsks(orch.escalation, orch.registry, provider_for, orch.cfg.planner_tier, run, host), measure=KeptMetrics(metrics, ledger, key, lambda result: record_run_trail(folder, keys, result.session_id)),
+            runners=runners, verify=verify, say=host.say, asks=TaskAsks(services.escalation, services.registry, provider_for, services.config.planner_tier, run, host), measure=KeptMetrics(metrics, ledger, key, lambda result: record_run_trail(folder, keys, result.session_id)),
             raise_tier=raising(chooser, selection),
             options={name: value for name, value in options.items() if value}, cancelled=host.stopped, added=lambda: host.added("worker"),
             limited=lambda model: usage_limit.model_limit(model) is not None,
-            fallback=lambda current: tuple(m for m in (fallback_ladder(orch.registry, list(current), allows) or fallback_ladder(orch.registry, [], allows))
+            fallback=lambda current: tuple(m for m in (fallback_ladder(services.registry, list(current), allows) or fallback_ladder(services.registry, [], allows))
                                            if usage_limit.model_limit(m) is None),
             widen=lambda query, attempt: context.widen_for_goal(goal, query, attempt, ctx_meta=meta),
-            fix_form=lambda output, gap, task_brief: fixed_form(orch.registry, provider_for, output, gap=gap, brief=task_brief) or "")
-        cfg = orch.cfg
+            fix_form=lambda output, gap, task_brief: fixed_form(services.registry, provider_for, output, gap=gap, brief=task_brief) or "")
+        cfg = services.config
         rules = WorkRules(models=tuple(str(m or "") for m in models), max_turns=cfg.deep_max_turns, max_iterations=cfg.deep_goal_max_iterations,
                           token_budget=cfg.deep_goal_token_budget or 0, tool_failure_attempts=cfg.deep_tool_failure_attempts)
         result = work_until_met(goal, brief, ports, rules, session.pop() if session else "")
         result.model_written = not getattr(runners[-1], "uses_deep_model", True)
+        result.spec_refs = specs
         return result
     return work
 
 
-def run_queued_task(orch: Any, run: TaskRun) -> TaskResult:
+def run_queued_task(services: Services, run: TaskRun) -> TaskResult:
     """Run one task through the request flow and have the finished record written back."""
     meta = dict(run.meta)
     person = str(meta.get("requester_user_id") or meta.get("task_owner_user_id") or "")
     host = TaskHost(run.sink, person, run.cancelled, run.drain)
-    worker = GoalWorker(working_of(orch, run, host), run.brief, run.goal, able=orch.deep_runner is not None)
+    worker = GoalWorker(working_of(services, run, host), run.brief, run.goal, able=services.deep_runner is not None)
     host.paused = lambda: bool(worker.results and worker.results[-1].paused)
     client = run.client
-    provider = orch.provider
+    provider = services.provider
 
     def ask(prompt: str) -> str:
-        return provider.answer([{"role": "user", "content": prompt}], model=orch.registry.resolve_tier("fast"))
+        return provider.answer([{"role": "user", "content": prompt}], model=services.registry.resolve_tier("fast"))
 
-    assembler = getattr(orch, "context_assembler", None)
-    means = Means(registry=orch.tools, client_factory=lambda: client, retrieval=orch.retrieval, assembler=assembler, web=orch.web,
-                  guidance=getattr(orch, "guidance", None), ask_model=ask)
-    models = Models(TurnVendor(provider), orch.registry.resolve_tier)
+    assembler = services.context_assembler
+    means = Means(registry=services.tools, client_factory=lambda: client, retrieval=services.retrieval, assembler=assembler, web=services.web,
+                  guidance=services.guidance, ask_model=ask)
+    models = Models(TurnVendor(provider), services.registry.resolve_tier)
     hand_first = run.goal or (f"Go on with this task: {' '.join(run.brief.split())}" if run.resume_session_id else "")
     task = QueuedTask(run.brief, person=person, quest_id=run.quest_id, about=run.about, now=time.strftime("%Y-%m-%dT%H:%M%z (%A)"), voice=run.voice,
-                      meta=meta, hand_first=hand_first, private_roots=tuple(getattr(orch.cfg, "private_path_roots", ()) or ()),
-                      folder=working_dir_of(orch.deep_runner, run.working_dir or None) or "")
+                      meta=meta, hand_first=hand_first, private_roots=tuple(getattr(services.config, "private_path_roots", ()) or ()),
+                      folder=working_dir_of(services.deep_runner, run.working_dir or None) or "")
     result = run_task(task, means, models, host, worker)
     if worker.refused_login is not None:
         raise worker.refused_login      # the executor holds the task until someone signs in again
-    learn(assembler, getattr(orch.cfg, "pathway_log", None), task, result)
-    card_updater(orch).after_runs(result.deep_results, task.brief, ctx_meta=meta,
+    learn(assembler, services.config.pathway_log, task, result)
+    card_updater(services).after_runs(result.deep_results, task.brief, ctx_meta=meta,
                                   written=lambda count: log.info("Updated %d context card(s) for next time.", count))
     return result
 

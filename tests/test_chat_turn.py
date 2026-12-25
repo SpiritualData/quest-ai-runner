@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 from hubofhubs.world.model_plumbing.vendor_model_caller.tool_calling import ModelTurn, ToolCall
 
-from quest_ai_runner.api import Chat, Means, Models, answer_chat, one_request_flow_selected
+from quest_ai_runner.api import Chat, Means, Models, answer_chat
 from tests.test_quest_operations import HOME, Quest, registry_for, restore_factory  # noqa: F401  the fixture puts the client factory back
 
 NOW = datetime(2026, 3, 5, 9, 30, tzinfo=timezone(timedelta(hours=-7)))
@@ -137,8 +137,3 @@ def test_a_model_that_fails_is_a_failed_turn_and_no_reply():
 def test_an_empty_message_asks_again_with_no_model_call():
     response, events, _ = turn("  ", Vendor())
     assert "catch" in response.text and [e["type"] for e in events] == ["result", "done"]
-
-
-def test_the_flow_is_off_unless_the_one_setting_is_on():
-    assert not one_request_flow_selected({}) and not one_request_flow_selected({"QAR_ONE_REQUEST_FLOW": "0"})
-    assert one_request_flow_selected({"QAR_ONE_REQUEST_FLOW": "1"})

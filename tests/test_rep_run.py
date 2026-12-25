@@ -10,7 +10,7 @@ from pathlib import Path
 from quest_ai_runner.body.configuration.config import RunnerConfig
 from hubofhubs.api import DeepResult
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
+from tests.services_support import services_for
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.consciousness.request_intake.poller import Poller
 
@@ -42,7 +42,7 @@ class CapturingDeepRunner:
 
 
 def _brain(provider, deep_runner):
-    return Orchestrator(retrieval=StubRetrieval({"README.md": "fact"}),
+    return services_for(retrieval=StubRetrieval({"README.md": "fact"}),
                         provider=provider, registry=ModelRegistry(provider),
                         deep_runner=deep_runner)
 

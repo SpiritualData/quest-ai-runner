@@ -27,7 +27,7 @@ class Registry:
 
 class Session(CommandsMixin):
     def __init__(self):
-        self._console, self._model_hint, self._orch = Console(), None, SimpleNamespace(registry=Registry())
+        self._console, self._model_hint, self._brain = Console(), None, SimpleNamespace(registry=Registry())
 
     def _persist_session_state(self):
         pass

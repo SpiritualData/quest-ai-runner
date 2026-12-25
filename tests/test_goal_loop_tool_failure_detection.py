@@ -11,12 +11,10 @@ import tempfile
 
 from hubofhubs.api import FileToolLedger, ToolOutcome, failure_signature, repeated_failure, unrecovered_failures
 from hubofhubs.api import DeepResult
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult, PlanDecision
 from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolResult, ToolSpec
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 
 from .conftest import StubProvider
-from .test_fast_edit_ladder import _orch
 
 TASK = "task_1"
 
@@ -49,103 +47,7 @@ def mislabelled(reason="the goals still have to be read"):
     return {"met": False, "reason": reason, "blocker": "more_work", "next_tier": "best"}
 
 
-def setup(tmp_path, specs, scripts, verdicts, output="could not finish"):
-    registry = ToolRegistry(specs, ledger=FileToolLedger(str(tmp_path)))
-    runner = ToolCallingRunner(registry, scripts, output)
-    orch = _orch(StubProvider([]), [runner], verdicts)
-    orch.tools = registry
-    return orch, runner
-
-
-def run_deep(orch):
-    return orch._run_deep(PlanDecision(action="deep", goal="g", deep_brief="b"), "g", "sonnet",
-                          ctx_meta={"task_id": TASK})
-
-
 SERVER_ERROR = "The goals could not be read just now (Quest API answered 500: validation error)."
-
-
-def test_a_more_work_mislabel_still_stops_after_two_attempts_on_one_model(tmp_path):
-    orch, runner = setup(tmp_path, [failing_read(SERVER_ERROR)], [["read_things"]] * 8,
-                         [mislabelled(f"reading goals failed, attempt {n}") for n in range(8)])
-    done = run_deep(orch).deep_results[0]
-    assert len(runner.calls) == 2
-    assert len({c["model"] for c in runner.calls}) == 1
-    assert not done.met and "read_things" in done.tool_failure and "500" in done.tool_failure
-
-
-def test_the_mislabelled_task_ends_incomplete_naming_the_tool(tmp_path):
-    orch, _ = setup(tmp_path, [failing_read(SERVER_ERROR)], [["read_things"]] * 8,
-                    [mislabelled() for _ in range(8)])
-    results = run_deep(orch).deep_results
-    ex = TaskExecutor(_Client(), None)
-    ex._post_conv = lambda *a, **k: None
-    ex._report_progress = lambda *a, **k: None
-    ex._with_context_receipt = lambda text, *a, **k: text
-    out = ex._report("t1", OrchestratorResult(kind="deep", deep_results=results, goals=["g"]))
-    assert out.status == "incomplete"
-    assert "read_things" in out.result and "500" in out.result and "—" not in out.result
-
-
-def test_a_failure_the_worker_recovered_from_is_not_a_broken_tool(tmp_path):
-    flaky = {"n": 0}
-
-    def handler(args, ctx):
-        flaky["n"] += 1
-        return ToolResult(ok=flaky["n"] % 2 == 0, text=SERVER_ERROR)   # fails, then works
-
-    spec = ToolSpec(name="read_things", description="reads", mutates=False, handler=handler)
-    orch, runner = setup(tmp_path, [spec], [["read_things", "read_things"]] * 3,
-                         [mislabelled("a different gap, wording one"),
-                          mislabelled("another gap entirely, wording two"), {"met": True}])
-    assert run_deep(orch).deep_results[0].met and len(runner.calls) == 3
-
-
-def test_a_failure_that_changes_between_attempts_is_not_the_same_failure(tmp_path):
-    state = {"n": 0}
-
-    def handler(args, ctx):
-        state["n"] += 1
-        return ToolResult(ok=False, text="denied (403)" if state["n"] == 1 else SERVER_ERROR)
-
-    spec = ToolSpec(name="read_things", description="reads", mutates=False, handler=handler)
-    orch, runner = setup(tmp_path, [spec], [["read_things"]] * 3,
-                         [mislabelled("gap one is about access"), mislabelled("gap two differs"),
-                          {"met": True}])
-    run_deep(orch)
-    assert len(runner.calls) == 3
-
-
-def test_the_same_verdict_and_output_with_nothing_changed_stops_at_two_attempts(tmp_path):
-    orch, runner = setup(tmp_path, [working_write()], [[]] * 8,
-                         [mislabelled("the section on pricing is still missing") for _ in range(8)],
-                         output="The pricing section is not written yet.")
-    done = run_deep(orch).deep_results[0]
-    # Attempt one cannot know it is stuck, so its normal retry may use a stronger model; what the
-    # guard stops is a third attempt (and the escalation after it).
-    assert len(runner.calls) == 2
-    assert "pricing" in done.stalled and not done.tool_failure
-
-
-def test_an_attempt_that_wrote_something_is_progress_even_if_the_verdict_repeats(tmp_path):
-    orch, runner = setup(tmp_path, [working_write()], [["write_things"]] * 3,
-                         [mislabelled("the section on pricing is still missing"),
-                          mislabelled("the section on pricing is still missing"), {"met": True}],
-                         output="The pricing section is not written yet.")
-    assert run_deep(orch).deep_results[0].met and len(runner.calls) == 3
-
-
-def test_a_stalled_task_ends_incomplete_with_a_plain_message(tmp_path):
-    orch, _ = setup(tmp_path, [working_write()], [[]] * 8,
-                    [mislabelled("the section on pricing is still missing") for _ in range(8)],
-                    output="The pricing section is not written yet.")
-    results = run_deep(orch).deep_results
-    ex = TaskExecutor(_Client(), None)
-    ex._post_conv = lambda *a, **k: None
-    ex._report_progress = lambda *a, **k: None
-    ex._with_context_receipt = lambda text, *a, **k: text
-    out = ex._report("t1", OrchestratorResult(kind="deep", deep_results=results, goals=["g"]))
-    assert out.status == "incomplete" and "pricing" in out.result and "—" not in out.result
 
 
 def test_signature_ignores_ids_and_numbers_but_keeps_the_status():

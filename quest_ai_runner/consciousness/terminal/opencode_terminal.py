@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Sequence,
 
 from esoi import implementation
 
-from quest_ai_runner.consciousness.request_intake.host_turn import FlowBrain, is_turn_end
+from quest_ai_runner.consciousness.request_intake.host_turn import is_turn_end
 from quest_ai_runner.consciousness.terminal.session_turn import session_turn
 from quest_ai_runner.consciousness.terminal import terminal_words  # noqa: F401  (registers the words this package uses in the hub's blocks)
 from quest_ai_runner.consciousness.terminal.command_menu import parse_help, quest_items
@@ -184,7 +184,7 @@ class QuestSessionHarness:
     def capabilities(self) -> Any:
         from hubofhubs.api import Capabilities
         session = self.owner._session
-        inbox = getattr(getattr(session, "_orch", None), "input_inbox", None) if session is not None else None
+        inbox = getattr(getattr(session, "_brain", None), "input_inbox", None) if session is not None else None
         return Capabilities(stop=True, resume=True, steer=inbox is not None, approve=False, steer_ack=True, live_agents=True)
 
     # --- controls ---------------------------------------------------------------------------------------------------------------
@@ -195,7 +195,7 @@ class QuestSessionHarness:
             self.cancel.set()
             return True
         if isinstance(control, Steer):
-            inbox = getattr(getattr(self.owner._session, "_orch", None), "input_inbox", None)
+            inbox = getattr(getattr(self.owner._session, "_brain", None), "input_inbox", None)
             if inbox is None or not control.text.strip():
                 return False
             self.sent[control.text] = control.message_id
@@ -273,7 +273,7 @@ class Turn:
         preamble, grounding = s.turn_grounding(goal)
         if s.turn_quest is not None:
             self.say(f"{'Selected' if s.turn_quest is s.pinned_quest else 'Matched'} {describe_match(s.turn_quest)}")
-        inbox = getattr(s._orch, "input_inbox", None)
+        inbox = getattr(s._brain, "input_inbox", None)
         key = self.harness.inbox_key
         extra: Dict[str, Any] = {}
         pending = None
@@ -281,11 +281,7 @@ class Turn:
             self.control = TerminalRunControl(inbox, key, cancel_check=cancel.is_set, on_seen=self.taken_up, on_sent=self.handed)
             extra["run_control"] = self.control.run_control()
             pending = self.pending_notes
-        if isinstance(s._orch, FlowBrain):
-            stream = s._orch.stream(session_turn(s, goal, voice=preamble, meta=grounding, model=model_hint, drain=pending, cancelled=cancel.is_set, **extra))
-        else:
-            stream = s._orch.run_stream(goal, transcript=s._last_transcript(), quest_id=s.bound_quest_id(), rep_preamble=preamble, model_hint=model_hint,
-                                        pending_inputs=pending, conv_id=s._conv_id, context_meta=grounding, cancel_check=cancel.is_set, **extra)
+        stream = s._brain.stream(session_turn(s, goal, voice=preamble, meta=grounding, model=model_hint, drain=pending, cancelled=cancel.is_set, **extra))
         final = None
         ticker_done = threading.Event()
         threading.Thread(target=self.watch_waits, args=(ticker_done,), name="qar-opencode-waits", daemon=True).start()
@@ -409,7 +405,7 @@ class Turn:
     def pending_notes(self) -> List[str]:
         """What the person typed that the next attempt has not been given: notes the last worker took but never confirmed, then anything still in the inbox. Each is shown as taken up, so the bridge does not also start it as a run of its own."""
         texts = list(self.control.reclaim_unconfirmed()) if self.control is not None else []
-        texts += [t for t in self.session._orch.input_inbox.drain(self.harness.inbox_key) if t and t.strip()]
+        texts += [t for t in self.session._brain.input_inbox.drain(self.harness.inbox_key) if t and t.strip()]
         if texts:
             self.taken_up(texts)
         return texts
@@ -468,7 +464,7 @@ class Turn:
         changed = tuple(item[len("changed "):] for r in results for item in (getattr(r, "observations", None) or []) if str(item).startswith("changed "))
         met = outcome in (None, OUTCOME_FINISHED)
         from quest_ai_runner.consciousness.terminal.turn_usage import turn_usage
-        used = turn_usage(final, getattr(s._orch, "provider", None), Finished)       # the whole turn's tokens and calls, and "included in subscription" on a flat plan
+        used = turn_usage(final, getattr(s._brain, "provider", None), Finished)       # the whole turn's tokens and calls, and "included in subscription" on a flat plan
         return Finished(outcome="met" if met else "unmet", report=report, changed=changed, session_id=conv, cost_usd=cost, at=elapsed, elapsed_seconds=elapsed,
                         spend_usd=cost, end_reason="" if met else (outcome or ""), error="" if met else self.unmet_reason(final, outcome), **used)
 

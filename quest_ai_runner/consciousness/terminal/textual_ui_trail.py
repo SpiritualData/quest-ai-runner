@@ -9,7 +9,6 @@ The person at this terminal is the asker, so the work trace is requested for its
 """
 from __future__ import annotations
 
-import os
 from typing import List, Optional
 
 from rich.text import Text
@@ -24,8 +23,6 @@ from quest_ai_runner.consciousness.terminal import terminal_words  # noqa: F401 
 from quest_ai_runner.consciousness.terminal.textual_ui_ask_folds import is_folded, remember_fold
 from quest_ai_runner.consciousness.terminal.textual_ui_blocks import block_lines
 
-#: Settings: ``QAR_INTERIM_REPLIES=1`` lets a long turn send "progress so far" messages (the orchestrator switch is off by default).
-INTERIM_ENV = "QAR_INTERIM_REPLIES"
 #: Block kinds drawn before the final answer; the rest are drawn after it.
 BEFORE_ANSWER = ("earlier_updates",)
 
@@ -65,9 +62,6 @@ class TrailMixin:
         out = dict(meta or {})
         out["work_trace"] = {"audience": "owner", "trace_id": self.term.turn_id}
         out["turn_id"] = self.term.turn_id
-        cfg = getattr(getattr(self.sess, "_orch", None), "cfg", None)
-        if cfg is not None and os.environ.get(INTERIM_ENV, "").strip().lower() in ("1", "true", "yes"):
-            cfg.interim_replies = True
         return out
 
     def term_event(self, event) -> bool:

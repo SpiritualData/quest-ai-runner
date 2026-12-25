@@ -1,21 +1,20 @@
 """Offline tests for ``runner/channel_runner.py`` and ``runner/channel_session.py``.
 
-No real transport, no real orchestrator, no network. ``ChannelRunner`` accepts both dependencies
-injected (``transport=``, ``orchestrator=``), so these tests drive it against small scripted fakes
--- a ``FakeTransport`` implementing ``ChannelTransport`` in memory, and a fake orchestrator whose
-``run_stream`` is a plain generator yielding scripted event dicts then a terminal result object
-(mirroring ``Orchestrator.run_stream``'s own generator contract: dict events, then one non-dict
-terminal item).
+No real transport, no real model, no network. ``ChannelRunner`` accepts both dependencies
+injected (``transport=``, ``brain=``), so these tests drive it against small scripted fakes
+-- a ``FakeTransport`` implementing ``ChannelTransport`` in memory, and a fake brain whose
+``stream`` is a plain generator yielding scripted event dicts then a terminal result object
+(``FlowBrain.stream``'s contract: dict events, then one non-dict item, the turn's end).
 
 Pinned here:
-  * an unauthorized sender (not in ``channel_allowed_senders``) gets ZERO orchestrator calls and
+  * an unauthorized sender (not in ``channel_allowed_senders``) gets ZERO brain calls and
     ZERO sends -- fail-closed, spy-verified;
   * an empty allowlist (the default) denies EVERY sender;
-  * the same ``(channel, message_id)`` dispatched twice runs the orchestrator exactly once;
+  * the same ``(channel, message_id)`` dispatched twice runs the brain exactly once;
   * a second message for a chat ALREADY in flight is folded into ``InputInbox`` instead of
     starting a second concurrent turn, and the running turn actually sees it via its
     ``pending_inputs`` callable;
-  * an orchestrator that raises still produces exactly one outbound ERROR reply, and the runner
+  * a brain that raises still produces exactly one outbound ERROR reply, and the runner
     keeps working for the next message (the loop survives);
   * ``ChannelSink`` policy: chatter dropped, milestones throttled, a decision is a terminal relay
     (finish() is then a no-op), an ack fires once if the turn runs long, an empty answer degrades
@@ -58,8 +57,7 @@ class FakeTransport:
 
 
 class Result:
-    """Stand-in for ``core.orchestrator.OrchestratorResult`` -- ChannelSink/ChannelRunner only
-    read ``.kind`` and ``.text`` off it (via getattr), so a tiny duck-typed object is enough."""
+    """Stand-in for ``TurnEnd``: ChannelSink and ChannelRunner read ``.kind`` and ``.text`` off it."""
 
     def __init__(self, kind: str = "answer", text: Optional[str] = None):
         self.kind = kind
@@ -74,11 +72,11 @@ def make_msg(**overrides: Any) -> InboundMessage:
     return InboundMessage(**base)
 
 
-def make_runner(*, allowed=("alice",), orchestrator=None, transport=None,
+def make_runner(*, allowed=("alice",), brain=None, transport=None,
                 max_workers: int = 2, **cfg_overrides: Any):
     cfg = RunnerConfig(channel_allowed_senders=list(allowed), **cfg_overrides)
     transport = transport if transport is not None else FakeTransport()
-    runner = ChannelRunner(cfg, transport=transport, orchestrator=orchestrator,
+    runner = ChannelRunner(cfg, transport=transport, brain=brain,
                            max_workers=max_workers)
     return runner, transport
 
@@ -99,12 +97,14 @@ def wait_until(cond: Callable[[], bool], timeout: float = 2.0, interval: float =
 def test_unauthorized_sender_zero_calls_zero_sends():
     calls: List[Any] = []
 
-    class Orch:
-        def run_stream(self, *a: Any, **k: Any):
+    class Brain:
+        person = "u1"
+
+        def stream(self, turn):
             calls.append((a, k))
             yield Result(text="should never run")
 
-    runner, transport = make_runner(allowed=("alice",), orchestrator=Orch())
+    runner, transport = make_runner(allowed=("alice",), brain=Brain())
     msg = make_msg(sender_id="mallory")
     accepted = runner._dispatch(msg)
     assert accepted is False
@@ -117,12 +117,14 @@ def test_unauthorized_sender_zero_calls_zero_sends():
 def test_empty_allowlist_denies_everyone():
     calls: List[Any] = []
 
-    class Orch:
-        def run_stream(self, *a: Any, **k: Any):
+    class Brain:
+        person = "u1"
+
+        def stream(self, turn):
             calls.append(1)
             yield Result(text="should never run")
 
-    runner, transport = make_runner(allowed=(), orchestrator=Orch())
+    runner, transport = make_runner(allowed=(), brain=Brain())
     accepted = runner._dispatch(make_msg(sender_id="alice"))  # even a "normal" sender is denied
     assert accepted is False
     time.sleep(0.05)
@@ -138,12 +140,14 @@ def test_empty_allowlist_denies_everyone():
 def test_duplicate_message_id_exactly_one_turn():
     calls: List[Any] = []
 
-    class Orch:
-        def run_stream(self, *a: Any, **k: Any):
+    class Brain:
+        person = "u1"
+
+        def stream(self, turn):
             calls.append(1)
             yield Result(text="ok")
 
-    runner, transport = make_runner(orchestrator=Orch())
+    runner, transport = make_runner(brain=Brain())
     msg = make_msg()
     runner._dispatch(msg)
     runner._dispatch(msg)  # exact duplicate: same channel + message_id
@@ -163,16 +167,17 @@ def test_mid_turn_message_folds_into_inbox_not_second_turn():
     release = threading.Event()
     calls: List[str] = []
 
-    class Orch:
-        def run_stream(self, user_message: str, *, conv_id=None, attachments=None,
-                       pending_inputs=None, **kw: Any):
-            calls.append(user_message)
+    class Brain:
+        person = "u1"
+
+        def stream(self, turn):
+            calls.append(turn.words)
             started.set()
             release.wait(5)
-            pending = pending_inputs() if pending_inputs else []
+            pending = list(turn.drain()) if turn.drain else []
             yield Result(text=f"got pending={pending}")
 
-    runner, transport = make_runner(orchestrator=Orch())
+    runner, transport = make_runner(brain=Brain())
     msg1 = make_msg(message_id="m1", text="first")
     accepted1 = runner._dispatch(msg1)
     assert accepted1 is True
@@ -185,7 +190,7 @@ def test_mid_turn_message_folds_into_inbox_not_second_turn():
     release.set()
     assert wait_until(lambda: len(transport.sent) >= 1)
 
-    # Exactly ONE orchestrator call -- the second message never started its own turn.
+    # Exactly ONE brain call -- the second message never started its own turn.
     assert calls == ["first"]
     assert len(transport.sent) == 1
     # And it was actually folded in: the running turn's pending_inputs() saw it.
@@ -194,20 +199,22 @@ def test_mid_turn_message_folds_into_inbox_not_second_turn():
 
 
 # ---------------------------------------------------------------------------
-# Orchestrator failure -> exactly one error reply, loop survives
+# Turn failure -> exactly one error reply, loop survives
 # ---------------------------------------------------------------------------
 
-def test_orchestrator_raises_one_error_reply_and_loop_survives():
+def test_a_brain_that_raises_gives_one_error_reply_and_loop_survives():
     call_count = {"n": 0}
 
-    class Orch:
-        def run_stream(self, *a: Any, **k: Any):
+    class Brain:
+        person = "u1"
+
+        def stream(self, turn):
             call_count["n"] += 1
             if call_count["n"] == 1:
                 raise RuntimeError("boom")
             yield Result(text="second turn ok")  # pragma: no branch
 
-    runner, transport = make_runner(orchestrator=Orch())
+    runner, transport = make_runner(brain=Brain())
     runner._dispatch(make_msg(message_id="m1", chat_ref="chat-1"))
     assert wait_until(lambda: len(transport.sent) == 1)
     assert transport.sent[0].kind == "error"
@@ -221,16 +228,18 @@ def test_orchestrator_raises_one_error_reply_and_loop_survives():
     runner.close()
 
 
-def test_orchestrator_with_no_terminal_result_still_replies():
+def test_a_turn_with_no_terminal_result_still_replies():
     """A run_stream that yields events but never yields a terminal result object (a bug in a
     hypothetical orchestrator) must still produce a terminal reply, never silence."""
 
-    class Orch:
-        def run_stream(self, *a: Any, **k: Any):
+    class Brain:
+        person = "u1"
+
+        def stream(self, turn):
             yield {"type": "status", "text": "thinking"}
             return
 
-    runner, transport = make_runner(orchestrator=Orch())
+    runner, transport = make_runner(brain=Brain())
     runner._dispatch(make_msg())
     assert wait_until(lambda: len(transport.sent) == 1)
     assert transport.sent[0].kind == "error"

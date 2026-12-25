@@ -70,7 +70,7 @@ class QuestsMixin:
         cannot be written is retried at the next start."""
         try:
             from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_index import card_writer, sync_quest_cards
-            sync_quest_cards(card_writer(getattr(self._orch, "context_assembler", None)),
+            sync_quest_cards(card_writer(getattr(self._brain, "context_assembler", None)),
                              self.quest_folders, getattr(self._cfg, "corpus_root", None))
         except Exception:  # noqa: BLE001
             pass
@@ -128,7 +128,7 @@ class QuestsMixin:
         if key not in cache:
             quests = [{"quest_id": q.quest_id, "title": q.title or Path(q.folder).name,
                        "state": q.current_state} for q in choices]
-            cache[key] = self._orch.judge_quest_for_turn(
+            cache[key] = self._brain.judge_quest_for_turn(
                 user_text, previous, quests, home.quest_id if home is not None else None)
         chosen = cache[key]
         return next((q for q in choices if q.quest_id == chosen), None)
@@ -185,7 +185,7 @@ class QuestsMixin:
         try:
             from quest_ai_runner.body.internal_context.quest.quest_ask_cards import sync_open_asks_card
             from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_index import card_writer
-            store, client = card_writer(getattr(self._orch, "context_assembler", None)), self._quest_client()
+            store, client = card_writer(getattr(self._brain, "context_assembler", None)), self._quest_client()
             if store is None or client is None:
                 return
             worker = threading.Thread(target=sync_open_asks_card, args=(store, client, quest.quest_id, quest.title or ""), name="qar-open-asks-card", daemon=True)

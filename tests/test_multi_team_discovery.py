@@ -215,7 +215,6 @@ def test_pinned_only_team_claims_only_tasks_pinned_to_this_env():
     assert lane._claimable_team({"task_id": "d", "team_id": "mine"})   # other teams unaffected
 
 
-
 def test_task_pinned_to_another_environment_is_never_claimed():
     lane = _lane(MockQuestClient([]), team_id="mine", discovery_team_id="", env_id="server")
     assert lane._claimable_team({"task_id": "a", "team_id": "mine", "env_id": "server"})

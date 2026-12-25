@@ -16,7 +16,8 @@ from hubofhubs.api import DeepResult, ProgressEvent
 from hubofhubs.api import EVENT_EXEC
 from hubofhubs.api import ExecutionFact, ExecutionRecord, classify_exec_phase
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from tests.services_support import services_for
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 
 from .conftest import StubRetrieval
@@ -110,7 +111,7 @@ class SucceedingDeepRunner:
 
 
 def _orch(provider, retrieval, **kw):
-    return Orchestrator(retrieval=retrieval, provider=provider,
+    return services_for(retrieval=retrieval, provider=provider,
                         registry=ModelRegistry(provider), **kw)
 
 

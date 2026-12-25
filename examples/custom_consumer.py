@@ -41,7 +41,7 @@ from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provide
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 from quest_ai_runner.body.configuration.config import RunnerConfig
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 
 
 def _model_provider():
@@ -75,8 +75,8 @@ def build_config(*, with_model_provider: bool = True) -> RunnerConfig:
             ),
         ))
 
-    # Context handling is ON BY DEFAULT: leaving context_assembler unset makes build_orchestrator
-    # wire a default FileContextStore (cards under context_cards_dir, or <corpus|cwd>/.quest-context),
+    # Context handling is ON BY DEFAULT: leaving context_assembler unset makes the wiring
+    # build a default FileContextStore (cards under context_cards_dir, or <corpus|cwd>/.quest-context),
     # so task-specific context is pre-assembled, reused across runs, and invalidated when pinned
     # files change (git/mtime/sha256, no LLM). QAR_CONTEXT_CARDS_DIR overrides the location; setting
     # it to "off"/"0"/"false" (or empty) disables context handling entirely.
@@ -87,7 +87,7 @@ def build_config(*, with_model_provider: bool = True) -> RunnerConfig:
     elif cards_env:
         context_kwargs["context_cards_dir"] = cards_env       # custom location, still default-on
 
-    # Orchestrator tuning (optional): read from env or use defaults
+    # Turn and worker settings (optional): read from env or use defaults
     orch_config_kwargs = {}
     max_reads_env = os.getenv("QAR_MAX_CONSECUTIVE_READS")
     if max_reads_env:

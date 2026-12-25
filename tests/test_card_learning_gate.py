@@ -19,7 +19,7 @@ from hubofhubs.api import NO_OBSERVATIONS_TEXT, narrow_edits_to_removals, read_o
 from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.subconscious.context_retriever.card_update import Learning
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import CARD_UPDATE_NOTHING_LEARNABLE
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 
 from .conftest import StubRetrieval
 
@@ -222,64 +222,3 @@ class ScriptedProvider:
 
     def list_models(self) -> List[str]:
         return ["claude-sonnet-4-6", "claude-haiku-4-5"]
-
-
-def build(provider, store) -> Orchestrator:
-    return Orchestrator(
-        retrieval=StubRetrieval({}),
-        provider=provider,
-        registry=ModelRegistry(provider),
-        config=OrchestratorConfig(async_card_update=True),
-        context_assembler=store,
-    )
-
-
-def test_updater_writes_a_receipt_backed_edit():
-    provider = ScriptedProvider({"edits": [ADD_EDIT]})
-    store = RecordingStore()
-    written = build(provider, store).card_updater().update(Learning(
-        request="add the goal", executed="RESULT:\nI added it.", future_context="- the goal",
-        ctx_meta=None, observations=["Added the goal"], teaches_new_facts=True))
-    assert written == 1
-    assert store.calls and store.calls[0]["card_id"] == "project-notes"
-    # The observations are handed to the model as the material for a fact.
-    assert "Added the goal" in provider.prompts[0]
-    assert CARD_UPDATE_NOTHING_LEARNABLE not in provider.prompts[0]
-
-
-def test_updater_drops_a_claim_only_edit():
-    # The turn's receipts show nothing landed, so the proposed "Goal added" item is not applied.
-    provider = ScriptedProvider({"edits": [ADD_EDIT]})
-    store = RecordingStore(current=[{"id": "project-notes", "title": "Project notes"}])
-    written = build(provider, store).card_updater().update(Learning(
-        request="add the goal", executed="RESULT:\nI added it.", future_context="- the goal",
-        ctx_meta=None, observations=[], teaches_new_facts=False))
-    assert written == 0
-    assert store.calls == []
-    assert CARD_UPDATE_NOTHING_LEARNABLE in provider.prompts[0]
-    assert NO_OBSERVATIONS_TEXT in provider.prompts[0]
-    # One call only: an empty answer is the right answer here, so it is not retried.
-    assert len(provider.prompts) == 1
-
-
-def test_updater_still_removes_a_wrong_item_on_a_turn_that_teaches_nothing():
-    provider = ScriptedProvider({"edits": [dict(ADD_EDIT, remove=["item-7"])]})
-    store = RecordingStore(current=[{"id": "project-notes", "title": "Project notes"}])
-    written = build(provider, store).card_updater().update(Learning(
-        request="that is wrong", executed="RESULT:\n...", future_context="",
-        ctx_meta=None, observations=[], teaches_new_facts=False))
-    assert written == 1
-    call = store.calls[0]
-    assert call["remove"] == ["item-7"]
-    assert not call.get("add") and not call.get("fields")
-
-
-def test_updater_makes_no_call_when_nothing_is_learnable_and_no_card_exists():
-    provider = ScriptedProvider({"edits": [ADD_EDIT]})
-    store = RecordingStore(current=[])
-    written = build(provider, store).card_updater().update(Learning(
-        request="add the goal", executed="RESULT:\nI added it.", future_context="",
-        ctx_meta=None, observations=[], teaches_new_facts=False))
-    assert written == 0
-    assert provider.prompts == []
-    assert store.calls == []

@@ -3,7 +3,7 @@
 Given a single claimed assistant-task, the executor:
   1. Builds the request (the task text) + a small context view.
   2. Runs it through ``core.Orchestrator`` with the configured adapters.
-  3. Maps the OrchestratorResult onto the Quest task callback:
+  3. Maps the TaskResult onto the Quest task callback:
        - answer            -> PATCH done   + result (the answer text)
        - deep (met)        -> PATCH done   + result (the run output / summary)
        - deep (not met)    -> PATCH incomplete | failed | needs_you  (ran and did work but fell
@@ -22,7 +22,6 @@ it can be unit-tested against a mock Quest client + stub brain with no network.
 """
 from __future__ import annotations
 
-import inspect
 import os
 import time
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
@@ -35,7 +34,6 @@ from hubofhubs.api import Mode
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.attempt_briefs import drained_block
 from quest_ai_runner.consciousness.request_intake.requester import requester_from_task
 from quest_ai_runner.consciousness.request_intake.resume_request import is_resume_request, resume_note
-from quest_ai_runner.consciousness.request_intake.chat_turn import one_request_flow_selected
 from quest_ai_runner.body.internal_context.run_store.task_result import with_text
 from hubofhubs.api import ControlMessage, RunControl
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import DeepModelAsk, WorkModelUnavailable, deep_model_ask, is_tier_word
@@ -45,9 +43,10 @@ from quest_ai_runner.consciousness.request_intake.executor_contracts import (
 from quest_ai_runner.intelligence.proactivity.autopilot_result import RUN_BRIEF_HEADER
 from quest_ai_runner.consciousness.request_intake.executor_support import (
     ExecutionOutcome, MESSAGE_CLAIM_INTERVAL_SECONDS, RUN_CONTROL_POLL_SECONDS, RUN_CONTROL_CLAIM_SECONDS, _TaskProgressSink, _autopilot_composed_text, _is_autopilot_pass, _is_autopilot_run,
-    _run_accepts, across_pass_resume, task_scope_tags, terminal_session_id)
+    across_pass_resume, task_scope_tags, terminal_session_id)
 from quest_ai_runner.consciousness.request_intake.executor_context import ContextViewMixin
-from quest_ai_runner.consciousness.request_intake.executor_followup import FollowUpMixin
+from quest_ai_runner.consciousness.request_intake.executor_route import RouteMixin
+from quest_ai_runner.consciousness.request_intake.task_edge import TaskRun, run_queued_task
 from quest_ai_runner.consciousness.judgment_calls.executor_pauses import PausesMixin
 from quest_ai_runner.body.internal_context.quest.client.quest_client_kept import QuestKept
 from quest_ai_runner.body.internal_context.run_store.executor_reporting import ReportingMixin
@@ -55,7 +54,7 @@ from quest_ai_runner.intelligence.critical_thinking.metric_translation.metric_dr
 from quest_ai_runner.body.hands.quest_operations.run_operations import pinned_operations
 
 if TYPE_CHECKING:
-    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorResult
+    from quest_ai_runner.body.configuration.services import Services
 
 
 
@@ -76,9 +75,9 @@ def polling_check(check: Callable[[], bool], on_poll: Optional[Callable[[], None
     return _check
 
 
-def wire_quest_ports(client: Any, orchestrator: Any) -> None:
+def wire_quest_ports(client: Any, services: Any) -> None:
     """The two ports a lane fills from its own Quest client when its consumer gave none: the person's local solutions, and the database rows stopped work goes on from."""
-    cfg = getattr(orchestrator, "cfg", None)
+    cfg = services.config
     if cfg is None:
         return
     if getattr(cfg, "local_solutions", None) is None and callable(getattr(client, "local_solutions", None)):
@@ -87,16 +86,16 @@ def wire_quest_ports(client: Any, orchestrator: Any) -> None:
         cfg.kept_outputs = QuestKept(client)
 
 
-class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin):
-    def __init__(self, client, orchestrator: Orchestrator, *,
+class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
+    def __init__(self, client, services: Services, *,
                 quest_folder_map: Optional[Dict[str, str]] = None,
                 autopilot_pass: Optional[Any] = None,
                 quest_folder_zones: bool = True,
                 update_engine: Optional[Any] = None,
                 guidance_manager: Optional[Any] = None):
         self._client = client
-        self._orch = orchestrator
-        wire_quest_ports(client, orchestrator)
+        self._services = services
+        wire_quest_ports(client, services)
         # Where a STANDING instruction goes so that future runs retrieve it (a
         # ``GuidanceCardManager``-shaped object, or None). The ledger tracks whether a rule is
         # being followed; guidance is what puts it in front of tomorrow's run. Neither does the
@@ -111,9 +110,9 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
         # The bundle this task was handed, kept so the run's result can carry its receipt and so
         # the watermark can move once the run really had it. One executor serves one task.
         self._context_bundle: Optional[Any] = None
-        # Cache the retrieval adapter from the orchestrator so _build_context_view can fetch
+        # The record search, kept so _build_context_view can fetch
         # conversation history when conv_id is present
-        self._retrieval = getattr(orchestrator, "retrieval", None)
+        self._retrieval = services.retrieval
         # {goal_or_quest_id: folder} -- see _resolve_working_dir. Same map the poller consults for
         # QUEST_SYNC.md sync (RunnerConfig.quest_folder_map); None/empty = every task uses the
         # deep-runner's configured global working_dir, exactly as before this feature existed.
@@ -135,8 +134,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
                             interval: float = CANCEL_CHECK_INTERVAL_SECONDS) -> Callable[[], bool]:
         """Build a THROTTLED ``cancel_check`` callable to pass into ``Orchestrator.run()``.
 
-        The orchestrator may poll this at every internal loop boundary (plan/gather/replan step,
-        each deep-goal retry attempt) -- far more often than a cancellation could plausibly happen
+        The run may poll this at every step and each worker attempt -- far more often than a cancellation could plausibly happen
         (a human hitting "stop" is rare and not latency-sensitive). Calling ``is_task_cancelled``
         on every poll would hammer the Quest API for no benefit, so this calls it AT MOST once per
         ``interval`` seconds of real time and returns the last known answer in between. Falls back
@@ -206,27 +204,11 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
     def _build_pending_inputs(self, task_id: str,
                               interval: float = MESSAGE_CLAIM_INTERVAL_SECONDS
                               ) -> Callable[[], List[str]]:
-        """Build a THROTTLED ``pending_inputs`` callable to pass EXPLICITLY into
-        ``Orchestrator.run()``.
+        """Build the THROTTLED ``pending_inputs`` callable the run reads mid-task messages through.
 
-        Passing it explicitly (rather than leaving ``pending_inputs`` as ``None`` and letting the
-        orchestrator auto-wire from a wired ``input_inbox``) is deliberate: that auto-wiring's
-        ``_conv_key`` resolution (``orchestrator.py`` around lines 6839-6844) only resolves a key
-        via ``quest_id`` / ``conversation_id`` / ``session_id`` / ``user_id`` in the context meta --
-        a goal-only personal task (no quest_id, no chat identity in scope) would never resolve a
-        key there and so would never see a mid-run message at all. Claiming straight from this
-        task's own id sidesteps that: every claimed task has a task id, quest-linked or not.
-
-        Mirrors ``_build_cancel_check``'s throttle: the orchestrator may poll this at every
-        internal loop boundary (plan/gather/replan step, each deep-goal retry attempt, each
-        answer-improve attempt) -- far more often than a human is plausibly sending a new message,
-        so this only actually calls ``claim_task_messages`` at most once per ``interval`` seconds
-        of real time and returns ``[]`` in between. A message sent inside that window is never
-        lost, only picked up on the next allowed claim.
-
-        Posts a ``status`` progress tick whenever it actually hands messages over, so the human
-        sees the pickup in the task's live feed. Returns ``List[str]`` of message texts (the
-        orchestrator's own ``drained_block`` renders these into the fold-in block). Never raises.
+        It claims straight from the task's own id: every claimed task has one, quest-linked or not. The run polls far more often than a
+        person sends, so ``claim_task_messages`` is called at most once per ``interval`` seconds and ``[]`` is returned in between; a
+        message sent inside that window is only picked up on the next claim. Never raises.
         """
         state = {"checked_at": 0.0}
 
@@ -300,7 +282,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
     def _is_task_cancelled(self, task_id: str) -> bool:
         """Best-effort, UNTHROTTLED cancellation check for the final reporting path.
 
-        Used right before a terminal PATCH (done/failed) and after an orchestrator error, so a run
+        Used right before a terminal PATCH (done/failed) and after a failed run, so a run
         that dies or finishes BECAUSE it was interrupted is not mistakenly reported once more (which
         would also just 409 against a task the backend already marked cancelled). Never raises:
         ``is_task_cancelled`` is fail-open by contract, and this also tolerates a client that lacks
@@ -317,9 +299,9 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
             return False
 
     def _quiet_cancelled(self, task_id: str,
-                         result: Optional[OrchestratorResult] = None) -> ExecutionOutcome:
+                         result: Optional[TaskResult] = None) -> ExecutionOutcome:
         """The quiet-cancelled path: the task was stopped mid-run (cooperatively, by the
-        orchestrator's own ``cancel_check``, or detected here right before reporting).
+        run's own ``cancel_check``, or detected here right before reporting).
 
         Do NOT PATCH the task (the backend already set ``status=cancelled``; a PATCH would just
         409) and do NOT post a done/failed message into the conversation (the backend appends its
@@ -361,7 +343,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
         task_id = str(task.get("id") or task.get("task_id") or "")
         # An Autopilot pass task REPLACES the normal deep-run path entirely: the pass itself is the
         # work for this task (it scans opted-in quests and creates/suggests other tasks as a side
-        # effect), so it is routed BEFORE any of the context/orchestrator machinery below runs.
+        # effect), so it is routed BEFORE any of the run machinery below runs.
         if _is_autopilot_pass(task):
             return self._execute_retired_pass(task, task_id)
         if _is_autopilot_run(task) and not str(task.get("text") or "").lstrip().startswith(RUN_BRIEF_HEADER):
@@ -398,7 +380,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
         card_id = task.get("card_id") or None
         # model_hint: an optional per-task model/tier string stored by the consumer on the task
         # document (e.g. "opus", or any string the consumer's ModelRegistry understands).
-        # Threaded into the orchestrator so the registry can honor it. None = default behavior.
+        # Passed to the run so the registry can honor it. None = default behavior.
         #
         # TWO field names, in priority order, because a consumer may separate the two things this
         # string used to conflate: "deep_run_model" pins the literal model for THIS deep run, while
@@ -453,7 +435,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
 
         # ONE initial drain: claim any messages the human sent while this task sat queued (e.g. a
         # steer sent right after delegating, before a background lane picked it up) and fold them
-        # into the FIRST prompt the orchestrator sees, so they land on this run's opening attempt
+        # into the FIRST prompt the run sees, so they land on this run's opening attempt
         # instead of waiting for a later drain point. The backend's claim endpoint already posts
         # its own ``message_ack`` progress tick when it hands these over; this status tick is
         # separate -- it names that the FOLD happened, for the live feed.
@@ -461,8 +443,8 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
         _initial_texts = self._message_texts(_initial_claimed)
         if _initial_texts:
             self._mark_messages_seen(task_id, _initial_claimed, "planner")
-            # Reuse the orchestrator's own rendering (a one-shot callable over the already-claimed
-            # texts) so this fold-in reads IDENTICAL to one folded in mid-run by the orchestrator's
+            # Reuse the worker's own rendering (a one-shot callable over the already-claimed
+            # texts) so this fold-in reads IDENTICAL to one folded in mid-run by the worker's
             # ``_drain_pending`` (deep retry loop, answer-improve loop, planner loop) -- one voice
             # for "here is what the user said since you started", regardless of which drain point
             # picked it up.
@@ -489,7 +471,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
                 self._report_progress(task_id, "status", text="Resuming the earlier session where it stopped.")
 
         # Fetch goal + quest context + conversation history from Quest API if available, and build
-        # a context_view for the orchestrator so the deep agent knows what goal/quest it's working on
+        # a context_view for the run so the deep agent knows what goal/quest it's working on
         # and the prior conversation that led to the task.
         # A batch the autopilot pass composed already carries its own context-updates block, with
         # its own refs; collecting again here would hand the run the same notes twice under two
@@ -514,7 +496,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
             related_goal_id=related_goal_id,
             with_updates=not composed_by_autopilot, autopilot_id=autopilot_id)
 
-        # Route all orchestrator events (except raw streaming partials) to the task's live progress
+        # Route all run events (except raw streaming partials) to the task's live progress
         # stream so the task-detail SSE shows step-by-step what the AI is doing (plan, read, replan,
         # tokens). Milestones stay on that stream only; the chat gets start and close.
         sink = _TaskProgressSink(
@@ -525,18 +507,8 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
             goal=str(task.get("text") or ""),
         )
 
-        # Build a scope for finding RELATED past conversations (the orchestrator's Step 1, User
-        # Input Understanding) from whatever identity the task carries. Omit missing keys so a
-        # store's best-effort scope filter only constrains on fields actually present.
-        conv_scope: Dict[str, Any] = {}
-        for _src, _dst in (("user_id", "user_id"), ("team_id", "team_id"),
-                           ("team_ids", "team_ids"), ("participant_id", "participant_id")):
-            _val = task.get(_src)
-            if _val is not None:
-                conv_scope[_dst] = _val
-
-        # Thread the task's goal identity into the orchestrator's context meta. quest_id already
-        # travels as its own run() param, but a personal "goal is the hub" task carries its id in
+        # Thread the task's goal identity into the run's context meta. quest_id already
+        # travels on its own, but a personal "goal is the hub" task carries its id in
         # goal_id (often with NO quest_id), and context assemblers that scope by goal — e.g.
         # FileContextStore's quest_folder_map boost — would otherwise never see it.
         #
@@ -573,7 +545,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
             context_meta = {**(context_meta or {}), "quest_id": str(ask_quest)}
         if composed_by_autopilot:
             # Standing work (the autopilot composed this task; nobody is waiting on a reply): the deep worker raises its own ask
-            # and keeps working, instead of stopping for the runner to raise it (``orchestrator_deep_run.ask_ownership_note``).
+            # and keeps working, instead of stopping for the runner to raise it.
             context_meta = {**(context_meta or {}), "standing_work": True}
         # Operations this kind of run owes on every pass (see ``run_operations``): their how-to is
         # shown first in the brief, whatever the brief's wording.
@@ -600,13 +572,13 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
                 context_meta = {**(context_meta or {}), "deep_difficulty": str(work_record["kind"])}
 
         # Cooperative mid-run cancellation: a THROTTLED check (see _build_cancel_check) threaded
-        # into the orchestrator so a human hitting "stop" while this task is in_progress can abort
+        # into the run so a human hitting "stop" while this task is in_progress can abort
         # the run cleanly at its next loop boundary instead of running to completion regardless.
         cancel_check = polling_check(self._build_cancel_check(task_id), sink.flush_due)
 
         # Explicit mid-run steering channel: a THROTTLED callable (see _build_pending_inputs) that
         # claims any NEW messages the human sends while this task is in_progress, so the deep retry
-        # loop / answer-improve loop / outer planner loop can fold them in at their next drain
+        # can fold them in at their next drain
         # point. Passed EXPLICITLY rather than left as None -- see _build_pending_inputs' docstring
         # for why relying on Orchestrator.run's own input_inbox auto-wiring would silently miss a
         # goal-only personal task (its _conv_key resolution only resolves via quest_id today).
@@ -622,65 +594,29 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
         # When this run began, so a usage limit recorded DURING it can be told apart from one some
         # other concurrent run hit (see ``_usage_limit_behind``).
         run_started = time.time()
-        # THE RUN'S CONTROL CHANNEL, bound to this task: a deep worker with a live session takes
-        # steering messages and stop/pause requests through it. Only passed to a brain whose
-        # ``run`` accepts it (an older brain, or a test double, is called exactly as before).
-        control_kwargs: Dict[str, Any] = {}
-        try:
-            if "run_control" in inspect.signature(self._orch.run).parameters:
-                control_kwargs["run_control"] = self._build_run_control(task_id, on_poll=sink.flush_due)
-        except (TypeError, ValueError):
-            pass
-        flow = one_request_flow_selected()      # off by default: the request loop runs the task as before
-        def run_once(brief: str, resume: Optional[str],
-                     extra: Optional[Dict[str, Any]] = None) -> OrchestratorResult:
+        def run(goal: str) -> TaskResult:
             try:
-                if flow:
-                    from quest_ai_runner.consciousness.request_intake.task_edge import TaskRun, run_queued_task
-                    return run_queued_task(self._orch, TaskRun(
-                        brief, self._client, sink, cancel_check, pending_inputs, about=context_view or "",
-                        quest_id=str((context_meta or {}).get("quest_id") or quest_id or ""), meta=context_meta or {}, voice=rep_preamble or "",
-                        model_hint=model_hint or "", working_dir=working_dir_override or "", control=control_kwargs.get("run_control"),
-                        resume_session_id=resume or "", goal=str((extra or {}).get("deep_goal") or "")))
-                return self._orch.run(
-                    brief, quest_id=quest_id, context_view=context_view, mode=Mode.BACKGROUND,
-                    sink=sink, model_hint=model_hint, rep_preamble=rep_preamble,
-                    context_meta=context_meta, working_dir_override=working_dir_override,
-                    conv_id=conv_id, conv_scope=conv_scope or None, cancel_check=cancel_check,
-                    pending_inputs=pending_inputs,
-                    # ACROSS-RUN CONTINUITY: the thread's previous session, if the backend sent one.
-                    # It rides the SAME plumbing as the within-run turn-budget continuation (the deep
-                    # loop's ``resume_session``, forwarded to a runner that accepts it), so there is one
-                    # resume path, not two. None = today's cold start, byte-for-byte.
-                    resume_session_id=resume,
-                    # This text is a QUEUED TASK's brief, not something the human typed at us this
-                    # turn, so the user-veto gate must not read it. See the no-action gate in
-                    # Orchestrator.run: a work brief full of legitimate instructions ("stop asking",
-                    # "do not silently drop them") otherwise degrades the run to an answer with no
-                    # tools, and it reports as though it had looked.
-                    message_is_user_turn=False, **control_kwargs, **(extra or {}))
+                return run_queued_task(self._services, TaskRun(
+                    text, self._client, sink, cancel_check, pending_inputs, about=context_view or "",
+                    quest_id=str((context_meta or {}).get("quest_id") or quest_id or ""), meta=context_meta or {}, voice=rep_preamble or "",
+                    model_hint=model_hint or "", working_dir=working_dir_override or "",
+                    control=self._build_run_control(task_id, on_poll=sink.flush_due), resume_session_id=resume_session_id or "", goal=goal))
             finally:
                 sink.flush()   # the throttle's held-back last event, posted before the terminal report
 
-        decisions_before = self._open_decision_ids(quest_id)
         try:
-            first_extra = (({"deep_goal": "Complete this task: " + " ".join(str(work_record.get("item") or "the milestone deliverable").split())}
-                            if _run_accepts(self._orch.run, "deep_goal") else None) if work_record is not None else
-                           self._direct_deep_extra(self._task_text(task) or text, _run_accepts(self._orch.run, "deep_goal"), task))
-            result: OrchestratorResult = run_once(text, resume_session_id, first_extra)
-            # AUTOMATIC FOLLOW-UP RUNS: while the ask is clearly unfinished and nothing waits on a
-            # person, run again for the remaining items (see ``runner/auto_followup.py``).
-            result = result if flow else self._follow_up_while_incomplete(      # the flow goes on inside its worker operation
-                result, task, task_id, run_once, ask=self._task_text(task) or text,
-                quest_id=quest_id, run_started=run_started, resume_session_id=resume_session_id,
-                supports_deep_goal=_run_accepts(self._orch.run, "deep_goal"),
-                decisions_before=decisions_before)
+            # A task whose text states the work, or whose environment or kind of work a person chose, goes to the worker before anything is decided.
+            if work_record is not None:
+                goal = "Complete this task: " + " ".join(str(work_record.get("item") or "the milestone deliverable").split())
+            else:
+                goal = self._direct_deep_goal(self._task_text(task) or text, task)
+            result = run(goal)
         except Exception as e:  # noqa: BLE001 — brain failure -> failed report, never crash poller
             # A run that raises BECAUSE it was interrupted must not be reported as failed: check
             # (unthrottled, this is the terminal path) whether the task was cancelled meanwhile.
             if self._is_task_cancelled(task_id):
                 return self._quiet_cancelled(task_id)
-            # Claude Code refused on its usage limit (a planner or answer call raised it, or a
+            # Claude Code refused on its usage limit (a model call raised it, or a
             # concurrent run recorded it while this one was failing): a wait, not a failure.
             limit = usage_limit.from_exception(e) or usage_limit.seen_since(run_started)
             if limit is not None:
@@ -695,7 +631,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
             if outage is not None:
                 return self._pause_for_provider_outage(task, task_id, outage, conv_id=conv_id,
                                                        card_id=card_id, session_id=resume_session_id)
-            msg = f"orchestrator error: {type(e).__name__}: {e}"
+            msg = f"request error: {type(e).__name__}: {e}"
             self._report_progress(task_id, "error", text=msg)
             self._safe_report_failed(task_id, msg)
             self._post_conv(conv_id, f"I hit an error working on this: {msg}", kind="failed",
@@ -712,7 +648,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
                               or terminal_session_id(result) or resume_session_id)
             return self.hand_back_paused_task(task, task_id, result, session_id=paused_session)
         # The run had the person's material in front of it, so the next look starts after it.
-        # After the run and not before: an orchestrator that raised before doing anything has not
+        # After the run and not before: a run that raised before doing anything has not
         # delivered it (see ``ContextUpdates.mark_seen``).
         # A run that did not finish because Claude Code hit its usage limit goes back in the queue
         # to resume at the reset, holding its session, instead of being reported done or failed.
@@ -743,19 +679,17 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
             kpi_source = deep_output if autopilot_kpi_report.parse_report(deep_output) is not None else str(result.text or "")
             # A finished run that only forgot its KPI REPORT block gets it from ONE fast-tier call over its own output: never a deep run or a new session.
             if autopilot_kpi_report.parse_report(kpi_source) is None and autopilot_kpi_report.START in text and (deep_output or kpi_source).strip():
-                fixer = getattr(self._orch, "fix_result_form", None)
-                fixed = None
-                if callable(fixer):
-                    try:
-                        fixed = fixer(deep_output or kpi_source, gap="the KPI REPORT block the brief asks for is missing", brief=text)
-                    except Exception:  # noqa: BLE001 -- the run's own report stands without the block
-                        log.info("KPI block repair failed", exc_info=True)
+                services, fixed = self._services, None
+                try:
+                    fixed = fixed_form(services.registry, lambda model: provider_for_model(services.registry, services.provider, model),
+                                       deep_output or kpi_source, gap="the KPI REPORT block the brief asks for is missing", brief=text)
+                except Exception:  # noqa: BLE001 -- the run's own report stands without the block
+                    log.info("KPI block repair failed", exc_info=True)
                 if fixed and autopilot_kpi_report.parse_report(fixed) is not None:
                     deep_output = kpi_source = fixed
             status_source = f"{str(result.text or '')}\n\n{deep_output}"   # the last SUGGESTION STATUS block wins, so the deep run's own comes last
             result = with_text(result, autopilot_kpi_report.with_readable_kpis(str(result.text or ""), deep_output))
         outcome = self.report(task_id, result, conv_id, request_text=text,
-                              rep_preamble=rep_preamble,
                               card_id=(task.get("card_id") or None),
                               autopilot_composed=composed_by_autopilot,
                               ask_scope={"quest_id": (context_meta or {}).get("quest_id") or "", "rep_id": run_rep,
@@ -779,7 +713,12 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
                 self._safe(lambda: self._autopilot.report_suggestion_statuses(status_source))
         return outcome
 
-    def measure_milestone_work(self, text: str, result: OrchestratorResult) -> OrchestratorResult:
+    def _ask_fast(self, prompt: str) -> str:
+        """One small model call."""
+        services = self._services
+        return services.provider.answer([{"role": "user", "content": prompt}], model=services.registry.resolve_tier("fast"))
+
+    def measure_milestone_work(self, text: str, result: TaskResult) -> TaskResult:
         """A task that is a milestone deliverable's background work (its brief carries the code-written work record) is measured and kept by code when
         its run finishes: the deliverable against its rubric by the same separate scorer the turn uses, before and after on the milestone's keyed goal
         (``milestone_completion``). The increment line is added to the run's result, so the done report says it. Never raises."""
@@ -790,7 +729,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
         output = "\n\n".join(str(getattr(d, "output", "") or "") for d in (getattr(result, "deep_results", None) or [])) or str(getattr(result, "text", "") or "")
         try:
             # The scorer checks the deliverable against what the worker was given and what it read (its output names and quotes its sources).
-            measured = milestone_completion.measure_on_completion(record, output, getattr(self._orch, "tools", None), self._orch.cheap_decision,
+            measured = milestone_completion.measure_on_completion(record, output, self._services.tools, self._ask_fast,
                                                                   reference=text + "\n\n" + output)
         except Exception as error:  # noqa: BLE001  the run's own report stands; the measurement failure is said in it
             log.warning("milestone completion: measuring the finished work failed: %s: %s", type(error).__name__, error)
@@ -854,12 +793,12 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
         self._report_progress(task_id, "started", text="Started drafting a metric value.")
         quest_id = task.get("quest_id") or task.get("goal_id")
         try:
-            registry = self._orch.registry
+            registry = self._services.registry
             hint = str(task.get("model") or "")
             model = registry.resolve_role("draft-a-metric.value", hint if registry.is_tier_name(hint) else None)
             context_view = self._build_context_view(task.get("goal_id"), task.get("quest_id"), None, rep_id=task.get("assignee_rep_id"),
                                                     related_goal_id=task.get("related_goal_id"), with_updates=True)
-            drafted = MetricDraft(self._client, self._orch.provider, model).run(task, task_id, quest_id, context_view)
+            drafted = MetricDraft(self._client, self._services.provider, model).run(task, task_id, quest_id, context_view)
         except Exception as e:  # noqa: BLE001 -- a draft must never crash the poller
             limit = usage_limit.from_exception(e)
             if limit is not None:

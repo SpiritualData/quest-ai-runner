@@ -30,10 +30,10 @@ from hubofhubs.api import usage_limit
 from hubofhubs.api import DeepResult, runner_uses_deep_model
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner, envelope_reports_no_work
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 
 from .conftest import StubRetrieval
-from .test_per_goal_context_iteration import ScriptedProvider
+from .scripted_runs_support import ScriptedProvider
 
 NOT_MET = {"met": False, "reason": "it is incomplete", "what_fell_short": "incomplete",
            "next_steps": "finish it"}
@@ -93,18 +93,6 @@ class RecordingSink:
         return [e.text or "" for e in self.events]
 
 
-def run_turn(runner, verdicts, **cfg):
-    provider = ScriptedProvider(plans=[deep_plan()], verdicts=verdicts)
-    sink = RecordingSink()
-    orch = Orchestrator(retrieval=StubRetrieval({}), provider=provider,
-                        registry=ModelRegistry(provider), deep_runner=runner,
-                        config=OrchestratorConfig(deep_model_ladder=["haiku", "sonnet", "opus"],
-                                                  deep_difficulty_models={"normal": "sonnet"},   # operator standing guidance: the start is fixed here, the hub default is tested elsewhere
-                                                  **cfg))
-    result = orch.run("please do the thing", sink=sink)
-    return result, sink, provider
-
-
 # --- a runner that does not run the ladder's model ---------------------------------------------
 
 def test_runner_uses_deep_model_defaults_true_and_reads_the_declaration():
@@ -117,90 +105,10 @@ def test_runner_uses_deep_model_defaults_true_and_reads_the_declaration():
     assert runner_uses_deep_model(None) is False
 
 
-def test_an_in_process_runner_is_never_described_as_running_a_model():
-    runner = ScriptedRunner([DeepResult(met=True, output="first try"),
-                             DeepResult(met=True, output="second try")], uses_model=False)
-    _, sink, _ = run_turn(runner, [NOT_MET, {"met": True}])
-    texts = sink.texts()
-    assert not [t for t in texts if t.startswith("Starting on")]
-    assert not [e for e in sink.events if "deep_model_selection" in (e.data or {})]
-    assert not [t for t in texts if t.startswith("The work ran on")]
-    assert not [e for e in sink.events if "deep_run_model" in (e.data or {})]
-    retries = [t for t in texts if t.startswith("Goal not met yet, retrying")]
-    assert retries and all(" with " not in t for t in retries)
-    # It ran twice (a genuine verified retry with feedback), but no tier was climbed for it.
-    assert len(runner.models) == 2 and runner.models[0] == runner.models[1]
-
-
-def test_a_model_running_worker_still_announces_and_escalates():
-    runner = ScriptedRunner([DeepResult(met=True, output="first"),
-                             DeepResult(met=True, output="second")])
-    _, sink, _ = run_turn(runner, [NOT_MET, {"met": True}])
-    texts = sink.texts()
-    assert [t for t in texts if t.startswith("Starting on sonnet")]
-    assert runner.models == ["sonnet", "opus"]
-    assert "Goal not met yet, retrying with opus…" in texts
-
-
 # --- a worker refused at the usage limit ----------------------------------------------------------
-
-def test_a_usage_limit_status_says_when_it_resets_from_the_limit_the_runner_recorded(monkeypatch):
-    monkeypatch.setenv("TZ", "UTC")
-    time.tzset()
-    try:
-        reset = datetime.now(timezone.utc) + timedelta(hours=2)
-        limit = usage_limit.UsageLimit(message="You've hit your weekly limit", kind="weekly", resets_at=reset)
-
-        class Limited(ScriptedRunner):
-            def run_goal(self, *, goal, brief, model=None, max_turns=None):
-                usage_limit.record(limit)      # what the real runner does when the CLI refuses
-                return super().run_goal(goal=goal, brief=brief, model=model, max_turns=max_turns)
-
-        runner = Limited([DeepResult(met=False, usage_limited=True, error="You've hit your weekly limit")])
-        result, sink, provider = run_turn(runner, [NOT_MET, {"met": True}])
-        paused = [t for t in sink.texts() if t.startswith("Paused at Claude Code's usage limit")]
-        assert paused == [f"Paused at Claude Code's usage limit. It resets {usage_limit.reset_clause(limit)}."]
-        assert "UTC" in paused[0] and "—" not in paused[0]
-        assert runner.models == ["sonnet"], "terminal for the turn: no verifier call, no stronger model"
-        assert provider.verify_calls == 0
-        assert result.deep_results[0].usage_limited
-    finally:
-        monkeypatch.undo()
-        time.tzset()
-
-
-def test_a_usage_limit_with_no_known_reset_says_so_and_invents_no_time():
-    runner = ScriptedRunner([DeepResult(met=False, usage_limited=True, error="You've hit your usage limit")])
-    _, sink, _ = run_turn(runner, [NOT_MET])
-    assert "Paused at Claude Code's usage limit. It has not said when it resets." in sink.texts()
 
 
 # --- a worker that never started ----------------------------------------------------------------
-
-def test_a_launch_failure_is_reported_as_an_error_not_verified_and_not_escalated():
-    failed = DeepResult(met=False, launch_failed=True,
-                        error="The deep worker could not start: There's an issue with the "
-                              "selected model (claude-bogus-9).")
-    runner = ScriptedRunner([failed, DeepResult(met=True, output="should never run")])
-    result, sink, provider = run_turn(runner, [NOT_MET, {"met": True}])
-    texts = sink.texts()
-    assert runner.models == ["sonnet"], "a launch failure must not be retried on a stronger model"
-    assert provider.verify_calls == 0, "there is no work product to verify"
-    assert not [t for t in texts if t.startswith("Goal not met")]
-    assert not [t for t in texts if t.startswith("The work ran on")]
-    assert ["Could not start the work: There's an issue with the selected model (claude-bogus-9)."] == \
-        [t for t in texts if "could not start" in t.lower()], "the status says it plainly, without the runner's stock opening"
-    assert result.deep_results and result.deep_results[0].launch_failed
-    assert not result.deep_results[0].met
-
-
-def test_a_worker_that_is_not_installed_is_said_in_plain_words_from_the_structured_cause():
-    failed = DeepResult(met=False, launch_failed=True, launch_problem="missing_program",
-                        error="The deep worker could not start: binary not found (claude).")
-    _, sink, _ = run_turn(ScriptedRunner([failed]), [NOT_MET])
-    assert ("Could not start the work: Claude Code (the claude program) isn't installed on this machine, "
-            "or the terminal can't find it.") in sink.texts()
-    assert not [t for t in sink.texts() if "deep worker" in t or "binary" in t]
 
 
 def fake_claude(tmp_path, envelope: dict, code: int) -> str:

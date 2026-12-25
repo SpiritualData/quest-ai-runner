@@ -31,10 +31,11 @@ import pytest
 from hubofhubs.api import DeepResult
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from tests.services_support import services_for
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 
 from .conftest import StubRetrieval
-from .test_per_goal_context_iteration import ScriptedProvider
+from .scripted_runs_support import ScriptedProvider
 
 
 # --- 1. the runner ------------------------------------------------------------------------------
@@ -177,7 +178,7 @@ PLAN = {"action": "deep", "goal": "Do the work",
 
 def _orch(provider, runner, **cfg):
     cfg.setdefault("deep_goal_max_iterations", 3)
-    return Orchestrator(
+    return services_for(
         retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider),
         deep_runner=runner,
         config=OrchestratorConfig(deep_max_turns=30, **cfg),
@@ -299,7 +300,7 @@ def test_a_run_that_falls_short_still_reports_what_it_did():
                    session_id="sess-1"),
     ])
     client = MockQuestClient([])
-    brain = Orchestrator(retrieval=StubRetrieval({}), provider=provider,
+    brain = services_for(retrieval=StubRetrieval({}), provider=provider,
                          registry=ModelRegistry(provider), deep_runner=runner,
                          config=OrchestratorConfig(deep_goal_max_iterations=2,
                                                    auto_followup_max_runs=0))  # one run's report
@@ -312,29 +313,6 @@ def test_a_run_that_falls_short_still_reports_what_it_did():
     assert "unfinished" in reported            # never presented as done work
     # the report names the LATEST open gap the verifier gave, not the first
     assert "the poller still has no retry handling" in reported or "turn budget" in reported
-
-
-def test_the_grown_budget_is_capped():
-    """A worker going in circles must not talk its way into an unbounded run one continuation at a
-    time: the growth stops at the cap, it does not keep doubling."""
-    from quest_ai_runner.intelligence.mind.orchestrator import DEEP_CONTINUATION_TURN_MULTIPLIER_CAP as CAP
-
-    provider = ScriptedProvider(plans=[PLAN],
-                                verdicts=[{"met": False, "reason": reason} for reason in (
-                                    "the engine module is missing", "the poller has no retry handling",
-                                    "the config schema was never added", "no tests exist for the queue",
-                                    "the docs page was not written", "the migration is absent",
-                                    "the cli entry point is not wired", "the release notes are empty")])
-    runner = ResumableRunner([
-        DeepResult(met=False, output=f"pass {i}", limit_hit=True, session_id="sess-1")
-        for i in range(8)
-    ])
-
-    _orch(provider, runner, deep_goal_max_iterations=8).run("build X")
-
-    budgets = [c["max_turns"] for c in runner.calls]
-    assert budgets[:3] == [30, 60, 90]
-    assert max(budgets) == 30 * CAP
 
 
 # --- 4. the shape a REAL worker produces when it runs out of turns -------------------------------

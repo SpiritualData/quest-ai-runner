@@ -187,7 +187,7 @@ class PausesMixin:
         holds it until then and tells its owner once. If the requeue write itself fails the task
         would sit in_progress forever, so it is reported failed instead, saying why.
         """
-        registry = getattr(getattr(self, "_orch", None), "registry", None)
+        registry = getattr(getattr(self, "_services", None), "registry", None)
         if limit.model and registry is not None:
             # A word read out of "your <word> limit" that is no model of this registry ("your Max limit", "your account limit") is a cap on the
             # whole account: attributing it to a model would requeue the task onto the same model forever with no hold.

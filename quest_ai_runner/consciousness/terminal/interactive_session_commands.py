@@ -61,7 +61,7 @@ class CommandsMixin:
         """``name`` as a hub tier, or as an explicit model the hub serves (as the registry names it); None when it is neither."""
         if name in self._VALID_TIERS:
             return name
-        return self._orch.registry.explicit_model(name)
+        return self._brain.registry.explicit_model(name)
 
     def _cmd_model(self, arg: str) -> None:
         """Set the model tier directly (no arg resets to auto)."""
@@ -126,7 +126,7 @@ class CommandsMixin:
     def _build_model_tiers_menu(self) -> None:
         """Build dynamic model tier menu from provider's actual models."""
         from hubofhubs.api import ModelRegistry
-        registry = self._orch.registry
+        registry = self._brain.registry
         models = registry.top_models()
         notes = {"fast": "light-weight tasks", "balanced": "general chat and coding", "quality": "thorough, deep reasoning", "best": "best available (if needed)"}
         # the tiers come from the hub's list, then the explicit models the hub serves; no name is written here

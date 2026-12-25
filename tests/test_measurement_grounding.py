@@ -7,7 +7,6 @@ records is one event by default, and that a figure belongs to the record it was 
 """
 from quest_ai_runner.self.integrity.prompts import context_doctrine as cd
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import VERIFY_SUPPORT_RULES
-from quest_ai_runner.intelligence.mind.orchestrator import _grounding_block
 
 
 def test_the_evidence_gate_counts_a_repeated_figure_once_and_names_its_record():
@@ -16,11 +15,6 @@ def test_the_evidence_gate_counts_a_repeated_figure_once_and_names_its_record():
     assert "never call a mention in one record an entry of another" in gate
     assert "say what you could not check" in gate
     assert "{" not in gate and "}" not in gate and "—" not in gate
-
-
-def test_the_answer_block_carries_the_measurement_rule():
-    block = _grounding_block("ctx", [], False)
-    assert "ONE event written down twice" in block
 
 
 def test_the_support_check_flags_a_measurement_counted_twice_or_misattributed():

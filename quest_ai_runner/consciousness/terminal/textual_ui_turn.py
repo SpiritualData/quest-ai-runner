@@ -9,7 +9,7 @@ from typing import Callable, List, Optional, Sequence
 from rich.text import Text
 from textual import work
 
-from quest_ai_runner.consciousness.request_intake.host_turn import FlowBrain, is_turn_end
+from quest_ai_runner.consciousness.request_intake.host_turn import is_turn_end
 from quest_ai_runner.consciousness.terminal.session_turn import session_turn
 from quest_ai_runner.consciousness.terminal.interactive_session import _DeepRunTracker, _model_label
 from quest_ai_runner.consciousness.terminal.interactive_session_tracker import format_elapsed
@@ -126,7 +126,7 @@ class TurnMixin:
         final = None
         error: Optional[Exception] = None
         try:
-            _inbox = getattr(s._orch, "input_inbox", None)
+            _inbox = getattr(s._brain, "input_inbox", None)
             _sid = self._session_id
             _pending = self._make_pending_drain(_inbox, _sid) if _inbox is not None else None
             preamble, grounding_meta = s.turn_grounding(user_text)
@@ -169,31 +169,13 @@ class TurnMixin:
                               self._cancel.is_set(), error)
 
     def event_stream(self, user_text: str, *, model_hint, preamble, grounding_meta, pending):
-        """The turn's typed events, from the hub's request flow where that is selected, else from QAR's own orchestrator.
-
-        THE SEAM for the hub's single input-to-output function (``hubofhubs.run``, not built yet when this was written, so there is
-        nothing to call). When it exists, this method is the one place to change: call it with QAR's orchestrator and Quest adapters
-        as the answering pieces and return its event iterator. Everything after this call only renders events (``_handle_event``
-        gives them to ``hubofhubs.terminal.render``), so nothing else here has a private engine path."""
+        """The turn's typed events, from the hub's request flow, and then its end. Everything after this call only renders them."""
         s = self.sess
-        if isinstance(s._orch, FlowBrain):
-            return s._orch.stream(session_turn(s, user_text, voice=preamble, meta=grounding_meta, model=model_hint, drain=pending,
-                                               cancelled=self._cancel.is_set, **self._control_stream_kwargs()))
-        return s._orch.run_stream(
-            user_text,
-            transcript=s._last_transcript(),
-            quest_id=s.bound_quest_id(),
-            rep_preamble=preamble,
-            model_hint=model_hint,
-            pending_inputs=pending,
-            conv_id=s._conv_id,
-            context_meta=grounding_meta,
-            cancel_check=self._cancel.is_set,
-            **self._control_stream_kwargs(),
-        )
+        return s._brain.stream(session_turn(s, user_text, voice=preamble, meta=grounding_meta, model=model_hint, drain=pending,
+                                           cancelled=self._cancel.is_set, **self._control_stream_kwargs()))
 
     def _control_stream_kwargs(self) -> dict:
-        """The extra ``run_stream`` arguments for steer, stop, pause and resume, only when set.
+        """The turn's extra arguments for steer, stop, pause and resume, only when set.
 
         ``deep_goal`` is what makes ``/resume`` deterministic: the turn goes straight to a deep run
         of the paused goal in the paused session, whatever the planner would have chosen.
@@ -435,7 +417,7 @@ class TurnMixin:
         """
         if self.sess is None:
             return []
-        inbox = getattr(self.sess._orch, "input_inbox", None)
+        inbox = getattr(self.sess._brain, "input_inbox", None)
         if inbox is None:
             return []
         return [m for m in inbox.drain(self._session_id) if m and m.strip()]

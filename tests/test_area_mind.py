@@ -3,14 +3,10 @@ import pytest
 from esoi import Pending
 
 import quest_ai_runner
-from quest_ai_runner.intelligence.mind.interface import StepReasoning
-from quest_ai_runner.intelligence.mind.response_writer.interim_policy import EXAMPLE_STATE
 from tests.conftest import StubProvider
 
 AREA_IDS = ("plan-and-respond-to-a-request", "call-a-vendors-model", "choose-a-model-for-each-tier", "merge-context-into-one-view", "quest-self",
             "plan-a-request-into-pieces", "replay-known-operations", "reply-in-steps", "quest-work-shown")
-
-
 
 
 def strict_outcome(solution_id):
@@ -80,19 +76,3 @@ def test_the_model_asked_at_a_tier_is_model_plumbings_ask_over_qars_vendor_calle
     text = quest_ai_runner.run("send-model-calls-through-one-path", {"prompt": "Reply with the single word: ok", "tier": "cheap"}, environ=NO_KEPT_ANSWERS,
                                provided={"call-a-vendors-model": provider})
     assert "Start with the outline." in text and provider.answer_calls == 1
-
-
-def test_a_step_starts_on_the_model_the_tier_chooser_measured_best_for_the_tier():
-    area = quest_ai_runner.run(StepReasoning, environ={}, provided={"call-a-vendors-model": scripted()})
-    assert area.starts_on("fast") and area.starts_on("not-a-tier") == "not-a-tier"
-
-
-def test_the_composition_hands_each_part_of_a_step_to_its_member():
-    provider = scripted({"action": "answer", "rationale": "known", "model_tier": "sonnet"})
-    area = quest_ai_runner.run(StepReasoning, environ={}, provided={"call-a-vendors-model": provider})
-    assert "PLANNER" in area.step_prompt("What should I work on first this week?")
-    assert area.interim(EXAMPLE_STATE).send is True
-    assert list(area.replayable("Add a note that the launch moves to Friday")) == []
-    sink = Recorder()
-    assert area.trail(sink, {"work_trace": {"audience": "owner", "trace_id": "t1"}}) is not None
-    assert area.trail(sink, None) is None

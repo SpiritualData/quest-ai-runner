@@ -24,14 +24,13 @@ import asyncio
 from types import SimpleNamespace
 
 from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
 from quest_ai_runner.consciousness.terminal.textual_ui import ActivityBar, PromptTextArea, QuestAITerminal
 from quest_ai_runner.consciousness.terminal.textual_ui_widgets import _BUSY_PLACEHOLDER
 
 
 def _stub_session(inbox: InMemoryInbox) -> SimpleNamespace:
     return SimpleNamespace(
-        _orch=SimpleNamespace(input_inbox=inbox, context_assembler=None),
+        _brain=SimpleNamespace(input_inbox=inbox, context_assembler=None),
         _last_user="", _last_assistant="",
         _session_history=[],
         _turns=[],
@@ -218,23 +217,6 @@ def test_finish_turn_flushes_queued_messages_into_one_combined_new_turn():
     assert left_over == []  # drained, not just read
 
 
-def test_finish_turn_flushes_queued_messages_after_a_normal_completion_too():
-    async def build(app, pilot):
-        inbox = InMemoryInbox()
-        app.sess = _stub_session(inbox)
-        inbox.push(app._session_id, "one more thing")
-
-        started = []
-        app._begin_turn = lambda text, **kw: started.append((text, kw))
-
-        final = OrchestratorResult(kind="answer", text="Here's the answer.")
-        app._finish_turn("original request", final, 2.0, False, None)
-        return started
-
-    started = run_app(build)
-    assert started == [("one more thing", {"echo": False, "auto": False, "retry_text": "one more thing"})]
-
-
 def test_finish_turn_does_not_start_a_new_turn_when_nothing_was_queued():
     async def build(app, pilot):
         inbox = InMemoryInbox()
@@ -315,83 +297,6 @@ def test_finish_turn_resets_the_queued_indicator():
 
 
 # --- a question at the end of the turn: notes typed before it was read are never its answer --------
-
-def test_notes_are_not_sent_as_the_answer_to_a_question_the_person_has_not_read():
-    """A note typed mid-run was written before the question was on screen. Sending it as the next message
-    would make it the answer to something unread; it goes back in the box instead, nothing lost or ignored."""
-    async def build(app, pilot):
-        inbox = InMemoryInbox()
-        app.sess = _stub_session(inbox)
-        log = RecordingLog()
-        app._tlog = log
-        started = []
-        app._begin_turn = lambda text, **kw: started.append((text, kw))
-        inbox.push(app._session_id, "Also check the staging sheet.")
-        inbox.push(app._session_id, "And skip anything that needs clearance.")
-        final = OrchestratorResult(kind="confirm", question="Add them anyway, or skip them?",
-                                   decision_id="dec_1")
-        app._finish_turn("original request", final, 3.0, False, None)
-        await pilot.pause()
-        prompt = app.query_one("#prompt")
-        return started, inbox.peek(app._session_id), prompt.text, log.lines
-
-    started, left_in_inbox, box, lines = run_app(build)
-    assert started == [], "no new turn: the notes are not an answer"
-    assert left_in_inbox == [], "taken out of the inbox, so they are not sent a second time later"
-    assert box == "Also check the staging sheet.\n\nAnd skip anything that needs clearance."
-    assert "  Your 2 notes are back in the box. Send them with your answer or clear them." in lines
-    question_at = next(i for i, line in enumerate(lines) if "Add them anyway" in line)
-    back_at = next(i for i, line in enumerate(lines) if "back in the box" in line)
-    assert question_at < back_at, "the person reads the question, then where their notes went"
-
-
-def test_one_note_back_in_the_box_is_said_in_the_singular():
-    async def build(app, pilot):
-        inbox = InMemoryInbox()
-        app.sess = _stub_session(inbox)
-        log = RecordingLog()
-        app._tlog = log
-        app._begin_turn = lambda text, **kw: None
-        inbox.push(app._session_id, "One thing.")
-        app._finish_turn("x", OrchestratorResult(kind="confirm", question="Which?", decision_id="d"), 1.0, False, None)
-        await pilot.pause()
-        return log.lines
-
-    assert "  Your note is back in the box. Send it with your answer or clear it." in run_app(build)
-
-
-def test_notes_go_after_what_the_person_already_typed_in_the_box():
-    async def build(app, pilot):
-        inbox = InMemoryInbox()
-        app.sess = _stub_session(inbox)
-        app._tlog = RecordingLog()
-        app._begin_turn = lambda text, **kw: None
-        prompt = app.query_one("#prompt")
-        prompt.text = "Skip them"
-        inbox.push(app._session_id, "a note")
-        app._finish_turn("x", OrchestratorResult(kind="confirm", question="Which?", decision_id="d"), 1.0, False, None)
-        await pilot.pause()
-        return prompt.text
-
-    assert run_app(build) == "Skip them\n\na note"
-
-
-def test_a_question_raised_mid_run_still_holds_the_notes_back_when_the_result_carries_no_decision():
-    """The question can reach the terminal as an event only (``pending_question``); that is as much a question."""
-    async def build(app, pilot):
-        inbox = InMemoryInbox()
-        app.sess = _stub_session(inbox)
-        app._tlog = RecordingLog()
-        started = []
-        app._begin_turn = lambda text, **kw: started.append(text)
-        app.pending_question = "Add them anyway, or skip them?"
-        inbox.push(app._session_id, "a note")
-        app._finish_turn("x", OrchestratorResult(kind="answer", text="Here is the plan."), 1.0, False, None)
-        await pilot.pause()
-        return started, app.query_one("#prompt").text
-
-    started, box = run_app(build)
-    assert started == [] and box == "a note"
 
 
 def test_a_cancelled_turn_with_an_unwritten_question_flushes_the_notes_and_asks_nothing_of_the_person():

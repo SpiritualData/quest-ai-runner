@@ -31,21 +31,16 @@ CARD_STORE = "store-and-find-cards"
 CARD_REPOSITORY = "qar-card-repository"  # the name of QAR's arm; QAR's records select it, this only names it for tests and logs
 PACKAGE_DIR = Path(__file__).resolve().parents[2]
 SELF_DECLARING = ("quest_ai_runner.self.respond",
-                  "quest_ai_runner.intelligence.mind.context_intake.attachments",
-                  "quest_ai_runner.intelligence.mind.response_writer.interim_policy",
-                  "quest_ai_runner.intelligence.mind.planner.message_routing",
-                  "quest_ai_runner.intelligence.mind.area_mind",
-                  "quest_ai_runner.intelligence.mind.planner.area_take_in_the_world",
                   "quest_ai_runner.consciousness.ways_in",
                   "quest_ai_runner.body.area_body",
                   "quest_ai_runner.intelligence.critical_thinking.area",
-                  "quest_ai_runner.intelligence.nervous_system.area",
                   "quest_ai_runner.intelligence.higher_mind.objectives.area",
                   "quest_ai_runner.intelligence.higher_mind.guidance.guidance_card_manager",
                   "quest_ai_runner.self.area_integrity",
                   "quest_ai_runner.world.tools.web_search.area",
                   "quest_ai_runner.intelligence.subconscious.area_context_retriever",
                   "quest_ai_runner.intelligence.subconscious.context_retriever.retrieval_assembler",
+                  "quest_ai_runner.intelligence.subconscious.recency_window",
                   "quest_ai_runner.intelligence.subconscious.cards_from_files.qar_topic_bootstrap")
 
 
@@ -66,7 +61,7 @@ def child() -> Assembler:
 def register_with_hub() -> None:
     """Make QAR's arms known to the hub (importing the adapter, above, declares ``qar-card-repository``). Safe to call twice.
 
-    The Assembler imports the other declaring modules when something first asks it for a solution, not here: they include the request loop's."""
+    The Assembler imports the other declaring modules when something first asks it for a solution, not here: they load heavy code."""
     context_card_builder.set_cards_from_files_factory(cards_from_files)
 
 

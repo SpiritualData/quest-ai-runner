@@ -114,26 +114,6 @@ def test_a_queued_task_whose_run_raises_it_is_held_to_retry_not_failed():
     assert progress and "not valid" in progress[0][2]["text"] and "—" not in progress[0][2]["text"]
 
 
-def test_a_turn_whose_planner_hits_an_invalid_login_ends_with_the_typed_error_after_one_attempt():
-    """The planner's failure used to fall back to a grounded answer, whose own call failed the same way and logged a second error. Now the turn ends once."""
-    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-    from hubofhubs.api import ModelRegistry
-    from .conftest import StubProvider, StubRetrieval
-
-    class LoginProvider(StubProvider):
-        def plan(self, prompt, *, model, tool_schema):
-            self.plan_calls += 1
-            raise AuthenticationError("claude CLI exited 1: Failed to authenticate")
-
-    provider = LoginProvider(decisions=[])
-    cfg = OrchestratorConfig()
-    cfg.overseer = False
-    orch = Orchestrator(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), config=cfg)
-    with pytest.raises(AuthenticationError):
-        orch.run("What is the price?")
-    assert provider.plan_calls == 1             # one planner attempt: no re-plan, no fallback after the typed error
-
-
 class ReturnsUnstartedWorker:
     """The run comes back (nothing raised) with a deep worker the CLI refused to start because the login lapsed."""
 

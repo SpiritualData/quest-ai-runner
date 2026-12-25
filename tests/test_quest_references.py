@@ -3,7 +3,6 @@ import json
 
 from quest_ai_runner.body.hands.quest_operations import goal_links
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import resolve_member
-from quest_ai_runner.intelligence.critical_thinking.esoi_application import alternatives_flow
 from quest_ai_runner.body.hands.quest_operations import quest_references as refs
 
 MEMBERS = [{"user_id": "u1", "name": "Ann Lee", "email": "ann.lee@example.org"}, {"user_id": "u2", "name": "Joanne Park", "email": "jp@example.org"},
@@ -52,11 +51,3 @@ def test_a_post_is_paired_only_when_the_model_names_a_goal_offered_and_never_on_
     for answer in ('{"id": "NONE"}', '{"id": "g9"}', "no idea", ""):
         assert refs.post_goal("Post one in full", GOALS, lambda prompt, a=answer: a) is None
     assert refs.post_goal("x", [], pick) is None and len(asked) == 1      # no goal, no call
-
-
-def test_same_posts_offers_a_goal_to_one_version_only_and_a_match_is_not_a_licence_to_write():
-    alts = [alternatives_flow.Alternative("A", "Post one in full"), alternatives_flow.Alternative("B", "Post two in full")]
-    paired = alternatives_flow.same_posts(alts, GOALS, lambda prompt: json.dumps({"id": "g3"}))
-    assert list(paired) == [id(alts[0])] and paired[id(alts[0])]["id"] == "g3"      # the second version is not given the goal the first took
-    assert goal_links.is_owned(GOALS[2]) is False      # the safety guard is the same: a paired goal that Quest AI does not keep is still never updated
-    assert goal_links.is_owned({"title": "Push next step: week of 2026-11-02"}) and goal_links.is_owned({"description": goal_links.MARKER + " x"})

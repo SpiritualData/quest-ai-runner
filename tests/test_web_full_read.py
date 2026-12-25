@@ -8,14 +8,9 @@ from hubofhubs.api import paginate_text
 from quest_ai_runner.world.tools.web_search.web_research import WebResearchAdapter, build_web_research_from_env
 from hubofhubs.api import SearchResponse
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.verify_view import VERIFY_WEB_EVIDENCE_MAX_CHARS
-from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import describe_read_spec, read_spec_key
-from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import VERIFY_WEB_PAGE_EVIDENCE_MAX_CHARS
-from quest_ai_runner.intelligence.mind.context_intake.planner_context import (
-    PLANNER_LINKS_HEAD, PLANNER_WEB_HEAD, PLANNER_WEB_PAGE_VIEW_CHARS, _render_gathered, _render_gathered_for_planner)
 
 from .conftest import StubProvider
-from .test_verify_web_evidence import verify_prompt
-from .test_web_reads import FakeWeb, _orch
+from .test_web_reads import FakeWeb
 
 
 class FakeBackend:
@@ -141,61 +136,6 @@ def test_paginate_text_without_breaks_still_splits():
     assert [len(p) for p in parts] == [2000, 2000, 1000]
 
 
-def test_dispatch_passes_full_and_part_only_when_asked():
-    class Web(FakeWeb):
-        def fetch(self, url, *, focus=None, fresh=False, full=False, part=None):
-            self.fetch_calls.append({"url": url, "focus": focus, "fresh": fresh,
-                                     "full": full, "part": part})
-            return super().fetch(url, focus=focus, fresh=fresh)
-
-    web = Web()
-    orch = _orch(StubProvider([]), web=web)
-    orch._exec_one_read({"web_page": "https://x.example/1", "focus": "a"})
-    orch._exec_one_read({"web_page": "https://x.example/1", "full": True})
-    orch._exec_one_read({"web_page": "https://x.example/1", "full": True, "part": 3})
-    own = [c for c in web.fetch_calls if "full" in c]  # FakeWeb.fetch records a second entry
-    assert own[0]["full"] is False and own[0]["part"] is None
-    assert own[1]["full"] is True and own[1]["part"] is None
-    assert own[2]["part"] == 3
-
-
-def test_repeat_guard_treats_each_part_as_a_different_read():
-    one = {"web_page": URL, "full": True}
-    two = {"web_page": URL, "full": True, "part": 2}
-    assert read_spec_key(one) != read_spec_key(two)
-    assert describe_read_spec(two) != describe_read_spec(one)
-
-
-def test_schema_and_prompts_expose_full_and_part():
-    from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import _WEB_READ_SPEC_FIELDS
-    assert {"full", "part"} <= set(_WEB_READ_SPEC_FIELDS)
-    assert '"full": true' in PLANNER_WEB_HEAD
-    assert "summarize" in PLANNER_WEB_HEAD
-    assert '"full": true' in PLANNER_LINKS_HEAD
-
-
 def long_page_obs(chars: int, tail: str = "TAIL_FACT_999") -> Dict[str, Any]:
     return {"kind": "read", "rel_path": URL, "locator": f"web extract: {URL} (full, part 1 of 2)",
             "text": "A" * chars + tail}
-
-
-def test_planner_view_shortens_a_page_but_the_answer_view_does_not():
-    obs = long_page_obs(40000)
-    planner = _render_gathered_for_planner([obs], recent_full=3, compress_over=5)
-    answer = _render_gathered([obs])
-    assert "planner view shortened" in planner
-    assert len(planner) < PLANNER_WEB_PAGE_VIEW_CHARS + 600
-    assert "TAIL_FACT_999" in answer and "planner view shortened" not in answer
-
-
-def test_planner_view_leaves_other_reads_alone():
-    obs = {"kind": "read", "rel_path": "notes.md", "locator": "notes.md", "text": "B" * 20000}
-    assert "B" * 20000 in _render_gathered_for_planner([obs], recent_full=3, compress_over=5)
-
-
-def test_verifier_sees_the_end_of_a_page_read():
-    assert VERIFY_WEB_PAGE_EVIDENCE_MAX_CHARS > VERIFY_WEB_EVIDENCE_MAX_CHARS
-    prompt = verify_prompt([long_page_obs(30000)])
-    assert "TAIL_FACT_999" in prompt
-    search_only = {"kind": "query", "rel_path": "web_search:q", "text": "C" * 20000 + "SEARCH_TAIL"}
-    assert "SEARCH_TAIL" not in verify_prompt([search_only])

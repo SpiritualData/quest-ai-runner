@@ -148,18 +148,6 @@ def test_a_repeat_creates_nothing_the_second_time_and_a_step_with_no_weekday_sti
     assert not refused.ok and "needs starts_at and ends_at" in refused.text and "a weekly step may give repeat weekly and by_weekday" in refused.text
 
 
-def test_the_planner_is_told_a_missing_optional_detail_never_blocks_a_create_request():
-    from quest_ai_runner.intelligence.mind.planner.planner_prompt import DEEP_ACTION
-    assert "A MISSING OPTIONAL DETAIL NEVER BLOCKS" in DEEP_ACTION and "one or two short" in DEEP_ACTION and "change the call" in DEEP_ACTION
-
-
-def test_the_planner_and_the_tool_say_the_named_owner_not_the_requester_owns_a_recurring_thing():
-    from quest_ai_runner.intelligence.mind.planner.planner_prompt import DEEP_ACTION
-    assert "THE OWNER OF A RECURRING THING IS THE PERSON THE RECORDS NAME" in DEEP_ACTION and "Never change the owner of something that already exists" in DEEP_ACTION
-    spec = ops.create_quest_workflow_spec(CREDS, client_factory=lambda: FakeClient())
-    assert "assign a step to the owner the quest's records name" in spec.when_to_use
-
-
 PRODUCTION_SHAPED = [{"workflowId": "qwf_1", "title": "Weekly check-in: Thursday office hour", "steps": [{
     "stepId": "s1", "title": "Thursday office hour: weekly check-in", "status": "pending", "actor": {"kind": "human", "userId": "u1"},
     "timing": {"kind": "window", "startsAt": "2026-11-12T08:00:00+00:00", "endsAt": "2026-11-13T07:59:00+00:00",
@@ -186,11 +174,3 @@ def test_repeat_words_for_each_shape_and_none_only_when_there_is_no_repeat():
     assert words({"freq": "weekly", "interval": 1, "byWeekday": [0, 4]}) == "weekly on Monday and Friday"
     assert words({"freq": "daily", "interval": 1}) == "daily" and words({"freq": "monthly", "interval": 3}) == "every 3 months"
     assert words({"freq": "weekly", "interval": 1, "byWeekday": [3], "tz": "America/Los_Angeles"}) == "weekly on Thursday (America/Los_Angeles)"
-
-
-def test_a_status_line_is_never_a_question_and_the_planner_is_told_so():
-    from quest_ai_runner.intelligence.mind.response_writer import act_status
-    texts = act_status.status_texts(None, [], "Should I set it to repeat weekly?", evidence="Should I set it to repeat weekly?", found="I looked at quest workflows.")
-    assert "?" not in texts["text"] and texts["status"] == "I looked at quest workflows."
-    from quest_ai_runner.intelligence.mind.planner.planner_prompt import DEEP_ACTION
-    assert 'repeats: weekly on Thursday' in DEEP_ACTION and 'never "Should I...?"' in DEEP_ACTION

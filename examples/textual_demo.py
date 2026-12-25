@@ -18,7 +18,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from quest_ai_runner.consciousness.terminal.textual_ui import QuestAITerminal
-from quest_ai_runner.intelligence.mind.orchestrator import ProgressEvent
+from hubofhubs.api import ProgressEvent
 
 
 async def demo_orchestrator_events():

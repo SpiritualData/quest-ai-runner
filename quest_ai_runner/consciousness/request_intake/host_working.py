@@ -14,6 +14,7 @@ from hubofhubs.api import DeepResult, usage_limit
 from quest_ai_runner.consciousness.request_intake.host_means import UNKNOWN_PERSON, Wired, optional
 from quest_ai_runner.consciousness.request_intake.task_edge import KeptMetrics, notes_asked
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.goal_verifier import Judge, Judged, check
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.records_brief import records_brief
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import Asks, Measure, WorkPorts, WorkRules, work_until_met
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, working_dir_of
 from quest_ai_runner.intelligence.higher_mind.long_term_memory.recent_context import quest_scope_key
@@ -70,7 +71,7 @@ def models_for(work: Work) -> Tuple[str, ...]:
     tier = pure_tier(work.model)
     if work.model and not tier:
         return (work.model,)
-    config, registry = work.wired.config, work.wired.registry
+    config, registry = work.wired.services.config, work.wired.services.registry
     configured = list(getattr(config, "deep_model_ladder", None) or [])
     operator = (getattr(config, "deep_difficulty_models", None) or {}).get("normal")
     plan = optional("the deep model ladder", lambda: plan_start(registry, configured_ladder=configured, operator_model=operator,
@@ -79,7 +80,7 @@ def models_for(work: Work) -> Tuple[str, ...]:
 
 
 def rules_for(work: Work) -> WorkRules:
-    config, models = work.wired.config, models_for(work)
+    config, models = work.wired.services.config, models_for(work)
     if config is None:
         return WorkRules(models)
     return WorkRules(models, max_turns=config.deep_max_turns, max_iterations=config.deep_goal_max_iterations,
@@ -88,13 +89,13 @@ def rules_for(work: Work) -> WorkRules:
 
 def measure_for(work: Work, goal: str, run_id: str, quest_id: str) -> Measure:
     """The goal's metric record, kept where the lane can make one."""
-    wired = work.wired
-    if wired.goal_iteration is None:
+    services = work.wired.services
+    if services.goal_iteration is None:
         return Measure()
-    tools = wired.means.registry
+    tools = services.tools
     ledger = getattr(tools, "ledger", None)
-    metrics = GoalMetrics.for_goal(tools, wired.goal_iteration, run_id, task_id=None, request=goal,
-                                   working_dir=working_dir_of(wired.runners[-1], None), status=work.say, quest_id=quest_id or None)
+    metrics = GoalMetrics.for_goal(tools, services.goal_iteration, run_id, task_id=None, request=goal,
+                                   working_dir=working_dir_of(services.deep_runner_ladder[-1], None), status=work.say, quest_id=quest_id or None)
     # A worker started here is not given record_metric_result, so it is never resumed to ask for a row it cannot write.
     metrics.gate_applies = False
     return KeptMetrics(metrics, ledger, run_id)
@@ -102,9 +103,9 @@ def measure_for(work: Work, goal: str, run_id: str, quest_id: str) -> Measure:
 
 def verifier(work: Work, context: str) -> Callable[[str, str, DeepResult], Mapping[str, Any]]:
     """``verify(goal, brief, result)`` by goal completion's done-check, the one queued tasks use, counted with the turn's tokens."""
-    wired = work.wired
-    judge = Judge(wired.registry, lambda model: provider_for_model(wired.registry, work.vendor.provider, model),
-                  getattr(wired.config, "verify_tier", "") or "balanced", getattr(wired.config, "planner_tier", "") or "fast")
+    services = work.wired.services
+    judge = Judge(services.registry, lambda model: provider_for_model(services.registry, work.vendor.provider, model),
+                  getattr(services.config, "verify_tier", "") or "balanced", getattr(services.config, "planner_tier", "") or "fast")
 
     def verify(goal: str, brief: str, result: DeepResult) -> Mapping[str, Any]:
         judged = Judged(goal, brief, result.output or "", persona=work.voice or "", context=context, observations=result.observations,
@@ -125,19 +126,21 @@ def learned_meta(requester: str, quest_id: str) -> Dict[str, Any]:
 def working(work: Work) -> Callable[..., DeepResult]:
     """``one(goal, brief, preamble, requester, quest_id, run_id, emit)`` works one goal to its end. A stored session is gone on with once."""
     session = [work.session] if work.session else []
-    wired = work.wired
+    wired, services = work.wired, work.wired.services
 
     def one(goal: str, brief: str, preamble: str, requester: str, quest_id: str, run_id: str, emit: Callable[[Any], None]) -> DeepResult:
         options: Dict[str, Any] = {"context_preamble": preamble or work.voice, "requester_user_id": requester, "quest_id": quest_id, "run_id": run_id,
                                    "control": work.control, "emit": emit, "cancel_check": work.cancelled}
-        ladder = wired.runners or (wired.means.deep_worker,)
+        ladder = services.deep_runner_ladder or (wired.means.deep_worker,)
         ports = WorkPorts(
             runners=ladder, verify=verifier(work, preamble), say=work.say, asks=HeldAsks(wired.means.client_factory, quest_id),
             measure=measure_for(work, goal, run_id, quest_id), options={name: value for name, value in options.items() if value},
             cancelled=work.cancelled, added=lambda: work.heard.read("worker"), limited=lambda model: usage_limit.model_limit(model) is not None,
-            fallback=lambda current: tuple(fallback_ladder(wired.registry, list(current)) or fallback_ladder(wired.registry, [])))
-        updater = CardUpdater(wired.config, work.vendor.provider, wired.registry, wired.context_assembler)
-        result = work_until_met(goal, brief + notes_asked(updater, ladder[-1]), ports, rules_for(work), session.pop() if session else "")
+            fallback=lambda current: tuple(fallback_ladder(services.registry, list(current)) or fallback_ladder(services.registry, [])))
+        updater = CardUpdater(services.config, work.vendor.provider, services.registry, services.context_assembler)
+        records, specs = records_brief(goal, goal, working_dir_of(ladder[-1], None), services, status=work.say)
+        result = work_until_met(goal, brief + records + notes_asked(updater, ladder[-1]), ports, rules_for(work), session.pop() if session else "")
+        result.spec_refs = specs
         result.model_written = not getattr(ladder[-1], "uses_deep_model", True)
         updater.after_runs([result], goal, ctx_meta=learned_meta(requester, quest_id),
                            written=lambda count: log.info("Updated %d context card(s) for next time.", count))

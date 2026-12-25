@@ -23,7 +23,7 @@ from quest_ai_runner.consciousness.request_intake.interface import InputInbox
 
 @implementation("receive-input-mid-run", "in_memory")
 class InMemoryInbox:
-    """Thread-safe, in-process ``InputInbox``. The default wired by ``build_orchestrator``.
+    """Thread-safe, in-process ``InputInbox``. The default wired by ``wire_services``.
 
     Suitable when the interface and the orchestrator share a process (the chat, a single-process
     backend). A distributed deployment can supply its own ``InputInbox`` (e.g. Redis-backed) with

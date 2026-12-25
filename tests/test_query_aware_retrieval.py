@@ -31,16 +31,9 @@ from quest_ai_runner.intelligence.higher_mind.long_term_memory.session_file_conv
 from hubofhubs.api import AssembledContext, ConversationContext
 from quest_ai_runner.body.internal_context.adapters_values import Observation
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import DECIDE_TOOL, Orchestrator, parse_goal_condition_reply
-from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _format_now_block
 from quest_ai_runner.intelligence.higher_mind.long_term_memory.recent_context import filter_relevant, render_recent_cards
 
 from .conftest import StubProvider, StubRetrieval
-
-
-def _orch(provider, retrieval=None, **kw):
-    return Orchestrator(retrieval=retrieval or StubRetrieval(), provider=provider,
-                        registry=ModelRegistry(provider), **kw)
 
 
 def _write_conv(sessions_dir, name, messages, *, age_days=None):
@@ -60,112 +53,8 @@ def _exchange(user_text, ai_text):
 
 # --- C1: parse_goal_condition_reply (pure) -----------------------------------
 
-def test_parse_goal_condition_reply_single_line_has_no_constraints():
-    goal, constraints = parse_goal_condition_reply("Fix the pricing bug in checkout")
-    assert goal == "Fix the pricing bug in checkout"
-    assert constraints is None
-
-
-def test_parse_goal_condition_reply_parses_full_constraints_line():
-    raw = (
-        "What tasks did the team finish last Wednesday\n"
-        '{"time_range": {"start": "2026-07-08", "end": "2026-07-08"}, '
-        '"topic_terms": ["greenhouse"], "actor": "team", "content_kind": "tasks_done"}'
-    )
-    goal, constraints = parse_goal_condition_reply(raw)
-    assert goal == "What tasks did the team finish last Wednesday"
-    assert constraints == {
-        "time_range": {"start": "2026-07-08", "end": "2026-07-08"},
-        "topic_terms": ["greenhouse"],
-        "actor": "team",
-        "content_kind": "tasks_done",
-    }
-
-
-def test_parse_goal_condition_reply_malformed_json_degrades_to_none():
-    raw = "Do the thing\n{not valid json at all"
-    goal, constraints = parse_goal_condition_reply(raw)
-    assert goal == "Do the thing"
-    assert constraints is None
-
-
-def test_parse_goal_condition_reply_drops_unrecognized_keys_and_bad_enum_values():
-    raw = (
-        "Do the thing\n"
-        '{"actor": "nonsense_value", "content_kind": "nonsense_kind", '
-        '"made_up_field": "hallucinated", "topic_terms": ["ok"]}'
-    )
-    goal, constraints = parse_goal_condition_reply(raw)
-    assert goal == "Do the thing"
-    # Only the recognized, valid key survives; the bad enum values and unknown key are dropped.
-    assert constraints == {"topic_terms": ["ok"]}
-
-
-def test_parse_goal_condition_reply_all_constraints_invalid_yields_none():
-    raw = 'Do the thing\n{"actor": "bogus", "made_up_field": 1}'
-    goal, constraints = parse_goal_condition_reply(raw)
-    assert goal == "Do the thing"
-    assert constraints is None
-
-
-def test_parse_goal_condition_reply_empty_input():
-    assert parse_goal_condition_reply("") == ("", None)
-    assert parse_goal_condition_reply("   ") == ("", None)
-
 
 # --- C1: now/date wiring -------------------------------------------------------
-
-def test_format_now_block_uses_the_given_fixed_now():
-    block = _format_now_block("2026-07-09")
-    assert block == "CURRENT DATE: 2026-07-09 (Thursday)"
-
-
-def test_format_now_block_falls_back_to_system_clock_when_absent():
-    block = _format_now_block(None)
-    assert block.startswith("CURRENT DATE: ")
-
-
-def test_derive_goal_condition_threads_fixed_now_into_the_prompt():
-    class _Recording(StubProvider):
-        def __init__(self):
-            super().__init__(decisions=[])
-            self.prompts = []
-
-        def answer(self, messages, *, model, system=None):
-            self.prompts.append("\n".join(m["content"] for m in messages))
-            return "Show me tasks done last Wednesday"
-
-    provider = _Recording()
-    orch = _orch(provider)
-    goal, constraints = orch._derive_goal_condition(
-        "what did the team finish last Wednesday", now="2026-07-09")
-    assert goal == "Show me tasks done last Wednesday"
-    assert constraints is None  # the stub reply carried no second line
-    assert "CURRENT DATE: 2026-07-09 (Thursday)" in provider.prompts[0]
-
-
-def test_derive_goal_condition_returns_constraints_from_the_same_call():
-    class _Recording(StubProvider):
-        def __init__(self):
-            super().__init__(decisions=[])
-
-        def answer(self, messages, *, model, system=None):
-            return (
-                "What tasks did the team finish last Wednesday\n"
-                '{"time_range": {"start": "2026-07-08", "end": "2026-07-08"}, '
-                '"content_kind": "tasks_done", "actor": "team"}'
-            )
-
-    provider = _Recording()
-    orch = _orch(provider)
-    goal, constraints = orch._derive_goal_condition(
-        "what did the team finish last Wednesday", now="2026-07-09")
-    assert goal == "What tasks did the team finish last Wednesday"
-    assert constraints == {
-        "time_range": {"start": "2026-07-08", "end": "2026-07-08"},
-        "content_kind": "tasks_done",
-        "actor": "team",
-    }
 
 
 # --- C3: routing inside the orchestrator run() --------------------------------
@@ -203,47 +92,6 @@ class _ConstraintProvider(StubProvider):
             self._used = True
             return self._constraint_reply
         return super().answer(messages, model=model, system=system)
-
-
-def test_run_routes_a_filtered_conversation_search_when_constraints_present():
-    store = _FakeFilterableStore()
-    provider = _ConstraintProvider(
-        "What did the team finish last Wednesday\n"
-        '{"time_range": {"start": "2026-07-08", "end": "2026-07-08"}, "content_kind": "tasks_done"}'
-    )
-    orch = _orch(provider, conversation_store=store)
-    result = orch.run("what did the team finish last Wednesday", conv_id="conv_1",
-                      conv_scope={"user_id": "u1"}, now="2026-07-09")
-
-    assert result.retrieval_constraints == {
-        "time_range": {"start": "2026-07-08", "end": "2026-07-08"},
-        "content_kind": "tasks_done",
-    }
-    assert len(store.related_calls) == 1
-    call = store.related_calls[0]
-    assert call["filters"] == result.retrieval_constraints
-    assert call["exclude_conv_id"] == "conv_1"
-
-
-def test_run_does_not_search_conversations_when_no_constraints_detected():
-    store = _FakeFilterableStore()
-    provider = _ConstraintProvider("Fix the pricing bug in checkout")  # no second line
-    orch = _orch(provider, conversation_store=store)
-    result = orch.run("fix the pricing bug in checkout", conv_id="conv_1", now="2026-07-09")
-
-    assert result.retrieval_constraints is None
-    assert store.related_calls == []  # today's behavior: no extra store call
-
-
-def test_run_degrades_cleanly_on_malformed_constraints_line():
-    store = _FakeFilterableStore()
-    provider = _ConstraintProvider("Fix the pricing bug\n{not json at all")
-    orch = _orch(provider, conversation_store=store)
-    result = orch.run("fix the pricing bug", conv_id="conv_1", now="2026-07-09")
-
-    assert result.retrieval_constraints is None
-    assert store.related_calls == []
-    assert result.kind == "answer"  # the turn still completes normally
 
 
 # --- C2: SessionFileConversationStore.related_slices time_range filter -------
@@ -342,11 +190,6 @@ def test_claude_conversations_adapter_query_time_range_degrades_when_empty(tmp_p
 
 # --- C4: planner-visible filtered query round-trip ----------------------------
 
-def test_decide_tool_schema_exposes_generic_filter_fields_on_reads():
-    props = DECIDE_TOOL["input_schema"]["properties"]["reads"]["items"]["properties"]
-    for key in ("time_range", "topic_terms", "actor", "content_kind"):
-        assert key in props
-
 
 class _RecordingQueryRetrieval(StubRetrieval):
     def __init__(self):
@@ -356,46 +199,6 @@ class _RecordingQueryRetrieval(StubRetrieval):
     def query(self, spec):
         self.query_specs.append(spec)
         return Observation(kind="query", text="[stub conversation search result]")
-
-
-def test_planner_filtered_query_reaches_the_retrieval_adapter_unchanged():
-    retrieval = _RecordingQueryRetrieval()
-    read_spec = {
-        "query": {"text": "greenhouse"},
-        "time_range": {"start": "2026-07-08", "end": "2026-07-08"},
-        "content_kind": "conversations",
-    }
-    provider = StubProvider(decisions=[
-        {"action": "read", "reads": [read_spec], "rationale": "search filtered history"},
-        {"action": "answer", "rationale": "ok", "model_tier": "sonnet"},
-    ])
-    orch = Orchestrator(retrieval=retrieval, provider=provider, registry=ModelRegistry(provider))
-    result = orch.run("what happened last Wednesday about the greenhouse")
-
-    assert result.kind == "answer"
-    assert len(retrieval.query_specs) == 1
-    got = retrieval.query_specs[0]
-    assert got["time_range"] == {"start": "2026-07-08", "end": "2026-07-08"}
-    assert got["content_kind"] == "conversations"
-    # The nested query params are ALSO flattened to the top level: adapters like the backend's
-    # semantic search read "text" off the top of the dict they receive, so a nested-only payload
-    # made the planner's query step silently return an error observation every time.
-    assert got["text"] == "greenhouse"
-
-
-def test_string_query_spec_still_reaches_the_adapter():
-    """A planner emitting {"query": "plain text"} (string, not dict) keeps working unchanged."""
-    retrieval = _RecordingQueryRetrieval()
-    provider = StubProvider(decisions=[
-        {"action": "read", "reads": [{"query": "greenhouse plans"}], "rationale": "search"},
-        {"action": "answer", "rationale": "ok", "model_tier": "sonnet"},
-    ])
-    orch = Orchestrator(retrieval=retrieval, provider=provider, registry=ModelRegistry(provider))
-    result = orch.run("find the greenhouse plans")
-
-    assert result.kind == "answer"
-    assert len(retrieval.query_specs) == 1
-    assert retrieval.query_specs[0]["query"] == "greenhouse plans"
 
 
 # --- C2 card stores: item-level time_range filtering in FileContextStore ------
@@ -590,43 +393,3 @@ class _MetaCapturingAssembler:
 
     def record(self, task_text, outcome):
         pass
-
-
-def test_run_threads_time_range_into_assembly_meta():
-    assembler = _MetaCapturingAssembler()
-    provider = _ConstraintProvider(
-        "What was done last Wednesday\n"
-        '{"time_range": {"start": "2026-07-08", "end": "2026-07-08"}}'
-    )
-    orch = _orch(provider, context_assembler=assembler)
-    result = orch.run("what was done last wednesday", now="2026-07-09")
-
-    assert result.retrieval_constraints == {
-        "time_range": {"start": "2026-07-08", "end": "2026-07-08"},
-    }
-    assert len(assembler.metas) == 1
-    assert (assembler.metas[0] or {}).get("time_range") == {
-        "start": "2026-07-08", "end": "2026-07-08",
-    }
-
-
-def test_run_without_constraints_leaves_meta_free_of_time_range():
-    assembler = _MetaCapturingAssembler()
-    provider = _ConstraintProvider("Fix the pricing bug in checkout")  # no constraints line
-    orch = _orch(provider, context_assembler=assembler)
-    orch.run("fix the pricing bug in checkout", now="2026-07-09")
-
-    assert len(assembler.metas) == 1
-    assert "time_range" not in (assembler.metas[0] or {})
-
-
-def test_assemble_for_goal_threads_time_range_meta():
-    assembler = _MetaCapturingAssembler()
-    provider = StubProvider(decisions=[])
-    orch = Orchestrator(retrieval=StubRetrieval(), provider=provider,
-                        registry=ModelRegistry(provider), context_assembler=assembler)
-    orch._assemble_for_goal_with_cards(
-        "summarize last week", ctx_meta={"time_range": _RANGE, "quest_id": "q1"})
-
-    assert len(assembler.metas) == 1
-    assert (assembler.metas[0] or {}).get("time_range") == _RANGE

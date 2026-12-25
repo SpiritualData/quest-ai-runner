@@ -29,10 +29,10 @@ from hubofhubs.api import EVENT_EXEC
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
 from hubofhubs.api import kill_process_group
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 
 from .conftest import StubRetrieval
-from .test_per_goal_context_iteration import ScriptedProvider
+from .scripted_runs_support import ScriptedProvider
 
 FAKE_CLAUDE = """#!{python}
 import os, signal, sys, time
@@ -211,48 +211,6 @@ class OldRunner:
         return DeepResult(met=True, output="done")
 
 
-def build(runner, verdict=None) -> Orchestrator:
-    provider = ScriptedProvider(plans=[PLAN],
-                                verdicts=[verdict or {"met": False, "reason": "unused"}])
-    return Orchestrator(retrieval=StubRetrieval({}), provider=provider,
-                        registry=ModelRegistry(provider), deep_runner=runner,
-                        config=OrchestratorConfig(deep_max_turns=30, deep_goal_max_iterations=3))
-
-
-def test_the_orchestrator_passes_its_cancel_signal_to_a_runner_that_accepts_it():
-    runner = CancellableRunner(stops=False)
-    sentinel = {"cancelled": False}
-
-    build(runner, verdict={"met": True}).run("build X",
-                                             cancel_check=lambda: sentinel["cancelled"])
-
-    assert len(runner.calls) == 1
-    handed = runner.calls[0]["cancel_check"]
-    assert callable(handed)
-    assert handed() is False
-    sentinel["cancelled"] = True
-    assert handed() is True
-
-
-def test_a_stopped_worker_ends_the_run_without_a_verifier_call_or_a_retry():
-    """The caller's own check is throttled and may still read False when the worker reports the
-    stop; the result itself must end the run."""
-    runner = CancellableRunner()
-
-    res = build(runner).run("build X", cancel_check=lambda: False)
-
-    assert len(runner.calls) == 1, "a stopped worker is not retried"
-    assert res.kind == "cancelled"
-
-
-def test_a_runner_without_the_parameter_is_called_exactly_as_before():
-    runner = OldRunner()
-
-    build(runner).run("build X", cancel_check=lambda: False)
-
-    assert runner.calls >= 1
-
-
 # --- terminal Esc: run_stream cancels the run instead of abandoning it ----------------------------
 
 class BlockingRunner:
@@ -278,28 +236,3 @@ class BlockingRunner:
         self.finished.set()
         return DeepResult(met=False, output="", cancelled=self.noticed.is_set(),
                           session_id="sess-1")
-
-
-def test_closing_run_stream_stops_the_run_and_waits_for_it():
-    """Esc in the terminal breaks out of the stream. That must cancel the worker and not return
-    until it has stopped, so queued messages cannot start a second turn beside a live one."""
-    runner = BlockingRunner()
-    stream = build(runner).run_stream("build X")
-    for item in stream:
-        if runner.started.is_set():
-            break
-    stream.close()
-
-    assert runner.noticed.is_set(), "the worker must be told to stop"
-    assert runner.finished.is_set(), "close() must wait until the worker has stopped"
-
-
-def test_run_stream_forwards_a_cancel_check_to_the_run():
-    runner = BlockingRunner()
-    flag = threading.Event()
-    threading.Timer(0.3, flag.set).start()
-
-    items = list(build(runner).run_stream("build X", cancel_check=flag.is_set))
-
-    assert runner.noticed.is_set()
-    assert items[-1].kind == "cancelled"

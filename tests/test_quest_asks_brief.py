@@ -330,7 +330,6 @@ def test_the_skill_parts_a_run_carries_are_ranked_for_its_request_within_the_ski
     assert briefs.esoi_skill_section("") .count("skill:") == 0 and "SKILL.md" in briefs.esoi_skill_section("")      # no request, no ranked parts; the rest is named, not carried
 
 
-
 def test_an_esoi_without_skill_text_is_read_from_its_packaged_file_and_then_the_skills_root(tmp_path, monkeypatch):
     import esoi
     from quest_ai_runner.intelligence.proactivity import autopilot_briefs as briefs

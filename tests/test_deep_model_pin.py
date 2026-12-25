@@ -23,10 +23,10 @@ from typing import Any, Dict, List, Optional
 
 from hubofhubs.api import DeepResult
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 
 from .conftest import StubRetrieval
-from .test_per_goal_context_iteration import ScriptedProvider
+from .scripted_runs_support import ScriptedProvider
 
 PLAN = {"action": "deep", "goal": "Do the work",
         "deep_subtasks": [{"goal": "Write the brief", "brief": "write it"}],
@@ -45,12 +45,6 @@ class RecordingRunner:
         if self._results:
             return self._results.pop(0)
         return DeepResult(met=True, output="done")
-
-
-def _orch(provider, runner, **cfg):
-    return Orchestrator(
-        retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider),
-        deep_runner=runner, config=OrchestratorConfig(**cfg))
 
 
 # --- what the registry does, and now admits to doing --------------------------------------------
@@ -92,102 +86,8 @@ def test_a_real_tier_name_never_warns(caplog):
 
 # --- what the deep worker is actually launched with ---------------------------------------------
 
-def test_a_per_task_model_id_reaches_the_worker_verbatim():
-    """The regression: ``fable`` asked for, ``fable`` run."""
-    provider = ScriptedProvider(plans=[PLAN], verdicts=[{"met": True}])
-    runner = RecordingRunner()
-
-    _orch(provider, runner).run("write today's brief", model_hint="fable")
-
-    assert [c["model"] for c in runner.calls] == ["fable"]
-
-
-def test_a_per_task_TIER_still_resolves_through_the_registry():
-    """Unchanged: a tier is a question for the deployment's tier map, not a model id."""
-    provider = ScriptedProvider(plans=[PLAN], verdicts=[{"met": True}])
-    runner = RecordingRunner()
-
-    _orch(provider, runner).run("build X", model_hint="best")
-
-    # A tier is the person's start tier (not a pin): the run starts on the model the tier resolves to, named by the ladder's rung for it.
-    from hubofhubs.api import cli_safe_model
-    resolved = ModelRegistry(provider).resolve_tier("best")
-    assert [cli_safe_model(c["model"]) for c in runner.calls] == [cli_safe_model(resolved)]
-    assert "fable" not in (runner.calls[0]["model"] or "")
-
-
-def test_an_explicit_opus_request_runs_opus():
-    """Opus is never a default, but an explicit per-task request for the ``opus`` family is honored
-    as Opus and pinned: the deep worker runs ``--model opus`` with no escalation."""
-    provider = ScriptedProvider(plans=[PLAN], verdicts=[{"met": True}])
-    runner = RecordingRunner()
-
-    _orch(provider, runner).run("build X", model_hint="opus")
-
-    assert [c["model"] for c in runner.calls] == ["opus"]
-
-
-def test_a_model_the_deep_worker_cannot_run_is_never_passed_through():
-    """The deep worker is Claude Code. Handing it a Gemini/OpenAI id makes it exit having done
-    nothing, so "honour the id verbatim" must apply ONLY to ids this worker can actually invoke.
-    Anything else keeps the old behaviour: the hint resolved through the registry."""
-    provider = ScriptedProvider(plans=[PLAN], verdicts=[{"met": True}])
-    runner = RecordingRunner()
-
-    _orch(provider, runner, deep_model_ladder=["sonnet", "opus"]).run(
-        "build X", model_hint="gemini-3.5-flash")
-
-    got = runner.calls[0]["model"]
-    assert got != "gemini-3.5-flash", "Claude Code cannot run it, so it must not be pinned"
-    assert got == ModelRegistry(provider).resolve_role("deep-run.session", "gemini-3.5-flash")   # the hub-ruled model of the role, not the id
-
 
 # --- a model the person names in their own message --------------------------------------------
 
 def _typed(request, **extra):
     return {**PLAN, "deep_model_request": request, **extra}
-
-
-def test_a_model_named_in_the_message_runs_the_work():
-    provider = ScriptedProvider(plans=[_typed("opus")], verdicts=[{"met": True}])
-    runner = RecordingRunner()
-
-    _orch(provider, runner).run("do this on opus")
-
-    assert [c["model"] for c in runner.calls] == ["opus"]
-
-
-def test_the_typed_request_outranks_the_standing_pin():
-    provider = ScriptedProvider(plans=[_typed("opus")], verdicts=[{"met": True}])
-    runner = RecordingRunner()
-
-    _orch(provider, runner).run("do this on opus", model_hint="haiku")
-
-    assert [c["model"] for c in runner.calls] == ["opus"]
-
-
-def test_no_typed_request_leaves_the_standing_pin_alone():
-    provider = ScriptedProvider(plans=[_typed(None)], verdicts=[{"met": True}])
-    runner = RecordingRunner()
-
-    _orch(provider, runner).run("build X", model_hint="haiku")
-
-    assert [c["model"] for c in runner.calls] == [ModelRegistry(provider).resolve_role("deep-run.session", "haiku")]
-
-
-def test_a_typed_request_for_a_model_the_worker_cannot_run_is_ignored():
-    provider = ScriptedProvider(plans=[_typed("gpt-5")], verdicts=[{"met": True}])
-    runner = RecordingRunner()
-
-    _orch(provider, runner).run("use gpt-5", model_hint="sonnet")
-
-    baseline = RecordingRunner()
-    _orch(ScriptedProvider(plans=[_typed(None)], verdicts=[{"met": True}]), baseline).run(
-        "use gpt-5", model_hint="sonnet")
-    assert [c["model"] for c in runner.calls] == [c["model"] for c in baseline.calls]
-
-
-def test_the_planner_decision_carries_the_request():
-    from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import normalize_decision
-    plan = normalize_decision(_typed("  Opus  "), OrchestratorConfig())
-    assert plan.deep_model_request == "Opus"

@@ -306,34 +306,17 @@ def test_goal_id_flag_starts_with_the_quest_selected_and_auto_clears_it(monkeypa
 def test_every_quest_selection_goes_through_the_llm_judge(monkeypatch, corpus, tmp_path):
     sess, _ = make_session(monkeypatch, corpus, tmp_path)
     sess.turn_grounding("where is the 1000 subscribers quest")
-    assert len(sess._orch.judge_calls) == 1
+    assert len(sess._brain.judge_calls) == 1
     # Same message again: cached, no second call. A new message calls the judge again.
     sess.turn_grounding("where is the 1000 subscribers quest")
-    assert len(sess._orch.judge_calls) == 1
+    assert len(sess._brain.judge_calls) == 1
     sess.turn_grounding("status of the wikipedia work")
-    assert len(sess._orch.judge_calls) == 2 and sess.turn_quest.quest_id == "quest_wiki"
+    assert len(sess._brain.judge_calls) == 2 and sess.turn_quest.quest_id == "quest_wiki"
 
 
 def test_session_in_a_quest_folder_defaults_to_it(monkeypatch, corpus, tmp_path):
     monkeypatch.chdir(corpus / "quest_subscribers_growth")
     sess, _ = make_session(monkeypatch, corpus, tmp_path)
     sess.turn_grounding("what is the status of the grant registration")
-    assert sess._orch.judge_calls[-1][2] == "quest_subs"
+    assert sess._brain.judge_calls[-1][2] == "quest_subs"
     assert sess.turn_quest.quest_id == "quest_subs"
-
-
-def test_judge_failure_falls_back_to_home_quest_never_to_word_overlap():
-    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
-    class Boom:
-        def resolve_tier(self, tier):
-            raise RuntimeError("no tier")
-    orch = Orchestrator.__new__(Orchestrator)
-    orch.registry = Boom()
-    orch.quest_placement = None      # no host placement function: the judge is the model call that fails here
-    class Cfg:
-        intent_judge_tier = "balanced"
-    orch.cfg = Cfg()
-    quests = [{"quest_id": "q1", "title": "Subscribers", "state": ""},
-              {"quest_id": "q2", "title": "Wikipedia", "state": ""}]
-    assert orch.judge_quest_for_turn("wikipedia", "", quests, "q1") == "q1"
-    assert orch.judge_quest_for_turn("wikipedia", "", quests, None) is None

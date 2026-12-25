@@ -13,7 +13,8 @@ import pytest
 
 from .conftest import StubDeepRunner, StubProvider, StubRetrieval
 from hubofhubs.api import ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, decide_tool_for, normalize_decision
+from tests.services_support import services_for
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import QUEST_DATA_TOOLS, file_email_draft_spec, send_quest_email_spec
 from quest_ai_runner.world.tools.tools import (
     SHOW_ALL_AT_OR_BELOW, ToolContext, ToolRegistry, ToolResult, ToolSpec, build_tool_registry, command_args_as_flags)
@@ -302,27 +303,6 @@ def test_cli_list_and_call(tmp_path, monkeypatch, capsys):
 # planner schema + normalization
 # ---------------------------------------------------------------------------------------------
 
-def test_decide_schema_gains_tool_action_only_with_tools():
-    plain = decide_tool_for(False, False)
-    assert "tool" not in plain["input_schema"]["properties"]["action"]["enum"]
-    assert "tool_calls" not in plain["input_schema"]["properties"]
-    with_tools = decide_tool_for(False, False, tools=True)
-    assert "tool" in with_tools["input_schema"]["properties"]["action"]["enum"]
-    assert "tool_calls" in with_tools["input_schema"]["properties"]
-    # the shared base schema is never mutated
-    assert "tool" not in decide_tool_for(False, False)["input_schema"]["properties"]["action"]["enum"]
-
-
-def test_normalize_decision_tool_action():
-    cfg = OrchestratorConfig()
-    raw = {"action": "tool", "tool_calls": [{"name": "send_quest_email", "args": {"subject": "x"}},
-                                            {"args": {}}, "junk"]}
-    assert normalize_decision(raw, cfg).action == "answer"           # tools not enabled
-    d = normalize_decision(raw, cfg, tools_enabled=True)
-    assert d.action == "tool"
-    assert d.tool_calls == [{"name": "send_quest_email", "args": {"subject": "x"}}]
-    assert normalize_decision({"action": "tool"}, cfg, tools_enabled=True).action == "answer"
-
 
 # ---------------------------------------------------------------------------------------------
 # the orchestrator loop
@@ -331,7 +311,7 @@ def test_normalize_decision_tool_action():
 def make_orch(provider, tools, **kw):
     cfg = kw.pop("config", None) or OrchestratorConfig()
     cfg.overseer = False
-    return Orchestrator(retrieval=StubRetrieval(), provider=provider,
+    return services_for(retrieval=StubRetrieval(), provider=provider,
                         registry=ModelRegistry(provider), config=cfg, tools=tools, **kw)
 
 
@@ -509,14 +489,3 @@ def test_executor_hands_the_task_id_to_direct_tools_and_the_deep_brief():
     TaskExecutor(MockQuestClient([]), make_orch(provider, tools, deep_runner=deep)).execute(
         {"id": "atask_t2", "text": "who asked"})
     assert deep.calls and "--task atask_t2" in deep.calls[0]["brief"]
-
-
-def test_the_same_tool_call_twice_in_one_step_is_kept_once():
-    """A planner that lists one write twice must not write twice; two different calls are both kept."""
-    from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorConfig
-    from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import normalize_decision
-    add = {"name": "create_quest_goal", "args": {"title": "Plumbing visit"}}
-    other = {"name": "create_quest_goal", "args": {"title": "Tile the walls"}}
-    plan = normalize_decision({"action": "tool", "tool_calls": [add, dict(add), other]}, OrchestratorConfig(),
-                              tools_enabled=True)
-    assert [c["args"]["title"] for c in plan.tool_calls] == ["Plumbing visit", "Tile the walls"]

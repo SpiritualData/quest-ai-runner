@@ -13,16 +13,6 @@ class Marker:
         return []
 
 
-def test_orchestrator_routes_deepseek_ids():
-    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
-    ds, primary = Marker("ds"), Marker("primary")
-    fake = types.SimpleNamespace(
-        provider=primary, registry=types.SimpleNamespace(_providers={"deepseek": ds}))
-    assert Orchestrator.get_provider_for_model(fake, "deepseek-flash") is ds
-    fake.registry._providers = {}
-    assert Orchestrator.get_provider_for_model(fake, "deepseek-flash") is primary
-
-
 def test_bucket_top_ignores_deepseek_ids():
     base = ["claude-haiku-4-5", "claude-sonnet-4-6", "claude-opus-4-8",
             "gemini-2.5-flash", "gemini-2.5-pro", "gpt-4o"]

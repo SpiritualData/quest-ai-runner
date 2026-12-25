@@ -7,7 +7,6 @@ carries them passes them on as the progress post's ``data``. A client or a test 
 """
 from hubofhubs.api import DeepResult, ProgressEvent
 from esoi import MAX_METRICS, MetricResult, payload_of, reconcile
-from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.consciousness.request_intake.executor_support import _TaskProgressSink
 from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestClient
@@ -70,80 +69,6 @@ def report(client, result):
     executor._with_context_receipt = lambda text, *a, **k: text
     executor._report("t1", result)
     return client.reports[-1]
-
-
-def deep(*, met, metrics=ENTRIES, missing=False, **kw):
-    """A deep turn whose goal loop already kept the metric record on the turn's result."""
-    return OrchestratorResult(kind="deep", deep_results=[DeepResult(met=met, **kw)], goals=["g"],
-                              metric_results=list(metrics), metric_missing=missing)
-
-
-def test_a_done_report_carries_the_metric_entries_next_to_the_outcome():
-    status, _, data = report(LaneClient(), deep(met=True, output="Finished the work."))
-    assert status == "done"
-    assert data == {"outcome": "done", "metrics": ENTRIES}
-    assert data["metrics"] == ENTRIES and data["metrics"] is not ENTRIES
-
-
-def test_metric_missing_is_reported_only_when_it_is_true():
-    _, _, data = report(LaneClient(), deep(met=True, output="Done.", metrics=[], missing=True))
-    assert data == {"outcome": "done", "metric_missing": True}
-    _, _, data = report(LaneClient(), deep(met=True, output="Done.", metrics=ENTRIES, missing=False))
-    assert "metric_missing" not in data
-
-
-def test_every_other_terminal_status_carries_them_too():
-    status, _, data = report(LaneClient(), deep(met=False, output="Part of it is done.", error="goal not met"))
-    assert (status, data) == ("incomplete", {"metrics": ENTRIES})
-    status, _, data = report(LaneClient(), deep(met=False, output="", error="the worker crashed"))
-    assert (status, data) == ("failed", {"metrics": ENTRIES})
-    status, _, data = report(LaneClient(), deep(met=False, output="", decision_id="dec_1", missing=True))
-    assert (status, data) == ("needs_you", {"metrics": ENTRIES, "metric_missing": True})
-    confirm = OrchestratorResult(kind="confirm", question="Shall I send it?", decision_id="dec_2",
-                                 metric_results=list(ENTRIES))
-    status, _, data = report(LaneClient(), confirm)
-    assert (status, data) == ("needs_you", {"metrics": ENTRIES})
-
-
-def test_an_answer_turn_that_ran_deep_work_carries_them():
-    answer = OrchestratorResult(kind="answer", text="All set.", metric_results=list(ENTRIES))
-    status, _, data = report(LaneClient(), answer)
-    assert (status, data) == ("done", {"outcome": "nothing_done", "metrics": ENTRIES})
-
-
-def test_a_run_with_no_metric_facts_reports_exactly_as_before():
-    status, _, data = report(LaneClient(), deep(met=True, output="Done.", metrics=[]))
-    assert (status, data) == ("done", {"outcome": "done"})
-    for result in (deep(met=False, output="Part.", error="goal not met", metrics=[]),
-                   deep(met=False, output="", error="boom", metrics=[]),
-                   deep(met=False, output="", decision_id="dec_3", metrics=[])):
-        status, _, data = report(LaneClient(), result)
-        assert data is None, status
-
-
-def test_facts_kept_only_on_the_deep_results_are_read_the_way_the_loop_reads_them():
-    """An integrator that builds the result for ``report()`` may fill the deep results and nothing else."""
-    result = OrchestratorResult(kind="deep", goals=["g"], deep_results=[
-        DeepResult(met=True, output="Done.", metric_results=list(ENTRIES), metric_missing=True)])
-    _, _, data = report(LaneClient(), result)
-    assert data == {"outcome": "done", "metrics": ENTRIES, "metric_missing": True}
-
-
-def test_what_is_reported_is_capped_and_only_dict_entries_count():
-    many = [dict(ENTRIES[0], metric_id=f"m{i}") for i in range(MAX_METRICS + 5)]
-    _, _, data = report(LaneClient(), deep(met=True, output="Done.", metrics=many + ["not an entry", 3]))
-    assert data["metrics"] == many[:MAX_METRICS]
-
-
-def test_an_older_client_is_called_exactly_as_it_always_was():
-    client = OlderClient()
-    for result in (deep(met=True, output="Done."),
-                   deep(met=False, output="Part.", error="goal not met"),
-                   deep(met=False, output="", error="boom"),
-                   deep(met=False, output="", decision_id="dec_4")):
-        report(client, result)
-    assert [r[0] for r in client.reports] == ["done", "incomplete", "failed", "needs_you"]
-    assert client.reports[0] == ("done", "Done.")
 
 
 # --- the real client's wire ---------------------------------------------------------------------

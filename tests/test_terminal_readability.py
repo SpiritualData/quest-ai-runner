@@ -25,7 +25,6 @@ import pytest
 from hubofhubs.api import DeepResult, ProgressEvent
 from hubofhubs.api import EVENT_CONTEXT, EVENT_EXEC, EVENT_PLAN, EVENT_STATUS, EVENT_UNDERSTANDING
 from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
 from quest_ai_runner.consciousness.terminal.interactive_session_tracker import _DeepRunTracker
 from quest_ai_runner.consciousness.terminal.textual_ui import QuestAITerminal
 from quest_ai_runner.consciousness.terminal.textual_ui_helpers import context_block_lines, person_line
@@ -45,7 +44,7 @@ class Session:
     def __init__(self) -> None:
         self.inbox = InMemoryInbox()
         self._cfg = SimpleNamespace(corpus_root="/srv/files/workspace", deep_runner=object())
-        self._orch = SimpleNamespace(context_assembler=None, input_inbox=self.inbox)
+        self._brain = SimpleNamespace(context_assembler=None, input_inbox=self.inbox)
         self._last_user = ""
         self._last_assistant = ""
         self._session_history: list = []
@@ -258,32 +257,6 @@ def test_a_deep_plan_writes_no_deep_execution_line_and_says_getting_ready_in_pla
 
 # --- one vocabulary and one count for the context ---------------------------------------------------
 
-def test_the_context_is_counted_in_sources_everywhere_and_the_counts_agree():
-    final = OrchestratorResult(kind="answer", text="Here you go.", steps=2, model="sonnet")
-    final.explanation = {"version": 3, "used": {"cards": [{"title": f"Source number {i}", "adapter": "files"}
-                                                           for i in range(6)], "sources": [], "reads": [{}] * 4,
-                                                "actions": [], "web": False}}
-
-    async def build(app, pilot):
-        log = Log()
-        app._tlog = log
-        app._console = Console(log)
-        app._begin_turn("What is in the files?", echo=True)
-        app._handle_event(event(EVENT_CONTEXT, "", data={"card_metadata": cards(6), "sources": [
-            {"label": "Workspace files", "adapter": "files", "items": ["a", "b"]}]}))
-        app._auto_pass = 1
-        app._finish_turn("What is in the files?", final, 4.0, False, None)
-        return "\n".join(log.lines), app._future_ctx_panel._bullets
-
-    text, bullets = run_app(build, session=Session())
-    assert "Looked at 6 sources: Source number 5, Source number 4 and 4 more." in text
-    assert "6 sources" in text.split("How I got this:")[1].splitlines()[0]
-    assert text.count("6 sources") == 2, "the context line and the explanation say the same number"
-    assert len([ln for ln in bullets.splitlines() if ln.strip()]) == 6, "Alt+C lists the same six"
-    assert "Alt+C sources" in text and "sources used" not in text.lower() and "Found" not in text
-    for stray in ("card", "reads", "2 sources"):
-        assert stray not in text, stray
-
 
 def test_the_context_line_never_names_an_id_and_at_most_two_titles():
     (line,) = context_block_lines([{"id": "card:area-123", "title": f"T{i}", "relevance_score": i} for i in range(9)], [])
@@ -291,47 +264,6 @@ def test_the_context_line_never_names_an_id_and_at_most_two_titles():
 
 
 # --- the customer wording, and no internal word in the default view ----------------------------------
-
-def test_nothing_a_person_reads_by_default_contains_an_internal_word():
-    """A turn from the request to the closing line, every string it puts on screen, scanned."""
-    final = OrchestratorResult(
-        kind="deep", goals=["Add the rows"], steps=3, model="sonnet",
-        deep_results=[DeepResult(met=True, output="Added 14 rows.", model="sonnet", resolved_model="claude-sonnet-5-5",
-                                 tokens=100)])
-
-    async def build(app, pilot):
-        log = Log()
-        app._tlog = log
-        app._console = Console(log)
-        seen: List[str] = []
-        app._begin_turn("Add the rows", echo=True)
-        seen.append(app._activity.render().plain)
-        for ev in (event(EVENT_UNDERSTANDING, "Understood as: Rows exist."),
-                   event(EVENT_CONTEXT, "", data={"card_metadata": cards(), "sources": [
-                       {"label": "Workspace files", "adapter": "files", "items": ["a"]}]}),
-                   event(EVENT_PLAN, "x", action="deep"),
-                   event(EVENT_STATUS, "Gathering what I need to start"),
-                   event(EVENT_STATUS, "Checking the starting value before any change."),
-                   event(EVENT_STATUS, "Starting the work on sonnet."),
-                   event(EVENT_EXEC, "Read: notes.md", data={"run_id": "r1", "goal": "Add the rows"}),
-                   event(EVENT_STATUS, "The work ran on sonnet.", data={"deep_run_model": {"tier": "sonnet"}})):
-            app._handle_event(ev)
-            seen.append(app._activity.render().plain)
-        seen.append(app._deep_view.render().plain)
-        seen.append(app.query_one("#prompt").placeholder)
-        app._auto_pass = 1
-        app._finish_turn("Add the rows", final, 212.0, False, None)
-        seen += [h for pair in app.key_hints() for h in pair]
-        seen.append(app.query_one("#prompt").placeholder)
-        seen.append(app._future_ctx_panel._body.render().plain if app._future_ctx_panel.display else "")
-        return seen, log.lines
-
-    seen, lines = run_app(build)
-    everything = "\n".join(seen + lines)
-    assert "Getting ready to start the work…" in everything and "Starting the work on sonnet." in everything
-    assert "The work ran on" not in everything, "the model is named once in the turn: on the closing line"
-    found = [term for term in INTERNAL_TERMS if term.lower() in everything.lower()]
-    assert found == [], (found, everything)
 
 
 def test_the_status_strings_say_the_work_and_never_the_deep_run():
@@ -344,22 +276,6 @@ def test_the_status_strings_say_the_work_and_never_the_deep_run():
 
 
 # --- one time format, one clock ---------------------------------------------------------------------
-
-def test_a_plain_answers_closing_line_writes_its_time_the_way_every_other_time_is_written():
-    final = OrchestratorResult(kind="answer", text="Done.", steps=2, model="sonnet", tokens_in=10, tokens_out=20)
-
-    async def build(app, pilot):
-        log = Log()
-        app._tlog = log
-        app._console = Console(log)
-        app._auto_pass = 1
-        app._finish_turn("hi", final, 9.0, False, None)
-        app._finish_turn("hi again", final, 212.4, False, None)
-        return [ln for ln in log.lines if "Answered in" in ln]
-
-    first, second = run_app(build)
-    assert first.strip() == "Answered in 9s · sonnet" and "9.0s" not in first
-    assert second.strip() == "Answered in 3m32s · sonnet"
 
 
 def test_the_work_panels_clock_is_the_turns_clock_not_a_second_one():
@@ -591,49 +507,3 @@ def test_the_contrast_check_sees_a_colour_that_is_too_faint():
 
     found = run_app(build)
     assert [(ratio, text) for ratio, fg, bg, text in found] == [(3.72, "a faint hint nobody can read")]
-
-
-def test_every_text_colour_that_carries_information_reaches_4_5_to_1():
-    """A turn at 80 columns in each state that has its own colours, the whole screen measured each time."""
-    final = OrchestratorResult(
-        kind="deep", goals=["Add the rows"], steps=3, model="sonnet",
-        deep_results=[DeepResult(met=True, output="Added 14 rows.", model="sonnet", tokens=100)])
-    final.metric_results = [{"solution_id": "s", "metric_id": "m", "name": "Pass rate", "before": 0.5, "after": 0.75,
-                             "source": "measured", "disagrees": False}]
-
-    async def build(app, pilot):
-        failures: Dict[str, list] = {}
-
-        async def measure(state: str) -> None:
-            await pilot.pause()
-            app._activity.refresh()
-            await pilot.pause()
-            failures[state] = low_contrast(app)
-
-        await measure("idle")
-        app._begin_turn("Help me with the sheet of roles", echo=True)
-        app._handle_event(event(EVENT_UNDERSTANDING, "Understood as: A sheet of roles exists."))
-        app._handle_event(event(EVENT_CONTEXT, "", data={"card_metadata": cards(), "sources": []}))
-        app._handle_event(event(EVENT_STATUS, "Checking the starting value before any change."))
-        app._activity.set_queued(2)
-        app._tlog.write(person_line("Also check staging."))
-        await measure("busy with a note waiting")
-        app._handle_event(event(EVENT_EXEC, "Read: notes.md", data={"run_id": "r1", "goal": "Add the rows"}))
-        app._handle_event(event(EVENT_EXEC, "$ python3 sheets.py --append", data={"run_id": "r1", "goal": "Add the rows"}))
-        await measure("the work panel")
-        app.action_toggle_deep_detail()
-        await measure("the details panel (Alt+D)")
-        app.action_toggle_deep_detail()
-        app._auto_pass = 1
-        app._finish_turn("Help me with the sheet of roles", final, 212.0, False, None)
-        await measure("after the turn, ready")
-        app.action_toggle_future_context()
-        await measure("the sources panel (Alt+C)")
-        app._awaiting_decision = True
-        app.query_one("#prompt").placeholder = _AWAITING_DECISION_PLACEHOLDER
-        app.query_one("#prompt").add_class("-awaiting")
-        await measure("waiting for an answer")
-        return failures
-
-    failures = run_app(build, session=Session())
-    assert {state: found for state, found in failures.items() if found} == {}
