@@ -100,6 +100,8 @@ CALL_ROLES: Dict[str, str] = {
     "fix-result-form.rewrite": "request_classification",
     # does a finished output need a person: the hub's small structured views and the wording call, each fast and never raised
     "judge-needs-person.view": "request_classification",
+    # which area of life a new quest belongs to: one small choice from a list
+    "quest-decision-requests.area-of-a-new-quest": "request_classification",
     "watch-a-run.overseer": "stop_decision",
     # deep work and what a person or a task sets
     "deep-run.session": "main_session",
@@ -184,6 +186,7 @@ CALL_OWNERS: Dict[str, "tuple[str, bool]"] = {
     "verify-answer.verdicts": ("hub:check-goal-completion", False),    # the found-constraint ("judge-a-decision.found-constraint"), "reply-check.view" and critical-data answer judgments in one call
     "fix-result-form.rewrite": ("hub:write-the-response", False),
     "judge-needs-person.view": ("hub:decide-when-to-ask-a-person", True),     # finished_work_judgment.py calls the hub's SeverityPolicy directly
+    "quest-decision-requests.area-of-a-new-quest": ("quest", False),      # areas of life are Quest's own records
     "watch-a-run.overseer": ("hub:signal-risks-before-risky-steps", False),
     "deep-run.session": ("hub:delegate-work-to-agent-sessions", False),
     "deep-run.sub-agent": ("hub:delegate-work-to-agent-sessions", False),
