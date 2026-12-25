@@ -7,7 +7,7 @@ from hubofhubs.api import DeepResult, ProgressEvent
 from quest_ai_runner.body.internal_context.run_store.executor_reporting import ReportingMixin
 from quest_ai_runner.consciousness.request_intake.executor_support import _model_used_note, run_description
 from quest_ai_runner.intelligence.mind.delegation.run_facts import end_report_data
-from quest_ai_runner.intelligence.mind.response_writer.answer_explanation import REPORT_STYLE_PERSON
+from quest_ai_runner.consciousness.request_intake.executor_contracts import REPORT_STYLE_PERSON
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import turn_outcome
 
 

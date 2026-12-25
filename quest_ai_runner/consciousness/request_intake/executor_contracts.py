@@ -13,6 +13,10 @@ from quest_ai_runner.consciousness.request_intake.rerun_gate import rerun_note_o
 
 log = logging.getLogger("quest-ai-runner.executor")
 
+#: Who a finished run's report is written for, a fact of the request's origin: ``person`` is a short report for the person who asked in a chat; the default is the
+#: engineering shape (what was done, how to test, what is open) for a task read in the task view.
+REPORT_STYLE_PERSON = "person"
+
 
 # How often (seconds of real time) the throttled cancel_check built by ``_build_cancel_check`` is
 # allowed to actually call the Quest API. The orchestrator may poll cancel_check at every loop

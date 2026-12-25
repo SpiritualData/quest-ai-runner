@@ -12,7 +12,7 @@ from dataclasses import dataclass
 
 from esoi import MAX_METRICS
 
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
+from quest_ai_runner.body.internal_context.run_store.task_result import TaskResult
 from hubofhubs.api import ProgressEvent
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import deep_metric_data
 from quest_ai_runner.consciousness.request_intake.executor_contracts import log
@@ -142,7 +142,7 @@ def across_pass_resume(task: Dict[str, Any], resume_session_id: Optional[str]) -
     return None
 
 
-def terminal_session_id(result: OrchestratorResult) -> Optional[str]:
+def terminal_session_id(result: TaskResult) -> Optional[str]:
     """The session id THIS run leaves behind for the next run on the same thread, or None.
 
     A turn can produce several deep results (one per fanned-out subgoal), and only one id can be
@@ -198,7 +198,7 @@ def metric_facts(metrics: Any, missing: Any) -> Dict[str, Any]:
 def metric_report_data(result: Any) -> Dict[str, Any]:
     """The metric facts of a finished turn, for its terminal report (``result_data``); ``{}`` when it has none.
 
-    Taken from what the run produced (``OrchestratorResult.metric_results`` / ``.metric_missing``, which the goal loop
+    Taken from what the run produced (``TaskResult.metric_results`` / ``.metric_missing``, which the goal loop
     fills from its metric ledger), never worked out again here. A result that carries them on its deep results only,
     such as one an integrator builds for ``report()``, is read the way the loop reads it (``deep_metric_data``)."""
     facts = metric_facts(getattr(result, "metric_results", None), getattr(result, "metric_missing", False))

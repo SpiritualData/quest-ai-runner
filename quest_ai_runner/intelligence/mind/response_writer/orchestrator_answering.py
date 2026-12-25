@@ -11,7 +11,7 @@ from typing import Any, Optional
 from hubofhubs.api import AnswerKit, AnsweringMixin as HubAnsweringMixin
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import (
     REPLY_VOICE_SYSTEM, SYNTHESIZE_AFTER_DEEP_PROMPT, SYNTHESIZE_PERSON_REPORT_PROMPT, SYNTHESIZE_TASK_REPORT_PROMPT, SYNTHESIZE_AFTER_QUEUED_PROMPT)
-from quest_ai_runner.intelligence.mind.response_writer.answer_explanation import REPORT_STYLE_PERSON
+from quest_ai_runner.consciousness.request_intake.executor_contracts import REPORT_STYLE_PERSON
 from quest_ai_runner.self.integrity.prompts.prompt_layers import compose_layers
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import _grounding_block, grounding_answer_tail, grounding_context_layer
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import provider_call_accepts_layers

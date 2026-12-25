@@ -8,36 +8,35 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import Assignee, file_ask
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
+from quest_ai_runner.body.internal_context.run_store.task_result import TaskResult
 from quest_ai_runner.world.tools.worker_result import cut_future_context
 from quest_ai_runner.body.internal_context.run_store.end_facts import end_data_of
 from quest_ai_runner.world.tools.tools_status import record_worked
 from hubofhubs.api import ProgressEvent
 from quest_ai_runner.body.intake_sources.context_updates import parse_manifest, parse_usage_notes, render_receipt, strip_usage_block
-from quest_ai_runner.intelligence.mind.response_writer.answer_explanation import REPORT_STYLE_PERSON
 from quest_ai_runner.consciousness.request_intake.executor_support import (
     ExecutionOutcome, _model_used_note, client_accepts_named_param, client_accepts_session_id, metric_facts, metric_report_data,
     terminal_session_id)
-from quest_ai_runner.consciousness.request_intake.executor_contracts import log
+from quest_ai_runner.consciousness.request_intake.executor_contracts import REPORT_STYLE_PERSON, log
 
 
 class ReportingMixin:
     """Reporting a run's outcome: progress, done, incomplete, failed, receipts."""
 
-    def report(self, task_id: str, result: OrchestratorResult,
+    def report(self, task_id: str, result: TaskResult,
                conv_id: Optional[str] = None, *,
                request_text: Optional[str] = None,
                rep_preamble: Optional[str] = None,
                card_id: Optional[str] = None,
                autopilot_composed: bool = False,
                ask_scope: Optional[Dict[str, Any]] = None) -> ExecutionOutcome:
-        """Public: map an ALREADY-PRODUCED OrchestratorResult onto the Quest callback + chat.
+        """Public: map an ALREADY-PRODUCED TaskResult onto the Quest callback + chat.
 
         ``execute()`` runs the brain and then reports; but an integrator whose deep run executes
         ASYNCHRONOUSLY *outside* ``execute()`` (e.g. a host application spawns a ``/goal`` subprocess
         and only learns the outcome later, on a different thread) needs to report that finished
         outcome through the SAME three-way policy — done / needs_you / failed — and the same
-        post-back-into-chat behaviour. They build the OrchestratorResult from the finished run and
+        post-back-into-chat behaviour. They build the TaskResult from the finished run and
         call ``report(...)`` so async and in-loop runs report IDENTICALLY. Thin, deliberate
         wrapper over the internal ``_report`` so the policy lives in exactly one place.
 
@@ -118,7 +117,7 @@ class ReportingMixin:
 
     # --- result -> Quest callback -------------------------------------------
 
-    def _report(self, task_id: str, result: OrchestratorResult,
+    def _report(self, task_id: str, result: TaskResult,
                 conv_id: Optional[str] = None, *,
                 request_text: Optional[str] = None,
                 rep_preamble: Optional[str] = None,
@@ -141,7 +140,7 @@ class ReportingMixin:
         # ``terminal_session_id`` and ``QuestClient._with_session``).
         session_id = terminal_session_id(result)
         # THE METRIC FACTS, reported with whatever terminal status this run lands on. The record
-        # is the goal loop's own (``OrchestratorResult.metric_results``, built by code from the
+        # is the goal loop's own (``TaskResult.metric_results``, built by code from the
         # run's metric ledger), so what a person reads on the task and in the chat is not
         # something a model wrote; they ride in ``result_data`` next to the outcome stamp. Empty
         # for a run with neither a metric nor a gap, and then nothing below changes: the report
@@ -197,7 +196,8 @@ class ReportingMixin:
             # CHAT FIRST, then the terminal status: see _post_conv's note on ordering.
             self._post_conv(conv_id, done_text, kind="done", task_id=task_id, card_id=card_id)
             record = getattr(result, "execution_record", None)
-            worked = record_worked(record)
+            known = getattr(result, "worked", None)
+            worked = record_worked(record) if known is None else known
             self.dispatch_done(task_id, done_text, "done" if worked else "nothing_done",
                                session_id=session_id, **done_metrics)
             return ExecutionOutcome(task_id, "done", done_text)
@@ -229,7 +229,8 @@ class ReportingMixin:
             # chat should read as the AI reporting its own finished work. The synthesized report
             # is CLAIM-CHECKED against the run's execution record before it replaces the raw
             # summary; any doubt keeps the raw (already goal-verified) output.
-            done_report = self._compose_done_report(request_text, summary, result, rep_preamble, for_person=bool(conv_id))
+            done_report = (result.text if getattr(result, "reply_written", False) and result.text
+                           else self._compose_done_report(request_text, summary, result, rep_preamble, for_person=bool(conv_id)))
             # Read the usage lines from the RAW summary, not the fold-back: the receipt is the
             # run's own account of what it did with the person's material, and the rewrite that
             # makes a transcript tail read as a report is free to drop it.
@@ -529,7 +530,7 @@ class ReportingMixin:
         return guidance_writer_for(manager)
 
     def _compose_done_report(self, request_text: Optional[str], raw_summary: str,
-                             result: OrchestratorResult,
+                             result: TaskResult,
                              rep_preamble: Optional[str] = None, for_person: bool = False) -> str:
         """Fold a fully met deep run's raw output into the done message posted back to the user.
 

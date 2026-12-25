@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional
 
 from hubofhubs.api import AuthenticationError, authentication_failed, outage as provider_outage
 
-from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
+from quest_ai_runner.body.internal_context.run_store.task_result import TaskResult
 from hubofhubs.api import usage_limit
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import any_model_available, tier_models
 reset_clause = usage_limit.reset_clause
@@ -32,7 +32,7 @@ class PausesMixin:
     """Pausing a task: on a person's request, behind a usage limit or behind a provider outage."""
 
     @staticmethod
-    def paused_deep_results(result: OrchestratorResult) -> List[Any]:
+    def paused_deep_results(result: TaskResult) -> List[Any]:
         """The deep results the worker reported as PAUSED on request (``DeepResult.paused``).
 
         Structural: the stream runner sets the flag from its own interrupt, so nothing here reads
@@ -42,7 +42,7 @@ class PausesMixin:
         return [d for d in (getattr(result, "deep_results", None) or [])
                 if getattr(d, "paused", False)]
 
-    def hand_back_paused_task(self, task: Dict[str, Any], task_id: str, result: OrchestratorResult, *,
+    def hand_back_paused_task(self, task: Dict[str, Any], task_id: str, result: TaskResult, *,
                               session_id: Optional[str]) -> ExecutionOutcome:
         """Hand a task whose run a person paused back to the queue, holding its Claude session.
 
@@ -85,7 +85,7 @@ class PausesMixin:
         return ExecutionOutcome(task_id, "paused", note)
 
     @staticmethod
-    def paused_unseen_inputs(result: OrchestratorResult) -> List[str]:
+    def paused_unseen_inputs(result: TaskResult) -> List[str]:
         """Messages a paused run claimed but never confirmed reaching its model, in order, once each."""
         seen: List[str] = []
         for deep in PausesMixin.paused_deep_results(result):
@@ -115,7 +115,7 @@ class PausesMixin:
                           f"kept for the resume. Send it again: {text}"))
 
     @staticmethod
-    def _usage_limit_behind(result: OrchestratorResult,
+    def _usage_limit_behind(result: TaskResult,
                             run_started: float) -> Optional["usage_limit.UsageLimit"]:
         """The usage limit that stopped this run, or None when the run's outcome stands.
 
@@ -244,7 +244,7 @@ class PausesMixin:
         return ExecutionOutcome(task_id, "waiting", note)
 
     @staticmethod
-    def _provider_outage_behind(result: OrchestratorResult,
+    def _provider_outage_behind(result: TaskResult,
                                 run_started: float) -> Optional["provider_outage.ProviderOutage"]:
         """The provider outage that stopped this run, or None when the run's outcome stands.
 
@@ -270,7 +270,7 @@ class PausesMixin:
         return None
 
     @staticmethod
-    def _login_behind(result: OrchestratorResult) -> Optional[AuthenticationError]:
+    def _login_behind(result: TaskResult) -> Optional[AuthenticationError]:
         """The invalid Claude login that kept the worker from starting, or None.
 
         A worker that never started reports it in ``DeepResult.launch_failed`` with the CLI's own "Failed to authenticate"
