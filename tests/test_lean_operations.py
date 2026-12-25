@@ -118,6 +118,7 @@ def test_work_for_an_ai_agent_goes_to_the_connected_queue_and_to_the_task_list_f
     route = next(entry for entry in LEAN if entry.name == "hand_to_ai_agent").route
     work = {"goal": "A draft to the supplier exists, nothing sent", "start": "2026-12-25T07:30"}
     assert route(work, lambda target: True, Turn()) == [("hand_to_environment", work)]
+    assert route({**work, "related_goal_id": "g1"}, lambda target: target != "create_task", Turn()) == [("hand_to_environment", work)]      # no task list here: the work still goes on
     name, given = route({**work, "brief": "Ask for the date.", "assignee_user_id": "u2"}, lambda target: True, Turn())[0]
     assert name == "create_task" and (given["scheduled_date"], given["scheduled_time"], given["assignee_user_id"]) == ("2026-12-25", "07:30", "u2")
     assert given["text"].startswith("Ask for the date.") and "nothing sent" in given["text"]

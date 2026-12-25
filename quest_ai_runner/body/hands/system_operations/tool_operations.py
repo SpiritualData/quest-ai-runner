@@ -13,7 +13,7 @@ from quest_ai_runner.body.hands.system_operations.cards import before_of, goal_r
 from quest_ai_runner.body.hands.system_operations.entries import READ_CHARS, Call, Entry, Means, Turn, with_quest_input
 from quest_ai_runner.body.hands.system_operations.goal_facts import GOAL_OPERATIONS, goal_sentence
 from quest_ai_runner.body.hands.system_operations.receipts import QUEST_RECORD_READS, ReadFrom, change_receipt, read_receipt
-from quest_ai_runner.body.hands.system_operations.which_quest import name_of
+from quest_ai_runner.body.hands.system_operations.which_quest import name_of, some_of
 from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import PORTFOLIO_QUESTS
 from quest_ai_runner.world.tools.tools import ToolContext, ToolSpec
 
@@ -49,6 +49,9 @@ def run_tool(means: Means, turn: Turn, spec: ToolSpec, call: Call) -> Receipt:
     """Call the tool through the registry, which keeps its guards, and state what came of it."""
     if spec.name in READ_ACROSS and not call.quest_id and not turn.shared:
         return run_across(means, turn, spec, call)
+    if spec.name == "read_spec_records" and not call.quest_id:
+        named = "" if turn.shared or not call.quests() else f": {some_of(call.quests())}"
+        return Receipt(spec.name, "refused", missing=("quest",), why=f"no quest is open, and a specification is read for one quest at a time. Name the quest it is about{named}")
     given = {key: value for key, value in call.inputs.items() if key != "quest"}
     if "quest_id" in spec.properties() and call.quest_id:
         given["quest_id"] = call.quest_id

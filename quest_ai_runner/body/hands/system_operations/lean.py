@@ -160,8 +160,9 @@ def read_spec(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) ->
 def hand_to_ai_agent(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:
     """Queued work, through the task list where it is for a teammate's AI, serves a goal or no queue of its own is connected."""
     values = given(inputs)
-    if has("hand_to_environment") and not (values.get("assignee_user_id") or values.get("related_goal_id")):
-        return [("hand_to_environment", values)]
+    to_the_list = values.get("assignee_user_id") or values.get("related_goal_id") and has("create_task")      # the goal it serves is only noted there, so work goes on without that list
+    if has("hand_to_environment") and not to_the_list:
+        return [("hand_to_environment", {key: value for key, value in values.items() if key != "related_goal_id"})]
     goal, brief, (day, _, clock) = values.pop("goal", ""), values.pop("brief", ""), values.pop("start", "").partition("T")
     return [("create_task", {**values, "text": f"{brief}\n\nDone when: {goal}" if brief else goal, **given({"scheduled_date": day, "scheduled_time": clock})})] if goal else []
 
