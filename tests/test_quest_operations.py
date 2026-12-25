@@ -304,7 +304,7 @@ def test_the_flow_carries_out_a_change_once_and_tells_it_from_its_receipt():
     from hubofhubs.intelligence.mind.request_flow import Decision, Parts, Step, respond_to_request
     quest = Quest()
     step = Step("add_quest_note", {"text": "buy paint"}, "note that I should buy paint")
-    parts = Parts(lambda record, offered: Decision((step,), settled=True), lambda record: "written", lambda record, text: ())
+    parts = Parts(lambda record, offered: Decision((step,), settled=True), lambda record: "written", lambda record, text: (), lambda said, changes: [""] * len(changes))
     response = respond_to_request(Asked("Please note that I should buy paint", person="u1", subject=HOME), operations(quest), parts)
     assert response.text == "Your note \u201cbuy paint\u201d is saved on \u201cFix the house\u201d."
     assert quest.notes[HOME][-1] == {"text": "buy paint"}
