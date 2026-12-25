@@ -213,7 +213,7 @@
 
 ### persist-cards
 
-<!-- esoi-base: name=38738e68 approach=6bde005e purpose=53a4718b description=c0067f16 out_of_scope=e40acff8 measures_of_success=1c4a9ef0 milestones=1e534627 knowledge=38e5e4d9 parameters=22ee49ba inputs=fef9083a outputs=067c2baa effects=de8abcd9 usage_notes=421cfe61 application_question=cd74dccf operator=10e83148 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f859e483 implementations=fb4ede94 interface_name=fa1a5b28 selected=ab21907b authoritative_metric_id=f859e483 milestones_sentence=4b2b798a -->
+<!-- esoi-base: name=38738e68 approach=6bde005e purpose=53a4718b description=c0067f16 out_of_scope=e40acff8 measures_of_success=1c4a9ef0 milestones=1e534627 knowledge=38e5e4d9 parameters=22ee49ba inputs=fef9083a outputs=067c2baa effects=de8abcd9 usage_notes=421cfe61 application_question=34476a5a operator=10e83148 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f859e483 implementations=fb4ede94 interface_name=fa1a5b28 selected=ab21907b authoritative_metric_id=f859e483 milestones_sentence=4b2b798a -->
 
 > Chosen now: [Hosted Card API Repository](card_store/SPECS.md#persist-cardsquest_api) (it is the one selected). [Atomic JSON File Repository](#persist-cardsfilesystem) is a challenger at offline.
 
@@ -247,7 +247,7 @@
 
 **Usage notes:** Pick the backend by where the cards must live and inject it into the card store; every backend must pass the same conformance cases, so none is better when it conforms. Add a backend by implementing the protocol and a harness. A card's fields, its id rules and what is not a card are defined once in docs/explanation/context-assembly.md, What a context card is; docs/how-to/context-card-stores.md covers stores, mounts and copies.
 
-**Application question:** Where do you want your context cards kept, and who may see them?
+**Application question:** Who may see your context cards?
 
 **Operator:** the card store (automation)
 

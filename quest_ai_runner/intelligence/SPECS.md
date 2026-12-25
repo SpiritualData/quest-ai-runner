@@ -431,7 +431,7 @@
 
 ### use-what-the-person-already-has
 
-<!-- esoi-base: name=651b1d50 approach=9f422a5e purpose=840deff3 description=6b17bc71 out_of_scope=d9903ed5 measures_of_success=679d15c0 milestones=6cfd8b44 parameters=903ea500 inputs=d4b71d82 outputs=265e6347 effects=b05421d4 usage_notes=8663a2c7 application_question=736b5107 specializes=fc57c6a5 problem_ids=6155456e ideal_ids=ac4a9e9e metric_ids=bc42d0e9 implementations=e27d0643 selected=e27d0643 authoritative_metric_id=bc42d0e9 milestones_sentence=b0755cf6 -->
+<!-- esoi-base: name=651b1d50 approach=9f422a5e purpose=840deff3 description=6b17bc71 out_of_scope=d9903ed5 measures_of_success=679d15c0 milestones=6cfd8b44 parameters=903ea500 inputs=d4b71d82 outputs=265e6347 effects=b05421d4 usage_notes=8663a2c7 specializes=fc57c6a5 problem_ids=6155456e ideal_ids=ac4a9e9e metric_ids=bc42d0e9 implementations=e27d0643 selected=e27d0643 authoritative_metric_id=bc42d0e9 milestones_sentence=b0755cf6 -->
 
 > Chosen now: [Ranked Few, Then One Call](#use-what-the-person-already-hasranked_then_one_call) (it is the one selected).
 
@@ -466,8 +466,6 @@
 
 **Usage notes:** `local_solution(request, source, ask)`. A lane fills `OrchestratorConfig.local_solutions` from its Quest client; the Quest server gives its own.
 
-**Application question:** Should the assistant look in your other projects before it proposes something new?
-
 **Specializes:** @hub/find-relevant-solutions
 
 **Problem ids:**
@@ -488,7 +486,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Knowledge, Tags, Interface name, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Knowledge, Tags, Application question, Interface name, Adopts.
 
 ## Implementations
 

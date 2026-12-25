@@ -109,7 +109,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Approach:** Composes the lane's context assembler, the resolver that follows a card's pointer to current text, the one ranking over cards and specification records, and the meaning index, each handed in as a seat and built on first use; a request that brings source groups is handed to digest-records-for-a-need.
 
-**Application question:** What do you want to work on, and what stores of your own knowledge may it draw from?
+**Application question:** What stores of your own knowledge may your assistant draw from?
 
 **Out of scope:** Reading a large body of records for one need (digest-records-for-a-need), keeping and refreshing the cards themselves (Subconscious), ranking which cards a request needs (retrieve-context-within-a-token-budget does that), and acting on what was chosen.
 
@@ -133,8 +133,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Purpose:** Lets a step that needs something from hundreds of records read all of them without a prompt that holds them, so cost and prompt size stay bounded and every finding can be traced to a record the person can open.
 
 **Approach:** One cheap-tier sub-analysis per window of one source group returns the findings that bear on the need with the ids they rest on; an id not in the window is dropped in code; the reduce step is code; digests are cached under the need, the background and the window's content.
-
-**Application question:** What do you need to know from your records, from what sources, and what is the most you will spend on it?
 
 **Out of scope:** Choosing which cards a request reads (choose-the-context), ranking cards (retrieve-context-within-a-token-budget), building the source groups (the host that owns the records), and any claim a record does not support.
 

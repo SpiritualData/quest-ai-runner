@@ -112,7 +112,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Approach:** Writes, reads, lists and deletes context cards in the chosen store, with no card lost and none duplicated.
 
-**Application question:** Where do you want your context cards kept, and who may see them?
+**Application question:** Who may see your context cards?
 
 **Out of scope:** Deciding which cards suit a turn (retrieve-context-within-a-token-budget does that), serving a listing while the backend is down and replaying failed writes (cache-cards does that), and backend-specific logic in card handling.
 

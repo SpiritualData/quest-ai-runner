@@ -237,7 +237,7 @@
 
 ### detect-a-stalled-run
 
-<!-- esoi-base: name=7f6b4b91 approach=298560b5 purpose=09d3a964 description=0fd149ab out_of_scope=08a4c13f measures_of_success=35e97b96 milestones=99f81ddd knowledge=fd480f9e tags=3619981d parameters=96093fff inputs=9b2e4faa outputs=ba264efe effects=3d4bc140 usage_notes=e0c20d60 application_question=8d74c1d5 operator=7a97eddb problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=d0f40b3f implementations=fd988ad9 interface_name=1ae859f2 selected=4b156c28 authoritative_metric_id=d0f40b3f milestones_sentence=1f01b504 -->
+<!-- esoi-base: name=7f6b4b91 approach=298560b5 purpose=09d3a964 description=0fd149ab out_of_scope=08a4c13f measures_of_success=35e97b96 milestones=99f81ddd knowledge=fd480f9e tags=3619981d parameters=96093fff inputs=9b2e4faa outputs=ba264efe effects=3d4bc140 usage_notes=e0c20d60 operator=7a97eddb problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=d0f40b3f implementations=fd988ad9 interface_name=1ae859f2 selected=4b156c28 authoritative_metric_id=d0f40b3f milestones_sentence=1f01b504 -->
 
 > Chosen now: [Live Model Reviewer Arm](#detect-a-stalled-runlive_reviewer) (it is the one selected). [Keyword and Threshold Rule Floor](#detect-a-stalled-runrule_floor) is a challenger at live.
 
@@ -271,8 +271,6 @@
 
 **Usage notes:** Review periodically, skip the model when a subagent is plainly working, and treat an unreadable verdict as keep running. Re-score with held-out logs whenever the prompt changes.
 
-**Application question:** How often should a long-running job be checked for being stuck?
-
 **Operator:** the run reviewer (AI)
 
 **Problem ids:**
@@ -297,11 +295,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Specializes, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Application question, Specializes, Adopts.
 
 ### write-in-names
 
-<!-- esoi-base: name=122646bd approach=49327128 purpose=7ee71457 description=abd8023c out_of_scope=ac780e97 measures_of_success=41e6236c milestones=3af4499e tags=4f53cda1 parameters=a97137b2 inputs=78f019fb outputs=1f78d35a effects=52f98d1b usage_notes=85a6598a application_question=4fad5907 problem_ids=4efe7481 ideal_ids=42d4a05b metric_ids=755e0d7c implementations=482788f6 selected=482788f6 authoritative_metric_id=755e0d7c milestones_sentence=e3033192 -->
+<!-- esoi-base: name=122646bd approach=49327128 purpose=7ee71457 description=abd8023c out_of_scope=ac780e97 measures_of_success=41e6236c milestones=3af4499e tags=4f53cda1 parameters=a97137b2 inputs=78f019fb outputs=1f78d35a effects=52f98d1b usage_notes=85a6598a application_question=280ed370 problem_ids=4efe7481 ideal_ids=42d4a05b metric_ids=755e0d7c implementations=482788f6 selected=482788f6 authoritative_metric_id=755e0d7c milestones_sentence=e3033192 -->
 
 > Chosen now: [Id and Machine-Header Refusal](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (it is the one selected and the metric determines it best, 9 of 9 cases).
 
@@ -333,7 +331,7 @@
 
 **Usage notes:** A new id prefix or header label needs a case in the component and a pattern in readable_guard.py.
 
-**Application question:** What text is about to go to a person, and what codes or labels must never appear in it?
+**Application question:** What codes or labels must never appear in what is sent to people?
 
 **Problem ids:**
 - [prob-unreadable-outward-text](#prob-unreadable-outward-text) (Unreadable Outward Text)
@@ -357,7 +355,7 @@
 
 ### quest-change-executor
 
-<!-- esoi-base: name=102b9779 approach=472448a6 purpose=59e45fa8 description=6d8f0036 out_of_scope=72fe1a1b measures_of_success=e6222e15 milestones=89930fc1 knowledge=909e6852 tags=1b390617 parameters=373fe71c inputs=9fd32d3b outputs=c8f0a9a1 effects=f896e2d0 usage_notes=0036ccc0 application_question=ccf2332c specializes=87d757ad problem_ids=9547fbbe ideal_ids=204e0a94 metric_ids=f170e568 implementations=637fca2d interface_name=65e9b55b selected=911a61f2 authoritative_metric_id=c6705e5d milestones_sentence=c1d9bb16 -->
+<!-- esoi-base: name=102b9779 approach=472448a6 purpose=59e45fa8 description=6d8f0036 out_of_scope=72fe1a1b measures_of_success=e6222e15 milestones=89930fc1 knowledge=909e6852 tags=1b390617 parameters=373fe71c inputs=9fd32d3b outputs=c8f0a9a1 effects=f896e2d0 usage_notes=0036ccc0 application_question=f98358d4 specializes=87d757ad problem_ids=9547fbbe ideal_ids=204e0a94 metric_ids=f170e568 implementations=637fca2d interface_name=65e9b55b selected=911a61f2 authoritative_metric_id=c6705e5d milestones_sentence=c1d9bb16 -->
 
 > Chosen now: [Planner-Only Orchestration](#quest-change-executorqar_orchestrator) (it is the one selected).
 
@@ -391,7 +389,7 @@
 
 **Usage notes:** A change that needs the person goes to Quest Decision Requests first.
 
-**Application question:** What change do you want to your quest, and what kinds of change may your assistant make?
+**Application question:** What kinds of change may your assistant make to your quest?
 
 **Specializes:** @hub/operate-connected-systems
 

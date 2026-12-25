@@ -248,7 +248,7 @@
 
 ### quest-work-shown
 
-<!-- esoi-base: name=bdf95179 approach=3b75201a purpose=2d748c62 description=cb3a81d6 out_of_scope=3c2b5c1d measures_of_success=990c597d milestones=0cafc107 knowledge=529e8036 tags=45d5f3ca parameters=8fa884c9 inputs=e5f2a8b3 outputs=a6a4a0cf effects=2a3c944d usage_notes=7a3a9468 application_question=d2e0f6ba specializes=73fc6418 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=75b74247 implementations=cc1246cc interface_name=997b2c59 selected=897abbb1 authoritative_metric_id=c102baf0 -->
+<!-- esoi-base: name=bdf95179 approach=3b75201a purpose=2d748c62 description=cb3a81d6 out_of_scope=3c2b5c1d measures_of_success=990c597d milestones=0cafc107 knowledge=529e8036 tags=45d5f3ca parameters=8fa884c9 inputs=e5f2a8b3 outputs=a6a4a0cf effects=2a3c944d usage_notes=7a3a9468 application_question=2e614876 specializes=73fc6418 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=75b74247 implementations=cc1246cc interface_name=997b2c59 selected=897abbb1 authoritative_metric_id=c102baf0 -->
 
 > Chosen now: [The Trail (Live Line, One Summary Line, Expandable Groups)](response_writer/SPECS.md#quest-work-showntrail) (it is the one selected). The metric's leader is [One Model Call Writes the Explanation from the Trace (Today)](#quest-work-shownmodel_explanation).
 
@@ -282,7 +282,7 @@
 
 **Usage notes:** Shown beside the reply in chat and as milestones in the background.
 
-**Application question:** How much of your assistant's work do you want to see, and how soon should the first sign of progress appear?
+**Application question:** How much of the work do you want to see?
 
 **Specializes:** @hub/write-the-response
 
@@ -320,7 +320,7 @@
 
 ### replay-known-operations
 
-<!-- esoi-base: name=77eea01f approach=58d4d725 purpose=2dc96b5a description=6eba9183 out_of_scope=6508e377 measures_of_success=8cd9aeb0 milestones=58567590 knowledge=bdabf63e parameters=f1964afa inputs=c6bd5429 outputs=f1803e6e effects=9865285d usage_notes=298a121e application_question=01839680 specializes=5e23138b problem_ids=01210caf ideal_ids=204e0a94 metric_ids=0e3e015b implementations=6f773687 interface_name=cc6d6c8d selected=2cb200de authoritative_metric_id=0e3e015b milestones_sentence=509778fb -->
+<!-- esoi-base: name=77eea01f approach=58d4d725 purpose=2dc96b5a description=6eba9183 out_of_scope=6508e377 measures_of_success=8cd9aeb0 milestones=58567590 knowledge=bdabf63e parameters=f1964afa inputs=c6bd5429 outputs=f1803e6e effects=9865285d usage_notes=298a121e specializes=5e23138b problem_ids=01210caf ideal_ids=204e0a94 metric_ids=0e3e015b implementations=6f773687 interface_name=cc6d6c8d selected=2cb200de authoritative_metric_id=0e3e015b milestones_sentence=509778fb -->
 
 > Chosen now: [The Recipe Store of the Loop](#replay-known-operationsstored_recipes) (it is the one selected). [Offline Planner-Only Baseline](#replay-known-operationsplanner_only_offline) is a challenger at live.
 
@@ -352,8 +352,6 @@
 
 **Usage notes:** Enable by configuring a recipe store on the orchestrator; compare against a planner-only run on the same tasks before trusting it, and keep mutating operations behind the guard.
 
-**Application question:** Where should repeated operations be remembered, and how closely must a new request match one before it is replayed?
-
 **Specializes:** @hub/plan-a-request-into-pieces
 
 **Problem ids:**
@@ -380,11 +378,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Adopts.
 
 ### reply-in-steps
 
-<!-- esoi-base: name=6a85e975 approach=76338001 purpose=335e57cc description=996c9e06 out_of_scope=56da66b6 measures_of_success=f9f0c84c milestones=b713e85d knowledge=da311551 parameters=f2e2f4c2 inputs=7bbf927c outputs=c63b535f effects=615e89b9 usage_notes=0a0223ee application_question=d4e7d68c specializes=73fc6418 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=1360c657 implementations=cb78da1b interface_name=20e24220 selected=8f998dfb authoritative_metric_id=1360c657 milestones_sentence=1752fb2c -->
+<!-- esoi-base: name=6a85e975 approach=76338001 purpose=335e57cc description=996c9e06 out_of_scope=56da66b6 measures_of_success=f9f0c84c milestones=b713e85d knowledge=da311551 parameters=f2e2f4c2 inputs=7bbf927c outputs=c63b535f effects=615e89b9 usage_notes=0a0223ee specializes=73fc6418 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=1360c657 implementations=cb78da1b interface_name=20e24220 selected=8f998dfb authoritative_metric_id=1360c657 milestones_sentence=1752fb2c -->
 
 > Chosen now: [The Structural Gate of core/interim_policy.py](response_writer/SPECS.md#reply-in-stepsgated) (it is the one selected and the metric determines it best, 24 of 24 cases).
 
@@ -418,8 +416,6 @@
 
 **Usage notes:** Selected today: gated (code exists; the switch is off, so the live behaviour is the incumbent until it is turned on). The incumbent today and the spam baseline are measurement arms only.
 
-**Application question:** How many progress updates may a long answer give, and how many seconds apart at least?
-
 **Specializes:** @hub/write-the-response
 
 **Problem ids:**
@@ -445,11 +441,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Adopts.
 
 ### show-progress
 
-<!-- esoi-base: name=46d0200e approach=42197748 purpose=ecd933bc description=6d901c5d out_of_scope=9c778a31 measures_of_success=90f5e1de milestones=41b7d2de knowledge=59576a05 parameters=dacd4b6a inputs=e2719eda outputs=d1c5fd7b effects=6d74f6af usage_notes=f85c460d application_question=1d805a03 specializes=73fc6418 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=554a7269 implementations=dfe1c8f2 interface_name=1b73f3d1 selected=dca83e71 authoritative_metric_id=638d1a2b milestones_sentence=7a780e19 -->
+<!-- esoi-base: name=46d0200e approach=42197748 purpose=ecd933bc description=6d901c5d out_of_scope=9c778a31 measures_of_success=90f5e1de milestones=41b7d2de knowledge=59576a05 parameters=dacd4b6a inputs=e2719eda outputs=d1c5fd7b effects=6d74f6af usage_notes=f85c460d specializes=73fc6418 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=554a7269 implementations=dfe1c8f2 interface_name=1b73f3d1 selected=dca83e71 authoritative_metric_id=638d1a2b milestones_sentence=7a780e19 -->
 
 > Chosen now: [Stream, Milestone and Fan-Out Sinks](#show-progressstream) (it is the one selected). [Sink Policy Cases](#show-progressprogress_sinks) is a challenger at offline.
 
@@ -481,8 +477,6 @@
 
 **Usage notes:** Pick the sink by mode, fan out when a live run may detach, and keep sinks free of side effects beyond forwarding.
 
-**Application question:** How much of a run do you want to follow while you watch, and how much once you step away?
-
 **Specializes:** @hub/write-the-response
 
 **Problem ids:**
@@ -508,7 +502,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Adopts.
 
 ### route-a-request
 
@@ -580,7 +574,7 @@
 
 ### go-on-with-a-stopped-task
 
-<!-- esoi-base: name=74bb15ca approach=a02ee864 purpose=ce70e578 description=498888cc out_of_scope=0fd04217 measures_of_success=9c4d1131 milestones=cec7c265 parameters=903ea500 inputs=4fc285da outputs=126d1935 effects=9e965c70 usage_notes=a26fa5fe application_question=163573bd specializes=338505ee problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=939bd56a implementations=da0b69f8 selected=da0b69f8 authoritative_metric_id=939bd56a milestones_sentence=1ca09990 -->
+<!-- esoi-base: name=74bb15ca approach=a02ee864 purpose=ce70e578 description=498888cc out_of_scope=0fd04217 measures_of_success=9c4d1131 milestones=cec7c265 parameters=903ea500 inputs=4fc285da outputs=126d1935 effects=9e965c70 usage_notes=a26fa5fe specializes=338505ee problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=939bd56a implementations=da0b69f8 selected=da0b69f8 authoritative_metric_id=939bd56a milestones_sentence=1ca09990 -->
 
 > Chosen now: [Answers Kept Under the Task](#go-on-with-a-stopped-taskkept_under_the_task) (it is the one selected).
 
@@ -612,8 +606,6 @@
 
 **Usage notes:** A lane fills `OrchestratorConfig.kept_outputs` from its Quest client. A server without the route keeps nothing, and the calls are made as before.
 
-**Application question:** May what a task already worked out be kept in Quest, so it can go on later or elsewhere?
-
 **Specializes:** @hub/continue-a-path-from-kept-outputs
 
 **Problem ids:**
@@ -634,7 +626,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Interface name, Adopts.
+> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Application question, Interface name, Adopts.
 
 ## Implementations
 

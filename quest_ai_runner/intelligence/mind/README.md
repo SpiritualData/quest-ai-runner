@@ -124,7 +124,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Approach:** Show events by the mode the person is in, from the structure of the turn, and keep private titles out of shared team threads.
 
-**Application question:** How much of your assistant's work do you want to see, and how soon should the first sign of progress appear?
+**Application question:** How much of the work do you want to see?
 
 **Out of scope:** Deciding what to do (Mind); checking what a reply claims about the account (Quest Account Truth).
 
@@ -174,8 +174,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Approach:** Recognises a repeated request by its match to a recorded successful operation and replays it, filling only the arguments.
 
-**Application question:** Where should repeated operations be remembered, and how closely must a new request match one before it is replayed?
-
 **Out of scope:** Lookalike writes that only resemble a recorded operation, and plain conversation.
 
 - **Problems:**
@@ -210,8 +208,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Approach:** A pure decision over structural inputs (enum verdict, whether the loop runs again, an open ask, receipts and coverage, a clock and two counters); nothing reads the wording of model output.
 
-**Application question:** How many progress updates may a long answer give, and how many seconds apart at least?
-
 **Out of scope:** Whether and how the app groups and collapses the messages (quest-frontend), which run events surface as progress (show-progress does that) and the work trace (quest-work-shown does that).
 
 - **Problems:**
@@ -245,8 +241,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Purpose:** Lets a person follow a run at the level they want, every step while they watch and only milestones once they step away.
 
 **Approach:** Chooses which events of a run reach a person, according to whether they are watching live or in the background.
-
-**Application question:** How much of a run do you want to follow while you watch, and how much once you step away?
 
 **Out of scope:** Deciding which events a run produces, since this solution only chooses which of them are shown.
 
@@ -319,8 +313,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Purpose:** Let a task that stopped for a person, a limit or a restart be taken up again on any machine without paying for the same thinking twice.
 
 **Approach:** Keep what a task's model calls answered in Quest's database under the task, and ask them with the task's own request, so a task taken up again is answered from there.
-
-**Application question:** May what a task already worked out be kept in Quest, so it can go on later or elsewhere?
 
 **Out of scope:** The worker's own session (the delegated session is resumed by its handle), and the planner's calls, which read the state of the quest as it is now.
 

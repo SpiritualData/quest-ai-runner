@@ -51,7 +51,7 @@
 
 ### run-applies-esoi
 
-<!-- esoi-base: name=03d045a8 approach=efceccbc purpose=1494d50c description=ec5dc095 out_of_scope=a3923f43 measures_of_success=2b0b9b9b milestones=ac550423 parameters=1c1b684e inputs=16b63162 outputs=d57132c4 effects=6bbdcb64 usage_notes=35a56398 application_question=ed912072 metric_ids=a1b9ca9e implementations=365dae1b interface_name=d9cb9310 selected=3fd6fbe0 authoritative_metric_id=95f5d7b7 milestones_sentence=425dc43a -->
+<!-- esoi-base: name=03d045a8 approach=efceccbc purpose=1494d50c description=ec5dc095 out_of_scope=a3923f43 measures_of_success=2b0b9b9b milestones=ac550423 parameters=1c1b684e inputs=16b63162 outputs=d57132c4 effects=6bbdcb64 usage_notes=35a56398 metric_ids=a1b9ca9e implementations=365dae1b interface_name=d9cb9310 selected=3fd6fbe0 authoritative_metric_id=95f5d7b7 milestones_sentence=425dc43a -->
 
 > Chosen now: [Slice Before and Write-Back After](#run-applies-esoislice-and-writeback) (it is the one selected).
 
@@ -83,8 +83,6 @@
 
 **Usage notes:** Distinct from apply-changes-to-esoi-specifications (the hub's job: apply a proposed edit to ESOI records), from translate-success-into-metrics (turns a request into a metric with a target and reads it) and from check-goal-completion (judges whether a decision or goal is done): this one is only how a run behaves around its own goal. A lane turns the code's part off with ESOI_SELECT_QUEST_AI_RUNNER_RUN_APPLIES_ESOI=generic-doctrine.
 
-**Application question:** What goal should the run work on, in what folder, and what measure should it read before and after?
-
 **Metric ids:**
 - [metric-iterate-by-spec](#metric-for-apply-esoi-in-a-run-iterate-by-spec)
 - [metric-track-runs-on-records](#metric-for-apply-esoi-in-a-run-track-runs-on-records)
@@ -108,7 +106,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Specializes, Problem ids, Ideal ids, Adopts.
+> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Application question, Specializes, Problem ids, Ideal ids, Adopts.
 
 ### apply-changes-to-esoi-specifications
 

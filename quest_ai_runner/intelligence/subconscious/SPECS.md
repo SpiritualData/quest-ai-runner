@@ -185,7 +185,7 @@
 
 ### choose-the-context
 
-<!-- esoi-base: name=3880248c approach=adf2668c purpose=c4295f0f description=e2f8aad6 out_of_scope=1533416c measures_of_success=1619fdc7 milestones=90ce538e knowledge=c0f64557 parameters=4fb835ed inputs=0da01f68 outputs=75cf6604 effects=46d4b569 usage_notes=792e2801 application_question=f36ab21e problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=cdd87dc1 implementations=3cb18a44 interface_name=58683a5f selected=3cb18a44 authoritative_metric_id=cdd87dc1 milestones_sentence=27fb7007 -->
+<!-- esoi-base: name=3880248c approach=adf2668c purpose=c4295f0f description=e2f8aad6 out_of_scope=1533416c measures_of_success=1619fdc7 milestones=90ce538e knowledge=c0f64557 parameters=4fb835ed inputs=0da01f68 outputs=75cf6604 effects=46d4b569 usage_notes=792e2801 application_question=faaa6d51 problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=cdd87dc1 implementations=3cb18a44 interface_name=58683a5f selected=3cb18a44 authoritative_metric_id=cdd87dc1 milestones_sentence=27fb7007 -->
 
 > Chosen now: [Chosen Context](context_retriever/SPECS.md#context_retriever) (it is the one selected and the metric determines it best, 2 of 2 cases).
 
@@ -217,7 +217,7 @@
 
 **Usage notes:** Selected today: context_retriever.
 
-**Application question:** What do you want to work on, and what stores of your own knowledge may it draw from?
+**Application question:** What stores of your own knowledge may your assistant draw from?
 
 **Problem ids:**
 - [QP2](../../body/SPECS.md#qp2) (Help That Does Not Know The Person)
@@ -243,7 +243,7 @@
 
 ### digest-records-for-a-need
 
-<!-- esoi-base: name=663aae86 approach=4dc91ac4 purpose=b65e96c6 description=fe437f5d out_of_scope=43280c58 measures_of_success=ffb589e9 milestones=5e0fdd57 knowledge=38806798 parameters=3cba1a6f inputs=876ab96b outputs=0f8531e7 effects=a877ac46 usage_notes=a1301c6b application_question=1d2b1c1c problem_ids=2ee1dc1d ideal_ids=dfd19013 metric_ids=eeabad2f implementations=d6b4cc39 interface_name=9df40770 selected=91ee61eb authoritative_metric_id=eeabad2f milestones_sentence=9cd1df8c -->
+<!-- esoi-base: name=663aae86 approach=4dc91ac4 purpose=b65e96c6 description=fe437f5d out_of_scope=43280c58 measures_of_success=ffb589e9 milestones=5e0fdd57 knowledge=38806798 parameters=3cba1a6f inputs=876ab96b outputs=0f8531e7 effects=a877ac46 usage_notes=a1301c6b problem_ids=2ee1dc1d ideal_ids=dfd19013 metric_ids=eeabad2f implementations=d6b4cc39 interface_name=9df40770 selected=91ee61eb authoritative_metric_id=eeabad2f milestones_sentence=9cd1df8c -->
 
 > Chosen now: [Digest by Need (Sub-Analyses over Source Groups)](#digest-records-for-a-needdigest_by_need) (it is the one selected and the metric determines it best, 3 of 3 cases).
 
@@ -277,8 +277,6 @@
 
 **Usage notes:** Selected today: digest_by_need. Reached with quest_ai_runner.run('digest-records-for-a-need', ...); a model caller is provided by the host.
 
-**Application question:** What do you need to know from your records, from what sources, and what is the most you will spend on it?
-
 **Problem ids:**
 - [prob-records-too-large-to-read](#prob-records-too-large-to-read) (Records Too Large To Read Whole)
 
@@ -300,7 +298,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Specializes, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Specializes, Adopts.
 
 ### offer-steps-that-similar-requests-needed
 

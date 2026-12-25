@@ -946,7 +946,7 @@
 
 ### quest-self
 
-<!-- esoi-base: name=e1548c92 approach=6c1faf68 purpose=b292eb5e description=64a1692d out_of_scope=abe6e037 measures_of_success=a96aebbe milestones=9b72ad83 knowledge=203f8bde parameters=8219e355 inputs=79e1edaf outputs=bb965b2f effects=37c9fc4d application_question=b16b14c7 specializes=bbf4fe75 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=27abb1df implementations=b42b232c interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb milestones_sentence=5e381573 -->
+<!-- esoi-base: name=e1548c92 approach=6c1faf68 purpose=b292eb5e description=64a1692d out_of_scope=abe6e037 measures_of_success=a96aebbe milestones=9b72ad83 knowledge=203f8bde parameters=8219e355 inputs=79e1edaf outputs=bb965b2f effects=37c9fc4d specializes=bbf4fe75 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=27abb1df implementations=b42b232c interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb milestones_sentence=5e381573 -->
 
 > Chosen now: [Quest Self](self/SPECS.md#self) (it is the one selected). The metric's leader is [Offline Metric Validity Check](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies).
 
@@ -985,8 +985,6 @@
 **Outputs:** work_done (what the person asked for, done in their Quest), reply (a reply that says only what was done)
 
 **Effects:** request_changes (whatever the request changed in the person's Quest)
-
-**Application question:** What does a day with your Quest assistant ask of it, and how much does each part matter to you?
 
 **Specializes:** @hub/run-the-parts-as-one-whole
 
@@ -1045,11 +1043,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Operator, Adopts, Selected by.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Application question, Operator, Adopts, Selected by.
 
 ### quest-body
 
-<!-- esoi-base: name=dbe0a240 approach=5b2022de purpose=c24b83b3 description=dfdb1355 out_of_scope=2f5d4e73 measures_of_success=baef1b09 milestones=3432650d knowledge=c5d4a4c7 parameters=903ea500 inputs=0eb23520 outputs=76947916 effects=28acee93 application_question=cc59f5f8 specializes=64a01c44 problem_ids=91fb8cea ideal_ids=25b4149d metric_ids=c6ed1186 implementations=230d8358 interface_name=e1dc0024 selected=230d8358 authoritative_metric_id=c6ed1186 milestones_sentence=fdcf2a88 -->
+<!-- esoi-base: name=dbe0a240 approach=5b2022de purpose=c24b83b3 description=dfdb1355 out_of_scope=2f5d4e73 measures_of_success=baef1b09 milestones=3432650d knowledge=c5d4a4c7 parameters=903ea500 inputs=0eb23520 outputs=76947916 effects=28acee93 specializes=64a01c44 problem_ids=91fb8cea ideal_ids=25b4149d metric_ids=c6ed1186 implementations=230d8358 interface_name=e1dc0024 selected=230d8358 authoritative_metric_id=c6ed1186 milestones_sentence=fdcf2a88 -->
 
 > Chosen now: [Quest Body](body/SPECS.md#body) (it is the one selected).
 
@@ -1081,8 +1079,6 @@
 
 **Effects:** reads_and_writes (reads and writes of the person's Quest)
 
-**Application question:** What in your Quest do you want read or changed?
-
 **Specializes:** @hub/fit-the-hub-to-a-system
 
 **Problem ids:**
@@ -1109,11 +1105,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Operator, Adopts, Selected by.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Application question, Operator, Adopts, Selected by.
 
 ### quest-intelligence
 
-<!-- esoi-base: name=096535ac approach=13b08255 purpose=bb8b1d75 description=6fdce77e out_of_scope=2ac410f0 measures_of_success=f7b678e1 milestones=543efb51 parameters=903ea500 inputs=2125723e outputs=7e61fbfe effects=24a7be94 application_question=db940f63 specializes=7f23760b problem_ids=014fb276 ideal_ids=0159b4c7 metric_ids=dab3f912 implementations=9f80a5e1 selected=9f80a5e1 authoritative_metric_id=dab3f912 milestones_sentence=18a27ade -->
+<!-- esoi-base: name=096535ac approach=13b08255 purpose=bb8b1d75 description=6fdce77e out_of_scope=2ac410f0 measures_of_success=f7b678e1 milestones=543efb51 parameters=903ea500 inputs=2125723e outputs=7e61fbfe effects=24a7be94 specializes=7f23760b problem_ids=014fb276 ideal_ids=0159b4c7 metric_ids=dab3f912 implementations=9f80a5e1 selected=9f80a5e1 authoritative_metric_id=dab3f912 milestones_sentence=18a27ade -->
 
 > Chosen now: [Intelligence](intelligence/SPECS.md#intelligence) (it is the one selected).
 
@@ -1143,8 +1139,6 @@
 
 **Effects:** unasked_start (work may start unasked when the person's settings allow it)
 
-**Application question:** What are you asking, and what are you working toward?
-
 **Specializes:** @hub/turn-a-request-into-a-response
 
 **Problem ids:**
@@ -1170,11 +1164,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Usage notes, Operator, Interface name, Adopts, Selected by.
+> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Usage notes, Application question, Operator, Interface name, Adopts, Selected by.
 
 ### quest-world
 
-<!-- esoi-base: name=acdb9d43 approach=5886c238 purpose=71e94083 description=d6f4efd9 out_of_scope=07a5d1da measures_of_success=a0c4b21f milestones=1480eed3 knowledge=836f02d4 parameters=903ea500 inputs=3b5e8fc8 outputs=be91f5c1 effects=9acae320 application_question=be2e7f4d specializes=a0416032 problem_ids=4b02e4d2 ideal_ids=ea3d3ecf metric_ids=95f0295e implementations=486ea462 selected=486ea462 authoritative_metric_id=95f0295e milestones_sentence=c1fac517 -->
+<!-- esoi-base: name=acdb9d43 approach=5886c238 purpose=71e94083 description=d6f4efd9 out_of_scope=07a5d1da measures_of_success=a0c4b21f milestones=1480eed3 knowledge=836f02d4 parameters=903ea500 inputs=3b5e8fc8 outputs=be91f5c1 effects=9acae320 specializes=a0416032 problem_ids=4b02e4d2 ideal_ids=ea3d3ecf metric_ids=95f0295e implementations=486ea462 selected=486ea462 authoritative_metric_id=95f0295e milestones_sentence=c1fac517 -->
 
 > Chosen now: [World](world/SPECS.md#world) (it is the one selected).
 
@@ -1206,8 +1200,6 @@
 
 **Effects:** quest_changes (changes to a person's quest), messages_sent (messages sent to people)
 
-**Application question:** What may your assistant reach and change for you, and what may it send to others?
-
 **Specializes:** @hub/bring-in-the-outside-world
 
 **Problem ids:**
@@ -1231,11 +1223,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Operator, Interface name, Adopts, Selected by.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Application question, Operator, Interface name, Adopts, Selected by.
 
 ### quest-consciousness
 
-<!-- esoi-base: name=971b3e41 approach=ceb72f95 purpose=da80de56 description=0a47163f out_of_scope=a5c9b269 measures_of_success=3def122c milestones=7a8449ff knowledge=9f72c729 parameters=903ea500 inputs=79e1edaf outputs=0615a5bf effects=01102516 application_question=7dcdb7e1 specializes=e345493b problem_ids=5c8d4a71 ideal_ids=c0b90c92 metric_ids=6cddd6e3 implementations=003a7a99 selected=003a7a99 authoritative_metric_id=6cddd6e3 milestones_sentence=23ced714 -->
+<!-- esoi-base: name=971b3e41 approach=ceb72f95 purpose=da80de56 description=0a47163f out_of_scope=a5c9b269 measures_of_success=3def122c milestones=7a8449ff knowledge=9f72c729 parameters=903ea500 inputs=79e1edaf outputs=0615a5bf effects=01102516 specializes=e345493b problem_ids=5c8d4a71 ideal_ids=c0b90c92 metric_ids=6cddd6e3 implementations=003a7a99 selected=003a7a99 authoritative_metric_id=6cddd6e3 milestones_sentence=23ced714 -->
 
 > Chosen now: [Quest Consciousness](consciousness/SPECS.md#consciousness) (it is the one selected).
 
@@ -1266,8 +1258,6 @@
 **Outputs:** answered_requests (each request taken in once and answered by the representative that fits it), brought_decisions (each decision that is a person's brought to that person)
 
 **Effects:** request_answered (a request is answered), decision_asked (a person on the quest is asked to decide what is theirs)
-
-**Application question:** What do you want from Quest AI right now, and what decisions stay yours?
 
 **Specializes:** @hub/align-with-the-people-served
 
@@ -1301,11 +1291,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Operator, Interface name, Adopts, Selected by.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Application question, Operator, Interface name, Adopts, Selected by.
 
 ### declare-what-quest-holds
 
-<!-- esoi-base: name=8e105547 approach=115e4057 purpose=2dd1ffe0 description=c1251778 measures_of_success=e9393739 milestones=65585171 parameters=dc937b59 inputs=530bc274 outputs=587f4be1 effects=dc937b59 application_question=aefb79c9 problem_ids=0656737b ideal_ids=fb94a054 metric_ids=083ba856 implementations=3c2e0ce0 interface_name=9cc4a65f selected=3c2e0ce0 authoritative_metric_id=083ba856 milestones_sentence=e78fc12c -->
+<!-- esoi-base: name=8e105547 approach=115e4057 purpose=2dd1ffe0 description=c1251778 measures_of_success=e9393739 milestones=65585171 parameters=dc937b59 inputs=530bc274 outputs=587f4be1 effects=dc937b59 problem_ids=0656737b ideal_ids=fb94a054 metric_ids=083ba856 implementations=3c2e0ce0 interface_name=9cc4a65f selected=3c2e0ce0 authoritative_metric_id=083ba856 milestones_sentence=e78fc12c -->
 
 > Chosen now: [Quest Holdings Declaration](../esoi/quest-holdings-declaration/SPECS.md#quest-holdings-declaration) (it is the one selected).
 
@@ -1335,8 +1325,6 @@
 
 **Effects:** None
 
-**Application question:** What in your Quest should the assistant be able to read for this request?
-
 **Problem ids:**
 - [prob-claims-that-do-not-match-the-account](#prob-claims-that-do-not-match-the-account) (Claims that do not match the account)
 - [prob-requests-that-miss-their-quest](#prob-requests-that-miss-their-quest) (Requests that miss their quest)
@@ -1359,11 +1347,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Application question, Operator, Specializes, Adopts, Selected by.
 
 ### declare-what-quest-can-do
 
-<!-- esoi-base: name=71036d8a approach=56e9b81f purpose=adec54d2 description=4385749b measures_of_success=b6df7e66 milestones=52952327 knowledge=0b66df95 parameters=dc937b59 inputs=58565b0c outputs=3ab7ce1f effects=dc937b59 application_question=25b9a420 problem_ids=c1acd27a ideal_ids=94e818de metric_ids=f86a1291 implementations=f6dfaa04 interface_name=e1ddb17c selected=2ae9633b authoritative_metric_id=f86a1291 milestones_sentence=18c94225 selected_by=70859d99 -->
+<!-- esoi-base: name=71036d8a approach=56e9b81f purpose=adec54d2 description=4385749b measures_of_success=b6df7e66 milestones=52952327 knowledge=0b66df95 parameters=dc937b59 inputs=58565b0c outputs=3ab7ce1f effects=dc937b59 problem_ids=c1acd27a ideal_ids=94e818de metric_ids=f86a1291 implementations=f6dfaa04 interface_name=e1ddb17c selected=2ae9633b authoritative_metric_id=f86a1291 milestones_sentence=18c94225 selected_by=70859d99 -->
 
 > Chosen now: [Operations over the Runner's Tools](#declare-what-quest-can-dooperations_over_tools) (it is the one selected).
 
@@ -1395,8 +1383,6 @@
 
 **Effects:** None
 
-**Application question:** Which operation of Quest does this request need?
-
 **Problem ids:**
 - [prob-claims-that-do-not-match-the-account](#prob-claims-that-do-not-match-the-account) (Claims that do not match the account)
 - [prob-requests-that-change-nothing](#prob-requests-that-change-nothing) (Requests that change nothing)
@@ -1424,7 +1410,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Operator, Specializes, Adopts.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Application question, Operator, Specializes, Adopts.
 
 ### declare-what-the-person-allows
 
@@ -1486,7 +1472,7 @@
 
 ### declare-where-requests-and-decisions-go
 
-<!-- esoi-base: name=dd0857f3 approach=9b1f8395 purpose=32ca62ea description=548cd923 measures_of_success=714c3e9c milestones=59dd28fd knowledge=95743cca parameters=dc937b59 inputs=df5af1f9 outputs=a91f8b4c effects=dc937b59 application_question=aebeb760 problem_ids=859ce1ba ideal_ids=3327ce70 metric_ids=6b64ef8a implementations=6a105628 interface_name=0d379035 selected=8333c221 authoritative_metric_id=6b64ef8a milestones_sentence=2acef1d8 -->
+<!-- esoi-base: name=dd0857f3 approach=9b1f8395 purpose=32ca62ea description=548cd923 measures_of_success=714c3e9c milestones=59dd28fd knowledge=95743cca parameters=dc937b59 inputs=df5af1f9 outputs=a91f8b4c effects=dc937b59 problem_ids=859ce1ba ideal_ids=3327ce70 metric_ids=6b64ef8a implementations=6a105628 interface_name=0d379035 selected=8333c221 authoritative_metric_id=6b64ef8a milestones_sentence=2acef1d8 -->
 
 > Chosen now: [From Open Asks](consciousness/ask_declarations/SPECS.md#declare-where-requests-and-decisions-gofrom_open_asks) (it is the one selected).
 
@@ -1519,8 +1505,6 @@
 
 **Effects:** None
 
-**Application question:** Who answers for you on this surface, and whose decision is this?
-
 **Problem ids:**
 - [prob-one-person-many-voices](#prob-one-person-many-voices) (One person, many voices)
 - [prob-asks-that-go-astray](#prob-asks-that-go-astray) (Asks that go astray)
@@ -1544,11 +1528,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Application question, Operator, Specializes, Adopts, Selected by.
 
 ### declare-what-runs-and-what-it-costs
 
-<!-- esoi-base: name=1e078063 approach=68f02a0d purpose=75f78e85 description=800a1405 measures_of_success=7297349c milestones=9e641a4c parameters=dc937b59 inputs=8922ab06 outputs=7d45ef96 effects=dc937b59 application_question=c3c02274 problem_ids=29a1b627 ideal_ids=548995c4 metric_ids=1c7071b0 implementations=1a86d073 interface_name=c88bcf6b selected=1a86d073 authoritative_metric_id=1c7071b0 milestones_sentence=950adf38 -->
+<!-- esoi-base: name=1e078063 approach=68f02a0d purpose=75f78e85 description=800a1405 measures_of_success=7297349c milestones=9e641a4c parameters=dc937b59 inputs=8922ab06 outputs=7d45ef96 effects=dc937b59 problem_ids=29a1b627 ideal_ids=548995c4 metric_ids=1c7071b0 implementations=1a86d073 interface_name=c88bcf6b selected=1a86d073 authoritative_metric_id=1c7071b0 milestones_sentence=950adf38 -->
 
 > Chosen now: [Run and Cost Declaration](../esoi/run-and-cost-declaration/SPECS.md#run-and-cost-declaration) (it is the one selected).
 
@@ -1582,8 +1566,6 @@
 
 **Effects:** None
 
-**Application question:** What work should run, and when is it done?
-
 **Problem ids:**
 - [prob-spend-out-of-sight](#prob-spend-out-of-sight) (Spend out of sight)
 - [prob-work-that-does-not-start-or-stops-unseen](#prob-work-that-does-not-start-or-stops-unseen) (Work that does not start or stops unseen)
@@ -1606,11 +1588,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Application question, Operator, Specializes, Adopts, Selected by.
 
 ### centralize-context-across-environments
 
-<!-- esoi-base: name=660a4155 approach=f445e22d purpose=fc52334d description=c6fe324e measures_of_success=3d7f2441 milestones=02a25314 parameters=dc937b59 inputs=bf52c7d2 outputs=2100db4e effects=78c564ae application_question=d342080a problem_ids=ef931853 ideal_ids=0a81e6a7 metric_ids=d7ff7a20 implementations=57e21530 interface_name=ae1535c5 selected=57e21530 authoritative_metric_id=d7ff7a20 milestones_sentence=8ddd2948 -->
+<!-- esoi-base: name=660a4155 approach=f445e22d purpose=fc52334d description=c6fe324e measures_of_success=3d7f2441 milestones=02a25314 parameters=dc937b59 inputs=bf52c7d2 outputs=2100db4e effects=78c564ae problem_ids=ef931853 ideal_ids=0a81e6a7 metric_ids=d7ff7a20 implementations=57e21530 interface_name=ae1535c5 selected=57e21530 authoritative_metric_id=d7ff7a20 milestones_sentence=8ddd2948 -->
 
 > Chosen now: [Cross-Environment Context](../esoi/cross-environment-context/SPECS.md#cross-environment-context) (it is the one selected).
 
@@ -1641,8 +1623,6 @@
 
 **Effects:** None: the hub solutions it applies inside only read, and no hub solution writes the context files (hub gap)
 
-**Application question:** Where is this AI working, and which context should it have there?
-
 **Problem ids:**
 - [prob-context-split-across-environments](#prob-context-split-across-environments) (Context split across environments)
 - [prob-requests-that-miss-their-quest](#prob-requests-that-miss-their-quest) (Requests that miss their quest)
@@ -1665,11 +1645,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Application question, Operator, Specializes, Adopts, Selected by.
 
 ### help-people-use-quest
 
-<!-- esoi-base: name=1bd8b07d approach=07c2784b purpose=e9bf32db description=8feb030e measures_of_success=7ba8d83f milestones=b0408b96 parameters=dc937b59 inputs=db8b0999 outputs=1ab15ad1 effects=8a7c17db application_question=1e7bcfa2 problem_ids=b3b0f4e4 ideal_ids=e79d278c metric_ids=275bdc14 implementations=3c662d18 interface_name=cdb628b2 selected=3c662d18 authoritative_metric_id=275bdc14 milestones_sentence=9010aaed -->
+<!-- esoi-base: name=1bd8b07d approach=07c2784b purpose=e9bf32db description=8feb030e measures_of_success=7ba8d83f milestones=b0408b96 parameters=dc937b59 inputs=db8b0999 outputs=1ab15ad1 effects=8a7c17db problem_ids=b3b0f4e4 ideal_ids=e79d278c metric_ids=275bdc14 implementations=3c662d18 interface_name=cdb628b2 selected=3c662d18 authoritative_metric_id=275bdc14 milestones_sentence=9010aaed -->
 
 > Chosen now: [Quest Usage Guide](../esoi/quest-usage-guide/SPECS.md#quest-usage-guide) (it is the one selected).
 
@@ -1699,8 +1679,6 @@
 
 **Effects:** Model spend of answering is counted against the person's allowance by the same route as for everyone; nothing differs for a person without a subscription
 
-**Application question:** What do you want to do in Quest?
-
 **Problem ids:**
 - [prob-quests-features-unknown](#prob-quests-features-unknown) (Quest's features unknown)
 
@@ -1721,11 +1699,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Application question, Operator, Specializes, Adopts, Selected by.
 
 ### declare-what-people-answer-and-correct
 
-<!-- esoi-base: name=33ee68b7 approach=ad1a9b4f purpose=206993a0 description=20167045 measures_of_success=010f8ded milestones=61bf0cf4 knowledge=3b790948 parameters=dc937b59 inputs=bfe2b5a0 outputs=f71b2910 effects=dc937b59 application_question=0fd7c4e1 problem_ids=d8d42ede ideal_ids=23d9a257 metric_ids=8ef87229 implementations=6f7bf5a7 interface_name=593ee2db selected=e61f4251 authoritative_metric_id=8ef87229 milestones_sentence=fb63304e -->
+<!-- esoi-base: name=33ee68b7 approach=ad1a9b4f purpose=206993a0 description=20167045 measures_of_success=010f8ded milestones=61bf0cf4 knowledge=3b790948 parameters=dc937b59 inputs=bfe2b5a0 outputs=f71b2910 effects=dc937b59 problem_ids=d8d42ede ideal_ids=23d9a257 metric_ids=8ef87229 implementations=6f7bf5a7 interface_name=593ee2db selected=e61f4251 authoritative_metric_id=8ef87229 milestones_sentence=fb63304e -->
 
 > Chosen now: [From Answered Asks](consciousness/ask_declarations/SPECS.md#declare-what-people-answer-and-correctfrom_answered_asks) (it is the one selected).
 
@@ -1758,8 +1736,6 @@
 
 **Effects:** None
 
-**Application question:** What should the assistant remember from this answer?
-
 **Problem ids:**
 - [prob-answers-that-do-not-carry](#prob-answers-that-do-not-carry) (Answers that do not carry)
 
@@ -1781,11 +1757,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Application question, Operator, Specializes, Adopts, Selected by.
 
 ### fit-the-hub-to-quest
 
-<!-- esoi-base: name=258a802a approach=88830adb purpose=0368a8d9 description=795d59bc measures_of_success=774596d6 milestones=f3dcc620 knowledge=9dc3a7e8 parameters=dc937b59 inputs=686678ab outputs=177066c4 effects=c6a96ee5 application_question=dea9048d problem_ids=be163ec3 ideal_ids=80b918aa metric_ids=c781ba94 implementations=c6f7fdc4 interface_name=31855bcd selected=c6f7fdc4 authoritative_metric_id=c781ba94 milestones_sentence=c9d496b6 -->
+<!-- esoi-base: name=258a802a approach=88830adb purpose=0368a8d9 description=795d59bc measures_of_success=774596d6 milestones=f3dcc620 knowledge=9dc3a7e8 parameters=dc937b59 inputs=686678ab outputs=177066c4 effects=c6a96ee5 problem_ids=be163ec3 ideal_ids=80b918aa metric_ids=c781ba94 implementations=c6f7fdc4 interface_name=31855bcd selected=c6f7fdc4 authoritative_metric_id=c781ba94 milestones_sentence=c9d496b6 -->
 
 > Chosen now: [Transitional Hub Parts](../esoi/transitional-hub-parts/SPECS.md#transitional-hub-parts) (it is the one selected).
 
@@ -1826,8 +1802,6 @@
 - cases (offer: the neutral cases Learn from feedback makes from corrections, with nothing private left)
 
 **Effects:** The effects of the hub solutions it applies: run records, settings and credentials a run needs, what is retained and expired, requests taken out of their sources, work run unasked, files written and changes carried back, and the changes, messages and spending the hub's whole makes for the person
-
-**Application question:** What does the person want the assistant to do?
 
 **Problem ids:**
 - [prob-claims-that-do-not-match-the-account](#prob-claims-that-do-not-match-the-account) (Claims that do not match the account)
@@ -1871,7 +1845,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Application question, Operator, Specializes, Adopts, Selected by.
 
 ## Implementations
 

@@ -107,8 +107,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Approach:** Reads a run's live activity log and decides whether it should keep running or stop.
 
-**Application question:** How often should a long-running job be checked for being stuck?
-
 **Out of scope:** Stopping a run because it has taken a long time, and judging whether a run achieved its goal.
 
 **Normally carried out by:** the run reviewer (AI)
@@ -146,7 +144,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Approach:** The brief of every autopilot run states the rule (names, never ids). At the send boundary the tools that write for people (the quest mailer, the email draft filer, quest notes, tasks, asks and goals) check each text for record ids and machine header labels and, when one is found, refuse with the offending strings named so the writer replaces each with the record's own name. Ids inside a URL are links and pass. The text is never rewritten, since only the writer can name a record.
 
-**Application question:** What text is about to go to a person, and what codes or labels must never appear in it?
+**Application question:** What codes or labels must never appear in what is sent to people?
 
 **Out of scope:** Whether the wording is good (Response Quality); which records a message should mention; links that do not open.
 
@@ -178,7 +176,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Approach:** Plan the operation from the request, perform only the named operation through the writer, and read the final state back, including an experiment's trial period: a running experiment's held-fixed choices are not reopened before its reevaluation date (the tool refuses and the thought is set aside for the reevaluation), and a due reevaluation is asked for, never recorded unasked.
 
-**Application question:** What change do you want to your quest, and what kinds of change may your assistant make?
+**Application question:** What kinds of change may your assistant make to your quest?
 
 **Out of scope:** Whether a change needs the person's decision (Quest Decision Requests); which data to read (Quest Context).
 

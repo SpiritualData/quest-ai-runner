@@ -10,8 +10,6 @@ Part of [Quest Intents](../README.md)
 
 **Approach:** State what Quest holds in the plain terms of Understand next focus, and say its answer in Quest's words.
 
-**Application question:** Whose quests should what is next be found on?
-
 **Out of scope:** What could come next and its order (ESOI), whether it is worth interrupting for (the hub), reading and writing the database (the host).
 
 - **Problems:**

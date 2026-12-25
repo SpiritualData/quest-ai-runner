@@ -40,8 +40,6 @@ recent_records = recall_recent_context(record_input, load_input, file_store=file
 
 **Approach:** Embeds each item and ranks stored items by how close their meaning is to the question.
 
-**Application question:** What do you want to find by meaning, and how many results do you want back?
-
 **Out of scope:** Looking up an exact identifier or literal string, which needs keyword or content search, keeping the record of the cards it indexes (persist-cards does that) and choosing which cards a request reads (retrieve-context-within-a-token-budget does that).
 
 **Normally carried out by:** the card store (automation)
@@ -77,8 +75,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Purpose:** Choose, from an ESOI specification index, the few records a new request concerns and their linked records, so the work starts from the intent that applies.
 
 **Approach:** Select the records an input concerns from a specification index, and return none when no record concerns it.
-
-**Application question:** What are you trying to do, and how widely should the search reach for matching specification records?
 
 **Out of scope:** Building the specification index, reading the chosen records in full, and ranking context cards (retrieve-context-within-a-token-budget does that).
 
@@ -118,8 +114,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Approach:** Select a run's cards and specification records from one combined search, labelled by kind and by source.
 
-**Application question:** What do you want to find in your cards and specification, and how much text may come back?
-
 **Out of scope:** Drafting the wording of a new solution, which a run does when this search reports that none covers the request (apply-changes-to-esoi-specifications does that); its arms use spec-selection for records and retrieve-context-within-a-token-budget for cards.
 
 - **Problems:**
@@ -153,8 +147,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Purpose:** Keep an assistant working through a card backend outage by serving the last known listing and holding failed writes for replay.
 
 **Approach:** Serve the last known card listing and hold every failed write for replay whenever the card backend is unreachable.
-
-**Application question:** Where should your assistant keep a copy of your cards so it can keep working when Quest cannot be reached?
 
 **Out of scope:** Storing cards durably or choosing which store holds them (persist-cards does that), and sharing one cache between hosts, since the file cache is single-host.
 
@@ -191,8 +183,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Purpose:** Hands the next turn of a conversation the cards its last turns already found, so a short follow-up needs no restating.
 
 **Approach:** Stores each turn's selected cards under the work item's key and returns the relevant ones at the start of the next turn.
-
-**Application question:** Where should recent turns be remembered, and how many turns and cards should carry into your next message?
 
 **Out of scope:** Finding cards by meaning, and a follow-up that shares no words with the earlier turns it refers to.
 

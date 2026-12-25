@@ -38,8 +38,6 @@ matching_quests, ranked_quests = place_on_a_quest(message, previous_message, per
 
 **Approach:** Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match.
 
-**Application question:** What do you want to know about your account as it is right now?
-
 **Out of scope:** How a reply is shown (Quest Work Shown); general reply quality, which the hub's Response Quality owns.
 
 - **Problems:**
@@ -71,7 +69,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Approach:** Rank the person's quests for the text by what each quest holds (its words) and what it means (its embedding), both reading what the quest is for (its vision statement and purpose, one shared text) beside the owner's scope, which stays the binding routing rule, show the model the best candidates first by number, and let the model pick which are about the text, or none; the user's priority orders what is left. The host (the Quest backend) owns the quests and supplies the function; the runner calls it through this port and never guesses a quest by its own heuristics when it is present.
 
-**Application question:** What is your message about, what quest are you working in, and may it belong to more than one quest?
+**Application question:** Can one message belong to several of your quests, or only to one?
 
 **Out of scope:** Holding the quests and their intents as the standing view and framing work with them (Quest Intents). A quest the person chose explicitly, such as the Quest chat of one quest: an explicit choice is not classification, so the pin stays. Whether a write may bind to a quest unasked, which is the host's write guard over the placement.
 

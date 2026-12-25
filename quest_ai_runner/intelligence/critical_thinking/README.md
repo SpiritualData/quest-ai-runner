@@ -41,8 +41,6 @@ check_a_decision_with_independent_views()
 
 **Approach:** Carry the ESOI method in the deep run's standing instructions, put the slice of the specification the goal serves (its next milestone and the metric that measures it) into the brief, and have the runner read that metric before and after the work and write both readings to the run's record. The solution and metric a task's result names are those of the specification of the task's own quest (its solutions are listed in the brief): the AI system's own records (Quest AI Runner's and the hub library's) are refused for a task unless that quest's specification holds them, by the tool and again when the run's payload is built (task_metric_scope), and a task whose quest has no fitting solution adds one to that specification or reports no metric with a reason.
 
-**Application question:** What goal should the run work on, in what folder, and what measure should it read before and after?
-
 **Out of scope:** Editing ESOI records (adding or changing a record or field), and the mechanics of reading a metric's value or drafting a metric for a task that has none.
 
 - **Used by:** [Think critically about a request](../SPECS.md#think-critically-about-a-request)

@@ -174,8 +174,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Approach:** Look at a ranked few of the solutions in the person's own projects before proposing a new one, and let one call say that none fits.
 
-**Application question:** Should the assistant look in your other projects before it proposes something new?
-
 **Out of scope:** Ranking the solutions and holding the indexes (the host does both), a quest's own solutions, and writing to another project.
 
 **Inherited:** knowledge from @hub/find-relevant-solutions

@@ -244,7 +244,7 @@
 
 ### quest-requests
 
-<!-- esoi-base: name=5a316dc5 approach=57132e27 purpose=5cf3b35f description=617d1813 out_of_scope=7c628e15 measures_of_success=10057c96 milestones=708f3fb8 knowledge=423b802b tags=3619981d parameters=ecd1b633 inputs=fff003bb outputs=5eda5453 effects=716e65f6 usage_notes=65b80eb9 application_question=7ff0e52e operator=d129780b problem_ids=5c51d082 ideal_ids=56bbb67c metric_ids=0a191b82 implementations=5ec22dce interface_name=84d69dab selected=feeed9f6 authoritative_metric_id=e5844abe milestones_sentence=91a3d9d0 -->
+<!-- esoi-base: name=5a316dc5 approach=57132e27 purpose=5cf3b35f description=617d1813 out_of_scope=7c628e15 measures_of_success=10057c96 milestones=708f3fb8 knowledge=423b802b tags=3619981d parameters=ecd1b633 inputs=fff003bb outputs=5eda5453 effects=716e65f6 usage_notes=65b80eb9 application_question=7831c3f3 operator=d129780b problem_ids=5c51d082 ideal_ids=56bbb67c metric_ids=0a191b82 implementations=5ec22dce interface_name=84d69dab selected=feeed9f6 authoritative_metric_id=e5844abe milestones_sentence=91a3d9d0 -->
 
 > Chosen now: [Offline Lifecycle Harness](#quest-requestsqar_runner) (it is the one selected and the metric determines it best, 46 of 47 cases).
 
@@ -278,7 +278,7 @@
 
 **Usage notes:** Run by the lane entry point of the host.
 
-**Application question:** Whose requests should your assistant take in, and how often should it look for new ones?
+**Application question:** Whose requests should your assistant take in?
 
 **Operator:** the lane (automation)
 
@@ -375,7 +375,7 @@
 
 ### guide-by-feedback
 
-<!-- esoi-base: name=4c137c40 approach=09829bb0 purpose=4f96e8f1 description=ec12d75e out_of_scope=fe9404aa measures_of_success=267ef5c9 milestones=d9474aa5 knowledge=3958f60c parameters=9bae9b6e inputs=31f7bb0d outputs=cf0a03c0 effects=e757a86e usage_notes=41e0b3b5 application_question=61b3618b problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=a6ba9c1e implementations=902a4c39 interface_name=78d65d75 selected=a9fd0785 authoritative_metric_id=a6ba9c1e milestones_sentence=5c1d0093 -->
+<!-- esoi-base: name=4c137c40 approach=09829bb0 purpose=4f96e8f1 description=ec12d75e out_of_scope=fe9404aa measures_of_success=267ef5c9 milestones=d9474aa5 knowledge=3958f60c parameters=9bae9b6e inputs=31f7bb0d outputs=cf0a03c0 effects=e757a86e usage_notes=41e0b3b5 problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=a6ba9c1e implementations=902a4c39 interface_name=78d65d75 selected=a9fd0785 authoritative_metric_id=a6ba9c1e milestones_sentence=5c1d0093 -->
 
 > Chosen now: [Universal Guidance Provider](#guide-by-feedbackuniversal) (it is the one selected). [Live Ledger and Provider Arm](#guide-by-feedbackledger_guidance) is a challenger at offline.
 
@@ -407,8 +407,6 @@
 
 **Usage notes:** Wire the provider into the orchestrator so selection runs once before planning; rank by relevance when the card limit has room, add a vector or model filter where precision matters.
 
-**Application question:** What have you corrected before that your assistant should remember, and how many of those corrections should it bring to each reply?
-
 **Problem ids:**
 - [prob-long-term-goal-goes-quiet](#prob-long-term-goal-goes-quiet) (Long-Term Goal Goes Quiet)
 
@@ -432,7 +430,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Operator, Specializes, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Operator, Specializes, Adopts.
 
 ### prioritize-what-competes-for-attention
 

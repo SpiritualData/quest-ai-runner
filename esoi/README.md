@@ -107,8 +107,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 
 **Approach:** Judge the assistant from the person's seat by what happened in their Quest and what the reply claimed, weigh each passed request against what it cost, and keep here only what is Quest's own.
 
-**Application question:** What does a day with your Quest assistant ask of it, and how much does each part matter to you?
-
 **Out of scope:** How a request is processed. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
 **Inherited:** usage notes from @hub/run-the-parts-as-one-whole
@@ -140,8 +138,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 
 **Approach:** Reach Quest through one client, declare each operation Quest supports with the requests it serves, and hold every statement about the account to the account as it is at that moment.
 
-**Application question:** What in your Quest do you want read or changed?
-
 **Out of scope:** Which operation a request needs and which context it needs. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
 - **Problems:**
@@ -167,8 +163,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 **Purpose:** Let every request be answered for what the person is working toward.
 
 **Approach:** Place each request among the person's quests, answer it from the intent it serves, and run work unasked only when the person's settings allow.
-
-**Application question:** What are you asking, and what are you working toward?
 
 **Out of scope:** How a request is planned, how its context is chosen and how its result is checked. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
@@ -198,8 +192,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 
 **Approach:** Allow only the tools and writes the person's authority covers, change a quest exactly as asked and once, and write for people in the names they know, never in machine keys.
 
-**Application question:** What may your assistant reach and change for you, and what may it send to others?
-
 **Out of scope:** Which model answers, how the web and public research are searched, and how an agent session runs. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
 - **Problems:**
@@ -225,8 +217,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 **Purpose:** Make the assistant each Quest user's own: their requests taken in, the right representative acting, their decisions left to them and their aims kept moving.
 
 **Approach:** Take in every request made in Quest once, hand it to the representative that fits, bring each person exactly the decisions that are theirs, and keep what they are working toward moving.
-
-**Application question:** What do you want from Quest AI right now, and what decisions stay yours?
 
 **Out of scope:** How a representative is resolved, how asking is decided and how feedback is learned from. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
@@ -262,8 +252,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 
 **Approach:** Declare the person's intents, quests, records and scope as they are now, so the hub reads each request's records from the quest it belongs to.
 
-**Application question:** What in your Quest should the assistant be able to read for this request?
-
 - **Problems:**
   - **[Claims that do not match the account](../quest_ai_runner/SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
   - **[Requests that miss their quest](../quest_ai_runner/SPECS.md#prob-requests-that-miss-their-quest):** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
@@ -284,8 +272,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 **Purpose:** Tell the hub every operation Quest supports, which requests each serves, what each changes, and whether it is open to this person now.
 
 **Approach:** Declare each operation Quest supports with the requests it serves, what it changes and whether it is open to this person now.
-
-**Application question:** Which operation of Quest does this request need?
 
 - **Problems:**
   - **[Claims that do not match the account](../quest_ai_runner/SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
@@ -335,8 +321,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 
 **Approach:** Declare each surface that takes requests, the representative who answers on it, and the decisions waiting with their owners.
 
-**Application question:** Who answers for you on this surface, and whose decision is this?
-
 - **Problems:**
   - **[One person, many voices](../quest_ai_runner/SPECS.md#prob-one-person-many-voices):** The same request gets a different or unfit answer depending on the surface and the representative that took it.
   - **[Asks that go astray](../quest_ai_runner/SPECS.md#prob-asks-that-go-astray):** A decision meant for one person is answered by someone else's AI, is shown from the wrong quests, or stays open for months.
@@ -357,8 +341,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 **Purpose:** Tell the hub what the person's plan allows, what has been spent, what work is queued, running, stuck or failed, and what standing work is due when.
 
 **Approach:** Declare the plan allowance, the spend so far, the state of each piece of work and the standing work with when it is due.
-
-**Application question:** What work should run, and when is it done?
 
 - **Problems:**
   - **[Spend out of sight](../quest_ai_runner/SPECS.md#prob-spend-out-of-sight):** Model calls use up a person's plan faster than anyone sees.
@@ -381,8 +363,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 
 **Approach:** Build the person's Quest context once for the environment an AI works in, within their scope.
 
-**Application question:** Where is this AI working, and which context should it have there?
-
 - **Problems:**
   - **[Context split across environments](../quest_ai_runner/SPECS.md#prob-context-split-across-environments):** A person's context lives in Quest, in files, in chats and in each AI session, so an AI in one environment lacks what another holds and the person pastes it across.
   - **[Requests that miss their quest](../quest_ai_runner/SPECS.md#prob-requests-that-miss-their-quest):** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
@@ -403,8 +383,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 
 **Approach:** Answer how to do things in Quest from its public capabilities and its guide, the same way for everyone, so a person without a subscription learns about Quest.
 
-**Application question:** What do you want to do in Quest?
-
 - **Problems:**
   - **[Quest's features unknown](../quest_ai_runner/SPECS.md#prob-quests-features-unknown):** The assistant does not know what Quest can do, so it says it cannot do what Quest can, or invents a button, and a person who does not know either has no way to find out.
 - **Ideals:**
@@ -423,8 +401,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 
 **Approach:** Declare each answer and correction with its person, quest scope, work and time, so it is remembered and learned from.
 
-**Application question:** What should the assistant remember from this answer?
-
 - **Problems:**
   - **[Answers that do not carry](../quest_ai_runner/SPECS.md#prob-answers-that-do-not-carry):** What a person has already answered or corrected is not there on the next run, so they are asked again or say it again, and no other product's AI learns from it.
 - **Ideals:**
@@ -442,8 +418,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 **Purpose:** Hand each of Quest's declarations to the hub input or parameter that takes it, then run the hub's own whole for each request, so the hub's intelligence serves Quest without Quest AI Runner rebuilding any of it.
 
 **Approach:** Hand each declaration to the hub input or parameter that takes it, then run the hub's own whole for each request, rebuilding none of its intelligence.
-
-**Application question:** What does the person want the assistant to do?
 
 - **Problems:**
   - **[Claims that do not match the account](../quest_ai_runner/SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.

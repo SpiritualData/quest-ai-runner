@@ -8,7 +8,7 @@
 
 ### know-what-is-next-on-quests
 
-<!-- esoi-base: name=ad7374bf approach=7d2cf4c3 purpose=9bfb21b9 description=3feab04b out_of_scope=481ece56 measures_of_success=5a1c20bb milestones=6ea07e4e inputs=7c9d8370 outputs=cb2733a7 effects=b4c092bb usage_notes=7d941186 application_question=18256df6 problem_ids=5512e7ea ideal_ids=d32f9327 metric_ids=84fbc82e implementations=99fed518 interface_name=4c76b447 selected=99fed518 authoritative_metric_id=84fbc82e -->
+<!-- esoi-base: name=ad7374bf approach=7d2cf4c3 purpose=9bfb21b9 description=3feab04b out_of_scope=481ece56 measures_of_success=5a1c20bb milestones=6ea07e4e inputs=7c9d8370 outputs=cb2733a7 effects=b4c092bb usage_notes=7d941186 problem_ids=5512e7ea ideal_ids=d32f9327 metric_ids=84fbc82e implementations=99fed518 interface_name=4c76b447 selected=99fed518 authoritative_metric_id=84fbc82e -->
 
 > Chosen now: [Quest Records to the Hub](#know-what-is-next-on-questsquest-records-to-the-hub) (it is the one selected).
 
@@ -42,8 +42,6 @@
 
 **Usage notes:** `quest_ai_runner.run(QuestNext).next(holdings, history)`. The shape of `holdings` is in quest_situation.py.
 
-**Application question:** Whose quests should what is next be found on?
-
 **Problem ids:**
 - [prob-shared-intelligence-kept-in-the-product](../../../../SPECS.md#prob-shared-intelligence-kept-in-the-product) (Shared intelligence kept in the product)
 
@@ -64,7 +62,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Parameters, Specializes, Adopts.
+> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Parameters, Application question, Specializes, Adopts.
 
 ## Implementations
 

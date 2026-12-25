@@ -96,8 +96,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Approach:** The reply voice answers first. A directive about the long-term goal is added to it, saying when to add one short pointer, at which level, with the real milestone and reading, and when to leave it out; a grader checks both sides on labelled cases.
 
-**Application question:** What long-term goal are you working toward, and how short should the reminder of it be?
-
 **Out of scope:** Choosing the milestone or the metric (the quest and its intent hold them), creating or linking intents (only a person does), the representative's standing view (quest-intents holds it) and correcting a repeated mistake (guide-by-feedback does that).
 
 - **Problems:**
@@ -132,8 +130,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Purpose:** Give a person on Quest the same answer to what is next that anyone applying ESOI gets, from everything their quests already hold.
 
 **Approach:** State what Quest holds in the plain terms of Understand next focus, and say its answer in Quest's words.
-
-**Application question:** Whose quests should what is next be found on?
 
 **Out of scope:** What could come next and its order (ESOI), whether it is worth interrupting for (the hub), reading and writing the database (the host).
 

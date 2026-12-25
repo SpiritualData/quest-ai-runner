@@ -58,7 +58,7 @@ standing_guidance = learn_from_feedback()
 
 **Approach:** Claim each queued task once and honour its schedule and team, accept input while work runs, describe attachments so they can ground the reply, and report the outcome as a decision-request or a note. A failed task is re-run automatically at most twice, each rerun told why and which rerun it is; after that its creator is asked, and only their approval runs the same task again. An ask the runner raises with no named person goes to, in order: the goal's owner, the person the run works for, the configured default, then the human whose AI rep ran the task, never the quest's owner; the quest id comes from the run, and when nobody can be asked the task says so (Nobody has been asked) instead of waiting with no ask. A stop on a person is claimed only with a real decision: the word none is no id and an id Quest answers 404 for is dropped.
 
-**Application question:** Whose requests should your assistant take in, and how often should it look for new ones?
+**Application question:** Whose requests should your assistant take in?
 
 **Out of scope:** Which representative handles a request (Quest Representatives); how it is planned (Planner).
 
@@ -126,8 +126,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Purpose:** Help the assistant stop repeating a mistake a person has already corrected, so they only have to say it once.
 
 **Approach:** Turn each correction into guidance kept apart from one-off requests and shown where it bears on the turn.
-
-**Application question:** What have you corrected before that your assistant should remember, and how many of those corrections should it bring to each reply?
 
 **Out of scope:** Pointing the person toward their quest's next step (guide-toward-the-long-term-goal does that) and one-off requests, which are never promoted to permanent rules.
 

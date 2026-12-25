@@ -48,8 +48,6 @@ prepared_attachments = describe_an_attachment(attached_files, model_tier=model_t
 
 **Approach:** Accept each request through its own channel, describe what came with it, and route it to the handling it needs.
 
-**Application question:** What do you want to ask or hand over, in a message, command or attachment?
-
 **Out of scope:** Turning a request into an answer or a run (the Mind does that), classifying it as a message route (the Planner does that) and reading its attachments (describe-an-attachment does that).
 
 - **Problems:**
@@ -102,8 +100,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Approach:** Holds each message a person sends during a run and delivers it once to the next decision of that same run.
 
-**Application question:** What do you want to change, pause or stop while your assistant is working?
-
 **Out of scope:** Ordering messages across different conversations, and choosing how a run responds to what it is told.
 
 **Normally carried out by:** the inbox (automation)
@@ -136,8 +132,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Purpose:** Gives a person the text a vision model writes for an image a person attached at a cost and delay that its metric accepts.
 
 **Approach:** A prompt declared as a prompt spec makes one model call to describe an attached image so a reply can be grounded in it.
-
-**Application question:** What images have you attached, and how much cost or waiting will you accept to have them described?
 
 **Out of scope:** Choosing the model tier (choose-a-model-for-each-tier does that), receiving the attachment (take-in-the-world does that) and the surrounding turn or run.
 
