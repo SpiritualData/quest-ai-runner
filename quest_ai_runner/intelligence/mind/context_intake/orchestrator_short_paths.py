@@ -37,7 +37,7 @@ GOALS_LINE = (f"{OPEN_GOALS_READ}(): the open goals of every quest they can reac
               "newest notes (where bans, moved dates, rules and money are recorded). Read this one, not one list per quest, for what is due, behind or at risk across their quests, "
               "what to do first, and with any plan of their days or weeks")
 RECORDS_LINE = (f"{QUEST_RECORDS_READ}(quest_id): the entries and totals of one quest's logs and trackers (spending, sessions, runs, journals). Read it to add up, count "
-                "or list what was logged")
+                "or list what was logged, and for a time, a best or a result of theirs: leave quest_id out when the message names no quest, and the logs of every quest are read")
 #: How the thread is read: a pasted email was taken to be by the teammate who posted it, and the team was told to answer the teammate.
 THREAD_READS_AS = ("(The team's thread, oldest first. The name before a colon is the teammate who posted that message. A text they paste is by whoever it says it is from, "
                    "outside the team: a reply to it goes to them.)")
@@ -140,7 +140,8 @@ class QuestTurnSystem:
         if self.orchestrator.tools is None:
             return []
         from quest_ai_runner.intelligence.mind.response_writer import work_trace
-        return [spec for spec in self.orchestrator.tools.offered() if spec.name not in tool_guards.RESEARCH_TOOLS and spec.name != work_trace.SCHOLARLY_TOOL]
+        left_out = {"find_quest"} if callable((getattr(self.rs, "context_meta", None) or {}).get("record_reader")) and self.orchestrator.few_quests() else set()
+        return [spec for spec in self.orchestrator.tools.offered() if spec.name not in tool_guards.RESEARCH_TOOLS and spec.name != work_trace.SCHOLARLY_TOOL and spec.name not in left_out]
 
     def run_tool(self, name: str, args: Dict[str, Any]) -> Dict[str, Any]:
         return self.orchestrator.read_by_tool(self.rs, name, args)
@@ -331,6 +332,8 @@ class ShortPathsMixin:
     def read_quest_records(self, rs: SimpleNamespace, args: Dict[str, Any]) -> Dict[str, Any]:
         """What one quest's logs and trackers hold, from the consumer's reader (``context_meta["record_reader"]``)."""
         quest_id = str(args.get("quest_id") or rs.quest_id or "")
+        if not quest_id:
+            return self.read_all_records(rs)
         locator = f"{QUEST_RECORDS_READ}({quest_id})"
         if not self.may_read_records(rs, quest_id):
             return {"kind": "error", "locator": locator, "error": "that is not a quest they can reach, so nothing of it was read"}
@@ -338,6 +341,18 @@ class ShortPathsMixin:
         if found is None:
             return {"kind": "error", "locator": locator, "error": "the logs of that quest could not be read"}
         return {"kind": "query", "locator": locator, "text": str(found).strip() or "Nothing is logged on this quest."}
+
+    def read_all_records(self, rs: SimpleNamespace) -> Dict[str, Any]:
+        """What the logs of every quest they can reach hold: a time or a total asked for with no quest named is in one of them."""
+        from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
+        quests = status_snapshot.reachable_quests(self.tools)[:status_snapshot.PORTFOLIO_QUESTS]
+        found = self.with_records(rs, {"kind": "query", "locator": f"{QUEST_RECORDS_READ}()", "text": "Quests read: " + "; ".join(str(q.get("title")) for q in quests)}, quests)
+        return found if found.get("records_added") else {"kind": "error", "locator": f"{QUEST_RECORDS_READ}()", "error": "no log of their quests could be read"}
+
+    def few_quests(self) -> bool:
+        """They have so few quests that every one is listed for the turn already: finding one by its name would tell nothing more."""
+        from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
+        return 0 < len(status_snapshot.reachable_quests(self.tools)) <= status_snapshot.PORTFOLIO_QUESTS
 
     def may_read_records(self, rs: SimpleNamespace, quest_id: str) -> bool:
         """Whether the asker can reach ``quest_id``, which the model chose: a quest the consumer put in this turn's scope, or one ``find_quest`` returns for that id. No

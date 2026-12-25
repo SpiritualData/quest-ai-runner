@@ -244,3 +244,18 @@ def test_what_the_writer_misses_is_read_once_before_the_full_flow_takes_the_turn
     provider.answer = scripted
     result, records = turn(monkeypatch, "account_read", provider, "help me pick how to handle that paper")
     assert result.text == "Test it in your own data first." and len(records.asked) == 1 and not provider.planned
+
+
+def test_with_no_quest_named_the_logs_of_every_quest_are_read_and_no_quest_is_looked_up_by_name(monkeypatch):
+    from quest_ai_runner.body.hands.quest_operations import tools_quest_ops
+    from quest_ai_runner.world.tools.tools import ToolRegistry
+    mine = [{"quest_id": f"mine-{n}", "outcome": f"Plan {n}"} for n in range(3)]
+    monkeypatch.setattr(tools_quest_ops, "reachable_quest_rows", lambda client: mine)
+    orchestrator = Orchestrator(retrieval=Records(), provider=Provider(), registry=ModelRegistry(Provider()))
+    orchestrator.tools = ToolRegistry([tools_quest_ops.find_quest_spec({}, client_factory=lambda: object())])
+    meta = {"record_reader": lambda quest_id: f"entries of {quest_id}"}
+    rs = SimpleNamespace(context_meta=meta, _ctx_meta=meta, quest_id="", user_message="x")
+    text, runners = catalogue(orchestrator, rs)
+    assert "find_quest" not in text and all(f"entries of mine-{n}" in runners["quest_records"]({})["text"] for n in range(3))
+    mine += [{"quest_id": f"mine-{n}", "outcome": f"Plan {n}"} for n in range(3, 20)]
+    assert "find_quest" in catalogue(orchestrator, rs)[0]      # more quests than are listed for a turn
