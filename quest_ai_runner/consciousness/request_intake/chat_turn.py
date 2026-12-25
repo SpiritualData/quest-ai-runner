@@ -4,18 +4,21 @@ Role: the host edge. It builds what the flow is asked, Quest's operations for th
 and the reply as chat events. The flow itself is the hub's ``respond_to_request``. It is chosen instead of the orchestrator by one setting, off by default."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, Callable, Mapping, Optional, Sequence, Tuple
 
 from hubofhubs.api import (EVENT_DONE, EVENT_RESULT, Asked, Limits, Reader, Response, RequestRecord, ack_event, parts_for_tiers,
-                           respond_to_request)
+                           request_flow_STOPPED_BY_PERSON, respond_to_request)
 
 from quest_ai_runner.body.configuration.runtime_settings import process_environment
-from quest_ai_runner.body.hands.system_operations.cards import finished, take_backs_of, with_its_changes
+from quest_ai_runner.body.hands.system_operations.cards import finished, last_change_of, take_backs_of, with_its_changes
+from quest_ai_runner.body.hands.system_operations.lean import LeanOperations
 from quest_ai_runner.body.hands.system_operations.quest_operations import DOCS_ONLY, Means, QuestOperations, Turn
 from quest_ai_runner.consciousness.request_intake.chat_attachments import WithAttachments, looking_with, name_of_item, reading_first
 from quest_ai_runner.consciousness.request_intake.chat_events import ChatHost, Emit, close
+from quest_ai_runner.consciousness.request_intake.chat_learning import learn_after
+from quest_ai_runner.consciousness.request_intake.chat_state import ConversationOperations
 
 #: The one setting that chooses this flow for chat turns. Off unless it is "1".
 SETTING = "QAR_ONE_REQUEST_FLOW"
@@ -51,6 +54,8 @@ class Chat:
     changes_wait: bool = False                                   # "Allow all" is off: a change waits for their yes
     cards: bool = False                                          # the surface shows a waiting change on a card with Run, Edit and Cancel
     work_trace: str = ""                                         # "owner" or "shared": who sees the work trace; empty sends none
+    mode: str = ""                                               # "brainstorm" or "normal" where this conversation can switch; empty where it can't
+    claim_waiting: Callable[[], bool] = lambda: True             # takes the waiting card so its change runs once; False when it was taken already
 
     @property
     def subject(self) -> str:
@@ -72,12 +77,21 @@ def asked_of(chat: Chat) -> Asked:
     return Asked(chat.words, person=chat.person, subject=chat.subject, conversation=tuple(map(with_its_changes, chat.conversation)),
                  attachments=tuple({"name": name_of_item(item)} for item in chat.attachments),
                  now=f"{chat.now.isoformat(timespec='minutes')} ({chat.now:%A})", shared=chat.shared, only_talk=chat.only_talk,
-                 changes_wait=chat.changes_wait)
+                 changes_wait=chat.changes_wait, already_done=done_before_stopping(chat.conversation))
 
 
 def tokens_of(vendor: Any) -> Mapping[str, int]:
     """The tokens a model caller has counted so far; its own count, so every call through it is in it."""
     return {name: int(getattr(vendor, name, 0) or 0) for name in ("tokens_in", "tokens_out")}
+
+
+def done_before_stopping(conversation: Sequence[Mapping[str, Any]]) -> Tuple[Tuple[str, Mapping[str, Any]], ...]:
+    """The changes the newest reply's request had made when it stopped before it was finished: going on with it does not make them again."""
+    newest = next((entry for entry in reversed(conversation) if entry.get("by") == "assistant"), None)
+    record = (newest or {}).get("record")
+    if not (isinstance(record, Mapping) and record.get("unfinished")):
+        return ()
+    return tuple((str(step.get("call")), dict(step.get("arguments") or {})) for step in record.get("steps") or ())
 
 
 def turn_of(chat: Chat) -> Turn:
@@ -86,7 +100,7 @@ def turn_of(chat: Chat) -> Turn:
 
 
 def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancelled: Callable[[], bool] = lambda: False,
-                drain: Callable[[], Sequence[str]] = lambda: (), limits: Limits = Limits()) -> Response:
+                drain: Callable[[], Sequence[str]] = lambda: (), limits: Limits = Limits(), pathways: Any = None) -> Response:
     """Answer one chat turn, emitting its events as they happen. A model call that fails is reported as a failed turn and raised, never saved as a reply."""
     host = ChatHost(emit, chat.person, cancelled, drain, chat.work_trace)
     if not chat.words.strip() and not chat.attachments:
@@ -94,7 +108,8 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
         host.send(EVENT_DONE, result_kind="answer")
         return Response(DID_NOT_CATCH, RequestRecord(asked_of(chat)))
     emit(ack_event().to_dict())
-    system = QuestOperations(means, turn_of(chat))
+    quest = LeanOperations(QuestOperations(means, turn_of(chat)), done_before_stopping(chat.conversation), last_change_of(chat.conversation))
+    system = state = ConversationOperations(quest, chat, means, emit)
     parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=chat.preferences), models.worker, models.checker)
     if chat.attachments:
         look = looking_with(models.vendor, models.resolve_tier(models.worker)) if models.sees_pictures else None
@@ -110,5 +125,15 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
         spent = {name: after - used[name] for name, after in tokens_of(models.vendor).items()}
         if any(spent.values()):
             host.send("tokens", data={**spent, "total": spent["tokens_in"] + spent["tokens_out"], "final": True})
-    close(response, host, chat.plan_feature, finished(chat, means, getattr(system, "system", system)))
+    records = dict(finished(chat, means, quest))
+    if state.target:
+        records["practiced_target"] = state.target
+    if response.stopped and records.get("practiced_record"):      # kept with the reply, so going on with it starts from what was done
+        records["practiced_record"] = {**records["practiced_record"], "unfinished": chat.words}
+    if response.stopped == request_flow_STOPPED_BY_PERSON:
+        done = " ".join(r.said for r in response.record.receipts if r.effect != "reads" and r.said)
+        if done:      # a stopped turn that changed something says so and keeps the record of it; one that changed nothing only ends
+            response = replace(response, text=f"Stopped. {done}")
+    close(response, host, chat.plan_feature, records)
+    learn_after(chat, response.record, response.text, means.assembler, pathways)
     return response

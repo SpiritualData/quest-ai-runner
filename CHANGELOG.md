@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Conversation state in the hub's request flow: brainstorming is left or started by an operation (`Chat.mode`); a change waiting on a card can be run, edited or dropped in words (`Chat.claim_waiting` sees to it that it runs once); a request that stopped keeps what it did, and going on with it does not do that again; after the reply the turn is handed to the cards' write-back and the pathway log on a thread of its own (`answer_chat(..., pathways=)`).
+
 - A turn answered through the hub's request flow says in plain words what it is doing and, from each receipt, what came of it; sends the work trace (`Chat.work_trace`) of the records and pages its reads gave; and ends with a `tokens` event counting every model call of the turn, tool turns included.
 
 - A turn answered through the hub's request flow honors the person's standing permission: with `Chat(changes_wait=True)` no change is made at once. It goes on the card under the reply (`cards=True`), which the chat's Run, Edit and Cancel act on through `run_step_of`, or else into their asks. A change made at once carries an Undo, and "undo that" or "make it 4 pm instead" in a later message works from the earlier message's stored record.

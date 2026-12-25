@@ -72,3 +72,57 @@ def test_progress_says_what_is_being_done_and_only_a_receipt_says_done():
     assert said == ["Create quest goal \u201cstretch\u201d; Looking up quest goals", "The goal is on Run."]
     trace = next(e["data"] for e in events if e["type"] == "work_trace")
     assert trace["counts"]["read"] == 1 and "My secret plan" not in str(trace)
+
+
+def chat_with(conversation=(), **kept):
+    from datetime import datetime
+    from quest_ai_runner.api import Chat
+
+    return Chat(person=PERSON, words="yes", now=datetime(2026, 3, 4, 9, 0), conversation=conversation, cards=True, changes_wait=True, **kept)
+
+
+def test_a_yes_runs_the_waiting_change_once_and_the_earlier_card_says_so():
+    from quest_ai_runner.consciousness.request_intake.chat_state import RUN_WAITING, ConversationOperations
+
+    calls, taken = [], []
+    means = Means(registry=registry(calls))
+    record = record_of("awaiting_approval", [("create_quest_goal", {"title": "stretch"})], "add stretch", means.registry.get)
+    chat = chat_with(({"by": "assistant", "text": "Create it?", "record": record},), claim_waiting=lambda: not taken and not taken.append(1))
+    system = ConversationOperations(QuestOperations(means, Turn(cards=True)), chat, means, lambda event: None)
+
+    offered = next(o for o in system.offered() if o.name == RUN_WAITING)
+    first = system.hold(RUN_WAITING, {"changes": {"title": "stretch more"}}, PERSON)
+    again = system.hold(RUN_WAITING, {}, PERSON)
+
+    assert "stretch" in offered.does and first.state == "done" and again.state == "already_so"
+    assert [args["title"] for _, args in calls] == ["stretch more"] and system.target["record"]["state"] == "done"
+
+
+def test_brainstorming_is_switched_by_an_operation_and_what_an_unfinished_request_did_is_known():
+    from quest_ai_runner.consciousness.request_intake.chat_state import BRAINSTORMING, ConversationOperations
+    from quest_ai_runner.consciousness.request_intake.chat_turn import done_before_stopping
+
+    events = []
+    system = ConversationOperations(QuestOperations(Means(), Turn()), chat_with(mode="brainstorm"), Means(), events.append)
+    assert next(o for o in system.offered() if o.name == BRAINSTORMING).ends_only_talk
+    assert system.carry_out(BRAINSTORMING, {}, PERSON).state == "done" and events == [{"type": "mode_signal", "data": {"signal": "exit_brainstorm"}}]
+
+    step = {"call": "create_quest_goal", "arguments": {"title": "stretch"}}
+    reply = {"by": "assistant", "text": "Out of time.", "record": {"state": "done", "unfinished": "add two", "steps": [step]}}
+    assert done_before_stopping((reply,)) == (("create_quest_goal", {"title": "stretch"}),)
+
+
+def test_learning_runs_behind_the_reply_and_not_for_a_chat_others_read():
+    from hubofhubs.api import Asked, Receipt, RequestRecord
+    from quest_ai_runner.consciousness.request_intake.chat_learning import learn_after
+
+    learned = []
+
+    class Cards:
+        def record(self, words, outcome):
+            learned.append((words, outcome["response"]))
+
+    record = RequestRecord(Asked("yes")).received((Receipt("list_quest_goals", "done"),))
+    learn_after(chat_with(), record, "Done.", Cards(), None).join(timeout=5)
+
+    assert learned == [("yes", "Done.")] and learn_after(chat_with(shared=True), record, "Done.", Cards(), None) is None
