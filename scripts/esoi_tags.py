@@ -10,6 +10,8 @@ import csv
 import sys
 from pathlib import Path
 
+from esoi.structure.intent_registry.tables import stated
+
 
 TAG_PROCEDURE = "see docs/explanation/spec-selection.md, Solution tags: a tag links the problems it mitigates and is back-filled"
 
@@ -106,7 +108,7 @@ def solution_tags(ctx) -> list:
     listed = read_tags(ctx.root, ctx.config.structure_dir)
     if not listed:
         return []
-    solutions = ctx.every_solution()
+    solutions = [stated(row) for row in ctx.every_solution()]   # a tag inherited from another library is listed there
     for line in tag_notes(listed, solutions):
         print(line, file=sys.stderr)
     known = {row.get("problem_id", "") for row in ctx.registry.problems}

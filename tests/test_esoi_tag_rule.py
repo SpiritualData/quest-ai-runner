@@ -4,6 +4,7 @@ import csv
 import importlib.util
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 from esoi import intents
 
@@ -77,3 +78,10 @@ def test_a_json_tags_cell_is_read_by_label():
     cell = '[{"tag": "spending", "risk_ids": ["prob-spend"]}, {"tag": "prompt", "risk_ids": []}]'
     assert rules.tag_problems(LISTED, solutions(cell, "spending", ""), PROBLEMS) == []
     assert rules.tags_of(dict(tags=cell)) == ["spending", "prompt"]
+
+
+def test_a_tag_inherited_from_another_library_is_left_to_that_library():
+    row = dict(solution_id="s0", tags="spending", inherited='{"tags": "@other/s9"}')
+    ctx = SimpleNamespace(root=ROOT, config=SimpleNamespace(structure_dir="esoi"), every_solution=lambda: [row],
+                          registry=SimpleNamespace(problems=[]))
+    assert not any(line.startswith("Q1 s0:") for line in rules.solution_tags(ctx))
