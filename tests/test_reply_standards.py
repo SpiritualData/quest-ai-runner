@@ -287,19 +287,19 @@ def test_a_found_conflict_queues_nothing_even_when_the_planner_forgot_act_declin
 
 
 def test_the_ask_carries_the_conflict_in_the_question_that_is_shown_and_filed():
-    from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import file_blocked_ask
+    from quest_ai_runner.consciousness.judgment_calls.blocked_ask import file_blocked_ask
     seen = {}
 
     class Orch:
         escalation = None
         def _concise_decision_summary(self, q):
             return q
-    import quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages as m
+    import quest_ai_runner.consciousness.judgment_calls.blocked_ask as m
     orig = m.file_ask
     m.file_ask = lambda *a, **k: seen.update(k) or type("O", (), {"filed": False, "decision_id": "", "assignee": None})()
     try:
         res = type("R", (), {"output": "", "observations": [], "observations_reported": False, "coverage": None})()
-        file_blocked_ask(Orch(), None, {"found_constraint_head": "Friday will not work."}, res,
+        file_blocked_ask(Orch().escalation, Orch()._concise_decision_summary, None, {"found_constraint_head": "Friday will not work."}, res,
                          {"blocker": "needs_person"}, question="Which day?")
     finally:
         m.file_ask = orig

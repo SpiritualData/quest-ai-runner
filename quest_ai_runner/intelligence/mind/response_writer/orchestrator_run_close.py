@@ -9,6 +9,7 @@ import re
 from types import SimpleNamespace
 from typing import Any, Dict, Optional
 
+from quest_ai_runner.consciousness.judgment_calls.blocked_ask import file_blocked_ask
 from quest_ai_runner.self.role_understanding.terms import open_names as open_names_of, open_names_unless_documented, view_block
 from quest_ai_runner.intelligence.critical_thinking.names_pass import ask_line, iterate_on_names
 from quest_ai_runner.intelligence.critical_thinking.names_deep import names_deep_search
@@ -32,7 +33,7 @@ from quest_ai_runner.world.tools.worker_result import cut_future_context
 from quest_ai_runner.world.science.investigate import research_reply
 from quest_ai_runner.world.tools import tool_guards
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import (
-    adopt_turn_ask, ensure_found_constraint_head, file_blocked_ask, records_text, reply_question_verdict)
+    adopt_turn_ask, ensure_found_constraint_head, records_text, reply_question_verdict)
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import turn_holds_records
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import gathered_content
@@ -551,7 +552,7 @@ class RunCloseMixin:
                     if (verdict is not None and verdict.get("asks_person") and str(verdict.get("question") or "").strip()
                             and getattr(self, "escalation", None) is not None and not rs._decision_parked):
                         asked = SimpleNamespace(output="", decision_id=None, observations=[], observations_reported=False, coverage=None)
-                        if file_blocked_ask(self, emit, _ctx_meta, asked, reply_question_verdict(verdict),
+                        if file_blocked_ask(self.escalation, self._concise_decision_summary, emit, _ctx_meta, asked, reply_question_verdict(verdict),
                                             question=str(verdict.get("question") or "").strip()):
                             rs._parked_decision_id = asked.decision_id
                             rs._decision_parked = True
@@ -628,7 +629,7 @@ class RunCloseMixin:
                                 self, _ctx_meta, request=rs.user_message,
                                 records=records_text(getattr(rs, "context_view", ""), gathered_content(rs.gathered)),
                                 question=str(verdict.get("question") or "").strip())
-                        if file_blocked_ask(self, emit, _ctx_meta, blocked, verdict,
+                        if file_blocked_ask(self.escalation, self._concise_decision_summary, emit, _ctx_meta, blocked, verdict,
                                             question=str(verdict.get("question") or "").strip()):
                             rs.text = blocked.output
                             rs._parked_decision_id = blocked.decision_id
@@ -910,7 +911,7 @@ class RunCloseMixin:
                         and blocks_on_person(str(last_verdict.get("blocker") or ""), open_question)):
                     # What the search could not find is now the one thing only the person can give: ask for exactly that.
                     blocked_ask = SimpleNamespace(output="", decision_id=None, observations=[], observations_reported=False, coverage=None)
-                    if file_blocked_ask(self, emit, _ctx_meta, blocked_ask, last_verdict, question=open_question):
+                    if file_blocked_ask(self.escalation, self._concise_decision_summary, emit, _ctx_meta, blocked_ask, last_verdict, question=open_question):
                         rs.text = blocked_ask.output
                         rs._parked_decision_id = blocked_ask.decision_id
                         rs._decision_parked = True

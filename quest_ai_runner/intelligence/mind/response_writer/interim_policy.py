@@ -145,20 +145,6 @@ class InterimLedger:
             return self.seq
 
 
-def done_text(*, receipts: Iterable[str], coverage: Any) -> str:
-    """What was done, for the reader: the runner's own receipts (counts and titles from tool results), then the declared coverage line.
-
-    The worker's own prose is NEVER part of it (Joshua's rule, after a real turn repeated per-frequency figures the worker had derived
-    from a table it could not verify): a claim or number reaches the reader only through a receipt the run holds. A worker that
-    reports no receipts and no coverage gives an empty ``done``, and ``decide`` then sends nothing (the Trail still shows the work).
-    """
-    parts: List[str] = [f"- {str(r).strip()}" for r in receipts if str(r or "").strip()]
-    line = render_coverage_line(coverage)
-    if line:
-        parts.append(line)
-    return "\n".join(parts)
-
-
 def interim_event_data(*, done: str, why_more: str, next_step: str, coverage: Any, attempt: int, seq: int) -> Dict[str, Any]:
     """The ``data`` of an ``EVENT_INTERIM`` event under the section 10 contract (``turn_id`` is the consumer's to stamp)."""
     return interim_data(coverage, attempt=attempt, seq=seq, done=done, why_more=why_more.strip(),

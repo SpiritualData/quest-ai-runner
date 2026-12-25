@@ -1,7 +1,7 @@
 """The goal loop's two extra messages: an interim reply while work continues, and an ask when a person must act.
 
 Glue between the loop in ``orchestrator_deep_run`` and the pure policies (``interim_policy``, ``ask_policy``). Kept
-out of the loop so the loop only calls ``maybe_send_interim`` and ``file_blocked_ask``. See
+out of the loop so the loop only calls ``maybe_send_interim`` and ``file_blocked_ask`` (``judgment_calls/blocked_ask``). See
 ``docs/explanation/incremental-replies-and-asks.md``.
 """
 from __future__ import annotations
@@ -20,10 +20,11 @@ from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import INTERIM_PRO
 from quest_ai_runner.intelligence.subconscious.context_retriever.card_filter import _extract_json
 from quest_ai_runner.self.integrity.prompts.prompt_specs import render_prompt
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import found_constraint_head, turn_holds_records
+from quest_ai_runner.consciousness.judgment_calls.blocked_ask import done_text
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import (
-    Assignee, STOP_NEEDS_ANSWER, adopted_assignee, ask_event_data, ask_people, ask_text, block_type_of, blocked_goal_of, blocks_on_person, file_ask, resolve_assignee, rep_id_of, run_for_of, why_only_you_of)
+    STOP_NEEDS_ANSWER, adopted_assignee, ask_event_data, ask_people, ask_text, why_only_you_of)
 from quest_ai_runner.intelligence.mind.response_writer.interim_policy import (
-    InterimLedger, InterimState, SEND, SKIP_NO_WHY, decide, done_text, interim_event_data, interim_text_of, progress_signature, ungrounded_terms)
+    InterimLedger, InterimState, SEND, SKIP_NO_WHY, decide, interim_event_data, interim_text_of, progress_signature, ungrounded_terms)
 
 from quest_ai_runner.intelligence.mind.response_writer import act_status
 from quest_ai_runner.world.tools.tools import ToolContext
@@ -140,63 +141,6 @@ def reply_question_verdict(verdict: Mapping[str, Any]) -> Dict[str, Any]:
     Sam?" is for the sender; the verifier's ``member_ref`` there is the person the question is ABOUT, and filing it would put a blocker in that
     teammate's inbox). A teammate is asked only by the ``needs_person`` blocker, whose ``member_ref`` is the one only they can answer."""
     return dict(verdict, blocker="needs_person", asked_of="asker", member_ref="")
-
-
-def file_blocked_ask(orch: Any, emit: Any, ctx_meta: Optional[Dict[str, Any]], res: Any, verdict: Mapping[str, Any], *,
-                     question: str, failures: Sequence[Any] = ()) -> bool:
-    """A block only a person can lift becomes ONE deduplicated decision-request, shown as an ask.
-
-    True when the ask was filed (``res.decision_id`` is set, ``res.output`` is the plain ask text, an ``EVENT_DECISION``
-    went out). False when the verdict is not a block, there is no sink, or filing failed; the caller then ends the turn
-    as a final, and ``res.output`` says the question could not be filed rather than claiming an ask exists.
-    """
-    if not blocks_on_person(str(verdict.get("blocker") or ""), question, failures):
-        return False
-    meta = ctx_meta or {}
-    if meta.get("milestone_step_recorded"):
-        return False       # the steps only a person can do are in the milestone's goal, assigned to its owner: the reply states them and never turns into a question to the chat user
-    # FOUND_CONSTRAINT standard (core/reply_standards.py): when this turn's verdict found that the person's records conflict with
-    # the request, the fact and its consequence open the question, so the shown ask AND the filed decision-request carry them.
-    head = str(meta.get("found_constraint_head") or "").strip()
-    if head and head not in question:
-        question = head + " " + question
-    asker = str(meta.get("asker_user_id") or meta.get("requester_user_id") or meta.get("user_id") or "")
-    assignee = resolve_assignee(str(verdict.get("asked_of") or ""), str(verdict.get("member_ref") or ""),
-                                meta.get("participants") or [], asker)
-    receipts = list(getattr(res, "observations", None) or []) if getattr(res, "observations_reported", False) else []
-    done = done_text(receipts=receipts, coverage=getattr(res, "coverage", None))
-    # THE PERSON IS IN THE CONVERSATION: a question to the one who is typing to us is asked in the reply, where they answer it by
-    # replying. A decision-request ("Asks for you") is for someone who is NOT here (a teammate named by the verifier, or a run with
-    # nobody attending); filing one for the asker makes a chat question a task they must find elsewhere. The turn ends as a final.
-    if assignee.asked_of == "asker" and meta.get("live_user_turn"):
-        existing = str(getattr(res, "output", "") or "")
-        if question.casefold() not in existing.casefold():
-            res.output = ((existing + "\n\n") if existing.strip() else "") + question
-        return False
-    why_only_you = why_only_you_of(str(verdict.get("blocker") or ""), assignee, meta.get("participants") or [])
-    options = None
-    outcome = file_ask(
-        getattr(orch, "escalation", None), question=question, why_only_you=why_only_you, done=done, options=options,
-        quest_id=meta.get("quest_id"), conv_id=str(meta.get("conv_id") or ""), turn_id=str(meta.get("turn_id") or meta.get("task_id") or ""),
-        asker_user_id=asker, assignee=assignee, summary=orch._concise_decision_summary(question),
-        blocked_goal_id=blocked_goal_of(meta), block_type=block_type_of(str(verdict.get("blocker") or "")),
-        run_for_user_ids=run_for_of(meta), rep_id=rep_id_of(meta))
-    if not outcome.filed:
-        res.output = ((done + "\n\n") if done else "") + (
-            "I need one thing from you to finish this, but I could not file the question for you: " + question)
-        return False
-    res.decision_id = outcome.decision_id
-    teammate = ""
-    if assignee.asked_of == "member":
-        teammate = next((str(p.get("name") or "").strip() for p in (meta.get("participants") or [])
-                         if isinstance(p, dict) and str(p.get("user_id") or "") == assignee.user_id), "")
-    res.output = ask_text(done, question, teammate)
-    data = ask_event_data(question=question, why_only_you=why_only_you, done=done, options=options, outcome=outcome,
-                          asker_user_id=asker)
-    if emit is not None:
-        emit.emit(ProgressEvent(type=EVENT_DECISION, text=res.output, decision_id=outcome.decision_id,
-                                result_kind="ask", data=data))
-    return True
 
 
 def records_text(context_view: Any, gathered: Any, view_chars: int = 3500, gathered_chars: int = 2500) -> str:

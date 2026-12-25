@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from typing import Any, Dict
 
 from hubofhubs.api import DeepResult
+from quest_ai_runner.consciousness.judgment_calls import blocked_ask
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import (
     QUEST_DATA_WRITE_SURFACE_INSTRUCTION, apply_quest_data_ladder_guard, rung_offers_quest_data_tools)
@@ -83,7 +84,7 @@ def test_blocked_question_for_the_person_in_the_chat_is_asked_inline_not_filed()
     orch = SimpleNamespace(escalation=sink, _concise_decision_summary=lambda q: q)
     res = SimpleNamespace(output="", decision_id=None, observations=[], observations_reported=False, coverage=None)
     meta = {"live_user_turn": True, "asker_user_id": "u1", "participants": [{"user_id": "u1", "name": "Joshua"}]}
-    filed = messages.file_blocked_ask(orch, None, meta, res, blocked_verdict(), question="Should it stay due today or move to the 15th?")
+    filed = blocked_ask.file_blocked_ask(orch.escalation, orch._concise_decision_summary, None, meta, res, blocked_verdict(), question="Should it stay due today or move to the 15th?")
     assert filed is False
     assert sink.filed == []
     assert res.decision_id is None
@@ -95,7 +96,7 @@ def test_blocked_question_with_nobody_attending_is_still_filed():
     orch = SimpleNamespace(escalation=sink, _concise_decision_summary=lambda q: q)
     res = SimpleNamespace(output="", decision_id=None, observations=[], observations_reported=False, coverage=None)
     meta = {"live_user_turn": False, "asker_user_id": "u1", "participants": [{"user_id": "u1", "name": "Joshua"}]}
-    assert messages.file_blocked_ask(orch, None, meta, res, blocked_verdict(), question="Which source?") is True
+    assert blocked_ask.file_blocked_ask(orch.escalation, orch._concise_decision_summary, None, meta, res, blocked_verdict(), question="Which source?") is True
     assert len(sink.filed) == 1
 
 
@@ -106,7 +107,7 @@ def test_blocked_question_for_a_teammate_is_filed_even_in_a_live_chat():
     meta = {"live_user_turn": True, "asker_user_id": "u1",
             "participants": [{"user_id": "u1", "name": "Joshua"}, {"user_id": "u2", "name": "Zee"}]}
     verdict = dict(blocked_verdict(), asked_of="member", member_ref="Zee")
-    assert messages.file_blocked_ask(orch, None, meta, res, verdict, question="Can you send the file?") is True
+    assert blocked_ask.file_blocked_ask(orch.escalation, orch._concise_decision_summary, None, meta, res, verdict, question="Can you send the file?") is True
     assert len(sink.filed) == 1
 
 
@@ -129,7 +130,7 @@ def test_reply_question_naming_a_teammate_is_for_the_sender_and_files_nothing():
             "participants": [{"user_id": "u1", "name": "Sender"}, {"user_id": "u2", "name": "Sam"}], "turn_asks": []}
     verdict = {"asks_person": True, "blocker": "needs_person", "asked_of": "member", "member_ref": "u2",
                "question": 'Should the test ask go to the team member "Sam"?'}
-    filed = messages.file_blocked_ask(orch, None, meta, res, messages.reply_question_verdict(verdict), question=verdict["question"])
+    filed = blocked_ask.file_blocked_ask(orch.escalation, orch._concise_decision_summary, None, meta, res, messages.reply_question_verdict(verdict), question=verdict["question"])
     assert filed is False
     assert sink.filed == []
     assert res.decision_id is None
@@ -143,5 +144,5 @@ def test_reply_question_with_nobody_attending_is_addressed_to_the_asker_not_the_
     meta = {"live_user_turn": False, "asker_user_id": "u1",
             "participants": [{"user_id": "u1", "name": "Sender"}, {"user_id": "u2", "name": "Sam"}]}
     verdict = {"asks_person": True, "asked_of": "member", "member_ref": "u2", "question": "Which one?"}
-    assert messages.file_blocked_ask(orch, None, meta, res, messages.reply_question_verdict(verdict), question="Which one?") is True
+    assert blocked_ask.file_blocked_ask(orch.escalation, orch._concise_decision_summary, None, meta, res, messages.reply_question_verdict(verdict), question="Which one?") is True
     assert sink.filed[0].assignee == "u1"

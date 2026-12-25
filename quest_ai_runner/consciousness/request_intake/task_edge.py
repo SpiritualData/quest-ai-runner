@@ -14,6 +14,9 @@ from hubofhubs.api import DeepResult, Mode, ProgressEvent, usage_limit
 from quest_ai_runner.body.hands.system_operations.entries import Means
 from quest_ai_runner.body.hands.system_operations.goal_worker import GoalWorker
 from quest_ai_runner.body.internal_context.run_store.task_result import TaskResult
+from quest_ai_runner.consciousness.judgment_calls import ask_lookups
+from quest_ai_runner.consciousness.judgment_calls.blocked_ask import condensed, file_blocked_ask
+from quest_ai_runner.consciousness.judgment_calls.finished_work_judgment import needs_person
 from quest_ai_runner.consciousness.judgment_calls.run_asks import mark as run_asks_mark
 from quest_ai_runner.consciousness.judgment_calls.worker_ask_adoption import adopt_worker_asks
 from quest_ai_runner.consciousness.request_intake.chat_learning import learn_after
@@ -21,12 +24,15 @@ from quest_ai_runner.consciousness.request_intake.chat_turn import Models
 from quest_ai_runner.consciousness.request_intake.host_means import TurnVendor, optional
 from quest_ai_runner.consciousness.request_intake.task_host import TaskHost
 from quest_ai_runner.consciousness.request_intake.task_turn import QueuedTask, run_task
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.goal_verifier import Judge, Judged, check
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.result_form import fixed_form
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import Asks, Measure, WorkPorts, WorkRules, work_until_met
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, working_dir_of
 from quest_ai_runner.intelligence.subconscious.context_retriever.goal_context import GoalContext
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import fallback_ladder
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_models import DeepModels
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import rung_allowed
+from quest_ai_runner.world.model_plumbing.vendor_model_caller.provider_call import provider_for_model
 
 log = logging.getLogger("quest-ai-runner.task_edge")
 
@@ -61,40 +67,43 @@ class Told:
     docs_only: bool = False
 
 
-class OrchestratorAsks(Asks):
-    """The asks of one task's run, filed the way the request loop files them: a worker's own ask adopted, else one found in the run's record, else one filed
-    for what a verdict or the judgment says needs a person. A class because it remembers where the attempt started."""
+class TaskAsks(Asks):
+    """The asks of one task's run: a worker's own ask adopted, else one found in the run's record, else one filed for what a verdict or the judgment
+    says needs a person. A class because it remembers where the attempt started."""
 
-    def __init__(self, orch: Any, run: TaskRun, host: TaskHost):
-        self.orch, self.run, self.host = orch, run, host
+    def __init__(self, sink: Any, registry: Any, provider_for: Callable[[str], Any], planner_tier: str, run: TaskRun, host: TaskHost):
+        self.sink, self.registry, self.provider_for, self.planner_tier = sink, registry, provider_for, planner_tier
+        self.run, self.host = run, host
         self.key = str(run.meta.get("task_id") or "")
         self.before: frozenset = frozenset()
         self.marked = 0
 
     def mark(self) -> None:
-        self.before = self.orch.quest_open_decision_ids(self.run.quest_id)
+        self.before = ask_lookups.open_ids_for_quest(self.sink, self.run.quest_id)
         self.marked = run_asks_mark(self.key)
 
     def filed(self, result: DeepResult) -> str:
         if result.deferred:
             return str(result.decision_id or "")
-        if self.orch.escalation is not None:
-            adopted = adopt_worker_asks(self.orch.escalation, quest_id=self.run.quest_id, before=self.before, meta=dict(self.run.meta))
+        if self.sink is not None:
+            adopted = adopt_worker_asks(self.sink, quest_id=self.run.quest_id, before=self.before, meta=dict(self.run.meta))
             if adopted:
                 return str(adopted[-1]["decision_id"])
-        return str(self.orch.real_decision_id(result.decision_id) or self.orch.run_filed_ask_id(self.key, self.marked) or "")
+        return str(ask_lookups.existing_id(self.sink, result.decision_id) or ask_lookups.run_filed_id(self.sink, self.key, self.marked) or "")
 
     def needed(self, output: str, brief: str) -> str:
-        if self.orch.escalation is None:
+        if self.sink is None:
             return ""
         meta = self.run.meta
-        judged = self.orch.judge_needs_person(output, brief, self.run.quest_id, str(meta.get("asker_user_id") or meta.get("requester_user_id") or ""))
+        judged = needs_person(self.registry, self.provider_for, lambda quest: ask_lookups.standing_context(self.sink, quest), output, brief,
+                              self.run.quest_id, str(meta.get("asker_user_id") or meta.get("requester_user_id") or ""))
         ask = judged.get("person_needed") and judged.get("decision") == "ask"
         return str(judged.get("question") or "").strip() if ask else ""
 
     def file(self, question: str, result: DeepResult, blocker: str) -> str:
-        from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import file_blocked_ask
-        file_blocked_ask(self.orch, Emitting(self.host), dict(self.run.meta), result, {"blocker": blocker}, question=question)
+        primary = self.provider_for("")
+        file_blocked_ask(self.sink, lambda text: condensed(self.registry, primary, self.planner_tier, text), Emitting(self.host),
+                         dict(self.run.meta), result, {"blocker": blocker}, question=question)
         return str(result.decision_id or "")
 
 
@@ -136,6 +145,10 @@ class KeptMetrics(Measure):
 def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, str, str, str], DeepResult]:
     """How one goal of this task is worked: the config's worker ladder, verifier, model ladder and limits."""
     session = [run.resume_session_id] if run.resume_session_id else []      # a stored session is gone on with once, by the first piece
+    def provider_for(model: str) -> Any:
+        return provider_for_model(orch.registry, orch.provider, model)
+
+    judge = Judge(orch.registry, provider_for, orch.cfg.verify_tier, orch.cfg.planner_tier)
     context = GoalContext(orch.cfg, getattr(orch, "context_assembler", None), getattr(orch, "recent_context", None),
                           getattr(orch, "conversation_store", None), orch.retrieval)
     def work(goal: str, brief: str, preamble: str, requester: str, quest_id: str) -> DeepResult:
@@ -146,9 +159,9 @@ def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, s
         models, selection = DeepModels(orch.registry, orch.cfg).deep_model_plan(run.model_hint or None, "", None, standing_model=meta.get("deep_standing_model"), allowed_models=allowed)
 
         def verify(wanted: str, task_brief: str, result: DeepResult) -> Optional[Mapping[str, Any]]:
-            verdict, why = orch.verify_goal(wanted, task_brief, result.output or "", rep_preamble=run.voice or None, context_layer=own,
-                                            observations=result.observations, observations_reported=bool(result.observations_reported),
-                                            coverage=result.coverage)
+            verdict, why = check(judge, Judged(wanted or "", task_brief or "", result.output or "", persona=run.voice or "", context=own,
+                                               observations=result.observations, observations_reported=bool(result.observations_reported),
+                                               coverage=result.coverage))
             if verdict is None:
                 raise RuntimeError(why or "verification did not run")
             return verdict
@@ -166,13 +179,13 @@ def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, s
                                        working_dir=working_dir_of(runners[-1], run.working_dir or None), status=host.say, quest_id=run.quest_id or None)
         allows = None if allowed is None else (lambda model: rung_allowed(model, allowed))
         ports = WorkPorts(
-            runners=runners, verify=verify, say=host.say, asks=OrchestratorAsks(orch, run, host), measure=KeptMetrics(metrics, ledger, key),
+            runners=runners, verify=verify, say=host.say, asks=TaskAsks(orch.escalation, orch.registry, provider_for, orch.cfg.planner_tier, run, host), measure=KeptMetrics(metrics, ledger, key),
             options={name: value for name, value in options.items() if value}, cancelled=host.stopped, added=lambda: host.added("worker"),
             limited=lambda model: usage_limit.model_limit(model) is not None,
             fallback=lambda current: tuple(m for m in (fallback_ladder(orch.registry, list(current), allows) or fallback_ladder(orch.registry, [], allows))
                                            if usage_limit.model_limit(m) is None),
             widen=lambda query, attempt: context.widen_for_goal(goal, query, attempt, ctx_meta=meta),
-            fix_form=lambda output, gap, task_brief: orch.fix_result_form(output, gap=gap, brief=task_brief) or "")
+            fix_form=lambda output, gap, task_brief: fixed_form(orch.registry, provider_for, output, gap=gap, brief=task_brief) or "")
         cfg = orch.cfg
         rules = WorkRules(models=tuple(str(m or "") for m in models), max_turns=cfg.deep_max_turns, max_iterations=cfg.deep_goal_max_iterations,
                           token_budget=cfg.deep_goal_token_budget or 0, tool_failure_attempts=cfg.deep_tool_failure_attempts)

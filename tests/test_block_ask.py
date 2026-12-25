@@ -8,6 +8,7 @@ import json
 import urllib.error
 import urllib.request
 
+from quest_ai_runner.consciousness.judgment_calls import blocked_ask
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import create_decision_spec
 from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestClient
 from quest_ai_runner.world.tools.tools import ToolContext
@@ -137,7 +138,7 @@ def stuck_turn(meta, verdict=None, **verdict_fields):
     res = SimpleNamespace(output="", decision_id=None, observations=[], observations_reported=False, coverage=None)
     verdict = verdict or {"blocker": "needs_person", "question": "Please share the store login.", **verdict_fields}
     meta = {"live_user_turn": False, "asker_user_id": OWNER, "quest_id": "q1", "participants": [{"user_id": OWNER, "name": "Owner"}], **meta}
-    return messages.file_blocked_ask(orch, None, meta, res, verdict, question=verdict.get("question", "")), res
+    return blocked_ask.file_blocked_ask(orch.escalation, orch._concise_decision_summary, None, meta, res, verdict, question=verdict.get("question", "")), res
 
 
 def test_the_goal_and_block_type_come_from_structure_only():

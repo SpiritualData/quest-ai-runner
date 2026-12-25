@@ -340,14 +340,6 @@ def _clarify_question_text(plan: "PlanDecision") -> str:
             question += "\n\n(You can also provide custom input)"
     return question
 
-
-# A decision's summary is stored by Quest as a goal CONDITION — a short, human-readable done-standard.
-# Raw text (a verbose planner question, a deep brief, dumped gathered context) must NEVER be written
-# there: it overflows Quest's 4000-char limit and reads as a wall of text instead of a decision ask.
-# When a summary is long it is condensed by an LLM into a one or two sentence ask before escalation.
-_CONCISE_DECISION_LIMIT = 600  # summaries longer than this are condensed before they reach Quest
-
-
 # ---------------------------------------------------------------------------
 # OUR OWN GOAL VERIFICATION (replaces Claude Code's /goal self-check).
 # After a deep worker runs, the brain decides whether the done-standard is met — judged through the

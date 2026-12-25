@@ -220,8 +220,8 @@ def instrument(orch, record):
     deep.maybe_send_interim = sent
     ask = deep.file_blocked_ask
 
-    def asked(orch_, emit, ctx_meta, res, verdict, **k):
-        filed = ask(orch_, emit, ctx_meta, res, verdict, **k)
+    def asked(sink, summarize, emit, ctx_meta, res, verdict, **k):
+        filed = ask(sink, summarize, emit, ctx_meta, res, verdict, **k)
         record["log"].append({"step": "ask_attempt", "filed": filed, "question": k.get("question")})
         return filed
     deep.file_blocked_ask = asked
@@ -272,7 +272,7 @@ def run_turn(name, interim_replies):
 
 def check(case):
     """Structural truthfulness problems of one real turn. Empty list = every check passed. Reads the record, never the wording."""
-    from quest_ai_runner.intelligence.mind.response_writer.interim_policy import done_text
+    from quest_ai_runner.consciousness.judgment_calls.blocked_ask import done_text
     problems = []
     log, messages = case["log"], case["messages"]
     interims = [m for m in messages if m["kind"] == "interim"]

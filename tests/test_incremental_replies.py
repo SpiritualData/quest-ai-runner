@@ -11,11 +11,12 @@ from typing import Any, Dict, List
 from hubofhubs.api import ToolOutcome
 from hubofhubs.api import DeepResult
 from hubofhubs.api import EVENT_DECISION, EVENT_INTERIM, EVENT_RESULT
+from quest_ai_runner.consciousness.judgment_calls.blocked_ask import done_text
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import (
     Assignee, ask_dedupe_key, blocks_on_person, file_ask, resolve_assignee, stop_reason_of)
 from quest_ai_runner.intelligence.mind.response_writer.interim_policy import (
-    InterimLedger, InterimState, decide, done_text, interim_event_data, interim_text_of, progress_signature)
+    InterimLedger, InterimState, decide, interim_event_data, interim_text_of, progress_signature)
 from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 

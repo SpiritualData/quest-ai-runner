@@ -16,7 +16,11 @@ from quest_ai_runner.body.internal_context.adapters_values import Escalation, Pl
 from hubofhubs.api import ExecutionRecord
 from quest_ai_runner.self.integrity.prompts.prompt_specs import render_prompt
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import (
-    _ACK_PHRASES, _ANAPHORA_RE, _CONCISE_DECISION_LIMIT, _clarify_question_text, _format_now_block, is_small_talk, parse_goal_condition_reply)
+    _ACK_PHRASES, _ANAPHORA_RE, _clarify_question_text, _format_now_block, is_small_talk, parse_goal_condition_reply)
+from quest_ai_runner.consciousness.judgment_calls import ask_lookups
+from quest_ai_runner.consciousness.judgment_calls.blocked_ask import condensed
+from quest_ai_runner.consciousness.judgment_calls.finished_work_judgment import needs_person
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.result_form import fixed_form
 from quest_ai_runner.intelligence.mind.orchestrator_constants import log
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import _Emitter
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
@@ -103,108 +107,22 @@ class UnderstandingMixin:
     # --- clarify (user selection/clarification) --------------------------------
 
     def _concise_decision_summary(self, text: str) -> str:
-        """Return a concise summary safe to store as a Quest goal CONDITION.
-
-        A decision summary becomes a goal condition (a short done-standard), so raw text (a verbose
-        planner question, a brief, dumped analysis) must not go there. A short summary passes through
-        unchanged; a long one is condensed by a cheap LLM call into a one or two sentence ask, with a
-        hard-truncation fallback if the model call fails. Never raises.
-        """
-        s = (text or "").strip()
-        if len(s) <= _CONCISE_DECISION_LIMIT:
-            return s
-        try:
-            model = self.registry.resolve_role("ground-in-intent.condense-decision", self.cfg.planner_tier)
-            out = answer_with_reasoning(
-                self.provider,
-                [{"role": "user", "content": render_prompt("ground-in-intent.condense-decision", text=s[:6000])}],
-                model=model,
-                step=STEP_SUMMARIZE,
-            )
-            if isinstance(out, str) and out.strip():
-                return out.strip()[:_CONCISE_DECISION_LIMIT]
-        except Exception:  # noqa: BLE001 — condensing must never break an escalation
-            pass
-        return s[:_CONCISE_DECISION_LIMIT].rstrip() + " [...]"
+        return condensed(self.registry, self.provider, self.cfg.planner_tier, text)
 
     def quest_open_decision_ids(self, quest_id: Optional[str]) -> FrozenSet[str]:
-        """Best-effort snapshot of ``quest_id``'s currently open decision ids, or empty.
-
-        Used to find the rows a deep worker filed directly against the consumer's API (out of band from this process's own
-        escalation sink) so the runner can re-file them through its own ask path (``worker_ask_adoption``): a before/after
-        diff of ids, structure only. It does not say a run needs a person. Empty when there is no quest_id, no escalation sink is
-        wired, or the wired sink does not support the lookup (an ordinary ``EscalationSink``
-        implementing only ``escalate``) -- never raises.
-        """
-        if not quest_id or self.escalation is None:
-            return frozenset()
-        probe = getattr(self.escalation, "open_decision_ids_for_quest", None)
-        if not callable(probe):
-            return frozenset()
-        try:
-            return frozenset(probe(quest_id) or ())
-        except Exception:  # noqa: BLE001 — a failed probe must never break the run
-            return frozenset()
+        return ask_lookups.open_ids_for_quest(self.escalation, quest_id)
 
     def real_decision_id(self, decision_id: Optional[str]) -> Optional[str]:
-        """``decision_id`` when it names an ask that exists, else None: a run is "blocked on an open decision" only with a real one.
-
-        Structure only: an empty id is none, and an id the sink can say Quest has no record of (a 404) is not an open decision. When the sink cannot tell, the id stands."""
-        if not decision_id or not str(decision_id).strip():
-            return None
-        probe = getattr(self.escalation, "decision_exists", None) if self.escalation is not None else None
-        if callable(probe):
-            try:
-                if probe(str(decision_id)) is False:
-                    log.warning("decision %r does not exist in Quest; the run is not treated as blocked on it", decision_id)
-                    return None
-            except Exception:  # noqa: BLE001 -- a failed probe leaves the id standing
-                pass
-        return str(decision_id).strip()
+        return ask_lookups.existing_id(self.escalation, decision_id)
 
     def run_filed_ask_id(self, key: Optional[str], start: int, run_id: str = "") -> Optional[str]:
-        """The open ask THIS run filed, by the run's own record (``consciousness/judgment_calls/run_asks.py``): the latest one recorded since ``start`` that exists, or None.
-        Reads no output text and guesses nothing from a quest-wide snapshot."""
-        from quest_ai_runner.consciousness.judgment_calls.run_asks import run_asks_since
-        # By the task id (a run window starting at ``start``), and by the run's own id (a fresh id, so its whole record is this run's).
-        rows = run_asks_since(key, start, run_id=run_id) + (run_asks_since(run_id, 0, run_id=run_id) if run_id and run_id != key else [])
-        for row in reversed(rows):
-            real = self.real_decision_id(row.get("decision_id"))
-            if real:
-                return real
-        return None
+        return ask_lookups.run_filed_id(self.escalation, key, start, run_id)
 
     def standing_context_for(self, quest_id: Optional[str]) -> Tuple[str, str]:
-        """The person's standing answers and guidance, and the asks already put to them (open or answered), as plain text for the needs-a-person judgment.
-        The sink reads them from Quest; empty when it cannot (never raises)."""
-        probe = getattr(self.escalation, "standing_context_for_quest", None) if self.escalation is not None else None
-        if not quest_id or not callable(probe):
-            return "", ""
-        try:
-            standing, asks = probe(quest_id)
-            return str(standing or ""), str(asks or "")
-        except Exception:  # noqa: BLE001 -- a failed read judges with less context, never breaks the run
-            return "", ""
+        return ask_lookups.standing_context(self.escalation, quest_id)
 
     def judge_needs_person(self, output: str, brief: str, quest_id: Optional[str], person: str = "") -> Dict[str, Any]:
-        """Does this finished output need a person, and which question: the hub's Judgment Calls on a finished piece of work (small cross-checked structured
-        calls at the fast tier, given the brief, the person's standing answers and the asks already made). Returns the hub's decision (``person_needed``, ``question``);
-        no person needed when the call cannot run. The runner only files the ask through ``ask_policy.file_ask`` on the result."""
-        from quest_ai_runner.consciousness.judgment_calls.finished_work_judgment import NO_PERSON, judge_finished_output
-        if not (output or "").strip():
-            return dict(NO_PERSON)
-        try:
-            model = self.registry.resolve_role("judge-needs-person.view")
-            provider = self.get_provider_for_model(model)
-
-            def ask(prompt: str) -> str:
-                return str(answer_with_reasoning(provider, [{"role": "user", "content": prompt}], model=model, step=STEP_UNDERSTAND,
-                                                 system="Answer only with the JSON asked for. Never use em dashes.") or "")
-            standing, asks = self.standing_context_for(quest_id)
-            return judge_finished_output(ask, output, brief, standing, asks, person)
-        except Exception as error:  # noqa: BLE001 -- a judgment that cannot run asks nobody
-            log.warning("judge_needs_person: could not judge (%s: %s); no ask is filed", type(error).__name__, error)
-            return dict(NO_PERSON)
+        return needs_person(self.registry, self.get_provider_for_model, self.standing_context_for, output, brief, quest_id, person)
 
     # --- STEP 1: User Input Understanding ------------------------------------
 
@@ -376,40 +294,9 @@ class UnderstandingMixin:
             system="Answer exactly what is asked and nothing else. Never use em dashes.") or ""
 
     #: A rewrite shorter than this share of the output it fixes has dropped work, not fixed its form.
-    FORM_FIX_MIN_KEEP = 0.6
 
     def fix_result_form(self, output: str, *, gap: str, brief: str = "") -> Optional[str]:
-        """ONE fast-tier call that fixes the FORM of a result whose work is done: a missing report block (the KPI REPORT), a section out of order or to
-        rewrite, the wording of a draft. Returns the fixed text, or None when the call failed or its answer cannot be trusted (empty, much shorter than
-        the original, or still without the KPI block the brief asked for); the caller then treats the gap as real work. No deep run, no tier
-        escalation, no new session: the call sees only the existing result (and the brief's KPI section when the gap is that block)."""
-        from quest_ai_runner.intelligence.proactivity import autopilot_kpi_report as kpi
-        original = str(output or "").strip()
-        if not original or not str(gap or "").strip():
-            return None
-        kpi_spec = ""
-        wants_kpi = kpi.START in str(brief or "") and kpi.parse_report(original) is None
-        if wants_kpi and "## KPIs" in brief:
-            kpi_spec = "\n\nTHE KPI SECTION OF THE BRIEF (what the block must hold):\n" + brief[brief.index("## KPIs"):][:3000]
-        prompt = (
-            "Below is the finished output of a piece of work. The work itself is done and stands. The only thing missing is its FORM, named here:\n"
-            f"{gap.strip()[:600]}\n\n"
-            "Return the whole output again with only that form fixed. Keep every fact, number, file name and sentence of the work as it is; add, move or "
-            "reword only what the named gap needs. Where a report block is missing, write it from what the output itself says, and put 0 with a blocker "
-            "saying it was not reported for any value the output does not state. Do not add new work, claims or sources. Never use em dashes. "
-            "Answer with the output text only." + kpi_spec + "\n\nOUTPUT:\n" + original)
-        try:
-            model = self.registry.resolve_role("fix-result-form.rewrite")
-            fixed = str(answer_with_reasoning(
-                self.get_provider_for_model(model), [{"role": "user", "content": prompt}], model=model, step=STEP_UNDERSTAND,
-                system="You fix the form of a finished result and change nothing else. Never use em dashes.") or "").strip()
-        except Exception as error:  # noqa: BLE001 -- the gap then goes the ordinary way
-            log.warning("fix_result_form: the fast-tier rewrite failed (%s: %s)", type(error).__name__, error)
-            return None
-        if not fixed or len(fixed) < self.FORM_FIX_MIN_KEEP * len(original) or (wants_kpi and kpi.parse_report(fixed) is None):
-            log.info("fix_result_form: the rewrite was not usable (%d chars from %d); treating the gap as work", len(fixed), len(original))
-            return None
-        return fixed
+        return fixed_form(self.registry, self.get_provider_for_model, output, gap=gap, brief=brief)
 
     def careful_decision(self, prompt: str) -> str:
         """One model call at the verify tier for a judgement a goal's outcome rests on (does the reply address the request): a gate that can call a wrong reply met earns the stronger

@@ -72,7 +72,7 @@ class FakeOrch:
 
 
 def stub_model(monkeypatch, replies):
-    from quest_ai_runner.intelligence.mind.planner import orchestrator_understanding as ou
+    from quest_ai_runner.consciousness.judgment_calls import finished_work_judgment as ou
     seen = []
 
     def fake(provider, messages, **kw):

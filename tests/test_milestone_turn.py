@@ -8,6 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from quest_ai_runner.consciousness.judgment_calls import blocked_ask
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import milestone_cue as cue
 from quest_ai_runner.intelligence.mind.response_writer import act_status
 from quest_ai_runner.intelligence.mind.response_writer import orchestrator_turn_messages as messages
@@ -57,7 +58,7 @@ def test_the_first_message_says_the_work_is_made_not_a_step_recorded():
 def test_a_blocked_ask_is_not_filed_once_the_step_is_recorded_in_the_goal():
     res = SimpleNamespace(output="the reply")
     verdict = {"blocker": "needs_person"}
-    assert messages.file_blocked_ask(SimpleNamespace(), None, {"milestone_step_recorded": True}, res, verdict, question="Which source?") is False
+    assert blocked_ask.file_blocked_ask(None, str, None, {"milestone_step_recorded": True}, res, verdict, question="Which source?") is False
     assert res.output == "the reply"
 
 

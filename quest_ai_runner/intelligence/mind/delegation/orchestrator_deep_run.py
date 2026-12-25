@@ -7,6 +7,7 @@ from __future__ import annotations
 import threading
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from quest_ai_runner.consciousness.judgment_calls.blocked_ask import file_blocked_ask
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import (
     DEEP_ASK_OWNERSHIP_NOTE, DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION, DEEP_FUTURE_CONTEXT_INSTRUCTION, SELF_INITIATED_READ_ONLY_INSTRUCTION,
     STANDING_ASK_NOTE)
@@ -51,7 +52,7 @@ from quest_ai_runner.consciousness.judgment_calls.worker_ask_adoption import ado
 from quest_ai_runner.consciousness.judgment_calls.run_asks import mark as run_asks_mark
 from types import SimpleNamespace
 
-from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import adopt_turn_ask, file_blocked_ask, maybe_send_interim, reply_question_verdict
+from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import adopt_turn_ask, maybe_send_interim, reply_question_verdict
 
 
 def interim_text(output: str, coverage: Any, next_step: str) -> str:
@@ -913,7 +914,7 @@ class DeepRunMixin:
                     judged_question = str(judged.get("question") or "").strip()
                     if judged.get("person_needed") and judged.get("decision") == "ask" and judged_question:
                         asked = SimpleNamespace(output=res.output or "", decision_id=None, observations=[], observations_reported=False, coverage=None)
-                        if file_blocked_ask(self, emit, ctx_meta, asked, {"blocker": "needs_person"}, question=judged_question):
+                        if file_blocked_ask(self.escalation, self._concise_decision_summary, emit, ctx_meta, asked, {"blocker": "needs_person"}, question=judged_question):
                             res.decision_id = asked.decision_id
                             res.needs_person = judged_question
                             res.met = False
@@ -1097,7 +1098,7 @@ class DeepRunMixin:
                 asked_q = str(verdict.get("question") or "").strip()
                 if (verdict.get("asks_person") and asked_q and getattr(self, "escalation", None) is not None and not res.decision_id):
                     asked = SimpleNamespace(output="", decision_id=None, observations=[], observations_reported=False, coverage=None)
-                    if file_blocked_ask(self, emit, ctx_meta, asked, reply_question_verdict(verdict), question=asked_q):
+                    if file_blocked_ask(self.escalation, self._concise_decision_summary, emit, ctx_meta, asked, reply_question_verdict(verdict), question=asked_q):
                         res.decision_id = asked.decision_id
                         res.needs_person = asked_q
                         if not verdict.get("met"):
@@ -1161,7 +1162,7 @@ class DeepRunMixin:
                     # A block only a person can lift: ONE deduplicated ask is filed and shown (ask_policy). A tool
                     # failure counts only when the ledger shows an access refusal a person can fix.
                     res.needs_person = _q
-                    file_blocked_ask(self, emit, ctx_meta, res, dict(verdict, blocker=_blocker), question=_q,
+                    file_blocked_ask(self.escalation, self._concise_decision_summary, emit, ctx_meta, res, dict(verdict, blocker=_blocker), question=_q,
                                      failures=list(failing_now.values()))
                     if emit is not None:
                         emit.status("Stopping here: this needs a person. " + _q)

@@ -1,6 +1,8 @@
 """A queued task run through the request flow by the executor, off by default. The model is scripted, the worker and Quest are fakes; nothing calls a model."""
 from __future__ import annotations
 
+import ast
+from pathlib import Path
 import threading
 from types import SimpleNamespace
 
@@ -8,9 +10,11 @@ import pytest
 from hubofhubs.api import DeepResult
 from hubofhubs.api import ModelRegistry, usage_limit
 
+from quest_ai_runner.body.hands.system_operations import goal_worker, task_operations
+from quest_ai_runner.consciousness.request_intake import task_edge, task_host, task_turn
 from quest_ai_runner.body.internal_context.run_store.task_result import TaskResult
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
-from quest_ai_runner.consciousness.request_intake.task_edge import OrchestratorAsks, TaskRun
+from quest_ai_runner.consciousness.request_intake.task_edge import TaskAsks, TaskRun
 from quest_ai_runner.consciousness.request_intake.task_host import TaskHost
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 
@@ -52,7 +56,6 @@ def executor(worker, *turns, verdict=None):
     if verdict:
         provider.verdict = verdict
     orch = Old(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), deep_runner=worker, config=OrchestratorConfig())
-    orch.judge_needs_person = lambda *args, **kwargs: {"person_needed": False}
     client = PauseClient()
     return TaskExecutor(client, orch), client, provider
 
@@ -66,6 +69,7 @@ def run(worker, *turns, task=None, **kw):
 @pytest.fixture(autouse=True)
 def flow(monkeypatch, tmp_path):
     monkeypatch.setenv(SETTING, "1")
+    monkeypatch.setattr(task_edge, "needs_person", lambda *args, **kwargs: {"person_needed": False})
     monkeypatch.setenv("QAR_TOOL_LEDGER_DIR", str(tmp_path))
     usage_limit.reset_for_tests()      # a limit one test records is the whole process's
     yield
@@ -247,9 +251,19 @@ def test_an_ask_the_worker_filed_itself_is_adopted_once():
     rows = []
     sink = SimpleNamespace(open_decision_ids_for_quest=lambda q: [r["decision_id"] for r in rows], open_decisions_for_quest=lambda q: list(rows),
                            withdraw_decision=lambda d: rows.clear(), escalate=lambda item: "d-new", decision_exists=lambda d: True)
-    orch = SimpleNamespace(escalation=sink, quest_open_decision_ids=lambda q: frozenset(), real_decision_id=lambda d: d,
-                           run_filed_ask_id=lambda key, mark: None)
-    asks = OrchestratorAsks(orch, TaskRun("brief", None, Sink(), lambda: False, lambda: (), quest_id="q1", meta={"task_id": "t1"}), None)
+    asks = TaskAsks(sink, None, None, "fast", TaskRun("brief", None, Sink(), lambda: False, lambda: (), quest_id="q1", meta={"task_id": "t1"}), None)
     asks.mark()
     rows.append({"decision_id": "d-own", "summary": "Which date?", "assignee": "u1"})
     assert asks.filed(DeepResult(met=False)) == "d-new" and not rows
+
+
+def test_the_queued_path_imports_nothing_of_the_request_loop_and_calls_no_method_of_it():
+    """The old loop can be archived only if the files that run a queued task do not lean on it."""
+    for module in (task_edge, task_turn, task_host, task_operations, goal_worker):
+        tree = ast.parse(Path(module.__file__).read_text())
+        named = [node.module or "" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]
+        assert not [name for name in named if ".intelligence.mind" in name], module.__name__
+    calls = [node.func.attr for node in ast.walk(ast.parse(Path(task_edge.__file__).read_text()))
+             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name)
+             and node.func.value.id == "orch"]
+    assert not calls
