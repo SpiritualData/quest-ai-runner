@@ -326,4 +326,4 @@ def test_work_verified_as_met_is_done_once_though_the_workers_own_check_objected
     brain, vendor, _ = brain_with(hand("fix the gutter"), says("Done."), says("The work \u201cfix the gutter\u201d is done."), runner=runner)
     list(brain.stream(HostTurn("fix the gutter", conv_id="c1")))
     assert len(runner.given) == 1
-    assert "Not done" not in vendor.shown[1] and "The worker's own check also said" in vendor.shown[1]
+    assert "Not done" not in vendor.given[1] and "also said" in vendor.given[1]
