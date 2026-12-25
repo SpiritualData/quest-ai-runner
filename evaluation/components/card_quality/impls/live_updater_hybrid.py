@@ -20,7 +20,7 @@ def build(meter):
         raise SystemExit("live_updater_hybrid needs VOYAGE_API_KEY (and a model backend); use --impl seeded_keyword_store offline")
     from qdrant_client import QdrantClient
     from quest_ai_runner.intelligence.subconscious.context_retriever.card_update import Learning
-from quest_ai_runner.body.internal_context.card_store.qdrant_card_repository import QdrantCardRepository, QdrantCardVectorStore
+    from quest_ai_runner.body.internal_context.card_store.qdrant_card_repository import QdrantCardRepository, QdrantCardVectorStore
     from quest_ai_runner.intelligence.subconscious.context_retriever.hybrid_context_assembler import HybridContextAssembler
     from quest_ai_runner.intelligence.subconscious.context_retriever.vector_context_assembler import VectorContextAssembler
     from quest_ai_runner.body.internal_context.card_store.file_context_store import FileContextStore

@@ -102,8 +102,8 @@ def people_block(work: Judged) -> str:
               "only they can answer; otherwise asked_of=asker.\n")
 
 
-def prompts_for(work: Judged) -> Tuple[str, Any]:
-    """The flat prompt, and the cache-layered blocks of the same content (persona and standards in the head, the context byte-identical to the judged call's)."""
+def parts_of(work: Judged) -> Tuple[Dict[str, str], Dict[str, str]]:
+    """The head of the judging prompt (persona, standards, context block) and the slots of this piece of work."""
     persona = f"--- ACT AS THIS PERSONA WHEN JUDGING ---\n{work.persona.strip()[:1500]}\n\n" if work.persona.strip() else ""
     standards = (f"--- QUALITY STANDARDS (the bar the result must meet) ---\n{work.standards.strip()[:3000]}\n\n"
                  if work.standards.strip() else "")
@@ -117,10 +117,7 @@ def prompts_for(work: Judged) -> Tuple[str, Any]:
     slots = {"claims_rules": claims, "evidence": task_block(work) + work.read_evidence + run_record(work) + done_block(work) + people_block(work),
              "goal": work.goal[:1000], "brief": work.brief[:2000], "transcript": work.transcript.strip()[:2000] or "(no prior turns)",
              "output": verify_output_view(work.output)}
-    flat = render_prompt("verify-goal.verdict", persona=persona, standards=standards, context=context_block, **slots)
-    layers = compose_layers(persona=work.persona, standards=work.standards, context=context,
-                            tail=render_prompt("verify-goal.verdict", persona="", standards="", context="", **slots)).blocks()
-    return flat, layers
+    return {"persona": persona, "standards": standards, "context": context_block}, slots
 
 
 def models_of(judge: Judge) -> List[str]:
@@ -136,13 +133,17 @@ def models_of(judge: Judge) -> List[str]:
     return models
 
 
-def asked(judge: Judge, model: str, prompt: str, layers: Any) -> Any:
-    """One judging call. A provider that cannot force a tool returns text, read for its JSON object."""
+def asked(judge: Judge, model: str, work: Judged) -> Any:
+    """One judging call. The cache-layered blocks carry the same content as the flat prompt (persona and standards in the head, the context byte-identical to
+    the judged call's). A provider that cannot force a tool returns text, read for its JSON object."""
     provider = judge.provider_for(model)
+    head, slots = parts_of(work)
     kwargs: Dict[str, Any] = {"model": model, "tool_schema": VERIFY_GOAL_TOOL}
     if provider_call_accepts_layers(provider.plan):
-        kwargs["layers"] = layers
-    raw = plan_with_step(provider, prompt, step=STEP_VERIFY, **kwargs)
+        tail = render_prompt("verify-goal.verdict", persona="", standards="", context="", **slots)
+        context = truncate_verify_context(work.context) if work.context.strip() else ""
+        kwargs["layers"] = compose_layers(persona=work.persona, standards=work.standards, context=context, tail=tail).blocks()
+    raw = plan_with_step(provider, render_prompt("verify-goal.verdict", **head, **slots), step=STEP_VERIFY, **kwargs)
     return json.loads(_extract_json(raw) or "{}") if isinstance(raw, str) else raw
 
 
@@ -150,14 +151,13 @@ def check(judge: Judge, work: Judged) -> Tuple[Optional[Dict[str, Any]], Optiona
     """``(verdict, None)``, or ``(None, why)`` when the check could not run; the caller treats that as unverified. Never raises."""
     if not (work.output or "").strip():
         return None, "the worker produced no output to verify"
-    prompt, layers = prompts_for(work)
     models = models_of(judge)
     if not models:
         return None, "no verify tier resolved to a usable model"
     last_error = "verifier returned no usable verdict"
     for model in models:
         try:
-            raw = asked(judge, model, prompt, layers)
+            raw = asked(judge, model, work)
             if isinstance(raw, dict) and "met" in raw:
                 return verdict_of(raw, work.check_support), None
             last_error = f"verifier response missing 'met' (model={model})"
