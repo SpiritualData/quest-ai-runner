@@ -23,7 +23,7 @@ import logging
 import sys
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
-from hubofhubs.api import EsoiQueue, asked_for_now, lines_an_ai_can_do
+from hubofhubs.api import CompareThenRecommend, EsoiQueue, asked_for_now, lines_an_ai_can_do
 
 from quest_ai_runner.body.internal_context.quest import esoi_folder
 from quest_ai_runner.body.internal_context.quest.client.quest_client_support import QuestApiError, QuestNotConfigured
@@ -321,11 +321,12 @@ def folder_of(client: Any, quest_id: str) -> Dict[str, Any]:
 
 
 def take_in_words(client: Any, person: str, words: str, ask_model: Callable[[str], str], quest_id: str = "", new: bool = False, *,
-                  act: Optional[Mapping[str, Any]] = None, conv_id: str = "") -> Dict[str, Any]:
+                  act: Optional[Mapping[str, Any]] = None, conv_id: str = "", judge_width: int = 0) -> Dict[str, Any]:
     """Take what ``person`` said, in any words, into a quest. ``person`` is whoever replies: Quest decides who may (anyone who can edit the quest) and hands out the
     folder for them, so nothing here checks an owner or assumes they are who the ask was addressed to. The result is ``{"status", "message", "quest_id", "ask", "handed", "written", "dropped"}``, ``status`` being
     ``written``, ``contradiction``, ``not_understood`` or ``refused``. ``new`` begins another quest (``quest_id`` is then ignored). ``act`` is the ``act`` of the
-    ask being replied to, when one is, so that the reply is read against its line; ``conv_id`` ties the next ask to a chat. Never raises for anything Quest or the
+    ask being replied to, when one is, so that the reply is read against its line; ``conv_id`` ties the next ask to a chat. ``judge_width``: how many of the comparing's
+    model calls may be in flight at once, for a host whose model path wants another number than the hub's. Never raises for anything Quest or the
     hub refuses; the temporary folder is deleted whatever happens."""
     words = str(words or "").strip()
     quest_id = "" if new else str(quest_id or "")
@@ -337,7 +338,8 @@ def take_in_words(client: Any, person: str, words: str, ask_model: Callable[[str
         held = {"files": {}, "revision": ""} if new else folder_of(client, quest_id)
         with esoi_folder.temporary_folder(held.get("files")) as root:
             try:
-                return within(root, client, person, words, ask_model, quest_id, new, held, dict(act or {}), conv_id)
+                judging = CompareThenRecommend(judge_width) if judge_width > 0 else None
+                return within(root, client, person, words, ask_model, quest_id, new, held, dict(act or {}), conv_id, judging)
             except (QuestApiError, QuestNotConfigured, ValueError, OSError) as error:
                 return result_of("refused", str(error).replace(str(root), "the quest's folder"), quest_id)
     except (QuestApiError, QuestNotConfigured, ValueError, OSError) as error:
@@ -345,7 +347,7 @@ def take_in_words(client: Any, person: str, words: str, ask_model: Callable[[str
 
 
 def within(root: Any, client: Any, person: str, words: str, ask_model: Callable[[str], str], quest_id: str, new: bool, held: Mapping[str, Any],
-           act: Mapping[str, Any], conv_id: str) -> Dict[str, Any]:
+           act: Mapping[str, Any], conv_id: str, judging: Any = None) -> Dict[str, Any]:
     command = (sys.executable, "-m", "esoi")
     if new:
         made = EsoiQueue(command=command).run(["init", str(root), "--no-example"])
@@ -354,7 +356,7 @@ def within(root: Any, client: Any, person: str, words: str, ask_model: Callable[
     before = esoi_folder.read_files(root)
     esoi_folder.restore_choosing(root)
     answered = str(act.get("applied_id") or "") if act.get("kind") in (CARRY_OUT, "look-back") else ""
-    queue = EsoiQueue(command=command, folder=str(root), answers_path=str(root / esoi_folder.ANSWERS_FILE), may_decide=True)      # Quest checked who may edit
+    queue = EsoiQueue(command=command, folder=str(root), answers_path=str(root / esoi_folder.ANSWERS_FILE), may_decide=True, judging=judging)      # Quest checked who may edit
     rows = esoi_folder.rows_of(before.get(esoi_folder.INTENTS_FILE, ""))
     intent = "" if new else str(act.get("intent") or (rows[0].get("intent_id") if rows else "") or "")
     read = queue.reply_in_words(person, words, ask_model, intent, new or not rows, answered)      # read against the line whose ask this answers
