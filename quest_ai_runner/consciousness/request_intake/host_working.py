@@ -93,6 +93,8 @@ def measure_for(work: Work, goal: str, run_id: str, quest_id: str) -> Measure:
     ledger = getattr(tools, "ledger", None)
     metrics = GoalMetrics.for_goal(tools, wired.goal_iteration, run_id, task_id=None, request=goal,
                                    working_dir=working_dir_of(wired.runners[-1], None), status=work.say, quest_id=quest_id or None)
+    # A worker started here is not given record_metric_result, so it is never resumed to ask for a row it cannot write.
+    metrics.gate_applies = False
     return KeptMetrics(metrics, ledger, run_id)
 
 

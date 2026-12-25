@@ -10,6 +10,7 @@ from hubofhubs.world.tools.deep import DeepResult
 from quest_ai_runner.consciousness.request_intake.host_asks import PendingAsks
 from quest_ai_runner.consciousness.request_intake.host_means import logs_reader
 from quest_ai_runner.consciousness.request_intake.host_turn import HostTurn, conversation_of, is_turn_end
+from quest_ai_runner.consciousness.request_intake.host_working import Work, measure_for
 from tests.flow_host_support import ADD_NOTE, HOME, REMOVE_EXPERIMENT, Assembler, Quest, Runner, brain_with, calls, hand, says
 from tests.test_quest_operations import restore_factory  # noqa: F401  the fixture puts the client factory back
 
@@ -335,3 +336,12 @@ def test_a_reply_that_already_says_what_is_asked_does_not_get_it_twice():
     held = [SimpleNamespace(words="Delete the experiment?")]
     assert asks.keep(("c1", ""), held, "You are asked: Delete the experiment?").count("Delete the experiment?") == 1
     assert asks.keep(("c1", ""), held, "It waits.").count("Delete the experiment?") == 1
+
+
+def test_a_worker_not_given_the_metric_tool_is_not_resumed_to_record_one():
+    brain, _, _ = brain_with(runner=Runner())
+    tools = SimpleNamespace(ledger=None, metric_ledger=object(), get=lambda name: object())
+    wired = replace(brain.wired, goal_iteration=SimpleNamespace(source=None, meters=(), measures=False), runners=(Runner(),),
+                    means=replace(brain.wired.means, registry=tools))
+    measure = measure_for(Work(wired, None, None, None, print), "fix it", "run-1", "")
+    assert measure.metrics.gate_applies is False
