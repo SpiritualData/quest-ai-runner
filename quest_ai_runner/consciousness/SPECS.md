@@ -813,11 +813,11 @@
 
 ### quest-decision-requests:quest_decision
 
-<!-- esoi-base: name=af6d09ec description=376bd7a0 advantages=cd2c3192 disadvantages=bf9fab80 artifacts=e70e8a7c solution_id=f01c5d3e uses_solution_ids=5edc7994 -->
+<!-- esoi-base: name=af6d09ec description=b494d8d2 advantages=cd2c3192 disadvantages=bf9fab80 artifacts=a7d04f3b solution_id=f01c5d3e uses_solution_ids=5edc7994 -->
 
 **Name:** Decision-Request Sink
 
-**Description:** Adapts the Quest client into the escalation port: it resolves an assignee (explicit, then default, then the quest owner), refuses to file an unaddressed ask, applies a deadline default, and creates a hold-default team decision request whose identifier it returns. Before it files, it puts the ask to the hub's Judgment Calls (hubofhubs.run, the selected arm; signal: the ask's severity and summary, person: the resolved assignee, context: needs a person): on ask it files and keeps the timing for the caller (a high severity blocks the run, anything else waits while the work that does not depend on the answer continues), on proceed or decline under a person's own policy it files nothing and says so, and a judgment that fails never loses the ask. The create_decision operation a worker calls makes the same call and tells the worker what the timing means. Standing work (a run the autopilot composed) raises its own ask through that operation and keeps working; in a thread turn with a person waiting the runner raises the one ask.
+**Description:** Adapts the Quest client into the escalation port: it resolves an assignee (explicit, then default, then the quest owner), refuses to file an unaddressed ask, applies a deadline default, and creates a hold-default team decision request whose identifier it returns. Before it files, it puts the ask to the hub's Judgment Calls (hubofhubs.run, the selected arm; signal: the ask's severity and summary, person: the resolved assignee, context: needs a person): on ask it files and keeps the timing for the caller (a high severity blocks the run, anything else waits while the work that does not depend on the answer continues), on proceed or decline under a person's own policy it files nothing and says so, and a judgment that fails never loses the ask. The create_decision operation a worker calls makes the same call and tells the worker what the timing means. Standing work (a run the autopilot composed) raises its own ask through that operation and keeps working; in a thread turn with a person waiting the runner raises the one ask. A person's open words go the same way in the other direction (take_in_words): the hub reads them on the quest's ESOI folder, the person sees once what was understood, and each step goes to whoever does it (an AI task, an automation, or an ask to a person that has no default and no deadline).
 
 **Advantages:** Never files an ask nobody will see, and puts decisions where the team already works. Selected because: RunnerConfig.escalation (defaults to QuestDecisionSink)
 
@@ -825,6 +825,9 @@
 
 **Artifacts:**
 - [quest_ai_runner/body/internal_context/quest/client/quest_client.py](../body/internal_context/quest/client/quest_client.py)
+- [quest_ai_runner/intelligence/higher_mind/objectives/take_in_words.py](../intelligence/higher_mind/objectives/take_in_words.py)
+- [quest_ai_runner/body/hands/quest_operations/tools_quest_words.py](../body/hands/quest_operations/tools_quest_words.py)
+- [quest_ai_runner/body/internal_context/quest/esoi_folder.py](../body/internal_context/quest/esoi_folder.py)
 
 **Solution id:** [quest-decision-requests](../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
 

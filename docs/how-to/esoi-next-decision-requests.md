@@ -2,6 +2,34 @@
 
 The generic loop lives in the hub of hubs: the solution Carry an ask to a person and the answer back (`hubofhubs/consciousness/asks_and_answers`, `hubofhubs.api.EsoiQueue`). It fetches `esoi next` acts under a pinned contract, gives each as a neutral ask with id-only buttons, applies a pressed button once from ESOI's own record under an allowlist, and routes replies. Its how-to is in that repository. `quest_ai_runner/intelligence/higher_mind/objectives/esoi_next.py` keeps only what is Quest's. It runs in the dev lane first.
 
+## Asks answered in words
+
+An act of `esoi next` that `takes` words (`keep-applied`, `answer-application-question`, `carry-out`, `look-back`) is apart from everything under "Who answers each ask": no facts model, no default, no button that keeps or cuts, no deadline. `raise_decisions` files it with `client.create_decision(..., takes="words", screen=..., act=...)` (kind `check`, a one-line summary), and routes a line that is handed over as below.
+
+A host calls `take_in_words(client, person, words, ask_model, quest_id="", new=False, act=None, conv_id="")` from `quest_ai_runner.api`:
+
+1. It reads the quest's complete ESOI folder (`client.get_esoi_folder`), or with `new` starts an empty one, in a temporary folder that is always deleted.
+2. The hub's `reply_in_words` reads the words on it. `may_decide` tells the hub that the host checked access (anyone who can edit the quest settles it); the intent's `owner` says whose perspective it is, not who may act.
+3. With `new`, it creates the quest through `client.start_quest` (the words are the person's `human_statement`) and lays the result into that quest's folder.
+4. It saves only what changed (`client.apply_esoi_folder`), all of it or nothing, and then puts what comes next with whoever it belongs to.
+
+It returns `{"status", "message", "quest_id", "ask", "handed", "written", "dropped"}`, `status` being `written`, `contradiction`, `not_understood` or `refused`. `act` is the `act` of the ask being replied to, so that a reply about a line that is not the first is read against that line.
+
+| Who does a line | What happens |
+|---|---|
+| AI, or nobody is named and AI can do it (one fast-tier judgement) | a queued AI task with the line, its values and its usage notes |
+| an automation | nothing is asked; where no autopilot or workflow of the quest has that name, one quest note says so |
+| a person, not required | offered to them as an ask |
+| a person, `required` | an ask with no deadline and one quest note saying who it waits for; the other lines go on |
+
+A role is matched to a member by name, then by `role_text`. With no single match the quest's current owner is asked once; "the owner" means them (`current_owner_id` of the quest, which empty reads as the creator). What was handed over is noted in the folder's `hub_answers.json`, so a later reply does not hand it over again.
+
+### In a chat
+
+`take_in_words_spec(client_factory, person, message, ask_model, conv_id=..., open_ask=...)` is the operation a host registers for a turn. The words it takes in are the person's own message, never an argument a model writes, and the screen travels as the ask, never through a model. While a words ask is open in the conversation, pass it as `open_ask` (`{"decision_id", "quest_id", "act", "summary"}`): a message that replies to it goes to the same function, and the result's `answered` names the ask for the host to resolve with those words.
+
+The client methods it calls: `get_esoi_folder`, `apply_esoi_folder`, `create_decision`, `list_assignable_members`, `get_my_quest`, `create_task`, `add_quest_note`, `list_autopilots`, `list_quest_workflows`, and for a new quest `list_areas` and `start_quest`.
+
 ## Configure
 
 | Variable | Meaning |

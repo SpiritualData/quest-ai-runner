@@ -117,6 +117,22 @@ class IntentsMixin:
             self.last_error = str(e)
             return None
 
+    def get_esoi_folder(self, subject_type: str, subject_id: str) -> Dict[str, Any]:
+        """GET .../specs/{subjectType}/{subjectId}/esoi-folder: the complete ESOI folder of a subject, ``{"files": {path: text}, "revision": text}``.
+        Raises ``QuestApiError`` or ``QuestNotConfigured`` when it could not be read: a folder that is not complete is never worked on."""
+        folder = self._request("GET", f"/api/intents/specs/{subject_type}/{subject_id}/esoi-folder")
+        if not isinstance(folder, dict) or not isinstance(folder.get("files"), dict):
+            raise QuestApiError("Quest did not hand out the quest's folder")
+        return folder
+
+    def apply_esoi_folder(self, subject_type: str, subject_id: str, files: Dict[str, Optional[str]], revision: str, *, words: str = "",
+                          dry_run: bool = False) -> Dict[str, Any]:
+        """POST the changed files of a folder back (None deletes one): ``{"written": [...], "refused": [...], "revision": text}``. With one refusal nothing
+        is written. ``words`` is what the person said. A changed ``revision`` is refused (``QuestWriteError``, 409)."""
+        saved = self._write("POST", f"/api/intents/specs/{subject_type}/{subject_id}/esoi-folder", label="Saving the quest's folder",
+                            body={"files": files, "revision": revision, "words": words, "dry_run": dry_run})
+        return dict(saved.data) if isinstance(saved.data, dict) else {}
+
     def update_spec_subject(self, subject_type: str, subject_id: str, expected_revision: int, *, name: Optional[str] = None,
                            vision_statement: Optional[str] = None, opportunity: Optional[str] = None, owner: Optional[str] = None,
                            background: Optional[str] = None, solution_coherence: Optional[str] = None, solution_diagram: Optional[str] = None,

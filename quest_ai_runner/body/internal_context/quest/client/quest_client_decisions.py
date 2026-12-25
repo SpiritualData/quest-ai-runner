@@ -102,13 +102,18 @@ class DecisionsMixin:
                         why_only_you: Optional[str] = None,
                         stakes: Optional[str] = None,
                         stakes_reason: Optional[str] = None,
-                        saves_to: Optional[Dict[str, Any]] = None) -> WriteResult:
+                        saves_to: Optional[Dict[str, Any]] = None,
+                        takes: Optional[str] = None,
+                        screen: Optional[List[Dict[str, Any]]] = None,
+                        act: Optional[Dict[str, str]] = None) -> WriteResult:
         """POST /api/teams/{team}/decisions: raise one ask for a person. A ``WriteResult`` (applied, with the ask's id; noop
         when an equal open experiment proposal already stood) or a raised ``QuestWriteError`` (refused: the person
         already answered this question, or Quest said no; failed; unknown: sent but not answered, so look at the
         quest's open asks before raising it again). ``idempotency_key`` (default: a fresh one per call) is sent as the
         ``Idempotency-Key`` header so a retry cannot raise the ask twice. ``saves_to``: where the answer belongs, when the ask is about a value a solution
-        needs (``{"origin", "input"}`` for a solution the quest applies, ``{"solution_id"}`` for one of its own), so the answer is kept there and not asked for again."""
+        needs (``{"origin", "input"}`` for a solution the quest applies, ``{"solution_id"}`` for one of its own), so the answer is kept there and not asked for again.
+        ``takes="words"``: only its owner answers it, in their own words; ``screen`` is what they are shown (the hub's entries, stored as given) and ``act``
+        (``{kind, intent, applied_id, id}``) what it is about. Such an ask is filed with no default and no deadline."""
         # ``assignee`` names a ROLE from config; ``assignee_user_id`` is the raw id. An explicit id
         # wins, so an existing caller is unaffected. Resolution happens OUTSIDE the try/except
         # below on purpose: a misspelled role must raise, not degrade into an unassigned decision.
@@ -145,8 +150,12 @@ class DecisionsMixin:
             log.warning("create_decision: kind %r does not match Quest's ^[a-z0-9_:-]+$ "
                        "(max 64 chars); using 'approve' instead", kind)
             kind = "approve"
-        body: Dict[str, Any] = {"kind": kind, "summary": summary,
-                                "default_on_silence": default_on_silence}
+        body: Dict[str, Any] = {"kind": kind, "summary": summary}
+        if takes == "words":
+            body.update({"takes": takes, "screen": list(screen or []), "act": dict(act or {})})
+            deadline = None
+        else:
+            body["default_on_silence"] = default_on_silence
         if quest_id:
             body["quest_id"] = quest_id
             # An ask raised during a named autopilot's run says which autopilot sent it (see autopilot_ask_context).

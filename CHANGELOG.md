@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A person's open words are taken into a quest (`take_in_words`, `take_in_words_spec`): they see once what was understood, and each step goes to whoever does it (AI task, automation, offered or required person). New client methods `get_esoi_folder` and `apply_esoi_folder`; `create_decision` takes `takes`, `screen` and `act`; asks answered in words get no default, button or deadline.
 - A goal is placed or moved to the time the person gave, and they are told what else is on then; it is no longer put at another time without a word.
 - A question about something logged that names no quest reads the logs of every quest at once, and a person with few quests is not looked up by quest name.
 - A question about the product, or a report that something in it is broken, is answered by the short turn from the documentation read for it; an attached environment no longer takes it over.
