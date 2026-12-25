@@ -284,7 +284,7 @@ class RunLoopMixin:
             if res.kind == "answer" and getattr(rs, "status_snapshot", False) and res.text:
                 # A status or plan answer reads goals by ISO due day; written here, on the words the reader gets, because the figure pass above may
                 # rewrite a sentence after the answer's own repairs ("3 days overdue (due 2026-11-08)" reached a reply that way, measured live 2026-11-11).
-                from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import human_dates
+                from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_wording import human_dates
                 res.text = human_dates(res.text)
             if res.kind in ("answer", "deep", "confirm"):
                 res.text = remove_em_dashes(res.text)

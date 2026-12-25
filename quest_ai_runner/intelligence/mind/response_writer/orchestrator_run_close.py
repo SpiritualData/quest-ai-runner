@@ -927,7 +927,7 @@ class RunCloseMixin:
             # A status or plan answer: the code-written opening comes from the records and is kept as it is; only the writer's part is checked, and
             # what follows it (the next goal, or the day layout) is decided on what the check left. Measured live 2026-11-11 (run 22): checked whole,
             # a plan lost its opening ("removed: the rewrite added a figure"), and a status lost its one writer sentence with nothing put in its place.
-            from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import plan_with_days, status_rest
+            from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_wording import plan_with_days, status_rest
             from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_PLAN as PLAN_SHAPE
             rest = rs.text[len(lead):].strip()
             # The one sentence from status_snapshot.insight is already held to the records by code (no figure outside them, no dependency claim, no

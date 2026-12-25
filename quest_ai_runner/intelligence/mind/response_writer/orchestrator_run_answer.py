@@ -641,7 +641,7 @@ class RunAnswerMixin:
         if status_lead and rs.plan is not None and rs.plan.action == "answer" and rs.text:
             # The code-written first sentence is put on after the repairs (below). A writer that copied or restated it anyway spent the reply's sentence
             # limit on it, and the length repair then cut the writer's own facts (measured 2026-11-11), so it is taken out of the draft before any measure.
-            from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import without_restated_lead
+            from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_wording import without_restated_lead
             from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_PLAN as PLAN_SHAPE
             draft = rs.text.replace(status_lead, "", 1).strip()
             if getattr(rs.plan, "reply_shape", None) != PLAN_SHAPE:
@@ -880,10 +880,10 @@ class RunAnswerMixin:
         lead = str(getattr(rs, "status_lead", "") or "").strip()
         if getattr(rs, "status_snapshot", False) and rs.plan.action == "answer" and rs.text and getattr(rs.plan, "reply_shape", None) == SHAPE_PLAN:
             # A plan's "here are three proposed goals:" says the count of the list under it, after the cuts that may have shortened that list.
-            from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import list_count_said_right
+            from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_wording import list_count_said_right
             rs.text = list_count_said_right(rs.text)
         if getattr(rs, "status_snapshot", False) and rs.plan.action == "answer" and rs.text:
-            from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import human_dates
+            from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_wording import human_dates
             rs.text = human_dates(rs.text)       # the snapshot's ISO due days, copied into the reply, are written as a person reads them
         if lead and rs.plan.action == "answer":
             log.info("Status reply after the repairs, before the lead goes on: %r", (rs.text or "")[:1200])
@@ -893,16 +893,17 @@ class RunAnswerMixin:
             # opens with it is cleaned the same way: the restatement filter below ran only when the lead was missing.
             rest = rs.text.replace(lead, "", 1).strip() if lead in rs.text else rs.text
             is_plan = getattr(rs.plan, "reply_shape", None) == SHAPE_PLAN
-            from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import without_plan_preamble, without_restated_lead
+            from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_wording import without_plan_preamble, without_restated_lead
             # A draft that was all restatement leaves the lead alone: falling back to the draft put the copy back (measured live 2026-11-11).
             rest = without_plan_preamble(rest) if is_plan else without_restated_lead(rest, lead)
             if is_plan:
-                from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import plan_with_days
+                from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_wording import plan_with_days
                 rest = plan_with_days(rest, str(getattr(rs, "status_layout", "") or ""))      # a plan with no day line gets the code's layout
             if not is_plan:
                 # No closing question; a writer that added nothing past the lead (measured live 2026-11-11 on two of four
                 # accounts, and a steered rewrite gave the lead back again) is followed by the next goal, written by code.
-                from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import status_rest, with_insight
+                from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import with_insight
+                from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_wording import status_rest
                 said = str(getattr(rs, "status_insight", "") or "")
                 rest = with_insight(said, str(getattr(rs, "status_follow", "") or "")) if said else status_rest(rest, str(getattr(rs, "status_follow", "") or ""), getattr(rs, "status_stems", None), lead,
                                    always_follow=bool(getattr(rs, "status_next_step", False)))

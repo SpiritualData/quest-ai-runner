@@ -565,7 +565,8 @@ def create_quest_habit_spec(env: Mapping[str, str], client_factory=None) -> Tool
         if not args.get("user_asked_for_this_field"):
             return ToolResult(ok=False, text=(f"Not created: the user did not ask for the habit "
                                               f"{name!r}. Suggest it in your reply instead."))
-        from quest_ai_runner.body.hands.quest_operations.tools_quest_records import Unfit, habit_days, habit_time
+        from quest_ai_runner.body.hands.quest_operations.tools_quest_collections import Unfit
+        from quest_ai_runner.body.hands.quest_operations.tools_quest_records import habit_days, habit_time
         fields = {k: args[k] for k in ("description", "days", "time", "duration", "start_date",
                                        "linked_goal_id", "assigned_to_user_ids")
                   if args.get(k) not in (None, "", [], 0)}

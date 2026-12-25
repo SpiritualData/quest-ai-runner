@@ -503,7 +503,7 @@ def test_a_booking_link_nobody_named_gets_a_name_from_its_length(client):
 
 
 def test_a_list_read_by_part_of_its_name_is_the_one_collection_sharing_that_word():
-    from quest_ai_runner.body.hands.quest_operations.tools_quest_records import only_sharing_a_word
+    from quest_ai_runner.body.hands.quest_operations.tools_quest_collections import only_sharing_a_word
     rows = [{"id": "1", "name": "Bathroom Tasks"}, {"id": "2", "name": "Run Log"}, {"id": "3", "name": "Reading"}]
     assert only_sharing_a_word("bathroom list", rows)["id"] == "1"
     assert only_sharing_a_word("kitchen list", rows) is None

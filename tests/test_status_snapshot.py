@@ -9,6 +9,7 @@ from hubofhubs.api import Mode
 from .conftest import StubProvider, StubRetrieval
 from .test_answer_explanation import RecordingSink
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
+from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_wording
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import parse_goal_condition_reply, take_status_flags
 from hubofhubs.api import ModelRegistry
@@ -383,7 +384,7 @@ def test_the_status_lead_sentence_states_the_goal_counts_and_the_longest_overdue
     assert status_snapshot.lead_sentence([], today) == ""
     assert status_snapshot.lead_sentence([], today, quest_name="Learn the cello") == "\"Learn the cello\" has no goals yet, so there is no progress to measure. A good first step is to add one small goal for this week that starts it."
     # a soonest-due goal is not late: no days-late figure is read out of its lead
-    assert status_snapshot.lead_days_late(status_snapshot.lead_sentence(rows[1:], today)) == set()
+    assert status_wording.lead_days_late(status_snapshot.lead_sentence(rows[1:], today)) == set()
     snap = status_snapshot.build(Registry(), "q1")
     assert snap["lead"].startswith("As of ") and "ALREADY BEEN TOLD" in snap["text"]
     open_rows = [{"title": "L1", "due": "2026-11-01"}, {"title": "L2", "due": "2026-11-02"}, {"title": "S", "due": "2026-11-15"}, {"title": "U"}]
@@ -401,12 +402,12 @@ def test_a_writer_sentence_that_only_restates_the_code_written_lead_is_dropped_a
     lead = ('As of 11 November, 1 of the quest\'s 43 goals is done, and 8 are overdue. The longest overdue is "Choose the bank and account type", due 2 November.')
     text = ('Your quest "i want to become self reliant" is at 1 of 43 goals done, with 8 overdue. The longest overdue is "Choose the bank and account type", due '
             '2 November.\n\nDo this first: sit down for 30 minutes and list every source of income. It is 9 days overdue.')
-    assert status_snapshot.without_restated_lead(text, lead) == "Do this first: sit down for 30 minutes and list every source of income. It is 9 days overdue."
+    assert status_wording.without_restated_lead(text, lead) == "Do this first: sit down for 30 minutes and list every source of income. It is 9 days overdue."
     reno = 'As of 11 November, none of the quest\'s 25 goals is done yet, and 7 are overdue. The longest overdue is "Paint the walls", due 1 November.'
     kept = 'The most urgent item is booking the plumber. It was due 1 November and is now 10 days overdue.'
-    assert status_snapshot.without_restated_lead(kept, reno) == kept      # one shared date and no goal the lead names: a new fact, kept
+    assert status_wording.without_restated_lead(kept, reno) == kept      # one shared date and no goal the lead names: a new fact, kept
     plan_lines = "- **Wednesday 11 November:** Paint the walls (overdue since 1 November)"
-    assert status_snapshot.without_restated_lead(plan_lines, reno) == plan_lines
+    assert status_wording.without_restated_lead(plan_lines, reno) == plan_lines
 
 
 def test_a_goal_carried_over_to_a_later_week_is_one_goal_in_the_counts_the_lead_and_the_day_layout():
@@ -431,8 +432,8 @@ def test_a_goal_carried_over_to_a_later_week_is_one_goal_in_the_counts_the_lead_
 def test_a_sentence_that_only_says_how_late_the_lead_named_goal_is_is_dropped():
     lead = 'As of 11 November, 1 of the quest\'s 4 goals is done, and 1 is overdue. The longest overdue is "Book the race entry", due 8 November.'
     text = 'The most overdue goal is "Book the race entry", due 8 November, now 3 days late.'
-    assert status_snapshot.without_restated_lead(text, lead) == ""      # the lead says to start there itself
-    assert status_snapshot.without_restated_lead(text + " The race fills in December.", lead) == "The race fills in December."
+    assert status_wording.without_restated_lead(text, lead) == ""      # the lead says to start there itself
+    assert status_wording.without_restated_lead(text + " The race fills in December.", lead) == "The race fills in December."
 
 
 def test_the_code_written_lead_names_the_quest_and_a_reworded_copy_of_its_counts_is_dropped():
@@ -448,25 +449,25 @@ def test_the_code_written_lead_names_the_quest_and_a_reworded_copy_of_its_counts
         'As of 11 November, no open goal in "Launch my pottery shop" is overdue, and 1 is due by 18 November.')
     text = ('None of your 2 goals is done yet, and none is overdue. Your next step is "Photograph the first ten pieces," due Sunday, 15 November.')
     # the lead names that goal and its due day now, so the writer's sentence naming it again goes (measured live 2026-11-11: "The first goal is due 15 November")
-    assert status_snapshot.without_restated_lead(text, lead) == ''
+    assert status_wording.without_restated_lead(text, lead) == ''
     rich = status_snapshot.lead_sentence([{"title": "Run 5 km", "completed": True}, {"title": "Book the race entry", "due": "2026-11-08"},
                                           {"title": "Long run", "due": "2026-11-14"}, {"title": "Shoes", "due": "2026-11-15"}], today, quest_name="Run my first half marathon")
     assert rich.startswith('As of 11 November, 1 of the 4 goals in "Run my first half marathon" is done ("Run 5 km"), 1 is overdue, and 2 are due by 18 November. '
                           'The longest overdue is "Book the race entry"')
     said = 'The running quest has 4 goals: 1 is done, 3 are open, and 1 is overdue. Running 5 km without stopping is already behind you.'
-    assert status_snapshot.without_restated_lead(said, rich) == "Running 5 km without stopping is already behind you."      # 3 open is the lead's too
+    assert status_wording.without_restated_lead(said, rich) == "Running 5 km without stopping is already behind you."      # 3 open is the lead's too
     named = 'Your quest "Run my first half marathon" is moving: the base is built.'
-    assert status_snapshot.without_restated_lead(named, rich) == named      # naming the quest is not restating a count
+    assert status_wording.without_restated_lead(named, rich) == named      # naming the quest is not restating a count
     assert status_snapshot.lead_sentence(rows, today).startswith("As of 11 November, none of the quest's 2 goals is done yet, none is overdue, and 1 is due by 18 November.")   # no name read
 
 
 def test_a_sentence_that_says_the_goal_counts_again_or_gives_a_percentage_is_dropped():
     lead = 'As of 11 November, none of the 2 goals in "Write a children\'s book" is done yet, and 1 is overdue. The longest overdue is "Finish the second draft", due 8 November.'
     text = 'Write a children\'s book is 0% done as of 11 November: none of its 2 goals is complete, and 1 is overdue. Finish that draft first.'
-    assert status_snapshot.without_restated_lead(text, lead) == "Finish that draft first."
+    assert status_wording.without_restated_lead(text, lead) == "Finish that draft first."
     pottery = 'As of 11 November, none of the 2 goals in "Launch my pottery shop" is done yet, and none is overdue.'
-    assert status_snapshot.without_restated_lead('The shop has no goals done yet, and none is overdue. Photograph the first ten pieces is due soonest.', pottery) == "Photograph the first ten pieces is due soonest."
-    assert status_snapshot.without_restated_lead("Both goals are done and the course is 40 percent paid.", pottery) == "Both goals are done and the course is 40 percent paid."
+    assert status_wording.without_restated_lead('The shop has no goals done yet, and none is overdue. Photograph the first ten pieces is due soonest.', pottery) == "Photograph the first ten pieces is due soonest."
+    assert status_wording.without_restated_lead("Both goals are done and the course is 40 percent paid.", pottery) == "Both goals are done and the course is 40 percent paid."
 
 
 RICH_LEAD = ('As of 11 November, 1 of the 4 goals in "Run my first half marathon" is done ("Run 5 km without stopping"), 1 is overdue, and 2 are due by 18 November. '
@@ -477,34 +478,34 @@ def test_a_number_inside_a_goal_name_is_not_a_count_so_the_counts_said_twice_ove
     # measured 2026-11-11, "How is this quest going?": the 5 of "Run 5 km without stopping" kept a sentence that said the lead's counts again
     text = ('The quest "Run my first half marathon" has 4 goals: 1 done, 3 open, and 1 overdue: 1 of its 4 goals is done ("Run 5 km without stopping"), '
             '3 are open, and 1 is overdue. "Buy proper running shoes" and the 12 km long run on Saturday are both due 15 November.')
-    assert status_snapshot.without_restated_lead(text, RICH_LEAD) == '"Buy proper running shoes" and the 12 km long run on Saturday are both due 15 November.'
+    assert status_wording.without_restated_lead(text, RICH_LEAD) == '"Buy proper running shoes" and the 12 km long run on Saturday are both due 15 November.'
 
 
 def test_the_lead_named_goal_said_again_becomes_that_one_and_a_bare_repeat_is_said_once_in_code_words():
     # measured 2026-11-11, "What should I do next?": "The longest overdue is "Book the race entry" ... Book the race entry first."
     text = "Book the race entry first.\n\nBuy proper running shoes and the 12 km long run on Saturday are both due 15 November, so they come next."
-    assert status_snapshot.without_restated_lead(text, RICH_LEAD) == (
+    assert status_wording.without_restated_lead(text, RICH_LEAD) == (
         "Buy proper running shoes and the 12 km long run on Saturday are both due 15 November, so they come next.")
-    assert status_snapshot.without_restated_lead("Book the race entry today.", RICH_LEAD) == ""
-    assert status_snapshot.without_restated_lead('Your next step is "Book the race entry", due 8 November.', RICH_LEAD) == ""
-    assert status_snapshot.without_restated_lead("Book the race entry first, since entries can close before race day.", RICH_LEAD) == (
+    assert status_wording.without_restated_lead("Book the race entry today.", RICH_LEAD) == ""
+    assert status_wording.without_restated_lead('Your next step is "Book the race entry", due 8 November.', RICH_LEAD) == ""
+    assert status_wording.without_restated_lead("Book the race entry first, since entries can close before race day.", RICH_LEAD) == (
         "Do that one first, since entries can close before race day.")
-    assert status_snapshot.without_restated_lead('I would start with "Book the race entry," because the race is in March.', RICH_LEAD) == (
+    assert status_wording.without_restated_lead('I would start with "Book the race entry," because the race is in March.', RICH_LEAD) == (
         "I would start with that one, because the race is in March.")
     other = "Buy proper running shoes next, before the 12 km long run."
-    assert status_snapshot.without_restated_lead(other, RICH_LEAD) == other      # a goal the lead does not name is left as it is
+    assert status_wording.without_restated_lead(other, RICH_LEAD) == other      # a goal the lead does not name is left as it is
 
 
 def test_a_plan_reply_keeps_its_day_lines_and_drops_the_writer_counts_before_them():
     text = ('Your week for "Launch my pottery shop" is short: 2 goals, 0 done and 2 still open, with 1 due from today through 2026-11-18. The one due soonest '
             'is "Photograph the first ten pieces," due Sunday, 15 November.\n\nPlan:\n- Wednesday 11 November: Photograph the first ten pieces (due 15 November)\n\n'
             'Nothing has been saved yet. Should I add this plan to your goals?')
-    assert status_snapshot.without_plan_preamble(text) == ('- Wednesday 11 November: Photograph the first ten pieces (due 15 November)\n\n'
+    assert status_wording.without_plan_preamble(text) == ('- Wednesday 11 November: Photograph the first ten pieces (due 15 November)\n\n'
                                                            'Nothing has been saved yet. Should I add this plan to your goals?')
     prose = 'This week, start with "Finish the second draft," which is 3 days overdue. Put it on Wednesday 11 November.'
-    assert status_snapshot.without_plan_preamble(prose) == prose      # no day line: nothing to keep in its place
+    assert status_wording.without_plan_preamble(prose) == prose      # no day line: nothing to keep in its place
     days = "**Wednesday 11 November**: Book the race entry\n**Thursday 12 November**: Buy proper running shoes"
-    assert status_snapshot.without_plan_preamble(days) == days
+    assert status_wording.without_plan_preamble(days) == days
 
 
 def test_a_goal_whose_name_sets_its_day_is_placed_on_that_day():
@@ -522,28 +523,28 @@ def test_a_goal_whose_name_sets_its_day_is_placed_on_that_day():
 def test_the_lead_named_goal_with_the_lead_figures_and_a_reason_keeps_the_reason_without_the_name():
     # measured live 2026-11-11, "What should I do next?"
     said = "Book the race entry first, since it is the overdue goal from 8 November."
-    assert status_snapshot.without_restated_lead(said, RICH_LEAD) == ""
+    assert status_wording.without_restated_lead(said, RICH_LEAD) == ""
 
 
 def test_a_that_one_sentence_goes_straight_after_the_lead_so_it_cannot_read_as_another_goal():
     # measured live 2026-11-11: "Done so far: Run 5 km without stopping. Start with that one."
     text = 'Done so far: "Run 5 km without stopping."\n\nBook the race entry first.\n\nThe long run is on Saturday.'
     # the done goal the lead already quotes goes too (run 18, 2026-11-11)
-    assert status_snapshot.without_restated_lead(text, RICH_LEAD) == "The long run is on Saturday."
+    assert status_wording.without_restated_lead(text, RICH_LEAD) == "The long run is on Saturday."
     said = '"Run my first half marathon" is at 1 of 4 goals done as of 11 November, with 1 overdue and 2 due this week.'
-    assert status_snapshot.without_restated_lead(said, RICH_LEAD) == ""      # every figure is now the lead's
+    assert status_wording.without_restated_lead(said, RICH_LEAD) == ""      # every figure is now the lead's
 
 
 def test_a_plan_list_introduction_says_the_count_of_the_list_under_it():
     # measured live 2026-11-11: "Here are three proposed first goals" over one line, the other two cut for holding figures
     one = "Here are three proposed first goals, each one a starting point:\n- Proposed for Thursday 12 November: name the piece.\n\nNothing has been saved yet."
-    assert status_snapshot.list_count_said_right(one).startswith("Here are proposed first goals, each one a starting point:\n- Proposed")
+    assert status_wording.list_count_said_right(one).startswith("Here are proposed first goals, each one a starting point:\n- Proposed")
     two = "Here are three proposed first goals:\n- Thursday: tune it.\n- Friday: pick a piece.\n\nShould I add them?"
-    assert status_snapshot.list_count_said_right(two).startswith("Here are two proposed first goals:\n")
+    assert status_wording.list_count_said_right(two).startswith("Here are two proposed first goals:\n")
     right = "Here are two proposed first goals:\n- Thursday: tune it.\n- Friday: pick a piece."
-    assert status_snapshot.list_count_said_right(right) == right
+    assert status_wording.list_count_said_right(right) == right
     plain = "Wednesday 11 November: Book the race entry (overdue, due 8 November)"
-    assert status_snapshot.list_count_said_right(plain) == plain
+    assert status_wording.list_count_said_right(plain) == plain
 
 
 def test_the_lead_goal_name_alone_is_dropped_and_iso_dates_are_written_for_a_person():
@@ -551,19 +552,19 @@ def test_the_lead_goal_name_alone_is_dropped_and_iso_dates_are_written_for_a_per
     lead = ('As of 11 November, none of the 2 goals in "Write a children\'s book" is done yet, and 1 is overdue. '
             'The longest overdue is "Finish the second draft", due 8 November, so start there.')
     text = "Finish the second draft.\n\nFinish the second draft first, since the June agent deadline needs a finished draft."
-    assert status_snapshot.without_restated_lead(text, lead) == "Do that one first, since the June agent deadline needs a finished draft."
-    assert status_snapshot.human_dates("3 days overdue (due 2026-11-08), next 2026-02-30") == "3 days overdue (due 8 November), next 2026-02-30"
+    assert status_wording.without_restated_lead(text, lead) == "Do that one first, since the June agent deadline needs a finished draft."
+    assert status_wording.human_dates("3 days overdue (due 2026-11-08), next 2026-02-30") == "3 days overdue (due 8 November), next 2026-02-30"
 
 
 def test_counts_said_again_beside_a_new_fact_are_dropped_and_an_empty_rest_says_where_to_start():
     # measured live 2026-11-11 (run 9), "How is this quest going?" and "What should I do next?"
     said = ('As of 11 November, the quest has 4 goals: "Run my first half marathon" has 4 goals, 1 done, 3 open, 1 overdue, and 2 due by 18 November, '
             'aimed at finishing a half marathon in under 2:15 by 14 March.\n\nThe shoes come before the long run.')
-    assert status_snapshot.without_restated_lead(said, RICH_LEAD) == "The shoes come before the long run."
-    assert status_snapshot.without_restated_lead("", RICH_LEAD) == ""
+    assert status_wording.without_restated_lead(said, RICH_LEAD) == "The shoes come before the long run."
+    assert status_wording.without_restated_lead("", RICH_LEAD) == ""
     pottery = 'As of 11 November, none of the 2 goals in "Launch my pottery shop" is done yet, none is overdue, and 1 is due by 18 November.'
-    assert status_snapshot.without_restated_lead("", pottery) == ""      # no overdue goal named: nothing to start with
-    assert status_snapshot.without_restated_lead("The race is on 14 March, 4 weeks after the 2 long runs.", RICH_LEAD) == (
+    assert status_wording.without_restated_lead("", pottery) == ""      # no overdue goal named: nothing to start with
+    assert status_wording.without_restated_lead("The race is on 14 March, 4 weeks after the 2 long runs.", RICH_LEAD) == (
         "The race is on 14 March, 4 weeks after the 2 long runs.")      # figures that are not about goals stay
 
 
@@ -571,7 +572,7 @@ def test_counts_spelled_out_are_counts():
     # measured live 2026-11-11 (run 10), "How is this quest going?"
     text = ('Three are still open, one of them overdue, and two are due by 18 November. The other two due soon are "Buy proper running shoes" and '
             '"Long run of 12 km on Saturday", both due 15 November.')
-    assert status_snapshot.without_restated_lead(text, RICH_LEAD) == (
+    assert status_wording.without_restated_lead(text, RICH_LEAD) == (
         'The other two due soon are "Buy proper running shoes" and "Long run of 12 km on Saturday", both due 15 November.')
 
 
@@ -581,7 +582,7 @@ def test_a_quest_with_no_goals_gets_a_code_written_opening_that_names_it_and_the
     lead = status_snapshot.lead_sentence([], date(2026, 11, 11), quest_name="Learn to play the cello")
     assert lead == '"Learn to play the cello" has no goals yet, so there is no progress to measure. A good first step is to add one small goal for this week that starts it.'
     draft = "This quest has no goals yet, so there is no next step on the list. The first one to set is a goal for your first practice session."
-    assert status_snapshot.without_restated_lead(draft, lead) == "The first one to set is a goal for your first practice session."
+    assert status_wording.without_restated_lead(draft, lead) == "The first one to set is a goal for your first practice session."
     plan = status_snapshot.no_goals_lead("Learn to play the cello", plan=True)
     assert plan.startswith('"Learn to play the cello" has no goals yet') and "proposed" in plan
     snap = status_snapshot.build(EmptyRegistry(), "q1", plan=True, quest_name="Learn to play the cello")
@@ -591,7 +592,7 @@ def test_a_quest_with_no_goals_gets_a_code_written_opening_that_names_it_and_the
 def test_a_plan_preamble_before_numbered_day_lines_is_dropped():
     # Measured live 2026-11-11: "Here are three proposed first goals, each one for this period:" sat above "1. Proposal, Wednesday 11 November: ...".
     text = "This quest has no goals yet. Here are three proposed first goals:\n\n1. Wednesday 11 November: Play one piece\n2. Thursday 12 November: Bowing"
-    assert status_snapshot.without_plan_preamble(text).startswith("1. Wednesday 11 November")
+    assert status_wording.without_plan_preamble(text).startswith("1. Wednesday 11 November")
 
 
 def test_a_clause_saying_the_lead_goal_due_day_again_is_dropped_and_the_new_fact_stays():
@@ -599,10 +600,10 @@ def test_a_clause_saying_the_lead_goal_due_day_again_is_dropped_and_the_new_fact
     lead = ('As of 11 November, 1 of the 4 goals in "Run my first half marathon" is done ("Run 5 km without stopping"), 1 is overdue, and 2 are due by '
             '18 November. The longest overdue is "Book the race entry", due 8 November, so start there.')
     draft = "It was due 8 November and is now 3 days overdue, and the race is 14 March, so an open entry is the one thing that could cost you the start."
-    assert status_snapshot.without_restated_lead(draft, lead) == "The race is 14 March, so an open entry is the one thing that could cost you the start."
-    assert status_snapshot.without_restated_lead("It was due 8 November.", lead) == ""
+    assert status_wording.without_restated_lead(draft, lead) == "The race is 14 March, so an open entry is the one thing that could cost you the start."
+    assert status_wording.without_restated_lead("It was due 8 November.", lead) == ""
     # a clause with its own content keeps the date
-    assert status_snapshot.without_restated_lead("Book it today, since it was due 8 November.", lead) == "Book it today, since it was due 8 November."
+    assert status_wording.without_restated_lead("Book it today, since it was due 8 November.", lead) == "Book it today, since it was due 8 November."
 
 
 def test_a_sentence_that_only_points_at_the_lead_goal_is_dropped_and_a_count_clause_gives_way_to_its_new_fact():
@@ -610,13 +611,13 @@ def test_a_sentence_that_only_points_at_the_lead_goal_is_dropped_and_a_count_cla
     # photos are what you need before the shop can go live."
     lead = ('As of 11 November, 1 of the 4 goals in "Run my first half marathon" is done ("Run 5 km without stopping"), 1 is overdue, and 2 are due by '
             '18 November. The longest overdue is "Book the race entry", due 8 November, so start there.')
-    assert status_snapshot.without_restated_lead('The first thing to do is "Book the race entry".', lead) == ""
-    assert status_snapshot.without_restated_lead("Book the race entry first, since entries can close before race day.", lead) == \
+    assert status_wording.without_restated_lead('The first thing to do is "Book the race entry".', lead) == ""
+    assert status_wording.without_restated_lead("Book the race entry first, since entries can close before race day.", lead) == \
         "Do that one first, since entries can close before race day."
     pottery = 'As of 11 November, none of the 2 goals in "Launch my pottery shop" is done yet, none is overdue, and 1 is due by 18 November.'
     draft = ('The next step is "Photograph the first ten pieces," due 15 November. Both goals in "Launch my pottery shop" are still open, with one due '
              'by 18 November, and photos are what you need before the shop can go live.')
-    assert status_snapshot.without_restated_lead(draft, pottery) == \
+    assert status_wording.without_restated_lead(draft, pottery) == \
         'The next step is "Photograph the first ten pieces," due 15 November. Photos are what you need before the shop can go live.'
 
 
@@ -641,7 +642,7 @@ def test_a_sentence_that_opens_on_the_lead_goal_keeps_only_what_comes_after_then
             '18 November. The longest overdue is "Book the race entry", due 8 November, so start there.')
     draft = ('Book the race entry first, which is 3 days overdue, then "Long run of 12 km on Saturday" and "Buy proper running shoes", both due 15 November. '
              'The race outcome is under 2:15 by 14 March.')
-    out = status_snapshot.without_restated_lead(draft, lead)
+    out = status_wording.without_restated_lead(draft, lead)
     assert out.startswith('After that, "Long run of 12 km on Saturday" and "Buy proper running shoes", both due 15 November.')
     assert "3 days" not in out and "race entry" not in out and "14 March" in out
 
@@ -659,14 +660,14 @@ def test_the_status_opening_quotes_the_outcome_and_an_idle_strategy_and_a_bare_r
                    'has no goal linked to it yet.')
     lead = status_snapshot.lead_sentence(rows, today, quest_name="Run my first half marathon", aim=aim)
     assert lead.index("is done") < lead.index("works toward") < lead.index("The longest overdue is \"Book the race entry\"")
-    assert status_snapshot.lead_days_late(lead) == {"3"}        # the aim's 14 March is not read as the overdue goal's due day
+    assert status_wording.lead_days_late(lead) == {"3"}        # the aim's 14 March is not read as the overdue goal's due day
     # the outcome said again goes; a sentence that adds a fact stays
     draft = "The outcome is to finish a half marathon in under 2:15 by 14 March. Running 5 km is the base the long runs build on."
-    assert status_snapshot.without_restated_lead(draft, lead) == "Running 5 km is the base the long runs build on."
+    assert status_wording.without_restated_lead(draft, lead) == "Running 5 km is the base the long runs build on."
     follow = status_snapshot.follow_sentence(rows, today)
     assert follow == 'After that, "Long run of 12 km" is due 14 November.'
-    assert status_snapshot.status_rest("", follow) == follow
-    assert status_snapshot.status_rest("Running 5 km is the base. Would you like me to add a goal?", follow) == "Running 5 km is the base."
+    assert status_wording.status_rest("", follow) == follow
+    assert status_wording.status_rest("Running 5 km is the base. Would you like me to add a goal?", follow) == "Running 5 km is the base."
     assert status_snapshot.follow_sentence(rows[:2], today) == ""
     # a quest with no goals: the opening quotes the outcome it works toward
     assert status_snapshot.lead_sentence([], today, quest_name="Learn to play the cello",
@@ -693,20 +694,20 @@ def test_a_writer_sentence_quoting_the_lead_done_goal_or_strategy_goes():
     lead = status_snapshot.lead_sentence(rows, date(2026, 11, 11), quest_name="Run my first half marathon", aim=aim)
     draft = ('The quest is at an early stage: 1 of its 3 goals is done ("Run 5 km without stopping"), and the outcome, a sub-2:15 half marathon by 14 March, '
              'is still ahead. The plan\'s first strategy, "Build a weekly running base," has no goal linked to it yet. Longer runs each week are what close the gap to race distance.')
-    assert status_snapshot.without_restated_lead(draft, lead) == "Longer runs each week are what close the gap to race distance."
+    assert status_wording.without_restated_lead(draft, lead) == "Longer runs each week are what close the gap to race distance."
 
 
 def test_a_status_reply_keeps_only_sentences_that_hold_a_fact_and_drops_a_leftover_fragment():
     # Measured live 2026-11-11 (run 19)
-    stems = status_snapshot.record_words(["Write a children's book", "I send a finished manuscript to ten agents by June",
+    stems = status_wording.record_words(["Write a children's book", "I send a finished manuscript to ten agents by June",
                                           "Finish the second draft", "Choose the illustrator", "Book the race entry"])
     meta = ("The opening line covers the goal counts and the overdue goal, so here is what stands between the quest and its outcome. "
             "\"Choose the illustrator\" follows, due 31 December.")
-    assert status_snapshot.status_rest(meta, "", stems) == "\"Choose the illustrator\" follows, due 31 December."
-    assert status_snapshot.holds_a_fact("Race entries often sell out, so book it today.", stems)      # "entries" shares the stem of "entry"
+    assert status_wording.status_rest(meta, "", stems) == "\"Choose the illustrator\" follows, due 31 December."
+    assert status_wording.holds_a_fact("Race entries often sell out, so book it today.", stems)      # "entries" shares the stem of "entry"
     fragment = "Your quest\n\n**Choose the simple piece you want to learn first.** Picking one piece gives every session a target."
-    assert status_snapshot.status_rest(fragment, "", None).startswith("**Choose the simple piece")
-    assert status_snapshot.status_rest("The opening line covers it all.", "After that, \"X\" is due 1 December.", stems) == 'After that, "X" is due 1 December.'
+    assert status_wording.status_rest(fragment, "", None).startswith("**Choose the simple piece")
+    assert status_wording.status_rest("The opening line covers it all.", "After that, \"X\" is due 1 December.", stems) == 'After that, "X" is due 1 December.'
 
 
 def test_a_plan_with_no_day_line_gets_the_code_layout_as_its_days():
@@ -714,11 +715,11 @@ def test_a_plan_with_no_day_line_gets_the_code_layout_as_its_days():
     from datetime import date
     layout = status_snapshot.day_layout([{"title": "Finish the second draft", "due": "2026-11-08"}], date(2026, 11, 11))
     text = 'Start with "Finish the second draft". The rest of this week can go to the draft.\n\nWant me to break it into smaller steps?'
-    out = status_snapshot.plan_with_days(text, layout)
-    assert out == "- Wednesday 11 November: Finish the second draft (overdue, due 8 November)\n\n" + status_snapshot.PLAN_CLOSE
+    out = status_wording.plan_with_days(text, layout)
+    assert out == "- Wednesday 11 November: Finish the second draft (overdue, due 8 November)\n\n" + status_wording.PLAN_CLOSE
     kept = "- Wednesday 11 November: Finish the second draft\n\nNothing is saved yet."
-    assert status_snapshot.plan_with_days(kept, layout) == kept
-    assert status_snapshot.plan_with_days(text, "") == text
+    assert status_wording.plan_with_days(kept, layout) == kept
+    assert status_wording.plan_with_days(text, "") == text
 
 
 def test_a_sentence_that_opens_on_the_lead_own_words_keeps_what_comes_after_then():
@@ -726,10 +727,10 @@ def test_a_sentence_that_opens_on_the_lead_own_words_keeps_what_comes_after_then
     lead = ('As of 11 November, 1 of the 4 goals in "Run my first half marathon" is done ("Run 5 km without stopping"), 1 is overdue, and 2 are due by '
             '18 November. The longest overdue is "Book the race entry", due 8 November, so start there.')
     draft = "Start there, then the long run of 12 km on Saturday (15 November) and the running shoes (also 15 November) come next."
-    assert status_snapshot.without_restated_lead(draft, lead) == ("After that, the long run of 12 km on Saturday (15 November) and the running shoes "
+    assert status_wording.without_restated_lead(draft, lead) == ("After that, the long run of 12 km on Saturday (15 November) and the running shoes "
                                                                   "(also 15 November) come next.")
     keep = "Photos come first, then the shop page can go live."
-    assert status_snapshot.without_restated_lead(keep, lead) == keep
+    assert status_wording.without_restated_lead(keep, lead) == keep
 
 
 def test_a_quest_with_no_goals_opens_without_a_promise_and_a_step_beside_the_claim_is_kept():
@@ -741,7 +742,7 @@ def test_a_quest_with_no_goals_opens_without_a_promise_and_a_step_beside_the_cla
     assert lead == '"Learn to play the cello" has no goals yet, so there is no progress to measure. It works toward "I play a simple piece on the cello". A good first step is to add one small goal for this week that starts it.'
     draft = ('Your first step is to pick the simple piece you want to learn first, since "Learn to play the cello" has no goals yet. '
              'Its outcome is "I play a simple piece on the cello", and nothing has been recorded toward it so far.')
-    assert status_snapshot.without_restated_lead(draft, lead) == "Your first step is to pick the simple piece you want to learn first."
+    assert status_wording.without_restated_lead(draft, lead) == "Your first step is to pick the simple piece you want to learn first."
 
 
 def test_snapshot_records_name_the_outcome_and_the_plan_strategies():
@@ -758,16 +759,16 @@ def test_a_writer_sentence_that_only_repeats_the_openings_quest_name_gives_way_t
     # measured live 2026-11-11 at 13:56: the quest name the opening had quoted passed as a fact, and the next goal never came
     lead = ('As of 11 November, 1 of the 4 goals in "Run my first half marathon" is done. The longest overdue is "Book the race entry", due 8 November, '
             'so start there.')
-    stems = status_snapshot.record_words(["Run my first half marathon", "Book the race entry", "Buy proper running shoes"])
+    stems = status_wording.record_words(["Run my first half marathon", "Book the race entry", "Buy proper running shoes"])
     follow = 'After that, "Buy proper running shoes" is due 15 November.'
-    assert status_snapshot.status_rest('Your quest "Run my first half marathon" is just getting started.', follow, stems, lead) == follow
+    assert status_wording.status_rest('Your quest "Run my first half marathon" is just getting started.', follow, stems, lead) == follow
     # a made-up reason attached to the goal the opening named holds nothing from the records either
-    assert status_snapshot.status_rest('"Book the race entry" matters because it sets everything else in motion.', follow, stems, lead) == follow
+    assert status_wording.status_rest('"Book the race entry" matters because it sets everything else in motion.', follow, stems, lead) == follow
     # a sentence that adds a record of its own stays
     kept = 'Then buy proper running shoes before the long runs.'
-    assert status_snapshot.status_rest(kept, follow, stems, lead) == kept
+    assert status_wording.status_rest(kept, follow, stems, lead) == kept
     # without the lead, the old judgement holds (the quoted name counts)
-    assert status_snapshot.status_rest('Your quest "Run my first half marathon" is just getting started.', follow, stems) != follow
+    assert status_wording.status_rest('Your quest "Run my first half marathon" is just getting started.', follow, stems) != follow
 
 
 def test_a_writer_sentence_that_only_names_the_next_goal_is_said_as_the_code_written_next_goal():
@@ -775,22 +776,22 @@ def test_a_writer_sentence_that_only_names_the_next_goal_is_said_as_the_code_wri
     many_lead = ('As of 11 November, none of the 2 goals in "Launch my pottery shop" is done yet, none is overdue, and 1 is due by 18 November. '
                  'The soonest due is "Photograph the first ten pieces", due 15 November, so start there.')
     many_follow = 'After that, "Set up the shop page" is due 30 November.'
-    many_stems = status_snapshot.record_words(["Launch my pottery shop", "Photograph the first ten pieces", "Set up the shop page"])
-    assert status_snapshot.status_rest('After that, "Set up the shop page" on 30 November.', many_follow, many_stems, many_lead) == many_follow
+    many_stems = status_wording.record_words(["Launch my pottery shop", "Photograph the first ten pieces", "Set up the shop page"])
+    assert status_wording.status_rest('After that, "Set up the shop page" on 30 November.', many_follow, many_stems, many_lead) == many_follow
     week_lead = ('As of 11 November, none of the 2 goals in "Write a children\'s book" is done yet, and 1 is overdue. The longest overdue is '
                  '"Finish the second draft", due 8 November, so start there.')
     week_follow = 'After that, "Choose the illustrator" is due 31 December.'
-    week_stems = status_snapshot.record_words(["Write a children's book", "Finish the second draft", "Choose the illustrator"])
+    week_stems = status_wording.record_words(["Write a children's book", "Finish the second draft", "Choose the illustrator"])
     writer = '"Write a children\'s book" is still at the very start. Start there, and "Choose the illustrator" follows, due 31 December.'
-    assert status_snapshot.status_rest(writer, week_follow, week_stems, week_lead) == week_follow
+    assert status_wording.status_rest(writer, week_follow, week_stems, week_lead) == week_follow
     # a reason or condition about the next goal is the writer's own and stays
     reason = 'Once those photos are ready, the next one is "Set up the shop page", due 30 November.'
-    assert status_snapshot.status_rest(reason, many_follow, many_stems, many_lead) == reason
+    assert status_wording.status_rest(reason, many_follow, many_stems, many_lead) == reason
     # a different day than the follow's is not the follow said again
     other = 'After that, "Set up the shop page" on 2 December.'
-    assert status_snapshot.status_rest(other, many_follow, many_stems, many_lead) == other
+    assert status_wording.status_rest(other, many_follow, many_stems, many_lead) == other
     # said twice, it comes once
-    assert status_snapshot.status_rest('After that, "Set up the shop page" on 30 November. "Set up the shop page" follows, due 30 November.',
+    assert status_wording.status_rest('After that, "Set up the shop page" on 30 November. "Set up the shop page" follows, due 30 November.',
                                        many_follow, many_stems, many_lead) == many_follow
 
 
@@ -803,36 +804,36 @@ RICH_RECORDS = ["Run my first half marathon", "I finish a half marathon in under
 
 def test_a_writer_sentence_holding_only_the_openings_figures_and_names_gives_way_to_the_next_goal():
     # measured live 2026-11-11, final pass: an invented dependency and a filler line held only the lead's 14 and the words of names it quotes
-    stems = status_snapshot.record_words(RICH_RECORDS)
+    stems = status_wording.record_words(RICH_RECORDS)
     follow = 'After that, "Long run of 12 km" is due 15 November.'
     for writer in ("The race is 14 March, so every other step depends on having a confirmed entry.",
                    "The race is 14 March, and the outcome it works toward is still open."):
-        assert status_snapshot.status_rest(writer, follow, stems, RICH_LEAD) == follow, writer
+        assert status_wording.status_rest(writer, follow, stems, RICH_LEAD) == follow, writer
     # a figure or a record the lead does not hold stays
     for kept in ("Entries for the race close on 20 November.", "Buy proper running shoes before the long run on Saturday."):
-        assert status_snapshot.status_rest(kept, follow, stems, RICH_LEAD) == kept, kept
+        assert status_wording.status_rest(kept, follow, stems, RICH_LEAD) == kept, kept
 
 
 def test_a_rewritten_writer_part_that_says_the_counts_again_is_cut_in_status_rest_too():
     # measured live 2026-11-11: the reply check's rewrite said the counts again, and only status_rest ran after it
     lead = ('As of 11 November, none of the 2 goals in "Write a children\'s book" is done yet, and 1 is overdue. The quest works toward "I send a finished '
             'manuscript to ten agents by June". The longest overdue is "Finish the second draft", due 8 November, so start there.')
-    stems = status_snapshot.record_words(["Write a children's book", "I send a finished manuscript to ten agents by June", "Finish the second draft",
+    stems = status_wording.record_words(["Write a children's book", "I send a finished manuscript to ten agents by June", "Finish the second draft",
                                           "Choose the illustrator"])
     follow = 'After that, "Choose the illustrator" is due 31 December.'
     writer = 'Your quest "Write a children\'s book" has 2 goals open, none done yet, and 1 is overdue. "Choose the illustrator" is due 31 December.'
-    assert status_snapshot.status_rest(writer, follow, stems, lead) == follow
+    assert status_wording.status_rest(writer, follow, stems, lead) == follow
 
 
 def test_a_spliced_fragment_is_cut_and_a_first_goal_proposal_stays():
     # measured live 2026-11-11 on a quest with no goals: "To build the first goal, Once you tell me ..." asked the person and never ended
     lead = status_snapshot.no_goals_lead("Learn to play the cello", outcome="I play a simple piece on the cello")
-    stems = status_snapshot.record_words(["Learn to play the cello", "I play a simple piece on the cello"])
+    stems = status_wording.record_words(["Learn to play the cello", "I play a simple piece on the cello"])
     spliced = ("To build the first goal, Once you tell me which simple piece you want to work toward and how much time you can give it this week.")
-    assert status_snapshot.status_rest(spliced, "", stems, lead) == ""
+    assert status_wording.status_rest(spliced, "", stems, lead) == ""
     proposal = "Start by choosing one simple piece and playing its first line slowly this week."
-    assert status_snapshot.status_rest(proposal, "", stems, lead) == proposal
-    assert not status_snapshot.is_spliced("After that, on Saturday 14 November, play it through once.", stems)
+    assert status_wording.status_rest(proposal, "", stems, lead) == proposal
+    assert not status_wording.is_spliced("After that, on Saturday 14 November, play it through once.", stems)
 
 
 def test_a_plan_lead_with_an_overdue_goal_and_nothing_else_due_reads_plainly():
@@ -868,8 +869,8 @@ def test_what_to_do_next_gets_its_own_opening_not_the_status_counts():
         'Every goal in "Q" is done, so the next step is to set the goal that brings "I win" closer.')
     # the writer's action stays, its bare repeat of the goal goes, and the reply closes on the goal after
     follow = status_snapshot.follow_sentence(rows, today)
-    stems = status_snapshot.record_words(["Run my first half marathon"] + [r["title"] for r in rows])
-    out = status_snapshot.status_rest("Book the race entry first. Open the race website and pay the entry fee today.", follow, stems, nxt, always_follow=True)
+    stems = status_wording.record_words(["Run my first half marathon"] + [r["title"] for r in rows])
+    out = status_wording.status_rest("Book the race entry first. Open the race website and pay the entry fee today.", follow, stems, nxt, always_follow=True)
     assert out == 'Open the race website and pay the entry fee today. After that, "Long run of 12 km on Saturday" is due 15 November.'
 
 
