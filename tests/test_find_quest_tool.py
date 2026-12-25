@@ -28,9 +28,10 @@ def test_empty_name_lists_all_and_marks_completed():
     assert "quest_b (completed)" in result.text and "quest_a" in result.text
 
 
-def test_no_match_is_an_honest_failure():
+def test_words_in_no_quest_say_so_and_show_the_quests_to_tell_which_is_described():
     result = call(name="nonexistent")
-    assert not result.ok and "2 quests checked" in result.text
+    assert result.ok and "No quest has the words 'nonexistent'" in result.text and len(result.data) == 2
+    assert not call(quest_id="quest_gone").ok      # code asking whether one quest is reachable still gets a plain no
 
 
 def test_dead_end_message_points_to_find_quest():

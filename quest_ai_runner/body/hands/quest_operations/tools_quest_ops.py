@@ -1057,16 +1057,17 @@ def find_quest_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
             matches = [r for r in matches if str(r.get("quest_id") or r.get("id")) == only]
         if not rows and not only:
             return ToolResult(ok=True, data=[], text="They have no quest yet.")
-        if not matches:
-            return ToolResult(ok=False, data=[], text=(
-                f"No quest you can reach matches {str(args.get('name') or '')!r} ({len(rows)} quests checked). "
-                f"Try fewer words, or tell the person you cannot see that quest."))
+        if not matches and only:
+            return ToolResult(ok=False, data=[], text="That quest is not one you can reach.")
+        # People describe a quest ("the business quest") as often as they name it, so with no word in common the quests are shown for a reader to tell which is meant.
+        head = "Quests you can reach (pass the id as quest_id):" if matches else (
+            f"No quest has the words {str(args.get('name') or '')!r} in its name or outcome. These are the quests you can reach: when one is plainly what they describe, use its id.")
+        matches = matches or rows
         shown = matches[:15]
         lines = [f"- {r.get('quest_id') or r.get('id')}{' (completed)' if r.get('completed') else ''}: "
                  f"{quest_label(r)}" for r in shown]
         more = f"\n{len(matches) - len(shown)} more: add words to narrow it." if len(matches) > len(shown) else ""
-        return ToolResult(ok=True, data=shown, text="Quests you can reach (pass the id as quest_id):\n"
-                                                      + "\n".join(lines) + more)
+        return ToolResult(ok=True, data=shown, text=head + "\n" + "\n".join(lines) + more)
 
     return ToolSpec(
         name="find_quest",

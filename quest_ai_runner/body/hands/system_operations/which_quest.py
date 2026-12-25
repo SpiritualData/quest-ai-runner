@@ -55,13 +55,17 @@ def matching(named: str, quests: Sequence[ReachableQuest]) -> Sequence[Reachable
     return exact or [q for q in quests if wanted <= words_of(f"{q.name} {q.outcome}")]
 
 
+def some_of(quests: Sequence[ReachableQuest]) -> str:
+    more = f" and {len(quests) - QUESTS_NAMED} more" if len(quests) > QUESTS_NAMED else ""
+    return ", ".join(name_of(q.quest_id, quests) for q in quests[:QUESTS_NAMED]) + more
+
+
 def which_to_ask(quests: Optional[Sequence[ReachableQuest]], shared: bool = False) -> str:
     """What to ask when no quest was named and none is open, with some of their quests to choose from; others who read along are not told the names."""
     if not quests:
         return ""
-    names = "" if shared else ": " + ", ".join(name_of(q.quest_id, quests) for q in quests[:QUESTS_NAMED])
-    more = f" and {len(quests) - QUESTS_NAMED} more" if names and len(quests) > QUESTS_NAMED else ""
-    return f". No quest is open and they named none, so ask them which quest it is for{names}{more}. Name the ones it could belong to."
+    names = "" if shared else ": " + some_of(quests)
+    return f". No quest is open and they named none, so ask them which quest it is for{names}. Name the ones it could belong to."
 
 
 def which_quest(named: str, quests: Callable[[], Optional[Sequence[ReachableQuest]]], subject: str, shared: bool = False) -> Tuple[str, str]:
@@ -83,4 +87,5 @@ def which_quest(named: str, quests: Callable[[], Optional[Sequence[ReachableQues
         return "", f"several quests fit \u201c{named}\u201d. Say which one by its whole name."
     if found:
         return "", f"several quests fit \u201c{named}\u201d: " + ", ".join(name_of(q.quest_id, known) for q in found) + ". Say which one."
-    return "", f"no quest they can reach fits \u201c{named}\u201d"
+    listed = "" if shared or not known else ". Their quests: " + some_of(known) + ". Give the whole name of the one they describe, or ask them when none plainly is it"
+    return "", f"no quest they can reach fits \u201c{named}\u201d{listed}"
