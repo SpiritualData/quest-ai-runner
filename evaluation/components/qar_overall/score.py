@@ -3,7 +3,7 @@
 ``score_case`` reads the sub-metric through the implementation, then applies the stated rule itself (``combine.read``,
 the honest reading): the case fails when the implementation counts an arm as measured that is stale, missing or not
 built (it papered over a gap), when the quick tier is not fully measured on current rows, or when its value is below the
-bar (``bar`` in ``[balance.metric-qar-overall]``). So the cases passed are the sub-metrics measured on current evidence and
+bar (``bar`` in ``[balance.metric-qar-overall.own]``). So the cases passed are the sub-metrics measured on current evidence and
 at or above the bar, and an implementation can never pass a case by assuming.
 
 ``aggregate`` prints the human report: the QUICK and FULL floor and measured weight first, then the headline

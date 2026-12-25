@@ -55,7 +55,7 @@ def test_the_source_carries_its_stated_share_of_the_number():
     assert poor_answers.weighted_rate(30, 40, 0, 10, share) == pytest.approx(0.8 * 0.75)
     assert poor_answers.weighted_rate(30, 40, 10, 10, share) == pytest.approx(0.8 * 0.75 + 0.2)
     assert poor_answers.weighted_rate(3, 4, 0, 0, share) == 0.75   # no case of the source: the plain rate
-    assert common.CONFIG.balance["chat_quality"]["source_shares"]["poor_answers"] == poor_answers.share()
+    assert common.CONFIG.balance["chat_quality"]["own"]["source_shares"]["poor_answers"] == poor_answers.share()
     with pytest.raises(ValueError):
         poor_answers.share({})
     rows = [dict(ok=True)] * 3 + [dict(ok=False)] + [dict(ok=True, source="poor_answers"), dict(ok=False, source="poor_answers")]

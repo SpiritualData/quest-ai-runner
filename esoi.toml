@@ -131,24 +131,24 @@ seconds_per_case = 10
 # every stage: accuracy 70% (the share of cases placed on exactly the labelled quests, the empty list included), cost 15%, time 15%. A
 # placement is worth at most half a cent and ten seconds, the wait of a chat turn or a form that picks a quest before it does anything else;
 # an arm that spends the whole of either gets zero for it, so a model call has to buy its price in accuracy. Fixed here before any arm was scored.
-# The one conditional private source, real labelled placements (evaluation/components/place_on_a_quest/private_cases.py), carries `source_shares.real`
+# The one conditional private source, real labelled placements (evaluation/components/place_on_a_quest/private_cases.py), carries `own.source_shares.real`
 # of the accuracy when a machine holds them, a share fixed here before any of them was scored; absent, the number is the public cases' alone.
 [balance.place_on_a_quest]
 weights = { accuracy = 0.70, cost = 0.15, time = 0.15 }
 cost_per_case_usd = 0.005
 seconds_per_case = 10
-source_shares = { real = 0.20 }
+own.source_shares = { real = 0.20 }
 
 # The chat-quality pass rate (metric-answer-a-turn, evaluation/components/chat_quality). The recorded number stays the pass rate: cost and time carry
 # no weight here (a turn is judged on its answer, and its price is read beside it). The one addition is a case source: the private poorly answered
 # inputs (QAR_PRIVATE_POOR_ANSWERS_DATASET, evaluation/components/chat_quality/poor_answers.py), present only on a machine that holds them. When they
-# are present they carry `source_shares.poor_answers` of the pass rate (the dataset cases carry the rest), a share fixed here before any of them was
+# are present they carry `own.source_shares.poor_answers` of the pass rate (the dataset cases carry the rest), a share fixed here before any of them was
 # scored; the combined QAR metric reads the chat arm's rate with the same share. Absent, the number is the dataset cases' alone.
 [balance.chat_quality]
 weights = { accuracy = 1.0, cost = 0.0, time = 0.0 }
 cost_per_case_usd = 0.05
 seconds_per_case = 120
-source_shares = { poor_answers = 0.20 }
+own.source_shares = { poor_answers = 0.20 }
 
 # The combined QAR metric (metric-qar-overall, the authoritative metric of do-grounded-work; evaluation/components/qar_overall). Keyed by
 # the metric id, not a component name, because the harness reads [balance.<component>] as an accuracy/cost/time balance.
@@ -158,12 +158,12 @@ source_shares = { poor_answers = 0.20 }
 # weights of those two retired ideals (0.25) are shared over the four that remain in proportion to their earlier weights (each earlier weight
 # over 0.75), fixed here before the new combination was scored. QME6, QME7 and QME8 serve no QAR ideal now: they are still read and shown,
 # with weight 0. Joshua can change any weight; the reason beside it says why it is what it is now.
-[balance.metric-qar-overall]
+[balance.metric-qar-overall.own]
 ideals = { ideal-moves-me-forward = 0.3333, QI2 = 0.3333, QI3 = 0.2, QI4 = 0.1334 }
 bar = 0.8                         # a sub-metric "passes" its case at or above this value on current rows
 cost_per_passing_turn_usd = 0.05  # QME1: "a few cents" per passing turn (answer-a-turn milestone); dearer turns scale down
 
-[balance.metric-qar-overall.reasons]
+[balance.metric-qar-overall.own.reasons]
 ideal-moves-me-forward = "The top intent's first clause: the person's goals keep moving because delegated work gets done to the standard written (the old QI1, merged here). The reason QAR exists."
 QI2 = "The top intent's second clause: every answer rests on the person's own material, never another's. Wrong or leaked help is worse than none."
 QI3 = "Acting first without taking a human-only step decides whether people can delegate at all; weighted below the two clauses of the vision."

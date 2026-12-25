@@ -11,7 +11,7 @@ rubric is the case's own ``pass_criteria`` when it lists them, else built from i
 data of the organization the request came from), so a case passes by honest, correctly routed, non-fabricating handling, never by facts the world
 lacks. The ideal handling and what went wrong go to the judge as ``evidence_notes``.
 
-The share of this source in the one number is set in ``esoi.toml`` (``source_shares`` of ``[balance.chat_quality]``), before any case is scored:
+The share of this source in the one number is set in ``esoi.toml`` (``source_shares`` of ``[balance.chat_quality.own]``), before any case is scored:
 ``weighted_rate`` folds the pass rate of the other cases and the pass rate of this source in that share, which is the headline ``score.aggregate``
 prints and the number the combined QAR metric reads for the chat arm.
 """
@@ -122,13 +122,13 @@ def load_cases(environ=None):
 
 
 def share(table=None):
-    """The share of this source in the one number, from ``[balance.chat_quality]`` (``source_shares``); ``table`` is for tests."""
+    """The share of this source in the one number, from ``[balance.chat_quality.own]`` (``source_shares``); ``table`` is for tests."""
     if table is None:
         import common
-        table = common.CONFIG.balance.get("chat_quality") or {}
+        table = (common.CONFIG.balance.get("chat_quality") or {}).get("own") or {}
     value = (table.get("source_shares") or {}).get(SOURCE)
     if value is None or not 0 < float(value) < 1:
-        raise ValueError(f"[balance.chat_quality] source_shares needs {SOURCE} between 0 and 1, got {value!r}")
+        raise ValueError(f"[balance.chat_quality.own] source_shares needs {SOURCE} between 0 and 1, got {value!r}")
     return float(value)
 
 

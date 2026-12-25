@@ -9,7 +9,7 @@ With nothing present the source contributes no case and the metric runs on the p
 into the repository. The private poorly answered inputs (``QAR_PRIVATE_POOR_ANSWERS_DATASET``) name what a cue resolves to in words, not by quest id,
 so they become cases here once a person has labelled them against the quests they came from.
 
-The share of this source in the one number is ``source_shares`` of ``[balance.place_on_a_quest]`` in esoi.toml, fixed before any case is scored."""
+The share of this source in the one number is ``source_shares`` of ``[balance.place_on_a_quest.own]`` in esoi.toml, fixed before any case is scored."""
 import json
 import os
 from pathlib import Path
@@ -48,11 +48,11 @@ def load_cases(environ=None):
 
 
 def share(table=None):
-    """The share of this source in the one number, from ``[balance.place_on_a_quest]`` (``source_shares``)."""
+    """The share of this source in the one number, from ``[balance.place_on_a_quest.own]`` (``source_shares``)."""
     if table is None:
         import common
-        table = common.CONFIG.balance.get("place_on_a_quest") or {}
+        table = (common.CONFIG.balance.get("place_on_a_quest") or {}).get("own") or {}
     value = (table.get("source_shares") or {}).get(SOURCE)
     if value is None or not 0 < float(value) < 1:
-        raise ValueError(f"[balance.place_on_a_quest] source_shares needs {SOURCE} between 0 and 1, got {value!r}")
+        raise ValueError(f"[balance.place_on_a_quest.own] source_shares needs {SOURCE} between 0 and 1, got {value!r}")
     return float(value)

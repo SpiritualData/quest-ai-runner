@@ -40,7 +40,7 @@ def score_case(fn, case):
 
 
 def aggregate(rows):
-    """The headline: the pass rate with the poorly answered source at its share of the number (``[balance.chat_quality]`` ``source_shares``)."""
+    """The headline: the pass rate with the poorly answered source at its share of the number (``[balance.chat_quality.own]`` ``source_shares``)."""
     mine = [r for r in rows if r.get("source") == poor_answers.SOURCE]
     if not mine:
         return "poor_answers absent"

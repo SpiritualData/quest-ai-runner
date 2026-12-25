@@ -46,10 +46,10 @@ TIERS = ("cheap", "full")
 # ---------------------------------------------------------------- settings and weights
 
 def settings(config=CONFIG):
-    table = config.balance.get(WEIGHTS_KEY) or {}
+    table = (config.balance.get(WEIGHTS_KEY) or {}).get("own") or {}
     ideals = {k: float(v) for k, v in (table.get("ideals") or {}).items()}
     if not ideals or abs(sum(ideals.values()) - 1.0) > 1e-6:
-        raise ValueError(f"[balance.{WEIGHTS_KEY}] ideals must be weights summing to 1, got {ideals}")
+        raise ValueError(f"[balance.{WEIGHTS_KEY}.own] ideals must be weights summing to 1, got {ideals}")
     return {"ideals": ideals, "reasons": dict(table.get("reasons") or {}), "bar": float(table.get("bar", 0.8)),
             "cost_per_passing_turn_usd": float(table.get("cost_per_passing_turn_usd", 0.05))}
 
@@ -543,7 +543,7 @@ def report(rows):
         extra = f", plus {', '.join(sorted(unknown[tier]))} with no estimate" if unknown[tier] else ""
         plan = f", plus {money(on_plan[tier])} list-price equivalent on the Claude Code subscription (tokens, no cash)" if on_plan[tier] else ""
         lines.append(f"Estimated cash spend to measure every unmeasured {tier} arm once: {money(spend[tier])}{plan}{extra}.")
-    lines += ["", f"Weights per ideal ([balance.{WEIGHTS_KEY}] in esoi.toml), split equally over the sub-metrics that serve it:"]
+    lines += ["", f"Weights per ideal ([balance.{WEIGHTS_KEY}.own] in esoi.toml), split equally over the sub-metrics that serve it:"]
     for ideal, w in cfg["ideals"].items():
         lines.append(f"  {ideal} {w:.2f} -> {', '.join(serving[ideal]) or 'no sub-metric'}: {cfg['reasons'].get(ideal, '')}")
     return "\n".join(lines)
