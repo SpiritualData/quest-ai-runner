@@ -1,0 +1,2 @@
+applied_id,intent_id,kind,origin,version_policy,implementation_id,parameters,sources,application_answer,certainty,by,serves_problem_ids,serves_ideal_ids,serves_solution_id,knowledge_ids
+go-on-with-a-stopped-task,mind,solution,@hub/continue-a-path-from-kept-outputs,latest,,"{""store"": ""Quest's kept rows under the task, with the lane's own key"", ""limiter"": ""the selected arm"", ""lease"": 900}",,,,ai draft,,,,

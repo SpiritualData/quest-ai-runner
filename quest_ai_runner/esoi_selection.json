@@ -132,7 +132,6 @@
    "edit-files-as-asked": "quest_ai_runner",
    "feed-context-sources": "quest_ai_runner",
    "fit-the-hub-to-quest": "quest_ai_runner",
-   "go-on-with-a-stopped-task": "quest_ai_runner",
    "guide-by-feedback": "quest_ai_runner",
    "guide-toward-longer-term-outcomes": "quest_ai_runner",
    "guide-toward-the-long-term-goal": "quest_ai_runner",
@@ -247,6 +246,13 @@
    "claude_cli": "quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider",
    "multi_provider": "quest_ai_runner.world.model_plumbing.vendor_model_caller.providers"
   }
+ },
+ "carry-out-a-systems-operations": {
+  "default": "quest_operations",
+  "modules": {
+   "quest_operations": "quest_ai_runner.body.hands.system_operations.quest_operations"
+  },
+  "specializes": "@hub/carry-out-a-systems-operations"
  },
  "check-a-decision-with-independent-views": {
   "default": "chat_reply_views",
@@ -397,13 +403,6 @@
    "quest_channels": "quest_ai_runner.body.intake_sources.context_updates",
    "quest_collections": "quest_ai_runner.body.intake_sources.context_sources_collections"
   }
- },
- "go-on-with-a-stopped-task": {
-  "default": "kept_under_the_task",
-  "modules": {
-   "kept_under_the_task": "quest_ai_runner.body.internal_context.quest.client.quest_client_kept"
-  },
-  "specializes": "@hub/continue-a-path-from-kept-outputs"
  },
  "guide-by-feedback": {
   "default": "universal",
