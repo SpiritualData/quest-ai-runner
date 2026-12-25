@@ -48,11 +48,27 @@ class PersistenceMixin:
             records = getattr(self, "_records_by_turn", None)
             if records:
                 payload["records"] = records
+            payload.update(self.flow_kept())
             self._session_file.write_text(
                 json.dumps(payload, ensure_ascii=False), encoding="utf-8"
             )
         except Exception:
             pass
+
+    def flow_kept(self) -> dict:
+        """What the request flow keeps of this conversation; empty on the request loop, so its files are as before."""
+        kept = getattr(getattr(self, "_orch", None), "kept", None)
+        return {"flow": kept(self._conv_id or "")} if callable(kept) else {}
+
+    def flow_restore(self, saved: dict) -> None:
+        """Take up a saved conversation's change records and what the request flow kept of it."""
+        records = saved.get("records")
+        self._records_by_turn.clear()
+        if isinstance(records, dict):
+            self._records_by_turn.update({int(i): (kept[0], kept[1]) for i, kept in records.items() if str(i).isdigit() and len(kept) == 2})
+        restore = getattr(getattr(self, "_orch", None), "restore", None)
+        if callable(restore):
+            restore(self._conv_id or "", saved.get("flow") or {})
 
     # -- qar_state.json session state persistence -----------------------------
 
@@ -134,6 +150,8 @@ class PersistenceMixin:
             "session_history": self._session_history,
             "turn_count": self._turn_count,
             "turns": self._turns,
+            **({"records": self._records_by_turn} if getattr(self, "_records_by_turn", None) else {}),
+            **self.flow_kept(),
         }
         try:
             path.write_text(json.dumps(payload, indent=2, default=str))
@@ -173,6 +191,7 @@ class PersistenceMixin:
             self._session_history = [(self._last_user, self._last_assistant)]
         self._turn_count = payload.get("turn_count") or 0
         self._turns = payload.get("turns") or []
+        self.flow_restore(payload)
         c.dim(f"  Session loaded: {name!r}  ({self._turn_count} prior turns)")
         c.dim(f"  Rep: {self._rep_name}" + (f"  Model: {self._model_hint}" if self._model_hint else ""))
 

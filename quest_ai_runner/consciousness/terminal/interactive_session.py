@@ -157,9 +157,6 @@ class InteractiveSession(QuestsMixin, CommandsMixin, PersistenceMixin, StatusMix
             saved_shown = resume.meta.get("shown")
             if isinstance(saved_shown, list):
                 self._shown_by_turn.update({i: t for i, t in enumerate(saved_shown) if isinstance(t, str) and t})
-            saved_records = resume.meta.get("records")
-            if isinstance(saved_records, dict):
-                self._records_by_turn.update({int(i): (kept[0], kept[1]) for i, kept in saved_records.items() if str(i).isdigit() and len(kept) == 2})
             saved_work = resume.meta.get("work")
             if isinstance(saved_work, list):
                 self._work_by_turn.update({i: w for i, w in enumerate(saved_work) if isinstance(w, list) and w})
@@ -181,6 +178,8 @@ class InteractiveSession(QuestsMixin, CommandsMixin, PersistenceMixin, StatusMix
         self._orch: "Orchestrator" = (FlowBrain.from_config(cfg, notify=notify_and_log) if one_request_flow_selected()
                                       else build_orchestrator(cfg, notify=notify_and_log))
         self._orch.cfg.instant_ack = True
+        if resume is not None:
+            self.flow_restore(resume.meta)
 
         # Auto-persona resolution: only when the caller supplied NEITHER an explicit rep name
         # nor an explicit persona file. Runs after build_orchestrator() so cfg.model_provider is

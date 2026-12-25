@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 from hubofhubs.world.tools.deep import DeepResult
 
+from quest_ai_runner.consciousness.request_intake.host_means import logs_reader
 from quest_ai_runner.consciousness.request_intake.host_turn import HostTurn, conversation_of, is_turn_end
 from tests.flow_host_support import ADD_NOTE, HOME, REMOVE_EXPERIMENT, Assembler, Quest, Runner, brain_with, calls, hand, says
 from tests.test_quest_operations import restore_factory  # noqa: F401  the fixture puts the client factory back
@@ -258,3 +259,48 @@ def test_somebody_elses_yes_in_the_same_conversation_runs_nothing():
     run(brain, "delete the experiment", sender="alice")
     run(brain, "yes", sender="bob")
     assert not removed
+
+
+STOPPED_RUN = DeepResult(met=False, cancelled=True, session_id="sess-9")
+
+
+def test_typing_continue_goes_on_in_the_stopped_workers_session():
+    runner = Runner(STOPPED_RUN)
+    brain, _, _ = brain_with(hand("fix the gutter"), says("It was not finished."), says(DONE), runner=runner)
+    run(brain, "fix the gutter")
+    runner.result = DeepResult(met=True, output="The gutter is fixed.", session_id="sess-9")
+    _, end = run(brain, "continue")
+    assert runner.given[-1]["resume_session_id"] == "sess-9" and runner.given[-1]["goal"] == "fix the gutter" and end.deep_results[0].met
+    assert not brain.stopped      # it is finished: another "continue" is an ordinary message
+
+
+def test_continue_with_nothing_stopped_is_an_ordinary_message():
+    runner = Runner()
+    brain, _, _ = brain_with(says("Nothing is waiting."), runner=runner)
+    _, end = run(brain, "continue")
+    assert not runner.given and end.text == "Nothing is waiting."
+
+
+def test_how_i_got_this_is_told_from_the_record_only_where_asked_for():
+    brain, _, _ = brain_with(calls(ADD_NOTE))
+    assert run(brain, NOTE)[1].explanation is None
+    brain, _, _ = brain_with(calls(ADD_NOTE))
+    brain.cfg = SimpleNamespace(explain_answer=True)
+    used = run(brain, NOTE)[1].explanation["used"]
+    assert [change["operation"] for change in used["actions"]] == ["add_note"] and not used["web"]
+
+
+def test_a_quests_logs_are_read_from_their_quest_account():
+    log = {"id": "c1", "name": "Run log", "linkedQuestIds": [HOME], "customFields": [{"id": "f1", "name": "km", "type": "number"}]}
+    quest = Quest()
+    quest.list_collections = lambda: [log]
+    quest.list_collection_entries = lambda collection_id, **kwargs: {"items": [{"fieldValues": {"f1": 5}, "createdAt": "2026-03-01T10:00:00Z"}]}
+    quest.read_account_settings = lambda: {}
+    assert "Run log" in logs_reader(lambda: quest)(HOME) and logs_reader(None) is None
+
+
+def test_logs_that_cannot_be_read_are_not_told_as_empty():
+    def broken():
+        raise TimeoutError("no answer")
+
+    assert logs_reader(broken)(HOME) is None

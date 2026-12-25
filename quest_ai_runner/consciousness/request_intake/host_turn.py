@@ -11,7 +11,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 
-from hubofhubs.api import EVENT_DECISION, EVENT_EXEC, EVENT_INTENT, EVENT_RESULT, EVENT_STATUS, Limits
+from hubofhubs.api import EVENT_DECISION, EVENT_EXEC, EVENT_INTENT, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Limits
 
 from quest_ai_runner.consciousness.request_intake.chat_state import BRAINSTORM, NORMAL
 from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, answer_chat
@@ -20,6 +20,7 @@ from quest_ai_runner.consciousness.request_intake.host_means import Wired, means
 from quest_ai_runner.consciousness.request_intake.host_worker import WatchedWorker
 from quest_ai_runner.consciousness.request_intake.host_working import Heard, Work, working
 from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
+from quest_ai_runner.consciousness.request_intake.resume_request import is_resume_request
 
 #: Exchanges of the conversation a turn is given.
 RECENT_EXCHANGES = 6
@@ -64,6 +65,7 @@ class TurnEnd:
     record: Optional[Mapping[str, Any]] = None
     earlier_record: Optional[Mapping[str, Any]] = None
     written_reply: bool = True
+    explanation: Optional[Mapping[str, Any]] = None      # "How I got this", where the deployment asks for it
 
 
 def is_turn_end(item: Any) -> bool:
@@ -97,7 +99,17 @@ def shown(event: Mapping[str, Any]) -> Iterator[Mapping[str, Any]]:
         yield {"type": EVENT_INTENT, "text": event["text"]}
 
 
-def end_of(events: Sequence[Mapping[str, Any]], stopped: bool, worker: Optional[WatchedWorker], model: str) -> TurnEnd:
+def how_it_was_got(events: Sequence[Mapping[str, Any]], changes: Sequence[Mapping[str, Any]]) -> Optional[Mapping[str, Any]]:
+    """"How I got this" from the record alone, with no model call: how much was read, what was changed and whether the web was used."""
+    reads = [event.get("data") or {} for event in events if event.get("type") == EVENT_READ]
+    count = sum(int(data.get("reads") or 0) for data in reads)
+    done = [change for change in changes if change.get("state") == "done"]
+    web = any("the web" in (data.get("sources") or ()) for data in reads)
+    used = {"sources": [{"item_count": count}], "actions": done, "web": web}
+    return {"used": used} if count or done else None
+
+
+def end_of(events: Sequence[Mapping[str, Any]], stopped: bool, worker: Optional[WatchedWorker], model: str, explain: bool = False) -> TurnEnd:
     """The end of a turn, told from what was streamed and what the worker reported."""
     last = {event.get("type"): event for event in events}
     result, ask, tokens = last.get(EVENT_RESULT) or {}, last.get(EVENT_DECISION) or {}, (last.get("tokens") or {}).get("data") or {}
@@ -107,7 +119,8 @@ def end_of(events: Sequence[Mapping[str, Any]], stopped: bool, worker: Optional[
     return TurnEnd(kind="cancelled" if stopped else "deep" if runs else "answer", text=str(result.get("text") or ""),
                    goals=tuple(worker.goals) if worker else (), deep_results=runs, decision_id=str(ask.get("decision_id") or ""),
                    question=str(ask.get("text") or ""), tokens_in=int(tokens.get("tokens_in") or 0), tokens_out=int(tokens.get("tokens_out") or 0),
-                   model=model, record=data.get("practiced_record"), earlier_record=earlier.get("record"))
+                   model=model, record=data.get("practiced_record"), earlier_record=earlier.get("record"),
+                   explanation=how_it_was_got(events, data.get("changes") or ()) if explain else None)
 
 
 class FlowBrain:
@@ -121,6 +134,7 @@ class FlowBrain:
         self.input_inbox = InMemoryInbox()
         self.brainstorming: set = set()
         self.asks = PendingAsks()
+        self.stopped: Dict[Tuple[str, str], Tuple[str, str]] = {}      # a worker's unfinished goal and its session, by conversation and sender
 
     @classmethod
     def from_config(cls, cfg: Any, notify: Optional[Callable[[str], None]] = None) -> FlowBrain:
@@ -141,6 +155,9 @@ class FlowBrain:
             yield from self.answered(answer_given, held, turn)
             return
         new: List[Any] = []
+        if key in self.stopped and not turn.deep_goal and is_resume_request(turn.words):      # their "continue" goes on in the stored session
+            goal, session = self.stopped[key]
+            turn = replace(turn, deep_goal=goal, resume_session_id=session)
         events: queue.Queue = queue.Queue()
         closed, finished = threading.Event(), object()
         means, models = means_and_models(self.wired, model=turn.model)
@@ -182,11 +199,34 @@ class FlowBrain:
             if failed:
                 raise failed[0]
             model = models.resolve_tier(models.worker)
-            yield end_of(seen, any(stops), worker, model)
+            yield end_of(seen, any(stops), worker, model, bool(getattr(self.cfg, "explain_answer", False)))
         finally:
             if thread.is_alive():
                 closed.set()
                 thread.join(CLOSE_WAIT_SECONDS)
+            self.keep_unfinished(key, worker)
+
+    def keep_unfinished(self, key: Tuple[str, str], worker: Optional[WatchedWorker]) -> None:
+        """What "continue" goes on with: the newest run that ended short of its goal and left a session."""
+        if not (worker and worker.results):
+            return
+        newest = worker.results[-1]
+        if not newest.met and newest.session_id:
+            self.stopped[key] = (worker.goals[-1], newest.session_id)
+        else:
+            self.stopped.pop(key, None)
+
+    def kept(self, conv_id: str) -> Dict[str, Any]:
+        """What a saved conversation keeps of this lane: whether it is only being talked through, and what "continue" would go on with."""
+        return {"brainstorming": conv_id in self.brainstorming, "stopped": list(self.stopped.get((conv_id, ""), ()))}
+
+    def restore(self, conv_id: str, kept: Mapping[str, Any]) -> None:
+        (self.brainstorming.add if kept.get("brainstorming") else self.brainstorming.discard)(conv_id)
+        stopped = kept.get("stopped") or ()
+        if len(stopped) == 2:
+            self.stopped[(conv_id, "")] = (str(stopped[0]), str(stopped[1]))
+        else:
+            self.stopped.pop((conv_id, ""), None)
 
     def answered(self, yes: bool, held: List[Any], turn: HostTurn) -> Iterator[Any]:
         """Their yes or no to what waited: the calls shown to them run once, or are dropped. No model is asked."""

@@ -15,6 +15,7 @@ from quest_ai_runner.body.configuration.config_resolvers import (
     resolve_deep_runner, resolve_deep_runner_ladder, resolve_pathway_log, resolve_tool_registry)
 from quest_ai_runner.body.configuration.config_retrieval import build_registry, get_retrieval_adapter
 from quest_ai_runner.body.configuration.config_support import check_for_brain, hide_own_folders
+from quest_ai_runner.body.hands.quest_operations.tools_quest_collections import quest_log_entries
 from quest_ai_runner.body.hands.system_operations.entries import Means
 from quest_ai_runner.consciousness.request_intake.chat_turn import Models
 from quest_ai_runner.self.assembler.resolve import resolve
@@ -81,6 +82,13 @@ def person_of(factory: Optional[Callable[[], Any]]) -> str:
     return str(found.get("user_id") or found.get("id") or "") or UNKNOWN_PERSON
 
 
+def logs_reader(factory: Optional[Callable[[], Any]]) -> Optional[Callable[[str], Optional[str]]]:
+    """``Means.record_reader``: the newest entries of a quest's logs, None when they could not be read."""
+    if factory is None:
+        return None
+    return lambda quest_id: optional("the quest's logs", lambda: quest_log_entries(factory(), quest_id).text)
+
+
 def optional(what: str, build: Callable[[], Any]) -> Any:
     """``build()``, or None when it cannot be built: the flow then says that operation is not connected, and the lane goes on."""
     try:
@@ -112,7 +120,7 @@ def wire_turns(cfg: Any, notify: Optional[Callable[[str], None]] = None) -> Wire
         return provider.answer([{"role": "user", "content": prompt}], model=registry.resolve_tier("fast"))
 
     means = Means(registry=optional("the tools", lambda: resolve_tool_registry(cfg)), client_factory=factory,
-                  retrieval=optional("record search", lambda: get_retrieval_adapter(cfg)), assembler=assembler, web=cfg.web_research,
+                  retrieval=optional("record search", lambda: get_retrieval_adapter(cfg)), assembler=assembler, web=cfg.web_research, record_reader=logs_reader(factory),
                   guidance=optional("the guidance cards", lambda: default_guidance(cfg)), deep_worker=cfg.deep_runner, ask_model=ask)
     person = optional("who the account is", lambda: person_of(factory)) or UNKNOWN_PERSON
     return Wired(provider, registry, means, cfg.orchestrator, assembler, cfg.orchestrator.pathway_log, person, tuple(cfg.orchestrator.private_path_roots),
