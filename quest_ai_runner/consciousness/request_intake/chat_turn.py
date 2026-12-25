@@ -8,8 +8,8 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, Callable, Mapping, Optional, Sequence, Tuple
 
-from hubofhubs.api import (EVENT_DONE, EVENT_RESULT, Asked, Limits, Reader, Response, RequestRecord, ack_event, parts_for_tiers,
-                           request_flow_STOPPED_BY_PERSON, respond_to_request)
+from hubofhubs.api import (EVENT_DONE, EVENT_RESULT, Asked, Decision, Limits, Operation, Parts, Reader, Response, RequestRecord, ack_event, parts_for_tiers,
+                           request_flow_Step, request_flow_STOPPED_BY_PERSON, respond_to_request)
 
 from quest_ai_runner.body.configuration.runtime_settings import process_environment
 from quest_ai_runner.body.hands.system_operations.cards import finished, last_change_of, take_backs_of, with_its_changes
@@ -57,6 +57,8 @@ class Chat:
     mode: str = ""                                               # "brainstorm" or "normal" where this conversation can switch; empty where it can't
     claim_waiting: Callable[[], bool] = lambda: True             # takes the waiting card so its change runs once; False when it was taken already
     release_waiting: Callable[[], None] = lambda: None           # gives the card back when its change did not run
+    private_roots: Tuple[str, ...] = ()                          # folders of the machine a reply never shows
+    hand_first: str = ""                                         # a goal that goes to a worker before anything is decided (the terminal's resume)
 
     @property
     def subject(self) -> str:
@@ -79,6 +81,18 @@ def asked_of(chat: Chat, about: str = "") -> Asked:
                  attachments=tuple({"name": name_of_item(item)} for item in chat.attachments),
                  now=f"{chat.now.isoformat(timespec='minutes')} ({chat.now:%A})", shared=chat.shared, only_talk=chat.only_talk,
                  changes_wait=chat.changes_wait, already_done=done_before_stopping(chat.conversation))
+
+
+def handing_first(parts: Parts, goal: str, words: str) -> Parts:
+    """``parts`` whose first decision hands ``goal`` to a worker, with no model call, as the person's own command asks."""
+    left = [goal]
+
+    def decide(record: Any, operations: Sequence[Operation]) -> Decision:
+        if not left:
+            return parts.decide(record, operations)
+        return Decision((request_flow_Step("work_through_records", {"goal": left.pop()}, words),))
+
+    return replace(parts, decide=decide)
 
 
 def tokens_of(vendor: Any) -> Mapping[str, int]:
@@ -111,11 +125,13 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
     emit(ack_event().to_dict())
     quest = LeanOperations(QuestOperations(means, replace(turn_of(chat), cancelled=cancelled)), done_before_stopping(chat.conversation), last_change_of(chat.conversation))
     system = state = ConversationOperations(quest, chat, means, emit)
-    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=chat.preferences), models.worker, models.checker)
+    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=chat.preferences, private_roots=chat.private_roots), models.worker, models.checker)
     if chat.attachments:
         look = looking_with(models.vendor, models.resolve_tier(models.worker)) if models.sees_pictures else None
         system = WithAttachments(system, chat.attachments, look, DOCS_ONLY if chat.docs_only else "")
         parts = reading_first(parts, len(chat.attachments), limits.steps_at_once)
+    if chat.hand_first:
+        parts = handing_first(parts, chat.hand_first, chat.words)
     used = tokens_of(models.vendor)
     try:
         response = respond_to_request(asked_of(chat, quest.named(chat.subject)), system, parts, limits, host)

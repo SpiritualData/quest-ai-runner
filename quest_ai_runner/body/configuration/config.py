@@ -39,7 +39,7 @@ from quest_ai_runner.body.configuration.config_assembler import resolve_context_
 from quest_ai_runner.body.configuration.config_orchestrator import default_guidance, wire_mcp_and_channels, wire_providers, wire_web_research
 from quest_ai_runner.body.host.resources import ResourceLimits
 
-from quest_ai_runner.body.configuration.config_support import _AUTO_CONTEXT, _AUTO_DEEP_RUNNER, _log
+from quest_ai_runner.body.configuration.config_support import _AUTO_CONTEXT, _AUTO_DEEP_RUNNER, _log, check_for_brain, hide_own_folders
 from quest_ai_runner.intelligence.subconscious.cards_from_files.context_card_updater import update_cards_from_deep_edits
 from quest_ai_runner.body.configuration.config_context_index import _bootstrap_if_needed, _register_index_thread, shutdown_background_index
 from quest_ai_runner.body.configuration.config_resolvers import (
@@ -824,11 +824,7 @@ def build_orchestrator(
     from quest_ai_runner.world.tools import dry_run_writes
     dry_run_writes.install()   # QAR_DRY_RUN_WRITES=1 closes the process to writes; unset, this does nothing
     install_for_config(cfg.core_settings)
-    _skip = {"quest", "retrieval adapter"}
-    problems = [p for p in cfg.validate()
-                if not any(kw in p for kw in _skip)]
-    if problems:
-        raise ValueError("RunnerConfig invalid for the brain: " + "; ".join(problems))
+    check_for_brain(cfg)
 
     wire_providers(cfg)
     wire_web_research(cfg)
@@ -841,10 +837,7 @@ def build_orchestrator(
     from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
     input_inbox = getattr(cfg, "input_inbox", None) or InMemoryInbox()
 
-    if not cfg.orchestrator.private_path_roots:   # hide the folders this deployment works in from a reply (the hub's machine path helper)
-        import tempfile   # the hub's claude_cli completions run in this fixed neutral folder, and a model that sees its cwd repeats it
-        cfg.orchestrator.private_path_roots = [r for r in (cfg.corpus_root, os.getenv("QAR_DEEP_WORKING_DIR"),
-                                                           os.path.join(tempfile.gettempdir(), "hubofhubs-cli-completion")) if r]
+    hide_own_folders(cfg)
     context_assembler = resolve_context_assembler(cfg, notify=notify)
     # Resolve the deep worker's tri-state and WRITE IT BACK onto the config (the same in-place
     # style as the MultiProvider wrap above). Consumers and the chat UIs read ``cfg.deep_runner``
