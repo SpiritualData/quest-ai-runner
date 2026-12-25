@@ -20,6 +20,8 @@ from quest_ai_runner.world.tools.tools import ToolRegistry, ToolSpec
 
 DOCS_ONLY = "their plan uses the public documentation only; a subscription opens their records and changes"
 ANSWERS_ONLY = "their plan answers questions and does not make changes or run work; a subscription turns that on"
+#: Tools that are a second way to choose a solution and ask what applying it needs. ESOI's own way, reached by taking in their words, is the one offered.
+SECOND_ROUTES = frozenset(("open_apply_card",))
 
 
 def closed_by_plan(operation: Operation, turn: Turn) -> str:
@@ -56,7 +58,8 @@ class QuestOperations(SystemOperating):
         if self.known is None:
             means, turn = self.means, self.turn
             every = (*tool_entries(means, turn), *own_entries(means, turn), *reading_entries(means), *acting_entries(means, turn))
-            self.known = with_consent({entry.operation.name: within_plan(entry, turn) for entry in every})
+            offered = {entry.operation.name: within_plan(entry, turn) for entry in every if entry.operation.name not in SECOND_ROUTES}
+            self.known = with_consent(offered)
         return self.known
 
     def quests(self) -> Optional[Tuple[ReachableQuest, ...]]:

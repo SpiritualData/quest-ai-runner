@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Quest's declared operations offer one way to apply a solution: the person's words are taken in and ESOI lays out what it asks. The apply card's button is no longer among them.
+
 - Quest's declared operations (the list the hub's request flow uses) never do at once what can't be taken back, reaches somebody else or opens access: an email is drafted into the approval queue for each named address, a deletion and a booking link are closed with where to do it, and a call that names somebody else is refused. A raised timeout or lost connection on a write is `unknown`, not `failed`. In a conversation others read, a change no longer takes a goal's title from the tool's result.
 
 - A change that was sent and got no answer is never sent again on the quick path for common requests, also after an approval: the person reads that nobody knows whether it was made.

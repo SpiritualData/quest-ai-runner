@@ -126,6 +126,16 @@ def test_every_operation_of_the_chat_stands_in_one_list():
         assert "quest_id" not in (o.inputs.get("required") or ()), o.name
 
 
+def test_a_solution_is_applied_one_way_only():
+    from quest_ai_runner.body.hands.quest_operations.tools_quest_apply import apply_card_spec
+    quest = Quest()
+    registry = registry_for(quest)
+    registry.register(apply_card_spec(lambda: quest))
+    system = operations(quest, registry=registry, ask_model=lambda prompt: "")
+    assert "open_apply_card" not in listed(system) and call(system, "open_apply_card").state == "refused"
+    assert "apply" in listed(system)["take_in_words"].serves
+
+
 def test_what_cannot_be_done_now_stays_listed_with_why():
     names = listed(operations())
     for name in ("hand_to_environment", "hand_to_deep_worker", "web_search", "quest_guide", "search_files", "quest_records"):

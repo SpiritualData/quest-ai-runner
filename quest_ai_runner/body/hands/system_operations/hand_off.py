@@ -1,4 +1,4 @@
-"""Handing work to a worker that acts now or to a connected computer, taking open words into a quest, and opening the apply card."""
+"""Handing work to a worker that acts now or to a connected computer, and taking open words into a quest."""
 from __future__ import annotations
 
 import inspect
@@ -8,7 +8,6 @@ from typing import Any, Mapping, Sequence
 
 from hubofhubs.api import Passage, Receipt
 
-from quest_ai_runner.body.hands.quest_operations.tools_quest_apply import apply_card_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_words import take_in_words_spec
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn, offer
 from quest_ai_runner.body.hands.system_operations.sentences import plain, sentence, shown
@@ -71,31 +70,19 @@ def take_words(means: Means, turn: Turn, call: Call) -> Receipt:
     return Receipt("take_in_words", "done", "changes", said=f"Your words are saved on {where}.{check}", reference=str(ask.get("decision_id") or ""))
 
 
-def open_card(means: Means, turn: Turn, call: Call) -> Receipt:
-    result = invoke_alone(apply_card_spec(means.client_factory), turn, call)
-    if not result.ok:
-        return Receipt("open_apply_card", "failed", why=sentence(plain(result.text)))
-    return Receipt("open_apply_card", "done", said=f"A button under the reply opens the card for applying a solution on {name_of(call.quest_id, call.quests())}.")
-
-
 def acting_entries(means: Means, turn: Turn) -> Sequence[Entry]:
-    """Work handed on, open words and the apply card."""
+    """Work handed on, and open words: the one way a solution is applied from the chat, since ESOI reads them and lays out what it asks."""
     goal = {"goal": "What has to be true when the work is finished.", "brief": "What the worker needs to know."}
     words = "" if means.client_factory and means.ask_model else "nothing here can read their words into a quest"
     words = words or ("" if turn.message else "there are no words of theirs to take in")
-    card = offer("open_apply_card", "A button under the reply opens the app's card for choosing and applying a solution on a quest.",
-                 "Applying a solution, approach or routine, or choosing what to take on next.", "A plain goal, note or entry they asked to be written.",
-                 partial(open_card, means, turn), properties={"solution": "The one solution they named."}, quest="must",
-                 closed="" if means.client_factory else "their quests are not connected here", keywords=("apply", "solution", "choose"))
     take = offer("take_in_words", "What they say in their own words about something new they want is taken in and shown to them to check.",
-                 "Something new they want to do, change or get, said in open words.",
+                 "Something new they want to do, change or get, said in open words, and a solution, approach or routine they want to apply.",
                  "A question. A goal, habit, task or note they named, which its own operation writes.", partial(take_words, means, turn),
                  effect="changes", quest="may", closed=words, keywords=("want", "new", "would", "like", "plan"))
     schema = take.operation.inputs
     schema = {**schema, "properties": {**schema["properties"], "new": {"type": "boolean", "description": "True when it is a new quest of its own."}}}
     return (
         replace(take, operation=replace(take.operation, inputs=schema)),
-        card,
         offer("hand_to_deep_worker", "A worker does a piece of work now that no other operation does, and reports what it did.",
               "Work with several steps, on files or code, or research that needs a worker.", "Anything one other operation does.",
               partial(hand_work, "hand_to_deep_worker", means.deep_worker, turn), effect="hands_on", properties=goal, required=("goal",), quest="may",
