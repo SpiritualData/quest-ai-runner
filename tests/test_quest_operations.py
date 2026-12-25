@@ -7,9 +7,10 @@ from hubofhubs.api import Observation, SystemOperating
 from hubofhubs.world.tools.deep import DeepResult
 
 from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, PEOPLE_INPUTS
+from quest_ai_runner.body.hands.system_operations.goal_facts import goal_sentence
 from quest_ai_runner.body.hands.system_operations.quest_operations import Means, QuestOperations, Turn, carry_out_approved
 from quest_ai_runner.body.hands.system_operations.receipts import ReadFrom, read_receipt
-from quest_ai_runner.body.hands.system_operations.sentences import OWN_WORDS
+from quest_ai_runner.body.hands.system_operations.sentences import OWN_WORDS, sentences_for, values_of
 from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import card_visible_to_turn
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, build_tool_registry, set_quest_client_factory
@@ -542,3 +543,15 @@ def test_a_log_read_with_no_quest_open_lists_the_quests_it_belongs_to():
     registry.get("read_collection").handler = lambda args, ctx: ToolResult(True, "Shoes: 90", data={"quest_ids": [RUN]})
     system = QuestOperations(Means(registry=registry, client_factory=lambda: quest), Turn())
     assert "Spending is capped at 300 USD." in [p.text for p in system.carry_out("read_collection", {"collection": "Costs"}, "u1", "").passages]
+
+
+def test_a_change_of_a_quests_fields_is_told_in_the_words_that_were_saved():
+    inputs = {"quest_id": HOME, "user_asked_for_this_field": True, "human_statement": "done means dry", "fields": {"acceptance_criteria": "The roof is dry."}}
+    now, aim = sentences_for("update_quest_fields", values_of(inputs, {}, "Fix the house"))
+    assert now == "On Fix the house, the acceptance criteria now reads \u201cThe roof is dry\u201d."
+    assert aim == "change the acceptance criteria of Fix the house"
+
+
+def test_a_new_goal_is_told_with_the_check_that_was_saved_for_it():
+    said = goal_sentence("create_quest_goal", {"title": "Dry the roof", "criteria": "Two rains and no drip."}, {"period": "2026_04"}, None, "Fix the house")
+    assert said == "The goal \u201cDry the roof\u201d is on Fix the house, April 2026. It is done when this holds: \u201cTwo rains and no drip\u201d."

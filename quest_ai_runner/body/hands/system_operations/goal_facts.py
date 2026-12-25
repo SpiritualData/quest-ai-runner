@@ -15,7 +15,7 @@ ROW_FIELDS = {"title": ("title", "name"), "due_date": ("scheduled_date",), "star
 LABELS = {"title": "title", "due_date": "day", "start_time": "time", "duration_minutes": "length", "description": "description", "criteria": "completion check",
           "period": "period", "target_date": "deadline", "outcome_id": "outcome", "parent_goal_id": "parent goal"}
 #: Changes said by their label alone, since their value is long or an id.
-UNQUOTED = ("description", "criteria", "outcome_id", "parent_goal_id")
+UNQUOTED = ("description", "outcome_id", "parent_goal_id")
 GOAL_OPERATIONS = ("create_quest_goal", "create_goal", "update_goal", "complete_goal", "delete_quest_goal")
 
 
@@ -90,7 +90,8 @@ def goal_sentence(operation: str, inputs: Mapping[str, Any], row: Mapping[str, A
     goal = f"The goal \u201c{shown(title)}\u201d"
     when = when_words(now)
     if operation in ("create_quest_goal", "create_goal"):
-        return f"{goal} is on {quest}" + (f", {when}." if when else ".")
+        check = value_in(now, "criteria")
+        return f"{goal} is on {quest}" + (f", {when}." if when else ".") + (f" It is done when this holds: {said_value('criteria', check)}." if check else "")
     if operation == "delete_quest_goal":
         return f"{goal} is removed from {quest}" + (f" (it was {when_words(before)})." if when_words(before) else ".")
     if operation == "complete_goal":

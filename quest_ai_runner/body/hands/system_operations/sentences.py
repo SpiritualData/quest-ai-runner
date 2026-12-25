@@ -47,6 +47,7 @@ QUEST_FIELDS = ("outcome", "name", "purpose", "current_state", "preferences", "a
 for name in QUEST_FIELDS:
     words = name.replace("_", " ")
     SENTENCES = {**SENTENCES, f"update_quest_{name}": (f"The {words} of {{quest}} now reads \u201c{{value}}\u201d", f"change the {words} of {{quest}} to \u201c{{value}}\u201d")}
+SENTENCES = {**SENTENCES, "update_quest_fields": ("On {quest}, {fields_now}", "change {fields_aim} of {quest}")}
 
 #: These tools already answer with a sentence that names what is now so and holds no id (records, settings, booking links, habits).
 OWN_WORDS = frozenset(("add_collection_entry", "update_collection_entry", "add_collection_field", "change_account_setting", "remember_preference",
@@ -85,6 +86,11 @@ def values_of(inputs: Mapping[str, Any], data: Any, quest: str) -> dict:
     done = str(inputs.get("completed", True)).lower() not in ("false", "0", "no")
     values.update(quest=quest, goal=f"the goal \u201c{shown(title)}\u201d" if title else "the goal you named", done_word="done" if done else "not done")
     values.setdefault("period", "new")
+    fields = inputs.get("fields")
+    if isinstance(fields, Mapping) and fields:
+        words = {str(field).replace("_", " "): shown(value) for field, value in fields.items()}
+        values.update(fields_now=" and ".join(f"the {field} now reads \u201c{value}\u201d" for field, value in words.items()),
+                      fields_aim=" and ".join(f"the {field}" for field in words))
     return values
 
 
