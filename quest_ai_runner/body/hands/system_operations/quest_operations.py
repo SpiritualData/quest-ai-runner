@@ -13,6 +13,7 @@ from hubofhubs.api import Operation, Receipt, SystemOperating
 from quest_ai_runner.body.hands.system_operations.consent import with_consent
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn
 from quest_ai_runner.body.hands.system_operations.hand_off import acting_entries
+from quest_ai_runner.body.hands.system_operations.held import ASKED_FLAGS
 from quest_ai_runner.body.hands.system_operations.reads import own_entries, reading_entries
 from quest_ai_runner.body.hands.system_operations.tool_operations import tool_entries
 from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, reachable, which_quest
@@ -49,8 +50,8 @@ def likeliest_first(entries: Sequence[Entry], request: str) -> Sequence[Operatio
 class QuestOperations(SystemOperating):
     """Quest's operations for one turn. It is a class because the list and the reachable quests are read once and kept for the turn."""
 
-    def __init__(self, means: Means, turn: Turn = Turn()):
-        self.means, self.turn = means, turn
+    def __init__(self, means: Means, turn: Turn = Turn(), approved: bool = False):
+        self.means, self.turn, self.approved = means, turn, approved     # approved: the person has said yes, so nothing waits again
         self.known: Optional[Mapping[str, Entry]] = None
         self.listed: Dict[str, Optional[Tuple[ReachableQuest, ...]]] = {}
 
@@ -59,7 +60,7 @@ class QuestOperations(SystemOperating):
             means, turn = self.means, self.turn
             every = (*tool_entries(means, turn), *own_entries(means, turn), *reading_entries(means), *acting_entries(means, turn))
             offered = {entry.operation.name: within_plan(entry, turn) for entry in every if entry.operation.name not in SECOND_ROUTES}
-            self.known = with_consent(offered)
+            self.known = offered if self.approved else with_consent(offered, means)
         return self.known
 
     def quests(self) -> Optional[Tuple[ReachableQuest, ...]]:
@@ -97,3 +98,10 @@ class QuestOperations(SystemOperating):
         if missing:
             return Receipt(name, "refused", effect, missing=missing, why="required inputs were not given")
         return entry.run(Call(inputs, person, subject, quest_id, self.quests))
+
+
+def carry_out_approved(means: Means, name: str, inputs: Mapping[str, Any], person: str, quest_id: str = "") -> Receipt:
+    """Carry out a call the person said yes to (``entries.Held``), once. The host keeps the call and sees to it that this runs once."""
+    spec = means.registry.get(name) if means.registry else None
+    said = {flag: True for flag in ASKED_FLAGS if spec is not None and flag in spec.properties()}
+    return QuestOperations(means, Turn(), approved=True).carry_out(name, {**inputs, **said}, person, quest_id)

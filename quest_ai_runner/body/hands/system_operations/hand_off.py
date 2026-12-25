@@ -58,7 +58,8 @@ def invoke_alone(spec: ToolSpec, turn: Turn, call: Call):
 
 def take_words(means: Means, turn: Turn, call: Call) -> Receipt:
     """The person's own message is taken into a quest. The words come from the host, never from the call."""
-    spec = take_in_words_spec(means.client_factory, call.person, turn.message, means.ask_model, conv_id=turn.conv_id, open_ask=turn.open_ask)
+    spec = means.registry.get("take_in_words") if means.registry else None      # a host's own, which also claims the open check while it is answered
+    spec = spec or take_in_words_spec(means.client_factory, call.person, turn.message, means.ask_model, conv_id=turn.conv_id, open_ask=turn.open_ask)
     result = invoke_alone(spec, turn, call)
     done = result.data if isinstance(result.data, Mapping) else {}
     if not result.ok:

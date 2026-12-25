@@ -1,16 +1,18 @@
 """What waits for the person's yes before it happens, and what the chat does not do at all.
 
-Role: a change that can't be taken back, reaches other people, spends or opens access ends in ``waiting`` on Quest's own approval path. Where Quest has no
-such path, the operation is closed or the call refused, with the reason, so the reply says where the person can do it themselves. The rules go by what an
+Role: a change that can't be taken back, reaches other people, spends or opens access ends in ``waiting`` on Quest's own approval path, or on the host's where it
+keeps calls for a yes (``Means.hold``). Where there is neither, the operation is closed or the call refused, with the reason, so the reply says where the person can
+do it themselves. The rules go by what an
 operation does and by what a call was given, never by the words of a message."""
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Any, Dict, List, Mapping
+from typing import Any, Dict, List, Mapping, Optional
 
 from hubofhubs.api import Receipt
 
-from quest_ai_runner.body.hands.system_operations.entries import Call, Entry
+from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means
+from quest_ai_runner.body.hands.system_operations.held import held_for_yes
 
 #: Effects that can't be taken back once they happen. An operation with one is carried out only where the system itself holds it for a yes.
 FINAL_EFFECTS = frozenset(("removes", "sends", "spends"))
@@ -33,11 +35,20 @@ def closed(entry: Entry, why: str) -> Entry:
     return replace(entry, operation=replace(entry.operation, open=False, closed_because=why))
 
 
+def given_in(inputs: Mapping[str, Any]) -> List[Mapping[str, Any]]:
+    """The call's inputs and every record nested in them: a step of a workflow, a new goal inside a task."""
+    found = [inputs]
+    for value in inputs.values():
+        for part in value if isinstance(value, (list, tuple)) else [value]:
+            if isinstance(part, Mapping):
+                found += given_in(part)
+    return found
+
+
 def others_named(inputs: Mapping[str, Any], person: str) -> bool:
-    """Whether a call names anybody but the person, in an input of its own or in a step of it."""
-    steps = [step for step in inputs.get("steps") or () if isinstance(step, Mapping)]
+    """Whether a call names anybody but the person, anywhere in what it was given."""
     named: List[Any] = []
-    for given in (inputs, *steps):
+    for given in given_in(inputs):
         for key in PEOPLE_INPUTS:
             value = given.get(key)
             named += value if isinstance(value, (list, tuple)) else [value]
@@ -46,12 +57,22 @@ def others_named(inputs: Mapping[str, Any], person: str) -> bool:
     return any(value and str(value) != person for value in named)
 
 
-def only_for_the_person(entry: Entry) -> Entry:
-    """``entry`` refusing a call that names somebody else."""
+def held_or(entry: Entry, means: Optional[Means], why: str) -> Entry:
+    """``entry`` filing each call for a yes where the host keeps calls, else closed with ``why``."""
+    if means is None or means.hold is None:
+        return closed(entry, why)
+    does = f"{entry.operation.does} Nothing happens until they say yes in their asks."
+    return replace(entry, run=lambda call: held_for_yes(entry, means, call, PEOPLE_INPUTS), operation=replace(entry.operation, does=does))
+
+
+def only_for_the_person(entry: Entry, means: Optional[Means]) -> Entry:
+    """``entry`` where a call that names somebody else is filed for a yes, or refused where the host keeps none."""
     def run(call: Call) -> Receipt:
-        if others_named(call.inputs, call.person):
+        if not others_named(call.inputs, call.person):
+            return entry.run(call)
+        if means is None or means.hold is None:
             return Receipt(entry.operation.name, "refused", entry.operation.effect, why=REACHES_OTHERS)
-        return entry.run(call)
+        return held_for_yes(entry, means, call, PEOPLE_INPUTS)
     return replace(entry, run=run)
 
 
@@ -80,7 +101,7 @@ def one_receipt(name: str, drafts: Mapping[str, Receipt]) -> Receipt:
     return Receipt(name, state if state in ("refused", "failed", "unknown") else "unknown", "sends", why=why + drafted)
 
 
-def with_consent(entries: Mapping[str, Entry]) -> Mapping[str, Entry]:
+def with_consent(entries: Mapping[str, Entry], means: Optional[Means] = None) -> Mapping[str, Entry]:
     """Every operation under the rules above. One that is closed already stays as it is."""
     draft = entries.get("file_email_draft")
 
@@ -90,7 +111,7 @@ def with_consent(entries: Mapping[str, Entry]) -> Mapping[str, Entry]:
         if name == "send_quest_email" and draft is not None and draft.operation.open:
             return as_drafts(entry, draft)
         if entry.operation.effect in FINAL_EFFECTS and name not in HELD_BY_THE_SYSTEM:
-            return closed(entry, CANNOT_HOLD)
-        return closed(entry, OPENS_ACCESS) if name in OPENING_ACCESS else only_for_the_person(entry)
+            return held_or(entry, means, CANNOT_HOLD)
+        return held_or(entry, means, OPENS_ACCESS) if name in OPENING_ACCESS else only_for_the_person(entry, means)
 
     return {name: ruled(name, entry) for name, entry in entries.items()}

@@ -17,7 +17,8 @@ from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.consciousness.request_intake.poller import Poller
 from quest_ai_runner.consciousness.request_intake.async_bridge import run_coro_sync, run_detached
 from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, Models, answer_chat, one_request_flow_selected
-from quest_ai_runner.body.hands.system_operations.quest_operations import Means
+from quest_ai_runner.body.hands.system_operations.entries import Held
+from quest_ai_runner.body.hands.system_operations.quest_operations import Means, carry_out_approved
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
 
 # Judgment calls: the human escalation channel and the staged-plan hand-off a host implements
@@ -131,14 +132,15 @@ from quest_ai_runner.body.hands.quest_operations.tools_milestone_flow import mil
 from quest_ai_runner.body.hands.quest_operations.tools_quest_apply import apply_card_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_words import take_in_words_spec
 from quest_ai_runner.intelligence.higher_mind.objectives.take_in_words import take_in_words
-from quest_ai_runner.body.hands.quest_operations.tools_quest_experiments import create_quest_experiment_spec, find_quest_experiments_spec, update_quest_experiment_spec
+from quest_ai_runner.body.hands.quest_operations.tools_quest_experiments import (
+    create_quest_experiment_spec, delete_quest_experiment_spec, find_quest_experiments_spec, update_quest_experiment_spec)
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import (
     add_quest_note_spec, create_decision_spec, find_quest_spec, list_asks_spec, list_open_decisions_spec, list_quest_notes_spec, update_goal_spec)
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import record_turn_ask
 from quest_ai_runner.body.hands.quest_operations.tools_quest_workflows import create_quest_workflow_spec, list_quest_workflows_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_outcomes import list_quest_outcomes_spec
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.tools_metric_values import get_metric_card_spec
-from quest_ai_runner.body.hands.quest_operations.tools_quest_work import complete_goal_spec, delete_quest_goal_spec
+from quest_ai_runner.body.hands.quest_operations.tools_quest_work import assign_goal_spec, complete_goal_spec, delete_quest_goal_spec
 from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import create_quest_goal_spec, create_quest_habit_spec, quest_fields_tool
 from quest_ai_runner.body.hands.quest_operations.tools_quest_records import record_tool_specs
 from quest_ai_runner.body.muscle_memory.practiced_actions import (
@@ -300,6 +302,10 @@ __all__ = [
     "update_goal_spec",
     "complete_goal_spec",
     "delete_quest_goal_spec",
+    "delete_quest_experiment_spec",
+    "assign_goal_spec",
+    "Held",
+    "carry_out_approved",
     "record_tool_specs",
     "quest_fields_tool",
     "practiced_cancel",

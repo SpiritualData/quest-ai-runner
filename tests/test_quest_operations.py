@@ -7,7 +7,7 @@ from hubofhubs.api import Observation, SystemOperating
 from hubofhubs.world.tools.deep import DeepResult
 
 from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, PEOPLE_INPUTS
-from quest_ai_runner.body.hands.system_operations.quest_operations import Means, QuestOperations, Turn
+from quest_ai_runner.body.hands.system_operations.quest_operations import Means, QuestOperations, Turn, carry_out_approved
 from quest_ai_runner.body.hands.system_operations.sentences import OWN_WORDS
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, build_tool_registry, set_quest_client_factory
 from quest_ai_runner.world.tools.tools_status import ToolStatus
@@ -382,3 +382,75 @@ def test_the_flow_carries_out_a_change_once_and_tells_it_from_its_receipt():
     response = respond_to_request(Asked("Please note that I should buy paint", person="u1", subject=HOME), operations(quest), parts)
     assert response.text == "Your note \u201cbuy paint\u201d is saved on \u201cFix the house\u201d."
     assert quest.notes[HOME][-1] == {"text": "buy paint"}
+
+
+# ---- held for a yes by the host ------------------------------------------------------------------------------------------------------------------------------------------
+
+class Records(Quest):
+    """Quest with an experiment, a teammate and a removal that is remembered."""
+
+    def __init__(self):
+        super().__init__()
+        self.experiments = [{"research_question_id": "rq_1", "question": "Does a morning run help?", "kind": "custom"}]
+        self.deleted = []
+
+    def list_experiments(self, quest_id):
+        return self.experiments
+
+    def delete_experiment(self, quest_id, research_question_id):
+        self.deleted.append((quest_id, research_question_id))
+        return True
+
+    def list_assignable_members(self, quest_id):
+        return [{"user_id": "66aa66aa66aa66aa66aa66aa", "name": "Dana Lee"}]
+
+
+def keeping():
+    kept = []
+
+    def hold(held):
+        kept.append(held)
+        return "dec_1"
+    return kept, hold
+
+
+DELETE = ("delete_quest_experiment", {"research_question_id": "rq_1"})
+
+
+def test_a_removal_is_filed_with_its_name_and_carried_out_only_after_the_yes():
+    quest = Records()
+    kept, hold = keeping()
+    system = operations(quest, hold=hold)
+    assert listed(system)["delete_quest_experiment"].open
+    receipt = call(system, *DELETE)
+    assert receipt.state == "waiting" and receipt.reference == "dec_1" and quest.deleted == []
+    held, = kept
+    assert held.words.splitlines() == ["Delete the experiment on \u201cFix the house\u201d?", "Experiment: Does a morning run help?"]
+    done = carry_out_approved(Means(registry=registry_for(quest), client_factory=lambda: quest, hold=hold), held.operation, held.inputs, "u1", held.quest_id)
+    assert done.state == "done" and quest.deleted == [(HOME, "rq_1")] and len(kept) == 1
+
+
+def test_what_cannot_be_named_is_not_put_up_for_a_yes():
+    quest = Records()
+    kept, hold = keeping()
+    receipt = call(operations(quest, hold=hold), "delete_quest_experiment", {"research_question_id": "rq_missing"})
+    assert receipt.state == "refused" and kept == [] and quest.deleted == []
+
+
+def test_a_host_that_keeps_nothing_leaves_a_removal_closed():
+    assert not listed(operations(Records()))["delete_quest_experiment"].open
+
+
+def test_naming_somebody_else_is_filed_by_their_name_wherever_it_is_named():
+    quest = Records()
+    kept, hold = keeping()
+    system = operations(quest, hold=hold)
+    receipt = call(system, "create_task", {"text": "call the roofer", "new_goal": {"title": "Roof", "assignee": "66aa66aa66aa66aa66aa66aa"}})
+    assert receipt.state == "waiting"
+    assert "Who: Dana Lee" in kept[0].words and "66aa" not in kept[0].words
+
+
+def test_a_filing_that_fails_is_refused_and_nothing_happens():
+    quest = Records()
+    receipt = call(operations(quest, hold=lambda held: ""), *DELETE)
+    assert receipt.state == "refused" and quest.deleted == []

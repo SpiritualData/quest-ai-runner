@@ -14,6 +14,15 @@ READ_CHARS = 200_000
 
 
 @dataclass(frozen=True)
+class Held:
+    """A call that waits for the person's yes, as the host keeps it: the operation, its inputs, its quest and the words the person is shown."""
+    operation: str
+    inputs: Mapping[str, Any]
+    quest_id: str
+    words: str
+
+
+@dataclass(frozen=True)
 class Means:
     """What this deployment can use. One that is None closes the operations that need it, with the reason."""
     registry: Optional[ToolRegistry] = None
@@ -27,6 +36,7 @@ class Means:
     deep_worker: Any = None                                      # DeepRunner that works now
     environment: Any = None                                      # DeepRunner that queues for a connected computer
     ask_model: Optional[Callable[[str], str]] = None
+    hold: Optional[Callable[["Held"], str]] = None             # files a call for the person's yes and gives the ask's id, empty when it could not
 
 
 @dataclass(frozen=True)
