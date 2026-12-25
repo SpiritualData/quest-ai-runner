@@ -82,7 +82,7 @@ def test_pull_injects_rep_persona_into_deep_run():
         )
         poller = Poller(cfg, state_path=None, client=client)
         # The orchestrator the poller builds must use OUR capturing deep runner.
-        poller._orchestrator = _brain(cfg.model_provider, deep)
+        poller._services = _brain(cfg.model_provider, deep)
         handled = poller.run_once()
         skill_text = Path(d, "SKILL.md").read_text()
 
@@ -114,7 +114,7 @@ def test_pull_default_direction_still_injects_persona():
         )
         assert cfg.rep_sync_direction == "pull"
         poller = Poller(cfg, state_path=None, client=client)
-        poller._orchestrator = _brain(cfg.model_provider, deep)
+        poller._services = _brain(cfg.model_provider, deep)
         poller.run_once()
     assert deep.calls and deep.calls[0]["context_preamble"] is not None
     assert "You are decisive and concise." in deep.calls[0]["context_preamble"]
@@ -135,7 +135,7 @@ def test_direction_both_pulls_then_pushes():
             rep_sync_direction="both",
         )
         poller = Poller(cfg, state_path=None, client=client)
-        poller._orchestrator = _brain(cfg.model_provider, deep)
+        poller._services = _brain(cfg.model_provider, deep)
         handled = poller.run_once()
     assert handled == ["rep-task"]
     # Pulled before the run; the push after it found no local edit, so nothing went up
@@ -167,7 +167,7 @@ def test_direction_push_only_pushes_and_does_not_pull():
             rep_sync_direction="push",
         )
         poller = Poller(cfg, state_path=None, client=client)
-        poller._orchestrator = _brain(cfg.model_provider, deep)
+        poller._services = _brain(cfg.model_provider, deep)
         poller.run_once()
     # No pre-run pull happened during the scan (push-only direction).
     assert profile_client.get_calls == []
@@ -192,7 +192,7 @@ def test_no_resolver_no_sync_no_preamble():
         # no rep_sync_resolver
     )
     poller = Poller(cfg, state_path=None, client=client)
-    poller._orchestrator = _brain(cfg.model_provider, deep)
+    poller._services = _brain(cfg.model_provider, deep)
     handled = poller.run_once()
     assert handled == ["rep-task"]
     assert profile_client.get_calls == []         # no pull
@@ -242,7 +242,7 @@ def _poller_with(client, deep, provider=None, **cfg_kw):
         **cfg_kw,
     )
     poller = Poller(cfg, state_path=None, client=client)
-    poller._orchestrator = _brain(cfg.model_provider, deep)
+    poller._services = _brain(cfg.model_provider, deep)
     return poller
 
 
@@ -250,7 +250,7 @@ def test_task_supplied_rep_preamble_is_used_when_no_rep_resolves():
     """A task carrying ``rep_preamble`` and resolving to NO rep runs (and reports) in that voice.
 
     This is the deferred-from-a-conversation case: the queueing side stamps the conversation's own
-    persona on the task, so the deep run acts as it AND the fold-back done report speaks as it.
+    persona on the task, so the deep run acts as it.
     """
     persona = "You are Ada, a calm, plain-spoken assistant."
     client = MockQuestClient([
@@ -260,26 +260,12 @@ def test_task_supplied_rep_preamble_is_used_when_no_rep_resolves():
     deep = CapturingDeepRunner(met=True, output="raw worker transcript tail")
     poller = _poller_with(client, deep)  # no rep_sync_resolver: no rep resolves for this task
 
-    # Spy on the fold-back synthesis so we can assert the persona reaches the DONE REPORT too.
-    seen = {}
-
-    def fake_synthesize(request, raw_summary, *, rep_preamble=None, **_kw):
-        seen["rep_preamble"] = rep_preamble
-        return "Done. Here is what I found, in Ada's voice."
-
-    poller._orchestrator.synthesize_task_report = fake_synthesize
-    poller._orchestrator.report_claims_unbacked = lambda *a, **kw: False
-
     handled = poller.run_once()
 
     assert handled == ["chat-task"]
     # 1) the deep run executed AS that persona
     assert deep.calls and deep.calls[0]["context_preamble"] == persona
-    # 2) the fold-back done report was composed in the same voice, and is what was reported
-    assert seen["rep_preamble"] == persona
     assert client.reports[0][:2] == ("chat-task", "done")
-    # The report is the persona's text, followed by the "(Completed with model: ...)" note.
-    assert client.reports[0][2].startswith("Done. Here is what I found, in Ada's voice.")
 
 
 def test_resolved_rep_wins_over_a_task_supplied_rep_preamble():

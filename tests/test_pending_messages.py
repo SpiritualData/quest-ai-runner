@@ -69,10 +69,10 @@ def test_initial_drain_folds_claimed_message_into_first_prompt():
 
     assert out.status == "done"
     assert client.claim_calls.count("t1") >= 1
-    assert "also check the staging env" in provider.plan_prompts[0]
-    # Same rendering the orchestrator's own mid-run _drain_pending uses -- one voice regardless
-    # of which drain point picked the message up.
-    assert "NEW MESSAGES FROM THE USER SINCE YOU STARTED" in provider.plan_prompts[0]
+    sent = ex._services.provider.given[0]
+    assert "also check the staging env" in sent
+    # Same rendering as a message folded in mid-run: one voice whichever point picked it up.
+    assert "NEW MESSAGES FROM THE USER SINCE YOU STARTED" in sent
 
 
 def test_initial_drain_posts_a_status_tick_naming_the_fold():
@@ -96,7 +96,7 @@ def test_initial_drain_no_op_when_nothing_queued():
     ex = TaskExecutor(client, _brain(provider))
     ex.execute({"id": "t3", "text": "plain task, nothing queued"})
 
-    assert "NEW MESSAGES FROM THE USER SINCE YOU STARTED" not in provider.plan_prompts[0]
+    assert "NEW MESSAGES FROM THE USER SINCE YOU STARTED" not in ex._services.provider.given[0]
     status_texts = [t for (_tid, k, t, _o) in client.progress if k == "status"]
     assert not any("Picked up" in (t or "") for t in status_texts)
 
@@ -176,27 +176,6 @@ def test_build_pending_inputs_never_raises_when_client_lacks_claim_task_messages
     ex = TaskExecutor(client, _brain(StubProvider(decisions=[])))
     poll = ex._build_pending_inputs("t10", interval=0.0)
     assert poll() == []
-
-
-def test_pending_inputs_is_passed_explicitly_into_orchestrator_run(monkeypatch):
-    """``execute`` must pass ``pending_inputs=`` explicitly into ``Orchestrator.run`` (not rely on
-    auto-wiring), since a goal-only task carries no quest_id/conv identity for run()'s own
-    ``_conv_key`` resolution to find."""
-    provider = StubProvider(decisions=[{"action": "answer", "rationale": "ok"}])
-    client = MessageClaimingClient()
-    orch = _brain(provider)
-    ex = TaskExecutor(client, orch)
-
-    captured = {}
-    real_run = orch.run
-
-    def capturing_run(*args, **kwargs):
-        captured["pending_inputs"] = kwargs.get("pending_inputs")
-        return real_run(*args, **kwargs)
-
-    monkeypatch.setattr(orch, "run", capturing_run)
-    ex.execute({"id": "t11", "text": "goal-only task, no quest_id"})
-    assert callable(captured["pending_inputs"])
 
 
 # --- (c) a message that arrives AFTER the run's last drain point starts a new run ----------

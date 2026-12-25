@@ -19,6 +19,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from hubofhubs.api import outage as provider_outage
+from tests.services_support import raising
 from quest_ai_runner.consciousness.judgment_calls import executor_pauses
 from hubofhubs.api import DeepResult
 
@@ -63,18 +64,6 @@ class RecordingClient:
         return [c for c in self.calls if c[0] == name]
 
 
-class FixedOrchestrator:
-    def __init__(self, result=None, raises=None, records=None):
-        self.result, self.raises, self.records = result, raises, records
-
-    def run(self, *args, **kwargs):
-        if self.records is not None:
-            provider_outage.note(self.records)
-        if self.raises is not None:
-            raise self.raises
-        return self.result
-
-
 def execute(orch, client=None):
     from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 
@@ -85,7 +74,7 @@ def execute(orch, client=None):
 
 
 def test_a_run_that_raises_on_an_outage_is_requeued_to_retry_not_failed():
-    outcome, client = execute(FixedOrchestrator(raises=RuntimeError(OVERLOADED)))
+    outcome, client = execute(raising(RuntimeError(OVERLOADED)))
     assert outcome.status == "waiting"
     (_, args, kwargs), = client.named("requeue_for_provider_outage")
     assert args == ("atask_9",)
@@ -95,14 +84,14 @@ def test_a_run_that_raises_on_an_outage_is_requeued_to_retry_not_failed():
 
 
 def test_an_ordinary_failure_is_still_reported_failed():
-    outcome, client = execute(FixedOrchestrator(raises=RuntimeError("KeyError: 'goal_id'")))
+    outcome, client = execute(raising(RuntimeError("KeyError: 'goal_id'")))
     assert outcome.status == "failed"
     assert not client.named("requeue_for_provider_outage")
 
 
 def test_a_refused_hold_is_reported_failed_never_put_back_to_claim_at_once():
     outcome, client = execute(
-        FixedOrchestrator(raises=RuntimeError(OVERLOADED)),
+        raising(RuntimeError(OVERLOADED)),
         client=RecordingClient(refuse_hold=True))
     assert outcome.status == "failed"
     assert client.named("report_failed")

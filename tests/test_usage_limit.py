@@ -32,6 +32,7 @@ import pytest
 
 from hubofhubs.api import usage_limit
 from hubofhubs.api import DeepResult
+from tests.services_support import raising
 
 WEEKLY_DATED = "You've hit your weekly limit · resets Sep 26, 1pm (America/Los_Angeles)"
 WEEKLY = "You've hit your weekly limit · resets 1pm (America/Los_Angeles)"
@@ -240,18 +241,6 @@ class RecordingClient:
         return [c for c in self.calls if c[0] == name]
 
 
-class FixedOrchestrator:
-    def __init__(self, result=None, raises=None, records=None):
-        self.result, self.raises, self.records = result, raises, records
-
-    def run(self, *args, **kwargs):
-        if self.records is not None:
-            usage_limit.record(self.records)
-        if self.raises is not None:
-            raise self.raises
-        return self.result
-
-
 def execute(orch, task=None):
     from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 
@@ -264,7 +253,7 @@ def execute(orch, task=None):
 
 def test_limit_raised_from_a_planner_call_is_requeued_keeping_the_old_session():
     limit = usage_limit.UsageLimit(message=SESSION, kind="session")
-    outcome, client = execute(FixedOrchestrator(raises=usage_limit.UsageLimitError(limit)))
+    outcome, client = execute(raising(usage_limit.UsageLimitError(limit)))
     assert outcome.status == "waiting"
     (_, _, kwargs), = client.named("requeue_for_usage_limit")
     assert kwargs["resume_session_id"] == "old-sess"
@@ -284,8 +273,8 @@ def test_a_failed_requeue_write_is_reported_failed_not_left_in_progress():
             raise RuntimeError("backend down")
 
     client = NoRequeue()
-    outcome = TaskExecutor(client, FixedOrchestrator(
-        raises=usage_limit.UsageLimitError(usage_limit.UsageLimit(message=WEEKLY)))).execute(
+    outcome = TaskExecutor(client, raising(
+        usage_limit.UsageLimitError(usage_limit.UsageLimit(message=WEEKLY)))).execute(
         {"task_id": "atask_2", "text": "x"})
     assert outcome.status == "failed"
     assert client.named("report_failed")
@@ -361,8 +350,8 @@ def test_an_older_backend_gets_a_plain_requeue_and_the_lane_pause_holds_it():
             return None          # 422: the backend does not know start_at yet
 
     client = OldBackend()
-    outcome = TaskExecutor(client, FixedOrchestrator(
-        raises=usage_limit.UsageLimitError(usage_limit.UsageLimit(message=WEEKLY)))).execute(
+    outcome = TaskExecutor(client, raising(
+        usage_limit.UsageLimitError(usage_limit.UsageLimit(message=WEEKLY)))).execute(
         {"task_id": "atask_3", "text": "x"})
     assert outcome.status == "waiting"
     assert ("update_task", ("atask_3", {"status": "queued"}), {}) in client.calls
@@ -494,12 +483,12 @@ def test_a_limit_word_that_is_no_model_of_the_registry_pauses_the_lane_instead_o
         def update_task(self, task_id, body):
             self.plain.append((task_id, body)); return {"id": task_id}
 
-    class Orch:
+    class Wired:
         registry = Registry()
 
     class Executor(PausesMixin):
         def __init__(self):
-            self._client, self._orch = Client(), Orch()
+            self._client, self._services = Client(), Wired()
         def _report_progress(self, *a, **k): pass
         def _post_conv(self, *a, **k): pass
         def _safe_report_failed(self, *a, **k): pass

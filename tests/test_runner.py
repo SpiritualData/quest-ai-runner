@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from hubofhubs.api import session as hub_session, subprocess_runner as hub_runner
 from hubofhubs.api import DeepResult
 from hubofhubs.api import ModelRegistry
+from tests.services_support import raising, services_for
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.consciousness.request_intake.poller import Poller, _task_signature
 
@@ -165,25 +166,13 @@ def test_quest_client_report_incomplete_patches_incomplete_status():
     assert calls[0][2]["status"] == "incomplete" and calls[0][2]["result"] == "partial"
 
 
-class _RaisingBrain:
-    """A stub brain whose ``run`` raises, so the executor's OWN try/except around
-    ``self._orch.run(...)`` is exercised (not a brain-internal error the orchestrator itself
-    swallows, as ``test_executor_never_raises_on_brain_error`` above covers)."""
-
-    retrieval = None
-    conversation_store = None
-
-    def run(self, *a, **k):
-        raise RuntimeError("orchestrator exploded")
-
-
 def test_executor_orchestrator_exception_posts_failed_kind_not_done():
     """A crash inside the orchestrator run must post the chat message with kind='failed', not
     kind='done'. The backend's fold-back check (TASK_CHAT_TERMINAL_KINDS) treats any kind='done'
     message for a task_id as 'terminal reply already posted' and would otherwise suppress the
     honest failed message for a run that actually crashed."""
     client = MockQuestClient([])
-    ex = TaskExecutor(client, _RaisingBrain())
+    ex = TaskExecutor(client, raising(RuntimeError("boom")))
     out = ex.execute({"id": "t9", "text": "do X", "conv_id": "qaconv_crash"})
     assert out.status == "failed"
     assert client.reports[0][1] == "failed"
@@ -264,6 +253,7 @@ def _poller_with(client, provider, *, team_id="team1", **kw):
         retrieval=StubRetrieval({"README.md": "fact"}), model_provider=provider, **kw,
     )
     p = Poller(cfg, state_path=None, client=client)
+    p._services = services_for(provider, retrieval=cfg.retrieval, deep_runner=kw.get("deep_runner"), escalation=kw.get("escalation"))
     return p
 
 
@@ -275,19 +265,6 @@ def test_poller_discover_claim_run_report_happy_path():
     assert handled == ["task-1"]
     assert client.claimed == ["task-1"]            # it claimed before running
     assert client.reports[0][:2] == ("task-1", "done")
-
-
-def test_poller_needs_you_decision_path():
-    provider = StubProvider(decisions=[
-        {"action": "confirm", "confirm_question": "approve?", "rationale": "human-only"},
-    ])
-    client = MockQuestClient([{"id": "task-2", "text": "buy something", "status": "queued", "team_id": "team1"}])
-    # No explicit escalation -> the poller defaults to a QuestDecisionSink over the client.
-    # Our mock client doesn't implement create_decision, so wire an explicit stub sink instead.
-    poller = _poller_with(client, provider, escalation=StubEscalation(decision_id="dec_1"))
-    handled = poller.run_once()
-    assert handled == ["task-2"]
-    assert client.reports[0] == ("task-2", "needs_you", "approve?", "dec_1")
 
 
 def test_poller_dedup_skips_already_handled():

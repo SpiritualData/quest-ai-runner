@@ -12,6 +12,8 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from hubofhubs.api import AuthenticationError
+from tests.services_support import WorkerOnly, raising, services_for
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.body.configuration.config_context_index import index_paused_note
 from quest_ai_runner.consciousness.terminal.textual_ui_outcome import provider_error_lines
 from quest_ai_runner.intelligence.subconscious.cards_from_files import context_topic_cards as topic_cards
@@ -93,18 +95,10 @@ class RecordingClient:
         return [c for c in self.calls if c[0] == name]
 
 
-class Raises:
-    def __init__(self, error):
-        self.error = error
-
-    def run(self, *args, **kwargs):
-        raise self.error
-
-
 def test_a_queued_task_whose_run_raises_it_is_held_to_retry_not_failed():
     from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
     client = RecordingClient()
-    outcome = TaskExecutor(client, Raises(AuthenticationError("Failed to authenticate"))).execute(
+    outcome = TaskExecutor(client, raising(AuthenticationError("Failed to authenticate"))).execute(
         {"task_id": "atask_7", "text": "draft the summary", "resume_session_id": "sess-1"})
     assert outcome.status == "waiting"
     (_, args, kwargs), = client.named("requeue_for_provider_outage")
@@ -114,19 +108,19 @@ def test_a_queued_task_whose_run_raises_it_is_held_to_retry_not_failed():
     assert progress and "not valid" in progress[0][2]["text"] and "—" not in progress[0][2]["text"]
 
 
-class ReturnsUnstartedWorker:
+class UnstartedWorker:
     """The run comes back (nothing raised) with a deep worker the CLI refused to start because the login lapsed."""
 
-    def run(self, *args, **kwargs):
-        from types import SimpleNamespace
-        deep = SimpleNamespace(met=False, launch_failed=True, launch_problem="", decision_id=None, usage_limited=False, output="",
-                               error="The deep worker could not start: Failed to authenticate: OAuth session expired and could not be refreshed")
-        return SimpleNamespace(kind="deep", text="", deep_results=[deep], session_id=None)
+    def run_goal(self, *, goal, brief, **kwargs):
+        from hubofhubs.api import DeepResult
+        return DeepResult(met=False, launch_failed=True, output="",
+                          error="The deep worker could not start: Failed to authenticate: OAuth session expired and could not be refreshed")
 
 
 def test_a_worker_that_could_not_start_on_an_invalid_login_is_held_not_failed():
     from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
     client = RecordingClient()
-    outcome = TaskExecutor(client, ReturnsUnstartedWorker()).execute({"task_id": "atask_9", "text": "improve the retention flow"})
+    outcome = TaskExecutor(client, services_for(deep_runner=UnstartedWorker(), provider=WorkerOnly(None),
+                                                 config=OrchestratorConfig(task_direct_deep=True))).execute({"task_id": "atask_9", "text": "improve the retention flow"})
     assert outcome.status == "waiting"
     assert client.named("requeue_for_provider_outage") and not client.named("report_failed")

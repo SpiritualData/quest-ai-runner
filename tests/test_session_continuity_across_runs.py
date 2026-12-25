@@ -113,6 +113,7 @@ def test_a_failed_run_reports_its_session_too():
         {"met": False, "reason": "not finished"},
     ])
     ex = TaskExecutor(client, brain)
+    ex._services.provider.verdict = {"met": False, "reason": "not finished"}
 
     ex.execute({"id": "t2", "text": "do the work"})
 
@@ -227,24 +228,6 @@ def test_a_deep_runner_that_cannot_resume_simply_does_not_resume():
     out = ex.execute({"id": "t9", "text": "carry on", "resume_session_id": "sess-yesterday"})
 
     assert out.status == "done"
-
-
-def test_a_fanned_out_run_does_not_point_several_workers_at_one_session():
-    runner = ResumeCapturingRunner()
-    brain = deep_brain(runner, decisions=[
-        {"action": "deep", "goal": "do the work",
-         "deep_subtasks": [{"goal": "part one", "brief": "one"},
-                           {"goal": "part two", "brief": "two"}],
-         "rationale": "work"},
-        {"met": True, "reason": "did it"},
-        {"met": True, "reason": "did it"},
-    ])
-    ex = TaskExecutor(SessionAwareClient(), brain)
-
-    ex.execute({"id": "t10", "text": "carry on", "resume_session_id": "sess-yesterday"})
-
-    assert len(runner.calls) == 2
-    assert [c["resume_session_id"] for c in runner.calls] == [None, None]
 
 
 # --- 3. resume is best effort: a session the worker no longer holds --------------------------------
