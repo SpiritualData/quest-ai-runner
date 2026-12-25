@@ -7,6 +7,7 @@ from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import D
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import normalize_decision
 from quest_ai_runner.intelligence.mind.delegation.overseer import OVERSEER_PROMPT
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import PLANNER_PROFILES
+from quest_ai_runner.intelligence.mind.response_writer import reply_standards
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import REPLY_SHAPES, STANDARDS, measure, repair, standard_for
 
 from .conftest import StubProvider, StubRetrieval
@@ -789,3 +790,14 @@ def test_a_range_written_with_to_and_the_day_after_a_stated_date_are_supported()
     for said in ("Plumbing runs 24 to 26 December.", "Tiling starts the day after, 27 December.", "Sam is away from 3 to 7 January."):
         assert unsupported_values(said, held) == [], said
     assert unsupported_values("Tiling starts on 12 January.", held) == ["12 January"]
+
+
+def test_every_shape_and_a_drafted_text_are_really_measured(monkeypatch):
+    """A failure inside ``measure`` passes every draft without a word, so no shape may meet one."""
+    said = []
+    monkeypatch.setattr(reply_standards.log, "warning", lambda *a, **k: said.append(a))
+    for standard in reply_standards.STANDARDS.values():
+        for drafted in ((), ("Paint at 9 AM.",)):
+            reply_standards.measure("Paint on 20 March at 9 AM.", standard, "Buy tiles 15 November", drafted=drafted)
+    assert not said
+    assert reply_standards.measure("Paint on 20 March at 9 AM.", reply_standards.STANDARDS[reply_standards.SHAPE_PLAN], "Buy tiles 15 November").unsupported == ["20 March"]

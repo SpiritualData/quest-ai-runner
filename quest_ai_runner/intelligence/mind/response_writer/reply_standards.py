@@ -23,11 +23,14 @@ quoted names are the values a reader acts on and the ones a cheap model invents.
 from __future__ import annotations
 
 import datetime
+import logging
 import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
 
 from hubofhubs.api import AFTER_END, Unit, clock_times, cohere, dangling, dates_in, day_count_errors, event_offset_errors, joined, units_of
+
+log = logging.getLogger("quest-ai-runner.reply_standards")
 
 SHAPE_YES_NO = "yes_no"
 SHAPE_ONE_STEP = "one_step"
@@ -532,6 +535,9 @@ def held_items(reads: Any) -> int:
     return len(ITEM_LINE.findall(text))
 
 
+PLAIN_CLOCK = re.compile(r"\d{1,2}(?::\d{2})?\s*(?:am|pm|a\.m\.|p\.m\.)|\d{1,2}:\d{2}", re.I)      # a value that is a time of day and nothing more
+
+
 def listing_for(standard: Standard, reads: Any) -> Standard:
     """The standard that applies when a question answered from the person's records is answered by several items the reads hold: the information standard
     caps the reply at three sentences and bans a list, which is right for a status or a count and wrong for "what is on my schedule" or "what is open across my
@@ -624,6 +630,7 @@ def measure(draft: str, standard: Standard, evidence: str, reads: Optional[str] 
                 m.violations.append(Violation("date", f"state the date your records hold ({held_dates[0]}) in the second sentence"))
         return m
     except Exception:  # noqa: BLE001 -- measuring must never break a turn
+        log.warning("the draft was not measured", exc_info=True)      # a check that fails quietly passes every draft
         return Measurements(shape=standard.shape)
 
 

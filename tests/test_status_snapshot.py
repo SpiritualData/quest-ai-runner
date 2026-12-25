@@ -333,9 +333,9 @@ def test_a_plan_snapshot_holds_the_days_of_the_period_so_day_labels_pass_the_dat
     from datetime import date
     from quest_ai_runner.intelligence.mind.response_writer.reply_standards import SHAPE_PLAN, STANDARDS, measure
     rows = [{"id": "a", "title": "Book the plumber", "due": "2026-11-01", "completed": False}, {"id": "b", "title": "Buy tiles", "due": "2026-11-15", "completed": False}]
-    draft = "- **Thu 12 Nov:** Book the plumber.\n- **Sun 15 Nov:** Buy tiles.\n- **Fri 20 Nov:** Paint."
+    draft = "- **Fri 13 Nov:** Book the plumber.\n- **Sun 15 Nov:** Buy tiles.\n- **Fri 20 Nov:** Paint."
     assert measure(draft, STANDARDS[SHAPE_PLAN], status_snapshot.overview(rows, date(2026, 11, 11), plan=True)).unsupported == ["20 Nov"]
-    assert "12 Nov" in measure(draft, STANDARDS[SHAPE_PLAN], status_snapshot.overview(rows, date(2026, 11, 11))).unsupported
+    assert "13 Nov" in measure(draft, STANDARDS[SHAPE_PLAN], status_snapshot.overview(rows, date(2026, 11, 11))).unsupported
 
 
 def test_overdue_goals_carry_their_days_overdue_and_the_snapshot_names_the_quest_never_its_id():
