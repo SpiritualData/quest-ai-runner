@@ -3,7 +3,7 @@ hold (never a made-up value, and a held metric is never replaced), at most one o
 closing paragraph of a framed or compared reply is appended by code and never loses the reply."""
 from types import SimpleNamespace
 
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import DECIDE_TOOL
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import normalize_decision
 from quest_ai_runner.intelligence.mind.response_writer import structure_reply as module

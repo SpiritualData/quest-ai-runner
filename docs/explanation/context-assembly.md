@@ -355,7 +355,7 @@ lands on the right card at all.
 ### Card assignment: the independent-recall test
 
 Every message needs a `card_thread` decision: continue the current topic card, switch to a known
-one, or open a new one (`CARD_THREAD_GATE` in `quest_ai_runner/intelligence/mind/context_intake/context_doctrine.py`; read
+one, or open a new one (`CARD_THREAD_GATE` in `quest_ai_runner/self/integrity/prompts/context_doctrine.py`; read
 that constant for the exact, current prompt text). The gate used to say "match on meaning, not
 shared words," which is true but untestable, and it let one specific failure mode through
 repeatedly: a **sub-decision inside a plan** (a price, a timeline, a vendor pick, a channel) often

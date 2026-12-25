@@ -123,7 +123,7 @@ def test_the_number_of_rewrites_is_the_configured_one_and_a_reply_that_keeps_fai
         verdict = critical_data_pass.check(orch, rs)
         assert len(done) == rewrites and verdict["met"] is False
         assert len([m for m in orch.asked if "WHAT THE REQUEST ASKS FOR" in m]) == rewrites + 1     # each rewrite is judged once more, and no more than that
-    from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
+    from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
     assert OrchestratorConfig().critical_data_max_passes == 1
 
 

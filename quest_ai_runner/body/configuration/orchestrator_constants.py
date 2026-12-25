@@ -25,6 +25,9 @@ from hubofhubs.api import (
 DEEP_GOAL_CONDENSE_CHARS = 300
 
 
+#: The planner prompt variant used unless the settings name another (``planner_prompt.PLANNER_PROFILES``).
+DEFAULT_PLANNER_PROMPT_PROFILE = "compact"
+
 log = logging.getLogger("quest-ai-runner.orchestrator")
 
 

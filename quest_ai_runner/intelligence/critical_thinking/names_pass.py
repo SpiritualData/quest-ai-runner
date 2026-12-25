@@ -14,7 +14,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional
 
 from hubofhubs.api import ProgressEvent, ground_terms, selected_stop_decider
 
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 from quest_ai_runner.self.role_understanding import terms as names
 
 GLOSSARY, FILES, WIDER, DEEP = "glossary", "file-search", "wider-file-search", "deep-run"

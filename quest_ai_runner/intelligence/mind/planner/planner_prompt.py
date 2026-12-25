@@ -11,7 +11,8 @@ from typing import Dict
 
 from hubofhubs.api import Rule
 
-from quest_ai_runner.intelligence.mind.context_intake.context_doctrine import (
+from quest_ai_runner.body.configuration.orchestrator_constants import DEFAULT_PLANNER_PROMPT_PROFILE
+from quest_ai_runner.self.integrity.prompts.context_doctrine import (
     CACHED_HINT_GATE, CARD_THREAD_GATE, MODEL_TIER_GATE, SPECIFICITY_GATE, SUFFICIENCY_GATE)
 from quest_ai_runner.self.integrity.prompts.prompt_layers import language_instruction
 
@@ -1194,4 +1195,3 @@ PLANNER_PROMPT_COMPACT = (
 #: The planner prompt variants, by ``OrchestratorConfig.planner_prompt_profile``. Both carry the
 #: identical format slots, so a caller renders either one the same way.
 PLANNER_PROFILES: Dict[str, str] = {"full": PLANNER_PROMPT, "compact": PLANNER_PROMPT_COMPACT}
-DEFAULT_PLANNER_PROMPT_PROFILE = "compact"

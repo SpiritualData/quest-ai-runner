@@ -7,6 +7,8 @@ by the solution whose interface they belong to. A name is listed only while a co
 prefixed, and nothing here probes a runner or a provider for what it can do: the interface is the contract. Hub names (``DeepResult``,
 ``AssembledContext`` and the rest) come from ``hubofhubs.api``, not from here.
 """
+import importlib
+
 from quest_ai_runner import run
 
 # Front door: one line for any solution (``run("<id>", input)`` or ``run(Interface)``), the hub's and QAR's own
@@ -99,21 +101,20 @@ from hubofhubs.api import GuidanceCard
 from quest_ai_runner.intelligence.higher_mind.guidance.guidance_card_manager import GuidanceCardManager
 from hubofhubs.api import GuidanceProviderBase
 
-# Mind: the orchestrator loop, its configuration and its result
-from quest_ai_runner.intelligence.mind.orchestrator_types import TurnWithdrawn
-from quest_ai_runner.intelligence.mind.orchestrator import (
-    Orchestrator, OrchestratorConfig, OrchestratorResult, DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION, DEFERRED_RUNNER_KEY, MODE_RELEASE_PROMPT,
-    MODE_RELEASE_TOOL, QUEST_DATA_WRITE_SURFACE_INSTRUCTION, apply_quest_data_ladder_guard, unconfirmed_no_change_text)
+# Mind: the request loop's settings and result. The loop itself (``Orchestrator``, ``RecipeStore``, the names in ``REQUEST_LOOP``) is imported when a host
+# first asks for it, so a host on the request flow never loads it
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig, OrchestratorResult, TurnWithdrawn
+from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import (
+    DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION, FUTURE_CONTEXT_DELIMITER, MODE_RELEASE_PROMPT, MODE_RELEASE_TOOL, QUEST_DATA_WRITE_SURFACE_INSTRUCTION)
 from quest_ai_runner.intelligence.subconscious.context_retriever.card_store import card_update_store
 from quest_ai_runner.world.tools.worker_result import future_context_channel
 from quest_ai_runner.world.tools.worker_result import deep_future_context, normalize_future_context
 from quest_ai_runner.body.configuration.config import RunnerConfig
 from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
-from quest_ai_runner.intelligence.mind.planner.recipes import RecipeStore
 
 # Response Quality: what a reply may and may not carry
 from quest_ai_runner.intelligence.critical_thinking.response_quality.scaffolding import (
-    FUTURE_CONTEXT_DELIMITER, sanitize_user_text, strip_future_context)
+    sanitize_user_text, strip_future_context)
 
 # Prompts: the layered prompt a host composes
 from quest_ai_runner.self.integrity.prompts.prompt_layers import compose_layers
@@ -175,6 +176,22 @@ from quest_ai_runner.body.muscle_memory.standard_operations import default_pract
 # hub's own objects (hubofhubs.api), re-exported under these names because the host (quest-backend's MongoPathwayLog)
 # imports them from here, never from the hub directly.
 from hubofhubs.api import PathwayLog, FilePathwayLog
+
+REQUEST_LOOP = {
+    "Orchestrator": "quest_ai_runner.intelligence.mind.orchestrator",
+    "DEFERRED_RUNNER_KEY": "quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool",
+    "apply_quest_data_ladder_guard": "quest_ai_runner.intelligence.mind.planner.orchestrator_decisions",
+    "unconfirmed_no_change_text": "quest_ai_runner.intelligence.mind.response_writer.orchestrator_text",
+    "RecipeStore": "quest_ai_runner.intelligence.mind.planner.recipes",
+}
+
+
+def __getattr__(name):
+    """A name of ``REQUEST_LOOP``, imported on first use."""
+    if name not in REQUEST_LOOP:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    return getattr(importlib.import_module(REQUEST_LOOP[name]), name)
+
 
 __all__ = [
     "apply_card_spec", "take_in_words", "take_in_words_spec",

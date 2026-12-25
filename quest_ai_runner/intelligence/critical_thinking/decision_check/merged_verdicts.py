@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from hubofhubs.api import ANSWER_JUDGE_PROMPT, STEP_JUDGE, View, answer_with_reasoning, merged_findings_block, read_merged_findings
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 
 FOUND = "found_constraint"
 ASKED = "answers_request"

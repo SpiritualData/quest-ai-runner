@@ -17,7 +17,7 @@ from types import SimpleNamespace
 from typing import Any, Dict, List, Mapping, Optional
 
 from hubofhubs.api import ProgressEvent, declare, judge_answer, selected_goal_checker, selected_stop_decider
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 
 MAX_PASSES = 2
 BLOCK_HEAD = ("WHAT THIS ANSWER DEPENDS ON (read just now; the reply must be written from it, and must not say it is missing or ask the person for it):\n")

@@ -24,7 +24,7 @@ from hubofhubs.api import tiers as hub_tiers
 from quest_ai_runner.world.model_plumbing.spend import pricing
 from hubofhubs.api import model_registry
 from hubofhubs.api import prompt_budget
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 
 INPUTS = json.loads((Path(__file__).resolve().parent / "budget_inputs.json").read_text())["points"]
 

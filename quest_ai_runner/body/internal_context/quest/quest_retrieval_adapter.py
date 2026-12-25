@@ -22,7 +22,7 @@ from typing import Any, Dict, List, Optional
 
 from quest_ai_runner.body.internal_context.adapters_values import Observation
 from quest_ai_runner.body.internal_context.interface import RetrievalAdapter
-from quest_ai_runner.intelligence.mind.context_intake.reflections import DEFAULT_PERIODS, collect_reflections
+from quest_ai_runner.body.intake_sources.reflections import DEFAULT_PERIODS, collect_reflections
 from esoi import implementation
 
 

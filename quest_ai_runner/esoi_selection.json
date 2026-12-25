@@ -967,7 +967,7 @@
    "verdict": "UNMEASURED"
   },
   "modules": {
-   "no_overseer": "quest_ai_runner.intelligence.mind.orchestrator_types",
+   "no_overseer": "quest_ai_runner.body.configuration.orchestrator_types",
    "overseer": "quest_ai_runner.intelligence.nervous_system.area"
   }
  },

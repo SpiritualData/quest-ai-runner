@@ -190,7 +190,7 @@ def resolve_config_objects(cfg: RunnerConfig) -> RunnerConfig:
         _add_drive_mcp_server(cfg)
 
     if cfg.context_preamble_doctrine:
-        from quest_ai_runner.intelligence.mind.context_intake.context_doctrine import DEEP_CONTEXT_DOCTRINE
+        from quest_ai_runner.self.integrity.prompts.context_doctrine import DEEP_CONTEXT_DOCTRINE
         own = (cfg.context_preamble or "").strip()
         if DEEP_CONTEXT_DOCTRINE not in own:
             cfg.context_preamble = DEEP_CONTEXT_DOCTRINE + ("\n" + own if own else "")

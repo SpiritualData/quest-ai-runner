@@ -15,9 +15,9 @@ from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import QUEST_DATA_
 from hubofhubs.api import model_registry as _hub_model_registry
 TIERS = _hub_model_registry.TIERS
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import normalize_difficulty
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from hubofhubs.api import normalize_staged_subtasks
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 from hubofhubs.api import MOVES
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import REPLY_SHAPES
 from quest_ai_runner.intelligence.mind.response_writer.reply_coverage import clean_parts

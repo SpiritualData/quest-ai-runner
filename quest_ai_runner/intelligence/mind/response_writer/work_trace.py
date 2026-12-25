@@ -30,7 +30,7 @@ from typing import Any, Dict, List, Mapping, Optional
 
 from esoi import implementation, solution
 from hubofhubs.api import ProgressEvent  # noqa: F401  (the event the emit callable receives)
-from hubofhubs.api import WorkTrace, domain_of
+from hubofhubs.api import MAX_IDF, WorkTrace, domain_of, word_idf
 
 STEP_WEB, STEP_PAPERS, STEP_RECORDS, STEP_LINKS = "web", "papers", "records", "links"
 SOLUTION_WEB, SOLUTION_PAPERS, SOLUTION_RECORDS, SOLUTION_LINKS = (
@@ -563,3 +563,7 @@ class WorkTrail:
 
     def start(self, emit: Any, context_meta: Optional[Mapping[str, Any]]) -> Optional[TurnTrace]:
         return start(emit, context_meta)
+
+
+# the work trace judges whether a reply draws on a record by words rare in general English, a table that lives with the hub's context adapters.
+set_word_rarity(lambda word: word_idf(word) >= MAX_IDF)

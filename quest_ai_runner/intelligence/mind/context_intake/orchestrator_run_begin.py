@@ -19,13 +19,13 @@ from quest_ai_runner.intelligence.mind.context_intake import shared_thread
 from quest_ai_runner.body.internal_context.interface import OwnUpdates
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from hubofhubs.api import CardThreadContext, CardThreadDecision, merge_candidates, render_thread_hint
-from quest_ai_runner.intelligence.mind.context_intake.context_doctrine import CACHED_HINT_GATE
+from quest_ai_runner.self.integrity.prompts.context_doctrine import CACHED_HINT_GATE
 from hubofhubs.api import ExecutionRecord
 from quest_ai_runner.self.role_understanding.terms import ground as ground_names, person_words, view_block
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import guidance_selection_timeout_seconds, pre_read_observation
 from quest_ai_runner.intelligence.subconscious.context_retriever.assembly_budget import (
     context_assembly_timeout_seconds, record_context_assembly_timeout, with_assembly_deadline)
-from quest_ai_runner.intelligence.mind.orchestrator_constants import DEEP_GOAL_CONDENSE_CHARS, log
+from quest_ai_runner.body.configuration.orchestrator_constants import DEEP_GOAL_CONDENSE_CHARS, log
 from quest_ai_runner.intelligence.subconscious.context_retriever.goal_context import RECIPE_SKIP_GOAL_CONTEXT
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import milestone_cue
 from quest_ai_runner.body.muscle_memory.standard_operations import practiced_candidates
@@ -34,7 +34,7 @@ from quest_ai_runner.intelligence.mind.response_writer import work_trace
 from quest_ai_runner.intelligence.mind.response_writer.structure_reply import open_offer_for
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import _project_card_metadata_for_event, _project_sources_for_event, holds_documentation
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import Narrator, TurnCardCache, _Emitter
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult, TurnWithdrawn
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult, TurnWithdrawn
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import (
     _prior_escalation_lines, _recent_conversation_turns, declined_proposals_block)
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import _CARD_THREAD_PLANNER_BLOCK_TEMPLATE

@@ -7,8 +7,6 @@ hardcodes none of them. Build the wired-up brain + poller via the factory helper
 """
 from __future__ import annotations
 
-from quest_ai_runner.intelligence.mind.planner.recipes import build_recipe_store_from_env
-
 import dataclasses
 import json
 import os
@@ -31,7 +29,7 @@ from quest_ai_runner.body.internal_context.interface import RetrievalAdapter
 # same discipline as the file_context_store import above. It does NOT require the optional [mcp]
 # package -- hubofhubs.act.mcp_client only imports that lazily, inside its own connection seam.
 from hubofhubs.api import MCPServerSpec
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.self.assembler.resolve import resolve
 from quest_ai_runner.body.configuration.runtime_settings import CoreSettings
 from quest_ai_runner.body.configuration.config_core_settings import install_for_config
@@ -53,6 +51,7 @@ from quest_ai_runner.body.configuration.config_retrieval import apply_file_defau
 
 
 if TYPE_CHECKING:
+    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
     # Type-checking only: importing runner.personas for real at module level would be circular
     # (quest_ai_runner.runner's __init__ imports .poller, which imports RunnerConfig from THIS
     # module). Every runtime use below imports it lazily instead, matching how this file already
@@ -821,6 +820,9 @@ def build_orchestrator(
     console-print callback so bootstrap events appear as visible system messages
     rather than silent log entries.
     """
+    # the request loop is loaded only where one is built: the request flow's paths never import it
+    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
+    from quest_ai_runner.intelligence.mind.planner.recipes import build_recipe_store_from_env
     from quest_ai_runner.world.tools import dry_run_writes
     dry_run_writes.install()   # QAR_DRY_RUN_WRITES=1 closes the process to writes; unset, this does nothing
     install_for_config(cfg.core_settings)

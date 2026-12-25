@@ -27,7 +27,7 @@ from hubofhubs.api import EVENT_READ, MatchedPaths, ProgressEvent, StrengthenedP
 
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import gathered_content
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import planner_note_observation, read_spec_key
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log as orchestrator_log
+from quest_ai_runner.body.configuration.orchestrator_constants import log as orchestrator_log
 from quest_ai_runner.world.tools import dry_run_writes
 from quest_ai_runner.world.tools.tools import ToolContext
 from quest_ai_runner.world.tools.tools_status import DONE_STATUSES

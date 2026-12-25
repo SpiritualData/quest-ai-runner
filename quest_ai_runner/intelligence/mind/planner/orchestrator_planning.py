@@ -26,7 +26,7 @@ from quest_ai_runner.body.internal_context.adapters_values import Observation, P
 from quest_ai_runner.intelligence.mind.planner.reach_judge import (
     REACH_JUDGE_TOOL, judge_prompt, normalize_verdict, parse_judge_text, verdict_block)
 from quest_ai_runner.self.integrity.prompts.prompt_layers import compose_layers
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 from quest_ai_runner.world.tools.tools_status import ToolStatus
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import _REPLAN_CONTEXT_REF, _REPLAN_TRANSCRIPT_REF
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import (

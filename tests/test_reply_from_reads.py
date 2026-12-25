@@ -6,7 +6,7 @@ import pytest
 
 from hubofhubs.api import Mode, ModelRegistry
 from quest_ai_runner.intelligence.mind.context_intake import orchestrator_run_begin as run_begin
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
 
 

@@ -24,10 +24,6 @@ from quest_ai_runner.body.internal_context.quest.client.quest_client import ques
 # (``hubofhubs.api.cli_safe_model``) and the Quest client factory for the standard tools.
 register_deep_settings(_cli_model)
 core_tools.set_quest_client_factory(_quest_client_from_env)
-# the work trace judges whether a reply draws on a record by words rare in general English, a table that lives with the context adapters.
-from hubofhubs.api import word_idf as _word_idf, MAX_IDF as _MAX_IDF
-from quest_ai_runner.intelligence.mind.response_writer import work_trace as _work_trace  # noqa: E402
-_work_trace.set_word_rarity(lambda word: _word_idf(word) >= _MAX_IDF)
 # core reads no environment: the prepaid credit the tier selector counts comes from the environment through providers.py.
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.providers import credits_from_environment as _credits_from_environment  # noqa: E402
 

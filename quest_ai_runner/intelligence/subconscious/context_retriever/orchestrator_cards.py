@@ -10,9 +10,9 @@ from datetime import datetime
 
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.intelligence.subconscious.context_retriever.card_update import CardUpdater
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import _Emitter
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 
 
 class CardsMixin:

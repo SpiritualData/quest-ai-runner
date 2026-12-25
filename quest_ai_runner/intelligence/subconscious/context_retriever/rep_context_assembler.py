@@ -39,7 +39,7 @@ from typing import Any, Dict, List, Optional
 from esoi import implementation
 from hubofhubs.api import AssembledContext
 from hubofhubs.api import ContextAssemblerBase
-from quest_ai_runner.intelligence.mind.delegation.current_rep import current_rep
+from quest_ai_runner.consciousness.representatives.current_rep import current_rep
 
 log = logging.getLogger("quest-ai-runner.rep-context")
 

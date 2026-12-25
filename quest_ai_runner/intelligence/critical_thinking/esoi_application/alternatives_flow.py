@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import milestone_cue
-from quest_ai_runner.intelligence.mind.reference_resolver import quest_references
+from quest_ai_runner.body.hands.quest_operations import quest_references
 
 log = logging.getLogger("quest-ai-runner.alternatives")
 STATE_WORDS = {"not_recorded": "not recorded on the quest", "left_alone": "already on the quest, left exactly as it is", "created": "created", "updated": "already tracked, copy updated", "unchanged": "already tracked"}
@@ -255,7 +255,7 @@ def same_posts(alts: Sequence[Alternative], candidates: Sequence[Mapping[str, An
     """``{id(version): the person's goal}`` for each version that the hub's Resolve a Reference (the model-judged arm, one call per version, shown the version and the goals still free)
     says is that goal's own post (the same piece of content, not one that shares a topic or words). A goal already paired with another version is not offered again; a version the
     resolver abstains on, or whose answer cannot be used, stays unpaired. Which goals may be changed is not decided here: a paired goal is named and left as it is."""
-    from quest_ai_runner.intelligence.mind.reference_resolver.quest_references import post_goal
+    from quest_ai_runner.body.hands.quest_operations.quest_references import post_goal
     out: Dict[int, Mapping[str, Any]] = {}
     for alt in alts:
         goal = post_goal(alt.text[:500], [g for g in candidates if all(g is not taken for taken in out.values())], decide)

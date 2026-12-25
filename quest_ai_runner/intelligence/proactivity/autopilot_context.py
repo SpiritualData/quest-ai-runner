@@ -7,7 +7,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional, Tuple
 from datetime import timezone
 
-from quest_ai_runner.intelligence.mind.context_intake.reflections import DEFAULT_PERIODS, ReflectionContext, collect_reflections
+from quest_ai_runner.body.intake_sources.reflections import DEFAULT_PERIODS, ReflectionContext, collect_reflections
 from quest_ai_runner.intelligence.higher_mind.guidance.insights import InsightsContext, collect_quest_insights
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_sync import publish_next_steps, read_next_steps
 from quest_ai_runner.intelligence.proactivity.autopilot_defaults import (

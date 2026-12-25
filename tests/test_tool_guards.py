@@ -146,7 +146,7 @@ def test_detail_reads_are_the_companions_a_registry_declares():
 
 
 def run_turn(message, decisions, specs, context_view=LISTING, quest_id=None, order_verdict=None):
-    from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
+    from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
     provider = StubProvider(decisions)
     config = OrchestratorConfig()
     config.overseer = False
@@ -192,7 +192,7 @@ def test_a_how_do_i_question_that_proposes_a_write_changes_nothing():
 
 def test_tool_calls_with_no_action_are_run_not_dropped():
     from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import normalize_decision
-    from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
+    from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
     raw = {"action": None, "tool_calls": [{"name": "create_quest_goal", "args": {"quest_id": "q_home"}}]}
     assert normalize_decision(raw, OrchestratorConfig(), tools_enabled=True).action == "tool"
     assert normalize_decision(raw, OrchestratorConfig(), tools_enabled=False).action == "answer"

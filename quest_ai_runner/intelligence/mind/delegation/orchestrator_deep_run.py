@@ -32,7 +32,7 @@ from quest_ai_runner.intelligence.mind.context_intake.planner_context import _is
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _truncate_goal, apply_quest_data_ladder_guard
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import DEFERRED_RUNNER_KEY
 from hubofhubs.api import count_tasks, is_staged, step_allows, tasks_flat, tasks_in
-from quest_ai_runner.intelligence.mind.orchestrator_constants import (
+from quest_ai_runner.body.configuration.orchestrator_constants import (
     CONTINUE_AFTER_DECISION_NOTE, DEEP_CONTINUATION_TURN_MULTIPLIER_CAP, NOT_STARTED_AFTER_DECISION_NOTE, NO_DEEP_EXECUTOR_TEXT, log,
     result_reports_something)
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import (
@@ -46,7 +46,7 @@ from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import 
 from quest_ai_runner.consciousness.request_intake.requester import requester_from_meta
 from hubofhubs.api import (
     STUCK_OUTPUT_ALIKE, STUCK_REASON_ALIKE, ToolOutcome, alike, changed_something, describe_failure, repeated_failure, unrecovered_failures)
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import blocks_on_person, stop_reason_of
 from quest_ai_runner.consciousness.judgment_calls.worker_ask_adoption import adopt_worker_asks
 from quest_ai_runner.consciousness.judgment_calls.run_asks import mark as run_asks_mark

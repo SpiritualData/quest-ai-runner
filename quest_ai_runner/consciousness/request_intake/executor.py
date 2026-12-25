@@ -47,7 +47,7 @@ from quest_ai_runner.consciousness.request_intake.executor_support import (
     ExecutionOutcome, MESSAGE_CLAIM_INTERVAL_SECONDS, RUN_CONTROL_POLL_SECONDS, RUN_CONTROL_CLAIM_SECONDS, _TaskProgressSink, _autopilot_composed_text, _is_autopilot_pass, _is_autopilot_run,
     _run_accepts, across_pass_resume, task_scope_tags, terminal_session_id)
 from quest_ai_runner.consciousness.request_intake.executor_context import ContextViewMixin
-from quest_ai_runner.intelligence.mind.delegation.executor_followup import FollowUpMixin
+from quest_ai_runner.consciousness.request_intake.executor_followup import FollowUpMixin
 from quest_ai_runner.consciousness.judgment_calls.executor_pauses import PausesMixin
 from quest_ai_runner.body.internal_context.quest.client.quest_client_kept import QuestKept
 from quest_ai_runner.body.internal_context.run_store.executor_reporting import ReportingMixin

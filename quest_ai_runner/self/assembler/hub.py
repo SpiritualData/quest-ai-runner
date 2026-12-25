@@ -64,8 +64,9 @@ def child() -> Assembler:
 
 
 def register_with_hub() -> None:
-    """Make QAR's arms known to its Assembler (importing the adapter declares ``qar-card-repository``). Safe to call twice."""
-    child().prepare()
+    """Make QAR's arms known to the hub (importing the adapter, above, declares ``qar-card-repository``). Safe to call twice.
+
+    The Assembler imports the other declaring modules when something first asks it for a solution, not here: they include the request loop's."""
     context_card_builder.set_cards_from_files_factory(cards_from_files)
 
 

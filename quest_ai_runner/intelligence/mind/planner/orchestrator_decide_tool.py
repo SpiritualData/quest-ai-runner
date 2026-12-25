@@ -12,7 +12,7 @@ from hubofhubs.api import MOVES, compact_schema, normalize_choice, strip_schema_
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import (
     DEFAULT_PLANNER_PROMPT_PROFILE, DEFERRED_DEEP_INLINE_SEMANTICS, MODEL_TIER_BLOCK, PLANNER_PROFILES, PLANNER_PROMPT,
     _RATIONALE_INSTRUCTION_PLAIN)
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 
 
 def planner_prompt_for_profile(profile: Optional[str]) -> str:

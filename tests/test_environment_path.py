@@ -5,7 +5,7 @@ import pytest
 
 from hubofhubs.api import DeepResult, Mode, ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import DEFERRED_RUNNER_KEY
 from quest_ai_runner.intelligence.mind.request_router import examples_path
 

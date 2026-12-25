@@ -27,7 +27,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, List, Optional
 
-from quest_ai_runner.intelligence.mind.orchestrator_constants import (
+from quest_ai_runner.body.configuration.orchestrator_constants import (
     AUTO_FOLLOWUP_ASK_MAX_CHARS, AUTO_FOLLOWUP_DONE_MAX_CHARS, AUTO_FOLLOWUP_REMAINING_MAX_CHARS)
 
 # The verifier's blockers that mean a person (not another run) has to act. ``more_work`` and

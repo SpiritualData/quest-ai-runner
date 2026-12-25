@@ -58,7 +58,7 @@ def pick(row: Mapping[str, Any], snake: str, camel: str = "") -> Any:
 
 def resolve_one(phrase: str, rows: Sequence[Mapping[str, Any]]) -> Optional[Mapping[str, Any]]:
     """The one row ``phrase`` names (``id``, ``name``, ``aliases``), settled by the hub's Resolve a Reference; None when it fits none or several."""
-    from quest_ai_runner.intelligence.mind.reference_resolver.quest_references import resolve
+    from quest_ai_runner.body.hands.quest_operations.quest_references import resolve
     candidates = [{"id": str(r["id"]), "name": str(r.get("name") or ""), "aliases": list(r.get("aliases") or ())} for r in rows]
     bare = " ".join(w for w in re.findall(r"[\w']+", str(phrase).lower()) if w not in NAME_WRAPPERS)
     for attempt in (str(phrase), bare):

@@ -3,7 +3,7 @@ the run made a successful mutating call (or a deep goal was verified met) and ``
 answer that only talked. Quest Workflows reads it so a step is not recorded done on a reply like
 "I can send it if you'd like"."""
 from hubofhubs.api import ExecutionFact, ExecutionRecord
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 
 

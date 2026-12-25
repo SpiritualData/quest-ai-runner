@@ -18,7 +18,7 @@ import pytest
 import quest_ai_runner
 from hubofhubs.api import role_tiers
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_models import DeepModels
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_answering import AnsweringMixin
 from quest_ai_runner.self.integrity.prompts.prompt_specs import SPECS_BY_ID
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles import (

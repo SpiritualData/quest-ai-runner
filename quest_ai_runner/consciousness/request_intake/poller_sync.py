@@ -101,7 +101,7 @@ class SyncMixin:
         try:
             from pathlib import Path as _Path
 
-            from quest_ai_runner.intelligence.mind.context_intake.context_doctrine import compose_deep_preamble
+            from quest_ai_runner.self.integrity.prompts.context_doctrine import compose_deep_preamble
             from quest_ai_runner.intelligence.higher_mind.long_term_memory.note_context_store import NoteContextStore
             from quest_ai_runner.intelligence.higher_mind.long_term_memory.turn_context_store import TurnContextStore
             from quest_ai_runner.consciousness.representatives.rep_sync import SKILL_FILE_NAME, parse_skill_file, pull_rep_to_skill

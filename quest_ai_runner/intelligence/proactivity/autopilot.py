@@ -31,7 +31,7 @@ from quest_ai_runner.body.intake_sources.context_updates import ContextUpdates, 
 from quest_ai_runner.body.intake_sources.context_updates_file import index_block, write_context_file
 from quest_ai_runner.intelligence.higher_mind.guidance.insights import InsightsContext
 from quest_ai_runner.intelligence.higher_mind.objectives.goal_handoff import preferences_text, run_goal_handoff
-from quest_ai_runner.intelligence.mind.context_intake.reflections import ReflectionContext
+from quest_ai_runner.body.intake_sources.reflections import ReflectionContext
 
 from quest_ai_runner.intelligence.proactivity.autopilot_defaults import (  # noqa: F401 -- the names below are re-exported for the poller and the tests
     AUTOPILOT_PASS_KIND, DEFAULT_TEAM_DAILY_BUDGET, UNSCHEDULED_KEY_PREFIXES, MAX_INSTRUCTIONS_CHARS,

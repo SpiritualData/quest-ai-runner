@@ -14,7 +14,7 @@ from hubofhubs.api import DeepResult
 from hubofhubs.api import Mode
 from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-from quest_ai_runner.intelligence.mind.delegation.executor_followup import FollowUpMixin
+from quest_ai_runner.consciousness.request_intake.executor_followup import FollowUpMixin
 
 from .conftest import StubRetrieval
 

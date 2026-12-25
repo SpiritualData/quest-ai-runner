@@ -8,10 +8,10 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 from dataclasses import dataclass, field
 
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.call_roles import tier_for_call
-from quest_ai_runner.intelligence.mind.planner.planner_prompt import DEFAULT_PLANNER_PROMPT_PROFILE
 from hubofhubs.api import DeepResult
 from hubofhubs.api import ExecutionRecord
-from quest_ai_runner.intelligence.mind.orchestrator_constants import (
+from quest_ai_runner.body.configuration.orchestrator_constants import (
+    DEFAULT_PLANNER_PROMPT_PROFILE,
     AUTO_FOLLOWUP_MAX_RUNS, AUTO_FOLLOWUP_TOKEN_BUDGET, DEFAULT_CARD_MERGE_SIMILARITY, DEFAULT_DEEP_MAX_TURNS, DEFAULT_MAX_CONSECUTIVE_READS,
     DEFAULT_MAX_DEEP_SUBTASKS, DEFAULT_MAX_PLAN_STAGES, DEFAULT_MAX_PLAN_TASKS, DEFAULT_MAX_ELAPSED_SECONDS, DEFAULT_MAX_GATHERED_CHARS,
     DEFAULT_MAX_GATHER_CHARS, DEFAULT_MAX_PARALLEL, DEFAULT_MAX_READS_PER_STEP, DEFAULT_MAX_STEPS, DEFAULT_MAX_SUBQUESTIONS,

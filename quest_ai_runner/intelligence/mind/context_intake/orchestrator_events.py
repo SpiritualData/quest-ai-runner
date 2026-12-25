@@ -10,7 +10,7 @@ from typing import Any, Dict, List, Optional
 
 from hubofhubs.api import worth_a_look
 
-from quest_ai_runner.intelligence.mind.context_intake.context_doctrine import EVIDENCE_GATE
+from quest_ai_runner.self.integrity.prompts.context_doctrine import EVIDENCE_GATE
 from quest_ai_runner.world.tools.tools_status import RECEIPT_WORDS, ToolStatus, as_status
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import (
     LINK_NOT_READ_ANSWER_RULE, LINK_NOT_READ_MARKER, _is_discovery_obs, _render_gathered)

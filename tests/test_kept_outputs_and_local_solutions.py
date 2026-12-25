@@ -8,7 +8,7 @@ from quest_ai_runner.consciousness.request_intake.executor import wire_quest_por
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import solution_consideration as SC
 from quest_ai_runner.intelligence.critical_thinking.esoi_application.application_answers import draft_lines
 from quest_ai_runner.intelligence.higher_mind.objectives.local_solutions import brief_block, local_solution
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
 
 
 class Client:

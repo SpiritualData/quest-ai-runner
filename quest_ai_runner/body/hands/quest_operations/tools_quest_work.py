@@ -52,7 +52,7 @@ def similar_open_goals(title: str, rows: List[Dict[str, Any]]) -> List[Dict[str,
 
 def resolve_member(client: Any, quest_id: str, who: str):
     """``(user_id, problem)`` for the one quest member named by id, email, name or the words of a name (the hub's Resolve a Reference, which abstains on two that fit or none)."""
-    from quest_ai_runner.intelligence.mind.reference_resolver.quest_references import member_reference
+    from quest_ai_runner.body.hands.quest_operations.quest_references import member_reference
     members = client.list_assignable_members(quest_id) or []
     user_id, why = member_reference(who, members)
     if user_id:

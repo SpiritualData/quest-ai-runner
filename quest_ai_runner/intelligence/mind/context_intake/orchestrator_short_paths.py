@@ -19,8 +19,8 @@ from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import affin
 from quest_ai_runner.intelligence.mind.context_intake import shared_thread
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import _grounding_block
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import read_op_timeout_seconds
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import TurnCardCache
 from quest_ai_runner.intelligence.mind.response_writer.structure_reply import open_offer_for
 from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import REPLY_VOICE_SYSTEM

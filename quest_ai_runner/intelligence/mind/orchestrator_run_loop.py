@@ -36,12 +36,12 @@ from quest_ai_runner.intelligence.mind.delegation.run_facts import end_report_da
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import (
     context_not_reassembled_observation, lane_gap_observation, pre_read_observation, planner_full_view_start, receipt_observation, planner_note_observation, read_spec_key, repeated_read_observation, split_context_reassembly, split_mixed_reads,
     split_repeated_reads)
-from quest_ai_runner.intelligence.mind.orchestrator_constants import PENDING_READ_MAX_RUNS, log
+from quest_ai_runner.body.configuration.orchestrator_constants import PENDING_READ_MAX_RUNS, log
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _clarify_question_text
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import ACT_WITHOUT_TOOL_NOTE, DEEP_FOR_CODE_CHECK_NOTE, DEEP_FOR_TOOL_WORK_NOTE, RECORDS_NOT_READ_NOTE, RESEARCH_WITH_TOOL_NOTE
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import _is_orchestrator_command
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _future_context_for_display, is_landed_account, plain_landed_reply, unconfirmed_no_change_text
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import answer_evidence, gathered_content
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import scope_fence_block
 from quest_ai_runner.world.tools import tool_guards

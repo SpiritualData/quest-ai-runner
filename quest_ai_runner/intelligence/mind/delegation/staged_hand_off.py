@@ -12,8 +12,8 @@ from typing import Any, Dict, List, Optional
 from hubofhubs.api import DeepResult, runner_starts_background_work, split_plan
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.consciousness.judgment_calls.interface import StagedPlanRunner
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import DEFERRED_RUNNER_KEY
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import apply_quest_data_ladder_guard
 

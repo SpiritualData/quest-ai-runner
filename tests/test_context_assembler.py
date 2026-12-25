@@ -13,7 +13,7 @@ import pytest
 from quest_ai_runner.body.internal_context.card_store.file_context_store import FileContextStore, tokenize
 from hubofhubs.api import card_slug
 from hubofhubs.api import AssembledContext, ContextAssembler
-from quest_ai_runner.intelligence.mind.context_intake.context_doctrine import (
+from quest_ai_runner.self.integrity.prompts.context_doctrine import (
     DEEP_CONTEXT_DOCTRINE, MODEL_TIER_GATE, SUFFICIENCY_GATE, compose_deep_preamble)
 from quest_ai_runner.intelligence.mind.planner.planner_prompt import MODEL_TIER_BLOCK
 from quest_ai_runner.intelligence.mind.orchestrator import PLANNER_PROMPT, Orchestrator, OrchestratorConfig

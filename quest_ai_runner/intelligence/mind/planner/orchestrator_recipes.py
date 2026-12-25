@@ -17,9 +17,9 @@ from quest_ai_runner.world.tools.tools_status import DONE_STATUSES, RECEIPT_WORD
 from quest_ai_runner.world.tools.tools import ToolContext
 from quest_ai_runner.intelligence.higher_mind.long_term_memory.recent_context import quest_scope_key
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import _Emitter
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import provider_call_accepts_tier
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_request, count_outcome, learn_from_direct_turn
 from hubofhubs.api import remove_em_dashes
 

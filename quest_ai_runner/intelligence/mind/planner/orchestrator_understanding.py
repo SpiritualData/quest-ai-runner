@@ -21,9 +21,9 @@ from quest_ai_runner.consciousness.judgment_calls import ask_lookups
 from quest_ai_runner.consciousness.judgment_calls.blocked_ask import condensed
 from quest_ai_runner.consciousness.judgment_calls.finished_work_judgment import needs_person
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.result_form import fixed_form
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import _Emitter
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 
 
 class AheadScope:

@@ -15,7 +15,7 @@ from typing import Any, Dict, Mapping
 from hubofhubs.api import BoundedReplan, runner_starts_background_work
 
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import OWN_ESCALATION_KEPT_STATUS, own_escalation_adds_nothing
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _truncate_goal, user_ordered_work
 

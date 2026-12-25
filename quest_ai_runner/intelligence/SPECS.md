@@ -839,7 +839,7 @@
 **Disadvantages:** Nothing catches drift, wasted reads or a needed hand-off in a run nobody watches; never compared with the overseer on the same runs.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/orchestrator_types.py](mind/orchestrator_types.py)
+- [quest_ai_runner/body/configuration/orchestrator_types.py](mind/orchestrator_types.py)
 
 **Solution id:** [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) (Signal risks before risky steps)
 

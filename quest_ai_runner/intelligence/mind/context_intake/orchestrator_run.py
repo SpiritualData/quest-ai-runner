@@ -18,7 +18,7 @@ from quest_ai_runner.intelligence.mind.response_writer.orchestrator_run_answer i
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_run_begin import RunBeginMixin
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_run_close import RunCloseMixin
 from quest_ai_runner.intelligence.mind.orchestrator_run_loop import RunLoopMixin
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 
 
 class RunMixin(RunBeginMixin, RunLoopMixin, RunAnswerMixin, RunCloseMixin):

@@ -99,7 +99,7 @@ def test_deep_fanout_runs_subtasks_in_parallel():
     assert res.kind == "deep"
     assert len(res.deep_results) == 2
     assert {c["goal"] for c in runner.calls} == {"A", "B"}
-    from quest_ai_runner.intelligence.mind.orchestrator_constants import CONTINUE_AFTER_DECISION_NOTE
+    from quest_ai_runner.body.configuration.orchestrator_constants import CONTINUE_AFTER_DECISION_NOTE
     assert not any(CONTINUE_AFTER_DECISION_NOTE in (d.output or "") for d in res.deep_results), \
         "a fan-out where nothing parks must stay byte-for-byte unaffected"
 
@@ -126,7 +126,7 @@ def test_fan_out_reply_carries_only_one_ask_when_two_subgoals_both_park():
     # race, the AGGREGATED reply must carry exactly ONE ask (the first subtask, by order), never
     # both -- this is checked at aggregation, not by timing.
     from hubofhubs.api import DeepResult
-    from quest_ai_runner.intelligence.mind.orchestrator_constants import CONTINUE_AFTER_DECISION_NOTE
+    from quest_ai_runner.body.configuration.orchestrator_constants import CONTINUE_AFTER_DECISION_NOTE
     provider = StubProvider(decisions=[
         {"action": "deep", "deep_subtasks": [
             {"goal": "A", "brief": "a"}, {"goal": "B", "brief": "b"}],
@@ -172,7 +172,7 @@ def test_fan_out_names_a_sibling_stopped_before_it_ran_as_not_done_yet():
     # subgoal parked first) left an empty result that the aggregation silently filtered out, so the
     # reply read as if that part were handled. It must be NAMED as not done yet, by its own goal.
     from hubofhubs.api import DeepResult
-    from quest_ai_runner.intelligence.mind.orchestrator_constants import CONTINUE_AFTER_DECISION_NOTE, NOT_STARTED_AFTER_DECISION_NOTE
+    from quest_ai_runner.body.configuration.orchestrator_constants import CONTINUE_AFTER_DECISION_NOTE, NOT_STARTED_AFTER_DECISION_NOTE
     provider = StubProvider(decisions=[
         {"action": "deep", "deep_subtasks": [
             {"goal": "Add the venue goal", "brief": "a"},
@@ -202,7 +202,7 @@ def test_fan_out_reports_what_landed_as_well_as_the_one_ask():
     # ``max_parallel=1`` makes the order deterministic: the landed subtask runs and finishes before
     # the parking one is dispatched at all.
     from hubofhubs.api import DeepResult
-    from quest_ai_runner.intelligence.mind.orchestrator_constants import CONTINUE_AFTER_DECISION_NOTE
+    from quest_ai_runner.body.configuration.orchestrator_constants import CONTINUE_AFTER_DECISION_NOTE
     from quest_ai_runner.intelligence.mind.orchestrator import unconfirmed_no_change_text
     provider = StubProvider(decisions=[
         {"action": "deep", "deep_subtasks": [
@@ -250,7 +250,7 @@ def test_fan_out_drops_only_the_extra_asks_not_the_finished_work():
 def test_a_single_goal_turn_that_parks_is_unaffected():
     # The aggregation filter and the stop-event are both gated on ``multi``: a plain single-goal
     # deep run that parks must come back exactly as before, with no continuation sentence added.
-    from quest_ai_runner.intelligence.mind.orchestrator_constants import CONTINUE_AFTER_DECISION_NOTE
+    from quest_ai_runner.body.configuration.orchestrator_constants import CONTINUE_AFTER_DECISION_NOTE
     provider = StubProvider(decisions=[
         {"action": "deep", "goal": "G", "deep_brief": "B", "rationale": "work"},
     ])
@@ -523,7 +523,7 @@ def test_specificity_gate_is_woven_into_planner_deep_and_grounding():
     # subject's docs ("atom evaluation") just because both share a category word. The discipline
     # lives in context_doctrine.SPECIFICITY_GATE and must reach every layer that can ground an
     # answer: the planner prompt, the deep doctrine, and the answer-time grounding block.
-    from quest_ai_runner.intelligence.mind.context_intake import context_doctrine as cd
+    from quest_ai_runner.self.integrity.prompts import context_doctrine as cd
     from quest_ai_runner.intelligence.mind.orchestrator import PLANNER_PROMPT, _grounding_block
 
     # The gate states the primary discipline (match the specific referent, not its category) and
@@ -550,7 +550,7 @@ def test_evidence_gate_is_woven_into_deep_and_grounding():
     # or subject ("you tend to...", "a recurring theme is...") with no specific instance behind it.
     # The discipline lives in context_doctrine.EVIDENCE_GATE and must reach both the deep doctrine
     # and the answer-time grounding block (where the ungrounded claim was actually produced).
-    from quest_ai_runner.intelligence.mind.context_intake import context_doctrine as cd
+    from quest_ai_runner.self.integrity.prompts import context_doctrine as cd
     from quest_ai_runner.intelligence.mind.orchestrator import _grounding_block
 
     gate = cd.EVIDENCE_GATE

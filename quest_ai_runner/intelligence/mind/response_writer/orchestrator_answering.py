@@ -15,7 +15,7 @@ from quest_ai_runner.consciousness.request_intake.executor_contracts import REPO
 from quest_ai_runner.self.integrity.prompts.prompt_layers import compose_layers
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import _grounding_block, grounding_answer_tail, grounding_context_layer
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.provider_call import provider_call_accepts_layers
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 
 
 def layered_blocks(persona: str, context: str, tail: str) -> Any:

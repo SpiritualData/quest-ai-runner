@@ -29,7 +29,7 @@ from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import (
     VERIFY_READ_EVIDENCE_MAX_CHARS, VERIFY_WEB_PAGE_EVIDENCE_MAX_CHARS, _gathered_has_web_evidence)
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.goal_verifier import Judge, Judged, check
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.verify_view import VERIFY_WEB_EVIDENCE_MAX_CHARS, truncate_verify_context
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 
 # The in-app link scheme a policy file gets when it names none (the hub's link guard allows no scheme by default).
 IN_APP_LINK_SCHEMES = ("app-task",)

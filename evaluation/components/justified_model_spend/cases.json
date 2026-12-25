@@ -357,7 +357,7 @@
    "seconds_per_call": 20.0,
    "tokens": null
   },
-  "budget_source": "quest_ai_runner/intelligence/mind/orchestrator_types.py planner_reach_judge_timeout_seconds (20.0s): planning proceeds without a verdict after that. No dollar or token budget is declared for this prompt, so none is enforced (undeclared, not zero).",
+  "budget_source": "quest_ai_runner/body/configuration/orchestrator_types.py planner_reach_judge_timeout_seconds (20.0s): planning proceeds without a verdict after that. No dollar or token budget is declared for this prompt, so none is enforced (undeclared, not zero).",
   "source": "owner metric metric-claim-reach (its live arm judge_live_decisions/live_judges); owner cases evaluation/components/judge_live_decisions/cases.json (the reach cases, the same for both arms); the calls are on the Claude Code subscription at the cheapest tier, not the deployment's configured tier"
  }
 ]

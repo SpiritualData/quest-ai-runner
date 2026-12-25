@@ -17,7 +17,7 @@ What these tests pin, in the order the design demands it:
 import pytest
 
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
-from quest_ai_runner.intelligence.mind.context_intake.context_doctrine import CARD_THREAD_GATE
+from quest_ai_runner.self.integrity.prompts.context_doctrine import CARD_THREAD_GATE
 from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import DECIDE_TOOL, Orchestrator, OrchestratorConfig, decide_tool_for, normalize_decision
 

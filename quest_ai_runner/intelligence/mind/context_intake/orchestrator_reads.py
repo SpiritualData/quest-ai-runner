@@ -19,7 +19,7 @@ from quest_ai_runner.world.tools.tools_status import DONE_STATUSES, RECEIPT_WORD
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import _is_discovery_spec
 from quest_ai_runner.intelligence.mind.response_writer import work_trace
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import _project_card_metadata_for_event, _project_sources_for_event
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import TurnCardCache, _Emitter
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import describe_read_spec, read_op_timeout_seconds
 

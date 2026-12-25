@@ -22,7 +22,7 @@ from hubofhubs.api import ProgressEvent
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import blocks_on_person
 from quest_ai_runner.intelligence.critical_thinking.decision_check.reply_views import checked_reply
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log, result_landed_work
+from quest_ai_runner.body.configuration.orchestrator_constants import log, result_landed_work
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import (
     DEFERRED_RUNNER_KEY, OWN_ESCALATION_KEPT_STATUS, own_escalation_adds_nothing)
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _truncate_goal, is_information_turn, user_ordered_work
@@ -35,7 +35,7 @@ from quest_ai_runner.world.tools import tool_guards
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import (
     adopt_turn_ask, ensure_found_constraint_head, records_text, reply_question_verdict)
 from quest_ai_runner.intelligence.mind.response_writer.reply_standards import turn_holds_records
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import gathered_content
 from quest_ai_runner.intelligence.critical_thinking.response_quality.link_provenance_pass import (
     opened_web_pages, failed_page_reads, unopened_pages_note)

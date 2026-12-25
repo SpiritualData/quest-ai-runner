@@ -18,7 +18,7 @@ import re
 from typing import Optional
 
 # The delimiter the library asks deep workers to emit, imported so a rename cannot defeat this strip.
-from quest_ai_runner.intelligence.mind.orchestrator import FUTURE_CONTEXT_DELIMITER
+from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import FUTURE_CONTEXT_DELIMITER
 
 # Every shape of the scaffolding, matched loosely (the exact rule text may drift in the library):
 #   * the OUTPUT-channel ask appended to a brief:  "--- PREPARE FUTURE CONTEXT ---"

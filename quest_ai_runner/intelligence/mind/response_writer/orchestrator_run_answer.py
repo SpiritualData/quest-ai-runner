@@ -20,14 +20,14 @@ from quest_ai_runner.world.tools import tool_guards
 from quest_ai_runner.intelligence.mind.context_intake import shared_thread
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import ask_people, ask_state_block
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
-from quest_ai_runner.intelligence.mind.context_intake.context_doctrine import CARD_LIFECYCLE_GATE
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.self.integrity.prompts.context_doctrine import CARD_LIFECYCLE_GATE
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import (
     OWN_ESCALATION_KEPT_STATUS, USER_INTENT_HOLD_OFF, own_escalation_adds_nothing)
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import (
     FACTS_ANSWER_HEAD, _clarify_question_text, _truncate_goal, facts_block, user_ordered_work)
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import _answer_describes_unexecuted_work, tool_landed_account
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorResult
 from quest_ai_runner.intelligence.mind.delegation.overseer import OverseerSignal
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import holds_documentation
 from quest_ai_runner.intelligence.mind.response_writer.reply_coverage import ask_first_for_wish, ask_parts_and_wish, clean_parts, cover_every_part, coverage_directive

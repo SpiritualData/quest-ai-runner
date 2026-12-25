@@ -59,7 +59,7 @@ from esoi import implementation, solution
 
 from quest_ai_runner.intelligence.subconscious.context_retriever.card_filter import _extract_json
 from quest_ai_runner.self.integrity.prompts.prompt_specs import declare, render_prompt
-from quest_ai_runner.intelligence.mind.delegation.current_rep import _CURRENT_REP, current_rep  # noqa: F401  (re-exported; defined in core)
+from quest_ai_runner.consciousness.representatives.current_rep import _CURRENT_REP, current_rep  # noqa: F401  (re-exported; defined in core)
 
 log = logging.getLogger("quest-ai-runner.personas")
 

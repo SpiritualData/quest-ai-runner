@@ -12,7 +12,7 @@ from typing import Any, Optional, Tuple
 from hubofhubs.api import EVENT_INTENT, ExecutionRecord, HandOver, ProgressEvent
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import milestone_cue
-from quest_ai_runner.intelligence.mind.orchestrator_constants import log
+from quest_ai_runner.body.configuration.orchestrator_constants import log
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import DEFERRED_RUNNER_KEY
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _truncate_goal, take_status_flags
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import TurnCardCache

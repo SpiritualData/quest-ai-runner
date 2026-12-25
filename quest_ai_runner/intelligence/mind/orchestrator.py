@@ -64,8 +64,8 @@ from quest_ai_runner.intelligence.mind.planner.planner_prompt import (
     BRAINSTORM_HELD_WORK_ACK_NOTE, BRAINSTORM_NO_ACTION_ACK_NOTE, DEFERRED_DEEP_INLINE_SEMANTICS, DEFERRED_DEEP_QUEUED_SEMANTICS,
     PLANNER_DECISION_RUBRIC, PLANNER_PROFILES, PLANNER_PROMPT, PLANNER_PROMPT_COMPACT)
 
-from quest_ai_runner.intelligence.mind.orchestrator_constants import DEEP_CONTINUATION_TURN_MULTIPLIER_CAP, log
-from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig, OrchestratorResult
+from quest_ai_runner.body.configuration.orchestrator_constants import DEEP_CONTINUATION_TURN_MULTIPLIER_CAP, log
+from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig, OrchestratorResult
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import (
     DECIDE_TOOL, DECIDE_TOOL_WITH_MODE_SIGNAL, DEFERRED_RUNNER_KEY, decide_tool_for, planner_prompt_defaults, render_planner_prompt)
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import (

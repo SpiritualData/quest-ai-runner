@@ -21,8 +21,8 @@ import pytest
 from hubofhubs.api import usage_limit
 from hubofhubs.api import DeepResult
 from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorConfig, OrchestratorResult
-from quest_ai_runner.intelligence.mind.orchestrator_constants import AUTO_FOLLOWUP_MAX_RUNS
-from quest_ai_runner.intelligence.mind.delegation.auto_followup import assess, followup_brief
+from quest_ai_runner.body.configuration.orchestrator_constants import AUTO_FOLLOWUP_MAX_RUNS
+from quest_ai_runner.consciousness.request_intake.auto_followup import assess, followup_brief
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 
 from .test_runner import MockQuestClient

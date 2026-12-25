@@ -746,7 +746,7 @@ class ReflectionsSource(_BaseSource):
     slot = "reflection"
 
     def collect(self, request: CollectRequest) -> Sequence[ContextUpdate]:
-        from quest_ai_runner.intelligence.mind.context_intake.reflections import collect_reflections, DEFAULT_PERIODS
+        from quest_ai_runner.body.intake_sources.reflections import collect_reflections, DEFAULT_PERIODS
         periods = tuple(request.opt("periods") or DEFAULT_PERIODS)
         # Reflections are USER-scoped, so a pass covering five quests would otherwise fetch the
         # same two documents five times. Cached on the engine (see ``CACHE_TTL_SECONDS``).

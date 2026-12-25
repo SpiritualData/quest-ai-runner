@@ -996,7 +996,7 @@ def resolve_member(who: Any, members: List[Mapping[str, Any]]) -> "tuple[Optiona
     """A quest member from a user id, an email, a name or the words of a name: ``(user_id, None)`` when exactly one member is meant, else
     ``(None, why)`` naming the people it could have been so the call can be fixed. Settled by the hub's Resolve a Reference (``quest_references``), which abstains
     when two members fit or none does: a word that two people share, or the middle of another word, names nobody."""
-    from quest_ai_runner.intelligence.mind.reference_resolver.quest_references import member_reference
+    from quest_ai_runner.body.hands.quest_operations.quest_references import member_reference
     return member_reference(who, members)
 
 
