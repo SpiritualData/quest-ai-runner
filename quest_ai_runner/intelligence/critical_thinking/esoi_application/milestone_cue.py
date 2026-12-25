@@ -67,7 +67,7 @@ def solutions_of(tables: Mapping[str, Mapping[str, Mapping[str, Any]]]) -> List[
 
 
 def index_of(tables: Mapping[str, Mapping[str, Mapping[str, Any]]]) -> Dict[str, Any]:
-    """A specification index of the quest's milestones in the shape ``spec-selection`` reads: one ``solution`` entry per milestone (its name as the
+    """A specification index of the quest's milestones in the shape of a specification index: one ``solution`` entry per milestone (its name as the
     title, its milestone, purpose and measures as the summary, and the names of the metrics that measure it)."""
     entries = []
     for rid, row in solutions_of(tables):
@@ -99,10 +99,9 @@ def rank(index: Mapping[str, Any], cue: str) -> List[Tuple[float, Mapping[str, A
 
 
 def select(tables: Mapping[str, Mapping[str, Mapping[str, Any]]], cue: str) -> Optional[Tuple[str, Mapping[str, Any], List[str]]]:
-    """``(solution id, its row, ids of the close runners-up)`` for the milestone the cue concerns, chosen by the ``spec-selection`` arm for a quest's records
-    (``quest-records-idf``), else None when nothing fits well enough."""
-    from quest_ai_runner.intelligence.critical_thinking.esoi_application.spec_selection import quest_records_idf
-    chosen = quest_records_idf(cue, index_of(tables)).ids
+    """``(solution id, its row, ids of the close runners-up)`` for the milestone the cue concerns, chosen by rarity-weighted word overlap with the
+    quest's own records (no model, no vector search), else None when nothing fits well enough."""
+    chosen = [e["id"] for _, e in rank(index_of(tables), cue)]
     if not chosen:
         return None
     solutions = dict(solutions_of(tables))

@@ -180,7 +180,6 @@
    "send-model-calls-through-one-path": "quest_ai_runner",
    "show-progress": "quest_ai_runner",
    "signal-risks-before-risky-steps": "quest_ai_runner",
-   "spec-selection": "quest_ai_runner",
    "start-standing-work-when-due": "quest_ai_runner",
    "store-and-find-cards": "quest_ai_runner",
    "surface-useful-information-unasked": "quest_ai_runner",
@@ -927,21 +926,6 @@
    "no_overseer": "quest_ai_runner.intelligence.mind.orchestrator_types",
    "overseer": "quest_ai_runner.intelligence.nervous_system.area"
   }
- },
- "spec-selection": {
-  "default": "lexical-vector-gated",
-  "evidence": {
-   "detail": "lexical_vector_gated leads lexical_only (lexical_only 0.788 against lexical_vector_gated 0.903, difference -0.115; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.203, 50 of 76 cases disagree); lexical_vector_gated leads lexical_vector (lexical_vector 0.816 against lexical_vector_gated 0.903, difference -0.0874; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.0888, 49 of 76 cases disagree; look 2, alpha 0.0076); best guess, not yet significant: lexical_vector_llm 0.486 against lexical_vector_gated 0.903, difference -0.418 on the point estimate; no case counts or per-case rows allow a test; lexical_vector_gated is better than solutions_and_problems_with_links (solutions_and_problems_with_links 0.576 against lexical_vector_gated 0.903, difference -0.327; two-sided exact sign test on per-case balanced scores, Holm-adjusted p=4.42e-05, 51 of 76 cases disagree)",
-   "p": 4.4e-05,
-   "verdict": "WIN"
-  },
-  "modules": {
-   "lexical-only": "quest_ai_runner.intelligence.critical_thinking.esoi_application.spec_selection",
-   "lexical-vector-gated": "quest_ai_runner.intelligence.critical_thinking.esoi_application.spec_selection",
-   "lexical-vector-llm": "quest_ai_runner.intelligence.critical_thinking.esoi_application.spec_selection",
-   "quest-records-idf": "quest_ai_runner.intelligence.critical_thinking.esoi_application.spec_selection"
-  },
-  "specializes": "@hub/retrieve-context-within-a-token-budget"
  },
  "store-and-find-cards": {
   "default": "quest-api-cards",

@@ -1,5 +1,4 @@
-"""Selecting intent specifications from an ESOI specification index: the QAR judge prompt and model call, parallel batches, safe
-failure. The stages themselves (lexical, fusion, the gate) are tested in the ESOI library, esoi.spec_search."""
+"""Selecting intent specifications from an ESOI specification index: the QAR judge prompt and model call and safe failure. The stages themselves (lexical, fusion, the gate) are tested in the ESOI library, esoi.spec_search."""
 import json
 import threading
 from pathlib import Path
@@ -36,19 +35,6 @@ def test_the_index_loader_refuses_what_it_does_not_understand(tmp_path):
     assert ss.load_spec_index(INDEX)["n"] == INDEX["n"]
 
 
-def test_the_model_chooses_in_parallel_batches_and_invented_ids_are_dropped():
-    judge = Judge([WANT])
-    got = ss.lexical_vector_llm(RIVAL, INDEX, provider=judge, model="fast", batch_size=4, k_lexical=12, expand=0)
-    assert got.ids == [WANT] and got.calls == judge.calls == 3 and "not-offered" not in got.ids
-
-
-def test_a_failed_model_call_keeps_the_candidates_and_a_failed_vector_search_changes_nothing():
-    def broken(text, k):
-        raise RuntimeError("store down")
-    got = ss.lexical_vector_llm(RIVAL, INDEX, provider=Judge([], fail=True), model="fast", vector_search=broken, batch_size=50)
-    assert WANT in got.ids and got.failed_batches == got.calls == 1
-
-
 def test_the_vector_search_recovers_a_record_that_shares_no_word_with_the_request():
     want = "prob-evaluation-detached-from-shipped-code"
     task = "our dashboards went green yet customers still see errors"
@@ -80,22 +66,22 @@ def test_the_metric_cases_name_records_that_exist_and_can_discriminate():
 def test_the_gated_selection_spends_one_call_on_an_ambiguous_request_and_none_otherwise():
     weak = lambda text, k: [(WANT, 0.60), ("prob-selection-default-kept-twice", 0.58)]   # noqa: E731
     judge = Judge([WANT])
-    got = ss.lexical_vector_gated(RIVAL, INDEX, provider=judge, model="fast", vector_search=weak)
+    got = ss.select_specs(RIVAL, INDEX, provider=judge, model="fast", vector_search=weak)
     assert got.route == "judged" and got.calls == judge.calls == 1 and WANT in got.ids
     strong = lambda text, k: [(WANT, 0.9)]   # noqa: E731
     judge = Judge([])
-    got = ss.lexical_vector_gated(RIVAL, INDEX, provider=judge, model="fast", vector_search=strong)
+    got = ss.select_specs(RIVAL, INDEX, provider=judge, model="fast", vector_search=strong)
     assert got.route == "sure" and judge.calls == 0 and got.ids[0] == WANT
     # The finder's likelihood is relative to its own best candidate (the best is always near 1), so a request that matches nothing is no longer
     # recognised by a low lexical score: it costs the one judging call, which keeps nothing.
     judge = Judge([])
-    nothing = ss.lexical_vector_gated("zebra quokka marmalade", INDEX, provider=judge, model="fast", vector_search=lambda t, k: [("x", 0.1)])
+    nothing = ss.select_specs("zebra quokka marmalade", INDEX, provider=judge, model="fast", vector_search=lambda t, k: [("x", 0.1)])
     assert nothing.route == "judged" and nothing.ids == [] and nothing.calls == judge.calls == 1
 
 
 def test_a_failed_judging_call_keeps_the_best_few_candidates():
     weak = lambda text, k: [(WANT, 0.60)]   # noqa: E731
-    got = ss.lexical_vector_gated(RIVAL, INDEX, provider=Judge([], fail=True), model="fast", vector_search=weak, expand=0)
+    got = ss.select_specs(RIVAL, INDEX, provider=Judge([], fail=True), model="fast", vector_search=weak, expand=0)
     assert got.failed_batches == 1 and 0 < len(got.ids) <= 3
 
 

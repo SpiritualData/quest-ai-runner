@@ -4,7 +4,7 @@ The area arm ``critical_thinking`` takes the area's members as typed seats and o
 request is held to: the metric the spec slice names for it) and ``evaluate(request, ...)`` (what the code kept after the flow ran), beside
 QAR's own line ``hold(case)``: the metric rows the code kept for one request, by the code that holds a deep goal to its metric
 (``GoalMetrics`` over an in-memory ledger and the case's true readings). The members are the way a goal iterates by its specification
-(``iterate-by-spec``, with the records ``spec-selection`` picks), the judges of narrow questions (``judge-a-decision``), the guard of a reply
+(``iterate-by-spec``, with the records ``select_specs`` picks), the judges of narrow questions (``judge-a-decision``), the guard of a reply
 (``guard-a-reply``), the grounding of work in the person's intent (``ground-in-intent``), the check that a run is stalled
 (``detect-a-stalled-run``), the draft of a missing metric (``draft-a-metric``) and the gates of a background pass (``gate-an-autopilot-pass``).
 Members the line does not need are built on first use.

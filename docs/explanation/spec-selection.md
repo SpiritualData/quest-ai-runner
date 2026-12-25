@@ -30,9 +30,10 @@ Safe by construction: an id the model returns that was not offered is dropped; a
 candidates in fused order; a failing vector search leaves the lexical answer; with no provider the fused candidates are the
 answer. A request that shares no word with any record and has no vector search selects nothing and spends nothing.
 
-## It is a solution with alternatives
+## An application of ESOI's specification search
 
-`spec-selection` (records in `esoi/`): `lexical-vector-gated` is selected (chosen by the metric's balanced score), `lexical-vector-llm` (batched judging), `lexical-vector` (no model) and `lexical-only` are the alternatives and baselines. The metric
+QAR applies `@esoi/spec-search` (`applied_solutions.csv` of the Context Retriever intent) with its own judge prompt and gate thresholds, in `select_specs`. The metric
+The metric
 `metric-spec-selection` runs `evaluation/components/spec_selection/` over `fixture_index.json`, the real output of
 `esoi spec index` for the esoi repository's own records, against labelled requests: the records each concerns, a ceiling on
 how many ids may come back, and requests that concern nothing. The metric is real. The judge is the runner's own model client
@@ -45,7 +46,7 @@ plumbing (batching, invented ids, a failed call, links) are unit tests in `tests
 metric. Refresh the fixture with `esoi spec index --out evaluation/components/spec_selection/fixture_index.json` (the cases
 name real record ids, so check them after).
 
-The metric ranks by a balanced score of accuracy (70%), cost (15%) and time (15%) with the budgets in `esoi.toml` `[balance.spec_selection]`. On 76 labelled requests (2026-10-20) the gated arm scored 0.885 (67/76, about $0.0001 and 2 s a request), batched judging 0.418 (21/76: on the larger index it returned crowds), lexical plus vector 0.816 and lexical only 0.788.
+The metric ranks by a balanced score of accuracy (70%), cost (15%) and time (15%) with the budgets in `esoi.toml` `[balance.spec_selection]`. On 76 labelled requests (2026-10-20) the gated selection scored 0.885 (67/76, about $0.0001 and 2 s a request), batched judging 0.418 (21/76: on the larger index it returned crowds), lexical plus vector 0.816 and lexical only 0.788.
 
 ## Day-to-day use (`core/repo_specs.py`)
 

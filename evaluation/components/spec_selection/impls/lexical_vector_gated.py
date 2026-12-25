@@ -1,4 +1,4 @@
-"""SELECTED: lexical plus a real local vector search, then a confidence gate (``core.spec_selection.lexical_vector_gated``): clear
+"""SELECTED: lexical plus a real local vector search, then a confidence gate (``spec_selection.select_specs``): clear
 and empty requests are answered with no model call, every other request costs ONE real ``claude`` CLI call (the runner's
 ``ClaudeCliProvider``) that judges the best candidates together. No scripted stand-in; needs a logged-in ``claude`` and the cached
 embedder."""
@@ -9,4 +9,4 @@ PAID = True   # real model calls (subscription-metered): `esoi run --stale` asks
 
 
 def build(meter):
-    return arms.runner(spec_selection.lexical_vector_gated, meter, judge=True, vector=True)
+    return arms.runner(spec_selection.select_specs, meter, judge=True, vector=True)
