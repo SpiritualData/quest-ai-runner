@@ -314,10 +314,22 @@ def test_a_record_of_the_quest_the_chat_is_on_may_be_seen_by_all_and_no_other_re
     assert (note.text, note.written_by, note.written_on, note.open_to_all) == ("the roof leaks", "Ana", "2026-03-04", True)
     assert "Fix the house" in note.where
     assert [p.open_to_all for p in call(system, "list_quest_notes", {"quest": "marathon"}).passages] == [False]
-    assert [p.open_to_all for p in call(system, "list_quest_notes", subject="").passages] == []
+    assert [p.open_to_all for p in call(system, "list_quest_notes", subject="").passages] == [False, False]
     assert [p.open_to_all for p in call(system, "quest_records").passages] == [False]
     assert [p.open_to_all for p in call(system, "web_search", {"query": "capital"}).passages] == [True]
     assert [p.open_to_all for p in call(system, "search_my_records", {"query": "house"}).passages] == [True, False]
+
+
+def test_a_read_with_no_quest_open_or_named_is_made_in_each_of_their_quests():
+    quest = Quest()
+    quest.notes[RUN] = [{"text": "knee hurts", "created_at": "2026-03-05"}]
+    system = operations(quest)
+    notes = call(system, "list_quest_notes", subject="")
+    assert notes.state == "done" and [(p.text, p.where.count("Fix the house"), p.where.count("Run a marathon")) for p in notes.passages] == [("the roof leaks", 1, 0), ("knee hurts", 0, 1)]
+    quest.broken.add("read")
+    assert call(system, "list_quest_notes", subject="").state == "failed"
+    with_others = operations(quest, turn=Turn(shared=True))
+    assert call(with_others, "list_quest_goals", subject="").state != "done"      # others read it: their other quests are not named
 
 
 def test_the_insights_of_a_quest_are_read_by_its_id_and_everybody_on_it_may_see_them():
