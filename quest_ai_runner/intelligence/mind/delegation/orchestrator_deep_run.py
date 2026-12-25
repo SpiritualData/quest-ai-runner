@@ -32,13 +32,14 @@ from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _tr
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import DEFERRED_RUNNER_KEY
 from hubofhubs.api import count_tasks, is_staged, step_allows, tasks_flat, tasks_in
 from quest_ai_runner.intelligence.mind.orchestrator_constants import (
-    CONTINUE_AFTER_DECISION_NOTE, DEEP_ATTEMPT_BACKSTOP, DEEP_CONTINUATION_TURN_MULTIPLIER_CAP, NOT_STARTED_AFTER_DECISION_NOTE, NO_DEEP_EXECUTOR_TEXT, log,
+    CONTINUE_AFTER_DECISION_NOTE, DEEP_CONTINUATION_TURN_MULTIPLIER_CAP, NOT_STARTED_AFTER_DECISION_NOTE, NO_DEEP_EXECUTOR_TEXT, log,
     result_reports_something)
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import (
     _run_goal_accepts_context_preamble, _run_goal_accepts_emit, _run_goal_accepts_resume_session_id, _run_goal_accepts_run_id,
     _run_goal_accepts_working_dir, run_goal_accepts_cancel_check, run_goal_accepts_control, run_goal_accepts_gathered_observations,
     run_goal_accepts_is_subgoal, run_goal_accepts_quest_id, run_goal_accepts_requested_model, run_goal_accepts_requester_user_id)
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import future_context_channel, ellipsize, sentence
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.attempt_briefs import DEEP_ATTEMPT_BACKSTOP
 from quest_ai_runner.world.tools.worker_result import mark_ceiling_stop, normalize_future_context, cut_future_context
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import TurnCardCache, _Emitter
 from quest_ai_runner.consciousness.request_intake.requester import requester_from_meta

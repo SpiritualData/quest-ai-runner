@@ -7,6 +7,7 @@ from __future__ import annotations
 from concurrent.futures import TimeoutError as FuturesTimeoutError
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.attempt_briefs import augment_brief, continuation_brief, drained_block
 from quest_ai_runner.intelligence.higher_mind.long_term_memory.recent_context import (
     GLOBAL_SCOPE_KEY, build_item_usage_hint, conv_scope_key, filter_relevant, quest_scope_key, render_recent_cards)
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
@@ -25,63 +26,9 @@ CONTEXT_DROPPED_STATUS = "Going on without that context. The search ran long."
 class DeepContextMixin:
     """Assembling and shaping the context a deep run is handed."""
 
-    @staticmethod
-    def _drain_pending(pending_inputs: Optional[Callable[[], List[str]]]) -> str:
-        """Pull any NEW user messages that arrived mid-run (the consumer supplies the callable) and
-        render them as a block to fold into the next attempt, so a long-running goal loop picks up
-        what the user said after it started. Returns "" when none / not wired. Never raises."""
-        if pending_inputs is None:
-            return ""
-        try:
-            msgs = [str(m).strip() for m in (pending_inputs() or []) if str(m).strip()]
-        except Exception:  # noqa: BLE001 — draining must never break the run
-            return ""
-        if not msgs:
-            return ""
-        return ("--- NEW MESSAGES FROM THE USER SINCE YOU STARTED (incorporate these) ---\n"
-                + "\n".join(f"- {m}" for m in msgs))
-
-    @staticmethod
-    def _augment_brief(base_brief: str, prev_output: str, verdict: Dict[str, Any]) -> str:
-        """Build the next attempt's brief from the verdict: the original brief PLUS what the last
-        attempt produced, why it fell short, and the specific next action to take."""
-        reason = (verdict.get("reason") or "the done-standard was not yet satisfied").strip()
-        nxt = (verdict.get("next_action")
-               or "complete the remaining work so the goal is fully met.").strip()
-        return (
-            f"{base_brief}\n\n"
-            "--- PREVIOUS ATTEMPT DID NOT YET MEET THE GOAL ---\n"
-            f"What it reported:\n{(prev_output or '').strip()[:1500]}\n\n"
-            f"Why it fell short: {reason}\n"
-            f"Do this now: {nxt}\n"
-            "What it reported stands. Do ONLY what is missing, as named above; do not redo finished work and do not start from scratch."
-        )
-
-    @staticmethod
-    def _continuation_brief(base_brief: str, verdict: Optional[Dict[str, Any]] = None) -> str:
-        """The brief for CONTINUING a worker that ran out of turns, in its own resumed session.
-
-        Deliberately short. The worker is resuming: it already holds the brief, everything it read,
-        and every edit it made, so re-sending the full context (what ``_augment_brief`` does for a
-        cold re-run) would only spend its fresh budget re-reading what it already knows. What it
-        does not know is that it was cut off, so say that, and hand it the verifier's specific next
-        action when there is one."""
-        nxt = ((verdict or {}).get("next_action") or "").strip()
-        parts = [
-            "--- CONTINUE: YOU RAN OUT OF TURNS, YOU DID NOT FAIL ---",
-            "Your previous run ended because it used its whole turn budget, not because anything "
-            "went wrong. You are resuming that same session with a larger budget, so everything "
-            "you already read, decided and changed is still yours. Do not start over and do not "
-            "re-explore what you have already read: pick up exactly where you stopped.",
-        ]
-        if nxt:
-            parts.append(f"What still has to happen: {nxt}")
-        parts.append(
-            "Finish the remaining work, verify it yourself, and end with a concrete summary of "
-            "what you changed. If you cannot finish, say precisely what is left."
-        )
-        parts.append(f"For reference, the original task was:\n{base_brief.strip()[:1200]}")
-        return "\n\n".join(parts)
+    _drain_pending = staticmethod(drained_block)
+    _augment_brief = staticmethod(augment_brief)
+    _continuation_brief = staticmethod(continuation_brief)
 
     # --- warm recent-context scoping (shared by the main turn and per-goal deep context) -----
 
