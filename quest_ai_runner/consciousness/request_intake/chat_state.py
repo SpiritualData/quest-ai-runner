@@ -92,17 +92,19 @@ class ConversationOperations(SystemOperating):
         changes = inputs.get("changes") if isinstance(inputs.get("changes"), Mapping) else {}
         if name == EDIT_WAITING:
             return self.edit(changes)
+        record = edited(self.waiting, changes) if changes and name == RUN_WAITING else self.waiting
+        if record is None:      # checked before the card is taken, so it can still be approved
+            return Receipt(name, "refused", "changes", why="the card holds nothing of that name")
         if not self.chat.claim_waiting():
             return Receipt(name, "already_so", "changes", said="That card was already run or cancelled.")
         if name == CANCEL_WAITING:
             out = cancel_item(self.waiting)
         else:
-            record = edited(self.waiting, changes) if changes else self.waiting
-            if record is None:
-                return Receipt(name, "refused", "changes", why="the card holds nothing of that name")
             out = run_waiting(record, {}, run_step_of(self.means, person, str(record.get("request") or "")))
         if not out.get("ok"):
-            self.target = {"record": dict(self.waiting), "view": view_of(self.waiting)}      # still waiting
+            if not out.get("unfinished"):      # nothing was changed: it still waits. After a partial change it stays taken, so nothing runs twice
+                self.chat.release_waiting()
+                self.target = {"record": dict(self.waiting), "view": view_of(self.waiting)}
             return Receipt(name, "failed", "changes", why=str(out.get("why") or "it did not run"))
         self.target = {"record": out["record"], "view": out["view"], "content": out["reply"]}
         return Receipt(name, "done", "changes", said=out["reply"])

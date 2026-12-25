@@ -56,7 +56,10 @@ def stands_text(row: Mapping[str, Any]) -> str:
     """What the person wrote of where the quest stands: its caps and conditions are kept there. Cut at a sentence, so no figure is shown by half."""
     held = row.get("state") if isinstance(row.get("state"), Mapping) else {}
     text = " ".join(str(row.get("current_state") or held.get("current_state") or "").split())
-    return text if len(text) <= STANDS_CHARS else text[:STANDS_CHARS].rpartition(". ")[0]
+    if len(text) <= STANDS_CHARS:
+        return text
+    head = text[:STANDS_CHARS]
+    return head.rpartition(". ")[0] or head.rpartition(" ")[0] or head      # a list has no sentence break: cut at a word
 
 
 def reachable_quests(registry: Any) -> List[Dict[str, str]]:

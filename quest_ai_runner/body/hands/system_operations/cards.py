@@ -108,7 +108,10 @@ def goal_row(client_factory: Any, inputs: Mapping[str, Any], quest_id: str) -> O
 
 def before_of(operation: str, inputs: Mapping[str, Any], goal: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
     """What a goal held before a change of it, under the change's own input names. {} when it can't all be known."""
-    changed = [key for key in GOAL_FIELDS if inputs.get(key) not in (None, "")]
+    given = [key for key, value in inputs.items() if value not in (None, "") and key not in UNSEEN and key not in ("goal_id", "quest_id", "quest")]
+    if any(key not in GOAL_FIELDS for key in given):      # nothing records what this one held, so an undo would leave it changed
+        return {}
+    changed = [key for key in GOAL_FIELDS if key in given]
     if "start_time" in changed and "due_date" not in changed:      # a time is written with its day
         changed.append("due_date")
     if operation != "update_goal" or goal is None or not changed:

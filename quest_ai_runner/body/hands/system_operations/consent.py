@@ -82,7 +82,7 @@ def as_drafts(email: Entry, draft: Entry) -> Entry:
         addresses = [str(address).strip() for address in call.inputs.get("to") or () if str(address).strip()]
         if not addresses or not all("@" in address[1:] for address in addresses):
             return Receipt(email.operation.name, "refused", "sends", why=NAME_THEM)
-        text = {key: call.inputs[key] for key in ("subject", "body")}
+        text = {key: call.inputs[key] for key in ("subject", "body", "cc") if call.inputs.get(key)}
         return one_receipt(email.operation.name, {address: draft.run(replace(call, inputs={**text, "to": address})) for address in addresses})
     return replace(email, run=run, operation=replace(email.operation, does=DRAFTS_INSTEAD))
 

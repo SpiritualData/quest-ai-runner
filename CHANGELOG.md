@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Request flow: no Undo is offered when a change touched a value nothing recorded; `change_goal` no longer offers a target that `update_goal` refuses; `remove_log_field` takes the names it is given; an email about a quest keeps its CC on each draft and a missing address is named as `to`.
+- A waiting card is checked before it is taken and given back when its change did not run (`Chat.release_waiting`). Stop reaches a handed-on worker (`cancel_check`), a later start needs a runner that names `start`, saved words say what was not handed on, and a long current state with no sentence break is cut at a word.
+
 ## [0.7.30] - 2026-12-25
 
 - Request flow: reading a log from outside its quest also gives that quest's written current state, where a cap on what is logged is kept. Why an operation was refused or failed is logged.

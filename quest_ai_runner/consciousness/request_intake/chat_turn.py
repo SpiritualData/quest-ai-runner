@@ -56,6 +56,7 @@ class Chat:
     work_trace: str = ""                                         # "owner" or "shared": who sees the work trace; empty sends none
     mode: str = ""                                               # "brainstorm" or "normal" where this conversation can switch; empty where it can't
     claim_waiting: Callable[[], bool] = lambda: True             # takes the waiting card so its change runs once; False when it was taken already
+    release_waiting: Callable[[], None] = lambda: None           # gives the card back when its change did not run
 
     @property
     def subject(self) -> str:
@@ -108,7 +109,7 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
         host.send(EVENT_DONE, result_kind="answer")
         return Response(DID_NOT_CATCH, RequestRecord(asked_of(chat)))
     emit(ack_event().to_dict())
-    quest = LeanOperations(QuestOperations(means, turn_of(chat)), done_before_stopping(chat.conversation), last_change_of(chat.conversation))
+    quest = LeanOperations(QuestOperations(means, replace(turn_of(chat), cancelled=cancelled)), done_before_stopping(chat.conversation), last_change_of(chat.conversation))
     system = state = ConversationOperations(quest, chat, means, emit)
     parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=chat.preferences), models.worker, models.checker)
     if chat.attachments:

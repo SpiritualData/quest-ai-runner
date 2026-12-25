@@ -194,8 +194,11 @@ def send_email(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -
     values = given(inputs)
     if values.pop("about_quest", False):
         return [("send_quest_email", values)]
-    addresses = values.get("to") or []
-    return [("file_email_draft", {**{k: v for k, v in values.items() if k != "quest"}, "to": address}) for address in addresses]
+    addresses = values.pop("to", None) or []
+    values.pop("quest", None)
+    if not addresses:      # the draft then says that ``to`` is what is missing
+        return [("file_email_draft", values)]
+    return [("file_email_draft", {**values, "to": address}) for address in addresses]
 
 
 def mark_finding(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:
@@ -228,7 +231,8 @@ LEAN: Tuple[Lean, ...] = (
          assignee=text("A member of the quest, by name."), spec_solution_id=text("The strategy it serves."), spec_metric_id=text(), metric_target_value=number(), **GOAL_MORE),
     lean("change_goal", "An existing goal has a new title, day, time or other detail, or is marked done or not done.", "changes", "update_goal complete_goal", change_goal,
          "goal_id", goal_id=text(ID), title=text(), day=text("YYYY-MM-DD: moves it to this day."), time=text(CLOCK), minutes=number(), done=flag(),
-         period=text("A week, month, quarter or year to move it to."), target_date=text("YYYY-MM-DD: a new deadline."), outcome_id=text(), **GOAL_MORE),
+         period=text("A week, month, quarter or year to move it to."), target_date=text("YYYY-MM-DD: a new deadline."), outcome_id=text(),
+         **{key: schema for key, schema in GOAL_MORE.items() if key not in ("target_value", "target_unit")}),      # update_goal takes no target
     lean("remove_goal", "A goal is deleted.", "removes", "delete_quest_goal", required="goal_id", goal_id=text(ID)),
     lean("hand_over_goal", "An existing goal is handed to a teammate, who is told why and what to do first.", "changes", "assign_goal",
          required="goal_id assigned_to_user_id reason next_step", goal_id=text(ID), assigned_to_user_id=text("The teammate."), reason=text(), next_step=text()),

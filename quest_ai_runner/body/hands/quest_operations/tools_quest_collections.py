@@ -719,9 +719,14 @@ def remove_collection_field_spec(client_factory: Callable[[], Any]) -> ToolSpec:
         def work() -> ToolResult:
             cid, field_id = str(args.get("collection_id") or ""), str(args.get("field_id") or "")
             client = client_factory()
-            collection = find_collection(client, cid)
+            collection = find_collection(client, cid or args.get("collection"))
+            cid = str(collection["id"])
+            if not field_id and args.get("field"):
+                field_id = str(find_field(collection, str(args["field"]))["id"])
+            if not field_id:
+                raise Unfit("Say which field.")
             every = list(pick(collection, "custom_fields", "customFields") or [])
-            if not field_id or not any(str(f.get("id")) == field_id for f in every):
+            if not any(str(f.get("id")) == field_id for f in every):
                 return ToolResult(ok=True, status=ToolStatus.NOOP, text="The field is already gone.")
             if any(entry_values(e).get(field_id) not in (None, "", []) for e in all_entries(client, cid)):
                 raise Unfit("The field was kept: entries already hold values in it. Remove it in the collection's settings if you still want to.")
@@ -733,5 +738,5 @@ def remove_collection_field_spec(client_factory: Callable[[], Any]) -> ToolSpec:
     return ToolSpec(
         name="remove_collection_field", handler=handler, description="Undo a field just added for the person, while it holds no values.",
         when_to_use="Only the undo of a quick operation.", when_not_to_use="Anything else.",
-        parameters={"type": "object", "required": ["collection_id", "field_id"], "properties": {"collection_id": {"type": "string"}, "field_id": {"type": "string"}}},
+        parameters={"type": "object", "required": [], "properties": {key: {"type": "string"} for key in ("collection_id", "field_id", "collection", "field")}},
         mutates=True, workflow_step=False, origin="standard", on_request_only=True, keywords=("undo", "field"), timeout_seconds=45.0)
