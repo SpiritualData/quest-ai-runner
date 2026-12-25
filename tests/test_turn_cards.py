@@ -69,7 +69,7 @@ def test_progress_says_what_is_being_done_and_only_a_receipt_says_done():
                       Receipt("create_quest_goal", "done", "adds", said="The goal is on Run.")])
 
     said = [e["text"] for e in events if e["type"] == "status"]
-    assert said == ["Create quest goal \u201cstretch\u201d; Looking up quest goals", "The goal is on Run."]
+    assert said == ["Creating quest goal \u201cstretch\u201d; Looking up quest goals", "The goal is on Run."]
     trace = next(e["data"] for e in events if e["type"] == "work_trace")
     assert trace["counts"]["read"] == 1 and "My secret plan" not in str(trace)
 
