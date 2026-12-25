@@ -9,6 +9,7 @@ from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_READ, E
                            Response, request_flow_Step)
 
 from quest_ai_runner.body.hands.system_operations.quest_operations import ANSWERS_ONLY, DOCS_ONLY
+from quest_ai_runner.consciousness.request_intake.chat_progress import SAID_STATES, Trace, doing
 
 Emit = Callable[[Dict[str, Any]], None]
 #: A receipt's state as the status word of a tool call.
@@ -21,9 +22,10 @@ MAY_HAVE_WRITTEN = frozenset(("done", "handed_on", "unknown"))
 class ChatHost(Host):
     """A chat on screen. ``cancelled`` says whether the person pressed stop, ``drain`` gives what they typed since it was last asked."""
 
-    def __init__(self, emit: Emit, person: str, cancelled: Callable[[], bool], drain: Callable[[], Sequence[str]]):
+    def __init__(self, emit: Emit, person: str, cancelled: Callable[[], bool], drain: Callable[[], Sequence[str]], trace_audience: str = ""):
         self.emit, self.person, self.cancelled, self.drain = emit, person, cancelled, drain
         self.round = 0
+        self.trace = Trace(emit, trace_audience) if trace_audience else None
 
     def send(self, type: str, **fields: Any) -> None:
         self.emit(ProgressEvent(type=type, **fields).to_dict())
@@ -37,13 +39,17 @@ class ChatHost(Host):
     def tell(self, steps: Sequence[request_flow_Step], receipts: Sequence[Receipt]) -> None:
         if not receipts:
             self.round += 1
-            names = ", ".join(dict.fromkeys(step.operation.replace("_", " ") for step in steps))
-            self.send(EVENT_STATUS, text=f"Working: {names}", step=self.round)
+            self.send(EVENT_STATUS, text="; ".join(dict.fromkeys(doing(step.operation, step.inputs) for step in steps)), step=self.round)
             for step in steps:
                 self.send(EVENT_EXEC, step=self.round, text=f"tool {step.operation}", data={"phase": "tool_call", "tool": step.operation})
             return
         for receipt in receipts:
             self.send(EVENT_EXEC, step=self.round, text=f"tool {receipt.operation}", data=outcome_of(receipt))
+        said = " ".join(dict.fromkeys(r.said for r in receipts if r.effect != "reads" and r.state in SAID_STATES))
+        if said:
+            self.send(EVENT_STATUS, text=said, step=self.round)
+        if self.trace:      # receipts come back reads first, so each is matched to what its own step was given
+            self.trace.note(receipts, [r.inputs for r in receipts])
         sources = [p.where for r in receipts if r.effect == "reads" for p in r.passages if p.where]
         reads = sum(r.effect == "reads" and r.state == "done" for r in receipts)
         if reads:

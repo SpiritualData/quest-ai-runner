@@ -150,6 +150,19 @@ def record_call_sites():
 
     sub.subscription_answer = logged
 
+    counted = getattr(sub, "record_call", None)
+
+    def recorded(model, source, tokens_in, tokens_out, cost_usd=0.0):
+        """The one request flow's calls, tool turns among them, go past ``subscription_answer`` and are logged here."""
+        counted(model, source, tokens_in, tokens_out, cost_usd)
+        if source == "quest_ai_one_request":
+            row = {"at": round(time.time(), 1), "case": STATE.get("case"), "source": source, "model": model, "tokens_in": tokens_in, "tokens_out": tokens_out}
+            with USAGE_LOCK, open(path, "a") as handle:
+                handle.write(json.dumps(row) + "\n")
+
+    if counted is not None:
+        sub.record_call = recorded
+
 
 def block_outbound_email():
     """A case that parks a change creates a decision-request, and the backend mails its assignee

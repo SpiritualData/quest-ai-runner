@@ -55,3 +55,20 @@ def test_what_a_change_replaced_is_what_takes_it_back():
     step = {"call": "update_goal", "arguments": {"goal_id": "goal_9", "start_time": "16:00"}, "before": {"start_time": "15:00", "due_date": "2026-03-04"}}
 
     assert back_of_step(step) == [{"call": "update_goal", "arguments": {"goal_id": "goal_9", "start_time": "15:00", "due_date": "2026-03-04"}}]
+
+
+def test_progress_says_what_is_being_done_and_only_a_receipt_says_done():
+    from hubofhubs.api import Passage, Receipt, request_flow_Step
+    from quest_ai_runner.consciousness.request_intake.chat_events import ChatHost
+
+    events = []
+    host = ChatHost(events.append, PERSON, lambda: False, lambda: (), "shared")
+    steps = [request_flow_Step("create_quest_goal", {"title": "stretch"}), request_flow_Step("list_quest_goals", {})]
+    host.tell(steps, ())
+    host.tell(steps, [Receipt("list_quest_goals", "done", passages=(Passage("private words", where="My secret plan", open_to_all=True),)),
+                      Receipt("create_quest_goal", "done", "adds", said="The goal is on Run.")])
+
+    said = [e["text"] for e in events if e["type"] == "status"]
+    assert said == ["Create quest goal \u201cstretch\u201d; Looking up quest goals", "The goal is on Run."]
+    trace = next(e["data"] for e in events if e["type"] == "work_trace")
+    assert trace["counts"]["read"] == 1 and "My secret plan" not in str(trace)

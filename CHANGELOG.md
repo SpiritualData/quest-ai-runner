@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A turn answered through the hub's request flow says in plain words what it is doing and, from each receipt, what came of it; sends the work trace (`Chat.work_trace`) of the records and pages its reads gave; and ends with a `tokens` event counting every model call of the turn, tool turns included.
+
 - A turn answered through the hub's request flow honors the person's standing permission: with `Chat(changes_wait=True)` no change is made at once. It goes on the card under the reply (`cards=True`), which the chat's Run, Edit and Cancel act on through `run_step_of`, or else into their asks. A change made at once carries an Undo, and "undo that" or "make it 4 pm instead" in a later message works from the earlier message's stored record.
 
 - A host that can keep a call for the person's yes passes `Means.hold`: deletions, booking links and calls that name somebody else are then filed with words that say what would happen, naming each record, and run once through `carry_out_approved` after the yes. A call whose record cannot be named is refused. Without `Means.hold` they stay closed.

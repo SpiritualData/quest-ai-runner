@@ -50,6 +50,7 @@ class Chat:
     meta: Mapping[str, Any] = field(default_factory=dict)
     changes_wait: bool = False                                   # "Allow all" is off: a change waits for their yes
     cards: bool = False                                          # the surface shows a waiting change on a card with Run, Edit and Cancel
+    work_trace: str = ""                                         # "owner" or "shared": who sees the work trace; empty sends none
 
     @property
     def subject(self) -> str:
@@ -74,6 +75,11 @@ def asked_of(chat: Chat) -> Asked:
                  changes_wait=chat.changes_wait)
 
 
+def tokens_of(vendor: Any) -> Mapping[str, int]:
+    """The tokens a model caller has counted so far; its own count, so every call through it is in it."""
+    return {name: int(getattr(vendor, name, 0) or 0) for name in ("tokens_in", "tokens_out")}
+
+
 def turn_of(chat: Chat) -> Turn:
     return Turn(message=chat.words, conv_id=chat.conv_id, open_ask=chat.open_ask, meta=chat.meta, answers_only=chat.answers_only,
                 docs_only=chat.docs_only, shared=chat.shared, persona=chat.voice, cards=chat.cards, take_backs=take_backs_of(chat.conversation))
@@ -82,7 +88,7 @@ def turn_of(chat: Chat) -> Turn:
 def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancelled: Callable[[], bool] = lambda: False,
                 drain: Callable[[], Sequence[str]] = lambda: (), limits: Limits = Limits()) -> Response:
     """Answer one chat turn, emitting its events as they happen. A model call that fails is reported as a failed turn and raised, never saved as a reply."""
-    host = ChatHost(emit, chat.person, cancelled, drain)
+    host = ChatHost(emit, chat.person, cancelled, drain, chat.work_trace)
     if not chat.words.strip() and not chat.attachments:
         host.send(EVENT_RESULT, text=DID_NOT_CATCH, result_kind="answer")
         host.send(EVENT_DONE, result_kind="answer")
@@ -94,10 +100,15 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
         look = looking_with(models.vendor, models.resolve_tier(models.worker)) if models.sees_pictures else None
         system = WithAttachments(system, chat.attachments, look, DOCS_ONLY if chat.docs_only else "")
         parts = reading_first(parts, len(chat.attachments), limits.steps_at_once)
+    used = tokens_of(models.vendor)
     try:
         response = respond_to_request(asked_of(chat), system, parts, limits, host)
     except Exception as error:
         host.send("turn_health", data={"failed": True, "failures": {"request": type(error).__name__}})
         raise
+    finally:
+        spent = {name: after - used[name] for name, after in tokens_of(models.vendor).items()}
+        if any(spent.values()):
+            host.send("tokens", data={**spent, "total": spent["tokens_in"] + spent["tokens_out"], "final": True})
     close(response, host, chat.plan_feature, finished(chat, means, getattr(system, "system", system)))
     return response
