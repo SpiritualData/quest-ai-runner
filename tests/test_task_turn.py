@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 from hubofhubs.api import DeepResult
-from hubofhubs.api import AuthenticationError, ModelRegistry, usage_limit
+from hubofhubs.api import AuthenticationError, ModelRegistry, Parts, request_flow_Step, usage_limit
 
 from quest_ai_runner.body.hands.system_operations import goal_worker, task_operations
 from quest_ai_runner.consciousness.request_intake import task_edge, task_host, task_turn
@@ -318,3 +318,16 @@ def test_a_spent_budget_still_ends_in_a_reply_that_says_the_work_is_not_done():
     outcome = ex.execute({"id": "t1", "text": "Write the weekly report.", "status": "in_progress"})
     assert len(worker.calls) == 1 and outcome.status == "incomplete"
     assert "What is still open: half a report" in outcome.result and "not verified" in outcome.result
+
+
+def test_handing_the_task_to_the_worker_is_asked_for_and_any_other_change_is_still_judged():
+    asked_of_judge = []
+
+    def judge(said, changes, standards):
+        asked_of_judge.append([step.operation for _, step in changes])
+        return ["their words do not ask for this change"] * len(changes)
+    parts = task_turn.task_is_asked(Parts(decide=None, write=None, check=None, not_asked_for=judge))
+    changes = [(None, request_flow_Step("add_goal", {}, "w")), (None, request_flow_Step("hand_to_deep_worker", {"goal": "g"}, "w"))]
+    assert parts.not_asked_for("said", changes, [[], []]) == ["their words do not ask for this change", ""]
+    assert asked_of_judge == [["add_goal"]]
+    assert parts.not_asked_for("said", changes[1:], [[]]) == [""] and asked_of_judge == [["add_goal"]]

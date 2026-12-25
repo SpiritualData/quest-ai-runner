@@ -53,13 +53,25 @@ def handing_to_worker(parts: Parts, goal: str, words: str) -> Parts:
     return replace(parts, decide=decide)
 
 
+def task_is_asked(parts: Parts) -> Parts:
+    """``parts`` for a queued task: the task itself is the request, so handing it to the worker is asked for and is not put to the judge. Every other change is judged as before."""
+    def not_asked_for(said: str, changes: Any, standards: Any) -> Any:
+        judged = [index for index, (_, step) in enumerate(changes) if step.operation != WORKER]
+        reasons = parts.not_asked_for(said, [changes[i] for i in judged], [standards[i] for i in judged]) if judged else ()
+        found = dict(zip(judged, reasons, strict=True))
+        return [found.get(index, "") for index in range(len(changes))]
+
+    return replace(parts, not_asked_for=not_asked_for)
+
+
 def run_task(task: QueuedTask, means: Means, models: Models, host: TaskHost, worker: GoalWorker, limits: Limits = TASK_LIMITS) -> TaskResult:
     """Run ``task`` and say what it came to. A model call that fails before any work is raised, so the executor holds or fails the task and never saves it as
     an answer; one that fails after a worker ran keeps the worker's results."""
     turn = Turn(message=task.brief, meta=task.meta or {}, persona=task.voice, cancelled=host.stopped)
     quest = QuestOperations(replace(means, deep_worker=worker if worker.able else None, environment=None, ask_model=None), turn)
     system = TaskOperations(LeanOperations(quest), quest)
-    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=task.voice, private_roots=task.private_roots), models.worker, models.checker)
+    parts = task_is_asked(parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=task.voice, private_roots=task.private_roots), models.worker,
+                                          models.checker))
     if task.hand_first and worker.able:
         parts = handing_to_worker(parts, task.hand_first, task.brief)
     asked = Asked(task.brief, person=task.person, subject=task.quest_id, about=task.about, now=task.now)
