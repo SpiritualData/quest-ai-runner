@@ -1,0 +1,85 @@
+"""The operations the request flow offers: one for each thing a person can do, within a size, each call still carried out by the declared operation behind it."""
+import json
+
+from hubofhubs.api import tool_of
+
+from quest_ai_runner.body.hands.system_operations.cards import done_record, last_change_of
+from quest_ai_runner.body.hands.system_operations.lean import BUDGET_CHARS, LEAN, NOT_OFFERED, UNDO, LeanOperations
+from quest_ai_runner.body.hands.system_operations.quest_operations import Means, QuestOperations, Turn
+from tests.test_quest_operations import HOME, RUN, Quest, registry_for
+
+
+class Day(Quest):
+    def create_goal(self, title, period=None, quest_id=None, **fields):
+        goal = {"id": f"goal_{len(self.goals) + 1}", "name": title, "title": title, "period": period, "completed": False, **fields}
+        self.goals.append(goal)
+        return goal
+
+    def update_goal(self, goal_id, fields):
+        goal = next(g for g in self.goals if g["id"] == goal_id)
+        goal.update(fields)
+        return goal
+
+    def delete_goal(self, goal_id):
+        self.goals[:] = [g for g in self.goals if g["id"] != goal_id]
+        return {"deleted": True}
+
+
+def lean(quest=None, turn=None, last=None):
+    quest = quest or Day()
+    registry = registry_for(quest)
+    return LeanOperations(QuestOperations(Means(registry=registry, client_factory=lambda: quest), turn or Turn(message="do it")), last_change=last), quest
+
+
+def size(operations):
+    tools = [tool_of(operation) for operation in operations]      # the closed ones too: the most the list can be
+    return sum(len(tool.description) + len(json.dumps(tool.schema)) for tool in tools)
+
+
+def test_the_whole_tool_list_stays_within_its_size():
+    system, _ = lean(last=("It was: a change.", []))
+
+    assert size(system.offered()) <= BUDGET_CHARS, size(system.offered())
+
+
+def test_every_declared_operation_is_offered_through_one_of_them_or_is_named_as_no_tool():
+    system, _ = lean()
+    covered = {target for entry in LEAN for target in entry.targets} | NOT_OFFERED
+
+    assert [name for name in system.quest.entries() if name not in covered] == []
+
+
+def test_a_goal_is_added_and_moved_and_each_receipt_says_all_that_is_now_so():
+    system, quest = lean()
+
+    added = system.carry_out("add_goal", {"title": "stretch", "when": "2026-12-24", "time": "15:00", "quest": "Run a marathon"}, "u1", "")
+    moved = system.carry_out("change_goal", {"goal_id": quest.goals[-1]["id"], "time": "16:00", "quest": "Run a marathon"}, "u1", "")
+
+    assert (added.operation, added.state) == ("add_goal", "done")
+    assert "stretch" in added.said and "Run a marathon" in added.said and "Thursday 24 December 2026 at 3 pm" in added.said
+    assert "4 pm (was 3 pm)" in moved.said and moved.operation == "change_goal"
+
+
+def test_the_last_change_is_taken_back_by_the_calls_it_recorded():
+    system, quest = lean(turn=Turn(message="add it"))
+    system.carry_out("add_goal", {"title": "stretch", "when": "2026-12-24", "time": "15:00"}, "u1", RUN)
+    system.carry_out("change_goal", {"goal_id": quest.goals[-1]["id"], "time": "16:00"}, "u1", RUN)
+    record = done_record(system.turn.made[-1:], "make it 4", system.quest.means.registry.get, RUN)
+    last = last_change_of(({"by": "assistant", "text": "Done.", "record": record},))
+    again, _ = lean(quest, Turn(message="undo that"), last)
+
+    offered = next(operation for operation in again.offered() if operation.name == UNDO)
+    undone = again.carry_out(UNDO, {}, "u1", RUN)
+
+    assert "4 pm (was 3 pm)" in offered.does
+    assert undone.state == "done" and "T15:00" in quest.goals[-1]["scheduled_start"]
+    assert last_change_of(({"by": "assistant", "text": "Undone.", "record": {**record, "state": "undone"}},)) is None
+
+
+def test_several_fields_of_a_quest_are_one_call_and_one_receipt():
+    system, quest = lean()
+    quest.edit_quest_text = lambda field, value, **kwargs: {"revision_id": "r1", "where": f"the quest's {field}", "before": ""}
+
+    receipt = system.carry_out("change_quest", {"name": "Marathon", "purpose": "to be fit"}, "u1", HOME)
+
+    assert receipt.operation == "change_quest" and "Marathon" in receipt.said and "to be fit" in receipt.said

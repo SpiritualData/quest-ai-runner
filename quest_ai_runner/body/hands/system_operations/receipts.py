@@ -78,7 +78,7 @@ def read_receipt(result: ToolResult, source: ReadFrom, limit: int = 0) -> Receip
         why = plain(source.readable(result.text)) or "the read gave no answer"
         return Receipt(source.operation, "refused" if state == "refused" else "failed", why=why)
     passages = passages_of(result, source, limit)
-    said = "" if passages else plain(source.readable(result.text))
+    said = "" if passages else plain(source.readable(result.text)) or f"Nothing was found by {source.place}."
     total = result.total if result.total is not None and result.total >= len(passages) else None
     newest = source.operation == "list_quest_notes" and limit and len(passages) >= limit
     why = f"only the newest {len(passages)} notes were read, and there may be older ones" if newest else ""

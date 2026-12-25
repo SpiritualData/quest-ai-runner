@@ -95,19 +95,23 @@ def rows_of(found: Any) -> List[Mapping[str, Any]]:
     return [goal for group in (found or {}).get("period_groups") or () for goal in group.get("goals") or ()] if isinstance(found, Mapping) else []
 
 
-def before_of(client_factory: Any, operation: str, inputs: Mapping[str, Any], quest_id: str) -> Dict[str, Any]:
-    """What a goal held before a change of it, under the change's own input names, read just before the change. {} when it can't all be known."""
+def goal_row(client_factory: Any, inputs: Mapping[str, Any], quest_id: str) -> Optional[Mapping[str, Any]]:
+    """The goal a call names, as it stands before the call. None when it names none or it can't be read."""
+    if not (client_factory and quest_id and inputs.get("goal_id")):
+        return None
+    try:
+        rows = rows_of(client_factory().list_quest_goals(quest_id))
+    except Exception:      # noqa: BLE001  without it the change is made all the same, with no earlier value told and no undo offered
+        return None
+    return next((row for row in rows if str(row.get("id") or row.get("goal_id") or "") == str(inputs.get("goal_id"))), None)
+
+
+def before_of(operation: str, inputs: Mapping[str, Any], goal: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
+    """What a goal held before a change of it, under the change's own input names. {} when it can't all be known."""
     changed = [key for key in GOAL_FIELDS if inputs.get(key) not in (None, "")]
     if "start_time" in changed and "due_date" not in changed:      # a time is written with its day
         changed.append("due_date")
-    if operation != "update_goal" or not (client_factory and quest_id and changed):
-        return {}
-    try:
-        rows = rows_of(client_factory().list_quest_goals(quest_id))
-    except Exception:      # noqa: BLE001  without it the change is made all the same, with no undo offered
-        return {}
-    goal = next((row for row in rows if str(row.get("id") or row.get("goal_id") or "") == str(inputs.get("goal_id"))), None)
-    if goal is None:
+    if operation != "update_goal" or goal is None or not changed:
         return {}
     held = {key: goal.get(GOAL_FIELDS[key]) or (goal.get("name") if key == "title" else None) for key in changed}
     if held.get("start_time"):
@@ -134,11 +138,12 @@ def back_of_step(step: Mapping[str, Any]) -> List[Dict[str, Any]]:
 
 def done_record(made: Sequence[tuple], words: str, spec_of, subject: str = "") -> Dict[str, Any]:
     """The record of the changes just made, with what takes all of them back."""
+    made = [(*change, "")[:6] for change in made]      # the sentence of the change is last, where one is kept
     record = record_of("done", [(operation, inputs) for operation, inputs, *_ in made], words, spec_of, subject)
-    record["steps"] = [{"call": operation, "arguments": dict(inputs), "ok": True, "text": "", "before": dict(before),
+    record["steps"] = [{"call": operation, "arguments": dict(inputs), "ok": True, "text": "", "before": dict(before), "said": said,
                         "data": {k: v for k, v in data.items() if isinstance(v, (str, int, float))} if isinstance(data, Mapping) else {}}
-                       for operation, inputs, data, _, before in made]
-    backs = [take_back_of(operation, inputs, data, before) for operation, inputs, data, _, before in made]
+                       for operation, inputs, data, _, before, said in made]
+    backs = [take_back_of(operation, inputs, data, before) for operation, inputs, data, _, before, _ in made]
     declared = dict(record["declared"])
     declared.pop("undo", None)
     if backs and all(backs):
@@ -210,7 +215,8 @@ def changes_in(record: Mapping[str, Any]) -> List[str]:
     for step in record.get("steps") or ():
         back = back_of_step(step)
         undo = " Takes it back: " + "; ".join(f"{b['call']} {b['arguments']}" for b in back) if back else ""
-        lines.append(f"made: {step.get('call')} {step.get('arguments')} gave {step.get('data')}.{undo}")
+        said = f"{step['said']} " if step.get("said") else ""
+        lines.append(f"made: {said}Call: {step.get('call')} {step.get('arguments')} gave {step.get('data')}.{undo}")
     return lines
 
 
@@ -221,6 +227,23 @@ def with_its_changes(entry: Mapping[str, Any]) -> Mapping[str, Any]:
         return entry
     notes = "\n".join(changes_in(record))
     return {"by": entry.get("by"), "text": f"{entry.get('text')}\n[{notes}]"}
+
+
+def last_change_of(conversation: Sequence[Mapping[str, Any]]) -> Optional[Tuple[str, List[Dict[str, Any]]]]:
+    """(what undoing it reverses, in words; the calls that undo it) of the newest change made in this conversation, when it can be taken back. None
+    otherwise, also when it was undone already."""
+    record = next((e["record"] for e in reversed(conversation) if isinstance(e.get("record"), Mapping)
+                   and e["record"].get("state") in ("done", "corrected", "undone")), None)
+    if record is None or record.get("state") == "undone":
+        return None
+    steps = list(record.get("steps") or ())
+    backs = [back_of_step(step) for step in steps]
+    if not steps or not all(backs):
+        return None
+    calls = [{"call": b["call"], "arguments": {**b["arguments"], **{k: v for k, v in (step.get("arguments") or {}).items() if k == "quest_id"}}}
+             for step, back in reversed(list(zip(steps, backs))) for b in back]
+    said = " ".join(str(step.get("said") or f"{step.get('call', '').replace('_', ' ')}.") for step in steps)
+    return f"It was: {said}", calls
 
 
 def take_backs_of(conversation: Sequence[Mapping[str, Any]]) -> FrozenSet[Tuple[str, str]]:
