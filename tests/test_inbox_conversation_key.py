@@ -6,7 +6,7 @@ orchestrator's auto-wired drain used to read ``quest_id or context conversation_
 looked at ``conv_id``, so in a quest chat the message sat in memory under the conversation id while
 the drain read the quest id. These tests pin that the drain reads the conversation id first.
 """
-from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
+from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
 

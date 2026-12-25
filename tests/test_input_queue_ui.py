@@ -23,7 +23,7 @@ from __future__ import annotations
 import asyncio
 from types import SimpleNamespace
 
-from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
+from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
 from quest_ai_runner.consciousness.terminal.textual_ui import ActivityBar, PromptTextArea, QuestAITerminal
 from quest_ai_runner.consciousness.terminal.textual_ui_widgets import _BUSY_PLACEHOLDER

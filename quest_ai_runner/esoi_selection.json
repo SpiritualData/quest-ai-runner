@@ -815,7 +815,7 @@
    "verdict": "UNMEASURED"
   },
   "modules": {
-   "in_memory": "quest_ai_runner.intelligence.mind.delegation.inbox",
+   "in_memory": "quest_ai_runner.consciousness.request_intake.inbox",
    "resume_session": "quest_ai_runner.intelligence.mind.delegation.resume_request"
   }
  },

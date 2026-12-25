@@ -24,7 +24,7 @@ import pytest
 
 from hubofhubs.api import DeepResult, ProgressEvent
 from hubofhubs.api import EVENT_CONTEXT, EVENT_EXEC, EVENT_PLAN, EVENT_STATUS, EVENT_UNDERSTANDING
-from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
+from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
 from quest_ai_runner.consciousness.terminal.interactive_session_tracker import _DeepRunTracker
 from quest_ai_runner.consciousness.terminal.textual_ui import QuestAITerminal

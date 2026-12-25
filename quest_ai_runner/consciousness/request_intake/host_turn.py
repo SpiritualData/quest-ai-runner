@@ -17,7 +17,7 @@ from quest_ai_runner.consciousness.request_intake.chat_state import BRAINSTORM, 
 from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, answer_chat
 from quest_ai_runner.consciousness.request_intake.host_means import Wired, means_and_models, wire_turns
 from quest_ai_runner.consciousness.request_intake.host_worker import WatchedWorker
-from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
+from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 
 #: Exchanges of the conversation a turn is given.
 RECENT_EXCHANGES = 6

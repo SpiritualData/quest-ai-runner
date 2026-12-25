@@ -309,7 +309,7 @@
 **Disadvantages:** State is lost on restart and is not shared across processes or hosts, so a multi-process deployment needs a different implementation; the cases do not cover the deep retry boundary where a subprocess cannot be re-prompted.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/delegation/inbox.py](../../intelligence/mind/delegation/inbox.py)
+- [quest_ai_runner/consciousness/request_intake/inbox.py](inbox.py)
 
 **Solution id:** [receive-input-mid-run](#receive-input-mid-run) (Receive input mid run)
 

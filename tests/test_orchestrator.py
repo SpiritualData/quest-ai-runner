@@ -805,7 +805,7 @@ def test_input_inbox_auto_drains_into_deep_run():
     # for the very decision that chooses "deep") rather than literally inside the deep run's own
     # brief text. A message that instead arrives WHILE the deep loop is already retrying still
     # folds into the deep brief via :5403, unaffected (see test_deep_run_folds_in_new_user_messages).
-    from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
+    from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
     inbox = InMemoryInbox()
     inbox.push("conv1", "also handle nulls")
     provider = StubProvider(decisions=[

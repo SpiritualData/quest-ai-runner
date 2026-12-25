@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 from quest_ai_runner.consciousness.terminal.opencode_terminal import Turn
 from quest_ai_runner.consciousness.terminal.textual_ui_control import TerminalRunControl
-from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
+from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 
 
 def make_turn():

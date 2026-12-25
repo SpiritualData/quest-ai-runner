@@ -38,7 +38,7 @@ from quest_ai_runner.intelligence.higher_mind.guidance.interface import Guidance
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from quest_ai_runner.body.internal_context.interface import RetrievalAdapter
 from quest_ai_runner.intelligence.subconscious.intuition.anticipation import Anticipator
-from quest_ai_runner.intelligence.mind.delegation.interface import InputInbox
+from quest_ai_runner.consciousness.request_intake.interface import InputInbox
 from quest_ai_runner.self.assembler.resolve import resolve
 from quest_ai_runner.world.tools.tools import ToolRegistry
 

@@ -35,7 +35,7 @@ from quest_ai_runner.body.configuration import config as runner_config
 if TYPE_CHECKING:  # typing only
     from quest_ai_runner.body.configuration.config import RunnerConfig
 from quest_ai_runner.consciousness.request_intake.interface import ChannelTransport, InboundBatch, InboundMessage
-from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
+from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 from quest_ai_runner.consciousness.request_intake.channel_session import ChannelSessionState, ChannelSessionStore, ChannelSink
 from quest_ai_runner.consciousness.request_intake.chat_turn import one_request_flow_selected
 from quest_ai_runner.consciousness.request_intake.host_turn import FlowBrain, HostTurn, conversation_of

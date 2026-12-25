@@ -834,7 +834,7 @@ def build_orchestrator(
     # A default in-process inbox for mid-run user messages, so any interface (chat, Quest frontend,
     # ...) can push new messages and have them folded into the running goal loop automatically. A
     # consumer that already supplied one keeps it; a distributed deployment can pass its own.
-    from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
+    from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
     input_inbox = getattr(cfg, "input_inbox", None) or InMemoryInbox()
 
     hide_own_folders(cfg)

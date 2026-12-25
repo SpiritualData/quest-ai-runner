@@ -34,7 +34,7 @@ from hubofhubs.api import EVENT_EXEC
 from quest_ai_runner.body.internal_context.adapters_values import Escalation
 from hubofhubs.api import SubprocessGoalRunner
 from hubofhubs.api import classify_exec_phase
-from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
+from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 
 
 # --- scripted fake ACP connection --------------------------------------------------------------

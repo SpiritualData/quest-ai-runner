@@ -85,7 +85,7 @@ def test_the_reply_is_handed_to_the_channel():
 
 
 def test_input_that_arrives_mid_run_and_an_attachment_are_handed_to_their_members():
-    from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
+    from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
     provider = ScriptedModel([])
     inbox = InMemoryInbox()
     area = area_over(provider, **{"receive-input-mid-run": inbox})

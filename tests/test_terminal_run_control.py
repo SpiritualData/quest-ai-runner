@@ -19,7 +19,7 @@ from types import SimpleNamespace
 from typing import Any, Dict, List
 
 from hubofhubs.api import DeepResult
-from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
+from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig, OrchestratorResult
 from hubofhubs.api import RunControl

@@ -17,7 +17,7 @@ from __future__ import annotations
 import threading
 from typing import Dict, List
 from esoi import implementation
-from quest_ai_runner.intelligence.mind.delegation.interface import InputInbox
+from quest_ai_runner.consciousness.request_intake.interface import InputInbox
 
 
 

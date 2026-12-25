@@ -15,7 +15,7 @@ from esoi import Lazy
 from quest_ai_runner.body.intake_sources.interface import ContextFeeding
 from quest_ai_runner.consciousness.request_intake.interface import ChannelTransport
 from quest_ai_runner.intelligence.mind.context_intake.attachments import AttachmentPreparing
-from quest_ai_runner.intelligence.mind.delegation.interface import InputInbox
+from quest_ai_runner.consciousness.request_intake.interface import InputInbox
 from quest_ai_runner.intelligence.mind.planner.interface import MessageRouting
 
 

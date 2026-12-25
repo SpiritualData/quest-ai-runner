@@ -69,7 +69,7 @@ Selecting a deep runner is just `RunnerConfig.deep_runner`, exactly as it is for
 ```python
 from quest_ai_runner.body.configuration.config import RunnerConfig
 from quest_ai_runner.adapters.__init__ import AcpConfig, AcpDeepRunner
-from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
+from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 
 inbox = InMemoryInbox()          # the same inbox the interface pushes user messages into
 

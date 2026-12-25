@@ -107,7 +107,7 @@ from quest_ai_runner.intelligence.mind.orchestrator import (
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import card_update_store, future_context_channel
 from quest_ai_runner.world.tools.worker_result import deep_future_context, normalize_future_context
 from quest_ai_runner.body.configuration.config import RunnerConfig
-from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
+from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 from quest_ai_runner.intelligence.mind.planner.recipes import RecipeStore
 
 # Response Quality: what a reply may and may not carry
