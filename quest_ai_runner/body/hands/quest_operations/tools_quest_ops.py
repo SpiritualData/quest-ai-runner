@@ -870,7 +870,8 @@ def goal_row(goal: Mapping[str, Any], names: Mapping[str, str]) -> Dict[str, Any
             "completed": bool(goal.get("completed")), "abandoned": bool(goal.get("abandoned")),
             "completed_on": (day_of(goal.get("completed_at")) or None) if goal.get("completed") else None, "added_on": day_of(goal.get("created_at")),
             "time_scope": goal.get("time_scope"), "period": goal.get("period"),
-            "due": due.isoformat() if due else None, "parent_goal_id": goal.get("parent_goal_id"),
+            "due": due.isoformat() if due else None, "at": str(goal.get("scheduled_start") or "").partition("T")[2][:5] or None,
+            "minutes": goal.get("scheduled_duration") or None, "parent_goal_id": goal.get("parent_goal_id"),
             "spec_solution_id": goal.get("spec_solution_id") or None, "spec_metric_id": goal.get("spec_metric_id") or None}
 
 
@@ -881,7 +882,8 @@ def goal_line(row: Mapping[str, Any]) -> str:
         state += f" {row['completed_on'].isoformat()}"       # the day it was marked done: "what got done this week" is read from it
     text = f" | {trim(row['text'], GOAL_TEXT_CHARS)}" if row.get("text") else ""
     added = f" (added {row['added_on'].isoformat()})" if row.get("added_on") else ""
-    return (f"- {row['id']} [{state}] due {row.get('due') or 'no date'} ({row.get('time_scope')}) "
+    at = f" at {row['at']}" + (f" for {row['minutes']} minutes" if row.get("minutes") else "") if row.get("at") else ""
+    return (f"- {row['id']} [{state}] due {row.get('due') or 'no date'}{at} ({row.get('time_scope')}) "
             f"for {who}: {trim(row['title'], 120)}{added}{text}")
 
 

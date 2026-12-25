@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
-- Request flow: one operation for each thing a person can do (`system_operations/lean.py`, the whole list held under 45,000 characters), receipts of goal changes that say the day, the time and what it was before, and `undo_last_change`, which runs the calls that take the last change back.
+- Request flow: one operation for each thing a person can do (`system_operations/lean.py`, the whole list held under 45,000 characters), receipts of goal changes that say the day, the time and what it was before, and `undo_last_change`, which runs the calls that take the last change back. A goal listing shows the time and length of a goal that has one.
 - Conversation state in the hub's request flow: brainstorming is left or started by an operation (`Chat.mode`); a change waiting on a card can be run, edited or dropped in words (`Chat.claim_waiting` sees to it that it runs once); a request that stopped keeps what it did, and going on with it does not do that again; after the reply the turn is handed to the cards' write-back and the pathway log on a thread of its own (`answer_chat(..., pathways=)`).
 
 - A turn answered through the hub's request flow says in plain words what it is doing and, from each receipt, what came of it; sends the work trace (`Chat.work_trace`) of the records and pages its reads gave; and ends with a `tokens` event counting every model call of the turn, tool turns included.

@@ -3,6 +3,7 @@ import json
 
 from hubofhubs.api import tool_of
 
+from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import goal_line, goal_row
 from quest_ai_runner.body.hands.system_operations.cards import done_record, last_change_of
 from quest_ai_runner.body.hands.system_operations.lean import BUDGET_CHARS, LEAN, NOT_OFFERED, UNDO, LeanOperations
 from quest_ai_runner.body.hands.system_operations.quest_operations import Means, QuestOperations, Turn
@@ -83,3 +84,9 @@ def test_several_fields_of_a_quest_are_one_call_and_one_receipt():
     receipt = system.carry_out("change_quest", {"name": "Marathon", "purpose": "to be fit"}, "u1", HOME)
 
     assert receipt.operation == "change_quest" and "Marathon" in receipt.said and "to be fit" in receipt.said
+
+
+def test_a_goal_that_has_a_time_is_listed_with_it():
+    row = goal_row({"id": "g1", "name": "Run", "scheduled_date": "2026-12-26", "scheduled_start": "2026-12-26T07:00:00", "scheduled_duration": 30}, {})
+    assert "due 2026-12-26 at 07:00 for 30 minutes" in goal_line(row)
+    assert " at " not in goal_line(goal_row({"id": "g2", "name": "Rest", "scheduled_date": "2026-12-26"}, {}))
