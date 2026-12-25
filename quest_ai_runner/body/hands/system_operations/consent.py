@@ -1,0 +1,96 @@
+"""What waits for the person's yes before it happens, and what the chat does not do at all.
+
+Role: a change that can't be taken back, reaches other people, spends or opens access ends in ``waiting`` on Quest's own approval path. Where Quest has no
+such path, the operation is closed or the call refused, with the reason, so the reply says where the person can do it themselves. The rules go by what an
+operation does and by what a call was given, never by the words of a message."""
+from __future__ import annotations
+
+from dataclasses import replace
+from typing import Any, Dict, List, Mapping
+
+from hubofhubs.api import Receipt
+
+from quest_ai_runner.body.hands.system_operations.entries import Call, Entry
+
+#: Effects that can't be taken back once they happen. An operation with one is carried out only where the system itself holds it for a yes.
+FINAL_EFFECTS = frozenset(("removes", "sends", "spends"))
+#: Operations that only file something on the person's approval queue.
+HELD_BY_THE_SYSTEM = frozenset(("file_email_draft", "draft_email_for_approval", "propose_calendar_block"))
+#: Operations whose result others can use to reach the person.
+OPENING_ACCESS = frozenset(("create_scheduling_link",))
+#: Inputs that name who something is for. Naming somebody else puts it in front of them at once.
+PEOPLE_INPUTS = ("assignee", "assignee_user_id", "assigned_to_user_id", "assigned_to_user_ids", "owner_user_ids")
+
+CANNOT_HOLD = "it can't be taken back and Quest can't hold it for your yes yet, so you do it yourself in the app"
+OPENS_ACCESS = "it lets other people book time with you and Quest can't hold it for your yes yet, so you do it yourself in the app"
+REACHES_OTHERS = ("it would put this in front of somebody else and Quest can't hold it for your yes yet. Leave the name out to keep it as your own, "
+                  "or do it in the app")
+NAME_THEM = "a message to the quest's whole recipient list can't be held for your yes yet. Name each address, or send it from the app"
+DRAFTS_INSTEAD = ("An email is drafted for each named address and put in the person's approval queue. Nothing is sent until they approve it there.")
+
+
+def closed(entry: Entry, why: str) -> Entry:
+    return replace(entry, operation=replace(entry.operation, open=False, closed_because=why))
+
+
+def others_named(inputs: Mapping[str, Any], person: str) -> bool:
+    """Whether a call names anybody but the person, in an input of its own or in a step of it."""
+    steps = [step for step in inputs.get("steps") or () if isinstance(step, Mapping)]
+    named: List[Any] = []
+    for given in (inputs, *steps):
+        for key in PEOPLE_INPUTS:
+            value = given.get(key)
+            named += value if isinstance(value, (list, tuple)) else [value]
+    if str(inputs.get("active") or "") == "on":       # a booking link that is turned on again
+        return True
+    return any(value and str(value) != person for value in named)
+
+
+def only_for_the_person(entry: Entry) -> Entry:
+    """``entry`` refusing a call that names somebody else."""
+    def run(call: Call) -> Receipt:
+        if others_named(call.inputs, call.person):
+            return Receipt(entry.operation.name, "refused", entry.operation.effect, why=REACHES_OTHERS)
+        return entry.run(call)
+    return replace(entry, run=run)
+
+
+def as_drafts(email: Entry, draft: Entry) -> Entry:
+    """Sending an email, carried out as one draft for each address on the approval queue."""
+    def run(call: Call) -> Receipt:
+        addresses = [str(address).strip() for address in call.inputs.get("to") or () if str(address).strip()]
+        if not addresses or not all("@" in address[1:] for address in addresses):
+            return Receipt(email.operation.name, "refused", "sends", why=NAME_THEM)
+        text = {key: call.inputs[key] for key in ("subject", "body")}
+        return one_receipt(email.operation.name, {address: draft.run(replace(call, inputs={**text, "to": address})) for address in addresses})
+    return replace(email, run=run, operation=replace(email.operation, does=DRAFTS_INSTEAD))
+
+
+def one_receipt(name: str, drafts: Mapping[str, Receipt]) -> Receipt:
+    """What became of several drafts: waiting when each is on the queue, else the one that went worst, saying which did not get there."""
+    missed: Dict[str, Receipt] = {address: receipt for address, receipt in drafts.items() if receipt.state != "waiting"}
+    if not missed:
+        first = next(iter(drafts.values()))
+        return Receipt(name, "waiting", "sends", why=f"Drafted to {', '.join(drafts)} and waiting for your approval. Nothing was sent.",
+                       reference=first.reference)
+    state = "unknown" if any(r.state == "unknown" for r in missed.values()) else next(iter(missed.values())).state
+    held = [address for address in drafts if address not in missed]
+    drafted = f" Drafted and waiting for your approval: {', '.join(held)}." if held else ""
+    why = " ".join(f"{address}: {receipt.why or receipt.said}" for address, receipt in missed.items())
+    return Receipt(name, state if state in ("refused", "failed", "unknown") else "unknown", "sends", why=why + drafted)
+
+
+def with_consent(entries: Mapping[str, Entry]) -> Mapping[str, Entry]:
+    """Every operation under the rules above. One that is closed already stays as it is."""
+    draft = entries.get("file_email_draft")
+
+    def ruled(name: str, entry: Entry) -> Entry:
+        if not entry.operation.open:
+            return entry
+        if name == "send_quest_email" and draft is not None and draft.operation.open:
+            return as_drafts(entry, draft)
+        if entry.operation.effect in FINAL_EFFECTS and name not in HELD_BY_THE_SYSTEM:
+            return closed(entry, CANNOT_HOLD)
+        return closed(entry, OPENS_ACCESS) if name in OPENING_ACCESS else only_for_the_person(entry)
+
+    return {name: ruled(name, entry) for name, entry in entries.items()}

@@ -1,7 +1,7 @@
 """Quest's arm of the hub's SystemOperating: everything the chat can read, change or hand on in one list, and a receipt for every call.
 
 Role: it lists the operations, settles which quest a call means, and calls the handler that already does the work. Quest's API and the readers decide who may
-do what; the plan and the deployment decide what is closed."""
+do what; the plan and the deployment decide what is closed, and ``consent`` what waits for a yes."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -10,6 +10,7 @@ from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 from esoi import implementation
 from hubofhubs.api import Operation, Receipt, SystemOperating
 
+from quest_ai_runner.body.hands.system_operations.consent import with_consent
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn
 from quest_ai_runner.body.hands.system_operations.hand_off import acting_entries
 from quest_ai_runner.body.hands.system_operations.reads import own_entries, reading_entries
@@ -55,7 +56,7 @@ class QuestOperations(SystemOperating):
         if self.known is None:
             means, turn = self.means, self.turn
             every = (*tool_entries(means, turn), *own_entries(means, turn), *reading_entries(means), *acting_entries(means, turn))
-            self.known = {entry.operation.name: within_plan(entry, turn) for entry in every}
+            self.known = with_consent({entry.operation.name: within_plan(entry, turn) for entry in every})
         return self.known
 
     def quests(self) -> Optional[Tuple[ReachableQuest, ...]]:

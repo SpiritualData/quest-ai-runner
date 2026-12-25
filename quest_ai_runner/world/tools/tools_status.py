@@ -15,6 +15,7 @@ result or the HTTP exchange, never from reading words in model output (hard rule
 """
 from __future__ import annotations
 
+import socket
 from enum import Enum
 from typing import Any, Optional
 
@@ -61,8 +62,11 @@ def as_status(value: Any, default: Optional[ToolStatus] = None) -> Optional[Tool
 
 
 def status_of_error(error: BaseException) -> ToolStatus:
-    """The status a raised error carries (``write_status`` on a client write error), else ``failed``."""
-    return as_status(getattr(error, "write_status", None), ToolStatus.FAILED)
+    """The status a raised error carries (``write_status`` on a client write error). Else a timeout or a lost connection is ``unknown``, since what was
+    sent may have arrived; a connection that was never made, and any other error, is ``failed``."""
+    never_arrived = isinstance(error, (ConnectionRefusedError, socket.gaierror))
+    lost = isinstance(error, (TimeoutError, ConnectionError)) and not never_arrived
+    return as_status(getattr(error, "write_status", None), ToolStatus.UNKNOWN if lost else ToolStatus.FAILED)
 
 
 def decision_id_of(payload: Any) -> str:

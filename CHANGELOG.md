@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Quest's declared operations (the list the hub's request flow uses) never do at once what can't be taken back, reaches somebody else or opens access: an email is drafted into the approval queue for each named address, a deletion and a booking link are closed with where to do it, and a call that names somebody else is refused. A raised timeout or lost connection on a write is `unknown`, not `failed`. In a conversation others read, a change no longer takes a goal's title from the tool's result.
+
 - A change that was sent and got no answer is never sent again on the quick path for common requests, also after an approval: the person reads that nobody knows whether it was made.
 
 - Four QAR solutions that only gave a hub or ESOI solution QAR's values are applied instead (finding a card by meaning, selecting specifications, searching cards with specifications, going on with a stopped task). The `spec-selection` and `search-cards-and-specs` rival arms are removed, `select_specs` and `search_cards_and_specs` are plain functions, the collection tools are in `tools_quest_collections` and the reply wording checks in `status_wording`.

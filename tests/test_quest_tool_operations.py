@@ -119,8 +119,8 @@ CALLS = [
     ("complete_goal", {"goal_id": "g1"}, "done", only("goals", {"g1": True, "g2": False}), None),
     ("complete_goal", {"goal_id": "nope"}, "failed", NOTHING, None),
     ("complete_goal", {}, "refused", NOTHING, None),
-    ("delete_quest_goal", {"goal_id": "g2", **ASKED}, "done", only("goals", {"g1": False}), None),
-    ("delete_quest_goal", {"goal_id": "g2"}, "failed", NOTHING, None),
+    ("delete_quest_goal", {"goal_id": "g2", **ASKED}, "refused", NOTHING, None),       # a deletion can't be held for a yes, so the chat does not make it
+    ("delete_quest_goal", {"goal_id": "g2"}, "refused", NOTHING, None),
     ("hand_to_environment", {"goal": "x"}, "refused", NOTHING, None),
     ("invent_a_quest_field", {}, "refused", NOTHING, None),
     ("add_quest_note", {"text": "ok then", "colour": "red"}, "failed", NOTHING, None),

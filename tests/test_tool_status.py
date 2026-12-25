@@ -460,3 +460,11 @@ def test_a_custom_tool_that_returns_a_client_write_directly_keeps_its_status_and
     result = registry.invoke("applied_one", {}, ToolContext())
     assert result.status is ToolStatus.APPLIED and result.ok and result.data == {"id": "g1", "title": "T"}
     assert '"id": "g1"' in result.text and "WriteResult" not in result.text
+
+
+def test_a_timeout_or_lost_connection_is_unknown_and_a_connection_never_made_is_failed():
+    from quest_ai_runner.world.tools.tools_status import status_of_error
+    for lost in (TimeoutError(), ConnectionResetError(), ConnectionAbortedError()):
+        assert status_of_error(lost) is ToolStatus.UNKNOWN
+    for never in (ConnectionRefusedError(), RuntimeError("boom")):
+        assert status_of_error(never) is ToolStatus.FAILED

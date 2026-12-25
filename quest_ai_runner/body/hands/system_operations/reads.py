@@ -19,8 +19,8 @@ def failed(name: str, why: str) -> Receipt:
 
 
 def given(name: str, passages: Sequence[Passage], nothing: str) -> Receipt:
-    """A read that ran: its passages, or the sentence that says it found nothing."""
-    return Receipt(name, "done", said="" if passages else nothing, passages=tuple(passages))
+    """A read that ran: its passages, or the sentence that says it found nothing, which is this module's own and so may be said to everybody."""
+    return Receipt(name, "done", said="" if passages else nothing, passages=tuple(passages), open_to_all=not passages)
 
 
 def observed(name: str, found: Any, where: str, public: bool = False) -> Receipt:

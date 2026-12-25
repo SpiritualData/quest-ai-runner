@@ -82,16 +82,16 @@ def read_receipt(result: ToolResult, source: ReadFrom, limit: int = 0) -> Receip
     total = result.total if result.total is not None and result.total >= len(passages) else None
     newest = source.operation == "list_quest_notes" and limit and len(passages) >= limit
     why = f"only the newest {len(passages)} notes were read, and there may be older ones" if newest else ""
-    return Receipt(source.operation, "done", said=said, why=why, passages=passages, total=total)
+    return Receipt(source.operation, "done", said=said, why=why, passages=passages, total=total, open_to_all=source.open_to_all)
 
 
 def change_receipt(name: str, effect: str, inputs: Mapping[str, Any], result: ToolResult, quest: str,
                    quests: Optional[Sequence[ReachableQuest]] = None, shared: bool = False) -> Receipt:
-    """What a change left so, in a sentence, or why it did not happen. Where others read (``shared``), a tool's own words are left out, since they may
-    quote what a record held before."""
+    """What a change left so, in a sentence, or why it did not happen. Where others read (``shared``), a tool's own words and what its result holds are
+    left out, since they may quote what a record held before."""
     state = STATE_OF_STATUS[result.status]
     data = result.data if isinstance(result.data, Mapping) else {}
-    now, aim = sentences_for(name, values_of(inputs, data, quest))
+    now, aim = sentences_for(name, values_of(inputs, {} if shared else data, quest))
     said_by_tool = "" if shared else plain(ReadFrom(name, quests=quests).readable(result.text))
     if name in OWN_WORDS and said_by_tool:
         now = sentence(said_by_tool)

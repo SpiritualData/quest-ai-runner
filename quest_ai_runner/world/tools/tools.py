@@ -694,7 +694,12 @@ class ToolRegistry:
                 text = (str(e) if typed else
                         f"{name} could not use the arguments as given ({type(e).__name__}); nothing was changed. Check each argument against the tool's "
                         "parameters (a list where a list is asked, a number where a number is asked) and call it again." if shaped else f"{name} failed: {e}")
-                box["result"] = ToolResult(ok=False, text=text, status=status_of_error(e))
+                status = status_of_error(e)
+                if status is ToolStatus.UNKNOWN and not spec.mutates:      # a read that got no answer changed nothing
+                    status = ToolStatus.FAILED
+                elif status is ToolStatus.UNKNOWN and not typed:
+                    text = f"{name} got no answer, so it may or may not have happened ({type(e).__name__}). Check before trying again."
+                box["result"] = ToolResult(ok=False, text=text, status=status)
 
         t = threading.Thread(target=run_handler, name=f"tool-{name}", daemon=True)
         t.start()

@@ -6,6 +6,7 @@ import pytest
 from hubofhubs.api import Observation, SystemOperating
 from hubofhubs.world.tools.deep import DeepResult
 
+from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, PEOPLE_INPUTS
 from quest_ai_runner.body.hands.system_operations.quest_operations import Means, QuestOperations, Turn
 from quest_ai_runner.body.hands.system_operations.sentences import OWN_WORDS
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, build_tool_registry, set_quest_client_factory
@@ -209,20 +210,81 @@ def test_every_writing_operation_says_what_is_now_so_in_words_and_with_no_id():
     for spec in registry.all():
         spec.handler = lambda args, ctx: ToolResult(True, "Did something to quest quest_home, goal goal_1.", data={"goal_id": "goal_1", "id": "task_9"})
     system = operations(quest, registry=registry)
-    wrote = [o for o in system.offered("", "u1", HOME) if o.effect != "reads" and registry.get(o.name) and o.open]
+    wrote = [o for o in system.offered("", "u1", HOME) if o.effect != "reads" and registry.get(o.name) and o.open and o.name != "send_quest_email"]   # drafted instead
     assert len(wrote) > 40
     for o in wrote:
-        inputs = {key: ("goal_1" if key.endswith("_id") else "blue door") for key in o.inputs.get("required") or ()}
+        inputs = {key: ("u1" if key in PEOPLE_INPUTS else "goal_1" if key.endswith("_id") else "blue door") for key in o.inputs.get("required") or ()}
         receipt = call(system, o.name, inputs)
         assert receipt.state == ("handed_on" if o.effect == "hands_on" else "done"), (o.name, receipt)
         assert receipt.said.endswith((".", "?", "!", "\u201d")) and not IDS.search(receipt.said), (o.name, receipt.said)
         assert o.name in OWN_WORDS or "Did something" not in receipt.said, o.name
 
 
+# ---- what waits for a yes ----------------------------------------------------------------------------------------------------------------------------------------------------
+
+#: Every change the chat carries out at once. Each can be undone and reaches nobody else; a new one is added here only after that has been checked.
+AT_ONCE = """add_collection_entry add_collection_field add_quest_measurable_outcome add_quest_note add_quest_strategy apply_spec_edit assign_goal
+change_account_setting complete_goal create_decision create_goal create_or_update_quest_goal create_quest_experiment create_quest_goal create_quest_habit
+create_quest_workflow create_sub_intent create_task edit_spec_record investigate_for_quest mark_insight_acted_on mark_quest_investigation_item place_quest
+propose_metric_value propose_quest quick_write_acceptance_criteria quick_write_current_state quick_write_name quick_write_outcome quick_write_purpose
+quick_write_scope record_ask refresh_spec remember_preference update_ask update_collection_entry update_goal update_outcome_progress
+update_quest_acceptance_criteria update_quest_current_state update_quest_experiment update_quest_habit update_quest_name update_quest_outcome
+update_quest_preferences update_quest_purpose update_quest_scope update_quest_settings update_scheduling_link""".split()
+
+
+def called(quest):
+    """The operations over tools that only note that they were called, and the list of those calls."""
+    registry, calls = registry_for(quest), []
+    for spec in registry.all():
+        def handler(args, ctx, name=spec.name):
+            calls.append((name, args))
+            held = name == "file_email_draft"
+            return ToolResult(True, "Done.", data={"decision_id": "dec_1"} if held else {}, status=ToolStatus.HELD if held else ToolStatus.APPLIED)
+        spec.handler = handler
+    return operations(quest, registry=registry), calls
+
+
+def test_every_operation_by_effect_waits_is_closed_or_has_been_checked():
+    system, _ = called(Quest())
+    every = system.offered("", "u1", HOME)
+    for o in (o for o in every if o.effect in FINAL_EFFECTS and o.open):
+        assert o.name in HELD_BY_THE_SYSTEM or o.name == "send_quest_email", f"{o.name} {o.effect} at once"
+    others = sorted(o.name for o in every if o.effect != "reads" and o.effect not in FINAL_EFFECTS and o.open)
+    assert others == sorted(AT_ONCE)
+    closed = {o.name: o.closed_because for o in every}
+    assert "yourself in the app" in closed["delete_quest_experiment"] and "book time" in closed["create_scheduling_link"]
+
+
+def test_no_call_puts_something_in_front_of_somebody_else():
+    system, calls = called(Quest())
+    named = {o.name: key for o in system.offered("", "u1", HOME) for key in PEOPLE_INPUTS if o.open and key in (o.inputs.get("properties") or {})}
+    assert {"create_decision", "create_task", "assign_goal", "create_quest_goal"} <= set(named)
+    for name, key in named.items():
+        given = {k: "blue door" for k in listed(system)[name].inputs.get("required") or ()}
+        given[key] = ["u2"] if key.endswith("s") else "u2"
+        receipt = call(system, name, given)
+        assert receipt.state == "refused" and "somebody else" in receipt.why, (name, receipt)
+    step = {"title": "call", "assignee": "u2"}
+    assert call(system, "create_quest_workflow", {"title": "t", "steps": [step]}).state == "refused"
+    assert call(system, "update_scheduling_link", {"link": "a", "active": "on"}).state == "refused"
+    assert calls == []
+    assert call(system, "create_task", {"text": "x", "assignee_user_id": "u1"}).state == "handed_on"
+
+
+def test_an_email_is_drafted_for_each_address_and_nothing_is_sent():
+    system, calls = called(Quest())
+    receipt = call(system, "send_quest_email", {"subject": "Hi", "body": "there", "to": ["ana@example.org", "bo@example.org"]})
+    assert (receipt.state, receipt.reference) == ("waiting", "dec_1") and "Nothing was sent" in receipt.why
+    assert [(name, args["to"]) for name, args in calls] == [("file_email_draft", "ana@example.org"), ("file_email_draft", "bo@example.org")]
+    assert call(system, "send_quest_email", {"subject": "Hi", "body": "there"}).state == "refused"
+    assert call(system, "send_quest_email", {"subject": "Hi", "body": "there", "to": ["Ana"]}).state == "refused"
+    assert len(calls) == 2
+
+
 def test_a_fault_is_never_raised_and_a_change_sent_without_an_answer_is_unknown():
     quest = Quest()
     quest.broken.add("write")
-    assert call(operations(quest), "add_quest_note", {"text": "x"}).state in ("failed", "unknown")
+    assert call(operations(quest), "add_quest_note", {"text": "x"}).state == "unknown"
     assert call(answering("add_quest_note", RuntimeError("boom")), "add_quest_note", {"text": "x"}).state == "failed"
     assert call(operations(), "fly_to_the_moon").state == "refused"
     assert call(operations(client_factory=lambda: 1 / 0), "add_quest_note", {"text": "x", "quest": "house"}).state == "refused"
@@ -258,6 +320,8 @@ def test_where_others_read_no_earlier_value_and_no_other_quest_is_told():
     system = operations(quest, turn=Turn(shared=True), registry=registry)
     assert "private" not in call(system, "quick_write_current_state", {"value": "tired"}).said
     assert "private" not in call(system, "add_quest_note", {"text": "x"}).why
+    registry.get("complete_goal").handler = lambda args, ctx: ToolResult(True, "ok", data={"title": "a private title", "goal_title": "a private title"})
+    assert "private" not in call(system, "complete_goal", {"goal_id": "goal_1"}).said
     assert "swim" not in call(system, "add_quest_note", {"text": "x", "quest": "run"}).why
 
 
