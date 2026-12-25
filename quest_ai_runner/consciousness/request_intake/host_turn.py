@@ -192,7 +192,7 @@ class FlowBrain:
         try:
             while (event := events.get()) is not finished:
                 if new and event.get("type") == EVENT_RESULT:      # what they are asked is shown in code's words, under the reply
-                    event = {**event, "text": f"{event.get('text', '')}\n\n{self.asks.keep(key, new)}".strip()}
+                    event = {**event, "text": self.asks.keep(key, new, str(event.get("text") or ""))}
                 seen.append(event)
                 self.follow_mode(turn.conv_id, event)
                 yield from shown(event)

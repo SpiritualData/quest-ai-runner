@@ -38,11 +38,13 @@ class PendingAsks:
             return uuid.uuid4().hex
         return hold
 
-    def keep(self, key: Key, new: List[Held]) -> str:
-        """Start waiting on ``new`` and give what the person is shown."""
+    def keep(self, key: Key, new: List[Held], reply: str = "") -> str:
+        """Start waiting on ``new`` and give ``reply`` with what the person is shown under it. What the reply already says whole is not said twice."""
         with self.lock:
             self.waiting[key] = list(new)
-        return "\n\n".join([*(held.words for held in new), PROMPT])
+        said = " ".join(reply.split())
+        unsaid = [held.words for held in new if " ".join(held.words.split()) not in said]
+        return "\n\n".join(part for part in (reply, *unsaid, PROMPT) if part).strip()
 
 
 def run_approved(means: Means, held: List[Held], person: str, words: str) -> str:

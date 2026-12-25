@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 from hubofhubs.world.tools.deep import DeepResult
 
+from quest_ai_runner.consciousness.request_intake.host_asks import PendingAsks
 from quest_ai_runner.consciousness.request_intake.host_means import logs_reader
 from quest_ai_runner.consciousness.request_intake.host_turn import HostTurn, conversation_of, is_turn_end
 from tests.flow_host_support import ADD_NOTE, HOME, REMOVE_EXPERIMENT, Assembler, Quest, Runner, brain_with, calls, hand, says
@@ -327,3 +328,10 @@ def test_work_verified_as_met_is_done_once_though_the_workers_own_check_objected
     list(brain.stream(HostTurn("fix the gutter", conv_id="c1")))
     assert len(runner.given) == 1
     assert "Not done" not in vendor.given[1] and "also said" in vendor.given[1]
+
+
+def test_a_reply_that_already_says_what_is_asked_does_not_get_it_twice():
+    asks = PendingAsks()
+    held = [SimpleNamespace(words="Delete the experiment?")]
+    assert asks.keep(("c1", ""), held, "You are asked: Delete the experiment?").count("Delete the experiment?") == 1
+    assert asks.keep(("c1", ""), held, "It waits.").count("Delete the experiment?") == 1
