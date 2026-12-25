@@ -350,3 +350,17 @@ def test_a_question_beside_a_change_is_answered_from_its_own_read_in_one_reply()
     assert out["direct"] and out["operation"] == "several_operations", out
     assert "create_quest_goal" in called and "get_schedule" in called
     assert "Buy stamps" in out["reply"]
+
+
+def test_a_waiting_change_that_got_no_answer_says_so_and_is_not_called_done():
+    """Promise: when nobody knows whether an approved change was made, the person reads that, and it is not counted as carried out."""
+    from quest_ai_runner.body.muscle_memory.practiced_actions import run_waiting
+    declared = {"name": "add_item", "when": "add an item", "examples": [], "reply": "say", "read_only": False,
+                "steps": [{"call": "create_item", "arguments": {"title": "the title"}, "from": "request", "writes": True}]}
+    record = {"state": "awaiting_approval", "declared": declared, "operation": "add_item", "request": "add milk", "arguments": {},
+              "proposed_steps": [{"call": "create_item", "from": "request", "arguments": {"title": "Milk"}}]}
+
+    def run_step(call, arguments):
+        raise TimeoutError("no answer")
+    out = run_waiting(record, {}, run_step)
+    assert out["ok"] is False and out["unfinished"] and "don't know whether it was made" in out["why"]

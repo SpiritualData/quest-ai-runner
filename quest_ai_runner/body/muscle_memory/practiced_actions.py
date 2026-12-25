@@ -94,6 +94,8 @@ def run_waiting(record: Mapping[str, Any], parameters: Mapping[str, Any], run_st
     out = run_proposed(record, dict(parameters or {}), kit.run, ask, kit.show, plain_text, has_internal_id, approve="never", capture=original_of, defaults=defaults_for(date.today()))
     if not out.get("direct"):
         return {"ok": False, "why": str(out.get("why") or "it could not run"), "missing": out.get("missing") or [], "done": out.get("done") or []}
+    if out.get("state") == "unfinished":       # something was changed, or nobody knows whether it was: what the person reads says which, and the button is not a way to do it twice
+        return {"ok": False, "why": out["reply"], "missing": [], "done": out.get("steps") or [], "unfinished": True}
     finished(str(out.get("operation", "")), "direct")
     return {"ok": True, "reply": out["reply"], "record": out["record"], "view": view_of(out["record"], run_step, kit.names), "model_calls": out.get("model_calls", 0)}
 

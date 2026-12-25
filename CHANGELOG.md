@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A change that was sent and got no answer is never sent again on the quick path for common requests, also after an approval: the person reads that nobody knows whether it was made.
+
+- Four QAR solutions that only gave a hub or ESOI solution QAR's values are applied instead (finding a card by meaning, selecting specifications, searching cards with specifications, going on with a stopped task). The `spec-selection` and `search-cards-and-specs` rival arms are removed, `select_specs` and `search_cards_and_specs` are plain functions, the collection tools are in `tools_quest_collections` and the reply wording checks in `status_wording`.
+
+- `quest_ai_runner.body.hands.system_operations.quest_operations.QuestOperations` implements the hub's `SystemOperating` for Quest: every read, change and hand-off of the chat in one list, each call answered with a receipt. Not selected or wired into the chat yet. A tool read can be returned whole (`read_chars` in the tool context), and `ToolResult.total` says how many there are when a read gives a part.
+
 - An operation replayed from an earlier request is no longer done twice: since 0.7.25 the turn failed right after the change was made and was then handled again. An error after an operation ran now ends the turn on its result, and one that waits for approval names its card.
 - A person's open words are taken into a quest (`take_in_words`, `take_in_words_spec`): they see once what was understood, and each step goes to whoever does it (AI task, automation, offered or required person). New client methods `get_esoi_folder` and `apply_esoi_folder`; `create_decision` takes `takes`, `screen` and `act`; asks answered in words get no default, button or deadline.
 - A goal is placed or moved to the time the person gave, and they are told what else is on then; it is no longer put at another time without a word.
