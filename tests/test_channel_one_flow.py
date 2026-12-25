@@ -1,4 +1,6 @@
 """A live channel turn on the hub's request flow. Scripted models, a fake transport, Quest in memory."""
+import time
+
 from quest_ai_runner.body.configuration.config import RunnerConfig
 from quest_ai_runner.consciousness.request_intake.channel_runner import ChannelRunner
 from tests.flow_host_support import Runner, brain_with, calls, hand, says
@@ -48,3 +50,10 @@ def test_what_a_message_carries_reaches_the_model_and_a_turn_past_its_time_stops
     runner, transport = runner_for(brain, tmp_path, channel_turn_timeout_seconds=0.000001)
     send(runner, text="fix the gutter")
     assert [r.kind for r in transport.sent] == ["error"] and "longer" in transport.sent[0].text
+
+
+def test_a_workers_run_longer_than_the_turns_seconds_is_still_answered(tmp_path):
+    brain, _, _ = brain_with(hand("fix the gutter"), says("The work “fix the gutter” is done."), runner=Runner(during=lambda given: time.sleep(0.6)))
+    runner, transport = runner_for(brain, tmp_path, channel_turn_timeout_seconds=0.4)
+    send(runner, text="fix the gutter")
+    assert [r.kind for r in transport.sent if r.kind == "error"] == [] and "is done" in transport.sent[-1].text

@@ -32,9 +32,21 @@ class Assembler:
         self.recorded.append((query, outcome))
 
 
-def brain_with(*turns, runner=None, quest=None, assembler=None, person="u1"):
+class Judged(Vendor):
+    """The scripted vendor, which also judges a worker's run: ``verdicts`` in turn, then met."""
+
+    def __init__(self, *turns, verdicts=()):
+        super().__init__(*turns)
+        self.verdicts, self.judged = list(verdicts), []
+
+    def plan(self, prompt, *, model, tool_schema):
+        self.judged.append(prompt)
+        return self.verdicts.pop(0) if self.verdicts else {"met": True, "reason": "the report says it is fixed"}
+
+
+def brain_with(*turns, runner=None, quest=None, assembler=None, person="u1", verdicts=()):
     """A brain over a scripted vendor, plus the vendor and the in-memory Quest."""
-    quest, vendor = quest or Quest(), Vendor(*turns)
+    quest, vendor = quest or Quest(), Judged(*turns, verdicts=verdicts)
     registry = SimpleNamespace(resolve_tier=lambda tier: tier, explicit_model=lambda name: None)
     means = Means(registry=registry_for(quest), client_factory=lambda: quest, deep_worker=runner, assembler=assembler)
     return FlowBrain(Wired(provider=vendor, registry=registry, means=means, context_assembler=assembler, person=person)), vendor, quest

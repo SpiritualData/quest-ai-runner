@@ -216,6 +216,8 @@ class ChannelRunner:
                 else:
                     terminal_result = item
                     break
+                if isinstance(orch, FlowBrain) and isinstance(item, dict) and "run_id" in (item.get("data") or {}):
+                    turn_deadline = None      # a worker's run is long work, ended by its own rules or the person, not by a chat turn's seconds
                 if turn_deadline is not None and time.monotonic() > turn_deadline:
                     if isinstance(orch, FlowBrain):
                         stream.close()      # ends the worker and the flow's thread

@@ -5,17 +5,19 @@ entry, the same one the app's chat uses."""
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import Any, Callable, Optional, Tuple
 
 from quest_ai_runner.body.configuration.config_assembler import resolve_context_assembler
 from quest_ai_runner.body.configuration.config_core_settings import install_for_config
 from quest_ai_runner.body.configuration.config_orchestrator import default_guidance, wire_mcp_and_channels, wire_providers, wire_web_research
-from quest_ai_runner.body.configuration.config_resolvers import resolve_deep_runner, resolve_pathway_log, resolve_tool_registry
+from quest_ai_runner.body.configuration.config_resolvers import (
+    resolve_deep_runner, resolve_deep_runner_ladder, resolve_pathway_log, resolve_tool_registry)
 from quest_ai_runner.body.configuration.config_retrieval import build_registry, get_retrieval_adapter
 from quest_ai_runner.body.configuration.config_support import check_for_brain, hide_own_folders
 from quest_ai_runner.body.hands.system_operations.entries import Means
 from quest_ai_runner.consciousness.request_intake.chat_turn import Models
+from quest_ai_runner.self.assembler.resolve import resolve
 
 log = logging.getLogger("quest-ai-runner.host_means")
 #: The person's id where Quest cannot say who the account is. Not empty, so that their earlier words still count as theirs.
@@ -33,6 +35,8 @@ class Wired:
     pathways: Any = None
     person: str = UNKNOWN_PERSON
     private_roots: Tuple[str, ...] = ()
+    runners: Tuple[Any, ...] = ()            # the workers one goal may be tried with, cheapest first
+    goal_iteration: Any = None               # what keeps a goal's metric record
 
 
 class TurnVendor:
@@ -98,6 +102,7 @@ def wire_turns(cfg: Any, notify: Optional[Callable[[str], None]] = None) -> Wire
     hide_own_folders(cfg)
     assembler = resolve_context_assembler(cfg, notify=notify)
     cfg.deep_runner = dry_run_writes.wrap_deep(resolve_deep_runner(cfg))
+    runners = tuple(dry_run_writes.wrap_deep(resolve_deep_runner_ladder(cfg, warn=False)))
     cfg.orchestrator.pathway_log = resolve_pathway_log(cfg)
     registry = build_registry(cfg)
     factory = quest_client_factory(cfg)
@@ -109,16 +114,16 @@ def wire_turns(cfg: Any, notify: Optional[Callable[[str], None]] = None) -> Wire
     means = Means(registry=optional("the tools", lambda: resolve_tool_registry(cfg)), client_factory=factory,
                   retrieval=optional("record search", lambda: get_retrieval_adapter(cfg)), assembler=assembler, web=cfg.web_research,
                   guidance=optional("the guidance cards", lambda: default_guidance(cfg)), deep_worker=cfg.deep_runner, ask_model=ask)
-    return Wired(provider, registry, means, cfg.orchestrator, assembler, cfg.orchestrator.pathway_log, optional("who the account is", lambda: person_of(factory))
-                 or UNKNOWN_PERSON, tuple(cfg.orchestrator.private_path_roots))
+    person = optional("who the account is", lambda: person_of(factory)) or UNKNOWN_PERSON
+    return Wired(provider, registry, means, cfg.orchestrator, assembler, cfg.orchestrator.pathway_log, person, tuple(cfg.orchestrator.private_path_roots),
+                 runners, optional("the metric record", lambda: resolve("run-applies-esoi")()))
 
 
-def means_and_models(wired: Wired, worker: Any = None, model: str = "") -> Tuple[Means, Models]:
-    """``Means`` and ``Models`` for one turn. ``worker`` stands for the config's worker in this turn; ``model`` is the tier or model the person picked."""
-    means = replace(wired.means, deep_worker=worker) if worker is not None else wired.means
+def means_and_models(wired: Wired, model: str = "") -> Tuple[Means, Models]:
+    """``Means`` and ``Models`` for one turn. ``model`` is the tier or model the person picked."""
     tiers = ("fast", "balanced", "quality", "best")
 
     def resolve_tier(tier: str) -> str:
         return tier if model and tier == model and model not in tiers else wired.registry.resolve_tier(tier)
 
-    return means, Models(TurnVendor(wired.provider), resolve_tier, worker=model or "fast", sees_pictures=True)
+    return wired.means, Models(TurnVendor(wired.provider), resolve_tier, worker=model or "fast", sees_pictures=True)

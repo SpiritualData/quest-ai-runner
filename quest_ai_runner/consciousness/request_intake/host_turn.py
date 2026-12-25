@@ -7,20 +7,23 @@ from __future__ import annotations
 import contextvars
 import queue
 import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 
-from hubofhubs.api import EVENT_DECISION, EVENT_EXEC, EVENT_INTENT, EVENT_RESULT, EVENT_STATUS
+from hubofhubs.api import EVENT_DECISION, EVENT_EXEC, EVENT_INTENT, EVENT_RESULT, EVENT_STATUS, Limits
 
 from quest_ai_runner.consciousness.request_intake.chat_state import BRAINSTORM, NORMAL
 from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, answer_chat
 from quest_ai_runner.consciousness.request_intake.host_means import Wired, means_and_models, wire_turns
 from quest_ai_runner.consciousness.request_intake.host_worker import WatchedWorker
+from quest_ai_runner.consciousness.request_intake.host_working import Heard, Work, working
 from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
 
 #: Exchanges of the conversation a turn is given.
 RECENT_EXCHANGES = 6
+#: A turn whose worker may run long is not held to a chat turn's seconds: its worker ends by its own rules, and the person can stop it at any time.
+WORK_LIMITS = Limits(seconds=6 * 3600.0)
 #: Seconds a screen waits for a stopped turn to end.
 CLOSE_WAIT_SECONDS = 60.0
 
@@ -131,20 +134,25 @@ class FlowBrain:
         """The events of one turn as they happen, then its ``TurnEnd``. A failed model call is raised, and no end is given. Closing it stops the turn."""
         events: queue.Queue = queue.Queue()
         closed, finished = threading.Event(), object()
-        worker = None
-        if self.wired.means.deep_worker is not None:
-            worker = WatchedWorker(self.wired.means.deep_worker, events.put, control=turn.run_control, session=turn.resume_session_id, model=turn.model)
-        means, models = means_and_models(self.wired, worker, turn.model)
+        means, models = means_and_models(self.wired, model=turn.model)
         failed: List[BaseException] = []
         stops: List[bool] = []
+        heard = Heard(turn.drain)
+        worker: Optional[WatchedWorker] = None
 
         def cancelled() -> bool:
             return closed.is_set() or turn.cancelled() or bool(worker and worker.paused)
 
+        if means.deep_worker is not None:
+            work = Work(self.wired, models.vendor, cancelled, heard, lambda line: events.put({"type": EVENT_STATUS, "text": line}), turn.voice, turn.model,
+                        turn.run_control, turn.resume_session_id)
+            worker = WatchedWorker(working(work), events.put)
+            means = replace(means, deep_worker=worker)
+
         def answer() -> None:
             try:
-                response = answer_chat(self.chat_of(turn), means, models, events.put, cancelled=cancelled, drain=turn.drain or (lambda: []),
-                                       pathways=self.wired.pathways)
+                response = answer_chat(self.chat_of(turn), means, models, events.put, cancelled=cancelled, drain=lambda: heard.read("flow"),
+                                       limits=WORK_LIMITS if worker else Limits(), pathways=self.wired.pathways)
                 stops.append(response.stopped and cancelled())
             except BaseException as error:      # noqa: BLE001  raised again on the screen's side
                 failed.append(error)

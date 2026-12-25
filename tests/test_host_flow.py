@@ -1,6 +1,8 @@
 """The promises a terminal and a channel keep when a turn runs on the hub's request flow (``FlowBrain``). Scripted models and fakes only."""
 import base64
+import time
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from hubofhubs.world.tools.deep import DeepResult
@@ -86,7 +88,7 @@ def test_stop_reaches_the_worker_and_the_turn_gives_no_reply():
     brain, vendor, _ = brain_with(hand("fix the gutter"), runner=runner)
     events, end = run(brain, "fix the gutter", cancelled=lambda: bool(stopped))
     assert end.kind == "cancelled" and runner.given[0]["cancel_check"]() and not vendor.turns
-    assert end.text.startswith("Stopped.")      # said from the receipts: the work had already happened, and no model writes a reply
+    assert end.deep_results[0].cancelled and not end.deep_results[0].met and not end.text      # a stopped run is never told as done
 
 
 def test_a_turn_stopped_before_anything_changed_gives_no_reply():
@@ -184,3 +186,47 @@ def test_a_reply_shows_no_folder_of_the_machine():
     brain.wired = replace(brain.wired, private_roots=("/srv/work",))
     _, end = run(brain, "where is it?")
     assert "/srv/work" not in end.text
+
+
+NOT_YET = {"met": False, "reason": "the second gutter is still loose", "next_action": "fix the second gutter", "blocker": "more_work"}
+
+
+def test_a_workers_run_is_verified_and_gone_on_with_until_it_is_met():
+    runner = Runner()
+    brain, vendor, _ = brain_with(hand("fix the gutter"), says(DONE), runner=runner, verdicts=[NOT_YET])
+    events, end = run(brain, "fix the gutter")
+    assert len(runner.given) == 2 and len(vendor.judged) == 2 and end.deep_results[0].met
+    assert "fix the second gutter" in runner.given[1]["brief"]
+    assert any("Goal not met" in e.get("text", "") for e in of(events, "status"))
+
+
+def test_a_run_nothing_could_judge_is_never_told_as_done():
+    brain, _, _ = brain_with(hand("fix the gutter"), says("The work could not be checked."), runner=Runner(), verdicts=["no verdict"])
+    events, end = run(brain, "fix the gutter")
+    assert not end.deep_results[0].met and of(events, "result")[0]["data"]["changes"][0]["state"] == "failed"
+
+
+def test_a_long_workers_run_is_not_held_to_a_chat_turns_seconds(monkeypatch):
+    clock, later = time.monotonic, [0.0]
+    monkeypatch.setattr(time, "monotonic", lambda: clock() + later[0])
+    runner = Runner(during=lambda given: later.__setitem__(0, 1000.0))      # the run took a quarter of an hour
+    brain, _, _ = brain_with(hand("fix the gutter"), says("It was not fixed."), says(DONE), runner=runner, verdicts=[NOT_YET, NOT_YET, NOT_YET])
+    events, _ = run(brain, "fix the gutter")
+    assert not [c for c in of(events, "result")[0]["data"]["changes"] if "out of time" in str(c.get("why"))]
+
+
+def test_words_typed_during_a_workers_run_go_into_its_next_attempt():
+    typed = []
+    runner = Runner(during=lambda given: None if typed else typed.append(["and the porch light"]))
+    brain, _, _ = brain_with(hand("fix the gutter"), says(DONE), runner=runner, verdicts=[NOT_YET])
+    run(brain, "fix the gutter", drain=lambda: typed[0].pop(0).split("\n") if typed and typed[0] else [])
+    assert "and the porch light" in runner.given[1]["brief"]
+
+
+def test_a_question_only_a_person_can_answer_is_filed_in_their_asks():
+    quest, filed = Quest(), []
+    quest.create_decision = lambda question, **kwargs: filed.append((question, kwargs)) or SimpleNamespace(id="ask_1")
+    asking = {"met": False, "reason": "which gutter", "blocker": "needs_person", "question": "Which gutter?"}
+    brain, _, _ = brain_with(hand("fix the gutter"), says("It waits for your answer."), runner=Runner(), verdicts=[asking], quest=quest)
+    run(brain, "fix the gutter")
+    assert filed == [("Which gutter?", {"quest_id": HOME, "default_on_silence": "hold"})]
