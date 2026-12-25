@@ -321,6 +321,7 @@ LEAN: Tuple[Lean, ...] = (
     lean("research", "Research on a question is looked up, graded and recorded on the quest.", "changes", "investigate_for_quest", required="question informs",
          question=text("One sentence."), informs=one_of("quest_decision", "experiment_question", "person_asked_for_research", "none"), decision=text("What it informs."),
          size=one_of("quick", "standard", "full"), person_asked_for_full_investigation=flag(), research_question_id=text(), goal_id=text(), look_again=flag()),
+    lean("read_insights", "The insights people saved and tagged to a quest are read, with whose each is.", "reads", "quest_insights", limit=number()),
     lean("read_investigations", "What was already looked into on a quest is listed.", "reads", "find_earlier_quest_investigations",
          solution_id=text("A strategy's id."), research_question_id=text()),
     lean("mark_finding", "What a finding or insight changed, or why it changed nothing, is recorded.", "changes", "mark_quest_investigation_item mark_insight_acted_on",

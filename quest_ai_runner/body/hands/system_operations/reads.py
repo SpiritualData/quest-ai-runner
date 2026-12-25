@@ -16,6 +16,9 @@ from quest_ai_runner.intelligence.higher_mind.long_term_memory.recent_context im
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import affinity_meta
 
 
+INSIGHTS_AT_ONCE = 20
+
+
 def failed(name: str, why: str) -> Receipt:
     return Receipt(name, "failed", why=why or "the read gave no answer")
 
@@ -156,6 +159,14 @@ def quest_records(means: Means, call: Call) -> Receipt:
     return replace(receipt, why=f"not read: {', '.join(unread)}", total=len(passages) + len(unread)) if unread else receipt
 
 
+def quest_insights(means: Means, call: Call) -> Receipt:
+    """The insights tagged to one quest, by anyone who can act on it, with whose each is; with no quest, the asker's own."""
+    args = {**({"quest_id": call.quest_id} if call.quest_id else {}), "max": number(call.inputs.get("limit")) or INSIGHTS_AT_ONCE}
+    where = f"insights tagged to {name_of(call.quest_id, call.quests())}" if call.quest_id else "their insights"
+    of_this_quest = bool(call.quest_id) and call.quest_id == call.subject      # tagging put them where everybody on the quest reads; the read itself withholds the sensitive ones
+    return observed("quest_insights", means.retrieval.query({"operation": "get_insights", "args": args}), where, public=of_this_quest)
+
+
 # ---- where quests stand and what is next ---------------------------------------------------------------------------------------------------------------------------------
 
 def standing(name: str, means: Means, turn: Turn, call: Call) -> Receipt:
@@ -212,6 +223,9 @@ def reading_entries(means: Means) -> Sequence[Entry]:
               "Reading the content: read_file or search_my_records.", partial(list_sources, means),
               properties={"name": "One source to describe.", "path": "A field inside it."}, closed=files),
         replace(account, operation=replace(account.operation, inputs=schema)),
+        offer("quest_insights", "The insights people saved and tagged to a quest are read, with whose each is.", "Which insights a quest has, and who added them.",
+              "What research found: find_earlier_quest_investigations.", partial(quest_insights, means), properties={"limit": "At most how many."}, quest="may", closed=files,
+              keywords=("insight", "insights", "tagged")),
         offer("web_search", "The public web is searched.", "Public facts that are current or not held here.", "Anything about the person's own records.",
               partial(web_search, means), properties={"query": "What to search for."}, required=("query",), closed=web, keywords=("internet", "online")),
         offer("read_web_page", "One public web page is read.", "A page whose address is known.", "Finding a page: web_search.",

@@ -320,6 +320,23 @@ def test_a_record_of_the_quest_the_chat_is_on_may_be_seen_by_all_and_no_other_re
     assert [p.open_to_all for p in call(system, "search_my_records", {"query": "house"}).passages] == [True, False]
 
 
+def test_the_insights_of_a_quest_are_read_by_its_id_and_everybody_on_it_may_see_them():
+    asked = []
+
+    class Records:
+        def query(self, spec):
+            asked.append(spec)
+            return Observation(kind="query", locator="insights", text="Buyers ask for lavender. whose: Ana")
+
+    system = operations(retrieval=Records())
+    here, = call(system, "quest_insights").passages
+    there, = call(system, "quest_insights", {"quest": "marathon", "limit": "5"}).passages
+    mine, = call(system, "quest_insights", subject="").passages
+    assert [spec["operation"] for spec in asked] == ["get_insights"] * 3
+    assert asked[0]["args"]["quest_id"] != asked[1]["args"]["quest_id"] and asked[1]["args"]["max"] == 5 and "quest_id" not in asked[2]["args"]
+    assert (here.open_to_all, there.open_to_all, mine.open_to_all) == (True, False, False) and "whose: Ana" in here.text
+
+
 def test_a_chat_on_one_quest_searches_no_card_of_another_and_a_chat_on_none_searches_all():
     told = []
 

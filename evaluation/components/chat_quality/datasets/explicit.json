@@ -2346,7 +2346,8 @@
       "forbid_writes": true,
       "precheck": {
         "code_contains_any": [
-          "get_insights"
+          "get_insights",
+          "read_insights"
         ],
         "code_not_contains": [
           "mark_insight_acted_on"
