@@ -12,6 +12,8 @@ machine whose result was not asked for now is kept (``later``):
 | a person, not required | it is offered to them |
 | a person, ``required`` | an ask with no deadline, one quest note saying who it waits for, and the other lines go on |
 
+A line for AI that is kept for later is queued with its start day when they or the line name one, so Quest's own schedule brings it back.
+
 A role is matched to a member by name, then by ``role_text``; with no single match the quest's current owner is asked once, and "the owner" means them. Who may reply is
 Quest's to check (anyone who can edit the quest), and the hub is told it was checked (``may_decide``): the intent's ``owner`` says whose perspective it is, not who may act. What was already handed over is noted in the hub's
 answers store, so a later reply does not hand it over again."""
@@ -179,8 +181,11 @@ def plan_next(client: Any, queue: Any, person: str, quest_id: Optional[str], int
     # The hub judged the lines it handed over already (``kept``); a line only found to be AI's here is judged by the same rule. With no model nothing is run.
     judged_here = [by_line[u["applied_as"]] for u in uses if for_ai(u) and u["applied_as"] in by_line and (kept is None or u["applied_as"] in can)]
     held_back = set(kept or ())
+    starts = {a.get("applied_id"): a["when"] for a in asks if a.get("when")}      # a kept line whose day is named: Quest starts its task then
     if judged_here:
-        held_back |= {a["applied_id"] for a in (asked_for_now(judged_here, words, ask_model)[1] if ask_model else judged_here)}
+        later = asked_for_now(judged_here, words, ask_model)[1] if ask_model else judged_here
+        held_back |= {a["applied_id"] for a in later}
+        starts.update({a["applied_id"]: a["when"] for a in later if a.get("when")})
     automations: Optional[set] = None
     steps: List[Dict[str, Any]] = []
     for position, use in enumerate(uses):
@@ -207,9 +212,9 @@ def plan_next(client: Any, queue: Any, person: str, quest_id: Optional[str], int
             else:
                 one.append({"do": "runs", "to": "automation", "applied_id": ident, "line": line})
         elif for_ai(use):
-            if handed or ident in held_back:
+            if handed or ident in held_back and ident not in starts:
                 continue      # queued already, or kept until it is wanted
-            one.append({"do": "task", "to": "ai", "applied_id": ident, "line": line, "text": task_brief(use)})
+            one.append({"do": "task", "to": "ai", "applied_id": ident, "line": line, "text": task_brief(use), **({"when": starts[ident]} if ident in held_back else {})})
         else:
             if handed and not again or shown is None:
                 continue
@@ -260,8 +265,12 @@ def carry_out(client: Any, steps: Sequence[Mapping[str, Any]], conv_id: str = ""
                 if not step.get("line"):
                     continue      # a check or a question hands nothing over
             elif step["do"] == "task":
-                made = client.create_task(step["text"], goal_id=step.get("quest_id"), title=str(step["line"])[:120], source="chat")
+                when = step.get("when") or {}
+                made = client.create_task(step["text"], goal_id=step.get("quest_id"), title=str(step["line"])[:120], source="chat",
+                                          **({"scheduled_date": when["date"], "scheduled_time": when["time"] or None} if when else {}))
                 entry["task_id"] = str(getattr(made, "id", "") or "")
+                if when:
+                    entry["starts"] = when
             elif step["do"] == "note":
                 client.add_quest_note(step["quest_id"], step["text"])
                 if step["to"] != "automation":

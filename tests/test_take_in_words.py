@@ -1,5 +1,6 @@
 """A person's open words taken into a quest: the real hub and the real ``esoi`` command line in a temporary folder, a scripted model and a fake Quest."""
 import inspect
+import datetime
 import json
 import re
 import subprocess
@@ -361,3 +362,19 @@ def test_a_line_not_wanted_yet_is_kept_and_the_whole_list_writes_nothing():
     held, saved = many.specs(), len(many.applied)
     listed = take_in_words(many, "u1", "show me all of them", Model({"answers": []}), "q1", act=many.asks[-1]["act"])
     assert listed["status"] == "all_options" and LIST in listed["message"] and many.specs() == held and len(many.applied) == saved
+
+
+def test_a_line_held_for_a_named_day_is_queued_to_start_then():
+    day = (datetime.date.today() + datetime.timedelta(days=2)).isoformat()
+
+    class OnADay(Model):
+        def judging(self, prompt):
+            if "has the time the line itself names come" in prompt:
+                text = re.findall(r"^1\. (.*)$", prompt, re.M)[0]
+                return json.dumps({"now": [], "later": [{"n": 1, "date": day, "time": "", "words": text}]})
+            return super().judging(prompt)
+
+    quest = Quest()
+    told(quest, line(LIST, "AI (AI)"))
+    done = take_in_words(quest, "u1", "All good", OnADay({"keep": "all", "keep_words": "All good"}), "q1")
+    assert [(t["scheduled_date"], t["scheduled_time"]) for t in quest.tasks] == [(day, None)] and done["handed"][0]["starts"]["date"] == day, done
