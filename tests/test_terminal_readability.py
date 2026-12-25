@@ -335,7 +335,7 @@ def test_nothing_a_person_reads_by_default_contains_an_internal_word():
 
 
 def test_the_status_strings_say_the_work_and_never_the_deep_run():
-    from quest_ai_runner.intelligence.mind.delegation.launch_failure import status_text
+    from quest_ai_runner.world.tools.launch_failure import status_text
     text = status_text(DeepResult(met=False, launch_failed=True, launch_problem="missing_program",
                                   error="The deep worker could not start: binary not found (claude)."))
     assert text == ("Could not start the work: Claude Code (the claude program) isn't installed on this machine, "

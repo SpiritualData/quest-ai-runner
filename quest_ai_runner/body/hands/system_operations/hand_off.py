@@ -6,14 +6,13 @@ from dataclasses import replace
 from functools import partial
 from typing import Any, Mapping, Sequence
 
-from hubofhubs.api import Passage, Receipt
+from hubofhubs.api import Passage, Receipt, run_goal_accepts
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_words import take_in_words_spec
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn, offer
 from quest_ai_runner.body.hands.system_operations.goal_facts import clock_words, day_words
 from quest_ai_runner.body.hands.system_operations.sentences import plain, sentence, shown
 from quest_ai_runner.body.hands.system_operations.which_quest import name_of
-from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import run_goal_accepts_cancel_check
 from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolSpec
 
 CONNECT_FIRST = ("no computer is connected. To have work done on their own computer, it has to be connected by running Quest AI Runner on it.")
@@ -40,7 +39,7 @@ def hand_work(name: str, runner: Any, turn: Turn, call: Call) -> Receipt:
     extra = accepted(runner.run_goal, {"context_preamble": turn.persona, "requester_user_id": call.person, "quest_id": call.quest_id, "start": start})
     if start and "start" not in extra:
         return Receipt(name, "refused", "hands_on", why="work can't be set to start later here")
-    if run_goal_accepts_cancel_check(runner):
+    if run_goal_accepts(runner, "cancel_check"):
         extra = {**extra, "cancel_check": turn.cancelled}
     try:
         result = runner.run_goal(goal=goal, brief=str(call.inputs.get("brief") or turn.message or goal), **extra)

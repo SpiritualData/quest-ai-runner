@@ -279,7 +279,7 @@ class PausesMixin:
         """
         if getattr(result, "kind", None) != "deep":
             return None
-        from quest_ai_runner.intelligence.mind.delegation.launch_failure import cause
+        from quest_ai_runner.world.tools.launch_failure import cause
         for d in getattr(result, "deep_results", None) or []:
             if getattr(d, "launch_failed", False) and not getattr(d, "met", False):
                 why = cause(getattr(d, "error", None), getattr(d, "launch_problem", "") or "")

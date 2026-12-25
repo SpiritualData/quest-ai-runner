@@ -11,7 +11,7 @@ from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import (
     DEEP_ASK_OWNERSHIP_NOTE, DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION, DEEP_FUTURE_CONTEXT_INSTRUCTION, SELF_INITIATED_READ_ONLY_INSTRUCTION,
     STANDING_ASK_NOTE)
 from hubofhubs.api import ScopedThreadPoolExecutor as ThreadPoolExecutor
-from hubofhubs.api import DeepResult, FUTURE_CONTEXT_VIA_FIELD, ProgressEvent, runner_starts_background_work, runner_uses_deep_model
+from hubofhubs.api import DeepResult, FUTURE_CONTEXT_VIA_FIELD, ProgressEvent, run_goal_accepts, runner_starts_background_work, runner_uses_deep_model
 from hubofhubs.api import (
     CONTINUE, continue_decision, coverage_gap, coverage_progress, interim_data, parse_coverage, render_continue_plan, render_coverage_line)
 from hubofhubs.api import EVENT_EXEC, EVENT_INTERIM, EVENT_MILESTONE, EVENT_STATUS
@@ -21,7 +21,7 @@ from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import r
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import solution_consideration
 from quest_ai_runner.intelligence.higher_mind.objectives import local_solutions
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, run_hint, working_dir_of
-from quest_ai_runner.intelligence.mind.delegation import launch_failure
+from quest_ai_runner.world.tools import launch_failure
 from quest_ai_runner.intelligence.mind.delegation.run_facts import RunFacts
 from quest_ai_runner.intelligence.mind.delegation.exploration_trail import record_run_trail, scope_keys, where_things_are
 from hubofhubs.api import usage_limit
@@ -36,7 +36,7 @@ from quest_ai_runner.intelligence.mind.orchestrator_constants import (
     result_reports_something)
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import (
     _run_goal_accepts_context_preamble, _run_goal_accepts_emit, _run_goal_accepts_resume_session_id, _run_goal_accepts_run_id,
-    _run_goal_accepts_working_dir, run_goal_accepts_cancel_check, run_goal_accepts_control, run_goal_accepts_gathered_observations,
+    _run_goal_accepts_working_dir, run_goal_accepts_control, run_goal_accepts_gathered_observations,
     run_goal_accepts_is_subgoal, run_goal_accepts_quest_id, run_goal_accepts_requested_model, run_goal_accepts_requester_user_id)
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_text import future_context_channel, ellipsize, sentence
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.attempt_briefs import DEEP_ATTEMPT_BACKSTOP
@@ -562,7 +562,7 @@ class DeepRunMixin:
                         "requester": run_goal_accepts_requester_user_id(runner),
                         "quest_id": run_goal_accepts_quest_id(runner),
                         "requested_model": run_goal_accepts_requested_model(runner),
-                        "cancel": run_goal_accepts_cancel_check(runner),
+                        "cancel": run_goal_accepts(runner, "cancel_check"),
                         "control": run_goal_accepts_control(runner),
                     }
                     runner_caps[id(runner)] = cached
