@@ -53,11 +53,11 @@ def brain_with(*turns, runner=None, quest=None, assembler=None, person="u1", ver
 
 
 ADD_NOTE = ("add_note", {"text": "gutter fixed", "their_words": "note that the gutter is fixed", "settles": True})
-REMOVE_GOAL = ("remove_goal", {"goal_id": "goal_1", "their_words": "delete step 1", "settles": True})
+REMOVE_EXPERIMENT = ("delete_experiment", {"research_question_id": "rq_1", "confirm_delete": True, "their_words": "delete the experiment", "settles": True})
 
 
 def hand(words, goal="fix the gutter"):
     return calls(("work_through_records", {"goal": goal, "their_words": words}))
 
 
-__all__ = ["ADD_NOTE", "REMOVE_GOAL", "Assembler", "HOME", "Quest", "Runner", "Vendor", "brain_with", "calls", "hand", "says"]
+__all__ = ["ADD_NOTE", "REMOVE_EXPERIMENT", "Assembler", "HOME", "Quest", "Runner", "Vendor", "brain_with", "calls", "hand", "says"]

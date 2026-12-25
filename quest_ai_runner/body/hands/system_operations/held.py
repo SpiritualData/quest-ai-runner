@@ -23,7 +23,7 @@ ROW_NAMES = ("title", "name", "question", "slug")
 SEARCHED_QUESTS = 10
 NOT_NAMED = "it can't be said which one this would be, so it was not put up for your yes. Name it, or do it in the app"
 NOT_FILED = "it could not be put up for your yes, so nothing was done. Do it in the app"
-WAITS = "It waits for your yes in your asks, and nothing has happened yet. What you are asked: "
+WAITS = "It waits for your yes {where}, and nothing has happened yet. What you are asked: "
 
 
 def rows_in(found: Any) -> List[Mapping[str, Any]]:
@@ -124,4 +124,4 @@ def held_for_yes(entry: Entry, means: Means, call: Call, people: tuple) -> Recei
     reference = str(means.hold(Held(name, kept, call.quest_id or call.subject, words)) or "")
     if not reference:
         return Receipt(name, "refused", effect, why=NOT_FILED)
-    return Receipt(name, "waiting", effect, why=WAITS + " ".join(line.strip() for line in words.split("\n")), reference=reference)
+    return Receipt(name, "waiting", effect, why=WAITS.format(where=means.held_where) + " ".join(line.strip() for line in words.split("\n")), reference=reference)

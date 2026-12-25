@@ -61,7 +61,8 @@ def held_or(entry: Entry, means: Optional[Means], why: str) -> Entry:
     """``entry`` filing each call for a yes where the host keeps calls, else closed with ``why``."""
     if means is None or means.hold is None:
         return closed(entry, why)
-    does = f"{entry.operation.does} Nothing happens until they say yes in their asks."
+    where = means.held_where.replace("your", "their")
+    does = f"{entry.operation.does} Nothing happens until they say yes {where}."
     return replace(entry, run=lambda call: held_for_yes(entry, means, call, PEOPLE_INPUTS), operation=replace(entry.operation, does=does))
 
 

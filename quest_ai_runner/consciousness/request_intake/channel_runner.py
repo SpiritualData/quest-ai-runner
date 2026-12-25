@@ -107,7 +107,8 @@ class ChannelRunner:
         if not isinstance(brain, FlowBrain):
             return brain.run_stream(msg.text, conv_id=msg.chat_ref, attachments=(msg.attachments or None), pending_inputs=drain)
         talk = conversation_of(session.history, session.records, brain.person)
-        return brain.stream(HostTurn(msg.text, conv_id=msg.chat_ref, conversation=talk, attachments=tuple(msg.attachments or ()), drain=drain))
+        return brain.stream(HostTurn(msg.text, conv_id=msg.chat_ref, conversation=talk, attachments=tuple(msg.attachments or ()), drain=drain,
+                                     sender=msg.sender_id))
 
     # --- one receive -> dispatch pass ---------------------------------------------------------
 

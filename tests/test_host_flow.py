@@ -8,7 +8,7 @@ import pytest
 from hubofhubs.world.tools.deep import DeepResult
 
 from quest_ai_runner.consciousness.request_intake.host_turn import HostTurn, conversation_of, is_turn_end
-from tests.flow_host_support import ADD_NOTE, HOME, REMOVE_GOAL, Assembler, Quest, Runner, brain_with, calls, hand, says
+from tests.flow_host_support import ADD_NOTE, HOME, REMOVE_EXPERIMENT, Assembler, Quest, Runner, brain_with, calls, hand, says
 from tests.test_quest_operations import restore_factory  # noqa: F401  the fixture puts the client factory back
 
 NOTE = "note that the gutter is fixed"
@@ -50,15 +50,6 @@ def test_a_matched_quest_in_the_meta_binds_no_write():
     brain, _, quest = brain_with(calls(ADD_NOTE), says("Which quest is it for?"))
     run(brain, NOTE, quest_ids=(), meta={"priority_card_ids": ["quest:" + HOME]})
     assert len(quest.notes[HOME]) == 1
-
-
-def test_a_removal_is_never_made_from_a_terminal_or_a_channel():
-    quest, removed = Quest(), []
-    quest.delete_quest_goal = lambda *args, **kwargs: removed.append(args)
-    brain, vendor, _ = brain_with(calls(REMOVE_GOAL), says("You can delete it yourself in the app."), quest=quest)
-    events, _ = run(brain, "delete step 1")
-    assert not removed and len(quest.goals) == 3 and "remove_goal: refused" in vendor.given[-1]
-    assert not of(events, "result")[0]["data"]["changes"] and not of(events, "decision")
 
 
 def test_tokens_are_reported_only_when_a_figure_exists():
@@ -230,3 +221,40 @@ def test_a_question_only_a_person_can_answer_is_filed_in_their_asks():
     brain, _, _ = brain_with(hand("fix the gutter"), says("It waits for your answer."), runner=Runner(), verdicts=[asking], quest=quest)
     run(brain, "fix the gutter")
     assert filed == [("Which gutter?", {"quest_id": HOME, "default_on_silence": "hold"})]
+
+
+def removing(removed):
+    quest = Quest()
+    quest.list_experiments = lambda quest_id: [{"research_question_id": "rq_1", "question": "Does a morning walk help?"}]
+    quest.delete_experiment = lambda *args: removed.append(args) or True
+    return brain_with(calls(REMOVE_EXPERIMENT), says("It waits for your yes."), says("Nothing is due."), says("Nothing is due."), quest=quest)
+
+
+def test_a_removal_shows_its_confirm_and_their_yes_runs_it_once():
+    removed = []
+    brain, vendor, _ = removing(removed)
+    events, end = run(brain, "delete the experiment")
+    assert not removed and "morning walk" in end.text and "Type yes" in end.text and of(events, "result")[0]["text"] == end.text
+    asked = len(vendor.given)
+    _, end = run(brain, "Yes.")
+    assert len(removed) == 1 and len(vendor.given) == asked and end.kind == "answer"
+    run(brain, "yes")      # nothing waits any more: an ordinary message, and nothing runs again
+    assert len(removed) == 1
+
+
+@pytest.mark.parametrize("instead", ["no", "what is due?"])
+def test_anything_but_yes_leaves_it_undone_for_good(instead):
+    removed = []
+    brain, _, _ = removing(removed)
+    run(brain, "delete the experiment")
+    run(brain, instead)
+    run(brain, "yes")
+    assert not removed
+
+
+def test_somebody_elses_yes_in_the_same_conversation_runs_nothing():
+    removed = []
+    brain, _, _ = removing(removed)
+    run(brain, "delete the experiment", sender="alice")
+    run(brain, "yes", sender="bob")
+    assert not removed

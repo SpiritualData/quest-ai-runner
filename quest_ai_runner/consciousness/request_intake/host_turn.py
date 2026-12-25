@@ -15,6 +15,7 @@ from hubofhubs.api import EVENT_DECISION, EVENT_EXEC, EVENT_INTENT, EVENT_RESULT
 
 from quest_ai_runner.consciousness.request_intake.chat_state import BRAINSTORM, NORMAL
 from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, answer_chat
+from quest_ai_runner.consciousness.request_intake.host_asks import ASKED_HERE, PendingAsks, run_approved
 from quest_ai_runner.consciousness.request_intake.host_means import Wired, means_and_models, wire_turns
 from quest_ai_runner.consciousness.request_intake.host_worker import WatchedWorker
 from quest_ai_runner.consciousness.request_intake.host_working import Heard, Work, working
@@ -44,6 +45,7 @@ class HostTurn:
     run_control: Any = None                               # the screen's channel to a live worker
     resume_session_id: str = ""
     deep_goal: str = ""                                   # go straight to a worker's run of this goal
+    sender: str = ""                                      # who wrote it, where a conversation has more than one
 
 
 @dataclass(frozen=True)
@@ -118,6 +120,7 @@ class FlowBrain:
         self.person = wired.person
         self.input_inbox = InMemoryInbox()
         self.brainstorming: set = set()
+        self.asks = PendingAsks()
 
     @classmethod
     def from_config(cls, cfg: Any, notify: Optional[Callable[[str], None]] = None) -> FlowBrain:
@@ -132,9 +135,16 @@ class FlowBrain:
 
     def stream(self, turn: HostTurn) -> Iterator[Any]:
         """The events of one turn as they happen, then its ``TurnEnd``. A failed model call is raised, and no end is given. Closing it stops the turn."""
+        key = (turn.conv_id, turn.sender)
+        answer_given, held = self.asks.take(key, turn.words)
+        if answer_given is not None:
+            yield from self.answered(answer_given, held, turn)
+            return
+        new: List[Any] = []
         events: queue.Queue = queue.Queue()
         closed, finished = threading.Event(), object()
         means, models = means_and_models(self.wired, model=turn.model)
+        means = replace(means, hold=self.asks.holder(new), held_where=ASKED_HERE)
         failed: List[BaseException] = []
         stops: List[bool] = []
         heard = Heard(turn.drain)
@@ -164,6 +174,8 @@ class FlowBrain:
         seen: List[Mapping[str, Any]] = []
         try:
             while (event := events.get()) is not finished:
+                if new and event.get("type") == EVENT_RESULT:      # what they are asked is shown in code's words, under the reply
+                    event = {**event, "text": f"{event.get('text', '')}\n\n{self.asks.keep(key, new)}".strip()}
                 seen.append(event)
                 self.follow_mode(turn.conv_id, event)
                 yield from shown(event)
@@ -175,6 +187,14 @@ class FlowBrain:
             if thread.is_alive():
                 closed.set()
                 thread.join(CLOSE_WAIT_SECONDS)
+
+    def answered(self, yes: bool, held: List[Any], turn: HostTurn) -> Iterator[Any]:
+        """Their yes or no to what waited: the calls shown to them run once, or are dropped. No model is asked."""
+        said = run_approved(self.wired.means, held, self.person, turn.words) if yes else "Left as it was."
+        result = {"type": EVENT_RESULT, "text": said, "result_kind": "answer", "data": {"outcome": "met", "changes": []}}
+        yield result
+        yield {"type": "done", "result_kind": "answer"}
+        yield end_of([result], False, None, "")
 
     def follow_mode(self, conv_id: str, event: Mapping[str, Any]) -> None:
         """Keep whether this conversation is only being talked through, as the flow says it changed."""

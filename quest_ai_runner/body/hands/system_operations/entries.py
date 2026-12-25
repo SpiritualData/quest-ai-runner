@@ -37,6 +37,7 @@ class Means:
     environment: Any = None                                      # DeepRunner that queues for a connected computer
     ask_model: Optional[Callable[[str], str]] = None
     hold: Optional[Callable[["Held"], str]] = None             # files a call for the person's yes and gives the ask's id, empty when it could not
+    held_where: str = "in your asks"                             # where the person gives that yes, as they are told
 
 
 @dataclass(frozen=True)
