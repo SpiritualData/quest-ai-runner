@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- `QAR_ONE_REQUEST_FLOW=1` now also covers the terminal screens and the channel runner: their turns go through the same `answer_chat` as the app (`consciousness/request_intake/host_turn.py`, wired by `host_means.py`), with steps, reply, record of changes, stop, added words, `/resume` and tokens. From there a deletion or a send is not made and no approval card is raised. With the setting off nothing changes.
 - Work for an AI agent that names the goal it serves goes to the connected queue where no task list is offered; before, it was refused. A specification asked for with no quest open is answered with the quests that can be named.
 - Reading a log names its largest amounts in order, worked out by code, so that no model orders them by eye.
 - Request flow: goals, notes, outcomes, workflows and experiments asked for while no quest is open are read in each of the person's quests, each passage naming its quest. Before, the read failed and asked for a quest id.

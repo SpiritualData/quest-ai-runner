@@ -99,6 +99,8 @@ class InteractiveSession(QuestsMixin, CommandsMixin, PersistenceMixin, StatusMix
                  rep_specified: bool = True, persona_specified: bool = True,
                  resume: Optional["SavedConversation"] = None) -> None:
         from quest_ai_runner.body.configuration.config import build_orchestrator
+        from quest_ai_runner.consciousness.request_intake.chat_turn import one_request_flow_selected
+        from quest_ai_runner.consciousness.request_intake.host_turn import FlowBrain
 
         # Must run before build_orchestrator() spawns the background indexing thread(s).
         _suppress_background_bootstrap_logs(verbose)
@@ -141,6 +143,7 @@ class InteractiveSession(QuestsMixin, CommandsMixin, PersistenceMixin, StatusMix
         self.resumed = resume
         self._shown_by_turn: dict = {}
         self._work_by_turn: dict = {}      # the tasks each turn ran and on which model (``turn_work``), by turn
+        self._records_by_turn: dict = {}   # turn number -> (message, record of its changes), so that a later turn can take one back
         if resume is not None:
             # Continue in the SAME file (one conversation stays one record) with its turns as
             # this session's history. Mutate in place: ChatSessionStore below holds this list.
@@ -154,6 +157,9 @@ class InteractiveSession(QuestsMixin, CommandsMixin, PersistenceMixin, StatusMix
             saved_shown = resume.meta.get("shown")
             if isinstance(saved_shown, list):
                 self._shown_by_turn.update({i: t for i, t in enumerate(saved_shown) if isinstance(t, str) and t})
+            saved_records = resume.meta.get("records")
+            if isinstance(saved_records, dict):
+                self._records_by_turn.update({int(i): (kept[0], kept[1]) for i, kept in saved_records.items() if str(i).isdigit() and len(kept) == 2})
             saved_work = resume.meta.get("work")
             if isinstance(saved_work, list):
                 self._work_by_turn.update({i: w for i, w in enumerate(saved_work) if isinstance(w, list) and w})
@@ -172,9 +178,8 @@ class InteractiveSession(QuestsMixin, CommandsMixin, PersistenceMixin, StatusMix
         # build_orchestrator() so the orchestrator picks it up.
         cfg.conversation_store = ChatSessionStore(self._session_history, conv_dir=_conv_dir)
 
-        self._orch: "Orchestrator" = build_orchestrator(
-            cfg, notify=notify_and_log
-        )
+        self._orch: "Orchestrator" = (FlowBrain.from_config(cfg, notify=notify_and_log) if one_request_flow_selected()
+                                      else build_orchestrator(cfg, notify=notify_and_log))
         self._orch.cfg.instant_ack = True
 
         # Auto-persona resolution: only when the caller supplied NEITHER an explicit rep name

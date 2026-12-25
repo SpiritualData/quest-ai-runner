@@ -36,7 +36,9 @@ if TYPE_CHECKING:  # typing only
     from quest_ai_runner.body.configuration.config import RunnerConfig
 from quest_ai_runner.consciousness.request_intake.interface import ChannelTransport, InboundBatch, InboundMessage
 from quest_ai_runner.intelligence.mind.delegation.inbox import InMemoryInbox
-from quest_ai_runner.consciousness.request_intake.channel_session import ChannelSessionStore, ChannelSink
+from quest_ai_runner.consciousness.request_intake.channel_session import ChannelSessionState, ChannelSessionStore, ChannelSink
+from quest_ai_runner.consciousness.request_intake.chat_turn import one_request_flow_selected
+from quest_ai_runner.consciousness.request_intake.host_turn import FlowBrain, HostTurn, conversation_of
 from quest_ai_runner.body.internal_context.run_store.state_store import StateStore
 
 log = logging.getLogger("quest-ai-runner.channel_runner")
@@ -94,8 +96,18 @@ class ChannelRunner:
 
     def _orch(self) -> Any:
         if self._orchestrator is None:
-            self._orchestrator = runner_config.build_orchestrator(self.cfg)
+            self._orchestrator = (FlowBrain.from_config(self.cfg) if one_request_flow_selected()
+                                  else runner_config.build_orchestrator(self.cfg))
         return self._orchestrator
+
+    def turn_stream(self, brain: Any, msg: InboundMessage, session: ChannelSessionState):
+        """The events of one message's turn and then its end, from the request flow or from the orchestrator."""
+        def drain():
+            return self._inbox.drain(msg.chat_ref)
+        if not isinstance(brain, FlowBrain):
+            return brain.run_stream(msg.text, conv_id=msg.chat_ref, attachments=(msg.attachments or None), pending_inputs=drain)
+        talk = conversation_of(session.history, session.records, brain.person)
+        return brain.stream(HostTurn(msg.text, conv_id=msg.chat_ref, conversation=talk, attachments=tuple(msg.attachments or ()), drain=drain))
 
     # --- one receive -> dispatch pass ---------------------------------------------------------
 
@@ -189,25 +201,24 @@ class ChannelRunner:
         sink.start()
         session = self.sessions.get_or_create(msg.chat_ref)
         answer_text: Optional[str] = None
+        terminal_result: Any = None
+        failed = False
         try:
             orch = self._orch()
             turn_deadline: Optional[float] = None
             if self.cfg.channel_turn_timeout_seconds and self.cfg.channel_turn_timeout_seconds > 0:
                 turn_deadline = time.monotonic() + self.cfg.channel_turn_timeout_seconds
 
-            terminal_result: Any = None
-            for item in orch.run_stream(
-                msg.text,
-                conv_id=msg.chat_ref,
-                attachments=(msg.attachments or None),
-                pending_inputs=lambda: self._inbox.drain(msg.chat_ref),
-            ):
+            stream = self.turn_stream(orch, msg, session)
+            for item in stream:
                 if isinstance(item, dict):
                     sink.on_event(item)
                 else:
                     terminal_result = item
                     break
                 if turn_deadline is not None and time.monotonic() > turn_deadline:
+                    if isinstance(orch, FlowBrain):
+                        stream.close()      # ends the worker and the flow's thread
                     answer_text = sink.error(
                         "This is taking longer than the configured channel turn timeout. "
                         "Check Quest for progress, or try again.")
@@ -220,9 +231,12 @@ class ChannelRunner:
         except Exception as e:  # noqa: BLE001 — THE terminal guarantee: whatever goes wrong here,
                                   # the human gets something back, and the loop keeps running.
             log.error("channel turn crashed for chat %s: %s", msg.chat_ref, e, exc_info=True)
+            failed = isinstance(self._orchestrator, FlowBrain)      # a failed turn can be tried again and is never kept as an answer
             answer_text = sink.error(f"Something went wrong on my end: {type(e).__name__}: {e}")
         finally:
-            session.record_turn(msg.text, answer_text or "")
+            if not failed:
+                session.record_turn(msg.text, answer_text or "")
+                session.keep_record(msg.text, terminal_result)
 
     # --- run modes -----------------------------------------------------------------------
 

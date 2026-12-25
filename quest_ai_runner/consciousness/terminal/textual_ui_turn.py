@@ -9,6 +9,8 @@ from typing import Callable, List, Optional, Sequence
 from rich.text import Text
 from textual import work
 
+from quest_ai_runner.consciousness.request_intake.host_turn import FlowBrain, is_turn_end
+from quest_ai_runner.consciousness.terminal.session_turn import session_turn
 from quest_ai_runner.consciousness.terminal.interactive_session import _DeepRunTracker, _model_label
 from quest_ai_runner.consciousness.terminal.interactive_session_tracker import format_elapsed
 from quest_ai_runner.consciousness.terminal.textual_ui_widgets import (
@@ -114,8 +116,6 @@ class TurnMixin:
     @work(thread=True, exclusive=True)
     def _run_stream(self, user_text: str) -> None:
         """Iterate the orchestrator stream in a worker thread."""
-        from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
-
         s = self.sess
         model_hint = s._model_hint
         if s._replan_next:
@@ -123,7 +123,7 @@ class TurnMixin:
             s._replan_next = False
             self.call_from_thread(self._console.dim, "  Replan mode: using the quality tier for this turn.")
 
-        final: Optional["OrchestratorResult"] = None
+        final = None
         error: Optional[Exception] = None
         try:
             _inbox = getattr(s._orch, "input_inbox", None)
@@ -147,10 +147,10 @@ class TurnMixin:
                         # A live worker is being stopped: let it finish stopping so its result
                         # (the session a /resume continues, any message it never confirmed)
                         # reaches _finish_turn. Nothing more is rendered meanwhile.
-                        if isinstance(item, OrchestratorResult):
+                        if is_turn_end(item):
                             final = item
                         continue
-                    if isinstance(item, OrchestratorResult):
+                    if is_turn_end(item):
                         final = item
                     else:
                         self.call_from_thread(self._handle_event, item)
@@ -169,13 +169,16 @@ class TurnMixin:
                               self._cancel.is_set(), error)
 
     def event_stream(self, user_text: str, *, model_hint, preamble, grounding_meta, pending):
-        """The turn's typed events, from QAR's own orchestrator.
+        """The turn's typed events, from the hub's request flow where that is selected, else from QAR's own orchestrator.
 
         THE SEAM for the hub's single input-to-output function (``hubofhubs.run``, not built yet when this was written, so there is
         nothing to call). When it exists, this method is the one place to change: call it with QAR's orchestrator and Quest adapters
         as the answering pieces and return its event iterator. Everything after this call only renders events (``_handle_event``
         gives them to ``hubofhubs.terminal.render``), so nothing else here has a private engine path."""
         s = self.sess
+        if isinstance(s._orch, FlowBrain):
+            return s._orch.stream(session_turn(s, user_text, voice=preamble, meta=grounding_meta, model=model_hint, drain=pending,
+                                               cancelled=self._cancel.is_set, **self._control_stream_kwargs()))
         return s._orch.run_stream(
             user_text,
             transcript=s._last_transcript(),
@@ -493,7 +496,7 @@ class TurnMixin:
             # The earlier updates fold into one row above the reply, which is the open message.
             self.draw_blocks(folded_updates)
             folded_updates = []
-            if launch_lines or (final.kind == "deep" and self._deep_flushed):
+            if launch_lines or (final.kind == "deep" and self._deep_flushed and not getattr(final, "written_reply", False)):
                 answer = None
             elif self.held_ask_blocks and self.term.ask is not None:
                 answer = self.term.ask.done or None   # the question is drawn as the ask; here is what was done before it
@@ -642,7 +645,7 @@ class TurnMixin:
 
         When ``run`` is False, also prints the planned changes (once).
         """
-        if getattr(final, "kind", None) != "deep":
+        if getattr(final, "kind", None) != "deep" or getattr(final, "written_reply", False):
             return False
         goals = final.goals or []
         if not goals:

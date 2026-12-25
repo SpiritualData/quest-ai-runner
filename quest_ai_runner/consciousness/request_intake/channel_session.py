@@ -79,12 +79,24 @@ class ChannelSessionState:
         # here is immediately visible to the store's own current_slice() calls.
         self.history: List[Tuple[str, str]] = []
         self.store = ChatSessionStore(self.history)
+        self.records: Dict[int, Tuple[str, Any]] = {}      # turn number -> (message, record of its changes)
+
+    def keep_record(self, user_text: str, end: Any) -> None:
+        """Keep the record of the changes of the newest turn, and what became of an earlier one."""
+        earlier = getattr(end, "earlier_record", None)
+        if earlier and self.records:
+            newest = max(self.records)
+            self.records[newest] = (self.records[newest][0], earlier)
+        if getattr(end, "record", None) and self.history:
+            self.records[len(self.history) - 1] = (user_text, end.record)
 
     def record_turn(self, user_text: str, answer_text: str) -> None:
         try:
             self.history.append((user_text or "", answer_text or ""))
             if len(self.history) > MAX_TURNS_KEPT:
-                del self.history[: len(self.history) - MAX_TURNS_KEPT]
+                dropped = len(self.history) - MAX_TURNS_KEPT
+                del self.history[:dropped]
+                self.records = {number - dropped: kept for number, kept in self.records.items() if number >= dropped}
         except Exception:  # noqa: BLE001 — recording history must never break the turn
             log.debug("channel session record_turn failed", exc_info=True)
 

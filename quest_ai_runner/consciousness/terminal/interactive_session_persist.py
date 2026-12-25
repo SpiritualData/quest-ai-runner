@@ -45,6 +45,9 @@ class PersistenceMixin:
                 "work": [self._work_by_turn.get(i, []) for i in range(len(self._session_history))],
                 "updated_at": time.time(),
             }
+            records = getattr(self, "_records_by_turn", None)
+            if records:
+                payload["records"] = records
             self._session_file.write_text(
                 json.dumps(payload, ensure_ascii=False), encoding="utf-8"
             )
@@ -223,7 +226,7 @@ def record_turn(session, user_text: str, final, *, answer=None, fallback_text: s
     from quest_ai_runner.consciousness.terminal.textual_ui_outcome import turn_work
     session._last_user = user_text
     # For deep runs, signal completion clearly — goal strings look like unfinished TODOs
-    if final.kind == "deep":
+    if final.kind == "deep" and not getattr(final, "written_reply", False):
         deep_results = final.deep_results or []
         goals = final.goals or []
         all_met = bool(deep_results) and all(d.met for d in deep_results)
@@ -251,6 +254,7 @@ def record_turn(session, user_text: str, final, *, answer=None, fallback_text: s
     turn_index = len(session._session_history) - 1
     if answer and isinstance(getattr(session, "_shown_by_turn", None), dict):
         session._shown_by_turn[turn_index] = answer
+    keep_record(session, turn_index, user_text, final)
     work = turn_work(final)
     if work and isinstance(getattr(session, "_work_by_turn", None), dict):
         session._work_by_turn[turn_index] = work
@@ -261,3 +265,17 @@ def record_turn(session, user_text: str, final, *, answer=None, fallback_text: s
     # the call site for "a turn just completed".
     session._maybe_refresh_next_steps(final)
     return session._last_assistant
+
+
+def keep_record(session, turn_index: int, user_text: str, final) -> None:
+    """Keep the record of a turn's changes, and what became of the earlier one it ran, took back or changed."""
+    records = getattr(session, "_records_by_turn", None)
+    if not isinstance(records, dict):
+        return
+    earlier = getattr(final, "earlier_record", None)
+    if earlier and records:
+        newest = max(records)
+        records[newest] = (records[newest][0], earlier)
+    record = getattr(final, "record", None)
+    if record:
+        records[turn_index] = (user_text, record)

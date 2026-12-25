@@ -23,6 +23,8 @@ from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Sequence,
 
 from esoi import implementation
 
+from quest_ai_runner.consciousness.request_intake.host_turn import FlowBrain, is_turn_end
+from quest_ai_runner.consciousness.terminal.session_turn import session_turn
 from quest_ai_runner.consciousness.terminal import terminal_words  # noqa: F401  (registers the words this package uses in the hub's blocks)
 from quest_ai_runner.consciousness.terminal.command_menu import parse_help, quest_items
 from quest_ai_runner.consciousness.terminal.interactive_session_persist import record_stopped_turn, record_turn
@@ -263,7 +265,6 @@ class Turn:
         """Ground the turn, run the orchestrator's stream and give each event to ``take``; the final result, or None when the person stopped it first."""
         from quest_ai_runner.consciousness.terminal.textual_ui_control import TerminalRunControl
         from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_index import describe_match
-        from quest_ai_runner.intelligence.mind.orchestrator import OrchestratorResult
         s, cancel = self.session, self.harness.cancel
         model_hint = s._model_hint
         if s._replan_next:
@@ -280,8 +281,11 @@ class Turn:
             self.control = TerminalRunControl(inbox, key, cancel_check=cancel.is_set, on_seen=self.taken_up, on_sent=self.handed)
             extra["run_control"] = self.control.run_control()
             pending = self.pending_notes
-        stream = s._orch.run_stream(goal, transcript=s._last_transcript(), quest_id=s.bound_quest_id(), rep_preamble=preamble, model_hint=model_hint, pending_inputs=pending,
-                                    conv_id=s._conv_id, context_meta=grounding, cancel_check=cancel.is_set, **extra)
+        if isinstance(s._orch, FlowBrain):
+            stream = s._orch.stream(session_turn(s, goal, voice=preamble, meta=grounding, model=model_hint, drain=pending, cancelled=cancel.is_set, **extra))
+        else:
+            stream = s._orch.run_stream(goal, transcript=s._last_transcript(), quest_id=s.bound_quest_id(), rep_preamble=preamble, model_hint=model_hint,
+                                        pending_inputs=pending, conv_id=s._conv_id, context_meta=grounding, cancel_check=cancel.is_set, **extra)
         final = None
         ticker_done = threading.Event()
         threading.Thread(target=self.watch_waits, args=(ticker_done,), name="qar-opencode-waits", daemon=True).start()
@@ -290,10 +294,10 @@ class Turn:
                 if cancel.is_set():
                     if self.control is None or not self.control.in_use:
                         break
-                    if isinstance(item, OrchestratorResult):      # a live worker is being stopped: let it finish, so its result is kept
+                    if is_turn_end(item):      # a live worker is being stopped: let it finish, so its result is kept
                         final = item
                     continue
-                if isinstance(item, OrchestratorResult):
+                if is_turn_end(item):
                     final = item
                 else:
                     self.take(item)
@@ -546,6 +550,7 @@ class QuestCommands:
     def do_clear(self, s: Any, arg: str) -> None:
         s._last_user = s._last_assistant = ""
         s._session_history.clear()      # in place: the conversation store resolving "it" and "that one" holds this same list
+        getattr(s, "_records_by_turn", {}).clear()
         s._console.dim("Started fresh: the AI no longer sees this conversation's earlier turns.")
 
     def do_reps(self, s: Any, arg: str) -> None:

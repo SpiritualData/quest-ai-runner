@@ -90,6 +90,7 @@ class CommandsMixin:
             s._last_user = ""; s._last_assistant = ""
             # In place: the conversation store resolving "it"/"that one" holds this same list.
             s._session_history.clear()
+            getattr(s, "_records_by_turn", {}).clear()
             c.dim("  Started fresh: the AI no longer sees this conversation's earlier turns."); return
         if line.startswith("/rep "):
             s._rep_name = line[5:].strip()
