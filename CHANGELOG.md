@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Request flow: how all quests stand comes with each quest's newest notes, as its description says.
 - Request flow: the log says when a reply was written again and for which kind of fault (the texts only at debug level).
 - Request flow: in a chat on a quest `search_my_records` searches no card of another quest and says so. `read_spec` reads the quest's own records where no search over many specifications is connected (it was refused before), bounded, with the count left out; a record named by its id comes whole.
 

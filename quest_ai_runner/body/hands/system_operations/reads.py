@@ -166,7 +166,7 @@ def standing(name: str, means: Means, turn: Turn, call: Call) -> Receipt:
         return failed(name, "their quests could not be listed") if call.quests() != () else given(name, [], "They have no quest yet.")
     every = str(call.inputs.get("all_quests") or "").lower() == "true" or not call.quest_id
     if every:
-        found = status_snapshot.portfolio(means.registry, rows, next_step=next_step, ask_one=next_step)
+        found = status_snapshot.portfolio(means.registry, rows, next_step=True, ask_one=next_step)      # with the newest notes: a date or a limit that answers is often only there
         where, public = "your quests", False
     else:
         row = next((r for r in rows if r["quest_id"] == call.quest_id), None)
