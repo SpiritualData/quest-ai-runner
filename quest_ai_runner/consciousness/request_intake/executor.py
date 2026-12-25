@@ -25,14 +25,14 @@ from __future__ import annotations
 import inspect
 import os
 import time
-from typing import Any, Callable, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
 
 from hubofhubs.api import login_failure, outage as provider_outage
 
 from quest_ai_runner.consciousness.judgment_calls.ask_policy import run_for_of
 from hubofhubs.api import usage_limit
 from hubofhubs.api import Mode
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorResult
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.attempt_briefs import drained_block
 from quest_ai_runner.consciousness.request_intake.requester import requester_from_task
 from quest_ai_runner.consciousness.request_intake.resume_request import is_resume_request, resume_note
 from quest_ai_runner.consciousness.request_intake.chat_turn import one_request_flow_selected
@@ -53,6 +53,9 @@ from quest_ai_runner.body.internal_context.quest.client.quest_client_kept import
 from quest_ai_runner.body.internal_context.run_store.executor_reporting import ReportingMixin
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.metric_draft import MetricDraft, is_metric_draft
 from quest_ai_runner.body.hands.quest_operations.run_operations import pinned_operations
+
+if TYPE_CHECKING:
+    from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorResult
 
 
 
@@ -223,7 +226,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
 
         Posts a ``status`` progress tick whenever it actually hands messages over, so the human
         sees the pickup in the task's live feed. Returns ``List[str]`` of message texts (the
-        orchestrator's own ``_drain_pending`` renders these into the fold-in block). Never raises.
+        orchestrator's own ``drained_block`` renders these into the fold-in block). Never raises.
         """
         state = {"checked_at": 0.0}
 
@@ -463,7 +466,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
             # ``_drain_pending`` (deep retry loop, answer-improve loop, planner loop) -- one voice
             # for "here is what the user said since you started", regardless of which drain point
             # picked it up.
-            _folded_block = Orchestrator._drain_pending(lambda: _initial_texts)
+            _folded_block = drained_block(lambda: _initial_texts)
             if _folded_block:
                 text = f"{text}\n\n{_folded_block}"
             _n = len(_initial_texts)
