@@ -1,6 +1,7 @@
 """Core's tunables come from CoreSettings, resolved by the config layer (structure rule S13)."""
 from quest_ai_runner.body.configuration.config_core_settings import core_settings_from_env
-from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import read_op_timeout_seconds, verify_context_max_chars
+from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import read_op_timeout_seconds
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.verify_view import verify_context_max_chars
 from quest_ai_runner.body.configuration.runtime_settings import CoreSettings, core_settings, install_core_settings, process_environment
 
 

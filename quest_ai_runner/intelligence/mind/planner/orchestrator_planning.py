@@ -30,7 +30,8 @@ from quest_ai_runner.intelligence.mind.orchestrator_constants import log
 from quest_ai_runner.world.tools.tools_status import ToolStatus
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import _REPLAN_CONTEXT_REF, _REPLAN_TRANSCRIPT_REF
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import (
-    planner_note_observation, provider_call_accepts_layers, provider_call_accepts_tier)
+    planner_note_observation, provider_call_accepts_tier)
+from quest_ai_runner.world.model_plumbing.vendor_model_caller.provider_call import provider_call_accepts_layers
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import normalize_decision
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decide_tool import decide_tool_for, planner_prompt_for_profile
 

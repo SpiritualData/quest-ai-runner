@@ -357,29 +357,6 @@ _CONCISE_DECISION_LIMIT = 600  # summaries longer than this are condensed before
 # ---------------------------------------------------------------------------
 
 
-# The worker output the judge reads. A real deliverable (a multi-section brief, a report) runs well
-# past a few thousand characters, and a judge handed only the first slice saw it stop mid-sentence
-# and failed the run as "cut off" when nothing had been cut off. So the cap is generous, and when
-# it still bites the view keeps the HEAD and the TAIL (the ending is where completeness shows) and
-# SAYS that the omission belongs to this view only, never to the worker's output.
-VERIFY_OUTPUT_MAX_CHARS = 40000
-
-
-def verify_output_view(output: Optional[str], max_chars: int = VERIFY_OUTPUT_MAX_CHARS) -> str:
-    text = output or ""
-    if len(text) <= max_chars:
-        return text
-    head = int(max_chars * 0.6)
-    tail = max_chars - head
-    dropped = len(text) - head - tail
-    return (text[:head]
-            + f"\n\n[... {dropped} characters omitted from THIS VIEW ONLY, to keep the judging "
-              "prompt small. The worker's real output is complete and continuous here; the gap "
-              "is NOT a cut-off, truncation or missing content, so never judge the output "
-              "incomplete because of it ...]\n\n"
-            + text[-tail:])
-
-
 # Gates ``_verify_goal``'s web-evidence precedence note (below) onto this turn's gathered reads: it
 # fires ONLY when at least one observation came from the LIVE WEB adapter (core/adapters_retrieval.WebResearch
 # -- a search's ``rel_path`` is "web_search:<q>", a page fetch's ``locator`` starts "web extract: "),
@@ -394,13 +371,6 @@ def _gathered_has_web_evidence(gathered: Optional[List[Dict[str, Any]]]) -> bool
         if str(obs.get("locator") or "").startswith("web extract:"):
             return True
     return False
-
-
-# Cap on the verifier's LIVE WEB evidence section. Web observations are already small by
-# construction (a search is ~5 trimmed snippets plus a short summary, a page fetch is held to the
-# adapter's page token budget), so this is a safety valve for a turn with many web reads, not a
-# normal-path limiter; it keeps the uncached volatile tail of every verify retry bounded.
-VERIFY_WEB_EVIDENCE_MAX_CHARS = 8000
 # The same cap when a turn read a web PAGE (focused excerpts or a whole-document part): the answer
 # was grounded on that text, so a verifier that sees only its first 8000 characters would call a
 # correct detail from later in the page unsupported. Sized for one full part (~12000 tokens) plus

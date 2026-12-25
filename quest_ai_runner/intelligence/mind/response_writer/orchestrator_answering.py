@@ -14,7 +14,7 @@ from quest_ai_runner.self.integrity.prompts.auxiliary_prompts import (
 from quest_ai_runner.consciousness.request_intake.executor_contracts import REPORT_STYLE_PERSON
 from quest_ai_runner.self.integrity.prompts.prompt_layers import compose_layers
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import _grounding_block, grounding_answer_tail, grounding_context_layer
-from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import provider_call_accepts_layers
+from quest_ai_runner.world.model_plumbing.vendor_model_caller.provider_call import provider_call_accepts_layers
 from quest_ai_runner.intelligence.mind.orchestrator_constants import log
 
 

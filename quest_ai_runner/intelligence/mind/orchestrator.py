@@ -33,6 +33,7 @@ from hubofhubs.api import ContextAssembler, ConversationStore
 from hubofhubs.api import ModelProvider
 from hubofhubs.api import EVENT_CONTEXT, EVENT_PARTIAL, Mode
 from hubofhubs.api import DeepRunner, ProgressEvent
+from quest_ai_runner.world.model_plumbing.vendor_model_caller.provider_call import provider_for_model
 from quest_ai_runner.consciousness.judgment_calls.interface import EscalationSink
 from quest_ai_runner.intelligence.higher_mind.guidance.interface import GuidanceProvider
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
@@ -44,7 +45,6 @@ from quest_ai_runner.world.tools.tools import ToolRegistry
 
 from quest_ai_runner.intelligence.mind.planner.recipes import RecipeStore
 from hubofhubs.api import LinkGuard
-from hubofhubs.api import provider_name_for_model
 from hubofhubs.api import ModelRegistry
 
 # Log labels for where a deep-worker ladder came from (see Orchestrator.log_deep_ladder).
@@ -75,7 +75,7 @@ from quest_ai_runner.world.tools.worker_result import cut_future_context
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import (
     _grounding_block, _oversee_worth_a_look, _project_card_metadata_for_event, _project_sources_for_event, grounding_answer_tail)
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import (
-    guidance_selection_timeout_seconds, read_op_timeout_seconds, truncate_verify_context, verify_context_max_chars)
+    guidance_selection_timeout_seconds, read_op_timeout_seconds)
 from quest_ai_runner.intelligence.subconscious.context_retriever.assembly_budget import context_assembly_timeout_seconds
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import Narrator, TurnCardCache, _Emitter
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_reads import ReadsMixin
@@ -245,27 +245,5 @@ class Orchestrator(ReadsMixin, RecipesMixin, PlanningMixin, AnsweringMixin, Judg
         self._anticipation_thread: Optional[threading.Thread] = None
 
     def get_provider_for_model(self, model: str) -> ModelProvider:
-        """Auto-detect and return the provider for a given model based on name prefix.
-
-        Intelligently routes to the right provider for multi-provider setups:
-        - claude-* → Anthropic provider
-        - gemini-* or models/* → Gemini provider (models/* is Gemini's convention)
-        - gpt-* → OpenAI provider
-        - deepseek* → DeepSeek provider (only when DEEPSEEK_API_KEY is set)
-        Falls back to primary provider if no multi-provider setup or no match.
-        """
-        if not model:
-            return self.provider
-
-        providers = getattr(self.registry, "_providers", {}) or {}
-        wanted = provider_name_for_model(model)
-        if wanted and wanted in providers:
-            log.debug(f"Routing model '{model}' to the {wanted} provider")
-            return providers[wanted]
-        if wanted:
-            log.debug(f"Model '{model}' names the {wanted} provider, which is not registered. "
-                      f"Available: {list(providers.keys())}")
-
-        # Fallback to primary provider
-        log.debug(f"Model '{model}' falling back to primary provider ({type(self.provider).__name__})")
-        return self.provider
+        """The provider that serves ``model`` (see ``provider_call.provider_for_model``)."""
+        return provider_for_model(self.registry, self.provider, model)

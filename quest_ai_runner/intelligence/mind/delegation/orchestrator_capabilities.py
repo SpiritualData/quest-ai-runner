@@ -211,25 +211,6 @@ def run_goal_accepts_requester_user_id(deep_runner: Any) -> bool:
     return False
 
 
-def provider_call_accepts_layers(fn: Any) -> bool:
-    """Whether a provider's ``plan``/``answer`` accepts the ``layers`` cache-hint kwarg (or **kwargs).
-
-    Same opt-in discipline the deep-runner helpers use: the orchestrator passes ``layers`` ONLY to a
-    provider whose method accepts it, so an older ModelProvider (or a test stub) written before the
-    layered cache surface existed keeps working unchanged via its plain ``prompt``/``messages`` path.
-    Decided by signature inspection rather than try/except so an LLM call with side effects is never
-    issued twice.
-    """
-    try:
-        sig = inspect.signature(fn)
-    except (ValueError, TypeError):
-        return False
-    for p in sig.parameters.values():
-        if p.name == "layers" or p.kind is inspect.Parameter.VAR_KEYWORD:
-            return True
-    return False
-
-
 def provider_call_accepts_tier(fn: Any) -> bool:
     """Whether a provider's ``plan`` accepts an explicit ``tier``, for the cascade's review call.
 
@@ -467,38 +448,3 @@ def guidance_selection_timeout_seconds() -> float:
     collected with ``context_assembly_timeout_seconds()``; guidance selection was being called
     directly, synchronously, in the main turn thread, un-timed). See the call site in ``run()``."""
     return core_settings().guidance_selection_timeout_seconds
-
-
-def verify_context_max_chars() -> int:
-    """Character cap on the context layer handed to goal verification (``Orchestrator._verify_goal``).
-
-    See HANDS_FREE_QUEST_AI_DESIGN.md sections 4 and 6: the overseer/verifier should affordably see
-    the SAME context layer the worker/answer call saw (cache-read pricing makes that cheap once the
-    layer is already cached), so ``_verify_goal`` is handed the turn's rendered L2 context block
-    straight through, unchanged. This cap is a safety valve for the rare case where that block is
-    itself huge (a card layer with no upstream cap), not a normal-path limiter. Env
-    ``QAR_VERIFY_CONTEXT_MAX_CHARS`` (default 24000, accepts an int); read fresh on every call so it
-    can be tuned without a restart. A non-positive value disables the cap entirely."""
-    return core_settings().verify_context_max_chars
-
-
-def truncate_verify_context(text: str, max_chars: Optional[int] = None) -> str:
-    """Cap a context block for goal verification, dropping only its TAIL when it is too large.
-
-    Truncating the tail (never the head, never by summarizing) keeps the returned block a true
-    byte-PREFIX of the untruncated one -- the same stable-prefix property the whole layering scheme
-    depends on (``prompt_layers.PromptLayers.prefix``). ``max_chars`` defaults to
-    ``verify_context_max_chars()``; a non-positive cap means "no limit". Returns ``text`` unchanged
-    when it is empty or already within the cap. When truncated, appends a short note naming how much
-    was cut, so the judge knows the context it saw was partial rather than assuming completeness."""
-    if not text:
-        return ""
-    cap = verify_context_max_chars() if max_chars is None else max_chars
-    if cap <= 0 or len(text) <= cap:
-        return text
-    dropped = len(text) - cap
-    head = text[:cap].rstrip()
-    return (head + f"\n\n[... context truncated for verification: {dropped} more "
-            "characters omitted, earliest content kept ...]")
-
-

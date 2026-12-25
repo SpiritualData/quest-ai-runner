@@ -7,7 +7,7 @@ from hubofhubs.api import WebCache
 from hubofhubs.api import paginate_text
 from quest_ai_runner.world.tools.web_search.web_research import WebResearchAdapter, build_web_research_from_env
 from hubofhubs.api import SearchResponse
-from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import VERIFY_WEB_EVIDENCE_MAX_CHARS
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.verify_view import VERIFY_WEB_EVIDENCE_MAX_CHARS
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import describe_read_spec, read_spec_key
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import VERIFY_WEB_PAGE_EVIDENCE_MAX_CHARS
 from quest_ai_runner.intelligence.mind.context_intake.planner_context import (
