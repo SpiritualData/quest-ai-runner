@@ -42,6 +42,9 @@ from quest_ai_runner.world.tools.worker_result import future_context_channel
 
 log = logging.getLogger("quest-ai-runner.task_edge")
 
+RECORDS_THROUGH_OPERATIONS = ("\n\nQuest records (quests, goals, tasks, asks, notes) are changed through the system's operations, not by you: do not write to "
+                              "Quest with its API or client unless this brief gives you the command for it. Say in your report what should change.")
+
 
 @dataclass(frozen=True)
 class TaskRun:
@@ -191,7 +194,7 @@ def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, s
                                                     allowed_models=allowed)
 
         def verify(wanted: str, task_brief: str, result: DeepResult) -> Optional[Mapping[str, Any]]:
-            verdict, why = check(judge, Judged(wanted or "", task_brief or "", result.output or "", persona=run.voice or "", standards=standards, context=own,
+            verdict, why = check(judge, Judged(wanted or "", task_brief or "", result.output or "", persona=run.voice or "", standards=standards, context=own, task=run.brief,
                                                observations=result.observations, observations_reported=bool(result.observations_reported),
                                                coverage=result.coverage))
             if verdict is None:
@@ -206,7 +209,7 @@ def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, s
         keys = scope_keys(meta)
         where = where_things_are(folder, keys)      # in the preamble, or in the brief of a runner that takes none
         takes_preamble = run_goal_accepts(runners[0], "context_preamble")
-        brief = "\n\n".join(part for part in (brief, "" if takes_preamble else where) if part) + notes_asked(orch, runners[-1])
+        brief = "\n\n".join(part for part in (brief, "" if takes_preamble else where) if part) + notes_asked(orch, runners[-1]) + RECORDS_THROUGH_OPERATIONS
 
         options = {"context_preamble": "\n\n".join(part for part in (preamble or run.voice, own, where) if part), "requester_user_id": requester,
                    "quest_id": quest_id or run.quest_id, "working_dir": run.working_dir, "run_id": run_id, "control": run.control,
@@ -215,6 +218,7 @@ def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, s
         key = str(meta.get("task_id") or run_id)
         metrics = GoalMetrics.for_goal(orch.tools, orch.goal_iteration, run_id, task_id=meta.get("task_id"), request=f"{run.brief}\n{goal}",
                                        working_dir=folder, status=host.say, quest_id=run.quest_id or None)
+        metrics.gate_applies = False      # this worker is not given record_metric_result, so it is never resumed to write a row it cannot
         allows = None if allowed is None else (lambda model: rung_allowed(model, allowed))
         ports = WorkPorts(
             runners=runners, verify=verify, say=host.say, asks=TaskAsks(orch.escalation, orch.registry, provider_for, orch.cfg.planner_tier, run, host), measure=KeptMetrics(metrics, ledger, key, lambda result: record_run_trail(folder, keys, result.session_id)),
@@ -253,7 +257,8 @@ def run_queued_task(orch: Any, run: TaskRun) -> TaskResult:
     models = Models(TurnVendor(provider), orch.registry.resolve_tier)
     hand_first = run.goal or (f"Go on with this task: {' '.join(run.brief.split())}" if run.resume_session_id else "")
     task = QueuedTask(run.brief, person=person, quest_id=run.quest_id, about=run.about, now=time.strftime("%Y-%m-%dT%H:%M%z (%A)"), voice=run.voice,
-                      meta=meta, hand_first=hand_first, private_roots=tuple(getattr(orch.cfg, "private_path_roots", ()) or ()))
+                      meta=meta, hand_first=hand_first, private_roots=tuple(getattr(orch.cfg, "private_path_roots", ()) or ()),
+                      folder=working_dir_of(orch.deep_runner, run.working_dir or None) or "")
     result = run_task(task, means, models, host, worker)
     if worker.refused_login is not None:
         raise worker.refused_login      # the executor holds the task until someone signs in again

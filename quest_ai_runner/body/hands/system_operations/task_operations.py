@@ -3,6 +3,7 @@
 Role: it changes which operations are listed. Every call is carried out by the operations it wraps, so who may do what is decided where it always was."""
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any, Mapping, Sequence
 
 from hubofhubs.api import Operation, Receipt, SystemOperating
@@ -16,11 +17,13 @@ NOT_FOR_A_TASK = frozenset(("take_in_words", "hand_to_ai_agent", "work_through_r
 class TaskOperations(SystemOperating):
     """A class because it holds the two it lists from: ``lean``, the chat's operations, and ``quest``, the ones they stand for."""
 
-    def __init__(self, lean: Any, quest: Any):
-        self.lean, self.quest = lean, quest
+    def __init__(self, lean: Any, quest: Any, folder: str = ""):
+        self.lean, self.quest, self.folder = lean, quest, folder
 
     def offered(self, request: str = "", person: str = "", subject: str = "") -> Sequence[Operation]:
         worker = self.quest.entries()[WORKER].operation
+        if self.folder:      # without it a model names a folder of its own, and the worker is sent to the wrong place
+            worker = replace(worker, does=f"{worker.does} It works in {self.folder}, where the task's files are.")
         return (worker, *(o for o in self.lean.offered(request, person, subject) if o.name not in NOT_FOR_A_TASK))
 
     def standards(self, name: str, inputs: Mapping[str, Any]) -> Sequence[Mapping[str, Any]]:

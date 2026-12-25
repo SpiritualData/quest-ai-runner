@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 from hubofhubs.api import DeepResult
-from hubofhubs.api import AuthenticationError, ModelRegistry, Parts, request_flow_Step, usage_limit
+from hubofhubs.api import AuthenticationError, ModelRegistry, Operation, Parts, request_flow_Step, usage_limit
 
 from quest_ai_runner.body.hands.system_operations import goal_worker, task_operations
 from quest_ai_runner.consciousness.request_intake import task_edge, task_host, task_turn
@@ -331,3 +331,21 @@ def test_handing_the_task_to_the_worker_is_asked_for_and_any_other_change_is_sti
     assert parts.not_asked_for("said", changes, [[], []]) == ["their words do not ask for this change", ""]
     assert asked_of_judge == [["add_goal"]]
     assert parts.not_asked_for("said", changes[1:], [[]]) == [""] and asked_of_judge == [["add_goal"]]
+
+
+def test_the_done_check_reads_the_tasks_own_words_beside_the_goal_a_model_wrote():
+    ex, _, provider = executor(Worker(), calls(HAND), says(TOLD))
+    judged = []
+    provider.plan = lambda prompt, *, model, tool_schema, **kw: judged.append(prompt) or (dict(provider.verdict) if tool_schema.get("name") == "goal_verdict" else {})
+    ex.execute({"id": "t1", "text": "Write the weekly report.", "status": "in_progress"})
+    verdicts = [p for p in judged if "THE TASK AS IT WAS ASKED" in p]
+    assert verdicts and "Write the weekly report." in verdicts[0].split("THE TASK AS IT WAS ASKED")[1]
+
+
+def test_the_flow_and_the_worker_are_told_the_workers_folder_and_how_records_are_changed(tmp_path):
+    operations = task_operations.TaskOperations(SimpleNamespace(offered=lambda *a: ()), SimpleNamespace(
+        entries=lambda: {"hand_to_deep_worker": SimpleNamespace(operation=Operation("hand_to_deep_worker", "Does work.", "hands_on"))}), str(tmp_path))
+    assert str(tmp_path) in operations.offered()[0].does
+    worker = Worker()
+    run(worker, calls(HAND), says(TOLD))
+    assert "changed through the system's operations" in worker.calls[0]["brief"]

@@ -53,6 +53,16 @@ class Judged:
     done_evidence: Optional[List[str]] = None
     coverage: Optional[Dict[str, Any]] = None
     participants: Optional[List[Dict[str, Any]]] = None
+    task: str = ""          # the request in its own words, where ``goal`` is a model's reading of it
+
+
+def task_block(work: Judged) -> str:
+    """The goal a worker was given is written by a model and can drift from the request, so the request's own words are shown beside it and decide."""
+    if not work.task.strip():
+        return ""
+    return ("--- THE TASK AS IT WAS ASKED, IN ITS OWN WORDS (this decides) ---\n" + work.task.strip()[:4000] + "\n\n"
+            "The GOAL is one reading of this task. Met means what the task asks is done. Where the goal asks for less, more or something else than "
+            "the task, judge by the task: a result that satisfies the goal and not the task is not met.\n\n")
 
 
 def run_record(work: Judged) -> str:
@@ -104,7 +114,7 @@ def prompts_for(work: Judged) -> Tuple[str, Any]:
     context_block = ("--- CONTEXT AVAILABLE TO THE WORKER (INTERNAL: the same assembled context/cards the "
                      "worker had access to when producing this output; use it to judge whether the output "
                      "is actually grounded and complete) ---\n" + context + "\n\n") if context else ""
-    slots = {"claims_rules": claims, "evidence": work.read_evidence + run_record(work) + done_block(work) + people_block(work),
+    slots = {"claims_rules": claims, "evidence": task_block(work) + work.read_evidence + run_record(work) + done_block(work) + people_block(work),
              "goal": work.goal[:1000], "brief": work.brief[:2000], "transcript": work.transcript.strip()[:2000] or "(no prior turns)",
              "output": verify_output_view(work.output)}
     flat = render_prompt("verify-goal.verdict", persona=persona, standards=standards, context=context_block, **slots)

@@ -39,6 +39,7 @@ class QueuedTask:
     meta: Optional[dict] = None
     hand_first: str = ""
     private_roots: Tuple[str, ...] = ()
+    folder: str = ""                     # the folder the worker starts in
 
 
 def handing_to_worker(parts: Parts, goal: str, words: str) -> Parts:
@@ -69,7 +70,7 @@ def run_task(task: QueuedTask, means: Means, models: Models, host: TaskHost, wor
     an answer; one that fails after a worker ran keeps the worker's results."""
     turn = Turn(message=task.brief, meta=task.meta or {}, persona=task.voice, cancelled=host.stopped)
     quest = QuestOperations(replace(means, deep_worker=worker if worker.able else None, environment=None, ask_model=None), turn)
-    system = TaskOperations(LeanOperations(quest), quest)
+    system = TaskOperations(LeanOperations(quest), quest, task.folder)
     parts = task_is_asked(parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=task.voice, private_roots=task.private_roots), models.worker,
                                           models.checker))
     if task.hand_first and worker.able:

@@ -87,6 +87,15 @@ class WorkPorts:
     raise_tier: Callable[[str, str], Optional[Mapping[str, Any]]] = plain_raise   # model, finding -> the record, or None to keep the model
 
 
+def one_outcome(result: DeepResult) -> DeepResult:
+    """A result verified as met carries no failure, or it is read as not done and the same work is handed out again. What the worker's own run said is
+    kept in the report."""
+    if result.met and result.error:
+        result.output = f"{(result.output or '').rstrip()}\n\nThe worker's own check also said: {result.error}".strip()
+        result.error = None
+    return result
+
+
 class GoalRun:
     """The attempts at one goal. It is a class because the next attempt is made of what the ones before it left."""
 
@@ -119,7 +128,7 @@ class GoalRun:
         self.ports.measure.finish(result)
         result.unseen_inputs = list(dict.fromkeys([*self.unseen, *(result.unseen_inputs or [])]))
         result.tier_raises = self.raised
-        return result
+        return one_outcome(result)
 
     # -- one attempt ----------------------------------------------------------
 
