@@ -7,7 +7,7 @@ import logging
 from typing import Any, Callable, Dict, List, Mapping, Sequence
 
 from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Host, ProgressEvent, Receipt,
-                           Response, request_flow_Step)
+                           RequestRecord, Response, request_flow_Step)
 
 from quest_ai_runner.body.hands.system_operations.quest_operations import ANSWERS_ONLY, DOCS_ONLY
 from quest_ai_runner.consciousness.request_intake.chat_progress import SAID_STATES, Trace, doing
@@ -56,6 +56,14 @@ class ChatHost(Host):
         reads = sum(r.effect == "reads" and r.state == "done" for r in receipts)
         if reads:
             self.send(EVENT_READ, step=self.round, data={"reads": reads, "sources": list(dict.fromkeys(sources))})
+
+
+def note_rewrites(record: RequestRecord) -> None:
+    """Why a reply was written again, in the log: the kind of each fault, and the reply and its faults in full only where debugging is on, since they hold the person's words."""
+    for number, version in enumerate(record.versions, 1):
+        if version.findings:
+            log.info("reply %d of %d had faults: %s", number, len(record.versions), ", ".join(finding.about for finding in version.findings))
+            log.debug("reply %d was: %s | faults: %s", number, version.text, " | ".join(finding.why for finding in version.findings))
 
 
 def outcome_of(receipt: Receipt) -> Dict[str, Any]:

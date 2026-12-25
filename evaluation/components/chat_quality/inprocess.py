@@ -289,7 +289,9 @@ def client():
         record_call_sites()
         block_outbound_email()
         import faulthandler
+        import logging
         import signal
+        logging.getLogger("quest-ai-runner.chat").setLevel(logging.DEBUG)       # why a reply was written again, with its text: these are test accounts
         faulthandler.register(signal.SIGUSR1, all_threads=True)  # kill -USR1 <pid>: dump stacks
         hold_queued_tasks()
         from app.business.quests.quest_ai_orchestrator_builder import warm_quest_ai

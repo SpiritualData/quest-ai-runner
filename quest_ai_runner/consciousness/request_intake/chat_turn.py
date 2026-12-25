@@ -16,7 +16,7 @@ from quest_ai_runner.body.hands.system_operations.cards import finished, last_ch
 from quest_ai_runner.body.hands.system_operations.lean import LeanOperations
 from quest_ai_runner.body.hands.system_operations.quest_operations import DOCS_ONLY, Means, QuestOperations, Turn
 from quest_ai_runner.consciousness.request_intake.chat_attachments import WithAttachments, looking_with, name_of_item, reading_first
-from quest_ai_runner.consciousness.request_intake.chat_events import ChatHost, Emit, close
+from quest_ai_runner.consciousness.request_intake.chat_events import ChatHost, Emit, close, note_rewrites
 from quest_ai_runner.consciousness.request_intake.chat_learning import learn_after
 from quest_ai_runner.consciousness.request_intake.chat_state import ConversationOperations
 
@@ -126,6 +126,7 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
         spent = {name: after - used[name] for name, after in tokens_of(models.vendor).items()}
         if any(spent.values()):
             host.send("tokens", data={**spent, "total": spent["tokens_in"] + spent["tokens_out"], "final": True})
+    note_rewrites(response.record)
     records = dict(finished(chat, means, quest))
     if state.target:
         records["practiced_target"] = state.target
