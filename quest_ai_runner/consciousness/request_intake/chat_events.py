@@ -73,7 +73,7 @@ def asks_of(changes: Sequence[Receipt]) -> List[Receipt]:
     return list(changes) if waiting else []
 
 
-def close(response: Response, host: ChatHost, plan_feature: str = "") -> None:
+def close(response: Response, host: ChatHost, plan_feature: str = "", records: Mapping[str, Any] = {}) -> None:
     """The end of a turn: the plan notice, the ask, the reply with its record of changes, and done. A turn the person stopped only ends."""
     receipts = response.record.receipts
     if any(r.state == "refused" and r.why in (ANSWERS_ONLY, DOCS_ONLY) for r in receipts):
@@ -83,5 +83,7 @@ def close(response: Response, host: ChatHost, plan_feature: str = "") -> None:
         for ask in asks:
             host.send(EVENT_DECISION, text=ask.why, decision_id=ask.reference)
         outcome = {"outcome": "asked"} if asks else {"outcome": "stopped", "stop_reason": "budget"} if response.stopped else {"outcome": "met"}
-        host.send(EVENT_RESULT, text=response.text, result_kind="answer", data={**outcome, "changes": changes_of(receipts)})
+        text = records.get("sentence") if all(r.state == "waiting" and r.effect != "reads" for r in receipts) else ""
+        kept = {key: value for key, value in records.items() if key != "sentence"}      # the card, its record and what became of an earlier one
+        host.send(EVENT_RESULT, text=text or response.text, result_kind="answer", data={**outcome, **kept, "changes": changes_of(receipts)})
     host.send(EVENT_DONE, result_kind="answer")

@@ -1,0 +1,247 @@
+"""The changes of a chat turn as the record under its reply: waiting with Run, Edit and Cancel, or done with Undo.
+
+Role: it puts the flow's changes into the record the chat already stores and acts on (the hub's ``operation_records``), so the same buttons work, and states for
+a later turn what was changed and what takes it back. Nothing here reads the words of a message to decide anything."""
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from datetime import date
+from typing import Any, Dict, FrozenSet, List, Mapping, Optional, Sequence, Tuple
+
+from hubofhubs.api import Receipt
+
+from quest_ai_runner.body.muscle_memory.argument_provenance import source_of
+from quest_ai_runner.body.muscle_memory.operation_actions import fields_for
+from quest_ai_runner.body.muscle_memory.practiced_actions import view_of
+from quest_ai_runner.body.muscle_memory.reply_presentation import Names
+from quest_ai_runner.body.muscle_memory.standard_operations import default_practiced_operations
+
+#: Reads a card needs for the names behind ids.
+NAME_READS = ("find_quest", "list_quest_goals")
+#: Inputs nobody is shown.
+UNSEEN = frozenset(("user_asked_for_this_field", "confirm_delete", "human_statement"))
+#: How the parts of one input name are told apart when a card holds several changes.
+PART = "."
+
+
+@dataclass(frozen=True)
+class Waiting:
+    """One change on a card: the operation, its inputs, its quest and the sentence that says what it would do."""
+    operation: str
+    inputs: Mapping[str, Any]
+    quest_id: str
+    sentence: str
+
+
+def declaration_of(operation: str, inputs: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The practiced operation whose one write is ``operation``, which says how it is shown, corrected and undone. {} when none is declared."""
+    name = operation
+    if operation == "create_quest_goal":
+        name = "place_goal_at_time" if inputs.get("start_time") else "add_goal"
+    if operation == "update_goal":
+        name = "move_goal_to_period" if inputs.get("period") else "move_goal" if inputs.get("start_time") or inputs.get("due_date") else operation
+    return next((dict(entry) for entry in default_practiced_operations() if entry.get("name") == name), {})
+
+
+def title_of(operation: str, declared: Mapping[str, Any]) -> str:
+    return str(declared.get("title") or operation.replace("_", " ").capitalize())
+
+
+def arguments_of(changes: Sequence[Tuple[str, Mapping[str, Any]]], words: str, spec_of, subject: str) -> Tuple[List[dict], List[dict], Dict[str, dict]]:
+    """(steps, fields, arguments) of the calls of a card. With several, each input's name carries the number of its change."""
+    steps, fields, arguments = [], [], {}
+    for number, (operation, inputs) in enumerate(changes, 1):
+        prefix = f"{number}{PART}" if len(changes) > 1 else ""
+        seen = {key: value for key, value in inputs.items() if key not in UNSEEN}
+        steps.append({"call": operation, "from": "request", "writes": True, "arguments": {f"{prefix}{key}": value for key, value in inputs.items()}})
+        for field in fields_for(spec_of(operation), seen):
+            value = seen.get(field["name"])
+            source = source_of(field, value, words, Names(), subject or None)
+            field = {**field, "name": f"{prefix}{field['name']}", "required": bool(field["required"]) and value not in (None, "")}
+            fields.append(field)
+            arguments[field["name"]] = {"value": value, "source": source}
+    return steps, fields, arguments
+
+
+def record_of(state: str, changes: Sequence[Tuple[str, Mapping[str, Any]]], words: str, spec_of, subject: str = "") -> Dict[str, Any]:
+    """The record of the changes of one turn, ``awaiting_approval`` or ``done``."""
+    steps, fields, arguments = arguments_of(changes, words, spec_of, subject)
+    one = declaration_of(*changes[0]) if len(changes) == 1 else {}
+    name = str(one.get("name") or changes[0][0]) if len(changes) == 1 else "several_changes"
+    declared = {"name": name, "title": title_of(name, one), "steps": steps, "fields": fields, "reply": "result",
+                **{key: one[key] for key in ("correct", "undo") if key in one}}
+    return {"operation": name, "title": declared["title"], "kind": "write", "state": state, "request": words[:600], "arguments": arguments,
+            "steps": [], "proposed_steps": [{"call": s["call"], "from": "request", "arguments": s["arguments"]} for s in steps] if state != "done" else [],
+            "missing": [], "question": "", "before": {}, "items": len(changes), "reply_mode": "result", "declared": declared, "quests_flow": True}
+
+
+def filled(template: Mapping[str, Any], space: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
+    """``template``'s arguments with each ``{name}`` taken from ``space``; None when one is missing."""
+    out = {}
+    for key, value in template.items():
+        if isinstance(value, str) and value.startswith("{") and value.endswith("}"):
+            value = space.get(value[1:-1])
+            if value in (None, ""):
+                return None
+        out[key] = value
+    return out
+
+
+#: Inputs of a goal change and the field of a goal that holds what each replaces.
+GOAL_FIELDS = {"due_date": "scheduled_date", "start_time": "scheduled_start", "duration_minutes": "scheduled_duration", "title": "title", "description": "description"}
+
+
+def rows_of(found: Any) -> List[Mapping[str, Any]]:
+    return [goal for group in (found or {}).get("period_groups") or () for goal in group.get("goals") or ()] if isinstance(found, Mapping) else []
+
+
+def before_of(client_factory: Any, operation: str, inputs: Mapping[str, Any], quest_id: str) -> Dict[str, Any]:
+    """What a goal held before a change of it, under the change's own input names, read just before the change. {} when it can't all be known."""
+    changed = [key for key in GOAL_FIELDS if inputs.get(key) not in (None, "")]
+    if "start_time" in changed and "due_date" not in changed:      # a time is written with its day
+        changed.append("due_date")
+    if operation != "update_goal" or not (client_factory and quest_id and changed):
+        return {}
+    try:
+        rows = rows_of(client_factory().list_quest_goals(quest_id))
+    except Exception:      # noqa: BLE001  without it the change is made all the same, with no undo offered
+        return {}
+    goal = next((row for row in rows if str(row.get("id") or row.get("goal_id") or "") == str(inputs.get("goal_id"))), None)
+    if goal is None:
+        return {}
+    held = {key: goal.get(GOAL_FIELDS[key]) or (goal.get("name") if key == "title" else None) for key in changed}
+    if held.get("start_time"):
+        held["start_time"] = str(held["start_time"]).split("T")[-1][:5]
+    return {key: str(value) for key, value in held.items()} if all(value not in (None, "") for value in held.values()) else {}
+
+
+def take_back_of(operation: str, inputs: Mapping[str, Any], data: Any, before: Optional[Mapping[str, Any]] = None) -> List[Dict[str, Any]]:
+    """The calls that reverse one change, from what it replaced or from its declared undo and what the change was given and gave back. [] when it can't be taken back."""
+    if before:
+        return [{"call": operation, "arguments": {"goal_id": inputs.get("goal_id"), **before}}]
+    spec = declaration_of(operation, inputs).get("undo") or {}
+    if spec.get("requires"):      # it restores what was there before, which this flow has not recorded
+        return []
+    space = {**(data if isinstance(data, Mapping) else {}), **inputs}
+    calls = [(step.get("call"), filled(step.get("arguments") or {}, space)) for step in spec.get("steps") or ()]
+    return [{"call": call, "arguments": arguments} for call, arguments in calls if arguments is not None] if all(a is not None for _, a in calls) else []
+
+
+def back_of_step(step: Mapping[str, Any]) -> List[Dict[str, Any]]:
+    """``take_back_of`` for a step as a record keeps it."""
+    return take_back_of(str(step.get("call")), step.get("arguments") or {}, step.get("data"), step.get("before"))
+
+
+def done_record(made: Sequence[tuple], words: str, spec_of, subject: str = "") -> Dict[str, Any]:
+    """The record of the changes just made, with what takes all of them back."""
+    record = record_of("done", [(operation, inputs) for operation, inputs, *_ in made], words, spec_of, subject)
+    record["steps"] = [{"call": operation, "arguments": dict(inputs), "ok": True, "text": "", "before": dict(before),
+                        "data": {k: v for k, v in data.items() if isinstance(v, (str, int, float))} if isinstance(data, Mapping) else {}}
+                       for operation, inputs, data, _, before in made]
+    backs = [take_back_of(operation, inputs, data, before) for operation, inputs, data, _, before in made]
+    declared = dict(record["declared"])
+    declared.pop("undo", None)
+    if backs and all(backs):
+        declared["undo"] = {"template": "Undone.", "steps": [step for back in reversed(backs) for step in back]}
+    if len(made) > 1:
+        declared.pop("correct", None)
+    return {**record, "declared": declared}
+
+
+def finished(chat: Any, means: Any, system: Any) -> Dict[str, Any]:
+    """What a turn's changes add to its result: ``practiced`` (what the screen shows), ``practiced_record`` (what is stored), the card's ``sentence``."""
+    if not chat.cards:
+        return {}
+    spec_of = means.registry.get if means.registry else lambda name: None
+    run_step = run_step_of(means, chat.person, chat.words)
+    out: Dict[str, Any] = {}
+    record = None
+    if system.waiting:
+        changes = [(w.operation, {**w.inputs, **({"quest_id": w.quest_id} if w.quest_id else {})}) for w in system.waiting]
+        record = record_of("awaiting_approval", changes, chat.words, spec_of, chat.subject)
+        out["sentence"] = " ".join(w.sentence for w in system.waiting)
+    elif (undone := taken_back_record(chat.conversation, system.turn.made)) is not None:      # the earlier card says so; no second card
+        return {"practiced_target": {"record": undone, "view": view_of(undone, run_step)}}
+    elif system.turn.made:
+        record = done_record(system.turn.made, chat.words, spec_of, chat.subject)
+    if record is None:
+        return out
+    return {**out, "practiced": view_of(record, run_step), "practiced_record": record}
+
+
+def taken_back_record(conversation: Sequence[Mapping[str, Any]], made: Sequence[tuple]) -> Optional[Dict[str, Any]]:
+    """The newest earlier record, as undone, when the changes just made are all that takes it back. None otherwise."""
+    last = next((e["record"] for e in reversed(conversation) if isinstance(e.get("record"), Mapping) and e["record"].get("state") in ("done", "corrected")), None)
+    if last is None or not made:
+        return None
+    ids = lambda name, inputs: (name, tuple(sorted(str(v) for k, v in inputs.items() if k.endswith("_id") and k != "quest_id")))      # noqa: E731
+    wanted = {ids(back["call"], back["arguments"]) for step in last.get("steps") or () for back in back_of_step(step)}
+    return {**last, "state": "undone"} if wanted and wanted == {ids(name, inputs) for name, inputs, *_ in made} else None
+
+
+def run_step_of(means: Any, person: str, words: str = ""):
+    """``run_step(call, arguments)`` for a button under a reply: the person pressed it, so nothing waits again."""
+    from quest_ai_runner.body.hands.system_operations.entries import Turn
+    from quest_ai_runner.body.hands.system_operations.quest_operations import carry_out_approved
+    from quest_ai_runner.world.tools.tools import ToolContext
+
+    def run_step(call: str, arguments: Mapping[str, Any]) -> Dict[str, Any]:
+        given = {key.split(PART, 1)[-1]: value for key, value in arguments.items() if value not in (None, "")}
+        if call in NAME_READS:
+            result = means.registry.invoke(call, given, ToolContext(user_id=person, meta={"user_id": person}))
+            return {"ok": bool(result.ok), "text": result.text, "data": result.data}
+        turn = Turn(message=words)
+        receipt = carry_out_approved(means, call, given, person, str(given.get("quest_id") or ""), turn)
+        data = turn.made[-1][2] if turn.made else None
+        ok = receipt.state in ("done", "already_so", "handed_on")
+        return {"ok": ok, "text": receipt.said if ok else receipt.why, "data": data, "unknown": receipt.state == "unknown"}
+
+    return run_step
+
+
+def changes_in(record: Mapping[str, Any]) -> List[str]:
+    """What a stored record says happened, one line for each change, with what takes it back."""
+    state = str(record.get("state") or "")
+    if state in ("awaiting_approval", "asking"):
+        return [f"waiting on the card, not made: {s['call']} {s['arguments']}" for s in record.get("proposed_steps") or ()]
+    if state not in ("done", "corrected"):
+        return [f"{state}: {record.get('title')}"]
+    lines = []
+    for step in record.get("steps") or ():
+        back = back_of_step(step)
+        undo = " Takes it back: " + "; ".join(f"{b['call']} {b['arguments']}" for b in back) if back else ""
+        lines.append(f"made: {step.get('call')} {step.get('arguments')} gave {step.get('data')}.{undo}")
+    return lines
+
+
+def with_its_changes(entry: Mapping[str, Any]) -> Mapping[str, Any]:
+    """A conversation entry whose stored record is stated in its text."""
+    record = entry.get("record")
+    if not isinstance(record, Mapping):
+        return entry
+    notes = "\n".join(changes_in(record))
+    return {"by": entry.get("by"), "text": f"{entry.get('text')}\n[{notes}]"}
+
+
+def take_backs_of(conversation: Sequence[Mapping[str, Any]]) -> FrozenSet[Tuple[str, str]]:
+    """(operation, record id) of each call that takes back a change made earlier in this conversation."""
+    found = set()
+    for entry in conversation:
+        record = entry.get("record")
+        if not isinstance(record, Mapping) or record.get("state") not in ("done", "corrected"):
+            continue
+        for step in record.get("steps") or ():
+            for back in back_of_step(step):
+                found |= {(back["call"], str(value)) for key, value in back["arguments"].items() if key.endswith("_id")}
+    return frozenset(found)
+
+
+def taken_back(open_entry: Any, ruled: Any, take_backs: FrozenSet[Tuple[str, str]]) -> Any:
+    """An operation that waits for a yes, done at once where the call takes back what this conversation made: the person's own undo."""
+    def run(call):
+        if any((ruled.operation.name, str(value)) in take_backs for key, value in call.inputs.items() if key.endswith("_id")):
+            return open_entry.run(call)
+        if ruled.operation.open:
+            return ruled.run(call)
+        return Receipt(ruled.operation.name, "refused", ruled.operation.effect, why=ruled.operation.closed_because)
+    return replace(ruled, run=run, operation=open_entry.operation)

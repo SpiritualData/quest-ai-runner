@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A turn answered through the hub's request flow honors the person's standing permission: with `Chat(changes_wait=True)` no change is made at once. It goes on the card under the reply (`cards=True`), which the chat's Run, Edit and Cancel act on through `run_step_of`, or else into their asks. A change made at once carries an Undo, and "undo that" or "make it 4 pm instead" in a later message works from the earlier message's stored record.
+
 - A host that can keep a call for the person's yes passes `Means.hold`: deletions, booking links and calls that name somebody else are then filed with words that say what would happen, naming each record, and run once through `carry_out_approved` after the yes. A call whose record cannot be named is refused. Without `Means.hold` they stay closed.
 
 - A chat turn can be answered through the hub's request flow: `quest_ai_runner.api.answer_chat(Chat, Means, Models, emit)` runs it with Quest's declared operations and streams the chat's existing events (acknowledgement, steps, reads, the reply with its record of changes, a raised ask). What is sent with a message is read before anything is decided, and a picture that cannot be looked at is said to be. It is chosen by `QAR_ONE_REQUEST_FLOW=1` (`one_request_flow_selected()`), off by default; the orchestrator is unchanged.

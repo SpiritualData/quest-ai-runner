@@ -12,6 +12,7 @@ from hubofhubs.api import (EVENT_DONE, EVENT_RESULT, Asked, Limits, Reader, Resp
                            respond_to_request)
 
 from quest_ai_runner.body.configuration.runtime_settings import process_environment
+from quest_ai_runner.body.hands.system_operations.cards import finished, take_backs_of, with_its_changes
 from quest_ai_runner.body.hands.system_operations.quest_operations import DOCS_ONLY, Means, QuestOperations, Turn
 from quest_ai_runner.consciousness.request_intake.chat_attachments import WithAttachments, looking_with, name_of_item, reading_first
 from quest_ai_runner.consciousness.request_intake.chat_events import ChatHost, Emit, close
@@ -47,6 +48,8 @@ class Chat:
     plan_feature: str = ""                                       # the host's id of the feature a refused plan lacks
     open_ask: Optional[Mapping[str, Any]] = None
     meta: Mapping[str, Any] = field(default_factory=dict)
+    changes_wait: bool = False                                   # "Allow all" is off: a change waits for their yes
+    cards: bool = False                                          # the surface shows a waiting change on a card with Run, Edit and Cancel
 
     @property
     def subject(self) -> str:
@@ -65,14 +68,15 @@ class Models:
 
 
 def asked_of(chat: Chat) -> Asked:
-    return Asked(chat.words, person=chat.person, subject=chat.subject, conversation=chat.conversation,
+    return Asked(chat.words, person=chat.person, subject=chat.subject, conversation=tuple(map(with_its_changes, chat.conversation)),
                  attachments=tuple({"name": name_of_item(item)} for item in chat.attachments),
-                 now=f"{chat.now.isoformat(timespec='minutes')} ({chat.now:%A})", shared=chat.shared, only_talk=chat.only_talk)
+                 now=f"{chat.now.isoformat(timespec='minutes')} ({chat.now:%A})", shared=chat.shared, only_talk=chat.only_talk,
+                 changes_wait=chat.changes_wait)
 
 
 def turn_of(chat: Chat) -> Turn:
     return Turn(message=chat.words, conv_id=chat.conv_id, open_ask=chat.open_ask, meta=chat.meta, answers_only=chat.answers_only,
-                docs_only=chat.docs_only, shared=chat.shared, persona=chat.voice)
+                docs_only=chat.docs_only, shared=chat.shared, persona=chat.voice, cards=chat.cards, take_backs=take_backs_of(chat.conversation))
 
 
 def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancelled: Callable[[], bool] = lambda: False,
@@ -95,5 +99,5 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
     except Exception as error:
         host.send("turn_health", data={"failed": True, "failures": {"request": type(error).__name__}})
         raise
-    close(response, host, chat.plan_feature)
+    close(response, host, chat.plan_feature, finished(chat, means, getattr(system, "system", system)))
     return response

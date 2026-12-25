@@ -10,10 +10,11 @@ from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 from esoi import implementation
 from hubofhubs.api import Operation, Receipt, SystemOperating
 
-from quest_ai_runner.body.hands.system_operations.consent import with_consent
+from quest_ai_runner.body.hands.system_operations.cards import Waiting, taken_back
+from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, OPENING_ACCESS, PEOPLE_INPUTS, others_named, with_consent
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn
 from quest_ai_runner.body.hands.system_operations.hand_off import acting_entries
-from quest_ai_runner.body.hands.system_operations.held import ASKED_FLAGS
+from quest_ai_runner.body.hands.system_operations.held import ASKED_FLAGS, NOT_NAMED, held_for_yes, words_for
 from quest_ai_runner.body.hands.system_operations.reads import own_entries, reading_entries
 from quest_ai_runner.body.hands.system_operations.tool_operations import tool_entries
 from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, reachable, which_quest
@@ -54,13 +55,16 @@ class QuestOperations(SystemOperating):
         self.means, self.turn, self.approved = means, turn, approved     # approved: the person has said yes, so nothing waits again
         self.known: Optional[Mapping[str, Entry]] = None
         self.listed: Dict[str, Optional[Tuple[ReachableQuest, ...]]] = {}
+        self.waiting: list = []                              # the changes that wait on this turn's card
 
     def entries(self) -> Mapping[str, Entry]:
         if self.known is None:
             means, turn = self.means, self.turn
             every = (*tool_entries(means, turn), *own_entries(means, turn), *reading_entries(means), *acting_entries(means, turn))
             offered = {entry.operation.name: within_plan(entry, turn) for entry in every if entry.operation.name not in SECOND_ROUTES}
-            self.known = offered if self.approved else with_consent(offered, means)
+            ruled = offered if self.approved else with_consent(offered, means)
+            back = {operation for operation, _ in turn.take_backs}
+            self.known = {name: taken_back(offered[name], entry, turn.take_backs) if name in back else entry for name, entry in ruled.items()}
         return self.known
 
     def quests(self) -> Optional[Tuple[ReachableQuest, ...]]:
@@ -86,8 +90,31 @@ class QuestOperations(SystemOperating):
             state, why = ("failed", "it could not be read") if effect == "reads" else ("unknown", "it was started, and nobody knows whether it happened")
             return Receipt(name, state, effect, why=f"{why} ({type(error).__name__})")
 
-    def run_entry(self, entry: Entry, inputs: Dict[str, Any], person: str, subject: str) -> Receipt:
-        """Settle the quest and the missing inputs, then run."""
+    def hold(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
+        """A change while the person's changes wait for their yes: onto this turn's card where the surface shows one, else into their asks."""
+        entry = self.entries().get(name)
+        given = dict(inputs or {})
+        if (entry is None or not entry.operation.open or name in HELD_BY_THE_SYSTEM or name in OPENING_ACCESS or entry.operation.effect in FINAL_EFFECTS
+                or others_named(given, person)):      # refused, or waiting for a yes already
+            return self.carry_out(name, given, person, subject)
+        effect = entry.operation.effect
+        call = self.settle(entry, given, person, subject)
+        if isinstance(call, Receipt):
+            return call
+        if not self.turn.cards:
+            if self.means.hold is None:
+                return Receipt(name, "refused", effect, why="their changes wait for a yes and nothing here can keep one, so it was not made")
+            return held_for_yes(entry, self.means, call, PEOPLE_INPUTS)
+        words = words_for(self.means, name, call, PEOPLE_INPUTS)
+        if not words:
+            return Receipt(name, "refused", effect, why=NOT_NAMED)
+        kept = {key: value for key, value in call.inputs.items() if key not in (*ASKED_FLAGS, "quest", "quest_id")}
+        sentence = words.split("\n")[0]
+        self.waiting.append(Waiting(name, kept, call.quest_id, sentence))
+        return Receipt(name, "waiting", effect, why=f"{sentence} It is on a card under this reply, and nothing changes until they press Run.")
+
+    def settle(self, entry: Entry, inputs: Dict[str, Any], person: str, subject: str):
+        """The call with its quest settled, or the receipt that says what it lacks."""
         name, effect, quest_id = entry.operation.name, entry.operation.effect, subject
         if entry.takes_quest:
             named = str(inputs.get("quest") or inputs.get("quest_id") or inputs.get("quest_logs") or "").strip()
@@ -97,11 +124,16 @@ class QuestOperations(SystemOperating):
         missing = entry.operation.missing(inputs) + (("quest",) if entry.needs_quest and not quest_id else ())
         if missing:
             return Receipt(name, "refused", effect, missing=missing, why="required inputs were not given")
-        return entry.run(Call(inputs, person, subject, quest_id, self.quests))
+        return Call(inputs, person, subject, quest_id, self.quests)
+
+    def run_entry(self, entry: Entry, inputs: Dict[str, Any], person: str, subject: str) -> Receipt:
+        """Settle the quest and the missing inputs, then run."""
+        call = self.settle(entry, inputs, person, subject)
+        return call if isinstance(call, Receipt) else entry.run(call)
 
 
-def carry_out_approved(means: Means, name: str, inputs: Mapping[str, Any], person: str, quest_id: str = "") -> Receipt:
+def carry_out_approved(means: Means, name: str, inputs: Mapping[str, Any], person: str, quest_id: str = "", turn: Turn = Turn()) -> Receipt:
     """Carry out a call the person said yes to (``entries.Held``), once. The host keeps the call and sees to it that this runs once."""
     spec = means.registry.get(name) if means.registry else None
     said = {flag: True for flag in ASKED_FLAGS if spec is not None and flag in spec.properties()}
-    return QuestOperations(means, Turn(), approved=True).carry_out(name, {**inputs, **said}, person, quest_id)
+    return QuestOperations(means, turn, approved=True).carry_out(name, {**inputs, **said}, person, quest_id)

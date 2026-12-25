@@ -19,6 +19,7 @@ from quest_ai_runner.consciousness.request_intake.async_bridge import run_coro_s
 from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, Models, answer_chat, one_request_flow_selected
 from quest_ai_runner.body.hands.system_operations.entries import Held
 from quest_ai_runner.body.hands.system_operations.quest_operations import Means, carry_out_approved
+from quest_ai_runner.body.hands.system_operations.cards import run_step_of
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
 
 # Judgment calls: the human escalation channel and the staged-plan hand-off a host implements
@@ -306,6 +307,7 @@ __all__ = [
     "assign_goal_spec",
     "Held",
     "carry_out_approved",
+    "run_step_of",
     "record_tool_specs",
     "quest_fields_tool",
     "practiced_cancel",

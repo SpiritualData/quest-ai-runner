@@ -69,6 +69,9 @@ class WithAttachments(SystemOperating):
                             inputs={"type": "object", "required": ["number"], "properties": {"number": {"type": "integer"}}})
         return (reading, *self.system.offered(request, person, subject))
 
+    def hold(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
+        return self.system.hold(name, inputs, person, subject)      # only changes are held, and reading what was sent is none
+
     def carry_out(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
         if name != READ_ATTACHMENT:
             return self.system.carry_out(name, inputs, person, subject)

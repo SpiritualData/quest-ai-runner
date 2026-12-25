@@ -50,6 +50,9 @@ class Turn:
     docs_only: bool = False                                      # their plan uses the public documentation only
     shared: bool = False                                         # others read the conversation
     persona: str = ""                                            # the representative's instructions, carried to handed-on work
+    cards: bool = False                                          # this surface shows a waiting change on a card with Run, Edit and Cancel
+    take_backs: frozenset = frozenset()                          # (operation, record id) that takes back a change made earlier in this conversation
+    made: list = field(default_factory=list)                     # (operation, inputs, result data, quest id, before) of each change made
 
 
 @dataclass(frozen=True)

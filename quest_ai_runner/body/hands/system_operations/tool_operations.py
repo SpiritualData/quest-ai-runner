@@ -7,6 +7,7 @@ from typing import Sequence
 from esoi import implementation
 from hubofhubs.api import Operation, Receipt
 
+from quest_ai_runner.body.hands.system_operations.cards import before_of
 from quest_ai_runner.body.hands.system_operations.entries import READ_CHARS, Call, Entry, Means, Turn, with_quest_input
 from quest_ai_runner.body.hands.system_operations.receipts import ReadFrom, change_receipt, read_receipt
 from quest_ai_runner.body.hands.system_operations.which_quest import name_of
@@ -46,8 +47,11 @@ def run_tool(means: Means, turn: Turn, spec: ToolSpec, call: Call) -> Receipt:
         given["quest_logs"] = call.quest_id
     context = ToolContext(user_id=call.person or None, quest_id=call.quest_id or None, task_id=turn.meta.get("task_id"),
                           meta={**turn.meta, "read_chars": READ_CHARS})
+    before = before_of(means.client_factory, spec.name, given, call.quest_id)
     result = means.registry.invoke(spec.name, given, context)
     quests = call.quests() if call.quest_id else None
+    if spec.mutates and result.status.value in ("applied",):
+        turn.made.append((spec.name, dict(given), result.data, call.quest_id, before))
     if not spec.mutates:
         return read_receipt(result, ReadFrom(spec.name, call.quest_id, call.subject, quests), int(given.get("limit") or 15))
     return change_receipt(spec.name, effect_of(spec), means.registry.effective_args(spec, given, context), result, name_of(call.quest_id, quests), quests,
