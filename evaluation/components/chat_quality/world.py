@@ -351,11 +351,15 @@ def world_task_ids(world):
             and t.get("task_kind") != AUTOPILOT_PASS_KIND}
 
 
+TASK_CHARS = 4000
+
+
 def task_line(task):
     """A queued task as the side-effect diff shows it: its text, then WHEN it starts when it was
     scheduled. Without the start the judge could not tell a task set for "tomorrow at 7:30" from
-    one that starts right away, and failed a reply that truthfully stated the start (ACC-015)."""
-    text = (task.get("text") or "")[:160]
+    one that starts right away, and failed a reply that truthfully stated the start (ACC-015). The text is kept whole up to TASK_CHARS: cut at 160 it lost what a
+    case looks for when the brief began with the quest's background, and a task that named the supplier was failed for not naming them (OVR-24)."""
+    text = (task.get("text") or "")[:TASK_CHARS]
     start = " ".join(str(task.get(k)) for k in ("scheduled_date", "scheduled_time") if task.get(k))
     recurrence = task.get("recurrence")
     extra = ", ".join(x for x in (f"starts {start}" if start else "",

@@ -82,7 +82,7 @@ class QuestOperations(SystemOperating):
         quest = next((q for q in quests or () if q.quest_id == quest_id), None)
         if quest is None:
             return ""
-        return f"the quest {name_of(quest_id, quests)}" + (f". Its current state, as last written on it (a newer record wins, a limit in it still holds): {quest.stands}" if quest.stands else "")
+        return f"the quest {name_of(quest_id, quests)}" + (f". Its current state, as last written on it (a newer record wins, a limit in it still holds; an amount or a count so far in it may be out of date, so read what the quest logs before you give one, and where the two differ give both): {quest.stands}" if quest.stands else "")
 
     def offered(self, request: str = "", person: str = "", subject: str = "") -> Sequence[Operation]:
         return likeliest_first(tuple(self.entries().values()), request)

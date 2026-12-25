@@ -228,3 +228,9 @@ def test_workflow_and_record_changes_are_listed():
     assert case_setup.record_changes({key: row}, {key: {**row, "updated_at": 2}}) == []
     assert case_setup.record_changes({key: row}, {key: {**row, "title": "x"}})[0].startswith("WORKFLOW CHANGED")
     assert case_setup.record_changes({key: row}, {})[0].startswith("WORKFLOW REMOVED")
+
+
+def test_a_task_is_compared_by_its_whole_text():
+    task = {"text": "Background of the quest. " * 10 + "Ask the supplier for the date.", "scheduled_date": "2026-01-02", "scheduled_time": "07:30"}
+    line = runner.W.task_line(task)
+    assert "Ask the supplier" in line and line.endswith("[starts 2026-01-02 07:30]")
