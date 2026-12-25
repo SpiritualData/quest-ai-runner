@@ -22,9 +22,11 @@ from hubofhubs.api import CardThreadContext, CardThreadDecision, merge_candidate
 from quest_ai_runner.intelligence.mind.context_intake.context_doctrine import CACHED_HINT_GATE
 from hubofhubs.api import ExecutionRecord
 from quest_ai_runner.self.role_understanding.terms import ground as ground_names, person_words, view_block
-from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import (
-    context_assembly_timeout_seconds, guidance_selection_timeout_seconds, record_context_assembly_timeout, pre_read_observation, with_assembly_deadline)
-from quest_ai_runner.intelligence.mind.orchestrator_constants import DEEP_GOAL_CONDENSE_CHARS, RECIPE_SKIP_GOAL_CONTEXT, log
+from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import guidance_selection_timeout_seconds, pre_read_observation
+from quest_ai_runner.intelligence.subconscious.context_retriever.assembly_budget import (
+    context_assembly_timeout_seconds, record_context_assembly_timeout, with_assembly_deadline)
+from quest_ai_runner.intelligence.mind.orchestrator_constants import DEEP_GOAL_CONDENSE_CHARS, log
+from quest_ai_runner.intelligence.subconscious.context_retriever.goal_context import RECIPE_SKIP_GOAL_CONTEXT
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import milestone_cue
 from quest_ai_runner.body.muscle_memory.standard_operations import practiced_candidates
 from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _truncate_goal, is_small_talk, message_forbids_new_task, restates_meaningfully, take_information_only, take_needs_records, take_status_flags
@@ -450,7 +452,7 @@ class RunBeginMixin:
         if quest_id is not None:
             _ctx_meta.setdefault("quest_id", quest_id)
         # Carry the conversation identity into the context meta so PER-GOAL deep context selection
-        # (``_run_deep`` -> ``_assemble_for_goal`` / ``_widen_for_goal``) can pull a conversation
+        # (``_run_deep`` -> ``assemble_for_goal`` / ``widen_for_goal``) can pull a conversation
         # slice / related conversations for each goal. Inert when no conv_id/scope is in scope.
         if conv_id is not None:
             _ctx_meta.setdefault("conv_id", conv_id)

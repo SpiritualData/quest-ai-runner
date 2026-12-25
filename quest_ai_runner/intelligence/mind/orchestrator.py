@@ -75,8 +75,8 @@ from quest_ai_runner.world.tools.worker_result import cut_future_context
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_events import (
     _grounding_block, _oversee_worth_a_look, _project_card_metadata_for_event, _project_sources_for_event, grounding_answer_tail)
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_capabilities import (
-    context_assembly_timeout_seconds, guidance_selection_timeout_seconds, read_op_timeout_seconds, truncate_verify_context,
-    verify_context_max_chars)
+    guidance_selection_timeout_seconds, read_op_timeout_seconds, truncate_verify_context, verify_context_max_chars)
+from quest_ai_runner.intelligence.subconscious.context_retriever.assembly_budget import context_assembly_timeout_seconds
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import Narrator, TurnCardCache, _Emitter
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_reads import ReadsMixin
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_environment_path import EnvironmentPathMixin
@@ -192,7 +192,7 @@ class Orchestrator(ReadsMixin, RecipesMixin, PlanningMixin, AnsweringMixin, Judg
         # condition before selecting context. Never raises. None = Step 1 is a no-op (zero latency).
         self.conversation_store = conversation_store
         # Optional WARM RECENT-CONTEXT store (see core/recent_context.py). When wired, ``run`` (and
-        # each deep goal via ``_assemble_for_goal``) loads the cards recently selected across THREE
+        # each deep goal via ``assemble_for_goal``) loads the cards recently selected across THREE
         # scopes -- this conversation, this quest, and always "global" -- (fast, no LLM), gates them
         # through a pure lexical relevance filter weighted by scope, and merges any survivors into
         # context_view so a follow-up turn (or a background task) is warm even before/without a

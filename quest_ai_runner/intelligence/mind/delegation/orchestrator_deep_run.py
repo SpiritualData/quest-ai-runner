@@ -1240,7 +1240,7 @@ class DeepRunMixin:
                 # retry always sees more than the last, never the same context again. Added to
                 # ``extra_context`` so it rides the next ``_do_run`` preamble for THIS goal.
                 if verdict.get("need_more_context") and _blocker != "tool_failure":
-                    widened = self._widen_for_goal(
+                    widened = self.widen_for_goal(
                         goal, verdict.get("context_query") or reason, attempt,
                         ctx_meta=ctx_meta)
                     if widened:

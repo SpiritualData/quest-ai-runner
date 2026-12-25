@@ -31,7 +31,7 @@ from hubofhubs.api import EVENT_STATUS, Mode
 from quest_ai_runner.body.internal_context.adapters_values import PlanDecision
 from hubofhubs.api import ModelRegistry
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorConfig
-from quest_ai_runner.intelligence.mind.delegation.orchestrator_deep_context import CONTEXT_DROPPED_STATUS
+from quest_ai_runner.intelligence.subconscious.context_retriever.goal_context import CONTEXT_DROPPED_STATUS
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn import TurnCardCache, _Emitter
 
 from .conftest import StubRetrieval

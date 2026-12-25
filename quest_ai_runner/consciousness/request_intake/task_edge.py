@@ -23,6 +23,7 @@ from quest_ai_runner.consciousness.request_intake.task_host import TaskHost
 from quest_ai_runner.consciousness.request_intake.task_turn import QueuedTask, run_task
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import Asks, Measure, WorkPorts, WorkRules, work_until_met
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, working_dir_of
+from quest_ai_runner.intelligence.subconscious.context_retriever.goal_context import GoalContext
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import fallback_ladder
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_models import DeepModels
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import rung_allowed
@@ -135,10 +136,12 @@ class KeptMetrics(Measure):
 def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, str, str, str], DeepResult]:
     """How one goal of this task is worked: the config's worker ladder, verifier, model ladder and limits."""
     session = [run.resume_session_id] if run.resume_session_id else []      # a stored session is gone on with once, by the first piece
+    context = GoalContext(orch.cfg, getattr(orch, "context_assembler", None), getattr(orch, "recent_context", None),
+                          getattr(orch, "conversation_store", None), orch.retrieval)
     def work(goal: str, brief: str, preamble: str, requester: str, quest_id: str) -> DeepResult:
         run_id = uuid.uuid4().hex
         meta = dict(run.meta)
-        own = optional("the goal's context", lambda: orch._assemble_for_goal(goal, ctx_meta=meta)) or ""
+        own = optional("the goal's context", lambda: context.assemble_for_goal(goal, ctx_meta=meta)) or ""
         allowed = meta.get("deep_allowed_models")
         models, selection = DeepModels(orch.registry, orch.cfg).deep_model_plan(run.model_hint or None, "", None, standing_model=meta.get("deep_standing_model"), allowed_models=allowed)
 
@@ -168,7 +171,7 @@ def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, s
             limited=lambda model: usage_limit.model_limit(model) is not None,
             fallback=lambda current: tuple(m for m in (fallback_ladder(orch.registry, list(current), allows) or fallback_ladder(orch.registry, [], allows))
                                            if usage_limit.model_limit(m) is None),
-            widen=lambda query, attempt: orch._widen_for_goal(goal, query, attempt, ctx_meta=meta),
+            widen=lambda query, attempt: context.widen_for_goal(goal, query, attempt, ctx_meta=meta),
             fix_form=lambda output, gap, task_brief: orch.fix_result_form(output, gap=gap, brief=task_brief) or "")
         cfg = orch.cfg
         rules = WorkRules(models=tuple(str(m or "") for m in models), max_turns=cfg.deep_max_turns, max_iterations=cfg.deep_goal_max_iterations,
