@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A goal is placed or moved to the time the person gave, and they are told what else is on then; it is no longer put at another time without a word.
 - A question about something logged that names no quest reads the logs of every quest at once, and a person with few quests is not looked up by quest name.
 - A question about the product, or a report that something in it is broken, is answered by the short turn from the documentation read for it; an attached environment no longer takes it over.
 - The planner is told of the goal write it may call, and a refused tool name says which tools to call instead of ending in "I cannot add goals".

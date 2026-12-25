@@ -239,7 +239,7 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
             {"call": "get_schedule", "arguments": {"day": "the day named"}, "from": "request"},
             {"call": "create_quest_goal",
              "arguments": {"quest_id": QUEST_ID, "title": "the goal's title in the person's own words, verb first; EMPTY when the person did not say what the goal is", "period": "the day named as YYYY-MM-DD",
-                          "due_date": "the day named as YYYY-MM-DD", "start_time": "HH:MM, 24-hour, right after the named item or in a free gap",
+                          "due_date": "the day named as YYYY-MM-DD", "start_time": "HH:MM, 24-hour: the time they gave for this goal itself (asked for after another item, the time that item ends), even when something is on the day then (they are told); only when they gave none, right after the named item or in a free gap",
                           "duration_minutes": "the length given, else 30", "user_asked_for_this_field": "true, because the person asked for this goal"},
              "from": "results"},
         ],
@@ -269,9 +269,9 @@ HAND_ENTRIES: Sequence[Mapping[str, Any]] = (
             {"call": "get_schedule", "arguments": {"day": "the day it moves to, as YYYY-MM-DD"}, "from": "request"},
             {"call": "update_goal",
              "arguments": {"goal_id": "the id (the first word of its line) of the one goal listed as already known that the person named",
-                          "due_date": "the new day as YYYY-MM-DD", "start_time": "HH:MM, 24-hour: right after the named item's end, or in a free gap on the new day, within the part of the day the "
+                          "due_date": "the new day as YYYY-MM-DD", "start_time": "HH:MM, 24-hour: the time they gave for this goal itself (asked for after another item, the time that item ends), even when something is on the day then (they are told); only when they gave none, right after the named item's end, or in a free gap on the new day, within the part of the day the "
                                                                                    "request names (morning before 12:00, afternoon 12:00 to 17:00, evening after 17:00) "
-                                                                                   "(never overlapping an item on that day's schedule)",
+                                                                                   "(one you choose never overlaps an item on that day's schedule)",
                           "duration_minutes": "kept the same as the goal's own length unless the person gave a new length"},
              "from": "results"},
         ],

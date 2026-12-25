@@ -210,19 +210,19 @@ def goals_world():
 
 
 def test_a_thing_named_in_the_request_finds_its_quest_through_the_goals_before_the_person_is_asked():
-    ask, calls = scripted([READ_GOALS % "", READ_GOALS % "", READ_GOALS % ', "quest_id": "q-news"', "The stickers order is done."])
+    ask, calls = scripted([READ_GOALS % "", READ_GOALS % "", "{}", READ_GOALS % ', "quest_id": "q-news"', "The stickers order is done."])
     run_step, log = goals_world()
     out = carry_out_request("what is my next step for the newsletter stickers?", None, None, ask, run_step, context=CONTEXT, found=goals_entry())
     assert out["direct"] and out.get("state", "done") == "done"
-    assert "(quest q-news)" in calls[2] and "g-2 [done]" in calls[2]                 # done goals count for finding the thing, each with its quest
+    assert "(quest q-news)" in calls[3] and "g-2 [done]" in calls[3]                 # done goals count for finding the thing, each with its quest
     assert ("list_quest_goals", {"quest_id": "q-news", "open_only": True}) in log
 
 
 def test_the_person_is_still_asked_which_quest_when_no_goal_shares_a_word_with_the_request():
-    ask, calls = scripted([READ_GOALS % "", READ_GOALS % ""])
+    ask, calls = scripted([READ_GOALS % "", READ_GOALS % "", "{}"])
     run_step, log = goals_world()
     out = carry_out_request("what is next for the zebra project?", None, None, ask, run_step, context=CONTEXT, found=goals_entry())
-    assert out["direct"] and out["state"] == "asking" and "quest_id" in out["missing"] and len(calls) == 2
+    assert out["direct"] and out["state"] == "asking" and "quest_id" in out["missing"] and len(calls) == 3
 
 
 def test_a_request_that_asks_for_more_than_the_operation_hands_on_what_was_read():
@@ -255,7 +255,7 @@ def test_a_practiced_reads_raw_tool_text_is_never_the_reply():
 
 
 def test_a_goal_sharing_the_requests_words_hands_the_turn_on_to_place_the_quest_instead_of_asking_which_quest():
-    ask, calls = scripted([READ_GOALS % "", READ_GOALS % "", READ_GOALS % ""])
+    ask, calls = scripted([READ_GOALS % "", READ_GOALS % "", "{}", READ_GOALS % ""])
     run_step, log = goals_world()
     out = carry_out_request("what is next for the newsletter stickers?", None, None, ask, run_step, context=CONTEXT, found=goals_entry())
     assert out["direct"] is False and "places the request" in out["why"]
