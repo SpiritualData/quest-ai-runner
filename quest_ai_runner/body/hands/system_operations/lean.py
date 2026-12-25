@@ -94,6 +94,11 @@ def lean(name: str, does: str, effect: str, targets: str, /, route: Optional[Rou
     return Lean(name, does, effect, names, route or to(names[0]), inputs, tuple(required.split()))
 
 
+def save_answer(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:
+    """``question`` is only read by the check that they gave it: the id names where the answer belongs."""
+    return [("save_answer", {**{key: value for key, value in given(inputs).items() if key != "question"}, "human_statement": turn.message})]
+
+
 # ---- routes that choose --------------------------------------------------------------------------------------------------------------------------------------------------------
 
 def add_goal(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:
@@ -342,9 +347,10 @@ LEAN: Tuple[Lean, ...] = (
          fields=record(), subject_type=text(), subject_id=text(), expected_revision=number()),
     lean("refresh_spec", "A specification is read again and brought up to date.", "changes", "refresh_spec", required="subject_type subject_id",
          subject_type=text(), subject_id=text(), reason=text(), force=flag()),
-    lean("read_open_questions", "Questions their solutions still leave open are read.", "reads", "read_open_questions"),
-    lean("save_answer", "Their answer to an open question is saved; only what they said.", "changes", "save_answer", required="question_id answer",
-         question_id=text(), answer=text()),
+    lean("read_open_questions", "What their solutions ask is read, with the answer kept for each.", "reads", "read_open_questions"),
+    lean("save_answer", "What they say about a question one of their solutions asks is kept as their answer to it, or replaces the one kept; saying it, in passing too, is asking for it.",
+         "changes", "save_answer", save_answer, required="question_id question answer",
+         question_id=text("In the square brackets before the question."), question=text("The question, as written."), answer=text("Their answer in their words, whole when read alone.")),
     lean("place_quest", "A quest is moved under an intent, owner or place.", "changes", "place_quest", intent_id=text(), implementation_id=text(), owner_type=text(),
          owner_id=text()),
     lean("add_sub_intent", "A sub-intent is created under an intent.", "adds", "create_sub_intent", required="record_id name opportunity",
@@ -381,7 +387,7 @@ LEAN: Tuple[Lean, ...] = (
 
 #: Declared operations that are no tool of the flow: the undo of one change (``undo_last_change`` runs the calls a change recorded) and what only a scheduled run asks for.
 NOT_OFFERED = frozenset(("record_metric_result", "undo_spec_change", "revert_account_setting", "revert_collection_entry", "revert_quest_habit",
-                         "revert_quest_settings", "revert_quest_text", "revert_scheduling_link"))
+                         "revert_quest_settings", "revert_quest_text", "revert_scheduling_link", "take_back_answer"))
 
 
 class LeanOperations(SystemOperating):

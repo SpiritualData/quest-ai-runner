@@ -12,7 +12,7 @@ from hubofhubs.api import Receipt
 
 from quest_ai_runner.body.muscle_memory.argument_provenance import source_of
 from quest_ai_runner.body.muscle_memory.operation_actions import fields_for
-from quest_ai_runner.body.muscle_memory.practiced_actions import view_of
+from quest_ai_runner.body.muscle_memory.practiced_actions import KEPT, view_of
 from quest_ai_runner.body.muscle_memory.reply_presentation import Names
 from quest_ai_runner.body.muscle_memory.standard_operations import default_practiced_operations
 
@@ -20,6 +20,8 @@ from quest_ai_runner.body.muscle_memory.standard_operations import default_pract
 NAME_READS = ("find_quest", "list_quest_goals")
 #: Inputs nobody is shown.
 UNSEEN = frozenset(("user_asked_for_this_field", "confirm_delete", "human_statement"))
+#: The key under which a change's own result names the call that takes it back.
+TAKE_BACK = "take_back"
 #: How the parts of one input name are told apart when a card holds several changes.
 PART = "."
 
@@ -126,6 +128,9 @@ def take_back_of(operation: str, inputs: Mapping[str, Any], data: Any, before: O
     """The calls that reverse one change, from what it replaced or from its declared undo and what the change was given and gave back. [] when it can't be taken back."""
     if before:
         return [{"call": operation, "arguments": {"goal_id": inputs.get("goal_id"), **before}}]
+    named = data.get(TAKE_BACK) if isinstance(data, Mapping) else None
+    if isinstance(named, Mapping) and named.get("call"):      # the operation itself says what takes it back
+        return [{"call": str(named["call"]), "arguments": dict(named.get("arguments") or {})}]
     spec = declaration_of(operation, inputs).get("undo") or {}
     if spec.get("requires"):      # it restores what was there before, which this flow has not recorded
         return []
@@ -144,7 +149,7 @@ def done_record(made: Sequence[tuple], words: str, spec_of, subject: str = "") -
     made = [(*change, "")[:6] for change in made]      # the sentence of the change is last, where one is kept
     record = record_of("done", [(operation, inputs) for operation, inputs, *_ in made], words, spec_of, subject)
     record["steps"] = [{"call": operation, "arguments": dict(inputs), "ok": True, "text": "", "before": dict(before), "said": said,
-                        "data": {k: v for k, v in data.items() if isinstance(v, (str, int, float))} if isinstance(data, Mapping) else {}}
+                        "data": {k: v for k, v in data.items() if isinstance(v, (str, int, float)) or k in (TAKE_BACK, KEPT)} if isinstance(data, Mapping) else {}}
                        for operation, inputs, data, _, before, said in made]
     backs = [take_back_of(operation, inputs, data, before) for operation, inputs, data, _, before, _ in made]
     declared = dict(record["declared"])

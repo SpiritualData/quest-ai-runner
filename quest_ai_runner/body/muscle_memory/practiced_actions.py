@@ -71,12 +71,18 @@ class Kit:
         return [{"value": key, "label": label} for key, label in list(rows.items())[:OPTIONS_LIMIT]]
 
 
+#: The key under which a change's own result says what it now holds and where ({"id", "name", "question", "value", "quest", "quest_id"}), so the screen can show the value and open it.
+#: ``said`` beside it is the sentence of the change: a reply that is only that sentence is not shown twice.
+KEPT = "kept"
+
+
 def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names: Optional[Names] = None, context: str = "") -> Dict[str, Any]:
     """The ``practiced`` object (the contract of the screen) for a record; with ``run_step`` the quest and goal names and options are read first."""
     kit = Kit(run_step, names, context) if run_step is not None else Kit(lambda call, arguments: {}, names, context)
     if run_step is not None:
         kit.prime(record)
-    return practiced_view(record, kit.show, kit.choices)
+    kept = [step["data"][KEPT] for step in record.get("steps") or () if isinstance((step.get("data") or {}).get(KEPT), Mapping)] if record.get("state") in ("done", "undone") else []
+    return {**practiced_view(record, kit.show, kit.choices), **({KEPT: kept, "said": " ".join(str(step.get("said") or "") for step in record["steps"]).strip()} if kept else {})}
 
 
 def finished(operation: str, kind: str) -> None:
