@@ -132,8 +132,6 @@ Why it is built this way, and the design record behind each part.
 - **[Selecting intent specifications](explanation/spec-selection.md)**: how a request is matched to the problems, ideals, solutions and metrics that concern it.
 - **[Conversation cards](explanation/conversation-cards.md)**: turning conversations into context cards the planner can discover.
 - **[Edited files extraction](explanation/edited-files-extraction.md)**: how the files a deep run changed are found, so their cards can be updated.
-- **[Recipes](explanation/recipes.md)**: replaying a tool call that already succeeded for the same kind of request.
-- **[The overseer](explanation/overseer.md)**: minimal-intervention watching of a run for risk.
 - **[Cheap model routing](explanation/cheap-model-routing.md)**: running the planner reliably on a cheap model, with the measured history.
 - **[Quest folder goals](explanation/quest-folder-goals.md)**: `GOALS.md`, a quest's plan in its folder, editable both ways.
 - **[Quest folder zones](explanation/quest-folder-zones.md)**: keeping "who decided this?" answerable in a quest folder.

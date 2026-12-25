@@ -167,19 +167,19 @@
 
 > **Solutions of this intent at a glance** (generated)
 >
-> - [prepare-information-for-the-mind](#prepare-information-for-the-mind) Chosen now: [Subconscious](subconscious/SPECS.md#subconscious) (it is the one selected and the metric determines it best, 4 of 9 cases).
-> - [plan-and-respond-to-a-request](#plan-and-respond-to-a-request) Chosen now: [Mind](mind/SPECS.md#mind) (it is the one selected). The metric's leader is [Rebuilt Prompt per Step with the Context Re-Sent from Cache](#plan-and-respond-to-a-requestrebuilt_full_context).
-> - [think-critically-about-a-request](#think-critically-about-a-request) Chosen now: [Critical Thinking](critical_thinking/SPECS.md#critical_thinking) (it is the one selected). [Every Request Measured by Code (Built, Not Selected)](#think-critically-about-a-requestevery_request_measured) is a challenger at offline.
-> - [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) Chosen now: [Digest-Driven Overseer](nervous_system/SPECS.md#signal-risks-before-risky-stepsoverseer) (it is the one selected). The metric's leader is [No-Judgement Digest Probe](../../evaluation/components/overseer_signals/impls/SPECS.md#signal-risks-before-risky-stepsdigest_probe).
+> - [prepare-information-for-the-mind](#prepare-information-for-the-mind) Chosen now: [Subconscious](subconscious/SPECS.md#subconscious) (it is the one selected and it leads the metric, 4 of 9 cases).
+> - [plan-and-respond-to-a-request](#plan-and-respond-to-a-request) Chosen now: `one_record` (it is the one selected). The metric's leader is [Rebuilt Prompt per Step with the Context Re-Sent from Cache](#plan-and-respond-to-a-requestrebuilt_full_context).
+> - [think-critically-about-a-request](#think-critically-about-a-request) Chosen now: [Critical Thinking](critical_thinking/SPECS.md#critical_thinking) (it is the one selected and the metric determines it best, 4 of 12 cases).
+> - [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) Chosen now: [No-Judgement Digest Probe](#signal-risks-before-risky-stepsdigest_probe) (it leads the metric, 16 of 16 cases).
 > - [start-standing-work-when-due](#start-standing-work-when-due) No implementation is selected yet.
-> - [quest-intents](#quest-intents): Hold the quests and their intents as the view each representative acts from, and frame work with the intent behind it. The goals under an intent are of three levels, each ordered by the hub's Prioritization (Quest's arm calls the hub's and adds only Quest's rules): a solution's milestones (the hub's concept), a quest's period goals (each for a particular solution or strategy on the quest) and the day's goals, which are tasks. One to one: a period goal is a milestone of the solution it is for, linked by Quest's spec_solution_id (a goal's spec_metric_id and metric_target_value are optional, so a goal with no metric value is still a milestone); its order is its milestone's, with no ranking of its own. A goal that names no solution yet is asked about once, never given a second milestone; the day's tasks sit under the period goal they serve. Chosen now: [Quest Intents](higher_mind/objectives/SPECS.md#objectives) (it is the one selected and the metric determines it best, 13 of 15 cases).
+> - [quest-intents](#quest-intents): Hold the quests and their intents as the view each representative acts from, and frame work with the intent behind it. The goals under an intent are of three levels, each ordered by the hub's Prioritization (Quest's arm calls the hub's and adds only Quest's rules): a solution's milestones (the hub's concept), a quest's period goals (each for a particular solution or strategy on the quest) and the day's goals, which are tasks. One to one: a period goal is a milestone of the solution it is for, linked by Quest's spec_solution_id (a goal's spec_metric_id and metric_target_value are optional, so a goal with no metric value is still a milestone); its order is its milestone's, with no ranking of its own. A goal that names no solution yet is asked about once, never given a second milestone; the day's tasks sit under the period goal they serve. Chosen now: [Quest Intents](higher_mind/objectives/SPECS.md#objectives) (it is the one selected and it leads the metric, 13 of 15 cases).
 > - [use-what-the-person-already-has](#use-what-the-person-already-has): Look at a ranked few of the solutions in the person's own projects before proposing a new one, and let one call say that none fits. Chosen now: [Ranked Few, Then One Call](#use-what-the-person-already-hasranked_then_one_call) (it is the one selected).
 
 ### prepare-information-for-the-mind
 
 <!-- esoi-base: name=dee86087 tags=98f47878 outputs=e292d3f8 metric_ids=5eac7e06 implementations=1b0e3e2d interface_name=1a7a4d08 selected=34b6619f adopts=b828732e -->
 
-> Chosen now: [Subconscious](subconscious/SPECS.md#subconscious) (it is the one selected and the metric determines it best, 4 of 9 cases).
+> Chosen now: [Subconscious](subconscious/SPECS.md#subconscious) (it is the one selected and it leads the metric, 4 of 9 cases).
 
 **Name:** Prepare information for the Mind
 
@@ -215,13 +215,16 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id, Selected by.
 
 ### plan-and-respond-to-a-request
 
-<!-- esoi-base: name=2cdd3b21 metric_ids=3dfed14b implementations=fb0156ce interface_name=808dd926 selected=1c48f631 adopts=f99217d8 -->
+<!-- esoi-base: name=2cdd3b21 metric_ids=3dfed14b implementations=2257fe20 interface_name=808dd926 selected=e0830839 adopts=f99217d8 selected_by=1f9fb3f1 -->
 
-> Chosen now: [Mind](mind/SPECS.md#mind) (it is the one selected). The metric's leader is [Rebuilt Prompt per Step with the Context Re-Sent from Cache](#plan-and-respond-to-a-requestrebuilt_full_context).
+> Chosen now: `one_record` (it is the one selected). The metric's leader is [Rebuilt Prompt per Step with the Context Re-Sent from Cache](#plan-and-respond-to-a-requestrebuilt_full_context).
+> - Ruled out: Carried Message Stream per Request (Proposed), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+> - Ruled out: Carried Stream with Compaction (Proposed), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+> - Ruled out: Rebuilt Prompt per Step with the Context Re-Sent from Cache, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 **Name:** Plan and respond to a request
 
@@ -239,16 +242,18 @@
 - [metric-keep-a-working-stream](#metric-for-plan-and-respond-to-a-request)
 
 **Implementations:**
+- one_record
+- [rebuilt_full_context](#plan-and-respond-to-a-requestrebuilt_full_context) (Rebuilt Prompt per Step with the Context Re-Sent from Cache)
 - [append_only_stream](#plan-and-respond-to-a-requestappend_only_stream) (Carried Message Stream per Request (Proposed))
 - [stream_with_compaction](#plan-and-respond-to-a-requeststream_with_compaction) (Carried Stream with Compaction (Proposed))
-- [mind](mind/SPECS.md#mind) (Mind)
-- [rebuilt_full_context](#plan-and-respond-to-a-requestrebuilt_full_context) (Rebuilt Prompt per Step with the Context Re-Sent from Cache)
 
 **Interface name:** StepReasoning
 
-**Selected:** [mind](mind/SPECS.md#mind) (Mind)
+**Selected:** one_record
 
 **Adopts:** @hub/plan-and-respond-to-a-request
+
+**Selected by:** chosen 2026-12-25 by Joshua, written down by an AI agent: The hub's request flow is the only way a request is answered: it scored 30 of 30 where the old loop scored 16 to 18 on the same requests
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
@@ -258,7 +263,8 @@
 
 <!-- esoi-base: name=871fb43d tags=3619981d metric_ids=bcf2d507 implementations=07333c6e interface_name=32094883 selected=cc4f3c74 adopts=3771314c -->
 
-> Chosen now: [Critical Thinking](critical_thinking/SPECS.md#critical_thinking) (it is the one selected). [Every Request Measured by Code (Built, Not Selected)](#think-critically-about-a-requestevery_request_measured) is a challenger at offline.
+> Chosen now: [Critical Thinking](critical_thinking/SPECS.md#critical_thinking) (it is the one selected and the metric determines it best, 4 of 12 cases).
+> - Ruled out: Every Request Measured by Code (Built, Not Selected), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 **Name:** Think critically about a request
 
@@ -291,13 +297,16 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id, Selected by.
 
 ### signal-risks-before-risky-steps
 
-<!-- esoi-base: name=b7ef2a1e tags=3619981d metric_ids=fc148c94 implementations=7d347c7c interface_name=3e6cc7ca selected=e117fc61 adopts=99713b0b -->
+<!-- esoi-base: name=b7ef2a1e tags=3619981d metric_ids=fc148c94 implementations=7d347c7c interface_name=3e6cc7ca adopts=99713b0b -->
 
-> Chosen now: [Digest-Driven Overseer](nervous_system/SPECS.md#signal-risks-before-risky-stepsoverseer) (it is the one selected). The metric's leader is [No-Judgement Digest Probe](../../evaluation/components/overseer_signals/impls/SPECS.md#signal-risks-before-risky-stepsdigest_probe).
+> Chosen now: [No-Judgement Digest Probe](#signal-risks-before-risky-stepsdigest_probe) (it leads the metric, 16 of 16 cases).
+> - Ruled out: No-Judgement Digest Probe, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+> - Ruled out: Live Overseer Model Arm, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+> - Ruled out: Digest-Driven Overseer, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 **Name:** Signal risks before risky steps
 
@@ -319,20 +328,18 @@
 **Implementations:**
 - [fact_questions](#signal-risks-before-risky-stepsfact_questions) (Overseer That Asks Questions of Fact (Proposed))
 - [per_risk_response](#signal-risks-before-risky-stepsper_risk_response) (Per-Risk Response Chosen by Metric (Proposed))
-- [digest_probe](../../evaluation/components/overseer_signals/impls/SPECS.md#signal-risks-before-risky-stepsdigest_probe) (No-Judgement Digest Probe)
-- [live_model](../../evaluation/components/overseer_signals/impls/SPECS.md#signal-risks-before-risky-stepslive_model) (Live Overseer Model Arm)
+- [digest_probe](#signal-risks-before-risky-stepsdigest_probe) (No-Judgement Digest Probe)
+- [live_model](#signal-risks-before-risky-stepslive_model) (Live Overseer Model Arm)
 - [overseer](nervous_system/SPECS.md#signal-risks-before-risky-stepsoverseer) (Digest-Driven Overseer)
 - [no_overseer](#signal-risks-before-risky-stepsno_overseer) (No Overseer (Configuration Off))
 
 **Interface name:** RunWatching
 
-**Selected:** [overseer](nervous_system/SPECS.md#signal-risks-before-risky-stepsoverseer) (Digest-Driven Overseer)
-
 **Adopts:** @hub/signal-risks-before-risky-steps
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Selected, Authoritative metric id, Selected by.
 
 ### start-standing-work-when-due
 
@@ -360,13 +367,13 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Tags, Parameters, Inputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Metric ids, Implementations, Selected, Authoritative metric id.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Tags, Parameters, Inputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Metric ids, Implementations, Selected, Authoritative metric id, Selected by.
 
 ### quest-intents
 
 <!-- esoi-base: name=c5a57229 approach=ca7cd5ee purpose=906cabea description=ea39d17c out_of_scope=e4ce97ac measures_of_success=dafc5fbd milestones=e7dd3af7 knowledge=1ff3a6c0 tags=98f47878 parameters=a38108e2 inputs=b6ab1f5a outputs=bf25e13c effects=aa86f6e8 usage_notes=a7b38427 application_question=e7d564fc problem_ids=07cb1b64 ideal_ids=2ed6c94b metric_ids=580ab68f implementations=fee4dbf0 interface_name=daf4769f selected=ea2e8f19 authoritative_metric_id=580ab68f milestones_sentence=67dfb5b9 -->
 
-> Chosen now: [Quest Intents](higher_mind/objectives/SPECS.md#objectives) (it is the one selected and the metric determines it best, 13 of 15 cases).
+> Chosen now: [Quest Intents](higher_mind/objectives/SPECS.md#objectives) (it is the one selected and it leads the metric, 13 of 15 cases).
 
 **Name:** Work from the person's quests
 
@@ -427,7 +434,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Specializes, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Specializes, Adopts, Selected by.
 
 ### use-what-the-person-already-has
 
@@ -484,13 +491,13 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Application question, Specializes, Interface name, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Application question, Specializes, Interface name, Adopts, Selected by.
 
 ## Implementations
 
 ### plan-and-respond-to-a-request:append_only_stream
 
-<!-- esoi-base: name=23fba457 description=9bacfc3c advantages=982e32eb disadvantages=82bec635 solution_id=1796ac8f uses_solution_ids=cdfddd79 -->
+<!-- esoi-base: name=23fba457 description=9bacfc3c advantages=982e32eb disadvantages=82bec635 solution_id=1796ac8f uses_solution_ids=cdfddd79 archived=52c5216b -->
 
 **Name:** Carried Message Stream per Request (Proposed)
 
@@ -506,11 +513,13 @@
 - [prepare-information-for-the-mind](#prepare-information-for-the-mind) (Prepare information for the Mind)
 - [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
 ### plan-and-respond-to-a-request:stream_with_compaction
 
-<!-- esoi-base: name=401f8bf7 description=cd8f3800 advantages=1024dc8c disadvantages=d97f6dd9 solution_id=1796ac8f uses_solution_ids=cdfddd79 -->
+<!-- esoi-base: name=401f8bf7 description=cd8f3800 advantages=1024dc8c disadvantages=d97f6dd9 solution_id=1796ac8f uses_solution_ids=cdfddd79 archived=52c5216b -->
 
 **Name:** Carried Stream with Compaction (Proposed)
 
@@ -525,6 +534,8 @@
 **Uses solution ids:**
 - [prepare-information-for-the-mind](#prepare-information-for-the-mind) (Prepare information for the Mind)
 - [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
@@ -546,7 +557,7 @@
 - [check-goal-completion](critical_thinking/SPECS.md#check-goal-completion) (Check goal completion)
 - [retrieve-context-within-a-token-budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Archived.
 
 ### prepare-information-for-the-mind:score_thresholds
 
@@ -562,7 +573,7 @@
 
 **Solution id:** [prepare-information-for-the-mind](#prepare-information-for-the-mind) (Prepare information for the Mind)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
 ### prepare-information-for-the-mind:thresholds_then_judge
 
@@ -582,7 +593,7 @@
 - [check-goal-completion](critical_thinking/SPECS.md#check-goal-completion) (Check goal completion)
 - [retrieve-context-within-a-token-budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Archived.
 
 ### quest-intents:per_quest_note
 
@@ -603,7 +614,7 @@
 - [remember-across-requests](higher_mind/objectives/SPECS.md#remember-across-requests) (Remember across requests)
 - [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Archived.
 
 ### quest-intents:periodic_reflection
 
@@ -623,7 +634,7 @@
 - [remember-across-requests](higher_mind/objectives/SPECS.md#remember-across-requests) (Remember across requests)
 - [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Archived.
 
 ### prepare-information-for-the-mind:outcome_precedents
 
@@ -644,7 +655,7 @@
 - [surface-useful-information-unasked](subconscious/SPECS.md#surface-useful-information-unasked) (Surface useful information unasked)
 - [plan-a-request-into-pieces](mind/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Archived.
 
 ### signal-risks-before-risky-steps:fact_questions
 
@@ -663,11 +674,11 @@
 **Uses solution ids:**
 - [check-goal-completion](critical_thinking/SPECS.md#check-goal-completion) (Check goal completion)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Archived.
 
 ### think-critically-about-a-request:every_request_measured
 
-<!-- esoi-base: name=649b322c description=36838d0e advantages=5ee14513 disadvantages=17eea4eb artifacts=840b4ae4 solution_id=86cc1503 uses_solution_ids=bb963489 -->
+<!-- esoi-base: name=649b322c description=36838d0e advantages=5ee14513 disadvantages=17eea4eb artifacts=840b4ae4 solution_id=86cc1503 uses_solution_ids=bb963489 archived=52c5216b -->
 
 **Name:** Every Request Measured by Code (Built, Not Selected)
 
@@ -687,6 +698,8 @@
 - [retrieve-context-within-a-token-budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 - [guide-toward-longer-term-outcomes](higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 - @esoi/evolve-python-code
+
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -710,7 +723,7 @@
 - [quest-requests](../consciousness/SPECS.md#quest-requests) (Take in Quest requests)
 - [quest-change-executor](../world/tools/SPECS.md#quest-change-executor) (Change a quest as asked, once)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Archived.
 
 ### signal-risks-before-risky-steps:per_risk_response
 
@@ -731,7 +744,7 @@
 - [choose-a-model-for-each-tier](../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 - [quest-decision-requests](../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Archived.
 
 ### quest-intents:per_intent_cascade
 
@@ -753,7 +766,7 @@
 - [remember-across-requests](higher_mind/objectives/SPECS.md#remember-across-requests) (Remember across requests)
 - [learn-from-feedback](../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Archived.
 
 ### quest-intents:per_rep_assigned_view
 
@@ -776,7 +789,7 @@
 - [learn-from-feedback](../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
 - [quest-representatives](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Archived.
 
 ### quest-autopilot:live_pass
 
@@ -800,11 +813,11 @@
 - [start-standing-work-when-due](#start-standing-work-when-due) (Start standing work when due)
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### plan-and-respond-to-a-request:rebuilt_full_context
 
-<!-- esoi-base: name=786d1b06 description=a37d1f9b advantages=c9de78b6 disadvantages=4c73bb9d artifacts=258288ac solution_id=1796ac8f uses_solution_ids=16d86290 -->
+<!-- esoi-base: name=786d1b06 description=a37d1f9b advantages=c9de78b6 disadvantages=4c73bb9d solution_id=1796ac8f uses_solution_ids=16d86290 archived=52c5216b -->
 
 **Name:** Rebuilt Prompt per Step with the Context Re-Sent from Cache
 
@@ -814,9 +827,6 @@
 
 **Disadvantages:** Pays for the context on every step, cheaply only where the provider caches it, which is unmeasured here; a step still sees earlier steps only through their observations.
 
-**Artifacts:**
-- [quest_ai_runner/intelligence/mind/planner/orchestrator_planning.py](mind/planner/orchestrator_planning.py)
-
 **Solution id:** [plan-and-respond-to-a-request](#plan-and-respond-to-a-request) (Plan and respond to a request)
 
 **Uses solution ids:**
@@ -824,11 +834,13 @@
 - [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
 ### signal-risks-before-risky-steps:no_overseer
 
-<!-- esoi-base: name=7aae42cc description=9408fb85 advantages=a044c711 disadvantages=fbeff6c2 artifacts=4807e4de solution_id=e001f01b uses_solution_ids=61eb08a5 -->
+<!-- esoi-base: name=7aae42cc description=9408fb85 advantages=a044c711 disadvantages=fbeff6c2 artifacts=b19207be solution_id=e001f01b uses_solution_ids=61eb08a5 -->
 
 **Name:** No Overseer (Configuration Off)
 
@@ -839,14 +851,14 @@
 **Disadvantages:** Nothing catches drift, wasted reads or a needed hand-off in a run nobody watches; never compared with the overseer on the same runs.
 
 **Artifacts:**
-- [quest_ai_runner/body/configuration/orchestrator_types.py](mind/orchestrator_types.py)
+- [quest_ai_runner/body/configuration/orchestrator_types.py](../body/configuration/orchestrator_types.py)
 
 **Solution id:** [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### think-critically-about-a-request:instruction_only
 
@@ -869,7 +881,7 @@
 - [run-applies-esoi](critical_thinking/SPECS.md#run-applies-esoi) (Apply ESOI in a run)
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### quest-intents:repository_sync_adapter
 
@@ -885,7 +897,7 @@
 
 **Solution id:** [quest-intents](#quest-intents) (Work from the person's quests)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
 ### use-what-the-person-already-has:ranked_then_one_call
 
@@ -907,7 +919,49 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
+
+### signal-risks-before-risky-steps:digest_probe
+
+<!-- esoi-base: name=be71b132 description=6b0c3353 advantages=c46dff14 disadvantages=bcf40dee solution_id=e001f01b uses_solution_ids=61eb08a5 archived=52c5216b -->
+
+**Name:** No-Judgement Digest Probe
+
+**Description:** A floor arm that always returns no signal, so the scorer measures only whether the digest shows the evidence each label turns on.
+
+**Advantages:** Free, offline and isolates the digest from model judgment.
+
+**Disadvantages:** Says nothing about whether the model reads the evidence correctly.
+
+**Solution id:** [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) (Signal risks before risky steps)
+
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
+
+### signal-risks-before-risky-steps:live_model
+
+<!-- esoi-base: name=954e55bb description=4b2f8c1e advantages=271660e5 disadvantages=b5708275 solution_id=e001f01b uses_solution_ids=61eb08a5 archived=52c5216b -->
+
+**Name:** Live Overseer Model Arm
+
+**Description:** Calls the production overseer function against the real provider, one small call per scenario, and fails if the overseer degraded.
+
+**Advantages:** Measures actual signal correctness with the production prompt.
+
+**Disadvantages:** Needs a model backend and spend, and has not been recorded.
+
+**Solution id:** [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) (Signal risks before risky steps)
+
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
 ## Metrics
 

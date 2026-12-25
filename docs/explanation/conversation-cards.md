@@ -102,7 +102,8 @@ print(f"Generated {len(cards_written)} cards")
 
 ```python
 from quest_ai_runner.body.internal_context.card_store.file_context_store import FileContextStore
-from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator
+from quest_ai_runner.body.configuration.config import RunnerConfig
+from quest_ai_runner.body.configuration.services import wire_services
 
 # Create a store that indexes both file docs AND conversation cards
 context_store = FileContextStore(
@@ -116,7 +117,7 @@ cfg = RunnerConfig(
     model_provider=...,
 )
 
-orch = build_orchestrator(cfg)
+services = wire_services(cfg)
 ```
 
 ### 3. Ask Questions: Conversations Are Auto-Selected

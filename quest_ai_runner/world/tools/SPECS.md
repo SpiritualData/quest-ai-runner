@@ -9,7 +9,7 @@
 
 ### tools
 
-<!-- esoi-base: name=ea93d6a2 vision_statement=b1858648 opportunities=5894b737 solution_coherence=4306889f implements=552e045a uses_solution_ids=b1c4a17a artifacts=6a01fab8 description=bc2a64d4 advantages=19233fce disadvantages=3279f9cb -->
+<!-- esoi-base: name=ea93d6a2 vision_statement=b1858648 opportunities=5894b737 solution_coherence=4306889f uses_solution_ids=b1c4a17a description=bc2a64d4 advantages=19233fce disadvantages=3279f9cb -->
 
 **Name:** Tools
 
@@ -19,15 +19,10 @@
 
 **Solution coherence:** Tools lets the assistant act only through what the person's authority allows. Delegated Agent Sessions runs a goal in a headless agent within a turn and cost bound. Detect A Stalled Run reads a run's live activity to tell a stuck run from a slow one. File Editing changes files inside one folder and keeps each change reversible. Quest Change Executor changes a quest exactly as the person asked. Write Through MCP writes to an outside tool server only when an allowlist permits it.
 
-**Implements:** [use-the-best-tool-of-each-category](../SPECS.md#use-the-best-tool-of-each-category) (Use the best tool of each category)
-
 **Uses solution ids:**
 - [plan-a-request-into-pieces](../../intelligence/mind/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
 - [call-a-vendors-model](../model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - @esoi/evolve-python-code
-
-**Artifacts:**
-- [quest_ai_runner/intelligence/mind/planner/reach_judge.py](../../intelligence/mind/planner/reach_judge.py)
 
 **Description:** The host supplies a reach summary built from the same source as its grounding, and one small question on a stronger tier before planning settles whether the request lives inside the readable sources, outside them or in the world now; the verdict goes into the planner prompt as a fact.
 
@@ -35,7 +30,7 @@
 
 **Disadvantages:** Off by default; settles reach for reads, not capability questions or claimed acts; adds a serial call before planning; measured on routing only.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions, Implements, Artifacts.
 
 ## Problems
 
@@ -147,13 +142,14 @@
 > - [edit-files-as-asked](#edit-files-as-asked) Chosen now: [Contained Backed-Up Writer](file_editing/SPECS.md#edit-files-as-askedfiles) (it is the one selected). [Scratch-Tree Boundary Check](../../../evaluation/components/write_files/impls/SPECS.md#edit-files-as-askedbounded_writer) is a challenger at offline.
 > - [detect-a-stalled-run](#detect-a-stalled-run): Reads a run's live activity log and decides whether it should keep running or stop. Chosen now: [Live Model Reviewer Arm](#detect-a-stalled-runlive_reviewer) (it is the one selected). [Keyword and Threshold Rule Floor](#detect-a-stalled-runrule_floor) is a challenger at live.
 > - [write-in-names](#write-in-names): The brief of every autopilot run states the rule (names, never ids). At the send boundary the tools that write for people (the quest mailer, the email draft filer, quest notes, tasks, asks and goals) check each text for record ids and machine header labels and, when one is found, refuse with the offending strings named so the writer replaces each with the record's own name. Ids inside a URL are links and pass. The text is never rewritten, since only the writer can name a record. Chosen now: [Id and Machine-Header Refusal](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard) (it is the one selected and the metric determines it best, 9 of 9 cases).
-> - [quest-change-executor](#quest-change-executor): Plan the operation from the request, perform only the named operation through the writer, and read the final state back, including an experiment's trial period: a running experiment's held-fixed choices are not reopened before its reevaluation date (the tool refuses and the thought is set aside for the reevaluation), and a due reevaluation is asked for, never recorded unasked. Chosen now: [Planner-Only Orchestration](#quest-change-executorqar_orchestrator) (it is the one selected).
+> - [quest-change-executor](#quest-change-executor): Plan the operation from the request, perform only the named operation through the writer, and read the final state back, including an experiment's trial period: a running experiment's held-fixed choices are not reopened before its reevaluation date (the tool refuses and the thought is set aside for the reevaluation), and a due reevaluation is asked for, never recorded unasked. Chosen now: [Operations of the Request Flow](#quest-change-executorrequest_flow) (it is the one selected).
 
 ### delegate-work-to-agent-sessions
 
 <!-- esoi-base: name=8b8aaa0a tags=3619981d metric_ids=97dc23d4 implementations=999c43d9 interface_name=fc11a6ef selected=52bce275 authoritative_metric_id=5686cf23 adopts=400bfc69 -->
 
 > Chosen now: [Subprocess Goal Runner](#delegate-work-to-agent-sessionssubprocess_goal_runner) (it is the one selected). [Subprocess Runner Scenarios](../../../evaluation/components/deep_runner/impls/SPECS.md#delegate-work-to-agent-sessionssubprocess_runner) is a challenger at offline.
+> - Ruled out: Goal Contract Rules Check, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 **Name:** Delegate work to agent sessions
 
@@ -175,7 +171,7 @@
 - [metric-harness-context-subagents-recursion-ranked](../../body/SPECS.md#metric-for-delegate-work-to-agent-sessions-harness-context-subagents-recursion-ranked)
 
 **Implementations:**
-- [goal_contract](../../../evaluation/components/deep_run/impls/SPECS.md#delegate-work-to-agent-sessionsgoal_contract) (Goal Contract Rules Check)
+- [goal_contract](#delegate-work-to-agent-sessionsgoal_contract) (Goal Contract Rules Check)
 - [subprocess_runner](../../../evaluation/components/deep_runner/impls/SPECS.md#delegate-work-to-agent-sessionssubprocess_runner) (Subprocess Runner Scenarios)
 - [acp_runner](../../../evaluation/components/deep_runner/impls/SPECS.md#delegate-work-to-agent-sessionsacp_runner) (Agent-Protocol Runner Scenarios)
 - [fast_edit](#delegate-work-to-agent-sessionsfast_edit) (One-Call Fast File Editor)
@@ -197,7 +193,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Operator, Specializes, Problem ids, Ideal ids.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Operator, Specializes, Problem ids, Ideal ids, Selected by.
 
 ### edit-files-as-asked
 
@@ -234,7 +230,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Operator, Specializes, Problem ids, Ideal ids, Authoritative metric id.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Operator, Specializes, Problem ids, Ideal ids, Authoritative metric id, Selected by.
 
 ### detect-a-stalled-run
 
@@ -296,7 +292,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Application question, Specializes, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Application question, Specializes, Adopts, Selected by.
 
 ### write-in-names
 
@@ -352,13 +348,14 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Knowledge, Operator, Specializes, Interface name, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Knowledge, Operator, Specializes, Interface name, Adopts, Selected by.
 
 ### quest-change-executor
 
-<!-- esoi-base: name=102b9779 approach=472448a6 purpose=59e45fa8 description=6d8f0036 out_of_scope=72fe1a1b measures_of_success=e6222e15 milestones=89930fc1 knowledge=909e6852 tags=1b390617 parameters=373fe71c inputs=9fd32d3b outputs=c8f0a9a1 effects=f896e2d0 usage_notes=0036ccc0 application_question=f98358d4 problem_ids=9547fbbe ideal_ids=204e0a94 metric_ids=f170e568 implementations=637fca2d interface_name=65e9b55b selected=911a61f2 authoritative_metric_id=c6705e5d milestones_sentence=c1d9bb16 -->
+<!-- esoi-base: name=102b9779 approach=472448a6 purpose=59e45fa8 description=6d8f0036 out_of_scope=72fe1a1b measures_of_success=e6222e15 milestones=89930fc1 knowledge=909e6852 tags=1b390617 parameters=373fe71c inputs=9fd32d3b outputs=c8f0a9a1 effects=f896e2d0 usage_notes=0036ccc0 application_question=f98358d4 problem_ids=9547fbbe ideal_ids=204e0a94 metric_ids=f170e568 implementations=d7c83a25 interface_name=65e9b55b selected=3f9b15bb authoritative_metric_id=c6705e5d milestones_sentence=c1d9bb16 selected_by=3a717e50 -->
 
-> Chosen now: [Planner-Only Orchestration](#quest-change-executorqar_orchestrator) (it is the one selected).
+> Chosen now: [Operations of the Request Flow](#quest-change-executorrequest_flow) (it is the one selected).
+> - Ruled out: Planner-Only Orchestration, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 **Name:** Change a quest as asked, once
 
@@ -406,13 +403,16 @@
 **Implementations:**
 - [direct_tool_call](../../../evaluation/components/quest_ops/impls/SPECS.md#quest-change-executordirect_tool_call) (Direct Tool-Call Ablation)
 - [allowlist_writer](../../../evaluation/components/write_through_mcp/impls/SPECS.md#quest-change-executorallowlist_writer) (Fake-Client Allowlist Check)
+- [request_flow](#quest-change-executorrequest_flow) (Operations of the Request Flow)
 - [qar_orchestrator](#quest-change-executorqar_orchestrator) (Planner-Only Orchestration)
 
 **Interface name:** QuestOperating;OperationWriter
 
-**Selected:** [qar_orchestrator](#quest-change-executorqar_orchestrator) (Planner-Only Orchestration)
+**Selected:** [request_flow](#quest-change-executorrequest_flow) (Operations of the Request Flow)
 
 **Authoritative metric id:** [metric-operate-a-quest](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once-operate-a-quest)
+
+**Selected by:** set 2026-12-25 by ai (esoi specs set)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
@@ -440,7 +440,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### delegate-work-to-agent-sessions:mcp_write
 
@@ -462,7 +462,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### delegate-work-to-agent-sessions:lean_guarded
 
@@ -484,7 +484,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### delegate-work-to-agent-sessions:subprocess_goal_runner
 
@@ -506,11 +506,11 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### quest-change-executor:qar_orchestrator
 
-<!-- esoi-base: name=d9249b87 description=bf0e4aa1 advantages=d018ad8c disadvantages=545f892d artifacts=1a824bfd solution_id=f8318473 uses_solution_ids=9bff2697 -->
+<!-- esoi-base: name=d9249b87 description=bf0e4aa1 advantages=d018ad8c disadvantages=545f892d artifacts=1a824bfd solution_id=f8318473 uses_solution_ids=9bff2697 archived=52c5216b -->
 
 **Name:** Planner-Only Orchestration
 
@@ -529,6 +529,8 @@
 - [call-a-vendors-model](../model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [quest-body](../../SPECS.md#quest-body) (Declare what Quest holds and can do)
 - @esoi/evolve-python-code
+
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -552,7 +554,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### detect-a-stalled-run:live_reviewer
 
@@ -574,7 +576,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### detect-a-stalled-run:rule_floor
 
@@ -596,7 +598,47 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
+
+### quest-change-executor:request_flow
+
+<!-- esoi-base: name=12b9756a description=e9395f25 advantages=2f7e35f8 disadvantages=d8f8cab8 artifacts=1a824bfd solution_id=f8318473 -->
+
+**Name:** Operations of the Request Flow
+
+**Description:** A change asked for is one of the operations the request flow's one worker may call: it carries the person's own words, is judged when it needs to be, and is answered by its receipt.
+
+**Advantages:** A plain change costs one model call; reads and the change share one conversation.
+
+**Disadvantages:** Not measured on the metric of operate-a-quest yet.
+
+**Artifacts:**
+- [quest_ai_runner/body/area_body.py](../../body/area_body.py)
+
+**Solution id:** [quest-change-executor](#quest-change-executor) (Change a quest as asked, once)
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids, Archived.
+
+### delegate-work-to-agent-sessions:goal_contract
+
+<!-- esoi-base: name=126455bc description=3287aef6 advantages=1aa9429b disadvantages=c6c221fc solution_id=c8049d22 uses_solution_ids=61eb08a5 archived=52c5216b -->
+
+**Name:** Goal Contract Rules Check
+
+**Description:** Calls the deterministic rules of the done-standard directly: review parsing, liveness helpers, escalation, resume and envelope markers, prompt composition, met-versus-limit normalisation, and the orchestrator goal loop with a scripted runner and verifier, with the environment pinned.
+
+**Advantages:** Covers the logic every runner shares, with no model calls and no worker started.
+
+**Disadvantages:** Tests the contract, not any worker's ability to do the job, and relies on scripted runners that follow the cases.
+
+**Solution id:** [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
 ## Metrics
 

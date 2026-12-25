@@ -16,6 +16,13 @@ This sub-intent is an implementation of the solution `quest-world` of its parent
 
 **Artifacts:** [quest_ai_runner/world/flow.py](flow.py)
 
+## Already decided
+
+These hold until whoever decided changes them (`esoi override`). Don't start on what was ruled out: ask them first.
+
+- **[Use the best tool of each category](SPECS.md#use-the-best-tool-of-each-category):** Ruled out: Coding Agent, Reach Described in the Prompt (Today), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+  - Ruled out: Scripted Ideal Decisions, No Model Call (Offline), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
 ## How the solutions fit together
 
 World is how the assistant learns what lies outside it and acts on it. Model Plumbing asks a model through one measured path. Science answers from public research with its source shown. Tools lets the assistant use the tool of each category the person's authority allows.
@@ -69,11 +76,10 @@ use_the_best_tool_of_each_category()
 
 ### [Use the best tool of each category](SPECS.md#use-the-best-tool-of-each-category) ([`use-the-best-tool-of-each-category`](SPECS.md#use-the-best-tool-of-each-category))
 
-- **Uses:** [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model), [Declare and read request sources](../body/SPECS.md#declare-and-read-request-sources), `@esoi/evolve-python-code`, [Hold the assistant to what a Quest user meets in a day](../README.md), [Plan a request into pieces](../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Delegate work to agent sessions](tools/SPECS.md#delegate-work-to-agent-sessions), [Edit files as asked](tools/SPECS.md#edit-files-as-asked), [Detect a stalled run](tools/SPECS.md#detect-a-stalled-run), [Write in names](tools/SPECS.md#write-in-names), [Change a quest as asked, once](tools/SPECS.md#quest-change-executor)
+- **Uses:** [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model), [Declare and read request sources](../body/SPECS.md#declare-and-read-request-sources), `@esoi/evolve-python-code`, [Hold the assistant to what a Quest user meets in a day](../README.md)
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** `quest_ai_runner.run("use-the-best-tool-of-each-category", 'Send the launch note to the whole team')`
-- **Selected implementation:** **[Coding Agent, Reach Described in the Prompt (Today)](SPECS.md#use-the-best-tool-of-each-categorycoding_agent_prompt_reach):** Outside work runs on the coding agent through the deep runner, and the model infers what it can reach from each effector's own description in the planner prompt (the tool catalog's when-to-use text, the host's grounding).
-- **Latest result:** Scripted Ideal Decisions, No Model Call (Offline) (`scripted_ideal`), 100% (12 of 12 cases), 2026-11-03
+- **Selected implementation:** None selected
 - **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-use-the-best-tool-of-each-category):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (when-metrics-are-run, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
@@ -81,13 +87,26 @@ use_the_best_tool_of_each_category()
     - **[when-metrics-are-run](../self/measuring_methods/SPECS.md#when-metrics-are-run)**
     - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
 
+#### Top implementations of Use the best tool of each category
+
+| # | Implementation | Result | Cost per pass | In use |
+|---|---|---|---|---|
+| 1 | Scripted Ideal Decisions, No Model Call (Offline) (`scripted_ideal`, retired) | 100% (12 of 12 cases) | free |  |
+| 2 | Rules Only, No Model (Floor) (`rules_only`) | 83% (10 of 12 cases) | free |  |
+
+How sure: not yet. The lead of `scripted_ideal` over `rules_only` could be chance, and more cases would settle it.
+
+**How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-use-the-best-tool-of-each-category)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
+
 ## One level below
 
-This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper.
+This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
 
 - **[Model Plumbing](model_plumbing/README.md)** (sub-intent): Each question to a model goes to the tier that earns its cost.
 - **[Science](science/README.md)** (sub-intent): What a request needs from beyond the person's own material comes from the world, with its source.
 - **[Tools](tools/README.md)** (sub-intent): The AI acts only through tools the person's authority allows.
+- **[Use the best tool of each category](SPECS.md#use-the-best-tool-of-each-category)**
 
 ## Solutions from a library
 

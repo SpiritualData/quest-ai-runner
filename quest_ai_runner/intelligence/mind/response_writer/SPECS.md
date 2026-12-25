@@ -19,7 +19,7 @@
 **Disadvantages:** Not measured; its cost, time and value are unknown until the metric is built.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/response_writer/orchestrator_turn.py](orchestrator_turn.py)
+- quest_ai_runner/intelligence/mind/response_writer/orchestrator_turn.py
 
 **Solution id:** [quest-work-shown](../SPECS.md#quest-work-shown) (Show Quest work and what an answer rests on)
 
@@ -41,7 +41,7 @@
 **Disadvantages:** Three elements still fail on the ten turns: a bare count of a shared thread's records (the privacy rule forbids naming them), the removed-link sentence on a turn whose reply holds no link (the judge cannot see what was removed), and a named record the emitter wrongly counted as used (a false positive of the word-overlap rule in core/work_trace.py). The words are composed in quest-frontend workTrace.ts and the judge sees the same strings. A record counts only when the planner took it and the reply draws on it (title, three consecutive words, or two shared long words), so a record the reply restates in other words or the planner did not note is not counted (an undercount, never an overcount), and the records step is sent once when the reply is final, so there is no live records line. A card with no short name of its own (a vector hit gives only a slice of its text) is not counted. Real turns use a seeded fictional card store, not real Quest data; Haiku sometimes answers a current-facts question without searching, so web turns are not guaranteed to exercise the web step.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/response_writer/work_trace.py](work_trace.py)
+- quest_ai_runner/intelligence/mind/response_writer/work_trace.py
 
 **Solution id:** [quest-work-shown](../SPECS.md#quest-work-shown) (Show Quest work and what an answer rests on)
 
@@ -63,7 +63,7 @@
 **Disadvantages:** Not measured on real turns yet.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/response_writer/interim_policy.py](interim_policy.py)
+- quest_ai_runner/intelligence/mind/response_writer/interim_policy.py
 
 **Solution id:** [reply-in-steps](../SPECS.md#reply-in-steps) (Reply in steps)
 
@@ -85,7 +85,7 @@
 **Disadvantages:** A measure written only in a free-text line is not read.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/response_writer/act_status.py](act_status.py)
+- quest_ai_runner/intelligence/mind/response_writer/act_status.py
 
 **Solution id:** [reply-in-steps](../SPECS.md#reply-in-steps) (Reply in steps)
 

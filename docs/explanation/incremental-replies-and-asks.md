@@ -1,5 +1,7 @@
 # Incremental replies and asks: say what is done, why more is coming, and ask when blocked
 
+> Note (2026-12): the old request loop this page was written against is removed. Interim messages are no longer sent; a turn or task blocked on a person still files one ask.
+
 Status: phases 1 to 4 built on the runner and backend sides, shipped OFF (section 10 is the wire contract). Original design below; every "today" claim was read from code. Every "today" claim was read from code in the named files (QAR is this repository;
 backend and frontend are the Quest repositories). What was not read or run is in section 9.
 

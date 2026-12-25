@@ -63,6 +63,8 @@ priority, applications, next, quiet = know_what_is_next_on_quests(holdings, hist
 | 1 | `session_files` | 90% (9 of 10 cases) | free |  |
 | 2 | `most_recent` | 50% (5 of 10 cases) | free |  |
 
+How sure: not yet. The lead of `session_files` over `most_recent` could be chance, and more cases would settle it.
+
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-remember-across-requests)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -88,6 +90,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 |---|---|---|---|---|
 | 1 | `frame_line` | 100% (3 of 3 cases) | $0.0223 |  |
 | 2 | Prompts Without the Intent Frame (`none`) | 50% (5 of 10 cases) | $0.0249 |  |
+
+How sure: not yet. The lead of `frame_line` over `none` could be chance, and more cases would settle it.
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
@@ -125,6 +129,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 2 | Reply Voice Plus a Long-Term Guidance Directive (Proposed) (`guided`) | 67% (16 of 24 cases) | $0.0111 |  |
 | 3 | Plain Answer Only (Floor) (`no_nudge`) | 50% (12 of 24 cases) | $0.0060 |  |
 
+How sure: not yet. The lead of `guided_v2` over `guided`, `no_nudge`, `reply_voice` could be chance, and more cases would settle it.
+
 2 more compared; the full list is in the results log.
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-guide-toward-the-long-term-goal)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -143,10 +149,10 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Shared intelligence kept in the product](../../../SPECS.md#prob-shared-intelligence-kept-in-the-product):** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
 - **Ideals:**
   - **[Focused product](../../../SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
-- **Uses:** `@hub/understand-next-focus`, `@esoi/evolve-python-code`
+- **Uses:** `@hub/understand-next-focus`, `@hub/ask-the-question-that-matters-most`, `@esoi/evolve-python-code`
 - **Used by:** [Work from the person's quests](../../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("know-what-is-next-on-quests", ...)`
-- **Selected implementation:** **[Quest Records to the Hub](next_on_quests/SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub):** Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. The hub's Understand next focus is the seat that answers.
+- **Selected implementation:** **[Quest Records to the Hub](next_on_quests/SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub):** Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. ESOI orders each quest's open steps, the hub's Ask the question that matters most weighs the interruption, and its Understand next focus compares each quest's first step.
 - **Latest result:** not measured yet
 - **Metric:** **[Check answers against labels](next_on_quests/SPECS.md#metric-for-know-what-is-next-on-a-persons-quests):** Show the people who rely on an implementation's answers how well it does on cases it has not seen.
   - **Formula:** [(labelled-answer-check, 1)]

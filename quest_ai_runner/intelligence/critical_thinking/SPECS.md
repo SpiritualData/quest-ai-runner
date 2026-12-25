@@ -46,8 +46,8 @@
 > - [run-applies-esoi](#run-applies-esoi): Carry the ESOI method in the deep run's standing instructions, put the slice of the specification the goal serves (its next milestone and the metric that measures it) into the brief, and have the runner read that metric before and after the work and write both readings to the run's record. The solution and metric a task's result names are those of the specification of the task's own quest (its solutions are listed in the brief): the AI system's own records (Quest AI Runner's and the hub library's) are refused for a task unless that quest's specification holds them, by the tool and again when the run's payload is built (task_metric_scope), and a task whose quest has no fitting solution adds one to that specification or reports no metric with a reason. Chosen now: [Slice Before and Write-Back After](#run-applies-esoislice-and-writeback) (it is the one selected).
 > - [apply-changes-to-esoi-specifications](#apply-changes-to-esoi-specifications) Chosen now: [Edit a Quest's Specification in Quest](#apply-changes-to-esoi-specificationsquest_spec_records) (it is the one selected).
 > - [translate-success-into-metrics](#translate-success-into-metrics) Chosen now: [Capped Model Draft per Task (Today)](#translate-success-into-metricscapped_model_draft) (it is the one selected and the metric determines it best, 10 of 10 cases).
-> - [check-goal-completion](#check-goal-completion) Chosen now: [Production Judges Under a Scripted Provider](#check-goal-completionqar_judges) (it is the one selected and the metric determines it best, 61 of 61 cases).
-> - [judge-response-quality](#judge-response-quality) Chosen now: [Production Guard Engines Under Test](#judge-response-qualityqar_guards) (it is the one selected and the metric determines it best, 54 of 54 cases).
+> - [check-goal-completion](#check-goal-completion) Chosen now: [Production Judges Under a Scripted Provider](#check-goal-completionqar_judges) (it is the one selected and it leads the metric, 61 of 61 cases).
+> - [judge-response-quality](#judge-response-quality) Chosen now: [Production Guard Engines Under Test](#judge-response-qualityqar_guards) (it is the one selected and it leads the metric, 54 of 54 cases).
 > - [check-a-decision-with-independent-views](#check-a-decision-with-independent-views) Chosen now: [Chat Reply Held to the Turn's Reads and Executed Actions](#check-a-decision-with-independent-viewschat_reply_views) (it is the one selected).
 
 ### run-applies-esoi
@@ -183,7 +183,7 @@
 
 <!-- esoi-base: name=ff86d367 metric_ids=f2818347 implementations=0a05c322 interface_name=065e0f99 selected=f498efc7 adopts=9a8a387b -->
 
-> Chosen now: [Production Judges Under a Scripted Provider](#check-goal-completionqar_judges) (it is the one selected and the metric determines it best, 61 of 61 cases).
+> Chosen now: [Production Judges Under a Scripted Provider](#check-goal-completionqar_judges) (it is the one selected and it leads the metric, 61 of 61 cases).
 
 **Name:** Check goal completion
 
@@ -219,7 +219,7 @@
 
 <!-- esoi-base: name=5410d6f0 knowledge=c330815b metric_ids=17e16786 implementations=ec6b107c interface_name=1440da8a selected=a1e6a4ef authoritative_metric_id=094481a2 adopts=91c86fad -->
 
-> Chosen now: [Production Guard Engines Under Test](#judge-response-qualityqar_guards) (it is the one selected and the metric determines it best, 54 of 54 cases).
+> Chosen now: [Production Guard Engines Under Test](#judge-response-qualityqar_guards) (it is the one selected and it leads the metric, 54 of 54 cases).
 
 **Name:** Judge response quality
 
@@ -692,7 +692,7 @@
 **Disadvantages:** Costs a call per view; the views are only as good as the turn's record of reads and actions; not yet measured on the chat evaluation, so it stays off.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/critical_thinking/decision_check/reply_views.py](decision_check/reply_views.py)
+- quest_ai_runner/intelligence/critical_thinking/decision_check/reply_views.py
 
 **Solution id:** [check-a-decision-with-independent-views](#check-a-decision-with-independent-views) (Check a decision with independent views)
 

@@ -11,6 +11,8 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 | 1 | Fake-Gateway Conformance Arm (`openclaw_bridge`) | 100% (20 of 20 cases) | free |  |
 | 2 | `real_gateway` | 30% (6 of 20 cases) | free |  |
 
+How sure: chance alone would rarely give `openclaw_bridge` a lead this large.
+
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 **How it is scored:** **[Measure implementations on real cases](../../../../esoi/SPECS.md#metric-for-declare-and-read-request-sources)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.

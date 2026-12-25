@@ -11,6 +11,8 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 | 1 | Evolvable-Structure Library Decides (Live) (`structure_library`) | 76% (13 of 17 cases) | free |  |
 | 2 | Keep the Selection as Written (Floor) (`keep_current`) | 59% (10 of 17 cases) | free |  |
 
+How sure: not yet. The lead of `structure_library` over `keep_current` could be chance, and more cases would settle it.
+
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 **How it is scored:** **[Measure implementations on real cases](../../../../esoi/SPECS.md#metric-for-verify-system-integrity-qme7)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.

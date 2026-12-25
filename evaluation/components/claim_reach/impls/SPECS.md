@@ -8,7 +8,7 @@
 
 ### use-the-best-tool-of-each-category:scripted_ideal
 
-<!-- esoi-base: name=dca99944 description=7f9e06c7 advantages=2cb89368 disadvantages=42b0038e artifacts=bb032bd4 solution_id=552e045a uses_solution_ids=9fdcde60 -->
+<!-- esoi-base: name=dca99944 description=7f9e06c7 advantages=2cb89368 disadvantages=42b0038e solution_id=552e045a uses_solution_ids=9fdcde60 archived=52c5216b -->
 
 **Name:** Scripted Ideal Decisions, No Model Call (Offline)
 
@@ -18,16 +18,15 @@
 
 **Disadvantages:** Says nothing about how a real model decides; declared reach, receipts for claimed acts and people with no external environment are not measured.
 
-**Artifacts:**
-- [evaluation/components/claim_reach/impls/scripted_ideal.py](scripted_ideal.py)
-
 **Solution id:** [use-the-best-tool-of-each-category](../../../../quest_ai_runner/world/SPECS.md#use-the-best-tool-of-each-category) (Use the best tool of each category)
 
 **Uses solution ids:**
 - [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
 ### use-the-best-tool-of-each-category:rules_only
 
@@ -49,4 +48,4 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.

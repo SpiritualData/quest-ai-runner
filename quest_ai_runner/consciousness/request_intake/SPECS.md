@@ -89,8 +89,8 @@
 > **Solutions of this intent at a glance** (generated)
 >
 > - [take-in-the-world](#take-in-the-world): Accept each request through its own channel, describe what came with it, and route it to the handling it needs. Chosen now: [Channels, Terminal and Package as Ways In](#take-in-the-worldways_in) (it is the one selected).
-> - [receive-input-mid-run](#receive-input-mid-run): Holds each message a person sends during a run and delivers it once to the next decision of that same run. Chosen now: [In-Memory Thread-Safe Inbox](#receive-input-mid-runin_memory) (it is the one selected and the metric determines it best, 13 of 13 cases).
-> - [describe-an-attachment](#describe-an-attachment): A prompt declared as a prompt spec makes one model call to describe an attached image so a reply can be grounded in it. Chosen now: [One Vision-Model Call per Image (Today)](#describe-an-attachmentvision_description) (it is the one selected). The metric's leader is [No Description, the Image Is Named Only (Proposed)](#describe-an-attachmentskip_images).
+> - [receive-input-mid-run](#receive-input-mid-run): Holds each message a person sends during a run and delivers it once to the next decision of that same run. Chosen now: [In-Memory Thread-Safe Inbox](#receive-input-mid-runin_memory) (it is the one selected and it leads the metric, 13 of 13 cases).
+> - [describe-an-attachment](#describe-an-attachment): A prompt declared as a prompt spec makes one model call to describe an attached image so a reply can be grounded in it. Chosen now: [No Description, the Image Is Named Only (Proposed)](#describe-an-attachmentskip_images) (it leads the metric, 2 of 10 cases).
 
 ### take-in-the-world
 
@@ -154,7 +154,7 @@
 
 <!-- esoi-base: name=7db19af0 approach=59c5cf66 purpose=18bf4bef description=37da64c1 out_of_scope=45a26f6d measures_of_success=0dddeeeb milestones=415de229 knowledge=a85f9e5f parameters=96aa090e inputs=2af4f071 outputs=0fe33a1e effects=37594493 usage_notes=45c490e5 operator=6a80e0bb problem_ids=d0488842 ideal_ids=9ca4276a metric_ids=d9276340 implementations=f16d854a interface_name=ac249f13 selected=f35aacd3 authoritative_metric_id=d9276340 milestones_sentence=1d11481b -->
 
-> Chosen now: [In-Memory Thread-Safe Inbox](#receive-input-mid-runin_memory) (it is the one selected and the metric determines it best, 13 of 13 cases).
+> Chosen now: [In-Memory Thread-Safe Inbox](#receive-input-mid-runin_memory) (it is the one selected and it leads the metric, 13 of 13 cases).
 
 **Name:** Receive input mid run
 
@@ -211,9 +211,9 @@
 
 ### describe-an-attachment
 
-<!-- esoi-base: name=a0b660a6 approach=187c8e48 purpose=e01c95b0 description=362fd40f out_of_scope=5b6ac96a measures_of_success=d1fd9513 milestones=15f06979 knowledge=2f24696f parameters=1969c055 inputs=0eafe3e6 outputs=4045a220 effects=249584c8 usage_notes=43b49aaf problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=576a04cc implementations=2e502b53 interface_name=8df2668d selected=f33aa046 authoritative_metric_id=576a04cc milestones_sentence=bfbfcdcf -->
+<!-- esoi-base: name=a0b660a6 approach=187c8e48 purpose=e01c95b0 description=362fd40f out_of_scope=5b6ac96a measures_of_success=d1fd9513 milestones=15f06979 knowledge=2f24696f parameters=1969c055 inputs=0eafe3e6 outputs=4045a220 effects=249584c8 usage_notes=43b49aaf problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=576a04cc implementations=2e502b53 interface_name=8df2668d authoritative_metric_id=576a04cc milestones_sentence=bfbfcdcf -->
 
-> Chosen now: [One Vision-Model Call per Image (Today)](#describe-an-attachmentvision_description) (it is the one selected). The metric's leader is [No Description, the Image Is Named Only (Proposed)](#describe-an-attachmentskip_images).
+> Chosen now: [No Description, the Image Is Named Only (Proposed)](#describe-an-attachmentskip_images) (it leads the metric, 2 of 10 cases).
 
 **Name:** Describe an attachment
 
@@ -260,13 +260,11 @@
 
 **Interface name:** AttachmentPreparing
 
-**Selected:** [vision_description](#describe-an-attachmentvision_description) (One Vision-Model Call per Image (Today))
-
 **Authoritative metric id:** [metric-describe-an-attachment](#metric-for-describe-an-attachment)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Operator, Specializes, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Operator, Specializes, Selected, Adopts.
 
 ## Implementations
 
@@ -298,7 +296,7 @@
 
 ### receive-input-mid-run:in_memory
 
-<!-- esoi-base: name=a2f6d589 description=4e02d065 advantages=c40f66fb disadvantages=c3843603 artifacts=3fea7ffa solution_id=ad082a92 uses_solution_ids=61eb08a5 -->
+<!-- esoi-base: name=a2f6d589 description=4e02d065 advantages=c40f66fb disadvantages=c3843603 artifacts=ef20a9a1 solution_id=ad082a92 uses_solution_ids=61eb08a5 -->
 
 **Name:** In-Memory Thread-Safe Inbox
 
@@ -331,7 +329,7 @@
 **Disadvantages:** Not measured; its cost, time and value are unknown until the metric is built.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/context_intake/attachments.py](../../intelligence/mind/context_intake/attachments.py)
+- quest_ai_runner/intelligence/mind/context_intake/attachments.py
 
 **Solution id:** [describe-an-attachment](#describe-an-attachment) (Describe an attachment)
 

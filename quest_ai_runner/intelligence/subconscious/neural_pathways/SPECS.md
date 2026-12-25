@@ -8,7 +8,7 @@
 
 ### offer-steps-that-similar-requests-needed:quest_turn
 
-<!-- esoi-base: name=e4543f5e description=7cb94e08 advantages=f30613f3 disadvantages=c96ac901 artifacts=eb4f0790 solution_id=3ba21ac1 uses_solution_ids=61eb08a5 -->
+<!-- esoi-base: name=e4543f5e description=7cb94e08 advantages=f30613f3 disadvantages=c96ac901 solution_id=3ba21ac1 uses_solution_ids=61eb08a5 archived=32b21f5f -->
 
 **Name:** Quest Turn Reads Ahead
 
@@ -18,21 +18,20 @@
 
 **Disadvantages:** A turn with no log wired reads nothing ahead.
 
-**Artifacts:**
-- [quest_ai_runner/intelligence/subconscious/neural_pathways/turn_pathways.py](turn_pathways.py)
-
 **Solution id:** [offer-steps-that-similar-requests-needed](../SPECS.md#offer-steps-that-similar-requests-needed) (Offer steps that similar requests needed)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+**Archived:** 2026-12-25: retired; The old request loop is removed and the request flow reads no practiced steps ahead. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
 ## Metrics
 
 ### Metric for Offer steps that similar requests needed
 
-<!-- esoi-base: purpose=930c10ec cascading_conditionals=2b4e5f28 formula=99ce181c cascading_conditionals_when=316e4b9b solution_ids=3ba21ac1 measuring_solution_ids=ef3edf3e command=b4327622 -->
+<!-- esoi-base: purpose=930c10ec cascading_conditionals=2b4e5f28 formula=99ce181c cascading_conditionals_when=316e4b9b solution_ids=3ba21ac1 measuring_solution_ids=ef3edf3e command=47caa200 -->
 
 **Metric id:** metric-quest-reads-ready · **Measures:** [offer-steps-that-similar-requests-needed](../SPECS.md#offer-steps-that-similar-requests-needed)
 
@@ -60,7 +59,7 @@
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
 - [scripted-check](../../../self/measuring_methods/SPECS.md#scripted-check)
 
-**Command:** esoi run quest_reads_ready --impl quest_turn
+**Command:** none (its component measured only the old request loop)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 

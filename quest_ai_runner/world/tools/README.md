@@ -4,7 +4,7 @@
 
 Breadcrumb: [Top](../../../esoi/README.md) > [World](../README.md) > Tools
 
-This sub-intent is an implementation of the solution `use-the-best-tool-of-each-category` of its parent intent [`world`](../README.md).
+This sub-intent arises as the implementation `` of its parent intent [`world`](../README.md).
 
 **Opportunities:** Tools differ in what they can change and how it can be undone, so each category the person allows is reached through its own measured solution and the person's authority bounds it all.
 
@@ -14,7 +14,14 @@ This sub-intent is an implementation of the solution `use-the-best-tool-of-each-
 
 **Disadvantages:** Off by default; settles reach for reads, not capability questions or claimed acts; adds a serial call before planning; measured on routing only.
 
-**Artifacts:** [quest_ai_runner/intelligence/mind/planner/reach_judge.py](../../intelligence/mind/planner/reach_judge.py)
+## Already decided
+
+These hold until whoever decided changes them (`esoi override`). Don't start on what was ruled out: ask them first.
+
+- **[Delegate work to agent sessions](SPECS.md#delegate-work-to-agent-sessions):** In use: Subprocess Goal Runner, chosen by its results
+  - Ruled out: Goal Contract Rules Check, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+- **[Change a quest as asked, once](SPECS.md#quest-change-executor):** In use: Operations of the Request Flow, chosen by its results
+  - Ruled out: Planner-Only Orchestration, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 ## How the solutions fit together
 
@@ -49,7 +56,7 @@ change_and_state = quest_change_executor(change_request, allowed_operations=allo
 ### [Delegate work to agent sessions](SPECS.md#delegate-work-to-agent-sessions) ([`delegate-work-to-agent-sessions`](SPECS.md#delegate-work-to-agent-sessions))
 
 - **Uses:** `@esoi/evolve-python-code`
-- **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Think critically about a request](../../intelligence/SPECS.md#think-critically-about-a-request), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
+- **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Think critically about a request](../../intelligence/SPECS.md#think-critically-about-a-request)
 - **Entry call:** `quest_ai_runner.run("delegate-work-to-agent-sessions", ...)`
 - **Selected implementation:** **[Subprocess Goal Runner](SPECS.md#delegate-work-to-agent-sessionssubprocess_goal_runner):** Wraps any worker with the goal contract (composing the goal and brief, enforcing the turn bound, reading met versus limit) and is the hub's reference worker that spawns headless Claude Code with a goal directive. Working directory, binary, model and preamble are configuration, and a periodic liveness review can stop a stalled run.
 - **Metric:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-delegate-work-to-agent-sessions-run-deep-work):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -75,6 +82,8 @@ change_and_state = quest_change_executor(change_request, allowed_operations=allo
 | 2 | `real_process` | 100% (11 of 11 cases) | free |  |
 | 3 | Subprocess Runner Scenarios (`subprocess_runner`) | 100% (11 of 11 cases) | free |  |
 
+How sure: `acp_runner` and `real_process` are level.
+
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 **How it is scored:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-delegate-work-to-agent-sessions-run-deep-work)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -83,7 +92,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 ### [Edit files as asked](SPECS.md#edit-files-as-asked) ([`edit-files-as-asked`](SPECS.md#edit-files-as-asked))
 
 - **Uses:** `@esoi/evolve-python-code`
-- **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
+- **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth)
 - **Entry call:** `quest_ai_runner.run("edit-files-as-asked", 'NOTES.md')`
 - **Selected implementation:** **[Contained Backed-Up Writer](file_editing/SPECS.md#edit-files-as-askedfiles):** Resolves every path through the same containment function the reader uses, refuses secret-like names, binary files and oversize payloads, copies the previous content to a backup outside the corpus before replacing it, and returns a result value instead of raising.
 - **Metric:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-edit-files-as-asked):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -118,7 +127,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Ideals:**
   - **[Legible Work](../../intelligence/mind/SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
 - **Uses:** `@esoi/evolve-python-code`
-- **Used by:** [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("detect-a-stalled-run", ...)`
 - **Selected implementation:** **[Live Model Reviewer Arm](SPECS.md#detect-a-stalled-runlive_reviewer):** Fills the production review prompt exactly as the runner does, sends it through the same one-shot call and reads it with the production parser, scored against hand-labelled logs. It needs the command-line tool and a small call per log.
 - **Metric:** **[Measure implementations on real cases](../../intelligence/critical_thinking/SPECS.md#metric-for-detect-a-stalled-run):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -135,6 +143,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 |---|---|---|---|---|
 | 1 | Keyword and Threshold Rule Floor (`rule_floor`) | 100% (3 of 3 cases) | free |  |
 | 2 | Live Model Reviewer Arm (`live_reviewer`) | 100% (3 of 3 cases) | 1.0 calls | selected |
+
+How sure: `rule_floor` and `live_reviewer` are level.
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
@@ -156,7 +166,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Ideals:**
   - **[Names, Not Keys](SPECS.md#ideal-names-not-keys):** Everything the AI writes for a person reads in that person's words: proper names of people, goals, quests, solutions and metrics, and links that open.
 - **Uses:** `@esoi/evolve-python-code`
-- **Used by:** [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** No entry declared
 - **Selected implementation:** **[Id and Machine-Header Refusal](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard):** Runs the production check that the outward write tools call on each text a write would send, and reports whether the write is refused and which ids or header labels it named.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-write-in-names):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -190,9 +199,10 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Ideals:**
   - **[Exact Change](SPECS.md#ideal-exact-change):** The final state matches the request: everything asked, nothing else, once.
 - **Uses:** [Call a vendor's model](../model_plumbing/SPECS.md#call-a-vendors-model), [Declare what Quest holds and can do](../../README.md), `@esoi/evolve-python-code`
-- **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Think critically about a request](../../intelligence/SPECS.md#think-critically-about-a-request), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
+- **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Think critically about a request](../../intelligence/SPECS.md#think-critically-about-a-request)
 - **Entry call:** `quest_ai_runner.run("quest-change-executor", 'Add a goal to ship the launch note by Friday')`
-- **Selected implementation:** **[Planner-Only Orchestration](SPECS.md#quest-change-executorqar_orchestrator):** The whole brain handles the turn: the planner decides, the tool runs through the registry and a reply is composed, with the deep runner disabled so deep requests come back unexecuted. A fresh orchestrator and scratch corpus are built per case so no case sees another's turns.
+- **Selected implementation:** **[Operations of the Request Flow](SPECS.md#quest-change-executorrequest_flow):** A change asked for is one of the operations the request flow's one worker may call: it carries the person's own words, is judged when it needs to be, and is answered by its receipt.
+  - **Who chose it:** set 2026-12-25 by ai (esoi specs set)
 - **Metric:** **[Measure implementations on real cases](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once-operate-a-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (build-a-world-for-a-request-to-act-on, 0.5)]
   - **Measured by:**
@@ -210,7 +220,9 @@ Result is the share of the metric's cases an implementation passes (its balanced
 |---|---|---|---|---|
 | 1 | `orchestrator_pre_route` | 100% (22 of 22 cases) | $0.0500 |  |
 | 2 | Direct Tool-Call Ablation (`direct_tool_call`) | 95% (21 of 22 cases) | $0.0027 |  |
-| 3 | Planner-Only Orchestration (`qar_orchestrator`) | 91% (20 of 22 cases) | $0.21 | selected |
+| 3 | Planner-Only Orchestration (`qar_orchestrator`, retired) | 91% (20 of 22 cases) | $0.21 |  |
+
+How sure: not yet. The lead of `orchestrator_pre_route` over `direct_tool_call`, `qar_orchestrator` could be chance, and more cases would settle it.
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 

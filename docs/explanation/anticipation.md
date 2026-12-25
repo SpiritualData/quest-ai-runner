@@ -1,5 +1,7 @@
 # The anticipation engine
 
+> Note (2026-12): since the old request loop was removed, no turn calls the anticipation engine.
+
 > Status: **opt-in, off by default** (`OrchestratorConfig.anticipation_enabled = False`). With the
 > flag off, or no `Anticipator` wired, a run is byte-for-byte identical to today's behavior: zero
 > anticipation calls, zero background threads, zero store files touched. The optional LLM refresh
@@ -223,18 +225,19 @@ QAR_ANTICIPATION_LLM=1   # ALSO opt in the optional one-call-per-turn display-te
 Or from config directly:
 
 ```python
-from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator
+from quest_ai_runner.body.configuration.config import RunnerConfig
+from quest_ai_runner.body.configuration.services import wire_services
 
 cfg = RunnerConfig(...)
 cfg.orchestrator.anticipation_enabled = True
 cfg.orchestrator.anticipation_llm_enabled = True   # optional; leave False to stay fully model-free
-orch = build_orchestrator(cfg)   # resolve_anticipator wires a FilePredictionStore-backed
+services = wire_services(cfg)   # resolve_anticipator wires a FilePredictionStore-backed
                                   # Anticipator over the same context_cards_dir the card store uses,
                                   # plus a refiner built from cfg.model_provider when the LLM flag is on
 ```
 
 `resolve_anticipator(cfg, context_assembler=...)` builds the `Anticipator` over whatever
-`ContextAssembler` `build_orchestrator` already resolved (so it's never constructed twice):
+`ContextAssembler` `wire_services` already resolved (so it's never constructed twice):
 that's what powers per-prediction precompute; passing `None` still works, predictions then just
 carry no precomputed bundle.
 

@@ -16,6 +16,20 @@ This sub-intent is an implementation of the solution `quest-intelligence` of its
 
 **Artifacts:** [quest_ai_runner/intelligence/flow.py](flow.py)
 
+## Already decided
+
+These hold until whoever decided changes them (`esoi override`). Don't start on what was ruled out: ask them first.
+
+- **[Plan and respond to a request](SPECS.md#plan-and-respond-to-a-request):** one_record, because: The hub's request flow is the only way a request is answered: it scored 30 of 30 where the old loop scored 16 to 18 on the same requests (2026-12-25 by Joshua)
+  - Ruled out: Carried Message Stream per Request (Proposed), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+  - Ruled out: Carried Stream with Compaction (Proposed), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+  - Ruled out: Rebuilt Prompt per Step with the Context Re-Sent from Cache, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+- **[Think critically about a request](SPECS.md#think-critically-about-a-request):** In use: Critical Thinking, chosen by its results
+  - Ruled out: Every Request Measured by Code (Built, Not Selected), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+- **[Signal risks before risky steps](SPECS.md#signal-risks-before-risky-steps):** Ruled out: No-Judgement Digest Probe, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+  - Ruled out: Live Overseer Model Arm, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+  - Ruled out: Digest-Driven Overseer, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
 ## How the solutions fit together
 
 Intelligence turns one request into a response. Quest Intents says which of the person's quests the request serves and what the work is for, and in what order its goals come, each period goal being one milestone of a solution. Subconscious prepares what the request needs before it is asked for. Mind thinks the request through step by step. Nervous System watches the run and brings in a person only where only a person can decide. Critical Thinking holds the work to the measure that serves the person's goals, and hands work nobody asked for to Quest Autopilot, which starts it only when the person allows. Quest Autopilot asks Proactivity what standing work is due, from the schedule a quest states and the events Quest reports.
@@ -85,17 +99,31 @@ found = use_what_the_person_already_has(request, source, ask)
 
 ### [Plan and respond to a request](SPECS.md#plan-and-respond-to-a-request) ([`plan-and-respond-to-a-request`](SPECS.md#plan-and-respond-to-a-request))
 
-- **Uses:** [Prepare information for the Mind](SPECS.md#prepare-information-for-the-mind), [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Merge context into one view](mind/SPECS.md#merge-context-into-one-view), `@esoi/evolve-python-code`, [Choose a model for each tier](../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier), [Hold the assistant to what a Quest user meets in a day](../README.md), `@hub/continue-a-path-from-kept-outputs`, [Plan a request into pieces](mind/SPECS.md#plan-a-request-into-pieces), [Show Quest work and what an answer rests on](mind/SPECS.md#quest-work-shown), [Replay known operations](mind/SPECS.md#replay-known-operations), [Reply in steps](mind/SPECS.md#reply-in-steps), [Show progress](mind/SPECS.md#show-progress), [Route a request](mind/SPECS.md#route-a-request), [Resolve a reference](mind/SPECS.md#resolve-a-reference)
+- **Uses:** [Prepare information for the Mind](SPECS.md#prepare-information-for-the-mind), [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Merge context into one view](mind/SPECS.md#merge-context-into-one-view), `@esoi/evolve-python-code`
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Answer for what the person is working toward](../README.md)
-- **Entry call:** `quest_ai_runner.run("plan-and-respond-to-a-request", ...)`
-- **Selected implementation:** **[Mind](mind/README.md):** Each step is a fresh planner call built from the template, the cached head and context layers, the newest observations in full and older ones in one line; from the second step the transcript and the context block are replaced by a short note that refers to step one.
-- **Latest result:** `mind`, 86% (12 of 14 cases), 2026-10-28
+- **Entry call:** No entry declared
+- **Selected implementation:** `one_record`
+  - **Who chose it:** chosen 2026-12-25 by Joshua, written down by an AI agent: The hub's request flow is the only way a request is answered: it scored 30 of 30 where the old loop scored 16 to 18 on the same requests
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-plan-and-respond-to-a-request):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (resource-metering, 0.3333), (judge-response-quality, 0.3333)]
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
     - **[Judge response quality](critical_thinking/SPECS.md#judge-response-quality)**
+
+#### Top implementations of Plan and respond to a request
+
+| # | Implementation | Result | Cost per pass | In use |
+|---|---|---|---|---|
+| 1 | Rebuilt Prompt per Step with the Context Re-Sent from Cache (`rebuilt_full_context`, retired) | 100% (14 of 14 cases) | $0.0689 |  |
+| 2 | `mind` | 86% (12 of 14 cases) | $0.0778 |  |
+
+How sure: not yet. The lead of `rebuilt_full_context` over `mind` could be chance, and more cases would settle it.
+
+The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
+
+**How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-plan-and-respond-to-a-request)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ### [Think critically about a request](SPECS.md#think-critically-about-a-request) ([`think-critically-about-a-request`](SPECS.md#think-critically-about-a-request))
 
@@ -114,7 +142,7 @@ found = use_what_the_person_already_has(request, source, ask)
 - **Uses:** [Check goal completion](critical_thinking/SPECS.md#check-goal-completion), [Choose a model for each tier](../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier), [Send a decision to the person it belongs to](../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests), `@esoi/evolve-python-code`, [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model)
 - **Used by:** [Answer for what the person is working toward](../README.md)
 - **Entry call:** `quest_ai_runner.run("signal-risks-before-risky-steps", 'delete the old backup folder')`
-- **Selected implementation:** **[Digest-Driven Overseer](nervous_system/SPECS.md#signal-risks-before-risky-stepsoverseer):** Builds a capped compact digest of the run, makes one structured model call with a fixed prompt and tool schema, validates the answer against the five signals, and returns proceed on any error, non-object response or unknown signal.
+- **Selected implementation:** None selected
 - **Metric:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-signal-risks-before-risky-steps):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (labelled-answer-check, 0.3333), (scripted-check, 0.3333)]
   - **Measured by:**
@@ -126,11 +154,11 @@ found = use_what_the_person_already_has(request, source, ask)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | No-Judgement Digest Probe (`digest_probe`) | 100% (16 of 16 cases) | free |  |
-| 2 | Live Overseer Model Arm (`live_model`) | 88% (14 of 16 cases) | $0.0010 |  |
+| 1 | No-Judgement Digest Probe (`digest_probe`, retired) | 100% (16 of 16 cases) | free |  |
+| 2 | Live Overseer Model Arm (`live_model`, retired) | 88% (14 of 16 cases) | $0.0010 |  |
 | 3 | No Overseer (Configuration Off) (`no_overseer`) | 38% (6 of 16 cases) | free |  |
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
+How sure: not yet. The lead of `digest_probe` over `live_model` could be chance, and more cases would settle it.
 
 **How it is scored:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-signal-risks-before-risky-steps)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
@@ -209,6 +237,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Mind](mind/README.md)** (sub-intent): Each request is thought through step by step from everything its work has established so far.
 - **[Subconscious](subconscious/README.md)** (sub-intent): The right part of a person's own knowledge is already in mind when they ask.
 - **[Quest Intents](higher_mind/objectives/README.md)** (sub-intent): The AI works from the person's quests.
+- **[Plan and respond to a request](SPECS.md#plan-and-respond-to-a-request)**
 - **[Signal risks before risky steps](SPECS.md#signal-risks-before-risky-steps)**
 - **[Start standing work when due](SPECS.md#start-standing-work-when-due)**
 - **[Use what the person already has](SPECS.md#use-what-the-person-already-has)**: Keep an answer or a piece of work from building a second time what the person already has in one of their own projects.

@@ -77,6 +77,8 @@ Solutions that exist already, each with this intent's own answer ([the file](app
 | 3 | Dense Retrieval with the Local Bge-Small Embedder (Hub) (`hub_dense_bge_small`) | score 0.66 (97 of 185 cases) | $0.0017 |  |
 | 17 | Blind Text Search (`blind_grep`) | score 0.35 (67 of 738 cases) | $0.0250 | selected |
 
+How sure: not yet. The lead of `hub_hybrid_rrf` over `blind_grep`, `hub_abstaining_hybrid`, `hub_abstaining_learned`, `hub_bm25_body`, `hub_bm25_fielded`, `hub_bm25_whole_files`, `hub_dense_bge_small`, `hub_feature_rerank`, `hub_feature_rerank_no_priors`, `hub_learned_rerank`, `hub_lsi`, `hybrid_union` could be chance, and more cases would settle it.
+
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 15 more compared; the full list is in the results log.

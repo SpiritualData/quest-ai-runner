@@ -20,7 +20,7 @@ Neither method ever raises. Every failure comes back as `Observation(kind="error
 This repo also ships an older, simpler search-the-web `RetrievalAdapter`, `ProviderWebSearchAdapter`
 (the model provider's own native web search -- Claude's `web_search` tool or Gemini grounding --
 reusing the LLM key, no separate search key). It still works if a consumer wires it, but
-`build_orchestrator` no longer reaches for it first (the old Tavily `WebSearchAdapter` was
+`wire_services` no longer reaches for it first (the old Tavily `WebSearchAdapter` was
 removed; Tavily is a backend here): the `ProviderWebSearchAdapter` fold-in into `CompositeRetrievalAdapter` is only a FALLBACK for the
 case where no `WebResearchAdapter` could be built, so no deployment loses web capability.
 
@@ -30,14 +30,14 @@ a pluggable multi-backend chain with fallback/cooldown, a real on-disk cache, an
 fetch with focus-scored passage extraction, and a daily cost guard, all absent from the older
 adapters. A consumer decides how the two coexist (e.g. `WebResearchAdapter` for the planner's
 explicit web reads, falling back to or alongside the native/Tavily adapter for the general
-retrieval stack) -- see `core/orchestrator.py`'s wiring for the decision actually shipped.
+retrieval stack) -- see `body/configuration/services.py`'s wiring for the decision actually shipped.
 
 ## The read shapes, and how they are wired
 
-`core/orchestrator.py` dispatches these two read shapes itself, through the generic
+`body/configuration/services.py` dispatches these two read shapes itself, through the generic
 `core/adapters_retrieval.WebResearch` Protocol (`Orchestrator.web`) -- never through
 `CompositeRetrievalAdapter`, which broadcasts every `grep`/`query` to every member adapter and so
-would fire a paid web search on an ordinary corpus read. `build_orchestrator` sets
+would fire a paid web search on an ordinary corpus read. `wire_services` sets
 `Orchestrator.web` from `RunnerConfig.web_research`, which it auto-builds with
 `build_web_research_from_env` when the consumer left it unset (an adapter the consumer DID set is
 never overwritten). The dispatch in `Orchestrator._exec_one_read` is, in effect:

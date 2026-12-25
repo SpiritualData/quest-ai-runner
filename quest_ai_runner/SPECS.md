@@ -949,6 +949,11 @@
 <!-- esoi-base: name=e1548c92 approach=6c1faf68 purpose=b292eb5e description=64a1692d out_of_scope=abe6e037 measures_of_success=a96aebbe milestones=9b72ad83 knowledge=ea6ddea9 parameters=8219e355 inputs=79e1edaf outputs=bb965b2f effects=37c9fc4d usage_notes=205aeb36 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=27abb1df implementations=b42b232c interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb milestones_sentence=5e381573 -->
 
 > Chosen now: [Quest Self](self/SPECS.md#self) (it is the one selected). The metric's leader is [Offline Metric Validity Check](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies).
+> - Ruled out: QAR as Shipped, Live on the Subscription (Today), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+> - Ruled out: Scripted Ideal Planner (Offline), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+> - Ruled out: One Turn of the Orchestrator over the Model, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+> - Ruled out: The Shipped Path as One Call, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+> - Ruled out: Planner-Only Route Check on the Chat Dataset, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 **Name:** Hold the assistant to what a Quest user meets in a day
 
@@ -1857,7 +1862,7 @@
 
 **Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
 ### quest-self:agent-framework-with-quest-glue
 
@@ -1873,7 +1878,7 @@
 
 **Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
 ### quest-self:deep-runner-only
 
@@ -1889,11 +1894,11 @@
 
 **Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
 ### quest-self:qar_live
 
-<!-- esoi-base: name=d4f1bad1 description=77bd3dce advantages=49e87971 disadvantages=794bdb6f artifacts=1ea9fd15 solution_id=bb6b8d80 uses_solution_ids=61eb08a5 -->
+<!-- esoi-base: name=d4f1bad1 description=77bd3dce advantages=49e87971 disadvantages=794bdb6f solution_id=bb6b8d80 uses_solution_ids=61eb08a5 archived=52c5216b -->
 
 **Name:** QAR as Shipped, Live on the Subscription (Today)
 
@@ -1903,19 +1908,18 @@
 
 **Disadvantages:** Varies between runs; a small set; the placeholder account is not a real Quest.
 
-**Artifacts:**
-- [quest_ai_runner/intelligence/mind/orchestrator.py](intelligence/mind/orchestrator.py)
-
 **Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
 ### quest-self:reference_script
 
-<!-- esoi-base: name=67478cf8 description=f486c76e advantages=a761e716 disadvantages=2456e70f solution_id=bb6b8d80 -->
+<!-- esoi-base: name=67478cf8 description=f486c76e advantages=a761e716 disadvantages=2456e70f solution_id=bb6b8d80 archived=52c5216b -->
 
 **Name:** Scripted Ideal Planner (Offline)
 
@@ -1926,6 +1930,8 @@
 **Disadvantages:** Says nothing about how a model decides.
 
 **Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
+
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
 
@@ -1943,11 +1949,11 @@
 
 **Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
 ### quest-self:orchestrator_turn
 
-<!-- esoi-base: name=06be6f19 description=2e4f20e3 advantages=bab382b5 disadvantages=fe3c8157 artifacts=de9bcc59 solution_id=bb6b8d80 uses_solution_ids=2dd1a8e3 -->
+<!-- esoi-base: name=06be6f19 description=2e4f20e3 advantages=bab382b5 disadvantages=fe3c8157 solution_id=bb6b8d80 uses_solution_ids=2dd1a8e3 archived=52c5216b -->
 
 **Name:** One Turn of the Orchestrator over the Model
 
@@ -1957,20 +1963,19 @@
 
 **Disadvantages:** Holds no cards or Quest account; a caller who needs them uses the whole runner.
 
-**Artifacts:**
-- [quest_ai_runner/intelligence/mind/area_mind.py](intelligence/mind/area_mind.py)
-
 **Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
 **Uses solution ids:**
 - [call-a-vendors-model](world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
 ### quest-self:shipped_path
 
-<!-- esoi-base: name=94098140 description=e941241c advantages=f6cf7c7c disadvantages=6405af76 artifacts=de9bcc59 solution_id=bb6b8d80 uses_solution_ids=9f60d783 -->
+<!-- esoi-base: name=94098140 description=e941241c advantages=f6cf7c7c disadvantages=6405af76 solution_id=bb6b8d80 uses_solution_ids=9f60d783 archived=52c5216b -->
 
 **Name:** The Shipped Path as One Call
 
@@ -1980,9 +1985,6 @@
 
 **Disadvantages:** Holds no cards or Quest account; the whole runner is the arm that has them.
 
-**Artifacts:**
-- [quest_ai_runner/intelligence/mind/area_mind.py](intelligence/mind/area_mind.py)
-
 **Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
 **Uses solution ids:**
@@ -1990,7 +1992,9 @@
 - [quest-work-shown](intelligence/mind/SPECS.md#quest-work-shown) (Show Quest work and what an answer rests on)
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
 ### declare-what-quest-can-do:operations_over_tools
 
@@ -2012,7 +2016,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ## Metrics
 
@@ -2128,7 +2132,7 @@
 
 ### Metric for Use the best tool of each category
 
-<!-- esoi-base: purpose=394abb8d cascading_conditionals=9ee05a53 formula=27acc815 cascading_conditionals_when=6805fcb4 solution_ids=552e045a measuring_solution_ids=890fde66 ideal_ids=11a2e27c command=08d2a18e parent_metric_ids=ef4b8824 -->
+<!-- esoi-base: purpose=394abb8d cascading_conditionals=9ee05a53 formula=27acc815 cascading_conditionals_when=6805fcb4 solution_ids=552e045a measuring_solution_ids=890fde66 ideal_ids=11a2e27c command=1bc2b490 parent_metric_ids=ef4b8824 -->
 
 **Metric id:** metric-claim-reach · **Measures:** [use-the-best-tool-of-each-category](world/SPECS.md#use-the-best-tool-of-each-category)
 
@@ -2163,7 +2167,7 @@
 **Ideal ids:**
 - [ideal-self-explaining-app](intelligence/subconscious/context_retriever/SPECS.md#ideal-self-explaining-app) (Self-Explaining App)
 
-**Command:** esoi run claim_reach --impl scripted_ideal
+**Command:** esoi run claim_reach --impl rules_only
 
 **Parent metric ids:**
 - [metric-act-as-the-body](body/SPECS.md#metric-for-state-an-account-as-it-is-now)

@@ -32,7 +32,7 @@ call_a_vendors_model()
 ### [Choose a model for each tier](SPECS.md#choose-a-model-for-each-tier) ([`choose-a-model-for-each-tier`](SPECS.md#choose-a-model-for-each-tier))
 
 - **Uses:** `@esoi/evolve-python-code`
-- **Used by:** [Signal risks before risky steps](../../intelligence/SPECS.md#signal-risks-before-risky-steps), [Plan and respond to a request](../../intelligence/SPECS.md#plan-and-respond-to-a-request), [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
+- **Used by:** [Signal risks before risky steps](../../intelligence/SPECS.md#signal-risks-before-risky-steps), [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
 - **Entry call:** `quest_ai_runner.run("choose-a-model-for-each-tier", {'available': ['anthropic']})`
 - **Selected implementation:** **[Live Tier Registry](model_tier_chooser/SPECS.md#choose-a-model-for-each-tiermodel_registry):** Maps a tier name to the newest live model id by bucketing a provider's latest-first list by family, caching the result, using a last-known fallback only when the live list is empty, and exposing the next lower tier and vision capability.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-choose-a-model-for-each-tier):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -70,6 +70,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 |---|---|---|---|---|
 | 1 | Prefix-Routing Multi-Provider (`multi_provider`) | 100% (56 of 56 cases) | free | selected |
 | 2 | Single Flat Provider Floor (`single_provider`) | 29% (16 of 56 cases) | free |  |
+
+How sure: chance alone would rarely give `multi_provider` a lead this large.
 
 **How it is scored:** **[Measure implementations on real cases](../../../esoi/SPECS.md#metric-for-call-a-vendors-model)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.

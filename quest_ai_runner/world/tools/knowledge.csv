@@ -1,0 +1,3 @@
+knowledge_id,claim,kind,source,perspective,context,solution_ids,status,status_by,recorded,expiration,investigation_id
+k-tools-1,retired implementation quest-change-executor:qar_orchestrator: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a @ 2026-12-25T14:55:39,lesson,"person:ai, 2026-12-25",ai,,tools,active,,2026-12-25,,
+k-tools-2,retired implementation delegate-work-to-agent-sessions:goal_contract: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a @ 2026-12-25T15:20:49,lesson,"person:ai, 2026-12-25",ai,,tools,active,,2026-12-25,,

@@ -8,11 +8,11 @@ Part of [Intelligence](../README.md)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | No-Judgement Digest Probe (`digest_probe`) | 100% (16 of 16 cases) | free |  |
-| 2 | Live Overseer Model Arm (`live_model`) | 88% (14 of 16 cases) | $0.0010 |  |
+| 1 | No-Judgement Digest Probe (`digest_probe`, retired) | 100% (16 of 16 cases) | free |  |
+| 2 | Live Overseer Model Arm (`live_model`, retired) | 88% (14 of 16 cases) | $0.0010 |  |
 | 3 | No Overseer (Configuration Off) (`no_overseer`) | 38% (6 of 16 cases) | free |  |
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
+How sure: not yet. The lead of `digest_probe` over `live_model` could be chance, and more cases would settle it.
 
 **How it is scored:** **[Measure implementations on real cases](../../../esoi/SPECS.md#metric-for-signal-risks-before-risky-steps)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
@@ -21,7 +21,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Digest-Driven Overseer](SPECS.md#signal-risks-before-risky-stepsoverseer)** | `signal-risks-before-risky-steps:overseer` | Builds a capped compact digest of the run, makes one structured model call with a fixed prompt and tool schema, validates the answer against the five signals, and returns proceed on any error, non-object response or unknown signal. | [`area.py`](area.py) | selected | [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model), [Send a decision to the person it belongs to](../../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests), `@esoi/evolve-python-code` |
+| **[Digest-Driven Overseer](SPECS.md#signal-risks-before-risky-stepsoverseer)** | `signal-risks-before-risky-steps:overseer` | Builds a capped compact digest of the run, makes one structured model call with a fixed prompt and tool schema, validates the answer against the five signals, and returns proceed on any error, non-object response or unknown signal. | no code yet |  | [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model), [Send a decision to the person it belongs to](../../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests), `@esoi/evolve-python-code` |
 
 ## Metrics
 

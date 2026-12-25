@@ -71,6 +71,8 @@ check_a_decision_with_independent_views()
 | 1 | `single_attempt` | score 0.91 (8 of 9 cases) | free |  |
 | 2 | `slice_and_writeback` | score 0.91 (8 of 9 cases) | free |  |
 
+How sure: not yet. The lead of `single_attempt` over `slice_and_writeback` could be chance, and more cases would settle it.
+
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-apply-esoi-in-a-run-iterate-by-spec)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -132,6 +134,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 2 | `capped_model_draft_fast` | 90% (9 of 10 cases) | $0.0001 |  |
 | 3 | Ask the Owner to Write It (Floor, Proposed) (`ask_owner`) | 40% (4 of 10 cases) | free |  |
 
+How sure: not yet. The lead of `capped_model_draft` over `ask_owner`, `capped_model_draft_fast` could be chance, and more cases would settle it.
+
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-translate-success-into-metrics)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
@@ -139,7 +143,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 - **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Put each request with its fitting representative](../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind), [Signal risks before risky steps](../SPECS.md#signal-risks-before-risky-steps), [Think critically about a request](../SPECS.md#think-critically-about-a-request)
-- **Entry call:** `quest_ai_runner.run("check-goal-completion", ...)`
+- **Entry call:** `quest_ai_runner.run("check-goal-completion", [])`
 - **Selected implementation:** **[Production Judges Under a Scripted Provider](SPECS.md#check-goal-completionqar_judges):** Calls the real overseer, reach-judge parser and block builder, quest ranker and sufficiency helpers with a scripted provider that returns fixed output or raises, so only the deterministic halves are exercised.
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-check-goal-completion):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]

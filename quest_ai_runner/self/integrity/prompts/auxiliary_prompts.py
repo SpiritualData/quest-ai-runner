@@ -2,10 +2,7 @@
 
 Pure definitions, no behaviour: goal verification, intent and mode-release directives, the deep
 worker's future-context asks, the context-card updater, request resolution, goal-condition
-derivation, the reply voice and the post-work synthesis prompts. The planner's own prompt lives in
-``planner_prompt.py``. ``orchestrator`` re-exports every name here, so existing imports
-(``from quest_ai_runner.intelligence.mind.orchestrator import VERIFY_GOAL_PROMPT``) keep working; the functions
-that fill these templates stay in ``orchestrator.py``.
+derivation, the reply voice and the post-work synthesis prompts.
 """
 from typing import Any, Dict
 

@@ -34,7 +34,8 @@ Everything about this is gated on one thing: whether you handed the library a `F
 
 ```python
 from quest_ai_runner.adapters.__init__ import FilesWriter
-from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator
+from quest_ai_runner.body.configuration.config import RunnerConfig
+from quest_ai_runner.body.configuration.services import wire_services
 
 cfg = RunnerConfig(
     retrieval=...,
@@ -42,7 +43,7 @@ cfg = RunnerConfig(
     corpus_root="/path/to/corpus",
     file_writer=FilesWriter("/path/to/corpus"),   # <- this line, and only this line
 )
-orch = build_orchestrator(cfg)
+services = wire_services(cfg)
 ```
 
 With that field left at its default `None`:

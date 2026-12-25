@@ -66,6 +66,8 @@ load_all, read_result, write_delete_result, revision = persist_cards(write_input
 | 1 | Content-Hash Fingerprint Check (`store_sha256`) | 83% (5 of 6 cases) | free |  |
 | 2 | Timestamp-and-Size Baseline (`mtime_size`) | 67% (4 of 6 cases) | free |  |
 
+How sure: not yet. The lead of `store_sha256` over `mtime_size` could be chance, and more cases would settle it.
+
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 **How it is scored:** **[Measure implementations on real cases](../../intelligence/subconscious/SPECS.md#metric-for-store-and-find-cards-detect-stale-cards)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -104,6 +106,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 1 | The Update Engine over Its Built-in Channels (`quest_channels`) | 100% (20 of 20 cases) | free | selected |
 | 2 | Live Engine over Fake Quest Channels (`update_engine`) | 100% (20 of 20 cases) | free |  |
 
+How sure: `quest_channels` and `update_engine` are level.
+
 **How it is scored:** **[Measure implementations on real cases](../../consciousness/request_intake/SPECS.md#metric-for-feed-context-sources)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
@@ -140,6 +144,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 1 | Atomic JSON File Repository (`filesystem`) | 100% (14 of 14 cases) | free |  |
 | 2 | Vector Database Repository (`qdrant`) | 100% (14 of 14 cases) | free |  |
 | 3 | Hosted Card API Repository (`quest_api`) | 100% (14 of 14 cases) | free | selected |
+
+How sure: `filesystem` and `qdrant`, `quest_api` are level.
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 

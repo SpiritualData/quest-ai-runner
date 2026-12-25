@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- **Breaking:** the hub's request flow is the only way a chat turn, a terminal or channel turn and a queued task are answered. The old request loop (`intelligence/mind/`), the `QAR_ONE_REQUEST_FLOW` switch and `build_orchestrator` are gone; `wire_services(cfg)` builds what a lane uses. Removed from `quest_ai_runner.api`: `Orchestrator`, `OrchestratorResult`, `TurnWithdrawn`, `RecipeStore`, `HostFunction`, `DEFERRED_RUNNER_KEY`, `apply_quest_data_ladder_guard`, `unconfirmed_no_change_text`, `one_request_flow_selected`. `OrchestratorConfig` keeps only the fields something reads.
+- Gone with it: interim messages, the mid-run overseer, recipes, automatic follow-up runs, parallel deep subtasks, and records-only parts of the loop. The evaluation components that only measured it are removed; their recorded results stay.
+- A chat reply that read or changed something sends how it was got (`explanation`).
+- A terminal or channel worker run no longer fails to start when the lane lists no worker ladder.
 - Request flow: notes a queued or terminal worker leaves for later runs become context cards (`context_retriever/card_update.py`), and with the setting on, importing the package and running a chat turn, a queued task or a terminal turn loads no module of `intelligence/mind` until an `Orchestrator` is built. The settings and result types, the follow-up, reflections, the context doctrine, the current representative and Quest's references moved to the folders that own them; the names in `quest_ai_runner.api` are unchanged.
 - A queued task's worker is told how Quest records are changed, its folder and the task's own words are what the done-check reads, and a verified result carries no failure.
 

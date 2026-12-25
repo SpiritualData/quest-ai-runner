@@ -10,11 +10,12 @@ dependency; `quest_ai_runner/self/assembler/hub.py` imports it at startup and re
 client through which an AI works with Quest, on a person's machine or inside the Quest service. **How a request is handled is the hub's, not QAR's:**
 QAR's solutions plug Quest in at the solutions the hub's flow applies: the operations Quest offers, what it holds, who allows what, where requests and
 decisions go, and what may be spent (the `declare-*` solutions under `fit-the-hub-to-quest`). It is published as open source (Apache-2.0) and is meant to run for *any* org, not one specific deployment.
-- **Standing until the hub's flow replaces it:** the orchestrator loop (`intelligence/mind/`) and the queued-task **executor** (`consciousness/request_intake/`). Fix faults there; add no
-  step, gate or prompt line. A request that Quest could serve and does not gets an operation. The stages are the milestones of `fit-the-hub-to-quest`.
+- **One request flow, the hub's.** Chat turns, terminal and channel turns and queued tasks all run `respond_to_request` (host edges:
+  `consciousness/request_intake/` `chat_turn.py`, `host_turn.py`, `task_turn.py`). Add no step, gate or prompt line here; a request that Quest could
+  serve and does not gets an operation. The stages are the milestones of `fit-the-hub-to-quest`.
 - **The package mirrors the hub's five containers** (`self/`, `body/`, `intelligence/`, `world/`, `consciousness/`) and holds a
-  folder only where QAR overrides or adds a solution; the folder path is the hub's solution path (`intelligence/mind/planner/` is QAR's arm of the
-  hub's Planner). A solution's records (`solutions.csv`, `implementations.csv`, `metrics.csv`, generated `README.md`) sit in the folder of its code.
+  folder only where QAR overrides or adds a solution; the folder path is the hub's solution path (`body/hands/` is QAR's part of the
+  hub's Hands). A solution's records (`solutions.csv`, `implementations.csv`, `metrics.csv`, generated `README.md`) sit in the folder of its code.
   Quest is the interface: the Quest API client and card stores are Body arms, quests and goals are Objectives under Higher Mind, the task queue
   and terminal are Request Intake and Terminal under the Consciousness. There are no layer folders (`core/`, `adapters/`, `runner/` are gone).
 - **Interfaces first, one front door.** A solution declares its interface once, in the `interface.py` beside its code (five Protocols still sit in their implementation files because a value type or sibling port moves with them: `reply-in-steps`, `show-the-ais-work`, `describe-an-attachment`, `search-the-web`, `store-feedback`; a Protocol with `@solution(id, entry=...)`; an override of a
@@ -22,15 +23,13 @@ decisions go, and what may be spent (the `declare-*` solutions under `fit-the-hu
   solution through the entry its interface declares (beside `hubofhubs.run`); `quest_ai_runner/api.py` is the only surface a host application (the Quest backend) imports: `run` and the few
   names it implements or reads, grouped by solution, never underscore-prefixed, never a capability probe (the interface is the contract). A name is added there only when a consumer outside
   this repository imports it. `python -m quest_ai_runner <cli|tools|lane|requirements>` is the one stable command line (deep workers and lane scripts call it, never a module path).
-- **The flow is code.** `quest_ai_runner/self/respond.py` is the flow of one request (Request intake, Higher mind, Subconscious, Mind, Nervous System, Critical Thinking); the Mind's
-  orchestrator loop is the selected arm until the hub's own flow wins by metric on the same cases, and is then deleted. The intent paragraph in `esoi/intent.csv` states the same order.
 - **Autopilot is the hub's.** WHEN standing work starts is the hub's Proactivity solution and WHAT matters first is the hub's Prioritization solution (both reached with `quest_ai_runner.run`); QAR
   supplies only the Quest-specific parts, Quest as the source of events (`feed-context-sources`) and of priorities (`hold-the-intents`), and the run-or-skip gate (`gate-an-autopilot-pass`, which
   delegates to both). New autopilot logic goes to those two hub solutions first; see `docs/explanation/hub-of-hubs.md`.
 - **The hub only through `hubofhubs.api` and `hubofhubs.run`.** Never import a hub internal path; a missing name is
   added to the hub's `api.py` first.
-- The orchestrator loop (`intelligence/mind/orchestrator*.py`, split by role into mixins) is the one arm of the hub's Mind that QAR selects today;
-  `intelligence/mind/delegation/` holds the deep run and its goal runner. Tests are in `tests/`, evaluation components in `evaluation/components/`.
+- `body/configuration/services.py` `wire_services(cfg)` builds what a lane uses (provider, tiers, retrieval, assembler, worker, stores). Tests are in
+  `tests/`, evaluation components in `evaluation/components/`.
 - `config`: `RunnerConfig` and the `config_*` modules are in `body/configuration/`, the single place a consumer supplies everything specific.
 - `examples/`: runnable reference consumers (env-driven, no real data).
 - `docs/`: four Diataxis folders (`tutorials/`, `how-to/`, `explanation/`, `reference/`), indexed by `docs/README.md`; `esoi docs check` enforces them and `esoi docs wiki` generates the wiki from them (never edit the wiki). A new page goes in exactly one folder and in the index.
@@ -130,7 +129,7 @@ adapter implementation in THIS repo (parameterized by connection/config), not du
 consumer; the consumer just wires it. (Anyone using the repo is of course free to write their own.)
 
 Nothing here is frozen. This is pre-release and single-consumer, so the public API in
-`quest_ai_runner.api` (`StreamSink`, `MilestoneSink`, `Orchestrator` and the rest of `api.__all__`) is
+`quest_ai_runner.api` (`StreamSink`, `MilestoneSink`, `answer_chat` and the rest of `api.__all__`) is
 free to evolve: change it whenever the design calls for it. Prefer additive, backward-compatible
 changes where they're just as clean, but a breaking change is fine when it's the right shape; just
 keep it generic (hard rule #2 above), update the `CHANGELOG.md` (Unreleased) and any affected docs,
@@ -188,14 +187,15 @@ The deployment uses `MultiProvider` to route model calls to the right underlying
 The correct pattern in any code that needs to make an LLM call:
 
 ```python
-# In CLI / entry-point code: call build_orchestrator() first so cfg.model_provider
+# In CLI / entry-point code: call wire_services() first so cfg.model_provider
 # gets wrapped with MultiProvider, then use cfg.model_provider for all calls.
-from .config import build_orchestrator, _config_from_env
+from quest_ai_runner.body.configuration.cli_config import _config_from_env
+from quest_ai_runner.body.configuration.services import wire_services
 cfg = _config_from_env()
-build_orchestrator(cfg)          # wraps cfg.model_provider with MultiProvider in place
+wire_services(cfg)               # wraps cfg.model_provider with MultiProvider in place
 provider = cfg.model_provider    # now a MultiProvider that routes by model name prefix
 
-from .core.model_registry import ModelRegistry
+from hubofhubs.api import ModelRegistry
 model = ModelRegistry(provider, fallback=cfg.model_fallback or None).resolve_tier("balanced")
 result = provider.answer([{"role": "user", "content": prompt}], model=model)
 ```

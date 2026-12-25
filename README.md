@@ -30,13 +30,11 @@ organization, person or product. Those details arrive as configuration and adapt
   semantic vectors and BM25, and it remembers which context helped on similar past tasks.
 - **Search the web and scholarly sources.** Live web search runs through several backends, and paper
   search runs through OpenAlex, arXiv, Semantic Scholar and PubMed.
-- **Guard its replies.** A link guard checks every link, a support check weighs web claims, and a
-  minimal-intervention overseer sends a signal only when a run needs correcting.
+- **Guard its replies.** Links, DOIs, figures and dates are checked against what the request read, and one
+  model call judges the reply against the same record.
 - **Show its work.** The work trace (the "Trail") lists the sites read, papers cited and records used
   in a turn. It is built from structural results, never from the model's wording.
-- **Send interim replies and asks.** A turn that is unfinished can say what is done, why more is
-  coming and what comes next, and a turn blocked on a person files one ask. A lane switches this on
-  with `OrchestratorConfig.interim_replies`.
+- **File asks.** A turn or task blocked on a person files one ask where the person reads them.
 - **Choose models by tier.** Each piece of work starts on the cheapest model tier its difficulty
   allows, and moves to another provider when one is down.
 
@@ -51,7 +49,7 @@ corpus and personas.
                                 |
                                 v
    +------------------------------------------------------------+
-   | core/    plan -> gather -> re-plan -> answer | deep | ask    |
+   | the hub's request flow over Quest's operations             |
    |          ports: Retrieval, ModelProvider, DeepRunner,        |
    |          EscalationSink, ProgressSink                        |
    +--------+----------------------+---------------------+-------+
@@ -87,7 +85,7 @@ specific to Quest:
 | `run-deep-work` | one-shot, stream-json and ACP runners (`hubofhubs.world.tools.delegated_agent_sessions`) |
 | `search-the-web` | search backends, cache, fetch, extraction (`hubofhubs.world.tools.web_search`) |
 | `bring-in-public-science` | scholarly search (`hubofhubs.world.science`) |
-| `signal-risks-before-risky-steps` | the overseer engine (`hubofhubs.intelligence.mind.delegation.overseer.risk`) |
+| `plan-and-respond-to-a-request` | the request flow and its one worker (`hubofhubs.api.respond_to_request`) |
 
 `esoi/hub_seats.csv` records which QAR solution fills which hub area, with the vendor names and code
 paths. The hub's scorer reads it, and `esoi run hub_of_hubs --impl registry_scan` measures the
@@ -156,7 +154,7 @@ A host decides what is due and what comes first through these two lines and no c
 
 Every solution declares its interface in one `interface.py` beside its code, with the entry `run` calls. A host application imports only from `quest_ai_runner.api`, which lists the names a consumer outside this repository needs (ports it implements, constants, value objects), grouped by the solution they belong to, and `run`. Under Quest Autopilot it exports the markers autopilot tasks carry (`PROPOSAL_TEXT_PREFIX`, `AUTOPILOT_PASS_KIND`, `AUTOPILOT_WORK_KIND`) and the bundled default instructions a host seeds a quest and a persona with (`BUNDLED_DEFAULT_QUEST_INSTRUCTIONS`, `BUNDLED_DEFAULT_PERSONA_INSTRUCTIONS`).
 
-The flow of one request is `quest_ai_runner/self/respond.py`: Request intake, Higher mind, Subconscious, Mind, Nervous System and Critical Thinking, in that order, with the Mind's orchestrator loop as the selected arm. Autopilot is the hub's Proactivity (when standing work starts) and Prioritization (what matters first); QAR supplies Quest as the source of events and priorities.
+The flow of one request is `quest_ai_runner/self/respond.py`: Request intake, Higher mind, Subconscious, Mind, Nervous System and Critical Thinking, in that order, and chat turns, terminal and channel turns and queued tasks are answered by the hub's request flow (`respond_to_request`). Autopilot is the hub's Proactivity (when standing work starts) and Prioritization (what matters first); QAR supplies Quest as the source of events and priorities.
 
 | Solution id | Interface | Entry | Declared in |
 |---|---|---|---|
@@ -250,17 +248,19 @@ Everything runs from the `quest-ai-runner` command (also `python -m quest_ai_run
 | `quest-ai-runner poll` | Runs the executor lane that polls Quest for due tasks (`--check` validates the configuration and key, `--once` scans once and exits). |
 | `quest-ai-runner doctor` | Lists what is unmet in the environment and the fix for each, and detects a stale console script. |
 
-**Use the brain from Python:**
+**Answer a turn from Python:**
 
 ```python
-from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator
+from quest_ai_runner.body.configuration.config import RunnerConfig
+from quest_ai_runner.consciousness.request_intake.host_means import wire_turns
+from quest_ai_runner.consciousness.request_intake.host_turn import FlowBrain, HostTurn
 from hubofhubs.world.model_plumbing.vendor_model_caller.anthropic import AnthropicProvider
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 
 cfg = RunnerConfig(retrieval=FilesAdapter("/path/to/docs"),
                    model_provider=AnthropicProvider(api_key="..."))
-orch = build_orchestrator(cfg)
-print(orch.run("What does the pricing doc say?").text)
+*events, end = FlowBrain(wire_turns(cfg)).stream(HostTurn("What does the pricing doc say?", conv_id="c1"))
+print(end.text)
 ```
 
 **Run the executor lane** that polls Quest for due tasks:
@@ -296,7 +296,7 @@ The docs follow four categories, and [docs/README.md](docs/README.md) is the ind
   [adapters](docs/how-to/adapters.md), [deployment](docs/how-to/deployment.md).
 - **Explanation:** [context assembly](docs/explanation/context-assembly.md),
   [the hub of hubs](docs/explanation/hub-of-hubs.md), [link guard](docs/explanation/link-guard.md),
-  [overseer](docs/explanation/overseer.md), [live work trace](docs/explanation/live-work-trace.md),
+  [live work trace](docs/explanation/live-work-trace.md),
   [incremental replies and asks](docs/explanation/incremental-replies-and-asks.md),
   [metric results](docs/explanation/metric-results.md).
 - **Reference:** [configuration](docs/reference/configuration.md),

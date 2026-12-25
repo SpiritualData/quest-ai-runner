@@ -8,7 +8,8 @@ By default, `quest-ai-runner` takes a single `RetrievalAdapter` that grounds on 
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 from quest_ai_runner.adapters.__init__ import CachedDbAdapter, CompositeRetrievalAdapter
 from quest_ai_runner.intelligence.subconscious.context_retriever.claude_conversations_adapter import ClaudeConversationsAdapter
-from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator
+from quest_ai_runner.body.configuration.config import RunnerConfig
+from quest_ai_runner.body.configuration.services import wire_services
 
 # Compose multiple sources
 corpus_root = "/path/to/corpus"
@@ -23,10 +24,10 @@ cfg = RunnerConfig(
     retrieval=retrieval,
     model_provider=...,
 )
-orch = build_orchestrator(cfg)
+services = wire_services(cfg)
 
 # When you run a query, it grounds on all three sources in parallel
-result = orch.run("How have we discussed this topic in past conversations?")
+found = services.retrieval.search("How have we discussed this topic in past conversations?")
 ```
 
 ## How It Works

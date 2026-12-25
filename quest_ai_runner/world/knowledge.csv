@@ -1,0 +1,2 @@
+knowledge_id,claim,kind,source,perspective,context,solution_ids,status,status_by,recorded,expiration,investigation_id
+k-world-1,retired implementation use-the-best-tool-of-each-category:coding_agent_prompt_reach: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a @ 2026-12-25T14:55:56,lesson,"person:ai, 2026-12-25",ai,,world,active,,2026-12-25,,

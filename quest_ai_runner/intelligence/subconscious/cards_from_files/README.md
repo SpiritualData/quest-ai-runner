@@ -12,6 +12,8 @@ Part of [Subconscious](../README.md)
 | 2 | `repository_tidy` | 100% (12 of 12 cases) | free |  |
 | 3 | `quarantine_tool` | 83% (10 of 12 cases) | free |  |
 
+How sure: `bootstrap_guards` and `repository_tidy` are level.
+
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 2 more compared; the full list is in the results log.

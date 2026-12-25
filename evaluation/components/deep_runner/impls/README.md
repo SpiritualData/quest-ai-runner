@@ -12,6 +12,8 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 | 2 | `real_process` | 100% (11 of 11 cases) | free |  |
 | 3 | Subprocess Runner Scenarios (`subprocess_runner`) | 100% (11 of 11 cases) | free |  |
 
+How sure: `acp_runner` and `real_process` are level.
+
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 **How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/body/SPECS.md#metric-for-delegate-work-to-agent-sessions-run-deep-work)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.

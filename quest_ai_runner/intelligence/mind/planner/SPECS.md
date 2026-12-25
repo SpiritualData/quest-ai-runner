@@ -19,7 +19,7 @@
 **Disadvantages:** Costs one planning call per message.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/planner/message_routing.py](message_routing.py)
+- quest_ai_runner/intelligence/mind/planner/message_routing.py
 
 **Solution id:** [plan-a-request-into-pieces](../SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
 

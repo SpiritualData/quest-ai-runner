@@ -1,5 +1,7 @@
 # Streaming & modes
 
+> Note (2026-12): the `Orchestrator` calls on this page are gone with the old request loop. A turn is answered by the hub's request flow (`answer_chat`, `FlowBrain.stream`), which streams events through one `emit` callback.
+
 Every run is one of two **modes**. The brain emits the **same** `ProgressEvent`s in both; a
 **`ProgressSink`** (chosen by mode) decides what surfaces. The orchestrator never decides messaging
 policy: it only emits events; the sink applies the rule. This keeps the surfacing policy in exactly
@@ -20,7 +22,6 @@ done}`), so every consumer inherits identical policy.
 ```python
 from hubofhubs.api import Mode, ProgressEvent
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink, MilestoneSink
-# orch = build_orchestrator(cfg)  (or Orchestrator(...))
 
 # --- LIVE, in-process streaming (chat backend / cockpit) ---
 sink = StreamSink(forward=lambda ev: websocket.send(ev))   # ev is a dict

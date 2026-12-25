@@ -26,7 +26,8 @@ a model key (`ANTHROPIC_API_KEY`) and a folder of files.
 ```python
 import os
 
-from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator
+from quest_ai_runner.body.configuration.config import RunnerConfig
+from quest_ai_runner.body.configuration.services import wire_services
 from hubofhubs.world.model_plumbing.vendor_model_caller.anthropic import AnthropicProvider
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 
@@ -34,7 +35,7 @@ cfg = RunnerConfig(
     retrieval=FilesAdapter("/path/to/docs"),     # any folder of text/markdown/code
     model_provider=AnthropicProvider(api_key=os.environ["ANTHROPIC_API_KEY"]),   # the hub's arm: the key is an argument
 )
-orch = build_orchestrator(cfg)
+services = wire_services(cfg)
 
 result = orch.run("Summarize the onboarding doc.")
 print(result.kind)   # "answer" | "deep" | "confirm"

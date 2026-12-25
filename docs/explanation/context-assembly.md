@@ -817,7 +817,7 @@ Disable the whole feature with `QAR_RECENT_CONTEXT=0` (env, read in `cli.py`), o
 `OrchestratorConfig(recent_context_enabled=False)` directly; either turns off BOTH the load and
 the write-back (main turn AND per-goal), leaving `run()` exactly as it behaves with no
 recent-context store wired. `QAR_RECENT_CONTEXT_MAX_CARDS` overrides the per-turn/per-goal cap;
-`QAR_RECENT_CONTEXT_GLOBAL=0` turns off only the `"global"` scope. `build_orchestrator` resolves
+`QAR_RECENT_CONTEXT_GLOBAL=0` turns off only the `"global"` scope. `wire_services` resolves
 the store via `resolve_recent_context_store`, rooted alongside the card store
 (`<cards_dir>/recent`) and wired independently of which `ContextAssembler` (if any) a consumer
 chose, since it is keyed purely by `conv_id`/`quest_id`.

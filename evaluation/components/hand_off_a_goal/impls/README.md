@@ -11,6 +11,8 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 | 1 | Persona Resolver Precedence for Queued Tasks (Today) (`persona_resolver_precedence`) | 88% (14 of 16 cases) | free | selected |
 | 2 | `first_registered` | 25% (4 of 16 cases) | free |  |
 
+How sure: chance alone would rarely give `persona_resolver_precedence` a lead this large.
+
 **How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-put-each-request-with-its-fitting-representative)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 

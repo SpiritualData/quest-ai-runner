@@ -8,10 +8,10 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
-| 1 | Scripted Ideal Decisions, No Model Call (Offline) (`scripted_ideal`) | 100% (12 of 12 cases) | free |  |
+| 1 | Scripted Ideal Decisions, No Model Call (Offline) (`scripted_ideal`, retired) | 100% (12 of 12 cases) | free |  |
 | 2 | Rules Only, No Model (Floor) (`rules_only`) | 83% (10 of 12 cases) | free |  |
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
+How sure: not yet. The lead of `scripted_ideal` over `rules_only` could be chance, and more cases would settle it.
 
 **How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/SPECS.md#metric-for-use-the-best-tool-of-each-category)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
@@ -20,7 +20,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Scripted Ideal Decisions, No Model Call (Offline)](SPECS.md#use-the-best-tool-of-each-categoryscripted_ideal)** | `use-the-best-tool-of-each-category:scripted_ideal` | Runs the real orchestrator and tool catalogue with a planner that replays each case's ideal decisions, so every change a case requires lands once on the right quest and nothing else is written. | [`scripted_ideal.py`](scripted_ideal.py) |  | [Hold the assistant to what a Quest user meets in a day](../../../../quest_ai_runner/README.md), `@esoi/evolve-python-code` |
+| **[Scripted Ideal Decisions, No Model Call (Offline)](SPECS.md#use-the-best-tool-of-each-categoryscripted_ideal)** | `use-the-best-tool-of-each-category:scripted_ideal` | Runs the real orchestrator and tool catalogue with a planner that replays each case's ideal decisions, so every change a case requires lands once on the right quest and nothing else is written. | no code yet |  | [Hold the assistant to what a Quest user meets in a day](../../../../quest_ai_runner/README.md), `@esoi/evolve-python-code` |
 | **[Rules Only, No Model (Floor)](SPECS.md#use-the-best-tool-of-each-categoryrules_only)** | `use-the-best-tool-of-each-category:rules_only` | No model and no orchestrator: a request shaped like a goal or a note is written as one, whatever else it asked. | [`rules_only.py`](rules_only.py) |  | `@esoi/evolve-python-code` |
 
 ## Where to go next

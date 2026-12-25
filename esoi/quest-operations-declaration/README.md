@@ -46,6 +46,8 @@ match_requests_to_labeled_examples()
 | 2 | Quest's Labeled Examples in Its Hosted Vector Store (`quest_labeled_examples`) | 70% (28 of 40 cases) | free |  |
 | 3 | Quest's Standard Tools as Practiced Operations (`quest_standard_tools`) | 55% (40 of 73 cases) | free |  |
 
+How sure: chance alone would rarely give `quest_wording_then_confirmed` a lead this large.
+
 **How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/body/muscle_memory/SPECS.md#metric-for-answer-requests-with-practiced-operations)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 

@@ -73,7 +73,8 @@ Or use `quest-ai-runner chat` with the `--save` command to export directly.
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 from quest_ai_runner.intelligence.subconscious.context_retriever.claude_conversations_adapter import ClaudeConversationsAdapter
 from quest_ai_runner.adapters.__init__ import CompositeRetrievalAdapter
-from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator
+from quest_ai_runner.body.configuration.config import RunnerConfig
+from quest_ai_runner.body.configuration.services import wire_services
 
 # Point to your corpus root (conversations will auto-discover corpus/conversations/)
 corpus_root = "/path/to/corpus"
@@ -88,7 +89,7 @@ cfg = RunnerConfig(
     model_provider=...,  # e.g., AnthropicProvider()
 )
 
-orch = build_orchestrator(cfg)
+services = wire_services(cfg)
 result = orch.run("How have we discussed authentication?")
 ```
 

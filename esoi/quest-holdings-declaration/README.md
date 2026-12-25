@@ -98,6 +98,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 2 | `hybrid_candidate_ranker_model` | score 0.91 (48 of 50 cases) | $0.0006 |  |
 | 3 | `shared_quest_ranker_model` | score 0.90 (47 of 50 cases) | $0.0007 |  |
 
+How sure: not yet. The lead of `example_vote_ranker_model` over `hybrid_candidate_ranker`, `hybrid_candidate_ranker_model`, `shared_quest_ranker`, `shared_quest_ranker_model` could be chance, and more cases would settle it.
+
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 3 more compared; the full list is in the results log.

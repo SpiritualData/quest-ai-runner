@@ -89,14 +89,14 @@
 
 > **Solutions of this intent at a glance** (generated)
 >
-> - [quest-account-truth](#quest-account-truth): Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match. Chosen now: [Managed Quest Card Plus Optional Live Reads (Today)](../../quest_ai_runner/body/SPECS.md#quest-account-truthcard_and_reads) (it is the one selected and the metric determines it best, 8 of 9 cases).
+> - [quest-account-truth](#quest-account-truth): Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match. Chosen now: [Managed Quest Card Plus Optional Live Reads (Today)](../../quest_ai_runner/body/SPECS.md#quest-account-truthcard_and_reads) (it is the one selected and it leads the metric, 8 of 9 cases).
 > - [place-on-a-quest](#place-on-a-quest): Rank the person's quests for the text by what each quest holds (its words) and what it means (its embedding), both reading what the quest is for (its vision statement and purpose, one shared text) beside the owner's scope, which stays the binding routing rule, show the model the best candidates first by number, and let the model pick which are about the text, or none; the user's priority orders what is left. The host (the Quest backend) owns the quests and supplies the function; the runner calls it through this port and never guesses a quest by its own heuristics when it is present. Chosen now: [Words and Meaning Candidates, the Model Picks](../../quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#place-on-a-questhybrid-candidate-ranker) (it is the one selected).
 
 ### quest-account-truth
 
 <!-- esoi-base: name=5018abfa approach=49aa18a4 purpose=dba3bc66 description=af4247d2 out_of_scope=2ea06dc3 measures_of_success=dd238dbf milestones=026b1fff knowledge=52e89a88 tags=bbddca7b parameters=06f8afc5 inputs=f3e41859 outputs=eefedd35 effects=22342d06 usage_notes=e54c9c17 problem_ids=2ef331ed ideal_ids=7a8dcd91 metric_ids=ef4b8824 implementations=f683f359 selected=5328d0d8 interface_name=a8b21b06 milestones_sentence=c3a76053 -->
 
-> Chosen now: [Managed Quest Card Plus Optional Live Reads (Today)](../../quest_ai_runner/body/SPECS.md#quest-account-truthcard_and_reads) (it is the one selected and the metric determines it best, 8 of 9 cases).
+> Chosen now: [Managed Quest Card Plus Optional Live Reads (Today)](../../quest_ai_runner/body/SPECS.md#quest-account-truthcard_and_reads) (it is the one selected and it leads the metric, 8 of 9 cases).
 
 **Name:** State an account as it is now
 

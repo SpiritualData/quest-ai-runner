@@ -12,7 +12,7 @@
 
 ### subconscious
 
-<!-- esoi-base: name=c68a7a2d vision_statement=b2ff526e opportunities=22c04b00 solution_coherence=822f751e implements=430c9acd uses_solution_ids=42643933 artifacts=76f66719 description=2f38fad2 advantages=6912de37 disadvantages=0e15271c -->
+<!-- esoi-base: name=c68a7a2d vision_statement=b2ff526e opportunities=22c04b00 solution_coherence=822f751e implements=430c9acd uses_solution_ids=42643933 artifacts=959f61e4 description=2f38fad2 advantages=6912de37 disadvantages=0e15271c -->
 
 **Name:** Subconscious
 
@@ -30,7 +30,7 @@
 - @esoi/evolve-python-code
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/context_intake/planner_context.py](../mind/context_intake/planner_context.py)
+- [quest_ai_runner/intelligence/subconscious/recency_window.py](recency_window.py)
 
 **Description:** Cards are filtered once from the request text at the start of the run; afterwards every observation is admitted, the newest few in full and older ones in one line.
 
@@ -100,7 +100,7 @@
 > - [propose-cards-from-files](#propose-cards-from-files) Chosen now: [QAR Topic Bootstrap](cards_from_files/SPECS.md#propose-cards-from-filesqar_topic_bootstrap) (it is the one selected). [Bootstrap Guards against Re-Import](#propose-cards-from-filesbootstrap_guards) is a challenger at offline.
 > - [choose-the-context](#choose-the-context): Composes the lane's context assembler, the resolver that follows a card's pointer to current text, the one ranking over cards and specification records, and the meaning index, each handed in as a seat and built on first use; a request that brings source groups is handed to digest-records-for-a-need. Chosen now: [Chosen Context](context_retriever/SPECS.md#context_retriever) (it is the one selected and the metric determines it best, 2 of 2 cases).
 > - [digest-records-for-a-need](#digest-records-for-a-need): One cheap-tier sub-analysis per window of one source group returns the findings that bear on the need with the ids they rest on; an id not in the window is dropped in code; the reduce step is code; digests are cached under the need, the background and the window's content. Chosen now: [Digest by Need (Sub-Analyses over Source Groups)](#digest-records-for-a-needdigest_by_need) (it is the one selected and the metric determines it best, 3 of 3 cases).
-> - [offer-steps-that-similar-requests-needed](#offer-steps-that-similar-requests-needed) Chosen now: [Quest Turn Reads Ahead](neural_pathways/SPECS.md#offer-steps-that-similar-requests-neededquest_turn) (it is the one selected and the metric determines it best, 6 of 6 cases).
+> - [offer-steps-that-similar-requests-needed](#offer-steps-that-similar-requests-needed) Chosen now: [Quest Turn Reads Ahead](neural_pathways/SPECS.md#offer-steps-that-similar-requests-neededquest_turn) (it is the one selected).
 
 ### surface-useful-information-unasked
 
@@ -306,9 +306,10 @@
 
 ### offer-steps-that-similar-requests-needed
 
-<!-- esoi-base: name=036a6589 milestones=0eedd966 metric_ids=300dbf3c implementations=b1aa4312 interface_name=d7707a07 selected=b1aa4312 authoritative_metric_id=300dbf3c adopts=67fd0c3e milestones_sentence=1714e324 -->
+<!-- esoi-base: name=036a6589 milestones=0eedd966 metric_ids=300dbf3c implementations=b1aa4312 interface_name=d7707a07 authoritative_metric_id=300dbf3c adopts=67fd0c3e milestones_sentence=1714e324 -->
 
-> Chosen now: [Quest Turn Reads Ahead](neural_pathways/SPECS.md#offer-steps-that-similar-requests-neededquest_turn) (it is the one selected and the metric determines it best, 6 of 6 cases).
+> Chosen now: [Quest Turn Reads Ahead](neural_pathways/SPECS.md#offer-steps-that-similar-requests-neededquest_turn) (it is the one selected).
+> - Ruled out: Quest Turn Reads Ahead, because: The old request loop is removed and the request flow reads no practiced steps ahead. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 **Name:** Offer steps that similar requests needed
 
@@ -334,15 +335,13 @@
 
 **Interface name:** Pathing
 
-**Selected:** [quest_turn](neural_pathways/SPECS.md#offer-steps-that-similar-requests-neededquest_turn) (Quest Turn Reads Ahead)
-
 **Authoritative metric id:** [metric-quest-reads-ready](neural_pathways/SPECS.md#metric-for-offer-steps-that-similar-requests-needed)
 
 **Adopts:** @hub/offer-steps-that-similar-requests-needed
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Selected.
 
 ## Implementations
 

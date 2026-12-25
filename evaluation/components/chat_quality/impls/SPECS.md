@@ -26,7 +26,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### quest-self:reference_replies
 
@@ -48,11 +48,11 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### quest-self:planner_route
 
-<!-- esoi-base: name=28e3b224 description=a78a8253 advantages=db29263a disadvantages=aa081df7 artifacts=97238163 solution_id=bb6b8d80 uses_solution_ids=61eb08a5 -->
+<!-- esoi-base: name=28e3b224 description=a78a8253 advantages=db29263a disadvantages=aa081df7 solution_id=bb6b8d80 uses_solution_ids=61eb08a5 archived=52c5216b -->
 
 **Name:** Planner-Only Route Check on the Chat Dataset
 
@@ -62,15 +62,14 @@
 
 **Disadvantages:** It sees no context cards, pivot facts, tool results or reply, so grounding, pivots, expected_writes and the rubric are not measured; the planner view of a quest is only its outcome.
 
-**Artifacts:**
-- [evaluation/components/chat_quality/impls/planner_route.py](planner_route.py)
-
 **Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
 ### quest-self:prod_qar_readonly
 
@@ -92,7 +91,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### quest-self:prod_qar
 
@@ -114,7 +113,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### quest-self:prod_quest_chat
 
@@ -136,4 +135,4 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.

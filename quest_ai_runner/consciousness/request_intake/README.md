@@ -142,8 +142,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Personally Grounded Help](../../body/SPECS.md#qi2):** Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
 - **Uses:** [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model), `@esoi/evolve-python-code`
 - **Used by:** [Take in Quest requests](../SPECS.md#quest-requests)
-- **Entry call:** `quest_ai_runner.run("describe-an-attachment", ...)`
-- **Selected implementation:** **[One Vision-Model Call per Image (Today)](SPECS.md#describe-an-attachmentvision_description):** Each attached image is sent to the configured vision model with a describe prompt and the text is added to the grounding.
+- **Entry call:** No entry declared
+- **Selected implementation:** None selected
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-describe-an-attachment):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (when-metrics-are-run, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
@@ -156,9 +156,9 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | # | Implementation | Result | Cost per pass | In use |
 |---|---|---|---|---|
 | 1 | No Description, the Image Is Named Only (Proposed) (`skip_images`) | score 0.40 (2 of 10 cases) | $0.0010 |  |
-| 2 | One Vision-Model Call per Image (Today) (`vision_description`) | score 0.33 (1 of 10 cases) | $0.0020 | selected |
+| 2 | One Vision-Model Call per Image (Today) (`vision_description`) | score 0.33 (1 of 10 cases) | $0.0020 |  |
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
+How sure: not yet. The lead of `skip_images` over `vision_description` could be chance, and more cases would settle it.
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-describe-an-attachment)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.

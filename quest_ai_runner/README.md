@@ -24,14 +24,14 @@ Part of [Quest AI Runner](../esoi/README.md)
   - **[Everyday dependability](SPECS.md#ideal-everyday-dependability):** Help is worth having only when a person can count on it every day without counting its cost.
   - **[Focused product](SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
 - **Uses:** `@esoi/evolve-python-code`, [Call a vendor's model](world/model_plumbing/SPECS.md#call-a-vendors-model), [Show Quest work and what an answer rests on](intelligence/mind/SPECS.md#quest-work-shown), [Declare what Quest holds and can do](README.md), [Answer for what the person is working toward](README.md), [Fence what the assistant reaches and changes](README.md), [Make the assistant each Quest user's own](README.md), [Verify system integrity](self/SPECS.md#verify-system-integrity)
-- **Used by:** [Use the best tool of each category](world/SPECS.md#use-the-best-tool-of-each-category), [Plan and respond to a request](intelligence/SPECS.md#plan-and-respond-to-a-request)
+- **Used by:** [Use the best tool of each category](world/SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("quest-self", 'What should I work on first this week?')`
 - **Selected implementation:** **[Quest Self](self/README.md):** A domain-free Python library: a bounded plan, gather, re-plan, answer loop that escalates to a deep runner when real work is needed (the core), a task executor that polls Quest, claims, runs, escalates and reports (the runner), and reference adapters for retrieval, model providers, cards, vectors, web research and deep runners, all wired by one configuration per lane and each swappable part chosen by metric.
 - **Metric:** **[Would they use it](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-would-they-use-the-assistant):** How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now.
   - **Formula:** [(skeptics-try-the-assistant, 1)]
   - **Measured by:**
     - **`skeptics-try-the-assistant`**
-- Implemented by: [`quest_ai_runner/__init__.py`](__init__.py), [`quest_ai_runner/__main__.py`](__main__.py), [`quest_ai_runner/api.py`](api.py), [`quest_ai_runner/body/__init__.py`](body/__init__.py), [`quest_ai_runner/body/area_body.py`](body/area_body.py), [`quest_ai_runner/body/hands/__init__.py`](body/hands/__init__.py), [`quest_ai_runner/body/interface.py`](body/interface.py), [`quest_ai_runner/consciousness/__init__.py`](consciousness/__init__.py) and 1197 more
+- Implemented by: [`quest_ai_runner/__init__.py`](__init__.py), [`quest_ai_runner/__main__.py`](__main__.py), [`quest_ai_runner/api.py`](api.py), [`quest_ai_runner/body/__init__.py`](body/__init__.py), [`quest_ai_runner/body/area_body.py`](body/area_body.py), [`quest_ai_runner/body/hands/__init__.py`](body/hands/__init__.py), [`quest_ai_runner/body/interface.py`](body/interface.py), [`quest_ai_runner/consciousness/__init__.py`](consciousness/__init__.py) and 945 more
 
 ### Top implementations of Hold the assistant to what a Quest user meets in a day
 
@@ -41,14 +41,14 @@ Part of [Quest AI Runner](../esoi/README.md)
 | Per-Consumer Worker (`per-consumer-worker`) | not measured |  |
 | Agent Framework with Quest Glue (`agent-framework-with-quest-glue`) | not measured |  |
 | Deep Runner Only (`deep-runner-only`) | not measured |  |
-| QAR as Shipped, Live on the Subscription (Today) (`qar_live`) | not measured |  |
-| Scripted Ideal Planner (Offline) (`reference_script`) | not measured |  |
+| QAR as Shipped, Live on the Subscription (Today) (`qar_live`, retired) | not measured |  |
+| Scripted Ideal Planner (Offline) (`reference_script`, retired) | not measured |  |
 | Rules Only, No Model (Floor) (`rules_only`) | not measured |  |
-| One Turn of the Orchestrator over the Model (`orchestrator_turn`) | not measured |  |
-| The Shipped Path as One Call (`shipped_path`) | not measured |  |
+| One Turn of the Orchestrator over the Model (`orchestrator_turn`, retired) | not measured |  |
+| The Shipped Path as One Call (`shipped_path`, retired) | not measured |  |
 | Live Chat on a Disposable World (`dev_quest_chat`) | not measured |  |
 | Offline Metric Validity Check (`reference_replies`) | not measured |  |
-| Planner-Only Route Check on the Chat Dataset (`planner_route`) | not measured |  |
+| Planner-Only Route Check on the Chat Dataset (`planner_route`, retired) | not measured |  |
 | Production Brain, Writes Blocked (`prod_qar_readonly`) | not measured |  |
 | Production Brain, Bounded Writes (`prod_qar`) | not measured |  |
 | Production Quest AI Chat over HTTP (`prod_quest_chat`) | not measured |  |
@@ -269,7 +269,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-- Implemented by: [`quest_ai_runner/body/hands/system_operations/__init__.py`](body/hands/system_operations/__init__.py), [`quest_ai_runner/body/hands/system_operations/cards.py`](body/hands/system_operations/cards.py), [`quest_ai_runner/body/hands/system_operations/consent.py`](body/hands/system_operations/consent.py), [`quest_ai_runner/body/hands/system_operations/entries.py`](body/hands/system_operations/entries.py), [`quest_ai_runner/body/hands/system_operations/hand_off.py`](body/hands/system_operations/hand_off.py), [`quest_ai_runner/body/hands/system_operations/held.py`](body/hands/system_operations/held.py), [`quest_ai_runner/body/hands/system_operations/quest_operations.py`](body/hands/system_operations/quest_operations.py), [`quest_ai_runner/body/hands/system_operations/reads.py`](body/hands/system_operations/reads.py) and 4 more
+- Implemented by: [`quest_ai_runner/body/hands/system_operations/__init__.py`](body/hands/system_operations/__init__.py), [`quest_ai_runner/body/hands/system_operations/cards.py`](body/hands/system_operations/cards.py), [`quest_ai_runner/body/hands/system_operations/consent.py`](body/hands/system_operations/consent.py), [`quest_ai_runner/body/hands/system_operations/entries.py`](body/hands/system_operations/entries.py), [`quest_ai_runner/body/hands/system_operations/field_standards.py`](body/hands/system_operations/field_standards.py), [`quest_ai_runner/body/hands/system_operations/goal_facts.py`](body/hands/system_operations/goal_facts.py), [`quest_ai_runner/body/hands/system_operations/goal_worker.py`](body/hands/system_operations/goal_worker.py), [`quest_ai_runner/body/hands/system_operations/hand_off.py`](body/hands/system_operations/hand_off.py) and 10 more
 
 ### Top implementations of Declare what Quest can do
 
@@ -574,11 +574,11 @@ The same in words:
 | **[Per-Consumer Worker](SPECS.md#quest-selfper-consumer-worker)** | `quest-self:per-consumer-worker` | Each product writes its own worker and chat backend around a model vendor's API. | no code yet |  | none |
 | **[Agent Framework with Quest Glue](SPECS.md#quest-selfagent-framework-with-quest-glue)** | `quest-self:agent-framework-with-quest-glue` | Build the engine from a general framework (LangGraph, CrewAI, an agent SDK) and add Quest grounding, escalation and the executor as glue. | no code yet |  | none |
 | **[Deep Runner Only](SPECS.md#quest-selfdeep-runner-only)** | `quest-self:deep-runner-only` | Hand every task straight to a coding agent such as Claude Code with the person's material available, with no routing or answering loop in front. | no code yet |  | none |
-| **[QAR as Shipped, Live on the Subscription (Today)](SPECS.md#quest-selfqar_live)** | `quest-self:qar_live` | The orchestrator built the way production builds it, with the claude CLI backend on the cheapest tier, the real tool catalogue and the real send command, over the placeholder account. | [`orchestrator.py`](intelligence/mind/orchestrator.py) |  | `@esoi/evolve-python-code` |
+| **[QAR as Shipped, Live on the Subscription (Today)](SPECS.md#quest-selfqar_live)** | `quest-self:qar_live` | The orchestrator built the way production builds it, with the claude CLI backend on the cheapest tier, the real tool catalogue and the real send command, over the placeholder account. | no code yet |  | `@esoi/evolve-python-code` |
 | **[Scripted Ideal Planner (Offline)](SPECS.md#quest-selfreference_script)** | `quest-self:reference_script` | The same orchestrator and tool catalogue with a planner that replays each case's ideal decisions and reply. | no code yet |  | none |
 | **[Rules Only, No Model (Floor)](SPECS.md#quest-selfrules_only)** | `quest-self:rules_only` | No orchestrator: a few message shapes become a note, a goal or a queued task, everything else gets a fixed non-answer, and the terminal prints the fixed Queued line. | no code yet |  | none |
-| **[One Turn of the Orchestrator over the Model](SPECS.md#quest-selforchestrator_turn)** | `quest-self:orchestrator_turn` | The loop plans, gathers, re-plans and answers one message over the model seat, with no cards behind it, and returns the reply, how the loop ended and what ran. | [`area_mind.py`](intelligence/mind/area_mind.py) |  | [Call a vendor's model](world/model_plumbing/SPECS.md#call-a-vendors-model), `@esoi/evolve-python-code` |
-| **[The Shipped Path as One Call](SPECS.md#quest-selfshipped_path)** | `quest-self:shipped_path` | Answers a message with one turn of the loop over the model and returns the turn whole, which is the path the end-to-end metric measures. | [`area_mind.py`](intelligence/mind/area_mind.py) |  | [Call a vendor's model](world/model_plumbing/SPECS.md#call-a-vendors-model), [Show Quest work and what an answer rests on](intelligence/mind/SPECS.md#quest-work-shown), `@esoi/evolve-python-code` |
+| **[One Turn of the Orchestrator over the Model](SPECS.md#quest-selforchestrator_turn)** | `quest-self:orchestrator_turn` | The loop plans, gathers, re-plans and answers one message over the model seat, with no cards behind it, and returns the reply, how the loop ended and what ran. | no code yet |  | [Call a vendor's model](world/model_plumbing/SPECS.md#call-a-vendors-model), `@esoi/evolve-python-code` |
+| **[The Shipped Path as One Call](SPECS.md#quest-selfshipped_path)** | `quest-self:shipped_path` | Answers a message with one turn of the loop over the model and returns the turn whole, which is the path the end-to-end metric measures. | no code yet |  | [Call a vendor's model](world/model_plumbing/SPECS.md#call-a-vendors-model), [Show Quest work and what an answer rests on](intelligence/mind/SPECS.md#quest-work-shown), `@esoi/evolve-python-code` |
 | **[Operations over the Runner's Tools](SPECS.md#declare-what-quest-can-dooperations_over_tools)** | `declare-what-quest-can-do:operations_over_tools` | Each tool of the runner a model may call is declared as one operation, with what it serves, what it is not for, its inputs and its effect. A tool the deployment lacks is declared closed with why. | [`tool_operations.py`](body/hands/system_operations/tool_operations.py) | selected | `@esoi/evolve-python-code` |
 
 ## Metrics

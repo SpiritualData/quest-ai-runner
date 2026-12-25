@@ -11,6 +11,8 @@ Part of [Model Plumbing](../README.md)
 | 1 | Prefix-Routing Multi-Provider (`multi_provider`) | 100% (56 of 56 cases) | free | selected |
 | 2 | Single Flat Provider Floor (`single_provider`) | 29% (16 of 56 cases) | free |  |
 
+How sure: chance alone would rarely give `multi_provider` a lead this large.
+
 **How it is scored:** **[Measure implementations on real cases](../../../../esoi/SPECS.md#metric-for-call-a-vendors-model)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 

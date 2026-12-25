@@ -16,7 +16,7 @@ Part of [Quest Consciousness](../README.md)
     - **[measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[reference-set-check](../../self/measuring_methods/SPECS.md#reference-set-check)**
     - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
-- Implemented by: [`quest_ai_runner/consciousness/feedback_learning/__init__.py`](__init__.py), [`quest_ai_runner/consciousness/feedback_learning/candidate_cases.py`](candidate_cases.py), [`quest_ai_runner/consciousness/feedback_learning/failing_parts.json`](failing_parts.json), [`quest_ai_runner/consciousness/feedback_learning/feedback_processor.py`](feedback_processor.py), [`quest_ai_runner/consciousness/feedback_learning/interface.py`](interface.py), [`evaluation/components/feedback_loop/impls/ledger_guidance.py`](../../../evaluation/components/feedback_loop/impls/ledger_guidance.py), [`quest_ai_runner/body/internal_context/card_store/__init__.py`](../../body/internal_context/card_store/__init__.py), [`quest_ai_runner/body/internal_context/card_store/card_cache_file.py`](../../body/internal_context/card_store/card_cache_file.py) and 99 more
+- Implemented by: [`quest_ai_runner/consciousness/feedback_learning/__init__.py`](__init__.py), [`quest_ai_runner/consciousness/feedback_learning/failing_parts.json`](failing_parts.json), [`quest_ai_runner/consciousness/feedback_learning/feedback_processor.py`](feedback_processor.py), [`quest_ai_runner/consciousness/feedback_learning/interface.py`](interface.py), [`evaluation/components/feedback_loop/impls/ledger_guidance.py`](../../../evaluation/components/feedback_loop/impls/ledger_guidance.py), [`quest_ai_runner/body/internal_context/card_store/__init__.py`](../../body/internal_context/card_store/__init__.py), [`quest_ai_runner/body/internal_context/card_store/card_cache_file.py`](../../body/internal_context/card_store/card_cache_file.py), [`quest_ai_runner/body/internal_context/card_store/card_limit_report.py`](../../body/internal_context/card_store/card_limit_report.py) and 70 more
 
 ### Top implementations of Learn from feedback
 
@@ -25,6 +25,8 @@ Part of [Quest Consciousness](../README.md)
 | 1 | `ledger_guidance` | 75% (12 of 16 cases) | free |  |
 | 2 | `dump_all` | 50% (8 of 16 cases) | free |  |
 | 3 | `no_memory` | 25% (4 of 16 cases) | free |  |
+
+How sure: not yet. The lead of `ledger_guidance` over `dump_all`, `no_memory` could be chance, and more cases would settle it.
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 

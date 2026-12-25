@@ -8,7 +8,7 @@
 
 ### signal-risks-before-risky-steps:overseer
 
-<!-- esoi-base: name=91e291f4 description=5adac62c advantages=abbac505 disadvantages=7d69fbac artifacts=288804b2 solution_id=e001f01b uses_solution_ids=345a2011 -->
+<!-- esoi-base: name=91e291f4 description=5adac62c advantages=abbac505 disadvantages=7d69fbac solution_id=e001f01b uses_solution_ids=345a2011 archived=52c5216b -->
 
 **Name:** Digest-Driven Overseer
 
@@ -18,9 +18,6 @@
 
 **Disadvantages:** Quality rests on the digest keeping the right evidence and on a model deciding well, and the live signal match is unmeasured.
 
-**Artifacts:**
-- [quest_ai_runner/intelligence/nervous_system/area.py](area.py)
-
 **Solution id:** [signal-risks-before-risky-steps](../SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
 **Uses solution ids:**
@@ -28,7 +25,9 @@
 - [quest-decision-requests](../../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
 ## Metrics
 

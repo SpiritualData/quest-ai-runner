@@ -100,6 +100,8 @@ operations_offered, receipt = carry_out_a_systems_operations(request, person, su
 | 1 | Fake-Gateway Conformance Arm (`openclaw_bridge`) | 100% (20 of 20 cases) | free |  |
 | 2 | `real_gateway` | 30% (6 of 20 cases) | free |  |
 
+How sure: chance alone would rarely give `openclaw_bridge` a lead this large.
+
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 **How it is scored:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-declare-and-read-request-sources)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -149,7 +151,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Measure implementations on real cases](SPECS.md#metric-for-edit-files-as-asked):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `bounded_writer`, 20 of 20 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-change-a-quest-as-asked-once-write-through-mcp):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `allowlist_writer`, 15 of 15 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-hand-off-a-goal):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `model_judge`, 17 of 18 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-delegate-work-to-agent-sessions-goal-met-by-evidence-and-coverage):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `goal_contract`, 53 of 53 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-delegate-work-to-agent-sessions-goal-met-by-evidence-and-coverage):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 - **[Measure implementations on real cases](SPECS.md#metric-for-delegate-work-to-agent-sessions-harness-context-subagents-recursion-ranked):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `acp_runner`, 11 of 11 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-state-an-account-as-it-is-now):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `card_and_reads`, 8 of 9 cases)
 - **[Measure implementations on real cases](muscle_memory/SPECS.md#metric-for-answer-requests-with-practiced-operations):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `quest_wording_then_confirmed`, 73 of 73 cases)

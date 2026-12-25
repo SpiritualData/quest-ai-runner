@@ -157,7 +157,7 @@ The record, the tool and the gate run under every arm. The arms differ in what t
 
 `slice-and-writeback` is selected because Joshua directed on 2026-10-21 that every run's metric result before and after is
 recorded by code. The solution's replay metric (`task_replay`) is not built, so that is a direction and not a measured win.
-Every consumer gets it: `build_orchestrator` (the terminal, the poll lanes) and a consumer that builds `Orchestrator` itself
+Every consumer gets it: `wire_services` (the terminal, the poll lanes) and a consumer that builds `Orchestrator` itself
 (quest-backend does), which falls back to the selected arm when it is given none. A repository without ESOI records, or a
 goal whose working folder is not known, has no slice, so such a run reads nothing, announces nothing and waits for nothing;
 the gate and the worker's own record are the same as under any arm.

@@ -149,7 +149,7 @@ than a per-task decision.
    cards appear without a restart.
 
 `QuestGuidanceLoader` is the reference dynamic loader: it pulls cards from a Quest backend
-(`GET /api/teams/{team_id}/guidance-cards`) at every applicable scope. `build_orchestrator` wires it
+(`GET /api/teams/{team_id}/guidance-cards`) at every applicable scope. `wire_services` wires it
 automatically when `quest_base_url` and `quest_api_key` are configured, and tolerates a backend that
 does not implement the endpoint (a 404 is logged and skipped). That is the shared-rules-base story:
 point any number of machines at the same team and they all steer the same way, with the cards
@@ -187,14 +187,15 @@ See [Corpus playbooks](corpus-playbooks.md) for the long form. In short:
 
 ## Wiring
 
-Guidance is on by default. `build_orchestrator()` constructs a `UniversalGuidanceProvider` when
+Guidance is on by default. `wire_services(cfg)` constructs a `UniversalGuidanceProvider` when
 `cfg.guidance_provider` is `None`, resolving the cards directory as described above and attaching
 the Quest loader if Quest is configured. Drop markdown into `./.quest-guidance` and it is live.
 
 To control it, supply your own:
 
 ```python
-from quest_ai_runner.body.configuration.config import RunnerConfig, build_orchestrator
+from quest_ai_runner.body.configuration.config import RunnerConfig
+from quest_ai_runner.body.configuration.services import wire_services
 from quest_ai_runner.intelligence.higher_mind.guidance.guidance_card_manager import GuidanceCardManager
 from quest_ai_runner.intelligence.higher_mind.guidance.guidance_provider import UniversalGuidanceProvider
 
@@ -209,7 +210,7 @@ cfg = RunnerConfig(
     ),
     guidance_topk=3,
 )
-orch = build_orchestrator(cfg)
+services = wire_services(cfg)
 ```
 
 Or implement `GuidanceProvider` (`core/adapters_guidance.py`) yourself. Three methods, none of which may

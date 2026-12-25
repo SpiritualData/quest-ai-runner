@@ -158,6 +158,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 2 | Show-Everything Baseline (`dump_all`) | 50% (8 of 16 cases) | free |  |
 | 3 | No-Feedback Floor (`no_memory`) | 25% (4 of 16 cases) | free |  |
 
+How sure: not yet. The lead of `ledger_guidance` over `dump_all`, `no_memory` could be chance, and more cases would settle it.
+
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 **How it is scored:** **[Measure implementations on real cases](../intelligence/higher_mind/objectives/SPECS.md#metric-for-guide-by-feedback)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -183,6 +185,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 1 | Quest Ordering (`quest_ordering`) | score 1.00 (55 of 55 cases) | free | selected |
 | 2 | `hub_stated_fields` | score 0.80 (39 of 55 cases) | free |  |
 | 3 | `hub_as_given` | score 0.33 (2 of 55 cases) | free |  |
+
+How sure: not yet. The lead of `quest_ordering` over `hub_as_given`, `hub_stated_fields` could be chance, and more cases would settle it.
 
 **How it is scored:** **[Measure implementations on real cases](SPECS.md#metric-for-prioritize-what-competes-for-attention)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
@@ -218,6 +222,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 1 | `fast_model_helpers` | score 0.96 (30 of 32 cases) | free |  |
 | 2 | `fast_model_helpers_live` | score 0.91 (25 of 26 cases) | $0.0000 |  |
 | 3 | `rules_only` | score 0.74 (20 of 32 cases) | free |  |
+
+How sure: chance alone would rarely give `fast_model_helpers` a lead this large.
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 

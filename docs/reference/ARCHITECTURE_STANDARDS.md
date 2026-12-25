@@ -44,7 +44,7 @@ the `solutions.csv` files of the tree (`esoi/README.md` links to each). The tabl
 
 | Module | Role |
 |---|---|
-| `core/orchestrator.py` | the bounded plan/gather/re-plan/answer loop; emits `ProgressEvent`s |
+| `consciousness/request_intake/chat_turn.py` | one turn through the hub's request flow; emits `ProgressEvent`s |
 | `core/adapters_*.py` | the adapter interfaces + value objects + the streaming sinks |
 | `core/model_registry.py` | tier → live top-model id (via a `ModelProvider`) |
 | `core/goal_runner.py` | the `/goal --max-turns` contract (`GoalRunner`, `SubprocessGoalRunner`) |
@@ -58,7 +58,7 @@ the `solutions.csv` files of the tree (`esoi/README.md` links to each). The tabl
 | `runner/quest_client.py` | the Quest HTTP client (`qsk_` auth) + `QuestDecisionSink` |
 | `runner/poller.py` | event-driven, signature-deduped poll loop; bounded concurrency |
 | `runner/executor.py` | run one claimed task through the brain → report |
-| `config.py` | `RunnerConfig` + `build_orchestrator()`: the one seam for consumer specifics |
+| `config.py` | `RunnerConfig` + `wire_services(cfg)`: the one seam for consumer specifics |
 | `cli.py` | the `quest-ai-runner` console entry point (env-driven) |
 
 ## The bounded brain loop
@@ -119,7 +119,7 @@ per-method; honor it.
 The most common source of bugs here. Four rules, in order:
 
 1. **Route through `MultiProvider`, never a raw provider** (a raw `AnthropicProvider` 404s on Gemini
-   models, and vice versa). In entry-point code call `build_orchestrator(cfg)` first: it wraps
+   models, and vice versa). In entry-point code call `wire_services(cfg)` first: it wraps
    `cfg.model_provider` with `MultiProvider` in place, then use `cfg.model_provider`.
 2. **Resolve by tier, never hardcode.** Use
    `ModelRegistry(provider, fallback=cfg.model_fallback or None).resolve_tier("balanced")`. Never a
@@ -131,11 +131,12 @@ The most common source of bugs here. Four rules, in order:
    helper like `_extract_json()` in `core/card_filter.py`, never `json.loads(raw)`.
 
 ```python
-from .config import build_orchestrator, _config_from_env
-from .core.model_registry import ModelRegistry
+from quest_ai_runner.body.configuration.cli_config import _config_from_env
+from quest_ai_runner.body.configuration.services import wire_services
+from hubofhubs.api import ModelRegistry
 
 cfg = _config_from_env()
-build_orchestrator(cfg)                       # wraps cfg.model_provider with MultiProvider in place
+wire_services(cfg)                       # wraps cfg.model_provider with MultiProvider in place
 provider = cfg.model_provider
 model = ModelRegistry(provider, fallback=cfg.model_fallback or None).resolve_tier("balanced")
 result = provider.answer([{"role": "user", "content": prompt}], model=model)

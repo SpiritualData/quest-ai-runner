@@ -12,6 +12,8 @@ Part of [Quest Consciousness](../README.md)
 | 2 | `hub_stated_fields` | score 0.80 (39 of 55 cases) | free |  |
 | 3 | `hub_as_given` | score 0.33 (2 of 55 cases) | free |  |
 
+How sure: not yet. The lead of `quest_ordering` over `hub_as_given`, `hub_stated_fields` could be chance, and more cases would settle it.
+
 **How it is scored:** **[Measure implementations on real cases](../SPECS.md#metric-for-prioritize-what-competes-for-attention)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 

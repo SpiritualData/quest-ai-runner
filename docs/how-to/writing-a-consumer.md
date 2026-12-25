@@ -20,7 +20,8 @@ import os
 from hubofhubs.world.model_plumbing.vendor_model_caller.anthropic import AnthropicProvider
 from quest_ai_runner.world.tools.file_reading.files_adapter import FilesAdapter
 from quest_ai_runner.body.configuration.config import RunnerConfig
-from quest_ai_runner.intelligence.mind.delegation.goal_runner import SubprocessConfig, SubprocessGoalRunner
+from hubofhubs.api import SubprocessConfig
+from quest_ai_runner.world.tools.delegated_agent_sessions.deep_runners import SubprocessGoalRunner
 
 def build_config() -> RunnerConfig:
     corpus = os.getenv("QAR_CORPUS_ROOT")
@@ -112,8 +113,8 @@ so there is one set of switches and not two:
 | `QAR_DEEP_TOOLS`, `QAR_DEEP_SETTING_SOURCES`, `QAR_DEEP_STRICT_MCP`, `QAR_DEEP_EXCLUDE_DYNAMIC_SECTIONS`, `QAR_DEEP_MAX_BUDGET_USD` | the lean launch of the deep worker (`--tools`, `--setting-sources`, `--strict-mcp-config`, `--exclude-dynamic-system-prompt-sections`, `--max-budget-usd`), the same flags the chat provider already uses; each is a parameter of `SubprocessConfig.launch` (`core/deep_launch.py`) and unset adds no flag, so the default launch is unchanged. The turn cap is `QAR_DEEP_MAX_TURNS` |
 | `QAR_CONTEXT_PREAMBLE_FILE` | a file whose contents become `RunnerConfig.context_preamble` (org/persona doctrine on every deep-run brief), preferred over the inline `QAR_CONTEXT_PREAMBLE` (still supported) since multi-line prose is miserable as a bare env var |
 
-Resolution happens in `config.resolve_deep_runner`, which `build_orchestrator` calls and then
-**writes back onto your config**: after `build_orchestrator(cfg)`, `cfg.deep_runner` is always a
+Resolution happens in `config.resolve_deep_runner`, which `wire_services` calls and then
+**writes back onto your config**: after `wire_services(cfg)`, `cfg.deep_runner` is always a
 real runner or a real `None`, so consumer code can test it directly.
 
 Pass an instance when you need to change something about the worker (a `context_preamble`, tool
@@ -219,10 +220,10 @@ when a key isn't provisioned yet, so cron/systemd don't error-spam.
 ## Build and run
 
 ```python
-from quest_ai_runner.body.configuration.config import build_orchestrator   # in-process brain
+from quest_ai_runner.consciousness.request_intake.host_means import wire_turns   # in-process chat
 from quest_ai_runner.consciousness.request_intake.poller import Poller         # executor lane
 
-orch = build_orchestrator(cfg)        # for in-process chat: orch.run(message)
+wired = wire_turns(cfg)              # for in-process chat: FlowBrain(wired).stream(HostTurn(message))
 Poller(cfg, state_path="qar_state.json").run_forever()   # for the executor lane
 ```
 
@@ -363,37 +364,13 @@ registry = ModelRegistry(
 )
 ```
 
-Or construct the `Orchestrator` directly with a custom registry:
-
-```python
-from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator
-
-orch = Orchestrator(retrieval=..., provider=my_provider, registry=registry)
-```
-
 If your provider's `list_models()` returns ids that contain `"haiku"`, `"sonnet"`, or `"opus"`
 as substrings, the registry auto-buckets them and the fallback is never used. The fallback is only
 the last-resort when the live list is empty or unreachable.
 
-### Per-run model override (`model_hint`)
+### Per-turn model override
 
-By default the planner picks a tier per step. To override that for one run, pass `model_hint` to
-`Orchestrator.run()` or `run_stream()`:
-
-```python
-res = orch.run("summarize the quarter", model_hint="opus")
-```
-
-The hint is an opaque string resolved by your `ModelRegistry` exactly like a planner-chosen tier,
-with precedence `model_hint` > `plan.model_tier` > the step's default tier. It applies to answer
-and deep steps only; the planner's own cheap structured calls stay on the configured planner tier.
-A value the registry does not understand degrades to the registry default ("sonnet") rather than
-raising. Note that the default registry resolves only the tier names (`haiku`/`sonnet`/`opus`); if
-you want hints to carry raw model ids, supply a registry whose `resolve_tier` understands them.
-
-The runner wires this up for you: `TaskExecutor` forwards a task document's optional `"model"`
-field as the `model_hint`, so a per-task model override stored on the task is honored at execution
-time with no extra code in your poller.
+Pass `model` on `HostTurn` (a tier or a model id) to answer one turn with the model the person picked.
 
 ## AI reps: run a task AS a team member (opt-in)
 

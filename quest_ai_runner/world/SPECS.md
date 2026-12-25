@@ -43,7 +43,7 @@
 >
 > - [send-model-calls-through-one-path](#send-model-calls-through-one-path) Chosen now: [Model Plumbing](model_plumbing/SPECS.md#model_plumbing) (it is the one selected). [Live Usage Evaluation Arm](../../evaluation/components/track_usage_and_cost/impls/SPECS.md#send-model-calls-through-one-pathqar_usage) is a challenger at offline.
 > - [bring-in-public-science](#bring-in-public-science) Chosen now: [Science](science/SPECS.md#science) (it is the one selected and the metric determines it best, 9 of 9 cases).
-> - [use-the-best-tool-of-each-category](#use-the-best-tool-of-each-category) Chosen now: [Coding Agent, Reach Described in the Prompt (Today)](#use-the-best-tool-of-each-categorycoding_agent_prompt_reach) (it is the one selected). [Scripted Ideal Decisions, No Model Call (Offline)](../../evaluation/components/claim_reach/impls/SPECS.md#use-the-best-tool-of-each-categoryscripted_ideal) is a challenger at live.
+> - [use-the-best-tool-of-each-category](#use-the-best-tool-of-each-category) Chosen now: [Rules Only, No Model (Floor)](../../evaluation/components/claim_reach/impls/SPECS.md#use-the-best-tool-of-each-categoryrules_only) (the metric determines it best, 10 of 12 cases).
 
 ### send-model-calls-through-one-path
 
@@ -129,9 +129,11 @@
 
 ### use-the-best-tool-of-each-category
 
-<!-- esoi-base: name=d2cac205 metric_ids=b5259a89 implementations=bc50cac3 interface_name=13de11e1 selected=a2bd0a0d adopts=ebfd1bad -->
+<!-- esoi-base: name=d2cac205 metric_ids=b5259a89 implementations=943ced61 interface_name=13de11e1 adopts=ebfd1bad -->
 
-> Chosen now: [Coding Agent, Reach Described in the Prompt (Today)](#use-the-best-tool-of-each-categorycoding_agent_prompt_reach) (it is the one selected). [Scripted Ideal Decisions, No Model Call (Offline)](../../evaluation/components/claim_reach/impls/SPECS.md#use-the-best-tool-of-each-categoryscripted_ideal) is a challenger at live.
+> Chosen now: [Rules Only, No Model (Floor)](../../evaluation/components/claim_reach/impls/SPECS.md#use-the-best-tool-of-each-categoryrules_only) (the metric determines it best, 10 of 12 cases).
+> - Ruled out: Coding Agent, Reach Described in the Prompt (Today), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+> - Ruled out: Scripted Ideal Decisions, No Model Call (Offline), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 **Name:** Use the best tool of each category
 
@@ -151,18 +153,15 @@
 **Implementations:**
 - [scripted_ideal](../../evaluation/components/claim_reach/impls/SPECS.md#use-the-best-tool-of-each-categoryscripted_ideal) (Scripted Ideal Decisions, No Model Call (Offline))
 - [rules_only](../../evaluation/components/claim_reach/impls/SPECS.md#use-the-best-tool-of-each-categoryrules_only) (Rules Only, No Model (Floor))
-- [tools](tools/SPECS.md#tools) (Tools)
 - [coding_agent_prompt_reach](#use-the-best-tool-of-each-categorycoding_agent_prompt_reach) (Coding Agent, Reach Described in the Prompt (Today))
 
 **Interface name:** ReachClaiming
-
-**Selected:** [coding_agent_prompt_reach](#use-the-best-tool-of-each-categorycoding_agent_prompt_reach) (Coding Agent, Reach Described in the Prompt (Today))
 
 **Adopts:** @hub/use-the-best-tool-of-each-category
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Selected, Authoritative metric id.
 
 ## Implementations
 
@@ -184,7 +183,7 @@
 - [quest-context](../body/SPECS.md#quest-context) (Give each request the person's own Quest context)
 - [search-the-web](science/SPECS.md#search-the-web) (Search the web)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Archived.
 
 ### bring-in-public-science:evidence_weighted
 
@@ -204,7 +203,7 @@
 - [quest-context](../body/SPECS.md#quest-context) (Give each request the person's own Quest context)
 - [search-the-web](science/SPECS.md#search-the-web) (Search the web)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Archived.
 
 ### send-model-calls-through-one-path:spec_registry_ablation
 
@@ -220,7 +219,7 @@
 
 **Solution id:** [send-model-calls-through-one-path](#send-model-calls-through-one-path) (Send model calls through one path)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
 ### send-model-calls-through-one-path:resources
 
@@ -242,11 +241,11 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### use-the-best-tool-of-each-category:coding_agent_prompt_reach
 
-<!-- esoi-base: name=852e6414 description=9d8143bc advantages=35f03942 disadvantages=5f2e84e2 artifacts=1a824bfd solution_id=552e045a uses_solution_ids=7de50510 -->
+<!-- esoi-base: name=852e6414 description=9d8143bc advantages=35f03942 disadvantages=5f2e84e2 artifacts=1a824bfd solution_id=552e045a uses_solution_ids=7de50510 archived=52c5216b -->
 
 **Name:** Coding Agent, Reach Described in the Prompt (Today)
 
@@ -265,6 +264,8 @@
 - [call-a-vendors-model](model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [declare-and-read-request-sources](../body/SPECS.md#declare-and-read-request-sources) (Declare and read request sources)
 - @esoi/evolve-python-code
+
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -288,7 +289,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### send-model-calls-through-one-path:pricing
 
@@ -310,7 +311,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### send-model-calls-through-one-path:usage
 
@@ -332,7 +333,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### bring-in-public-science:web_research
 
@@ -354,7 +355,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ## Metrics
 

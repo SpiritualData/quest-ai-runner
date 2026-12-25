@@ -152,15 +152,6 @@ Tests cover:
 - `categorize_files_with_llm()`: LLM-based file categorization
 - `update_context_cards()`: idempotent card updates
 
-### `quest_ai_runner.intelligence.mind.orchestrator`
-
-**Updated method:**
-
-- `_update_context_cards_after_deep(deep_result, context_meta, project_path=None, session_id=None)`
-  - Now uses `extract_edited_files()` for multi-strategy discovery
-  - Accepts project_path and session_id for Claude Code support
-  - Categorizes and updates cards in background (non-blocking)
-
 ## Example Usage
 
 ### Claude Code (Automatic)

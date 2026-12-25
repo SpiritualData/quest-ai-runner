@@ -69,7 +69,7 @@
 
 ### know-what-is-next-on-quests:quest-records-to-the-hub
 
-<!-- esoi-base: name=5c948398 description=f206bfb1 advantages=87093c7e disadvantages=ef5b5075 artifacts=f706c05a solution_id=54896a40 uses_solution_ids=f2dc29ff -->
+<!-- esoi-base: name=5c948398 description=f4b97356 advantages=87093c7e disadvantages=ef5b5075 artifacts=f706c05a solution_id=54896a40 uses_solution_ids=9e8c3bea -->
 
 **Name:** Quest Records to the Hub
 

@@ -14,7 +14,14 @@ This sub-intent is an implementation of the solution `prepare-information-for-th
 
 **Disadvantages:** Blind to the goal: a finding that matters can be collapsed and a near miss is admitted like a match; the scope fence is applied per store rather than at one gate.
 
-**Artifacts:** [quest_ai_runner/intelligence/mind/context_intake/planner_context.py](../mind/context_intake/planner_context.py)
+**Artifacts:** [quest_ai_runner/intelligence/subconscious/recency_window.py](recency_window.py)
+
+## Already decided
+
+These hold until whoever decided changes them (`esoi override`). Don't start on what was ruled out: ask them first.
+
+- **[Offer steps that similar requests needed](SPECS.md#offer-steps-that-similar-requests-needed):** In use: Quest Turn Reads Ahead, chosen by its results
+  - Ruled out: Quest Turn Reads Ahead, because: The old request loop is removed and the request flow reads no practiced steps ahead. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 ## How the solutions fit together
 
@@ -97,6 +104,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 1 | Bootstrap Guards against Re-Import (`bootstrap_guards`) | 100% (12 of 12 cases) | free |  |
 | 2 | `repository_tidy` | 100% (12 of 12 cases) | free |  |
 | 3 | `quarantine_tool` | 83% (10 of 12 cases) | free |  |
+
+How sure: `bootstrap_guards` and `repository_tidy` are level.
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
@@ -187,7 +196,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind)
 - **Entry call:** No entry declared
-- **Selected implementation:** **[Quest Turn Reads Ahead](neural_pathways/SPECS.md#offer-steps-that-similar-requests-neededquest_turn):** Runs the hub's read-ahead inside a Quest turn: the steps a person's similar requests took are read from the log the host supplies, the ones that change nothing run through the planner's own reads and tools before the first plan, and the turn's steps are recorded when it ends.
+- **Selected implementation (retired: choose another):** **[Quest Turn Reads Ahead](neural_pathways/SPECS.md#offer-steps-that-similar-requests-neededquest_turn):** Runs the hub's read-ahead inside a Quest turn: the steps a person's similar requests took are read from the log the host supplies, the ones that change nothing run through the planner's own reads and tools before the first plan, and the turn's steps are recorded when it ends.
 - **Metric:** **[Measure implementations on real cases](neural_pathways/SPECS.md#metric-for-offer-steps-that-similar-requests-needed):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
@@ -196,9 +205,11 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 #### Top implementations of Offer steps that similar requests needed
 
-| # | Implementation | Result | Cost per pass | In use |
-|---|---|---|---|---|
-| 1 | Quest Turn Reads Ahead (`quest_turn`) | 100% (6 of 6 cases) | free | selected |
+| Implementation | Result | In use |
+|---|---|---|
+| Quest Turn Reads Ahead (`quest_turn`, retired) | not measured | selected |
+
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
 **How it is scored:** **[Measure implementations on real cases](neural_pathways/SPECS.md#metric-for-offer-steps-that-similar-requests-needed)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.

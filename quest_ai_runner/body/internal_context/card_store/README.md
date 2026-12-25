@@ -12,6 +12,8 @@ Part of [Quest Context](../README.md)
 | 2 | In-Process Memory Cache (`memory_cache`) | 100% (12 of 12 cases) | free |  |
 | 3 | No-Op Cache (Shipped Default of the Seam) (`null_cache`) | 50% (6 of 12 cases) | free |  |
 
+How sure: `file_cache` and `memory_cache` are level.
+
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
 **How it is scored:** **[Measure implementations on real cases](../../../intelligence/subconscious/SPECS.md#metric-for-cache-cards)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -23,6 +25,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 |---|---|---|---|---|
 | 1 | Content-Hash Fingerprint Check (`store_sha256`) | 83% (5 of 6 cases) | free |  |
 | 2 | Timestamp-and-Size Baseline (`mtime_size`) | 67% (4 of 6 cases) | free |  |
+
+How sure: not yet. The lead of `store_sha256` over `mtime_size` could be chance, and more cases would settle it.
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
@@ -36,6 +40,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 1 | Atomic JSON File Repository (`filesystem`) | 100% (14 of 14 cases) | free |  |
 | 2 | Vector Database Repository (`qdrant`) | 100% (14 of 14 cases) | free |  |
 | 3 | Hosted Card API Repository (`quest_api`) | 100% (14 of 14 cases) | free | selected |
+
+How sure: `filesystem` and `qdrant`, `quest_api` are level.
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 

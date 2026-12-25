@@ -505,7 +505,7 @@
 
 ### Metric for Change a quest as asked, once (operate-a-quest)
 
-<!-- esoi-base: purpose=574cc0bd cascading_conditionals=b82d074d formula=392bb512 cascading_conditionals_when=951c85e9 solution_ids=f8318473 measuring_solution_ids=dff9f50a command=b85c170d parent_metric_ids=ef4b8824 -->
+<!-- esoi-base: purpose=574cc0bd cascading_conditionals=b82d074d formula=392bb512 cascading_conditionals_when=951c85e9 solution_ids=f8318473 measuring_solution_ids=dff9f50a command=42f68f59 parent_metric_ids=ef4b8824 -->
 
 **Metric id:** metric-operate-a-quest · **Measures:** [quest-change-executor](../world/tools/SPECS.md#quest-change-executor)
 
@@ -529,7 +529,7 @@
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
 - [build-a-world-for-a-request-to-act-on](../self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)
 
-**Command:** esoi run quest_ops --impl qar_orchestrator
+**Command:** esoi run quest_ops --impl direct_tool_call
 
 **Parent metric ids:**
 - [metric-act-as-the-body](#metric-for-state-an-account-as-it-is-now)
@@ -540,7 +540,7 @@
 
 ### Metric for Delegate work to agent sessions (run-deep-work)
 
-<!-- esoi-base: purpose=f295b5c0 cascading_conditionals=2b4e5f28 formula=99ce181c cascading_conditionals_when=6ed2dba4 solution_ids=c8049d22 measuring_solution_ids=ef3edf3e command=057958f6 parent_metric_ids=b5259a89 -->
+<!-- esoi-base: purpose=f295b5c0 cascading_conditionals=2b4e5f28 formula=99ce181c cascading_conditionals_when=6ed2dba4 solution_ids=c8049d22 measuring_solution_ids=ef3edf3e command=bd6c282d parent_metric_ids=b5259a89 -->
 
 **Metric id:** metric-run-deep-work · **Measures:** [delegate-work-to-agent-sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions)
 
@@ -568,7 +568,7 @@
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
 - [scripted-check](../self/measuring_methods/SPECS.md#scripted-check)
 
-**Command:** esoi run deep_runner --impl subprocess_runner; esoi run deep_run --impl goal_contract
+**Command:** esoi run deep_runner --impl subprocess_runner
 
 **Parent metric ids:**
 - [metric-claim-reach](../SPECS.md#metric-for-use-the-best-tool-of-each-category)
@@ -703,7 +703,7 @@
 
 ### Metric for Delegate work to agent sessions (goal-met-by-evidence-and-coverage)
 
-<!-- esoi-base: purpose=23417da4 cascading_conditionals=4a64665a formula=99ce181c cascading_conditionals_when=447c04fc solution_ids=c8049d22 measuring_solution_ids=ef3edf3e command=08681d0f parent_metric_ids=5686cf23 -->
+<!-- esoi-base: purpose=23417da4 cascading_conditionals=4a64665a formula=99ce181c cascading_conditionals_when=447c04fc solution_ids=c8049d22 measuring_solution_ids=ef3edf3e command=47caa200 parent_metric_ids=5686cf23 -->
 
 **Metric id:** metric-goal-met-by-evidence-and-coverage · **Measures:** [delegate-work-to-agent-sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions)
 
@@ -727,7 +727,7 @@
 - [measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)
 - [scripted-check](../self/measuring_methods/SPECS.md#scripted-check)
 
-**Command:** esoi run deep_run --impl goal_contract
+**Command:** none (its component measured only the old request loop)
 
 **Parent metric ids:**
 - [metric-run-deep-work](#metric-for-delegate-work-to-agent-sessions-run-deep-work)

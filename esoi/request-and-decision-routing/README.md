@@ -82,6 +82,8 @@ assignee, ai_can_do = hand_off_a_goal(new_goal, model_tier=model_tier, module_ca
 | 1 | Persona Resolver Precedence for Queued Tasks (Today) (`persona_resolver_precedence`) | 88% (14 of 16 cases) | free | selected |
 | 2 | `first_registered` | 25% (4 of 16 cases) | free |  |
 
+How sure: chance alone would rarely give `persona_resolver_precedence` a lead this large.
+
 **How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-put-each-request-with-its-fitting-representative)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
@@ -152,6 +154,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 | 1 | Two Small Model Verdicts When a Goal Is Created (Today) (`model_judge`) | 94% (17 of 18 cases) | $0.0003 | selected |
 | 2 | `model_judge_fast` | 78% (14 of 18 cases) | $0.0001 |  |
 | 3 | `creator_keeps_it` | 44% (8 of 18 cases) | free |  |
+
+How sure: not yet. The lead of `model_judge` over `model_judge_fast` could be chance, and more cases would settle it.
 
 **How it is scored:** **[Measure implementations on real cases](../../quest_ai_runner/body/SPECS.md#metric-for-hand-off-a-goal)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.

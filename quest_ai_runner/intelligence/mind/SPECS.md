@@ -9,7 +9,7 @@
 
 ### mind
 
-<!-- esoi-base: name=a765af77 vision_statement=17d300b8 opportunities=68c39a73 solution_coherence=6f2f750d implements=1796ac8f uses_solution_ids=5e75a0c4 artifacts=de9bcc59 description=a3507a5e advantages=62b21a88 disadvantages=bf936eed -->
+<!-- esoi-base: name=a765af77 vision_statement=17d300b8 opportunities=68c39a73 solution_coherence=6f2f750d uses_solution_ids=5e75a0c4 description=a3507a5e advantages=62b21a88 disadvantages=bf936eed -->
 
 **Name:** Mind
 
@@ -19,16 +19,11 @@
 
 **Solution coherence:** Mind works one request in steps, each building on what the earlier ones established. Context Intake takes in what was prepared for the request and what workers brought back, as one view. Planner decides where the request goes, whether to answer it, use a tool or hand it to deep work. Replay Known Operations repeats a request that worked before without planning it again. Quest Work Shown tells the person what the assistant is doing. Reply In Steps sends an interim message when an attempt has not met the goal. Show Progress chooses what the person sees of a run by how they follow it.
 
-**Implements:** [plan-and-respond-to-a-request](../SPECS.md#plan-and-respond-to-a-request) (Plan and respond to a request)
-
 **Uses solution ids:**
 - [choose-a-model-for-each-tier](../../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 - [quest-self](../../SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
 - @hub/continue-a-path-from-kept-outputs
 - @esoi/evolve-python-code
-
-**Artifacts:**
-- [quest_ai_runner/intelligence/mind/area_mind.py](area_mind.py)
 
 **Description:** Each step is a fresh planner call built from the template, the cached head and context layers, the newest observations in full and older ones in one line; from the second step the transcript and the context block are replaced by a short note that refers to step one.
 
@@ -36,7 +31,7 @@
 
 **Disadvantages:** From the second step the planner sees neither the transcript nor the context block, and is told it saw them; continuity across steps is unmeasured.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions, Implements, Artifacts.
 
 ## Problems
 
@@ -148,20 +143,20 @@
 
 > **Solutions of this intent at a glance** (generated)
 >
-> - [merge-context-into-one-view](#merge-context-into-one-view) Chosen now: [The Planner Prompt Written by the Real Loop](#merge-context-into-one-viewplanner_prompt) (it is the one selected). [Live Assembly-Point Driver](#merge-context-into-one-viewlive) is a challenger at offline.
-> - [plan-a-request-into-pieces](#plan-a-request-into-pieces) Chosen now: [The Loop Planner Decides the Route](planner/SPECS.md#plan-a-request-into-piecesplanner_route) (it is the one selected). [Keyword Rules Floor](#plan-a-request-into-pieceskeyword_rules) is a challenger at three.
-> - [quest-work-shown](#quest-work-shown): Show events by the mode the person is in, from the structure of the turn, and keep private titles out of shared team threads. Chosen now: [The Trail (Live Line, One Summary Line, Expandable Groups)](response_writer/SPECS.md#quest-work-showntrail) (it is the one selected). The metric's leader is [One Model Call Writes the Explanation from the Trace (Today)](#quest-work-shownmodel_explanation).
-> - [replay-known-operations](#replay-known-operations): Recognises a repeated request by its match to a recorded successful operation and replays it, filling only the arguments. Chosen now: [The Recipe Store of the Loop](#replay-known-operationsstored_recipes) (it is the one selected). [Offline Planner-Only Baseline](#replay-known-operationsplanner_only_offline) is a challenger at live.
-> - [reply-in-steps](#reply-in-steps): A pure decision over structural inputs (enum verdict, whether the loop runs again, an open ask, receipts and coverage, a clock and two counters); nothing reads the wording of model output. Chosen now: [The Structural Gate of core/interim_policy.py](response_writer/SPECS.md#reply-in-stepsgated) (it is the one selected and the metric determines it best, 24 of 24 cases).
+> - [merge-context-into-one-view](#merge-context-into-one-view) Chosen now: [Planner Prompt with Only the Rules That Apply to the Turn](#merge-context-into-one-viewsituational) (it leads the metric, 28 of 29 cases).
+> - [plan-a-request-into-pieces](#plan-a-request-into-pieces) No implementation is selected yet.
+> - [quest-work-shown](#quest-work-shown): Show events by the mode the person is in, from the structure of the turn, and keep private titles out of shared team threads. Chosen now: [One Model Call Writes the Explanation from the Trace (Today)](#quest-work-shownmodel_explanation) (it leads the metric, 9 of 10 cases).
+> - [replay-known-operations](#replay-known-operations): Recognises a repeated request by its match to a recorded successful operation and replays it, filling only the arguments. Chosen now: [Offline Planner-Only Baseline](#replay-known-operationsplanner_only_offline) (it leads the metric, 30 of 30 cases).
+> - [reply-in-steps](#reply-in-steps): A pure decision over structural inputs (enum verdict, whether the loop runs again, an open ask, receipts and coverage, a clock and two counters); nothing reads the wording of model output. Chosen now: [The Structural Gate of core/interim_policy.py](response_writer/SPECS.md#reply-in-stepsgated) (it leads the metric, 24 of 24 cases).
 > - [show-progress](#show-progress): Chooses which events of a run reach a person, according to whether they are watching live or in the background. Chosen now: [Stream, Milestone and Fan-Out Sinks](#show-progressstream) (it is the one selected). [Sink Policy Cases](#show-progressprogress_sinks) is a challenger at offline.
-> - [route-a-request](#route-a-request) Chosen now: [One call over the nearest labelled requests](#route-a-requestexamples_classifier) (it is the one selected). The metric's leader is [Route Read Off the Planner Decision](#route-a-requestplanner_derived).
+> - [route-a-request](#route-a-request) Chosen now: [Route Read Off the Planner Decision](#route-a-requestplanner_derived) (it leads the metric, 9 of 10 cases).
 > - [resolve-a-reference](#resolve-a-reference) No implementation is selected yet.
 
 ### merge-context-into-one-view
 
-<!-- esoi-base: name=306e2d3d metric_ids=228c4d2b implementations=7b87f9d4 interface_name=0c5169ce selected=0d8d230c authoritative_metric_id=7ab55571 adopts=b20c125c -->
+<!-- esoi-base: name=306e2d3d metric_ids=228c4d2b implementations=7b87f9d4 interface_name=0c5169ce authoritative_metric_id=7ab55571 adopts=b20c125c -->
 
-> Chosen now: [The Planner Prompt Written by the Real Loop](#merge-context-into-one-viewplanner_prompt) (it is the one selected). [Live Assembly-Point Driver](#merge-context-into-one-viewlive) is a challenger at offline.
+> Chosen now: [Planner Prompt with Only the Rules That Apply to the Turn](#merge-context-into-one-viewsituational) (it leads the metric, 28 of 29 cases).
 
 **Name:** Merge context into one view
 
@@ -186,21 +181,19 @@
 
 **Interface name:** PromptAssembling
 
-**Selected:** [planner_prompt](#merge-context-into-one-viewplanner_prompt) (The Planner Prompt Written by the Real Loop)
-
 **Authoritative metric id:** [metric-assemble-a-prompt](#metric-for-merge-context-into-one-view-assemble-a-prompt)
 
 **Adopts:** @hub/merge-context-into-one-view
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Selected.
 
 ### plan-a-request-into-pieces
 
-<!-- esoi-base: name=e9bde20f problem_ids=e5f739ea ideal_ids=927f5517 metric_ids=fb2967e2 implementations=e45774a6 interface_name=602eb537 selected=ef3a42e3 authoritative_metric_id=741141a3 adopts=5e23138b -->
+<!-- esoi-base: name=e9bde20f problem_ids=e5f739ea ideal_ids=927f5517 metric_ids=fb2967e2 implementations=e45774a6 interface_name=602eb537 authoritative_metric_id=741141a3 adopts=5e23138b -->
 
-> Chosen now: [The Loop Planner Decides the Route](planner/SPECS.md#plan-a-request-into-piecesplanner_route) (it is the one selected). [Keyword Rules Floor](#plan-a-request-into-pieceskeyword_rules) is a challenger at three.
+> No implementation is selected yet.
 
 **Name:** Plan a request into pieces
 
@@ -235,21 +228,19 @@
 
 **Interface name:** MessageRouting
 
-**Selected:** [planner_route](planner/SPECS.md#plan-a-request-into-piecesplanner_route) (The Loop Planner Decides the Route)
-
 **Authoritative metric id:** [metric-route-a-message](../../consciousness/request_intake/SPECS.md#metric-for-plan-a-request-into-pieces-route-a-message)
 
 **Adopts:** @hub/plan-a-request-into-pieces
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Selected.
 
 ### quest-work-shown
 
-<!-- esoi-base: name=bdf95179 approach=3b75201a purpose=2d748c62 description=cb3a81d6 out_of_scope=3c2b5c1d measures_of_success=990c597d milestones=0cafc107 knowledge=529e8036 tags=45d5f3ca parameters=8fa884c9 inputs=e5f2a8b3 outputs=a6a4a0cf effects=2a3c944d usage_notes=7a3a9468 application_question=2e614876 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=75b74247 implementations=cc1246cc interface_name=997b2c59 selected=897abbb1 authoritative_metric_id=c102baf0 -->
+<!-- esoi-base: name=bdf95179 approach=3b75201a purpose=2d748c62 description=cb3a81d6 out_of_scope=3c2b5c1d measures_of_success=990c597d milestones=0cafc107 knowledge=529e8036 tags=45d5f3ca parameters=8fa884c9 inputs=e5f2a8b3 outputs=a6a4a0cf effects=2a3c944d usage_notes=7a3a9468 application_question=2e614876 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=75b74247 implementations=cc1246cc interface_name=997b2c59 authoritative_metric_id=c102baf0 -->
 
-> Chosen now: [The Trail (Live Line, One Summary Line, Expandable Groups)](response_writer/SPECS.md#quest-work-showntrail) (it is the one selected). The metric's leader is [One Model Call Writes the Explanation from the Trace (Today)](#quest-work-shownmodel_explanation).
+> Chosen now: [One Model Call Writes the Explanation from the Trace (Today)](#quest-work-shownmodel_explanation) (it leads the metric, 9 of 10 cases).
 
 **Name:** Show Quest work and what an answer rests on
 
@@ -307,19 +298,17 @@
 
 **Interface name:** ProgressSink;WorkShowing
 
-**Selected:** [trail](response_writer/SPECS.md#quest-work-showntrail) (The Trail (Live Line, One Summary Line, Expandable Groups))
-
 **Authoritative metric id:** [metric-work-trace-experience](#metric-for-show-quest-work-and-what-an-answer-rests-on-work-trace-experience)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Specializes:** text` to fill one): Specializes, Adopts.
+> Not filled in (add a line such as `**Specializes:** text` to fill one): Specializes, Selected, Adopts.
 
 ### replay-known-operations
 
-<!-- esoi-base: name=77eea01f approach=58d4d725 purpose=2dc96b5a description=6eba9183 out_of_scope=6508e377 measures_of_success=8cd9aeb0 milestones=58567590 knowledge=bdabf63e parameters=f1964afa inputs=c6bd5429 outputs=f1803e6e effects=9865285d usage_notes=298a121e problem_ids=01210caf ideal_ids=204e0a94 metric_ids=0e3e015b implementations=6f773687 interface_name=cc6d6c8d selected=2cb200de authoritative_metric_id=0e3e015b milestones_sentence=509778fb -->
+<!-- esoi-base: name=77eea01f approach=58d4d725 purpose=2dc96b5a description=6eba9183 out_of_scope=6508e377 measures_of_success=8cd9aeb0 milestones=58567590 knowledge=bdabf63e parameters=f1964afa inputs=c6bd5429 outputs=f1803e6e effects=9865285d usage_notes=298a121e problem_ids=01210caf ideal_ids=204e0a94 metric_ids=0e3e015b implementations=6f773687 interface_name=cc6d6c8d authoritative_metric_id=0e3e015b milestones_sentence=509778fb -->
 
-> Chosen now: [The Recipe Store of the Loop](#replay-known-operationsstored_recipes) (it is the one selected). [Offline Planner-Only Baseline](#replay-known-operationsplanner_only_offline) is a challenger at live.
+> Chosen now: [Offline Planner-Only Baseline](#replay-known-operationsplanner_only_offline) (it leads the metric, 30 of 30 cases).
 
 **Name:** Replay known operations
 
@@ -367,19 +356,17 @@
 
 **Interface name:** OperationReplaying
 
-**Selected:** [stored_recipes](#replay-known-operationsstored_recipes) (The Recipe Store of the Loop)
-
 **Authoritative metric id:** [metric-replay-known-operations](#metric-for-replay-known-operations)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Specializes, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Specializes, Selected, Adopts.
 
 ### reply-in-steps
 
-<!-- esoi-base: name=6a85e975 approach=76338001 purpose=335e57cc description=996c9e06 out_of_scope=56da66b6 measures_of_success=f9f0c84c milestones=b713e85d knowledge=da311551 parameters=f2e2f4c2 inputs=7bbf927c outputs=c63b535f effects=615e89b9 usage_notes=0a0223ee problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=1360c657 implementations=cb78da1b interface_name=20e24220 selected=8f998dfb authoritative_metric_id=1360c657 milestones_sentence=1752fb2c -->
+<!-- esoi-base: name=6a85e975 approach=76338001 purpose=335e57cc description=996c9e06 out_of_scope=56da66b6 measures_of_success=f9f0c84c milestones=b713e85d knowledge=da311551 parameters=f2e2f4c2 inputs=7bbf927c outputs=c63b535f effects=615e89b9 usage_notes=0a0223ee problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=1360c657 implementations=cb78da1b interface_name=20e24220 authoritative_metric_id=1360c657 milestones_sentence=1752fb2c -->
 
-> Chosen now: [The Structural Gate of core/interim_policy.py](response_writer/SPECS.md#reply-in-stepsgated) (it is the one selected and the metric determines it best, 24 of 24 cases).
+> Chosen now: [The Structural Gate of core/interim_policy.py](response_writer/SPECS.md#reply-in-stepsgated) (it leads the metric, 24 of 24 cases).
 
 **Name:** Reply in steps
 
@@ -428,13 +415,11 @@
 
 **Interface name:** InterimPolicy
 
-**Selected:** [gated](response_writer/SPECS.md#reply-in-stepsgated) (The Structural Gate of core/interim_policy.py)
-
 **Authoritative metric id:** [metric-interim-reply-truthful-and-useful](#metric-for-reply-in-steps)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Specializes, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Specializes, Selected, Adopts.
 
 ### show-progress
 
@@ -497,9 +482,9 @@
 
 ### route-a-request
 
-<!-- esoi-base: name=b6ce87c2 knowledge=3ac996ae metric_ids=61b05dbc implementations=b1b4f4ad interface_name=c5341f85 selected=7c56aa13 authoritative_metric_id=61b05dbc adopts=51a6e41e -->
+<!-- esoi-base: name=b6ce87c2 knowledge=3ac996ae metric_ids=61b05dbc implementations=b1b4f4ad interface_name=c5341f85 authoritative_metric_id=61b05dbc adopts=51a6e41e -->
 
-> Chosen now: [One call over the nearest labelled requests](#route-a-requestexamples_classifier) (it is the one selected). The metric's leader is [Route Read Off the Planner Decision](#route-a-requestplanner_derived).
+> Chosen now: [Route Read Off the Planner Decision](#route-a-requestplanner_derived) (it leads the metric, 9 of 10 cases).
 
 **Name:** Route a request
 
@@ -527,15 +512,13 @@
 
 **Interface name:** RequestRouting
 
-**Selected:** [examples_classifier](#route-a-requestexamples_classifier) (One call over the nearest labelled requests)
-
 **Authoritative metric id:** [metric-route-a-request](#metric-for-route-a-request)
 
 **Adopts:** @hub/route-a-request
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Selected.
 
 ### resolve-a-reference
 
@@ -578,14 +561,14 @@
 **Disadvantages:** Every message pays for a planning call even when the request is plainly a simple tool use. Its rubric is long and has shown specific misses, such as sending a paraphrased state update to the wrong route and not confirming a mass destructive request.
 
 **Artifacts:**
-- [evaluation/components/classification/impls/qar_planner.py](../../../evaluation/components/classification/impls/qar_planner.py)
+- evaluation/components/classification/impls/qar_planner.py
 
 **Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### plan-a-request-into-pieces:keyword_rules
 
@@ -600,14 +583,14 @@
 **Disadvantages:** It cannot fill arguments, handle multi-step requests, paraphrase or negation beyond its patterns, or confirm a destructive ask. Each new phrasing needs a new rule, so coverage decays as users word things differently.
 
 **Artifacts:**
-- [evaluation/components/classification/impls/keyword_rules.py](../../../evaluation/components/classification/impls/keyword_rules.py)
+- evaluation/components/classification/impls/keyword_rules.py
 
 **Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### show-progress:stream
 
@@ -629,7 +612,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### show-progress:progress_sinks
 
@@ -651,7 +634,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### replay-known-operations:recipe_replay
 
@@ -666,14 +649,14 @@
 **Disadvantages:** Needs the model CLI and spends tokens; built but not recorded, so the real-model result is missing.
 
 **Artifacts:**
-- [evaluation/components/recipe_fast_path/impls/recipe_replay.py](../../../evaluation/components/recipe_fast_path/impls/recipe_replay.py)
+- evaluation/components/recipe_fast_path/impls/recipe_replay.py
 
 **Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### replay-known-operations:planner_only
 
@@ -688,14 +671,14 @@
 **Disadvantages:** Pays a full planning and search cost on every repeat; unrecorded for lack of an approved model run.
 
 **Artifacts:**
-- [evaluation/components/recipe_fast_path/impls/planner_only.py](../../../evaluation/components/recipe_fast_path/impls/planner_only.py)
+- evaluation/components/recipe_fast_path/impls/planner_only.py
 
 **Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### replay-known-operations:recipe_replay_offline
 
@@ -710,14 +693,14 @@
 **Disadvantages:** The rule model is an optimistic ceiling written with the cases in view, so it does not show real model judgment.
 
 **Artifacts:**
-- [evaluation/components/recipe_fast_path/impls/recipe_replay_offline.py](../../../evaluation/components/recipe_fast_path/impls/recipe_replay_offline.py)
+- evaluation/components/recipe_fast_path/impls/recipe_replay_offline.py
 
 **Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### replay-known-operations:planner_only_offline
 
@@ -732,14 +715,14 @@
 **Disadvantages:** Shares the rule model's optimism and so only checks parity and call count, not real behaviour.
 
 **Artifacts:**
-- [evaluation/components/recipe_fast_path/impls/planner_only_offline.py](../../../evaluation/components/recipe_fast_path/impls/planner_only_offline.py)
+- evaluation/components/recipe_fast_path/impls/planner_only_offline.py
 
 **Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### merge-context-into-one-view:live
 
@@ -754,14 +737,14 @@
 **Disadvantages:** Fixtures are synthetic filler, and budgets are partly policy, so it checks size, not whether the prompt holds the right content.
 
 **Artifacts:**
-- [evaluation/components/prompt_size/impls/live.py](../../../evaluation/components/prompt_size/impls/live.py)
+- evaluation/components/prompt_size/impls/live.py
 
 **Solution id:** [merge-context-into-one-view](#merge-context-into-one-view) (Merge context into one view)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### show-progress:milestone
 
@@ -783,7 +766,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### plan-a-request-into-pieces:message-route-family
 
@@ -802,7 +785,7 @@
 
 **Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids, Archived.
 
 ### plan-a-request-into-pieces:registry-conditioned-routing
 
@@ -818,7 +801,7 @@
 
 **Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
 ### quest-work-shown:no_beat
 
@@ -834,7 +817,7 @@
 
 **Solution id:** [quest-work-shown](#quest-work-shown) (Show Quest work and what an answer rests on)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
 ### quest-work-shown:model_explanation
 
@@ -849,14 +832,14 @@
 **Disadvantages:** Not measured; its cost, time and value are unknown until the metric is built.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/critical_thinking/goal_completion/orchestrator_judges.py](../critical_thinking/goal_completion/orchestrator_judges.py)
+- quest_ai_runner/intelligence/critical_thinking/goal_completion/orchestrator_judges.py
 
 **Solution id:** [quest-work-shown](#quest-work-shown) (Show Quest work and what an answer rests on)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### quest-work-shown:trace_template
 
@@ -872,7 +855,7 @@
 
 **Solution id:** [quest-work-shown](#quest-work-shown) (Show Quest work and what an answer rests on)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
 ### plan-a-request-into-pieces:labelled_rows
 
@@ -894,7 +877,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### plan-a-request-into-pieces:none_mapped
 
@@ -916,7 +899,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### merge-context-into-one-view:situational
 
@@ -931,14 +914,14 @@
 **Disadvantages:** Opt-in, as the default stays the full prompt. It shows size and duplicate blocks only, not whether the model still decides well without the dropped rules, and a turn whose facts are unknown keeps most rules, so it saves little there.
 
 **Artifacts:**
-- [evaluation/components/prompt_size/impls/situational.py](../../../evaluation/components/prompt_size/impls/situational.py)
+- evaluation/components/prompt_size/impls/situational.py
 
 **Solution id:** [merge-context-into-one-view](#merge-context-into-one-view) (Merge context into one view)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### quest-work-shown:no_trace
 
@@ -953,14 +936,14 @@
 **Disadvantages:** The person cannot see that the answer rests on real work, so a turn with work shows nothing.
 
 **Artifacts:**
-- [evaluation/components/work_trace_experience/impls/no_trace.py](../../../evaluation/components/work_trace_experience/impls/no_trace.py)
+- evaluation/components/work_trace_experience/impls/no_trace.py
 
 **Solution id:** [quest-work-shown](#quest-work-shown) (Show Quest work and what an answer rests on)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### quest-work-shown:plain_list
 
@@ -975,14 +958,14 @@
 **Disadvantages:** Shows counts of internal work and items the answer did not use; a long run grows the page.
 
 **Artifacts:**
-- [evaluation/components/work_trace_experience/impls/plain_list.py](../../../evaluation/components/work_trace_experience/impls/plain_list.py)
+- evaluation/components/work_trace_experience/impls/plain_list.py
 
 **Solution id:** [quest-work-shown](#quest-work-shown) (Show Quest work and what an answer rests on)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### reply-in-steps:today
 
@@ -997,14 +980,14 @@
 **Disadvantages:** The person cannot tell whether work continues.
 
 **Artifacts:**
-- [evaluation/components/interim_reply/impls/today.py](../../../evaluation/components/interim_reply/impls/today.py)
+- evaluation/components/interim_reply/impls/today.py
 
 **Solution id:** [reply-in-steps](#reply-in-steps) (Reply in steps)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### reply-in-steps:every_attempt
 
@@ -1019,14 +1002,14 @@
 **Disadvantages:** Repeats itself, sends before blockers that are not more work and ignores spacing and the cap.
 
 **Artifacts:**
-- [evaluation/components/interim_reply/impls/every_attempt.py](../../../evaluation/components/interim_reply/impls/every_attempt.py)
+- evaluation/components/interim_reply/impls/every_attempt.py
 
 **Solution id:** [reply-in-steps](#reply-in-steps) (Reply in steps)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### quest-work-shown:terminal_trail
 
@@ -1048,7 +1031,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### merge-context-into-one-view:planner_prompt
 
@@ -1063,14 +1046,14 @@
 **Disadvantages:** Covers the planner prompt only; the autopilot, context-update and deep-run prompts are measured by the live assembly-point driver.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/area_mind.py](area_mind.py)
+- quest_ai_runner/intelligence/mind/area_mind.py
 
 **Solution id:** [merge-context-into-one-view](#merge-context-into-one-view) (Merge context into one view)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### replay-known-operations:stored_recipes
 
@@ -1085,14 +1068,14 @@
 **Disadvantages:** Matching is by shared words, so a paraphrase with none of them is missed.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/area_mind.py](area_mind.py)
+- quest_ai_runner/intelligence/mind/area_mind.py
 
 **Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### route-a-request:planner_derived
 
@@ -1107,14 +1090,14 @@
 **Disadvantages:** Costs a full planning call per request and is only as good as the plan; the route is decided in the same place as the work.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/request_router/planner_derived.py](request_router/planner_derived.py)
+- quest_ai_runner/intelligence/mind/request_router/planner_derived.py
 
 **Solution id:** [route-a-request](#route-a-request) (Route a request)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### route-a-request:single_classifier
 
@@ -1129,14 +1112,14 @@
 **Disadvantages:** A step before the plan that can disagree with it; not measured live yet.
 
 **Artifacts:**
-- [evaluation/components/route_a_request/impls/single_classifier.py](../../../evaluation/components/route_a_request/impls/single_classifier.py)
+- evaluation/components/route_a_request/impls/single_classifier.py
 
 **Solution id:** [route-a-request](#route-a-request) (Route a request)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### route-a-request:majority_floor
 
@@ -1151,14 +1134,14 @@
 **Disadvantages:** Misses every request that wants work, a draft or a question.
 
 **Artifacts:**
-- [evaluation/components/route_a_request/impls/majority_floor.py](../../../evaluation/components/route_a_request/impls/majority_floor.py)
+- evaluation/components/route_a_request/impls/majority_floor.py
 
 **Solution id:** [route-a-request](#route-a-request) (Route a request)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### quest-work-shown:run_facts
 
@@ -1173,36 +1156,36 @@
 **Disadvantages:** Seen only through fakes and the backend validator: nothing has been watched live in a browser or on a real Claude Code run. Solutions show as unknown ids until a consumer passes ESOI records. A run stopped at a limit is not verified, so what is left is not known and is left out. Helpers and cost come only from runners that report them on their stream.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/delegation/run_facts.py](delegation/run_facts.py)
+- quest_ai_runner/intelligence/mind/delegation/run_facts.py
 
 **Solution id:** [quest-work-shown](#quest-work-shown) (Show Quest work and what an answer rests on)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### receive-input-mid-run:resume_session
 
-<!-- esoi-base: name=df985817 description=e451fb08 advantages=942d9a47 disadvantages=75c8c3a7 artifacts=f89cbcab solution_id=ad082a92 uses_solution_ids=61eb08a5 -->
+<!-- esoi-base: name=df985817 description=5b36862f advantages=942d9a47 disadvantages=3d6891c6 artifacts=90d06e82 solution_id=ad082a92 uses_solution_ids=61eb08a5 -->
 
 **Name:** Resume the Stored Session (the Person's Short Message)
 
-**Description:** A short message such as Continue, read from the person's own words, continues the session the run that ended at a limit left (its resume handle) instead of starting over: a task takes the handle Quest hands back or its earlier report carried, a chat turn takes it from an in-memory ledger keyed by conversation. A resume with no handle is not claimed.
+**Description:** A short message such as Continue, read from the person's own words, continues the session the run that ended at a limit left (its resume handle) instead of starting over: a task takes the handle Quest hands back or its earlier report carried, a terminal or channel turn takes the one kept in memory for its conversation. A resume with no handle is not claimed.
 
 **Advantages:** No change to Quest: Resume is the message its screens already send. Nothing a model wrote is read, and a finished run leaves nothing to resume.
 
-**Disadvantages:** The chat ledger is in memory, so a restart forgets it and the follow-up then starts as any other until Quest passes the stored handle itself. Recognition is a short list of sentences, so a screen that words Resume differently needs its sentence added.
+**Disadvantages:** The terminal and channel record of stopped runs is in memory, so a restart forgets it. Recognition is a short list of sentences, so a screen that words Resume differently needs its sentence added.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/delegation/resume_request.py](delegation/resume_request.py)
+- [quest_ai_runner/consciousness/request_intake/resume_request.py](../../consciousness/request_intake/resume_request.py)
 
 **Solution id:** [receive-input-mid-run](../../consciousness/request_intake/SPECS.md#receive-input-mid-run) (Receive input mid run)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### route-a-request:examples_classifier
 
@@ -1217,14 +1200,14 @@
 **Disadvantages [human]:** Needs the deployment's labelled requests (a small invented starter set ships); the labels are one reader's judgment, so the ceiling is the label agreement.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/request_router/examples_path.py](request_router/examples_path.py)
+- quest_ai_runner/intelligence/mind/request_router/examples_path.py
 
 **Solution id:** [route-a-request](#route-a-request) (Route a request)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### route-a-request:nearest_vote
 
@@ -1239,14 +1222,14 @@
 **Disadvantages [human]:** Cannot tell requests apart that are close in meaning but ask different things.
 
 **Artifacts:**
-- [quest_ai_runner/intelligence/mind/request_router/examples_path.py](request_router/examples_path.py)
+- quest_ai_runner/intelligence/mind/request_router/examples_path.py
 
 **Solution id:** [route-a-request](#route-a-request) (Route a request)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ## Metrics
 
