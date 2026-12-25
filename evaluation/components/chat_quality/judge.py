@@ -53,18 +53,21 @@ def clip(value, limit=MAX_FIELD):
 
 WEB_STATUS = re.compile(r"searching the web|reading a web page", re.I)
 WEB_SPEC = re.compile(r'"(?:web|web_page)"\s*:')
+WEB_OPERATIONS = ("web_search", "read_web_page")      # the hub's request flow calls these by name
 
 
 def web_read_fired(events):
     """True when a planner web read ran in this turn: a "Searching the web" / "Reading a web
-    page" status tick, or a plan/read frame whose read spec carries a ``web`` or ``web_page``
-    key. Deterministic, so a case can assert it (precheck ``web_read``) instead of guessing from
+    page" status tick, a plan/read frame whose read spec carries a ``web`` or ``web_page``
+    key, or a web operation of the request flow that came back done. Deterministic, so a case can assert it (precheck ``web_read``) instead of guessing from
     links in the reply."""
     for e in events:
         name = event_name(e)
         if name == "status" and WEB_STATUS.search(str(e.get("text") or "")):
             return True
         if name in ("plan", "replan", "read") and WEB_SPEC.search(json.dumps(e.get("data") or {})):
+            return True
+        if name == "exec" and (e.get("data") or {}).get("tool") in WEB_OPERATIONS and (e.get("data") or {}).get("phase") == "done":
             return True
     return False
 

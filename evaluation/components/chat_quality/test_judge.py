@@ -422,3 +422,11 @@ def test_each_rubric_item_is_decided_by_the_majority_of_its_draft_and_three_view
     got = item_judge.refine(case, verdict, evidence, [], "goals listed: 12", ask)
     assert [r["pass"] for r in got["rubric"]] == [True, True] and got["score"] == 1.0
     assert got["rubric"][0]["majority"]["draft"] == "fail" and got["rubric"][0]["majority"]["outcome"] == "majority"
+
+
+def test_a_web_operation_counts_as_a_web_read_only_once_it_came_back_done():
+    from judge import web_read_fired
+    call = lambda tool, phase: [{"type": "exec", "data": {"tool": tool, "phase": phase}}]
+    assert web_read_fired(call("web_search", "done")) and web_read_fired(call("read_web_page", "done"))
+    assert not web_read_fired(call("web_search", "failed")) and not web_read_fired(call("web_search", "tool_call"))
+    assert not web_read_fired(call("quest_guide", "done"))

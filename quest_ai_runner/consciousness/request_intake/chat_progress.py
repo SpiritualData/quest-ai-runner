@@ -10,6 +10,12 @@ from hubofhubs.api import Passage, Receipt, WorkTrace, domain_of
 
 #: First words of operations that only read, and what the person sees for them.
 READING = {"list": "Looking up", "find": "Looking for", "read": "Reading", "search": "Searching", "get": "Reading"}
+#: First words of operations that change something. Said as under way: a receipt says what came of it.
+CHANGING = {"add": "Adding", "change": "Changing", "remove": "Removing", "create": "Creating", "update": "Updating", "log": "Logging", "mark": "Marking", "send": "Sending",
+            "set": "Setting", "record": "Recording", "move": "Moving", "propose": "Drafting", "track": "Tracking"}
+#: Operations whose own names are not words a person would use for them.
+WORDED = {"web_search": "Searching the web for", "quest_guide": "Reading Quest's guide on", "quest_status": "Checking how the quest is going", "recommend_next": "Working out what comes next",
+          "hand_to_ai_agent": "Handing to an AI agent:", "hand_to_deep_worker": "Starting an AI agent on", "take_in_words": "Taking in what you said", "hand_over_goal": "Handing over the goal"}
 #: Reads of the public web, whose trace names the sites opened rather than records.
 WEB_READS = ("web_search", "read_web_page")
 #: Characters of an input shown in a progress line.
@@ -21,9 +27,14 @@ def doing(operation: str, inputs: Mapping[str, Any]) -> str:  # standards-waive:
     """One step in plain words: what is being done, never that it is done."""
     first, _, rest = operation.partition("_")
     named = next((str(inputs[key]) for key in ("title", "name", "question", "query", "text", "goal") if inputs.get(key)), "")
-    named = f" \u201c{named[:SHOWN]}\u201d" if named else ""
-    if first in READING and rest:
-        return f"{READING[first]} {rest.replace('_', ' ')}{named}"
+    if len(named) > SHOWN:
+        named = named[:SHOWN].rsplit(" ", 1)[0].rstrip(" ,.;:") + "\u2026"
+    named = f" \u201c{named}\u201d" if named else ""
+    if operation in WORDED:
+        return f"{WORDED[operation]}{named}"
+    verb = READING.get(first) or CHANGING.get(first)
+    if verb and rest:
+        return f"{verb} {rest.replace('_', ' ')}{named}"
     return f"{operation.replace('_', ' ').capitalize()}{named}"
 
 
