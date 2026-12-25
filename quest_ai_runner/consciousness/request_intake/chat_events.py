@@ -9,6 +9,7 @@ from typing import Any, Callable, Dict, List, Mapping, Sequence
 from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_EXPLANATION, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Host, ProgressEvent, Receipt,
                            RequestRecord, Response, request_flow_Step)
 
+from quest_ai_runner.body.hands.quest_operations.tools_quest_words import WORDS_TOOL
 from quest_ai_runner.body.hands.system_operations.quest_operations import ANSWERS_ONLY, DOCS_ONLY
 from quest_ai_runner.consciousness.request_intake.chat_progress import SAID_STATES, Trace, doing
 
@@ -89,10 +90,18 @@ def changes_of(receipts: Sequence[Receipt]) -> List[Dict[str, Any]]:
 
 
 def asks_of(changes: Sequence[Receipt]) -> List[Receipt]:
-    """The raised asks the turn ends on: everything it changed is work that waits for an answer before it goes on. An ask beside other changes is named in the
-    reply, since the ask's own message would take the reply's place."""
-    waiting = all(r.state == "waiting" and r.effect == "hands_on" and r.reference for r in changes)
-    return list(changes) if waiting else []
+    """The raised asks the turn ends on: everything it changed is work that waits for an answer before it goes on, or their words taken in with a check for them to look at.
+    An ask beside other changes is named in the reply, since the ask's own message would take the reply's place."""
+    return list(changes) if all(r.reference and (is_waiting_work(r) or is_their_words(r)) for r in changes) else []
+
+
+def is_waiting_work(receipt: Receipt) -> bool:
+    return receipt.state == "waiting" and receipt.effect == "hands_on"
+
+
+def is_their_words(receipt: Receipt) -> bool:
+    """Their own words, saved, whose ``reference`` is the ask that shows what was understood."""
+    return receipt.state == "done" and receipt.operation == WORDS_TOOL
 
 
 def how_it_was_got(reads: Sequence[Mapping[str, Any]], changes: Sequence[Mapping[str, Any]]) -> Optional[Mapping[str, Any]]:
@@ -111,7 +120,7 @@ def close(response: Response, host: ChatHost, plan_feature: str = "", records: M
     if response.text:
         asks = asks_of([r for r in receipts if r.effect != "reads" and r.operation])
         for ask in asks:
-            host.send(EVENT_DECISION, text=ask.why, decision_id=ask.reference)
+            host.send(EVENT_DECISION, text=ask.why or ask.said, decision_id=ask.reference)
         outcome = {"outcome": "asked"} if asks else {"outcome": "stopped", "stop_reason": "budget"} if response.stopped else {"outcome": "met"}
         text = records.get("sentence") if all(r.state == "waiting" and r.effect != "reads" for r in receipts) else ""
         kept = {key: value for key, value in records.items() if key != "sentence"}      # the card, its record and what became of an earlier one

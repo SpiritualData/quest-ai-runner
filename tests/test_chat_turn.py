@@ -5,8 +5,10 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 from hubofhubs.world.model_plumbing.vendor_model_caller.tool_calling import ModelTurn, ToolCall
+from hubofhubs.api import Receipt
 
 from quest_ai_runner.api import Chat, Means, Models, answer_chat
+from quest_ai_runner.consciousness.request_intake.chat_events import asks_of
 from tests.test_quest_operations import HOME, Quest, registry_for, restore_factory  # noqa: F401  the fixture puts the client factory back
 
 NOW = datetime(2026, 3, 5, 9, 30, tzinfo=timezone(timedelta(hours=-7)))
@@ -154,3 +156,11 @@ def test_a_model_that_fails_is_a_failed_turn_and_no_reply():
 def test_an_empty_message_asks_again_with_no_model_call():
     response, events, _ = turn("  ", Vendor())
     assert "catch" in response.text and [e["type"] for e in events] == ["result", "done"]
+
+
+def test_their_words_taken_in_end_the_turn_on_the_check_that_shows_them():
+    taken = Receipt("take_in_words", "done", "changes", said="Your words are saved on Home. What was understood is on a card for you to check.", reference="dec_1")
+    noted = Receipt("add_note", "done", "adds", said="Noted.", reference="n1")
+    assert asks_of([taken]) == [taken]
+    assert asks_of([taken, noted]) == [] and asks_of([noted]) == []
+    assert asks_of([Receipt("take_in_words", "done", "changes", said="Your words are saved on Home.")]) == []
