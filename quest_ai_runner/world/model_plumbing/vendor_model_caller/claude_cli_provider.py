@@ -23,6 +23,13 @@ def cli_model(model: Optional[str]) -> Optional[str]:
     return hub.cli_model(model, newest_claude_id)
 
 
+def completion_environment() -> dict:
+    """The environment of a completion's CLI process: this process's, with the CLI's side traffic (update check, telemetry,
+    feature flags) off, since each completion is a new process that would send it again. An operator's own value wins.
+    Measured on 25 Dec 2026 (CLI 2.1.357, one Haiku call): 36.9 kB to 21.9 kB, same tokens, same one-hour prompt cache."""
+    return {"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", **os.environ}
+
+
 @implementation("call-a-vendors-model", "claude_cli")
 class ClaudeCliProvider(hub.ClaudeCliProvider):
     """The hub's ``claude_cli`` arm with QAR's usage-limit state, live model lookup and environment settings bound."""
@@ -32,5 +39,5 @@ class ClaudeCliProvider(hub.ClaudeCliProvider):
         settings.setdefault("newest_family_id", newest_claude_id)
         settings.setdefault("effort", lambda: os.getenv("QAR_CLI_EFFORT"))
         settings.setdefault("haiku_thinking_tokens", lambda: os.getenv("QAR_CLI_HAIKU_THINKING_TOKENS"))
-        settings.setdefault("environment", lambda: os.environ)
+        settings.setdefault("environment", completion_environment)
         super().__init__(**settings)

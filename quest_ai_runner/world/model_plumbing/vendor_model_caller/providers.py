@@ -15,6 +15,7 @@ from hubofhubs.api import MODEL_PREFIX_PROVIDERS, provider_name_for_model
 from hubofhubs.api import MultiProvider
 
 from hubofhubs.api import DEFAULT_FALLBACK_TOP, configured_providers
+from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider import completion_environment
 from quest_ai_runner.world.model_plumbing.spend.usage import active_spec, limit_message
 from quest_ai_runner.world.model_plumbing.spend import llm_budget
 
@@ -88,7 +89,7 @@ def routed(primary: Any = None, providers: Optional[Dict[str, Any]] = None, usag
     the process-wide call guard (``spend/llm_budget.py``: call budgets, best only on a person's request, never-models, keyless), and the ordered ``fallback_models`` that keep a turn answered when one vendor cannot (see ``failover_models``). With no
     ``primary`` the router is built over the hub's default ``call-a-vendors-model`` arm, the Claude Code subscription (``claude``)."""
     if primary is None:
-        primary = ClaudeCliProvider()
+        primary = ClaudeCliProvider(environment=completion_environment)
     llm_budget.register_api_providers(name for name, p in (providers or {}).items() if not isinstance(p, ClaudeCliProvider))
     return MultiProvider(primary, providers, usage_tracker, registry, prefixes=MODEL_PREFIXES, limit_message=limit_message(usage_tracker),
                          spec_of=active_spec, fallback_models=fallback_models, call_guard=llm_budget.guard())

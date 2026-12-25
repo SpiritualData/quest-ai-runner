@@ -11,6 +11,7 @@ import pytest
 from hubofhubs.api import claude_cli as hub
 from quest_ai_runner.world.model_plumbing.vendor_model_caller.claude_cli_provider import ClaudeCliProvider
 from quest_ai_runner.world.model_plumbing.vendor_model_caller import claude_cli_provider as ccp
+from quest_ai_runner.world.model_plumbing.vendor_model_caller.providers import routed
 from hubofhubs.api import is_claude_model as _is_claude_model
 from hubofhubs.api import ModelRegistry
 
@@ -109,3 +110,11 @@ def test_the_lanes_usage_limit_is_the_typed_error_of_core():
     assert isinstance(provider.usage_limit_error(usage_limit.UsageLimit(message="weekly limit")), usage_limit.UsageLimitError)
     with pytest.raises(usage_limit.UsageLimitError):
         raise provider.usage_limit_error(usage_limit.UsageLimit(message="weekly limit"))
+
+
+@pytest.mark.parametrize("build", [ClaudeCliProvider, lambda: routed().primary], ids=["runner_arm", "routed_default"])
+def test_a_completion_process_sends_no_side_traffic_unless_the_operator_says_so(build, monkeypatch):
+    monkeypatch.delenv("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", raising=False)
+    assert build()._build_env()["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] == "1"
+    monkeypatch.setenv("CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "0")
+    assert build()._build_env()["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"] == "0"
