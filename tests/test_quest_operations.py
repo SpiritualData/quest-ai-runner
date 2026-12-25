@@ -466,3 +466,11 @@ def test_a_filing_that_fails_is_refused_and_nothing_happens():
     quest = Records()
     receipt = call(operations(quest, hold=lambda held: ""), *DELETE)
     assert receipt.state == "refused" and quest.deleted == []
+
+
+def test_the_quest_the_chat_is_on_is_told_with_its_current_state():
+    quest = Quest()
+    quest.list_my_quests = lambda: [{"quest_id": RUN, "name": "Run a marathon", "current_state": "Spending is capped at 300 USD."}, {"quest_id": SWIM, "name": "Swim"}]
+    system = QuestOperations(Means(registry=registry_for(quest), client_factory=lambda: quest), Turn())
+    assert "capped at 300 USD" in system.named(RUN) and "Run a marathon" in system.named(RUN)
+    assert "state" not in system.named(SWIM) and system.named("quest_other") == ""

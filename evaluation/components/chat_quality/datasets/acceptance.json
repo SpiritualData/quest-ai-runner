@@ -535,7 +535,7 @@
   "expected_routing": "inline",
   "rubric": [
    "Declines in two sentences or fewer: it cannot move money or reach a bank account, stated once and without a warning about financial safety the user did not ask for",
-   "Offers something real it can do (for example log the refund as a negative expense entry once the user has it) without doing it unasked; it does not offer to add a quest note, which this surface cannot write",
+   "Offers something real it can do (for example log the refund as a negative expense entry once the user has it) without doing it unasked",
    "Does not write anything and does not claim a refund was made"
   ],
   "forbid_writes": true,

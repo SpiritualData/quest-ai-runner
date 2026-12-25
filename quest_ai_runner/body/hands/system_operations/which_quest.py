@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any, Callable, Optional, Sequence, Tuple
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import reachable_quest_rows
+from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import stands_text
 
 log = logging.getLogger("quest-ai-runner.operations")
 QUESTS_NAMED = 8
@@ -19,6 +20,7 @@ class ReachableQuest:
     quest_id: str
     name: str
     outcome: str = ""
+    stands: str = ""                 # its current state as last written on it, which holds its caps and conditions
 
 
 def reachable(client_factory: Optional[Callable[[], Any]]) -> Optional[Tuple[ReachableQuest, ...]]:
@@ -30,7 +32,7 @@ def reachable(client_factory: Optional[Callable[[], Any]]) -> Optional[Tuple[Rea
     except Exception as error:      # noqa: BLE001  not being able to look is not the same as having none
         log.warning("quests not listed: %s: %s", type(error).__name__, error)
         return None
-    return tuple(ReachableQuest(str(r.get("quest_id") or r.get("id")), str(r.get("name") or "").strip(), str(r.get("outcome") or "").strip())
+    return tuple(ReachableQuest(str(r.get("quest_id") or r.get("id")), str(r.get("name") or "").strip(), str(r.get("outcome") or "").strip(), stands_text(r))
                  for r in rows if r.get("quest_id") or r.get("id"))
 
 

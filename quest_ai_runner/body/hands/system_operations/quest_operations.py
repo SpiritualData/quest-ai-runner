@@ -77,9 +77,12 @@ class QuestOperations(SystemOperating):
         return found
 
     def named(self, quest_id: str) -> str:
-        """The quest as a person names it, empty when the chat is on none or it cannot be told."""
+        """The quest as a person names it, with its current state as last written on it, empty when the chat is on none or it cannot be told."""
         quests = self.quests() if quest_id else None
-        return f"the quest {name_of(quest_id, quests)}" if any(q.quest_id == quest_id for q in quests or ()) else ""
+        quest = next((q for q in quests or () if q.quest_id == quest_id), None)
+        if quest is None:
+            return ""
+        return f"the quest {name_of(quest_id, quests)}" + (f". Its current state, as last written on it (a newer record wins, a limit in it still holds): {quest.stands}" if quest.stands else "")
 
     def offered(self, request: str = "", person: str = "", subject: str = "") -> Sequence[Operation]:
         return likeliest_first(tuple(self.entries().values()), request)
