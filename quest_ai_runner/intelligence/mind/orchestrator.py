@@ -86,7 +86,7 @@ from quest_ai_runner.intelligence.mind.planner.orchestrator_planning import Plan
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_answering import AnsweringMixin
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.orchestrator_judges import JudgesMixin
 from quest_ai_runner.intelligence.mind.planner.orchestrator_preflight import PreflightMixin
-from quest_ai_runner.intelligence.mind.delegation.orchestrator_deep_models import DeepModelsMixin
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_models import DeepModels
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_deep_context import DeepContextMixin
 from quest_ai_runner.intelligence.mind.delegation.orchestrator_deep_run import DeepRunMixin
 from quest_ai_runner.intelligence.mind.delegation.staged_hand_off import StagedHandOffMixin
@@ -97,7 +97,7 @@ from quest_ai_runner.intelligence.mind.context_intake.orchestrator_run import Ru
 from quest_ai_runner.intelligence.mind.context_intake.orchestrator_stream import StreamMixin
 
 
-class Orchestrator(ReadsMixin, RecipesMixin, PlanningMixin, AnsweringMixin, JudgesMixin, PreflightMixin, DeepModelsMixin, DeepContextMixin, DeepRunMixin, StagedHandOffMixin, CardsMixin, OverseeMixin, UnderstandingMixin, EnvironmentPathMixin, ShortPathsMixin, RunMixin, StreamMixin):
+class Orchestrator(ReadsMixin, RecipesMixin, PlanningMixin, AnsweringMixin, JudgesMixin, PreflightMixin, DeepModels, DeepContextMixin, DeepRunMixin, StagedHandOffMixin, CardsMixin, OverseeMixin, UnderstandingMixin, EnvironmentPathMixin, ShortPathsMixin, RunMixin, StreamMixin):
     """The domain-free brain. Construct with adapters; call ``run`` per request."""
 
     def __init__(

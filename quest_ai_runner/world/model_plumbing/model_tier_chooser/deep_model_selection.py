@@ -5,7 +5,7 @@ the current request, or their standing guidance on model tiers names one. An esc
 module is Quest AI Runner's binding of that rule, and it writes no model name: every model comes from a tier through ``ModelRegistry``.
 
 Order of what decides the start of a run nobody pinned (a pin on the task or a model asked for in the message is resolved before this, in
-``orchestrator_deep_models.py``, and starts that model alone):
+``deep_models.py``, and starts that model alone):
 
   0. the tier the person picked for this run (a task's, conversation's or autopilot's tier, or a tier word typed in the message), the hub's ``requested``
      tier: it is the START, not a pin, so an escalation may still move one rung from it;

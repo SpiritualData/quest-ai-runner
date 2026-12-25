@@ -24,6 +24,7 @@ from quest_ai_runner.consciousness.request_intake.task_turn import QueuedTask, r
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import Asks, Measure, WorkPorts, WorkRules, work_until_met
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, working_dir_of
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import fallback_ladder
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_models import DeepModels
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import rung_allowed
 
 log = logging.getLogger("quest-ai-runner.task_edge")
@@ -139,7 +140,7 @@ def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, s
         meta = dict(run.meta)
         own = optional("the goal's context", lambda: orch._assemble_for_goal(goal, ctx_meta=meta)) or ""
         allowed = meta.get("deep_allowed_models")
-        models, _ = orch.deep_model_plan(run.model_hint or None, "", None, standing_model=meta.get("deep_standing_model"), allowed_models=allowed)
+        models, selection = DeepModels(orch.registry, orch.cfg).deep_model_plan(run.model_hint or None, "", None, standing_model=meta.get("deep_standing_model"), allowed_models=allowed)
 
         def verify(wanted: str, task_brief: str, result: DeepResult) -> Optional[Mapping[str, Any]]:
             verdict, why = orch.verify_goal(wanted, task_brief, result.output or "", rep_preamble=run.voice or None, context_layer=own,

@@ -749,23 +749,6 @@ _ANAPHORA_RE = re.compile(
 # A guidance card may state a model preference for its kind of work (e.g. a "model selection" card
 # whose body contains "model: sonnet" or "preferred model: claude-opus-4-8"). This scans the
 # applicable-guidance text for such a directive so the deep worker honors it. Returns None if absent.
-_GUIDANCE_MODEL_RE = re.compile(
-    r"(?:preferred[ _]+)?model\s*[:=]\s*([A-Za-z0-9][A-Za-z0-9._-]{1,60})", re.IGNORECASE)
-
-
-def _guidance_model_pref(quality_standards: Optional[str]) -> Optional[str]:
-    """Extract a model preference declared in the applicable guidance cards, or None. Never raises."""
-    if not quality_standards:
-        return None
-    try:
-        m = _GUIDANCE_MODEL_RE.search(quality_standards)
-        if m:
-            return m.group(1).strip()
-    except Exception:  # noqa: BLE001
-        pass
-    return None
-
-
 # THE REGEX NET OVER THE USER'S WORDS IS RETIRED (2026-10-07). Whether an answer turn should
 # escalate to work used to be decided here by keyword lists (change verbs, wrongness words,
 # interrogative openers, polite-command openers, discourse markers, "I'll ..." plans, hold-off

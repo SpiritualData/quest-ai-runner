@@ -17,7 +17,7 @@ import pytest
 
 import quest_ai_runner
 from hubofhubs.api import role_tiers
-from quest_ai_runner.intelligence.mind.delegation.orchestrator_deep_models import DeepModelsMixin
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_models import DeepModels
 from quest_ai_runner.intelligence.mind.orchestrator_types import OrchestratorConfig
 from quest_ai_runner.intelligence.mind.response_writer.orchestrator_answering import AnsweringMixin
 from quest_ai_runner.self.integrity.prompts.prompt_specs import SPECS_BY_ID
@@ -147,7 +147,7 @@ def test_the_difficulty_rating_alone_never_picks_the_start():
 def test_best_is_not_an_escalation_rung_and_a_verifiers_best_is_lifted_to_quality():
     registry = Recorder()
     orch = SimpleNamespace(registry=registry)
-    DeepModelsMixin.fallback_deep_ladder(orch, "claude-sonnet")
+    DeepModels.fallback_deep_ladder(orch, "claude-sonnet")
     assert "best" not in registry.asked
     assert "best" not in registry.asked
 

@@ -27,13 +27,6 @@ RECIPE_SKIP_GOAL_CONTEXT = "recipe_skip_goal_context"   # ctx_meta key set on a 
 DEEP_GOAL_CONDENSE_CHARS = 300
 
 
-# Log labels for where a deep-worker ladder came from (see Orchestrator.log_deep_ladder).
-CONFIGURED_LADDER_SOURCE = "configured deep_model_ladder (e.g. QAR_DEEP_MODELS)"
-
-
-FALLBACK_LADDER_SOURCE = "fallback model + Claude-runnable tier resolution"
-
-
 log = logging.getLogger("quest-ai-runner.orchestrator")
 
 

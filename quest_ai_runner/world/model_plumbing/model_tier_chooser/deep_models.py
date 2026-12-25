@@ -1,9 +1,10 @@
 """Which model each deep attempt uses: the ladder, its fallback and tier resolution.
 
-A mixin of ``Orchestrator`` (see ``orchestrator.py``): methods only, state lives on the instance.
-"""
+Role: it reads the settings, the registry, what the person asked and the guidance that applies, and gives the models a goal's attempts go through. The request loop
+is built on it, and a queued task's run asks it for the same ladder."""
 from __future__ import annotations
 
+import logging
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -12,12 +13,34 @@ from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selectio
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import rung_allowed
 from quest_ai_runner.world.model_plumbing.spend.llm_budget import mark_user_requested_best
 from hubofhubs.api import LEGACY_TIER_ALIASES, ModelRegistry
-from quest_ai_runner.intelligence.mind.orchestrator_constants import CONFIGURED_LADDER_SOURCE, FALLBACK_LADDER_SOURCE, log
-from quest_ai_runner.intelligence.mind.planner.orchestrator_decisions import _guidance_model_pref
 
 
-class DeepModelsMixin:
-    """Which model each deep attempt uses: the ladder, its fallback and tier resolution."""
+log = logging.getLogger("quest-ai-runner.orchestrator")
+# Log labels for where a deep-worker ladder came from (see ``log_deep_ladder``).
+CONFIGURED_LADDER_SOURCE = "configured deep_model_ladder (e.g. QAR_DEEP_MODELS)"
+FALLBACK_LADDER_SOURCE = "fallback model + Claude-runnable tier resolution"
+GUIDANCE_MODEL_RE = re.compile(
+    r"(?:preferred[ _]+)?model\s*[:=]\s*([A-Za-z0-9][A-Za-z0-9._-]{1,60})", re.IGNORECASE)
+
+
+def guidance_model_pref(quality_standards: Optional[str]) -> Optional[str]:
+    """Extract a model preference declared in the applicable guidance cards, or None. Never raises."""
+    if not quality_standards:
+        return None
+    try:
+        m = GUIDANCE_MODEL_RE.search(quality_standards)
+        if m:
+            return m.group(1).strip()
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+class DeepModels:
+    """Which model each deep attempt uses: the ladder, its fallback and tier resolution. A class because every choice reads the same settings and registry."""
+
+    def __init__(self, registry: Any, cfg: Any):
+        self.registry, self.cfg = registry, cfg
 
     def _deep_models(self, model_hint: Optional[str], quality_standards: Optional[str],
                      fallback: Optional[str],
@@ -52,7 +75,7 @@ class DeepModelsMixin:
         the environment's allowed list, applied to every rung. The planner's ``difficulty`` is
         information: with a specific ``difficulty_reason`` and a hard rating it asks for one tier up,
         otherwise it changes nothing. Nothing here is written to the task."""
-        pref = _guidance_model_pref(quality_standards)
+        pref = guidance_model_pref(quality_standards)
         standing_tier = None
         guidance = quality_standards
         tier_request = pure_tier(requested_tier) or (pure_tier(model_hint) if self.cfg.deep_auto_model else "")
@@ -196,7 +219,7 @@ class DeepModelsMixin:
             log.info("Deep-worker model ladder: pinned to %r (explicit per-task model request); "
                      "escalation intentionally disabled.", fallback)
             return [fallback], True
-        pref = _guidance_model_pref(quality_standards)
+        pref = guidance_model_pref(quality_standards)
         if pref:
             log.info("Deep-worker model ladder: pinned to %r (guidance model preference); "
                      "escalation intentionally disabled.", pref)

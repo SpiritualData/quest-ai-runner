@@ -301,9 +301,9 @@ def test_an_escalation_is_not_sticky_across_tasks_and_is_never_written_to_the_ta
 
 def test_the_tier_rule_never_writes_a_deep_run_model_anywhere():
     import inspect
-    from quest_ai_runner.intelligence.mind.delegation import orchestrator_deep_models
+    from quest_ai_runner.world.model_plumbing.model_tier_chooser import deep_models
     assert "deep_run_model" not in inspect.getsource(selection).replace("``deep_run_model``", "")
-    assert "update_task" not in inspect.getsource(orchestrator_deep_models)
+    assert "update_task" not in inspect.getsource(deep_models)
 
 
 def test_choice_of_rebuilds_a_choice_from_a_record_or_a_model():
