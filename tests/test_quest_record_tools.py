@@ -90,6 +90,13 @@ def test_reading_computes_the_figures_over_the_entries_returned(client):
     assert out.ok and "Distance km: total 12, average 6 over 2" in out.text and "Effort: average 3" in out.text and "2 entries" in out.text
 
 
+def test_reading_puts_the_largest_amounts_in_order(client):
+    client.collections.append({"id": "c-cost", "name": "Costs", "customFields": [{"id": "item", "name": "Item", "type": "text"}, {"id": "usd", "name": "USD", "type": "number"}]})
+    client.entries["c-cost"] = [{"id": f"x{n}", "fieldValues": {"item": item, "usd": usd}, "createdAt": f"2026-01-0{n}T12:00:00+00:00"}
+                                for n, (item, usd) in enumerate((("Photos", 300), ("Wax", 420), ("Printer", 900), ("Domain", 45)), 1)]
+    assert "Largest USD first: 900 (Printer), 420 (Wax), 300 (Photos)." in call(client, "read_collection", collection="Costs").text
+
+
 def test_an_unclear_name_an_unknown_field_and_a_bad_value_write_nothing(client):
     assert "Run Log" in call(client, "add_collection_entry", collection="run", values={"Distance km": 1}).text
     assert "Effort" in call(client, "add_collection_entry", collection="Run Log", values={"Pace": 1}).text

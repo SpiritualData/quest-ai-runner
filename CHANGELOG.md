@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Reading a log names its largest amounts in order, worked out by code, so that no model orders them by eye.
 - Request flow: goals, notes, outcomes, workflows and experiments asked for while no quest is open are read in each of the person's quests, each passage naming its quest. Before, the read failed and asked for a quest id.
 - The chat reads the insights people tagged to a quest (`read_insights`), with whose each is. Before, only a named read that the model had to guess reached them.
 - Request flow: how all quests stand comes with each quest's newest notes, as its description says.

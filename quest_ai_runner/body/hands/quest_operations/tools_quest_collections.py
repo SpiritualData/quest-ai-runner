@@ -270,6 +270,20 @@ def values_text(collection: Mapping[str, Any], stored: Mapping[str, Any]) -> str
     return "; ".join(parts)
 
 
+LARGEST_NAMED = 3
+
+
+def largest_line(collection: Mapping[str, Any], field: Mapping[str, Any], stored: Sequence[Mapping[str, Any]]) -> str:      # standards-waive: logic-in-its-layer it reads the field definitions and stored values of a Quest collection
+    """``Largest Amount first: 900 (Label printer), 420 (Wax), 380 (Jars)``, so that nobody has to put the entries in order by eye. Empty where there are too few to order."""
+    key = str(field["id"])
+    held = [values for values in stored if isinstance(values.get(key), (int, float)) and not isinstance(values.get(key), bool)]
+    named_by = next((str(f["id"]) for f in fields_of(collection) if f.get("type") in ("text", "multiline") and any(values.get(str(f["id"])) for values in held)), "")
+    if len(held) <= LARGEST_NAMED:
+        return ""
+    ranked = sorted(held, key=lambda values: values[key], reverse=True)[:LARGEST_NAMED]
+    return f"Largest {field.get('name')} first: " + ", ".join(f"{values[key]:g}" + (f" ({shown_value(values[named_by])})" if values.get(named_by) else "") for values in ranked) + "."
+
+
 def person_day(client: Any) -> Tuple[date, Any]:
     """``(today, zone)`` for the person, from Quest's settings answer; the machine's day and UTC when it cannot be read."""
     try:
@@ -441,6 +455,8 @@ def read_collection_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
                 figures[str(field.get("name"))] = {"sum": total, "average": average, "count": len(numbers)}
                 said = f"average {average:g}" if field.get("type") == "rating" else f"total {total:g}, average {average:g}"
                 lines.append(f"{field.get('name')}: {said} over {len(numbers)} of these entries.")
+                ranked = "" if field.get("type") == "rating" else largest_line(collection, field, [entry_values(e) for e in shown])
+                lines += [ranked] if ranked else []
             return ToolResult(ok=True, text="\n".join(lines), data={"collection_id": collection["id"], "count": len(shown), "matched": len(entries), "figures": figures,
                                                                         "quest_ids": list(pick(collection, "linked_quest_ids", "linkedQuestIds") or [])})
 
