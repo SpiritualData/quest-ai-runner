@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.31] - 2026-12-25
+
+- Tests: a clean `pip install -e '.[anthropic,dev]'` collects the whole suite again (`dev` has numpy and pillow; the card and specification evaluation uses the current esoi search records), and the tool list and pinned quest test fakes match the code.
 - Request flow: no Undo is offered when a change touched a value nothing recorded; `change_goal` no longer offers a target that `update_goal` refuses; `remove_log_field` takes the names it is given; an email about a quest keeps its CC on each draft and a missing address is named as `to`.
 - A waiting card is checked before it is taken and given back when its change did not run (`Chat.release_waiting`). Stop reaches a handed-on worker (`cancel_check`), a later start needs a runner that names `start`, saved words say what was not handed on, and a long current state with no sentence break is cut at a word.
 

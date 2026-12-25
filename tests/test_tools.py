@@ -18,15 +18,17 @@ from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import QUE
 from quest_ai_runner.world.tools.tools import (
     SHOW_ALL_AT_OR_BELOW, ToolContext, ToolRegistry, ToolResult, ToolSpec, build_tool_registry, command_args_as_flags)
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import QUEST_OPERATION_BUILDERS
+from quest_ai_runner.body.hands.quest_operations.tools_quest_records import QUEST_TEXTS
 
 # The tool every deep run is offered with or without credentials (core/tools_metric_results.py).
 CREDENTIAL_FREE = ["record_metric_result"]
 
 # The standard catalog with Quest credentials: the two mail tools, one quest-data tool per field,
 # goal, strategy and habit (core/tools.py QUEST_DATA_TOOLS), the Quest operations
-# (core/tools_quest_ops.py) and the credential-free tools.
+# (core/tools_quest_ops.py), the quick write of each quest text and the credential-free tools.
 STANDARD_WITH_QUEST = sorted(["file_email_draft", "send_quest_email", "find_quest_experiments", "investigate_for_quest", "find_earlier_quest_investigations", "mark_quest_investigation_item", "get_metric_card", "propose_metric_value", "keep_milestone_deliverable", "list_quest_outcomes",
-                              *QUEST_DATA_TOOLS, *QUEST_OPERATION_BUILDERS, *CREDENTIAL_FREE])
+                              *QUEST_DATA_TOOLS, *QUEST_OPERATION_BUILDERS, *(f"quick_write_{field}" for field in QUEST_TEXTS),
+                              *CREDENTIAL_FREE])
 
 
 @pytest.fixture(autouse=True)

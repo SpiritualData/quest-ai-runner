@@ -2,20 +2,18 @@
 problem no solution serves, an intent no solution serves), a fixture tag table, and one local vector search over all of it.
 
 Nothing here is real data. The index is ``spec_selection/fixture_index.json`` (the output of ``esoi spec index``); the
-extra records are folded in exactly as the index folds a record (``esoi.spec_search.terms_of``), with the document
-frequencies recomputed, so both pipelines see the same records. The vector search is the local bge-small embedder the
+extra records are appended as index entries, so both pipelines see the same records. The vector search is the local bge-small embedder the
 context-selection and spec-selection offline arms already use (``context_selection.embedder``, read offline from the
 fastembed cache, raising when the model is missing): no provider and no network.
 """
 import copy
 import json
-from collections import Counter
 from pathlib import Path
 
 import common  # noqa: F401  (sets sys.path for the repo)
 from hubofhubs.api import card_embed_text
 from quest_ai_runner.intelligence.critical_thinking.esoi_application.spec_selection import card_line
-from esoi import TagTable, terms_of, views_from_index, views_from_items
+from esoi import TagTable, views_from_index, views_from_items
 
 HERE = Path(__file__).resolve().parent
 FIXTURES = json.loads((HERE / "fixtures.json").read_text(encoding="utf-8"))
@@ -24,15 +22,10 @@ CARD_PREFIX = "card:"
 
 
 def spec_index():
-    """The fixture index plus the extra records, document frequencies recomputed."""
+    """The fixture index plus the extra records."""
     index = copy.deepcopy(BASE_INDEX)
-    for extra in FIXTURES["extra_records"]:
-        entry = dict(extra, terms=terms_of(extra["title"], extra["summary"]))
-        index["entries"].append(entry)
-    df = Counter()
-    for entry in index["entries"]:
-        df.update(entry["terms"].keys())
-    index["df"], index["n"] = dict(df), len(index["entries"])
+    index["entries"] += [dict(extra) for extra in FIXTURES["extra_records"]]
+    index["n"] = len(index["entries"])
     return index
 
 

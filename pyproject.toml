@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quest-ai-runner"
-version = "0.7.30"
+version = "0.7.31"
 description = "The orchestrator brain (importable core) plus the queued-task executor (runner) for Quest AI tasks. Generic, no consumer-specific logic."
 readme = "README.md"
 requires-python = ">=3.11"  # tomllib (RunnerConfig.from_file) is 3.11+
@@ -116,6 +116,9 @@ all = [
 dev = [
     "pytest>=7.0",
     "pytest-asyncio>=0.23",
+    # Imported by the tests themselves: without them a bare `pytest -q` stops at collection.
+    "numpy>=1.26",
+    "pillow>=10.0",
 ]
 
 [project.urls]

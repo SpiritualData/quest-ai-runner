@@ -101,6 +101,7 @@ def _route_cls():
 
 class _Route(_route_cls()):
     tools = object()
+    clarify_asks_which_quest = RunBeginMixin.clarify_asks_which_quest      # a question with no words is taken as which quest: no model call
 
     def __init__(self):
         self.calls = 0
