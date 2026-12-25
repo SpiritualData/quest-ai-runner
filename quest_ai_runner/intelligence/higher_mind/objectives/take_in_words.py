@@ -226,7 +226,7 @@ def plan_next(client: Any, queue: Any, person: str, quest_id: Optional[str], int
                     one.append(step)
                     continue
                 one.append(ask_step(shown, member, quest_id, line=line, act_id=f"{shown['id']}{suffix}" if suffix else ""))
-                noted = f"qar-noted:{ident}:{member}"
+                noted = f"qar-noted:{ident}:{hashlib.sha256(member.encode('utf-8')).hexdigest()[:12]}"      # the marks are read by every editor
                 if how == "wait" and noted not in book:
                     who = next((str(m.get("name") or "") for m in members if str(m.get("user_id")) == member), "") or target.name
                     one.append({"do": "note", "to": member, "applied_id": ident, "line": line, "text": f"Waiting for {who}: {line}", "marks": [noted]})
@@ -234,7 +234,8 @@ def plan_next(client: Any, queue: Any, person: str, quest_id: Optional[str], int
         for step in one:
             step.setdefault("marks", []).append(mark)
         if one:
-            book[mark] = {"digest": digest, "to": one[0]["to"]}
+            to = str(one[0]["to"])
+            book[mark] = {"digest": digest, "to": to if to in ("ai", "automation") else "person"}      # the marks are read by every editor: no user id
             steps.extend(one)
     if steps:
         queue.answers.write(book)
@@ -351,6 +352,7 @@ def within(root: Any, client: Any, person: str, words: str, ask_model: Callable[
         if made.returncode != 0:
             return result_of("refused", "An empty folder could not be made for a new quest, so nothing was changed.")
     before = esoi_folder.read_files(root)
+    esoi_folder.restore_choosing(root)
     answered = str(act.get("applied_id") or "") if act.get("kind") in (CARRY_OUT, "look-back") else ""
     queue = EsoiQueue(command=command, folder=str(root), answers_path=str(root / esoi_folder.ANSWERS_FILE), may_decide=True)      # Quest checked who may edit
     rows = esoi_folder.rows_of(before.get(esoi_folder.INTENTS_FILE, ""))
@@ -359,6 +361,7 @@ def within(root: Any, client: Any, person: str, words: str, ask_model: Callable[
     message = str(read.get("message") or "").replace(str(root), "the quest's folder")
     if not read.get("ok"):
         status = str(read.get("status") or "refused")
+        esoi_folder.keep_choosing(root)
         kept = {esoi_folder.ANSWERS_FILE: text for name, text in esoi_folder.read_files(root).items() if name == esoi_folder.ANSWERS_FILE and before.get(name) != text}
         if status == "contradiction" and kept and not new:
             client.apply_esoi_folder(SUBJECT, quest_id, kept, held.get("revision") or "", words=words)      # that they were asked which holds, so their answer is read as one
@@ -368,11 +371,13 @@ def within(root: Any, client: Any, person: str, words: str, ask_model: Callable[
         return result_of("all_options", message, quest_id)
 
     if new:
+        esoi_folder.keep_choosing(root)      # so that it moves to the new quest's ids with the rest
         quest_id = quest_of(client, words, esoi_folder.read_files(root), ask_model)
         made_here = esoi_folder.read_files(root)
         held = folder_of(client, quest_id)
         before = dict(held.get("files") or {})
         esoi_folder.write_files(root, esoi_folder.moved_into(made_here, before))
+        esoi_folder.restore_choosing(root)
         rows = esoi_folder.rows_of(before.get(esoi_folder.INTENTS_FILE, "")) or esoi_folder.rows_of((root / esoi_folder.INTENTS_FILE).read_text(encoding="utf-8"))
     intent = str((rows[0].get("intent_id") if new and rows else read.get("intent")) or intent)
     later = list(read.get("later") or [])
@@ -380,6 +385,7 @@ def within(root: Any, client: Any, person: str, words: str, ask_model: Callable[
     steps = on_quest(plan_next(client, queue, person, quest_id, intent, ask_model, answered, offered=offered, words=words,
                                kept=None if new else {a.get("applied_id") for a in later}), quest_id)
     waiting = [{"applied_id": a.get("applied_id", ""), "text": a.get("text", "")} for a in read.get("waiting") or []]
+    esoi_folder.keep_choosing(root)
     after = esoi_folder.read_files(root)
     if new:      # the scaffold of the empty folder is not the quest's
         after = {name: text for name, text in after.items() if name in before or name.rpartition("/")[2] not in esoi_folder.SCAFFOLD_NAMES and name != "esoi.toml"}

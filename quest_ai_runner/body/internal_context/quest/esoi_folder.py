@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import re
 import tempfile
 from contextlib import contextmanager
@@ -16,6 +17,10 @@ NOT_KEPT_PARTS = (".esoi_cache", "__pycache__")      # caches the programs make
 NOT_KEPT_NAMES = (".gitignore",)
 ANSWERS_FILE = "hub_answers.json"                    # the hub's answers store, at the top of the folder
 INTENTS_FILE = "esoi/intent.csv"
+#: Where ESOI keeps what an intent's options are chosen from. It holds reply words and who chose, so it is never a file of the saved folder: between turns it
+#: travels in the answers store of the person whose turn it was, which goes to nobody else.
+CHOOSING_FILE = "esoi/interactions/anonymous.json"
+CHOOSING_KEY = "esoi-choosing-record"
 SCAFFOLD_NAMES = ("README.md", "COMPONENTS.md")      # what ``esoi init`` writes for a reader: never part of a new quest's folder
 
 
@@ -36,6 +41,26 @@ def write_files(root: Path, files: Mapping[str, str]) -> None:
         path = root.joinpath(*relative.parts)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(str(text), encoding="utf-8", newline="")
+
+
+def answers_of(root: Path) -> dict:
+    path = root / ANSWERS_FILE
+    return json.loads(path.read_text(encoding="utf-8") or "{}") if path.is_file() else {}
+
+
+def restore_choosing(root: Path) -> None:
+    """This person's choosing record, put where ESOI reads it for one turn."""
+    kept = answers_of(root).get(CHOOSING_KEY)
+    if kept:
+        write_files(root, {CHOOSING_FILE: kept})
+
+
+def keep_choosing(root: Path) -> None:
+    """Move what ESOI wrote to its shared record into this person's answers store, and remove the record."""
+    record = root / CHOOSING_FILE
+    if record.is_file():
+        write_files(root, {ANSWERS_FILE: json.dumps({**answers_of(root), CHOOSING_KEY: record.read_text(encoding="utf-8")}, indent=1, sort_keys=True)})
+        record.unlink()
 
 
 def read_files(root: Path) -> Dict[str, str]:
