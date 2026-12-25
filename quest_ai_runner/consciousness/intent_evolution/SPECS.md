@@ -8,7 +8,7 @@
 
 ### intent-evolution:history_floor
 
-<!-- esoi-base: name=0cc3377b description=d334a5c1 advantages=72e82774 disadvantages=24257b23 artifacts=051e7917 solution_id=3bf4ba80 -->
+<!-- esoi-base: name=0cc3377b description=d334a5c1 advantages=72e82774 disadvantages=24257b23 artifacts=051e7917 solution_id=3bf4ba80 uses_solution_ids=61eb08a5 -->
 
 **Name:** History Floor
 
@@ -23,4 +23,7 @@
 
 **Solution id:** [intent-evolution](../SPECS.md#intent-evolution) (Help users discover what works for their intents)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

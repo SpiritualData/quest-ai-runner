@@ -8,7 +8,7 @@
 
 ### answer-requests-with-practiced-operations:quest_standard_tools
 
-<!-- esoi-base: name=7dc78cbf description=4f7791c7 advantages=555a5bcf disadvantages=e3fbbcc5 artifacts=d4f83bd9 solution_id=2313808d -->
+<!-- esoi-base: name=7dc78cbf description=4f7791c7 advantages=555a5bcf disadvantages=e3fbbcc5 artifacts=d4f83bd9 solution_id=2313808d uses_solution_ids=61eb08a5 -->
 
 **Name:** Quest's Standard Tools as Practiced Operations
 
@@ -23,11 +23,14 @@
 
 **Solution id:** [answer-requests-with-practiced-operations](../../../esoi/quest-operations-declaration/SPECS.md#answer-requests-with-practiced-operations) (Answer requests with practiced operations)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids, Baseline.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Baseline.
 
 ### answer-requests-with-practiced-operations:quest_wording_then_confirmed
 
-<!-- esoi-base: name=37253f81 description=ea6755c7 advantages=ff4a9dd8 disadvantages=d238b2e3 artifacts=d4f83bd9 solution_id=2313808d -->
+<!-- esoi-base: name=37253f81 description=ea6755c7 advantages=ff4a9dd8 disadvantages=d238b2e3 artifacts=d4f83bd9 solution_id=2313808d uses_solution_ids=61eb08a5 -->
 
 **Name:** Quest Entries Found by Meaning, Confirmed and Carried Out Directly
 
@@ -42,13 +45,16 @@
 
 **Solution id:** [answer-requests-with-practiced-operations](../../../esoi/quest-operations-declaration/SPECS.md#answer-requests-with-practiced-operations) (Answer requests with practiced operations)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids, Baseline.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Baseline.
 
 ## Baselines
 
 ### answer-requests-with-practiced-operations:quest_labeled_examples
 
-<!-- esoi-base: name=71a01f50 description=447b938f advantages=54d895fc disadvantages=05226f7d artifacts=45e16ee7 solution_id=2313808d baseline=75a6fd55 -->
+<!-- esoi-base: name=71a01f50 description=447b938f advantages=54d895fc disadvantages=05226f7d artifacts=45e16ee7 solution_id=2313808d uses_solution_ids=61eb08a5 baseline=75a6fd55 -->
 
 **Name:** Quest's Labeled Examples in Its Hosted Vector Store
 
@@ -63,9 +69,12 @@
 
 **Solution id:** [answer-requests-with-practiced-operations](../../../esoi/quest-operations-declaration/SPECS.md#answer-requests-with-practiced-operations) (Answer requests with practiced operations)
 
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
 **Baseline:** 2026-12-14: Nearest labeled example with no confirmation, which recalls an operation for unsupported requests too. Kept to measure against.
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 

@@ -48,6 +48,7 @@ change_and_state = quest_change_executor(change_request, allowed_operations=allo
 
 ### [Delegate work to agent sessions](SPECS.md#delegate-work-to-agent-sessions) ([`delegate-work-to-agent-sessions`](SPECS.md#delegate-work-to-agent-sessions))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Think critically about a request](../../intelligence/SPECS.md#think-critically-about-a-request), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("delegate-work-to-agent-sessions", ...)`
 - **Selected implementation:** **[Subprocess Goal Runner](SPECS.md#delegate-work-to-agent-sessionssubprocess_goal_runner):** Wraps any worker with the goal contract (composing the goal and brief, enforcing the turn bound, reading met versus limit) and is the hub's reference worker that spawns headless Claude Code with a goal directive. Working directory, binary, model and preamble are configuration, and a periodic liveness review can stop a stalled run.
@@ -81,6 +82,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Edit files as asked](SPECS.md#edit-files-as-asked) ([`edit-files-as-asked`](SPECS.md#edit-files-as-asked))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("edit-files-as-asked", 'NOTES.md')`
 - **Selected implementation:** **[Contained Backed-Up Writer](file_editing/SPECS.md#edit-files-as-askedfiles):** Resolves every path through the same containment function the reader uses, refuses secret-like names, binary files and oversize payloads, copies the previous content to a backup outside the corpus before replacing it, and returns a result value instead of raising.
@@ -115,6 +117,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Unreadable Work](../../intelligence/mind/SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
 - **Ideals:**
   - **[Legible Work](../../intelligence/mind/SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("detect-a-stalled-run", ...)`
 - **Selected implementation:** **[Live Model Reviewer Arm](SPECS.md#detect-a-stalled-runlive_reviewer):** Fills the production review prompt exactly as the runner does, sends it through the same one-shot call and reads it with the production parser, scored against hand-labelled logs. It needs the command-line tool and a small call per log.
@@ -152,6 +155,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Unreadable Outward Text](SPECS.md#prob-unreadable-outward-text):** What an AI writes for people carries machine keys: a record id or a machine-read header line copied from its own instructions into an email subject, a task, a note or an ask.
 - **Ideals:**
   - **[Names, Not Keys](SPECS.md#ideal-names-not-keys):** Everything the AI writes for a person reads in that person's words: proper names of people, goals, quests, solutions and metrics, and links that open.
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** No entry declared
 - **Selected implementation:** **[Id and Machine-Header Refusal](../../../evaluation/components/write_in_names/impls/SPECS.md#write-in-namesreadable_guard):** Runs the production check that the outward write tools call on each text a write would send, and reports whether the write is refused and which ids or header labels it named.
@@ -185,7 +189,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Habit Weekdays Ignored By The Frequency Word](../../body/SPECS.md#prob-habit-weekdays-ignored):** An AI that sent frequency daily with weekdays set a schedule Quest ignored: the habit showed every day, so what the AI set was not what the person saw.
 - **Ideals:**
   - **[Exact Change](SPECS.md#ideal-exact-change):** The final state matches the request: everything asked, nothing else, once.
-- **Uses:** [Call a vendor's model](../model_plumbing/SPECS.md#call-a-vendors-model), [Declare what Quest holds and can do](../../README.md)
+- **Uses:** [Call a vendor's model](../model_plumbing/SPECS.md#call-a-vendors-model), [Declare what Quest holds and can do](../../README.md), `@esoi/evolve-python-code`
 - **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Think critically about a request](../../intelligence/SPECS.md#think-critically-about-a-request), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("quest-change-executor", 'Add a goal to ship the launch note by Friday')`
 - **Selected implementation:** **[Planner-Only Orchestration](SPECS.md#quest-change-executorqar_orchestrator):** The whole brain handles the turn: the planner decides, the tool runs through the registry and a reply is composed, with the deep runner disabled so deep requests come back unexecuted. A fresh orchestrator and scratch corpus are built per case so no case sees another's turns.
@@ -227,7 +231,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 - [Delegate work to agent sessions](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`delegate-work-to-agent-sessions`): Hands open-ended work to an agent that runs in its own session and reports back. Adopted from the library `hub`.
 - [Edit files as asked](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`edit-files-as-asked`): Changes a file by instruction and reports what changed. Adopted from the library `hub`.
-- [Operate connected systems](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`quest-change-executor`): Calls an operation of a connected system, such as a write through an MCP server. Specializes the library `hub`.
 
 ## Specification files
 

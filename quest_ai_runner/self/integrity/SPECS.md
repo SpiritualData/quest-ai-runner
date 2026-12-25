@@ -9,7 +9,7 @@
 
 ### integrity
 
-<!-- esoi-base: name=ad5ea6aa vision_statement=d84fcf7c opportunities=5344538f solution_coherence=2c0992ec implements=584f0427 uses_solution_ids=bb574fe6 artifacts=3799d965 description=3205ce62 advantages=361cfb82 disadvantages=32827424 -->
+<!-- esoi-base: name=ad5ea6aa vision_statement=d84fcf7c opportunities=5344538f solution_coherence=2c0992ec implements=584f0427 uses_solution_ids=9c2f77d3 artifacts=3799d965 description=3205ce62 advantages=361cfb82 disadvantages=32827424 -->
 
 **Name:** Integrity
 
@@ -25,6 +25,7 @@
 - [apply-changes-to-esoi-specifications](../../intelligence/critical_thinking/SPECS.md#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
 - [judge-response-quality](../../intelligence/critical_thinking/SPECS.md#judge-response-quality) (Judge response quality)
 - @hub-of-hubs/score-hub-connections
+- @esoi/evolve-python-code
 
 **Artifacts:**
 - [quest_ai_runner/self/area_integrity.py](../area_integrity.py)

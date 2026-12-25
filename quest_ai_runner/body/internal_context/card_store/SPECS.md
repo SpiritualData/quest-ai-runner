@@ -8,7 +8,7 @@
 
 ### persist-cards:qdrant
 
-<!-- esoi-base: name=86644892 description=0c796951 advantages=ce6c403e disadvantages=29a0e837 artifacts=9befcd7c solution_id=2d0cdb74 -->
+<!-- esoi-base: name=86644892 description=0c796951 advantages=ce6c403e disadvantages=29a0e837 artifacts=9befcd7c solution_id=2d0cdb74 uses_solution_ids=61eb08a5 -->
 
 **Name:** Vector Database Repository
 
@@ -23,11 +23,14 @@
 
 **Solution id:** [persist-cards](../SPECS.md#persist-cards) (Persist cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### persist-cards:quest_api
 
-<!-- esoi-base: name=b56e1d9f description=e579123c advantages=1644b698 disadvantages=7de666ef artifacts=8bd8d8d2 solution_id=2d0cdb74 -->
+<!-- esoi-base: name=b56e1d9f description=e579123c advantages=1644b698 disadvantages=7de666ef artifacts=8bd8d8d2 solution_id=2d0cdb74 uses_solution_ids=61eb08a5 -->
 
 **Name:** Hosted Card API Repository
 
@@ -42,11 +45,14 @@
 
 **Solution id:** [persist-cards](../SPECS.md#persist-cards) (Persist cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### cache-cards:null
 
-<!-- esoi-base: name=cca76344 description=af665a95 advantages=f01d769c disadvantages=e796a1d9 artifacts=8bd8d8d2 solution_id=d84d78bf -->
+<!-- esoi-base: name=cca76344 description=af665a95 advantages=f01d769c disadvantages=e796a1d9 artifacts=8bd8d8d2 solution_id=d84d78bf uses_solution_ids=61eb08a5 -->
 
 **Name:** Card Repository with a Cache Seam and a Null Cache
 
@@ -61,11 +67,14 @@
 
 **Solution id:** [cache-cards](../../../../esoi/transitional-hub-parts/SPECS.md#cache-cards) (Cache cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### cache-cards:file
 
-<!-- esoi-base: name=0f1a59cb description=a7443f8b advantages=5a6c6c76 disadvantages=aab3e4e7 artifacts=64332190 solution_id=d84d78bf -->
+<!-- esoi-base: name=0f1a59cb description=a7443f8b advantages=5a6c6c76 disadvantages=aab3e4e7 artifacts=64332190 solution_id=d84d78bf uses_solution_ids=61eb08a5 -->
 
 **Name:** Durable File Cache
 
@@ -80,11 +89,14 @@
 
 **Solution id:** [cache-cards](../../../../esoi/transitional-hub-parts/SPECS.md#cache-cards) (Cache cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### store-and-find-cards:repository_tidy
 
-<!-- esoi-base: name=22692fef description=48911d6a advantages=2f0a4d50 disadvantages=05c795ca artifacts=8faa59e1 solution_id=7fdda0d1 uses_solution_ids=23515b21 -->
+<!-- esoi-base: name=22692fef description=48911d6a advantages=2f0a4d50 disadvantages=05c795ca artifacts=8faa59e1 solution_id=7fdda0d1 uses_solution_ids=912dcdf1 -->
 
 **Name:** Repository Tidy
 
@@ -101,12 +113,13 @@
 
 **Uses solution ids:**
 - [propose-cards-from-files](../../../intelligence/subconscious/SPECS.md#propose-cards-from-files) (Propose cards from files)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### store-and-find-cards:local_folder_tidy
 
-<!-- esoi-base: name=2b79d44a description=8dbff3e1 advantages=fdf60c7d disadvantages=ae01838c artifacts=1b119156 solution_id=7fdda0d1 -->
+<!-- esoi-base: name=2b79d44a description=8dbff3e1 advantages=fdf60c7d disadvantages=ae01838c artifacts=1b119156 solution_id=7fdda0d1 uses_solution_ids=61eb08a5 -->
 
 **Name:** Tidy at Open of a Local Folder
 
@@ -121,11 +134,14 @@
 
 **Solution id:** [store-and-find-cards](../SPECS.md#store-and-find-cards) (Store and find cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### store-and-find-cards:qar-card-repository
 
-<!-- esoi-base: name=b5820062 description=255c2bc4 advantages=1fbbc20d disadvantages=c5c9692d artifacts=db94b27a solution_id=7fdda0d1 -->
+<!-- esoi-base: name=b5820062 description=255c2bc4 advantages=1fbbc20d disadvantages=c5c9692d artifacts=db94b27a solution_id=7fdda0d1 uses_solution_ids=61eb08a5 -->
 
 **Name:** QAR Card Repository
 
@@ -140,11 +156,14 @@
 
 **Solution id:** [store-and-find-cards](../SPECS.md#store-and-find-cards) (Store and find cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### store-and-find-cards:quest-api-cards
 
-<!-- esoi-base: name=6354fe9b description=2c4a76d7 advantages=e1ec128c disadvantages=65231f6f artifacts=db94b27a solution_id=7fdda0d1 -->
+<!-- esoi-base: name=6354fe9b description=2c4a76d7 advantages=e1ec128c disadvantages=65231f6f artifacts=db94b27a solution_id=7fdda0d1 uses_solution_ids=61eb08a5 -->
 
 **Name:** Quest Backend Card API from the Environment
 
@@ -159,4 +178,7 @@
 
 **Solution id:** [store-and-find-cards](../SPECS.md#store-and-find-cards) (Store and find cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

@@ -13,7 +13,7 @@
 
 ### self
 
-<!-- esoi-base: name=8cf04260 vision_statement=2258f849 opportunities=805c9904 solution_coherence=9c79f1f4 implements=bb6b8d80 uses_solution_ids=4e3118e6 artifacts=065ebc8a description=16bba688 advantages=a467d886 disadvantages=e432e8f5 -->
+<!-- esoi-base: name=8cf04260 vision_statement=2258f849 opportunities=805c9904 solution_coherence=9c79f1f4 implements=bb6b8d80 uses_solution_ids=13ba6035 artifacts=065ebc8a description=16bba688 advantages=a467d886 disadvantages=e432e8f5 -->
 
 **Name:** Quest Self
 
@@ -30,6 +30,7 @@
 - [quest-intelligence](../SPECS.md#quest-intelligence) (Answer for what the person is working toward)
 - [quest-world](../SPECS.md#quest-world) (Fence what the assistant reaches and changes)
 - [quest-consciousness](../SPECS.md#quest-consciousness) (Make the assistant each Quest user's own)
+- @esoi/evolve-python-code
 
 **Artifacts:**
 - [quest_ai_runner/self/respond.py](respond.py)
@@ -131,7 +132,7 @@
 
 ### verify-system-integrity:__init__
 
-<!-- esoi-base: name=a1e726df description=a702a969 advantages=add70c1f disadvantages=7a558482 artifacts=e94ae899 solution_id=584f0427 -->
+<!-- esoi-base: name=a1e726df description=a702a969 advantages=add70c1f disadvantages=7a558482 artifacts=e94ae899 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Package Root with Front Doors
 
@@ -146,11 +147,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:async_bridge
 
-<!-- esoi-base: name=b92aad93 description=365b92ab advantages=17b48197 disadvantages=f9b715c9 artifacts=5b7f50c0 solution_id=584f0427 -->
+<!-- esoi-base: name=b92aad93 description=365b92ab advantages=17b48197 disadvantages=f9b715c9 artifacts=5b7f50c0 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Long-Lived Background Loop Bridge
 
@@ -165,11 +169,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:live_surface
 
-<!-- esoi-base: name=d96c71ec description=65e380bd advantages=172c85e2 disadvantages=822b3ede artifacts=1b1989a4 solution_id=584f0427 -->
+<!-- esoi-base: name=d96c71ec description=65e380bd advantages=172c85e2 disadvantages=822b3ede artifacts=1b1989a4 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Live Package-Surface Driver
 
@@ -184,11 +191,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:minimal_lane
 
-<!-- esoi-base: name=a2516a7a description=08f58cb1 advantages=4871ff0c disadvantages=5c453886 artifacts=67e70d52 solution_id=584f0427 -->
+<!-- esoi-base: name=a2516a7a description=08f58cb1 advantages=4871ff0c disadvantages=5c453886 artifacts=67e70d52 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Minimal Lane Example
 
@@ -203,11 +213,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:custom_consumer
 
-<!-- esoi-base: name=f9957ee5 description=e70210d3 advantages=11d42668 disadvantages=f4b6daf6 artifacts=67374ef8 solution_id=584f0427 -->
+<!-- esoi-base: name=f9957ee5 description=e70210d3 advantages=11d42668 disadvantages=f4b6daf6 artifacts=67374ef8 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Custom Consumer Configuration Example
 
@@ -222,11 +235,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:live_examples
 
-<!-- esoi-base: name=d94cecd0 description=6b429bde advantages=a7dc10f9 disadvantages=9db6c6b0 artifacts=877457fc solution_id=584f0427 -->
+<!-- esoi-base: name=d94cecd0 description=6b429bde advantages=a7dc10f9 disadvantages=9db6c6b0 artifacts=877457fc solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Example Check Harness
 
@@ -241,11 +257,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:config
 
-<!-- esoi-base: name=12ebb2a0 description=dda3ab3e advantages=ce6a1437 disadvantages=e2424d91 artifacts=b8ff2503 solution_id=584f0427 -->
+<!-- esoi-base: name=12ebb2a0 description=dda3ab3e advantages=ce6a1437 disadvantages=e2424d91 artifacts=b8ff2503 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Configuration Dataclass and File Entry Point
 
@@ -260,11 +279,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:config_file
 
-<!-- esoi-base: name=91eec69b description=a9d5365c advantages=ceb64766 disadvantages=e8cf3722 artifacts=f4c546a9 solution_id=584f0427 -->
+<!-- esoi-base: name=91eec69b description=a9d5365c advantages=ceb64766 disadvantages=e8cf3722 artifacts=f4c546a9 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Strict TOML File Loader
 
@@ -279,11 +301,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:config_environment
 
-<!-- esoi-base: name=2792dccb description=caa3f27a advantages=5e901225 disadvantages=5dc7631c artifacts=a8415fd7 solution_id=584f0427 -->
+<!-- esoi-base: name=2792dccb description=caa3f27a advantages=5e901225 disadvantages=5dc7631c artifacts=a8415fd7 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Environment and Env-File Layering
 
@@ -298,11 +323,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:config_core_settings
 
-<!-- esoi-base: name=44bf1ab7 description=0dfefdaf advantages=ae5e4985 disadvantages=e276fe79 artifacts=b497776c solution_id=584f0427 -->
+<!-- esoi-base: name=44bf1ab7 description=0dfefdaf advantages=ae5e4985 disadvantages=e276fe79 artifacts=b497776c solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Environment-Backed Tuning Settings
 
@@ -317,11 +345,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:runtime_settings
 
-<!-- esoi-base: name=d85790a5 description=4a5aa519 advantages=61bc66f0 disadvantages=04de991e artifacts=e956ad18 solution_id=584f0427 -->
+<!-- esoi-base: name=d85790a5 description=4a5aa519 advantages=61bc66f0 disadvantages=04de991e artifacts=e956ad18 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Injected Core Settings Holder
 
@@ -336,11 +367,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:qar_config
 
-<!-- esoi-base: name=866f8775 description=5b916fe9 advantages=e717bbb1 disadvantages=64773acd artifacts=d5e9ab80 solution_id=584f0427 -->
+<!-- esoi-base: name=866f8775 description=5b916fe9 advantages=e717bbb1 disadvantages=64773acd artifacts=d5e9ab80 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Layered Configuration Evaluation Arm
 
@@ -355,11 +389,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:cli
 
-<!-- esoi-base: name=1ecac37d description=20c053dc advantages=1e9daf58 disadvantages=f72e24aa artifacts=eec1ba8b solution_id=584f0427 -->
+<!-- esoi-base: name=1ecac37d description=20c053dc advantages=1e9daf58 disadvantages=f72e24aa artifacts=eec1ba8b solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Command Dispatcher
 
@@ -374,11 +411,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:cli_parser
 
-<!-- esoi-base: name=e178c0b0 description=3c036b08 advantages=15ea7eb5 disadvantages=dfb55361 artifacts=523af0ed solution_id=584f0427 -->
+<!-- esoi-base: name=e178c0b0 description=3c036b08 advantages=15ea7eb5 disadvantages=dfb55361 artifacts=523af0ed solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Declarative Argument Tree
 
@@ -393,11 +433,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:cli_quest
 
-<!-- esoi-base: name=7754e287 description=211e9492 advantages=c3113542 disadvantages=7cc1f87a artifacts=7ae09d01 solution_id=584f0427 -->
+<!-- esoi-base: name=7754e287 description=211e9492 advantages=c3113542 disadvantages=7cc1f87a artifacts=7ae09d01 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Quest API Subcommands
 
@@ -412,11 +455,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:store_cli
 
-<!-- esoi-base: name=ae8a56ef description=812f319a advantages=6e00d09f disadvantages=66dc069d artifacts=f08a5b13 solution_id=584f0427 -->
+<!-- esoi-base: name=ae8a56ef description=812f319a advantages=6e00d09f disadvantages=66dc069d artifacts=f08a5b13 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Card-Store Maintenance Commands
 
@@ -431,11 +477,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:__main__
 
-<!-- esoi-base: name=c97e6d76 description=6c928bbc advantages=d688b307 disadvantages=521416c2 artifacts=599401ee solution_id=584f0427 -->
+<!-- esoi-base: name=c97e6d76 description=6c928bbc advantages=d688b307 disadvantages=521416c2 artifacts=599401ee solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Tool Catalog Shell Entry
 
@@ -450,11 +499,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:qar_main
 
-<!-- esoi-base: name=ef29e904 description=ffc2ea1c advantages=22429110 disadvantages=2a47a7d4 artifacts=9b05f69c solution_id=584f0427 -->
+<!-- esoi-base: name=ef29e904 description=ffc2ea1c advantages=22429110 disadvantages=2a47a7d4 artifacts=9b05f69c solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Real-Entry-Point Evaluation Arm
 
@@ -469,7 +521,10 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:README.md
 
@@ -492,7 +547,7 @@
 
 ### verify-system-integrity:shipped_docs
 
-<!-- esoi-base: name=3adc3d89 description=7ec3e95a advantages=86d24f5a disadvantages=54d568c9 artifacts=9c3d305f solution_id=584f0427 -->
+<!-- esoi-base: name=3adc3d89 description=7ec3e95a advantages=86d24f5a disadvantages=54d568c9 artifacts=9c3d305f solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Shipped-Documents Evaluation Arm
 
@@ -507,7 +562,10 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:rules_only
 
@@ -527,7 +585,7 @@
 
 ### verify-system-integrity:conftest
 
-<!-- esoi-base: name=3c8e1b88 description=f6145282 advantages=15b1a902 disadvantages=d7300ab0 artifacts=e52e4ddd solution_id=584f0427 -->
+<!-- esoi-base: name=3c8e1b88 description=f6145282 advantages=15b1a902 disadvantages=d7300ab0 artifacts=e52e4ddd solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Offline Suite Configuration
 
@@ -542,11 +600,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:collect_by_file
 
-<!-- esoi-base: name=230a8510 description=56fb5691 advantages=6df79b02 disadvantages=2305ed12 artifacts=2cb0c79a solution_id=584f0427 -->
+<!-- esoi-base: name=230a8510 description=56fb5691 advantages=6df79b02 disadvantages=2305ed12 artifacts=2cb0c79a solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Collection Check by Test File
 
@@ -561,11 +622,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:live_scanner
 
-<!-- esoi-base: name=27b9d83b description=69cc7761 advantages=fc58afe5 disadvantages=d50170fb artifacts=46d290e3 solution_id=584f0427 -->
+<!-- esoi-base: name=27b9d83b description=69cc7761 advantages=fc58afe5 disadvantages=d50170fb artifacts=46d290e3 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Planted-Secret Evaluation Arm
 
@@ -580,11 +644,14 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:tag_list_with_check
 
-<!-- esoi-base: name=86ef73e2 description=0adca55b advantages=2635b63d disadvantages=9f5a47fc artifacts=fea28dc4 solution_id=584f0427 -->
+<!-- esoi-base: name=86ef73e2 description=0adca55b advantages=2635b63d disadvantages=9f5a47fc artifacts=fea28dc4 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Problem-Linked Tag List with a Check Rule and a Lookup
 
@@ -599,7 +666,10 @@
 
 **Solution id:** [verify-system-integrity](#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 

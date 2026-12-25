@@ -23,8 +23,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Fast-Tier Model Writes Metadata and Categories (Today)](SPECS.md#propose-cards-from-filesfast_model_labels)** | `propose-cards-from-files:fast_model_labels` | On card creation or refresh a fast-tier model writes the metadata, and after a run it places modified files into cards. | [`card_metadata_generator.py`](card_metadata_generator.py) |  | none |
-| **[QAR Topic Bootstrap](SPECS.md#propose-cards-from-filesqar_topic_bootstrap)** | `propose-cards-from-files:qar_topic_bootstrap` | The topic cards QAR's bootstrap proposes for files no card covers: areas discovered, topics written per area, duplicates folded into the cards ``existing`` holds. Returns ``{id, name, keywords, summary, files}`` (files as paths); the bootstrap stamps, limits and writes them. With no model nothing can be identified and the answer is an empty list. | [`qar_topic_bootstrap.py`](qar_topic_bootstrap.py) | selected | none |
+| **[Fast-Tier Model Writes Metadata and Categories (Today)](SPECS.md#propose-cards-from-filesfast_model_labels)** | `propose-cards-from-files:fast_model_labels` | On card creation or refresh a fast-tier model writes the metadata, and after a run it places modified files into cards. | [`card_metadata_generator.py`](card_metadata_generator.py) |  | `@esoi/evolve-python-code` |
+| **[QAR Topic Bootstrap](SPECS.md#propose-cards-from-filesqar_topic_bootstrap)** | `propose-cards-from-files:qar_topic_bootstrap` | The topic cards QAR's bootstrap proposes for files no card covers: areas discovered, topics written per area, duplicates folded into the cards ``existing`` holds. Returns ``{id, name, keywords, summary, files}`` (files as paths); the bootstrap stamps, limits and writes them. With no model nothing can be identified and the answer is an empty list. | [`qar_topic_bootstrap.py`](qar_topic_bootstrap.py) | selected | `@esoi/evolve-python-code` |
 
 ## Where to go next
 

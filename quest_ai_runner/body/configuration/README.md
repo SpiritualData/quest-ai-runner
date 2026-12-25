@@ -18,7 +18,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Registry of Built-in and Host Resolvers](SPECS.md#quest-contextnote)** | `quest-context:note` | A small protocol plus a registry mapping item type to resolver, with built-in note and file resolvers, coercion of plain callables into resolvers, and host entries overriding built-ins. Missing types render an unresolved-pointer line and errors return empty text. | [`config_assembler.py`](config_assembler.py) |  | none |
+| **[Registry of Built-in and Host Resolvers](SPECS.md#quest-contextnote)** | `quest-context:note` | A small protocol plus a registry mapping item type to resolver, with built-in note and file resolvers, coercion of plain callables into resolvers, and host entries overriding built-ins. Missing types render an unresolved-pointer line and errors return empty text. | [`config_assembler.py`](config_assembler.py) |  | `@esoi/evolve-python-code` |
 
 ## Where to go next
 

@@ -211,3 +211,5 @@ Q4,metric-operate-a-quest,"Pending: the only stage is one real run, because ever
 Q4,metric-ground-in-intent,"Pending: the only stage is one real run, because every arm of this metric calls a model; the second stage follows the model-free first stage named in the Q2 waiver of this metric."
 Q4,metric-keep-a-working-stream,"Pending: the only stage is one real run, because every arm of this metric calls a model; the second stage follows the model-free first stage named in the Q2 waiver of this metric."
 Q4,metric-explain-an-answer,"Pending: the only stage is one real run, because every arm of this metric calls a model; the second stage follows the model-free first stage named in the Q2 waiver of this metric."
+S4,quest_ai_runner/intelligence/mind/context_intake/orchestrator_run_begin.py,"Not split: intelligence/mind is archived once the hub's flow replaces it (Joshua, 2026-12-24)"
+S4,quest_ai_runner/intelligence/mind/delegation/orchestrator_deep_run.py,"Not split: intelligence/mind is archived once the hub's flow replaces it (Joshua, 2026-12-24)"

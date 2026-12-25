@@ -44,7 +44,7 @@ load_all, read_result, write_delete_result, revision = persist_cards(write_input
 
 ### [Store and find cards](SPECS.md#store-and-find-cards) ([`store-and-find-cards`](SPECS.md#store-and-find-cards))
 
-- **Uses:** [Propose cards from files](../../intelligence/subconscious/SPECS.md#propose-cards-from-files)
+- **Uses:** `@esoi/evolve-python-code`, [Propose cards from files](../../intelligence/subconscious/SPECS.md#propose-cards-from-files)
 - **Used by:** [State an account as it is now](../../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Give each request the person's own Quest context](../SPECS.md#quest-context), [Prepare information for the Mind](../../intelligence/SPECS.md#prepare-information-for-the-mind), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("store-and-find-cards", 'rust release')`
 - **Selected implementation:** **[Quest Backend Card API from the Environment](card_store/SPECS.md#store-and-find-cardsquest-api-cards):** Keeps hub cards in the Quest backend card API named by QUEST_BASE_URL and QUEST_API_KEY, so a consumer with a Quest account passes no repository.
@@ -87,6 +87,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Private Data Crossing Scope](SPECS.md#prob-private-data-crosses-scope):** Data from one user, team or quest reaches another one's prompt or store, through retrieval, caches, conversation recall, shared stores or the sources fed to the AI.
 - **Ideals:**
   - **[Contained Scope](SPECS.md#ideal-contained-scope):** Data stays inside the user, team and quest it belongs to, on every read and write path.
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Give each request the person's own Quest context](../SPECS.md#quest-context)
 - **Entry call:** `quest_ai_runner.run("feed-context-sources", {'quest_id': 'quest-id'})`
 - **Selected implementation:** **[The Update Engine over Its Built-in Channels](SPECS.md#feed-context-sourcesquest_channels):** Gathers what changed on a card since it was last looked at from the channels the card watches (quest notes, goal updates, decisions, reflections, insights, Drive, mail, Notion, Google Chat) into one bundle, with no Quest client until a caller builds one.
@@ -122,6 +123,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Private Data Crossing Scope](SPECS.md#prob-private-data-crosses-scope):** Data from one user, team or quest reaches another one's prompt or store, through retrieval, caches, conversation recall, shared stores or the sources fed to the AI.
 - **Ideals:**
   - **[Contained Scope](SPECS.md#ideal-contained-scope):** Data stays inside the user, team and quest it belongs to, on every read and write path.
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Give each request the person's own Quest context](../SPECS.md#quest-context)
 - **Entry call:** `quest_ai_runner.run("persist-cards", 'card-1')`
 - **Selected implementation:** **[Hosted Card API Repository](card_store/SPECS.md#persist-cardsquest_api):** Reads and writes cards through the host application's card API with a bearer key, choosing a private, team or organisation scope per call, resolving id collisions in favour of the write scope, and server-side embedding and search. Failures are logged loudly, counted and kept. Measured by the same conformance scenarios against an in-process fake of the documented card contract.
@@ -155,7 +157,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 ## Solutions from a library
 
 - [Store and find cards](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`store-and-find-cards`): A small store that keeps cards, the hub's own memory unit, and finds them again by words or a tag. Adopted from the library `hub`.
-- [Give the AI a system's internal context](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`feed-context-sources`): Declares where the system's data lives and which World tool reads it. Specializes the library `hub`.
 
 ## Specification files
 

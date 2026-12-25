@@ -8,7 +8,7 @@
 
 ### offer-steps-that-similar-requests-needed:quest_turn
 
-<!-- esoi-base: name=e4543f5e description=7cb94e08 advantages=f30613f3 disadvantages=c96ac901 artifacts=eb4f0790 solution_id=3ba21ac1 -->
+<!-- esoi-base: name=e4543f5e description=7cb94e08 advantages=f30613f3 disadvantages=c96ac901 artifacts=eb4f0790 solution_id=3ba21ac1 uses_solution_ids=61eb08a5 -->
 
 **Name:** Quest Turn Reads Ahead
 
@@ -23,7 +23,10 @@
 
 **Solution id:** [offer-steps-that-similar-requests-needed](../SPECS.md#offer-steps-that-similar-requests-needed) (Offer steps that similar requests needed)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 

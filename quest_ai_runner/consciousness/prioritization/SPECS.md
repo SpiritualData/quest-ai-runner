@@ -8,7 +8,7 @@
 
 ### prioritize-what-competes-for-attention:quest_ordering
 
-<!-- esoi-base: name=ff46d523 description=5666cf8e advantages=28e6509b disadvantages=9a8fc100 artifacts=406f09ec solution_id=42d140ba -->
+<!-- esoi-base: name=ff46d523 description=5666cf8e advantages=28e6509b disadvantages=9a8fc100 artifacts=406f09ec solution_id=42d140ba uses_solution_ids=61eb08a5 -->
 
 **Name:** Quest Ordering
 
@@ -23,4 +23,7 @@
 
 **Solution id:** [prioritize-what-competes-for-attention](../SPECS.md#prioritize-what-competes-for-attention) (Prioritize what competes for attention)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

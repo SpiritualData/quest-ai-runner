@@ -9,7 +9,7 @@
 
 ### context_retriever
 
-<!-- esoi-base: name=4263a71d vision_statement=825d0302 opportunities=f5c05554 solution_coherence=7064aa57 implements=0a967177 uses_solution_ids=6643fd32 artifacts=d13780e8 description=5f118f08 advantages=44c027a0 disadvantages=805d8a75 -->
+<!-- esoi-base: name=4263a71d vision_statement=825d0302 opportunities=f5c05554 solution_coherence=7064aa57 implements=0a967177 uses_solution_ids=adadc72e artifacts=d13780e8 description=5f118f08 advantages=44c027a0 disadvantages=805d8a75 -->
 
 **Name:** Chosen Context
 
@@ -23,6 +23,9 @@
 
 **Uses solution ids:**
 - [quest-context](../../../body/SPECS.md#quest-context) (Give each request the person's own Quest context)
+- @hub/index-by-meaning
+- @esoi/spec-search
+- @esoi/evolve-python-code
 
 **Artifacts:**
 - [quest_ai_runner/intelligence/subconscious/area_context_retriever.py](../area_context_retriever.py)
@@ -39,7 +42,7 @@
 
 ### ideal-self-explaining-app
 
-<!-- esoi-base: name=ee835a2e principle=f95673d3 state_description=bd077c39 hints_of_measurement=1a2f9982 problem_ids=ba819c74 solution_ids=818da98b parent_ideal_ids=4b361c2b -->
+<!-- esoi-base: name=ee835a2e principle=f95673d3 state_description=bd077c39 hints_of_measurement=1a2f9982 problem_ids=ba819c74 solution_ids=6643fd32 parent_ideal_ids=4b361c2b -->
 
 **Name:** Self-Explaining App
 
@@ -54,8 +57,6 @@
 
 **Solution ids:**
 - [quest-context](../../../body/SPECS.md#quest-context) (Give each request the person's own Quest context)
-- [spec-selection](../../../../esoi/transitional-hub-parts/SPECS.md#spec-selection) (Select specifications for a request)
-- [search-cards-and-specs](../../../../esoi/transitional-hub-parts/SPECS.md#search-cards-and-specs) (Search cards and specifications together)
 
 **Parent ideal ids:**
 - [QI2](../../../body/SPECS.md#qi2) (Personally Grounded Help)
@@ -133,85 +134,9 @@
 
 ## Implementations
 
-### spec-selection:lexical-vector-llm
-
-<!-- esoi-base: name=27ba9439 description=98c2e78b advantages=0029851d disadvantages=bfe95b96 artifacts=086b23b0 solution_id=b7757a2d -->
-
-**Name:** Lexical TF-IDF, Optional Vector Search, Parallel Batched Model Judging
-
-**Description:** Field-weighted TF-IDF over the index's own terms proposes candidates; an injected vector search proposes more, fused by reciprocal rank; the candidates' one-line descriptions are cut into batches and a cheap model judges all batches in parallel; ids not offered are dropped, a failed batch keeps its candidates, and each selected record brings its links.
-
-**Advantages:** Words, meaning and judgement each do what they are good at; latency is one call; degrades to the lexical candidates when a model or vector call fails.
-
-**Disadvantages:** Costs one cheap model call per batch of candidates; the vector search is the consumer's to supply.
-
-**Artifacts:**
-- [quest_ai_runner/intelligence/critical_thinking/esoi_application/spec_selection.py](../../critical_thinking/esoi_application/spec_selection.py)
-
-**Solution id:** [spec-selection](../../../../esoi/transitional-hub-parts/SPECS.md#spec-selection) (Select specifications for a request)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
-
-### spec-selection:lexical-only
-
-<!-- esoi-base: name=fd30aa69 description=e634f481 advantages=d0fd05a7 disadvantages=16dd6233 artifacts=086b23b0 solution_id=b7757a2d -->
-
-**Name:** Lexical Top Few Only
-
-**Description:** The best few lexical matches and their links, with no vector search and no model.
-
-**Advantages:** Free and instant; the baseline for what the rest adds.
-
-**Disadvantages:** Misses a record that shares no word with the request, and cannot tell a keyword match that does not apply.
-
-**Artifacts:**
-- [quest_ai_runner/intelligence/critical_thinking/esoi_application/spec_selection.py](../../critical_thinking/esoi_application/spec_selection.py)
-
-**Solution id:** [spec-selection](../../../../esoi/transitional-hub-parts/SPECS.md#spec-selection) (Select specifications for a request)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
-
-### spec-selection:lexical-vector-gated
-
-<!-- esoi-base: name=0c574610 description=b3ea0607 advantages=e0e5a0e9 disadvantages=73fdb001 artifacts=086b23b0 solution_id=b7757a2d -->
-
-**Name:** Lexical Vector Gated
-
-**Description:** Lexical plus vector candidates, then a confidence gate: a clear case is answered from the two searches' agreement and an empty case returns nothing, both with no model call; every other request costs one call that judges the best ``GATE_POOL`` candidates together. Cheaper and faster than judging every request in batches, with the model kept for the requests that need it. With no provider the ambiguous requests return the best fused candidates.
-
-**Advantages:** One model call (or none) per request instead of one per batch: a clear case and an empty case are answered from the two searches alone, so it is cheaper and faster than judging every request. Selected because: the 2026-10-20 run of metric-spec-selection on the labelled requests (the results log has the commit and the cases) ranked lexical-vector-gated first on the balanced score, above lexical-vector-llm (which returned a crowd), lexical-vector and lexical-only
-
-**Disadvantages:** The gate thresholds are tuned on this dataset and can answer a clear-looking wrong case without a model's check; needs a vector search that returns scores.
-
-**Artifacts:**
-- [quest_ai_runner/intelligence/critical_thinking/esoi_application/spec_selection.py](../../critical_thinking/esoi_application/spec_selection.py)
-
-**Solution id:** [spec-selection](../../../../esoi/transitional-hub-parts/SPECS.md#spec-selection) (Select specifications for a request)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
-
-### spec-selection:quest-records-idf
-
-<!-- esoi-base: name=c88bc9ad description=b529aad2 advantages=f31c7597 disadvantages=3b3956ab artifacts=086b23b0 solution_id=b7757a2d -->
-
-**Name:** Rarity-Weighted Overlap for One Quest's Milestones
-
-**Description:** Scores each milestone record of a pinned quest by the words a short cue shares with its name, metric names and text, each word weighted by how rare it is among the milestones; returns the best and any near-equal one in the quest's own order. No model, no vector search.
-
-**Advantages:** Free and instant; finds the milestone a cue such as 'get the store release moving' concerns from the quest's own records, which a code-oriented spec index does not hold.
-
-**Disadvantages:** Words only: a cue that shares no word with its milestone finds nothing, and no recorded measure with this metric yet.
-
-**Artifacts:**
-- [quest_ai_runner/intelligence/critical_thinking/esoi_application/spec_selection.py](../../critical_thinking/esoi_application/spec_selection.py)
-
-**Solution id:** [spec-selection](../../../../esoi/transitional-hub-parts/SPECS.md#spec-selection) (Select specifications for a request)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
-
 ### retrieve-context-within-a-token-budget:idf_docstrings
 
-<!-- esoi-base: name=35e21f40 description=53297b05 advantages=eb824af1 disadvantages=a046e8c6 artifacts=86344d03 solution_id=f8329745 -->
+<!-- esoi-base: name=35e21f40 description=53297b05 advantages=eb824af1 disadvantages=a046e8c6 artifacts=86344d03 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Field-Weighted Keyword Arm
 
@@ -226,11 +151,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:idf_paths_only
 
-<!-- esoi-base: name=401f1b9c description=b29eeaf6 advantages=93b22c44 disadvantages=d31a82fc artifacts=91a5605a solution_id=f8329745 -->
+<!-- esoi-base: name=401f1b9c description=b29eeaf6 advantages=93b22c44 disadvantages=d31a82fc artifacts=91a5605a solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Docstring Ablation of the Keyword Arm
 
@@ -245,11 +173,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:blind_grep
 
-<!-- esoi-base: name=f54d28fd description=3a23d0c3 advantages=efcbd296 disadvantages=0d416662 artifacts=1301e987 solution_id=f8329745 -->
+<!-- esoi-base: name=f54d28fd description=3a23d0c3 advantages=efcbd296 disadvantages=0d416662 artifacts=1301e987 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Blind Text Search
 
@@ -264,11 +195,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:vector_bge_small
 
-<!-- esoi-base: name=800eaa94 description=9ba87a6c advantages=ac3f9088 disadvantages=5f482e3a artifacts=a19e125a solution_id=f8329745 -->
+<!-- esoi-base: name=800eaa94 description=9ba87a6c advantages=ac3f9088 disadvantages=5f482e3a artifacts=a19e125a solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Plain Cosine Semantic Baseline
 
@@ -283,11 +217,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hybrid_union
 
-<!-- esoi-base: name=031c0943 description=4a87f190 advantages=462bdc6a disadvantages=1f0cd438 artifacts=c2990eef solution_id=f8329745 -->
+<!-- esoi-base: name=031c0943 description=4a87f190 advantages=462bdc6a disadvantages=1f0cd438 artifacts=c2990eef solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Keyword Plus Vector Fusion (Measured Live Class)
 
@@ -302,11 +239,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:file
 
-<!-- esoi-base: name=060e9475 description=ff22a84f advantages=cf97085c disadvantages=fe9b25fc artifacts=d47fec3d solution_id=f8329745 -->
+<!-- esoi-base: name=060e9475 description=ff22a84f advantages=cf97085c disadvantages=fe9b25fc artifacts=d47fec3d solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Card-File Keyword Store
 
@@ -321,11 +261,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:vector
 
-<!-- esoi-base: name=66e6e684 description=6deae4f9 advantages=18cb20dc disadvantages=59cfa2a4 artifacts=088eb39f solution_id=f8329745 -->
+<!-- esoi-base: name=66e6e684 description=6deae4f9 advantages=18cb20dc disadvantages=59cfa2a4 artifacts=088eb39f solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Semantic Card Retrieval
 
@@ -340,11 +283,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hybrid
 
-<!-- esoi-base: name=c93a3e44 description=33d222d4 advantages=8680dafb disadvantages=2f055c32 artifacts=832643ad solution_id=f8329745 -->
+<!-- esoi-base: name=c93a3e44 description=33d222d4 advantages=8680dafb disadvantages=2f055c32 artifacts=832643ad solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Parallel Keyword and Vector Fusion
 
@@ -359,11 +305,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:bm25
 
-<!-- esoi-base: name=4db204f5 description=03ea40e6 advantages=8a3330ff disadvantages=98870c4e artifacts=fc8e0015 solution_id=f8329745 -->
+<!-- esoi-base: name=4db204f5 description=03ea40e6 advantages=8a3330ff disadvantages=98870c4e artifacts=fc8e0015 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Exact-Content BM25 Arm
 
@@ -378,11 +327,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:rep
 
-<!-- esoi-base: name=f3acafc3 description=4a2f8139 advantages=fd3292bc disadvantages=7fe12832 artifacts=7f26cd3e solution_id=f8329745 -->
+<!-- esoi-base: name=f3acafc3 description=4a2f8139 advantages=fd3292bc disadvantages=7fe12832 artifacts=7f26cd3e solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Per-Agent Preference Wrapper
 
@@ -397,11 +349,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:composite
 
-<!-- esoi-base: name=d111a22f description=a4a74a73 advantages=ac2cf5d4 disadvantages=df671ea5 artifacts=d5421121 solution_id=f8329745 -->
+<!-- esoi-base: name=d111a22f description=a4a74a73 advantages=ac2cf5d4 disadvantages=df671ea5 artifacts=d5421121 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Ordered Assembler Composition
 
@@ -416,11 +371,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:seeded_keyword_store
 
-<!-- esoi-base: name=abf19979 description=4158fee9 advantages=f2520069 disadvantages=a1d1e032 artifacts=cc13b4f5 solution_id=f8329745 -->
+<!-- esoi-base: name=abf19979 description=4158fee9 advantages=f2520069 disadvantages=a1d1e032 artifacts=cc13b4f5 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Seeded Keyword Card-Quality Arm
 
@@ -435,11 +393,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:seeded_keyword_open
 
-<!-- esoi-base: name=ba4cb36a description=89e5364a advantages=d7d1654a disadvantages=5fb452ce artifacts=d13aa766 solution_id=f8329745 -->
+<!-- esoi-base: name=ba4cb36a description=89e5364a advantages=d7d1654a disadvantages=5fb452ce artifacts=d13aa766 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Open-Gate Ablation of the Card-Quality Arm
 
@@ -454,11 +415,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:live_updater_hybrid
 
-<!-- esoi-base: name=3aaf422a description=4993a41c advantages=c3bea757 disadvantages=6bfa1f2d artifacts=c99a7e86 solution_id=f8329745 -->
+<!-- esoi-base: name=3aaf422a description=4993a41c advantages=c3bea757 disadvantages=6bfa1f2d artifacts=c99a7e86 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Live Learner Plus Hybrid Store Arm
 
@@ -473,11 +437,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:idf_hint
 
-<!-- esoi-base: name=f6c8bfa3 description=4d0fdbf0 advantages=2e4478a0 disadvantages=86fcbaea artifacts=1b1b00d4 solution_id=f8329745 -->
+<!-- esoi-base: name=f6c8bfa3 description=4d0fdbf0 advantages=2e4478a0 disadvantages=86fcbaea artifacts=1b1b00d4 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Offline Warm-Hint Builder
 
@@ -492,11 +459,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:cold_claude
 
-<!-- esoi-base: name=69bad519 description=2b35ea5c advantages=8bb61dec disadvantages=cebce2a4 artifacts=f1d2b454 solution_id=f8329745 -->
+<!-- esoi-base: name=69bad519 description=2b35ea5c advantages=8bb61dec disadvantages=cebce2a4 artifacts=f1d2b454 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Agent Without Hint
 
@@ -511,11 +481,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:warm_claude
 
-<!-- esoi-base: name=ef07a412 description=e62b9cf5 advantages=d2b21a1c disadvantages=e96692a5 artifacts=5fc140d9 solution_id=f8329745 -->
+<!-- esoi-base: name=ef07a412 description=e62b9cf5 advantages=d2b21a1c disadvantages=e96692a5 artifacts=5fc140d9 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Agent with Hint
 
@@ -530,65 +503,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
 
-### search-cards-and-specs:two_pipelines
-
-<!-- esoi-base: name=994ac573 description=3e598a0e advantages=05c473fa disadvantages=e16798d2 artifacts=7d1165b8 solution_id=7eb45251 -->
-
-**Name:** Two Pipelines Side by Side (Today)
-
-**Description:** select-context assembles cards into every run's context, and spec-selection answers the find_specs family of tools and the deep-goal slice, each with its own index, stages, budget and output. Declared as two_pipelines in core/unified_search.py: the cards an injected select-context assembler returns, then the records lexical_vector_gated returns over the record views with one link each, side by side and unchanged.
-
-**Advantages:** Both are built and measured; each is tuned to its own kind of item.
-
-**Disadvantages:** Duplicated stages and model calls; records are not in a run's context unless it calls a tool; no shared budget; card results carry no kind.
-
-**Artifacts:**
-- [quest_ai_runner/intelligence/subconscious/context_retriever/unified_search.py](unified_search.py)
-
-**Solution id:** [search-cards-and-specs](../../../../esoi/transitional-hub-parts/SPECS.md#search-cards-and-specs) (Search cards and specifications together)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
-
-### search-cards-and-specs:every_record_a_view
-
-<!-- esoi-base: name=008d1133 description=6ea3429b advantages=10799fbc disadvantages=edbba4eb solution_id=7eb45251 -->
-
-**Name:** Every Record Kind Ranked Beside Cards (Planned)
-
-**Description:** Planned. Each ESOI record (intent, problem, ideal, solution, metric) is a read-only view keyed by source and record id, read from esoi/*.csv at query time and ranked with the cards in one lexical stage, one vector stage, one fusion and one gated model choice.
-
-**Advantages:** Simplest merge: one candidate pool, nothing about records left out of ranking.
-
-**Disadvantages:** Intents, ideals and metrics compete for the budget with the items a run acts on; a run may get the why without the solution it serves; more candidates for the model to judge. It does reach a request that matches only an ideal or a metric.
-
-**Solution id:** [search-cards-and-specs](../../../../esoi/transitional-hub-parts/SPECS.md#search-cards-and-specs) (Search cards and specifications together)
-
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
-
-### search-cards-and-specs:solutions_and_problems_with_links
-
-<!-- esoi-base: name=1a2f15df description=783e5ba7 advantages=34a665f9 disadvantages=1768d70f artifacts=7d1165b8 solution_id=7eb45251 -->
-
-**Name:** Cards, Solutions and Problems Ranked; Intents, Ideals and Metrics Reached Through Links
-
-**Description:** Cards, solution records and problem records are ranked together. A solution brings its ideals, its metrics and its intent's frame; a problem brings its ideals and its intent. When the best match is a problem or an intent with no solution, the result says "no solution yet" and the run defines one. A quest, being an intent, is reached through the ground-in-intent frame. Built in quest_ai_runner/intelligence/subconscious/context_retriever/unified_search.py (cards from a store through adapters/card_views.py) and reached through the read-only tool search_cards_and_specs beside find_specs; tags filter or boost, off by default.
-
-**Advantages:** Ranks what a run acts on (cards, solutions) and where new work starts (problems); the why arrives with what it explains; a missing solution becomes a visible cue instead of an empty result.
-
-**Disadvantages:** A request that matches only an ideal or a metric, with no matching problem or solution, finds nothing; an intent with no problem or solution is not reachable; depends on links being complete. An implementation named in a request is reached only after a solution's ideal, metric and intent links, so the default link budget leaves it out. Measured on the two halves (2026-10-22, free arms), it holds neither: well below lexical_vector on the spec_selection requests, because five ranked items break the ceiling of four and ideals and metrics are linked, not ranked, and one task below the best keyword and hybrid arms on context_selection.
-
-**Artifacts:**
-- [quest_ai_runner/intelligence/subconscious/context_retriever/unified_search.py](unified_search.py)
-
-**Solution id:** [search-cards-and-specs](../../../../esoi/transitional-hub-parts/SPECS.md#search-cards-and-specs) (Search cards and specifications together)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hub_per_file_symbols
 
-<!-- esoi-base: name=df9160f8 description=201786da advantages=89c4f2fa disadvantages=75cb339b artifacts=1acff370 solution_id=f8329745 -->
+<!-- esoi-base: name=df9160f8 description=201786da advantages=89c4f2fa disadvantages=75cb339b artifacts=1acff370 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** The Hub's Per-File Card Arm
 
@@ -603,11 +525,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hub_folder_cards
 
-<!-- esoi-base: name=11f6ae07 description=56308a8b advantages=92392462 disadvantages=9eaeabd9 artifacts=7f920d29 solution_id=f8329745 -->
+<!-- esoi-base: name=11f6ae07 description=56308a8b advantages=92392462 disadvantages=9eaeabd9 artifacts=7f920d29 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** One Card per Folder, from the Hub's Card Helpers
 
@@ -622,30 +547,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
 
-### index-by-meaning:qdrant
-
-<!-- esoi-base: name=f3b9b56b description=d8c29136 advantages=218a5d08 disadvantages=54abbb61 artifacts=7566fc4e solution_id=d838e880 -->
-
-**Name:** Qdrant-Backed Vector Store
-
-**Description:** Embeds text with a pluggable or local embedder and stores it in one collection keyed by embedding dimension, with a hashed scope field filtered at search time. Sync compares stored fingerprints and re-embeds only changed or missing items, and optional capacity methods count and evict the oldest.
-
-**Advantages:** Runs embedded with no server or remotely at scale, isolates tenants without many collections, and keeps itself fresh with little cost. Selected because: QAR_VECTOR_STORE
-
-**Disadvantages:** A long card is embedded from its start only, so deep answers are missed. Embedded latency and the small local embedder are not production figures, and it has no second implementation to compare against.
-
-**Artifacts:**
-- [quest_ai_runner/body/internal_context/card_store/qdrant_vector_store.py](../../../body/internal_context/card_store/qdrant_vector_store.py)
-
-**Solution id:** [index-by-meaning](../../../../esoi/transitional-hub-parts/SPECS.md#index-by-meaning) (Index by meaning)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hub_bm25_body
 
-<!-- esoi-base: name=59ec49de description=43f76683 advantages=db1af931 disadvantages=2b2a74e3 artifacts=e19abab4 solution_id=f8329745 -->
+<!-- esoi-base: name=59ec49de description=43f76683 advantages=db1af931 disadvantages=2b2a74e3 artifacts=e19abab4 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** BM25 over Unit Bodies (Hub)
 
@@ -660,11 +569,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hub_bm25_fielded
 
-<!-- esoi-base: name=d9e127e7 description=81e4601c advantages=db1af931 disadvantages=2b2a74e3 artifacts=7a138369 solution_id=f8329745 -->
+<!-- esoi-base: name=d9e127e7 description=81e4601c advantages=db1af931 disadvantages=2b2a74e3 artifacts=7a138369 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Fielded BM25 over Title, Path and Body (Hub)
 
@@ -679,11 +591,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hub_bm25_whole_files
 
-<!-- esoi-base: name=59595672 description=a1d7165c advantages=db1af931 disadvantages=2b2a74e3 artifacts=54b82df3 solution_id=f8329745 -->
+<!-- esoi-base: name=59595672 description=a1d7165c advantages=db1af931 disadvantages=2b2a74e3 artifacts=54b82df3 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** BM25 over Whole Files (Hub)
 
@@ -698,11 +613,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hub_dense_bge_small
 
-<!-- esoi-base: name=976462e0 description=7182ae81 advantages=db1af931 disadvantages=2b2a74e3 artifacts=701facbe solution_id=f8329745 -->
+<!-- esoi-base: name=976462e0 description=7182ae81 advantages=db1af931 disadvantages=2b2a74e3 artifacts=701facbe solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Dense Retrieval with the Local Bge-Small Embedder (Hub)
 
@@ -717,11 +635,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hub_lsi
 
-<!-- esoi-base: name=23993356 description=66511047 advantages=db1af931 disadvantages=2b2a74e3 artifacts=2bff52e9 solution_id=f8329745 -->
+<!-- esoi-base: name=23993356 description=66511047 advantages=db1af931 disadvantages=2b2a74e3 artifacts=2bff52e9 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Latent Semantic Indexing (Hub)
 
@@ -736,11 +657,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hub_hybrid_rrf
 
-<!-- esoi-base: name=21e90d02 description=205b5850 advantages=db1af931 disadvantages=2b2a74e3 artifacts=14d9de09 solution_id=f8329745 -->
+<!-- esoi-base: name=21e90d02 description=205b5850 advantages=db1af931 disadvantages=2b2a74e3 artifacts=14d9de09 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** BM25 and Dense Fused by Reciprocal Rank (Hub)
 
@@ -755,11 +679,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hub_feature_rerank
 
-<!-- esoi-base: name=d120391f description=553be00f advantages=db1af931 disadvantages=2b2a74e3 artifacts=1301e987 solution_id=f8329745 -->
+<!-- esoi-base: name=d120391f description=553be00f advantages=db1af931 disadvantages=2b2a74e3 artifacts=1301e987 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Hybrid Reranked by Weighted Features and Priors (Hub)
 
@@ -774,11 +701,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hub_feature_rerank_no_priors
 
-<!-- esoi-base: name=8dfc35c1 description=0768d41c advantages=db1af931 disadvantages=2b2a74e3 artifacts=9ab8dc21 solution_id=f8329745 -->
+<!-- esoi-base: name=8dfc35c1 description=0768d41c advantages=db1af931 disadvantages=2b2a74e3 artifacts=9ab8dc21 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Feature Rerank Without Link and Co-Change Priors (Hub)
 
@@ -793,11 +723,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hub_abstaining_hybrid
 
-<!-- esoi-base: name=bbfaa615 description=4efe27f8 advantages=db1af931 disadvantages=2b2a74e3 artifacts=14a4564c solution_id=f8329745 -->
+<!-- esoi-base: name=bbfaa615 description=4efe27f8 advantages=db1af931 disadvantages=2b2a74e3 artifacts=14a4564c solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Hybrid That Returns Nothing When the Corpus Does Not Answer (Hub)
 
@@ -812,11 +745,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hub_learned_rerank
 
-<!-- esoi-base: name=45f7402b description=b59e5746 advantages=db1af931 disadvantages=2b2a74e3 artifacts=8f47c899 solution_id=f8329745 -->
+<!-- esoi-base: name=45f7402b description=b59e5746 advantages=db1af931 disadvantages=2b2a74e3 artifacts=8f47c899 solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Hybrid Reranked by a Model Trained on Past Commits (Repository) or on Earlier Private Cases (Hub)
 
@@ -831,11 +767,14 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### retrieve-context-within-a-token-budget:hub_abstaining_learned
 
-<!-- esoi-base: name=70576d09 description=d6211f59 advantages=db1af931 disadvantages=2b2a74e3 artifacts=0899084c solution_id=f8329745 -->
+<!-- esoi-base: name=70576d09 description=d6211f59 advantages=db1af931 disadvantages=2b2a74e3 artifacts=0899084c solution_id=f8329745 uses_solution_ids=61eb08a5 -->
 
 **Name:** Learned Reranker That Returns Nothing When the Corpus Does Not Answer (Hub)
 
@@ -850,7 +789,10 @@
 
 **Solution id:** [retrieve-context-within-a-token-budget](#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 
@@ -936,11 +878,11 @@
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Ideal ids.
 
-### Metric for Search cards and specifications together
+### Metric for Choose the context (search-cards-and-specs)
 
-<!-- esoi-base: purpose=b842840f cascading_conditionals=4a64665a formula=99f65e94 cascading_conditionals_when=621e97c0 solution_ids=7eb45251 measuring_solution_ids=8ae96da0 command=fd5fe8c4 parent_metric_ids=a34a6638 -->
+<!-- esoi-base: purpose=b842840f cascading_conditionals=4a64665a formula=99f65e94 cascading_conditionals_when=621e97c0 solution_ids=0a967177 measuring_solution_ids=8ae96da0 command=fd5fe8c4 parent_metric_ids=a34a6638 -->
 
-**Metric id:** metric-search-cards-and-specs · **Measures:** [search-cards-and-specs](../../../../esoi/transitional-hub-parts/SPECS.md#search-cards-and-specs)
+**Metric id:** metric-search-cards-and-specs · **Measures:** [choose-the-context](../SPECS.md#choose-the-context)
 
 **Formula:** [(measurement-harness, 0.25), (reference-set-check, 0.25), (resource-metering, 0.25), (parent-confirmation, 0.25)]
 
@@ -958,7 +900,7 @@
   - **When:** the solutions_and_problems_with_links offline arm of context_and_specs runs the whole case set with no model call
 
 **Solution ids:**
-- [search-cards-and-specs](../../../../esoi/transitional-hub-parts/SPECS.md#search-cards-and-specs) (Search cards and specifications together)
+- [choose-the-context](../SPECS.md#choose-the-context) (Choose the context)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -975,11 +917,11 @@
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Ideal ids.
 
-### Metric for Index by meaning
+### Metric for Choose the context (index-by-meaning)
 
-<!-- esoi-base: purpose=87c9fb48 cascading_conditionals=2b4e5f28 formula=4e9aeaed cascading_conditionals_when=9c92375c solution_ids=d838e880 measuring_solution_ids=d1df679e command=efb17e89 parent_metric_ids=5eac7e06 -->
+<!-- esoi-base: purpose=87c9fb48 cascading_conditionals=2b4e5f28 formula=4e9aeaed cascading_conditionals_when=9c92375c solution_ids=0a967177 measuring_solution_ids=d1df679e command=efb17e89 parent_metric_ids=5eac7e06 -->
 
-**Metric id:** metric-index-by-meaning · **Measures:** [index-by-meaning](../../../../esoi/transitional-hub-parts/SPECS.md#index-by-meaning)
+**Metric id:** metric-index-by-meaning · **Measures:** [choose-the-context](../SPECS.md#choose-the-context)
 
 **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
 
@@ -1000,7 +942,7 @@
   - **When:** a single real case runs end to end and is hand-read: esoi run vector_recall --impl qdrant_embedded --only VEC-001 --max-calls 0
 
 **Solution ids:**
-- [index-by-meaning](../../../../esoi/transitional-hub-parts/SPECS.md#index-by-meaning) (Index by meaning)
+- [choose-the-context](../SPECS.md#choose-the-context) (Choose the context)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)

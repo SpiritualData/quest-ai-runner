@@ -19,7 +19,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Live Selection Evaluation Arm](SPECS.md#choose-a-model-for-each-tierqar_selection)** | `choose-a-model-for-each-tier:qar_selection` | Calls the live selection, family, registry, fallback, outage and limit functions with a provider fake that only lists models. It is the measured arm for the rules above. | [`qar_selection.py`](qar_selection.py) |  | none |
+| **[Live Selection Evaluation Arm](SPECS.md#choose-a-model-for-each-tierqar_selection)** | `choose-a-model-for-each-tier:qar_selection` | Calls the live selection, family, registry, fallback, outage and limit functions with a provider fake that only lists models. It is the measured arm for the rules above. | [`qar_selection.py`](qar_selection.py) |  | `@esoi/evolve-python-code` |
 
 ## Where to go next
 

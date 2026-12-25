@@ -13,10 +13,11 @@ Part of [Quest Intents](../README.md)
 **Out of scope:** What could come next and its order (ESOI), whether it is worth interrupting for (the hub), reading and writing the database (the host).
 
 - **Problems:**
+  - **[Next Step Not Visible](../SPECS.md#prob-next-step-not-known-across-quests):** A person with several quests has to read through them to find what needs doing next, and what one place offers them next can differ from what another offers.
   - **[Shared intelligence kept in the product](../../../../SPECS.md#prob-shared-intelligence-kept-in-the-product):** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
 - **Ideals:**
   - **[Focused product](../../../../SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
-- **Uses:** `@hub/understand-next-focus`
+- **Uses:** `@hub/understand-next-focus`, `@esoi/evolve-python-code`
 - **Used by:** [Work from the person's quests](../../../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("know-what-is-next-on-quests", ...)`
 - **Selected implementation:** **[Quest Records to the Hub](SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub):** Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. The hub's Understand next focus is the seat that answers.
@@ -41,7 +42,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Quest Records to the Hub](SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub)** | `know-what-is-next-on-quests:quest-records-to-the-hub` | Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. The hub's Understand next focus is the seat that answers. | [`next_on_quests.py`](next_on_quests.py) | selected | `@hub/understand-next-focus` |
+| **[Quest Records to the Hub](SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub)** | `know-what-is-next-on-quests:quest-records-to-the-hub` | Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. The hub's Understand next focus is the seat that answers. | [`next_on_quests.py`](next_on_quests.py) | selected | `@hub/understand-next-focus`, `@esoi/evolve-python-code` |
 
 ## Metrics
 

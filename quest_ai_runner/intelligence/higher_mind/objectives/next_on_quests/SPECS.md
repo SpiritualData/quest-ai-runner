@@ -8,7 +8,7 @@
 
 ### know-what-is-next-on-quests
 
-<!-- esoi-base: name=ad7374bf approach=7d2cf4c3 purpose=9bfb21b9 description=3feab04b out_of_scope=481ece56 measures_of_success=5a1c20bb milestones=6ea07e4e inputs=7c9d8370 outputs=cb2733a7 effects=b4c092bb usage_notes=7d941186 problem_ids=5512e7ea ideal_ids=d32f9327 metric_ids=84fbc82e implementations=99fed518 interface_name=4c76b447 selected=99fed518 authoritative_metric_id=84fbc82e -->
+<!-- esoi-base: name=ad7374bf approach=7d2cf4c3 purpose=9bfb21b9 description=3feab04b out_of_scope=481ece56 measures_of_success=5a1c20bb milestones=6ea07e4e inputs=7c9d8370 outputs=cb2733a7 effects=b4c092bb usage_notes=7d941186 problem_ids=80e7ac7e ideal_ids=d32f9327 metric_ids=84fbc82e implementations=99fed518 interface_name=4c76b447 selected=99fed518 authoritative_metric_id=84fbc82e -->
 
 > Chosen now: [Quest Records to the Hub](#know-what-is-next-on-questsquest-records-to-the-hub) (it is the one selected).
 
@@ -43,6 +43,7 @@
 **Usage notes:** `quest_ai_runner.run(QuestNext).next(holdings, history)`. The shape of `holdings` is in quest_situation.py.
 
 **Problem ids:**
+- [prob-next-step-not-known-across-quests](../SPECS.md#prob-next-step-not-known-across-quests) (Next Step Not Visible)
 - [prob-shared-intelligence-kept-in-the-product](../../../../SPECS.md#prob-shared-intelligence-kept-in-the-product) (Shared intelligence kept in the product)
 
 **Ideal ids:**
@@ -68,7 +69,7 @@
 
 ### know-what-is-next-on-quests:quest-records-to-the-hub
 
-<!-- esoi-base: name=5c948398 description=f206bfb1 advantages=87093c7e disadvantages=ef5b5075 artifacts=f706c05a solution_id=54896a40 uses_solution_ids=7fa8438f -->
+<!-- esoi-base: name=5c948398 description=f206bfb1 advantages=87093c7e disadvantages=ef5b5075 artifacts=f706c05a solution_id=54896a40 uses_solution_ids=f2dc29ff -->
 
 **Name:** Quest Records to the Hub
 
@@ -86,6 +87,7 @@
 
 **Uses solution ids:**
 - @hub/understand-next-focus
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -93,7 +95,7 @@
 
 ### Metric for Know what is next on a person's quests
 
-<!-- esoi-base: purpose=4c2102d0 cascading_conditionals=e7d5f165 formula=6d3b68c5 cascading_conditionals_when=c6913458 solution_ids=54896a40 measuring_solution_ids=06a1716c -->
+<!-- esoi-base: purpose=4c2102d0 cascading_conditionals=86cc58e0 formula=6d3b68c5 cascading_conditionals_when=e8c96a46 solution_ids=54896a40 measuring_solution_ids=06a1716c -->
 
 **Metric id:** metric-know-what-is-next-on-quests · **Measures:** [know-what-is-next-on-quests](#know-what-is-next-on-quests)
 
@@ -108,6 +110,8 @@
 **Cascading conditionals:**
 - free [sample=full | real=no | gate=all-pass | tier=2]
   - **When:** any change to the mapping: tests/test_next_on_quests.py, no model and no database
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **When:** one person's real quests are mapped and what is offered is read by hand
 - people [sample=sample:30 | real=yes | min-pass-rate=0.5 | tier=4]
   - **When:** thirty people have finished or passed over what was offered
 

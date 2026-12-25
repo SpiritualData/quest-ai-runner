@@ -9,7 +9,7 @@
 
 ### mind
 
-<!-- esoi-base: name=a765af77 vision_statement=17d300b8 opportunities=68c39a73 solution_coherence=6f2f750d implements=1796ac8f uses_solution_ids=bc07eb06 artifacts=de9bcc59 description=a3507a5e advantages=62b21a88 disadvantages=bf936eed -->
+<!-- esoi-base: name=a765af77 vision_statement=17d300b8 opportunities=68c39a73 solution_coherence=6f2f750d implements=1796ac8f uses_solution_ids=5e75a0c4 artifacts=de9bcc59 description=a3507a5e advantages=62b21a88 disadvantages=bf936eed -->
 
 **Name:** Mind
 
@@ -24,6 +24,8 @@
 **Uses solution ids:**
 - [choose-a-model-for-each-tier](../../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 - [quest-self](../../SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+- @hub/continue-a-path-from-kept-outputs
+- @esoi/evolve-python-code
 
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/area_mind.py](area_mind.py)
@@ -40,7 +42,7 @@
 
 ### prob-progress-unreadable
 
-<!-- esoi-base: name=5695f96a description=095e1cf6 who_has_it=7da0e7bd significance=7b0b14ea impediment=0649f8c8 workarounds=1adb105e solution_ids=b610f766 ideal_ids=593d2407 parent_problem_ids=7c37f46d -->
+<!-- esoi-base: name=5695f96a description=095e1cf6 who_has_it=7da0e7bd significance=7b0b14ea impediment=0649f8c8 workarounds=1adb105e solution_ids=0b09f5dc ideal_ids=593d2407 parent_problem_ids=7c37f46d -->
 
 **Name:** Unreadable Work
 
@@ -59,7 +61,6 @@
 - [detect-a-stalled-run](../../world/tools/SPECS.md#detect-a-stalled-run) (Detect a stalled run)
 - [reply-in-steps](#reply-in-steps) (Reply in steps)
 - [show-progress](#show-progress) (Show progress)
-- [go-on-with-a-stopped-task](#go-on-with-a-stopped-task) (Go on with a stopped task)
 
 **Ideal ids:**
 - [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
@@ -100,7 +101,7 @@
 
 ### ideal-legible-progress
 
-<!-- esoi-base: name=f9bfb7da principle=348b14f6 state_description=250a3470 hints_of_measurement=e9409967 problem_ids=2f53e786 solution_ids=4e467b98 parent_ideal_ids=5d98769f -->
+<!-- esoi-base: name=f9bfb7da principle=348b14f6 state_description=250a3470 hints_of_measurement=e9409967 problem_ids=2f53e786 solution_ids=50e7e793 parent_ideal_ids=5d98769f -->
 
 **Name:** Legible Work
 
@@ -118,7 +119,6 @@
 - [reply-in-steps](#reply-in-steps) (Reply in steps)
 - [show-progress](#show-progress) (Show progress)
 - [detect-a-stalled-run](../../world/tools/SPECS.md#detect-a-stalled-run) (Detect a stalled run)
-- [go-on-with-a-stopped-task](#go-on-with-a-stopped-task) (Go on with a stopped task)
 
 **Parent ideal ids:**
 - [QI3](../../consciousness/SPECS.md#qi3) (Trusted Autonomy)
@@ -156,7 +156,6 @@
 > - [show-progress](#show-progress): Chooses which events of a run reach a person, according to whether they are watching live or in the background. Chosen now: [Stream, Milestone and Fan-Out Sinks](#show-progressstream) (it is the one selected). [Sink Policy Cases](#show-progressprogress_sinks) is a challenger at offline.
 > - [route-a-request](#route-a-request) Chosen now: [One call over the nearest labelled requests](#route-a-requestexamples_classifier) (it is the one selected). The metric's leader is [Route Read Off the Planner Decision](#route-a-requestplanner_derived).
 > - [resolve-a-reference](#resolve-a-reference) No implementation is selected yet.
-> - [go-on-with-a-stopped-task](#go-on-with-a-stopped-task): Keep what a task's model calls answered in Quest's database under the task, and ask them with the task's own request, so a task taken up again is answered from there. Chosen now: [Answers Kept Under the Task](#go-on-with-a-stopped-taskkept_under_the_task) (it is the one selected).
 
 ### merge-context-into-one-view
 
@@ -248,7 +247,7 @@
 
 ### quest-work-shown
 
-<!-- esoi-base: name=bdf95179 approach=3b75201a purpose=2d748c62 description=cb3a81d6 out_of_scope=3c2b5c1d measures_of_success=990c597d milestones=0cafc107 knowledge=529e8036 tags=45d5f3ca parameters=8fa884c9 inputs=e5f2a8b3 outputs=a6a4a0cf effects=2a3c944d usage_notes=7a3a9468 application_question=2e614876 specializes=73fc6418 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=75b74247 implementations=cc1246cc interface_name=997b2c59 selected=897abbb1 authoritative_metric_id=c102baf0 -->
+<!-- esoi-base: name=bdf95179 approach=3b75201a purpose=2d748c62 description=cb3a81d6 out_of_scope=3c2b5c1d measures_of_success=990c597d milestones=0cafc107 knowledge=529e8036 tags=45d5f3ca parameters=8fa884c9 inputs=e5f2a8b3 outputs=a6a4a0cf effects=2a3c944d usage_notes=7a3a9468 application_question=2e614876 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=75b74247 implementations=cc1246cc interface_name=997b2c59 selected=897abbb1 authoritative_metric_id=c102baf0 -->
 
 > Chosen now: [The Trail (Live Line, One Summary Line, Expandable Groups)](response_writer/SPECS.md#quest-work-showntrail) (it is the one selected). The metric's leader is [One Model Call Writes the Explanation from the Trace (Today)](#quest-work-shownmodel_explanation).
 
@@ -284,8 +283,6 @@
 
 **Application question:** How much of the work do you want to see?
 
-**Specializes:** @hub/write-the-response
-
 **Problem ids:**
 - [prob-progress-unreadable](#prob-progress-unreadable) (Unreadable Work)
 
@@ -316,11 +313,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Adopts:** text` to fill one): Adopts.
+> Not filled in (add a line such as `**Specializes:** text` to fill one): Specializes, Adopts.
 
 ### replay-known-operations
 
-<!-- esoi-base: name=77eea01f approach=58d4d725 purpose=2dc96b5a description=6eba9183 out_of_scope=6508e377 measures_of_success=8cd9aeb0 milestones=58567590 knowledge=bdabf63e parameters=f1964afa inputs=c6bd5429 outputs=f1803e6e effects=9865285d usage_notes=298a121e specializes=5e23138b problem_ids=01210caf ideal_ids=204e0a94 metric_ids=0e3e015b implementations=6f773687 interface_name=cc6d6c8d selected=2cb200de authoritative_metric_id=0e3e015b milestones_sentence=509778fb -->
+<!-- esoi-base: name=77eea01f approach=58d4d725 purpose=2dc96b5a description=6eba9183 out_of_scope=6508e377 measures_of_success=8cd9aeb0 milestones=58567590 knowledge=bdabf63e parameters=f1964afa inputs=c6bd5429 outputs=f1803e6e effects=9865285d usage_notes=298a121e problem_ids=01210caf ideal_ids=204e0a94 metric_ids=0e3e015b implementations=6f773687 interface_name=cc6d6c8d selected=2cb200de authoritative_metric_id=0e3e015b milestones_sentence=509778fb -->
 
 > Chosen now: [The Recipe Store of the Loop](#replay-known-operationsstored_recipes) (it is the one selected). [Offline Planner-Only Baseline](#replay-known-operationsplanner_only_offline) is a challenger at live.
 
@@ -352,8 +349,6 @@
 
 **Usage notes:** Enable by configuring a recipe store on the orchestrator; compare against a planner-only run on the same tasks before trusting it, and keep mutating operations behind the guard.
 
-**Specializes:** @hub/plan-a-request-into-pieces
-
 **Problem ids:**
 - [prob-unrequested-or-partial-changes](../../world/tools/SPECS.md#prob-unrequested-or-partial-changes) (Unrequested Or Partial Changes)
 
@@ -378,11 +373,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Specializes, Adopts.
 
 ### reply-in-steps
 
-<!-- esoi-base: name=6a85e975 approach=76338001 purpose=335e57cc description=996c9e06 out_of_scope=56da66b6 measures_of_success=f9f0c84c milestones=b713e85d knowledge=da311551 parameters=f2e2f4c2 inputs=7bbf927c outputs=c63b535f effects=615e89b9 usage_notes=0a0223ee specializes=73fc6418 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=1360c657 implementations=cb78da1b interface_name=20e24220 selected=8f998dfb authoritative_metric_id=1360c657 milestones_sentence=1752fb2c -->
+<!-- esoi-base: name=6a85e975 approach=76338001 purpose=335e57cc description=996c9e06 out_of_scope=56da66b6 measures_of_success=f9f0c84c milestones=b713e85d knowledge=da311551 parameters=f2e2f4c2 inputs=7bbf927c outputs=c63b535f effects=615e89b9 usage_notes=0a0223ee problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=1360c657 implementations=cb78da1b interface_name=20e24220 selected=8f998dfb authoritative_metric_id=1360c657 milestones_sentence=1752fb2c -->
 
 > Chosen now: [The Structural Gate of core/interim_policy.py](response_writer/SPECS.md#reply-in-stepsgated) (it is the one selected and the metric determines it best, 24 of 24 cases).
 
@@ -416,8 +411,6 @@
 
 **Usage notes:** Selected today: gated (code exists; the switch is off, so the live behaviour is the incumbent until it is turned on). The incumbent today and the spam baseline are measurement arms only.
 
-**Specializes:** @hub/write-the-response
-
 **Problem ids:**
 - [prob-progress-unreadable](#prob-progress-unreadable) (Unreadable Work)
 
@@ -441,11 +434,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Specializes, Adopts.
 
 ### show-progress
 
-<!-- esoi-base: name=46d0200e approach=42197748 purpose=ecd933bc description=6d901c5d out_of_scope=9c778a31 measures_of_success=90f5e1de milestones=41b7d2de knowledge=59576a05 parameters=dacd4b6a inputs=e2719eda outputs=d1c5fd7b effects=6d74f6af usage_notes=f85c460d specializes=73fc6418 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=554a7269 implementations=dfe1c8f2 interface_name=1b73f3d1 selected=dca83e71 authoritative_metric_id=638d1a2b milestones_sentence=7a780e19 -->
+<!-- esoi-base: name=46d0200e approach=42197748 purpose=ecd933bc description=6d901c5d out_of_scope=9c778a31 measures_of_success=90f5e1de milestones=41b7d2de knowledge=59576a05 parameters=dacd4b6a inputs=e2719eda outputs=d1c5fd7b effects=6d74f6af usage_notes=f85c460d problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=554a7269 implementations=dfe1c8f2 interface_name=1b73f3d1 selected=dca83e71 authoritative_metric_id=638d1a2b milestones_sentence=7a780e19 -->
 
 > Chosen now: [Stream, Milestone and Fan-Out Sinks](#show-progressstream) (it is the one selected). [Sink Policy Cases](#show-progressprogress_sinks) is a challenger at offline.
 
@@ -477,8 +470,6 @@
 
 **Usage notes:** Pick the sink by mode, fan out when a live run may detach, and keep sinks free of side effects beyond forwarding.
 
-**Specializes:** @hub/write-the-response
-
 **Problem ids:**
 - [prob-progress-unreadable](#prob-progress-unreadable) (Unreadable Work)
 
@@ -502,7 +493,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Specializes, Adopts.
 
 ### route-a-request
 
@@ -572,67 +563,11 @@
 
 > Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Metric ids, Implementations, Selected, Authoritative metric id.
 
-### go-on-with-a-stopped-task
-
-<!-- esoi-base: name=74bb15ca approach=a02ee864 purpose=ce70e578 description=498888cc out_of_scope=0fd04217 measures_of_success=9c4d1131 milestones=cec7c265 parameters=903ea500 inputs=4fc285da outputs=126d1935 effects=9e965c70 usage_notes=a26fa5fe specializes=338505ee problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=939bd56a implementations=da0b69f8 selected=da0b69f8 authoritative_metric_id=939bd56a milestones_sentence=1ca09990 -->
-
-> Chosen now: [Answers Kept Under the Task](#go-on-with-a-stopped-taskkept_under_the_task) (it is the one selected).
-
-**Name:** Go on with a stopped task
-
-**Approach:** Keep what a task's model calls answered in Quest's database under the task, and ask them with the task's own request, so a task taken up again is answered from there.
-
-**Purpose:** Let a task that stopped for a person, a limit or a restart be taken up again on any machine without paying for the same thinking twice.
-
-**Description:** A task that is taken up again used to run every consideration pass afresh, because the note on how the earlier run ended was part of each prompt. The passes are now asked with the task's own request and kept under the task, so only a changed request, record or model is asked again. The store is Quest's, reached with the lane's own key, and the hub's Continue a path from kept outputs uses the same one for whole paths of steps and their writes.
-
-**Out of scope:** The worker's own session (the delegated session is resumed by its handle), and the planner's calls, which read the state of the quest as it is now.
-
-**Measures of success:** Model calls repeated when a task is taken up again unchanged: none of the kept ones; and every one that should change is asked again.
-
-**Milestones:**
-- no-pass-paid-twice [metric=metric-go-on-with-a-stopped-task@tier-2]
-  - **Sentence:** A task taken up again with the same request makes no kept call a second time, and a changed request makes its own.
-
-**Parameters:** None.
-
-**Inputs:**
-- task (its id and its own request)
-- store (Quest's kept rows)
-
-**Outputs:** answers (each pass's answer, kept or new)
-
-**Effects:** rows_kept (writes the lane's own rows in Quest)
-
-**Usage notes:** A lane fills `OrchestratorConfig.kept_outputs` from its Quest client. A server without the route keeps nothing, and the calls are made as before.
-
-**Specializes:** @hub/continue-a-path-from-kept-outputs
-
-**Problem ids:**
-- [prob-progress-unreadable](#prob-progress-unreadable) (Unreadable Work)
-
-**Ideal ids:**
-- [ideal-legible-progress](#ideal-legible-progress) (Legible Work)
-
-**Metric ids:**
-- [metric-go-on-with-a-stopped-task](#metric-for-go-on-with-a-stopped-task)
-
-**Implementations:**
-- [kept_under_the_task](#go-on-with-a-stopped-taskkept_under_the_task) (Answers Kept Under the Task)
-
-**Selected:** [kept_under_the_task](#go-on-with-a-stopped-taskkept_under_the_task) (Answers Kept Under the Task)
-
-**Authoritative metric id:** [metric-go-on-with-a-stopped-task](#metric-for-go-on-with-a-stopped-task)
-
-> Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
-
-> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Application question, Interface name, Adopts.
-
 ## Implementations
 
 ### plan-a-request-into-pieces:qar_planner
 
-<!-- esoi-base: name=b94c78c7 description=d1e4b615 advantages=57e74aca disadvantages=49ac5952 artifacts=2cc07056 solution_id=52ff1c49 -->
+<!-- esoi-base: name=b94c78c7 description=d1e4b615 advantages=57e74aca disadvantages=49ac5952 artifacts=2cc07056 solution_id=52ff1c49 uses_solution_ids=61eb08a5 -->
 
 **Name:** Full Planner Decision
 
@@ -647,11 +582,14 @@
 
 **Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### plan-a-request-into-pieces:keyword_rules
 
-<!-- esoi-base: name=b1532b65 description=6a809768 advantages=dbd135dd disadvantages=1efb97c5 artifacts=488f69d2 solution_id=52ff1c49 -->
+<!-- esoi-base: name=b1532b65 description=6a809768 advantages=dbd135dd disadvantages=1efb97c5 artifacts=488f69d2 solution_id=52ff1c49 uses_solution_ids=61eb08a5 -->
 
 **Name:** Keyword Rules Floor
 
@@ -666,11 +604,14 @@
 
 **Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### show-progress:stream
 
-<!-- esoi-base: name=6312836b description=563d85e5 advantages=d9e44daf disadvantages=c3e08e5d artifacts=dc91962f solution_id=5a77fcef -->
+<!-- esoi-base: name=6312836b description=563d85e5 advantages=d9e44daf disadvantages=c3e08e5d artifacts=dc91962f solution_id=5a77fcef uses_solution_ids=61eb08a5 -->
 
 **Name:** Stream, Milestone and Fan-Out Sinks
 
@@ -685,11 +626,14 @@
 
 **Solution id:** [show-progress](#show-progress) (Show progress)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### show-progress:progress_sinks
 
-<!-- esoi-base: name=6455738b description=0bd460f9 advantages=19d25fbe disadvantages=72bf9d89 artifacts=aa2fd2e4 solution_id=5a77fcef -->
+<!-- esoi-base: name=6455738b description=0bd460f9 advantages=19d25fbe disadvantages=72bf9d89 artifacts=aa2fd2e4 solution_id=5a77fcef uses_solution_ids=61eb08a5 -->
 
 **Name:** Sink Policy Cases
 
@@ -704,11 +648,14 @@
 
 **Solution id:** [show-progress](#show-progress) (Show progress)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### replay-known-operations:recipe_replay
 
-<!-- esoi-base: name=7324343b description=18006d78 advantages=c21a6885 disadvantages=77dea40f artifacts=2b5f3996 solution_id=f76cfa01 -->
+<!-- esoi-base: name=7324343b description=18006d78 advantages=c21a6885 disadvantages=77dea40f artifacts=2b5f3996 solution_id=f76cfa01 uses_solution_ids=61eb08a5 -->
 
 **Name:** Live Recipe Replay Arm
 
@@ -723,11 +670,14 @@
 
 **Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### replay-known-operations:planner_only
 
-<!-- esoi-base: name=35e9a679 description=b29e1f30 advantages=500df3f3 disadvantages=6d85b8ed artifacts=9a98eda5 solution_id=f76cfa01 -->
+<!-- esoi-base: name=35e9a679 description=b29e1f30 advantages=500df3f3 disadvantages=6d85b8ed artifacts=9a98eda5 solution_id=f76cfa01 uses_solution_ids=61eb08a5 -->
 
 **Name:** Live Planner-Only Baseline
 
@@ -742,11 +692,14 @@
 
 **Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### replay-known-operations:recipe_replay_offline
 
-<!-- esoi-base: name=07576580 description=993a6c1f advantages=c7ee1b38 disadvantages=e6dee277 artifacts=1de0d6e8 solution_id=f76cfa01 -->
+<!-- esoi-base: name=07576580 description=993a6c1f advantages=c7ee1b38 disadvantages=e6dee277 artifacts=1de0d6e8 solution_id=f76cfa01 uses_solution_ids=61eb08a5 -->
 
 **Name:** Offline Recipe Replay Arm
 
@@ -761,11 +714,14 @@
 
 **Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### replay-known-operations:planner_only_offline
 
-<!-- esoi-base: name=21bf4f10 description=06c361ca advantages=66758361 disadvantages=48ab4ee9 artifacts=8ff7a4d5 solution_id=f76cfa01 -->
+<!-- esoi-base: name=21bf4f10 description=06c361ca advantages=66758361 disadvantages=48ab4ee9 artifacts=8ff7a4d5 solution_id=f76cfa01 uses_solution_ids=61eb08a5 -->
 
 **Name:** Offline Planner-Only Baseline
 
@@ -780,11 +736,14 @@
 
 **Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### merge-context-into-one-view:live
 
-<!-- esoi-base: name=30c32d15 description=4e41034e advantages=2ccf2b03 disadvantages=3a82f33b artifacts=33b27708 solution_id=38b5ecac -->
+<!-- esoi-base: name=30c32d15 description=4e41034e advantages=2ccf2b03 disadvantages=3a82f33b artifacts=33b27708 solution_id=38b5ecac uses_solution_ids=61eb08a5 -->
 
 **Name:** Live Assembly-Point Driver
 
@@ -799,11 +758,14 @@
 
 **Solution id:** [merge-context-into-one-view](#merge-context-into-one-view) (Merge context into one view)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### show-progress:milestone
 
-<!-- esoi-base: name=8a5b513e description=4adc2980 advantages=03cce7db disadvantages=54d869c1 artifacts=dc91962f solution_id=5a77fcef -->
+<!-- esoi-base: name=8a5b513e description=4adc2980 advantages=03cce7db disadvantages=54d869c1 artifacts=dc91962f solution_id=5a77fcef uses_solution_ids=61eb08a5 -->
 
 **Name:** Milestone Sink
 
@@ -818,7 +780,10 @@
 
 **Solution id:** [show-progress](#show-progress) (Show progress)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### plan-a-request-into-pieces:message-route-family
 
@@ -873,7 +838,7 @@
 
 ### quest-work-shown:model_explanation
 
-<!-- esoi-base: name=f266a772 description=0a51f61b advantages=f06b30ba disadvantages=b793e7d9 artifacts=55ca4711 solution_id=38db46dd -->
+<!-- esoi-base: name=f266a772 description=0a51f61b advantages=f06b30ba disadvantages=b793e7d9 artifacts=55ca4711 solution_id=38db46dd uses_solution_ids=61eb08a5 -->
 
 **Name:** One Model Call Writes the Explanation from the Trace (Today)
 
@@ -888,7 +853,10 @@
 
 **Solution id:** [quest-work-shown](#quest-work-shown) (Show Quest work and what an answer rests on)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-work-shown:trace_template
 
@@ -908,7 +876,7 @@
 
 ### plan-a-request-into-pieces:labelled_rows
 
-<!-- esoi-base: name=36141082 description=bc2a7cd1 advantages=c6abd75d disadvantages=4a873625 artifacts=e1fc3bab solution_id=52ff1c49 -->
+<!-- esoi-base: name=36141082 description=bc2a7cd1 advantages=c6abd75d disadvantages=4a873625 artifacts=e1fc3bab solution_id=52ff1c49 uses_solution_ids=61eb08a5 -->
 
 **Name:** Measured Only on Labelled Rows
 
@@ -923,11 +891,14 @@
 
 **Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### plan-a-request-into-pieces:none_mapped
 
-<!-- esoi-base: name=fda2e4ce description=fb5d2f06 advantages=2f8f1088 disadvantages=b8a788d3 artifacts=dfd157fb solution_id=52ff1c49 -->
+<!-- esoi-base: name=fda2e4ce description=fb5d2f06 advantages=2f8f1088 disadvantages=b8a788d3 artifacts=dfd157fb solution_id=52ff1c49 uses_solution_ids=61eb08a5 -->
 
 **Name:** No Task Mapped to a Measure
 
@@ -942,11 +913,14 @@
 
 **Solution id:** [plan-a-request-into-pieces](#plan-a-request-into-pieces) (Plan a request into pieces)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### merge-context-into-one-view:situational
 
-<!-- esoi-base: name=a7dedbcc description=2e074397 advantages=5ae29c72 disadvantages=a9506dcc artifacts=44d1d129 solution_id=38b5ecac -->
+<!-- esoi-base: name=a7dedbcc description=2e074397 advantages=5ae29c72 disadvantages=a9506dcc artifacts=44d1d129 solution_id=38b5ecac uses_solution_ids=61eb08a5 -->
 
 **Name:** Planner Prompt with Only the Rules That Apply to the Turn
 
@@ -961,11 +935,14 @@
 
 **Solution id:** [merge-context-into-one-view](#merge-context-into-one-view) (Merge context into one view)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-work-shown:no_trace
 
-<!-- esoi-base: name=19141c9a description=ed5c83f7 advantages=81a05124 disadvantages=effba4fe artifacts=862593d5 solution_id=38db46dd -->
+<!-- esoi-base: name=19141c9a description=ed5c83f7 advantages=81a05124 disadvantages=effba4fe artifacts=862593d5 solution_id=38db46dd uses_solution_ids=61eb08a5 -->
 
 **Name:** Nothing Shown (the Status Quo Before the Trail)
 
@@ -980,11 +957,14 @@
 
 **Solution id:** [quest-work-shown](#quest-work-shown) (Show Quest work and what an answer rests on)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-work-shown:plain_list
 
-<!-- esoi-base: name=a9f97ab1 description=5eb76ebd advantages=6ba3f929 disadvantages=81e554d7 artifacts=37a13d60 solution_id=38db46dd -->
+<!-- esoi-base: name=a9f97ab1 description=5eb76ebd advantages=6ba3f929 disadvantages=81e554d7 artifacts=37a13d60 solution_id=38db46dd uses_solution_ids=61eb08a5 -->
 
 **Name:** A Plain List of Every Step
 
@@ -999,11 +979,14 @@
 
 **Solution id:** [quest-work-shown](#quest-work-shown) (Show Quest work and what an answer rests on)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### reply-in-steps:today
 
-<!-- esoi-base: name=898616de description=6b675b82 advantages=9320d646 disadvantages=183f020c artifacts=b2159b39 solution_id=7fca04a8 -->
+<!-- esoi-base: name=898616de description=6b675b82 advantages=9320d646 disadvantages=183f020c artifacts=b2159b39 solution_id=7fca04a8 uses_solution_ids=61eb08a5 -->
 
 **Name:** Behaviour Before the Build (No Interim for an Unmet Attempt)
 
@@ -1018,11 +1001,14 @@
 
 **Solution id:** [reply-in-steps](#reply-in-steps) (Reply in steps)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### reply-in-steps:every_attempt
 
-<!-- esoi-base: name=f7831209 description=e441427e advantages=c01fe5b5 disadvantages=9276308d artifacts=4f12e72e solution_id=7fca04a8 -->
+<!-- esoi-base: name=f7831209 description=e441427e advantages=c01fe5b5 disadvantages=9276308d artifacts=4f12e72e solution_id=7fca04a8 uses_solution_ids=61eb08a5 -->
 
 **Name:** An Interim on Every Unmet Attempt (Spam Baseline)
 
@@ -1037,11 +1023,14 @@
 
 **Solution id:** [reply-in-steps](#reply-in-steps) (Reply in steps)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-work-shown:terminal_trail
 
-<!-- esoi-base: name=f71754f1 description=b2a02b6a advantages=3b24581c disadvantages=caa53e2f artifacts=07113915 solution_id=38db46dd -->
+<!-- esoi-base: name=f71754f1 description=b2a02b6a advantages=3b24581c disadvantages=caa53e2f artifacts=07113915 solution_id=38db46dd uses_solution_ids=61eb08a5 -->
 
 **Name:** The Terminal Draws the Trail from the Hub's Renderers
 
@@ -1056,11 +1045,14 @@
 
 **Solution id:** [quest-work-shown](#quest-work-shown) (Show Quest work and what an answer rests on)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### merge-context-into-one-view:planner_prompt
 
-<!-- esoi-base: name=25b35339 description=492b845d advantages=16b2468b disadvantages=7792df9e artifacts=de9bcc59 solution_id=38b5ecac -->
+<!-- esoi-base: name=25b35339 description=492b845d advantages=16b2468b disadvantages=7792df9e artifacts=de9bcc59 solution_id=38b5ecac uses_solution_ids=61eb08a5 -->
 
 **Name:** The Planner Prompt Written by the Real Loop
 
@@ -1075,11 +1067,14 @@
 
 **Solution id:** [merge-context-into-one-view](#merge-context-into-one-view) (Merge context into one view)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### replay-known-operations:stored_recipes
 
-<!-- esoi-base: name=4e8d7e08 description=4840bf03 advantages=2a3f82f4 disadvantages=32ad954f artifacts=de9bcc59 solution_id=f76cfa01 -->
+<!-- esoi-base: name=4e8d7e08 description=4840bf03 advantages=2a3f82f4 disadvantages=32ad954f artifacts=de9bcc59 solution_id=f76cfa01 uses_solution_ids=61eb08a5 -->
 
 **Name:** The Recipe Store of the Loop
 
@@ -1094,11 +1089,14 @@
 
 **Solution id:** [replay-known-operations](#replay-known-operations) (Replay known operations)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### route-a-request:planner_derived
 
-<!-- esoi-base: name=c0d8ce1a description=d5627e67 advantages=8369651f disadvantages=fd815e82 artifacts=2a534f0e solution_id=961e9dfe -->
+<!-- esoi-base: name=c0d8ce1a description=d5627e67 advantages=8369651f disadvantages=fd815e82 artifacts=2a534f0e solution_id=961e9dfe uses_solution_ids=61eb08a5 -->
 
 **Name:** Route Read Off the Planner Decision
 
@@ -1113,11 +1111,14 @@
 
 **Solution id:** [route-a-request](#route-a-request) (Route a request)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### route-a-request:single_classifier
 
-<!-- esoi-base: name=e6725064 description=2c641e7b advantages=d7dda824 disadvantages=5d14b364 artifacts=cc20ee65 solution_id=961e9dfe -->
+<!-- esoi-base: name=e6725064 description=2c641e7b advantages=d7dda824 disadvantages=5d14b364 artifacts=cc20ee65 solution_id=961e9dfe uses_solution_ids=61eb08a5 -->
 
 **Name:** One Cheap Classifier Call
 
@@ -1132,11 +1133,14 @@
 
 **Solution id:** [route-a-request](#route-a-request) (Route a request)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### route-a-request:majority_floor
 
-<!-- esoi-base: name=2a30f002 description=23444306 advantages=5a9e5266 disadvantages=acfb9e39 artifacts=200013d6 solution_id=961e9dfe -->
+<!-- esoi-base: name=2a30f002 description=23444306 advantages=5a9e5266 disadvantages=acfb9e39 artifacts=200013d6 solution_id=961e9dfe uses_solution_ids=61eb08a5 -->
 
 **Name:** Always Information
 
@@ -1151,11 +1155,14 @@
 
 **Solution id:** [route-a-request](#route-a-request) (Route a request)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-work-shown:run_facts
 
-<!-- esoi-base: name=878012d6 description=1a455616 advantages=62651f0e disadvantages=3f16142b artifacts=c69966db solution_id=38db46dd -->
+<!-- esoi-base: name=878012d6 description=1a455616 advantages=62651f0e disadvantages=3f16142b artifacts=c69966db solution_id=38db46dd uses_solution_ids=61eb08a5 -->
 
 **Name:** Run Facts Relay over the Hub's Data Form (Producer of the Run-State Ticks)
 
@@ -1170,11 +1177,14 @@
 
 **Solution id:** [quest-work-shown](#quest-work-shown) (Show Quest work and what an answer rests on)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### receive-input-mid-run:resume_session
 
-<!-- esoi-base: name=df985817 description=e451fb08 advantages=942d9a47 disadvantages=75c8c3a7 artifacts=f89cbcab solution_id=ad082a92 -->
+<!-- esoi-base: name=df985817 description=e451fb08 advantages=942d9a47 disadvantages=75c8c3a7 artifacts=f89cbcab solution_id=ad082a92 uses_solution_ids=61eb08a5 -->
 
 **Name:** Resume the Stored Session (the Person's Short Message)
 
@@ -1189,11 +1199,14 @@
 
 **Solution id:** [receive-input-mid-run](../../consciousness/request_intake/SPECS.md#receive-input-mid-run) (Receive input mid run)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### route-a-request:examples_classifier
 
-<!-- esoi-base: name=b98b4ba0 description=c58b08d7 advantages=f0744c0b disadvantages=a67a8172 artifacts=bd3a267f solution_id=961e9dfe -->
+<!-- esoi-base: name=b98b4ba0 description=c58b08d7 advantages=f0744c0b disadvantages=a67a8172 artifacts=bd3a267f solution_id=961e9dfe uses_solution_ids=61eb08a5 -->
 
 **Name [human]:** One call over the nearest labelled requests
 
@@ -1208,11 +1221,14 @@
 
 **Solution id:** [route-a-request](#route-a-request) (Route a request)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### route-a-request:nearest_vote
 
-<!-- esoi-base: name=a8bfed66 description=7528816e advantages=7a756c8b disadvantages=9ec18deb artifacts=bd3a267f solution_id=961e9dfe -->
+<!-- esoi-base: name=a8bfed66 description=7528816e advantages=7a756c8b disadvantages=9ec18deb artifacts=bd3a267f solution_id=961e9dfe uses_solution_ids=61eb08a5 -->
 
 **Name [human]:** Vote of the nearest labelled requests
 
@@ -1227,26 +1243,10 @@
 
 **Solution id:** [route-a-request](#route-a-request) (Route a request)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
 
-### go-on-with-a-stopped-task:kept_under_the_task
-
-<!-- esoi-base: name=fb504975 description=c2f600ab advantages=e8b87d33 disadvantages=58eb5cbd artifacts=57cc0568 solution_id=5b0d7948 -->
-
-**Name:** Answers Kept Under the Task
-
-**Description:** The hub's KeptAsk around the consideration passes, over QuestKept, with the task's own request in the prompts.
-
-**Advantages:** Works across machines and restarts and needs no change to the passes.
-
-**Disadvantages:** The planner and the reply are still paid for at every start.
-
-**Artifacts:**
-- [quest_ai_runner/body/internal_context/quest/client/quest_client_kept.py](../../body/internal_context/quest/client/quest_client_kept.py)
-
-**Solution id:** [go-on-with-a-stopped-task](#go-on-with-a-stopped-task) (Go on with a stopped task)
-
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 
@@ -2091,11 +2091,11 @@
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Switching tier, Expiration, Parameters, Ideal ids, Parent metric ids.
 
-### Metric for Go on with a stopped task
+### Metric for Take in Quest requests (go-on-with-a-stopped-task)
 
-<!-- esoi-base: purpose=c0f7bdbd limitations=1bd61fc9 cascading_conditionals=f59bebb7 formula=cd694275 cascading_conditionals_when=80b97d5e solution_ids=5b0d7948 measuring_solution_ids=ea152215 ideal_ids=593d2407 command=1fb598ca parent_metric_ids=07fc71ce -->
+<!-- esoi-base: purpose=c0f7bdbd limitations=1bd61fc9 cascading_conditionals=f59bebb7 formula=cd694275 cascading_conditionals_when=80b97d5e solution_ids=a3990cad measuring_solution_ids=ea152215 ideal_ids=593d2407 command=1fb598ca parent_metric_ids=07fc71ce -->
 
-**Metric id:** metric-go-on-with-a-stopped-task · **Measures:** [go-on-with-a-stopped-task](#go-on-with-a-stopped-task)
+**Metric id:** metric-go-on-with-a-stopped-task · **Measures:** [quest-requests](../../consciousness/SPECS.md#quest-requests)
 
 **Formula:** [(scripted-check, 0.5), (resource-metering, 0.5)]
 
@@ -2116,7 +2116,7 @@
   - **When:** thirty real tasks were taken up again: count the kept calls answered and asked
 
 **Solution ids:**
-- [go-on-with-a-stopped-task](#go-on-with-a-stopped-task) (Go on with a stopped task)
+- [quest-requests](../../consciousness/SPECS.md#quest-requests) (Take in Quest requests)
 
 **Measuring solution ids:**
 - [scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)

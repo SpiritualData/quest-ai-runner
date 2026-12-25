@@ -27,8 +27,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Configured Persona Resolver](SPECS.md#quest-requestspersonas)** | `quest-requests:personas` | Chooses who runs a task from configuration, in order: a structured assignment field matching the registry, an optional model-judged explicit ask, then domain dominance, with optional auto-registration of unknown ids. | [`personas.py`](personas.py) |  | none |
-| **[Persona Resolver Precedence for Queued Tasks (Today)](SPECS.md#quest-representativespersona_resolver_precedence)** | `quest-representatives:persona_resolver_precedence` | A structured assignment field first, then a model-judged explicit ask, then domain-card dominance with names excluded, then a structural fallback; a bare mention never selects. | [`personas.py`](personas.py) | selected | [Take in Quest requests](../SPECS.md#quest-requests) |
+| **[Configured Persona Resolver](SPECS.md#quest-requestspersonas)** | `quest-requests:personas` | Chooses who runs a task from configuration, in order: a structured assignment field matching the registry, an optional model-judged explicit ask, then domain dominance, with optional auto-registration of unknown ids. | [`personas.py`](personas.py) |  | `@esoi/evolve-python-code` |
+| **[Persona Resolver Precedence for Queued Tasks (Today)](SPECS.md#quest-representativespersona_resolver_precedence)** | `quest-representatives:persona_resolver_precedence` | A structured assignment field first, then a model-judged explicit ask, then domain-card dominance with names excluded, then a structural fallback; a bare mention never selects. | [`personas.py`](personas.py) | selected | [Take in Quest requests](../SPECS.md#quest-requests), `@esoi/evolve-python-code` |
 
 ## Where to go next
 

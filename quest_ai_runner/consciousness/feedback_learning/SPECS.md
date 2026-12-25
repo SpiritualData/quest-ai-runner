@@ -48,7 +48,7 @@
 
 ### learn-from-feedback:ledger
 
-<!-- esoi-base: name=83e70e47 description=d90557ea advantages=7873497a disadvantages=7cb0b4b5 artifacts=b32ce7ea solution_id=3921d114 -->
+<!-- esoi-base: name=83e70e47 description=d90557ea advantages=7873497a disadvantages=7cb0b4b5 artifacts=b32ce7ea solution_id=3921d114 uses_solution_ids=61eb08a5 -->
 
 **Name:** File-Backed Feedback Ledger
 
@@ -64,4 +64,7 @@
 
 **Solution id:** [learn-from-feedback](#learn-from-feedback) (Learn from feedback)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

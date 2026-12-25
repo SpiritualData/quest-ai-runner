@@ -31,6 +31,7 @@ call_a_vendors_model()
 
 ### [Choose a model for each tier](SPECS.md#choose-a-model-for-each-tier) ([`choose-a-model-for-each-tier`](SPECS.md#choose-a-model-for-each-tier))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Signal risks before risky steps](../../intelligence/SPECS.md#signal-risks-before-risky-steps), [Plan and respond to a request](../../intelligence/SPECS.md#plan-and-respond-to-a-request), [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
 - **Entry call:** `quest_ai_runner.run("choose-a-model-for-each-tier", {'available': ['anthropic']})`
 - **Selected implementation:** **[Live Tier Registry](model_tier_chooser/SPECS.md#choose-a-model-for-each-tiermodel_registry):** Maps a tier name to the newest live model id by bucketing a provider's latest-first list by family, caching the result, using a last-known fallback only when the live list is empty, and exposing the next lower tier and vision capability.
@@ -53,7 +54,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Call a vendor's model](SPECS.md#call-a-vendors-model) ([`call-a-vendors-model`](SPECS.md#call-a-vendors-model))
 
-- **Uses:** [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
+- **Uses:** [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path), `@esoi/evolve-python-code`
 - **Used by:** [Hold the assistant to what a Quest user meets in a day](../../README.md), [Take in Quest requests](../../consciousness/SPECS.md#quest-requests), [Hand off a goal](../../../esoi/request-and-decision-routing/SPECS.md#hand-off-a-goal), [Plan and respond to a request](../../intelligence/SPECS.md#plan-and-respond-to-a-request), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category), [Describe an attachment](../../consciousness/request_intake/SPECS.md#describe-an-attachment), [Translate success into metrics](../../intelligence/critical_thinking/SPECS.md#translate-success-into-metrics), [Signal risks before risky steps](../../intelligence/SPECS.md#signal-risks-before-risky-steps), [Digest records for a need](../../intelligence/subconscious/SPECS.md#digest-records-for-a-need), [Change a quest as asked, once](../tools/SPECS.md#quest-change-executor), [Plan a request into pieces](../../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
 - **Entry call:** `quest_ai_runner.run("call-a-vendors-model", ...)`
 - **Selected implementation:** **[Prefix-Routing Multi-Provider](vendor_model_caller/SPECS.md#call-a-vendors-modelmulti_provider):** Wraps a primary provider and a set of vendor providers, routes each call by model-name prefix, steps down a tier when a quota error occurs, and applies shared retry for transient errors. Callers see one provider.

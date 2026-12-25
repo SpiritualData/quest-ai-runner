@@ -8,7 +8,7 @@
 
 ### write-in-names:readable_guard
 
-<!-- esoi-base: name=571d4581 description=b7e90492 advantages=9288ee6e disadvantages=8da2fad5 artifacts=16032912 solution_id=4e2c225d -->
+<!-- esoi-base: name=571d4581 description=b7e90492 advantages=9288ee6e disadvantages=8da2fad5 artifacts=16032912 solution_id=4e2c225d uses_solution_ids=61eb08a5 -->
 
 **Name:** Id and Machine-Header Refusal
 
@@ -23,4 +23,7 @@
 
 **Solution id:** [write-in-names](../../../../quest_ai_runner/world/tools/SPECS.md#write-in-names) (Write in names)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

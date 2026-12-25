@@ -8,7 +8,7 @@
 
 ### call-a-vendors-model:single_provider
 
-<!-- esoi-base: name=2fb8bed5 description=ea803834 advantages=f04c887a disadvantages=6b95782e artifacts=d559d4a6 solution_id=204542ee -->
+<!-- esoi-base: name=2fb8bed5 description=ea803834 advantages=f04c887a disadvantages=6b95782e artifacts=d559d4a6 solution_id=204542ee uses_solution_ids=61eb08a5 -->
 
 **Name:** Single Flat Provider Floor
 
@@ -23,4 +23,7 @@
 
 **Solution id:** [call-a-vendors-model](../../../../quest_ai_runner/world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

@@ -109,8 +109,6 @@ reply, cases = fit_the_hub_to_quest(request, person)
 
 **Out of scope:** How a request is processed. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
-**Inherited:** usage notes from @hub/run-the-parts-as-one-whole
-
 - **Problems:**
   - **[An intent carried alone](../quest_ai_runner/SPECS.md#prob-intent-carried-alone):** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
   - **[Parts Pass While The Assistant Fails](../quest_ai_runner/SPECS.md#prob-assistant-not-jarvis-from-the-users-seat):** Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
@@ -122,7 +120,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Present And Prompt](../quest_ai_runner/SPECS.md#ideal-jarvis-j01-always-there-and-fast):** The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
   - **[Everyday dependability](../quest_ai_runner/SPECS.md#ideal-everyday-dependability):** Help is worth having only when a person can count on it every day without counting its cost.
   - **[Focused product](../quest_ai_runner/SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
-- **Uses:** [Call a vendor's model](../quest_ai_runner/world/model_plumbing/SPECS.md#call-a-vendors-model), [Show Quest work and what an answer rests on](../quest_ai_runner/intelligence/mind/SPECS.md#quest-work-shown), [Declare what Quest holds and can do](../quest_ai_runner/README.md), [Answer for what the person is working toward](../quest_ai_runner/README.md), [Fence what the assistant reaches and changes](../quest_ai_runner/README.md), [Make the assistant each Quest user's own](../quest_ai_runner/README.md), [Verify system integrity](../quest_ai_runner/self/SPECS.md#verify-system-integrity)
+- **Uses:** `@esoi/evolve-python-code`, [Call a vendor's model](../quest_ai_runner/world/model_plumbing/SPECS.md#call-a-vendors-model), [Show Quest work and what an answer rests on](../quest_ai_runner/intelligence/mind/SPECS.md#quest-work-shown), [Declare what Quest holds and can do](../quest_ai_runner/README.md), [Answer for what the person is working toward](../quest_ai_runner/README.md), [Fence what the assistant reaches and changes](../quest_ai_runner/README.md), [Make the assistant each Quest user's own](../quest_ai_runner/README.md), [Verify system integrity](../quest_ai_runner/self/SPECS.md#verify-system-integrity)
 - **Used by:** [Use the best tool of each category](../quest_ai_runner/world/SPECS.md#use-the-best-tool-of-each-category), [Plan and respond to a request](../quest_ai_runner/intelligence/SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("quest-self", 'What should I work on first this week?')`
 - **Selected implementation:** **[Quest Self](../quest_ai_runner/self/README.md):** A domain-free Python library: a bounded plan, gather, re-plan, answer loop that escalates to a deep runner when real work is needed (the core), a task executor that polls Quest, claims, runs, escalates and reports (the runner), and reference adapters for retrieval, model providers, cards, vectors, web research and deep runners, all wired by one configuration per lane and each swappable part chosen by metric.
@@ -148,7 +146,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Personally Grounded Help](../quest_ai_runner/body/SPECS.md#qi2):** Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
   - **[Consistent Account State](../quest_ai_runner/body/SPECS.md#ideal-consistent-account-state):** What the AI says about the person's own account is true of the account when it says it, every time in a session.
   - **[Consistent Science Evidence](../quest_ai_runner/SPECS.md#ideal-science-through-one-search):** A science question gets the same evidence, weighed the same way, in Quest chat and in the research chat.
-- **Uses:** [Give each request the person's own Quest context](../quest_ai_runner/body/SPECS.md#quest-context), [Declare and read request sources](../quest_ai_runner/body/SPECS.md#declare-and-read-request-sources)
+- **Uses:** [Give each request the person's own Quest context](../quest_ai_runner/body/SPECS.md#quest-context), [Declare and read request sources](../quest_ai_runner/body/SPECS.md#declare-and-read-request-sources), [Carry out a system's operations](../quest_ai_runner/body/hands/system_operations/README.md)
 - **Used by:** [State an account as it is now](quest-holdings-declaration/SPECS.md#quest-account-truth), [Take in Quest requests](../quest_ai_runner/consciousness/SPECS.md#quest-requests), [Send a decision to the person it belongs to](request-and-decision-routing/SPECS.md#quest-decision-requests), [Run Quest work unasked when allowed](run-and-cost-declaration/SPECS.md#quest-autopilot), [Translate success into metrics](../quest_ai_runner/intelligence/critical_thinking/SPECS.md#translate-success-into-metrics), [Change a quest as asked, once](../quest_ai_runner/world/tools/SPECS.md#quest-change-executor), [Guide toward longer-term outcomes](../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes), [Hold the assistant to what a Quest user meets in a day](../quest_ai_runner/README.md)
 - **Entry call:** `quest_ai_runner.run("quest-body", 'quest-id')`
 - **Selected implementation:** **[Quest Body](../quest_ai_runner/body/README.md):** Builds the Quest client from QUEST_BASE_URL (or QUEST_API_URL), QUEST_API_KEY and, when set, QUEST_TEAM_ID, so the runner works in the account those name. Every write through it reports its outcome as a typed WriteResult (applied, held or noop) or a raised QuestWriteError; the specification and intent writes return the WriteResult for a refusal too (status refused, failed or unknown, falsy, with the server's code and locked fields in its data), so a refused write is never a plain dict that reads as success. It carries the quest creation flow's routes: the strategy map (read, answer, picks, reviewed, the person's own strategies), a habit's update, resume and disable, and a habit created with no strategy (tests/test_quest_client_spec_habit_and_map_writes.py).
@@ -281,9 +279,9 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Account stated as it is](../quest_ai_runner/SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
   - **[Requests carried out](../quest_ai_runner/SPECS.md#ideal-requests-carried-out):** A request to change a person's Quest ends with that change made once, as asked, and the person told what changed.
   - **[Knows its capability](../quest_ai_runner/SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
-- **Uses:** [Answer requests with practiced operations](quest-operations-declaration/SPECS.md#answer-requests-with-practiced-operations), [Match requests to labeled examples](quest-operations-declaration/SPECS.md#match-requests-to-labeled-examples)
+- **Uses:** `@esoi/evolve-python-code`, [Answer requests with practiced operations](quest-operations-declaration/SPECS.md#answer-requests-with-practiced-operations), [Match requests to labeled examples](quest-operations-declaration/SPECS.md#match-requests-to-labeled-examples)
 - **Entry call:** No entry declared
-- **Selected implementation:** **[Operations over the Runner's Tools](../quest_ai_runner/SPECS.md#declare-what-quest-can-dooperations_over_tools):** Quest's arm of the hub's Carry out a system's operations: each tool of the runner listed as one operation, and each call answered with a receipt of what became of it.
+- **Selected implementation:** **[Operations over the Runner's Tools](../quest_ai_runner/SPECS.md#declare-what-quest-can-dooperations_over_tools):** Each tool of the runner a model may call is declared as one operation, with what it serves, what it is not for, its inputs and its effect. A tool the deployment lacks is declared closed with why.
   - **Who chose it:** set 2026-12-24 by ai (esoi specs set)
 - **Latest result:** not measured yet
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-declare-what-quest-can-do):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -327,7 +325,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
 - **Ideals:**
   - **[One assistant](../quest_ai_runner/SPECS.md#ideal-one-assistant):** A person meets the same assistant on every surface, with the same answer to the same request, in a reply that fits the surface.
   - **[Decisions with their owner](../quest_ai_runner/SPECS.md#ideal-decisions-with-their-owner):** Each decision reaches the person it belongs to, is answered by them and is closed.
-- **Uses:** [Put each request with its fitting representative](request-and-decision-routing/SPECS.md#quest-representatives), [Send a decision to the person it belongs to](request-and-decision-routing/SPECS.md#quest-decision-requests), [Hand off a goal](request-and-decision-routing/SPECS.md#hand-off-a-goal)
+- **Uses:** `@esoi/evolve-python-code`, [Put each request with its fitting representative](request-and-decision-routing/SPECS.md#quest-representatives), [Send a decision to the person it belongs to](request-and-decision-routing/SPECS.md#quest-decision-requests), [Hand off a goal](request-and-decision-routing/SPECS.md#hand-off-a-goal)
 - **Entry call:** `quest_ai_runner.run("declare-where-requests-and-decisions-go", ...)`
 - **Selected implementation:** **[From Open Asks](../quest_ai_runner/consciousness/ask_declarations/SPECS.md#declare-where-requests-and-decisions-gofrom_open_asks):** The waiting decisions as given, each marked answerable unless its assignee is an account nobody answers for (or it has none); the surfaces and their representatives as given.
 - **Latest result:** not measured yet
@@ -405,6 +403,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Answers that do not carry](../quest_ai_runner/SPECS.md#prob-answers-that-do-not-carry):** What a person has already answered or corrected is not there on the next run, so they are asked again or say it again, and no other product's AI learns from it.
 - **Ideals:**
   - **[Said once](../quest_ai_runner/SPECS.md#ideal-said-once):** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
+- **Uses:** `@esoi/evolve-python-code`
 - **Entry call:** `quest_ai_runner.run("declare-what-people-answer-and-correct", {'person': 'p1', 'answered': {}})`
 - **Selected implementation:** **[From Answered Asks](../quest_ai_runner/consciousness/ask_declarations/SPECS.md#declare-what-people-answer-and-correctfrom_answered_asks):** Each applied answer of the person in the hub's answers store, with the scope and time of the book; the standing names of a quest scope are the answers given with no scope or in that scope.
 - **Latest result:** not measured yet
@@ -445,7 +444,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Said once](../quest_ai_runner/SPECS.md#ideal-said-once):** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
   - **[Knows its capability](../quest_ai_runner/SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
   - **[Context in one place](../quest_ai_runner/SPECS.md#ideal-context-in-one-place):** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
-- **Uses:** [Index by meaning](transitional-hub-parts/SPECS.md#index-by-meaning), [Select specifications for a request](transitional-hub-parts/SPECS.md#spec-selection), [Search cards and specifications together](transitional-hub-parts/SPECS.md#search-cards-and-specs), [Cache cards](transitional-hub-parts/SPECS.md#cache-cards), [Recall recent context](transitional-hub-parts/SPECS.md#recall-recent-context)
+- **Uses:** [Cache cards](transitional-hub-parts/SPECS.md#cache-cards), [Recall recent context](transitional-hub-parts/SPECS.md#recall-recent-context)
 - **Entry call:** No entry declared
 - **Selected implementation:** **[Transitional Hub Parts](transitional-hub-parts/README.md):** Spec-only intent: the Quest AI Runner solutions that specialize or duplicate a hub solution and wait in the hub-migration backlog; each moves to the hub when the hub's arm wins by metric. Its artifacts name the code folders.
 - **Latest result:** not measured yet
@@ -475,11 +474,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Solutions from a library
 
-- [Run the parts as one whole](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-self`): One whole stands behind every response: each part takes its step in a flow written down in advance, a part that is missing is reported and never made up, and what the system says it did is what the record of the run shows. Specializes the library `hub`.
 - [Fit the hub to a system](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-body`): One hub fits any system, because everything particular to a system enters as that system's own declaration: where its data lives, where its requests arrive, which integrations it depends on and which operations it practices. Specializes the library `hub`.
-- [Turn a request into a response](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-intelligence`): Every request is processed with the same discipline: it is given a measure of success, shown only the information that bears on it, planned and answered, checked against its measure, and kept pointed at what matters beyond it. Specializes the library `hub`.
-- [Bring in the outside world](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-world`): Whatever lies outside the system reaches the AI through one narrow interface for each kind of thing: a model, a tool, a source of public science. Specializes the library `hub`.
-- [Align with the people served](https://github.com/SpiritualData/ai-hub-of-hubs-structure/esoi/README.md) (`quest-consciousness`): The system stays the instrument of the people it serves: it knows who it acts for and with what authority, asks them only what they would want to be asked, orders what competes for their attention as they would, and changes for good when they correct it. Specializes the library `hub`.
 
 ## Metrics
 

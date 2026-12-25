@@ -8,7 +8,7 @@
 
 ### bring-in-public-science:memory_only
 
-<!-- esoi-base: name=19f884fd description=ef51141d advantages=9757cf7c disadvantages=bee7e225 artifacts=4b1e1eca solution_id=70777f15 -->
+<!-- esoi-base: name=19f884fd description=ef51141d advantages=9757cf7c disadvantages=bee7e225 artifacts=4b1e1eca solution_id=70777f15 uses_solution_ids=61eb08a5 -->
 
 **Name:** Memory Only, No Research (Floor)
 
@@ -23,4 +23,7 @@
 
 **Solution id:** [bring-in-public-science](../../../../quest_ai_runner/world/SPECS.md#bring-in-public-science) (Bring in public science)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

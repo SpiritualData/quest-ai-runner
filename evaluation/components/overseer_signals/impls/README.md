@@ -21,8 +21,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[No-Judgement Digest Probe](SPECS.md#signal-risks-before-risky-stepsdigest_probe)** | `signal-risks-before-risky-steps:digest_probe` | A floor arm that always returns no signal, so the scorer measures only whether the digest shows the evidence each label turns on. | [`digest_probe.py`](digest_probe.py) |  | none |
-| **[Live Overseer Model Arm](SPECS.md#signal-risks-before-risky-stepslive_model)** | `signal-risks-before-risky-steps:live_model` | Calls the production overseer function against the real provider, one small call per scenario, and fails if the overseer degraded. | [`live_model.py`](live_model.py) |  | none |
+| **[No-Judgement Digest Probe](SPECS.md#signal-risks-before-risky-stepsdigest_probe)** | `signal-risks-before-risky-steps:digest_probe` | A floor arm that always returns no signal, so the scorer measures only whether the digest shows the evidence each label turns on. | [`digest_probe.py`](digest_probe.py) |  | `@esoi/evolve-python-code` |
+| **[Live Overseer Model Arm](SPECS.md#signal-risks-before-risky-stepslive_model)** | `signal-risks-before-risky-steps:live_model` | Calls the production overseer function against the real provider, one small call per scenario, and fails if the overseer degraded. | [`live_model.py`](live_model.py) |  | `@esoi/evolve-python-code` |
 
 ## Where to go next
 

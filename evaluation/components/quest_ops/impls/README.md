@@ -21,7 +21,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Direct Tool-Call Ablation](SPECS.md#quest-change-executordirect_tool_call)** | `quest-change-executor:direct_tool_call` | One model call is given the quest record and the tool schemas and returns the tool calls as JSON, which the registry then executes. There is no planner and no answer step, so it is the upper bound on what the direct path alone can do for a plain edit. | [`direct_tool_call.py`](direct_tool_call.py) |  | none |
+| **[Direct Tool-Call Ablation](SPECS.md#quest-change-executordirect_tool_call)** | `quest-change-executor:direct_tool_call` | One model call is given the quest record and the tool schemas and returns the tool calls as JSON, which the registry then executes. There is no planner and no answer step, so it is the upper bound on what the direct path alone can do for a plain edit. | [`direct_tool_call.py`](direct_tool_call.py) |  | `@esoi/evolve-python-code` |
 
 ## Where to go next
 

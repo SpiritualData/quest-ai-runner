@@ -244,7 +244,7 @@
 
 ### quest-requests
 
-<!-- esoi-base: name=5a316dc5 approach=57132e27 purpose=5cf3b35f description=617d1813 out_of_scope=7c628e15 measures_of_success=10057c96 milestones=708f3fb8 knowledge=423b802b tags=3619981d parameters=ecd1b633 inputs=fff003bb outputs=5eda5453 effects=716e65f6 usage_notes=65b80eb9 application_question=7831c3f3 operator=d129780b problem_ids=5c51d082 ideal_ids=56bbb67c metric_ids=0a191b82 implementations=5ec22dce interface_name=84d69dab selected=feeed9f6 authoritative_metric_id=e5844abe milestones_sentence=91a3d9d0 -->
+<!-- esoi-base: name=5a316dc5 approach=57132e27 purpose=5cf3b35f description=617d1813 out_of_scope=7c628e15 measures_of_success=10057c96 milestones=708f3fb8 knowledge=423b802b tags=3619981d parameters=ecd1b633 inputs=fff003bb outputs=5eda5453 effects=716e65f6 usage_notes=65b80eb9 application_question=7831c3f3 operator=d129780b problem_ids=5c51d082 ideal_ids=56bbb67c metric_ids=9d4d7be5 implementations=5ec22dce interface_name=84d69dab selected=feeed9f6 authoritative_metric_id=e5844abe milestones_sentence=91a3d9d0 -->
 
 > Chosen now: [Offline Lifecycle Harness](#quest-requestsqar_runner) (it is the one selected and the metric determines it best, 46 of 47 cases).
 
@@ -293,6 +293,7 @@
 **Metric ids:**
 - [metric-run-queued-tasks](../SPECS.md#metric-for-take-in-quest-requests-run-queued-tasks)
 - [metric-configure-a-lane](request_intake/SPECS.md#metric-for-take-in-quest-requests-configure-a-lane)
+- [metric-go-on-with-a-stopped-task](../intelligence/mind/SPECS.md#metric-for-take-in-quest-requests-go-on-with-a-stopped-task)
 
 **Implementations:**
 - [qar_runner](#quest-requestsqar_runner) (Offline Lifecycle Harness)
@@ -557,7 +558,7 @@
 
 ### quest-requests:qar_runner
 
-<!-- esoi-base: name=b47990ea description=b6b561a0 advantages=7adffca2 disadvantages=afcc55ea artifacts=1a824bfd solution_id=a3990cad uses_solution_ids=896f5f9b -->
+<!-- esoi-base: name=b47990ea description=b6b561a0 advantages=7adffca2 disadvantages=afcc55ea artifacts=1a824bfd solution_id=a3990cad uses_solution_ids=f47142fe -->
 
 **Name:** Offline Lifecycle Harness
 
@@ -576,12 +577,13 @@
 - [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 - [send-model-calls-through-one-path](../world/SPECS.md#send-model-calls-through-one-path) (Send model calls through one path)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### hand-off-a-goal:model_judge
 
-<!-- esoi-base: name=7cde9f5b description=fc5e7f2a advantages=f06b30ba disadvantages=b793e7d9 artifacts=1a824bfd solution_id=0016268c uses_solution_ids=204542ee -->
+<!-- esoi-base: name=7cde9f5b description=fc5e7f2a advantages=f06b30ba disadvantages=b793e7d9 artifacts=1a824bfd solution_id=0016268c uses_solution_ids=2dd1a8e3 -->
 
 **Name:** Two Small Model Verdicts When a Goal Is Created (Today)
 
@@ -598,12 +600,13 @@
 
 **Uses solution ids:**
 - [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-requests:executor
 
-<!-- esoi-base: name=a6a3db39 description=3e5486ba advantages=49154e42 disadvantages=2d7e0a6c artifacts=d44112be solution_id=a3990cad -->
+<!-- esoi-base: name=a6a3db39 description=3e5486ba advantages=49154e42 disadvantages=2d7e0a6c artifacts=d44112be solution_id=a3990cad uses_solution_ids=61eb08a5 -->
 
 **Name:** Single-Task Executor
 
@@ -618,11 +621,14 @@
 
 **Solution id:** [quest-requests](#quest-requests) (Take in Quest requests)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-requests:lane
 
-<!-- esoi-base: name=484a59f1 description=a214a914 advantages=9cc17e0f disadvantages=26384817 artifacts=15f18901 solution_id=a3990cad -->
+<!-- esoi-base: name=484a59f1 description=a214a914 advantages=9cc17e0f disadvantages=26384817 artifacts=15f18901 solution_id=a3990cad uses_solution_ids=61eb08a5 -->
 
 **Name:** Shared Lane Entry Point
 
@@ -637,11 +643,14 @@
 
 **Solution id:** [quest-requests](#quest-requests) (Take in Quest requests)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### guide-by-feedback:universal
 
-<!-- esoi-base: name=d6b4a9ff description=0c345269 advantages=432cdf27 disadvantages=e3053262 artifacts=931fb621 solution_id=b8dcd592 -->
+<!-- esoi-base: name=d6b4a9ff description=0c345269 advantages=432cdf27 disadvantages=e3053262 artifacts=931fb621 solution_id=b8dcd592 uses_solution_ids=61eb08a5 -->
 
 **Name:** Universal Guidance Provider
 
@@ -656,11 +665,14 @@
 
 **Solution id:** [guide-by-feedback](#guide-by-feedback) (Guide by feedback)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### guide-by-feedback:ledger_guidance
 
-<!-- esoi-base: name=843ce5f1 description=29dd3ca2 advantages=9bd2349a disadvantages=57c791ee artifacts=05d69a1c solution_id=b8dcd592 -->
+<!-- esoi-base: name=843ce5f1 description=29dd3ca2 advantages=9bd2349a disadvantages=57c791ee artifacts=05d69a1c solution_id=b8dcd592 uses_solution_ids=61eb08a5 -->
 
 **Name:** Live Ledger and Provider Arm
 
@@ -675,11 +687,14 @@
 
 **Solution id:** [guide-by-feedback](#guide-by-feedback) (Guide by feedback)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### guide-by-feedback:no_memory
 
-<!-- esoi-base: name=78acfdbb description=a61ba8a0 advantages=93e1bc77 disadvantages=b1bc5daa artifacts=b2286340 solution_id=b8dcd592 -->
+<!-- esoi-base: name=78acfdbb description=a61ba8a0 advantages=93e1bc77 disadvantages=b1bc5daa artifacts=b2286340 solution_id=b8dcd592 uses_solution_ids=61eb08a5 -->
 
 **Name:** No-Feedback Floor
 
@@ -694,11 +709,14 @@
 
 **Solution id:** [guide-by-feedback](#guide-by-feedback) (Guide by feedback)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### guide-by-feedback:dump_all
 
-<!-- esoi-base: name=912b4f30 description=bb722484 advantages=6caa39b5 disadvantages=f95bae36 artifacts=3009b79d solution_id=b8dcd592 -->
+<!-- esoi-base: name=912b4f30 description=bb722484 advantages=6caa39b5 disadvantages=f95bae36 artifacts=3009b79d solution_id=b8dcd592 uses_solution_ids=61eb08a5 -->
 
 **Name:** Show-Everything Baseline
 
@@ -713,7 +731,10 @@
 
 **Solution id:** [guide-by-feedback](#guide-by-feedback) (Guide by feedback)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-representatives:host_assigned_classifier
 
@@ -792,7 +813,7 @@
 
 ### quest-requests:quest_folder_sync
 
-<!-- esoi-base: name=b8c208ce description=7757cd49 advantages=a52e812b disadvantages=173360eb artifacts=6d79ed1c solution_id=a3990cad -->
+<!-- esoi-base: name=b8c208ce description=7757cd49 advantages=a52e812b disadvantages=173360eb artifacts=6d79ed1c solution_id=a3990cad uses_solution_ids=61eb08a5 -->
 
 **Name:** Work-Folder Sync
 
@@ -807,11 +828,14 @@
 
 **Solution id:** [quest-requests](#quest-requests) (Take in Quest requests)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-decision-requests:quest_decision
 
-<!-- esoi-base: name=af6d09ec description=b494d8d2 advantages=cd2c3192 disadvantages=bf9fab80 artifacts=a7d04f3b solution_id=f01c5d3e uses_solution_ids=5edc7994 -->
+<!-- esoi-base: name=af6d09ec description=b494d8d2 advantages=cd2c3192 disadvantages=bf9fab80 artifacts=a7d04f3b solution_id=f01c5d3e uses_solution_ids=289e7020 -->
 
 **Name:** Decision-Request Sink
 
@@ -832,12 +856,13 @@
 **Uses solution ids:**
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 - @hub/decide-when-to-ask-a-person
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-decision-requests:quest_decision_sink
 
-<!-- esoi-base: name=7d839f62 description=20576950 advantages=101474ac disadvantages=3500dfec artifacts=b9911a3c solution_id=f01c5d3e -->
+<!-- esoi-base: name=7d839f62 description=20576950 advantages=101474ac disadvantages=3500dfec artifacts=b9911a3c solution_id=f01c5d3e uses_solution_ids=61eb08a5 -->
 
 **Name:** Fake-Backend Delivery Check
 
@@ -852,11 +877,14 @@
 
 **Solution id:** [quest-decision-requests](../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### run-an-ai-session-in-a-terminal:textual_screen
 
-<!-- esoi-base: name=6a0576d1 description=a80a9bc8 advantages=513f5b2b disadvantages=7e27d362 artifacts=c22b5773 solution_id=dbacb1fc -->
+<!-- esoi-base: name=6a0576d1 description=a80a9bc8 advantages=513f5b2b disadvantages=7e27d362 artifacts=c22b5773 solution_id=dbacb1fc uses_solution_ids=61eb08a5 -->
 
 **Name:** Conversation Screen (Textual)
 
@@ -871,11 +899,14 @@
 
 **Solution id:** [run-an-ai-session-in-a-terminal](#run-an-ai-session-in-a-terminal) (Run an AI session in a terminal)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### run-an-ai-session-in-a-terminal:opencode_terminal
 
-<!-- esoi-base: name=fd47cb68 description=58959047 advantages=040ba8b0 disadvantages=0bf98e12 artifacts=4ea14c14 solution_id=dbacb1fc -->
+<!-- esoi-base: name=fd47cb68 description=58959047 advantages=040ba8b0 disadvantages=0bf98e12 artifacts=4ea14c14 solution_id=dbacb1fc uses_solution_ids=61eb08a5 -->
 
 **Name:** Conversation in the Hub's Selected Terminal (Opencode)
 
@@ -890,11 +921,14 @@
 
 **Solution id:** [run-an-ai-session-in-a-terminal](#run-an-ai-session-in-a-terminal) (Run an AI session in a terminal)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### run-an-ai-session-in-a-terminal:hub_terminal
 
-<!-- esoi-base: name=a9d577b3 description=286525db advantages=acff93f9 disadvantages=f290a015 artifacts=7be54d5a solution_id=dbacb1fc -->
+<!-- esoi-base: name=a9d577b3 description=286525db advantages=acff93f9 disadvantages=f290a015 artifacts=7be54d5a solution_id=dbacb1fc uses_solution_ids=61eb08a5 -->
 
 **Name:** The Hub's Terminal with This Package's Binding
 
@@ -909,11 +943,14 @@
 
 **Solution id:** [run-an-ai-session-in-a-terminal](#run-an-ai-session-in-a-terminal) (Run an AI session in a terminal)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-requests:quest_folder_bind
 
-<!-- esoi-base: name=8e0f906f description=839a842f advantages=218d61f4 disadvantages=094bdca2 artifacts=a3561213 solution_id=a3990cad -->
+<!-- esoi-base: name=8e0f906f description=839a842f advantages=218d61f4 disadvantages=094bdca2 artifacts=a3561213 solution_id=a3990cad uses_solution_ids=61eb08a5 -->
 
 **Name:** Folder Binding for a Quest with No Folder
 
@@ -928,7 +965,10 @@
 
 **Solution id:** [quest-requests](#quest-requests) (Take in Quest requests)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 

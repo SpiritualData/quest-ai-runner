@@ -8,7 +8,7 @@
 
 ### edit-files-as-asked:bounded_writer
 
-<!-- esoi-base: name=f30bc072 description=849657b6 advantages=0cadfffc disadvantages=6f36fd12 artifacts=01be3041 solution_id=ce8b3228 -->
+<!-- esoi-base: name=f30bc072 description=849657b6 advantages=0cadfffc disadvantages=6f36fd12 artifacts=01be3041 solution_id=ce8b3228 uses_solution_ids=61eb08a5 -->
 
 **Name:** Scratch-Tree Boundary Check
 
@@ -23,4 +23,7 @@
 
 **Solution id:** [edit-files-as-asked](../../../../quest_ai_runner/world/tools/SPECS.md#edit-files-as-asked) (Edit files as asked)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

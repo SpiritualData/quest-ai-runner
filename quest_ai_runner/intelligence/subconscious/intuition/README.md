@@ -19,7 +19,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Atomic File Prediction Store](SPECS.md#surface-useful-information-unaskedfile)** | `surface-useful-information-unasked:file` | Keeps one JSON file per scope, written atomically, plus an append-only outcome log, drops expired predictions on load and swallows storage errors so a failure never reaches a turn. | [`anticipation_store.py`](anticipation_store.py) | selected | none |
+| **[Atomic File Prediction Store](SPECS.md#surface-useful-information-unaskedfile)** | `surface-useful-information-unasked:file` | Keeps one JSON file per scope, written atomically, plus an append-only outcome log, drops expired predictions on load and swallows storage errors so a failure never reaches a turn. | [`anticipation_store.py`](anticipation_store.py) | selected | `@esoi/evolve-python-code` |
 
 ## Where to go next
 

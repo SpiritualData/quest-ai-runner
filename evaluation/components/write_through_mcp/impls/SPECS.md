@@ -8,7 +8,7 @@
 
 ### quest-change-executor:allowlist_writer
 
-<!-- esoi-base: name=48391b10 description=5f93e50b advantages=f6dedad3 disadvantages=2f17c8b6 artifacts=3d7aecb8 solution_id=f8318473 -->
+<!-- esoi-base: name=48391b10 description=5f93e50b advantages=f6dedad3 disadvantages=2f17c8b6 artifacts=3d7aecb8 solution_id=f8318473 uses_solution_ids=61eb08a5 -->
 
 **Name:** Fake-Client Allowlist Check
 
@@ -23,4 +23,7 @@
 
 **Solution id:** [quest-change-executor](../../../../quest_ai_runner/world/tools/SPECS.md#quest-change-executor) (Change a quest as asked, once)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

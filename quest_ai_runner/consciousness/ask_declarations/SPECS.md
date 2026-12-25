@@ -8,7 +8,7 @@
 
 ### declare-what-people-answer-and-correct:from_answered_asks
 
-<!-- esoi-base: name=64b98e16 description=e3f28d2e advantages=edbb9c4d disadvantages=a5b81c48 artifacts=79e515f4 solution_id=febedd5a -->
+<!-- esoi-base: name=64b98e16 description=e3f28d2e advantages=edbb9c4d disadvantages=a5b81c48 artifacts=79e515f4 solution_id=febedd5a uses_solution_ids=61eb08a5 -->
 
 **Name:** From Answered Asks
 
@@ -23,11 +23,14 @@
 
 **Solution id:** [declare-what-people-answer-and-correct](../../SPECS.md#declare-what-people-answer-and-correct) (Declare what people answer and correct)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### declare-where-requests-and-decisions-go:from_open_asks
 
-<!-- esoi-base: name=35596dea description=14d5aed8 advantages=8610a916 disadvantages=bfee32b4 artifacts=79e515f4 solution_id=093a8482 -->
+<!-- esoi-base: name=35596dea description=14d5aed8 advantages=8610a916 disadvantages=bfee32b4 artifacts=79e515f4 solution_id=093a8482 uses_solution_ids=61eb08a5 -->
 
 **Name:** From Open Asks
 
@@ -42,4 +45,7 @@
 
 **Solution id:** [declare-where-requests-and-decisions-go](../../SPECS.md#declare-where-requests-and-decisions-go) (Declare where requests and decisions go)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

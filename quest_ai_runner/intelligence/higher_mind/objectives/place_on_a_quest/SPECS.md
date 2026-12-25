@@ -32,7 +32,7 @@
 
 ### place-on-a-quest:shared-quest-ranker
 
-<!-- esoi-base: name=611667f6 description=ce8065e8 advantages=89036506 disadvantages=5a1031ca artifacts=cfa9f7c4 solution_id=158af92e -->
+<!-- esoi-base: name=611667f6 description=ce8065e8 advantages=89036506 disadvantages=5a1031ca artifacts=cfa9f7c4 solution_id=158af92e uses_solution_ids=61eb08a5 -->
 
 **Name:** Embedding-Led Candidates, the Model Picks
 
@@ -47,11 +47,14 @@
 
 **Solution id:** [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### place-on-a-quest:hybrid-candidate-ranker
 
-<!-- esoi-base: name=d4302c84 description=d9e63013 advantages=0211ce76 disadvantages=f85666c3 artifacts=610cf093 solution_id=158af92e -->
+<!-- esoi-base: name=d4302c84 description=d9e63013 advantages=0211ce76 disadvantages=f85666c3 artifacts=610cf093 solution_id=158af92e uses_solution_ids=61eb08a5 -->
 
 **Name:** Words and Meaning Candidates, the Model Picks
 
@@ -66,11 +69,14 @@
 
 **Solution id:** [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### place-on-a-quest:library-quest-judge
 
-<!-- esoi-base: name=dabfd60c description=1eeb9456 advantages=431f1d82 disadvantages=7f630ac4 artifacts=610cf093 solution_id=158af92e -->
+<!-- esoi-base: name=dabfd60c description=1eeb9456 advantages=431f1d82 disadvantages=7f630ac4 artifacts=610cf093 solution_id=158af92e uses_solution_ids=61eb08a5 -->
 
 **Name:** The Library Judge over the Quests It Is Given
 
@@ -85,11 +91,14 @@
 
 **Solution id:** [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### place-on-a-quest:example-vote-ranker
 
-<!-- esoi-base: name=c239d77f description=b4d0c9e5 advantages=a9f91ab3 disadvantages=de10350e artifacts=bb6476b2 solution_id=158af92e -->
+<!-- esoi-base: name=c239d77f description=b4d0c9e5 advantages=a9f91ab3 disadvantages=de10350e artifacts=bb6476b2 solution_id=158af92e uses_solution_ids=61eb08a5 -->
 
 **Name:** Learn from What Is Already Placed, the Model Picks
 
@@ -104,11 +113,14 @@
 
 **Solution id:** [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### place-on-a-quest:learned-quest-prior
 
-<!-- esoi-base: name=5b90065a description=0e3b281b advantages=a3f304c4 disadvantages=c1df3d15 artifacts=bb6476b2 solution_id=158af92e -->
+<!-- esoi-base: name=5b90065a description=0e3b281b advantages=a3f304c4 disadvantages=c1df3d15 artifacts=bb6476b2 solution_id=158af92e uses_solution_ids=61eb08a5 -->
 
 **Name:** A Small Learned Prior over Generic Signals
 
@@ -123,11 +135,14 @@
 
 **Solution id:** [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### place-on-a-quest:scope-verify
 
-<!-- esoi-base: name=a5875b67 description=b0cd78fa advantages=d8a35f56 disadvantages=a8228ebe artifacts=d560eda8 solution_id=158af92e -->
+<!-- esoi-base: name=a5875b67 description=b0cd78fa advantages=d8a35f56 disadvantages=a8228ebe artifacts=d560eda8 solution_id=158af92e uses_solution_ids=61eb08a5 -->
 
 **Name:** Check the Pick against the Picked Quest's Own Scope
 
@@ -142,7 +157,10 @@
 
 **Solution id:** [place-on-a-quest](../../../../../esoi/quest-holdings-declaration/SPECS.md#place-on-a-quest) (Place a request on a quest)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 

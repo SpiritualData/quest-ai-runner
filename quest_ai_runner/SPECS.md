@@ -946,11 +946,9 @@
 
 ### quest-self
 
-<!-- esoi-base: name=e1548c92 approach=6c1faf68 purpose=b292eb5e description=64a1692d out_of_scope=abe6e037 measures_of_success=a96aebbe milestones=9b72ad83 knowledge=203f8bde parameters=8219e355 inputs=79e1edaf outputs=bb965b2f effects=37c9fc4d specializes=bbf4fe75 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=27abb1df implementations=b42b232c interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb milestones_sentence=5e381573 -->
+<!-- esoi-base: name=e1548c92 approach=6c1faf68 purpose=b292eb5e description=64a1692d out_of_scope=abe6e037 measures_of_success=a96aebbe milestones=9b72ad83 knowledge=ea6ddea9 parameters=8219e355 inputs=79e1edaf outputs=bb965b2f effects=37c9fc4d usage_notes=205aeb36 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=27abb1df implementations=b42b232c interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb milestones_sentence=5e381573 -->
 
 > Chosen now: [Quest Self](self/SPECS.md#self) (it is the one selected). The metric's leader is [Offline Metric Validity Check](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies).
-
-> Inherited, and not written here: usage notes from @hub/run-the-parts-as-one-whole.
 
 **Name:** Hold the assistant to what a Quest user meets in a day
 
@@ -976,7 +974,7 @@
 - top-level-specifications-sound [metric=metric-specification-quality@tier-2 | met=2026-12-14]
   - **Sentence:** Every specification of the top intent and of each of its five solutions is rated Sound or Full in all three areas by a rater that did not write it.
 
-**Knowledge:** Owner feedback, said once (2026-10-28): reliability of the assistant is the top priority from that date;Owner feedback, said once (2026-12-06): the target is 95 percent or more accuracy on a diverse set of common quest operations on example inputs, with quick operations averaging within 10 seconds;Owner feedback, said once (2026-12-17): an AI step must not make a quick action slower than doing it manually;Owner feedback, said 2 times (2026-11-10, 2026-11-11): the assistant is tested with real inputs on production and on several contexts that simulate real user data, one input per milestone of a quest, and a model judges whether the output was actually useful
+**Knowledge:** Owner feedback, said once (2026-10-28): reliability of the assistant is the top priority from that date;Owner feedback, said once (2026-12-06): the target is 95 percent or more accuracy on a diverse set of common quest operations on example inputs, with quick operations averaging within 10 seconds;Owner feedback, said once (2026-12-17): an AI step must not make a quick action slower than doing it manually;Owner feedback, said 2 times (2026-11-10, 2026-11-11): the assistant is tested with real inputs on production and on several contexts that simulate real user data, one input per milestone of a quest, and a model judges whether the output was actually useful;Mirrors the hub's container with a flow of QAR's own, so it goes when the hub's flow replaces it and is not polished until then (Joshua, 2026-12-24)
 
 **Parameters:** day_cases (the written cases of a day with the assistant), weights (their weights)
 
@@ -986,7 +984,7 @@
 
 **Effects:** request_changes (whatever the request changed in the person's Quest)
 
-**Specializes:** @hub/run-the-parts-as-one-whole
+**Usage notes:** Ask it for a response to a request, or for a report of which parts are in place and working.
 
 **Problem ids:**
 - [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
@@ -1043,7 +1041,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Application question, Operator, Adopts, Selected by.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Application question, Operator, Specializes, Adopts, Selected by.
 
 ### quest-body
 
@@ -1109,7 +1107,7 @@
 
 ### quest-intelligence
 
-<!-- esoi-base: name=096535ac approach=13b08255 purpose=bb8b1d75 description=6fdce77e out_of_scope=2ac410f0 measures_of_success=f7b678e1 milestones=543efb51 parameters=903ea500 inputs=2125723e outputs=7e61fbfe effects=24a7be94 specializes=7f23760b problem_ids=014fb276 ideal_ids=0159b4c7 metric_ids=dab3f912 implementations=9f80a5e1 selected=9f80a5e1 authoritative_metric_id=dab3f912 milestones_sentence=18a27ade -->
+<!-- esoi-base: name=096535ac approach=13b08255 purpose=bb8b1d75 description=6fdce77e out_of_scope=2ac410f0 measures_of_success=f7b678e1 milestones=543efb51 knowledge=f40b31d5 parameters=903ea500 inputs=2125723e outputs=7e61fbfe effects=24a7be94 problem_ids=014fb276 ideal_ids=0159b4c7 metric_ids=dab3f912 implementations=9f80a5e1 selected=9f80a5e1 authoritative_metric_id=dab3f912 milestones_sentence=18a27ade -->
 
 > Chosen now: [Intelligence](intelligence/SPECS.md#intelligence) (it is the one selected).
 
@@ -1131,6 +1129,8 @@
 - placed-and-purposeful-on-a-real-turn [metric=metric-quest-intelligence@tier-3]
   - **Sentence:** On one real turn against a dev account, a request that names no quest is placed on the right one and answered for that quest's intent.
 
+**Knowledge:** Mirrors the hub's container with a flow of QAR's own, so it goes when the hub's flow replaces it and is not polished until then (Joshua, 2026-12-24)
+
 **Parameters:** None.
 
 **Inputs:** request_and_person (a request and the person it comes from)
@@ -1138,8 +1138,6 @@
 **Outputs:** placement (the quest a request belongs to), intent (the intent it serves), unasked_work (whether work may run for it unasked)
 
 **Effects:** unasked_start (work may start unasked when the person's settings allow it)
-
-**Specializes:** @hub/turn-a-request-into-a-response
 
 **Problem ids:**
 - [prob-work-misses-its-why](intelligence/SPECS.md#prob-work-misses-its-why) (Work Cut Off From Its Purpose)
@@ -1164,11 +1162,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Usage notes, Application question, Operator, Interface name, Adopts, Selected by.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Application question, Operator, Specializes, Interface name, Adopts, Selected by.
 
 ### quest-world
 
-<!-- esoi-base: name=acdb9d43 approach=5886c238 purpose=71e94083 description=d6f4efd9 out_of_scope=07a5d1da measures_of_success=a0c4b21f milestones=1480eed3 knowledge=836f02d4 parameters=903ea500 inputs=3b5e8fc8 outputs=be91f5c1 effects=9acae320 specializes=a0416032 problem_ids=4b02e4d2 ideal_ids=ea3d3ecf metric_ids=95f0295e implementations=486ea462 selected=486ea462 authoritative_metric_id=95f0295e milestones_sentence=c1fac517 -->
+<!-- esoi-base: name=acdb9d43 approach=5886c238 purpose=71e94083 description=d6f4efd9 out_of_scope=07a5d1da measures_of_success=a0c4b21f milestones=1480eed3 knowledge=2bf47ebe parameters=903ea500 inputs=3b5e8fc8 outputs=be91f5c1 effects=9acae320 problem_ids=4b02e4d2 ideal_ids=ea3d3ecf metric_ids=95f0295e implementations=486ea462 selected=486ea462 authoritative_metric_id=95f0295e milestones_sentence=c1fac517 -->
 
 > Chosen now: [World](world/SPECS.md#world) (it is the one selected).
 
@@ -1190,7 +1188,7 @@
 - exact-change-on-a-real-quest [metric=metric-quest-world@tier-3]
   - **Sentence:** On one real change to a dev quest, the final state matches the request: everything asked, nothing else, once.
 
-**Knowledge:** Owner feedback, said 2 times (2026-04-11): generated code never reaches the database directly, because the model cannot be relied on to add the user filter. Code calls one function that takes the collection and the query and adds the user's id to every query, and an attempt to use direct access is caught and the model is told its mistake before it retries. A person cannot edit or submit code to run: the code comes only from the backend;Owner feedback, said once (2026-11-24): what the AI does through the API does not change the person's own recent or top lists, which exist for what the person did themselves
+**Knowledge:** Owner feedback, said 2 times (2026-04-11): generated code never reaches the database directly, because the model cannot be relied on to add the user filter. Code calls one function that takes the collection and the query and adds the user's id to every query, and an attempt to use direct access is caught and the model is told its mistake before it retries. A person cannot edit or submit code to run: the code comes only from the backend;Owner feedback, said once (2026-11-24): what the AI does through the API does not change the person's own recent or top lists, which exist for what the person did themselves;Mirrors the hub's container with a flow of QAR's own, so it goes when the hub's flow replaces it and is not polished until then (Joshua, 2026-12-24)
 
 **Parameters:** None.
 
@@ -1199,8 +1197,6 @@
 **Outputs:** authority_check (whether the tool or write is within the person's authority), exact_change (the change made exactly as asked), plain_text (text in the names the person knows)
 
 **Effects:** quest_changes (changes to a person's quest), messages_sent (messages sent to people)
-
-**Specializes:** @hub/bring-in-the-outside-world
 
 **Problem ids:**
 - [prob-unrequested-or-partial-changes](world/tools/SPECS.md#prob-unrequested-or-partial-changes) (Unrequested Or Partial Changes)
@@ -1223,11 +1219,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Application question, Operator, Interface name, Adopts, Selected by.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Application question, Operator, Specializes, Interface name, Adopts, Selected by.
 
 ### quest-consciousness
 
-<!-- esoi-base: name=971b3e41 approach=ceb72f95 purpose=da80de56 description=0a47163f out_of_scope=a5c9b269 measures_of_success=3def122c milestones=7a8449ff knowledge=9f72c729 parameters=903ea500 inputs=79e1edaf outputs=0615a5bf effects=01102516 specializes=e345493b problem_ids=5c8d4a71 ideal_ids=c0b90c92 metric_ids=6cddd6e3 implementations=003a7a99 selected=003a7a99 authoritative_metric_id=6cddd6e3 milestones_sentence=23ced714 -->
+<!-- esoi-base: name=971b3e41 approach=ceb72f95 purpose=da80de56 description=0a47163f out_of_scope=a5c9b269 measures_of_success=3def122c milestones=7a8449ff knowledge=9dcc1122 parameters=903ea500 inputs=79e1edaf outputs=0615a5bf effects=01102516 problem_ids=5c8d4a71 ideal_ids=c0b90c92 metric_ids=6cddd6e3 implementations=003a7a99 selected=003a7a99 authoritative_metric_id=6cddd6e3 milestones_sentence=23ced714 -->
 
 > Chosen now: [Quest Consciousness](consciousness/SPECS.md#consciousness) (it is the one selected).
 
@@ -1249,7 +1245,7 @@
 - decision-reaches-its-person [metric=metric-quest-consciousness@tier-3]
   - **Sentence:** On one real quest with two members, a decision that belongs to one of them reaches that person, and nothing of theirs is settled without them.
 
-**Knowledge:** Owner feedback, said once (2026-10-28): make sure the process works and do hands-on human work only where a human is truly needed
+**Knowledge:** Owner feedback, said once (2026-10-28): make sure the process works and do hands-on human work only where a human is truly needed;Mirrors the hub's container with a flow of QAR's own, so it goes when the hub's flow replaces it and is not polished until then (Joshua, 2026-12-24)
 
 **Parameters:** None.
 
@@ -1258,8 +1254,6 @@
 **Outputs:** answered_requests (each request taken in once and answered by the representative that fits it), brought_decisions (each decision that is a person's brought to that person)
 
 **Effects:** request_answered (a request is answered), decision_asked (a person on the quest is asked to decide what is theirs)
-
-**Specializes:** @hub/align-with-the-people-served
 
 **Problem ids:**
 - [QP1](consciousness/request_intake/SPECS.md#qp1) (Lost Or Unreported Tasks)
@@ -1291,7 +1285,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Application question, Operator, Interface name, Adopts, Selected by.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Application question, Operator, Specializes, Interface name, Adopts, Selected by.
 
 ### declare-what-quest-holds
 
@@ -1899,7 +1893,7 @@
 
 ### quest-self:qar_live
 
-<!-- esoi-base: name=d4f1bad1 description=77bd3dce advantages=49e87971 disadvantages=794bdb6f artifacts=1ea9fd15 solution_id=bb6b8d80 -->
+<!-- esoi-base: name=d4f1bad1 description=77bd3dce advantages=49e87971 disadvantages=794bdb6f artifacts=1ea9fd15 solution_id=bb6b8d80 uses_solution_ids=61eb08a5 -->
 
 **Name:** QAR as Shipped, Live on the Subscription (Today)
 
@@ -1914,7 +1908,10 @@
 
 **Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-self:reference_script
 
@@ -1950,7 +1947,7 @@
 
 ### quest-self:orchestrator_turn
 
-<!-- esoi-base: name=06be6f19 description=2e4f20e3 advantages=bab382b5 disadvantages=fe3c8157 artifacts=de9bcc59 solution_id=bb6b8d80 uses_solution_ids=204542ee -->
+<!-- esoi-base: name=06be6f19 description=2e4f20e3 advantages=bab382b5 disadvantages=fe3c8157 artifacts=de9bcc59 solution_id=bb6b8d80 uses_solution_ids=2dd1a8e3 -->
 
 **Name:** One Turn of the Orchestrator over the Model
 
@@ -1967,12 +1964,13 @@
 
 **Uses solution ids:**
 - [call-a-vendors-model](world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-self:shipped_path
 
-<!-- esoi-base: name=94098140 description=e941241c advantages=f6cf7c7c disadvantages=6405af76 artifacts=de9bcc59 solution_id=bb6b8d80 uses_solution_ids=785b05c8 -->
+<!-- esoi-base: name=94098140 description=e941241c advantages=f6cf7c7c disadvantages=6405af76 artifacts=de9bcc59 solution_id=bb6b8d80 uses_solution_ids=9f60d783 -->
 
 **Name:** The Shipped Path as One Call
 
@@ -1990,27 +1988,31 @@
 **Uses solution ids:**
 - [call-a-vendors-model](world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [quest-work-shown](intelligence/mind/SPECS.md#quest-work-shown) (Show Quest work and what an answer rests on)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### declare-what-quest-can-do:operations_over_tools
 
-<!-- esoi-base: name=4389b225 description=56ddb511 advantages=2f158eaa disadvantages=9f3bbcce artifacts=064b310b solution_id=ffb1c185 -->
+<!-- esoi-base: name=4389b225 description=2681e9f3 advantages=a1409634 disadvantages=fa87c482 artifacts=064b310b solution_id=ffb1c185 uses_solution_ids=61eb08a5 -->
 
 **Name:** Operations over the Runner's Tools
 
-**Description:** Quest's arm of the hub's Carry out a system's operations: each tool of the runner listed as one operation, and each call answered with a receipt of what became of it.
+**Description:** Each tool of the runner a model may call is declared as one operation, with what it serves, what it is not for, its inputs and its effect. A tool the deployment lacks is declared closed with why.
 
-**Advantages:** One list holds reads and changes, a closed operation stays listed with its reason, and a failed read is never an empty one.
+**Advantages:** Reads and changes stand in one list, taken from the registry, so a new tool is declared with no more work.
 
-**Disadvantages:** Passages do not yet carry their writer or day, and the chat's planner does not read this list yet.
+**Disadvantages:** Only the tools: the reads and hand-offs made outside them are listed by Carry out a system's operations. The chat's planner does not read this list yet.
 
 **Artifacts:**
 - [quest_ai_runner/body/hands/system_operations/tool_operations.py](body/hands/system_operations/tool_operations.py)
 
 **Solution id:** [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 

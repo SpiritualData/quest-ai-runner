@@ -8,7 +8,7 @@
 
 ### declare-and-read-request-sources:openclaw_bridge
 
-<!-- esoi-base: name=05b5714b description=78f813ea advantages=38a22817 disadvantages=1b397273 artifacts=ccfdba7d solution_id=5f2dab88 -->
+<!-- esoi-base: name=05b5714b description=78f813ea advantages=38a22817 disadvantages=1b397273 artifacts=ccfdba7d solution_id=5f2dab88 uses_solution_ids=61eb08a5 -->
 
 **Name:** Fake-Gateway Conformance Arm
 
@@ -23,4 +23,7 @@
 
 **Solution id:** [declare-and-read-request-sources](../../../../quest_ai_runner/body/SPECS.md#declare-and-read-request-sources) (Declare and read request sources)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

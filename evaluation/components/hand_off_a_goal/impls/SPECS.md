@@ -8,7 +8,7 @@
 
 ### quest-representatives:creator_keeps_it
 
-<!-- esoi-base: name=f75f5c26 description=31189f23 advantages=7fcb90a5 disadvantages=f7796951 artifacts=79549844 solution_id=6f1a4603 -->
+<!-- esoi-base: name=f75f5c26 description=31189f23 advantages=7fcb90a5 disadvantages=f7796951 artifacts=79549844 solution_id=6f1a4603 uses_solution_ids=61eb08a5 -->
 
 **Name:** Creator Keeps the Goal, No Model Call (Floor, Proposed)
 
@@ -23,4 +23,7 @@
 
 **Solution id:** [quest-representatives](../../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

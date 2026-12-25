@@ -18,7 +18,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Single Flat Provider Floor](SPECS.md#call-a-vendors-modelsingle_provider)** | `call-a-vendors-model:single_provider` | A baseline in which every model name goes to one provider, a quota error is final, transient errors are not retried, the dry run counts input only and every model has the same price. It is the floor the multi-provider stack must beat. | [`single_provider.py`](single_provider.py) |  | none |
+| **[Single Flat Provider Floor](SPECS.md#call-a-vendors-modelsingle_provider)** | `call-a-vendors-model:single_provider` | A baseline in which every model name goes to one provider, a quota error is final, transient errors are not retried, the dry run counts input only and every model has the same price. It is the floor the multi-provider stack must beat. | [`single_provider.py`](single_provider.py) |  | `@esoi/evolve-python-code` |
 
 ## Where to go next
 

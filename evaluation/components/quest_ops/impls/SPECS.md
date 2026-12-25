@@ -8,7 +8,7 @@
 
 ### quest-change-executor:direct_tool_call
 
-<!-- esoi-base: name=52b93023 description=f3f246f4 advantages=3ad61306 disadvantages=a3b9fca0 artifacts=5988e411 solution_id=f8318473 -->
+<!-- esoi-base: name=52b93023 description=f3f246f4 advantages=3ad61306 disadvantages=a3b9fca0 artifacts=5988e411 solution_id=f8318473 uses_solution_ids=61eb08a5 -->
 
 **Name:** Direct Tool-Call Ablation
 
@@ -23,4 +23,7 @@
 
 **Solution id:** [quest-change-executor](../../../../quest_ai_runner/world/tools/SPECS.md#quest-change-executor) (Change a quest as asked, once)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

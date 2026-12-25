@@ -8,7 +8,7 @@
 
 ### quest-context:note
 
-<!-- esoi-base: name=0aedfbb2 description=6c3f58ff advantages=74193fbf disadvantages=fd854e91 artifacts=d5421121 solution_id=6643fd32 -->
+<!-- esoi-base: name=0aedfbb2 description=6c3f58ff advantages=74193fbf disadvantages=fd854e91 artifacts=d5421121 solution_id=6643fd32 uses_solution_ids=61eb08a5 -->
 
 **Name:** Registry of Built-in and Host Resolvers
 
@@ -23,4 +23,7 @@
 
 **Solution id:** [quest-context](../SPECS.md#quest-context) (Give each request the person's own Quest context)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

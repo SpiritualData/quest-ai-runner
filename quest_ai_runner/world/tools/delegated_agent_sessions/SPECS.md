@@ -8,7 +8,7 @@
 
 ### delegate-work-to-agent-sessions:acp
 
-<!-- esoi-base: name=247f5084 description=aa4a1610 advantages=76dcb4c3 disadvantages=9336efee artifacts=638d6f25 solution_id=c8049d22 -->
+<!-- esoi-base: name=247f5084 description=aa4a1610 advantages=76dcb4c3 disadvantages=9336efee artifacts=638d6f25 solution_id=c8049d22 uses_solution_ids=61eb08a5 -->
 
 **Name:** Agent-Protocol Deep Runner
 
@@ -23,11 +23,14 @@
 
 **Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### delegate-work-to-agent-sessions:hub_loop
 
-<!-- esoi-base: name=fd3352b1 description=e719612e advantages=3b0c579b disadvantages=e28c0b65 artifacts=696b644e solution_id=c8049d22 -->
+<!-- esoi-base: name=fd3352b1 description=e719612e advantages=3b0c579b disadvantages=e28c0b65 artifacts=696b644e solution_id=c8049d22 uses_solution_ids=61eb08a5 -->
 
 **Name:** Hub's Own Tool Loop
 
@@ -42,11 +45,14 @@
 
 **Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### delegate-work-to-agent-sessions:native_loop
 
-<!-- esoi-base: name=ae1fdf96 description=82f2703f advantages=420266f4 disadvantages=47d51825 artifacts=47a21025 solution_id=c8049d22 -->
+<!-- esoi-base: name=ae1fdf96 description=82f2703f advantages=420266f4 disadvantages=47d51825 artifacts=47a21025 solution_id=c8049d22 uses_solution_ids=61eb08a5 -->
 
 **Name:** Hub's Frame on the Model's Own Tool Loop
 
@@ -61,11 +67,14 @@
 
 **Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### delegate-work-to-agent-sessions:solution_agents_loop
 
-<!-- esoi-base: name=9e9f4d0b description=8702a55f advantages=d019bed6 disadvantages=d853cbdb artifacts=f79c1497 solution_id=c8049d22 -->
+<!-- esoi-base: name=9e9f4d0b description=8702a55f advantages=d019bed6 disadvantages=d853cbdb artifacts=f79c1497 solution_id=c8049d22 uses_solution_ids=61eb08a5 -->
 
 **Name:** Hub's Framed Session with Sub-Agents of the Task's Quest Solutions
 
@@ -80,4 +89,7 @@
 
 **Solution id:** [delegate-work-to-agent-sessions](../SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

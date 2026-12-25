@@ -27,6 +27,7 @@ match_requests_to_labeled_examples()
 
 ### [Answer requests with practiced operations](SPECS.md#answer-requests-with-practiced-operations) ([`answer-requests-with-practiced-operations`](SPECS.md#answer-requests-with-practiced-operations))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Declare what Quest can do](../../quest_ai_runner/README.md)
 - **Entry call:** No entry declared
 - **Selected implementation:** **[Quest Entries Found by Meaning, Confirmed and Carried Out Directly](../../quest_ai_runner/body/muscle_memory/SPECS.md#answer-requests-with-practiced-operationsquest_wording_then_confirmed):** The entries nearest the request in meaning (Quest's vector store) and by wording are the candidates; one fast model call confirms which the request asks for and fills its values; reads and stated changes are then carried out directly with the declared reply, held for approval when the conversation requires it, asked about when a value is missing, and correctable or undoable afterwards by a form or a follow-up message. Everything else goes to the planner.

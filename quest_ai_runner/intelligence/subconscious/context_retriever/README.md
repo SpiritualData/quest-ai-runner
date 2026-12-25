@@ -26,6 +26,9 @@ Each solution as a function call: inputs by position, parameters by name, output
 
 ```python
 retrieve_context_within_a_token_budget()
+search_hits, counts, deleted_count = index_by_meaning(search_input, upsert_input, collection_prefix="qar_ctx", storage="the lane's Qdrant server when one is named, else .quest-context/qdrant beside the cards", embedder="the local default, or the embedder the lane names", per_call="the card scope of the run, and as many results as the caller asks for")
+relevant_specifications, nothing_relevant_indication = spec_search(task, specifications, adopted_finder, own_ranking, changed_files, result_count=4, connections="what a chosen record links, one step", tags="none")
+relevant_specifications, nothing_relevant_indication = spec_search(task, specifications, adopted_finder, own_ranking, changed_files, result_count=5, connections="ideals, metrics, intents and implementations, brought through links", tags="none unless the run passes some")
 ```
 
 ## Problems and ideals
@@ -34,10 +37,25 @@ retrieve_context_within_a_token_budget()
 
 - **[Self-Explaining App](SPECS.md#ideal-self-explaining-app):** Any question about how to use the app gets a correct answer from its own documentation, and the AI knows what it can do.
 
+## What it applies
+
+Solutions that exist already, each with this intent's own answer ([the file](applied_solutions.csv)).
+
+- **In the lane's Qdrant server when it names one, else in a folder beside its cards.** ([Index by meaning](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md))
+  - Chosen: collection_prefix: qar_ctx; storage: the lane's Qdrant server when one is named, else .quest-context/qdrant beside the cards; embedder: the local default, or the embedder the lane names; per_call: the card scope of the run, and as many results as the caller asks for
+  - A draft: its owner hasn't said yet whether to keep it
+- **Use 4 as the result count, what a chosen record links, one step as the connections, and none as the tags.** (Search specifications)
+  - Chosen: result_count: 4; connections: what a chosen record links, one step; tags: none
+  - A draft: its owner hasn't said yet whether to keep it
+- **Use 5 as the result count, ideals, metrics, intents and implementations, brought through links as the connections, and none unless the run passes some as the tags.** (Search specifications)
+  - Chosen: result_count: 5; connections: ideals, metrics, intents and implementations, brought through links; tags: none unless the run passes some
+  - A draft: its owner hasn't said yet whether to keep it
+
 ## Solutions
 
 ### [Retrieve context within a token budget](SPECS.md#retrieve-context-within-a-token-budget) ([`retrieve-context-within-a-token-budget`](SPECS.md#retrieve-context-within-a-token-budget))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Prepare information for the Mind](../../SPECS.md#prepare-information-for-the-mind), [Think critically about a request](../../SPECS.md#think-critically-about-a-request), [Work from the person's quests](../../SPECS.md#quest-intents), [Choose the context](../SPECS.md#choose-the-context)
 - **Entry call:** `quest_ai_runner.run("retrieve-context-within-a-token-budget", 'What should I work on first this week?')`
 - **Selected implementation:** **[Blind Text Search](SPECS.md#retrieve-context-within-a-token-budgetblind_grep):** Counts how many distinct task tokens appear anywhere in each source file and ranks by that count, with no cards, docstrings or index. It is a real method (how a coding agent finds context with grep) and the one any context layer must beat to justify existing.
@@ -79,8 +97,8 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 ## Metrics
 
 - **[Measure implementations on real cases](SPECS.md#metric-for-give-each-request-the-persons-own-quest-context-resolve-references):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `card_resolvers`, 16 of 16 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-search-cards-and-specifications-together):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `solutions_and_problems_with_links`, 14 of 17 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-index-by-meaning):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `memory_cosine`, 16 of 17 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-choose-the-context-search-cards-and-specs):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `solutions_and_problems_with_links`, 14 of 17 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-choose-the-context-index-by-meaning):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `memory_cosine`, 16 of 17 cases)
 
 ## Specification files
 

@@ -8,7 +8,7 @@
 
 ### quest-requests:personas
 
-<!-- esoi-base: name=a1e0361a description=36512afc advantages=22ee47ec disadvantages=64172a36 artifacts=4e8a087b solution_id=a3990cad -->
+<!-- esoi-base: name=a1e0361a description=36512afc advantages=22ee47ec disadvantages=64172a36 artifacts=4e8a087b solution_id=a3990cad uses_solution_ids=61eb08a5 -->
 
 **Name:** Configured Persona Resolver
 
@@ -23,11 +23,14 @@
 
 **Solution id:** [quest-requests](../SPECS.md#quest-requests) (Take in Quest requests)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-representatives:persona_resolver_precedence
 
-<!-- esoi-base: name=20ef2482 description=be5e20f0 advantages=c78ee266 disadvantages=7abd9241 artifacts=4e8a087b solution_id=6f1a4603 uses_solution_ids=a3990cad -->
+<!-- esoi-base: name=20ef2482 description=be5e20f0 advantages=c78ee266 disadvantages=7abd9241 artifacts=4e8a087b solution_id=6f1a4603 uses_solution_ids=60b430bc -->
 
 **Name:** Persona Resolver Precedence for Queued Tasks (Today)
 
@@ -44,5 +47,6 @@
 
 **Uses solution ids:**
 - [quest-requests](../SPECS.md#quest-requests) (Take in Quest requests)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

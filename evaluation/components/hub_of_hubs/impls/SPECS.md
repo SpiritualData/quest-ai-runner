@@ -8,7 +8,7 @@
 
 ### verify-system-integrity:registry_scan
 
-<!-- esoi-base: name=544c2564 description=a2615076 advantages=9c328646 disadvantages=e4ba3dbf artifacts=81f1f7b9 solution_id=584f0427 uses_solution_ids=d1cd0c63 -->
+<!-- esoi-base: name=544c2564 description=a2615076 advantages=9c328646 disadvantages=e4ba3dbf artifacts=81f1f7b9 solution_id=584f0427 uses_solution_ids=1507f4ee -->
 
 **Name:** Registry Read Together with the Code (Today)
 
@@ -25,5 +25,6 @@
 
 **Uses solution ids:**
 - @hub-of-hubs/score-hub-connections
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

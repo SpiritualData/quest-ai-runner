@@ -9,7 +9,7 @@
 
 ### objectives
 
-<!-- esoi-base: name=83397d88 vision_statement=85263287 opportunities=64ef7fbc solution_coherence=e6994008 implements=c4805990 uses_solution_ids=6cc41e21 artifacts=6173bb5c description=3738ba31 advantages=a0f28ac8 disadvantages=740973ac -->
+<!-- esoi-base: name=83397d88 vision_statement=85263287 opportunities=64ef7fbc solution_coherence=e6994008 implements=c4805990 uses_solution_ids=4ce548ed artifacts=6173bb5c description=3738ba31 advantages=a0f28ac8 disadvantages=740973ac -->
 
 **Name:** Quest Intents
 
@@ -27,6 +27,7 @@
 - [store-and-find-cards](../../../body/internal_context/SPECS.md#store-and-find-cards) (Store and find cards)
 - [quest-representatives](../../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
 - [prioritize-what-competes-for-attention](../../../consciousness/SPECS.md#prioritize-what-competes-for-attention) (Prioritize what competes for attention)
+- @esoi/evolve-python-code
 
 **Artifacts:**
 - [quest_ai_runner/intelligence/higher_mind/objectives/area.py](area.py)
@@ -38,6 +39,32 @@
 **Disadvantages:** No view of what an intent or the quest settled; several budgets and paths, each of which must apply the fence; the representative's notes cross quests; chat and background work read different subsets.
 
 > Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions.
+
+## Problems
+
+### prob-next-step-not-known-across-quests
+
+<!-- esoi-base: name=77e5bea1 description=d990fe9f who_has_it=e4a918e4 significance=f82eb296 impediment=d7f6bfad workarounds=7ad9db6a solution_ids=54896a40 parent_problem_ids=4421a273 -->
+
+**Name:** Next Step Not Visible
+
+**Description:** A person with several quests has to read through them to find what needs doing next, and what one place offers them next can differ from what another offers.
+
+**Who has it:** People who keep more than one quest in Quest.
+
+**Significance:** Time goes into deciding what to do, and a step that is ready or waiting on the person is missed.
+
+**Impediment:** What is next depends on everything the quests already hold, spread over many records.
+
+**Workarounds:** Opening each quest in turn and reading its goals and asks.
+
+**Solution ids:**
+- [know-what-is-next-on-quests](next_on_quests/SPECS.md#know-what-is-next-on-quests) (Know what is next on a person's quests)
+
+**Parent problem ids:**
+- [QP2](../../../body/SPECS.md#qp2) (Help That Does Not Know The Person)
+
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints, Ideal ids.
 
 ## Solutions
 
@@ -191,7 +218,7 @@
 
 ### guide-toward-longer-term-outcomes:none
 
-<!-- esoi-base: name=50e2d46b description=66472f99 advantages=82494299 disadvantages=62ddf758 artifacts=1d2e7cc3 solution_id=46417f79 -->
+<!-- esoi-base: name=50e2d46b description=66472f99 advantages=82494299 disadvantages=62ddf758 artifacts=1d2e7cc3 solution_id=46417f79 uses_solution_ids=61eb08a5 -->
 
 **Name:** Prompts Without the Intent Frame
 
@@ -206,11 +233,14 @@
 
 **Solution id:** [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### guide-toward-longer-term-outcomes:frame-line
 
-<!-- esoi-base: name=07250996 description=8e6a4a2d advantages=6bc066bf disadvantages=9af9c9e2 artifacts=840b4ae4 solution_id=46417f79 uses_solution_ids=1921b6cc -->
+<!-- esoi-base: name=07250996 description=8e6a4a2d advantages=6bc066bf disadvantages=9af9c9e2 artifacts=840b4ae4 solution_id=46417f79 uses_solution_ids=73fdb83e -->
 
 **Name:** Computed Frame in the Prompt
 
@@ -227,12 +257,13 @@
 
 **Uses solution ids:**
 - [quest-body](../../../SPECS.md#quest-body) (Declare what Quest holds and can do)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### guide-toward-longer-term-outcomes:frame-card-drilldown
 
-<!-- esoi-base: name=7b915ff6 description=d2b3795d advantages=be97b197 disadvantages=06d1f4ca artifacts=e2cf2014 solution_id=46417f79 -->
+<!-- esoi-base: name=7b915ff6 description=d2b3795d advantages=be97b197 disadvantages=06d1f4ca artifacts=e2cf2014 solution_id=46417f79 uses_solution_ids=61eb08a5 -->
 
 **Name:** Frame Plus Intent Card and Record Drill-Down
 
@@ -247,11 +278,14 @@
 
 **Solution id:** [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### guide-toward-longer-term-outcomes:frame-lazy-spec
 
-<!-- esoi-base: name=6bfced0b description=638b24b2 advantages=0ee3f902 disadvantages=752e9e0f artifacts=e70fd665 solution_id=46417f79 -->
+<!-- esoi-base: name=6bfced0b description=638b24b2 advantages=0ee3f902 disadvantages=752e9e0f artifacts=e70fd665 solution_id=46417f79 uses_solution_ids=61eb08a5 -->
 
 **Name:** Frame Plus a Lazily Generated Quest Specification
 
@@ -266,11 +300,14 @@
 
 **Solution id:** [guide-toward-longer-term-outcomes](#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### remember-across-requests:session_file
 
-<!-- esoi-base: name=81ac5571 description=8d032d14 advantages=b8b27103 disadvantages=4f8194bb artifacts=09a330b6 solution_id=8e1ff0ca -->
+<!-- esoi-base: name=81ac5571 description=8d032d14 advantages=b8b27103 disadvantages=4f8194bb artifacts=09a330b6 solution_id=8e1ff0ca uses_solution_ids=61eb08a5 -->
 
 **Name:** Local Session-File Conversation Store
 
@@ -285,11 +322,14 @@
 
 **Solution id:** [remember-across-requests](#remember-across-requests) (Remember across requests)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### recall-recent-context:file
 
-<!-- esoi-base: name=34f08085 description=e4857223 advantages=6a87802c disadvantages=e05f5046 artifacts=287d25de solution_id=c2d6d48f -->
+<!-- esoi-base: name=34f08085 description=e4857223 advantages=6a87802c disadvantages=e05f5046 artifacts=287d25de solution_id=c2d6d48f uses_solution_ids=61eb08a5 -->
 
 **Name:** Lexical-Gated Scoped File Store
 
@@ -304,7 +344,10 @@
 
 **Solution id:** [recall-recent-context](../../../../esoi/transitional-hub-parts/SPECS.md#recall-recent-context) (Recall recent context)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### guide-toward-the-long-term-goal:reply_voice
 
@@ -356,7 +399,7 @@
 
 ### guide-toward-the-long-term-goal:guided_v2
 
-<!-- esoi-base: name=b94a4618 description=2e8d745d advantages=b481cd78 disadvantages=978efeac artifacts=1aba8a74 solution_id=8876dfda -->
+<!-- esoi-base: name=b94a4618 description=2e8d745d advantages=b481cd78 disadvantages=978efeac artifacts=1aba8a74 solution_id=8876dfda uses_solution_ids=61eb08a5 -->
 
 **Name:** Long-Term Guidance Section in the Reply Voice
 
@@ -371,11 +414,14 @@
 
 **Solution id:** [guide-toward-the-long-term-goal](#guide-toward-the-long-term-goal) (Guide toward the long-term goal)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### remember-across-requests:rep_notes
 
-<!-- esoi-base: name=45f94770 description=ff74c99e advantages=fab1daaa disadvantages=acbb1706 artifacts=fd073e93 solution_id=8e1ff0ca uses_solution_ids=d1f17492 -->
+<!-- esoi-base: name=45f94770 description=ff74c99e advantages=fab1daaa disadvantages=acbb1706 artifacts=fd073e93 solution_id=8e1ff0ca uses_solution_ids=59aa742f -->
 
 **Name:** Representative's Learned Notes
 
@@ -393,6 +439,7 @@
 **Uses solution ids:**
 - [learn-from-feedback](../../../consciousness/feedback_learning/SPECS.md#learn-from-feedback) (Learn from feedback)
 - [quest-representatives](../../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 

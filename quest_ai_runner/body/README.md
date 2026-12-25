@@ -27,6 +27,7 @@ Each solution as a function call: inputs by position, parameters by name, output
 ```python
 evidence = quest_context(request, person_and_quest, readable_sources=readable_sources, scope_key=scope_key)
 declare_and_read_request_sources()
+operations_offered, receipt = carry_out_a_systems_operations(request, person, subject, call, operations=operations, permission=permission)
 ```
 
 ## Problems and ideals
@@ -54,6 +55,8 @@ declare_and_read_request_sources()
 
 **Out of scope:** Storing cards (Card Store) and choosing which cards a request needs (Context Retriever); other products' data.
 
+**Inherited:** tags from @hub/read-from-a-connected-source
+
 - **Problems:**
   - **[Help That Does Not Know The Person](SPECS.md#qp2):** A general assistant answers from general knowledge. It does not know the person's quests, notes, decisions, past conversations, team or preferences, so its help is plausible but not theirs, and it can state things about their account that are not true.
   - **[Unreliable Help With The App](../../esoi/transitional-hub-parts/SPECS.md#prob-app-help-unreliable):** Questions about how to use Quest, or what its AI can do for the person, are answered from guesses instead of the product's documentation and actual reach: the AI describes a capability it does not have, or says it cannot do something it can.
@@ -62,7 +65,7 @@ declare_and_read_request_sources()
   - **[Personally Grounded Help](SPECS.md#qi2):** Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
   - **[Self-Explaining App](../intelligence/subconscious/context_retriever/SPECS.md#ideal-self-explaining-app):** Any question about how to use the app gets a correct answer from its own documentation, and the AI knows what it can do.
   - **[Contained Scope](internal_context/SPECS.md#ideal-contained-scope):** Data stays inside the user, team and quest it belongs to, on every read and write path.
-- **Uses:** [Store and find cards](internal_context/SPECS.md#store-and-find-cards), [Feed context sources](internal_context/SPECS.md#feed-context-sources), [Persist cards](internal_context/SPECS.md#persist-cards)
+- **Uses:** `@esoi/evolve-python-code`, [Store and find cards](internal_context/SPECS.md#store-and-find-cards), [Feed context sources](internal_context/SPECS.md#feed-context-sources), [Persist cards](internal_context/SPECS.md#persist-cards)
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Bring in public science](../world/SPECS.md#bring-in-public-science), [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Declare what Quest holds and can do](../README.md), [Choose the context](../intelligence/subconscious/SPECS.md#choose-the-context)
 - **Entry call:** `quest_ai_runner.run("quest-context", 'NOTES.md')`
 - **Selected implementation:** **[Parallel Multi-Source Composite](SPECS.md#quest-contextcomposite):** Runs a list of member adapters in separate threads and merges the results: reads grouped by source and path, searches deduplicated, queries combined with source attribution, and discovery merged. For named reads it tries each member and keeps the first non-error answer. The class is the hub's (read-from-a-connected-source:composite); here it is measured over files and Quest's cached database rows.
@@ -80,6 +83,7 @@ declare_and_read_request_sources()
 
 ### [Declare and read request sources](SPECS.md#declare-and-read-request-sources) ([`declare-and-read-request-sources`](SPECS.md#declare-and-read-request-sources))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Use the best tool of each category](../world/SPECS.md#use-the-best-tool-of-each-category), [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Declare what Quest holds and can do](../README.md)
 - **Entry call:** `quest_ai_runner.run("declare-and-read-request-sources")`
 - **Selected implementation:** **[MCP Gateway Bridge Transport](SPECS.md#declare-and-read-request-sourcesopenclaw):** Wraps a generic MCP client to speak a small fixed set of gateway tools: long-poll for events to receive, send a message, and best-effort attachment fetch. It deliberately has no code path that responds to the gateway's own permission requests, clamps the poll timeout and tolerates key spelling drift.
@@ -101,17 +105,42 @@ The one in use is chosen at the deciding stage of the cascade (see the leaderboa
 **How it is scored:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-declare-and-read-request-sources)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
+### [Carry out a system's operations](hands/system_operations/README.md) ([`carry-out-a-systems-operations`](hands/system_operations/SPECS.md#carry-out-a-systems-operations))
+
+**Purpose (inherited from @hub/carry-out-a-systems-operations):** Let the AI act in a system it did not build, with each promise and each report resting on what that system says.
+
+**Approach (inherited from @hub/carry-out-a-systems-operations):** State everything a system lets the AI read or change in one list, and answer every call with an account of what it did.
+
+**Application question (inherited from @hub/carry-out-a-systems-operations):** What may the AI do in your system, and what waits for a person's yes?
+
+**Out of scope (inherited from @hub/carry-out-a-systems-operations):** Choosing which operation a request needs, deciding whether a person should be asked first, and wording the reply.
+
+**Inherited:** application question, approach, description, effects, inputs, knowledge, measures of success, milestones, out of scope, outputs, parameters, purpose, usage notes from @hub/carry-out-a-systems-operations
+
+- **Uses:** `@esoi/evolve-python-code`
+- **Used by:** [Declare what Quest holds and can do](../README.md)
+- **Entry call:** `offered`
+- **Selected implementation:** **[Quest's Operations with Receipts](hands/system_operations/SPECS.md#carry-out-a-systems-operationsquest_operations):** Everything the chat can read, change or hand on in one list: the runner's tools and the reads and hand-offs made outside them. A call that names a quest in words is settled in one place, a read says who wrote what and whether all in the conversation may see it, and each change is answered in a sentence that names what is now so.
+- **Latest result:** not measured yet
+- **Metric:** **[Measure implementations on real cases](hands/system_operations/SPECS.md#metric-for-carry-out-a-systems-operations):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+  - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
+  - **Measured by:**
+    - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
+    - **[scripted-check](../self/measuring_methods/SPECS.md#scripted-check)**
+
 ## One level below
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
 
 - **[Quest Context](internal_context/README.md)** (sub-intent): The AI knows each person's own Quest, nobody else's.
 - **[Declare and read request sources](SPECS.md#declare-and-read-request-sources)**
+- **[Carry out a system's operations](hands/system_operations/README.md)** (solution with implementations): (inherited from @hub/carry-out-a-systems-operations) Let the AI act in a system it did not build, with each promise and each report resting on what that system says.
 
 ## Solutions from a library
 
-- [Give the AI a system's internal context](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`quest-context`): Declares where the system's data lives and which World tool reads it. Specializes the library `hub`.
+- [Read from a connected source](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`quest-context`): One alternative per kind of source: a folder of files, a file server on another machine, a chat workspace, a notes database or a drive of documents. Specializes the library `hub`.
 - [Declare and read request sources](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`declare-and-read-request-sources`): Declares where this system's requests come from (a chat, a task queue, a place where meeting action items are written) and reads the requests waiting at each, handing each over once. Adopted from the library `hub`.
+- [Carry out a system's operations](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`carry-out-a-systems-operations`): A system declares its operations once: what each does, the requests it serves, what it takes, whether it reads or changes something, and whether it is open to this person now. Specializes the library `hub`.
 
 ## Metrics
 
@@ -127,7 +156,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Specification files
 
-- Specifications beside the code: [quest_ai_runner/body/configuration](configuration/README.md), [quest_ai_runner/body/muscle_memory](muscle_memory/README.md)
+- Specifications beside the code: [quest_ai_runner/body/configuration](configuration/README.md), [quest_ai_runner/body/muscle_memory](muscle_memory/README.md), [quest_ai_runner/body/hands/system_operations](hands/system_operations/README.md)
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
 - Specifications: [intent.csv](intent.csv), [problems.csv](problems.csv), [ideals.csv](ideals.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
 - This intent's solutions, problems and ideals are kept in the folders beside the code listed above; `esoi specs where ID` names the file of any specification

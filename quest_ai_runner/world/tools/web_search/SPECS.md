@@ -8,7 +8,7 @@
 
 ### search-the-web:claude_login
 
-<!-- esoi-base: name=97963f00 description=5b5f68e9 advantages=a040cb8c disadvantages=23ce8e99 artifacts=8ac55598 solution_id=a95d326d -->
+<!-- esoi-base: name=97963f00 description=5b5f68e9 advantages=a040cb8c disadvantages=23ce8e99 artifacts=8ac55598 solution_id=a95d326d uses_solution_ids=61eb08a5 -->
 
 **Name:** Claude Code Login Search
 
@@ -23,4 +23,7 @@
 
 **Solution id:** [search-the-web](../../science/SPECS.md#search-the-web) (Search the web)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

@@ -231,7 +231,7 @@ enabled = true
 #   subconscious: prepare-information-for-the-mind to propose-cards-from-files (the recency window takes the card store only).
 #   model_plumbing: send-model-calls-through-one-path to call-a-vendors-model (a third module imports both).
 #   tools: use-the-best-tool-of-each-category to its five members (a claim judge composes none of them in code).
-#   context_retriever: choose-the-context to index-by-meaning and to spec-selection.
+#   context_retriever: choose-the-context to the solutions it applies (finding a card by meaning, specification search).
 [rules.S38.floors.body]
 precision = 0.333
 coverage = 1.0

@@ -21,7 +21,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Fake-Client Allowlist Check](SPECS.md#quest-change-executorallowlist_writer)** | `quest-change-executor:allowlist_writer` | Runs the production writer against a fake client at the process edge to check listing, exact tool and arguments once, aliased and bare names, refusals with zero calls, server error and dead connection. | [`allowlist_writer.py`](allowlist_writer.py) |  | none |
+| **[Fake-Client Allowlist Check](SPECS.md#quest-change-executorallowlist_writer)** | `quest-change-executor:allowlist_writer` | Runs the production writer against a fake client at the process edge to check listing, exact tool and arguments once, aliased and bare names, refusals with zero calls, server error and dead connection. | [`allowlist_writer.py`](allowlist_writer.py) |  | `@esoi/evolve-python-code` |
 
 ## Where to go next
 

@@ -43,6 +43,7 @@ check_a_decision_with_independent_views()
 
 **Out of scope:** Editing ESOI records (adding or changing a record or field), and the mechanics of reading a metric's value or drafting a metric for a task that has none.
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Think critically about a request](../SPECS.md#think-critically-about-a-request)
 - **Entry call:** `quest_ai_runner.run("run-applies-esoi", {'request': 'Ship the launch note'})`
 - **Selected implementation:** **[Slice Before and Write-Back After](SPECS.md#run-applies-esoislice-and-writeback):** The slice before the task, and the runner reads the metric before and after the work and writes the readings to the run's metric ledger, beside any result the worker records. The readings go to a per-run file of readings in a temporary folder (the metric ledger of docs/explanation/metric-results.md, core/metric_results.py) and onto the task report; a card's usage_count and last_outcome are set by FileContextStore.record from the kind of turn.
@@ -77,6 +78,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Apply changes to ESOI specifications](SPECS.md#apply-changes-to-esoi-specifications) ([`apply-changes-to-esoi-specifications`](SPECS.md#apply-changes-to-esoi-specifications))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Think critically about a request](../SPECS.md#think-critically-about-a-request), [Verify system integrity](../../self/SPECS.md#verify-system-integrity)
 - **Entry call:** `quest_ai_runner.run("apply-changes-to-esoi-specifications", {'change': {}})`
 - **Selected implementation:** **[Edit a Quest's Specification in Quest](SPECS.md#apply-changes-to-esoi-specificationsquest_spec_records):** The hub's field edit and ensure-one additions with Quest as the records location: the quest's problems, ideals, solutions, implementations, metrics and milestones are read and written through Quest's specification endpoints, under Quest's own access, autopilot, edited-by-a-person and approval rules. An edit Quest holds for the owner is reported as proposed, never as done. The tool and the prompts that propose or create solutions say to keep an intent's solutions in priority order (what it needs first, and what others depend on, comes first), to place a new one by priority rather than append it (a created solution is sent to Quest with the id of the solution it comes before, and last when none is named; the rule text is the hub's prompt standard), and to elaborate a solution only through a sub-intent.
@@ -110,7 +112,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Translate success into metrics](SPECS.md#translate-success-into-metrics) ([`translate-success-into-metrics`](SPECS.md#translate-success-into-metrics))
 
-- **Uses:** [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model), [Declare what Quest holds and can do](../../README.md)
+- **Uses:** [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model), [Declare what Quest holds and can do](../../README.md), `@esoi/evolve-python-code`
 - **Used by:** [Think critically about a request](../SPECS.md#think-critically-about-a-request)
 - **Entry call:** `quest_ai_runner.run("translate-success-into-metrics", ...)`
 - **Selected implementation:** **[Capped Model Draft per Task (Today)](SPECS.md#translate-success-into-metricscapped_model_draft):** A model drafts a metric from the task, bounded by a maximum number of calls per task.
@@ -135,6 +137,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Check goal completion](SPECS.md#check-goal-completion) ([`check-goal-completion`](SPECS.md#check-goal-completion))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Put each request with its fitting representative](../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind), [Signal risks before risky steps](../SPECS.md#signal-risks-before-risky-steps), [Think critically about a request](../SPECS.md#think-critically-about-a-request)
 - **Entry call:** `quest_ai_runner.run("check-goal-completion", ...)`
 - **Selected implementation:** **[Production Judges Under a Scripted Provider](SPECS.md#check-goal-completionqar_judges):** Calls the real overseer, reach-judge parser and block builder, quest ranker and sufficiency helpers with a scripted provider that returns fixed output or raises, so only the deterministic halves are exercised.
@@ -155,6 +158,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Judge response quality](SPECS.md#judge-response-quality) ([`judge-response-quality`](SPECS.md#judge-response-quality))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Think critically about a request](../SPECS.md#think-critically-about-a-request), [Verify system integrity](../../self/SPECS.md#verify-system-integrity)
 - **Entry call:** `quest_ai_runner.run("judge-response-quality", 'See https://example.org/a for details.')`
 - **Selected implementation:** **[Production Guard Engines Under Test](SPECS.md#judge-response-qualityqar_guards):** Calls the real link guard with a fake fetch table, link extraction, an in-memory recipe store and the pure anticipation functions directly, with no model or network.
@@ -181,6 +185,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Check a decision with independent views](SPECS.md#check-a-decision-with-independent-views) ([`check-a-decision-with-independent-views`](SPECS.md#check-a-decision-with-independent-views))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Think critically about a request](../SPECS.md#think-critically-about-a-request)
 - **Entry call:** No entry declared
 - **Selected implementation:** **[Chat Reply Held to the Turn's Reads and Executed Actions](SPECS.md#check-a-decision-with-independent-viewschat_reply_views):** Before a chat reply is sent, the hub's agreement check runs three cheap-tier views in parallel, each shown only its own evidence: a statement that something was read against the turn's reads, a statement that a change was made against the executed-action record written from the tools' receipts, and a question put to a person against who is in the conversation. A span an independent call confirms fails is rewritten or removed alone, with the evidence that contradicts it. Off unless the reply_check setting is on.
@@ -210,7 +215,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Measure implementations on real cases](SPECS.md#metric-for-run-quest-work-unasked-when-allowed-gate-an-autopilot-pass):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `live_pass`, 12 of 12 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-guide-toward-longer-term-outcomes):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `frame_line`, 3 of 3 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-run-quest-work-unasked-when-allowed-goal-routing):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `offline_routing`, 10 of 10 cases)
-- **[Measure implementations on real cases](esoi_application/SPECS.md#metric-for-select-specifications-for-a-request):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `lexical_vector_gated`, 70 of 76 cases)
+- **[Measure implementations on real cases](esoi_application/SPECS.md#metric-for-choose-the-context-spec-selection):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `lexical_vector_gated`, 70 of 76 cases)
 
 ## Specification files
 

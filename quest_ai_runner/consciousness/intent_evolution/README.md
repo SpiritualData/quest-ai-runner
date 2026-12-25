@@ -19,7 +19,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[History Floor](SPECS.md#intent-evolutionhistory_floor)** | `intent-evolution:history_floor` | Reads only the quest it is handed and asks no model: no intents or an experiment already running means no suggestion; otherwise a past history entry that worked is offered again with the metric it was checked by; otherwise one small experiment on the first intent, checked by the quest's first metric. | [`history_floor.py`](history_floor.py) | selected | none |
+| **[History Floor](SPECS.md#intent-evolutionhistory_floor)** | `intent-evolution:history_floor` | Reads only the quest it is handed and asks no model: no intents or an experiment already running means no suggestion; otherwise a past history entry that worked is offered again with the metric it was checked by; otherwise one small experiment on the first intent, checked by the quest's first metric. | [`history_floor.py`](history_floor.py) | selected | `@esoi/evolve-python-code` |
 
 ## Where to go next
 

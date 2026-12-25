@@ -9,7 +9,7 @@
 
 ### tools
 
-<!-- esoi-base: name=ea93d6a2 vision_statement=b1858648 opportunities=5894b737 solution_coherence=4306889f implements=552e045a uses_solution_ids=f606bf92 artifacts=6a01fab8 description=bc2a64d4 advantages=19233fce disadvantages=3279f9cb -->
+<!-- esoi-base: name=ea93d6a2 vision_statement=b1858648 opportunities=5894b737 solution_coherence=4306889f implements=552e045a uses_solution_ids=b1c4a17a artifacts=6a01fab8 description=bc2a64d4 advantages=19233fce disadvantages=3279f9cb -->
 
 **Name:** Tools
 
@@ -24,6 +24,7 @@
 **Uses solution ids:**
 - [plan-a-request-into-pieces](../../intelligence/mind/SPECS.md#plan-a-request-into-pieces) (Plan a request into pieces)
 - [call-a-vendors-model](../model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- @esoi/evolve-python-code
 
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/planner/reach_judge.py](../../intelligence/mind/planner/reach_judge.py)
@@ -355,7 +356,7 @@
 
 ### quest-change-executor
 
-<!-- esoi-base: name=102b9779 approach=472448a6 purpose=59e45fa8 description=6d8f0036 out_of_scope=72fe1a1b measures_of_success=e6222e15 milestones=89930fc1 knowledge=909e6852 tags=1b390617 parameters=373fe71c inputs=9fd32d3b outputs=c8f0a9a1 effects=f896e2d0 usage_notes=0036ccc0 application_question=f98358d4 specializes=87d757ad problem_ids=9547fbbe ideal_ids=204e0a94 metric_ids=f170e568 implementations=637fca2d interface_name=65e9b55b selected=911a61f2 authoritative_metric_id=c6705e5d milestones_sentence=c1d9bb16 -->
+<!-- esoi-base: name=102b9779 approach=472448a6 purpose=59e45fa8 description=6d8f0036 out_of_scope=72fe1a1b measures_of_success=e6222e15 milestones=89930fc1 knowledge=909e6852 tags=1b390617 parameters=373fe71c inputs=9fd32d3b outputs=c8f0a9a1 effects=f896e2d0 usage_notes=0036ccc0 application_question=f98358d4 problem_ids=9547fbbe ideal_ids=204e0a94 metric_ids=f170e568 implementations=637fca2d interface_name=65e9b55b selected=911a61f2 authoritative_metric_id=c6705e5d milestones_sentence=c1d9bb16 -->
 
 > Chosen now: [Planner-Only Orchestration](#quest-change-executorqar_orchestrator) (it is the one selected).
 
@@ -391,8 +392,6 @@
 
 **Application question:** What kinds of change may your assistant make to your quest?
 
-**Specializes:** @hub/operate-connected-systems
-
 **Problem ids:**
 - [prob-unrequested-or-partial-changes](#prob-unrequested-or-partial-changes) (Unrequested Or Partial Changes)
 - [prob-habit-weekdays-ignored](../../body/SPECS.md#prob-habit-weekdays-ignored) (Habit Weekdays Ignored By The Frequency Word)
@@ -417,13 +416,13 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Operator, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Operator, Specializes, Adopts.
 
 ## Implementations
 
 ### delegate-work-to-agent-sessions:fast_edit
 
-<!-- esoi-base: name=3f58a98d description=00027df2 advantages=71da43d8 disadvantages=87556d8f artifacts=b9f50470 solution_id=c8049d22 -->
+<!-- esoi-base: name=3f58a98d description=00027df2 advantages=71da43d8 disadvantages=87556d8f artifacts=b9f50470 solution_id=c8049d22 uses_solution_ids=61eb08a5 -->
 
 **Name:** One-Call Fast File Editor
 
@@ -438,11 +437,14 @@
 
 **Solution id:** [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### delegate-work-to-agent-sessions:mcp_write
 
-<!-- esoi-base: name=f51c1f7a description=e925ae50 advantages=622db5d1 disadvantages=51a6c1c5 artifacts=b9f50470 solution_id=c8049d22 -->
+<!-- esoi-base: name=f51c1f7a description=e925ae50 advantages=622db5d1 disadvantages=51a6c1c5 artifacts=b9f50470 solution_id=c8049d22 uses_solution_ids=61eb08a5 -->
 
 **Name:** One-Call MCP Operation Runner
 
@@ -457,11 +459,14 @@
 
 **Solution id:** [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### delegate-work-to-agent-sessions:lean_guarded
 
-<!-- esoi-base: name=c1d740b9 description=b89cec2f advantages=06b2678c disadvantages=640a6017 artifacts=39b7be88 solution_id=c8049d22 -->
+<!-- esoi-base: name=c1d740b9 description=b89cec2f advantages=06b2678c disadvantages=640a6017 artifacts=39b7be88 solution_id=c8049d22 uses_solution_ids=61eb08a5 -->
 
 **Name:** Lean Guarded Launch of the Deep Worker
 
@@ -476,11 +481,14 @@
 
 **Solution id:** [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### delegate-work-to-agent-sessions:subprocess_goal_runner
 
-<!-- esoi-base: name=b7a69a7a description=ab897589 advantages=ad7962f7 disadvantages=c68d6f31 artifacts=e868f08f solution_id=c8049d22 -->
+<!-- esoi-base: name=b7a69a7a description=ab897589 advantages=ad7962f7 disadvantages=c68d6f31 artifacts=e868f08f solution_id=c8049d22 uses_solution_ids=61eb08a5 -->
 
 **Name:** Subprocess Goal Runner
 
@@ -495,11 +503,14 @@
 
 **Solution id:** [delegate-work-to-agent-sessions](#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-change-executor:qar_orchestrator
 
-<!-- esoi-base: name=d9249b87 description=bf0e4aa1 advantages=d018ad8c disadvantages=545f892d artifacts=1a824bfd solution_id=f8318473 uses_solution_ids=b82008cd -->
+<!-- esoi-base: name=d9249b87 description=bf0e4aa1 advantages=d018ad8c disadvantages=545f892d artifacts=1a824bfd solution_id=f8318473 uses_solution_ids=9bff2697 -->
 
 **Name:** Planner-Only Orchestration
 
@@ -517,12 +528,13 @@
 **Uses solution ids:**
 - [call-a-vendors-model](../model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [quest-body](../../SPECS.md#quest-body) (Declare what Quest holds and can do)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### detect-a-stalled-run:goal_runner
 
-<!-- esoi-base: name=e795d78d description=cf8b7d05 advantages=016fc4a6 disadvantages=66212156 artifacts=e868f08f solution_id=167777f2 -->
+<!-- esoi-base: name=e795d78d description=cf8b7d05 advantages=016fc4a6 disadvantages=66212156 artifacts=e868f08f solution_id=167777f2 uses_solution_ids=61eb08a5 -->
 
 **Name:** Production Liveness Review in the Goal Runner
 
@@ -537,11 +549,14 @@
 
 **Solution id:** [detect-a-stalled-run](#detect-a-stalled-run) (Detect a stalled run)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### detect-a-stalled-run:live_reviewer
 
-<!-- esoi-base: name=d9e36394 description=6dde2fd0 advantages=9bba7c90 disadvantages=200610bf artifacts=840b4ae4 solution_id=167777f2 -->
+<!-- esoi-base: name=d9e36394 description=6dde2fd0 advantages=9bba7c90 disadvantages=200610bf artifacts=840b4ae4 solution_id=167777f2 uses_solution_ids=61eb08a5 -->
 
 **Name:** Live Model Reviewer Arm
 
@@ -556,11 +571,14 @@
 
 **Solution id:** [detect-a-stalled-run](#detect-a-stalled-run) (Detect a stalled run)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### detect-a-stalled-run:rule_floor
 
-<!-- esoi-base: name=853a7442 description=09bb9694 advantages=b491d2a3 disadvantages=ccdc7f0c artifacts=6095bd48 solution_id=167777f2 -->
+<!-- esoi-base: name=853a7442 description=09bb9694 advantages=b491d2a3 disadvantages=ccdc7f0c artifacts=6095bd48 solution_id=167777f2 uses_solution_ids=61eb08a5 -->
 
 **Name:** Keyword and Threshold Rule Floor
 
@@ -575,7 +593,10 @@
 
 **Solution id:** [detect-a-stalled-run](#detect-a-stalled-run) (Detect a stalled run)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 

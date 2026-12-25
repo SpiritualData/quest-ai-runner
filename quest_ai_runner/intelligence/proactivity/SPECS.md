@@ -8,7 +8,7 @@
 
 ### quest-autopilot:autopilot_gates
 
-<!-- esoi-base: name=8bb6807e description=438f9333 advantages=6cd2e812 disadvantages=fd49b1ee artifacts=5e4f99ef solution_id=1ce268fe uses_solution_ids=062a2b79 -->
+<!-- esoi-base: name=8bb6807e description=438f9333 advantages=6cd2e812 disadvantages=fd49b1ee artifacts=5e4f99ef solution_id=1ce268fe uses_solution_ids=98b13a47 -->
 
 **Name:** Eligibility Gate Mixin
 
@@ -25,12 +25,13 @@
 
 **Uses solution ids:**
 - [start-standing-work-when-due](../SPECS.md#start-standing-work-when-due) (Start standing work when due)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-autopilot:autopilot_sources
 
-<!-- esoi-base: name=88ef0d0d description=e173e755 advantages=e747837d disadvantages=7b309459 artifacts=a90e837e solution_id=1ce268fe uses_solution_ids=062a2b79 -->
+<!-- esoi-base: name=88ef0d0d description=e173e755 advantages=e747837d disadvantages=7b309459 artifacts=a90e837e solution_id=1ce268fe uses_solution_ids=98b13a47 -->
 
 **Name:** Work Sources
 
@@ -47,12 +48,13 @@
 
 **Uses solution ids:**
 - [start-standing-work-when-due](../SPECS.md#start-standing-work-when-due) (Start standing work when due)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-autopilot:autopilot_routing
 
-<!-- esoi-base: name=b0776103 description=27b77974 advantages=56aaedf3 disadvantages=4189ad5d artifacts=2ae2995e solution_id=1ce268fe uses_solution_ids=062a2b79 -->
+<!-- esoi-base: name=b0776103 description=27b77974 advantages=56aaedf3 disadvantages=4189ad5d artifacts=2ae2995e solution_id=1ce268fe uses_solution_ids=98b13a47 -->
 
 **Name:** Goal Routing by Scope
 
@@ -69,12 +71,13 @@
 
 **Uses solution ids:**
 - [start-standing-work-when-due](../SPECS.md#start-standing-work-when-due) (Start standing work when due)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-autopilot:structure_watch_binding
 
-<!-- esoi-base: name=81706618 description=c7e7645f advantages=bfd5d2e5 disadvantages=e707fc10 artifacts=257dc599 solution_id=1ce268fe uses_solution_ids=062a2b79 -->
+<!-- esoi-base: name=81706618 description=c7e7645f advantages=bfd5d2e5 disadvantages=e707fc10 artifacts=257dc599 solution_id=1ce268fe uses_solution_ids=98b13a47 -->
 
 **Name:** Structure Watch Binding
 
@@ -91,12 +94,13 @@
 
 **Uses solution ids:**
 - [start-standing-work-when-due](../SPECS.md#start-standing-work-when-due) (Start standing work when due)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-autopilot:quest_ai_latest
 
-<!-- esoi-base: name=af444c36 description=31a5e816 advantages=0886ca38 disadvantages=b2cebd69 artifacts=b721631b solution_id=1ce268fe -->
+<!-- esoi-base: name=af444c36 description=31a5e816 advantages=0886ca38 disadvantages=b2cebd69 artifacts=b721631b solution_id=1ce268fe uses_solution_ids=61eb08a5 -->
 
 **Name:** Quest AI Latest Look (No Autopilot)
 
@@ -111,4 +115,7 @@
 
 **Solution id:** [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

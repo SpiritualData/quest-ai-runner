@@ -224,7 +224,7 @@
 
 ### send-model-calls-through-one-path:resources
 
-<!-- esoi-base: name=dd07b235 description=a7367caa advantages=ffebf641 disadvantages=c4ea046d artifacts=fae19c8a solution_id=b6c95c58 -->
+<!-- esoi-base: name=dd07b235 description=a7367caa advantages=ffebf641 disadvantages=c4ea046d artifacts=fae19c8a solution_id=b6c95c58 uses_solution_ids=61eb08a5 -->
 
 **Name:** Hysteresis Resource Guard
 
@@ -239,11 +239,14 @@
 
 **Solution id:** [send-model-calls-through-one-path](#send-model-calls-through-one-path) (Send model calls through one path)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### use-the-best-tool-of-each-category:coding_agent_prompt_reach
 
-<!-- esoi-base: name=852e6414 description=9d8143bc advantages=35f03942 disadvantages=5f2e84e2 artifacts=1a824bfd solution_id=552e045a uses_solution_ids=c89dc68a -->
+<!-- esoi-base: name=852e6414 description=9d8143bc advantages=35f03942 disadvantages=5f2e84e2 artifacts=1a824bfd solution_id=552e045a uses_solution_ids=7de50510 -->
 
 **Name:** Coding Agent, Reach Described in the Prompt (Today)
 
@@ -261,12 +264,13 @@
 **Uses solution ids:**
 - [call-a-vendors-model](model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [declare-and-read-request-sources](../body/SPECS.md#declare-and-read-request-sources) (Declare and read request sources)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### send-model-calls-through-one-path:spec_registry
 
-<!-- esoi-base: name=c274389e description=38c56edb advantages=c1694a76 disadvantages=5827d832 artifacts=ec43420d solution_id=b6c95c58 -->
+<!-- esoi-base: name=c274389e description=38c56edb advantages=c1694a76 disadvantages=5827d832 artifacts=ec43420d solution_id=b6c95c58 uses_solution_ids=61eb08a5 -->
 
 **Name:** Registered Prompt Specs with an Enforcement Test (Today)
 
@@ -281,11 +285,14 @@
 
 **Solution id:** [send-model-calls-through-one-path](#send-model-calls-through-one-path) (Send model calls through one path)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### send-model-calls-through-one-path:pricing
 
-<!-- esoi-base: name=ead1a0f9 description=c8badbe9 advantages=6a9e199e disadvantages=d9641765 artifacts=061f643f solution_id=b6c95c58 -->
+<!-- esoi-base: name=ead1a0f9 description=c8badbe9 advantages=6a9e199e disadvantages=d9641765 artifacts=061f643f solution_id=b6c95c58 uses_solution_ids=61eb08a5 -->
 
 **Name:** Static Price Table Lookup
 
@@ -300,11 +307,14 @@
 
 **Solution id:** [send-model-calls-through-one-path](#send-model-calls-through-one-path) (Send model calls through one path)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### send-model-calls-through-one-path:usage
 
-<!-- esoi-base: name=09ee7b9f description=57917ccb advantages=f65b8c8c disadvantages=47250246 artifacts=f19d6998 solution_id=b6c95c58 -->
+<!-- esoi-base: name=09ee7b9f description=57917ccb advantages=f65b8c8c disadvantages=47250246 artifacts=f19d6998 solution_id=b6c95c58 uses_solution_ids=61eb08a5 -->
 
 **Name:** Persisted Daily Token Tracker
 
@@ -319,11 +329,14 @@
 
 **Solution id:** [send-model-calls-through-one-path](#send-model-calls-through-one-path) (Send model calls through one path)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### bring-in-public-science:web_research
 
-<!-- esoi-base: name=0e0e14e7 description=ec66728b advantages=a1890007 disadvantages=4f3960f5 artifacts=1e30e94c solution_id=70777f15 -->
+<!-- esoi-base: name=0e0e14e7 description=ec66728b advantages=a1890007 disadvantages=4f3960f5 artifacts=1e30e94c solution_id=70777f15 uses_solution_ids=61eb08a5 -->
 
 **Name:** Snippet-First Research with Page Extraction
 
@@ -338,7 +351,10 @@
 
 **Solution id:** [bring-in-public-science](#bring-in-public-science) (Bring in public science)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 

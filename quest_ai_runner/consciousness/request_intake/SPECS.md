@@ -272,7 +272,7 @@
 
 ### take-in-the-world:ways_in
 
-<!-- esoi-base: name=6139c32f description=c744bb4e advantages=f923be63 disadvantages=a84e1417 artifacts=d17a59fb solution_id=14a28160 uses_solution_ids=15adedb2 -->
+<!-- esoi-base: name=6139c32f description=c744bb4e advantages=f923be63 disadvantages=a84e1417 artifacts=d17a59fb solution_id=14a28160 uses_solution_ids=c85f6e7e -->
 
 **Name:** Channels, Terminal and Package as Ways In
 
@@ -292,12 +292,13 @@
 - [declare-and-read-request-sources](../../body/SPECS.md#declare-and-read-request-sources) (Declare and read request sources)
 - [quest-context](../../body/SPECS.md#quest-context) (Give each request the person's own Quest context)
 - [verify-system-integrity](../../self/SPECS.md#verify-system-integrity) (Verify system integrity)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### receive-input-mid-run:in_memory
 
-<!-- esoi-base: name=a2f6d589 description=4e02d065 advantages=c40f66fb disadvantages=c3843603 artifacts=3fea7ffa solution_id=ad082a92 -->
+<!-- esoi-base: name=a2f6d589 description=4e02d065 advantages=c40f66fb disadvantages=c3843603 artifacts=3fea7ffa solution_id=ad082a92 uses_solution_ids=61eb08a5 -->
 
 **Name:** In-Memory Thread-Safe Inbox
 
@@ -312,11 +313,14 @@
 
 **Solution id:** [receive-input-mid-run](#receive-input-mid-run) (Receive input mid run)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### describe-an-attachment:vision_description
 
-<!-- esoi-base: name=a32350f4 description=bb448613 advantages=f06b30ba disadvantages=b793e7d9 artifacts=3ca4bfcd solution_id=1701af71 uses_solution_ids=204542ee -->
+<!-- esoi-base: name=a32350f4 description=bb448613 advantages=f06b30ba disadvantages=b793e7d9 artifacts=3ca4bfcd solution_id=1701af71 uses_solution_ids=2dd1a8e3 -->
 
 **Name:** One Vision-Model Call per Image (Today)
 
@@ -333,6 +337,7 @@
 
 **Uses solution ids:**
 - [call-a-vendors-model](../../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 

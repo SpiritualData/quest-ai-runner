@@ -144,7 +144,7 @@
 
 ### feed-context-sources
 
-<!-- esoi-base: name=57653dda approach=8eae9800 purpose=fa87a1d9 description=dcc7bc61 out_of_scope=8be3ee72 measures_of_success=b22adf77 milestones=16a51e0a knowledge=61e52e07 parameters=c81f0860 inputs=15d2d432 outputs=68d3a48a effects=0ff2bbc2 usage_notes=5fcf1fa6 application_question=49705fc0 operator=5fdaf20e specializes=da9da8ad problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=df7f5898 implementations=bcf6eeed interface_name=91655d0c selected=51e31a53 authoritative_metric_id=df7f5898 milestones_sentence=23760c2e -->
+<!-- esoi-base: name=57653dda approach=8eae9800 purpose=fa87a1d9 description=dcc7bc61 out_of_scope=8be3ee72 measures_of_success=b22adf77 milestones=16a51e0a knowledge=61e52e07 parameters=c81f0860 inputs=15d2d432 outputs=68d3a48a effects=0ff2bbc2 usage_notes=5fcf1fa6 application_question=49705fc0 operator=5fdaf20e problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=df7f5898 implementations=bcf6eeed interface_name=91655d0c selected=51e31a53 authoritative_metric_id=df7f5898 milestones_sentence=23760c2e -->
 
 > Chosen now: [The Update Engine over Its Built-in Channels](#feed-context-sourcesquest_channels) (it is the one selected and the metric determines it best, 20 of 20 cases).
 
@@ -182,8 +182,6 @@
 
 **Operator:** the context feed (automation)
 
-**Specializes:** @hub/give-the-ai-a-systems-internal-context
-
 **Problem ids:**
 - [prob-private-data-crosses-scope](#prob-private-data-crosses-scope) (Private Data Crossing Scope)
 
@@ -209,7 +207,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Specializes, Adopts.
 
 ### persist-cards
 
@@ -279,7 +277,7 @@
 
 ### feed-context-sources:base
 
-<!-- esoi-base: name=a9f1258c description=b9614c59 advantages=e068b433 disadvantages=01991238 artifacts=33a680ed solution_id=a830ae59 -->
+<!-- esoi-base: name=a9f1258c description=b9614c59 advantages=e068b433 disadvantages=01991238 artifacts=33a680ed solution_id=a830ae59 uses_solution_ids=61eb08a5 -->
 
 **Name:** Source Interface with Shared Channel Flags
 
@@ -294,11 +292,14 @@
 
 **Solution id:** [feed-context-sources](#feed-context-sources) (Feed context sources)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### feed-context-sources:update_engine
 
-<!-- esoi-base: name=7fd24dce description=44842b07 advantages=12421f5a disadvantages=f04ea818 artifacts=4c9051ac solution_id=a830ae59 -->
+<!-- esoi-base: name=7fd24dce description=44842b07 advantages=12421f5a disadvantages=f04ea818 artifacts=4c9051ac solution_id=a830ae59 uses_solution_ids=61eb08a5 -->
 
 **Name:** Live Engine over Fake Quest Channels
 
@@ -313,11 +314,14 @@
 
 **Solution id:** [feed-context-sources](#feed-context-sources) (Feed context sources)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### feed-context-sources:quest_channels
 
-<!-- esoi-base: name=fccfea1e description=f5ff8e36 advantages=545c8732 disadvantages=84812cb9 artifacts=737008e7 solution_id=a830ae59 -->
+<!-- esoi-base: name=fccfea1e description=f5ff8e36 advantages=545c8732 disadvantages=84812cb9 artifacts=737008e7 solution_id=a830ae59 uses_solution_ids=61eb08a5 -->
 
 **Name:** The Update Engine over Its Built-in Channels
 
@@ -332,11 +336,14 @@
 
 **Solution id:** [feed-context-sources](#feed-context-sources) (Feed context sources)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### persist-cards:filesystem
 
-<!-- esoi-base: name=1431d0d9 description=bd4e2cad advantages=1188957a disadvantages=6c82f33a artifacts=d5421121 solution_id=2d0cdb74 -->
+<!-- esoi-base: name=1431d0d9 description=bd4e2cad advantages=1188957a disadvantages=6c82f33a artifacts=d5421121 solution_id=2d0cdb74 uses_solution_ids=61eb08a5 -->
 
 **Name:** Atomic JSON File Repository
 
@@ -351,11 +358,14 @@
 
 **Solution id:** [persist-cards](#persist-cards) (Persist cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### store-and-find-cards:store_sha256
 
-<!-- esoi-base: name=dcd3bd2b description=4eea450a advantages=21c03dac disadvantages=f48c898e artifacts=0eafeb2b solution_id=7fdda0d1 -->
+<!-- esoi-base: name=dcd3bd2b description=4eea450a advantages=21c03dac disadvantages=f48c898e artifacts=0eafeb2b solution_id=7fdda0d1 uses_solution_ids=61eb08a5 -->
 
 **Name:** Content-Hash Fingerprint Check
 
@@ -370,11 +380,14 @@
 
 **Solution id:** [store-and-find-cards](#store-and-find-cards) (Store and find cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### store-and-find-cards:mtime_size
 
-<!-- esoi-base: name=6fdf40a1 description=97497547 advantages=c2225601 disadvantages=69c03547 artifacts=4252f234 solution_id=7fdda0d1 -->
+<!-- esoi-base: name=6fdf40a1 description=97497547 advantages=c2225601 disadvantages=69c03547 artifacts=4252f234 solution_id=7fdda0d1 uses_solution_ids=61eb08a5 -->
 
 **Name:** Timestamp-and-Size Baseline
 
@@ -389,11 +402,14 @@
 
 **Solution id:** [store-and-find-cards](#store-and-find-cards) (Store and find cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### cache-cards:null_cache
 
-<!-- esoi-base: name=01a60eea description=1a927de0 advantages=46689e04 disadvantages=35cbf095 artifacts=cd98f548 solution_id=d84d78bf -->
+<!-- esoi-base: name=01a60eea description=1a927de0 advantages=46689e04 disadvantages=35cbf095 artifacts=cd98f548 solution_id=d84d78bf uses_solution_ids=61eb08a5 -->
 
 **Name:** No-Op Cache (Shipped Default of the Seam)
 
@@ -408,11 +424,14 @@
 
 **Solution id:** [cache-cards](../../../esoi/transitional-hub-parts/SPECS.md#cache-cards) (Cache cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### cache-cards:memory_cache
 
-<!-- esoi-base: name=4fecea9f description=2123f745 advantages=d5012023 disadvantages=354fea0f artifacts=947159d1 solution_id=d84d78bf -->
+<!-- esoi-base: name=4fecea9f description=2123f745 advantages=d5012023 disadvantages=354fea0f artifacts=947159d1 solution_id=d84d78bf uses_solution_ids=61eb08a5 -->
 
 **Name:** In-Process Memory Cache
 
@@ -427,11 +446,14 @@
 
 **Solution id:** [cache-cards](../../../esoi/transitional-hub-parts/SPECS.md#cache-cards) (Cache cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### cache-cards:file_cache
 
-<!-- esoi-base: name=165c9938 description=325ef33a advantages=ea4d7b54 disadvantages=dfc32317 artifacts=84d93950 solution_id=d84d78bf -->
+<!-- esoi-base: name=165c9938 description=325ef33a advantages=ea4d7b54 disadvantages=dfc32317 artifacts=84d93950 solution_id=d84d78bf uses_solution_ids=61eb08a5 -->
 
 **Name:** Durable File Cache Under Outage Scenarios
 
@@ -446,11 +468,14 @@
 
 **Solution id:** [cache-cards](../../../esoi/transitional-hub-parts/SPECS.md#cache-cards) (Cache cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### store-and-find-cards:quarantine_tool
 
-<!-- esoi-base: name=24aa9ae3 description=498aaf63 advantages=1ad865cb disadvantages=c05d1356 artifacts=5621ce23 solution_id=7fdda0d1 -->
+<!-- esoi-base: name=24aa9ae3 description=498aaf63 advantages=1ad865cb disadvantages=c05d1356 artifacts=5621ce23 solution_id=7fdda0d1 uses_solution_ids=61eb08a5 -->
 
 **Name:** Card Quarantine Tool
 
@@ -465,11 +490,14 @@
 
 **Solution id:** [store-and-find-cards](#store-and-find-cards) (Store and find cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### store-and-find-cards:no_cleanup
 
-<!-- esoi-base: name=02836608 description=84328bf2 advantages=7b6e4724 disadvantages=56bf7e22 artifacts=dffddaac solution_id=7fdda0d1 -->
+<!-- esoi-base: name=02836608 description=84328bf2 advantages=7b6e4724 disadvantages=56bf7e22 artifacts=dffddaac solution_id=7fdda0d1 uses_solution_ids=61eb08a5 -->
 
 **Name:** Store as Copy Mode Leaves It
 
@@ -484,11 +512,14 @@
 
 **Solution id:** [store-and-find-cards](#store-and-find-cards) (Store and find cards)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### feed-context-sources:quest_collections
 
-<!-- esoi-base: name=1d2fb1d2 description=d2c0b0ef advantages=f16fec75 disadvantages=eede45b8 artifacts=e55e8f32 solution_id=a830ae59 -->
+<!-- esoi-base: name=1d2fb1d2 description=d2c0b0ef advantages=f16fec75 disadvantages=eede45b8 artifacts=e55e8f32 solution_id=a830ae59 uses_solution_ids=61eb08a5 -->
 
 **Name:** Collections That Belong to the Quest, Found Without a Spec
 
@@ -503,11 +534,14 @@
 
 **Solution id:** [feed-context-sources](#feed-context-sources) (Feed context sources)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### feed-context-sources:folder_files
 
-<!-- esoi-base: name=de229213 description=9b845043 advantages=cbe5bf3f disadvantages=68ca2c39 artifacts=6ecfb348 solution_id=a830ae59 -->
+<!-- esoi-base: name=de229213 description=9b845043 advantages=cbe5bf3f disadvantages=68ca2c39 artifacts=6ecfb348 solution_id=a830ae59 uses_solution_ids=61eb08a5 -->
 
 **Name:** Files Added to the Quest Folder's human_context
 
@@ -522,11 +556,14 @@
 
 **Solution id:** [feed-context-sources](#feed-context-sources) (Feed context sources)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### feed-context-sources:context_file
 
-<!-- esoi-base: name=b20e9397 description=27950319 advantages=77a547a7 disadvantages=02413b6d artifacts=eee89521 solution_id=a830ae59 -->
+<!-- esoi-base: name=b20e9397 description=27950319 advantages=77a547a7 disadvantages=02413b6d artifacts=eee89521 solution_id=a830ae59 uses_solution_ids=61eb08a5 -->
 
 **Name:** One Rolling CONTEXT_UPDATES File per Quest Folder, Per-Consumer Watermarks
 
@@ -541,4 +578,7 @@
 
 **Solution id:** [feed-context-sources](#feed-context-sources) (Feed context sources)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

@@ -3,4 +3,4 @@ know-what-is-next-on-quests,Know what is next on a person's quests,"State what Q
 history (what the person did with what was offered before)","priority (what everything is ordered for)
 applications (every one, in order)
 next (the one that asks for attention now, if any)
-quiet (why nothing asks)",None: the host keeps the history that `learned` returns.,"`quest_ai_runner.run(QuestNext).next(holdings, history)`. The shape of `holdings` is in quest_situation.py.",,prob-shared-intelligence-kept-in-the-product,ideal-thin-product-layer,metric-know-what-is-next-on-quests,quest-records-to-the-hub,QuestNext,quest-records-to-the-hub,metric-know-what-is-next-on-quests,,,,
+quiet (why nothing asks)",None: the host keeps the history that `learned` returns.,"`quest_ai_runner.run(QuestNext).next(holdings, history)`. The shape of `holdings` is in quest_situation.py.",,prob-next-step-not-known-across-quests;prob-shared-intelligence-kept-in-the-product,ideal-thin-product-layer,metric-know-what-is-next-on-quests,quest-records-to-the-hub,QuestNext,quest-records-to-the-hub,metric-know-what-is-next-on-quests,,,,

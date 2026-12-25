@@ -23,7 +23,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[The Loop Planner Decides the Route](SPECS.md#plan-a-request-into-piecesplanner_route)** | `plan-a-request-into-pieces:planner_route` | The loop makes one planning call over the model and its decision is the route, returned as data; no tool runs and no worker starts. | [`message_routing.py`](message_routing.py) | selected | [Call a vendor's model](../../../world/model_plumbing/SPECS.md#call-a-vendors-model) |
+| **[The Loop Planner Decides the Route](SPECS.md#plan-a-request-into-piecesplanner_route)** | `plan-a-request-into-pieces:planner_route` | The loop makes one planning call over the model and its decision is the route, returned as data; no tool runs and no worker starts. | [`message_routing.py`](message_routing.py) | selected | [Call a vendor's model](../../../world/model_plumbing/SPECS.md#call-a-vendors-model), `@esoi/evolve-python-code` |
 
 ## Where to go next
 

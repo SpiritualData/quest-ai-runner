@@ -54,7 +54,7 @@ prepared_attachments = describe_an_attachment(attached_files, model_tier=model_t
   - **[Different Answers On Different Surfaces](../../SPECS.md#qp4):** The same request can get a different answer depending on the Quest surface it came from.
 - **Ideals:**
   - **[Same Assistant Everywhere](../../SPECS.md#qi4):** A person gets the same assistant, with the same answer to the same request, on every Quest surface.
-- **Uses:** [Plan a request into pieces](../../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Declare and read request sources](../../body/SPECS.md#declare-and-read-request-sources), [Give each request the person's own Quest context](../../body/SPECS.md#quest-context), [Verify system integrity](../../self/SPECS.md#verify-system-integrity)
+- **Uses:** [Plan a request into pieces](../../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Declare and read request sources](../../body/SPECS.md#declare-and-read-request-sources), [Give each request the person's own Quest context](../../body/SPECS.md#quest-context), [Verify system integrity](../../self/SPECS.md#verify-system-integrity), `@esoi/evolve-python-code`
 - **Used by:** [Take in Quest requests](../SPECS.md#quest-requests)
 - **Entry call:** `quest_ai_runner.run("take-in-the-world", 'Save a note that the launch moves to Friday.')`
 - **Selected implementation:** **[Channels, Terminal and Package as Ways In](SPECS.md#take-in-the-worldways_in):** Each way in is its own measured solution, and every one hands its request to the same router. The package's front door is taught by its documents (explain-qar), shown by its examples (learn-by-example) and set up through one layered configuration (configure-a-lane).
@@ -108,6 +108,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Lost Or Unreported Tasks](SPECS.md#qp1):** Quest tasks attached to goals can be lost, run twice, or end without an outcome the person sees.
 - **Ideals:**
   - **[Dependable Delivery](SPECS.md#ideal-dependable-delivery):** What is handed to the system arrives once, in order, and is accounted for.
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Take in Quest requests](../SPECS.md#quest-requests)
 - **Entry call:** `quest_ai_runner.run("receive-input-mid-run", 'conversation-1')`
 - **Selected implementation:** **[In-Memory Thread-Safe Inbox](SPECS.md#receive-input-mid-runin_memory):** Holds a dictionary of per-conversation lists behind a lock inside the library's inbox module, satisfying the port with push, drain and peek. The orchestrator drains it between planner steps. Measured by plugging it into the live orchestrator and running synthetic cases where messages are pushed before or during a run, plus direct port-contract operations, with no model calls.
@@ -139,7 +140,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Help That Does Not Know The Person](../../body/SPECS.md#qp2):** A general assistant answers from general knowledge. It does not know the person's quests, notes, decisions, past conversations, team or preferences, so its help is plausible but not theirs, and it can state things about their account that are not true.
 - **Ideals:**
   - **[Personally Grounded Help](../../body/SPECS.md#qi2):** Every answer and action rests on the person's own goals, material and preferences, and never on another person's.
-- **Uses:** [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model)
+- **Uses:** [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model), `@esoi/evolve-python-code`
 - **Used by:** [Take in Quest requests](../SPECS.md#quest-requests)
 - **Entry call:** `quest_ai_runner.run("describe-an-attachment", ...)`
 - **Selected implementation:** **[One Vision-Model Call per Image (Today)](SPECS.md#describe-an-attachmentvision_description):** Each attached image is sent to the configured vision model with a describe prompt and the text is added to the grounding.

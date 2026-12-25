@@ -33,6 +33,10 @@ priority, applications, next, quiet = know_what_is_next_on_quests(holdings, hist
 
 ## Problems and ideals
 
+**Problems**
+
+- **[Next Step Not Visible](SPECS.md#prob-next-step-not-known-across-quests):** A person with several quests has to read through them to find what needs doing next, and what one place offers them next can differ from what another offers.
+
 **Ideals**
 
 - **[Message Served By Its Quest](place_on_a_quest/SPECS.md#ideal-message-served-by-its-quest):** Every message, goal, note and task is served by the quest it is about, or by none when no quest fits.
@@ -41,7 +45,7 @@ priority, applications, next, quiet = know_what_is_next_on_quests(holdings, hist
 
 ### [Remember across requests](SPECS.md#remember-across-requests) ([`remember-across-requests`](SPECS.md#remember-across-requests))
 
-- **Uses:** [Learn from feedback](../../../consciousness/feedback_learning/README.md), [Put each request with its fitting representative](../../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives)
+- **Uses:** `@esoi/evolve-python-code`, [Learn from feedback](../../../consciousness/feedback_learning/README.md), [Put each request with its fitting representative](../../../../esoi/request-and-decision-routing/SPECS.md#quest-representatives)
 - **Used by:** [Work from the person's quests](../../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("remember-across-requests", ...)`
 - **Selected implementation:** **[Local Session-File Conversation Store](SPECS.md#remember-across-requestssession_file):** Reads local Claude session files and answers related-conversation queries in two stages: a cached per-file digest ranks every file by term relevance with a small recency boost and a recency floor, then only a capped shortlist is fully parsed, scope-filtered and sampled into slices. Parsed conversations sit in a small least-recently-used cache validated by modification time and size.
@@ -66,7 +70,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Guide toward longer-term outcomes](SPECS.md#guide-toward-longer-term-outcomes) ([`guide-toward-longer-term-outcomes`](SPECS.md#guide-toward-longer-term-outcomes))
 
-- **Uses:** [Declare what Quest holds and can do](../../../README.md)
+- **Uses:** `@esoi/evolve-python-code`, [Declare what Quest holds and can do](../../../README.md)
 - **Used by:** [Think critically about a request](../../SPECS.md#think-critically-about-a-request), [Work from the person's quests](../../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("guide-toward-longer-term-outcomes", 'quest-id')`
 - **Selected implementation:** **[Computed Frame in the Prompt](SPECS.md#guide-toward-longer-term-outcomesframe-line):** The server computes a short frame from stored ids and the autopilot brief, the chat quest facts and the quest card carry it; no model call.
@@ -102,6 +106,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Long-Term Goal Goes Quiet](../../../consciousness/SPECS.md#prob-long-term-goal-goes-quiet):** The AI answers the request in front of it and lets the person's long-term goal go quiet, so each small task is done without the end in sight; a pointer to the goal in every reply nags, hijacks a simple question or lands on a person who is in a hurry or upset.
 - **Ideals:**
   - **[Moves Me Forward Without Nagging](../../../consciousness/SPECS.md#ideal-moves-me-forward):** From the call: every reply answers what was asked first and, at a natural moment, keeps the person's next milestone in view, at the intent level they are working at.
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Work from the person's quests](../../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("guide-toward-the-long-term-goal", 'What should I work on first this week?')`
 - **Selected implementation:** **[Long-Term Guidance Section in the Reply Voice](SPECS.md#guide-toward-the-long-term-goalguided_v2):** The shipped reply voice carries a LONG_TERM_GUIDANCE section: decide first when the answer stands alone (urgent, upset, narrow, unrelated, already raised), otherwise answer fully and end with exactly one sentence naming the next target and its current reading at the goal, quest or portfolio level the context holds.
@@ -134,10 +139,11 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Out of scope:** What could come next and its order (ESOI), whether it is worth interrupting for (the hub), reading and writing the database (the host).
 
 - **Problems:**
+  - **[Next Step Not Visible](SPECS.md#prob-next-step-not-known-across-quests):** A person with several quests has to read through them to find what needs doing next, and what one place offers them next can differ from what another offers.
   - **[Shared intelligence kept in the product](../../../SPECS.md#prob-shared-intelligence-kept-in-the-product):** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
 - **Ideals:**
   - **[Focused product](../../../SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
-- **Uses:** `@hub/understand-next-focus`
+- **Uses:** `@hub/understand-next-focus`, `@esoi/evolve-python-code`
 - **Used by:** [Work from the person's quests](../../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("know-what-is-next-on-quests", ...)`
 - **Selected implementation:** **[Quest Records to the Hub](next_on_quests/SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub):** Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. The hub's Understand next focus is the seat that answers.
@@ -174,7 +180,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 - Specifications beside the code: [quest_ai_runner/intelligence/higher_mind/objectives/next_on_quests](next_on_quests/README.md), [quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest](place_on_a_quest/README.md)
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
-- Specifications: [intent.csv](intent.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
+- Specifications: [intent.csv](intent.csv), [problems.csv](problems.csv), [solutions.csv](solutions.csv), [implementations.csv](implementations.csv), [metrics.csv](metrics.csv)
 - This intent's solutions, problems and ideals are kept in the folders beside the code listed above; `esoi specs where ID` names the file of any specification
 
 *Generated from the CSV files beside this page by `esoi readmes`. Edit the CSV files, not this page.*

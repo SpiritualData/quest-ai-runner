@@ -70,7 +70,7 @@ standing_guidance = learn_from_feedback()
 - **Ideals:**
   - **[Dependable Delivery](request_intake/SPECS.md#ideal-dependable-delivery):** What is handed to the system arrives once, in order, and is accounted for.
   - **[Same Assistant Everywhere](../SPECS.md#qi4):** A person gets the same assistant, with the same answer to the same request, on every Quest surface.
-- **Uses:** [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Declare what Quest holds and can do](../README.md), [Send model calls through one path](../world/SPECS.md#send-model-calls-through-one-path), [Take in requests from anywhere](request_intake/SPECS.md#take-in-the-world), [Receive input mid run](request_intake/SPECS.md#receive-input-mid-run), [Describe an attachment](request_intake/SPECS.md#describe-an-attachment)
+- **Uses:** [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Declare what Quest holds and can do](../README.md), [Send model calls through one path](../world/SPECS.md#send-model-calls-through-one-path), `@esoi/evolve-python-code`, [Take in requests from anywhere](request_intake/SPECS.md#take-in-the-world), [Receive input mid run](request_intake/SPECS.md#receive-input-mid-run), [Describe an attachment](request_intake/SPECS.md#describe-an-attachment)
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Put each request with its fitting representative](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Think critically about a request](../intelligence/SPECS.md#think-critically-about-a-request), [Make the assistant each Quest user's own](../README.md)
 - **Entry call:** `quest_ai_runner.run("quest-requests", 'team-1')`
 - **Selected implementation:** **[Offline Lifecycle Harness](SPECS.md#quest-requestsqar_runner):** Runs the real poller, executor, persona resolver, folder sync, scheduling helper and lane helpers against a fake client and a scripted model, with no model calls.
@@ -85,6 +85,11 @@ standing_guidance = learn_from_feedback()
   - **Measured by:**
     - **[measurement-harness](../self/measuring_methods/SPECS.md#measurement-harness)**
     - **[scripted-check](../self/measuring_methods/SPECS.md#scripted-check)**
+- **Metric:** **[Check promises with scripts](../intelligence/mind/SPECS.md#metric-for-take-in-quest-requests-go-on-with-a-stopped-task):** Give builders and reviewers trustworthy evidence on whether each written promise (a contract, or the proof a task requires) holds in the situations where people rely on it.
+  - **Formula:** [(scripted-check, 0.5), (resource-metering, 0.5)]
+  - **Measured by:**
+    - **[scripted-check](../self/measuring_methods/SPECS.md#scripted-check)**
+    - **[resource-metering](../self/measuring_methods/SPECS.md#resource-metering)**
 
 ### [Help users discover what works for their intents](SPECS.md#intent-evolution) ([`intent-evolution`](SPECS.md#intent-evolution))
 
@@ -102,6 +107,7 @@ standing_guidance = learn_from_feedback()
 - **Ideals:**
   - **[Most-Likely Path](SPECS.md#ideal-most-likely-path):** Every recommendation is the option most likely to move the person's own metric toward their intent, and what is not known becomes an experiment.
   - **[Moves Me Forward Without Nagging](SPECS.md#ideal-moves-me-forward):** From the call: every reply answers what was asked first and, at a natural moment, keeps the person's next milestone in view, at the intent level they are working at.
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Make the assistant each Quest user's own](../README.md)
 - **Entry call:** `quest_ai_runner.run("intent-evolution", ...)`
 - **Selected implementation:** **[History Floor](intent_evolution/SPECS.md#intent-evolutionhistory_floor):** Reads only the quest it is handed and asks no model: no intents or an experiment already running means no suggestion; otherwise a past history entry that worked is offered again with the metric it was checked by; otherwise one small experiment on the first intent, checked by the quest's first metric.
@@ -133,6 +139,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Long-Term Goal Goes Quiet](SPECS.md#prob-long-term-goal-goes-quiet):** The AI answers the request in front of it and lets the person's long-term goal go quiet, so each small task is done without the end in sight; a pointer to the goal in every reply nags, hijacks a simple question or lands on a person who is in a hurry or upset.
 - **Ideals:**
   - **[Moves Me Forward Without Nagging](SPECS.md#ideal-moves-me-forward):** From the call: every reply answers what was asked first and, at a natural moment, keeps the person's next milestone in view, at the intent level they are working at.
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Make the assistant each Quest user's own](../README.md)
 - **Entry call:** `quest_ai_runner.run("guide-by-feedback", 'What should I work on first this week?')`
 - **Selected implementation:** **[Universal Guidance Provider](SPECS.md#guide-by-feedbackuniversal):** Merges file-based guidance cards with dynamic guidance from feedback and rep profiles, scores them by tags, keywords and optional vector similarity, optionally filters with a model, and returns the top few for injection. It re-reads dynamic sources each selection so new feedback appears at once.
@@ -158,6 +165,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Prioritize what competes for attention](SPECS.md#prioritize-what-competes-for-attention) ([`prioritize-what-competes-for-attention`](SPECS.md#prioritize-what-competes-for-attention))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Make the assistant each Quest user's own](../README.md), [Work from the person's quests](../intelligence/SPECS.md#quest-intents)
 - **Entry call:** No entry declared
 - **Selected implementation:** **[Quest Ordering](prioritization/SPECS.md#prioritize-what-competes-for-attentionquest_ordering):** Composes the hub's stated_fields arm (called through hubofhubs.api) and overrides only Quest's own rules. Everything generic is the hub's: what the person stated, a blocked item after the unblocked, the deadline, the age of an ask, people waiting, what answering an ask or reaching a milestone frees, effort, met milestones and the batch limit. What Quest adds, handed to the hub in the fields it reads: a person's rank map with the creator's legacy rank counting only for the creator, open asks before goals before ideas for the work to start, the shorter goal horizon before the deadline, completed goals after open ones, a goal the AI rep handles after the person's own, undated asks put to the person newest first, a metric measured longest ago first. It orders the three subjects of the hub (work, asks, goals) and three goal levels: solution milestones, a quest's period goals and the day's goals, which are tasks. Scheduling a day has no rule or case in Quest yet and is not ordered here. One to one: a period goal is the milestone of the solution it is for, linked by Quest's spec_solution_id (a goal's spec_metric_id and metric_target_value are optional), and is ordered as that milestone, with no ranking of its own.
@@ -181,6 +189,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Run an AI session in a terminal](SPECS.md#run-an-ai-session-in-a-terminal) ([`run-an-ai-session-in-a-terminal`](SPECS.md#run-an-ai-session-in-a-terminal))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Make the assistant each Quest user's own](../README.md)
 - **Entry call:** No entry declared
 - **Selected implementation:** **[Conversation in the Hub's Selected Terminal (Opencode)](SPECS.md#run-an-ai-session-in-a-terminalopencode_terminal):** This package's attended conversation drawn by the terminal the hub selected, the stock opencode client, through the hub's library entry point (`host_in_opencode`): each message is one run of the orchestrator's stream (grounded in the matched or selected quest, kept like the Textual screen's turn), the header says the quest, the persona, the model and the line of saved notes the turn looked at, the slash commands are the session's own handlers (`/quest` lists and selects, `/rep`, `/reps`, `/file`, `/model`, `/save`, `/load`, `/sessions`, `/status` and the rest of the supported set), and the client's model picker lists auto, the hub's tiers and the models it serves. A note typed while it works steers the live worker. The default of `chat` when the client is installed (`--screen auto`); `QAR_SCREEN=chat` or `--screen chat` keeps the Textual screen, which is also the fallback when the client is missing or of another major version.
@@ -245,6 +254,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Learn from feedback](feedback_learning/README.md) ([`learn-from-feedback`](feedback_learning/SPECS.md#learn-from-feedback))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Put each request with its fitting representative](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Work from the person's quests](../intelligence/SPECS.md#quest-intents), [Remember across requests](../intelligence/higher_mind/objectives/SPECS.md#remember-across-requests), [Make the assistant each Quest user's own](../README.md)
 - **Entry call:** `quest_ai_runner.run("learn-from-feedback", 'quest-id')`
 - **Selected implementation:** **[File-Backed Feedback Ledger](feedback_learning/SPECS.md#learn-from-feedbackledger):** Keeps every tracked item in one small JSON document beside the lane's state, locked across threads and processes and written atomically, with a state machine of open, in progress, partially applied, needs reapplying and done. It exposes a two-method store seam so another store can replace the file, and offers standing rules to a guidance writer. The class is the hub's (learn-from-feedback:ledger); here it is measured with Quest's guidance cards.

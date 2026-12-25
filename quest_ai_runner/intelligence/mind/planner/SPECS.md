@@ -8,7 +8,7 @@
 
 ### plan-a-request-into-pieces:planner_route
 
-<!-- esoi-base: name=80fd6ce3 description=d993f005 advantages=402ed7d3 disadvantages=c32a08d9 artifacts=dedd0eaf solution_id=52ff1c49 uses_solution_ids=204542ee -->
+<!-- esoi-base: name=80fd6ce3 description=d993f005 advantages=402ed7d3 disadvantages=c32a08d9 artifacts=dedd0eaf solution_id=52ff1c49 uses_solution_ids=2dd1a8e3 -->
 
 **Name:** The Loop Planner Decides the Route
 
@@ -25,5 +25,6 @@
 
 **Uses solution ids:**
 - [call-a-vendors-model](../../../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

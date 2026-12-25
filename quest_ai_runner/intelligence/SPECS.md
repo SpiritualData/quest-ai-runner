@@ -364,7 +364,7 @@
 
 ### quest-intents
 
-<!-- esoi-base: name=c5a57229 approach=ca7cd5ee purpose=906cabea description=ea39d17c out_of_scope=e4ce97ac measures_of_success=dafc5fbd milestones=e7dd3af7 knowledge=d65a4ca5 tags=98f47878 parameters=a38108e2 inputs=b6ab1f5a outputs=bf25e13c effects=aa86f6e8 usage_notes=a7b38427 application_question=e7d564fc specializes=48f38dcd problem_ids=07cb1b64 ideal_ids=2ed6c94b metric_ids=580ab68f implementations=fee4dbf0 interface_name=daf4769f selected=ea2e8f19 milestones_sentence=67dfb5b9 -->
+<!-- esoi-base: name=c5a57229 approach=ca7cd5ee purpose=906cabea description=ea39d17c out_of_scope=e4ce97ac measures_of_success=dafc5fbd milestones=e7dd3af7 knowledge=1ff3a6c0 tags=98f47878 parameters=a38108e2 inputs=b6ab1f5a outputs=bf25e13c effects=aa86f6e8 usage_notes=a7b38427 application_question=e7d564fc problem_ids=07cb1b64 ideal_ids=2ed6c94b metric_ids=580ab68f implementations=fee4dbf0 interface_name=daf4769f selected=ea2e8f19 authoritative_metric_id=580ab68f milestones_sentence=67dfb5b9 -->
 
 > Chosen now: [Quest Intents](higher_mind/objectives/SPECS.md#objectives) (it is the one selected and the metric determines it best, 13 of 15 cases).
 
@@ -384,7 +384,7 @@
 - top-intent-grounding [metric=metric-hold-the-long-view@tier-2]
   - **Sentence:** Top-intent grounding is scored on labelled cases from quest-backend.
 
-**Knowledge:** Owner feedback, said once (2026-10-29): work is grouped into fewer milestones of a week or longer, and small steps stay tasks or quest notes, not one week goal per task
+**Knowledge:** Owner feedback, said once (2026-10-29): work is grouped into fewer milestones of a week or longer, and small steps stay tasks or quest notes, not one week goal per task;Mirrors the hub's container with a flow of QAR's own, so it goes when the hub's flow replaces it and is not polished until then (Joshua, 2026-12-24)
 
 **Tags:** [{"tag": "private-data", "risk_ids": []}]
 
@@ -399,8 +399,6 @@
 **Usage notes:** Reached by the flow before context is chosen.
 
 **Application question:** What quests should your assistant hold and work from?
-
-**Specializes:** @hub/track-live-objectives
 
 **Problem ids:**
 - [prob-work-misses-its-why](#prob-work-misses-its-why) (Work Cut Off From Its Purpose)
@@ -425,17 +423,17 @@
 
 **Selected:** [objectives](higher_mind/objectives/SPECS.md#objectives) (Quest Intents)
 
+**Authoritative metric id:** [metric-hold-the-long-view](#metric-for-work-from-the-persons-quests)
+
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Authoritative metric id, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Specializes, Adopts.
 
 ### use-what-the-person-already-has
 
-<!-- esoi-base: name=651b1d50 approach=9f422a5e purpose=840deff3 description=6b17bc71 out_of_scope=d9903ed5 measures_of_success=679d15c0 milestones=6cfd8b44 parameters=903ea500 inputs=d4b71d82 outputs=265e6347 effects=b05421d4 usage_notes=8663a2c7 specializes=fc57c6a5 problem_ids=6155456e ideal_ids=ac4a9e9e metric_ids=bc42d0e9 implementations=e27d0643 selected=e27d0643 authoritative_metric_id=bc42d0e9 milestones_sentence=b0755cf6 -->
+<!-- esoi-base: name=651b1d50 approach=9f422a5e purpose=840deff3 description=6b17bc71 out_of_scope=d9903ed5 measures_of_success=679d15c0 milestones=6cfd8b44 knowledge=95a75712 parameters=903ea500 inputs=d4b71d82 outputs=265e6347 effects=b05421d4 usage_notes=8663a2c7 problem_ids=6155456e ideal_ids=ac4a9e9e metric_ids=bc42d0e9 implementations=e27d0643 selected=e27d0643 authoritative_metric_id=bc42d0e9 milestones_sentence=b0755cf6 -->
 
 > Chosen now: [Ranked Few, Then One Call](#use-what-the-person-already-hasranked_then_one_call) (it is the one selected).
-
-> Inherited, and not written here: knowledge from @hub/find-relevant-solutions.
 
 **Name:** Use what the person already has
 
@@ -453,6 +451,8 @@
 - names-what-exists [metric=metric-use-what-the-person-already-has@tier-4]
   - **Sentence:** On the thirty requests over six real projects, the right local solution is named, or none when none fits.
 
+**Knowledge:** A missed solution is a skipped consideration, so recall counts most; a precision floor keeps the fan-out of passes affordable (best guess);Lexical matching misses a request that shares no word with any record, which is where a model arm earns its cost (best guess)
+
 **Parameters:** None.
 
 **Inputs:**
@@ -465,8 +465,6 @@
 **Effects:** model_call (one fast call when there is something to choose from)
 
 **Usage notes:** `local_solution(request, source, ask)`. A lane fills `OrchestratorConfig.local_solutions` from its Quest client; the Quest server gives its own.
-
-**Specializes:** @hub/find-relevant-solutions
 
 **Problem ids:**
 - [prob-work-misses-its-why](#prob-work-misses-its-why) (Work Cut Off From Its Purpose)
@@ -486,7 +484,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Knowledge, Tags, Application question, Interface name, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Application question, Specializes, Interface name, Adopts.
 
 ## Implementations
 
@@ -669,7 +667,7 @@
 
 ### think-critically-about-a-request:every_request_measured
 
-<!-- esoi-base: name=649b322c description=36838d0e advantages=5ee14513 disadvantages=17eea4eb artifacts=840b4ae4 solution_id=86cc1503 uses_solution_ids=6f31a10c -->
+<!-- esoi-base: name=649b322c description=36838d0e advantages=5ee14513 disadvantages=17eea4eb artifacts=840b4ae4 solution_id=86cc1503 uses_solution_ids=bb963489 -->
 
 **Name:** Every Request Measured by Code (Built, Not Selected)
 
@@ -688,6 +686,7 @@
 - [run-applies-esoi](critical_thinking/SPECS.md#run-applies-esoi) (Apply ESOI in a run)
 - [retrieve-context-within-a-token-budget](subconscious/context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
 - [guide-toward-longer-term-outcomes](higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -781,7 +780,7 @@
 
 ### quest-autopilot:live_pass
 
-<!-- esoi-base: name=2a603aa3 description=effec9c2 advantages=86283da2 disadvantages=035afdd1 artifacts=840b4ae4 solution_id=1ce268fe uses_solution_ids=40cfd4c7 -->
+<!-- esoi-base: name=2a603aa3 description=effec9c2 advantages=86283da2 disadvantages=035afdd1 artifacts=840b4ae4 solution_id=1ce268fe uses_solution_ids=33f623fa -->
 
 **Name:** Scripted-Client Gate Evaluation Arm
 
@@ -799,12 +798,13 @@
 **Uses solution ids:**
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 - [start-standing-work-when-due](#start-standing-work-when-due) (Start standing work when due)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### plan-and-respond-to-a-request:rebuilt_full_context
 
-<!-- esoi-base: name=786d1b06 description=a37d1f9b advantages=c9de78b6 disadvantages=4c73bb9d artifacts=258288ac solution_id=1796ac8f uses_solution_ids=c861012f -->
+<!-- esoi-base: name=786d1b06 description=a37d1f9b advantages=c9de78b6 disadvantages=4c73bb9d artifacts=258288ac solution_id=1796ac8f uses_solution_ids=16d86290 -->
 
 **Name:** Rebuilt Prompt per Step with the Context Re-Sent from Cache
 
@@ -822,12 +822,13 @@
 **Uses solution ids:**
 - [merge-context-into-one-view](mind/SPECS.md#merge-context-into-one-view) (Merge context into one view)
 - [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### signal-risks-before-risky-steps:no_overseer
 
-<!-- esoi-base: name=7aae42cc description=9408fb85 advantages=a044c711 disadvantages=fbeff6c2 artifacts=4807e4de solution_id=e001f01b -->
+<!-- esoi-base: name=7aae42cc description=9408fb85 advantages=a044c711 disadvantages=fbeff6c2 artifacts=4807e4de solution_id=e001f01b uses_solution_ids=61eb08a5 -->
 
 **Name:** No Overseer (Configuration Off)
 
@@ -842,11 +843,14 @@
 
 **Solution id:** [signal-risks-before-risky-steps](#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### think-critically-about-a-request:instruction_only
 
-<!-- esoi-base: name=a4e653cc description=564285bd advantages=e0eb4fb6 disadvantages=905f2d65 artifacts=a2aaf305 solution_id=86cc1503 uses_solution_ids=cddc0e40 -->
+<!-- esoi-base: name=a4e653cc description=564285bd advantages=e0eb4fb6 disadvantages=905f2d65 artifacts=a2aaf305 solution_id=86cc1503 uses_solution_ids=6210f5ab -->
 
 **Name:** Standing Instruction Alone (Floor)
 
@@ -863,6 +867,7 @@
 
 **Uses solution ids:**
 - [run-applies-esoi](critical_thinking/SPECS.md#run-applies-esoi) (Apply ESOI in a run)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -884,7 +889,7 @@
 
 ### use-what-the-person-already-has:ranked_then_one_call
 
-<!-- esoi-base: name=dc8fed6f description=f41957c5 advantages=1c821174 disadvantages=23df5118 artifacts=9fd7d796 solution_id=f5bb4a18 -->
+<!-- esoi-base: name=dc8fed6f description=f41957c5 advantages=1c821174 disadvantages=23df5118 artifacts=9fd7d796 solution_id=f5bb4a18 uses_solution_ids=61eb08a5 -->
 
 **Name:** Ranked Few, Then One Call
 
@@ -899,7 +904,10 @@
 
 **Solution id:** [use-what-the-person-already-has](#use-what-the-person-already-has) (Use what the person already has)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 

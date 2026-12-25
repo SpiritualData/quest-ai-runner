@@ -9,7 +9,7 @@
 
 ### critical_thinking
 
-<!-- esoi-base: name=d0b1fa4e vision_statement=19690fe0 opportunities=33765db2 solution_coherence=fab51487 implements=86cc1503 uses_solution_ids=fdfeb759 artifacts=840b4ae4 description=7e7fb985 advantages=540c6e86 disadvantages=d1dbe2b8 -->
+<!-- esoi-base: name=d0b1fa4e vision_statement=19690fe0 opportunities=33765db2 solution_coherence=fab51487 implements=86cc1503 uses_solution_ids=9a0d0fb1 artifacts=840b4ae4 description=7e7fb985 advantages=540c6e86 disadvantages=d1dbe2b8 -->
 
 **Name:** Critical Thinking
 
@@ -26,6 +26,7 @@
 - [guide-toward-longer-term-outcomes](../higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes) (Guide toward longer-term outcomes)
 - [delegate-work-to-agent-sessions](../../world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
 - [quest-autopilot](../../../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot) (Run Quest work unasked when allowed)
+- @esoi/evolve-python-code
 
 **Artifacts:**
 - [quest_ai_runner/intelligence/critical_thinking/area.py](area.py)
@@ -288,7 +289,7 @@
 
 ### check-goal-completion:qar_judges
 
-<!-- esoi-base: name=94ef9f9c description=fc210141 advantages=120931fb disadvantages=9a8570b3 artifacts=840b4ae4 solution_id=d15fdf23 -->
+<!-- esoi-base: name=94ef9f9c description=fc210141 advantages=120931fb disadvantages=9a8570b3 artifacts=840b4ae4 solution_id=d15fdf23 uses_solution_ids=61eb08a5 -->
 
 **Name:** Production Judges Under a Scripted Provider
 
@@ -303,11 +304,14 @@
 
 **Solution id:** [check-goal-completion](#check-goal-completion) (Check goal completion)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### judge-response-quality:qar_guards
 
-<!-- esoi-base: name=70c329c8 description=ccd1ab6a advantages=389e80c0 disadvantages=c555b795 artifacts=840b4ae4 solution_id=20157bc7 -->
+<!-- esoi-base: name=70c329c8 description=ccd1ab6a advantages=389e80c0 disadvantages=c555b795 artifacts=840b4ae4 solution_id=20157bc7 uses_solution_ids=61eb08a5 -->
 
 **Name:** Production Guard Engines Under Test
 
@@ -322,11 +326,14 @@
 
 **Solution id:** [judge-response-quality](#judge-response-quality) (Judge response quality)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### run-applies-esoi:generic-doctrine
 
-<!-- esoi-base: name=053c9ade description=3b73f98c advantages=3d2643d5 disadvantages=88da4314 artifacts=5e7446e2 solution_id=cddc0e40 -->
+<!-- esoi-base: name=053c9ade description=3b73f98c advantages=3d2643d5 disadvantages=88da4314 artifacts=5e7446e2 solution_id=cddc0e40 uses_solution_ids=61eb08a5 -->
 
 **Name:** Generic Method in the Standing Instructions
 
@@ -341,11 +348,14 @@
 
 **Solution id:** [run-applies-esoi](#run-applies-esoi) (Apply ESOI in a run)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### run-applies-esoi:slice-only
 
-<!-- esoi-base: name=6cfc89d8 description=a4346efb advantages=eaf1a104 disadvantages=39bd1d22 artifacts=5e7446e2 solution_id=cddc0e40 -->
+<!-- esoi-base: name=6cfc89d8 description=a4346efb advantages=eaf1a104 disadvantages=39bd1d22 artifacts=5e7446e2 solution_id=cddc0e40 uses_solution_ids=61eb08a5 -->
 
 **Name:** Slice of the Specification Before the Task
 
@@ -360,11 +370,14 @@
 
 **Solution id:** [run-applies-esoi](#run-applies-esoi) (Apply ESOI in a run)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### run-applies-esoi:slice-and-writeback
 
-<!-- esoi-base: name=0e8584ba description=5a702f98 advantages=aeb2f431 disadvantages=efa7d816 artifacts=5e7446e2 solution_id=cddc0e40 -->
+<!-- esoi-base: name=0e8584ba description=5a702f98 advantages=aeb2f431 disadvantages=efa7d816 artifacts=5e7446e2 solution_id=cddc0e40 uses_solution_ids=61eb08a5 -->
 
 **Name:** Slice Before and Write-Back After
 
@@ -379,7 +392,10 @@
 
 **Solution id:** [run-applies-esoi](#run-applies-esoi) (Apply ESOI in a run)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### run-applies-esoi:writeback-on-the-record
 
@@ -399,7 +415,7 @@
 
 ### translate-success-into-metrics:capped_model_draft
 
-<!-- esoi-base: name=402b25b8 description=ccbd3eb4 advantages=f06b30ba disadvantages=b793e7d9 artifacts=840b4ae4 solution_id=fe1df797 uses_solution_ids=b82008cd -->
+<!-- esoi-base: name=402b25b8 description=ccbd3eb4 advantages=f06b30ba disadvantages=b793e7d9 artifacts=840b4ae4 solution_id=fe1df797 uses_solution_ids=9bff2697 -->
 
 **Name:** Capped Model Draft per Task (Today)
 
@@ -417,12 +433,13 @@
 **Uses solution ids:**
 - [call-a-vendors-model](../../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [quest-body](../../SPECS.md#quest-body) (Declare what Quest holds and can do)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### translate-success-into-metrics:ask_owner
 
-<!-- esoi-base: name=9fe24e01 description=23d0083e advantages=0cecaa91 disadvantages=a35c805d artifacts=ebf7ac65 solution_id=fe1df797 -->
+<!-- esoi-base: name=9fe24e01 description=23d0083e advantages=0cecaa91 disadvantages=a35c805d artifacts=ebf7ac65 solution_id=fe1df797 uses_solution_ids=61eb08a5 -->
 
 **Name:** Ask the Owner to Write It (Floor, Proposed)
 
@@ -437,11 +454,14 @@
 
 **Solution id:** [translate-success-into-metrics](#translate-success-into-metrics) (Translate success into metrics)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### check-goal-completion:no_call_floor
 
-<!-- esoi-base: name=75a71f86 description=de3fa82b advantages=b2b8dccf disadvantages=52ea5940 artifacts=4984c2d7 solution_id=d15fdf23 -->
+<!-- esoi-base: name=75a71f86 description=de3fa82b advantages=b2b8dccf disadvantages=52ea5940 artifacts=4984c2d7 solution_id=d15fdf23 uses_solution_ids=61eb08a5 -->
 
 **Name:** No-Call Floor of the Quest Ranker and Reach Judge
 
@@ -456,11 +476,14 @@
 
 **Solution id:** [check-goal-completion](#check-goal-completion) (Check goal completion)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### check-goal-completion:live_judges
 
-<!-- esoi-base: name=7f5dafa8 description=c5e35ef0 advantages=bd989f0c disadvantages=87c6f93d artifacts=5feea938 solution_id=d15fdf23 -->
+<!-- esoi-base: name=7f5dafa8 description=c5e35ef0 advantages=bd989f0c disadvantages=87c6f93d artifacts=5feea938 solution_id=d15fdf23 uses_solution_ids=61eb08a5 -->
 
 **Name:** Live Quest Ranker and Reach Judge on a Small Model
 
@@ -475,11 +498,14 @@
 
 **Solution id:** [check-goal-completion](#check-goal-completion) (Check goal completion)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### run-applies-esoi:insitu_standing_instructions
 
-<!-- esoi-base: name=4b10b2e7 description=61589fd8 advantages=0c018809 disadvantages=f2041b1f artifacts=dfc003ba solution_id=cddc0e40 -->
+<!-- esoi-base: name=4b10b2e7 description=61589fd8 advantages=0c018809 disadvantages=f2041b1f artifacts=dfc003ba solution_id=cddc0e40 uses_solution_ids=61eb08a5 -->
 
 **Name:** Shipped Deep-Run Prompt with Standing Instructions
 
@@ -494,11 +520,14 @@
 
 **Solution id:** [run-applies-esoi](#run-applies-esoi) (Apply ESOI in a run)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### run-applies-esoi:insitu_plain
 
-<!-- esoi-base: name=e0111fd3 description=6317e3e0 advantages=690b3289 disadvantages=b1a9446b artifacts=7d8e84b6 solution_id=cddc0e40 -->
+<!-- esoi-base: name=e0111fd3 description=6317e3e0 advantages=690b3289 disadvantages=b1a9446b artifacts=7d8e84b6 solution_id=cddc0e40 uses_solution_ids=61eb08a5 -->
 
 **Name:** In-Situ Prompt Without the Instruction Layer
 
@@ -513,11 +542,14 @@
 
 **Solution id:** [run-applies-esoi](#run-applies-esoi) (Apply ESOI in a run)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### run-applies-esoi:standing_instructions
 
-<!-- esoi-base: name=710a22c4 description=b038cee4 advantages=fb62bfe5 disadvantages=368bb348 artifacts=ead6cdc2 solution_id=cddc0e40 -->
+<!-- esoi-base: name=710a22c4 description=b038cee4 advantages=fb62bfe5 disadvantages=368bb348 artifacts=ead6cdc2 solution_id=cddc0e40 uses_solution_ids=61eb08a5 -->
 
 **Name:** Chat-Completion Ablation with Instructions
 
@@ -532,11 +564,14 @@
 
 **Solution id:** [run-applies-esoi](#run-applies-esoi) (Apply ESOI in a run)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### run-applies-esoi:plain
 
-<!-- esoi-base: name=6634cea8 description=a97834e9 advantages=e1d480ee disadvantages=9e505e10 artifacts=72208f31 solution_id=cddc0e40 -->
+<!-- esoi-base: name=6634cea8 description=a97834e9 advantages=e1d480ee disadvantages=9e505e10 artifacts=72208f31 solution_id=cddc0e40 uses_solution_ids=61eb08a5 -->
 
 **Name:** Chat-Completion Baseline Without Instructions
 
@@ -551,11 +586,14 @@
 
 **Solution id:** [run-applies-esoi](#run-applies-esoi) (Apply ESOI in a run)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### judge-response-quality:model_judge
 
-<!-- esoi-base: name=cd981f8c description=66883c65 advantages=e3e5145d disadvantages=a7ba8881 artifacts=bc02e11d solution_id=20157bc7 -->
+<!-- esoi-base: name=cd981f8c description=66883c65 advantages=e3e5145d disadvantages=a7ba8881 artifacts=bc02e11d solution_id=20157bc7 uses_solution_ids=61eb08a5 -->
 
 **Name:** Rubric-Based Model Judge
 
@@ -570,11 +608,14 @@
 
 **Solution id:** [judge-response-quality](#judge-response-quality) (Judge response quality)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### judge-response-quality:regex_only
 
-<!-- esoi-base: name=f084c45c description=0b93b999 advantages=6b7bfdc3 disadvantages=a53c4b6a artifacts=c7e262cf solution_id=20157bc7 -->
+<!-- esoi-base: name=f084c45c description=0b93b999 advantages=6b7bfdc3 disadvantages=a53c4b6a artifacts=c7e262cf solution_id=20157bc7 uses_solution_ids=61eb08a5 -->
 
 **Name:** Regex-Check Floor
 
@@ -589,11 +630,14 @@
 
 **Solution id:** [judge-response-quality](#judge-response-quality) (Judge response quality)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### apply-changes-to-esoi-specifications:quest_spec_records
 
-<!-- esoi-base: name=f62a95f7 description=e1a8157d advantages=5a22fe5a disadvantages=74a5308c artifacts=9adac9a3 solution_id=5cb71025 -->
+<!-- esoi-base: name=f62a95f7 description=e1a8157d advantages=5a22fe5a disadvantages=74a5308c artifacts=9adac9a3 solution_id=5cb71025 uses_solution_ids=61eb08a5 -->
 
 **Name:** Edit a Quest's Specification in Quest
 
@@ -608,11 +652,14 @@
 
 **Solution id:** [apply-changes-to-esoi-specifications](#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### apply-changes-to-esoi-specifications:metric_source
 
-<!-- esoi-base: name=012c8612 description=87d0f3b6 advantages=d9af3468 disadvantages=4658c841 artifacts=63a1166d solution_id=5cb71025 -->
+<!-- esoi-base: name=012c8612 description=87d0f3b6 advantages=d9af3468 disadvantages=4658c841 artifacts=63a1166d solution_id=5cb71025 uses_solution_ids=61eb08a5 -->
 
 **Name:** Read a Metric's Current Value from Its Named Source
 
@@ -627,11 +674,14 @@
 
 **Solution id:** [apply-changes-to-esoi-specifications](#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### check-a-decision-with-independent-views:chat_reply_views
 
-<!-- esoi-base: name=e1372dc9 description=de0df8d0 advantages=07989702 disadvantages=cb2fbcdc artifacts=f448e650 solution_id=fa6bda49 -->
+<!-- esoi-base: name=e1372dc9 description=de0df8d0 advantages=07989702 disadvantages=cb2fbcdc artifacts=f448e650 solution_id=fa6bda49 uses_solution_ids=61eb08a5 -->
 
 **Name:** Chat Reply Held to the Turn's Reads and Executed Actions
 
@@ -646,11 +696,14 @@
 
 **Solution id:** [check-a-decision-with-independent-views](#check-a-decision-with-independent-views) (Check a decision with independent views)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### apply-changes-to-esoi-specifications:derived_flag
 
-<!-- esoi-base: name=60f0c976 description=c6697f94 advantages=9f95cbd5 disadvantages=1989e195 artifacts=9a1abb0a solution_id=5cb71025 -->
+<!-- esoi-base: name=60f0c976 description=c6697f94 advantages=9f95cbd5 disadvantages=1989e195 artifacts=9a1abb0a solution_id=5cb71025 uses_solution_ids=61eb08a5 -->
 
 **Name:** Skip a Quest's Own Rows by the Wire Derived Flag
 
@@ -665,7 +718,10 @@
 
 **Solution id:** [apply-changes-to-esoi-specifications](#apply-changes-to-esoi-specifications) (Apply changes to ESOI specifications)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 

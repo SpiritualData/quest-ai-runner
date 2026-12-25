@@ -32,6 +32,7 @@ search_the_web()
 
 ### [Search the web](SPECS.md#search-the-web) ([`search-the-web`](SPECS.md#search-the-web))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Bring in public science](../SPECS.md#bring-in-public-science)
 - **Entry call:** `quest_ai_runner.run("search-the-web", 'latest Rust release')`
 - **Selected implementation:** **[Claude Code Login Search](../tools/web_search/SPECS.md#search-the-webclaude_login):** The hub's keyless search through the Claude Code login: one headless Claude call allowed only the CLI's own web search tool. Chosen by name (QAR_WEB_SEARCH_BACKEND=claude_login), by the hub loop when the lane has no search backend, and by the orchestrator's own wiring when no backend is configured and the Claude Code binary is present (a plain install keeps the live web).

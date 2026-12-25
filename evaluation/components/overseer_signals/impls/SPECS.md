@@ -8,7 +8,7 @@
 
 ### signal-risks-before-risky-steps:digest_probe
 
-<!-- esoi-base: name=be71b132 description=6b0c3353 advantages=c46dff14 disadvantages=bcf40dee artifacts=e8f16c52 solution_id=e001f01b -->
+<!-- esoi-base: name=be71b132 description=6b0c3353 advantages=c46dff14 disadvantages=bcf40dee artifacts=e8f16c52 solution_id=e001f01b uses_solution_ids=61eb08a5 -->
 
 **Name:** No-Judgement Digest Probe
 
@@ -23,11 +23,14 @@
 
 **Solution id:** [signal-risks-before-risky-steps](../../../../quest_ai_runner/intelligence/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### signal-risks-before-risky-steps:live_model
 
-<!-- esoi-base: name=954e55bb description=4b2f8c1e advantages=271660e5 disadvantages=b5708275 artifacts=0e0725f1 solution_id=e001f01b -->
+<!-- esoi-base: name=954e55bb description=4b2f8c1e advantages=271660e5 disadvantages=b5708275 artifacts=0e0725f1 solution_id=e001f01b uses_solution_ids=61eb08a5 -->
 
 **Name:** Live Overseer Model Arm
 
@@ -42,4 +45,7 @@
 
 **Solution id:** [signal-risks-before-risky-steps](../../../../quest_ai_runner/intelligence/SPECS.md#signal-risks-before-risky-steps) (Signal risks before risky steps)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

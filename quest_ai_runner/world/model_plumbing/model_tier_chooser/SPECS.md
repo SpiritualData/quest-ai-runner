@@ -8,7 +8,7 @@
 
 ### choose-a-model-for-each-tier:deep_model_selection
 
-<!-- esoi-base: name=21c8f63b description=8b0c1a2a advantages=69f502d2 disadvantages=41c473b8 artifacts=8bdb74cf solution_id=258a2881 -->
+<!-- esoi-base: name=21c8f63b description=8b0c1a2a advantages=69f502d2 disadvantages=41c473b8 artifacts=8bdb74cf solution_id=258a2881 uses_solution_ids=61eb08a5 -->
 
 **Name:** Hub Tier Rule for a Deep Run
 
@@ -23,11 +23,14 @@
 
 **Solution id:** [choose-a-model-for-each-tier](../SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### choose-a-model-for-each-tier:model_registry
 
-<!-- esoi-base: name=6c7b0993 description=7a1c8cc1 advantages=5de222b1 disadvantages=d60cd8c1 artifacts=2f7a84b3 solution_id=258a2881 -->
+<!-- esoi-base: name=6c7b0993 description=7a1c8cc1 advantages=5de222b1 disadvantages=d60cd8c1 artifacts=2f7a84b3 solution_id=258a2881 uses_solution_ids=61eb08a5 -->
 
 **Name:** Live Tier Registry
 
@@ -42,11 +45,14 @@
 
 **Solution id:** [choose-a-model-for-each-tier](../SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### choose-a-model-for-each-tier:call_roles
 
-<!-- esoi-base: name=98e551ea description=bf185384 advantages=9f6dd8b1 disadvantages=f62d3175 artifacts=264b9372 solution_id=258a2881 -->
+<!-- esoi-base: name=98e551ea description=bf185384 advantages=9f6dd8b1 disadvantages=f62d3175 artifacts=264b9372 solution_id=258a2881 uses_solution_ids=61eb08a5 -->
 
 **Name:** Call Roles over the Hub's Tier Table
 
@@ -61,4 +67,7 @@
 
 **Solution id:** [choose-a-model-for-each-tier](../SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

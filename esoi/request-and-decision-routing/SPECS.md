@@ -222,7 +222,7 @@
 
 ### hand-off-a-goal
 
-<!-- esoi-base: name=370ba990 approach=be2b3eaa purpose=bb4b8b91 description=82d0bc67 out_of_scope=205dcaaf measures_of_success=d1fd9513 milestones=cee6c481 knowledge=2f24696f parameters=1969c055 inputs=9371bbe6 outputs=5801d143 effects=249584c8 usage_notes=d11e3130 specializes=fcae0220 problem_ids=8b8c13af ideal_ids=b9e46a1b metric_ids=6a5eb340 implementations=6ebc3937 selected=6ebc3937 interface_name=a5abf38d authoritative_metric_id=6a5eb340 milestones_sentence=bfbfcdcf -->
+<!-- esoi-base: name=370ba990 approach=be2b3eaa purpose=bb4b8b91 description=82d0bc67 out_of_scope=205dcaaf measures_of_success=d1fd9513 milestones=cee6c481 knowledge=2f24696f parameters=1969c055 inputs=9371bbe6 outputs=5801d143 effects=249584c8 usage_notes=d11e3130 problem_ids=8b8c13af ideal_ids=b9e46a1b metric_ids=6a5eb340 implementations=6ebc3937 selected=6ebc3937 interface_name=a5abf38d authoritative_metric_id=6a5eb340 milestones_sentence=bfbfcdcf -->
 
 > Chosen now: [Two Small Model Verdicts When a Goal Is Created (Today)](../../quest_ai_runner/consciousness/SPECS.md#hand-off-a-goalmodel_judge) (it is the one selected and it leads the metric, 17 of 18 cases).
 
@@ -256,8 +256,6 @@
 
 **Usage notes:** Selected today: model_judge. The floor is a proposed arm with no model call. Decision teamdec_f95b130faacd (cases relabelled).
 
-**Specializes:** @hub/act-as-a-representative
-
 **Problem ids:**
 - [prob-wrong-or-inconsistent-rep](#prob-wrong-or-inconsistent-rep) (Wrong Or Inconsistent Representative)
 
@@ -278,4 +276,4 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Application question, Operator, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Application question, Operator, Specializes, Adopts.

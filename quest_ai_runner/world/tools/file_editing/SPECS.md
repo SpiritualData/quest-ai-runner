@@ -8,7 +8,7 @@
 
 ### edit-files-as-asked:files
 
-<!-- esoi-base: name=d412377a description=c282570e advantages=657bb3b0 disadvantages=a55f3136 artifacts=de1b6254 solution_id=ce8b3228 -->
+<!-- esoi-base: name=d412377a description=c282570e advantages=657bb3b0 disadvantages=a55f3136 artifacts=de1b6254 solution_id=ce8b3228 uses_solution_ids=61eb08a5 -->
 
 **Name:** Contained Backed-Up Writer
 
@@ -23,4 +23,7 @@
 
 **Solution id:** [edit-files-as-asked](../SPECS.md#edit-files-as-asked) (Edit files as asked)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

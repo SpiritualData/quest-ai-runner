@@ -8,7 +8,7 @@
 
 ### use-the-best-tool-of-each-category:scripted_ideal
 
-<!-- esoi-base: name=dca99944 description=7f9e06c7 advantages=2cb89368 disadvantages=42b0038e artifacts=bb032bd4 solution_id=552e045a uses_solution_ids=bb6b8d80 -->
+<!-- esoi-base: name=dca99944 description=7f9e06c7 advantages=2cb89368 disadvantages=42b0038e artifacts=bb032bd4 solution_id=552e045a uses_solution_ids=9fdcde60 -->
 
 **Name:** Scripted Ideal Decisions, No Model Call (Offline)
 
@@ -25,12 +25,13 @@
 
 **Uses solution ids:**
 - [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### use-the-best-tool-of-each-category:rules_only
 
-<!-- esoi-base: name=b653f81e description=128cad6d advantages=2dfdea1e disadvantages=f8cd99bd artifacts=1bb54e25 solution_id=552e045a -->
+<!-- esoi-base: name=b653f81e description=128cad6d advantages=2dfdea1e disadvantages=f8cd99bd artifacts=1bb54e25 solution_id=552e045a uses_solution_ids=61eb08a5 -->
 
 **Name:** Rules Only, No Model (Floor)
 
@@ -45,4 +46,7 @@
 
 **Solution id:** [use-the-best-tool-of-each-category](../../../../quest_ai_runner/world/SPECS.md#use-the-best-tool-of-each-category) (Use the best tool of each category)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

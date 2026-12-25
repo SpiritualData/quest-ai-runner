@@ -6,11 +6,11 @@
 
 ## Metrics
 
-### Metric for Select specifications for a request
+### Metric for Choose the context (spec-selection)
 
-<!-- esoi-base: purpose=5dc736eb cascading_conditionals=59985653 formula=9d49b0e4 cascading_conditionals_when=db9fd9d1 solution_ids=b7757a2d measuring_solution_ids=b3bcafd0 command=6a53a7c7 parent_metric_ids=bcf2d507 -->
+<!-- esoi-base: purpose=5dc736eb cascading_conditionals=59985653 formula=9d49b0e4 cascading_conditionals_when=db9fd9d1 solution_ids=0a967177 measuring_solution_ids=b3bcafd0 command=678b383e parent_metric_ids=bcf2d507 -->
 
-**Metric id:** metric-spec-selection · **Measures:** [spec-selection](../../../../esoi/transitional-hub-parts/SPECS.md#spec-selection)
+**Metric id:** metric-spec-selection · **Measures:** [choose-the-context](../../subconscious/SPECS.md#choose-the-context)
 
 **Formula:** [(measurement-harness, 0.25), (reference-set-check, 0.25), (resource-metering, 0.25), (when-metrics-are-run, 0.25)]
 
@@ -34,7 +34,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [spec-selection](../../../../esoi/transitional-hub-parts/SPECS.md#spec-selection) (Select specifications for a request)
+- [choose-the-context](../../subconscious/SPECS.md#choose-the-context) (Choose the context)
 
 **Measuring solution ids:**
 - [measurement-harness](../../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -42,7 +42,7 @@
 - [resource-metering](../../../self/measuring_methods/SPECS.md#resource-metering)
 - [when-metrics-are-run](../../../self/measuring_methods/SPECS.md#when-metrics-are-run)
 
-**Command:** esoi run spec_selection --impl lexical_vector_gated; esoi run spec_selection --impl lexical_vector_llm; esoi run spec_selection --impl lexical_vector; esoi run spec_selection --impl lexical_only
+**Command:** esoi run spec_selection --impl lexical_vector_gated; esoi run spec_selection --impl lexical_vector
 
 **Parent metric ids:**
 - [metric-think-critically](../../../SPECS.md#metric-for-think-critically-about-a-request)

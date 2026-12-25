@@ -19,7 +19,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Scratch-Tree Boundary Check](SPECS.md#edit-files-as-askedbounded_writer)** | `edit-files-as-asked:bounded_writer` | Drives the production writer on temporary trees with an outside file as a sentinel, and observes whether the write succeeded, whether the outside stayed intact, the final content and whether a backup was kept. | [`bounded_writer.py`](bounded_writer.py) |  | none |
+| **[Scratch-Tree Boundary Check](SPECS.md#edit-files-as-askedbounded_writer)** | `edit-files-as-asked:bounded_writer` | Drives the production writer on temporary trees with an outside file as a sentinel, and observes whether the write succeeded, whether the outside stayed intact, the final content and whether a backup was kept. | [`bounded_writer.py`](bounded_writer.py) |  | `@esoi/evolve-python-code` |
 
 ## Where to go next
 

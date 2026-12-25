@@ -81,7 +81,7 @@
 
 ### search-the-web:provider_web_search
 
-<!-- esoi-base: name=216d341e description=b8288ae5 advantages=96eb7999 disadvantages=e26442e9 artifacts=16ac9db9 solution_id=a95d326d -->
+<!-- esoi-base: name=216d341e description=b8288ae5 advantages=96eb7999 disadvantages=e26442e9 artifacts=16ac9db9 solution_id=a95d326d uses_solution_ids=61eb08a5 -->
 
 **Name:** Model-Native Search
 
@@ -96,7 +96,10 @@
 
 **Solution id:** [search-the-web](#search-the-web) (Search the web)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 

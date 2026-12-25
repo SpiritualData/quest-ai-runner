@@ -8,7 +8,7 @@
 
 ### verify-system-integrity:structure_library
 
-<!-- esoi-base: name=41b9b834 description=1e059314 advantages=dda1e4ab disadvantages=66417638 artifacts=bebca96b solution_id=584f0427 -->
+<!-- esoi-base: name=41b9b834 description=1e059314 advantages=dda1e4ab disadvantages=66417638 artifacts=bebca96b solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Evolvable-Structure Library Decides (Live)
 
@@ -23,11 +23,14 @@
 
 **Solution id:** [verify-system-integrity](../../../../quest_ai_runner/self/SPECS.md#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### verify-system-integrity:keep_current
 
-<!-- esoi-base: name=0d4cfd3f description=0848d895 advantages=62f2739a disadvantages=1cc48fd1 artifacts=a922ac77 solution_id=584f0427 -->
+<!-- esoi-base: name=0d4cfd3f description=0848d895 advantages=62f2739a disadvantages=1cc48fd1 artifacts=a922ac77 solution_id=584f0427 uses_solution_ids=61eb08a5 -->
 
 **Name:** Keep the Selection as Written (Floor)
 
@@ -42,4 +45,7 @@
 
 **Solution id:** [verify-system-integrity](../../../../quest_ai_runner/self/SPECS.md#verify-system-integrity) (Verify system integrity)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

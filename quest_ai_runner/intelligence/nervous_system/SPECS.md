@@ -8,7 +8,7 @@
 
 ### signal-risks-before-risky-steps:overseer
 
-<!-- esoi-base: name=91e291f4 description=5adac62c advantages=abbac505 disadvantages=7d69fbac artifacts=288804b2 solution_id=e001f01b uses_solution_ids=f35f5a91 -->
+<!-- esoi-base: name=91e291f4 description=5adac62c advantages=abbac505 disadvantages=7d69fbac artifacts=288804b2 solution_id=e001f01b uses_solution_ids=345a2011 -->
 
 **Name:** Digest-Driven Overseer
 
@@ -26,6 +26,7 @@
 **Uses solution ids:**
 - [call-a-vendors-model](../../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [quest-decision-requests](../../../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests) (Send a decision to the person it belongs to)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 

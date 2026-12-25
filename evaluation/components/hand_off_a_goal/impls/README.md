@@ -18,7 +18,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Creator Keeps the Goal, No Model Call (Floor, Proposed)](SPECS.md#quest-representativescreator_keeps_it)** | `quest-representatives:creator_keeps_it` | Proposed. A new goal stays with its creator unless the person assigns it. | [`creator_keeps_it.py`](creator_keeps_it.py) |  | none |
+| **[Creator Keeps the Goal, No Model Call (Floor, Proposed)](SPECS.md#quest-representativescreator_keeps_it)** | `quest-representatives:creator_keeps_it` | Proposed. A new goal stays with its creator unless the person assigns it. | [`creator_keeps_it.py`](creator_keeps_it.py) |  | `@esoi/evolve-python-code` |
 
 ## Where to go next
 

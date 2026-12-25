@@ -17,7 +17,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Id and Machine-Header Refusal](SPECS.md#write-in-namesreadable_guard)** | `write-in-names:readable_guard` | Runs the production check that the outward write tools call on each text a write would send, and reports whether the write is refused and which ids or header labels it named. | [`readable_guard.py`](readable_guard.py) | selected | none |
+| **[Id and Machine-Header Refusal](SPECS.md#write-in-namesreadable_guard)** | `write-in-names:readable_guard` | Runs the production check that the outward write tools call on each text a write would send, and reports whether the write is refused and which ids or header labels it named. | [`readable_guard.py`](readable_guard.py) | selected | `@esoi/evolve-python-code` |
 
 ## Where to go next
 

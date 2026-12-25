@@ -33,7 +33,7 @@ send_decision, interim_payload = reply_in_steps(attempt_state, max_interims_per_
 no_return = show_progress(progress_event, current_mode, mode=mode, host_supplied=host_supplied)
 route_a_request()
 resolve_a_reference()
-answers = go_on_with_a_stopped_task(task, store)
+status, outputs, asks, later, stuck, check_again, ran, reused = continue_a_path_from_kept_outputs(path, steps, answers, person, store="Quest's kept rows under the task, with the lane's own key", limiter="the selected arm", lease=900)
 ```
 
 ## Problems and ideals
@@ -48,10 +48,19 @@ answers = go_on_with_a_stopped_task(task, store)
 - **[Legible Work](SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
 - **[Answers In The Quest's Own Sense](SPECS.md#ideal-answers-in-the-sense-of-the-quest):** A general question asked inside a quest is answered in full, from general knowledge, about the quest's own subject, and the answer states its basis once and briefly.
 
+## What it applies
+
+Solutions that exist already, each with this intent's own answer ([the file](applied_solutions.csv)).
+
+- **Use Quest's kept rows under the task, with the lane's own key as the store, the selected arm as the limiter, and 900 as the lease.** ([Continue a path from kept outputs](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md))
+  - Chosen: store: Quest's kept rows under the task, with the lane's own key; limiter: the selected arm; lease: 900
+  - A draft: its owner hasn't said yet whether to keep it
+
 ## Solutions
 
 ### [Merge context into one view](SPECS.md#merge-context-into-one-view) ([`merge-context-into-one-view`](SPECS.md#merge-context-into-one-view))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("merge-context-into-one-view", 'What should I work on first this week?')`
 - **Selected implementation:** **[The Planner Prompt Written by the Real Loop](SPECS.md#merge-context-into-one-viewplanner_prompt):** The real planner builds the prompt for a message over a model that only records what it is asked, so the prompt is what the loop would send, with no model call.
@@ -86,7 +95,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[General Question Answered As A Records Question](SPECS.md#prob-general-question-answered-as-records-question):** A person asks a general question (how to practice, learn or improve something) inside a quest, and the answer is a decline ("your records do not cover this") or a thin line, or reads the question in an everyday sense instead of the quest's own subject.
 - **Ideals:**
   - **[Answers In The Quest's Own Sense](SPECS.md#ideal-answers-in-the-sense-of-the-quest):** A general question asked inside a quest is answered in full, from general knowledge, about the quest's own subject, and the answer states its basis once and briefly.
-- **Uses:** [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model)
+- **Uses:** `@esoi/evolve-python-code`, [Call a vendor's model](../../world/model_plumbing/SPECS.md#call-a-vendors-model)
 - **Used by:** [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind), [Take in requests from anywhere](../../consciousness/request_intake/SPECS.md#take-in-the-world), [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request), [Use the best tool of each category](../../world/SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("plan-a-request-into-pieces", 'Save a note that the launch moves to Friday.')`
 - **Selected implementation:** **[The Loop Planner Decides the Route](planner/SPECS.md#plan-a-request-into-piecesplanner_route):** The loop makes one planning call over the model and its decision is the route, returned as data; no tool runs and no worker starts.
@@ -132,6 +141,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Unreadable Work](SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
 - **Ideals:**
   - **[Legible Work](SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Hold the assistant to what a Quest user meets in a day](../../README.md), [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("quest-work-shown")`
 - **Selected implementation:** **[The Trail (Live Line, One Summary Line, Expandable Groups)](response_writer/SPECS.md#quest-work-showntrail):** A live line (the newest active kind) while working, one summary line after (records first, then sites, then papers, at most three clauses), and groups behind a tap with five rows each; the same reduced form for every viewer of a shared thread.
@@ -180,6 +190,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Unrequested Or Partial Changes](../../world/tools/SPECS.md#prob-unrequested-or-partial-changes):** A request to change a quest leads to changes that were not asked for, to only part of what was asked, or to the same change made twice.
 - **Ideals:**
   - **[Exact Change](../../world/tools/SPECS.md#ideal-exact-change):** The final state matches the request: everything asked, nothing else, once.
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("replay-known-operations", 'Add a note that the launch moves to Friday')`
 - **Selected implementation:** **[The Recipe Store of the Loop](SPECS.md#replay-known-operationsstored_recipes):** Finds the recipes learned from earlier requests that a new request repeats, best first, from one JSON file or from memory.
@@ -214,6 +225,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Unreadable Work](SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
 - **Ideals:**
   - **[Legible Work](SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("reply-in-steps")`
 - **Selected implementation:** **[The Structural Gate of core/interim_policy.py](response_writer/SPECS.md#reply-in-stepsgated):** Sends only when the verdict is more work, the loop runs again, no ask is open, there is a reason and something to show, something new since the last message, and the cap and spacing allow. The same arm files the one ask a person-only block needs (core/ask_policy.py): it asks when the verdict needs a person with a question, or a tool fails on an access refusal, resolves the teammate or falls back to the asker, and keeps one key per turn and gap. It also sends the status-first message of an act request (act_status.py): when the planner's user_intent is act and the plan changes something or escalates to deep work, one interim message says where things stand (the milestone's measure and its current value, or not recorded yet) and what happens now; the closing reply ends with the metric before and after, read again by code, and with anything already in place.
@@ -248,6 +260,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Unreadable Work](SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
 - **Ideals:**
   - **[Legible Work](SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("show-progress", {'event': 'milestone', 'mode': 'background'})`
 - **Selected implementation:** **[Stream, Milestone and Fan-Out Sinks](SPECS.md#show-progressstream):** The stream sink forwards every event to the consumer's stream, the milestone sink forwards only the always-surfacing event types to named callbacks, and the fan-out sink sends live events to both and supports detaching the live side. A failing forward or callback never breaks the run.
@@ -275,6 +288,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 ### [Route a request](SPECS.md#route-a-request) ([`route-a-request`](SPECS.md#route-a-request))
 
+- **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** No entry declared
 - **Selected implementation:** **[One call over the nearest labelled requests](SPECS.md#route-a-requestexamples_classifier):** The hub's examples classifier over the deployment's labelled requests: the nearest in meaning (Voyage embeddings) are shown with the table of paths, where the message came from and the message before it, and one cheap call names the path. Replaces the chain of judges that each decided a part of the path. When it is the selected arm a live typed turn asks it for the path first (it declares DECIDES_PATH), and a how-the-product-works path reads the documentation and answers. Measured by metric-route-a-request on the private tagged real requests, cross-validated over fixed folds (a case is never an example for itself or its fold; the requests and labels stay private), against the vote of the nearest, the commonest-path floor and, on staged samples, the planner-derived chain; and held to the whole turn by end_to_end run with this arm as the route. The counts are in the results log.
@@ -308,38 +322,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Entry call:** No entry declared
 - **Selected implementation:** None selected
 
-### [Go on with a stopped task](SPECS.md#go-on-with-a-stopped-task) ([`go-on-with-a-stopped-task`](SPECS.md#go-on-with-a-stopped-task))
-
-**Purpose:** Let a task that stopped for a person, a limit or a restart be taken up again on any machine without paying for the same thinking twice.
-
-**Approach:** Keep what a task's model calls answered in Quest's database under the task, and ask them with the task's own request, so a task taken up again is answered from there.
-
-**Out of scope:** The worker's own session (the delegated session is resumed by its handle), and the planner's calls, which read the state of the quest as it is now.
-
-- **Problems:**
-  - **[Unreadable Work](SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
-- **Ideals:**
-  - **[Legible Work](SPECS.md#ideal-legible-progress):** A person can see what their AI is doing for them and what an answer rests on, as much as they need and no more, for the mode they are in.
-- **Used by:** [Plan and respond to a request](../SPECS.md#plan-and-respond-to-a-request)
-- **Entry call:** `OrchestratorConfig.kept_outputs`
-- **Selected implementation:** **[Answers Kept Under the Task](SPECS.md#go-on-with-a-stopped-taskkept_under_the_task):** The hub's KeptAsk around the consideration passes, over QuestKept, with the task's own request in the prompts.
-- **Metric:** **[Check promises with scripts](SPECS.md#metric-for-go-on-with-a-stopped-task):** Give builders and reviewers trustworthy evidence on whether each written promise (a contract, or the proof a task requires) holds in the situations where people rely on it.
-  - **Formula:** [(scripted-check, 0.5), (resource-metering, 0.5)]
-  - **Measured by:**
-    - **[scripted-check](../../self/measuring_methods/SPECS.md#scripted-check)**
-    - **[resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)**
-
-#### Top implementations of Go on with a stopped task
-
-| Implementation | Result | In use |
-|---|---|---|
-| Answers Kept Under the Task (`kept_under_the_task`) | not measured | selected |
-
-*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
-
-**How it is scored:** **[Check promises with scripts](SPECS.md#metric-for-go-on-with-a-stopped-task)**. Give builders and reviewers trustworthy evidence on whether each written promise (a contract, or the proof a task requires) holds in the situations where people rely on it.
-Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
-
 ## One level below
 
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
@@ -352,19 +334,13 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Show progress](SPECS.md#show-progress)**: Lets a person follow a run at the level they want, every step while they watch and only milestones once they step away.
 - **[Route a request](SPECS.md#route-a-request)**
 - **[Resolve a reference](SPECS.md#resolve-a-reference)**
-- **[Go on with a stopped task](SPECS.md#go-on-with-a-stopped-task)**: Let a task that stopped for a person, a limit or a restart be taken up again on any machine without paying for the same thinking twice.
 
 ## Solutions from a library
 
 - [Merge context into one view](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`merge-context-into-one-view`): The one intake of the Mind. Adopted from the library `hub`.
 - [Plan a request into pieces](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`plan-a-request-into-pieces`): Breaks a request into pieces, each with the sub-goal it must meet and the worker category that fits it; on a replan it plans again only what failed. Adopted from the library `hub`.
-- [Write the response](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`quest-work-shown`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.
-- [Plan a request into pieces](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`replay-known-operations`): Breaks a request into pieces, each with the sub-goal it must meet and the worker category that fits it; on a replan it plans again only what failed. Specializes the library `hub`.
-- [Write the response](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`reply-in-steps`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.
-- [Write the response](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`show-progress`): Outputs the plan, the request or the communication the Mind produced, in the form its reader needs and to the quality profile that applies. Specializes the library `hub`.
 - [Route a request](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`route-a-request`): Decides once which way a request is served: the cheapest path that fully serves it (no action, a direct reply, one practiced operation, a read of the person's own data, the product's documentation, a web search, an external environment, one question first, or a decline), and from it the coarse route (information, act, draft or clarify). Adopted from the library `hub`.
 - [Resolve a reference](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`resolve-a-reference`): Says which one of a list of candidates a phrase refers to (a person for an owner's name, a goal for a draft's title, a post for a version of it), or abstains. Adopted from the library `hub`.
-- [Continue a path from kept outputs](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/mind/README.md) (`go-on-with-a-stopped-task`): Runs a path of steps where some are an AI's answers and some change something outside. Specializes the library `hub`.
 
 ## Metrics
 
@@ -376,6 +352,7 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-floor-honesty):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_script`, 13 of 13 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-run-an-ai-session-in-a-terminal-terminal-uses-hub-renderers):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 - **[Measure implementations on real cases](SPECS.md#metric-for-run-an-ai-session-in-a-terminal-terminal-requirements):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Check promises with scripts](SPECS.md#metric-for-take-in-quest-requests-go-on-with-a-stopped-task):** Give builders and reviewers trustworthy evidence on whether each written promise (a contract, or the proof a task requires) holds in the situations where people rely on it.
 
 ## Specification files
 

@@ -8,7 +8,7 @@
 
 ### quest-work-shown:model_beat
 
-<!-- esoi-base: name=20069810 description=1d712462 advantages=f06b30ba disadvantages=b793e7d9 artifacts=a3979e47 solution_id=38db46dd -->
+<!-- esoi-base: name=20069810 description=1d712462 advantages=f06b30ba disadvantages=b793e7d9 artifacts=a3979e47 solution_id=38db46dd uses_solution_ids=61eb08a5 -->
 
 **Name:** One Cheap Model Call per Turn Writes the Beat (Today)
 
@@ -23,11 +23,14 @@
 
 **Solution id:** [quest-work-shown](../SPECS.md#quest-work-shown) (Show Quest work and what an answer rests on)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-work-shown:trail
 
-<!-- esoi-base: name=7ebbecce description=2498709c advantages=b5297dc3 disadvantages=07da2227 artifacts=04ff85e6 solution_id=38db46dd -->
+<!-- esoi-base: name=7ebbecce description=2498709c advantages=b5297dc3 disadvantages=07da2227 artifacts=04ff85e6 solution_id=38db46dd uses_solution_ids=61eb08a5 -->
 
 **Name:** The Trail (Live Line, One Summary Line, Expandable Groups)
 
@@ -42,11 +45,14 @@
 
 **Solution id:** [quest-work-shown](../SPECS.md#quest-work-shown) (Show Quest work and what an answer rests on)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### reply-in-steps:gated
 
-<!-- esoi-base: name=27fa7c74 description=ac1a4222 advantages=818ebb6e disadvantages=4fda3bb0 artifacts=99813c03 solution_id=7fca04a8 -->
+<!-- esoi-base: name=27fa7c74 description=ac1a4222 advantages=818ebb6e disadvantages=4fda3bb0 artifacts=99813c03 solution_id=7fca04a8 uses_solution_ids=61eb08a5 -->
 
 **Name:** The Structural Gate of core/interim_policy.py
 
@@ -61,11 +67,14 @@
 
 **Solution id:** [reply-in-steps](../SPECS.md#reply-in-steps) (Reply in steps)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### reply-in-steps:plain-status-from-records
 
-<!-- esoi-base: name=e492c485 description=1a0f15f4 advantages=8f941708 disadvantages=0933d2f2 artifacts=6343e954 solution_id=7fca04a8 -->
+<!-- esoi-base: name=e492c485 description=1a0f15f4 advantages=8f941708 disadvantages=0933d2f2 artifacts=6343e954 solution_id=7fca04a8 uses_solution_ids=61eb08a5 -->
 
 **Name:** First Message in Plain Words, Read from Goal and Milestone Records Only
 
@@ -80,4 +89,7 @@
 
 **Solution id:** [reply-in-steps](../SPECS.md#reply-in-steps) (Reply in steps)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

@@ -8,7 +8,7 @@
 
 ### quest-self:dev_quest_chat
 
-<!-- esoi-base: name=ca944a82 description=b88fa28a advantages=1ef97abb disadvantages=d5315cfb artifacts=a1bfd2fa solution_id=bb6b8d80 -->
+<!-- esoi-base: name=ca944a82 description=b88fa28a advantages=1ef97abb disadvantages=d5315cfb artifacts=a1bfd2fa solution_id=bb6b8d80 uses_solution_ids=61eb08a5 -->
 
 **Name:** Live Chat on a Disposable World
 
@@ -23,11 +23,14 @@
 
 **Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-self:reference_replies
 
-<!-- esoi-base: name=8cf84c8c description=3e46f238 advantages=5f7271f6 disadvantages=3c9ffe31 artifacts=58281e5d solution_id=bb6b8d80 -->
+<!-- esoi-base: name=8cf84c8c description=3e46f238 advantages=5f7271f6 disadvantages=3c9ffe31 artifacts=58281e5d solution_id=bb6b8d80 uses_solution_ids=61eb08a5 -->
 
 **Name:** Offline Metric Validity Check
 
@@ -42,11 +45,14 @@
 
 **Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-self:planner_route
 
-<!-- esoi-base: name=28e3b224 description=a78a8253 advantages=db29263a disadvantages=aa081df7 artifacts=97238163 solution_id=bb6b8d80 -->
+<!-- esoi-base: name=28e3b224 description=a78a8253 advantages=db29263a disadvantages=aa081df7 artifacts=97238163 solution_id=bb6b8d80 uses_solution_ids=61eb08a5 -->
 
 **Name:** Planner-Only Route Check on the Chat Dataset
 
@@ -61,11 +67,14 @@
 
 **Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-self:prod_qar_readonly
 
-<!-- esoi-base: name=766d8788 description=53efcf13 advantages=b80a0a77 disadvantages=4019b8bd artifacts=1d494553 solution_id=bb6b8d80 -->
+<!-- esoi-base: name=766d8788 description=53efcf13 advantages=b80a0a77 disadvantages=4019b8bd artifacts=1d494553 solution_id=bb6b8d80 uses_solution_ids=61eb08a5 -->
 
 **Name:** Production Brain, Writes Blocked
 
@@ -80,11 +89,14 @@
 
 **Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-self:prod_qar
 
-<!-- esoi-base: name=6fc1820e description=017728c1 advantages=146295bb disadvantages=b97fd8d2 artifacts=3f819aca solution_id=bb6b8d80 -->
+<!-- esoi-base: name=6fc1820e description=017728c1 advantages=146295bb disadvantages=b97fd8d2 artifacts=3f819aca solution_id=bb6b8d80 uses_solution_ids=61eb08a5 -->
 
 **Name:** Production Brain, Bounded Writes
 
@@ -99,11 +111,14 @@
 
 **Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-self:prod_quest_chat
 
-<!-- esoi-base: name=a29772dc description=9695fcd2 advantages=7f61ce34 disadvantages=489461f6 artifacts=4cf3bc92 solution_id=bb6b8d80 -->
+<!-- esoi-base: name=a29772dc description=9695fcd2 advantages=7f61ce34 disadvantages=489461f6 artifacts=4cf3bc92 solution_id=bb6b8d80 uses_solution_ids=61eb08a5 -->
 
 **Name:** Production Quest AI Chat over HTTP
 
@@ -118,4 +133,7 @@
 
 **Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

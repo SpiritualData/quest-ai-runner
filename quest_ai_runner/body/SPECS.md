@@ -39,7 +39,7 @@
 
 ### QP2
 
-<!-- esoi-base: name=7a1a97ae description=d3b2e959 who_has_it=ae252cd4 significance=19adaf4b impediment=4fcaa54a workarounds=1a3b6781 solution_ids=fb79f235 ideal_ids=4b361c2b -->
+<!-- esoi-base: name=7a1a97ae description=d3b2e959 who_has_it=ae252cd4 significance=19adaf4b impediment=4fcaa54a workarounds=1a3b6781 solution_ids=5e33ab2b ideal_ids=4b361c2b -->
 
 **Name:** Help That Does Not Know The Person
 
@@ -56,7 +56,6 @@
 **Solution ids:**
 - [quest-context](#quest-context) (Give each request the person's own Quest context)
 - [describe-an-attachment](../consciousness/request_intake/SPECS.md#describe-an-attachment) (Describe an attachment)
-- [index-by-meaning](../../esoi/transitional-hub-parts/SPECS.md#index-by-meaning) (Index by meaning)
 - [choose-the-context](../intelligence/subconscious/SPECS.md#choose-the-context) (Choose the context)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 
@@ -116,7 +115,7 @@
 
 ### QI2
 
-<!-- esoi-base: name=e942faf1 principle=92055ef9 state_description=50522675 hints_of_measurement=a4ececfd problem_ids=4421a273 solution_ids=8438700c -->
+<!-- esoi-base: name=e942faf1 principle=92055ef9 state_description=50522675 hints_of_measurement=a4ececfd problem_ids=4421a273 solution_ids=5e33ab2b -->
 
 **Name:** Personally Grounded Help
 
@@ -133,7 +132,6 @@
 - [quest-context](#quest-context) (Give each request the person's own Quest context)
 - [describe-an-attachment](../consciousness/request_intake/SPECS.md#describe-an-attachment) (Describe an attachment)
 - [choose-the-context](../intelligence/subconscious/SPECS.md#choose-the-context) (Choose the context)
-- [index-by-meaning](../../esoi/transitional-hub-parts/SPECS.md#index-by-meaning) (Index by meaning)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 
 > Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
@@ -161,12 +159,15 @@
 >
 > - [quest-context](#quest-context): Gather evidence from the Quest account through its sources, keep those sources current with the account's activity, and resolve references to the person's quests. Chosen now: [Parallel Multi-Source Composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 19 of 21 cases).
 > - [declare-and-read-request-sources](#declare-and-read-request-sources) Chosen now: [MCP Gateway Bridge Transport](#declare-and-read-request-sourcesopenclaw) (it is the one selected). [Fake-Gateway Conformance Arm](../../evaluation/components/talk_over_a_channel/impls/SPECS.md#declare-and-read-request-sourcesopenclaw_bridge) is a challenger at offline.
+> - [carry-out-a-systems-operations](hands/system_operations/SPECS.md#carry-out-a-systems-operations): (inherited from @hub/carry-out-a-systems-operations) State everything a system lets the AI read or change in one list, and answer every call with an account of what it did. Chosen now: [Quest's Operations with Receipts](hands/system_operations/SPECS.md#carry-out-a-systems-operationsquest_operations) (it is the one selected).
 
 ### quest-context
 
-<!-- esoi-base: name=64e250b9 approach=b390a597 purpose=b92bdc0a description=ef44e394 out_of_scope=7a097680 measures_of_success=5181afd1 milestones=c422066d knowledge=b91cf716 parameters=da00f652 inputs=8511d889 outputs=78fc9eb3 effects=623c4f8f usage_notes=42355b89 application_question=90cd2ec7 specializes=da9da8ad problem_ids=fb5ed01e ideal_ids=3af19def metric_ids=c0ab9294 implementations=cd3c8b82 interface_name=362c1e92 selected=ad1e2606 authoritative_metric_id=a752b9e6 milestones_sentence=289d98c8 -->
+<!-- esoi-base: name=64e250b9 approach=b390a597 purpose=b92bdc0a description=ef44e394 out_of_scope=7a097680 measures_of_success=5181afd1 milestones=c422066d knowledge=b91cf716 parameters=da00f652 inputs=8511d889 outputs=78fc9eb3 effects=623c4f8f usage_notes=42355b89 application_question=90cd2ec7 specializes=a10076fd problem_ids=fb5ed01e ideal_ids=3af19def metric_ids=c0ab9294 implementations=cd3c8b82 interface_name=362c1e92 selected=ad1e2606 authoritative_metric_id=a752b9e6 milestones_sentence=289d98c8 -->
 
 > Chosen now: [Parallel Multi-Source Composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 19 of 21 cases).
+
+> Inherited, and not written here: tags from @hub/read-from-a-connected-source.
 
 **Name:** Give each request the person's own Quest context
 
@@ -198,7 +199,7 @@
 
 **Application question:** What parts of your Quest (quests, goals, notes, decisions) may your assistant read for you?
 
-**Specializes:** @hub/give-the-ai-a-systems-internal-context
+**Specializes:** @hub/read-from-a-connected-source
 
 **Problem ids:**
 - [QP2](#qp2) (Help That Does Not Know The Person)
@@ -316,7 +317,7 @@
 
 ### quest-account-truth:card_and_reads
 
-<!-- esoi-base: name=33548dc6 description=e8f7a04c advantages=5ecb7427 disadvantages=2711afec artifacts=1a824bfd solution_id=af8e4b6a uses_solution_ids=3ed9dd0b -->
+<!-- esoi-base: name=33548dc6 description=e8f7a04c advantages=5ecb7427 disadvantages=2711afec artifacts=1a824bfd solution_id=af8e4b6a uses_solution_ids=6fb1e91f -->
 
 **Name:** Managed Quest Card Plus Optional Live Reads (Today)
 
@@ -341,12 +342,13 @@
 - [quest-requests](../consciousness/SPECS.md#quest-requests) (Take in Quest requests)
 - [quest-representatives](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives) (Put each request with its fitting representative)
 - [delegate-work-to-agent-sessions](../world/tools/SPECS.md#delegate-work-to-agent-sessions) (Delegate work to agent sessions)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-context:cached_db
 
-<!-- esoi-base: name=e65f123b description=ebe0bb94 advantages=4edcbbf9 disadvantages=2e53ee46 artifacts=534d6c20 solution_id=6643fd32 -->
+<!-- esoi-base: name=e65f123b description=ebe0bb94 advantages=4edcbbf9 disadvantages=2e53ee46 artifacts=534d6c20 solution_id=6643fd32 uses_solution_ids=61eb08a5 -->
 
 **Name:** Cached Live-Database Reader
 
@@ -361,11 +363,14 @@
 
 **Solution id:** [quest-context](#quest-context) (Give each request the person's own Quest context)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-context:card_resolvers
 
-<!-- esoi-base: name=6e7cb29f description=eee20b16 advantages=f01ae556 disadvantages=7bd4d700 artifacts=dfa1ff1c solution_id=6643fd32 -->
+<!-- esoi-base: name=6e7cb29f description=eee20b16 advantages=f01ae556 disadvantages=7bd4d700 artifacts=dfa1ff1c solution_id=6643fd32 uses_solution_ids=61eb08a5 -->
 
 **Name:** Production Registry Under Scripted Host Resolvers
 
@@ -380,11 +385,14 @@
 
 **Solution id:** [quest-context](#quest-context) (Give each request the person's own Quest context)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### declare-and-read-request-sources:openclaw
 
-<!-- esoi-base: name=1ae1d2e6 description=408a1d10 advantages=38f83cc1 disadvantages=cf7448fe artifacts=43185457 solution_id=5f2dab88 -->
+<!-- esoi-base: name=1ae1d2e6 description=408a1d10 advantages=38f83cc1 disadvantages=cf7448fe artifacts=43185457 solution_id=5f2dab88 uses_solution_ids=61eb08a5 -->
 
 **Name:** MCP Gateway Bridge Transport
 
@@ -399,11 +407,14 @@
 
 **Solution id:** [declare-and-read-request-sources](#declare-and-read-request-sources) (Declare and read request sources)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-context:composite
 
-<!-- esoi-base: name=10276dd1 description=c7741fd8 advantages=e726119d disadvantages=9f2417e5 artifacts=6925882a solution_id=6643fd32 -->
+<!-- esoi-base: name=10276dd1 description=c7741fd8 advantages=e726119d disadvantages=9f2417e5 artifacts=6925882a solution_id=6643fd32 uses_solution_ids=61eb08a5 -->
 
 **Name:** Parallel Multi-Source Composite
 
@@ -419,11 +430,14 @@
 
 **Solution id:** [quest-context](#quest-context) (Give each request the person's own Quest context)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### declare-and-read-request-sources:quest_events
 
-<!-- esoi-base: name=126f1917 description=8c6ecdbd advantages=262252fd disadvantages=960b2d31 artifacts=cce62dae solution_id=5f2dab88 -->
+<!-- esoi-base: name=126f1917 description=8c6ecdbd advantages=262252fd disadvantages=960b2d31 artifacts=cce62dae solution_id=5f2dab88 uses_solution_ids=61eb08a5 -->
 
 **Name:** Quest Events
 
@@ -438,11 +452,14 @@
 
 **Solution id:** [declare-and-read-request-sources](#declare-and-read-request-sources) (Declare and read request sources)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### declare-and-read-request-sources:quest_activity
 
-<!-- esoi-base: name=0eef4290 description=768f4a04 advantages=8e5739de disadvantages=ec763a5a artifacts=cce62dae solution_id=5f2dab88 -->
+<!-- esoi-base: name=0eef4290 description=768f4a04 advantages=8e5739de disadvantages=ec763a5a artifacts=cce62dae solution_id=5f2dab88 uses_solution_ids=61eb08a5 -->
 
 **Name:** Quest Activity
 
@@ -457,11 +474,14 @@
 
 **Solution id:** [declare-and-read-request-sources](#declare-and-read-request-sources) (Declare and read request sources)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### quest-context:quest_client_empty_id
 
-<!-- esoi-base: name=2ceaf640 description=f7eedc25 advantages=23ad005d disadvantages=e4489c59 artifacts=feb4695c solution_id=6643fd32 -->
+<!-- esoi-base: name=2ceaf640 description=f7eedc25 advantages=23ad005d disadvantages=e4489c59 artifacts=feb4695c solution_id=6643fd32 uses_solution_ids=61eb08a5 -->
 
 **Name:** QuestClient Refuses a Path with an Empty Id Before Sending
 
@@ -476,7 +496,10 @@
 
 **Solution id:** [quest-context](#quest-context) (Give each request the person's own Quest context)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 

@@ -6,7 +6,7 @@ Part of [Critical Thinking](../README.md)
 
 ## Metrics
 
-- **[Measure implementations on real cases](SPECS.md#metric-for-select-specifications-for-a-request):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `lexical_vector_gated`, 70 of 76 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-choose-the-context-spec-selection):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `lexical_vector_gated`, 70 of 76 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-apply-changes-to-esoi-specifications-work-classification):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 - **[Measure implementations on real cases](SPECS.md#metric-for-apply-changes-to-esoi-specifications-work-esoi-application):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 - **[Measure implementations on real cases](SPECS.md#metric-for-apply-changes-to-esoi-specifications-work-harness):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.

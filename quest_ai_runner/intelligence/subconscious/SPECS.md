@@ -12,7 +12,7 @@
 
 ### subconscious
 
-<!-- esoi-base: name=c68a7a2d vision_statement=b2ff526e opportunities=22c04b00 solution_coherence=822f751e implements=430c9acd uses_solution_ids=445e26ae artifacts=76f66719 description=2f38fad2 advantages=6912de37 disadvantages=0e15271c -->
+<!-- esoi-base: name=c68a7a2d vision_statement=b2ff526e opportunities=22c04b00 solution_coherence=822f751e implements=430c9acd uses_solution_ids=42643933 artifacts=76f66719 description=2f38fad2 advantages=6912de37 disadvantages=0e15271c -->
 
 **Name:** Subconscious
 
@@ -27,6 +27,7 @@
 **Uses solution ids:**
 - [store-and-find-cards](../../body/internal_context/SPECS.md#store-and-find-cards) (Store and find cards)
 - [retrieve-context-within-a-token-budget](context_retriever/SPECS.md#retrieve-context-within-a-token-budget) (Retrieve context within a token budget)
+- @esoi/evolve-python-code
 
 **Artifacts:**
 - [quest_ai_runner/intelligence/mind/context_intake/planner_context.py](../mind/context_intake/planner_context.py)
@@ -185,7 +186,7 @@
 
 ### choose-the-context
 
-<!-- esoi-base: name=3880248c approach=adf2668c purpose=c4295f0f description=e2f8aad6 out_of_scope=1533416c measures_of_success=1619fdc7 milestones=90ce538e knowledge=c0f64557 parameters=4fb835ed inputs=0da01f68 outputs=75cf6604 effects=46d4b569 usage_notes=792e2801 application_question=faaa6d51 problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=cdd87dc1 implementations=3cb18a44 interface_name=58683a5f selected=3cb18a44 authoritative_metric_id=cdd87dc1 milestones_sentence=27fb7007 -->
+<!-- esoi-base: name=3880248c approach=adf2668c purpose=c4295f0f description=e2f8aad6 out_of_scope=1533416c measures_of_success=1619fdc7 milestones=90ce538e knowledge=c0f64557 parameters=4fb835ed inputs=0da01f68 outputs=75cf6604 effects=46d4b569 usage_notes=792e2801 application_question=faaa6d51 problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=b74a3968 implementations=3cb18a44 interface_name=58683a5f selected=3cb18a44 authoritative_metric_id=cdd87dc1 milestones_sentence=27fb7007 -->
 
 > Chosen now: [Chosen Context](context_retriever/SPECS.md#context_retriever) (it is the one selected and the metric determines it best, 2 of 2 cases).
 
@@ -227,6 +228,9 @@
 
 **Metric ids:**
 - [metric-choose-the-context](../SPECS.md#metric-for-choose-the-context)
+- [metric-index-by-meaning](context_retriever/SPECS.md#metric-for-choose-the-context-index-by-meaning)
+- [metric-spec-selection](../critical_thinking/esoi_application/SPECS.md#metric-for-choose-the-context-spec-selection)
+- [metric-search-cards-and-specs](context_retriever/SPECS.md#metric-for-choose-the-context-search-cards-and-specs)
 
 **Implementations:**
 - [context_retriever](context_retriever/SPECS.md#context_retriever) (Chosen Context)
@@ -344,7 +348,7 @@
 
 ### surface-useful-information-unasked:memory_store
 
-<!-- esoi-base: name=9b761ce3 description=2a1e65af advantages=85ac7fa8 disadvantages=f4dd3205 artifacts=150df131 solution_id=9a33735c -->
+<!-- esoi-base: name=9b761ce3 description=2a1e65af advantages=85ac7fa8 disadvantages=f4dd3205 artifacts=150df131 solution_id=9a33735c uses_solution_ids=61eb08a5 -->
 
 **Name:** In-Memory Reference Store
 
@@ -359,11 +363,14 @@
 
 **Solution id:** [surface-useful-information-unasked](#surface-useful-information-unasked) (Surface useful information unasked)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### propose-cards-from-files:no_cleanup
 
-<!-- esoi-base: name=d5fe0c29 description=2876bb50 advantages=76864cd9 disadvantages=a5ccca86 artifacts=dffddaac solution_id=23515b21 -->
+<!-- esoi-base: name=d5fe0c29 description=2876bb50 advantages=76864cd9 disadvantages=a5ccca86 artifacts=dffddaac solution_id=23515b21 uses_solution_ids=61eb08a5 -->
 
 **Name:** Copy Mode with No Guard
 
@@ -378,11 +385,14 @@
 
 **Solution id:** [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### propose-cards-from-files:bootstrap_guards
 
-<!-- esoi-base: name=11d8c95b description=77559a1d advantages=782e21c0 disadvantages=0c80aac2 artifacts=b0b320fb solution_id=23515b21 -->
+<!-- esoi-base: name=11d8c95b description=77559a1d advantages=782e21c0 disadvantages=0c80aac2 artifacts=b0b320fb solution_id=23515b21 uses_solution_ids=61eb08a5 -->
 
 **Name:** Bootstrap Guards against Re-Import
 
@@ -397,11 +407,14 @@
 
 **Solution id:** [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### propose-cards-from-files:risk_gate
 
-<!-- esoi-base: name=3046a8ce description=240b7bbe advantages=0c98bc18 disadvantages=6807eb83 artifacts=e2b7654d solution_id=23515b21 -->
+<!-- esoi-base: name=3046a8ce description=240b7bbe advantages=0c98bc18 disadvantages=6807eb83 artifacts=e2b7654d solution_id=23515b21 uses_solution_ids=61eb08a5 -->
 
 **Name:** Risk-Gated Folder Review
 
@@ -416,11 +429,14 @@
 
 **Solution id:** [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### propose-cards-from-files:review_only
 
-<!-- esoi-base: name=141dafc0 description=40a823e3 advantages=04ed8e16 disadvantages=d6d41836 artifacts=671d39d9 solution_id=23515b21 -->
+<!-- esoi-base: name=141dafc0 description=40a823e3 advantages=04ed8e16 disadvantages=d6d41836 artifacts=671d39d9 solution_id=23515b21 uses_solution_ids=61eb08a5 -->
 
 **Name:** Model-Judged Folder Review Before the Gate
 
@@ -435,11 +451,14 @@
 
 **Solution id:** [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### propose-cards-from-files:index_everything
 
-<!-- esoi-base: name=5ea79171 description=66daedc9 advantages=1aefe362 disadvantages=b0cc05f0 artifacts=150f23b4 solution_id=23515b21 -->
+<!-- esoi-base: name=5ea79171 description=66daedc9 advantages=1aefe362 disadvantages=b0cc05f0 artifacts=150f23b4 solution_id=23515b21 uses_solution_ids=61eb08a5 -->
 
 **Name:** Index Everything (Broken Baseline)
 
@@ -454,11 +473,14 @@
 
 **Solution id:** [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### propose-cards-from-files:path_rules
 
-<!-- esoi-base: name=21e38bb8 description=537432e3 advantages=9d07935f disadvantages=0bb61673 artifacts=bcdb33a2 solution_id=23515b21 -->
+<!-- esoi-base: name=21e38bb8 description=537432e3 advantages=9d07935f disadvantages=0bb61673 artifacts=bcdb33a2 solution_id=23515b21 uses_solution_ids=61eb08a5 -->
 
 **Name:** Path and Title Rules, No Model Call (Floor, Proposed)
 
@@ -473,11 +495,14 @@
 
 **Solution id:** [propose-cards-from-files](#propose-cards-from-files) (Propose cards from files)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### digest-records-for-a-need:digest_by_need
 
-<!-- esoi-base: name=4b32960b description=b3eecd14 advantages=328cea1d disadvantages=54af0701 artifacts=09ed6a57 solution_id=89e4142a uses_solution_ids=204542ee -->
+<!-- esoi-base: name=4b32960b description=b3eecd14 advantages=328cea1d disadvantages=54af0701 artifacts=09ed6a57 solution_id=89e4142a uses_solution_ids=2dd1a8e3 -->
 
 **Name:** Digest by Need (Sub-Analyses over Source Groups)
 
@@ -494,12 +519,13 @@
 
 **Uses solution ids:**
 - [call-a-vendors-model](../../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
+- @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ### digest-records-for-a-need:whole_collection
 
-<!-- esoi-base: name=fc2b5095 description=29b599d5 advantages=04b37d42 disadvantages=233d9eb1 artifacts=a67c4445 solution_id=89e4142a -->
+<!-- esoi-base: name=fc2b5095 description=29b599d5 advantages=04b37d42 disadvantages=233d9eb1 artifacts=a67c4445 solution_id=89e4142a uses_solution_ids=61eb08a5 -->
 
 **Name:** Whole Collection in One Prompt (Broken Baseline)
 
@@ -514,7 +540,10 @@
 
 **Solution id:** [digest-records-for-a-need](#digest-records-for-a-need) (Digest records for a need)
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Uses solution ids.
+**Uses solution ids:**
+- @esoi/evolve-python-code
+
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
 ## Metrics
 

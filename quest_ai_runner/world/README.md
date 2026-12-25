@@ -34,7 +34,7 @@ use_the_best_tool_of_each_category()
 
 ### [Send model calls through one path](SPECS.md#send-model-calls-through-one-path) ([`send-model-calls-through-one-path`](SPECS.md#send-model-calls-through-one-path))
 
-- **Uses:** [Choose a model for each tier](model_plumbing/SPECS.md#choose-a-model-for-each-tier), [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model)
+- **Uses:** `@esoi/evolve-python-code`, [Choose a model for each tier](model_plumbing/SPECS.md#choose-a-model-for-each-tier), [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model)
 - **Used by:** [Take in Quest requests](../consciousness/SPECS.md#quest-requests), [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model), [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** No entry declared
 - **Selected implementation:** **[Model Plumbing](model_plumbing/README.md):** The hub's arm, selected as it is: every model call asks through the vendor caller and the tier chooser measured best for the tier.
@@ -56,7 +56,7 @@ use_the_best_tool_of_each_category()
 
 ### [Bring in public science](SPECS.md#bring-in-public-science) ([`bring-in-public-science`](SPECS.md#bring-in-public-science))
 
-- **Uses:** [Give each request the person's own Quest context](../body/SPECS.md#quest-context), [Search the web](science/SPECS.md#search-the-web)
+- **Uses:** [Give each request the person's own Quest context](../body/SPECS.md#quest-context), [Search the web](science/SPECS.md#search-the-web), `@esoi/evolve-python-code`
 - **Used by:** [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** `quest_ai_runner.run("bring-in-public-science", 'meditation and attention')`
 - **Selected implementation:** **[Science](science/README.md):** World questions are answered from the model's knowledge and snippet-first web research, and the answer check flags claims the turn's reads do not support and rewrites them once with their basis.
@@ -69,7 +69,7 @@ use_the_best_tool_of_each_category()
 
 ### [Use the best tool of each category](SPECS.md#use-the-best-tool-of-each-category) ([`use-the-best-tool-of-each-category`](SPECS.md#use-the-best-tool-of-each-category))
 
-- **Uses:** [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model), [Declare and read request sources](../body/SPECS.md#declare-and-read-request-sources), [Hold the assistant to what a Quest user meets in a day](../README.md), [Plan a request into pieces](../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Delegate work to agent sessions](tools/SPECS.md#delegate-work-to-agent-sessions), [Edit files as asked](tools/SPECS.md#edit-files-as-asked), [Detect a stalled run](tools/SPECS.md#detect-a-stalled-run), [Write in names](tools/SPECS.md#write-in-names), [Change a quest as asked, once](tools/SPECS.md#quest-change-executor)
+- **Uses:** [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model), [Declare and read request sources](../body/SPECS.md#declare-and-read-request-sources), `@esoi/evolve-python-code`, [Hold the assistant to what a Quest user meets in a day](../README.md), [Plan a request into pieces](../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Delegate work to agent sessions](tools/SPECS.md#delegate-work-to-agent-sessions), [Edit files as asked](tools/SPECS.md#edit-files-as-asked), [Detect a stalled run](tools/SPECS.md#detect-a-stalled-run), [Write in names](tools/SPECS.md#write-in-names), [Change a quest as asked, once](tools/SPECS.md#quest-change-executor)
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** `quest_ai_runner.run("use-the-best-tool-of-each-category", 'Send the launch note to the whole team')`
 - **Selected implementation:** **[Coding Agent, Reach Described in the Prompt (Today)](SPECS.md#use-the-best-tool-of-each-categorycoding_agent_prompt_reach):** Outside work runs on the coding agent through the deep runner, and the model infers what it can reach from each effector's own description in the planner prompt (the tool catalog's when-to-use text, the host's grounding).
