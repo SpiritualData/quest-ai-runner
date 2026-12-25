@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format is based on
 ## [Unreleased]
 
 - The planner is told of the goal write it may call, and a refused tool name says which tools to call instead of ending in "I cannot add goals".
+- A read of all quests together shows where each stands as last written, where its caps and limits are kept.
 - The first line of a turn says what is looked at, never that a change will be made before that is decided.
 
 ## [0.7.29] - 2026-12-24

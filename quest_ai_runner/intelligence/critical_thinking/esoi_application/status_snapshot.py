@@ -48,6 +48,14 @@ OVERVIEW_MAX = 8
 PORTFOLIO_QUESTS = 8
 PORTFOLIO_GOALS = 6
 PORTFOLIO_NOTES = 5
+STANDS_CHARS = 500
+
+
+def stands_text(row: Mapping[str, Any]) -> str:
+    """What the person wrote of where the quest stands: its caps and conditions are kept there. Cut at a sentence, so no figure is shown by half."""
+    held = row.get("state") if isinstance(row.get("state"), Mapping) else {}
+    text = " ".join(str(row.get("current_state") or held.get("current_state") or "").split())
+    return text if len(text) <= STANDS_CHARS else text[:STANDS_CHARS].rpartition(". ")[0]
 
 
 def reachable_quests(registry: Any) -> List[Dict[str, str]]:
@@ -63,7 +71,7 @@ def reachable_quests(registry: Any) -> List[Dict[str, str]]:
     rows = (result.data or []) if result.ok else []
     from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import quest_label
     return [{"quest_id": str(r.get("quest_id") or r.get("id")), "title": quest_label(r), "name": str(r.get("name") or "").strip(),
-             "outcome": " ".join(str(r.get("outcome") or "").split()), "state": "", "started": str(r.get("created_at") or r.get("start_date") or "")}
+             "outcome": " ".join(str(r.get("outcome") or "").split()), "state": "", "stands": stands_text(r), "started": str(r.get("created_at") or r.get("start_date") or "")}
             for r in rows if isinstance(r, Mapping) and (r.get("quest_id") or r.get("id"))]
 
 
@@ -1482,6 +1490,8 @@ def portfolio(registry: Any, quests: List[Mapping[str, str]], plan: bool = False
                 blocks.append(f"Quest: {title}\n{counts}\n" + "\n".join(goal_line(g, today) for g in rows[:PORTFOLIO_GOALS]) + (f"\n(and {len(rows) - PORTFOLIO_GOALS} more open goals)" if len(rows) > PORTFOLIO_GOALS else ""))
             else:
                 blocks.append(f"Quest: {title}\nNo open goals.")
+            if next_step and not plan and quest.get("stands"):
+                blocks[-1] += f"\nWhere it stands, as last written on the quest (a newer note wins; a cap or limit here still holds): {quest['stands']}"
             if notes.get(quest_id):
                 blocks[-1] += "\nNewest notes:\n" + notes[quest_id]
         if not every:
