@@ -369,7 +369,8 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Knows its capability](../quest_ai_runner/SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
 - **Uses:** [Answer requests with practiced operations](quest-operations-declaration/SPECS.md#answer-requests-with-practiced-operations), [Match requests to labeled examples](quest-operations-declaration/SPECS.md#match-requests-to-labeled-examples)
 - **Entry call:** No entry declared
-- **Selected implementation:** **[Quest Operations Declaration](quest-operations-declaration/README.md):** Spec-only intent: the operations Quest supports as the hub is told them, with the requests each serves, what each changes and who may use it now; its artifacts name the code folders.
+- **Selected implementation:** **[Operations over the Runner's Tools](../quest_ai_runner/SPECS.md#declare-what-quest-can-dooperations_over_tools):** Quest's arm of the hub's Carry out a system's operations: each tool of the runner listed as one operation, and each call answered with a receipt of what became of it.
+  - **Who chose it:** set 2026-12-24 by ai (esoi specs set)
 - **Latest result:** not measured yet
 - **Metric:** **[Measure implementations on real cases](../quest_ai_runner/SPECS.md#metric-for-declare-what-quest-can-do):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]

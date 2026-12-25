@@ -197,7 +197,7 @@
  "answer-requests-with-practiced-operations": {
   "default": "quest_wording_then_confirmed",
   "evidence": {
-   "detail": "quest_wording_then_confirmed is better than quest_standard_tools (two-sided exact McNemar test, Holm-adjusted p=2.33e-10, 33 of 73 cases disagree)",
+   "detail": "quest_wording_then_confirmed is better than quest_standard_tools (quest_standard_tools 0.548 (95% 0.43 to 0.66) against quest_wording_then_confirmed 1 (95% 0.95 to 1.00), difference -0.452; two-sided exact McNemar test, Holm-adjusted p=2.33e-10, 33 of 73 cases disagree)",
    "p": 0.0,
    "verdict": "WIN"
   },
@@ -218,7 +218,7 @@
  "bring-in-public-science": {
   "default": "science",
   "evidence": {
-   "detail": "science is better than memory_only (two-sided exact McNemar test, Holm-adjusted p=0.00391, 9 of 9 cases disagree)",
+   "detail": "science is better than memory_only (memory_only 0 (95% 0.00 to 0.30) against science 1 (95% 0.70 to 1.00), difference -1; two-sided exact McNemar test, Holm-adjusted p=0.00391, 9 of 9 cases disagree)",
    "p": 0.003906,
    "verdict": "WIN"
   },
@@ -230,7 +230,7 @@
  "cache-cards": {
   "default": "file",
   "evidence": {
-   "detail": "memory_cache is exactly equal to file_cache on the metric (memory_cache 1 against file_cache 1), so file_cache stays; file_cache leads null_cache (null_cache 0.5 against file_cache 1; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0625, 6 of 12 cases disagree)",
+   "detail": "memory_cache is exactly equal to file_cache on the metric (memory_cache 1 (95% 0.76 to 1.00) against file_cache 1 (95% 0.76 to 1.00), difference +0), so file_cache stays; file_cache leads null_cache (null_cache 0.5 (95% 0.25 to 0.75) against file_cache 1 (95% 0.76 to 1.00), difference -0.5; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0625, 6 of 12 cases disagree)",
    "p": 0.0625,
    "verdict": "TIE"
   },
@@ -242,7 +242,7 @@
  "call-a-vendors-model": {
   "default": "multi_provider",
   "evidence": {
-   "detail": "multi_provider is better than single_provider (two-sided exact McNemar test, Holm-adjusted p=1.82e-12, 40 of 56 cases disagree)",
+   "detail": "multi_provider is better than single_provider (single_provider 0.286 (95% 0.18 to 0.41) against multi_provider 1 (95% 0.94 to 1.00), difference -0.714; two-sided exact McNemar test, Holm-adjusted p=1.82e-12, 40 of 56 cases disagree)",
    "p": 0.0,
    "verdict": "WIN"
   },
@@ -295,7 +295,7 @@
  "declare-and-read-request-sources": {
   "default": "openclaw",
   "evidence": {
-   "detail": "openclaw_bridge is better than real_gateway (two-sided exact McNemar test, Holm-adjusted p=0.000122, 14 of 20 cases disagree)",
+   "detail": "openclaw_bridge is better than real_gateway (real_gateway 0.3 (95% 0.15 to 0.52) against openclaw_bridge 1 (95% 0.84 to 1.00), difference -0.7; two-sided exact McNemar test, Holm-adjusted p=0.000122, 14 of 20 cases disagree)",
    "p": 0.000122,
    "verdict": "WIN"
   },
@@ -311,6 +311,12 @@
    "from_answered_asks": "quest_ai_runner.consciousness.ask_declarations.declarations"
   }
  },
+ "declare-what-quest-can-do": {
+  "default": "operations_over_tools",
+  "modules": {
+   "operations_over_tools": "quest_ai_runner.body.hands.system_operations.tool_operations"
+  }
+ },
  "declare-where-requests-and-decisions-go": {
   "default": "from_open_asks",
   "modules": {
@@ -320,7 +326,7 @@
  "delegate-work-to-agent-sessions": {
   "default": "subprocess_goal_runner",
   "evidence": {
-   "detail": "beaten by acp_runner, real_process: best guess, not yet significant: acp_runner leads subprocess_runner (acp_runner 1 against subprocess_runner 0.818; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.952, acp_runner passed 11 of 11, subprocess_runner 9 of 11); more cases would settle it; best guess, not yet significant: real_process leads subprocess_runner (real_process 1 against subprocess_runner 0.818; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.952, real_process passed 11 of 11, subprocess_runner 9 of 11); more cases would settle it",
+   "detail": "beaten by acp_runner, real_process: best guess, not yet significant: acp_runner leads subprocess_runner (acp_runner 1 (95% 0.74 to 1.00) against subprocess_runner 0.818 (95% 0.52 to 0.95), difference +0.182; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.952, acp_runner passed 11 of 11, subprocess_runner 9 of 11); more cases would settle it; best guess, not yet significant: real_process leads subprocess_runner (real_process 1 (95% 0.74 to 1.00) against subprocess_runner 0.818 (95% 0.52 to 0.95), difference +0.182; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.952, real_process passed 11 of 11, subprocess_runner 9 of 11); more cases would settle it",
    "p": 0.952381,
    "verdict": "LOSS"
   },
@@ -338,7 +344,7 @@
  "describe-an-attachment": {
   "default": "vision_description",
   "evidence": {
-   "detail": "beaten by skip_images: best guess, not yet significant: skip_images 0.399 against vision_description 0.331 on the point estimate; no case counts or per-case rows allow a test",
+   "detail": "beaten by skip_images: best guess, not yet significant: skip_images 0.399 against vision_description 0.331, difference +0.0682 on the point estimate; no case counts or per-case rows allow a test",
    "p": null,
    "verdict": "LOSS"
   },
@@ -349,7 +355,7 @@
  "detect-a-stalled-run": {
   "default": "live_reviewer",
   "evidence": {
-   "detail": "rule_floor is exactly equal to live_reviewer on the metric (rule_floor 1 against live_reviewer 1), so live_reviewer stays",
+   "detail": "rule_floor is exactly equal to live_reviewer on the metric (rule_floor 1 (95% 0.44 to 1.00) against live_reviewer 1 (95% 0.44 to 1.00), difference +0), so live_reviewer stays",
    "p": 1.0,
    "verdict": "TIE"
   },
@@ -383,7 +389,7 @@
  "feed-context-sources": {
   "default": "quest_channels",
   "evidence": {
-   "detail": "update_engine is exactly equal to quest_channels on the metric (update_engine 1 against quest_channels 1), so quest_channels stays",
+   "detail": "update_engine is exactly equal to quest_channels on the metric (update_engine 1 (95% 0.84 to 1.00) against quest_channels 1 (95% 0.84 to 1.00), difference +0), so quest_channels stays",
    "p": 1.0,
    "verdict": "TIE"
   },
@@ -393,18 +399,20 @@
    "folder_files": "quest_ai_runner.body.intake_sources.context_sources_folder",
    "quest_channels": "quest_ai_runner.body.intake_sources.context_updates",
    "quest_collections": "quest_ai_runner.body.intake_sources.context_sources_collections"
-  }
+  },
+  "specializes": "@hub/give-the-ai-a-systems-internal-context"
  },
  "go-on-with-a-stopped-task": {
   "default": "kept_under_the_task",
   "modules": {
    "kept_under_the_task": "quest_ai_runner.body.internal_context.quest.client.quest_client_kept"
-  }
+  },
+  "specializes": "@hub/continue-a-path-from-kept-outputs"
  },
  "guide-by-feedback": {
   "default": "universal",
   "evidence": {
-   "detail": "ledger_guidance leads dump_all (dump_all 0.5 against ledger_guidance 0.75; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.125, 4 of 16 cases disagree); ledger_guidance leads no_memory (no_memory 0.25 against ledger_guidance 0.75; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0771, 12 of 16 cases disagree)",
+   "detail": "ledger_guidance leads dump_all (dump_all 0.5 (95% 0.28 to 0.72) against ledger_guidance 0.75 (95% 0.51 to 0.90), difference -0.25; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.125, 4 of 16 cases disagree); ledger_guidance leads no_memory (no_memory 0.25 (95% 0.10 to 0.49) against ledger_guidance 0.75 (95% 0.51 to 0.90), difference -0.5; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0771, 12 of 16 cases disagree)",
    "p": 0.077148,
    "verdict": "WIN"
   },
@@ -415,7 +423,7 @@
  "guide-toward-longer-term-outcomes": {
   "default": "frame-line",
   "evidence": {
-   "detail": "frame_line leads none (none 0.5 against frame_line 0.8; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.35, none passed 5 of 10, frame_line 8 of 10)",
+   "detail": "frame_line leads none (none 0.5 (95% 0.24 to 0.76) against frame_line 0.8 (95% 0.49 to 0.94), difference -0.3; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.35, none passed 5 of 10, frame_line 8 of 10)",
    "p": 0.349845,
    "verdict": "WIN"
   },
@@ -429,7 +437,7 @@
  "guide-toward-the-long-term-goal": {
   "default": "guided_v2",
   "evidence": {
-   "detail": "guided_v2 leads guided (guided 0.667 against guided_v2 0.833; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.318, guided passed 16 of 24, guided_v2 20 of 24); guided_v2 leads no_nudge (no_nudge 0.5 against guided_v2 0.833; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.0914, no_nudge passed 12 of 24, guided_v2 20 of 24); guided_v2 is better than proactive_guidance.broken.nudge_every_time:build (two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.000476, proactive_guidance.broken.nudge_every_time:build passed 0 of 10, guided_v2 9 of 10; look 2, alpha 0.0076); guided_v2 leads reply_voice (reply_voice 0.5 against guided_v2 0.833; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.0914, reply_voice passed 12 of 24, guided_v2 20 of 24)",
+   "detail": "guided_v2 leads guided (guided 0.667 (95% 0.47 to 0.82) against guided_v2 0.833 (95% 0.64 to 0.93), difference -0.167; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.318, guided passed 16 of 24, guided_v2 20 of 24); guided_v2 leads no_nudge (no_nudge 0.5 (95% 0.31 to 0.69) against guided_v2 0.833 (95% 0.64 to 0.93), difference -0.333; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.0914, no_nudge passed 12 of 24, guided_v2 20 of 24); guided_v2 is better than proactive_guidance.broken.nudge_every_time:build (proactive_guidance.broken.nudge_every_time:build 0 (95% 0.00 to 0.28) against guided_v2 0.9 (95% 0.60 to 0.98), difference -0.9; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.000476, proactive_guidance.broken.nudge_every_time:build passed 0 of 10, guided_v2 9 of 10; look 2, alpha 0.0076); guided_v2 leads reply_voice (reply_voice 0.5 (95% 0.31 to 0.69) against guided_v2 0.833 (95% 0.64 to 0.93), difference -0.333; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.0914, reply_voice passed 12 of 24, guided_v2 20 of 24)",
    "p": 0.000476,
    "verdict": "WIN"
   },
@@ -440,24 +448,26 @@
  "hand-off-a-goal": {
   "default": "model_judge",
   "evidence": {
-   "detail": "model_judge is better than creator_keeps_it (two-sided exact McNemar test, Holm-adjusted p=0.00781, 9 of 18 cases disagree); model_judge leads model_judge_fast (model_judge_fast 0.778 against model_judge 0.944; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.338, model_judge_fast passed 14 of 18, model_judge 17 of 18)",
+   "detail": "model_judge is better than creator_keeps_it (creator_keeps_it 0.444 (95% 0.25 to 0.66) against model_judge 0.944 (95% 0.74 to 0.99), difference -0.5; two-sided exact McNemar test, Holm-adjusted p=0.00781, 9 of 18 cases disagree); model_judge leads model_judge_fast (model_judge_fast 0.778 (95% 0.55 to 0.91) against model_judge 0.944 (95% 0.74 to 0.99), difference -0.167; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.338, model_judge_fast passed 14 of 18, model_judge 17 of 18)",
    "p": 0.007812,
    "verdict": "WIN"
   },
   "modules": {
    "model_judge": "quest_ai_runner.body.area_body"
-  }
+  },
+  "specializes": "@hub/act-as-a-representative"
  },
  "index-by-meaning": {
   "default": "qdrant",
   "evidence": {
-   "detail": "memory_cosine is exactly equal to qdrant_embedded on the metric (memory_cosine 0.941 against qdrant_embedded 0.941), so qdrant_embedded stays",
+   "detail": "memory_cosine is exactly equal to qdrant_embedded on the metric (memory_cosine 0.941 (95% 0.73 to 0.99) against qdrant_embedded 0.941 (95% 0.73 to 0.99), difference +0), so qdrant_embedded stays",
    "p": 1.0,
    "verdict": "TIE"
   },
   "modules": {
    "qdrant": "quest_ai_runner.body.internal_context.card_store.qdrant_vector_store"
-  }
+  },
+  "specializes": "@hub/retrieve-context-within-a-token-budget"
  },
  "intent-evolution": {
   "default": "history_floor",
@@ -485,7 +495,7 @@
  "learn-from-feedback": {
   "default": "ledger",
   "evidence": {
-   "detail": "ledger_guidance leads dump_all (dump_all 0.5 against ledger_guidance 0.75; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.125, 4 of 16 cases disagree); ledger_guidance leads no_memory (no_memory 0.25 against ledger_guidance 0.75; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0771, 12 of 16 cases disagree)",
+   "detail": "ledger_guidance leads dump_all (dump_all 0.5 (95% 0.28 to 0.72) against ledger_guidance 0.75 (95% 0.51 to 0.90), difference -0.25; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.125, 4 of 16 cases disagree); ledger_guidance leads no_memory (no_memory 0.25 (95% 0.10 to 0.49) against ledger_guidance 0.75 (95% 0.51 to 0.90), difference -0.5; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0771, 12 of 16 cases disagree)",
    "p": 0.077148,
    "verdict": "WIN"
   },
@@ -496,7 +506,7 @@
  "merge-context-into-one-view": {
   "default": "planner_prompt",
   "evidence": {
-   "detail": "situational is exactly equal to live on the metric (situational 0.966 against live 0.966), so live stays",
+   "detail": "situational is exactly equal to live on the metric (situational 0.966 (95% 0.83 to 0.99) against live 0.966 (95% 0.83 to 0.99), difference +0), so live stays",
    "p": 1.0,
    "verdict": "TIE"
   },
@@ -518,7 +528,7 @@
  "persist-cards": {
   "default": "quest_api",
   "evidence": {
-   "detail": "filesystem is exactly equal to quest_api on the metric (filesystem 1 against quest_api 1), so quest_api stays; qdrant is exactly equal to quest_api on the metric (qdrant 1 against quest_api 1), so quest_api stays",
+   "detail": "filesystem is exactly equal to quest_api on the metric (filesystem 1 (95% 0.78 to 1.00) against quest_api 1 (95% 0.78 to 1.00), difference +0), so quest_api stays; qdrant is exactly equal to quest_api on the metric (qdrant 1 (95% 0.78 to 1.00) against quest_api 1 (95% 0.78 to 1.00), difference +0), so quest_api stays",
    "p": 1.0,
    "verdict": "TIE"
   },
@@ -531,7 +541,7 @@
  "place-on-a-quest": {
   "default": "hybrid-candidate-ranker",
   "evidence": {
-   "detail": "beaten by example_vote_ranker_model: best guess, not yet significant: example_vote_ranker_model leads hybrid_candidate_ranker_model (example_vote_ranker_model 0.939 against hybrid_candidate_ranker_model 0.909; two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.96, 50 of 50 cases disagree); more cases would settle it; hybrid_candidate_ranker_model leads hybrid_candidate_ranker (hybrid_candidate_ranker 0.692 against hybrid_candidate_ranker_model 0.909; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.608, 50 of 50 cases disagree); hybrid_candidate_ranker_model is better than library_quest_judge (two-sided exact sign test on per-case balanced scores, Holm-adjusted p=1.13e-11, 50 of 50 cases disagree); hybrid_candidate_ranker_model leads shared_quest_ranker (shared_quest_ranker 0.593 against hybrid_candidate_ranker_model 0.909; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.96, 50 of 50 cases disagree); hybrid_candidate_ranker_model leads shared_quest_ranker_model (shared_quest_ranker_model 0.899 against hybrid_candidate_ranker_model 0.909; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.476, 50 of 50 cases disagree)",
+   "detail": "beaten by example_vote_ranker_model: best guess, not yet significant: example_vote_ranker_model leads hybrid_candidate_ranker_model (example_vote_ranker_model 0.939 against hybrid_candidate_ranker_model 0.909, difference +0.0296; two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.96, 50 of 50 cases disagree); more cases would settle it; hybrid_candidate_ranker_model leads hybrid_candidate_ranker (hybrid_candidate_ranker 0.692 against hybrid_candidate_ranker_model 0.909, difference -0.217; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.608, 50 of 50 cases disagree); hybrid_candidate_ranker_model is better than library_quest_judge (library_quest_judge 0.674 against hybrid_candidate_ranker_model 0.909, difference -0.235; two-sided exact sign test on per-case balanced scores, Holm-adjusted p=1.13e-11, 50 of 50 cases disagree); hybrid_candidate_ranker_model leads shared_quest_ranker (shared_quest_ranker 0.593 against hybrid_candidate_ranker_model 0.909, difference -0.316; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.96, 50 of 50 cases disagree); hybrid_candidate_ranker_model leads shared_quest_ranker_model (shared_quest_ranker_model 0.899 against hybrid_candidate_ranker_model 0.909, difference -0.0102; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.476, 50 of 50 cases disagree)",
    "p": 0.0,
    "verdict": "LOSS"
   },
@@ -543,7 +553,7 @@
  "plan-a-request-into-pieces": {
   "default": "planner_route",
   "evidence": {
-   "detail": "beaten by single_prompt: qar_planner leads keyword_rules (keyword_rules 0.685 against qar_planner 0.907; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.00549, 14 of 54 cases disagree; look 3, alpha 0.00338); qar_planner leads pre_route_then_planner (pre_route_then_planner 0.889 against qar_planner 0.907; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=1, pre_route_then_planner passed 48 of 54, qar_planner 49 of 54); best guess, not yet significant: single_prompt leads qar_planner (single_prompt 0.963 against qar_planner 0.907; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.875, single_prompt passed 52 of 54, qar_planner 49 of 54); more cases would settle it",
+   "detail": "beaten by single_prompt: qar_planner leads keyword_rules (keyword_rules 0.685 (95% 0.55 to 0.79) against qar_planner 0.907 (95% 0.80 to 0.96), difference -0.222; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.00549, 14 of 54 cases disagree; look 3, alpha 0.00338); qar_planner leads pre_route_then_planner (pre_route_then_planner 0.889 (95% 0.78 to 0.95) against qar_planner 0.907 (95% 0.80 to 0.96), difference -0.0185; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=1, pre_route_then_planner passed 48 of 54, qar_planner 49 of 54); best guess, not yet significant: single_prompt leads qar_planner (single_prompt 0.963 (95% 0.87 to 0.99) against qar_planner 0.907 (95% 0.80 to 0.96), difference +0.0556; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.875, single_prompt passed 52 of 54, qar_planner 49 of 54); more cases would settle it",
    "p": 0.005493,
    "verdict": "LOSS"
   },
@@ -554,7 +564,7 @@
  "plan-and-respond-to-a-request": {
   "default": "mind",
   "evidence": {
-   "detail": "beaten by rebuilt_full_context: best guess, not yet significant: rebuilt_full_context leads mind (rebuilt_full_context 1 against mind 0.857; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.481, rebuilt_full_context passed 14 of 14, mind 12 of 14); more cases would settle it",
+   "detail": "beaten by rebuilt_full_context: best guess, not yet significant: rebuilt_full_context leads mind (rebuilt_full_context 1 (95% 0.78 to 1.00) against mind 0.857 (95% 0.60 to 0.96), difference +0.143; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.481, rebuilt_full_context passed 14 of 14, mind 12 of 14); more cases would settle it",
    "p": 0.481481,
    "verdict": "LOSS"
   },
@@ -566,7 +576,7 @@
  "prepare-information-for-the-mind": {
   "default": "subconscious",
   "evidence": {
-   "detail": "subconscious leads admit_nothing (admit_nothing 0.222 against subconscious 0.444; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.625, 4 of 9 cases disagree)",
+   "detail": "subconscious leads admit_nothing (admit_nothing 0.222 (95% 0.06 to 0.55) against subconscious 0.444 (95% 0.19 to 0.73), difference -0.222; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.625, 4 of 9 cases disagree)",
    "p": 0.625,
    "verdict": "WIN"
   },
@@ -577,7 +587,7 @@
  "prioritize-what-competes-for-attention": {
   "default": "quest_ordering",
   "evidence": {
-   "detail": "best guess, not yet significant: hub_as_given 0.327 against quest_ordering 1 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_stated_fields 0.8 against quest_ordering 1 on the point estimate; no case counts or per-case rows allow a test",
+   "detail": "best guess, not yet significant: hub_as_given 0.327 against quest_ordering 1, difference -0.673 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_stated_fields 0.8 against quest_ordering 1, difference -0.2 on the point estimate; no case counts or per-case rows allow a test",
    "p": null,
    "verdict": "WIN"
   },
@@ -588,7 +598,7 @@
  "propose-cards-from-files": {
   "default": "qar_topic_bootstrap",
   "evidence": {
-   "detail": "bootstrap_guards is better than card_growth.broken.drop_every_import:build (two-sided exact McNemar test, Holm-adjusted p=0.00391, 11 of 12 cases disagree); bootstrap_guards is better than no_cleanup (two-sided exact McNemar test, Holm-adjusted p=0.00586, 10 of 12 cases disagree); bootstrap_guards leads quarantine_tool (quarantine_tool 0.833 against bootstrap_guards 1; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=1, 2 of 12 cases disagree); repository_tidy is exactly equal to bootstrap_guards on the metric (repository_tidy 1 against bootstrap_guards 1), so bootstrap_guards stays",
+   "detail": "bootstrap_guards is better than card_growth.broken.drop_every_import:build (card_growth.broken.drop_every_import:build 0.0833 (95% 0.01 to 0.35) against bootstrap_guards 1 (95% 0.76 to 1.00), difference -0.917; two-sided exact McNemar test, Holm-adjusted p=0.00391, 11 of 12 cases disagree); bootstrap_guards is better than no_cleanup (no_cleanup 0.167 (95% 0.05 to 0.45) against bootstrap_guards 1 (95% 0.76 to 1.00), difference -0.833; two-sided exact McNemar test, Holm-adjusted p=0.00586, 10 of 12 cases disagree); bootstrap_guards leads quarantine_tool (quarantine_tool 0.833 (95% 0.55 to 0.95) against bootstrap_guards 1 (95% 0.76 to 1.00), difference -0.167; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=1, 2 of 12 cases disagree); repository_tidy is exactly equal to bootstrap_guards on the metric (repository_tidy 1 (95% 0.76 to 1.00) against bootstrap_guards 1 (95% 0.76 to 1.00), difference +0), so bootstrap_guards stays",
    "p": 0.003906,
    "verdict": "TIE"
   },
@@ -628,29 +638,32 @@
   "default": "body",
   "modules": {
    "body": "quest_ai_runner.body.area_body"
-  }
+  },
+  "specializes": "@hub/fit-the-hub-to-a-system"
  },
  "quest-change-executor": {
   "default": "qar_orchestrator",
   "evidence": {
-   "detail": "beaten by direct_tool_call, orchestrator_pre_route: best guess, not yet significant: direct_tool_call leads qar_orchestrator (direct_tool_call 0.955 against qar_orchestrator 0.909; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=1, direct_tool_call passed 21 of 22, qar_orchestrator 20 of 22); more cases would settle it; best guess, not yet significant: orchestrator_pre_route leads qar_orchestrator (orchestrator_pre_route 1 against qar_orchestrator 0.909; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.977, orchestrator_pre_route passed 22 of 22, qar_orchestrator 20 of 22); more cases would settle it",
+   "detail": "beaten by direct_tool_call, orchestrator_pre_route: best guess, not yet significant: direct_tool_call leads qar_orchestrator (direct_tool_call 0.955 (95% 0.78 to 0.99) against qar_orchestrator 0.909 (95% 0.72 to 0.97), difference +0.0455; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=1, direct_tool_call passed 21 of 22, qar_orchestrator 20 of 22); more cases would settle it; best guess, not yet significant: orchestrator_pre_route leads qar_orchestrator (orchestrator_pre_route 1 (95% 0.85 to 1.00) against qar_orchestrator 0.909 (95% 0.72 to 0.97), difference +0.0909; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.977, orchestrator_pre_route passed 22 of 22, qar_orchestrator 20 of 22); more cases would settle it",
    "p": 0.976744,
    "verdict": "LOSS"
   },
   "modules": {
    "qar_orchestrator": "quest_ai_runner.body.area_body"
-  }
+  },
+  "specializes": "@hub/operate-connected-systems"
  },
  "quest-consciousness": {
   "default": "consciousness",
   "modules": {
    "consciousness": "quest_ai_runner.consciousness.flow"
-  }
+  },
+  "specializes": "@hub/align-with-the-people-served"
  },
  "quest-context": {
   "default": "composite",
   "evidence": {
-   "detail": "composite is better than first_three (two-sided exact McNemar test, Holm-adjusted p=3.81e-06, 19 of 21 cases disagree)",
+   "detail": "composite is better than first_three (first_three 0 (95% 0.00 to 0.15) against composite 0.905 (95% 0.71 to 0.97), difference -0.905; two-sided exact McNemar test, Holm-adjusted p=3.81e-06, 19 of 21 cases disagree)",
    "p": 4e-06,
    "verdict": "WIN"
   },
@@ -660,7 +673,8 @@
    "internal_context": "quest_ai_runner.body.internal_context.quest.quest_retrieval_adapter",
    "note": "quest_ai_runner.body.configuration.config_assembler",
    "quest_client_empty_id": "quest_ai_runner.body.internal_context.quest.client.quest_client_transport"
-  }
+  },
+  "specializes": "@hub/give-the-ai-a-systems-internal-context"
  },
  "quest-decision-requests": {
   "default": "quest_decision",
@@ -677,23 +691,25 @@
   "default": "intelligence",
   "modules": {
    "intelligence": "quest_ai_runner.intelligence.flow"
-  }
+  },
+  "specializes": "@hub/turn-a-request-into-a-response"
  },
  "quest-intents": {
   "default": "objectives",
   "evidence": {
-   "detail": "objectives leads no_carry (no_carry 0.4 against objectives 0.867; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0391, 9 of 15 cases disagree)",
+   "detail": "objectives leads no_carry (no_carry 0.4 (95% 0.20 to 0.64) against objectives 0.867 (95% 0.62 to 0.96), difference -0.467; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0391, 9 of 15 cases disagree)",
    "p": 0.039062,
    "verdict": "WIN"
   },
   "modules": {
    "objectives": "quest_ai_runner.intelligence.higher_mind.objectives.area"
-  }
+  },
+  "specializes": "@hub/track-live-objectives"
  },
  "quest-representatives": {
   "default": "persona_resolver_precedence",
   "evidence": {
-   "detail": "persona_resolver_precedence is better than first_registered (two-sided exact McNemar test, Holm-adjusted p=0.00635, 12 of 16 cases disagree)",
+   "detail": "persona_resolver_precedence is better than first_registered (first_registered 0.25 (95% 0.10 to 0.49) against persona_resolver_precedence 0.875 (95% 0.64 to 0.97), difference -0.625; two-sided exact McNemar test, Holm-adjusted p=0.00635, 12 of 16 cases disagree)",
    "p": 0.006348,
    "verdict": "WIN"
   },
@@ -721,7 +737,7 @@
  "quest-self": {
   "default": "self",
   "evidence": {
-   "detail": "beaten by planner_route: best guess, not yet significant: planner_route leads dev_quest_chat (planner_route 1 against dev_quest_chat 0.8; two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.474, planner_route passed 10 of 10, dev_quest_chat 8 of 10; look 2, alpha 0.0076); more cases would settle it",
+   "detail": "beaten by planner_route: best guess, not yet significant: planner_route leads dev_quest_chat (planner_route 1 (95% 0.72 to 1.00) against dev_quest_chat 0.8 (95% 0.49 to 0.94), difference +0.2; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.474, planner_route passed 10 of 10, dev_quest_chat 8 of 10; look 2, alpha 0.0076); more cases would settle it",
    "p": 0.473684,
    "verdict": "LOSS"
   },
@@ -730,12 +746,13 @@
    "qar_live": "quest_ai_runner.intelligence.mind.orchestrator",
    "self": "quest_ai_runner.self.respond",
    "shipped_path": "quest_ai_runner.intelligence.mind.area_mind"
-  }
+  },
+  "specializes": "@hub/run-the-parts-as-one-whole"
  },
  "quest-work-shown": {
   "default": "trail",
   "evidence": {
-   "detail": "best guess, not yet significant: trace_template 0.724 against model_explanation 0.787 on the point estimate; no case counts or per-case rows allow a test",
+   "detail": "best guess, not yet significant: trace_template 0.724 against model_explanation 0.787, difference -0.0634 on the point estimate; no case counts or per-case rows allow a test",
    "p": null,
    "verdict": "WIN"
   },
@@ -745,18 +762,20 @@
    "run_facts": "quest_ai_runner.intelligence.mind.delegation.run_facts",
    "terminal_trail": "quest_ai_runner.consciousness.terminal.textual_ui_trail",
    "trail": "quest_ai_runner.intelligence.mind.response_writer.work_trace"
-  }
+  },
+  "specializes": "@hub/write-the-response"
  },
  "quest-world": {
   "default": "world",
   "modules": {
    "world": "quest_ai_runner.world.flow"
-  }
+  },
+  "specializes": "@hub/bring-in-the-outside-world"
  },
  "recall-recent-context": {
   "default": "file",
   "evidence": {
-   "detail": "file_store_filter leads last_turn (last_turn 0.6 against file_store_filter 0.9; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.375, 5 of 10 cases disagree)",
+   "detail": "file_store_filter leads last_turn (last_turn 0.6 (95% 0.31 to 0.83) against file_store_filter 0.9 (95% 0.60 to 0.98), difference -0.3; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.375, 5 of 10 cases disagree)",
    "p": 0.375,
    "verdict": "WIN"
   },
@@ -779,7 +798,7 @@
  "remember-across-requests": {
   "default": "session_file",
   "evidence": {
-   "detail": "session_files leads most_recent (most_recent 0.5 against session_files 0.9; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.125, 4 of 10 cases disagree)",
+   "detail": "session_files leads most_recent (most_recent 0.5 (95% 0.24 to 0.76) against session_files 0.9 (95% 0.60 to 0.98), difference -0.4; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.125, 4 of 10 cases disagree)",
    "p": 0.125,
    "verdict": "WIN"
   },
@@ -791,30 +810,32 @@
  "replay-known-operations": {
   "default": "stored_recipes",
   "evidence": {
-   "detail": "planner_only_offline is exactly equal to recipe_replay_offline on the metric (planner_only_offline 1 against recipe_replay_offline 1), so recipe_replay_offline stays",
+   "detail": "planner_only_offline is exactly equal to recipe_replay_offline on the metric (planner_only_offline 1 (95% 0.89 to 1.00) against recipe_replay_offline 1 (95% 0.89 to 1.00), difference +0), so recipe_replay_offline stays",
    "p": 1.0,
    "verdict": "TIE"
   },
   "modules": {
    "stored_recipes": "quest_ai_runner.intelligence.mind.area_mind"
-  }
+  },
+  "specializes": "@hub/plan-a-request-into-pieces"
  },
  "reply-in-steps": {
   "default": "gated",
   "evidence": {
-   "detail": "gated is better than every_attempt (two-sided exact McNemar test, Holm-adjusted p=9.54e-07, 22 of 24 cases disagree); gated is better than today (two-sided exact McNemar test, Holm-adjusted p=0.00195, 10 of 24 cases disagree)",
+   "detail": "gated is better than every_attempt (every_attempt 0.0833 (95% 0.02 to 0.26) against gated 1 (95% 0.86 to 1.00), difference -0.917; two-sided exact McNemar test, Holm-adjusted p=9.54e-07, 22 of 24 cases disagree); gated is better than today (today 0.583 (95% 0.39 to 0.76) against gated 1 (95% 0.86 to 1.00), difference -0.417; two-sided exact McNemar test, Holm-adjusted p=0.00195, 10 of 24 cases disagree)",
    "p": 1e-06,
    "verdict": "WIN"
   },
   "modules": {
    "gated": "quest_ai_runner.intelligence.mind.response_writer.interim_policy",
    "plain-status-from-records": "quest_ai_runner.intelligence.mind.response_writer.act_status"
-  }
+  },
+  "specializes": "@hub/write-the-response"
  },
  "retrieve-context-within-a-token-budget": {
   "default": "blind_grep",
   "evidence": {
-   "detail": "beaten by hub_abstaining_hybrid, hub_bm25_body, hub_bm25_fielded, hub_dense_bge_small, hub_feature_rerank, hub_feature_rerank_no_priors, hub_hybrid_rrf, hub_learned_rerank: best guess, not yet significant: hub_abstaining_hybrid 0.645 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_abstaining_learned 0.575 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_bm25_body 0.66 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_bm25_fielded 0.691 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_bm25_whole_files 0.527 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_dense_bge_small 0.66 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_feature_rerank 0.555 against blind_grep 0.348 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_feature_rerank_no_priors 0.566 against blind_grep 0.348 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_folder_cards 0.348 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_hybrid_rrf 0.715 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_learned_rerank 0.63 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_lsi 0.607 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_per_file_symbols 0.43 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hybrid_union 0.282 against blind_grep 0.348 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: idf_docstrings 0.503 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: solutions_and_problems_with_links 0.417 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: vector_bge_small 0.375 against blind_grep 0.616 on the point estimate; no case counts or per-case rows allow a test",
+   "detail": "beaten by hub_abstaining_hybrid, hub_bm25_body, hub_bm25_fielded, hub_dense_bge_small, hub_feature_rerank, hub_feature_rerank_no_priors, hub_hybrid_rrf, hub_learned_rerank: best guess, not yet significant: hub_abstaining_hybrid 0.645 against blind_grep 0.616, difference +0.0288 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_abstaining_learned 0.575 against blind_grep 0.616, difference -0.0417 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_bm25_body 0.66 against blind_grep 0.616, difference +0.0436 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_bm25_fielded 0.691 against blind_grep 0.616, difference +0.0749 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_bm25_whole_files 0.527 against blind_grep 0.616, difference -0.0893 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_dense_bge_small 0.66 against blind_grep 0.616, difference +0.0436 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_feature_rerank 0.555 against blind_grep 0.348, difference +0.207 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_feature_rerank_no_priors 0.566 against blind_grep 0.348, difference +0.217 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_folder_cards 0.348 against blind_grep 0.616, difference -0.268 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_hybrid_rrf 0.715 against blind_grep 0.616, difference +0.0989 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_learned_rerank 0.63 against blind_grep 0.616, difference +0.0143 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_lsi 0.607 against blind_grep 0.616, difference -0.0093 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hub_per_file_symbols 0.43 against blind_grep 0.616, difference -0.187 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: hybrid_union 0.282 against blind_grep 0.348, difference -0.066 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: idf_docstrings 0.503 against blind_grep 0.616, difference -0.113 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: solutions_and_problems_with_links 0.417 against blind_grep 0.616, difference -0.199 on the point estimate; no case counts or per-case rows allow a test; best guess, not yet significant: vector_bge_small 0.375 against blind_grep 0.616, difference -0.241 on the point estimate; no case counts or per-case rows allow a test",
    "p": null,
    "verdict": "LOSS"
   },
@@ -832,7 +853,7 @@
  "route-a-request": {
   "default": "examples_classifier",
   "evidence": {
-   "detail": "examples_classifier is better than majority_floor (two-sided exact McNemar test, Holm-adjusted p=2.14e-37, 177 of 364 cases disagree; look 3, alpha 0.00338); examples_classifier is better than nearest_vote (two-sided exact McNemar test, Holm-adjusted p=5.34e-19, 119 of 364 cases disagree; look 3, alpha 0.00338); examples_classifier leads planner_derived (planner_derived 0.9 against examples_classifier 1; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=1, 1 of 10 cases disagree; look 2, alpha 0.0076)",
+   "detail": "examples_classifier is better than majority_floor (majority_floor 0.42 (95% 0.37 to 0.47) against examples_classifier 0.852 (95% 0.81 to 0.88), difference -0.431; two-sided exact McNemar test, Holm-adjusted p=2.14e-37, 177 of 364 cases disagree; look 3, alpha 0.00338); examples_classifier is better than nearest_vote (nearest_vote 0.596 (95% 0.54 to 0.65) against examples_classifier 0.852 (95% 0.81 to 0.88), difference -0.255; two-sided exact McNemar test, Holm-adjusted p=5.34e-19, 119 of 364 cases disagree; look 3, alpha 0.00338); examples_classifier leads planner_derived (planner_derived 0.9 (95% 0.60 to 0.98) against examples_classifier 1 (95% 0.72 to 1.00), difference -0.1; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=1, 1 of 10 cases disagree; look 2, alpha 0.0076)",
    "p": 0.0,
    "verdict": "WIN"
   },
@@ -858,7 +879,7 @@
  "run-applies-esoi": {
   "default": "slice-and-writeback",
   "evidence": {
-   "detail": "beaten by single_attempt: best guess, not yet significant: single_attempt 0.907 against slice_and_writeback 0.905 on the point estimate; no case counts or per-case rows allow a test",
+   "detail": "beaten by single_attempt: best guess, not yet significant: single_attempt 0.907 against slice_and_writeback 0.905, difference +0.0021 on the point estimate; no case counts or per-case rows allow a test",
    "p": null,
    "verdict": "LOSS"
   },
@@ -871,14 +892,15 @@
  "search-cards-and-specs": {
   "default": "solutions_and_problems_with_links",
   "evidence": {
-   "detail": "solutions_and_problems_with_links is better than context_and_specs.broken.keyword_overlap:build (two-sided exact McNemar test, Holm-adjusted p=0.00391, 10 of 17 cases disagree); solutions_and_problems_with_links leads two_pipelines (two_pipelines 0.588 against solutions_and_problems_with_links 0.824; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.219, 6 of 17 cases disagree)",
+   "detail": "solutions_and_problems_with_links is better than context_and_specs.broken.keyword_overlap:build (context_and_specs.broken.keyword_overlap:build 0.235 (95% 0.10 to 0.47) against solutions_and_problems_with_links 0.824 (95% 0.59 to 0.94), difference -0.588; two-sided exact McNemar test, Holm-adjusted p=0.00391, 10 of 17 cases disagree); solutions_and_problems_with_links leads two_pipelines (two_pipelines 0.588 (95% 0.36 to 0.78) against solutions_and_problems_with_links 0.824 (95% 0.59 to 0.94), difference -0.235; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.219, 6 of 17 cases disagree)",
    "p": 0.003906,
    "verdict": "WIN"
   },
   "modules": {
    "solutions_and_problems_with_links": "quest_ai_runner.intelligence.subconscious.context_retriever.unified_search",
    "two_pipelines": "quest_ai_runner.intelligence.subconscious.context_retriever.unified_search"
-  }
+  },
+  "specializes": "@hub/retrieve-context-within-a-token-budget"
  },
  "search-the-web": {
   "default": "claude_login",
@@ -916,7 +938,8 @@
   "modules": {
    "milestone": "quest_ai_runner.consciousness.terminal.adapters_sinks",
    "stream": "quest_ai_runner.consciousness.terminal.adapters_sinks"
-  }
+  },
+  "specializes": "@hub/write-the-response"
  },
  "signal-risks-before-risky-steps": {
   "default": "overseer",
@@ -933,7 +956,7 @@
  "spec-selection": {
   "default": "lexical-vector-gated",
   "evidence": {
-   "detail": "lexical_vector_gated leads lexical_only (lexical_only 0.788 against lexical_vector_gated 0.903; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.203, 50 of 76 cases disagree); lexical_vector_gated leads lexical_vector (lexical_vector 0.816 against lexical_vector_gated 0.903; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.0888, 49 of 76 cases disagree; look 2, alpha 0.0076); best guess, not yet significant: lexical_vector_llm 0.486 against lexical_vector_gated 0.903 on the point estimate; no case counts or per-case rows allow a test; lexical_vector_gated is better than solutions_and_problems_with_links (two-sided exact sign test on per-case balanced scores, Holm-adjusted p=4.42e-05, 51 of 76 cases disagree)",
+   "detail": "lexical_vector_gated leads lexical_only (lexical_only 0.788 against lexical_vector_gated 0.903, difference -0.115; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.203, 50 of 76 cases disagree); lexical_vector_gated leads lexical_vector (lexical_vector 0.816 against lexical_vector_gated 0.903, difference -0.0874; best guess, not yet significant, two-sided exact sign test on per-case balanced scores, Holm-adjusted p=0.0888, 49 of 76 cases disagree; look 2, alpha 0.0076); best guess, not yet significant: lexical_vector_llm 0.486 against lexical_vector_gated 0.903, difference -0.418 on the point estimate; no case counts or per-case rows allow a test; lexical_vector_gated is better than solutions_and_problems_with_links (solutions_and_problems_with_links 0.576 against lexical_vector_gated 0.903, difference -0.327; two-sided exact sign test on per-case balanced scores, Holm-adjusted p=4.42e-05, 51 of 76 cases disagree)",
    "p": 4.4e-05,
    "verdict": "WIN"
   },
@@ -942,12 +965,13 @@
    "lexical-vector-gated": "quest_ai_runner.intelligence.critical_thinking.esoi_application.spec_selection",
    "lexical-vector-llm": "quest_ai_runner.intelligence.critical_thinking.esoi_application.spec_selection",
    "quest-records-idf": "quest_ai_runner.intelligence.critical_thinking.esoi_application.spec_selection"
-  }
+  },
+  "specializes": "@hub/retrieve-context-within-a-token-budget"
  },
  "store-and-find-cards": {
   "default": "quest-api-cards",
   "evidence": {
-   "detail": "store_sha256 leads mtime_size (mtime_size 0.667 against store_sha256 0.833; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=1, 1 of 6 cases disagree)",
+   "detail": "store_sha256 leads mtime_size (mtime_size 0.667 (95% 0.30 to 0.90) against store_sha256 0.833 (95% 0.44 to 0.97), difference -0.167; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=1, 1 of 6 cases disagree)",
    "p": 1.0,
    "verdict": "WIN"
   },
@@ -983,7 +1007,7 @@
  "think-critically-about-a-request": {
   "default": "critical_thinking",
   "evidence": {
-   "detail": "beaten by every_request_measured: best guess, not yet significant: every_request_measured leads critical_thinking (every_request_measured 0.583 against critical_thinking 0.333; two-sided exact McNemar test, Holm-adjusted p=0.75, 5 of 12 cases disagree); more cases would settle it; critical_thinking leads instruction_only (instruction_only 0.2 against critical_thinking 0.4; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=0.75, instruction_only passed 2 of 10, critical_thinking 4 of 10)",
+   "detail": "beaten by every_request_measured: best guess, not yet significant: every_request_measured leads critical_thinking (every_request_measured 0.583 (95% 0.32 to 0.81) against critical_thinking 0.333 (95% 0.14 to 0.61), difference +0.25; two-sided exact McNemar test, Holm-adjusted p=0.75, 5 of 12 cases disagree); more cases would settle it; critical_thinking leads instruction_only (instruction_only 0.2 (95% 0.06 to 0.51) against critical_thinking 0.4 (95% 0.17 to 0.69), difference -0.2; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.75, instruction_only passed 2 of 10, critical_thinking 4 of 10)",
    "p": 0.75,
    "verdict": "LOSS"
   },
@@ -996,7 +1020,7 @@
  "translate-success-into-metrics": {
   "default": "capped_model_draft",
   "evidence": {
-   "detail": "capped_model_draft leads ask_owner (ask_owner 0.4 against capped_model_draft 1; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0625, 6 of 10 cases disagree); capped_model_draft leads capped_model_draft_fast (capped_model_draft_fast 0.9 against capped_model_draft 1; best guess, not yet significant, two-sided exact Fisher test on the pass counts (no per-case rows), Holm-adjusted p=1, capped_model_draft_fast passed 9 of 10, capped_model_draft 10 of 10)",
+   "detail": "capped_model_draft leads ask_owner (ask_owner 0.4 (95% 0.17 to 0.69) against capped_model_draft 1 (95% 0.72 to 1.00), difference -0.6; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.0625, 6 of 10 cases disagree); capped_model_draft leads capped_model_draft_fast (capped_model_draft_fast 0.9 (95% 0.60 to 0.98) against capped_model_draft 1 (95% 0.72 to 1.00), difference -0.1; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=1, capped_model_draft_fast passed 9 of 10, capped_model_draft 10 of 10)",
    "p": 0.0625,
    "verdict": "WIN"
   },
@@ -1007,7 +1031,7 @@
  "use-the-best-tool-of-each-category": {
   "default": "coding_agent_prompt_reach",
   "evidence": {
-   "detail": "scripted_ideal leads rules_only (rules_only 0.833 against scripted_ideal 1; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.5, 2 of 12 cases disagree)",
+   "detail": "scripted_ideal leads rules_only (rules_only 0.833 (95% 0.55 to 0.95) against scripted_ideal 1 (95% 0.76 to 1.00), difference -0.167; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.5, 2 of 12 cases disagree)",
    "p": 0.5,
    "verdict": "WIN"
   },
@@ -1020,12 +1044,13 @@
   "default": "ranked_then_one_call",
   "modules": {
    "ranked_then_one_call": "quest_ai_runner.intelligence.higher_mind.objectives.local_solutions"
-  }
+  },
+  "specializes": "@hub/find-relevant-solutions"
  },
  "verify-system-integrity": {
   "default": "integrity",
   "evidence": {
-   "detail": "structure_library leads keep_current (keep_current 0.588 against structure_library 0.765; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.549, 11 of 17 cases disagree)",
+   "detail": "structure_library leads keep_current (keep_current 0.588 (95% 0.36 to 0.78) against structure_library 0.765 (95% 0.53 to 0.90), difference -0.176; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.549, 11 of 17 cases disagree)",
    "p": 0.548828,
    "verdict": "WIN"
   },

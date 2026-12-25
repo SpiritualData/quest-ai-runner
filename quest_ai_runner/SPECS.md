@@ -1044,7 +1044,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Operator, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Operator, Adopts, Selected by.
 
 ### quest-body
 
@@ -1108,7 +1108,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Operator, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Operator, Adopts, Selected by.
 
 ### quest-intelligence
 
@@ -1169,7 +1169,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Usage notes, Operator, Interface name, Adopts.
+> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Usage notes, Operator, Interface name, Adopts, Selected by.
 
 ### quest-world
 
@@ -1230,7 +1230,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Operator, Interface name, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Operator, Interface name, Adopts, Selected by.
 
 ### quest-consciousness
 
@@ -1300,7 +1300,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Operator, Interface name, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Usage notes, Operator, Interface name, Adopts, Selected by.
 
 ### declare-what-quest-holds
 
@@ -1358,13 +1358,13 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Operator, Specializes, Adopts.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
 
 ### declare-what-quest-can-do
 
-<!-- esoi-base: name=71036d8a approach=56e9b81f purpose=adec54d2 description=4385749b measures_of_success=b6df7e66 milestones=52952327 knowledge=0b66df95 parameters=dc937b59 inputs=58565b0c outputs=3ab7ce1f effects=dc937b59 application_question=25b9a420 problem_ids=c1acd27a ideal_ids=94e818de metric_ids=f86a1291 implementations=f6dfaa04 interface_name=e1ddb17c selected=dc3c5539 authoritative_metric_id=f86a1291 milestones_sentence=18c94225 -->
+<!-- esoi-base: name=71036d8a approach=56e9b81f purpose=adec54d2 description=4385749b measures_of_success=b6df7e66 milestones=52952327 knowledge=0b66df95 parameters=dc937b59 inputs=58565b0c outputs=3ab7ce1f effects=dc937b59 application_question=25b9a420 problem_ids=c1acd27a ideal_ids=94e818de metric_ids=f86a1291 implementations=f6dfaa04 interface_name=e1ddb17c selected=2ae9633b authoritative_metric_id=f86a1291 milestones_sentence=18c94225 selected_by=70859d99 -->
 
-> Chosen now: [Quest Operations Declaration](../esoi/quest-operations-declaration/SPECS.md#quest-operations-declaration) (it is the one selected).
+> Chosen now: [Operations over the Runner's Tools](#declare-what-quest-can-dooperations_over_tools) (it is the one selected).
 
 **Name:** Declare what Quest can do
 
@@ -1415,9 +1415,11 @@
 
 **Interface name:** CapabilitiesDeclaring
 
-**Selected:** [quest-operations-declaration](../esoi/quest-operations-declaration/SPECS.md#quest-operations-declaration) (Quest Operations Declaration)
+**Selected:** [operations_over_tools](#declare-what-quest-can-dooperations_over_tools) (Operations over the Runner's Tools)
 
 **Authoritative metric id:** [metric-declare-what-quest-can-do](#metric-for-declare-what-quest-can-do)
+
+**Selected by:** set 2026-12-24 by ai (esoi specs set)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
@@ -1479,7 +1481,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Specializes, Adopts.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Specializes, Adopts, Selected by.
 
 ### declare-where-requests-and-decisions-go
 
@@ -1541,7 +1543,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Operator, Specializes, Adopts.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
 
 ### declare-what-runs-and-what-it-costs
 
@@ -1603,7 +1605,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Operator, Specializes, Adopts.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
 
 ### centralize-context-across-environments
 
@@ -1662,7 +1664,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Operator, Specializes, Adopts.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
 
 ### help-people-use-quest
 
@@ -1718,7 +1720,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Operator, Specializes, Adopts.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
 
 ### declare-what-people-answer-and-correct
 
@@ -1778,7 +1780,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Operator, Specializes, Adopts.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
 
 ### fit-the-hub-to-quest
 
@@ -1868,7 +1870,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Operator, Specializes, Adopts.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Usage notes, Operator, Specializes, Adopts, Selected by.
 
 ## Implementations
 

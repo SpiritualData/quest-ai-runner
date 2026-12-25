@@ -341,7 +341,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Knows its capability](SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
 - **Uses:** [Answer requests with practiced operations](../esoi/quest-operations-declaration/SPECS.md#answer-requests-with-practiced-operations), [Match requests to labeled examples](../esoi/quest-operations-declaration/SPECS.md#match-requests-to-labeled-examples)
 - **Entry call:** No entry declared
-- **Selected implementation:** **[Quest Operations Declaration](../esoi/quest-operations-declaration/README.md):** Spec-only intent: the operations Quest supports as the hub is told them, with the requests each serves, what each changes and who may use it now; its artifacts name the code folders.
+- **Selected implementation:** **[Operations over the Runner's Tools](SPECS.md#declare-what-quest-can-dooperations_over_tools):** Quest's arm of the hub's Carry out a system's operations: each tool of the runner listed as one operation, and each call answered with a receipt of what became of it.
+  - **Who chose it:** set 2026-12-24 by ai (esoi specs set)
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-can-do):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -352,8 +353,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Result | In use |
 |---|---|---|
-| Quest Operations Declaration (`quest-operations-declaration`) | not measured | selected |
-| Operations over the Runner's Tools (`operations_over_tools`) | not measured |  |
+| Operations over the Runner's Tools (`operations_over_tools`) | not measured | selected |
+| Quest Operations Declaration (`quest-operations-declaration`) | not measured |  |
 
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
@@ -666,7 +667,7 @@ The same in words:
 | **[Rules Only, No Model (Floor)](SPECS.md#quest-selfrules_only)** | `quest-self:rules_only` | No orchestrator: a few message shapes become a note, a goal or a queued task, everything else gets a fixed non-answer, and the terminal prints the fixed Queued line. | no code yet |  | none |
 | **[One Turn of the Orchestrator over the Model](SPECS.md#quest-selforchestrator_turn)** | `quest-self:orchestrator_turn` | The loop plans, gathers, re-plans and answers one message over the model seat, with no cards behind it, and returns the reply, how the loop ended and what ran. | [`area_mind.py`](intelligence/mind/area_mind.py) |  | [Call a vendor's model](world/model_plumbing/SPECS.md#call-a-vendors-model) |
 | **[The Shipped Path as One Call](SPECS.md#quest-selfshipped_path)** | `quest-self:shipped_path` | Answers a message with one turn of the loop over the model and returns the turn whole, which is the path the end-to-end metric measures. | [`area_mind.py`](intelligence/mind/area_mind.py) |  | [Call a vendor's model](world/model_plumbing/SPECS.md#call-a-vendors-model), [Show Quest work and what an answer rests on](intelligence/mind/SPECS.md#quest-work-shown) |
-| **[Operations over the Runner's Tools](SPECS.md#declare-what-quest-can-dooperations_over_tools)** | `declare-what-quest-can-do:operations_over_tools` | Quest's arm of the hub's Carry out a system's operations: each tool of the runner listed as one operation, and each call answered with a receipt of what became of it. | [`tool_operations.py`](body/hands/system_operations/tool_operations.py) |  | none |
+| **[Operations over the Runner's Tools](SPECS.md#declare-what-quest-can-dooperations_over_tools)** | `declare-what-quest-can-do:operations_over_tools` | Quest's arm of the hub's Carry out a system's operations: each tool of the runner listed as one operation, and each call answered with a receipt of what became of it. | [`tool_operations.py`](body/hands/system_operations/tool_operations.py) | selected | none |
 
 ## Metrics
 
