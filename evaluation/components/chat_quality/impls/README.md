@@ -6,17 +6,27 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 
 ### Top implementations of Hold the assistant to what a Quest user meets in a day
 
-| # | Implementation | Result | Cost per pass | In use |
-|---|---|---|---|---|
-| 1 | Offline Metric Validity Check (`reference_replies`) | 100% (331 of 331 cases) | free |  |
-| 2 | Planner-Only Route Check on the Chat Dataset (`planner_route`) | 94% (94 of 100 cases) | $0.0007 |  |
-| 3 | Live Chat on a Disposable World (`dev_quest_chat`) | score 0.50 (5 of 10 cases) | $0.0986 |  |
+| Implementation | Result | In use |
+|---|---|---|
+| Quest Self (`self`) | not measured | selected |
+| Per-Consumer Worker (`per-consumer-worker`) | not measured |  |
+| Agent Framework with Quest Glue (`agent-framework-with-quest-glue`) | not measured |  |
+| Deep Runner Only (`deep-runner-only`) | not measured |  |
+| QAR as Shipped, Live on the Subscription (Today) (`qar_live`) | not measured |  |
+| Scripted Ideal Planner (Offline) (`reference_script`) | not measured |  |
+| Rules Only, No Model (Floor) (`rules_only`) | not measured |  |
+| One Turn of the Orchestrator over the Model (`orchestrator_turn`) | not measured |  |
+| The Shipped Path as One Call (`shipped_path`) | not measured |  |
+| Live Chat on a Disposable World (`dev_quest_chat`) | not measured |  |
+| Offline Metric Validity Check (`reference_replies`) | not measured |  |
+| Planner-Only Route Check on the Chat Dataset (`planner_route`) | not measured |  |
+| Production Brain, Writes Blocked (`prod_qar_readonly`) | not measured |  |
+| Production Brain, Bounded Writes (`prod_qar`) | not measured |  |
+| Production Quest AI Chat over HTTP (`prod_quest_chat`) | not measured |  |
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
-3 more compared; the full list is in the results log.
-
-**How it is scored:** **[Measure implementations on real cases](../../../../quest_ai_runner/self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme1)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Would they use it](../../../../quest_ai_runner/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-would-they-use-the-assistant)**. How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

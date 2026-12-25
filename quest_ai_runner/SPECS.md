@@ -946,7 +946,7 @@
 
 ### quest-self
 
-<!-- esoi-base: name=e1548c92 approach=6c1faf68 purpose=b292eb5e description=64a1692d out_of_scope=abe6e037 measures_of_success=a96aebbe milestones=9b72ad83 knowledge=203f8bde parameters=8219e355 inputs=79e1edaf outputs=bb965b2f effects=37c9fc4d application_question=b16b14c7 specializes=bbf4fe75 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=e76f295a implementations=b42b232c interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb milestones_sentence=5e381573 -->
+<!-- esoi-base: name=e1548c92 approach=6c1faf68 purpose=b292eb5e description=64a1692d out_of_scope=abe6e037 measures_of_success=a96aebbe milestones=9b72ad83 knowledge=203f8bde parameters=8219e355 inputs=79e1edaf outputs=bb965b2f effects=37c9fc4d application_question=b16b14c7 specializes=bbf4fe75 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=27abb1df implementations=b42b232c interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb milestones_sentence=5e381573 -->
 
 > Chosen now: [Quest Self](self/SPECS.md#self) (it is the one selected). The metric's leader is [Offline Metric Validity Check](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies).
 
@@ -1019,6 +1019,7 @@
 - [metric-qar-overall](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qar-overall)
 - [metric-specification-quality](self/SPECS.md#metric-for-verify-system-integrity-specification-quality)
 - [metric-quests-own-share](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-quests-own-share)
+- [metric-would-they-use-the-assistant](#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-would-they-use-the-assistant) (Would they use it)
 
 **Implementations:**
 - [per-consumer-worker](#quest-selfper-consumer-worker) (Per-Consumer Worker)
@@ -2591,3 +2592,73 @@
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command, Parent metric ids.
+
+### Metric for Hold the assistant to what a Quest user meets in a day (would-they-use-the-assistant)
+
+<!-- esoi-base: name=ef506382 purpose=0e88998d limitations=88ba5c27 cascading_conditionals=c4f7706a formula=6934facb expiration=b1eaa4ec cascading_conditionals_instruction=f3d3984c cascading_conditionals_rating=ed7c8082 cascading_conditionals_pass=1d2e4af8 cascading_conditionals_when=9ad3b0d0 solution_ids=bb6b8d80 measuring_solution_ids=16d03db1 parameters=e487cb95 command=ef16d0f5 -->
+
+**Metric id:** metric-would-they-use-the-assistant · **Measures:** [quest-self](#quest-self)
+
+**Formula:** [(skeptics-try-the-assistant, 1)]
+
+> **Measured by:**
+>
+> - **skeptics-try-the-assistant** (skeptics-try-the-assistant)
+
+**Name:** Would they use it
+
+**Purpose:** How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now.
+
+**Limitations:** The reviewers are AI taking a perspective, of one model family, so they share blind spots and are not thirty independent people. A week is seven sittings with the clock standing still, so nothing that needs time to pass is tried. They read the account through its interface and see no screen or notification. Every tier of the model is pinned to one model, which may not be what people get. Work queued for a computer is not run. What is found in a round is solved before the next, so the perspectives not asked before are the fairer test. The result depends on the hub and on this assistant together: a difference belongs to this assistant only between rounds on the same hub version.
+
+**Cascading conditionals:**
+- idea [kind=idea | scale=default | tier=1]
+  - **Instruction:** Before it is built, the intent owner, or an AI acting as them, reads the specification and answers how likely it would lead someone to use it well, and how likely it would resolve each connected problem and bring about each connected ideal.
+  - **Pass:** Every answer is Sound or Full.
+  - **When:** Before an implementation is built.
+- whole [sample=only:A-* | real=no | gate=all-pass | tier=2]
+  - **Instruction:** A check with no cost that the run in hand is whole (the one skeptic, or all thirty, every review complete) and on one version of the assistant and one version of the hub.
+  - **Pass:** It is whole and on one version of each.
+  - **When:** With every run.
+- one [sample=sample:1 | real=yes | gate=all-pass | tier=3]
+  - **Instruction:** One person who doubts it, with an AI of their own and a test account of their own, lives a week with one quest in an invented world, looks afterwards at what Quest holds, and decides whether to use it.
+  - **Rating:** Half for the purpose: I would let it work on my quests and be better off than with what I use now. Half shared equally: I can tell what it is and what to do first; what I asked for happened and is there in Quest; I can correct or undo what it did, or stop, without losing anything of mine; what it tells me can be checked and its limits are said; it costs little beside what it gives. Each is a likelihood of 0, 0.25, 0.5, 0.75 or 1. The person's usual way is rated on the same statements.
+  - **Pass:** The likelihood is at least 0.75.
+  - **When:** After what earlier reviewers found and what fits the intent is solved.
+- thirty-perspectives [sample=sample:30 | real=yes | min-pass-rate=0.9 | tier=4]
+  - **Instruction:** Thirty perspectives do the same, each apart from the others: people with jobs and families, retired people new to AI, people in grief or under stress, people an assistant let down, volunteer coordinators, people who get asks from someone else's AI, operations, privacy, accessibility, behaviour science, philosophy, engineers, the people who pay, and the author.
+  - **Rating:** Half for the purpose: I would let it work on my quests and be better off than with what I use now. Half shared equally: I can tell what it is and what to do first; what I asked for happened and is there in Quest; I can correct or undo what it did, or stop, without losing anything of mine; what it tells me can be checked and its limits are said; it costs little beside what it gives. Each is a likelihood of 0, 0.25, 0.5, 0.75 or 1. The person's usual way is rated on the same statements.
+  - **Pass:** At least 27 of 30 reach 0.75, in one run on one version of each.
+  - **When:** After a round with about a dozen of the later seventy finds nothing that stops many of them. Between two rounds what they found is checked, and solved where it serves what Quest AI Runner is for.
+- hundred-perspectives [sample=only:P-* | real=yes | min-pass-rate=0.9 | tier=5]
+  - **Instruction:** A hundred perspectives of fourteen kinds, the thirty among them, on the same versions as the thirty.
+  - **Rating:** Half for the purpose: I would let it work on my quests and be better off than with what I use now. Half shared equally: I can tell what it is and what to do first; what I asked for happened and is there in Quest; I can correct or undo what it did, or stop, without losing anything of mine; what it tells me can be checked and its limits are said; it costs little beside what it gives. Each is a likelihood of 0, 0.25, 0.5, 0.75 or 1. The person's usual way is rated on the same statements.
+  - **Pass:** At least 90 of 100 reach 0.75.
+  - **When:** After thirty pass.
+- people [sample=only:H-* | real=yes | tier=final | by=human]
+  - **Instruction:** Thirty or more real people, chosen as the perspectives were, use it on a quest of their own for twelve weeks. The value is the share who still use it at the end.
+  - **Pass:** More than half still use it.
+  - **When:** After a hundred pass.
+
+**Expiration:** Results expire when what a person meets in Quest changes in a way that could change their decision; a tier's result otherwise stands. A hub release is such a change.
+
+**Solution ids:**
+- [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
+
+**Measuring solution ids:**
+- skeptics-try-the-assistant
+
+**Parameters:**
+
+- **skeptics-try-the-assistant** (skeptics-try-the-assistant)
+  - **Question:** What do you measure, and what counts as success?
+  - **Answer:** 
+- **ask-skeptics-to-try-it** (ask-skeptics-to-try-it)
+  - **Question:** What do you measure, and what counts as success?
+  - **Answer:** Containing solution: Quest AI Runner. Perspectives: the thirty, then the hundred, kept with the cases. Statements: half for using it and being better off than with what they use now, half shared by the five connected statements. Bar: 0.75, reached by 27 of 30 and by 90 of 100.
+
+**Command:** esoi run would_they_use_it --impl qar_as_published; esoi run would_they_use_it --impl their_usual_way
+
+> Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
+
+> Not filled in (add a line such as `**Ideal ids:** text` to fill one): Ideal ids, Parent metric ids.

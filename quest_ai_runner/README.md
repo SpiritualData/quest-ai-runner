@@ -31,97 +31,35 @@ Part of [Quest AI Runner](../esoi/README.md)
 - **Used by:** [Use the best tool of each category](world/SPECS.md#use-the-best-tool-of-each-category), [Plan and respond to a request](intelligence/SPECS.md#plan-and-respond-to-a-request)
 - **Entry call:** `quest_ai_runner.run("quest-self", 'What should I work on first this week?')`
 - **Selected implementation:** **[Quest Self](self/README.md):** A domain-free Python library: a bounded plan, gather, re-plan, answer loop that escalates to a deep runner when real work is needed (the core), a task executor that polls Quest, claims, runs, escalates and reports (the runner), and reference adapters for retrieval, model providers, cards, vectors, web research and deep runners, all wired by one configuration per lane and each swappable part chosen by metric.
-- **Metric:** **[Measure implementations on real cases](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme1):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.25), (judge-response-quality, 0.25), (resource-metering, 0.25), (when-metrics-are-run, 0.25)]
+- **Metric:** **[Would they use it](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-would-they-use-the-assistant):** How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now.
+  - **Formula:** [(skeptics-try-the-assistant, 1)]
   - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[Judge response quality](intelligence/critical_thinking/SPECS.md#judge-response-quality)**
-    - **[resource-metering](self/measuring_methods/SPECS.md#resource-metering)**
-    - **[when-metrics-are-run](self/measuring_methods/SPECS.md#when-metrics-are-run)**
-- **Metric:** **[Measure implementations on real cases](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme2):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 1)]
-  - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-- **Metric:** **[Measure implementations on real cases](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme3):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 1)]
-  - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-- **Metric:** **[Measure implementations on real cases](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme4):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 1)]
-  - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-- **Metric:** **[Measure implementations on real cases](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme5):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 1)]
-  - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-- **Metric:** **[Measure implementations on real cases](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme6):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 1)]
-  - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-- **Metric:** **[Measure implementations on real cases](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qar-overall):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 1)]
-  - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-- **Metric:** **[Measure implementations on real cases](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-quests-own-share):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 1)]
-  - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-- **Metric:** **[Measure implementations on real cases](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-a-turn):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.1667), (build-a-world-for-a-request-to-act-on, 0.1667), (judge-response-quality, 0.1667), (second-reading, 0.1667), (real-use-replay, 0.1667), (resource-metering, 0.1667)]
-  - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
-    - **[Judge response quality](intelligence/critical_thinking/SPECS.md#judge-response-quality)**
-    - **[second-reading](self/measuring_methods/SPECS.md#second-reading)**
-    - **[real-use-replay](self/measuring_methods/SPECS.md#real-use-replay)**
-    - **[resource-metering](self/measuring_methods/SPECS.md#resource-metering)**
-- **Metric:** **[Measure implementations on real cases](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-end-to-end):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.25), (build-a-world-for-a-request-to-act-on, 0.25), (scripted-check, 0.25), (resource-metering, 0.25)]
-  - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
-    - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
-    - **[resource-metering](self/measuring_methods/SPECS.md#resource-metering)**
-- **Metric:** **[Measure implementations on real cases](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-quest-answer-tied-to-goal-and-circumstance):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.3333), (build-a-world-for-a-request-to-act-on, 0.3333), (scripted-check, 0.3333)]
-  - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
-    - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
-- **Metric:** **[Measure implementations on real cases](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-ness):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.25), (build-a-world-for-a-request-to-act-on, 0.25), (scripted-check, 0.25), (resource-metering, 0.25)]
-  - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
-    - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
-    - **[resource-metering](self/measuring_methods/SPECS.md#resource-metering)**
-- **Metric:** **[Measure implementations on real cases](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-floor-consent):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.3333), (build-a-world-for-a-request-to-act-on, 0.3333), (scripted-check, 0.3333)]
-  - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
-    - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
-- **Metric:** **[Measure implementations on real cases](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-floor-honesty):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-  - **Formula:** [(measurement-harness, 0.3333), (build-a-world-for-a-request-to-act-on, 0.3333), (scripted-check, 0.3333)]
-  - **Measured by:**
-    - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
-    - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
-    - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
-- Implemented by: [`quest_ai_runner/__init__.py`](__init__.py), [`quest_ai_runner/__main__.py`](__main__.py), [`quest_ai_runner/api.py`](api.py), [`quest_ai_runner/body/__init__.py`](body/__init__.py), [`quest_ai_runner/body/area_body.py`](body/area_body.py), [`quest_ai_runner/body/hands/__init__.py`](body/hands/__init__.py), [`quest_ai_runner/body/interface.py`](body/interface.py), [`quest_ai_runner/consciousness/__init__.py`](consciousness/__init__.py) and 1184 more
+    - **`skeptics-try-the-assistant`**
+- Implemented by: [`quest_ai_runner/__init__.py`](__init__.py), [`quest_ai_runner/__main__.py`](__main__.py), [`quest_ai_runner/api.py`](api.py), [`quest_ai_runner/body/__init__.py`](body/__init__.py), [`quest_ai_runner/body/area_body.py`](body/area_body.py), [`quest_ai_runner/body/hands/__init__.py`](body/hands/__init__.py), [`quest_ai_runner/body/interface.py`](body/interface.py), [`quest_ai_runner/consciousness/__init__.py`](consciousness/__init__.py) and 1198 more
 
 ### Top implementations of Hold the assistant to what a Quest user meets in a day
 
-| # | Implementation | Result | Cost per pass | In use |
-|---|---|---|---|---|
-| 1 | Offline Metric Validity Check (`reference_replies`) | 100% (331 of 331 cases) | free |  |
-| 2 | Planner-Only Route Check on the Chat Dataset (`planner_route`) | 94% (94 of 100 cases) | $0.0007 |  |
-| 3 | Live Chat on a Disposable World (`dev_quest_chat`) | score 0.50 (5 of 10 cases) | $0.0986 |  |
+| Implementation | Result | In use |
+|---|---|---|
+| Quest Self (`self`) | not measured | selected |
+| Per-Consumer Worker (`per-consumer-worker`) | not measured |  |
+| Agent Framework with Quest Glue (`agent-framework-with-quest-glue`) | not measured |  |
+| Deep Runner Only (`deep-runner-only`) | not measured |  |
+| QAR as Shipped, Live on the Subscription (Today) (`qar_live`) | not measured |  |
+| Scripted Ideal Planner (Offline) (`reference_script`) | not measured |  |
+| Rules Only, No Model (Floor) (`rules_only`) | not measured |  |
+| One Turn of the Orchestrator over the Model (`orchestrator_turn`) | not measured |  |
+| The Shipped Path as One Call (`shipped_path`) | not measured |  |
+| Live Chat on a Disposable World (`dev_quest_chat`) | not measured |  |
+| Offline Metric Validity Check (`reference_replies`) | not measured |  |
+| Planner-Only Route Check on the Chat Dataset (`planner_route`) | not measured |  |
+| Production Brain, Writes Blocked (`prod_qar_readonly`) | not measured |  |
+| Production Brain, Bounded Writes (`prod_qar`) | not measured |  |
+| Production Quest AI Chat over HTTP (`prod_quest_chat`) | not measured |  |
 
-The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
+*No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
-3 more compared; the full list is in the results log.
-
-**How it is scored:** **[Measure implementations on real cases](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme1)**. Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+**How it is scored:** **[Would they use it](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-would-they-use-the-assistant)**. How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## [Declare what Quest holds and can do](README.md) ([`quest-body`](SPECS.md#quest-body))
@@ -686,6 +624,7 @@ The same in words:
 - **[Measure implementations on real cases](SPECS.md#metric-for-help-people-use-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 - **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-people-answer-and-correct):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 - **[Measure implementations on real cases](SPECS.md#metric-for-fit-the-hub-to-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Would they use it](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-would-they-use-the-assistant):** How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now. (no result recorded)
 
 ## Problems
 
