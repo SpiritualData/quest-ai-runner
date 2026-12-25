@@ -72,6 +72,7 @@ standing_guidance = learn_from_feedback()
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Put each request with its fitting representative](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Think critically about a request](../intelligence/SPECS.md#think-critically-about-a-request), [Make the assistant each Quest user's own](../README.md)
 - **Entry call:** `quest_ai_runner.run("quest-requests", 'team-1')`
 - **Selected implementation:** **[Offline Lifecycle Harness](SPECS.md#quest-requestsqar_runner):** Runs the real poller, executor, persona resolver, folder sync, scheduling helper and lane helpers against a fake client and a scripted model, with no model calls.
+- **Latest result:** Offline Lifecycle Harness (`qar_runner`), 98% (46 of 47 cases), 2026-12-21
 - **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-take-in-quest-requests-run-queued-tasks):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**
@@ -247,6 +248,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Put each request with its fitting representative](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Work from the person's quests](../intelligence/SPECS.md#quest-intents), [Remember across requests](../intelligence/higher_mind/objectives/SPECS.md#remember-across-requests), [Make the assistant each Quest user's own](../README.md)
 - **Entry call:** `quest_ai_runner.run("learn-from-feedback", 'quest-id')`
 - **Selected implementation:** **[File-Backed Feedback Ledger](feedback_learning/SPECS.md#learn-from-feedbackledger):** Keeps every tracked item in one small JSON document beside the lane's state, locked across threads and processes and written atomically, with a state machine of open, in progress, partially applied, needs reapplying and done. It exposes a two-method store seam so another store can replace the file, and offers standing rules to a guidance writer. The class is the hub's (learn-from-feedback:ledger); here it is measured with Quest's guidance cards.
+- **Latest result:** `ledger_guidance`, 75% (12 of 16 cases), 2026-11-03
 - **Metric:** **[Measure implementations on real cases](../intelligence/higher_mind/objectives/SPECS.md#metric-for-learn-from-feedback):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**

@@ -26,12 +26,19 @@ Each arrow points to a solution that uses the outputs of the one it comes from, 
 
 ```mermaid
 flowchart LR
+    accTitle: How the solutions of Intelligence connect
+    accDescr: 3 solutions and 2 arrows. Each arrow runs from a solution to one that uses what it gives. The list below the diagram says the same in words.
     s0["Prepare information for the Mind<br/>(prepare-information-for-the-mind)"]
     s1["Plan and respond to a request<br/>(plan-and-respond-to-a-request)"]
     s2["Work from the person's quests<br/>(quest-intents)"]
     s0 -->|"ready_context"| s1
     s2 -->|"intent_frame"| s0
 ```
+
+The same in words:
+
+- Prepare information for the Mind gives ready context to Plan and respond to a request
+- Work from the person's quests gives intent frame to Prepare information for the Mind
 
 ## Code view
 
@@ -68,6 +75,7 @@ found = use_what_the_person_already_has(request, source, ask)
 - **Used by:** [Plan and respond to a request](SPECS.md#plan-and-respond-to-a-request), [Answer for what the person is working toward](../README.md)
 - **Entry call:** `quest_ai_runner.run("prepare-information-for-the-mind", 'rust release')`
 - **Selected implementation:** **[Subconscious](subconscious/README.md):** Cards are filtered once from the request text at the start of the run; afterwards every observation is admitted, the newest few in full and older ones in one line.
+- **Latest result:** `subconscious`, 44% (4 of 9 cases), 2026-11-03
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-prepare-information-for-the-mind):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (reference-set-check, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**
@@ -81,6 +89,7 @@ found = use_what_the_person_already_has(request, source, ask)
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Answer for what the person is working toward](../README.md)
 - **Entry call:** `quest_ai_runner.run("plan-and-respond-to-a-request", ...)`
 - **Selected implementation:** **[Mind](mind/README.md):** Each step is a fresh planner call built from the template, the cached head and context layers, the newest observations in full and older ones in one line; from the second step the transcript and the context block are replaced by a short note that refers to step one.
+- **Latest result:** `mind`, 86% (12 of 14 cases), 2026-10-28
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-plan-and-respond-to-a-request):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (resource-metering, 0.3333), (judge-response-quality, 0.3333)]
   - **Measured by:**
@@ -94,6 +103,7 @@ found = use_what_the_person_already_has(request, source, ask)
 - **Used by:** [Answer for what the person is working toward](../README.md)
 - **Entry call:** `quest_ai_runner.run("think-critically-about-a-request", ...)`
 - **Selected implementation:** **[Critical Thinking](critical_thinking/README.md):** Around every deep goal the slice is found, the metric is read before and after by the runner's meters, rows go to the ledger, and a changed run with nothing on record is asked once and otherwise marked missing; chat turns and in-process work are not covered.
+- **Latest result:** Critical Thinking (`critical_thinking`), 33% (4 of 12 cases), 2026-11-06
 - **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-think-critically-about-a-request):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 1)]
   - **Measured by:**
@@ -151,6 +161,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Put each request with its fitting representative](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Prepare information for the Mind](SPECS.md#prepare-information-for-the-mind), [Answer for what the person is working toward](../README.md)
 - **Entry call:** `quest_ai_runner.run("quest-intents", ...)`
 - **Selected implementation:** **[Quest Intents](higher_mind/objectives/README.md):** Conversation recall, recent context, feedback guidance, predictions, reflections and quest cards are each read separately at the start of a request and prepended to the context block, fenced per quest or global; a representative's learned notes and context preferences are read with no scope; declined proposals arrive from the host's escalation history.
+- **Latest result:** Quest Intents (`objectives`), 87% (13 of 15 cases), 2026-11-03
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-work-from-the-persons-quests):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (resource-metering, 0.5)]
   - **Measured by:**
@@ -166,6 +177,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Application question:** Should the assistant look in your other projects before it proposes something new?
 
 **Out of scope:** Ranking the solutions and holding the indexes (the host does both), a quest's own solutions, and writing to another project.
+
+**Inherited:** knowledge from @hub/find-relevant-solutions
 
 - **Problems:**
   - **[Work Cut Off From Its Purpose](SPECS.md#prob-work-misses-its-why):** Replies, experiments and finished work are chosen and judged from the quest alone, not from the top intent and metrics the quest serves, so effort can drift from what the person cares about most and gaps under an intent can go unnoticed.

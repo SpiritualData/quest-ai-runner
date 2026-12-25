@@ -66,6 +66,7 @@ declare_and_read_request_sources()
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Bring in public science](../world/SPECS.md#bring-in-public-science), [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Declare what Quest holds and can do](../README.md), [Choose the context](../intelligence/subconscious/SPECS.md#choose-the-context)
 - **Entry call:** `quest_ai_runner.run("quest-context", 'NOTES.md')`
 - **Selected implementation:** **[Parallel Multi-Source Composite](SPECS.md#quest-contextcomposite):** Runs a list of member adapters in separate threads and merges the results: reads grouped by source and path, searches deduplicated, queries combined with source attribution, and discovery merged. For named reads it tries each member and keeps the first non-error answer. The class is the hub's (read-from-a-connected-source:composite); here it is measured over files and Quest's cached database rows.
+- **Latest result:** `first_three`, 0% (0 of 21 cases), 2026-11-03
 - **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-give-each-request-the-persons-own-quest-context-gather-evidence):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (reference-set-check, 0.5)]
   - **Measured by:**

@@ -121,6 +121,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Prepare information for the Mind](../SPECS.md#prepare-information-for-the-mind)
 - **Entry call:** `quest_ai_runner.run("choose-the-context", 'What should I work on first this week?')`
 - **Selected implementation:** **[Chosen Context](context_retriever/README.md):** The lane's context assembler, reference resolver, mixed card and specification search and vector index, each handed in as a seat and built on first use; each line delegates to the member that owns it.
+- **Latest result:** Chosen Context (`context_retriever`), 100% (2 of 2 cases), 2026-11-04
 - **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-choose-the-context):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (scripted-check, 0.5)]
   - **Measured by:**

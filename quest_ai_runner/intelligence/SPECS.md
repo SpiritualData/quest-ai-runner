@@ -435,6 +435,8 @@
 
 > Chosen now: [Ranked Few, Then One Call](#use-what-the-person-already-hasranked_then_one_call) (it is the one selected).
 
+> Inherited, and not written here: knowledge from @hub/find-relevant-solutions.
+
 **Name:** Use what the person already has
 
 **Approach:** Look at a ranked few of the solutions in the person's own projects before proposing a new one, and let one call say that none fits.

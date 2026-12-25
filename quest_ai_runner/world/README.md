@@ -38,6 +38,7 @@ use_the_best_tool_of_each_category()
 - **Used by:** [Take in Quest requests](../consciousness/SPECS.md#quest-requests), [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model), [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** No entry declared
 - **Selected implementation:** **[Model Plumbing](model_plumbing/README.md):** The hub's arm, selected as it is: every model call asks through the vendor caller and the tier chooser measured best for the tier.
+- **Latest result:** Registry Plus Per-Call Ablation against the Owner Metric (Proposed) (`spec_registry_ablation`), 0% (0 of 15 cases), 2026-12-21
 - **Metric:** **[Measure implementations on real cases](../self/SPECS.md#metric-for-send-model-calls-through-one-path-justified-model-spend):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (resource-metering, 0.5)]
   - **Measured by:**
@@ -59,6 +60,7 @@ use_the_best_tool_of_each_category()
 - **Used by:** [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** `quest_ai_runner.run("bring-in-public-science", 'meditation and attention')`
 - **Selected implementation:** **[Science](science/README.md):** World questions are answered from the model's knowledge and snippet-first web research, and the answer check flags claims the turn's reads do not support and rewrites them once with their basis.
+- **Latest result:** `science`, 100% (9 of 9 cases), 2026-11-03
 - **Metric:** **[Measure implementations on real cases](../../esoi/SPECS.md#metric-for-bring-in-public-science):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.5), (labelled-answer-check, 0.5)]
   - **Measured by:**
@@ -71,6 +73,7 @@ use_the_best_tool_of_each_category()
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** `quest_ai_runner.run("use-the-best-tool-of-each-category", 'Send the launch note to the whole team')`
 - **Selected implementation:** **[Coding Agent, Reach Described in the Prompt (Today)](SPECS.md#use-the-best-tool-of-each-categorycoding_agent_prompt_reach):** Outside work runs on the coding agent through the deep runner, and the model infers what it can reach from each effector's own description in the planner prompt (the tool catalog's when-to-use text, the host's grounding).
+- **Latest result:** Scripted Ideal Decisions, No Model Call (Offline) (`scripted_ideal`), 100% (12 of 12 cases), 2026-11-03
 - **Metric:** **[Measure implementations on real cases](../SPECS.md#metric-for-use-the-best-tool-of-each-category):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
   - **Formula:** [(measurement-harness, 0.3333), (when-metrics-are-run, 0.3333), (resource-metering, 0.3333)]
   - **Measured by:**

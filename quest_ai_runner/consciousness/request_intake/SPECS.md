@@ -98,6 +98,8 @@
 
 > Chosen now: [Channels, Terminal and Package as Ways In](#take-in-the-worldways_in) (it is the one selected).
 
+> Inherited, and not written here: effects from @hub/take-in-requests-once.
+
 **Name:** Take in requests from anywhere
 
 **Approach:** Accept each request through its own channel, describe what came with it, and route it to the handling it needs.

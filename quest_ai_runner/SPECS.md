@@ -950,6 +950,8 @@
 
 > Chosen now: [Quest Self](self/SPECS.md#self) (it is the one selected). The metric's leader is [Offline Metric Validity Check](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies).
 
+> Inherited, and not written here: usage notes from @hub/run-the-parts-as-one-whole.
+
 **Name:** Hold the assistant to what a Quest user meets in a day
 
 **Approach:** Judge the assistant from the person's seat by what happened in their Quest and what the reply claimed, weigh each passed request against what it cost, and keep here only what is Quest's own.

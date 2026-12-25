@@ -98,6 +98,8 @@
 
 > Chosen now: [Managed Quest Card Plus Optional Live Reads (Today)](../../quest_ai_runner/body/SPECS.md#quest-account-truthcard_and_reads) (it is the one selected and the metric determines it best, 8 of 9 cases).
 
+> Inherited, and not written here: knowledge from @hub/judge-response-quality.
+
 **Name:** State an account as it is now
 
 **Approach:** Read the account back at reply time, compare the reply's claims with it, and correct the claims that do not match.

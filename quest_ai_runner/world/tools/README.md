@@ -111,6 +111,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Out of scope:** Stopping a run because it has taken a long time, and judging whether a run achieved its goal.
 
+**Inherited:** tags from @hub/delegate-work-to-agent-sessions
+
 - **Problems:**
   - **[Unreadable Work](../../intelligence/mind/SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
 - **Ideals:**

@@ -241,6 +241,8 @@
 
 > Chosen now: [Live Model Reviewer Arm](#detect-a-stalled-runlive_reviewer) (it is the one selected). [Keyword and Threshold Rule Floor](#detect-a-stalled-runrule_floor) is a challenger at live.
 
+> Inherited, and not written here: tags from @hub/delegate-work-to-agent-sessions.
+
 **Name:** Detect a stalled run
 
 **Approach:** Reads a run's live activity log and decides whether it should keep running or stop.

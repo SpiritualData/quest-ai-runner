@@ -8,6 +8,8 @@ Each arrow points to a solution that uses the outputs of the one it comes from, 
 
 ```mermaid
 flowchart LR
+    accTitle: How the solutions of Quest AI Runner connect
+    accDescr: 5 solutions and 4 arrows. Each arrow runs from a solution to one that uses what it gives. The list below the diagram says the same in words.
     s0["Hold the assistant to what a Quest user meets in a day<br/>(quest-self)"]
     s1["Declare what Quest holds and can do<br/>(quest-body)"]
     s2["Answer for what the person is working toward<br/>(quest-intelligence)"]
@@ -18,3 +20,10 @@ flowchart LR
     s3 -->|"authority_check, exact_change, plain_text"| s0
     s4 -->|"answered_requests, brought_decisions"| s0
 ```
+
+The same in words:
+
+- Declare what Quest holds and can do gives quest state, operations, statement check to Hold the assistant to what a Quest user meets in a day
+- Answer for what the person is working toward gives placement, intent, unasked work to Hold the assistant to what a Quest user meets in a day
+- Fence what the assistant reaches and changes gives authority check, exact change, plain text to Hold the assistant to what a Quest user meets in a day
+- Make the assistant each Quest user's own gives answered requests, brought decisions to Hold the assistant to what a Quest user meets in a day

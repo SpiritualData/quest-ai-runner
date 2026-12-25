@@ -52,6 +52,8 @@ prepared_attachments = describe_an_attachment(attached_files, model_tier=model_t
 
 **Out of scope:** Turning a request into an answer or a run (the Mind does that), classifying it as a message route (the Planner does that) and reading its attachments (describe-an-attachment does that).
 
+**Inherited:** effects from @hub/take-in-requests-once
+
 - **Problems:**
   - **[Different Answers On Different Surfaces](../../SPECS.md#qp4):** The same request can get a different answer depending on the Quest surface it came from.
 - **Ideals:**

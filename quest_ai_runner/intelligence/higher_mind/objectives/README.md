@@ -145,6 +145,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Used by:** [Work from the person's quests](../../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("know-what-is-next-on-quests", ...)`
 - **Selected implementation:** **[Quest Records to the Hub](next_on_quests/SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub):** Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. The hub's Understand next focus is the seat that answers.
+- **Latest result:** not measured yet
 - **Metric:** **[Check answers against labels](next_on_quests/SPECS.md#metric-for-know-what-is-next-on-a-persons-quests):** Show the people who rely on an implementation's answers how well it does on cases it has not seen.
   - **Formula:** [(labelled-answer-check, 1)]
   - **Measured by:**

@@ -8,9 +8,16 @@ Each arrow points to a solution that uses the outputs of the one it comes from, 
 
 ```mermaid
 flowchart LR
+    accTitle: How the solutions of Intelligence connect
+    accDescr: 3 solutions and 2 arrows. Each arrow runs from a solution to one that uses what it gives. The list below the diagram says the same in words.
     s0["Prepare information for the Mind<br/>(prepare-information-for-the-mind)"]
     s1["Plan and respond to a request<br/>(plan-and-respond-to-a-request)"]
     s2["Work from the person's quests<br/>(quest-intents)"]
     s0 -->|"ready_context"| s1
     s2 -->|"intent_frame"| s0
 ```
+
+The same in words:
+
+- Prepare information for the Mind gives ready context to Plan and respond to a request
+- Work from the person's quests gives intent frame to Prepare information for the Mind

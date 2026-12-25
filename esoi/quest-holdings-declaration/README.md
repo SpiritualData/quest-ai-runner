@@ -42,6 +42,8 @@ matching_quests, ranked_quests = place_on_a_quest(message, previous_message, per
 
 **Out of scope:** How a reply is shown (Quest Work Shown); general reply quality, which the hub's Response Quality owns.
 
+**Inherited:** knowledge from @hub/judge-response-quality
+
 - **Problems:**
   - **[Contradictory Account State](SPECS.md#prob-account-state-contradicts):** What the AI says about the person's own account (which quests exist, what changed, whether a change ran) is re-derived each turn from whatever slice it read, and a change it made is not read back, so within one session it can report the same state two ways, repeat a change it already made, or propose again what it said was done.
 - **Ideals:**
