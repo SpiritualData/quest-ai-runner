@@ -137,3 +137,30 @@ def test_where_one_quest_stands_includes_the_current_state_written_on_it():
     with mock.patch.object(status_snapshot, "reachable_quests", lambda registry: [{**row, "stands": "About 2,400 words written."} for row in rows]):
         system = LeanOperations(QuestOperations(Means(registry=registry, client_factory=lambda: quest), Turn(message="How many words?")))
         assert any("2,400 words" in passage.text for passage in system.carry_out("quest_status", {}, "u1", RUN).passages)
+
+
+def test_a_specification_is_read_from_the_quest_when_no_search_over_many_is_connected_and_a_named_record_comes_whole():
+    problem = {"name": "Damp cellar", "description": "Water stands in the cellar", "impediment": "the drain is blocked"}
+    records = {"problems": {"p1": problem, "p2": {"name": "Cold rooms"}}}
+    system, quest = lean()
+    from quest_ai_runner.body.internal_context.quest.spec_records import QuestSpecRecords
+    connected = system.has
+    system.has = lambda name: name not in ("find_specs", "show_spec", "search_cards_and_specs", "get_spec") and connected(name)
+
+    with mock.patch.object(QuestSpecRecords, "read", lambda self, quest_id: records):
+        searched = system.carry_out("read_spec", {"request": "budget"}, "u1", HOME)
+        one = system.carry_out("read_spec", {"id": "p1"}, "u1", HOME)
+        plain = system.carry_out("read_spec", {}, "u1", HOME)
+        absent = system.carry_out("read_spec", {"id": "p9"}, "u1", HOME)
+
+    assert [searched.state, plain.state] == ["done", "done"]
+    assert "Damp cellar" in searched.passages[0].text and "drain" not in searched.passages[0].text and len(searched.passages) == 2
+    assert [("drain is blocked" in p.text) for p in one.passages] == [True]
+    assert not absent.passages and "No record there" in absent.said
+
+
+def test_a_long_specification_says_how_much_of_it_was_not_read():
+    from quest_ai_runner.body.hands.system_operations.receipts import SPEC_CHARS, spec_passages, ReadFrom
+    rows = {f"p{i}": {"name": "n" * 200} for i in range(200)}
+    passages, count = spec_passages({"problems": rows}, ReadFrom("read_spec_records", HOME, HOME))
+    assert count == 200 and 0 < len(passages) < 200 and sum(len(p.text) for p in passages) <= SPEC_CHARS

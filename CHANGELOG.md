@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Request flow: in a chat on a quest `search_my_records` searches no card of another quest and says so. `read_spec` reads the quest's own records where no search over many specifications is connected (it was refused before), bounded, with the count left out; a record named by its id comes whole.
+
 ## [0.7.31] - 2026-12-25
 
 - Tests: a clean `pip install -e '.[anthropic,dev]'` collects the whole suite again (`dev` has numpy and pillow; the card and specification evaluation uses the current esoi search records), and the tool list and pinned quest test fakes match the code.

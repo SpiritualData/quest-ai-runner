@@ -139,18 +139,22 @@ def change_spec(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) 
 
 
 def read_spec(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:
+    """A search over many specifications where one is connected; else the records of the quest itself, which hold the answer when the question is about that quest."""
     values = given(inputs)
-    if values.get("record_ids"):
-        return [("read_spec_records", given(values, record_ids="whole_record_ids"))]
-    if values.get("id"):
-        return [("show_spec" if values.get("related") is None else "related_specs", given({k: v for k, v in values.items() if k != "related"}))]
-    if values.get("request"):
-        return [("find_specs" if has("find_specs") else "search_cards_and_specs", given(values))]
-    if values.get("intent_id"):
-        return [("intent_specs", given(values))]
-    if values.get("quest") and has("read_spec_records"):
-        return [("read_spec_records", given(values))]
-    return [("get_spec" if has("get_spec") else "read_spec_records", given(values))]
+    related, words, one = values.pop("related", None), values.get("request"), values.get("id")
+    if one and has("related_specs" if related else "show_spec"):
+        return [("related_specs" if related else "show_spec", values)]
+    if words and not one:
+        search = next((name for name in ("find_specs", "search_cards_and_specs") if has(name)), "")
+        if search:
+            return [(search, values)]
+    if values.get("intent_id") and has("intent_specs"):
+        return [("intent_specs", values)]
+    whole = list(values.pop("record_ids", ())) or ([one] if one else [])
+    values = {key: value for key, value in values.items() if key not in ("request", "id")}
+    if values.get("subject_id") and has("get_spec"):
+        return [("get_spec", values)]
+    return [("read_spec_records", {**values, **({"whole_record_ids": whole} if whole else {})})]
 
 
 def hand_to_ai_agent(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:

@@ -58,6 +58,24 @@ def goal_passage(row: Mapping[str, Any], source: ReadFrom) -> Passage:
                    reference=str(row.get("id") or ""), open_to_all=source.open_to_all)
 
 
+#: The most text of a specification one read gives. What is over it is counted as not read, and one record can be read whole by its id.
+SPEC_CHARS = 12000
+
+
+def spec_passages(records: Mapping[str, Mapping[str, Mapping[str, Any]]], source: ReadFrom, whole: Sequence[str] = ()) -> Tuple[Tuple[Passage, ...], int]:
+    """The records of a specification, one passage each, and how many there are. Named records come with every column, else each with what it is."""
+    found, used = [], 0
+    rows = [(table, record_id, row) for table, rows in records.items() for record_id, row in rows.items() if not whole or record_id in whole]
+    for table, record_id, row in rows:
+        shown = row if whole else {key: row[key] for key in ("name", "description", "purpose") if row.get(key)}
+        text = f"{table} {record_id}: " + "; ".join(f"{key}: {value}" for key, value in shown.items())
+        used += len(text)
+        if used > SPEC_CHARS and found:
+            break
+        found.append(Passage(source.readable(text), where=f"the specification of {name_of(source.quest_id, source.quests)}", reference=str(record_id), open_to_all=source.open_to_all))
+    return tuple(found), len(rows)
+
+
 ROW_PASSAGES: Mapping[str, Callable[[Mapping[str, Any], ReadFrom], Passage]] = {"list_quest_notes": note_passage, "list_quest_goals": goal_passage}
 
 
@@ -71,12 +89,16 @@ def passages_of(result: ToolResult, source: ReadFrom, limit: int = 0) -> Tuple[P
     return (Passage(text, where=source.place, open_to_all=source.open_to_all),) if text else ()
 
 
-def read_receipt(result: ToolResult, source: ReadFrom, limit: int = 0) -> Receipt:
+def read_receipt(result: ToolResult, source: ReadFrom, limit: int = 0, whole: Sequence[str] = ()) -> Receipt:
     """What a read gave. A read that did not run is failed or refused with why, never an empty success."""
     state = STATE_OF_STATUS[result.status]
     if state not in ("done", "already_so"):
         why = plain(source.readable(result.text)) or "the read gave no answer"
         return Receipt(source.operation, "refused" if state == "refused" else "failed", why=why)
+    if source.operation == "read_spec_records" and isinstance(result.data, Mapping):
+        passages, count = spec_passages(result.data.get("records") or {}, source, whole)
+        return Receipt(source.operation, "done", said="" if passages else "Nothing is written in that specification yet." if not whole else "No record there has that id.",
+                       passages=passages, total=count if count > len(passages) else None, open_to_all=source.open_to_all)
     passages = passages_of(result, source, limit)
     said = "" if passages else plain(source.readable(result.text)) or f"Nothing was found by {source.place}."
     total = result.total if result.total is not None and result.total >= len(passages) else None

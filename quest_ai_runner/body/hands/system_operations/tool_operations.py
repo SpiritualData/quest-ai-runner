@@ -58,7 +58,7 @@ def run_tool(means: Means, turn: Turn, spec: ToolSpec, call: Call) -> Receipt:
     of_quests = isinstance(result.data, Mapping) and result.data.get("quest_ids")      # a log says which quests it belongs to
     quests = call.quests() if call.quest_id or of_quests else None
     if not spec.mutates:
-        return read_receipt(result, ReadFrom(spec.name, call.quest_id, call.subject, quests), int(given.get("limit") or 15))
+        return read_receipt(result, ReadFrom(spec.name, call.quest_id, call.subject, quests), int(given.get("limit") or 15), given.get("whole_record_ids") or ())
     quest = name_of(call.quest_id, quests)
     receipt = change_receipt(spec.name, effect_of(spec), means.registry.effective_args(spec, given, context), result, quest, quests, turn.shared)
     if spec.name in GOAL_OPERATIONS and receipt.state == "done" and not turn.shared:      # others read it: an earlier value is not told

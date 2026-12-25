@@ -11,6 +11,7 @@ from quest_ai_runner.body.hands.system_operations.quest_operations import Means,
 from quest_ai_runner.body.hands.system_operations.receipts import ReadFrom, read_receipt
 from quest_ai_runner.body.hands.system_operations.sentences import OWN_WORDS
 from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest
+from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import card_visible_to_turn
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, build_tool_registry, set_quest_client_factory
 from quest_ai_runner.world.tools.tools_status import ToolStatus
 
@@ -317,6 +318,24 @@ def test_a_record_of_the_quest_the_chat_is_on_may_be_seen_by_all_and_no_other_re
     assert [p.open_to_all for p in call(system, "quest_records").passages] == [False]
     assert [p.open_to_all for p in call(system, "web_search", {"query": "capital"}).passages] == [True]
     assert [p.open_to_all for p in call(system, "search_my_records", {"query": "house"}).passages] == [True, False]
+
+
+def test_a_chat_on_one_quest_searches_no_card_of_another_and_a_chat_on_none_searches_all():
+    told = []
+
+    class Asked(Cards):
+        def assemble(self, text, *, meta=None):
+            told.append(meta)
+            return super().assemble(text, meta=meta)
+
+    system = operations(assembler=Asked())
+    call(system, "search_my_records", {"query": "budget"})
+    call(system, "search_my_records", {"query": "budget"}, subject="")
+    inside, outside = told
+    assert inside["scope_tags"] == [f"quest:{inside['quest_id']}"] and inside["quest_id"]
+    assert not outside.get("scope_tags")
+    assert not card_visible_to_turn({"scope_tags": ["quest:another"]}, inside["scope_tags"])
+    assert card_visible_to_turn({"name": "of no quest"}, inside["scope_tags"])
 
 
 def test_others_reading_the_conversation_keeps_the_logs_closed():

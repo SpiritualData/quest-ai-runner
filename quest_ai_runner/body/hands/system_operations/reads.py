@@ -12,6 +12,8 @@ from hubofhubs.api import Passage, Receipt
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn, offer
 from quest_ai_runner.body.hands.system_operations.which_quest import name_of, states_of
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
+from quest_ai_runner.intelligence.higher_mind.long_term_memory.recent_context import quest_scope_key
+from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import affinity_meta
 
 
 def failed(name: str, why: str) -> Receipt:
@@ -90,7 +92,11 @@ def read_guidance(means: Means, call: Call) -> Receipt:
 # ---- the person's cards and logs -----------------------------------------------------------------------------------------------------------------------------------------
 
 def card_meta(turn: Turn, call: Call) -> Mapping[str, Any]:
-    return {**turn.meta, "user_id": call.person, "quest_id": call.subject or None}
+    """What a card search is told. In a chat on a quest, a card of another quest stays out of it: others may read the chat, and a figure of one quest is no answer about another."""
+    meta = {**turn.meta, "user_id": call.person, "quest_id": call.subject or None}
+    if call.subject and not meta.get("scope_tags"):
+        meta["scope_tags"] = [quest_scope_key(call.subject)]
+    return affinity_meta(meta)
 
 
 def card_passages(turn: Turn, assembled: Any) -> Sequence[Passage]:
@@ -118,7 +124,9 @@ def search_my_records(means: Means, turn: Turn, call: Call) -> Receipt:
             broken.append(f"the cards could not be searched ({type(error).__name__})")
     if broken and not found:
         return failed("search_my_records", "; ".join(broken))
-    receipt = given("search_my_records", found, "Nothing was found.")
+    only_here = means.assembler is not None and bool(call.subject)
+    receipt = given("search_my_records", found, "Nothing was found here. Cards of other quests were not searched." if only_here else "Nothing was found.")
+    receipt = replace(receipt, said="Cards of other quests were not searched.") if only_here and found else receipt
     return replace(receipt, why="; ".join(broken), total=len(found) + 1) if broken else receipt
 
 
