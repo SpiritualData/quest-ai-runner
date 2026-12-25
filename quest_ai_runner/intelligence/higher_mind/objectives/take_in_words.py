@@ -399,7 +399,7 @@ def within(root: Any, client: Any, person: str, words: str, ask_model: Callable[
     esoi_folder.keep_choosing(root)
     after = esoi_folder.read_files(root)
     if new:      # the scaffold of the empty folder is not the quest's
-        after = {name: text for name, text in after.items() if name in before or name.rpartition("/")[2] not in esoi_folder.SCAFFOLD_NAMES and name != "esoi.toml"}
+        after = {name: text for name, text in after.items() if name in before or name != "esoi.toml"}
     files = esoi_folder.changed(before, after)
     saved = client.apply_esoi_folder(SUBJECT, quest_id, files, held.get("revision") or "", words=words) if files else {}
     if saved.get("refused"):

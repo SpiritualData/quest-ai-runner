@@ -254,7 +254,7 @@ def test_a_reply_to_a_line_that_is_not_the_first_is_read_against_it():
     model = Model({"answers": [{"about": "outcome", "for": "", "answer": "pass", "origin": "stated", "words": "Done"}]})
     seen = []
     read = take_in_words(quest, "lee", "Done", lambda p: seen.append(p) or model(p), "q1", act=act)
-    assert read["status"] == "written" and any(f"Solution it applies   {ROOM}" in p for p in seen)
+    assert read["status"] == "written" and any("handed line B" in p and '"letter": "B"' in p and f'"answer": "{ROOM}"' in p for p in seen)
     record = json.loads(quest.files["esoi/interactions/lee.json"])
     assert [o["id"] for o in record["outcomes"]] == [act["applied_id"]]
 

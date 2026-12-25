@@ -21,7 +21,8 @@ INTENTS_FILE = "esoi/intent.csv"
 #: travels in the answers store of the person whose turn it was, which goes to nobody else.
 CHOOSING_FILE = "esoi/interactions/anonymous.json"
 CHOOSING_KEY = "esoi-choosing-record"
-SCAFFOLD_NAMES = ("README.md", "COMPONENTS.md")      # what ``esoi init`` writes for a reader: never part of a new quest's folder
+#: The pages ESOI writes for a reader from the specifications: never part of a quest's folder, which keeps the specifications themselves.
+SCAFFOLD_NAMES = ("README.md", "COMPONENTS.md", "SPECS.md", "diagram.md")
 
 
 @contextmanager
@@ -64,11 +65,11 @@ def keep_choosing(root: Path) -> None:
 
 
 def read_files(root: Path) -> Dict[str, str]:
-    """Every kept file of the folder, relative path -> text."""
+    """Every kept file of the folder, relative path -> text. The pages ESOI writes from the specifications are left out, so they are never saved, changed or deleted here."""
     found: Dict[str, str] = {}
     for path in sorted(root.rglob("*")):
         relative = path.relative_to(root)
-        if path.is_file() and not set(relative.parts) & set(NOT_KEPT_PARTS) and relative.name not in NOT_KEPT_NAMES and relative.suffix != ".lock":
+        if path.is_file() and not set(relative.parts) & set(NOT_KEPT_PARTS) and relative.name not in (*NOT_KEPT_NAMES, *SCAFFOLD_NAMES) and relative.suffix != ".lock":
             found[relative.as_posix()] = path.read_bytes().decode("utf-8")
     return found
 
@@ -104,7 +105,7 @@ def merged_csv(theirs: str, ours: str) -> str:
 def moved_into(made: Mapping[str, str], quest_folder: Mapping[str, str]) -> Dict[str, str]:
     """A folder ``made`` from a person's first words, laid into the folder of the quest just created for them: the intent takes the quest's id, their rows are
     kept and ours are added. A file the quest's folder has and ours has not stays as it is."""
-    ours = {name: text for name, text in made.items() if PurePosixPath(name).name not in SCAFFOLD_NAMES and name != "esoi.toml"}
+    ours = {name: text for name, text in made.items() if name != "esoi.toml"}
     old = next((r.get("intent_id") for r in rows_of(ours.get(INTENTS_FILE, ""))), "")
     new = next((r.get("intent_id") for r in rows_of(quest_folder.get(INTENTS_FILE, ""))), "")
     if old and new and old != new:
