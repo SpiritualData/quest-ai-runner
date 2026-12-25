@@ -121,3 +121,25 @@ def test_what_was_skipped_for_good_is_marked_and_the_next_asks():
 
 def test_the_choice_is_there_for_anyone_with_a_quest():
     assert ask(held({}))["choice"]["waiting"] == "choose" and ask(held())["choice"] is None and ask(held())["quiet"] == "nothing_open"
+
+
+def test_across_quests_the_first_steps_are_compared_and_the_recommended_one_is_weighed_first():
+    holdings = held({"solutions": [own("songs")]}, {"solutions": [own("boat")]})
+    seen = []
+
+    def model(prompt):
+        seen.append(prompt)
+        if "Reply with JSON only, in this order" in prompt:
+            return '{"better": %d}' % (1 if "1. boat" in prompt.lower() else 2)
+        if "Recommended to do next" in prompt:
+            return '{"why": "It cannot wait.", "first_if": "it rains"}'
+        return '{"can_do_now": true, "helps": 2, "same": [], "needs": ""}'
+
+    runner = quest_ai_runner.run(QuestNext)
+    steps = [{"quest_id": "q0", "quest_name": "Quest 0", "text": "Songs"}, {"quest_id": "q1", "quest_name": "Quest 1", "text": "Boat"}]
+    said = runner.recommend(steps, model)
+    assert said == {"first": "q1", "why": "It cannot wait."} and any("the one that matters most first: 1. Quest 0; 2. Quest 1" in p for p in seen)
+    assert not any("Name ONE" in p for p in seen)      # nothing new is thought of: the options are the quests' own steps
+    assert runner.next(holdings)["next"]["application_id"] == "own|q0|songs"
+    assert runner.next({**holdings, "first": said["first"]})["next"]["application_id"] == "own|q1|boat"
+    assert runner.recommend(steps[:1], model) == {}

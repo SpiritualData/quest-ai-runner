@@ -73,7 +73,7 @@
 
 **Name:** Quest Records to the Hub
 
-**Description:** Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. The hub's Understand next focus is the seat that answers.
+**Description:** Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. ESOI orders each quest's open steps, the hub's Ask the question that matters most weighs the interruption, and its Understand next focus compares each quest's first step.
 
 **Advantages:** No rule about what comes next is written for Quest, so it can't drift from ESOI. It is tested with plain records and no database.
 
@@ -87,6 +87,7 @@
 
 **Uses solution ids:**
 - @hub/understand-next-focus
+- @hub/ask-the-question-that-matters-most
 - @esoi/evolve-python-code
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.

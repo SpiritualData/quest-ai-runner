@@ -28,6 +28,10 @@ FINDINGS = {"metric": "add_metric", "last_milestone": "set_final_milestone", "pl
 IN_A_FLOW = {"add_metric", "set_final_milestone", "plan_gap", "uncovered_ideals", "place_existing", "missing_type"}      # completed by a step of the app that has its own sheet
 IDEALS_NAMED = 6                   # in the words that start a Restrategize request; all of them travel as ids
 CHOOSE = {"name": "Choose what comes next", "question": "Which solution do you want to carry out next?"}
+#: A gap in a specification as a step somebody could take, for comparing it with other quests' steps.
+GAPS = {"add_metric": "Decide how to tell that it works", "set_final_milestone": "Decide what finished looks like", "plan_gap": "Plan the work toward it", "unmapped_milestone": "Say what a planned goal is for",
+        "uncovered_ideals": "Find a way toward what is hoped for", "place_existing": "Place the strategies it has", "spec_match": "Look at a solution that already fits",
+        "link_outcome": "Say what it leads to", "set_parent": "Group its goals", "missing_type": "Write down what gets in the way, what is wanted or how to get there"}
 
 
 def joined(*parts: Any) -> str:      # standards-waive: logic-in-its-layer it names the fields of the Quest database and holds no rule
@@ -222,6 +226,21 @@ def priority_of(found: Any, holdings: Mapping[str, Any]) -> Optional[Dict[str, A
     record_id = p.solution_id.rsplit(SEPARATOR, 1)[-1]
     return {"quest_id": p.intent_id, "quest_name": quest.get("name") or "", "text": p.text, "by": p.by[:10], "solution_id": record_id, "goal_id": p.work_id, "milestone_id": p.milestone,
             "solution_name": find(quest.get("solutions") or (), "record_id", record_id).get("name") or ""}
+
+
+def step_text(one: Mapping[str, Any]) -> str:
+    """An application in words that can be compared with another."""
+    gap = GAPS.get(str((one.get("finding") or {}).get("kind") or ""), "")
+    return ": ".join(part for part in (one.get("solution_name") or (one.get("finding") or {}).get("solution_name"), one.get("question") or gap) if part)
+
+
+def first_steps(holdings: Mapping[str, Any], applications: Sequence[Mapping[str, Any]]) -> List[Dict[str, str]]:
+    """Each quest's first open step, in the person's order of quests."""
+    firsts: Dict[str, Mapping[str, Any]] = {}
+    for one in applications:
+        if one["waiting"] != "do" and not one["set_aside"] and step_text(one):
+            firsts.setdefault(one["quest_id"], one)
+    return [{"quest_id": one["quest_id"], "quest_name": one["quest_name"], "text": step_text(one)} for one in (firsts.get(q["quest_id"]) for q in holdings.get("quests") or ()) if one]
 
 
 def offers_in_order(held: Mapping[str, Any], taken: Sequence[str]) -> List[Tuple[Mapping[str, Any], str]]:

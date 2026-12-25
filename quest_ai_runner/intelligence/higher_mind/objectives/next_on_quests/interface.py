@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import typing
-from typing import Any, Callable, Mapping, Optional
+from typing import Any, Callable, Mapping, Sequence
 from esoi import solution
 
 
@@ -12,12 +12,20 @@ from esoi import solution
 @typing.runtime_checkable
 class QuestNext(typing.Protocol):
     """What a person should turn to next on their quests, as one application of a solution. The host hands over what Quest holds (``holdings``, read from its database and unjudged; the shape is in
-    ``quest_situation.py``); what could be next and its order are ESOI's (``understand-next-focus``), whether it is worth interrupting for is the hub's, and nothing is decided here."""
+    ``quest_situation.py``); each quest's open steps and their order are ESOI's, whether one is worth interrupting for and which quest's step comes first are the hub's, and nothing is decided here."""
 
-    def next(self, holdings: Mapping[str, Any], history: Mapping[str, Any] = {}, invited: bool = False, ask: Optional[Callable[[str], str]] = None) -> Mapping[str, Any]:
-        """``priority`` (what everything is ordered for, or None), ``applications`` (every one, in order), ``next`` (the one that asks for attention now, or None), ``why``, ``quiet`` and ``next_at``."""
+    def next(self, holdings: Mapping[str, Any], history: Mapping[str, Any] = {}, invited: bool = False) -> Mapping[str, Any]:
+        """No model is called. ``holdings["first"]`` is the quest the last ``recommend`` named, whose steps are weighed first. ``priority`` (what everything is ordered for, or None), ``applications`` (every one, in order), ``next`` (the one that asks for attention now, or None), ``why``, ``quiet`` and ``next_at``."""
         ...
 
     def learned(self, history: Mapping[str, Any], application_id: str, waiting: str, outcome: str, now: str) -> Mapping[str, Any]:
         """The person's history with one more outcome (shown, answered or skipped) of an application, for the host to keep."""
+        ...
+
+    def first_steps(self, holdings: Mapping[str, Any], applications: Sequence[Mapping[str, Any]]) -> Sequence[Mapping[str, str]]:
+        """Each quest's first open step (``quest_id``, ``quest_name``, ``text``) of the applications ``next`` listed, in the person's order of quests."""
+        ...
+
+    def recommend(self, steps: Sequence[Mapping[str, str]], ask: Callable[[str], str]) -> Mapping[str, str]:
+        """``{"first", "why"}``: the quest whose first step comes first, compared with model calls (slow: call it off the request path); empty when there is nothing to compare."""
         ...

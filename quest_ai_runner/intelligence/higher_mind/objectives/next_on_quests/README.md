@@ -20,7 +20,7 @@ Part of [Quest Intents](../README.md)
 - **Uses:** `@hub/understand-next-focus`, `@esoi/evolve-python-code`
 - **Used by:** [Work from the person's quests](../../../SPECS.md#quest-intents)
 - **Entry call:** `quest_ai_runner.run("know-what-is-next-on-quests", ...)`
-- **Selected implementation:** **[Quest Records to the Hub](SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub):** Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. The hub's Understand next focus is the seat that answers.
+- **Selected implementation:** **[Quest Records to the Hub](SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub):** Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. ESOI orders each quest's open steps, the hub's Ask the question that matters most weighs the interruption, and its Understand next focus compares each quest's first step.
 - **Metric:** **[Check answers against labels](SPECS.md#metric-for-know-what-is-next-on-a-persons-quests):** Show the people who rely on an implementation's answers how well it does on cases it has not seen.
   - **Formula:** [(labelled-answer-check, 1)]
   - **Measured by:**
@@ -42,7 +42,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 | Implementation | Handle | Purpose | Code | Selected | Depends on |
 |---|---|---|---|---|---|
-| **[Quest Records to the Hub](SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub)** | `know-what-is-next-on-quests:quest-records-to-the-hub` | Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. The hub's Understand next focus is the seat that answers. | [`next_on_quests.py`](next_on_quests.py) | selected | `@hub/understand-next-focus`, `@esoi/evolve-python-code` |
+| **[Quest Records to the Hub](SPECS.md#know-what-is-next-on-questsquest-records-to-the-hub)** | `know-what-is-next-on-quests:quest-records-to-the-hub` | Pure functions rename and reshape: records to a situation, candidates to applications, kept ids to ESOI's. ESOI orders each quest's open steps, the hub's Ask the question that matters most weighs the interruption, and its Understand next focus compares each quest's first step. | [`next_on_quests.py`](next_on_quests.py) | selected | `@hub/understand-next-focus`, `@esoi/evolve-python-code` |
 
 ## Metrics
 
