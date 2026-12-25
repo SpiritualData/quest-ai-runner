@@ -85,3 +85,10 @@ def test_the_no_model_vote_arm_also_decides_the_path_first(monkeypatch):
     with esoi.override("route-a-request", "nearest_vote", scope="quest_ai_runner"):
         route(turn(NS(query=lambda spec: Read())), rs)
     assert rs.chosen_path == "product_docs" and rs._forced_plan.action == "answer"
+
+
+def test_a_short_turn_answers_from_the_documentation_read_and_no_plan_is_set(monkeypatch):
+    route_returning("product_docs", monkeypatch)
+    rs = NS(user_message="how does a workflow start", transcript="", quest_id="", gathered=[], _forced_plan=None, short_turn=NS(enabled=True))
+    route(turn(NS(query=lambda spec: Read())), rs)
+    assert rs.gathered == [{"kind": "query", "text": "how the product works"}] and rs._forced_plan is None

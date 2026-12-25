@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A question about the product, or a report that something in it is broken, is answered by the short turn from the documentation read for it; an attached environment no longer takes it over.
 - The planner is told of the goal write it may call, and a refused tool name says which tools to call instead of ending in "I cannot add goals".
 - The check for dates and figures no record holds works again for plans and drafted texts, where it had failed without a word since 0.7.23; such a failure is now logged.
 - A read of all quests together shows where each stands as last written, where its caps and limits are kept.

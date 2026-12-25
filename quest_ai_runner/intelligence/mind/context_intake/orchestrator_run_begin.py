@@ -505,7 +505,7 @@ class RunBeginMixin:
 
     def route_to_documentation(self, rs: SimpleNamespace, emit: Any) -> None:
         """Ask the selected Route a Request arm for the turn's path, when that arm decides the path in one call (it declares ``DECIDES_PATH``); when the path is ``product_docs``, read
-        the documentation now (the retrieval's own query, the same read a planner step would make) and set the turn's plan to answer from it. Any other path, an arm that does not decide
+        the documentation now (the retrieval's own query, the same read a planner step would make) for the short turn to answer from, or, where there is none, set the turn's plan to answer from it. Any other path, an arm that does not decide
         the path in one call (``planner_derived`` and the rest: the planner decides), or a failure leaves the turn to the planner, exactly as before. The path is kept on ``rs.chosen_path``."""
         try:
             if getattr(rs, "path_ahead", None) is None:
@@ -527,6 +527,8 @@ class RunBeginMixin:
                 rs.gathered.append(read.to_dict())
         except Exception:  # noqa: BLE001 -- the documentation may already be in the turn's view; the answer is still written from what the turn holds
             log.warning("documentation read failed", exc_info=True)
+        if getattr(rs, "short_turn", None) is not None and rs.short_turn.enabled:
+            return      # the short turn answers from the documentation just read; what it finds missing or ordered is the planner's
         rs._forced_plan = PlanDecision(action="answer", user_intent="ask", needs_records=False,
                                        rationale="A question about how the product works: answered from the documentation read for this turn.")
         from quest_ai_runner.intelligence.mind.request_router.examples_path import ModelPlumbing
