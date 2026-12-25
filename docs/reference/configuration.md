@@ -182,7 +182,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_OVERSEER_MAX_SIGNALS` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/explanation/overseer.md` |
 | `QAR_OVERSEER_TIER` |  | `body/configuration/cli_config.py` | `.env.example`, `docs/explanation/overseer.md` |
 | `QAR_PATH_EXAMPLES_FILE` | A JSON lines file of the deployment's labelled requests for the one-call path choice (Route a Request, examples_classifier): each line has label (one of the nine path names), example (the request) and optionally context (the card text shown for it). Without it a small invented starter set shipped with the library is used. Keep a deployment's real requests in its own file, never in a repository. | `intelligence/mind/request_router/examples_path.py` | - |
-| `QAR_PLANNER_COMPACT_SCHEMA` |  | `body/configuration/cli_config.py` | - |
+| `QAR_PLANNER_COMPACT_SCHEMA` | 1/true/on/yes sends the planner's decide schema without most field descriptions, so they are not paid for on every planning call; any other value sends them. | `body/configuration/cli_config.py` | - |
 | `QAR_PLANNER_MODEL` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
 | `QAR_PLANNER_PROMPT_PROFILE` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
 | `QAR_PLANNER_REACH_JUDGE` |  | `body/configuration/cli_config.py` | `docs/explanation/cheap-model-routing.md` |
