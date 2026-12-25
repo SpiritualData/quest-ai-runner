@@ -9,6 +9,7 @@ from typing import Any, Callable, Optional, Sequence, Tuple
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import reachable_quest_rows
 
 log = logging.getLogger("quest-ai-runner.operations")
+QUESTS_NAMED = 8
 ID_SHAPE = re.compile(r"quest_\S+|[0-9a-f]{24}")
 
 
@@ -52,6 +53,15 @@ def matching(named: str, quests: Sequence[ReachableQuest]) -> Sequence[Reachable
         return ()
     exact = [q for q in quests if words_of(q.name) == wanted]
     return exact or [q for q in quests if wanted <= words_of(f"{q.name} {q.outcome}")]
+
+
+def which_to_ask(quests: Optional[Sequence[ReachableQuest]], shared: bool = False) -> str:
+    """What to ask when no quest was named and none is open, with some of their quests to choose from; others who read along are not told the names."""
+    if not quests:
+        return ""
+    names = "" if shared else ": " + ", ".join(name_of(q.quest_id, quests) for q in quests[:QUESTS_NAMED])
+    more = f" and {len(quests) - QUESTS_NAMED} more" if names and len(quests) > QUESTS_NAMED else ""
+    return f". No quest is open and they named none, so ask them which quest it is for{names}{more}. Name the ones it could belong to."
 
 
 def which_quest(named: str, quests: Callable[[], Optional[Sequence[ReachableQuest]]], subject: str, shared: bool = False) -> Tuple[str, str]:

@@ -96,9 +96,14 @@ def test_a_goal_of_a_week_and_a_quest_text_carry_their_standard_and_a_goal_of_a_
     of = lean()[0].standards
     assert of("add_goal", {"title": "Stretch", "when": "2026-12-26"}) == []
     week = of("add_goal", {"title": "Write my book", "when": "week"})
-    assert [(s["input"], s["keeps_their_words"]) for s in week] == [("title", False)] and "WEEK goal" in week[0]["standard"]
+    assert [(s["input"], s["their_words_stand"]) for s in week] == [("title", True)] and "WEEK goal" in week[0]["standard"]
     outcome = of("change_quest", {"outcome": "I run marathons.", "start_date": "2027-01-01"})
-    assert [s["input"] for s in outcome] == ["outcome"] and outcome[0]["keeps_their_words"] and "end state" in outcome[0]["standard"]
+    assert [s["input"] for s in outcome] == ["outcome"] and "end state" in outcome[0]["standard"]
+
+
+def test_a_goal_with_no_quest_open_or_named_is_refused_with_the_quests_to_ask_about():
+    receipt = lean()[0].carry_out("add_goal", {"title": "Buy supplies", "when": "week"}, "u1", "")
+    assert receipt.state == "refused" and receipt.missing == ("quest",) and "ask them which quest" in receipt.why and "\u201c" in receipt.why
 
 
 def test_no_em_dash_is_written_whatever_operation_writes():

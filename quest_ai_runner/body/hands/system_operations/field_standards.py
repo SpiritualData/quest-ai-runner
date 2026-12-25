@@ -20,18 +20,18 @@ def field_standard(field: str) -> str:
     return said if field in WHOLE_TEXT else said + "\nThe text may be one part added to the field: rules about how much the whole field holds do not apply to it."
 
 
-def standard(name: str, text: Any, said: str, keeps_their_words: bool = True) -> Mapping[str, Any]:
-    return {"input": name, "text": str(text), "standard": said, "keeps_their_words": keeps_their_words}
+def standard(name: str, text: Any, said: str) -> Mapping[str, Any]:
+    return {"input": name, "text": str(text), "standard": said}
 
 
 def goal_standards(inputs: Mapping[str, Any]) -> List[Mapping[str, Any]]:
-    """A goal for a week or longer: how it is worded, unless they worded it, and that it fits its period, whoever worded it."""
+    """A goal for a week or longer: how it is worded and that it fits its period. A goal they worded themselves is saved as it is."""
     kind, title = period_kind(str(inputs.get("when") or inputs.get("period") or "")), inputs.get("title")
     if kind not in LONGER_THAN_A_DAY or not title:
         return []
     fits = (f"{GOAL_PERIOD_NUANCES[kind]}\nIt can be finished within one {kind}. A goal that needs longer breaks this: they are told so, or it is split into "
             f"goals that each fit a {kind}.")
-    return [standard("title", title, fits, keeps_their_words=False)]
+    return [{**standard("title", title, fits), "their_words_stand": True}]
 
 
 def standards_for(operation: str, inputs: Mapping[str, Any]) -> List[Mapping[str, Any]]:

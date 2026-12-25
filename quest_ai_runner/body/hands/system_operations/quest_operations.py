@@ -17,7 +17,7 @@ from quest_ai_runner.body.hands.system_operations.hand_off import acting_entries
 from quest_ai_runner.body.hands.system_operations.held import ASKED_FLAGS, NOT_NAMED, held_for_yes, words_for
 from quest_ai_runner.body.hands.system_operations.reads import own_entries, reading_entries
 from quest_ai_runner.body.hands.system_operations.tool_operations import tool_entries
-from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, name_of, reachable, which_quest
+from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, name_of, reachable, which_quest, which_to_ask
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolSpec
 
 DOCS_ONLY = "their plan uses the public documentation only; a subscription opens their records and changes"
@@ -130,9 +130,11 @@ class QuestOperations(SystemOperating):
             quest_id, why_not = which_quest(named, self.quests, subject, self.turn.shared)
             if why_not:
                 return Receipt(name, "refused", effect, why=why_not)
-        missing = entry.operation.missing(inputs) + (("quest",) if entry.needs_quest and not quest_id else ())
+        lacks_quest = entry.needs_quest and not quest_id
+        missing = entry.operation.missing(inputs) + (("quest",) if lacks_quest else ())
         if missing:
-            return Receipt(name, "refused", effect, missing=missing, why="required inputs were not given")
+            why = f"required inputs were not given{which_to_ask(self.quests(), self.turn.shared) if lacks_quest else ''}"
+            return Receipt(name, "refused", effect, missing=missing, why=why)
         return Call(inputs, person, subject, quest_id, self.quests)
 
     def run_entry(self, entry: Entry, inputs: Dict[str, Any], person: str, subject: str) -> Receipt:
