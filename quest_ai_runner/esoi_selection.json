@@ -252,13 +252,6 @@
   },
   "specializes": "@hub/carry-out-a-systems-operations"
  },
- "check-a-decision-with-independent-views": {
-  "applies": "@esoi/evolve-python-code",
-  "default": "chat_reply_views",
-  "modules": {
-   "chat_reply_views": "quest_ai_runner.intelligence.critical_thinking.decision_check.reply_views"
-  }
- },
  "check-goal-completion": {
   "applies": "@esoi/evolve-python-code",
   "default": "qar_judges",
