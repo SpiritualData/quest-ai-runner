@@ -54,7 +54,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from quest_ai_runner.body.configuration.runtime_settings import process_environment
-from quest_ai_runner.world.tools.tools_status import RECEIPT_WORDS, ToolStatus, as_status
+from quest_ai_runner.world.tools.tools_status import RECEIPT_WORDS, ToolStatus, as_status, decision_id_of
 from quest_ai_runner.self.integrity.prompts.prompt_specs import declare, render_prompt
 from hubofhubs.api import as_tag_list, scope_tags_allow
 
@@ -402,6 +402,7 @@ class RecipeOutcome:
     llm_calls: int
     seconds: float
     status: Any = None
+    decision_id: str = ""        # the approval card a held write waits on
 
     def __post_init__(self) -> None:
         self.status = as_status(self.status) or (ToolStatus.APPLIED if self.ok else ToolStatus.FAILED)
@@ -504,7 +505,8 @@ class RecipeRunner:
             return RecipeOutcome(recipe_id=recipe.id, tool=recipe.tool, args=args,
                                  text=text, ok=result.ok, mutates=bool(spec.mutates),
                                  llm_calls=llm_calls, seconds=time.monotonic() - started,
-                                 status=result.status)
+                                 status=result.status,
+                                 decision_id=decision_id_of(result.data) if result.status is ToolStatus.HELD else "")
         except Exception as e:  # noqa: BLE001 -- a recipe must never break a turn
             log.warning("Recipe fast path failed, taking the normal path: %s: %s",
                         type(e).__name__, e)

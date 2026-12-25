@@ -24,6 +24,19 @@ from quest_ai_runner.body.muscle_memory.standard_operations import carry_out_req
 from hubofhubs.api import remove_em_dashes
 
 
+def end_on_card(res: OrchestratorResult, card: str) -> None:
+    """End the turn on the approval card an operation raised, as a planned confirm does; no card leaves the answer."""
+    if card:
+        res.kind, res.decision_id, res.question = "confirm", card, res.text
+
+
+def ending_event(res: OrchestratorResult, data: Dict[str, Any]) -> ProgressEvent:
+    """The one event that ends a turn an operation answered: the card it waits on, or its answer."""
+    if res.decision_id:
+        return ProgressEvent(type=EVENT_DECISION, text=res.text, decision_id=res.decision_id, result_kind=res.kind, data=data)
+    return ProgressEvent(type=EVENT_RESULT, text=res.text, result_kind=res.kind, data=data)
+
+
 class TurnNotTaken(Exception):
     """The turn's judgments came in and say another step takes it."""
 
@@ -58,7 +71,8 @@ class RecipesMixin:
     def _recipe_fast_path(self, user_message: str, *, quest_id: Optional[str],
                           context_meta: Optional[Dict[str, Any]],
                           emit: "_Emitter") -> Optional[OrchestratorResult]:
-        """Replay a known operation now, or None to take the normal path. Never raises."""
+        """Replay a known operation now, or None to take the normal path. Never raises, and never hands on a request whose operation already ran."""
+        outcome = None
         try:
             tags = self._recipe_scope_tags(quest_id, context_meta)
             runner = RecipeRunner(self.recipes, self.tools, fill_args=self._recipe_fill_args)
@@ -96,6 +110,7 @@ class RecipesMixin:
             res = OrchestratorResult(kind="answer", text=outcome.text, steps=0,
                                      rationale=f"recipe {outcome.recipe_id} ({outcome.tool})",
                                      exit_reason="recipe", execution_record=record)
+            end_on_card(res, outcome.decision_id)
             try:
                 res.tokens_in = int(getattr(self.provider, "tokens_in", 0) or 0)
                 res.tokens_out = int(getattr(self.provider, "tokens_out", 0) or 0)
@@ -104,16 +119,27 @@ class RecipesMixin:
             emit.emit(ProgressEvent(type=EVENT_EXEC, step=0, text=f"tool {outcome.tool}",
                                     data={"phase": "done", "tool": outcome.tool,
                                           "recipe": outcome.recipe_id}))
-            emit.emit(ProgressEvent(type=EVENT_DECISION if card else EVENT_RESULT, text=res.text, result_kind=res.kind, **({"decision_id": card} if card else {}),
+            emit.emit(ending_event(res,
                                     data={"exit_reason": "recipe", "recipe_id": outcome.recipe_id,
                                           "llm_calls": outcome.llm_calls}))
-            emit.emit(ProgressEvent(type=EVENT_DONE, result_kind="answer", step=0))
+            emit.emit(ProgressEvent(type=EVENT_DONE, result_kind=res.kind, step=0))
             log.info("Recipe fast path: %s via %s in %.2fs (%d model call(s))",
                      outcome.recipe_id, outcome.tool, outcome.seconds, outcome.llm_calls)
             return res
         except Exception as e:  # noqa: BLE001 -- the fast path must never break a turn
-            log.warning("Recipe fast path skipped: %s: %s", type(e).__name__, e, exc_info=True)
-            return None
+            if outcome is None:
+                log.warning("Recipe fast path skipped: %s: %s", type(e).__name__, e, exc_info=True)
+                return None
+            log.error("Recipe ran but could not be reported in full: %s: %s", type(e).__name__, e, exc_info=True)
+            return self._answered_by_operation("recipe", outcome.text, outcome.decision_id, emit)
+
+    def _answered_by_operation(self, path: str, text: str, card: str, emit: "_Emitter") -> OrchestratorResult:
+        """End the turn on what an operation that already ran returned, so no other step runs it again."""
+        res = OrchestratorResult(kind="answer", text=remove_em_dashes(text), steps=0, rationale=path, exit_reason=path)
+        end_on_card(res, card)
+        emit.emit(ending_event(res, data={"exit_reason": path}))
+        emit.emit(ProgressEvent(type=EVENT_DONE, result_kind=res.kind, step=0))
+        return res
 
     def _attached_descriptions(self, attachments: Optional[List[Dict[str, Any]]]) -> str:
         """What the attached pictures and files say, as text, so an operation can fill its values from a receipt; "" when there are none or they could not be read."""
@@ -149,6 +175,7 @@ class RecipesMixin:
             if "turn" not in taking:
                 taking["turn"] = may_take is None or bool(may_take())
             return taking["turn"]
+        outcome: Dict[str, Any] = {}
         try:
             if self.tools is None:
                 return None, None
@@ -230,8 +257,7 @@ class RecipesMixin:
                 pass
             res.gathered = []
             card = next((str((step.get("data") or {}).get("decision_id") or "") for step in outcome.get("steps") or [] if isinstance(step.get("data"), Mapping)), "")
-            if card:          # an approval card was raised: the turn ends on it, as a planned confirm does
-                res.kind, res.decision_id, res.question = "confirm", card, res.text
+            end_on_card(res, card)
             # NEURAL PATHWAYS, TURN END: the direct path owes the same record a planned turn does. ``carry_out``'s own steps are already
             # in the shape the hub's ``entry_for`` wants ({kind, name, args}), so this calls the hub's ``turn_support`` directly rather
             # than ``turn_pathways.record_turn`` (which rebuilds steps from planner-shaped observations this turn never produced).
@@ -253,7 +279,7 @@ class RecipesMixin:
                                         data={"phase": "done" if step["ok"] else "failed", "tool": step["call"], "output": str(step["text"])[:600]}))
             emit.emit(ProgressEvent(type=EVENT_EXEC, step=0, text=f"practiced operation {outcome.get('operation')}",
                                     data={"phase": "done", "operation": outcome.get("operation")}))
-            emit.emit(ProgressEvent(type=EVENT_RESULT, text=res.text, result_kind="answer",
+            emit.emit(ending_event(res,
                                     data={"exit_reason": "practiced", "operation": outcome.get("operation"),
                                           "llm_calls": outcome.get("model_calls"), **practiced_data}))
             emit.emit(ProgressEvent(type=EVENT_DONE, result_kind=res.kind, step=0))
@@ -263,8 +289,11 @@ class RecipesMixin:
         except TurnNotTaken:
             return None, None
         except Exception as e:  # noqa: BLE001 -- the direct path must never break a turn
-            log.warning("Practiced operation fast path skipped: %s: %s", type(e).__name__, e, exc_info=True)
-            return None, None
+            if not outcome.get("direct"):
+                log.warning("Practiced operation fast path skipped: %s: %s", type(e).__name__, e, exc_info=True)
+                return None, None
+            log.error("Practiced operation ran but could not be reported in full: %s: %s", type(e).__name__, e, exc_info=True)
+            return self._answered_by_operation("practiced", str(outcome.get("reply") or ""), "", emit), outcome
 
     def _record_practiced_pathway(self, user_message: str, outcome: Dict[str, Any], *, met: bool, ctx_meta: Dict[str, Any]) -> None:
         """Neural Pathways, turn end, for a direct-path turn: the same record a planned turn's ``turn_pathways.record_turn`` writes, built

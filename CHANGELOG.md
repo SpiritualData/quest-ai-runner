@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- An operation replayed from an earlier request is no longer done twice: since 0.7.25 the turn failed right after the change was made and was then handled again. An error after an operation ran now ends the turn on its result, and one that waits for approval names its card.
 - A person's open words are taken into a quest (`take_in_words`, `take_in_words_spec`): they see once what was understood, and each step goes to whoever does it (AI task, automation, offered or required person). New client methods `get_esoi_folder` and `apply_esoi_folder`; `create_decision` takes `takes`, `screen` and `act`; asks answered in words get no default, button or deadline.
 - A goal is placed or moved to the time the person gave, and they are told what else is on then; it is no longer put at another time without a word.
 - A question about something logged that names no quest reads the logs of every quest at once, and a person with few quests is not looked up by quest name.

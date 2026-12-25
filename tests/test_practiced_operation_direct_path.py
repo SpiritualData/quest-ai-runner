@@ -268,3 +268,16 @@ def test_a_short_message_is_read_with_this_conversation_alone_when_the_host_says
     provider.answer = lambda messages, **k: (prompts.append(messages[0]["content"]), scripted(messages, **k))[1]
     orch.run("what's on my schedule tomorrow?", transcript="user: add a goal to run 5k", context_meta={"user_id": "u1", "current_conversation": ""})
     assert "add a goal to run 5k" not in prompts[0]
+
+
+def test_a_direct_write_is_never_made_again_when_reporting_it_fails(monkeypatch):
+    from quest_ai_runner.intelligence.mind.planner import orchestrator_recipes
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("cannot count the outcome")
+    monkeypatch.setattr(orchestrator_recipes, "count_outcome", broken)
+    orch, provider = build([CONFIRM_ADD_GOAL])
+    CALLED.clear()
+    res = orch.run("add a goal to run 5k on my fitness quest", context_meta={"user_id": "u1"})
+    assert res.exit_reason == "practiced" and provider.plan_calls == 0
+    assert [name for name, _ in CALLED].count("create_quest_goal") == 1

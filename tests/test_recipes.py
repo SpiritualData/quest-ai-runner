@@ -161,6 +161,35 @@ def test_a_recipe_write_with_an_unknown_outcome_is_answered_with_a_receipt_and_n
     assert not res.execution_record.any_success and res.execution_record.facts[0].failed
 
 
+def test_a_recipe_write_that_waits_for_approval_ends_the_turn_on_its_card():
+    calls = []
+
+    def handler(args, ctx):
+        calls.append(dict(args))
+        return ToolResult(ok=False, status="held", text="Waiting for your approval.", data={"decision_id": "d1"})
+    tools = ToolRegistry([ToolSpec(
+        name="complete_habit", description="Mark a habit done today.", handler=handler, when_to_use="mark a habit done",
+        when_not_to_use="reading habits", mutates=True, keywords=("habit", "done"),
+        parameters={"type": "object", "required": ["habit"], "properties": {"habit": {"type": "string"}}})])
+    provider = StubProvider(decisions=[{"applies": True, "args": {"habit": "yoga"}}])
+    res = make_orch(provider, tools, learned_store()).run("mark my yoga habit done", quest_id="q1")
+    assert (res.kind, res.decision_id, res.exit_reason) == ("confirm", "d1", "recipe")
+    assert len(calls) == 1
+
+
+def test_a_recipe_that_ran_is_never_run_again_when_reporting_it_fails(monkeypatch):
+    from quest_ai_runner.intelligence.mind.planner import orchestrator_recipes
+
+    def broken(*args, **kwargs):
+        raise RuntimeError("cannot build the record")
+    calls = []
+    provider = StubProvider(decisions=[{"applies": True, "args": {"habit": "yoga"}}])
+    orch = make_orch(provider, habit_registry(calls), learned_store())
+    monkeypatch.setattr(orchestrator_recipes, "ExecutionRecord", broken)
+    res = orch.run("mark my yoga habit done", quest_id="q1")
+    assert res.text == "Marked yoga done." and len(calls) == 1
+
+
 def test_exact_repeat_of_a_read_only_recipe_needs_no_model_call():
     store = RecipeStore()
     store.learn("list my habits for today", "complete_habit", {"habit": "all"}, scope_tags=["quest:q1"])
