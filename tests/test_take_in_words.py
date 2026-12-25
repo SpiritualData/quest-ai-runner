@@ -1,6 +1,7 @@
 """A person's open words taken into a quest: the real hub and the real ``esoi`` command line in a temporary folder, a scripted model and a fake Quest."""
 import inspect
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -42,10 +43,37 @@ ALL_LINES = (line(BED), line(ROUTER, "Kim (human, required)"), line(ROOM, "Coord
 class Model:
     """The caller's model: the readings of replies in order; the small judgements answer from fixed data."""
 
-    def __init__(self, *replies, ai=(), changed=()):
-        self.replies, self.ai, self.changed = list(replies), list(ai), list(changed)
+    def __init__(self, *replies, ai=(), changed=(), later=()):
+        self.replies, self.ai, self.changed, self.later = list(replies), list(ai), list(changed), list(later)
+
+    def judging(self, prompt):
+        """Comparing the options, and whether a line is wanted now."""
+        if "Name ONE" in prompt:
+            return '{"option": ""}'
+        if "are the same action" in prompt:
+            return '{"same": []}'
+        if "can_do_now" in prompt:
+            return '{"can_do_now": true, "helps": 2}'
+        if "A suggestion:" in prompt:
+            return '{"needs": ""}'
+        if "in this order" in prompt:
+            return '{"better": 1}'
+        if "Recommended to do next" in prompt:
+            return '{"why": "It cannot wait.", "first_if": "it rains"}'
+        if "has the time the line itself names come" in prompt:
+            numbered = re.findall(r"^(\d+)\. (.*)$", prompt, re.M)
+            return json.dumps({"now": [{"n": int(n), "words": text} for n, text in numbered if text not in self.later]})
+        return ""
 
     def __call__(self, prompt):
+        if judged := self.judging(prompt):
+            return judged
+        if "Copy out of their words" in prompt:      # the first reading of open words: what is to be done
+            lines = [a for a in self.replies[0]["answers"] if a["about"] == "solution"]
+            return json.dumps({"problems": [], "wishes": ["I'd love to be asleep by 11 on work nights"], "signs": [], "conflicting": [],
+                               "actions": [{"action": a["answer"], "sure": "would like to", "sure_words": "I'd love to", "options": [], "by": "", "reason": ""} for a in lines]})
+        if "THE NUMBERED THINGS" in prompt:
+            return json.dumps({"name": "Energy after work", "vision": "I have energy after work", "lines": []})
         if "SOLUTIONS HERE:" in prompt:
             return '{"same": []}'
         if "SETTLED ANSWERS" in prompt:
@@ -121,7 +149,7 @@ def empty_folder(owner=""):
         assert made.returncode == 0, made.stderr
         files = esoi_folder.read_files(Path(root))
     header = files["esoi/intent.csv"].strip().split(",")
-    row = {"intent_id": "int-1", "owner": owner}
+    row = {"intent_id": "int-1", "owner": owner, "name": "Energy after work", "vision_statement": "I have energy after work"}      # held already, so a reply is read against it
     files["esoi/intent.csv"] += ",".join(row.get(c, "") for c in header) + "\n"
     return {name: text for name, text in files.items() if name.rpartition("/")[2] not in esoi_folder.SCAFFOLD_NAMES}
 
@@ -139,7 +167,17 @@ def told(quest, *lines, person="u1", **more):
     return take_in_words(quest, person, SAID, Model(first(*lines), **more), "q1")
 
 
+def chosen(quest, person="u1", ai=()):
+    """Several things to do are options first: every one of them is chosen, by number."""
+    if not quest.asks or quest.asks[-1]["act"]["kind"] != "choose-option":
+        return None
+    every = len(esoi_folder.rows_of(quest.files["esoi/applied_solutions.csv"]))      # the screen shows the best few; all can be named
+    numbers = ", ".join(str(n) for n in range(1, every + 1))
+    return take_in_words(quest, person, numbers, Model({"answers": []}, ai=ai), "q1", act=quest.asks[-1]["act"])
+
+
 def settled(quest, person="u1", ai=()):
+    chosen(quest, person, ai)
     return take_in_words(quest, person, "All good", Model({"keep": "all", "keep_words": "All good"}, ai=ai), "q1")
 
 
@@ -152,17 +190,20 @@ def test_a_rambling_message_gives_one_screen_and_a_short_reply_settles_it():
     read = told(quest, *ALL_LINES)
     assert read["status"] == "written" and len(quest.asks) == 1 and not quest.tasks and not quest.notes
     ask = quest.asks[0]
-    assert ask["takes"] == "words" and ask["kind"] == "check" and ask["act"]["kind"] == "keep-applied" and "deadline" not in ask and "options" not in ask
+    assert ask["takes"] == "words" and ask["kind"] == "check" and ask["act"]["kind"] == "choose-option" and "deadline" not in ask and "options" not in ask
+    assert ask["summary"] == "Choose what you will do. Reply in your own words."
     assert ask["assignee_user_id"] == "creator", "addressed to the quest's current owner, which empty reads as the creator"
     assert any(e["field"] for e in read["ask"]["screen"]) and "esoi/applied_solutions.csv" in quest.files
 
+    assert chosen(quest)["status"] == "written" and quest.asks[-1]["act"]["kind"] == "keep-applied" and not quest.tasks, "chosen, then checked"
+    checked = len(quest.asks)
     done = settled(quest, ai=[1])
     assert done["status"] == "written", done
-    asked = dict((who, said) for who, said in summaries(quest, 1))
+    asked = dict((who, said) for who, said in summaries(quest, checked))
     assert asked["kim"] == f"To do: {ROUTER}" and asked["lee"] == f"To do: {ROOM}", "two required persons, one matched by name and one by role"
     assert sorted(quest.notes)[-2:] == [f"Waiting for Kim: {ROUTER}", f"Waiting for Lee: {ROOM}"]
     assert [t["title"] for t in quest.tasks] == [BED, LIST], "the unnamed line an AI can do and the AI line go on while two persons are waited for"
-    assert any("no automation called \"lights timer\"" in n for n in quest.notes) and not any(a["act"]["applied_id"].startswith("dim") for a in quest.asks[1:])
+    assert any("no automation called \"lights timer\"" in n for n in quest.notes) and not any(a["act"]["applied_id"].startswith("dim") for a in quest.asks[checked:])
     assert {h["to"] for h in done["handed"]} == {"ai", "automation", "kim", "lee"}
 
     before = (len(quest.asks), len(quest.tasks), len(quest.notes))
@@ -264,8 +305,10 @@ def test_the_owner_in_an_operator_and_an_unmatched_role_go_to_the_quests_current
     quest.current_owner = "lee"
     told(quest, line(BED, "the owner (human, required)"), line(ROOM, "Gardener (human, required)"))
     assert quest.asks[0]["assignee_user_id"] == "lee"
+    chosen(quest)
+    checked = len(quest.asks)
     settled(quest)
-    assert sorted(summaries(quest, 1)) == [("lee", f"To do: {BED}"), ("lee", f"Who is Gardener? Nobody on this quest matches, so reply with who does this: {ROOM}")]
+    assert sorted(summaries(quest, checked)) == [("lee", f"To do: {BED}"), ("lee", f"Who is Gardener? Nobody on this quest matches, so reply with who does this: {ROOM}")]
 
 
 def test_a_new_quest_is_made_by_the_clients_own_create_and_the_folder_saved_under_it():
@@ -305,3 +348,16 @@ def test_the_lanes_raise_decisions_files_a_words_ask_with_no_default_or_buttons(
     assert done["raised"] == ["a-1"] and not asked_model
     made = quest.asks[0]
     assert made["takes"] == "words" and not {"options", "buttons", "deadline", "default_on_silence"} & set(made)
+
+
+def test_a_line_not_wanted_yet_is_kept_and_the_whole_list_writes_nothing():
+    quest = Quest()
+    told(quest, line(LIST, "AI (AI)"))
+    done = take_in_words(quest, "u1", "All good", Model({"keep": "all", "keep_words": "All good"}, later=[LIST]), "q1")
+    assert done["status"] == "written" and done["later"] and not quest.tasks
+
+    many = Quest()
+    told(many, *ALL_LINES)
+    held, saved = many.specs(), len(many.applied)
+    listed = take_in_words(many, "u1", "show me all of them", Model({"answers": []}), "q1", act=many.asks[-1]["act"])
+    assert listed["status"] == "all_options" and LIST in listed["message"] and many.specs() == held and len(many.applied) == saved

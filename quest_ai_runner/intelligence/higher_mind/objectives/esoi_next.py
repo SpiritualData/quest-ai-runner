@@ -211,6 +211,12 @@ def raise_decisions(client: Any, person_key: str, assignee_user_id: str, queue: 
     offered = queue.offer(person_key, focus)
     if not offered["ok"]:
         return {"ok": False, "raised": [], "settled": settled, "ways": {}, "error": offered["error"]}
+    model = model_from_provider(provider) if provider is not None else None
+    if model and any(a.get("takes") == "work" for a in offered.get("handed", [])):
+        offered = queue.work(person_key, model, focus)      # AI's part first: the other options, the comparison, a choice handed to it
+        if not offered["ok"]:
+            return {"ok": False, "raised": [], "settled": settled, "ways": {}, "error": offered["error"]}
+    whole = offered
     in_words = [a for a in [*offered["asks"], *offered.get("handed", [])] if a.get("takes") == "words"]
     offered = {**offered, "asks": [a for a in offered["asks"] if a.get("takes") != "words"]}
     worded: List[str] = []
@@ -218,10 +224,9 @@ def raise_decisions(client: Any, person_key: str, assignee_user_id: str, queue: 
     if in_words:
         # A carry-out is routed line by line and needs the quest; a check or a question is one ask to whom the caller names.
         if quest_id:
-            steps = on_quest(plan_next(client, queue, person_key, quest_id, str(in_words[0].get("intent") or ""),
-                                       model_from_provider(provider) if provider is not None else None), quest_id)
+            steps = on_quest(plan_next(client, queue, person_key, quest_id, str(in_words[0].get("intent") or ""), model, offered=whole), quest_id)
         else:
-            steps = [ask_step(a, assignee_user_id, None) for a in in_words if a in offered.get("handed", []) or a["kind"] != "carry-out"]
+            steps = [ask_step(a, assignee_user_id, None) for a in in_words if a["kind"] != "carry-out"]      # a line needs its quest
         done = carry_out(client, steps)
         if done["failed"]:
             without(queue.answers, done["failed"])
@@ -260,7 +265,8 @@ def raise_decisions(client: Any, person_key: str, assignee_user_id: str, queue: 
         wait = {"choice_id": default_choice, "label": label, "due": (moment + timedelta(days=SILENCE_DAYS)).isoformat(), "decision_id": str(getattr(made, "id", "") or "")} if quiet else None
         note_scope(path, ask["id"], quest_id or "", moment.isoformat(), wait)
         raised.append(ask["id"])
-    return {"ok": True, "raised": raised, "settled": settled, "ways": ways, "error": "", **({"handed": handed} if handed else {})}
+    waiting = whole.get("waiting") or []      # somebody else's turn: shown, not asked
+    return {"ok": True, "raised": raised, "settled": settled, "ways": ways, "error": "", **({"handed": handed} if handed else {}), **({"waiting": waiting} if waiting else {})}
 
 
 def answer(person_key: str, act_id: str, choice_id: str, queue: Optional[EsoiQueue] = None) -> Dict[str, Any]:

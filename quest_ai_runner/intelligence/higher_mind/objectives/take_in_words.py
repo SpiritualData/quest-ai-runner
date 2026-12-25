@@ -1,7 +1,9 @@
 """A person's open words, taken into a quest: the part of Send a decision to the person it belongs to for asks that are answered in words.
 
 ``take_in_words`` gets the quest's ESOI folder, runs the hub's ``reply_in_words`` on it in a temporary folder, saves what changed (all of it or nothing) and then
-puts what comes next with whoever it belongs to. The hub reads the words and ESOI lays out every screen; this module connects the two to Quest:
+puts what comes next with whoever it belongs to. The hub reads the words and ESOI lays out every screen; this module connects the two to Quest. What is AI's to do
+before anyone is asked (``takes`` "work") is done with the hub's ``EsoiQueue.work``, what is somebody else's turn (``waiting``) is shown and not asked, and a line for a
+machine whose result was not asked for now is kept (``later``):
 
 | Who does a line | What happens |
 |---|---|
@@ -21,7 +23,7 @@ import logging
 import sys
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
-from hubofhubs.api import EsoiQueue, to_ask
+from hubofhubs.api import EsoiQueue, asked_for_now, lines_an_ai_can_do
 
 from quest_ai_runner.body.internal_context.quest import esoi_folder
 from quest_ai_runner.body.internal_context.quest.client.quest_client_support import QuestApiError, QuestNotConfigured
@@ -35,16 +37,11 @@ ASK_KIND = "check"
 OWNER_WORDS = ("owner", "the owner", "the intent's owner")
 NOT_IN_DIGEST = ("Last time",)
 SUMMARIES = {"keep-applied": "Check what was understood, then reply in your own words.",
+             "choose-option": "Choose what you will do. Reply in your own words.",
              "answer-application-question": "One thing is still open. Reply in your own words.",
              CARRY_OUT: "To do: {line}",
              "look-back": "Something did not work. Say what should change."}
-
-CAN_AI_SPEC = register(PromptSpec(  # standards-waive: logic-in-its-layer asks what Quest's own queued AI task could do; move to the hub once its change lands
-    id="quest-decision-requests.lines-an-ai-can-do", solution="quest-decision-requests", metric="metric-escalate-to-a-human", tier="fast", cache_layer="none",
-    template=("Each numbered line below is something a person wants done, and nobody is named to do it. Which of them can an AI carry out completely by itself, by reading and "
-              "writing in the person's workspace and on the web? Leave out a line that needs a person's body, presence, own accounts, money, or choice.\n\n{lines}\n\n"
-              "Answer with one JSON object only: {{\"ai\": [numbers]}}. Usually only a few lines, or none."),
-    inputs=("lines",), output_schema={"ai": "array"}))
+STILL_RIGHT = "Check whether your earlier choice still holds. Reply in your own words."
 
 AREA_SPEC = register(PromptSpec(  # standards-waive: logic-in-its-layer areas of life are Quest's own records, needed only to create a quest
     id="quest-decision-requests.area-of-a-new-quest", solution="quest-decision-requests", metric="metric-escalate-to-a-human", tier="fast", cache_layer="none",
@@ -128,87 +125,62 @@ def task_brief(use: Mapping[str, Any]) -> str:
                       "Stay inside what is said above. Anything more that would spend, send, publish or change something of the person's needs their yes first: raise an ask."])
 
 
-def line_ask(act: Mapping[str, Any], use: Mapping[str, Any], may_decide: bool = False) -> Dict[str, Any]:
-    """The hub's ask for one line of a carry-out act that is not the first: ESOI's screen of that line, laid out by the hub."""
-    from esoi.structure.library_adoption.carry_out import screen_of
-    from esoi.structure.library_adoption.screen import as_data
-
-    operator = use.get("operator") or {}
-    return hub_ask({"kind": CARRY_OUT, "act_id": f"{act['act_id']}:{use['applied_as']}", "choice_ids": [], "intent": act.get("intent"), "applied_id": use["applied_as"],
-                   "holder": {"type": operator.get("type"), "name": operator.get("names")}, "uses": [use], "items": use.get("items"), "screen": as_data(screen_of(dict(use)))}, may_decide)
-
-
-class LineQueue(EsoiQueue):
-    """The hub's queue, for a reply to the ask of one line: the reply is read against that line's screen, not the first one ESOI would hand out."""
-
-    def __init__(self, *args: Any, line: str = "", **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        self.line = line
-
-    def offer(self, person: str, focus: str = "") -> Dict[str, Any]:
-        line, self.line = self.line, ""      # the first offer of a reply is what they are replying to; the next is what comes after
-        if line:
-            act = self.json(["next", "--json", "--person", person] + (["--focus", focus] if focus else []), as_ai=True).get("act") or {}
-            uses = act.get("uses") or []
-            use = next((u for u in uses[1:] if u.get("applied_as") == line), None) if act.get("kind") == CARRY_OUT else None
-            if use:
-                return {"ok": True, "asks": [line_ask(act, use, getattr(self, "may_decide", False))]}
-        return super().offer(person, focus)
-
-
-def hub_ask(act: Mapping[str, Any], may_decide: bool) -> Optional[Dict[str, Any]]:
-    """The hub's ask of an act; with ``may_decide`` it names no owner as the one to answer. A hub from before that parameter is called without it."""
-    if may_decide:
-        try:
-            return to_ask(act, may_decide)
-        except TypeError:
-            pass
-    return to_ask(act)
-
-
-def queue_on(**kwargs: Any) -> LineQueue:
-    """The queue for a turn whose person Quest has checked may edit the quest. ``may_decide`` says so to the hub; a hub from before that parameter runs without it."""
-    try:
-        return LineQueue(may_decide=True, **kwargs)
-    except TypeError:
-        return LineQueue(**kwargs)
-
-
 # ---- what comes next, and putting it with whoever does it ------------------------------------------------------------------------------------------------------------
 
 def ask_step(ask: Mapping[str, Any], assignee: str, quest_id: Optional[str], *, line: str = "", summary: str = "", act_id: str = "") -> Dict[str, Any]:
     kind = str(ask.get("kind") or "")
     applied, intent = str(ask.get("applied_id") or ""), str(ask.get("intent") or "")
+    said = STILL_RIGHT if ask.get("still_right") else SUMMARIES.get(kind, "A reply is needed from you.").format(line=line)
     return {"do": "ask", "applied_id": applied, "line": line, "to": assignee,
-            "request": {"summary": summary or SUMMARIES.get(kind, "A reply is needed from you.").format(line=line), "kind": ASK_KIND, "takes": "words",
+            "request": {"summary": summary or said, "kind": ASK_KIND, "takes": "words",
                         "screen": ask.get("screen") or [], "act": {"kind": kind, "intent": intent, "applied_id": applied, "id": act_id or str(ask.get("id") or "")},
                         "dedupe_key": f"esoi-words:{kind}:{applied or intent}:{assignee}", "assignee_user_id": assignee, "quest_id": quest_id}}
 
 
+def offered_now(queue: Any, person: str, intent: str = "", ask_model: Optional[Callable[[str], str]] = None) -> Dict[str, Any]:
+    """What the hub offers next, after doing what of it is AI's (``takes`` "work"): that is never put to a person."""
+    offered = queue.offer(person, intent)
+    if ask_model and any(a.get("takes") == "work" for a in offered.get("handed") or []):
+        offered = queue.work(person, ask_model, intent)
+    return offered
+
+
 def plan_next(client: Any, queue: Any, person: str, quest_id: Optional[str], intent: str = "", ask_model: Optional[Callable[[str], str]] = None,
-              answered: str = "") -> List[Dict[str, Any]]:
+              answered: str = "", *, offered: Optional[Mapping[str, Any]] = None, words: str = "", kept: Optional[set] = None) -> List[Dict[str, Any]]:
     """The steps that put what ESOI offers next with whoever does it. What a step would do is marked in ``queue.answers`` here, so it is in what gets saved; a step
-    that then fails takes its marks out again (``carry_out``). ``answered`` is the line whose ask was just replied to: it is asked again while it has no outcome."""
-    raw = queue.json(["next", "--json", "--person", person] + (["--focus", intent] if intent else []), as_ai=True)
-    act = raw.get("act") or {}
-    may_decide = getattr(queue, "may_decide", False)
-    ask = hub_ask(act, may_decide) if act else None
-    if not ask or ask.get("takes") != "words":
+    that then fails takes its marks out again (``carry_out``). ``answered`` is the line whose ask was just replied to: it is asked again while it has no outcome.
+    ``offered`` is what the hub just offered (else it is asked), ``words`` what the person just said and ``kept`` the lines the hub already held back for later:
+    a line for AI is queued only when its result was asked for now or its time is now."""
+    offered = offered if offered is not None else offered_now(queue, person, intent, ask_model)
+    asks = [a for a in [*(offered.get("asks") or []), *(offered.get("handed") or [])] if a.get("takes") == "words"]
+    if not asks:
         return []
     members = list(client.list_assignable_members(quest_id) or []) if quest_id else []
     owner = current_owner(client, quest_id, members, person)
-    if ask["kind"] != CARRY_OUT:
-        return [ask_step(ask, owner, quest_id)]
+    if asks[0]["kind"] != CARRY_OUT:
+        return [ask_step(asks[0], owner, quest_id)]
     if not quest_id:
         return []
+    act = queue.json(["next", "--json", "--person", person] + (["--focus", intent] if intent else []), as_ai=True).get("act") or {}
     uses = act.get("uses") or []
+    by_line = {str(a.get("applied_id")): a for a in asks}
     book = dict(queue.answers.read())
     unnamed = [u for u in uses if not operators_of(u) and f"qar-handed:{u['applied_as']}" not in book]
     can = set()
     if unnamed and ask_model:
-        listed = "\n".join(f"{n}. {u.get('line')}" for n, u in enumerate(unnamed, 1))
-        numbers = judged(ask_model, render_prompt(CAN_AI_SPEC.id, lines=listed)).get("ai")
-        can = {unnamed[n - 1]["applied_as"] for n in numbers if isinstance(n, int) and 0 < n <= len(unnamed)} if isinstance(numbers, list) else set()
+        can = {unnamed[n]["applied_as"] for n in lines_an_ai_can_do([str(u.get("line") or "") for u in unnamed], ask_model)}
+
+    def for_ai(use: Mapping[str, Any]) -> bool:
+        ident = use["applied_as"]
+        if str((use.get("operator") or {}).get("how") or "") in ("wait", "run"):
+            return False
+        return any(o.type == "AI" for o in operators_of(use)) or ident in can or (book.get(f"qar-handed:{ident}") or {}).get("to") == "ai"
+
+    # The hub judged the lines it handed over already (``kept``); a line only found to be AI's here is judged by the same rule. With no model nothing is run.
+    judged_here = [by_line[u["applied_as"]] for u in uses if for_ai(u) and u["applied_as"] in by_line and (kept is None or u["applied_as"] in can)]
+    held_back = set(kept or ())
+    if judged_here:
+        held_back |= {a["applied_id"] for a in (asked_for_now(judged_here, words, ask_model)[1] if ask_model else judged_here)}
     automations: Optional[set] = None
     steps: List[Dict[str, Any]] = []
     for position, use in enumerate(uses):
@@ -218,7 +190,7 @@ def plan_next(client: Any, queue: Any, person: str, quest_id: Optional[str], int
         handed = (book.get(mark) or {}).get("digest") == digest
         named = operators_of(use)
         how = str((use.get("operator") or {}).get("how") or "")
-        shown = ask if position == 0 else None
+        shown = by_line.get(ident) or (asks[0] if position == 0 else None)
         one: List[Dict[str, Any]] = []
         if how == "run" or named and all(o.type == "automation" for o in named):
             if handed:
@@ -234,14 +206,13 @@ def plan_next(client: Any, queue: Any, person: str, quest_id: Optional[str], int
                             "text": f"{told}Quest has no automation called \"{missing[0]}\", so this does not run by itself yet: {line}"})
             else:
                 one.append({"do": "runs", "to": "automation", "applied_id": ident, "line": line})
-        elif how != "wait" and (any(o.type == "AI" for o in named) or ident in can or handed and (book.get(mark) or {}).get("to") == "ai"):
-            if handed:
-                continue
+        elif for_ai(use):
+            if handed or ident in held_back:
+                continue      # queued already, or kept until it is wanted
             one.append({"do": "task", "to": "ai", "applied_id": ident, "line": line, "text": task_brief(use)})
         else:
-            if handed and not again:
+            if handed and not again or shown is None:
                 continue
-            shown = shown or line_ask(act, use, may_decide)
             targets = [o for o in named if o.type != "automation"] or [None]
             if how != "wait":
                 targets = targets[:1]      # anyone may do it: it is offered once
@@ -380,11 +351,11 @@ def within(root: Any, client: Any, person: str, words: str, ask_model: Callable[
         if made.returncode != 0:
             return result_of("refused", "An empty folder could not be made for a new quest, so nothing was changed.")
     before = esoi_folder.read_files(root)
-    answered = str(act.get("applied_id") or "") if act.get("kind") == CARRY_OUT else ""
-    queue = queue_on(command=command, folder=str(root), answers_path=str(root / esoi_folder.ANSWERS_FILE), line=answered)
+    answered = str(act.get("applied_id") or "") if act.get("kind") in (CARRY_OUT, "look-back") else ""
+    queue = EsoiQueue(command=command, folder=str(root), answers_path=str(root / esoi_folder.ANSWERS_FILE), may_decide=True)      # Quest checked who may edit
     rows = esoi_folder.rows_of(before.get(esoi_folder.INTENTS_FILE, ""))
     intent = "" if new else str(act.get("intent") or (rows[0].get("intent_id") if rows else "") or "")
-    read = queue.reply_in_words(person, words, ask_model, intent, new or not rows)
+    read = queue.reply_in_words(person, words, ask_model, intent, new or not rows, answered)      # read against the line whose ask this answers
     message = str(read.get("message") or "").replace(str(root), "the quest's folder")
     if not read.get("ok"):
         status = str(read.get("status") or "refused")
@@ -392,6 +363,9 @@ def within(root: Any, client: Any, person: str, words: str, ask_model: Callable[
         if status == "contradiction" and kept and not new:
             client.apply_esoi_folder(SUBJECT, quest_id, kept, held.get("revision") or "", words=words)      # that they were asked which holds, so their answer is read as one
         return result_of(status, message, quest_id, dropped=read.get("dropped") or [])
+
+    if read.get("status") == "all_options":      # the whole list is shown; nothing is chosen and nothing is written
+        return result_of("all_options", message, quest_id)
 
     if new:
         quest_id = quest_of(client, words, esoi_folder.read_files(root), ask_model)
@@ -401,7 +375,11 @@ def within(root: Any, client: Any, person: str, words: str, ask_model: Callable[
         esoi_folder.write_files(root, esoi_folder.moved_into(made_here, before))
         rows = esoi_folder.rows_of(before.get(esoi_folder.INTENTS_FILE, "")) or esoi_folder.rows_of((root / esoi_folder.INTENTS_FILE).read_text(encoding="utf-8"))
     intent = str((rows[0].get("intent_id") if new and rows else read.get("intent")) or intent)
-    steps = on_quest(plan_next(client, queue, person, quest_id, intent, ask_model, answered), quest_id)
+    later = list(read.get("later") or [])
+    offered = None if new else {"asks": read.get("asks") or [], "handed": [*(read.get("handed") or []), *later]}      # a new quest has new ids
+    steps = on_quest(plan_next(client, queue, person, quest_id, intent, ask_model, answered, offered=offered, words=words,
+                               kept=None if new else {a.get("applied_id") for a in later}), quest_id)
+    waiting = [{"applied_id": a.get("applied_id", ""), "text": a.get("text", "")} for a in read.get("waiting") or []]
     after = esoi_folder.read_files(root)
     if new:      # the scaffold of the empty folder is not the quest's
         after = {name: text for name, text in after.items() if name in before or name.rpartition("/")[2] not in esoi_folder.SCAFFOLD_NAMES and name != "esoi.toml"}
@@ -415,4 +393,6 @@ def within(root: Any, client: Any, person: str, words: str, ask_model: Callable[
         without(queue.answers, done["failed"])
         client.apply_esoi_folder(SUBJECT, quest_id, esoi_folder.changed(was, esoi_folder.read_files(root)), saved.get("revision") or held.get("revision") or "", words=words)
     mine = next((a for a in done["asks"] if not a["line"] or a["assigned_to"] == person), None)      # a check or a question is anyone's who may edit
-    return result_of("written", message, quest_id, ask=mine, handed=done["handed"], written=saved.get("written") or [], dropped=read.get("dropped") or [])
+    message = "\n\n".join([message, *(w["text"] for w in waiting if w["text"])])      # somebody else's turn: shown, not asked
+    return result_of("written", message, quest_id, ask=mine, handed=done["handed"], written=saved.get("written") or [], dropped=read.get("dropped") or [],
+                     waiting=waiting, later=[a.get("applied_id", "") for a in later])
