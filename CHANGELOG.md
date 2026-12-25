@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- A chat turn can be answered through the hub's request flow: `quest_ai_runner.api.answer_chat(Chat, Means, Models, emit)` runs it with Quest's declared operations and streams the chat's existing events (acknowledgement, steps, reads, the reply with its record of changes, a raised ask). What is sent with a message is read before anything is decided, and a picture that cannot be looked at is said to be. It is chosen by `QAR_ONE_REQUEST_FLOW=1` (`one_request_flow_selected()`), off by default; the orchestrator is unchanged.
+
 - Quest's declared operations offer one way to apply a solution: the person's words are taken in and ESOI lays out what it asks. The apply card's button is no longer among them.
 
 - Quest's declared operations (the list the hub's request flow uses) never do at once what can't be taken back, reaches somebody else or opens access: an email is drafted into the approval queue for each named address, a deletion and a booking link are closed with where to do it, and a call that names somebody else is refused. A raised timeout or lost connection on a write is `unknown`, not `failed`. In a conversation others read, a change no longer takes a goal's title from the tool's result.

@@ -1,0 +1,144 @@
+"""A chat turn answered through the hub's request flow: what is streamed and what may never happen. The model is scripted and Quest is in memory."""
+import base64
+import json
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from hubofhubs.world.model_plumbing.vendor_model_caller.tool_calling import ModelTurn, ToolCall
+
+from quest_ai_runner.api import Chat, Means, Models, answer_chat, one_request_flow_selected
+from tests.test_quest_operations import HOME, Quest, registry_for, restore_factory  # noqa: F401  the fixture puts the client factory back
+
+NOW = datetime(2026, 3, 5, 9, 30, tzinfo=timezone(timedelta(hours=-7)))
+
+
+def calls(*wanted):
+    return ModelTurn(calls=[ToolCall(id=f"c{i}-{name}", name=name, args=dict(args)) for i, (name, args) in enumerate(wanted)])
+
+
+def says(text):
+    return ModelTurn(text=text)
+
+
+class Vendor:
+    """Scripted turns for the worker; every check passes; a picture is described."""
+
+    def __init__(self, *turns):
+        self.turns, self.given, self.pictures = list(turns), [], 0
+
+    def tool_turn(self, transcript, *, model, system="", tools=None):
+        self.given.append(json.dumps(transcript, default=str))
+        turn = self.turns.pop(0)
+        if isinstance(turn, Exception):
+            raise turn
+        return turn
+
+    def answer(self, messages, *, model, system=None):
+        if isinstance(messages[0]["content"], list):
+            self.pictures += 1
+            return "A receipt for 12 dollars."
+        return json.dumps({"verdicts": [{"n": n, "fails": False, "quote": ""} for n in range(1, 41)]})
+
+
+def turn(words, vendor, quest=None, pictures=False, **chat):
+    quest, events = quest or Quest(), []
+    means = Means(registry=registry_for(quest), client_factory=lambda: quest)
+    chat.setdefault("quest_ids", (HOME,))
+    response = answer_chat(Chat("u1", words, NOW, **chat), means, Models(vendor, lambda tier: tier, sees_pictures=pictures), events.append)
+    return response, events, quest
+
+
+def of(events, type):
+    return [e for e in events if e["type"] == type]
+
+
+ADD_NOTE = ("add_quest_note", {"text": "gutter fixed", "their_words": "note that the gutter is fixed", "settles": True})
+
+
+def test_a_change_is_streamed_as_it_happens_and_told_from_its_receipt():
+    response, events, quest = turn("note that the gutter is fixed", Vendor(calls(ADD_NOTE)))
+    assert events[0]["type"] == "status" and events[0]["data"]["kind"] == "ack"
+    assert [e["data"]["phase"] for e in of(events, "exec")] == ["tool_call", "done"]
+    assert of(events, "exec")[1]["data"]["writes"] == ["add_quest_note"]
+    result, = of(events, "result")
+    assert result["result_kind"] == "answer" and result["data"]["outcome"] == "met" and result["text"] == response.text
+    assert result["data"]["changes"][0]["asked_with"] == "note that the gutter is fixed"
+    assert quest.notes[HOME][-1]["text"] == "gutter fixed" and events[-1]["type"] == "done"
+
+
+def test_a_read_says_what_was_read():
+    response, events, _ = turn("what do the notes say?", Vendor(calls(("list_quest_notes", {})), says("The roof leaks.")))
+    read, = of(events, "read")
+    assert read["data"]["reads"] == 1 and read["data"]["sources"] and response.text == "The roof leaks."
+    assert "writes" not in of(events, "exec")[1]["data"]
+
+
+def test_a_plan_that_only_answers_changes_nothing_and_asks_for_a_subscription():
+    response, events, quest = turn("note that the gutter is fixed", Vendor(calls(ADD_NOTE), says("Your plan does not make changes.")),
+                                   answers_only=True, plan_feature="chat")
+    assert of(events, "subscription_required")[0]["data"] == {"feature": "chat"} and len(quest.notes[HOME]) == 1
+
+
+def test_only_talking_changes_nothing():
+    _, _, quest = turn("note that the gutter is fixed", Vendor(calls(ADD_NOTE), says("Nothing was changed.")), only_talk=True)
+    assert len(quest.notes[HOME]) == 1
+
+
+def test_with_several_quests_none_is_guessed():
+    _, events, quest = turn("note that the gutter is fixed", Vendor(calls(ADD_NOTE), says("Which quest?")), quest_ids=(HOME, "quest_run"))
+    assert of(events, "exec")[1]["data"]["status"] == "refused" and len(quest.notes[HOME]) == 1
+
+
+def test_a_text_file_reaches_the_model_and_a_picture_that_cannot_be_seen_is_said():
+    notes = {"filename": "list.txt", "mime_type": "text/plain", "data": base64.b64encode(b"buy 3 hinges").decode()}
+    photo = {"filename": "photo.png", "mime_type": "image/png", "data": "aGk="}
+    vendor = Vendor(says("It says to buy 3 hinges. I could not look at the picture."))
+    response, events, _ = turn("what is in these?", vendor, attachments=(notes, photo))
+    assert "buy 3 hinges" in vendor.given[0] and "photo.png was not looked at" in vendor.given[0] and vendor.pictures == 0
+    assert [e["data"]["phase"] for e in of(events, "exec")] == ["tool_call", "tool_call", "done", "failed"]
+
+
+def test_a_picture_is_described_where_the_model_takes_pictures():
+    vendor = Vendor(says("It is a receipt."))
+    turn("what is this?", vendor, pictures=True, attachments=({"filename": "photo.png", "mime_type": "image/png", "data": "aGk="},))
+    assert vendor.pictures == 1 and "A receipt for 12 dollars." in vendor.given[0]
+
+
+def test_where_others_read_a_file_the_host_did_not_open_to_all_is_left_out():
+    item = {"filename": "diary.txt", "mime_type": "text/plain", "text": "a private day"}
+    vendor = Vendor(says("I can't use that file here."))
+    turn("what is in this?", vendor, shared=True, attachments=(item,))
+    assert "a private day" not in vendor.given[0] and "left out" in vendor.given[0]
+
+
+def test_words_typed_while_it_runs_reach_the_worker():
+    typed, events = [["and tomorrow too"], []], []
+    quest, vendor = Quest(), Vendor(says("Done."))
+    answer_chat(Chat("u1", "what is due?", NOW, quest_ids=(HOME,)), Means(registry=registry_for(quest), client_factory=lambda: quest),
+                Models(vendor, lambda tier: tier), events.append, drain=lambda: typed.pop(0) if typed else [])
+    assert "and tomorrow too" in vendor.given[0]
+
+
+def test_a_stopped_turn_gives_no_reply():
+    events, quest = [], Quest()
+    answer_chat(Chat("u1", "what do the notes say?", NOW, quest_ids=(HOME,)), Means(registry=registry_for(quest), client_factory=lambda: quest),
+                Models(Vendor(calls(("list_quest_notes", {}))), lambda tier: tier), events.append, cancelled=lambda: True)
+    assert not of(events, "result") and events[-1]["type"] == "done"
+
+
+def test_a_model_that_fails_is_a_failed_turn_and_no_reply():
+    events, quest = [], Quest()
+    with pytest.raises(RuntimeError):
+        answer_chat(Chat("u1", "hello", NOW), Means(registry=registry_for(quest), client_factory=lambda: quest),
+                    Models(Vendor(RuntimeError("out")), lambda tier: tier), events.append)
+    assert of(events, "turn_health")[0]["data"]["failed"] and not of(events, "result")
+
+
+def test_an_empty_message_asks_again_with_no_model_call():
+    response, events, _ = turn("  ", Vendor())
+    assert "catch" in response.text and [e["type"] for e in events] == ["result", "done"]
+
+
+def test_the_flow_is_off_unless_the_one_setting_is_on():
+    assert not one_request_flow_selected({}) and not one_request_flow_selected({"QAR_ONE_REQUEST_FLOW": "0"})
+    assert one_request_flow_selected({"QAR_ONE_REQUEST_FLOW": "1"})

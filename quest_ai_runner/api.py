@@ -16,6 +16,8 @@ from quest_ai_runner.self.assembler.resolve import names, register, resolve
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 from quest_ai_runner.consciousness.request_intake.poller import Poller
 from quest_ai_runner.consciousness.request_intake.async_bridge import run_coro_sync, run_detached
+from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, Models, answer_chat, one_request_flow_selected
+from quest_ai_runner.body.hands.system_operations.quest_operations import Means
 from quest_ai_runner.consciousness.terminal.adapters_sinks import StreamSink
 
 # Judgment calls: the human escalation channel and the staged-plan hand-off a host implements
@@ -224,6 +226,11 @@ __all__ = [
     "IN_FORCE",
     "IN_PROGRESS",
     "ITEM_INSTRUCTIONS",
+    "Chat",
+    "Means",
+    "Models",
+    "answer_chat",
+    "one_request_flow_selected",
     "InMemoryInbox",
     "JUDGE_WINDOW",
     "KIND_CONTEXT",

@@ -1,0 +1,87 @@
+"""A request's steps and end as the events a chat turn already streams, under the names and payloads the backend reads.
+
+Role: the hub's ``Host`` for a chat. It only shows: what happened is read from the receipts, never from a model's words."""
+from __future__ import annotations
+
+from typing import Any, Callable, Dict, List, Mapping, Sequence
+
+from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Host, ProgressEvent, Receipt,
+                           Response, request_flow_Step)
+
+from quest_ai_runner.body.hands.system_operations.quest_operations import ANSWERS_ONLY, DOCS_ONLY
+
+Emit = Callable[[Dict[str, Any]], None]
+#: A receipt's state as the status word of a tool call.
+STATUS_OF_STATE = {"done": "applied", "already_so": "noop", "handed_on": "applied", "waiting": "held", "refused": "refused", "failed": "failed",
+                   "unknown": "unknown"}
+#: The states after which a change may have been made.
+MAY_HAVE_WRITTEN = frozenset(("done", "handed_on", "unknown"))
+
+
+class ChatHost(Host):
+    """A chat on screen. ``cancelled`` says whether the person pressed stop, ``drain`` gives what they typed since it was last asked."""
+
+    def __init__(self, emit: Emit, person: str, cancelled: Callable[[], bool], drain: Callable[[], Sequence[str]]):
+        self.emit, self.person, self.cancelled, self.drain = emit, person, cancelled, drain
+        self.round = 0
+
+    def send(self, type: str, **fields: Any) -> None:
+        self.emit(ProgressEvent(type=type, **fields).to_dict())
+
+    def stopped(self) -> bool:
+        return self.cancelled()
+
+    def said_since(self) -> Sequence[Mapping[str, Any]]:
+        return [{"by": self.person, "text": text} for text in self.drain()]
+
+    def tell(self, steps: Sequence[request_flow_Step], receipts: Sequence[Receipt]) -> None:
+        if not receipts:
+            self.round += 1
+            names = ", ".join(dict.fromkeys(step.operation.replace("_", " ") for step in steps))
+            self.send(EVENT_STATUS, text=f"Working: {names}", step=self.round)
+            for step in steps:
+                self.send(EVENT_EXEC, step=self.round, text=f"tool {step.operation}", data={"phase": "tool_call", "tool": step.operation})
+            return
+        for receipt in receipts:
+            self.send(EVENT_EXEC, step=self.round, text=f"tool {receipt.operation}", data=outcome_of(receipt))
+        sources = [p.where for r in receipts if r.effect == "reads" for p in r.passages if p.where]
+        reads = sum(r.effect == "reads" and r.state == "done" for r in receipts)
+        if reads:
+            self.send(EVENT_READ, step=self.round, data={"reads": reads, "sources": list(dict.fromkeys(sources))})
+
+
+def outcome_of(receipt: Receipt) -> Dict[str, Any]:
+    """What became of one call. ``writes`` and ``parked`` are what the backend reads to know that the turn changed, or is about to change, something."""
+    phase = "held" if receipt.state == "waiting" else "done" if receipt.state in ("done", "already_so", "handed_on") else "failed"
+    data = {"phase": phase, "tool": receipt.operation, "status": STATUS_OF_STATE[receipt.state]}
+    if receipt.effect != "reads":
+        data["writes"] = [receipt.operation] if receipt.state in MAY_HAVE_WRITTEN else []
+        data["parked"] = receipt.state == "waiting"
+    return data
+
+
+def changes_of(receipts: Sequence[Receipt]) -> List[Dict[str, Any]]:
+    """The record of what was changed or tried, with what opens each changed record, for showing and undoing."""
+    return [{"operation": r.operation, "state": r.state, "effect": r.effect, "said": r.said, "why": r.why, "reference": r.reference,
+             "inputs": dict(r.inputs), "asked_with": r.words} for r in receipts if r.effect != "reads"]
+
+
+def asks_of(changes: Sequence[Receipt]) -> List[Receipt]:
+    """The raised asks the turn ends on: everything it changed is work that waits for an answer before it goes on. An ask beside other changes is named in the
+    reply, since the ask's own message would take the reply's place."""
+    waiting = all(r.state == "waiting" and r.effect == "hands_on" and r.reference for r in changes)
+    return list(changes) if waiting else []
+
+
+def close(response: Response, host: ChatHost, plan_feature: str = "") -> None:
+    """The end of a turn: the plan notice, the ask, the reply with its record of changes, and done. A turn the person stopped only ends."""
+    receipts = response.record.receipts
+    if any(r.state == "refused" and r.why in (ANSWERS_ONLY, DOCS_ONLY) for r in receipts):
+        host.send("subscription_required", data={"feature": plan_feature} if plan_feature else {})
+    if response.text:
+        asks = asks_of([r for r in receipts if r.effect != "reads" and r.operation])
+        for ask in asks:
+            host.send(EVENT_DECISION, text=ask.why, decision_id=ask.reference)
+        outcome = {"outcome": "asked"} if asks else {"outcome": "stopped", "stop_reason": "budget"} if response.stopped else {"outcome": "met"}
+        host.send(EVENT_RESULT, text=response.text, result_kind="answer", data={**outcome, "changes": changes_of(receipts)})
+    host.send(EVENT_DONE, result_kind="answer")
