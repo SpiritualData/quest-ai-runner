@@ -140,11 +140,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Operator, Specializes, Problem ids, Ideal ids.
 
 ### feed-context-sources
 
-<!-- esoi-base: name=57653dda approach=8eae9800 purpose=fa87a1d9 description=dcc7bc61 out_of_scope=8be3ee72 measures_of_success=b22adf77 milestones=16a51e0a knowledge=61e52e07 parameters=c81f0860 inputs=15d2d432 outputs=68d3a48a effects=0ff2bbc2 usage_notes=5fcf1fa6 application_question=49705fc0 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=df7f5898 implementations=bcf6eeed interface_name=91655d0c selected=51e31a53 authoritative_metric_id=df7f5898 specializes=da9da8ad milestones_sentence=23760c2e -->
+<!-- esoi-base: name=57653dda approach=8eae9800 purpose=fa87a1d9 description=dcc7bc61 out_of_scope=8be3ee72 measures_of_success=b22adf77 milestones=16a51e0a knowledge=61e52e07 parameters=c81f0860 inputs=15d2d432 outputs=68d3a48a effects=0ff2bbc2 usage_notes=5fcf1fa6 application_question=49705fc0 operator=5fdaf20e specializes=da9da8ad problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=df7f5898 implementations=bcf6eeed interface_name=91655d0c selected=51e31a53 authoritative_metric_id=df7f5898 milestones_sentence=23760c2e -->
 
 > Chosen now: [The Update Engine over Its Built-in Channels](#feed-context-sourcesquest_channels) (it is the one selected and the metric determines it best, 20 of 20 cases).
 
@@ -180,6 +180,10 @@
 
 **Application question:** Where do your updates come from (notes, goal updates, decisions, other channels), and what should always be checked?
 
+**Operator:** the context feed (automation)
+
+**Specializes:** @hub/give-the-ai-a-systems-internal-context
+
 **Problem ids:**
 - [prob-private-data-crosses-scope](#prob-private-data-crosses-scope) (Private Data Crossing Scope)
 
@@ -203,15 +207,13 @@
 
 **Authoritative metric id:** [metric-feed-context-sources](../../consciousness/request_intake/SPECS.md#metric-for-feed-context-sources)
 
-**Specializes:** @hub/give-the-ai-a-systems-internal-context
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
 > Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
 
 ### persist-cards
 
-<!-- esoi-base: name=38738e68 approach=6bde005e purpose=53a4718b description=c0067f16 out_of_scope=e40acff8 measures_of_success=1c4a9ef0 milestones=1e534627 knowledge=38e5e4d9 parameters=22ee49ba inputs=fef9083a outputs=067c2baa effects=de8abcd9 usage_notes=421cfe61 application_question=cd74dccf problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f859e483 implementations=fb4ede94 interface_name=fa1a5b28 selected=ab21907b authoritative_metric_id=f859e483 specializes=48b8e7ad milestones_sentence=4b2b798a -->
+<!-- esoi-base: name=38738e68 approach=6bde005e purpose=53a4718b description=c0067f16 out_of_scope=e40acff8 measures_of_success=1c4a9ef0 milestones=1e534627 knowledge=38e5e4d9 parameters=22ee49ba inputs=fef9083a outputs=067c2baa effects=de8abcd9 usage_notes=421cfe61 application_question=cd74dccf operator=10e83148 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f859e483 implementations=fb4ede94 interface_name=fa1a5b28 selected=ab21907b authoritative_metric_id=f859e483 milestones_sentence=4b2b798a -->
 
 > Chosen now: [Hosted Card API Repository](card_store/SPECS.md#persist-cardsquest_api) (it is the one selected). [Atomic JSON File Repository](#persist-cardsfilesystem) is a challenger at offline.
 
@@ -247,6 +249,8 @@
 
 **Application question:** Where do you want your context cards kept, and who may see them?
 
+**Operator:** the card store (automation)
+
 **Problem ids:**
 - [prob-private-data-crosses-scope](#prob-private-data-crosses-scope) (Private Data Crossing Scope)
 
@@ -267,11 +271,9 @@
 
 **Authoritative metric id:** [metric-persist-cards](../../intelligence/subconscious/SPECS.md#metric-for-persist-cards)
 
-**Specializes:** @hub/store-and-find-cards
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Specializes, Adopts.
 
 ## Implementations
 

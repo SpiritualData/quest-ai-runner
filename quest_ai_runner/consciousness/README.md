@@ -62,13 +62,15 @@ standing_guidance = learn_from_feedback()
 
 **Out of scope:** Which representative handles a request (Quest Representatives); how it is planned (Planner).
 
+**Normally carried out by:** the lane (automation)
+
 - **Problems:**
   - **[Lost Or Unreported Tasks](request_intake/SPECS.md#qp1):** Quest tasks attached to goals can be lost, run twice, or end without an outcome the person sees.
   - **[Different Answers On Different Surfaces](../SPECS.md#qp4):** The same request can get a different answer depending on the Quest surface it came from.
 - **Ideals:**
   - **[Dependable Delivery](request_intake/SPECS.md#ideal-dependable-delivery):** What is handed to the system arrives once, in order, and is accounted for.
   - **[Same Assistant Everywhere](../SPECS.md#qi4):** A person gets the same assistant, with the same answer to the same request, on every Quest surface.
-- **Uses:** [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Declare what Quest holds and can do](../README.md), [Send model calls through one path](../world/SPECS.md#send-model-calls-through-one-path), [Take in requests from anywhere](request_intake/SPECS.md#take-in-the-world), [Receive input mid run](request_intake/SPECS.md#receive-input-mid-run), [Describe an attachment](request_intake/SPECS.md#describe-an-attachment)
+- **Uses:** [Call a vendor's model](../world/model_plumbing/SPECS.md#call-a-vendors-model), [Declare what Quest holds and can do](../README.md), [Send model calls through one path](../world/SPECS.md#send-model-calls-through-one-path), `@hub/take-in-requests-once`, [Take in requests from anywhere](request_intake/SPECS.md#take-in-the-world), [Receive input mid run](request_intake/SPECS.md#receive-input-mid-run), [Describe an attachment](request_intake/SPECS.md#describe-an-attachment)
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Put each request with its fitting representative](../../esoi/request-and-decision-routing/SPECS.md#quest-representatives), [Think critically about a request](../intelligence/SPECS.md#think-critically-about-a-request), [Make the assistant each Quest user's own](../README.md)
 - **Entry call:** `quest_ai_runner.run("quest-requests", 'team-1')`
 - **Selected implementation:** **[Offline Lifecycle Harness](SPECS.md#quest-requestsqar_runner):** Runs the real poller, executor, persona resolver, folder sync, scheduling helper and lane helpers against a fake client and a scripted model, with no model calls.
@@ -270,8 +272,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Solutions from a library
 
-- [Take in requests once](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`quest-requests`): Takes in the requests people make from every source Body declares and attaches each to the person who made it, so the rest of the flow can ask for that person's Representative. Specializes the library `hub`.
-- [Learn from feedback](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`guide-by-feedback`): What goes wrong once changes behaviour afterwards, for everyone the product serves and not only for the person who noticed. Specializes the library `hub`.
 - [Prioritize what competes for attention](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`prioritize-what-competes-for-attention`): The one solution that orders, for a person, the three things that compete for their attention: the work the AI is about to start unasked (tasks, standing-work triggers), the asks the AI puts to the person (questions, decisions and approvals waiting for them), and the person's own goals, which in the hub are the milestones of the solutions of their intents. Adopted from the library `hub`.
 - [Run an AI session in a terminal](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/ai_session_experience/README.md) (`run-an-ai-session-in-a-terminal`): Lets a person work with the AI from a plain terminal: converse with the hub line by line, or watch any harness live, with each step and helper in place, Escape to stop and keep the session, resume, a correction shown as sent and taken up, a risky step waiting for y or n, the structure of the work as lines, and the closing report. Adopted from the library `hub`.
 - [Learn from feedback](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`learn-from-feedback`): What goes wrong once changes behaviour afterwards, for everyone the product serves and not only for the person who noticed. Adopted from the library `hub`.

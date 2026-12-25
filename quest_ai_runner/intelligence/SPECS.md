@@ -215,7 +215,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id.
 
 ### plan-and-respond-to-a-request
 
@@ -252,7 +252,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id.
 
 ### think-critically-about-a-request
 
@@ -291,7 +291,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id.
 
 ### signal-risks-before-risky-steps
 
@@ -332,7 +332,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id.
 
 ### start-standing-work-when-due
 
@@ -360,11 +360,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Tags, Parameters, Inputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Metric ids, Implementations, Selected, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Tags, Parameters, Inputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Metric ids, Implementations, Selected, Authoritative metric id.
 
 ### quest-intents
 
-<!-- esoi-base: name=c5a57229 approach=ca7cd5ee purpose=906cabea description=ea39d17c out_of_scope=e4ce97ac measures_of_success=dafc5fbd milestones=e7dd3af7 knowledge=d65a4ca5 tags=98f47878 parameters=a38108e2 inputs=b6ab1f5a outputs=bf25e13c effects=aa86f6e8 usage_notes=a7b38427 application_question=e7d564fc problem_ids=07cb1b64 ideal_ids=2ed6c94b metric_ids=580ab68f implementations=fee4dbf0 interface_name=daf4769f selected=ea2e8f19 specializes=48f38dcd milestones_sentence=67dfb5b9 -->
+<!-- esoi-base: name=c5a57229 approach=ca7cd5ee purpose=906cabea description=ea39d17c out_of_scope=e4ce97ac measures_of_success=dafc5fbd milestones=e7dd3af7 knowledge=d65a4ca5 tags=98f47878 parameters=a38108e2 inputs=b6ab1f5a outputs=bf25e13c effects=aa86f6e8 usage_notes=a7b38427 application_question=e7d564fc specializes=48f38dcd problem_ids=07cb1b64 ideal_ids=2ed6c94b metric_ids=580ab68f implementations=fee4dbf0 interface_name=daf4769f selected=ea2e8f19 milestones_sentence=67dfb5b9 -->
 
 > Chosen now: [Quest Intents](higher_mind/objectives/SPECS.md#objectives) (it is the one selected and the metric determines it best, 13 of 15 cases).
 
@@ -400,6 +400,8 @@
 
 **Application question:** What quests should your assistant hold and work from?
 
+**Specializes:** @hub/track-live-objectives
+
 **Problem ids:**
 - [prob-work-misses-its-why](#prob-work-misses-its-why) (Work Cut Off From Its Purpose)
 - [prob-quest-answer-not-tied-to-my-goal](#prob-quest-answer-not-tied-to-my-goal) (Answers Not Tied To The Person's Goal)
@@ -423,15 +425,13 @@
 
 **Selected:** [objectives](higher_mind/objectives/SPECS.md#objectives) (Quest Intents)
 
-**Specializes:** @hub/track-live-objectives
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
 > Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Authoritative metric id, Adopts.
 
 ### use-what-the-person-already-has
 
-<!-- esoi-base: name=651b1d50 approach=9f422a5e purpose=840deff3 description=6b17bc71 out_of_scope=d9903ed5 measures_of_success=679d15c0 milestones=6cfd8b44 parameters=903ea500 inputs=d4b71d82 outputs=265e6347 effects=b05421d4 usage_notes=8663a2c7 application_question=736b5107 problem_ids=6155456e ideal_ids=ac4a9e9e metric_ids=bc42d0e9 implementations=e27d0643 selected=e27d0643 authoritative_metric_id=bc42d0e9 specializes=fc57c6a5 milestones_sentence=b0755cf6 -->
+<!-- esoi-base: name=651b1d50 approach=9f422a5e purpose=840deff3 description=6b17bc71 out_of_scope=d9903ed5 measures_of_success=679d15c0 milestones=6cfd8b44 parameters=903ea500 inputs=d4b71d82 outputs=265e6347 effects=b05421d4 usage_notes=8663a2c7 application_question=736b5107 specializes=fc57c6a5 problem_ids=6155456e ideal_ids=ac4a9e9e metric_ids=bc42d0e9 implementations=e27d0643 selected=e27d0643 authoritative_metric_id=bc42d0e9 milestones_sentence=b0755cf6 -->
 
 > Chosen now: [Ranked Few, Then One Call](#use-what-the-person-already-hasranked_then_one_call) (it is the one selected).
 
@@ -468,6 +468,8 @@
 
 **Application question:** Should the assistant look in your other projects before it proposes something new?
 
+**Specializes:** @hub/find-relevant-solutions
+
 **Problem ids:**
 - [prob-work-misses-its-why](#prob-work-misses-its-why) (Work Cut Off From Its Purpose)
 
@@ -483,8 +485,6 @@
 **Selected:** [ranked_then_one_call](#use-what-the-person-already-hasranked_then_one_call) (Ranked Few, Then One Call)
 
 **Authoritative metric id:** [metric-use-what-the-person-already-has](#metric-for-use-what-the-person-already-has)
-
-**Specializes:** @hub/find-relevant-solutions
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
@@ -783,7 +783,7 @@
 
 ### quest-autopilot:live_pass
 
-<!-- esoi-base: name=2a603aa3 description=effec9c2 advantages=86283da2 disadvantages=035afdd1 artifacts=840b4ae4 solution_id=1ce268fe uses_solution_ids=1921b6cc -->
+<!-- esoi-base: name=2a603aa3 description=effec9c2 advantages=86283da2 disadvantages=035afdd1 artifacts=840b4ae4 solution_id=1ce268fe uses_solution_ids=40cfd4c7 -->
 
 **Name:** Scripted-Client Gate Evaluation Arm
 
@@ -800,6 +800,7 @@
 
 **Uses solution ids:**
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
+- [start-standing-work-when-due](#start-standing-work-when-due) (Start standing work when due)
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 

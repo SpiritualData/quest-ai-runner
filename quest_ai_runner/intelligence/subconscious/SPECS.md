@@ -134,7 +134,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id.
 
 ### propose-cards-from-files
 
@@ -181,11 +181,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Application question, Problem ids, Ideal ids, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Application question, Specializes, Problem ids, Ideal ids.
 
 ### choose-the-context
 
-<!-- esoi-base: name=3880248c approach=adf2668c purpose=c4295f0f description=e2f8aad6 out_of_scope=1533416c measures_of_success=1619fdc7 milestones=90ce538e knowledge=c0f64557 parameters=4fb835ed inputs=0da01f68 outputs=75cf6604 effects=46d4b569 usage_notes=792e2801 application_question=f36ab21e problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=cdd87dc1 implementations=3cb18a44 interface_name=58683a5f selected=3cb18a44 authoritative_metric_id=cdd87dc1 specializes=0100df55 milestones_sentence=27fb7007 -->
+<!-- esoi-base: name=3880248c approach=adf2668c purpose=c4295f0f description=e2f8aad6 out_of_scope=1533416c measures_of_success=1619fdc7 milestones=90ce538e knowledge=c0f64557 parameters=4fb835ed inputs=0da01f68 outputs=75cf6604 effects=46d4b569 usage_notes=792e2801 application_question=f36ab21e problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=cdd87dc1 implementations=3cb18a44 interface_name=58683a5f selected=3cb18a44 authoritative_metric_id=cdd87dc1 milestones_sentence=27fb7007 -->
 
 > Chosen now: [Chosen Context](context_retriever/SPECS.md#context_retriever) (it is the one selected and the metric determines it best, 2 of 2 cases).
 
@@ -237,11 +237,9 @@
 
 **Authoritative metric id:** [metric-choose-the-context](../SPECS.md#metric-for-choose-the-context)
 
-**Specializes:** @hub/retrieve-context-within-a-token-budget
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Specializes, Adopts.
 
 ### digest-records-for-a-need
 
@@ -302,7 +300,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts, Specializes.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Specializes, Adopts.
 
 ### offer-steps-that-similar-requests-needed
 
@@ -342,7 +340,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids.
 
 ## Implementations
 

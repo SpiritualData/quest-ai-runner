@@ -94,11 +94,9 @@
 
 ### quest-account-truth
 
-<!-- esoi-base: name=5018abfa approach=49aa18a4 purpose=dba3bc66 description=af4247d2 out_of_scope=2ea06dc3 measures_of_success=dd238dbf milestones=026b1fff tags=bbddca7b parameters=06f8afc5 inputs=f3e41859 outputs=eefedd35 effects=22342d06 usage_notes=e54c9c17 application_question=b924d739 problem_ids=2ef331ed ideal_ids=7a8dcd91 metric_ids=ef4b8824 implementations=f683f359 selected=5328d0d8 interface_name=a8b21b06 specializes=91c86fad milestones_sentence=c3a76053 -->
+<!-- esoi-base: name=5018abfa approach=49aa18a4 purpose=dba3bc66 description=af4247d2 out_of_scope=2ea06dc3 measures_of_success=dd238dbf milestones=026b1fff knowledge=52e89a88 tags=bbddca7b parameters=06f8afc5 inputs=f3e41859 outputs=eefedd35 effects=22342d06 usage_notes=e54c9c17 application_question=b924d739 problem_ids=2ef331ed ideal_ids=7a8dcd91 metric_ids=ef4b8824 implementations=f683f359 selected=5328d0d8 interface_name=a8b21b06 milestones_sentence=c3a76053 -->
 
 > Chosen now: [Managed Quest Card Plus Optional Live Reads (Today)](../../quest_ai_runner/body/SPECS.md#quest-account-truthcard_and_reads) (it is the one selected and the metric determines it best, 8 of 9 cases).
-
-> Inherited, and not written here: knowledge from @hub/judge-response-quality.
 
 **Name:** State an account as it is now
 
@@ -115,6 +113,8 @@
 **Milestones:**
 - claims-about-account [metric=metric-act-as-the-body@tier-2]
   - **Sentence:** Claims about account state are compared with the account at reply time on scripted sessions.
+
+**Knowledge:** A reply that states account state is also a reply to judge: the knowledge of @hub/judge-response-quality (k-response-quality-1 to k-response-quality-6 and its standing rule that there is no built-in length limit) holds here too.
 
 **Tags:** [{"tag": "private-data", "risk_ids": []}, {"tag": "irreversible", "risk_ids": []}]
 
@@ -148,15 +148,13 @@
 
 **Interface name:** BodyActing
 
-**Specializes:** @hub/judge-response-quality
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Knowledge, Authoritative metric id, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Specializes, Authoritative metric id, Adopts.
 
 ### place-on-a-quest
 
-<!-- esoi-base: name=55e55c41 approach=206b380a purpose=56cc63a2 description=085b5cd4 out_of_scope=7897a69e measures_of_success=cf7104bc milestones=c66a96c0 knowledge=37da7511 tags=98f47878 parameters=1f480a1d inputs=06d8c85e outputs=6092834a effects=051d1ce0 usage_notes=1ecbdfec application_question=eb8979c9 problem_ids=1c6fe568 ideal_ids=010bccfe metric_ids=c3c3e07b implementations=28bca719 selected=35685451 interface_name=f2975019 authoritative_metric_id=c3c3e07b specializes=48f38dcd milestones_sentence=ecfe54cb -->
+<!-- esoi-base: name=55e55c41 approach=206b380a purpose=56cc63a2 description=085b5cd4 out_of_scope=7897a69e measures_of_success=cf7104bc milestones=c66a96c0 knowledge=37da7511 tags=98f47878 parameters=1f480a1d inputs=06d8c85e outputs=6092834a effects=051d1ce0 usage_notes=1ecbdfec application_question=eb8979c9 problem_ids=1c6fe568 ideal_ids=010bccfe metric_ids=c3c3e07b implementations=28bca719 selected=35685451 interface_name=f2975019 authoritative_metric_id=c3c3e07b milestones_sentence=ecfe54cb -->
 
 > Chosen now: [Words and Meaning Candidates, the Model Picks](../../quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#place-on-a-questhybrid-candidate-ranker) (it is the one selected).
 
@@ -215,8 +213,6 @@
 
 **Authoritative metric id:** [metric-place-on-a-quest](../../quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#metric-for-place-a-request-on-a-quest)
 
-**Specializes:** @hub/track-live-objectives
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Specializes, Adopts.

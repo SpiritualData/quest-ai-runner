@@ -164,7 +164,7 @@
 
 ### quest-context
 
-<!-- esoi-base: name=64e250b9 approach=b390a597 purpose=b92bdc0a description=ef44e394 out_of_scope=7a097680 measures_of_success=5181afd1 milestones=c422066d knowledge=b91cf716 parameters=da00f652 inputs=8511d889 outputs=78fc9eb3 effects=623c4f8f usage_notes=42355b89 application_question=90cd2ec7 problem_ids=fb5ed01e ideal_ids=3af19def metric_ids=c0ab9294 implementations=cd3c8b82 interface_name=362c1e92 selected=ad1e2606 authoritative_metric_id=a752b9e6 specializes=da9da8ad milestones_sentence=289d98c8 -->
+<!-- esoi-base: name=64e250b9 approach=b390a597 purpose=b92bdc0a description=ef44e394 out_of_scope=7a097680 measures_of_success=5181afd1 milestones=c422066d knowledge=b91cf716 parameters=da00f652 inputs=8511d889 outputs=78fc9eb3 effects=623c4f8f usage_notes=42355b89 application_question=90cd2ec7 specializes=da9da8ad problem_ids=fb5ed01e ideal_ids=3af19def metric_ids=c0ab9294 implementations=cd3c8b82 interface_name=362c1e92 selected=ad1e2606 authoritative_metric_id=a752b9e6 milestones_sentence=289d98c8 -->
 
 > Chosen now: [Parallel Multi-Source Composite](#quest-contextcomposite) (it is the one selected and the metric determines it best, 19 of 21 cases).
 
@@ -198,6 +198,8 @@
 
 **Application question:** What parts of your Quest (quests, goals, notes, decisions) may your assistant read for you?
 
+**Specializes:** @hub/give-the-ai-a-systems-internal-context
+
 **Problem ids:**
 - [QP2](#qp2) (Help That Does Not Know The Person)
 - [prob-app-help-unreliable](../../esoi/transitional-hub-parts/SPECS.md#prob-app-help-unreliable) (Unreliable Help With The App)
@@ -225,8 +227,6 @@
 **Selected:** [composite](#quest-contextcomposite) (Parallel Multi-Source Composite)
 
 **Authoritative metric id:** [metric-gather-evidence](../SPECS.md#metric-for-give-each-request-the-persons-own-quest-context-gather-evidence)
-
-**Specializes:** @hub/give-the-ai-a-systems-internal-context
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
@@ -269,7 +269,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id.
 
 ## Implementations
 

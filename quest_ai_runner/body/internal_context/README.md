@@ -81,6 +81,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Out of scope:** Finding older background that is not new since the last look, and deciding when standing work starts (Proactivity does that) or what matters first (Prioritization does that).
 
+**Normally carried out by:** the context feed (automation)
+
 - **Problems:**
   - **[Private Data Crossing Scope](SPECS.md#prob-private-data-crosses-scope):** Data from one user, team or quest reaches another one's prompt or store, through retrieval, caches, conversation recall, shared stores or the sources fed to the AI.
 - **Ideals:**
@@ -113,6 +115,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Application question:** Where do you want your context cards kept, and who may see them?
 
 **Out of scope:** Deciding which cards suit a turn (retrieve-context-within-a-token-budget does that), serving a listing while the backend is down and replaying failed writes (cache-cards does that), and backend-specific logic in card handling.
+
+**Normally carried out by:** the card store (automation)
 
 - **Problems:**
   - **[Private Data Crossing Scope](SPECS.md#prob-private-data-crosses-scope):** Data from one user, team or quest reaches another one's prompt or store, through retrieval, caches, conversation recall, shared stores or the sources fed to the AI.
@@ -152,7 +156,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 - [Store and find cards](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`store-and-find-cards`): A small store that keeps cards, the hub's own memory unit, and finds them again by words or a tag. Adopted from the library `hub`.
 - [Give the AI a system's internal context](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`feed-context-sources`): Declares where the system's data lives and which World tool reads it. Specializes the library `hub`.
-- [Store and find cards](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md) (`persist-cards`): A small store that keeps cards, the hub's own memory unit, and finds them again by words or a tag. Specializes the library `hub`.
 
 ## Specification files
 

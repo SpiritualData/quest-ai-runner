@@ -85,7 +85,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids.
 
 ### guide-toward-longer-term-outcomes
 
@@ -124,11 +124,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids.
 
 ### guide-toward-the-long-term-goal
 
-<!-- esoi-base: name=5225dc2a approach=d0698a67 purpose=d045581d description=0089c95d out_of_scope=b8c132b2 measures_of_success=19acff6b milestones=6612ca6c knowledge=c38cce30 parameters=095e5240 inputs=561071a7 outputs=68c13850 effects=eb2216cf usage_notes=5ae00178 application_question=e09d4093 problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=f25ab502 implementations=8be0c17c interface_name=b20ef487 selected=6d20c1d9 authoritative_metric_id=f25ab502 specializes=42173e7c milestones_sentence=f131d976 -->
+<!-- esoi-base: name=5225dc2a approach=d0698a67 purpose=d045581d description=0089c95d out_of_scope=b8c132b2 measures_of_success=19acff6b milestones=6612ca6c knowledge=c38cce30 parameters=095e5240 inputs=561071a7 outputs=68c13850 effects=eb2216cf usage_notes=5ae00178 application_question=e09d4093 problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=f25ab502 implementations=8be0c17c interface_name=b20ef487 selected=6d20c1d9 authoritative_metric_id=f25ab502 milestones_sentence=f131d976 -->
 
 > Chosen now: [Long-Term Guidance Section in the Reply Voice](#guide-toward-the-long-term-goalguided_v2) (it is the one selected and it leads the metric, 9 of 10 cases).
 
@@ -185,11 +185,9 @@
 
 **Authoritative metric id:** [metric-guide-toward-the-long-term-goal](#metric-for-guide-toward-the-long-term-goal)
 
-**Specializes:** @hub/guide-toward-longer-term-outcomes
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Specializes, Adopts.
 
 ## Implementations
 

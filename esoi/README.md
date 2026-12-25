@@ -384,6 +384,8 @@ reply, cases = fit_the_hub_to_quest(request, person)
 
 **Application question:** What do you allow the assistant to do unasked, and where do you want it to ask first?
 
+**Normally carried out by:** the person being worked for (human), who can't be replaced
+
 - **Problems:**
   - **[Acting beyond what was asked](../quest_ai_runner/SPECS.md#prob-acting-beyond-what-was-asked):** The assistant changes, removes or starts what the person did not ask for.
   - **[Access that does not match the grant](../quest_ai_runner/SPECS.md#prob-access-that-does-not-match-the-grant):** The assistant reports no access to what the person was given, or reaches what they were not given.

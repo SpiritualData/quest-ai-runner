@@ -40,6 +40,8 @@ run_or_skip = quest_autopilot(quest_id_and_time, daily_budget=daily_budget, cade
 
 **Out of scope:** What the pass does once started; when work is due and what matters first, which the hub's Proactivity and Prioritization own, so Quest keeps only its settings, its events and its ordering rules; whether work may be done unasked at all, which Judgment Calls owns.
 
+**Normally carried out by:** the autopilot gate (automation)
+
 - **Problems:**
   - **[Unwanted Background Work](SPECS.md#prob-autopilot-works-when-unwanted):** Recurring background passes can work when the person's settings say they should not: past the daily budget, on a day outside the roster, or without a cadence being due.
 - **Ideals:**
@@ -74,10 +76,6 @@ Result is the share of the metric's cases an implementation passes (its balanced
 This intent is implemented by the sub-intents and solutions below it; each shows whether it goes deeper. A link to SPECS.md goes to a solution with no page of its own: its full specification, with its implementations, is there.
 
 - **[Run Quest work unasked when allowed](SPECS.md#quest-autopilot)**: Run Quest work unasked only when the person allows it.
-
-## Solutions from a library
-
-- [Start standing work when due](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/README.md) (`quest-autopilot`): Says which of the system's standing schedules are due, by calendar period in their own zone, on the days of the week and at the time of day a schedule keeps (with a grace window), by a requested run or by an event since the last run, so the system acts without being asked. Specializes the library `hub`.
 
 ## Specification files
 

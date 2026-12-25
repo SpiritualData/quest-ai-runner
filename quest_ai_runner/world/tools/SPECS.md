@@ -196,7 +196,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Operator, Specializes, Problem ids, Ideal ids.
 
 ### edit-files-as-asked
 
@@ -233,15 +233,13 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Limitations, Knowledge, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Operator, Specializes, Problem ids, Ideal ids, Authoritative metric id.
 
 ### detect-a-stalled-run
 
-<!-- esoi-base: name=7f6b4b91 approach=298560b5 purpose=09d3a964 description=0fd149ab out_of_scope=08a4c13f measures_of_success=35e97b96 milestones=99f81ddd knowledge=fd480f9e parameters=96093fff inputs=9b2e4faa outputs=ba264efe effects=3d4bc140 usage_notes=e0c20d60 application_question=8d74c1d5 problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=d0f40b3f implementations=fd988ad9 interface_name=1ae859f2 selected=4b156c28 authoritative_metric_id=d0f40b3f specializes=400bfc69 milestones_sentence=1f01b504 -->
+<!-- esoi-base: name=7f6b4b91 approach=298560b5 purpose=09d3a964 description=0fd149ab out_of_scope=08a4c13f measures_of_success=35e97b96 milestones=99f81ddd knowledge=fd480f9e tags=3619981d parameters=96093fff inputs=9b2e4faa outputs=ba264efe effects=3d4bc140 usage_notes=e0c20d60 application_question=8d74c1d5 operator=7a97eddb problem_ids=2f53e786 ideal_ids=593d2407 metric_ids=d0f40b3f implementations=fd988ad9 interface_name=1ae859f2 selected=4b156c28 authoritative_metric_id=d0f40b3f milestones_sentence=1f01b504 -->
 
 > Chosen now: [Live Model Reviewer Arm](#detect-a-stalled-runlive_reviewer) (it is the one selected). [Keyword and Threshold Rule Floor](#detect-a-stalled-runrule_floor) is a challenger at live.
-
-> Inherited, and not written here: tags from @hub/delegate-work-to-agent-sessions.
 
 **Name:** Detect a stalled run
 
@@ -261,6 +259,8 @@
 
 **Knowledge:** A wrong stop loses work that was about to land, so the reviewer fails open: any problem reaching or reading it means keep running. A quiet parent log while a subagent works is real work. Builds, tests and downloads look idle but are alive. A rule floor written with the cases in view is an optimistic ceiling for a rule, not a blind result.
 
+**Tags:** [{"tag": "unattended", "risk_ids": []}]
+
 **Parameters:** review_interval (review interval), review_model (review model), call_timeout (call timeout), prompt_template (the prompt template with elapsed time, idle time and log tail)
 
 **Inputs:** run_signals (elapsed run time, time since the log last changed, and a tail of the session activity)
@@ -272,6 +272,8 @@
 **Usage notes:** Review periodically, skip the model when a subagent is plainly working, and treat an unreadable verdict as keep running. Re-score with held-out logs whenever the prompt changes.
 
 **Application question:** How often should a long-running job be checked for being stuck?
+
+**Operator:** the run reviewer (AI)
 
 **Problem ids:**
 - [prob-progress-unreadable](../../intelligence/mind/SPECS.md#prob-progress-unreadable) (Unreadable Work)
@@ -293,11 +295,9 @@
 
 **Authoritative metric id:** [metric-detect-a-stalled-run](../../intelligence/critical_thinking/SPECS.md#metric-for-detect-a-stalled-run)
 
-**Specializes:** @hub/delegate-work-to-agent-sessions
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Specializes, Adopts.
 
 ### write-in-names
 
@@ -353,11 +353,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Knowledge, Interface name, Adopts, Specializes.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Knowledge, Operator, Specializes, Interface name, Adopts.
 
 ### quest-change-executor
 
-<!-- esoi-base: name=102b9779 approach=472448a6 purpose=59e45fa8 description=6d8f0036 out_of_scope=72fe1a1b measures_of_success=e6222e15 milestones=89930fc1 knowledge=909e6852 tags=1b390617 parameters=373fe71c inputs=9fd32d3b outputs=c8f0a9a1 effects=f896e2d0 usage_notes=0036ccc0 application_question=ccf2332c problem_ids=9547fbbe ideal_ids=204e0a94 metric_ids=f170e568 implementations=637fca2d interface_name=65e9b55b selected=911a61f2 authoritative_metric_id=c6705e5d specializes=87d757ad milestones_sentence=c1d9bb16 -->
+<!-- esoi-base: name=102b9779 approach=472448a6 purpose=59e45fa8 description=6d8f0036 out_of_scope=72fe1a1b measures_of_success=e6222e15 milestones=89930fc1 knowledge=909e6852 tags=1b390617 parameters=373fe71c inputs=9fd32d3b outputs=c8f0a9a1 effects=f896e2d0 usage_notes=0036ccc0 application_question=ccf2332c specializes=87d757ad problem_ids=9547fbbe ideal_ids=204e0a94 metric_ids=f170e568 implementations=637fca2d interface_name=65e9b55b selected=911a61f2 authoritative_metric_id=c6705e5d milestones_sentence=c1d9bb16 -->
 
 > Chosen now: [Planner-Only Orchestration](#quest-change-executorqar_orchestrator) (it is the one selected).
 
@@ -393,6 +393,8 @@
 
 **Application question:** What change do you want to your quest, and what kinds of change may your assistant make?
 
+**Specializes:** @hub/operate-connected-systems
+
 **Problem ids:**
 - [prob-unrequested-or-partial-changes](#prob-unrequested-or-partial-changes) (Unrequested Or Partial Changes)
 - [prob-habit-weekdays-ignored](../../body/SPECS.md#prob-habit-weekdays-ignored) (Habit Weekdays Ignored By The Frequency Word)
@@ -415,11 +417,9 @@
 
 **Authoritative metric id:** [metric-operate-a-quest](../../body/SPECS.md#metric-for-change-a-quest-as-asked-once-operate-a-quest)
 
-**Specializes:** @hub/operate-connected-systems
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Operator, Adopts.
 
 ## Implementations
 

@@ -107,7 +107,7 @@ Part of [Quest AI Runner](../esoi/README.md)
     - **[measurement-harness](self/measuring_methods/SPECS.md#measurement-harness)**
     - **[build-a-world-for-a-request-to-act-on](self/measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)**
     - **[scripted-check](self/measuring_methods/SPECS.md#scripted-check)**
-- Implemented by: [`quest_ai_runner/__init__.py`](__init__.py), [`quest_ai_runner/__main__.py`](__main__.py), [`quest_ai_runner/api.py`](api.py), [`quest_ai_runner/body/__init__.py`](body/__init__.py), [`quest_ai_runner/body/area_body.py`](body/area_body.py), [`quest_ai_runner/body/hands/__init__.py`](body/hands/__init__.py), [`quest_ai_runner/body/interface.py`](body/interface.py), [`quest_ai_runner/consciousness/__init__.py`](consciousness/__init__.py) and 1183 more
+- Implemented by: [`quest_ai_runner/__init__.py`](__init__.py), [`quest_ai_runner/__main__.py`](__main__.py), [`quest_ai_runner/api.py`](api.py), [`quest_ai_runner/body/__init__.py`](body/__init__.py), [`quest_ai_runner/body/area_body.py`](body/area_body.py), [`quest_ai_runner/body/hands/__init__.py`](body/hands/__init__.py), [`quest_ai_runner/body/interface.py`](body/interface.py), [`quest_ai_runner/consciousness/__init__.py`](consciousness/__init__.py) and 1184 more
 
 ### Top implementations of Hold the assistant to what a Quest user meets in a day
 
@@ -367,6 +367,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Approach:** Declare what the person chose and was granted, by app and by quest, as the consent classes and writer grant the hub applies.
 
 **Application question:** What do you allow the assistant to do unasked, and where do you want it to ask first?
+
+**Normally carried out by:** the person being worked for (human), who can't be replaced
 
 - **Problems:**
   - **[Acting beyond what was asked](SPECS.md#prob-acting-beyond-what-was-asked):** The assistant changes, removes or starts what the person did not ask for.

@@ -96,7 +96,7 @@
 
 ### quest-representatives
 
-<!-- esoi-base: name=933a3c93 approach=216351a6 purpose=bcb6a548 description=877f832e out_of_scope=2abd57ce measures_of_success=5a96197a milestones=6eec3b84 knowledge=44c24300 tags=9f25e11a parameters=417d8fb2 inputs=31c96af9 outputs=1087fabd effects=70c36ccc usage_notes=74436f00 application_question=c8f69ca7 problem_ids=8b8c13af ideal_ids=b9e46a1b metric_ids=059e2dfa implementations=df96394f selected=8e64ed9d interface_name=d095904c authoritative_metric_id=059e2dfa specializes=fcae0220 milestones_sentence=734d4a57 -->
+<!-- esoi-base: name=933a3c93 approach=216351a6 purpose=bcb6a548 description=877f832e out_of_scope=2abd57ce measures_of_success=5a96197a milestones=6eec3b84 knowledge=44c24300 tags=9f25e11a parameters=417d8fb2 inputs=31c96af9 outputs=1087fabd effects=70c36ccc usage_notes=74436f00 application_question=c8f69ca7 problem_ids=8b8c13af ideal_ids=b9e46a1b metric_ids=059e2dfa implementations=df96394f selected=8e64ed9d interface_name=d095904c authoritative_metric_id=059e2dfa milestones_sentence=734d4a57 -->
 
 > Chosen now: [Persona Resolver Precedence for Queued Tasks (Today)](../../quest_ai_runner/consciousness/representatives/SPECS.md#quest-representativespersona_resolver_precedence) (it is the one selected and the metric determines it best, 14 of 16 cases).
 
@@ -155,15 +155,13 @@
 
 **Authoritative metric id:** [metric-select-a-rep](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-put-each-request-with-its-fitting-representative)
 
-**Specializes:** @hub/act-as-a-representative
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Operator, Specializes, Adopts.
 
 ### quest-decision-requests
 
-<!-- esoi-base: name=81e8d163 approach=467de600 purpose=dbf087d9 description=91786e77 out_of_scope=36c33bd6 measures_of_success=416f4df9 milestones=99c535e7 knowledge=8e282a08 tags=a1fbed91 parameters=370a7f8f inputs=7d66afef outputs=6cb11292 effects=b5b80d1c usage_notes=69611a90 application_question=9a645d83 problem_ids=7c37f46d ideal_ids=5d98769f metric_ids=38fdbde0 implementations=574317fd selected=7a23e18b interface_name=25105813 specializes=fff74d9b milestones_sentence=1c1cc473 -->
+<!-- esoi-base: name=81e8d163 approach=467de600 purpose=dbf087d9 description=91786e77 out_of_scope=36c33bd6 measures_of_success=416f4df9 milestones=99c535e7 knowledge=8e282a08 tags=a1fbed91 parameters=370a7f8f inputs=7d66afef outputs=6cb11292 effects=b5b80d1c usage_notes=69611a90 application_question=9a645d83 operator=774b3eb7 problem_ids=7c37f46d ideal_ids=5d98769f metric_ids=38fdbde0 implementations=574317fd selected=7a23e18b interface_name=25105813 milestones_sentence=1c1cc473 -->
 
 > Chosen now: [Decision-Request Sink](../../quest_ai_runner/consciousness/SPECS.md#quest-decision-requestsquest_decision) (it is the one selected). [Fake-Backend Delivery Check](../../quest_ai_runner/consciousness/SPECS.md#quest-decision-requestsquest_decision_sink) is a challenger at offline.
 
@@ -199,6 +197,8 @@
 
 **Application question:** Who should decide when your assistant needs a person, and who comes next if they do not answer?
 
+**Operator:** the decision sink (automation)
+
 **Problem ids:**
 - [QP3](#qp3) (Decisions Not Reaching The Person)
 
@@ -216,15 +216,13 @@
 
 **Interface name:** EscalationSink
 
-**Specializes:** @hub/decide-when-to-ask-a-person
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Authoritative metric id, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Specializes, Authoritative metric id, Adopts.
 
 ### hand-off-a-goal
 
-<!-- esoi-base: name=370ba990 approach=be2b3eaa purpose=bb4b8b91 description=82d0bc67 out_of_scope=205dcaaf measures_of_success=d1fd9513 milestones=cee6c481 knowledge=2f24696f parameters=1969c055 inputs=9371bbe6 outputs=5801d143 effects=249584c8 usage_notes=d11e3130 application_question=feef898b problem_ids=8b8c13af ideal_ids=b9e46a1b metric_ids=6a5eb340 implementations=6ebc3937 selected=6ebc3937 interface_name=a5abf38d authoritative_metric_id=6a5eb340 specializes=fcae0220 milestones_sentence=bfbfcdcf -->
+<!-- esoi-base: name=370ba990 approach=be2b3eaa purpose=bb4b8b91 description=82d0bc67 out_of_scope=205dcaaf measures_of_success=d1fd9513 milestones=cee6c481 knowledge=2f24696f parameters=1969c055 inputs=9371bbe6 outputs=5801d143 effects=249584c8 usage_notes=d11e3130 application_question=feef898b specializes=fcae0220 problem_ids=8b8c13af ideal_ids=b9e46a1b metric_ids=6a5eb340 implementations=6ebc3937 selected=6ebc3937 interface_name=a5abf38d authoritative_metric_id=6a5eb340 milestones_sentence=bfbfcdcf -->
 
 > Chosen now: [Two Small Model Verdicts When a Goal Is Created (Today)](../../quest_ai_runner/consciousness/SPECS.md#hand-off-a-goalmodel_judge) (it is the one selected and it leads the metric, 17 of 18 cases).
 
@@ -260,6 +258,8 @@
 
 **Application question:** What is the new goal, and who on the quest could own it?
 
+**Specializes:** @hub/act-as-a-representative
+
 **Problem ids:**
 - [prob-wrong-or-inconsistent-rep](#prob-wrong-or-inconsistent-rep) (Wrong Or Inconsistent Representative)
 
@@ -278,8 +278,6 @@
 
 **Authoritative metric id:** [metric-hand-off-a-goal](../../quest_ai_runner/body/SPECS.md#metric-for-hand-off-a-goal)
 
-**Specializes:** @hub/act-as-a-representative
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Operator, Adopts.

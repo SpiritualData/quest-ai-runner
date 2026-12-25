@@ -111,7 +111,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Out of scope:** Stopping a run because it has taken a long time, and judging whether a run achieved its goal.
 
-**Inherited:** tags from @hub/delegate-work-to-agent-sessions
+**Normally carried out by:** the run reviewer (AI)
 
 - **Problems:**
   - **[Unreadable Work](../../intelligence/mind/SPECS.md#prob-progress-unreadable):** A person cannot see what their AI is doing for them: whether background work is moving, or what an answer rests on.
@@ -229,7 +229,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 - [Delegate work to agent sessions](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`delegate-work-to-agent-sessions`): Hands open-ended work to an agent that runs in its own session and reports back. Adopted from the library `hub`.
 - [Edit files as asked](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`edit-files-as-asked`): Changes a file by instruction and reports what changed. Adopted from the library `hub`.
-- [Delegate work to agent sessions](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`detect-a-stalled-run`): Hands open-ended work to an agent that runs in its own session and reports back. Specializes the library `hub`.
 - [Operate connected systems](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/world/tools/README.md) (`quest-change-executor`): Calls an operation of a connected system, such as a write through an MCP server. Specializes the library `hub`.
 
 ## Specification files

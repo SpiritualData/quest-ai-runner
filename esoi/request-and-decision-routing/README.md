@@ -95,11 +95,13 @@ Result is the share of the metric's cases an implementation passes (its balanced
 
 **Out of scope:** Whether and how to ask in general (the hub's Judgment Calls); acting once the person answers.
 
+**Normally carried out by:** the decision sink (automation)
+
 - **Problems:**
   - **[Decisions Not Reaching The Person](SPECS.md#qp3):** A step only a person on the quest may decide can be taken without them, reach the wrong teammate, or be dropped before they answer.
 - **Ideals:**
   - **[Trusted Autonomy](../../quest_ai_runner/consciousness/SPECS.md#qi3):** The AI acts first on what it may decide and brings the person exactly the decisions that are theirs.
-- **Uses:** [Declare what Quest holds and can do](../../quest_ai_runner/README.md)
+- **Uses:** [Declare what Quest holds and can do](../../quest_ai_runner/README.md), `@hub/decide-when-to-ask-a-person`
 - **Used by:** [Put each request with its fitting representative](SPECS.md#quest-representatives), [Think critically about a request](../../quest_ai_runner/intelligence/SPECS.md#think-critically-about-a-request), [Signal risks before risky steps](../../quest_ai_runner/intelligence/SPECS.md#signal-risks-before-risky-steps), [Declare where requests and decisions go](../../quest_ai_runner/README.md)
 - **Entry call:** `quest_ai_runner.run("quest-decision-requests")`
 - **Selected implementation:** **[Decision-Request Sink](../../quest_ai_runner/consciousness/SPECS.md#quest-decision-requestsquest_decision):** Adapts the Quest client into the escalation port: it resolves an assignee (explicit, then default, then the quest owner), refuses to file an unaddressed ask, applies a deadline default, and creates a hold-default team decision request whose identifier it returns. Before it files, it puts the ask to the hub's Judgment Calls (hubofhubs.run, the selected arm; signal: the ask's severity and summary, person: the resolved assignee, context: needs a person): on ask it files and keeps the timing for the caller (a high severity blocks the run, anything else waits while the work that does not depend on the answer continues), on proceed or decline under a person's own policy it files nothing and says so, and a judgment that fails never loses the ask. The create_decision operation a worker calls makes the same call and tells the worker what the timing means. Standing work (a run the autopilot composed) raises its own ask through that operation and keeps working; in a thread turn with a person waiting the runner raises the one ask.
@@ -166,8 +168,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Solutions from a library
 
-- [Act as a representative](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`quest-representatives`): One continuous identity for each AI representative, whether it stands for a real person or is a character of its own: who it is, its background, the authority it holds, whose data it may read and the feedback its person has given, carried into every request, every sub-goal and every judgement made on that person's behalf. Specializes the library `hub`.
-- [Decide when to ask a person](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`quest-decision-requests`): Decides, for one person, whether to ask, proceed or decline when the Nervous System raises a risk signal. Specializes the library `hub`.
 - [Act as a representative](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`hand-off-a-goal`): One continuous identity for each AI representative, whether it stands for a real person or is a character of its own: who it is, its background, the authority it holds, whose data it may read and the feedback its person has given, carried into every request, every sub-goal and every judgement made on that person's behalf. Specializes the library `hub`.
 
 ## Specification files

@@ -52,8 +52,6 @@ prepared_attachments = describe_an_attachment(attached_files, model_tier=model_t
 
 **Out of scope:** Turning a request into an answer or a run (the Mind does that), classifying it as a message route (the Planner does that) and reading its attachments (describe-an-attachment does that).
 
-**Inherited:** effects from @hub/take-in-requests-once
-
 - **Problems:**
   - **[Different Answers On Different Surfaces](../../SPECS.md#qp4):** The same request can get a different answer depending on the Quest surface it came from.
 - **Ideals:**
@@ -107,6 +105,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Application question:** What do you want to change, pause or stop while your assistant is working?
 
 **Out of scope:** Ordering messages across different conversations, and choosing how a run responds to what it is told.
+
+**Normally carried out by:** the inbox (automation)
 
 - **Problems:**
   - **[Lost Or Unreported Tasks](SPECS.md#qp1):** Quest tasks attached to goals can be lost, run twice, or end without an outcome the person sees.
@@ -175,12 +175,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 - **[Take in requests from anywhere](SPECS.md#take-in-the-world)**: Let a person or a program reach the runner from wherever they work and be understood the same way.
 - **[Receive input mid run](SPECS.md#receive-input-mid-run)**: Lets a person change direction, pause or stop an assistant while it works, and be heard at its next decision.
 - **[Describe an attachment](SPECS.md#describe-an-attachment)**: Gives a person the text a vision model writes for an image a person attached at a cost and delay that its metric accepts.
-
-## Solutions from a library
-
-- [Take in requests once](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`take-in-the-world`): Takes in the requests people make from every source Body declares and attaches each to the person who made it, so the rest of the flow can ask for that person's Representative. Specializes the library `hub`.
-- [Take in requests once](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`receive-input-mid-run`): Takes in the requests people make from every source Body declares and attaches each to the person who made it, so the rest of the flow can ask for that person's Representative. Specializes the library `hub`.
-- [Take in requests once](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/consciousness/README.md) (`describe-an-attachment`): Takes in the requests people make from every source Body declares and attaches each to the person who made it, so the rest of the flow can ask for that person's Representative. Specializes the library `hub`.
 
 ## Metrics
 

@@ -74,7 +74,7 @@
 
 ### index-by-meaning
 
-<!-- esoi-base: name=0d9d885a approach=a298b2df purpose=7717844d description=8fe3d2b3 out_of_scope=3ac75bb4 measures_of_success=23a43eb3 milestones=0ec92cca knowledge=6acc11b7 parameters=0d6caeab inputs=03e81e0f outputs=ec54d7a4 effects=f52da7dd usage_notes=94b62295 application_question=8656b43e problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=8dcb4f31 implementations=cfc35d18 selected=cfc35d18 interface_name=c547afb8 authoritative_metric_id=8dcb4f31 specializes=0100df55 milestones_sentence=19263dbf -->
+<!-- esoi-base: name=0d9d885a approach=a298b2df purpose=7717844d description=8fe3d2b3 out_of_scope=3ac75bb4 measures_of_success=23a43eb3 milestones=0ec92cca knowledge=6acc11b7 parameters=0d6caeab inputs=03e81e0f outputs=ec54d7a4 effects=f52da7dd usage_notes=94b62295 application_question=8656b43e operator=10e83148 specializes=0100df55 problem_ids=4421a273 ideal_ids=4b361c2b metric_ids=8dcb4f31 implementations=cfc35d18 selected=cfc35d18 interface_name=c547afb8 authoritative_metric_id=8dcb4f31 milestones_sentence=19263dbf -->
 
 > Chosen now: [Qdrant-Backed Vector Store](../../quest_ai_runner/intelligence/subconscious/context_retriever/SPECS.md#index-by-meaningqdrant) (it is the one selected).
 
@@ -108,6 +108,10 @@
 
 **Application question:** What do you want to find by meaning, and how many results do you want back?
 
+**Operator:** the card store (automation)
+
+**Specializes:** @hub/retrieve-context-within-a-token-budget
+
 **Problem ids:**
 - [QP2](../../quest_ai_runner/body/SPECS.md#qp2) (Help That Does Not Know The Person)
 
@@ -126,15 +130,13 @@
 
 **Authoritative metric id:** [metric-index-by-meaning](../../quest_ai_runner/intelligence/subconscious/context_retriever/SPECS.md#metric-for-index-by-meaning)
 
-**Specializes:** @hub/retrieve-context-within-a-token-budget
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
 > Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
 
 ### spec-selection
 
-<!-- esoi-base: name=4a032206 approach=72a4b314 purpose=8fddd66f description=6d62ef8d out_of_scope=467ebce4 measures_of_success=b0cf1122 milestones=a92e45eb knowledge=25406145 parameters=4be1b928 inputs=82b99309 outputs=d166182f effects=34ac1417 usage_notes=a84e9b70 application_question=b1a4f385 problem_ids=ba819c74 ideal_ids=11a2e27c metric_ids=38ca078b implementations=a0d0c561 selected=969b3a17 interface_name=68e876b9 authoritative_metric_id=38ca078b specializes=0100df55 milestones_sentence=b302b610 -->
+<!-- esoi-base: name=4a032206 approach=72a4b314 purpose=8fddd66f description=6d62ef8d out_of_scope=467ebce4 measures_of_success=b0cf1122 milestones=a92e45eb knowledge=25406145 parameters=4be1b928 inputs=82b99309 outputs=d166182f effects=34ac1417 usage_notes=a84e9b70 application_question=b1a4f385 specializes=0100df55 problem_ids=ba819c74 ideal_ids=11a2e27c metric_ids=38ca078b implementations=a0d0c561 selected=969b3a17 interface_name=68e876b9 authoritative_metric_id=38ca078b milestones_sentence=b302b610 -->
 
 > Chosen now: [Lexical Vector Gated](../../quest_ai_runner/intelligence/subconscious/context_retriever/SPECS.md#spec-selectionlexical-vector-gated) (it is the one selected and it leads the metric, 70 of 76 cases).
 
@@ -168,6 +170,8 @@
 
 **Application question:** What are you trying to do, and how widely should the search reach for matching specification records?
 
+**Specializes:** @hub/retrieve-context-within-a-token-budget
+
 **Problem ids:**
 - [prob-app-help-unreliable](#prob-app-help-unreliable) (Unreliable Help With The App)
 
@@ -189,15 +193,13 @@
 
 **Authoritative metric id:** [metric-spec-selection](../../quest_ai_runner/intelligence/critical_thinking/esoi_application/SPECS.md#metric-for-select-specifications-for-a-request)
 
-**Specializes:** @hub/retrieve-context-within-a-token-budget
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Operator, Adopts.
 
 ### search-cards-and-specs
 
-<!-- esoi-base: name=31889031 approach=572ce00f purpose=51aa0a8a description=4c70ae34 out_of_scope=4ed17e24 measures_of_success=00c7119a milestones=6766e83c knowledge=1e9fd727 parameters=389c09fe inputs=03471040 outputs=5af37dae effects=b8cf0a85 usage_notes=9e0fb827 application_question=4e845b7e problem_ids=ba819c74 ideal_ids=11a2e27c metric_ids=4bc179e8 implementations=a50696f0 selected=2d3d0b58 interface_name=14dfa75c authoritative_metric_id=4bc179e8 specializes=0100df55 milestones_sentence=cf4de355 -->
+<!-- esoi-base: name=31889031 approach=572ce00f purpose=51aa0a8a description=4c70ae34 out_of_scope=4ed17e24 measures_of_success=00c7119a milestones=6766e83c knowledge=1e9fd727 parameters=389c09fe inputs=03471040 outputs=5af37dae effects=b8cf0a85 usage_notes=9e0fb827 application_question=4e845b7e specializes=0100df55 problem_ids=ba819c74 ideal_ids=11a2e27c metric_ids=4bc179e8 implementations=a50696f0 selected=2d3d0b58 interface_name=14dfa75c authoritative_metric_id=4bc179e8 milestones_sentence=cf4de355 -->
 
 > Chosen now: [Cards, Solutions and Problems Ranked; Intents, Ideals and Metrics Reached Thr...](../../quest_ai_runner/intelligence/subconscious/context_retriever/SPECS.md#search-cards-and-specssolutions_and_problems_with_links) (it is the one selected and the metric determines it best, 14 of 17 cases).
 
@@ -233,6 +235,8 @@
 
 **Application question:** What do you want to find in your cards and specification, and how much text may come back?
 
+**Specializes:** @hub/retrieve-context-within-a-token-budget
+
 **Problem ids:**
 - [prob-app-help-unreliable](#prob-app-help-unreliable) (Unreliable Help With The App)
 
@@ -253,15 +257,13 @@
 
 **Authoritative metric id:** [metric-search-cards-and-specs](../../quest_ai_runner/intelligence/subconscious/context_retriever/SPECS.md#metric-for-search-cards-and-specifications-together)
 
-**Specializes:** @hub/retrieve-context-within-a-token-budget
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Operator, Adopts.
 
 ### cache-cards
 
-<!-- esoi-base: name=784fd388 approach=212a8572 purpose=b28ae7a2 description=ef2ca9d9 out_of_scope=08dc82d5 measures_of_success=4ee7ec32 milestones=bf7d5642 knowledge=8196116e parameters=e61d4399 inputs=3b82307c outputs=2c21f30a effects=ce7b6004 usage_notes=a50e6556 application_question=56366309 problem_ids=2ef331ed ideal_ids=7a8dcd91 metric_ids=bd16730c implementations=7191c4b6 selected=3b9c358f interface_name=651b3c4d authoritative_metric_id=bd16730c specializes=48b8e7ad milestones_sentence=85505bc6 -->
+<!-- esoi-base: name=784fd388 approach=212a8572 purpose=b28ae7a2 description=ef2ca9d9 out_of_scope=08dc82d5 measures_of_success=4ee7ec32 milestones=bf7d5642 knowledge=8196116e parameters=e61d4399 inputs=3b82307c outputs=2c21f30a effects=ce7b6004 usage_notes=a50e6556 application_question=56366309 operator=10e83148 problem_ids=2ef331ed ideal_ids=7a8dcd91 metric_ids=bd16730c implementations=7191c4b6 selected=3b9c358f interface_name=651b3c4d authoritative_metric_id=bd16730c milestones_sentence=85505bc6 -->
 
 > Chosen now: [Durable File Cache](../../quest_ai_runner/body/internal_context/card_store/SPECS.md#cache-cardsfile) (it is the one selected). [Durable File Cache Under Outage Scenarios](../../quest_ai_runner/body/internal_context/SPECS.md#cache-cardsfile_cache) is a challenger at offline.
 
@@ -297,6 +299,8 @@
 
 **Application question:** Where should your assistant keep a copy of your cards so it can keep working when Quest cannot be reached?
 
+**Operator:** the card store (automation)
+
 **Problem ids:**
 - [prob-account-state-contradicts](../quest-holdings-declaration/SPECS.md#prob-account-state-contradicts) (Contradictory Account State)
 
@@ -319,15 +323,13 @@
 
 **Authoritative metric id:** [metric-cache-cards](../../quest_ai_runner/intelligence/subconscious/SPECS.md#metric-for-cache-cards)
 
-**Specializes:** @hub/store-and-find-cards
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Specializes, Adopts.
 
 ### recall-recent-context
 
-<!-- esoi-base: name=bcb563e5 approach=70d778f3 purpose=730c1d80 description=42fe8a91 out_of_scope=e81de08a measures_of_success=80151db3 milestones=30e6cee5 knowledge=22bce78d parameters=e51af71f inputs=e306873b outputs=bc3309ca effects=e51f2a90 usage_notes=5d7d03ba application_question=5b8db2d4 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f0eae231 implementations=3b9c358f selected=3b9c358f interface_name=420a243c authoritative_metric_id=f0eae231 specializes=e8573e95 milestones_sentence=af2f0952 -->
+<!-- esoi-base: name=bcb563e5 approach=70d778f3 purpose=730c1d80 description=42fe8a91 out_of_scope=e81de08a measures_of_success=80151db3 milestones=30e6cee5 knowledge=22bce78d parameters=e51af71f inputs=e306873b outputs=bc3309ca effects=e51f2a90 usage_notes=5d7d03ba application_question=5b8db2d4 operator=10e83148 problem_ids=94d76bfd ideal_ids=4b0bb344 metric_ids=f0eae231 implementations=3b9c358f selected=3b9c358f interface_name=420a243c authoritative_metric_id=f0eae231 milestones_sentence=af2f0952 -->
 
 > Chosen now: [Lexical-Gated Scoped File Store](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#recall-recent-contextfile) (it is the one selected).
 
@@ -361,6 +363,8 @@
 
 **Application question:** Where should recent turns be remembered, and how many turns and cards should carry into your next message?
 
+**Operator:** the card store (automation)
+
 **Problem ids:**
 - [prob-private-data-crosses-scope](../../quest_ai_runner/body/internal_context/SPECS.md#prob-private-data-crosses-scope) (Private Data Crossing Scope)
 
@@ -379,8 +383,6 @@
 
 **Authoritative metric id:** [metric-recall-recent-context](../../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#metric-for-recall-recent-context)
 
-**Specializes:** @hub/remember-across-requests
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Tags, Specializes, Adopts.

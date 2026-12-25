@@ -244,7 +244,7 @@
 
 ### quest-requests
 
-<!-- esoi-base: name=5a316dc5 approach=57132e27 purpose=5cf3b35f description=617d1813 out_of_scope=7c628e15 measures_of_success=10057c96 milestones=708f3fb8 knowledge=423b802b tags=3619981d parameters=ecd1b633 inputs=fff003bb outputs=5eda5453 effects=716e65f6 usage_notes=65b80eb9 application_question=7ff0e52e problem_ids=5c51d082 ideal_ids=56bbb67c metric_ids=0a191b82 implementations=5ec22dce interface_name=84d69dab selected=feeed9f6 authoritative_metric_id=e5844abe specializes=73e8946c milestones_sentence=91a3d9d0 -->
+<!-- esoi-base: name=5a316dc5 approach=57132e27 purpose=5cf3b35f description=617d1813 out_of_scope=7c628e15 measures_of_success=10057c96 milestones=708f3fb8 knowledge=423b802b tags=3619981d parameters=ecd1b633 inputs=fff003bb outputs=5eda5453 effects=716e65f6 usage_notes=65b80eb9 application_question=7ff0e52e operator=d129780b problem_ids=5c51d082 ideal_ids=56bbb67c metric_ids=0a191b82 implementations=5ec22dce interface_name=84d69dab selected=feeed9f6 authoritative_metric_id=e5844abe milestones_sentence=91a3d9d0 -->
 
 > Chosen now: [Offline Lifecycle Harness](#quest-requestsqar_runner) (it is the one selected and the metric determines it best, 46 of 47 cases).
 
@@ -280,6 +280,8 @@
 
 **Application question:** Whose requests should your assistant take in, and how often should it look for new ones?
 
+**Operator:** the lane (automation)
+
 **Problem ids:**
 - [QP1](request_intake/SPECS.md#qp1) (Lost Or Unreported Tasks)
 - [QP4](../SPECS.md#qp4) (Different Answers On Different Surfaces)
@@ -307,11 +309,9 @@
 
 **Authoritative metric id:** [metric-run-queued-tasks](../SPECS.md#metric-for-take-in-quest-requests-run-queued-tasks)
 
-**Specializes:** @hub/take-in-requests-once
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Adopts:** text` to fill one): Adopts.
+> Not filled in (add a line such as `**Specializes:** text` to fill one): Specializes, Adopts.
 
 ### intent-evolution
 
@@ -371,11 +371,11 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts, Specializes.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Operator, Specializes, Adopts.
 
 ### guide-by-feedback
 
-<!-- esoi-base: name=4c137c40 approach=09829bb0 purpose=4f96e8f1 description=ec12d75e out_of_scope=fe9404aa measures_of_success=267ef5c9 milestones=d9474aa5 knowledge=3958f60c parameters=9bae9b6e inputs=31f7bb0d outputs=cf0a03c0 effects=e757a86e usage_notes=41e0b3b5 application_question=61b3618b problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=a6ba9c1e implementations=902a4c39 interface_name=78d65d75 selected=a9fd0785 authoritative_metric_id=a6ba9c1e specializes=61d2c5df milestones_sentence=5c1d0093 -->
+<!-- esoi-base: name=4c137c40 approach=09829bb0 purpose=4f96e8f1 description=ec12d75e out_of_scope=fe9404aa measures_of_success=267ef5c9 milestones=d9474aa5 knowledge=3958f60c parameters=9bae9b6e inputs=31f7bb0d outputs=cf0a03c0 effects=e757a86e usage_notes=41e0b3b5 application_question=61b3618b problem_ids=29cf9f9b ideal_ids=da3d8476 metric_ids=a6ba9c1e implementations=902a4c39 interface_name=78d65d75 selected=a9fd0785 authoritative_metric_id=a6ba9c1e milestones_sentence=5c1d0093 -->
 
 > Chosen now: [Universal Guidance Provider](#guide-by-feedbackuniversal) (it is the one selected). [Live Ledger and Provider Arm](#guide-by-feedbackledger_guidance) is a challenger at offline.
 
@@ -430,11 +430,9 @@
 
 **Authoritative metric id:** [metric-guide-by-feedback](../intelligence/higher_mind/objectives/SPECS.md#metric-for-guide-by-feedback)
 
-**Specializes:** @hub/learn-from-feedback
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Adopts.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Operator, Specializes, Adopts.
 
 ### prioritize-what-competes-for-attention
 
@@ -468,7 +466,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Authoritative metric id, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Operator, Specializes, Problem ids, Ideal ids, Authoritative metric id.
 
 ### run-an-ai-session-in-a-terminal
 
@@ -506,7 +504,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Problem ids, Ideal ids, Interface name, Specializes.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Operator, Specializes, Problem ids, Ideal ids, Interface name.
 
 ### act-when-addressed
 
@@ -555,13 +553,13 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Implementations, Interface name, Selected, Authoritative metric id, Adopts, Specializes.
+> Not filled in (add a line such as `**Tags:** text` to fill one): Tags, Operator, Specializes, Implementations, Interface name, Selected, Authoritative metric id, Adopts.
 
 ## Implementations
 
 ### quest-requests:qar_runner
 
-<!-- esoi-base: name=b47990ea description=b6b561a0 advantages=7adffca2 disadvantages=afcc55ea artifacts=1a824bfd solution_id=a3990cad uses_solution_ids=896f5f9b -->
+<!-- esoi-base: name=b47990ea description=b6b561a0 advantages=7adffca2 disadvantages=afcc55ea artifacts=1a824bfd solution_id=a3990cad uses_solution_ids=abfa9f54 -->
 
 **Name:** Offline Lifecycle Harness
 
@@ -580,6 +578,7 @@
 - [call-a-vendors-model](../world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
 - [send-model-calls-through-one-path](../world/SPECS.md#send-model-calls-through-one-path) (Send model calls through one path)
+- @hub/take-in-requests-once
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 
@@ -815,7 +814,7 @@
 
 ### quest-decision-requests:quest_decision
 
-<!-- esoi-base: name=af6d09ec description=376bd7a0 advantages=cd2c3192 disadvantages=bf9fab80 artifacts=e70e8a7c solution_id=f01c5d3e uses_solution_ids=1921b6cc -->
+<!-- esoi-base: name=af6d09ec description=376bd7a0 advantages=cd2c3192 disadvantages=bf9fab80 artifacts=e70e8a7c solution_id=f01c5d3e uses_solution_ids=5edc7994 -->
 
 **Name:** Decision-Request Sink
 
@@ -832,6 +831,7 @@
 
 **Uses solution ids:**
 - [quest-body](../SPECS.md#quest-body) (Declare what Quest holds and can do)
+- @hub/decide-when-to-ask-a-person
 
 > Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
 

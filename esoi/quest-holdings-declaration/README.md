@@ -42,8 +42,6 @@ matching_quests, ranked_quests = place_on_a_quest(message, previous_message, per
 
 **Out of scope:** How a reply is shown (Quest Work Shown); general reply quality, which the hub's Response Quality owns.
 
-**Inherited:** knowledge from @hub/judge-response-quality
-
 - **Problems:**
   - **[Contradictory Account State](SPECS.md#prob-account-state-contradicts):** What the AI says about the person's own account (which quests exist, what changed, whether a change ran) is re-derived each turn from whatever slice it read, and a change it made is not read back, so within one session it can report the same state two ways, repeat a change it already made, or propose again what it said was done.
 - **Ideals:**
@@ -114,11 +112,6 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 - **[State an account as it is now](SPECS.md#quest-account-truth)**: Make what the AI says about an account the account as it is now.
 - **[Place a request on a quest](SPECS.md#place-on-a-quest)**: Say which of the person's quests a message, goal, note or task belongs to, or none, the same way on every surface that picks one.
-
-## Solutions from a library
-
-- [Judge response quality](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/critical_thinking/README.md) (`quest-account-truth`): Whatever is to be judged is judged by the asker's own criteria, never by a standard built into the judge: a person's own standard for a reply, or a metric's own questions and scale for a rating. Specializes the library `hub`.
-- [Track live objectives](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/intelligence/higher_mind/README.md) (`place-on-a-quest`): The live hierarchy of intents and goals across requests. Specializes the library `hub`.
 
 ## Specification files
 

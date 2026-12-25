@@ -67,7 +67,7 @@
 
 ### quest-autopilot
 
-<!-- esoi-base: name=1c25751e approach=ecca59d5 purpose=a446250c description=fa7be44d out_of_scope=63019619 measures_of_success=680775b0 milestones=c3220402 knowledge=1edf1092 tags=3619981d parameters=9711600c inputs=c1cf974a outputs=aeff4f6d effects=01f98bdd usage_notes=14bc2f29 application_question=e60818fc problem_ids=b4b31daf ideal_ids=0bf16db0 metric_ids=f0f197ba implementations=6e8010a8 selected=b334bca1 interface_name=70163bfe authoritative_metric_id=2dbeb0d4 specializes=d88c0ccc milestones_sentence=d00d045b -->
+<!-- esoi-base: name=1c25751e approach=ecca59d5 purpose=a446250c description=fa7be44d out_of_scope=63019619 measures_of_success=680775b0 milestones=c3220402 knowledge=1edf1092 tags=3619981d parameters=9711600c inputs=c1cf974a outputs=aeff4f6d effects=01f98bdd usage_notes=14bc2f29 application_question=e60818fc operator=4b1f3e3c problem_ids=b4b31daf ideal_ids=0bf16db0 metric_ids=f0f197ba implementations=6e8010a8 selected=b334bca1 interface_name=70163bfe authoritative_metric_id=2dbeb0d4 milestones_sentence=d00d045b -->
 
 > Chosen now: [Scripted-Client Gate Evaluation Arm](../../quest_ai_runner/intelligence/SPECS.md#quest-autopilotlive_pass) (it is the one selected and the metric determines it best, 12 of 12 cases).
 
@@ -103,6 +103,8 @@
 
 **Application question:** How much may your assistant do on this quest without being asked each day, how often, and who is on its roster?
 
+**Operator:** the autopilot gate (automation)
+
 **Problem ids:**
 - [prob-autopilot-works-when-unwanted](#prob-autopilot-works-when-unwanted) (Unwanted Background Work)
 
@@ -127,8 +129,6 @@
 
 **Authoritative metric id:** [metric-gate-an-autopilot-pass](../../quest_ai_runner/intelligence/critical_thinking/SPECS.md#metric-for-run-quest-work-unasked-when-allowed-gate-an-autopilot-pass)
 
-**Specializes:** @hub/start-standing-work-when-due
-
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Adopts.
+> Not filled in (add a line such as `**Limitations:** text` to fill one): Limitations, Specializes, Adopts.
