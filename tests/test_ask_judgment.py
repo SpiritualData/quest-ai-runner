@@ -35,20 +35,17 @@ from quest_ai_runner.world.tools.tools_status import ToolStatus
 # ---- (2) the executor marks standing work from the task's kind ------------------------------------------------------------------
 
 def run_meta(task: Dict[str, Any]) -> Dict[str, Any]:
-    from unittest.mock import MagicMock
+    from unittest.mock import MagicMock, patch
+    from quest_ai_runner.consciousness.request_intake import executor as executor_module
     seen: Dict[str, Any] = {}
-
-    class Orch:
-        def run(self, brief, **kw):
-            seen.update(kw.get("context_meta") or {})
-            raise RuntimeError("stop after the meta is captured")
 
     client = MagicMock()
     client.get_work_model_config = None
-    try:
-        TaskExecutor(client, Orch()).execute(task)
-    except Exception:  # noqa: BLE001 -- the stub stops the run on purpose
-        pass
+    with patch.object(executor_module, "run_queued_task", side_effect=lambda services, run: seen.update(run.meta) or (_ for _ in ()).throw(RuntimeError("stop"))):
+        try:
+            TaskExecutor(client, MagicMock()).execute(task)
+        except Exception:  # noqa: BLE001 -- the stub stops the run on purpose
+            pass
     return seen
 
 

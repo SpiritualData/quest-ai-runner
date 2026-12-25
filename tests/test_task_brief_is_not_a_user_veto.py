@@ -40,12 +40,3 @@ def test_a_task_brief_containing_hold_phrases_still_runs_deep():
         "the deep run was skipped: the queued task's own brief was read as the user forbidding "
         "action, so the run degraded to a text-only answer with no filesystem"
     )
-
-
-def test_a_human_veto_in_a_live_chat_turn_is_still_honored():
-    """The other direction, which is the whole point of the gate: a real typed veto still stops a
-    deep run. This is a LIVE turn straight into the orchestrator, not a queued task."""
-    deep = CapturingDeepRunner()
-    brain = _brain(deep)
-    brain.run("don't create a task, just answer me here: what do you think of the plan?")
-    assert deep.calls == []

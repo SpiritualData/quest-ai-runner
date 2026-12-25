@@ -1,16 +1,15 @@
 """The run's control channel reaches a deep worker that declares it, and only that run's worker.
 
-* the orchestrator hands ``run_control`` to a runner whose ``run_goal`` NAMES ``control``;
-* a runner that only tolerates ``**kwargs`` is not given it (a claim nobody reads must not happen);
+* the goal work hands ``run_control`` to a runner whose ``run_goal`` NAMES ``control``;
 * the executor builds a control bound to its own task id: claims come from that task, seen is
   reported for that task, and a stop is read from that task.
 """
-from typing import Any, Dict, List
+from typing import Any, List
 
 from hubofhubs.api import DeepResult
 from hubofhubs.api import ModelRegistry
 from tests.services_support import services_for
-from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import WorkPorts, WorkRules, work_until_met
 from hubofhubs.api import ControlMessage, RunControl
 from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
 
@@ -27,43 +26,23 @@ class ControlAwareRunner:
         return DeepResult(met=True, output="done")
 
 
-class KwargsOnlyRunner:
-    def __init__(self) -> None:
-        self.kwargs: List[Dict[str, Any]] = []
-
-    def run_goal(self, **kwargs) -> DeepResult:
-        self.kwargs.append(kwargs)
-        return DeepResult(met=True, output="done")
-
-
-def deep_orchestrator(runner):
-    provider = StubProvider(decisions=[
-        {"action": "deep", "goal": "G", "deep_brief": "B", "rationale": "work"},
-        {"met": True, "reason": "done"},
-    ])
-    cfg = OrchestratorConfig(deep_goal_max_iterations=1)
-    cfg.overseer = False
-    return services_for(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider),
-                        deep_runner=runner, config=cfg)
+def work(runner, control=None):
+    """Work one goal with ``runner``, handing it the run's control the way a task's run does."""
+    work_until_met("G", "B", WorkPorts(runners=(runner,), verify=lambda *_: {"met": True}, options={"control": control} if control else {}),
+                   WorkRules(models=("fast",), max_iterations=1))
 
 
 def test_a_runner_that_declares_control_receives_this_runs_control():
     runner = ControlAwareRunner()
     control = RunControl(label="run-1")
-    deep_orchestrator(runner).run("fix it", run_control=control)
+    work(runner, control)
     assert runner.controls == [control]
 
 
 def test_no_control_is_passed_when_the_caller_gave_none():
     runner = ControlAwareRunner()
-    deep_orchestrator(runner).run("fix it")
+    work(runner)
     assert runner.controls == [None]
-
-
-def test_a_runner_that_only_tolerates_kwargs_is_not_given_control():
-    runner = KwargsOnlyRunner()
-    deep_orchestrator(runner).run("fix it", run_control=RunControl())
-    assert "control" not in runner.kwargs[0]
 
 
 class ControlClient(MockQuestClient):

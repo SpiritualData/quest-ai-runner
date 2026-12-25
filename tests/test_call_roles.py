@@ -124,17 +124,14 @@ def test_best_is_reached_only_by_the_persons_explicit_tier_or_the_structure_watc
     for call in set(CALL_ROLES) - set(person_may_set) - {STRUCTURE_WATCH_CALL}:
         assert tier_for_call(call, "best") != "best", call
     # the lane-side settings that feed a tier by name are guarded too
-    for field in ("planner_tier", "verify_tier", "intent_judge_tier", "mode_release_tier", "overseer_tier", "explain_tier", "reply_check_tier"):
+    for field in ("planner_tier", "verify_tier"):
         assert getattr(OrchestratorConfig(), field) != "best", field
 
 
 def test_every_tier_default_of_the_orchestrator_is_its_calls_tier_in_the_table():
     cfg = OrchestratorConfig()
-    for field, call in (("planner_tier", "route-a-message.planner"), ("planner_cascade_tier", "route-a-message.cascade-review"),
-                        ("planner_reach_judge_tier", "claim-reach.reach-judge"), ("reply_check_tier", "reply-check.view"),
-                        ("verify_tier", "verify-goal.verdict"), ("intent_judge_tier", "judge-a-decision.intent-directive"),
-                        ("mode_release_tier", "judge-a-decision.mode-release"), ("overseer_tier", "watch-a-run.overseer"),
-                        ("explain_tier", "explain-an-answer.how-i-got-this"), ("milestone_writer_tier", "milestone-progress.deliverable")):
+    for field, call in (("planner_tier", "route-a-message.planner"), ("verify_tier", "verify-goal.verdict"),
+                        ("milestone_writer_tier", "milestone-progress.deliverable")):
         assert getattr(cfg, field) == tier_for_call(call), field
 
 

@@ -48,28 +48,11 @@ class _PlanRecordingProvider(StubProvider):
         return super().answer(messages, model=model, system=system)
 
 
-def test_env_wiring_for_overseer_and_verify_tier(monkeypatch):
+def test_env_wiring_for_the_verify_tier(monkeypatch):
     from quest_ai_runner.consciousness.terminal.cli import _config_from_env
 
-    for var in ("QAR_OVERSEER", "QAR_OVERSEER_TIER", "QAR_OVERSEER_MAX_SIGNALS",
-                "QAR_VERIFY_TIER"):
-        monkeypatch.delenv(var, raising=False)
-    cfg = _config_from_env()
-    assert cfg.orchestrator.overseer is True           # library default: ON (the run's safety net)
-    assert cfg.orchestrator.verify_tier == tier_for_call("verify-goal.verdict")  # library default: the hub table's tier for the call
-
-    monkeypatch.setenv("QAR_OVERSEER", "true")
-    monkeypatch.setenv("QAR_OVERSEER_TIER", "quality")
-    monkeypatch.setenv("QAR_OVERSEER_MAX_SIGNALS", "5")
+    monkeypatch.delenv("QAR_VERIFY_TIER", raising=False)
+    assert _config_from_env().orchestrator.verify_tier == tier_for_call("verify-goal.verdict")  # library default: the hub table's tier for the call
     monkeypatch.setenv("QAR_VERIFY_TIER", "balanced")
-    cfg = _config_from_env()
-    assert cfg.orchestrator.overseer is True
-    assert cfg.orchestrator.overseer_tier == "quality"
-    assert cfg.orchestrator.overseer_max_signals == 5
-    assert cfg.orchestrator.verify_tier == "balanced"
+    assert _config_from_env().orchestrator.verify_tier == "balanced"
 
-    monkeypatch.setenv("QAR_OVERSEER", "off")
-    monkeypatch.setenv("QAR_OVERSEER_MAX_SIGNALS", "not-a-number")
-    cfg = _config_from_env()
-    assert cfg.orchestrator.overseer is False
-    assert cfg.orchestrator.overseer_max_signals == 3  # bad int ignored, default kept

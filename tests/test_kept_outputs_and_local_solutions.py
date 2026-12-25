@@ -89,14 +89,14 @@ def test_the_hub_goes_on_through_the_client_and_writes_once():
 
 def test_a_lane_fills_the_ports_from_its_client_and_never_replaces_a_consumers():
     class Orch:
-        cfg = OrchestratorConfig()
+        config = OrchestratorConfig()
     client = Client()
     wire_quest_ports(client, Orch)
-    assert Orch.cfg.kept_outputs.client is client and Orch.cfg.local_solutions == client.local_solutions
+    assert Orch.config.kept_outputs.client is client and Orch.config.local_solutions == client.local_solutions
     mine = object()
-    Orch.cfg = OrchestratorConfig(kept_outputs=mine, local_solutions=mine)
+    Orch.config = OrchestratorConfig(kept_outputs=mine, local_solutions=mine)
     wire_quest_ports(client, Orch)
-    assert Orch.cfg.kept_outputs is mine and Orch.cfg.local_solutions is mine
+    assert Orch.config.kept_outputs is mine and Orch.config.local_solutions is mine
     wire_quest_ports(object(), Orch)            # an older client has neither
 
 

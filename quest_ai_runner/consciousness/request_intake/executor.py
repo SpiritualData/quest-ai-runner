@@ -77,7 +77,7 @@ def polling_check(check: Callable[[], bool], on_poll: Optional[Callable[[], None
 
 def wire_quest_ports(client: Any, services: Any) -> None:
     """The two ports a lane fills from its own Quest client when its consumer gave none: the person's local solutions, and the database rows stopped work goes on from."""
-    cfg = services.config
+    cfg = getattr(services, "config", None)
     if cfg is None:
         return
     if getattr(cfg, "local_solutions", None) is None and callable(getattr(client, "local_solutions", None)):
@@ -112,7 +112,7 @@ class TaskExecutor(ContextViewMixin, RouteMixin, PausesMixin, ReportingMixin):
         self._context_bundle: Optional[Any] = None
         # The record search, kept so _build_context_view can fetch
         # conversation history when conv_id is present
-        self._retrieval = services.retrieval
+        self._retrieval = getattr(services, "retrieval", None)
         # {goal_or_quest_id: folder} -- see _resolve_working_dir. Same map the poller consults for
         # QUEST_SYNC.md sync (RunnerConfig.quest_folder_map); None/empty = every task uses the
         # deep-runner's configured global working_dir, exactly as before this feature existed.

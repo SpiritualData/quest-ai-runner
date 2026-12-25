@@ -156,8 +156,7 @@ def make_session(monkeypatch, corpus, tmp_path, env_default=None):
     class FakeOrch:
         """Stands in for the LLM quest judge: picks the quest whose title shares a word with the
         message, and records every call so tests can assert the judge was consulted."""
-        class cfg:
-            instant_ack = False
+        cfg = None
 
         def __init__(self):
             self.judge_calls = []
@@ -178,7 +177,7 @@ def make_session(monkeypatch, corpus, tmp_path, env_default=None):
         monkeypatch.setenv("QAR_QUEST_AUTO_MATCH", env_default)
     else:
         monkeypatch.delenv("QAR_QUEST_AUTO_MATCH", raising=False)
-    monkeypatch.setattr("quest_ai_runner.body.configuration.config.build_orchestrator", lambda cfg, notify=None: FakeOrch())
+    monkeypatch.setattr("quest_ai_runner.consciousness.request_intake.host_turn.FlowBrain.from_config", lambda cfg, notify=None: FakeOrch())
     monkeypatch.setattr(mod.InteractiveSession, "_build_model_tiers_menu", lambda self: None)
     monkeypatch.setattr(mod.InteractiveSession, "_try_load_skill_by_name", lambda self, n: None)
     monkeypatch.setattr(mod.InteractiveSession, "_refresh_rep_name_from_skill", lambda self: None)

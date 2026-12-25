@@ -7,12 +7,16 @@ from hubofhubs.api import LocalCardStore  # noqa: F401 (declares the in-memory s
 import quest_ai_runner
 from quest_ai_runner.self.interface import GoalAnswer
 from tests.conftest import StubProvider
+from tests.test_chat_turn import says
 
 
 class ScriptedModel(StubProvider):
     """A scripted model that cannot search the web."""
 
     supports_web_search = False
+
+    def tool_turn(self, transcript, *, model, system="", tools=None):
+        return says(self.answer([], model=model))
 
     def web_search(self, *args, **kwargs):
         raise NotImplementedError
@@ -76,9 +80,9 @@ def test_the_library_takes_its_model_and_recall_by_the_interfaces_of_their_own_s
 
 def test_the_flow_names_its_parts_in_the_order_of_the_intent_paragraph():
     """``respond`` is the flow: the parts serve a request in this order, and the answer says where each ran."""
-    from quest_ai_runner.self.respond import FLOW, LOOP, OWN, PENDING
+    from quest_ai_runner.self.respond import FLOW, IN_FLOW, OWN, PENDING
     assert [part.solution for part in FLOW] == ["quest-requests", "quest-intents", "retrieve-context-within-a-token-budget", "plan-and-respond-to-a-request", "signal-risks-before-risky-steps", "think-critically-about-a-request", "intent-evolution"]
-    assert {part.runs for part in FLOW} == {LOOP, OWN, PENDING}
+    assert {part.runs for part in FLOW} == {IN_FLOW, OWN, PENDING}
     provider = ScriptedModel([{"action": "answer", "rationale": "known", "model_tier": "sonnet"}], answer_text="Start with the outline.")
     cards = quest_ai_runner.run("store-and-find-cards", arms={"store-and-find-cards": "local_card_store"}, environ={})
     answer = quest_ai_runner.run("quest-ai-runner", "What should I work on first this week?", environ={},

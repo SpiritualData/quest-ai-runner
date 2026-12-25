@@ -22,6 +22,8 @@ from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorCo
 
 from .conftest import StubRetrieval
 from .test_async_card_update import RecordingCardStore
+from quest_ai_runner.world.tools.tools import ToolRegistry, ToolSpec
+from quest_ai_runner.consciousness.request_intake import executor as executor_module
 from .test_chat_turn import Vendor, calls, says
 from .test_executor_pause import PauseClient
 
@@ -352,3 +354,19 @@ def test_the_notes_a_worker_leaves_become_cards(monkeypatch):
                                                                  {"edits": [edit]} if tool_schema.get("name") == "card_edits" else {})
     ex.execute({"id": "t1", "text": "Write the weekly report.", "status": "in_progress"})
     assert "FUTURE" in worker.calls[0]["brief"].upper() and [c["card_id"] for c in store.update_calls] == ["reports"]
+
+
+def test_a_direct_tool_and_a_pinned_brief_are_given_the_tasks_id(monkeypatch):
+    """docs/how-to/tools.md promises every command tool the id of the task it runs for."""
+    seen = []
+    tools = ToolRegistry([ToolSpec(name="who_asked", description="Says who asked.", when_to_use="who asked", when_not_to_use="never",
+                                   handler=lambda args, ctx: seen.append(ctx.task_id) or "ok", mutates=False,
+                                   parameters={"type": "object", "properties": {}})])
+    worker = Worker()
+    provider = Provider(calls(("who_asked", {})), calls(HAND), says(TOLD), says(TOLD))
+    services = services_for(retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider), deep_runner=worker,
+                            config=OrchestratorConfig(), tools=tools)
+    monkeypatch.setattr(executor_module, "pinned_operations", lambda task: ["who_asked"])
+    TaskExecutor(PauseClient(), services).execute({"id": "atask_t1", "text": "Write the weekly report.", "status": "in_progress"})
+    assert seen == ["atask_t1"]
+    assert "--task atask_t1" in worker.calls[0]["brief"]

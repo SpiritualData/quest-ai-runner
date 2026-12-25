@@ -133,7 +133,8 @@ def deep_orchestrator(runner: StreamJsonGoalRunner) -> Orchestrator:
     cfg.overseer = False
     brain = services_for(retrieval=StubRetrieval(), provider=provider, registry=ModelRegistry(provider),
                          deep_runner=runner, config=cfg)
-    brain.stub_provider = provider
+    brain.verdicts = []
+    brain.provider.plan = lambda *args, **kwargs: brain.verdicts.append(1) or {"met": True, "reason": "done"}
     return brain
 
 
@@ -161,7 +162,7 @@ def test_pause_then_resume_continues_the_same_claude_session(tmp_path, monkeypat
     session = requeued["resume_session_id"]
     assert session
     assert client.reports == []
-    assert brain.stub_provider.plan_calls == 1        # planned once; no verifier call after the pause
+    assert brain.verdicts == []                       # no verifier call after the pause
 
     # The resume: the backend cleared the flag and the claim hands the same session back.
     client.pause = False

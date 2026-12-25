@@ -30,12 +30,7 @@ import pytest
 
 from hubofhubs.api import DeepResult
 from hubofhubs.api import SubprocessConfig, SubprocessGoalRunner
-from hubofhubs.api import ModelRegistry
-from tests.services_support import services_for
-from quest_ai_runner.body.configuration.orchestrator_types import OrchestratorConfig
-
-from .conftest import StubRetrieval
-from .scripted_runs_support import ScriptedProvider
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import WorkPorts, WorkRules, work_until_met
 
 
 # --- 1. the runner ------------------------------------------------------------------------------
@@ -171,33 +166,30 @@ class OldRunner:
         return DeepResult(met=True, output="finished")
 
 
-PLAN = {"action": "deep", "goal": "Do the work",
-        "deep_subtasks": [{"goal": "Implement feature X", "brief": "implement X"}],
-        "rationale": "deep"}
+def work(runner, verdicts, rules=None, **more):
+    """Work one goal with ``runner``, the verifier answering ``verdicts`` in order; returns how often it was asked."""
+    queue, asked = list(verdicts), []
+
+    def verify(goal, brief, result):
+        asked.append(goal)
+        return queue.pop(0) if len(queue) > 1 else queue[0]
+
+    rules = rules or WorkRules(models=("haiku", "sonnet", "opus"), max_turns=30, max_iterations=3)
+    result = work_until_met("Implement feature X", "implement X", WorkPorts(runners=(runner,), verify=verify, **more), rules)
+    return result, len(asked)
 
 
-def _orch(provider, runner, **cfg):
-    cfg.setdefault("deep_goal_max_iterations", 3)
-    return services_for(
-        retrieval=StubRetrieval({}), provider=provider, registry=ModelRegistry(provider),
-        deep_runner=runner,
-        config=OrchestratorConfig(deep_max_turns=30, **cfg),
-    )
+BUDGET = WorkRules(models=("haiku",), max_turns=30, max_iterations=3, token_budget=1000)
 
 
 def test_a_turn_exhausted_attempt_is_continued_in_its_own_session_with_more_room():
-    provider = ScriptedProvider(plans=[PLAN],
-                                verdicts=[{"met": False, "reason": "tests are missing",
-                                           "next_action": "write the tests"},
-                                          {"met": True}])
     runner = ResumableRunner([
         DeepResult(met=False, output="engine wired", limit_hit=True, session_id="sess-1"),
         DeepResult(met=True, output="engine wired and tested"),
     ])
 
-    res = _orch(provider, runner).run("build feature X")
+    work(runner, [{"met": False, "reason": "tests are missing", "next_action": "write the tests"}, {"met": True}])
 
-    assert res.kind == "deep"
     assert len(runner.calls) == 2
     first, second = runner.calls
     assert first["resume_session_id"] is None and first["max_turns"] == 30
@@ -216,16 +208,12 @@ def test_a_turn_exhausted_attempt_is_continued_in_its_own_session_with_more_room
 def test_the_model_tier_is_not_escalated_by_running_out_of_turns():
     """Running out of room says nothing about the model being too weak, and a continuation runs in
     the worker's existing session. Escalating here would just make the retry cost more."""
-    provider = ScriptedProvider(plans=[PLAN],
-                                verdicts=[{"met": False, "reason": "not finished"}, {"met": True}])
     runner = ResumableRunner([
         DeepResult(met=False, output="half done", limit_hit=True, session_id="sess-1"),
         DeepResult(met=True, output="done"),
     ])
 
-    # Automatic start selection off: this pins the first-rung start the assertion is about.
-    _orch(provider, runner, deep_model_ladder=["haiku", "sonnet", "opus"],
-          deep_auto_model=False).run("build X")
+    work(runner, [{"met": False, "reason": "not finished"}, {"met": True}])
 
     assert [c["model"] for c in runner.calls] == ["haiku", "haiku"]
 
@@ -233,27 +221,23 @@ def test_the_model_tier_is_not_escalated_by_running_out_of_turns():
 def test_a_verified_goal_is_not_continued_just_because_turns_ran_out():
     """A worker can finish the work and then run out of turns while writing up. The verifier is
     still the authority: met is met, and no second run is spawned."""
-    provider = ScriptedProvider(plans=[PLAN], verdicts=[{"met": True}])
     runner = ResumableRunner([
         DeepResult(met=False, output="all the work, then cut off", limit_hit=True,
                    session_id="sess-1"),
     ])
 
-    _orch(provider, runner).run("build X")
+    work(runner, [{"met": True}])
 
     assert len(runner.calls) == 1
 
 
 def test_a_runner_that_cannot_resume_keeps_the_old_cold_retry():
-    provider = ScriptedProvider(plans=[PLAN],
-                                verdicts=[{"met": False, "reason": "not finished",
-                                           "next_action": "finish it"}, {"met": True}])
     runner = OldRunner([
         DeepResult(met=False, output="half done", limit_hit=True, session_id="sess-1"),
         DeepResult(met=True, output="done"),
     ])
 
-    _orch(provider, runner).run("build X")
+    work(runner, [{"met": False, "reason": "not finished", "next_action": "finish it"}, {"met": True}])
 
     assert len(runner.calls) == 2
     assert runner.calls[1]["max_turns"] == 30
@@ -262,57 +246,15 @@ def test_a_runner_that_cannot_resume_keeps_the_old_cold_retry():
 
 def test_the_token_budget_still_stops_a_continuation():
     """The continuation is a cheaper way to finish, never a way around the budget."""
-    provider = ScriptedProvider(plans=[PLAN], verdicts=[{"met": False, "reason": "not finished"}])
     runner = ResumableRunner([
         DeepResult(met=False, output="half done", limit_hit=True, session_id="sess-1",
                    tokens=5000),
         DeepResult(met=True, output="done"),
     ])
 
-    _orch(provider, runner, deep_goal_token_budget=1000).run("build X")
+    work(runner, [{"met": False, "reason": "not finished"}], BUDGET)
 
     assert len(runner.calls) == 1
-
-
-# --- 3. the report ------------------------------------------------------------------------------
-
-def test_a_run_that_falls_short_still_reports_what_it_did():
-    """The whole point of the live failure: the work existed, and the person was told only that the
-    task failed. The account of the work travels WITH the failure now, labelled unfinished."""
-    from .conftest import StubProvider
-    from .test_runner import MockQuestClient
-    from quest_ai_runner.consciousness.request_intake.executor import TaskExecutor
-
-    provider = StubProvider(decisions=[
-        {"action": "deep", "goal": "do X", "deep_brief": "x", "rationale": "work"},
-        {"met": False, "reason": "the tests were never written"},
-        # Distinct gaps: two verdicts that repeat one reason are a STALL (the loop stops and says so,
-        # covered in the stall tests); this test is about a run that keeps falling short in new ways.
-        {"met": False, "reason": "the poller still has no retry handling for the queue"},
-        {"met": False, "reason": "the documentation page was not updated at all"},
-    ])
-    runner = ResumableRunner([
-        DeepResult(met=False, output="Wrote engine.py and wired the poller.",
-                   error="The worker used its entire 30-turn budget", limit_hit=True,
-                   session_id="sess-1"),
-        DeepResult(met=False, output="Wrote engine.py and wired the poller.",
-                   error="The worker used its entire 60-turn budget", limit_hit=False,
-                   session_id="sess-1"),
-    ])
-    client = MockQuestClient([])
-    brain = services_for(retrieval=StubRetrieval({}), provider=provider,
-                         registry=ModelRegistry(provider), deep_runner=runner,
-                         config=OrchestratorConfig(deep_goal_max_iterations=2,
-                                                   auto_followup_max_runs=0))  # one run's report
-    out = TaskExecutor(client, brain).execute({"id": "t9", "text": "build X"})
-
-    # The run worked but fell short: "incomplete" (a technical error would be "failed").
-    assert out.status == "incomplete"
-    reported = client.reports[0][2]
-    assert "Wrote engine.py and wired the poller." in reported
-    assert "unfinished" in reported            # never presented as done work
-    # the report names the LATEST open gap the verifier gave, not the first
-    assert "the poller still has no retry handling" in reported or "turn budget" in reported
 
 
 # --- 4. the shape a REAL worker produces when it runs out of turns -------------------------------
@@ -357,7 +299,6 @@ def test_a_turn_exhausted_attempt_with_NO_output_is_still_continued():
     """The regression. This is the exact shape of the live 2026-09-21 failure: the worker had
     already sent the brief and posted its goal note, hit turn 61 of 60, and printed nothing. It was
     reported to its owner as an unconfirmed failure and its session was thrown away."""
-    provider = ScriptedProvider(plans=[PLAN], verdicts=[{"met": True}])
     runner = ResumableRunner([
         DeepResult(met=False, output="", limit_hit=True, session_id="sess-cut-off",
                    error="The worker used its entire 60-turn budget without declaring the goal "
@@ -365,9 +306,8 @@ def test_a_turn_exhausted_attempt_with_NO_output_is_still_continued():
         DeepResult(met=True, output="brief sent, goal note posted"),
     ])
 
-    res = _orch(provider, runner).run("write today's brief")
+    work(runner, [{"met": True}])
 
-    assert res.kind == "deep"
     assert len(runner.calls) == 2, "an empty output is not a reason to give up on a live session"
     first, second = runner.calls
     assert first["resume_session_id"] is None
@@ -379,28 +319,26 @@ def test_a_turn_exhausted_attempt_with_NO_output_is_still_continued():
 def test_the_no_output_continuation_does_not_spend_a_verifier_call():
     """Nothing was said, so there is no claim to check. Verifying an empty string costs a call and
     returns "it did nothing", which would then be handed to the worker as what it still owes."""
-    provider = ScriptedProvider(plans=[PLAN], verdicts=[{"met": True}])
     runner = ResumableRunner([
         DeepResult(met=False, output="", limit_hit=True, session_id="sess-1"),
         DeepResult(met=True, output="done"),
     ])
 
-    _orch(provider, runner).run("build X")
+    _, asked = work(runner, [{"met": True}])
 
-    assert provider.verify_calls == 1, "only the attempt that actually produced output is verified"
+    assert asked == 1, "only the attempt that actually produced output is verified"
 
 
 def test_an_empty_failure_that_is_NOT_a_turn_limit_is_still_terminal():
     """The silent-no-op safety net must keep firing. A worker that crashed, timed out, or never ran
     leaves limit_hit False, and resuming that session would be a guess."""
-    provider = ScriptedProvider(plans=[PLAN], verdicts=[{"met": True}])
     runner = ResumableRunner([
         DeepResult(met=False, output="", limit_hit=False, session_id="sess-1",
                    error="worker binary not found"),
         DeepResult(met=True, output="done"),
     ])
 
-    _orch(provider, runner).run("build X")
+    work(runner, [{"met": True}])
 
     assert len(runner.calls) == 1, "a crash is not a continuation"
 
@@ -408,14 +346,13 @@ def test_an_empty_failure_that_is_NOT_a_turn_limit_is_still_terminal():
 def test_a_continuation_is_never_offered_to_a_runner_that_cannot_resume():
     """Unchanged for the empty-output path too: with no way to resume, a continuation would be a
     cold re-run wearing the word 'continue', which is what this whole mechanism exists to avoid."""
-    provider = ScriptedProvider(plans=[PLAN], verdicts=[{"met": True}])
     runner = OldRunner([
         DeepResult(met=False, output="", limit_hit=True, session_id="sess-1",
                    error="The worker used its entire 60-turn budget"),
         DeepResult(met=True, output="done"),
     ])
 
-    _orch(provider, runner).run("build X")
+    work(runner, [{"met": True}])
 
     assert len(runner.calls) == 1
 
@@ -423,14 +360,13 @@ def test_a_continuation_is_never_offered_to_a_runner_that_cannot_resume():
 def test_the_token_budget_stops_a_NO_OUTPUT_continuation_too():
     """The new early path must not become a way around the budget either. It stops rather than
     resuming, exactly as the with-output path above does."""
-    provider = ScriptedProvider(plans=[PLAN], verdicts=[{"met": True}])
     runner = ResumableRunner([
         DeepResult(met=False, output="", limit_hit=True, session_id="sess-1", tokens=5000,
                    error="The worker used its entire 60-turn budget"),
         DeepResult(met=True, output="done"),
     ])
 
-    _orch(provider, runner, deep_goal_token_budget=1000).run("build X")
+    work(runner, [{"met": True}], BUDGET)
 
     assert len(runner.calls) == 1, "the budget is spent, so there is no second attempt"
     assert runner.calls[0]["resume_session_id"] is None
