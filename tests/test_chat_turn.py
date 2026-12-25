@@ -104,6 +104,23 @@ def test_a_picture_is_described_where_the_model_takes_pictures():
     assert vendor.pictures == 1 and "A receipt for 12 dollars." in vendor.given[0]
 
 
+def test_a_file_kept_from_before_is_named_and_read_only_when_it_is_needed():
+    kept = {"filename": "plan.txt", "mime_type": "text/plain", "text": "the shed is 4 by 6", "earlier": True}
+    vendor = Vendor(says("Good morning!"))
+    turn("good morning", vendor, attachments=(kept,))
+    assert "4 by 6" not in vendor.given[0] and "Nothing arrived with this message." in vendor.given[0]
+    vendor = Vendor(calls(("read_attachment", {"number": 1})), says("It is 4 by 6."))
+    turn("how big is the shed in the plan I sent?", vendor, attachments=(kept,))
+    assert "4 by 6" in vendor.given[1]
+
+
+def test_where_they_are_is_known_and_stays_out_where_others_read():
+    for shared, known in ((False, True), (True, False)):
+        vendor = Vendor(says("Hello."))
+        turn("hello", vendor, place="Lisbon", shared=shared)
+        assert ("near Lisbon" in vendor.given[0]) is known
+
+
 def test_where_others_read_a_file_the_host_did_not_open_to_all_is_left_out():
     item = {"filename": "diary.txt", "mime_type": "text/plain", "text": "a private day"}
     vendor = Vendor(says("I can't use that file here."))

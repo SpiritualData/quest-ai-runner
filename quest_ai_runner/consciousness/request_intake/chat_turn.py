@@ -27,8 +27,9 @@ DID_NOT_CATCH = "I didn't catch that. Could you say it again?"
 @dataclass(frozen=True)
 class Chat:
     """What the host has for one turn. ``person`` is the signed-in person's id and ``conversation`` the earlier turns, oldest first, each with ``by`` and
-    ``text``. ``attachments`` are what was sent with this message, each with ``filename``, ``mime_type``, ``data``, ``text`` and ``open_to_all``. ``now`` is
-    the moment in the person's time zone."""
+    ``text``. ``attachments`` are what was sent with this message, each with ``filename``, ``mime_type``, ``data``, ``text`` and ``open_to_all``, and
+    ``earlier`` for a file kept from before. ``now`` is
+    the moment in the person's time zone, ``place`` where their device says they are (it stays out where others read the reply)."""
     person: str
     words: str
     now: datetime
@@ -54,6 +55,7 @@ class Chat:
     private_roots: Tuple[str, ...] = ()                          # folders of the machine a reply never shows
     hand_first: str = ""                                         # a goal that goes to a worker before anything is decided (the terminal's resume)
     local_worker: bool = False                                   # the worker runs on their own computer, so it is offered for any work, files included
+    place: str = ""
     folder: str = ""                                             # the folder on their computer that worker runs in
 
     @property
@@ -74,9 +76,15 @@ class Models:
 
 def asked_of(chat: Chat, about: str = "") -> Asked:
     return Asked(chat.words, person=chat.person, subject=chat.subject, about=about, conversation=tuple(map(with_its_changes, chat.conversation)),
-                 attachments=tuple({"name": name_of_item(item)} for item in chat.attachments),
-                 now=f"{chat.now.isoformat(timespec='minutes')} ({chat.now:%A})", shared=chat.shared, only_talk=chat.only_talk,
+                 attachments=tuple({"name": name_of_item(item)} for item in chat.attachments if not item.get("earlier")),
+                 now=moment_of(chat), shared=chat.shared, only_talk=chat.only_talk,
                  changes_wait=chat.changes_wait, already_done=done_before_stopping(chat.conversation))
+
+
+def moment_of(chat: Chat) -> str:
+    """When it is for the person, and where they are when that is known and only they read the reply."""
+    where = f", near {chat.place}" if chat.place and not chat.shared else ""
+    return f"{chat.now.isoformat(timespec='minutes')} ({chat.now:%A}){where}"
 
 
 def handing_first(parts: Parts, goal: str, words: str, operation: str) -> Parts:
@@ -125,7 +133,7 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
     if chat.attachments:
         look = looking_with(models.vendor, models.resolve_tier(models.worker)) if models.sees_pictures else None
         system = WithAttachments(system, chat.attachments, look, DOCS_ONLY if chat.docs_only else "")
-        parts = reading_first(parts, len(chat.attachments), limits.steps_at_once)
+        parts = reading_first(parts, chat.attachments, limits.steps_at_once)
     if chat.hand_first:
         parts = handing_first(parts, chat.hand_first, chat.words, WORKER if chat.local_worker else "work_through_records")
     used = tokens_of(models.vendor)

@@ -1,7 +1,7 @@
 """What was sent with a chat message, read into the request's record before anything is decided.
 
 Role: the hub's flow hands a model text only, so a file's text and what a picture shows reach the worker and the check as the receipt of a read. What could not
-be looked at is a failed read that says so, and the reply has to say it."""
+be looked at is a failed read that says so, and the reply has to say it. A file kept from an earlier message (``earlier``) is named and read when it is needed."""
 from __future__ import annotations
 
 import base64
@@ -64,7 +64,9 @@ class WithAttachments(SystemOperating):
         self.system, self.items, self.look, self.closed_because = system, tuple(items), look, closed_because
 
     def offered(self, request: str = "", person: str = "", subject: str = "") -> Sequence[Operation]:
-        reading = Operation(READ_ATTACHMENT, "A file or picture sent with this message is read.", serves="What was sent with this message.",
+        kept = "; ".join(f"{number}: {name_of_item(item)}" for number, item in enumerate(self.items, 1) if item.get("earlier"))
+        earlier = f" Kept from before, by number: {kept}." if kept else ""
+        reading = Operation(READ_ATTACHMENT, "A file or picture sent with a message is read." + earlier, serves="What was sent with this message or an earlier one.",
                             not_for="Their saved files and records.", effect="reads", open=not self.closed_because, closed_because=self.closed_because,
                             inputs={"type": "object", "required": ["number"], "properties": {"number": {"type": "integer"}}})
         return (reading, *self.system.offered(request, person, subject))
@@ -85,9 +87,9 @@ class WithAttachments(SystemOperating):
         return read_item(self.items[number - 1], self.look)
 
 
-def reading_first(parts: Parts, count: int, at_once: int) -> Parts:
-    """``parts`` whose first decisions read everything that was sent, with no model call, before the worker is asked."""
-    left: List[int] = list(range(1, count + 1))
+def reading_first(parts: Parts, items: Sequence[Mapping[str, Any]], at_once: int) -> Parts:
+    """``parts`` whose first decisions read everything that was sent with this message, with no model call, before the worker is asked."""
+    left: List[int] = [number for number, item in enumerate(items, 1) if not item.get("earlier")]
 
     def decide(record: Any, operations: Sequence[Operation]) -> Decision:
         if not left:
