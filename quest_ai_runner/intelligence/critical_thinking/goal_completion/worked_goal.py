@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple
 
 from hubofhubs.api import (
-    DeepResult, STUCK_OUTPUT_ALIKE, STUCK_REASON_ALIKE, alike, coverage_gap, run_goal_accepts, runner_uses_deep_model)
+    DeepResult, STUCK_OUTPUT_ALIKE, STUCK_REASON_ALIKE, alike, coverage_gap, login_failure, run_goal_accepts, runner_uses_deep_model)
 
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.attempt_briefs import (
     DEEP_ATTEMPT_BACKSTOP, augment_brief, continuation_brief, drained_block)
@@ -144,6 +144,8 @@ class GoalRun:
         try:
             result = normalize_future_context(mark_ceiling_stop(self.runner.run_goal(goal=self.goal, brief=brief, **kwargs)))
         except Exception as error:      # noqa: BLE001  how far it got is not known, so it is not done
+            if login_failure(error) is not None:
+                raise      # only a person can sign in again: the task is held, not reported
             log.warning("the worker failed", exc_info=True)
             result = DeepResult(met=False, error=f"The work failed ({type(error).__name__}).")
         result = self.ports.measure.after(result)

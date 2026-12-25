@@ -255,6 +255,8 @@ def run_queued_task(orch: Any, run: TaskRun) -> TaskResult:
     task = QueuedTask(run.brief, person=person, quest_id=run.quest_id, about=run.about, now=time.strftime("%Y-%m-%dT%H:%M%z (%A)"), voice=run.voice,
                       meta=meta, hand_first=hand_first, private_roots=tuple(getattr(orch.cfg, "private_path_roots", ()) or ()))
     result = run_task(task, means, models, host, worker)
+    if worker.refused_login is not None:
+        raise worker.refused_login      # the executor holds the task until someone signs in again
     learn(assembler, getattr(orch.cfg, "pathway_log", None), task, result)
     return result
 

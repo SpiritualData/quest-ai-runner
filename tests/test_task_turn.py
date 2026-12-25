@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 from hubofhubs.api import DeepResult
-from hubofhubs.api import ModelRegistry, usage_limit
+from hubofhubs.api import AuthenticationError, ModelRegistry, usage_limit
 
 from quest_ai_runner.body.hands.system_operations import goal_worker, task_operations
 from quest_ai_runner.consciousness.request_intake import task_edge, task_host, task_turn
@@ -290,3 +290,31 @@ def test_a_worker_starts_with_where_things_are_and_what_it_reads_is_kept_for_the
     run(worker, calls(HAND), says(TOLD))
     call = worker.calls[0]
     assert "report.md" in call["brief"] + call.get("context_preamble", "") and kept == ["s1"]
+
+
+def test_a_refused_login_in_the_worker_holds_the_task_instead_of_reporting_it():
+    class Refused(Worker):
+        def run_goal(self, **kw):
+            raise AuthenticationError("Failed to authenticate")
+    ex, client, _ = executor(Refused(), calls(HAND), says("Done."), says("Done."))
+    held = []
+    ex._pause_for_login = lambda task, task_id, failure, **kw: held.append(failure) or SimpleNamespace(status="paused")
+    outcome = ex.execute({"id": "t1", "text": "Write the weekly report.", "status": "in_progress"})
+    assert outcome.status == "paused" and held and not [r for r in client.reports if r[1] in ("done", "failed")]
+
+
+def test_work_that_could_not_be_queued_is_never_reported_done():
+    worker = Worker(DeepResult(met=False, deferred=True, output="", error="the queue refused it"))
+    told = "Nothing was queued: the queue refused it."
+    outcome, client, _ = run(worker, calls(HAND), says(told), says(told))
+    assert outcome.status not in ("done", "needs_you") and not [r for r in client.reports if r[1] == "done"]
+
+
+def test_a_spent_budget_still_ends_in_a_reply_that_says_the_work_is_not_done():
+    worker = Worker(DeepResult(met=False, output="wrote half the report", tokens=900))
+    told = "The report is not done: only half of it was written before the budget ran out."
+    ex, client, _ = executor(worker, calls(HAND), says(told), says(told), verdict={"met": False, "reason": "half a report", "blocker": "more_work"})
+    ex._orch.cfg.deep_goal_token_budget = 500
+    outcome = ex.execute({"id": "t1", "text": "Write the weekly report.", "status": "in_progress"})
+    assert len(worker.calls) == 1 and outcome.status == "incomplete"
+    assert "What is still open: half a report" in outcome.result and "not verified" in outcome.result

@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, List, Optional
 
-from hubofhubs.api import DeepResult
+from hubofhubs.api import DeepResult, login_failure
 
 WAITS = "an earlier piece of work waits for an answer, so this was not started"
 
@@ -21,11 +21,14 @@ class GoalWorker:
     def __init__(self, work: Callable[[str, str, str, str, str], DeepResult], task_brief: str, goal: str = "", able: bool = True):
         self.work, self.task_brief, self.goal, self.able = work, task_brief, goal, able
         self.results: List[DeepResult] = []
+        self.refused_login: Optional[BaseException] = None      # the model login was refused: the run is held for the person, whatever the reply says
         self.goals: List[str] = []
 
     @property
     def parked(self) -> bool:
         """Whether the newest piece stopped for a person, a pause or a stop: nothing more is started."""
+        if self.refused_login is not None:
+            return True
         newest = self.results[-1] if self.results else None
         return bool(newest and (newest.decision_id or newest.paused or newest.cancelled))
 
@@ -37,6 +40,10 @@ class GoalWorker:
             goal = self.goal
         whole = self.task_brief if brief.strip() in ("", self.task_brief.strip()) else f"{self.task_brief}\n\nWhat this piece needs: {brief}"
         self.goals.append(goal)
-        result = self.work(goal, whole, context_preamble, requester_user_id, quest_id)
+        try:
+            result = self.work(goal, whole, context_preamble, requester_user_id, quest_id)
+        except Exception as error:
+            self.refused_login = login_failure(error)
+            raise
         self.results.append(result)
         return result
