@@ -3,7 +3,7 @@
 Role: it is built once from the flow's record and the worker's results and never changed. The reports read the same names the request loop's result had."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import FrozenInstanceError, dataclass, replace
 from typing import Any, Dict, Mapping, Optional, Tuple
 
 from quest_ai_runner.body.internal_context.run_store.end_facts import LEFT_CHARS, end_facts, usage_facts
@@ -32,15 +32,27 @@ class TaskResult:
     tokens_in: int = 0                        # the run's own model calls, apart from the workers'
     tokens_out: int = 0
     llm_calls: int = 0
+    record: Any = None                        # the flow's record of the request, for the write-back
 
     def end_data(self) -> Dict[str, Any]:
         """The end facts for the terminal report: the workers' own, else what was left when the run ran out of tries."""
         facts = end_facts(self.deep_results)
         usage = usage_facts(self, self.deep_results)
         if usage:
+            if not self.llm_calls:      # a figure nobody counted is left out, never given as 0
+                usage.get("qar_llm", {}).pop("calls", None)
             facts = {**facts, "usage": usage}
-        if facts or self.deep_results or self.exit_reason != "max_turns":
+        if "end_reason" in facts or self.deep_results or self.exit_reason != "max_turns":
             return facts
         verdict = self.goal_verdict or {}
         left = " ".join(str(verdict.get("next_action") or verdict.get("reason") or "").split())[:LEFT_CHARS]
-        return {"end_reason": "attempt_cap", **({"left": left} if left else {})}
+        return {**facts, "end_reason": "attempt_cap", **({"left": left} if left else {})}
+
+
+def with_text(result: Any, text: str) -> Any:
+    """``result`` saying ``text``: a copy where the result can't be changed, else the same one changed."""
+    try:
+        result.text = text
+    except FrozenInstanceError:
+        return replace(result, text=text)
+    return result

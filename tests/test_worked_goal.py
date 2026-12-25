@@ -1,7 +1,7 @@
 """A goal is worked until it is met, or until a stated rule says stop. The worker and the verifier are scripted; nothing calls a model."""
 from hubofhubs.api import DeepResult
 
-from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import Asks, WorkPorts, WorkRules, work_until_met
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import Asks, Measure, WorkPorts, WorkRules, work_until_met
 
 MET = {"met": True}
 MISSING = {"met": False, "reason": "the report is missing", "blocker": "more_work", "next_action": "write it"}
@@ -176,3 +176,18 @@ def test_a_stored_session_is_resumed_on_the_first_attempt():
     worker = Worker(done())
     work(worker, [MET], session="earlier")
     assert worker.calls[0]["resume"] == "earlier"
+
+
+def test_a_change_with_no_metric_record_is_asked_for_once_in_its_session():
+    class Record(Measure):
+        asked = 0
+
+        def nudge(self, result, attempt, most, resumable):
+            if self.asked or not resumable:
+                return ""
+            self.asked += 1
+            return "record the metric"
+
+    worker = Worker(done(session_id="s1"), done("recorded", session_id="s1"))
+    result, _ = work(worker, [MET], measure=Record())
+    assert result.met and [c["brief"] for c in worker.calls][1] == "record the metric" and worker.calls[1]["resume"] == "s1"

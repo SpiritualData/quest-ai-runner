@@ -1,0 +1,210 @@
+"""A queued task on the hub's request flow, with what the executor was built from: its provider, models, operations, worker, verifier and asks.
+
+Role: the host edge. It translates the executor's parts into what ``run_task`` takes and decides nothing about a request."""
+from __future__ import annotations
+
+import logging
+import time
+import uuid
+from dataclasses import dataclass, field
+from typing import Any, Callable, Mapping, Optional, Sequence
+
+from hubofhubs.api import DeepResult, Mode, ProgressEvent, usage_limit
+
+from quest_ai_runner.body.hands.system_operations.entries import Means
+from quest_ai_runner.body.hands.system_operations.goal_worker import GoalWorker
+from quest_ai_runner.body.internal_context.run_store.task_result import TaskResult
+from quest_ai_runner.consciousness.judgment_calls.run_asks import mark as run_asks_mark
+from quest_ai_runner.consciousness.judgment_calls.worker_ask_adoption import adopt_worker_asks
+from quest_ai_runner.consciousness.request_intake.chat_learning import learn_after
+from quest_ai_runner.consciousness.request_intake.chat_turn import Models
+from quest_ai_runner.consciousness.request_intake.host_means import TurnVendor, optional
+from quest_ai_runner.consciousness.request_intake.task_host import TaskHost
+from quest_ai_runner.consciousness.request_intake.task_turn import QueuedTask, run_task
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import Asks, Measure, WorkPorts, WorkRules, work_until_met
+from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, working_dir_of
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import fallback_ladder
+from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import rung_allowed
+
+log = logging.getLogger("quest-ai-runner.task_edge")
+
+
+@dataclass(frozen=True)
+class TaskRun:
+    """What the executor knows about one task by the time it runs it."""
+    brief: str
+    client: Any
+    sink: Any
+    cancelled: Callable[[], bool]
+    drain: Callable[[], Sequence[str]]
+    about: str = ""
+    quest_id: str = ""
+    meta: Mapping[str, Any] = field(default_factory=dict)
+    voice: str = ""
+    model_hint: str = ""
+    working_dir: str = ""
+    control: Any = None
+    resume_session_id: str = ""
+    goal: str = ""                     # the done-standard the task already states
+
+
+@dataclass(frozen=True)
+class Told:
+    """Who said what, as the write-back reads it."""
+    words: str
+    person: str
+    subject: str
+    meta: Mapping[str, Any]
+    shared: bool = False                 # a task's run is read by nobody else in a conversation
+    docs_only: bool = False
+
+
+class OrchestratorAsks(Asks):
+    """The asks of one task's run, filed the way the request loop files them: a worker's own ask adopted, else one found in the run's record, else one filed
+    for what a verdict or the judgment says needs a person. A class because it remembers where the attempt started."""
+
+    def __init__(self, orch: Any, run: TaskRun, host: TaskHost):
+        self.orch, self.run, self.host = orch, run, host
+        self.key = str(run.meta.get("task_id") or "")
+        self.before: frozenset = frozenset()
+        self.marked = 0
+
+    def mark(self) -> None:
+        self.before = self.orch.quest_open_decision_ids(self.run.quest_id)
+        self.marked = run_asks_mark(self.key)
+
+    def filed(self, result: DeepResult) -> str:
+        if result.deferred:
+            return str(result.decision_id or "")
+        if self.orch.escalation is not None:
+            adopted = adopt_worker_asks(self.orch.escalation, quest_id=self.run.quest_id, before=self.before, meta=dict(self.run.meta))
+            if adopted:
+                return str(adopted[-1]["decision_id"])
+        return str(self.orch.real_decision_id(result.decision_id) or self.orch.run_filed_ask_id(self.key, self.marked) or "")
+
+    def needed(self, output: str, brief: str) -> str:
+        if self.orch.escalation is None:
+            return ""
+        meta = self.run.meta
+        judged = self.orch.judge_needs_person(output, brief, self.run.quest_id, str(meta.get("asker_user_id") or meta.get("requester_user_id") or ""))
+        ask = judged.get("person_needed") and judged.get("decision") == "ask"
+        return str(judged.get("question") or "").strip() if ask else ""
+
+    def file(self, question: str, result: DeepResult, blocker: str) -> str:
+        from quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn_messages import file_blocked_ask
+        file_blocked_ask(self.orch, Emitting(self.host), dict(self.run.meta), result, {"blocker": blocker}, question=question)
+        return str(result.decision_id or "")
+
+
+class Emitting:
+    """What an ask's filing emits its events through."""
+
+    def __init__(self, host: TaskHost):
+        self.host = host
+
+    def emit(self, event: ProgressEvent) -> None:
+        self.host.sink.update(event, Mode.BACKGROUND)
+
+
+class KeptMetrics(Measure):
+    """The metric record of one goal, kept by ``GoalMetrics`` from the runner's own record of its tool calls."""
+
+    def __init__(self, metrics: GoalMetrics, ledger: Any, key: str):
+        self.metrics, self.ledger, self.key = metrics, ledger, key
+        self.start = 0
+
+    def begin(self) -> str:
+        head = self.metrics.begin()
+        self.start = self.ledger.mark(self.key) if self.ledger is not None else 0
+        return str(head or "").strip()
+
+    def after(self, result: DeepResult) -> DeepResult:
+        result = self.metrics.merge(result)
+        self.metrics.note_attempt(result, self.ledger.since(self.key, self.start) if self.ledger is not None else [])
+        self.start = self.ledger.mark(self.key) if self.ledger is not None else 0
+        return result
+
+    def nudge(self, result: DeepResult, attempt: int, most: int, resumable: bool) -> str:
+        return str(self.metrics.nudge(result) if self.metrics.wants_nudge(attempt, most, resumable) else "")
+
+    def finish(self, result: DeepResult) -> None:
+        self.metrics.finish(result)
+
+
+def working_of(orch: Any, run: TaskRun, host: TaskHost) -> Callable[[str, str, str, str, str], DeepResult]:
+    """How one goal of this task is worked: the config's worker ladder, verifier, model ladder and limits."""
+    session = [run.resume_session_id] if run.resume_session_id else []      # a stored session is gone on with once, by the first piece
+    def work(goal: str, brief: str, preamble: str, requester: str, quest_id: str) -> DeepResult:
+        run_id = uuid.uuid4().hex
+        meta = dict(run.meta)
+        own = optional("the goal's context", lambda: orch._assemble_for_goal(goal, ctx_meta=meta)) or ""
+        allowed = meta.get("deep_allowed_models")
+        models, _ = orch.deep_model_plan(run.model_hint or None, "", None, standing_model=meta.get("deep_standing_model"), allowed_models=allowed)
+
+        def verify(wanted: str, task_brief: str, result: DeepResult) -> Optional[Mapping[str, Any]]:
+            verdict, why = orch.verify_goal(wanted, task_brief, result.output or "", rep_preamble=run.voice or None, context_layer=own,
+                                            observations=result.observations, observations_reported=bool(result.observations_reported),
+                                            coverage=result.coverage)
+            if verdict is None:
+                raise RuntimeError(why or "verification did not run")
+            return verdict
+
+        def relay(event: Any) -> None:
+            host.sink.update(event, Mode.BACKGROUND)
+
+        options = {"context_preamble": "\n\n".join(part for part in (preamble or run.voice, own) if part), "requester_user_id": requester,
+                   "quest_id": quest_id or run.quest_id, "working_dir": run.working_dir, "run_id": run_id, "control": run.control,
+                   "emit": relay, "cancel_check": host.stopped}
+        runners = tuple(getattr(orch, "deep_runner_ladder", None) or (orch.deep_runner,))
+        ledger = getattr(orch.tools, "ledger", None) if orch.tools is not None else None
+        key = str(meta.get("task_id") or run_id)
+        metrics = GoalMetrics.for_goal(orch.tools, orch.goal_iteration, run_id, task_id=meta.get("task_id"), request=f"{run.brief}\n{goal}",
+                                       working_dir=working_dir_of(runners[-1], run.working_dir or None), status=host.say, quest_id=run.quest_id or None)
+        allows = None if allowed is None else (lambda model: rung_allowed(model, allowed))
+        ports = WorkPorts(
+            runners=runners, verify=verify, say=host.say, asks=OrchestratorAsks(orch, run, host), measure=KeptMetrics(metrics, ledger, key),
+            options={name: value for name, value in options.items() if value}, cancelled=host.stopped, added=lambda: host.added("worker"),
+            limited=lambda model: usage_limit.model_limit(model) is not None,
+            fallback=lambda current: tuple(m for m in (fallback_ladder(orch.registry, list(current), allows) or fallback_ladder(orch.registry, [], allows))
+                                           if usage_limit.model_limit(m) is None),
+            widen=lambda query, attempt: orch._widen_for_goal(goal, query, attempt, ctx_meta=meta),
+            fix_form=lambda output, gap, task_brief: orch.fix_result_form(output, gap=gap, brief=task_brief) or "")
+        cfg = orch.cfg
+        rules = WorkRules(models=tuple(str(m or "") for m in models), max_turns=cfg.deep_max_turns, max_iterations=cfg.deep_goal_max_iterations,
+                          token_budget=cfg.deep_goal_token_budget or 0, tool_failure_attempts=cfg.deep_tool_failure_attempts)
+        result = work_until_met(goal, brief, ports, rules, session.pop() if session else "")
+        result.model_written = not getattr(runners[-1], "uses_deep_model", True)
+        return result
+    return work
+
+
+def run_queued_task(orch: Any, run: TaskRun) -> TaskResult:
+    """Run one task through the request flow and have the finished record written back."""
+    meta = dict(run.meta)
+    person = str(meta.get("requester_user_id") or meta.get("task_owner_user_id") or "")
+    host = TaskHost(run.sink, person, run.cancelled, run.drain)
+    worker = GoalWorker(working_of(orch, run, host), run.brief, run.goal, able=orch.deep_runner is not None)
+    host.paused = lambda: bool(worker.results and worker.results[-1].paused)
+    client = run.client
+    provider = orch.provider
+
+    def ask(prompt: str) -> str:
+        return provider.answer([{"role": "user", "content": prompt}], model=orch.registry.resolve_tier("fast"))
+
+    assembler = getattr(orch, "context_assembler", None)
+    means = Means(registry=orch.tools, client_factory=lambda: client, retrieval=orch.retrieval, assembler=assembler, web=orch.web,
+                  guidance=getattr(orch, "guidance", None), ask_model=ask)
+    models = Models(TurnVendor(provider), orch.registry.resolve_tier)
+    hand_first = run.goal or (f"Go on with this task: {' '.join(run.brief.split())}" if run.resume_session_id else "")
+    task = QueuedTask(run.brief, person=person, quest_id=run.quest_id, about=run.about, now=time.strftime("%Y-%m-%dT%H:%M%z (%A)"), voice=run.voice,
+                      meta=meta, hand_first=hand_first, private_roots=tuple(getattr(orch.cfg, "private_path_roots", ()) or ()))
+    result = run_task(task, means, models, host, worker)
+    learn(assembler, getattr(orch.cfg, "pathway_log", None), task, result)
+    return result
+
+
+def learn(assembler: Any, pathways: Any, task: QueuedTask, result: TaskResult) -> None:
+    """Every run writes back: what it drew on and what it said, on a thread of its own."""
+    if result.record is None:
+        return
+    learn_after(Told(task.brief, task.person, task.quest_id, task.meta or {}), result.record, result.text, assembler, pathways)

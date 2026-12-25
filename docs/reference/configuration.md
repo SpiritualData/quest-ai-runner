@@ -171,7 +171,7 @@ the docs and `.env.example` that describe what it does.
 | `QAR_NEVER_MODELS` | Comma list of words; a model id containing one is refused with ModelNotAllowed, except the best tier's model when a person asked for best (default none). | `world/model_plumbing/spend/llm_budget.py` | - |
 | `QAR_NOTE_FLOOR_FRESH_MINUTES` | A note learned within this many minutes bypasses the floor's relevance gate (default 5). CoreSettings.note_floor_fresh_minutes. | `body/configuration/config_core_settings.py` | `.env.example` |
 | `QAR_NOTE_FLOOR_RELEVANCE_GATED` | 0/false/no/off restores the unconditional always-recent notes floor (default gated). CoreSettings.note_floor_relevance_gated. | `body/configuration/config_core_settings.py` | `.env.example` |
-| `QAR_ONE_REQUEST_FLOW` | 1 answers chat, terminal and channel turns through the hub's request flow (quest_ai_runner.api.answer_chat) instead of the orchestrator; unset or anything else keeps the orchestrator. The host reads it with one_request_flow_selected(). | `consciousness/request_intake/chat_turn.py` | - |
+| `QAR_ONE_REQUEST_FLOW` | 1 answers chat, terminal and channel turns through the hub's request flow (quest_ai_runner.api.answer_chat), and runs queued tasks through it, instead of the orchestrator; unset or anything else keeps the orchestrator. The host reads it with one_request_flow_selected(). | `consciousness/request_intake/chat_turn.py` | - |
 | `QAR_OPENAI_EMBEDDING_MODEL` | OpenAI embedding model id used by the OpenAI embedder. | `body/configuration/embedder_settings.py` | - |
 | `QAR_OPENCLAW_ARGS` |  | `body/configuration/cli_config.py` | `docs/how-to/live-channels.md` |
 | `QAR_OPENCLAW_CALL_TIMEOUT` |  | `body/configuration/cli_config.py` | `docs/how-to/live-channels.md` |

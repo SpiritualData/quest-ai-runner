@@ -35,6 +35,8 @@ from hubofhubs.api import Mode
 from quest_ai_runner.intelligence.mind.orchestrator import Orchestrator, OrchestratorResult
 from quest_ai_runner.consciousness.request_intake.requester import requester_from_task
 from quest_ai_runner.consciousness.request_intake.resume_request import is_resume_request, resume_note
+from quest_ai_runner.consciousness.request_intake.chat_turn import one_request_flow_selected
+from quest_ai_runner.body.internal_context.run_store.task_result import with_text
 from hubofhubs.api import ControlMessage, RunControl
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.work_model import DeepModelAsk, WorkModelUnavailable, deep_model_ask, is_tier_word
 
@@ -626,9 +628,17 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
                 control_kwargs["run_control"] = self._build_run_control(task_id, on_poll=sink.flush_due)
         except (TypeError, ValueError):
             pass
+        flow = one_request_flow_selected()      # off by default: the request loop runs the task as before
         def run_once(brief: str, resume: Optional[str],
                      extra: Optional[Dict[str, Any]] = None) -> OrchestratorResult:
             try:
+                if flow:
+                    from quest_ai_runner.consciousness.request_intake.task_edge import TaskRun, run_queued_task
+                    return run_queued_task(self._orch, TaskRun(
+                        brief, self._client, sink, cancel_check, pending_inputs, about=context_view or "",
+                        quest_id=str((context_meta or {}).get("quest_id") or quest_id or ""), meta=context_meta or {}, voice=rep_preamble or "",
+                        model_hint=model_hint or "", working_dir=working_dir_override or "", control=control_kwargs.get("run_control"),
+                        resume_session_id=resume or "", goal=str((extra or {}).get("deep_goal") or "")))
                 return self._orch.run(
                     brief, quest_id=quest_id, context_view=context_view, mode=Mode.BACKGROUND,
                     sink=sink, model_hint=model_hint, rep_preamble=rep_preamble,
@@ -657,7 +667,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
             result: OrchestratorResult = run_once(text, resume_session_id, first_extra)
             # AUTOMATIC FOLLOW-UP RUNS: while the ask is clearly unfinished and nothing waits on a
             # person, run again for the remaining items (see ``runner/auto_followup.py``).
-            result = self._follow_up_while_incomplete(
+            result = result if flow else self._follow_up_while_incomplete(      # the flow goes on inside its worker operation
                 result, task, task_id, run_once, ask=self._task_text(task) or text,
                 quest_id=quest_id, run_started=run_started, resume_session_id=resume_session_id,
                 supports_deep_goal=_run_accepts(self._orch.run, "deep_goal"),
@@ -720,7 +730,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
                 session_id=terminal_session_id(result) or resume_session_id)
         if self._context_bundle is not None:
             self._safe(self._context_bundle.mark_seen)
-        self.measure_milestone_work(text, result)
+        result = self.measure_milestone_work(text, result)
         # The raw output the run's KPI REPORT block is read from, taken before the block is stripped from what the person reads.
         kpi_source = status_source = ""
         if _is_autopilot_run(task) and hasattr(result, "text"):
@@ -740,7 +750,7 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
                 if fixed and autopilot_kpi_report.parse_report(fixed) is not None:
                     deep_output = kpi_source = fixed
             status_source = f"{str(result.text or '')}\n\n{deep_output}"   # the last SUGGESTION STATUS block wins, so the deep run's own comes last
-            result.text = autopilot_kpi_report.with_readable_kpis(str(result.text or ""), deep_output)
+            result = with_text(result, autopilot_kpi_report.with_readable_kpis(str(result.text or ""), deep_output))
         outcome = self.report(task_id, result, conv_id, request_text=text,
                               rep_preamble=rep_preamble,
                               card_id=(task.get("card_id") or None),
@@ -766,14 +776,14 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
                 self._safe(lambda: self._autopilot.report_suggestion_statuses(status_source))
         return outcome
 
-    def measure_milestone_work(self, text: str, result: OrchestratorResult) -> None:
+    def measure_milestone_work(self, text: str, result: OrchestratorResult) -> OrchestratorResult:
         """A task that is a milestone deliverable's background work (its brief carries the code-written work record) is measured and kept by code when
         its run finishes: the deliverable against its rubric by the same separate scorer the turn uses, before and after on the milestone's keyed goal
         (``milestone_completion``). The increment line is added to the run's result, so the done report says it. Never raises."""
         from quest_ai_runner.intelligence.critical_thinking.esoi_application import milestone_completion
         record = milestone_completion.work_record_of(text)
         if record is None:
-            return
+            return result
         output = "\n\n".join(str(getattr(d, "output", "") or "") for d in (getattr(result, "deep_results", None) or [])) or str(getattr(result, "text", "") or "")
         try:
             # The scorer checks the deliverable against what the worker was given and what it read (its output names and quotes its sources).
@@ -785,7 +795,8 @@ class TaskExecutor(ContextViewMixin, FollowUpMixin, PausesMixin, ReportingMixin)
         self.milestone_measured = measured          # what was measured and kept (a replay of the task reads it)
         line = str(measured.get("line") or "").strip()
         if line and hasattr(result, "text"):
-            result.text = (str(result.text or "").rstrip() + "\n\n" + line).strip()
+            result = with_text(result, (str(result.text or "").rstrip() + "\n\n" + line).strip())
+        return result
 
     # --- per-task working directory (quest_folder_map) ------------------------
 

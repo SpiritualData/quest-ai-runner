@@ -1,0 +1,101 @@
+"""One queued task run through the hub's request flow, and what it came to.
+
+Role: the task's brief is the request's words. The flow decides what to do with them; this module gives it the operations, the host and the limits of a task,
+and reads the finished record into the result the executor reports. Verifying a goal and going on with it happen inside the worker operation."""
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass, replace
+from typing import Any, Optional, Tuple
+
+from hubofhubs.api import (
+    Asked, Decision, Limits, Parts, Reader, Response, parts_for_tiers, request_flow_STOPPED_BY_PERSON, request_flow_Step, respond_to_request)
+
+from quest_ai_runner.body.hands.system_operations.entries import Means, Turn
+from quest_ai_runner.body.hands.system_operations.goal_worker import GoalWorker
+from quest_ai_runner.body.hands.system_operations.lean import LeanOperations
+from quest_ai_runner.body.hands.system_operations.quest_operations import QuestOperations
+from quest_ai_runner.body.hands.system_operations.task_operations import WORKER, TaskOperations
+from quest_ai_runner.body.internal_context.run_store.task_result import ANSWER, CANCELLED, CONFIRM, DEEP, TaskResult
+from quest_ai_runner.consciousness.request_intake.chat_events import note_rewrites
+from quest_ai_runner.consciousness.request_intake.chat_turn import Models, tokens_of
+from quest_ai_runner.consciousness.request_intake.task_host import TaskHost
+
+log = logging.getLogger("quest-ai-runner.task_turn")
+#: A queued task has nobody waiting on the other end: a worker's run can take hours.
+TASK_LIMITS = Limits(rounds=30, seconds=6 * 3600.0, rewrites=1)
+
+
+@dataclass(frozen=True)
+class QueuedTask:
+    """One task as the flow takes it. ``brief`` is its whole text with what a run adds to it. ``hand_first`` is a goal that goes to the worker before anything
+    is decided (a resumed session, or a task whose text states the work), with no model call."""
+    brief: str
+    person: str = ""
+    quest_id: str = ""
+    about: str = ""                      # the quest and conversation the task stands in
+    now: str = ""
+    voice: str = ""                      # the representative's instructions
+    meta: Optional[dict] = None
+    hand_first: str = ""
+    private_roots: Tuple[str, ...] = ()
+
+
+def handing_to_worker(parts: Parts, goal: str, words: str) -> Parts:
+    """``parts`` whose first decision hands ``goal`` to the worker, with no model call."""
+    left = [goal]
+
+    def decide(record: Any, operations: Any) -> Decision:
+        if not left:
+            return parts.decide(record, operations)
+        return Decision((request_flow_Step(WORKER, {"goal": left.pop()}, words),))
+
+    return replace(parts, decide=decide)
+
+
+def run_task(task: QueuedTask, means: Means, models: Models, host: TaskHost, worker: GoalWorker, limits: Limits = TASK_LIMITS) -> TaskResult:
+    """Run ``task`` and say what it came to. A model call that fails before any work is raised, so the executor holds or fails the task and never saves it as
+    an answer; one that fails after a worker ran keeps the worker's results."""
+    turn = Turn(message=task.brief, meta=task.meta or {}, persona=task.voice, cancelled=host.stopped)
+    quest = QuestOperations(replace(means, deep_worker=worker if worker.able else None, environment=None, ask_model=None), turn)
+    system = TaskOperations(LeanOperations(quest), quest)
+    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=task.voice, private_roots=task.private_roots), models.worker, models.checker)
+    if task.hand_first and worker.able:
+        parts = handing_to_worker(parts, task.hand_first, task.brief)
+    asked = Asked(task.brief, person=task.person, subject=task.quest_id, about=task.about, now=task.now)
+    used = tokens_of(models.vendor)
+
+    def spent(result: TaskResult) -> TaskResult:
+        now = tokens_of(models.vendor)
+        return replace(result, tokens_in=now["tokens_in"] - used["tokens_in"], tokens_out=now["tokens_out"] - used["tokens_out"])
+
+    try:
+        response = respond_to_request(asked, system, parts, limits, host)
+    except Exception:
+        if not worker.results:
+            raise
+        log.warning("the request failed after its worker ran; the worker's results are reported", exc_info=True)
+        return spent(TaskResult(DEEP, deep_results=tuple(worker.results), goals=tuple(worker.goals)))
+    note_rewrites(response.record)
+    return spent(replace(result_of(response, worker), record=response.record))
+
+
+def result_of(response: Response, worker: GoalWorker) -> TaskResult:
+    """The report a finished request calls for, read from its receipts and the worker's results."""
+    runs, goals = tuple(worker.results), tuple(worker.goals)
+    stopped = response.stopped == request_flow_STOPPED_BY_PERSON or any(r.cancelled or r.paused for r in runs)
+    if stopped:
+        return TaskResult(CANCELLED, deep_results=runs, goals=goals)
+    record = response.record
+    others = [r for r in record.not_done() if not (runs and r.operation == WORKER)]      # a run's own results say how it went
+    short = bool(others or response.stopped)
+    verdict = {"reason": "; ".join(r.why for r in others) or response.stopped, "next_action": "; ".join(r.why for r in others)} if short else None
+    if runs:
+        done = all(r.met for r in runs)
+        if done and short:
+            return TaskResult(ANSWER, response.text, exit_reason="max_turns", goal_verdict=verdict, goals=goals, worked=True)
+        return TaskResult(DEEP, response.text, deep_results=runs, goals=goals, reply_written=done, worked=True)
+    waiting = next((r for r in record.receipts if r.state == "waiting" and r.reference), None)
+    if waiting:
+        return TaskResult(CONFIRM, response.text, question=waiting.why, decision_id=waiting.reference)
+    return TaskResult(ANSWER, response.text, exit_reason="max_turns" if short else "", goal_verdict=verdict, worked=bool(record.changed()))
