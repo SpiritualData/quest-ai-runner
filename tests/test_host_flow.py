@@ -318,3 +318,12 @@ def test_the_deciding_model_is_told_the_folder_the_worker_runs_in(tmp_path):
     brain.wired = replace(brain.wired, folder=str(tmp_path))
     list(brain.stream(HostTurn("what is due?", conv_id="c1")))
     assert str(tmp_path) in vendor.shown[0]
+
+
+def test_work_verified_as_met_is_done_once_though_the_workers_own_check_objected():
+    objected = DeepResult(met=False, output="The gutter is fixed.", error="the answer took on a task you did not ask for", session_id="sess-1")
+    runner = Runner(result=objected)
+    brain, vendor, _ = brain_with(hand("fix the gutter"), says("Done."), says("The work \u201cfix the gutter\u201d is done."), runner=runner)
+    list(brain.stream(HostTurn("fix the gutter", conv_id="c1")))
+    assert len(runner.given) == 1
+    assert "Not done" not in vendor.shown[1] and "The worker's own check also said" in vendor.shown[1]

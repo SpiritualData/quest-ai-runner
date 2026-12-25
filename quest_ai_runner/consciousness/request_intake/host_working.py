@@ -95,6 +95,15 @@ def measure_for(work: Work, goal: str, run_id: str, quest_id: str) -> Measure:
     return KeptMetrics(metrics, ledger, run_id)
 
 
+def with_one_outcome(result: DeepResult) -> DeepResult:
+    """A result verified as met carries no failure, or it is reported as not done and the same work is handed out again. What the worker's own check said
+    is kept in the report, where the reply reads it."""
+    if result.met and result.error:
+        result.output = f"{(result.output or '').rstrip()}\n\nThe worker's own check also said: {result.error}".strip()
+        result.error = None
+    return result
+
+
 def working(work: Work) -> Callable[..., DeepResult]:
     """``one(goal, brief, preamble, requester, quest_id, run_id, emit)`` works one goal to its end. A stored session is gone on with once."""
     session = [work.session] if work.session else []
@@ -112,5 +121,5 @@ def working(work: Work) -> Callable[..., DeepResult]:
             fallback=lambda current: tuple(fallback_ladder(wired.registry, list(current)) or fallback_ladder(wired.registry, [])))
         result = work_until_met(goal, brief, ports, rules_for(work), session.pop() if session else "")
         result.model_written = not getattr(ladder[-1], "uses_deep_model", True)
-        return result
+        return with_one_outcome(result)
     return one
