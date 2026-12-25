@@ -1,5 +1,6 @@
 """The operations the request flow offers: one for each thing a person can do, within a size, each call still carried out by the declared operation behind it."""
 import json
+from unittest import mock
 
 from hubofhubs.api import tool_of
 
@@ -7,6 +8,7 @@ from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import goal_lin
 from quest_ai_runner.body.hands.system_operations.cards import done_record, last_change_of
 from quest_ai_runner.body.hands.system_operations.lean import BUDGET_CHARS, LEAN, NOT_OFFERED, UNDO, LeanOperations
 from quest_ai_runner.body.hands.system_operations.quest_operations import Means, QuestOperations, Turn
+from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
 from tests.test_quest_operations import HOME, RUN, Quest, registry_for
 
 
@@ -126,3 +128,12 @@ def test_where_one_quest_stands_includes_what_was_logged_on_it():
     system = LeanOperations(QuestOperations(Means(registry=registry_for(quest), client_factory=lambda: quest, record_reader=lambda quest_id: "Knee hurt, no running."),
                                             Turn(message="I missed a run")))
     assert any("Knee hurt" in passage.text for passage in system.carry_out("quest_status", {}, "u1", RUN).passages)
+
+
+def test_where_one_quest_stands_includes_the_current_state_written_on_it():
+    quest = Day()
+    registry = registry_for(quest)
+    rows = status_snapshot.reachable_quests(registry)
+    with mock.patch.object(status_snapshot, "reachable_quests", lambda registry: [{**row, "stands": "About 2,400 words written."} for row in rows]):
+        system = LeanOperations(QuestOperations(Means(registry=registry, client_factory=lambda: quest), Turn(message="How many words?")))
+        assert any("2,400 words" in passage.text for passage in system.carry_out("quest_status", {}, "u1", RUN).passages)

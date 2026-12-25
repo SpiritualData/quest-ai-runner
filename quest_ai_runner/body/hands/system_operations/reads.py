@@ -169,6 +169,8 @@ def standing(name: str, means: Means, turn: Turn, call: Call) -> Receipt:
         return failed(name, "no status could be read")
     text = "\n".join(str(found.get(key) or "") for key in ("lead", "text")).strip()
     passages = [Passage(text, where=where, open_to_all=public)]
+    if not every and row["stands"]:
+        passages.append(Passage(row["stands"], where=f"the current state written on {name_of(call.quest_id, call.quests())}", open_to_all=public))
     if not every and means.record_reader is not None:      # what they logged says why a day was missed, or what is not allowed now
         passages += quest_records(means, call).passages
     return given(name, passages, "No open goal was found.")

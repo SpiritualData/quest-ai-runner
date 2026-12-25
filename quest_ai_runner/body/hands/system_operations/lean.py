@@ -73,6 +73,10 @@ def asked(target: str, **renamed: str) -> Route:
     return lambda inputs, has, turn: [(target, {**given(inputs, **renamed), "user_asked_for_this_field": True})]
 
 
+#: The reads that only find which record is meant.
+FINDING = frozenset(("find_quest", "list_goals", "list_experiments", "list_intents"))
+
+
 @dataclass(frozen=True)
 class Lean:
     """One thing a person can do: its meaning in a line, its effect, its inputs and the declared operations that carry it out."""
@@ -397,7 +401,7 @@ class LeanOperations(SystemOperating):
                 properties["quest"] = {**QUEST_INPUT, "description": "A quest's name, when not the open one."}
             schema = {"type": "object", "properties": properties, "required": list(entry.required)}
             found.append(Operation(entry.name, entry.does, inputs=schema, effect=entry.effect, open=bool(open_ones),
-                                   closed_because="" if open_ones else there[0].closed_because, places=("quest",) if "quest" in properties else (),
+                                   closed_because="" if open_ones else there[0].closed_because, places=("quest",) if "quest" in properties else (), finds=entry.name in FINDING,
                                    ends_only_talk=any(operation.ends_only_talk for operation in there)))
         covered = {target for entry in LEAN for target in entry.targets} | NOT_OFFERED | set(self.by_name)
         found += [operation for name, operation in declared.items() if name not in covered]      # one a deployment added

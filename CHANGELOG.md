@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- Request flow: where one quest stands includes the current state written on it, beside its logs, so a figure that differs between the two is seen; the operations that only find a record say so (`finds`).
 - Request flow: the standard of a quest field, and of a goal for a week or longer, reaches the writer only when such a text is written: it is judged in the same call as the asking and said once in the refusal. Words the person gave are kept. No em dash is written whichever operation writes, and the worker is told the open quest by its name.
 - Request flow: one operation for each thing a person can do (`system_operations/lean.py`, the whole list held under 45,000 characters), receipts of goal changes that say the day, the time and what it was before, and `undo_last_change`, which runs the calls that take the last change back. A goal listing shows the time and length of a goal that has one.
 - Conversation state in the hub's request flow: brainstorming is left or started by an operation (`Chat.mode`); a change waiting on a card can be run, edited or dropped in words (`Chat.claim_waiting` sees to it that it runs once); a request that stopped keeps what it did, and going on with it does not do that again; after the reply the turn is handed to the cards' write-back and the pathway log on a thread of its own (`answer_chat(..., pathways=)`).
