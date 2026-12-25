@@ -933,10 +933,12 @@ def cancel_decisions(decision_ids):
 
 
 def contents_are_stale(state):
-    """True when the world's entries were seeded on an earlier day than today. Every entry date is
+    """True when the world was only partly built, or its entries were seeded on an earlier day than today. Every entry date is
     stored relative to the build day, so the case text that says "9 days ago" is only true on the
     day of the build: a run a day later told the judge an entry dated 22 Oct was "9 days ago" (23
     Oct) and failed a correct reply (IMP-023)."""
+    if (state or {}).get("contents_built") is False:      # a build that was cut off part way: it lacks some of its logs, and a case about one of them fails for that alone
+        return True
     seeded = (state or {}).get("contents_seeded_on")
     # A world holding other facts than the story now has (its dates moved) is stale the same way.
     told = (state or {}).get("pivots")

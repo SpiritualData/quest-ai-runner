@@ -400,6 +400,14 @@ def collections_listed(client: Any) -> ToolResult:
     return ToolResult(ok=True, text=text, data={"count": len(rows)})
 
 
+def logs_elsewhere(client: Any, quest_id: str) -> str:
+    """The person's own logs and habits that are not linked to this quest, by name, empty when there is none. A log that is not on the quest is still theirs to ask about."""
+    names = [str(c.get("name")) for c in client.list_collections() or () if isinstance(c, Mapping) and c.get("id") and c.get("name")
+             and not pick(c, "system_type", "systemType") and quest_id not in (pick(c, "linked_quest_ids", "linkedQuestIds") or [])]
+    more = f", and {len(names) - NAMES_SHOWN * 2} more" if len(names) > NAMES_SHOWN * 2 else ""
+    return f"They also have these logs, not linked to this quest: {', '.join(names[:NAMES_SHOWN * 2])}{more}. Each is read by its name." if names else ""
+
+
 QUEST_LOGS, LOG_ENTRIES = 4, 3
 
 

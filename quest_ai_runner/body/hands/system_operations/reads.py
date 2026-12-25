@@ -9,6 +9,7 @@ from typing import Any, Mapping, Sequence, Tuple
 
 from hubofhubs.api import Passage, Receipt
 
+from quest_ai_runner.body.hands.quest_operations.tools_quest_collections import logs_elsewhere
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn, offer
 from quest_ai_runner.body.hands.system_operations.which_quest import name_of, states_of
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
@@ -159,6 +160,18 @@ def quest_records(means: Means, call: Call) -> Receipt:
     return replace(receipt, why=f"not read: {', '.join(unread)}", total=len(passages) + len(unread)) if unread else receipt
 
 
+def quest_logs(means: Means, call: Call) -> Receipt:
+    """``quest_records`` for a person who asks for their logs: of one quest, with the names of the logs they keep elsewhere, so that a log not linked here is not told as missing."""
+    receipt = quest_records(means, call)
+    if receipt.state != "done" or not call.quest_id or means.client_factory is None:
+        return receipt
+    try:
+        elsewhere = logs_elsewhere(means.client_factory(), call.quest_id)
+    except Exception as error:      # noqa: BLE001
+        return replace(receipt, why=f"their other logs could not be listed ({type(error).__name__})")
+    return replace(receipt, passages=(*receipt.passages, Passage(elsewhere, where="their other logs"))) if elsewhere else receipt
+
+
 def quest_insights(means: Means, call: Call) -> Receipt:
     """The insights tagged to one quest, by anyone who can act on it, with whose each is; with no quest, the asker's own."""
     args = {**({"quest_id": call.quest_id} if call.quest_id else {}), "max": number(call.inputs.get("limit")) or INSIGHTS_AT_ONCE}
@@ -257,7 +270,7 @@ def own_entries(means: Means, turn: Turn) -> Sequence[Entry]:
               closed=closed_unless(means.assembler is not None, "no cards are connected here")),
         offer("quest_records", "The entries and totals of a quest's logs and trackers are read.",
               "Adding up, counting or listing what was logged, and a time or a best result of theirs.", "One named collection: read_collection.",
-              partial(quest_records, means), quest="may", closed=logs, keywords=("log", "logged", "spent", "total", "journal")),
+              partial(quest_logs, means), quest="may", closed=logs, keywords=("log", "logged", "spent", "total", "journal")),
         offer("quest_status", "Where one quest stands, or all of them, is read: open, done and overdue goals, newest notes and, for one quest, what was logged.",
               "How a quest is going and what is due or at risk.", "Choosing what to do first: recommend_next.",
               partial(standing, "quest_status", means, turn), properties=standing_inputs, quest="may", closed=unlisted,

@@ -321,6 +321,17 @@ def test_a_record_of_the_quest_the_chat_is_on_may_be_seen_by_all_and_no_other_re
     assert [p.open_to_all for p in call(system, "search_my_records", {"query": "house"}).passages] == [True, False]
 
 
+def test_a_quests_logs_are_read_with_the_names_of_the_logs_they_keep_elsewhere():
+    quest = Quest()
+    quest.list_collections = lambda: [{"id": "c1", "name": "Words", "linked_quest_ids": [RUN]}, {"id": "c2", "name": "Roof costs", "linked_quest_ids": [HOME]}, {"id": "c3", "name": "Notes", "system_type": "notes"}]
+    system = operations(quest, record_reader=lambda q: "nothing is linked here")
+    receipt = call(system, "quest_records", {"quest": "house"})
+    first, *others = receipt.passages
+    assert first.text == "nothing is linked here"
+    elsewhere = others[-1]
+    assert "Words" in elsewhere.text and "Roof costs" not in elsewhere.text and "Notes" not in elsewhere.text and not elsewhere.open_to_all
+
+
 def test_a_read_with_no_quest_open_or_named_is_made_in_each_of_their_quests():
     quest = Quest()
     quest.notes[RUN] = [{"text": "knee hurts", "created_at": "2026-03-05"}]

@@ -12,3 +12,9 @@ def test_contents_seeded_before_today_are_stale():
     assert world.contents_are_stale({"contents_seeded_on": yesterday})
     assert not world.contents_are_stale({"contents_seeded_on": world.TODAY.isoformat()})
     assert not world.contents_are_stale({})
+
+
+def test_a_world_whose_build_was_cut_off_is_stale():
+    import world
+    assert world.contents_are_stale(world.fresh_state())
+    assert not world.contents_are_stale({"contents_built": True, "contents_seeded_on": world.TODAY.isoformat()})
