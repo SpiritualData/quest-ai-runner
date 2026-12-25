@@ -7,16 +7,17 @@ from __future__ import annotations
 import logging
 import threading
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from hubofhubs.api import DeepResult, usage_limit
 
 from quest_ai_runner.consciousness.request_intake.host_means import Wired, optional
-from quest_ai_runner.consciousness.request_intake.host_verify import verifier
 from quest_ai_runner.consciousness.request_intake.task_edge import KeptMetrics
+from quest_ai_runner.intelligence.critical_thinking.goal_completion.goal_verifier import Judge, Judged, check
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.worked_goal import Asks, Measure, WorkPorts, WorkRules, work_until_met
 from quest_ai_runner.intelligence.critical_thinking.metric_translation.goal_metrics import GoalMetrics, working_dir_of
 from quest_ai_runner.world.model_plumbing.model_tier_chooser.deep_model_selection import fallback_ladder, plan_start, pure_tier
+from quest_ai_runner.world.model_plumbing.vendor_model_caller.provider_call import provider_for_model
 
 log = logging.getLogger("quest-ai-runner.host_working")
 
@@ -95,6 +96,22 @@ def measure_for(work: Work, goal: str, run_id: str, quest_id: str) -> Measure:
     return KeptMetrics(metrics, ledger, run_id)
 
 
+def verifier(work: Work, context: str) -> Callable[[str, str, DeepResult], Mapping[str, Any]]:
+    """``verify(goal, brief, result)`` by goal completion's done-check, the one queued tasks use, counted with the turn's tokens."""
+    wired = work.wired
+    judge = Judge(wired.registry, lambda model: provider_for_model(wired.registry, work.vendor.provider, model),
+                  getattr(wired.config, "verify_tier", "") or "balanced", getattr(wired.config, "planner_tier", "") or "fast")
+
+    def verify(goal: str, brief: str, result: DeepResult) -> Mapping[str, Any]:
+        judged = Judged(goal, brief, result.output or "", persona=work.voice or "", context=context, observations=result.observations,
+                        observations_reported=bool(result.observations_reported), coverage=result.coverage)
+        verdict, why = work.vendor.counted(lambda: check(judge, judged))
+        if verdict is None:
+            raise RuntimeError(why or "verification did not run")
+        return verdict
+    return verify
+
+
 def with_one_outcome(result: DeepResult) -> DeepResult:
     """A result verified as met carries no failure, or it is reported as not done and the same work is handed out again. What the worker's own check said
     is kept in the report, where the reply reads it."""
@@ -113,9 +130,8 @@ def working(work: Work) -> Callable[..., DeepResult]:
         options: Dict[str, Any] = {"context_preamble": preamble or work.voice, "requester_user_id": requester, "quest_id": quest_id, "run_id": run_id,
                                    "control": work.control, "emit": emit, "cancel_check": work.cancelled}
         ladder = wired.runners or (wired.means.deep_worker,)
-        judge = lambda: wired.registry.resolve_tier(getattr(wired.config, "verify_tier", "") or "balanced")      # noqa: E731
         ports = WorkPorts(
-            runners=ladder, verify=verifier(work.vendor, judge, work.voice), say=work.say, asks=HeldAsks(wired.means.client_factory, quest_id),
+            runners=ladder, verify=verifier(work, preamble), say=work.say, asks=HeldAsks(wired.means.client_factory, quest_id),
             measure=measure_for(work, goal, run_id, quest_id), options={name: value for name, value in options.items() if value},
             cancelled=work.cancelled, added=lambda: work.heard.read("worker"), limited=lambda model: usage_limit.model_limit(model) is not None,
             fallback=lambda current: tuple(fallback_ladder(wired.registry, list(current)) or fallback_ladder(wired.registry, [])))

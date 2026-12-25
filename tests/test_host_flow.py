@@ -194,7 +194,7 @@ def test_a_workers_run_is_verified_and_gone_on_with_until_it_is_met():
 
 
 def test_a_run_nothing_could_judge_is_never_told_as_done():
-    brain, _, _ = brain_with(hand("fix the gutter"), says("The work could not be checked."), runner=Runner(), verdicts=["no verdict"])
+    brain, _, _ = brain_with(hand("fix the gutter"), says("The work could not be checked."), runner=Runner(), verdicts=["no verdict", "no verdict"])      # the planner tier is asked too
     events, end = run(brain, "fix the gutter")
     assert not end.deep_results[0].met and of(events, "result")[0]["data"]["changes"][0]["state"] == "failed"
 

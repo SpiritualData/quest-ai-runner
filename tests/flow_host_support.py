@@ -52,7 +52,7 @@ class Judged(Vendor):
 def brain_with(*turns, runner=None, quest=None, assembler=None, person="u1", verdicts=()):
     """A brain over a scripted vendor, plus the vendor and the in-memory Quest."""
     quest, vendor = quest or Quest(), Judged(*turns, verdicts=verdicts)
-    registry = SimpleNamespace(resolve_tier=lambda tier: tier, explicit_model=lambda name: None)
+    registry = SimpleNamespace(resolve_tier=lambda tier: tier, explicit_model=lambda name: None, resolve_role=lambda call, tier: tier)
     means = Means(registry=registry_for(quest), client_factory=lambda: quest, deep_worker=runner, assembler=assembler)
     return FlowBrain(Wired(provider=vendor, registry=registry, means=means, context_assembler=assembler, person=person)), vendor, quest
 
