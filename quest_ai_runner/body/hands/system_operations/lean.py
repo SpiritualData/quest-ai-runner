@@ -350,8 +350,8 @@ LEAN: Tuple[Lean, ...] = (
     lean("read_guidance", "The assistant's own guidance is listed or read.", "reads", "read_guidance", guidance_id=text()),
     lean("take_in_words", "Something new they want, or a solution they want to apply, said openly, is taken in for them to check.", "changes", "take_in_words",
          new=flag("It is a new quest of its own.")),
-    lean("hand_to_deep_worker", "A worker does multi-step work now that no other operation does.", "hands_on", "hand_to_deep_worker", required="goal", goal=text(), brief=text()),
-    lean("hand_to_environment", "Work is queued for their connected computer.", "hands_on", "hand_to_environment", required="goal", goal=text(), brief=text()),
+    lean("hand_to_deep_worker", "An AI agent does a piece of real work now and reports back: writes and runs code, makes files, researches in depth.", "hands_on", "hand_to_deep_worker", required="goal", goal=text(), brief=text()),
+    lean("hand_to_environment", "An AI agent is given a piece of real work and reports back here when it is done: writes and runs code or a script, makes or exports a file, builds something, researches in depth, uses their own files or apps.", "hands_on", "hand_to_environment", required="goal", goal=text(), brief=text()),
 )
 
 #: Declared operations that are no tool of the flow: the undo of one change (``undo_last_change`` runs the calls a change recorded) and what only a scheduled run asks for.
