@@ -78,8 +78,13 @@ def note_rewrites(record: RequestRecord) -> None:
     """Why a reply was written again, in the log: the kind of each fault, and the reply and its faults in full only where debugging is on, since they hold the person's words."""
     for number, version in enumerate(record.versions, 1):
         if version.findings:
-            log.info("reply %d of %d had faults: %s", number, len(record.versions), ", ".join(finding.about for finding in version.findings))
+            log.info("reply %d of %d had faults: %s", number, len(record.versions), ", ".join(fault_name(finding) for finding in version.findings))
             log.debug("reply %d was: %s | faults: %s", number, version.text, " | ".join(finding.why for finding in version.findings))
+
+
+def fault_name(finding: Any) -> str:
+    """The fault as the log names it. The first words of a fault of the reply as a whole are the hub's own and tell which one it was; any other fault may quote the person."""
+    return f"{finding.about} ({finding.why[:31]})" if finding.about == "request" else finding.about
 
 
 def outcome_of(receipt: Receipt) -> Dict[str, Any]:
