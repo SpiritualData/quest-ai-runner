@@ -206,7 +206,11 @@ def read_settings(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn
 
 
 def set_booking_link(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:
-    return [("update_scheduling_link" if inputs.get("link") else "create_scheduling_link", given(inputs))]
+    values = given(inputs)
+    if values.get("link"):
+        return [("update_scheduling_link", values)]
+    values.pop("active", None)      # a new link is on: only an existing one is turned on or off
+    return [("create_scheduling_link", values)]
 
 
 def read_files(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:

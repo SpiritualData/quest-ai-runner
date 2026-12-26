@@ -182,3 +182,10 @@ def test_a_long_specification_says_how_much_of_it_was_not_read():
     rows = {f"p{i}": {"name": "n" * 200} for i in range(200)}
     passages, count = spec_passages({"problems": rows}, ReadFrom("read_spec_records", HOME, HOME))
     assert count == 200 and 0 < len(passages) < 200 and sum(len(p.text) for p in passages) <= SPEC_CHARS
+
+
+def test_a_new_booking_link_is_not_turned_on_as_if_others_had_it():
+    """ "Make me a link ..." came with active "on", which an existing link needs a yes for, so a link they had asked for in every detail only waited."""
+    from quest_ai_runner.body.hands.system_operations.lean import set_booking_link
+    assert set_booking_link({"duration_minutes": 30, "active": "on"}, None, None) == [("create_scheduling_link", {"duration_minutes": 30})]
+    assert set_booking_link({"link": "coffee", "active": "on"}, None, None) == [("update_scheduling_link", {"link": "coffee", "active": "on"})]

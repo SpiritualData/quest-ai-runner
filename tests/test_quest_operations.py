@@ -269,7 +269,7 @@ def test_every_writing_operation_says_what_is_now_so_in_words_and_with_no_id():
 #: Every change the chat carries out at once. Each can be undone and reaches nobody else; a new one is added here only after that has been checked.
 AT_ONCE = """add_collection_entry add_collection_field add_quest_measurable_outcome add_quest_note add_quest_strategy apply_spec_edit assign_goal
 change_account_setting complete_goal create_decision create_goal create_or_update_quest_goal create_quest_experiment create_quest_goal create_quest_habit
-create_quest_workflow create_sub_intent create_task edit_spec_record investigate_for_quest mark_insight_acted_on mark_quest_investigation_item place_quest
+create_quest_workflow create_scheduling_link create_sub_intent create_task edit_spec_record investigate_for_quest mark_insight_acted_on mark_quest_investigation_item place_quest
 propose_metric_value propose_quest quick_write_acceptance_criteria quick_write_current_state quick_write_name quick_write_outcome quick_write_purpose
 quick_write_scope record_ask refresh_spec remember_preference update_ask update_collection_entry update_goal update_outcome_progress
 update_quest_acceptance_criteria update_quest_current_state update_quest_experiment update_quest_habit update_quest_name update_quest_outcome
@@ -296,7 +296,7 @@ def test_every_operation_by_effect_waits_is_closed_or_has_been_checked():
     others = sorted(o.name for o in every if o.effect != "reads" and o.effect not in FINAL_EFFECTS and o.open)
     assert others == sorted(AT_ONCE)
     closed = {o.name: o.closed_because for o in every}
-    assert "yourself in the app" in closed["delete_quest_experiment"] and "book time" in closed["create_scheduling_link"]
+    assert "yourself in the app" in closed["delete_quest_experiment"]
 
 
 def test_no_call_puts_something_in_front_of_somebody_else():

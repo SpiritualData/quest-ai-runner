@@ -15,7 +15,7 @@ from esoi import implementation
 from hubofhubs.api import Operation, Receipt, ScopedThreadPoolExecutor, SystemOperating, clean_value
 
 from quest_ai_runner.body.hands.system_operations.cards import Waiting, goal_row, taken_back
-from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, OPENING_ACCESS, PEOPLE_INPUTS, others_named, own_name_settled, with_consent
+from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, PEOPLE_INPUTS, others_named, own_name_settled, with_consent
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn
 from quest_ai_runner.body.hands.system_operations.hand_off import acting_entries
 from quest_ai_runner.body.hands.system_operations.held import ASKED_FLAGS, NOT_NAMED, held_for_yes, words_for
@@ -219,7 +219,7 @@ class QuestOperations(SystemOperating):
         call = self.settle(entry, given, person, subject)      # first, so that who it names is known: their own name is not somebody else's
         if isinstance(call, Receipt):
             return call
-        if (name in IN_THEIR_WORDS or name in ASKED_ENOUGH or name in HELD_BY_THE_SYSTEM or name in OPENING_ACCESS or effect in FINAL_EFFECTS
+        if (name in IN_THEIR_WORDS or name in ASKED_ENOUGH or name in HELD_BY_THE_SYSTEM or effect in FINAL_EFFECTS
                 or others_named(call.inputs, person) or self.asks_for_each_change(name)):      # refused, or waiting for a yes already
             return self.carry_out(name, given, person, subject)
         if not self.turn.cards:

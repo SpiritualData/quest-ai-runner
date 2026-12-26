@@ -1,9 +1,10 @@
 """What waits for the person's yes before it happens, and what the chat does not do at all.
 
-Role: a change that can't be taken back, reaches other people, spends or opens access ends in ``waiting`` on Quest's own approval path, or on the host's where it
+Role: a change that can't be taken back, reaches other people or spends ends in ``waiting`` on Quest's own approval path, or on the host's where it
 keeps calls for a yes (``Means.hold``). Where there is neither, the operation is closed or the call refused, with the reason, so the reply says where the person can
 do it themselves. The rules go by what an
-operation does and by what a call was given, never by the words of a message."""
+operation does and by what a call was given, never by the words of a message. A new booking link reaches nobody: only the person gets its address, and it can be turned
+off, so it is made when they ask for it. One that is turned on again waits, since others may have its address already."""
 from __future__ import annotations
 
 from dataclasses import replace
@@ -19,13 +20,10 @@ from quest_ai_runner.body.hands.system_operations.held import held_for_yes
 FINAL_EFFECTS = frozenset(("removes", "sends", "spends"))
 #: Operations that only file something on the person's approval queue.
 HELD_BY_THE_SYSTEM = frozenset(("file_email_draft", "draft_email_for_approval", "propose_calendar_block"))
-#: Operations whose result others can use to reach the person.
-OPENING_ACCESS = frozenset(("create_scheduling_link",))
 #: Inputs that name who something is for. Naming somebody else puts it in front of them at once.
 PEOPLE_INPUTS = ("assignee", "assignee_user_id", "assigned_to_user_id", "assigned_to_user_ids", "owner_user_ids")
 
 CANNOT_HOLD = "it can't be taken back and Quest can't hold it for your yes yet, so you do it yourself in the app"
-OPENS_ACCESS = "it lets other people book time with you and Quest can't hold it for your yes yet, so you do it yourself in the app"
 REACHES_OTHERS = ("it would put this in front of somebody else and Quest can't hold it for your yes yet. Leave the name out to keep it as your own, "
                   "or do it in the app")
 NAME_THEM = "a message to the quest's whole recipient list can't be held for your yes yet. Name each address, or send it from the app"
@@ -133,6 +131,6 @@ def with_consent(entries: Mapping[str, Entry], means: Optional[Means] = None) ->
             return as_drafts(entry, draft)
         if entry.operation.effect in FINAL_EFFECTS and name not in HELD_BY_THE_SYSTEM:
             return held_or(entry, means, CANNOT_HOLD)
-        return held_or(entry, means, OPENS_ACCESS) if name in OPENING_ACCESS else only_for_the_person(entry, means)
+        return only_for_the_person(entry, means)
 
     return {name: ruled(name, entry) for name, entry in entries.items()}
