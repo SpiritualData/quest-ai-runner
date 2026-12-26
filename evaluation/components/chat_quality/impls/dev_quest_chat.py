@@ -54,6 +54,7 @@ def build(meter):
     if INPROCESS:
         inprocess.client()  # builds the app now, so the pinned models are printed before any case spends
         served = f"in-process, pinned {inprocess.model_pins().get('fast')}"
+    world.restore_drifted_fields(state)      # what a run that was stopped left changed
     print(f"chat_quality: driving the dev chat ({served or 'over HTTP, the server picks the models'}), "
           f"quest_ai_runner {brain_version}, {len(state['quests'])} world quests, "
           f"model-call budget {meter.max_calls if meter.max_calls is not None else 'none'}")

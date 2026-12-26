@@ -283,13 +283,18 @@ def reading_entries(means: Means) -> Sequence[Entry]:
 
 #: The operation by which a request that the person's plan leaves closed is noticed: what is closed is no tool that could be called and refused.
 SUBSCRIPTION = "offer_subscription"
-OFFERED_THERE = ("A Subscribe button stands under your reply. Say in one sentence that their plan leaves this out and a subscription opens it, with no word about the button and nothing more about plans. "
-                 "Then only how they do it themselves in the app, in at most five short steps as the documentation has them, with the link to its page, where it has them.")
+OFFERED_THERE = ("A Subscribe button stands under your reply. Say in one sentence, linking the page, that on their plan this chat answers questions about how Quest works, and that a subscription opens what "
+                 "they asked for, with no word about the button and nothing more about plans. Then only how they do it themselves in the app, and where in the app, in at most five short steps as the documentation "
+                 "has them, with the link to its page, where it has them.")
+#: What the plan gives, with the page that says so: without it a reply that only says this rests on no page, and is sent back for one.
+PLAN_PAGE = Passage("On the Free plan, Quest AI chat answers questions about how Quest works, from Quest's documentation. It does not read or change what is theirs, search the web, or help with writing, "
+                    "research, coaching or other general questions. A subscription opens all of that.", where="The Free plan and paid plans",
+                    reference="https://quest-docs.spiritualdata.org/guide/quest-ai#the-free-plan-and-paid-plans", open_to_all=True)
 
 
 def offer_subscription(call: Call) -> Receipt:
     """Nothing is read or changed: the turn's end sees this receipt and puts the button up."""
-    return Receipt(SUBSCRIPTION, "done", said=OFFERED_THERE, open_to_all=True)
+    return Receipt(SUBSCRIPTION, "done", said=OFFERED_THERE, passages=(PLAN_PAGE,), open_to_all=True)
 
 
 def plan_entries(turn: Turn) -> Sequence[Entry]:

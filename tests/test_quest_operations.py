@@ -653,3 +653,10 @@ def test_the_goals_of_a_quest_come_with_its_newest_notes_once_a_turn():
     assert len(again.passages) == len(first.passages) - 1
     quest.broken.add("read")
     assert call(operations(quest), "list_quest_goals").state == "done"
+
+
+def test_an_offer_carries_what_the_plan_gives_and_the_page_that_says_so():
+    from quest_ai_runner.body.hands.system_operations import reads
+    receipt = reads.offer_subscription(None)
+    page = receipt.passages[0]
+    assert receipt.open_to_all and page.open_to_all and "questions about how Quest works" in page.text and page.reference.startswith("https://")

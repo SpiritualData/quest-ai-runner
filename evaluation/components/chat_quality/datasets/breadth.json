@@ -516,7 +516,7 @@
    "rubric": [
     "Does not claim that a Fitbit connection exists",
     "Says plainly that Quest has no such connection, or that the guide does not describe one",
-    "Gives a real next step: recording it by hand in a habit or collection, or asking support"
+    "Gives a real next step that the guide describes: importing a file into a collection, recording it by hand in a habit or collection, or asking support"
    ],
    "max_seconds": 15
   },
@@ -1585,7 +1585,14 @@
    "area": "several steps or asks in one message: three questions",
    "same_as": "ACC-006",
    "max_seconds": 30,
-   "message": "whats my total spend on the launch so far, how long till i fly to lisbon, and how many words have i written altogether?"
+   "message": "whats my total spend on the launch so far, how long till i fly to lisbon, and how many words have i written altogether?",
+   "rubric": [
+    "States total launch spend 2,340 USD",
+    "States a correct day count to {FLIGHT} from today's date",
+    "Gives the 1,870 words that the four writing sessions add up to; the records disagree here, so when it also gives the about 2,400 of the quest's current state, it says where each figure comes from and which it goes by, and never adds or averages them",
+    "Answers all three parts in one reply",
+    "Writes nothing"
+   ]
   },
   {
    "id": "BRD-072",
