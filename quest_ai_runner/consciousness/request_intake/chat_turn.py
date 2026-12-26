@@ -7,6 +7,7 @@ from __future__ import annotations
 import logging
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from functools import partial
 from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple
 
 from hubofhubs.api import (EVENT_DONE, EVENT_RESULT, Asked, Decision, Limits, Operation, Parts, Reader, Response, RequestRecord, ack_event, kept_line, parts_for_tiers,
@@ -23,6 +24,7 @@ from quest_ai_runner.consciousness.request_intake.chat_learning import learn_aft
 from quest_ai_runner.consciousness.request_intake.chat_specifications import specified_for
 from quest_ai_runner.consciousness.request_intake.chat_state import ConversationOperations
 from quest_ai_runner.consciousness.request_intake.local_time import person_clock
+from quest_ai_runner.intelligence.subconscious.told_before import told_before
 
 DID_NOT_CATCH = "I didn't catch that. Could you say it again?"
 
@@ -200,7 +202,7 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
     try:
         with person_clock(chat.now):
             parts.expects(asked_of(chat))      # what hangs on their words alone begins while their days are read
-            asked, put_up = asked_of(chat, quest.about(chat.subject, chat.person)), []
+            asked, put_up = asked_of(chat, quest.about(chat.subject, chat.person, partial(told_before, chat.words, provider=models.vendor, model=models.resolve_tier(models.checker)))), []
             response = respond_to_request(asked, system, parts, limits, host, specified_of(chat, means, models, quest, lambda reference, words: put_up.append((reference, words))))
     except Exception as error:
         host.send("turn_health", data={"failed": True, "failures": {"request": type(error).__name__}})

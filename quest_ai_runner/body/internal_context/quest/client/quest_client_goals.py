@@ -357,6 +357,16 @@ class GoalsMixin:
             self.last_error = str(e)
             return None
 
+    def get_told(self, zone: str = "") -> Optional[Dict[str, Any]]:
+        """GET /api/planning/told: everything the signed-in person ever wrote in their chats, notes and logs (``success``, ``told``, oldest first), or ``None`` on failure (``last_error`` says why). Read-only."""
+        try:
+            resp = self._request("GET", "/api/planning/told", params={"zone": zone} if zone else {})
+            return resp if isinstance(resp, dict) else None
+        except (QuestApiError, QuestNotConfigured) as e:
+            log.warning("get_told failed: %s", e)
+            self.last_error = str(e)
+            return None
+
     def list_assignable_members(self, quest_id: str) -> List[Dict[str, Any]]:
         """GET /api/planning/quests/{quest_id}/assignable-members: the humans a goal on this quest
         can be assigned to (``[{user_id, name, email, is_owner}]``). ``[]`` on any failure."""

@@ -75,6 +75,7 @@ from hubofhubs.api import CombinedBackground, CorpusBackground, LanguageBaseline
 
 # Digest Records For A Need (digest-records-for-a-need): the records a need is read from by the selected arm; a host builds them, ``run`` reads them
 from hubofhubs.api import digest_by_need as hub_digest_by_need
+from quest_ai_runner.intelligence.subconscious.told_before import told_before
 DigestSourceGroup, DigestUnit = hub_digest_by_need.SourceGroup, hub_digest_by_need.Unit
 
 # Intuition (persist-predictions): the anticipation engine's learner, patterns and predictions
@@ -205,6 +206,7 @@ __all__ = [
     "DEEP_FUTURE_CONTEXT_FIELD_INSTRUCTION",
     "DONE",
     "DigestSourceGroup",
+    "told_before",
     "DigestUnit",
     "Escalation",
     "EscalationSinkBase",

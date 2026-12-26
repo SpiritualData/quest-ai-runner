@@ -9,7 +9,7 @@ import re
 from contextvars import copy_context
 from dataclasses import replace
 from datetime import date, datetime
-from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple
 
 from esoi import implementation
 from hubofhubs.api import Operation, Receipt, ScopedThreadPoolExecutor, SystemOperating, clean_value
@@ -164,10 +164,21 @@ class QuestOperations(SystemOperating):
         self.busy, self.regular = (list(found.get(key) or ()) if isinstance(found, Mapping) else [] for key in ("busy", "regular"))
         return f"{DAYS_GUIDE}\n{found['text']}" if isinstance(found, Mapping) and found.get("text") else ""
 
-    def about(self, quest_id: str, person: str) -> str:
-        """Where the person is: the quest the chat is on, what stands around their days, and what their solutions ask with the answers kept, which stay last."""
-        with ScopedThreadPoolExecutor(max_workers=3) as pool:
-            parts = [pool.submit(copy_context().run, read, *given) for read, given in ((self.named, (quest_id,)), (self.days_around, ()), (self.answers_kept, (quest_id, person)))]
+    def written_before(self, bearing: Callable[[Sequence[Mapping[str, Any]]], str]) -> str:
+        """What they wrote at any time that ``bearing`` finds to matter now. Empty where others read along, on a plan that opens no records, and where the deployment has no such read."""
+        read = None if self.turn.shared or self.turn.docs_only or self.means.client_factory is None else getattr(self.means.client_factory(), "get_told", None)
+        try:
+            return bearing((read(str(getattr(PERSON_ZONE.get(), "key", "") or "")) or {}).get("told") or ()) if read else ""
+        except Exception as error:      # noqa: BLE001  the turn goes on without it
+            log.warning("what they wrote before could not be read: %s", type(error).__name__)
+            return ""
+
+    def about(self, quest_id: str, person: str, bearing: Callable[[Sequence[Mapping[str, Any]]], str] = lambda rows: "") -> str:
+        """Where the person is: the quest the chat is on, what stands around their days, what they wrote before that bears on this (``bearing`` chooses it), and what their solutions ask with the
+        answers kept, which stay last."""
+        reads = ((self.named, (quest_id,)), (self.days_around, ()), (self.written_before, (bearing,)), (self.answers_kept, (quest_id, person)))
+        with ScopedThreadPoolExecutor(max_workers=len(reads)) as pool:
+            parts = [pool.submit(copy_context().run, read, *given) for read, given in reads]
             return "\n\n".join(part.result() for part in parts if part.result())
 
     def offered(self, request: str = "", person: str = "", subject: str = "") -> Sequence[Operation]:
