@@ -78,6 +78,10 @@ class Models:
     checker: str = "fast"
     sees_pictures: bool = False
 
+    def reading_tiers(self) -> Dict[str, str]:
+        """The models that read what a chat settles: the checking one for most requests, and the middle one for a whole plan."""
+        return {"fast": self.resolve_tier(self.checker), "balanced": self.resolve_tier("balanced")}
+
 
 def asked_of(chat: Chat, about: str = "") -> Asked:
     return Asked(chat.words, person=chat.person, subject=chat.subject, about=about, conversation=tuple(with_its_changes(entry, about) for entry in chat.conversation),
@@ -128,7 +132,7 @@ def specified_of(chat: Chat, means: Means, models: Models, quest: Any, told: Cal
     if not chat.subject or chat.shared or chat.docs_only or means.client_factory is None:
         return None
     here = next((known for known in quest.quests() or () if known.quest_id == chat.subject), None)
-    return specified_for(chat.subject, means.client_factory(), models.vendor, models.resolve_tier(models.checker), getattr(here, "name", ""), getattr(here, "outcome", ""), reads_only=chat.answers_only,
+    return specified_for(chat.subject, means.client_factory(), models.vendor, models.reading_tiers(), getattr(here, "name", ""), getattr(here, "outcome", ""), reads_only=chat.answers_only,
                          hold=means.hold, told=told)
 
 

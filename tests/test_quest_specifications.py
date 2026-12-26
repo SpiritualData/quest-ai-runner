@@ -51,7 +51,7 @@ class SpecifiedQuest(Quest):
 def settled(quest, words, *lists):
     asked, left = [], list(lists)
 
-    def ask(prompt):
+    def ask(prompt, tier):
         asked.append(prompt)
         return json.dumps({"keep": left.pop(0) if left else []})
     return Specified(OneReadingThenTheWriter(ask=ask), QuestSpecifications(quest, HOME, "Home", "My home is warm and dry.")).settle({"words": words}), asked

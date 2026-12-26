@@ -71,7 +71,7 @@ def specified_of_task(task: QueuedTask, means: Means, models: Models) -> Any:
     """What is specified for the task's quest, read only: a task's words can be an AI's own, and only a person settles something."""
     if not task.quest_id or means.client_factory is None:
         return None
-    return specified_for(task.quest_id, means.client_factory(), models.vendor, models.resolve_tier(models.checker), reads_only=True)
+    return specified_for(task.quest_id, means.client_factory(), models.vendor, models.reading_tiers(), reads_only=True)
 
 
 def run_task(task: QueuedTask, means: Means, models: Models, host: TaskHost, worker: GoalWorker, limits: Limits = TASK_LIMITS) -> TaskResult:

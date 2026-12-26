@@ -4,24 +4,23 @@ Role: it binds the hub's Specify what work settles to Quest. The hub decides wha
 on no quest, and a plan that opens no records go without it, and a plan that changes nothing only reads. Where their changes wait for a yes, what is worth keeping is put up for one."""
 from __future__ import annotations
 
-from typing import Any, Callable, Optional
+from typing import Any, Callable, Mapping, Optional
 
 from hubofhubs.api import OneReadingThenTheWriter, Specified, ViaVendor
 
 from quest_ai_runner.body.internal_context.quest.quest_specification_draft import QuestSpecificationDraft
 from quest_ai_runner.body.internal_context.quest.quest_specifications import QuestSpecifications
 
-TIER = "fast"
 #: How long a finished reply waits to know whether there is anything to keep. The reading runs beside the reply and is mostly done before it; when there is something, the hub waits until it is written.
 WAIT_SECONDS = 12.0
 
 
-def specified_for(quest_id: str, client: Any, vendor: Any, model: str, name: str = "", vision: str = "", reads_only: bool = False, wait_seconds: float = WAIT_SECONDS,
+def specified_for(quest_id: str, client: Any, vendor: Any, tiers: Mapping[str, str], name: str = "", vision: str = "", reads_only: bool = False, wait_seconds: float = WAIT_SECONDS,
                   hold: Optional[Callable[[Any], str]] = None, told: Callable[[str, str], None] = lambda reference, words: None) -> Optional[Specified]:
-    """The specification of the quest, or None where there is no quest or this deployment can't open its specification. ``hold`` files a call for the person's yes, and ``told`` is given the id
-    of the ask and its words."""
+    """The specification of the quest, or None where there is no quest or this deployment can't open its specification. ``tiers`` gives the model of each tier
+    the hub reads with. ``hold`` files a call for the person's yes, and ``told`` is given the id of the ask and its words."""
     if not quest_id or not all(callable(getattr(client, need, None)) for need in ("get_spec", "create_spec_record", "edit_spec_record")):
         return None
-    asking = ViaVendor(vendor, chooser=None, tiers={TIER: model})
-    return Specified(OneReadingThenTheWriter(ask=lambda prompt: str(asking.ask(prompt, TIER))), QuestSpecifications(client, quest_id, name, vision), reads_only=reads_only, wait_seconds=wait_seconds,
+    asking = ViaVendor(vendor, chooser=None, tiers=tiers)
+    return Specified(OneReadingThenTheWriter(ask=lambda prompt, tier: str(asking.ask(prompt, tier))), QuestSpecifications(client, quest_id, name, vision), reads_only=reads_only, wait_seconds=wait_seconds,
                      draft=(lambda: QuestSpecificationDraft(client, quest_id, name, vision, hold, told)) if hold is not None else None)
