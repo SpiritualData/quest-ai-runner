@@ -14,7 +14,7 @@ from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 from esoi import implementation
 from hubofhubs.api import Operation, Receipt, ScopedThreadPoolExecutor, SystemOperating, clean_value
 
-from quest_ai_runner.body.hands.system_operations.cards import Waiting, taken_back
+from quest_ai_runner.body.hands.system_operations.cards import Waiting, goal_row, taken_back
 from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, OPENING_ACCESS, PEOPLE_INPUTS, others_named, own_name_settled, with_consent
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn
 from quest_ai_runner.body.hands.system_operations.hand_off import acting_entries
@@ -230,15 +230,16 @@ class QuestOperations(SystemOperating):
             return Receipt(name, "refused", effect, why=NOT_NAMED)
         kept = {key: value for key, value in call.inputs.items() if key not in (*ASKED_FLAGS, "quest", "quest_id")}
         sentence = words.split("\n")[0]
+        quest_id = call.quest_id or str((goal_row(self.means.client_factory, kept, "") or {}).get("quest_id") or "")      # so the card says whose goal it is
         meets, hour = self.meets(kept), (kept.get("due_date"), kept.get("start_time"))
         if meets and hour not in self.told_of_a_clash:      # once: the same hour again is meant
             self.told_of_a_clash.add(hour)
             return Receipt(name, "refused", effect, why=f"at that hour it would meet {meets}. Choose an hour of that day that is free, or another day. If they named this very hour themselves, call it again as it is")
-        leaves, moved = self.leaves(kept, call.quest_id), (str(kept.get("goal_id") or kept.get("title")), kept.get("due_date"))
+        leaves, moved = self.leaves(kept, quest_id), (str(kept.get("goal_id") or kept.get("title")), kept.get("due_date"))
         if leaves and moved not in self.told_of_a_clash:
             self.told_of_a_clash.add(moved)
             return Receipt(name, "refused", effect, why=f"it belongs to a quest with regular days ({leaves}), and that day is none of them. Choose the next of them that has room. If it is no such regular thing, comes on top of them, or they named the day, call it again as it is")
-        self.waiting.append(Waiting(name, kept, call.quest_id, sentence))
+        self.waiting.append(Waiting(name, kept, quest_id, sentence))
         return Receipt(name, "waiting", effect, why=f"{sentence} Nothing changes until you say yes.")
 
     def leaves(self, kept: Mapping[str, Any], quest_id: str = "") -> str:

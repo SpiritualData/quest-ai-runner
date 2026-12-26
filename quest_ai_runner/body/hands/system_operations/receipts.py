@@ -15,6 +15,8 @@ from quest_ai_runner.world.tools.tools_status import ToolStatus, decision_id_of
 #: Operations whose result is a record of one quest, so everybody in a chat on that quest may see it.
 QUEST_RECORD_READS = frozenset(("list_quest_notes", "list_quest_goals", "list_quest_outcomes", "list_asks", "list_open_decisions_for_quest",
                                 "list_quest_workflows", "find_quest_experiments", "find_earlier_quest_investigations", "read_spec_records"))
+#: Words of an operation's name that say how it was read, which nobody needs to see.
+READ_WORDS = frozenset(("list", "get", "read", "find", "search", "quest"))
 PUBLIC_READS = frozenset(("search_scientific_literature",))
 STATE_OF_STATUS = {ToolStatus.APPLIED: "done", ToolStatus.NOOP: "already_so", ToolStatus.HELD: "waiting",
                    ToolStatus.REFUSED: "refused", ToolStatus.FAILED: "failed", ToolStatus.UNKNOWN: "unknown"}
@@ -35,7 +37,7 @@ class ReadFrom:
 
     @property
     def place(self) -> str:
-        label = self.operation.replace("_", " ")
+        label = f"the {' '.join(word for word in self.operation.split('_') if word not in READ_WORDS) or 'details'}"
         return f"{label} of {name_of(self.quest_id, self.quests)}" if self.quest_id else label
 
     def readable(self, text: str) -> str:
@@ -104,7 +106,7 @@ def read_receipt(result: ToolResult, source: ReadFrom, limit: int = 0, whole: Se
         passages = tuple(replace(passage, open_to_all=True) for passage in passages_of(result, source, limit))
     else:
         passages = passages_of(result, source, limit)
-    said = "" if passages else plain(source.readable(result.text)) or f"Nothing was found by {source.place}."
+    said = "" if passages else plain(source.readable(result.text)) or f"Nothing was found in {source.place}."
     total = result.total if result.total is not None and result.total >= len(passages) else None
     newest = source.operation == "list_quest_notes" and limit and len(passages) >= limit
     why = f"only the newest {len(passages)} notes were read, and there may be older ones" if newest else ""

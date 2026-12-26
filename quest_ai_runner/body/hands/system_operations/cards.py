@@ -104,10 +104,13 @@ def rows_of(found: Any) -> List[Mapping[str, Any]]:
 
 def goal_row(client_factory: Any, inputs: Mapping[str, Any], quest_id: str) -> Optional[Mapping[str, Any]]:
     """The goal a call names, as it stands before the call. None when it names none or it can't be read."""
-    if not (client_factory and quest_id and inputs.get("goal_id")):
+    if not (client_factory and inputs.get("goal_id")):
         return None
     try:
-        rows = rows_of(client_factory().list_quest_goals(quest_id))
+        client = client_factory()
+        if not quest_id:      # a goal can be named with no quest: one of their own days, or one whose quest was left out
+            return (client.get_goal(str(inputs["goal_id"])) or None) if hasattr(client, "get_goal") else None
+        rows = rows_of(client.list_quest_goals(quest_id))
     except Exception:      # noqa: BLE001  without it the change is made all the same, with no earlier value told and no undo offered
         return None
     return next((row for row in rows if str(row.get("id") or row.get("goal_id") or "") == str(inputs.get("goal_id"))), None)

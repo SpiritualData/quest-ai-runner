@@ -10,12 +10,12 @@ from hubofhubs.api import Passage, Receipt, WorkTrace, domain_of
 
 #: First words of operations that only read, and what the person sees for them.
 READING = {"list": "Looking up", "find": "Looking for", "read": "Reading", "search": "Searching", "get": "Reading"}
-#: First words of operations that change something. Said as under way: a receipt says what came of it.
-CHANGING = {"add": "Adding", "change": "Changing", "remove": "Removing", "create": "Creating", "update": "Updating", "log": "Logging", "mark": "Marking", "send": "Sending",
-            "set": "Setting", "record": "Recording", "move": "Moving", "propose": "Drafting", "track": "Tracking"}
+#: First words of operations that change something. Said as being prepared, which is so whether it is done at once or waits for the person's yes: a receipt says what came of it.
+CHANGING = {**dict.fromkeys(("add", "create", "send", "propose"), "Preparing"), **dict.fromkeys(("change", "update", "set", "move", "mark"), "Preparing a change to"),
+            "remove": "Preparing to remove", "delete": "Preparing to remove", "log": "Preparing", "record": "Preparing", "track": "Preparing"}
 #: Operations whose own names are not words a person would use for them.
 WORDED = {"web_search": "Searching the web for", "quest_guide": "Reading Quest's guide on", "quest_status": "Checking how the quest is going", "recommend_next": "Working out what comes next",
-          "hand_to_ai_agent": "Handing to an AI agent:", "work_through_records": "Working through your records:", "hand_to_deep_worker": "Starting an AI agent on", "take_in_words": "Taking in what you said", "hand_over_goal": "Handing over the goal"}
+          "hand_to_ai_agent": "Handing to an AI agent:", "work_through_records": "Working through your records:", "hand_to_deep_worker": "Starting an AI agent on", "take_in_words": "Taking in what you said", "read_web_page": "Reading a web page", "list_quest_goals": "Looking at your goals", "list_quest_notes": "Reading your notes", "get_days": "Looking at your days", "remember_preference": "Keeping how you like replies", "hand_over_goal": "Handing over the goal"}
 #: Reads of the public web, whose trace names the sites opened rather than records.
 WEB_READS = ("web_search", "read_web_page")
 #: Characters of an input shown in a progress line.
@@ -31,6 +31,17 @@ def busy_with(phase: str, whole_life: bool = False) -> str:
     return WITH_THEIR_DAYS if phase == "thinking" and whole_life else BUSY.get(phase, "")
 
 
+#: In the data of a progress line: what kind of step it is.
+DOING = "doing"
+
+
+def kind_of(operations: Sequence[str]) -> str:
+    """The kind of step these operations are together: ``changing`` where one of them changes something, then ``web``, then ``reading``; ``working`` for anything else."""
+    first = {operation.partition("_")[0] for operation in operations}
+    return ("changing" if first & set(CHANGING) else "web" if set(operations) & set(WEB_READS) else
+            "reading" if first & set(READING) or set(operations) & {"quest_guide", "quest_status", "recommend_next"} else "working")
+
+
 def doing(operation: str, inputs: Mapping[str, Any]) -> str:  # standards-waive: logic-in-its-layer words the names Quest gives its operations
     """One step in plain words: what is being done, never that it is done."""
     first, _, rest = operation.partition("_")
@@ -42,8 +53,14 @@ def doing(operation: str, inputs: Mapping[str, Any]) -> str:  # standards-waive:
         return f"{WORDED[operation]}{named}"
     verb = READING.get(first) or CHANGING.get(first)
     if verb and rest:
-        return f"{verb} {rest.replace('_', ' ')}{named}"
+        return f"{verb} {rest.removeprefix('quest_').replace('_', ' ')}{named}"
     return f"{operation.replace('_', ' ').capitalize()}{named}"
+
+
+def together(lines: Sequence[str]) -> str:
+    """Several steps under way as one line, each said once."""
+    first, *rest = dict.fromkeys(lines)
+    return ", ".join((first, *(line[:1].lower() + line[1:] for line in rest)))
 
 
 class Trace:

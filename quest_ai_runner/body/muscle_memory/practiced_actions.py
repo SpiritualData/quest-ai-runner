@@ -79,6 +79,8 @@ KEPT = "kept"
 ALSO = "also"
 #: The key under which a record holds what the person set on its card themselves, each as "Start time: 7:00 PM", so the chat takes it as their newest word.
 EDITED = "edited"
+#: Whether the reply says more than the change on its card does.
+TOLD = "told"
 #: Between the number of a change and the name of its input, on a card that holds several changes.
 PART = "."
 
@@ -92,13 +94,15 @@ def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names
     said = str(((record.get("declared") or {}).get("undo") or {}).get("template") or "Undone.") if record.get("state") == "undone" else " ".join(str(step.get("said") or "") for step in record.get("steps") or ()).strip()
     also = {ALSO: view_of(record[ALSO])} if isinstance(record.get(ALSO), Mapping) else {}
     view = practiced_view(record, kit.show, kit.choices)
+    if record.get(TOLD) and not view["parameters"] and record.get("arguments"):      # several changes made at once: the plan that was answered stays readable, though none of it is edited here
+        view["parameters"] = practiced_view({**record, "state": "awaiting_approval"}, kit.show, kit.choices)["parameters"]
     for parameter in view["parameters"]:
         number, several, _ = parameter["name"].partition(PART)
         if several:      # the screen sets the values of each change apart
             parameter["group"] = number
     second = same_day({p["name"]: (p["type"], p["value"]) for p in view["parameters"]})
     view["parameters"] = [p for p in view["parameters"] if p["name"] not in second]      # one day held under two names is shown once, as the day
-    return {**view, **({KEPT: kept, "said": said} if kept else {}), **also}
+    return {**view, **({KEPT: kept, "said": said} if kept else {}), **({TOLD: True} if record.get(TOLD) else {}), **also}
 
 
 def same_day(held: Mapping[str, Any]) -> Dict[str, str]:
@@ -119,8 +123,8 @@ def with_same_day(record: Mapping[str, Any], parameters: Mapping[str, Any]) -> D
 
 
 def with_also(record: Mapping[str, Any], became: Mapping[str, Any]) -> Dict[str, Any]:
-    """``became`` still holding what the same reply had changed at once: running or dropping its card changes nothing about that."""
-    return {**became, **({ALSO: record[ALSO]} if record.get(ALSO) else {})}
+    """``became`` still holding what the same reply had changed at once, and that it told more than its card: running or dropping the card changes nothing about either."""
+    return {**became, **{key: record[key] for key in (ALSO, TOLD) if record.get(key)}}
 
 
 def with_edits(record: Mapping[str, Any], became: Mapping[str, Any], parameters: Mapping[str, Any], show: Callable[[str, Any], Optional[str]]) -> Dict[str, Any]:

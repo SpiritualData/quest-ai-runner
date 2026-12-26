@@ -11,7 +11,8 @@ from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_EXPLANA
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_words import WORDS_TOOL
 from quest_ai_runner.body.hands.system_operations.quest_operations import ANSWERS_ONLY, DOCS_ONLY
-from quest_ai_runner.consciousness.request_intake.chat_progress import SAID_STATES, Trace, busy_with, doing
+from quest_ai_runner.body.muscle_memory.practiced_actions import TOLD
+from quest_ai_runner.consciousness.request_intake.chat_progress import DOING, SAID_STATES, Trace, busy_with, doing, kind_of, together
 
 log = logging.getLogger("quest-ai-runner.chat")
 Emit = Callable[[Dict[str, Any]], None]
@@ -46,12 +47,16 @@ class ChatHost(Host):
         """Said between the steps, so that nobody waits before words that stand still. It says what is being done and never how far it is."""
         said = busy_with(phase, self.whole_life)
         if said:
-            self.send(EVENT_STATUS, text=said, step=self.round)
+            self.told(said, "thinking_with_days" if phase == "thinking" and self.whole_life else phase)
+
+    def told(self, said: str, kind: str) -> None:
+        """One line for the person who waits, with the kind of step it is, by which a screen in another language says it in its own words."""
+        self.send(EVENT_STATUS, text=said, step=self.round, data={DOING: kind})
 
     def tell(self, steps: Sequence[request_flow_Step], receipts: Sequence[Receipt]) -> None:
         if not receipts:
             self.round += 1
-            self.send(EVENT_STATUS, text="; ".join(dict.fromkeys(doing(step.operation, step.inputs) for step in steps)), step=self.round)
+            self.told(together([doing(step.operation, step.inputs) for step in steps]), kind_of([step.operation for step in steps]))
             for step in steps:
                 self.send(EVENT_EXEC, step=self.round, text=f"tool {step.operation}", data={"phase": "tool_call", "tool": step.operation})
             return
@@ -59,7 +64,7 @@ class ChatHost(Host):
             self.send(EVENT_EXEC, step=self.round, text=f"tool {receipt.operation}", data=outcome_of(receipt))
         said = " ".join(dict.fromkeys(r.said for r in receipts if r.effect != "reads" and r.state in SAID_STATES))
         if said:
-            self.send(EVENT_STATUS, text=said, step=self.round)
+            self.told(said, "working")
         if self.trace:      # receipts come back reads first, so each is matched to what its own step was given
             self.trace.note(receipts, [r.inputs for r in receipts])
         sources = [p.where for r in receipts if r.effect == "reads" for p in r.passages if p.where]
@@ -143,6 +148,8 @@ def close(response: Response, host: ChatHost, plan_feature: str = "", records: M
         only_the_card = response.text.strip() == " ".join(r.said or r.why for r in changed).strip()      # nothing was written beside it: the card's sentence says it without the button
         text = records.get("sentence") if only_the_card and all(r.state == "waiting" and r.effect != "reads" for r in receipts) else ""
         kept = {key: value for key, value in records.items() if key != "sentence"}      # the card, its record and what became of an earlier one
+        if not only_the_card:      # the words stay, whatever becomes of the change
+            kept.update({key: {**kept[key], TOLD: True} for key in ("practiced", "practiced_record") if kept.get(key)})
         changes = changes_of(receipts)
         host.send(EVENT_RESULT, text="\n\n".join(part for part in (text or response.text, kept_line(getattr(response, "kept", ()))) if part), result_kind="answer", data={**outcome, **kept, "changes": changes})
         got = how_it_was_got(host.reads, changes)

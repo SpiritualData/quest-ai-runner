@@ -52,6 +52,16 @@ def test_a_card_that_holds_two_changes_gives_each_only_its_own_values():
     assert [args for _, args in calls] == [{"title": "rise", "start_time": "07:00"}, {"title": "curtains"}, {"title": "rise early", "start_time": "07:00"}, {"title": "curtains"}]
 
 
+def test_a_plan_the_reply_explained_stays_readable_once_it_ran_and_was_taken_back():
+    means = Means(registry=registry([]))
+    record = {**record_of("awaiting_approval", [("create_quest_goal", {"title": "rise"}), ("create_quest_goal", {"title": "curtains"})], "", means.registry.get), "told": True}
+    ran = practiced_run(record, {}, run_step_of(means, PERSON))
+
+    for view in (ran["view"], view_of({**ran["record"], "state": "undone"})):
+        assert view["told"] and [p["value"] for p in view["parameters"] if p["name"].endswith(".title")] == ["rise", "curtains"]
+    assert not ran["view"]["correctable"] and "told" not in view_of({**record, "told": False})
+
+
 def test_one_day_held_under_two_names_is_shown_once():
     means = Means(registry=ToolRegistry([ToolSpec(name="create_quest_goal", description="", handler=lambda args, ctx: ToolResult(True, ""), parameters={"type": "object", "required": ["title"],
                   "properties": {"title": {"type": "string"}, "period": {"type": "string"}, "due_date": {"type": "string"}}})]))
@@ -85,6 +95,17 @@ def test_what_a_change_replaced_is_what_takes_it_back():
     assert back_of_step(step) == [{"call": "update_goal", "arguments": {"goal_id": "goal_9", "start_time": "15:00", "due_date": "2026-03-04"}}]
 
 
+def test_a_goal_named_without_its_quest_is_looked_up_by_itself():
+    from quest_ai_runner.body.hands.system_operations.cards import goal_row
+
+    class Client:
+        def get_goal(self, goal_id):
+            return {"id": goal_id, "title": "Run", "quest_id": "q1"} if goal_id == "g1" else {}
+
+    assert goal_row(Client, {"goal_id": "g1"}, "")["quest_id"] == "q1"
+    assert goal_row(Client, {"goal_id": "g2"}, "") is None and goal_row(Client, {}, "") is None and goal_row(object, {"goal_id": "g1"}, "") is None
+
+
 def test_progress_says_what_is_being_done_and_only_a_receipt_says_done():
     from hubofhubs.api import Passage, Receipt, request_flow_Step
     from quest_ai_runner.consciousness.request_intake.chat_events import ChatHost
@@ -97,7 +118,9 @@ def test_progress_says_what_is_being_done_and_only_a_receipt_says_done():
                       Receipt("create_quest_goal", "done", "adds", said="The goal is on Run.")])
 
     said = [e["text"] for e in events if e["type"] == "status"]
-    assert said == ["Creating quest goal \u201cstretch\u201d; Looking up quest goals", "The goal is on Run."]
+    host.busy("answering")
+    assert [e["data"]["doing"] for e in events if e["type"] == "status"] == ["changing", "working", "answering"]      # by which a screen in another language says it
+    assert said == ["Preparing goal \u201cstretch\u201d, looking at your goals", "The goal is on Run."]
     trace = next(e["data"] for e in events if e["type"] == "work_trace")
     assert trace["counts"]["read"] == 1 and "My secret plan" not in str(trace)
 
