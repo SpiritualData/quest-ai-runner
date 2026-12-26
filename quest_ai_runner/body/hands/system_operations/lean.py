@@ -458,7 +458,7 @@ class LeanOperations(SystemOperating):
                 properties["quest"] = {**QUEST_INPUT, "description": "A quest's name, when not the open one."}
             schema = {"type": "object", "properties": properties, "required": list(entry.required)}
             found.append(Operation(entry.name, entry.does, inputs=schema, effect=entry.effect, open=bool(open_ones),
-                                   closed_because="" if open_ones else there[0].closed_because, places=("quest",) if "quest" in properties else (), finds=entry.name in FINDING,
+                                   closed_because="" if open_ones else there[0].closed_because, places=("quest",) if "quest" in properties else (), finds=entry.name in FINDING, explains_itself=entry.name == "quest_guide",
                                    proposable=self.quest.turn.cards and entry.name in PROPOSABLE,
                                    ends_only_talk=any(operation.ends_only_talk for operation in there)))
         covered = {target for entry in LEAN for target in entry.targets} | NOT_OFFERED | set(self.by_name)
