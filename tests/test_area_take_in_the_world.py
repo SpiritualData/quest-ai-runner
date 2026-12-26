@@ -8,7 +8,7 @@ from quest_ai_runner.consciousness.request_intake.interface import InboundBatch,
 from tests.conftest import StubProvider
 
 AREA_IDS = ("quest-requests", "take-in-the-world", "plan-a-request-into-pieces", "declare-and-read-request-sources", "receive-input-mid-run", "feed-context-sources",
-            "describe-an-attachment", "verify-system-integrity")
+            "verify-system-integrity")
 
 
 def strict_outcome(solution_id):
@@ -70,11 +70,10 @@ def area_over(provider, **provided):
     return quest_ai_runner.assembler().assemble(config, {"call-a-vendors-model": provider, **provided})["take-in-the-world"]
 
 
-def test_take_in_routes_the_message_and_names_the_sources_that_feed_its_context():
-    provider = ScriptedModel([{"action": "answer", "rationale": "known", "model_tier": "sonnet"}])
-    got = area_over(provider).take_in("What should I work on first this week?")
-    assert got["route"]["route"] == "answer" and "quest_notes" in got["sources"]
-    assert provider.plan_calls == 1
+def test_take_in_names_the_sources_that_feed_the_context_with_no_model_call():
+    provider = ScriptedModel([])
+    assert "quest_notes" in area_over(provider).take_in("What should I work on first this week?")["sources"]
+    assert provider.plan_calls == 0
 
 
 def test_the_reply_is_handed_to_the_channel():
@@ -84,12 +83,10 @@ def test_the_reply_is_handed_to_the_channel():
     assert area.reply(OutboundReply(chat_ref="c", text="hello")).ok and channel.sent[0].text == "hello"
 
 
-def test_input_that_arrives_mid_run_and_an_attachment_are_handed_to_their_members():
+def test_input_that_arrives_mid_run_is_handed_to_its_member():
     from quest_ai_runner.consciousness.request_intake.inbox import InMemoryInbox
     provider = ScriptedModel([])
     inbox = InMemoryInbox()
     area = area_over(provider, **{"receive-input-mid-run": inbox})
     area.hold("conversation-1", "one more thing")
     assert inbox.peek("conversation-1") == ["one more thing"]
-    prepared = area.prepare([{"filename": "notes.txt", "mime_type": "text/plain", "data": b"Call the mentor on Friday."}])
-    assert "Call the mentor on Friday." in prepared.text_context

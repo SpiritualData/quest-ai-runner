@@ -79,7 +79,6 @@ class Gate:
 def test_the_area_hands_each_question_to_the_member_that_owns_it():
     provided = {"quest-body": Account(), "detect-a-stalled-run": Stall(), "translate-success-into-metrics": Draft(), "quest-autopilot": Gate()}
     area = quest_ai_runner.run(MetricHolding, environ={}, provided=provided)
-    assert area.reach_verdict('{"reach": "inside", "reason": "known"}')["reach"] == "inside"
     assert [url for url, label in area.links("See https://example.org/a for details.")] == ["https://example.org/a"]
     assert area.frame("q1")["intent"] == "Ship the launch"
     assert area.review("12 minutes", "9 minutes", "(no output)")["stop"] is False

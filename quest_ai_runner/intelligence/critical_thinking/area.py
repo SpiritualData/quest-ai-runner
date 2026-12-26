@@ -106,7 +106,7 @@ class QarJudges:
              fallback_order: Optional[Sequence[str]] = None) -> Any:
         return quest_judge.rank_quests(list(items), list(quests), call, home_quest_id=home_quest_id, fallback_order=fallback_order)
 
-    def unfetched(self, cards: Sequence[Any], executed: Sequence[Any]) -> List[str]:
+    def unfetched(self, cards: Sequence[Any], executed: Sequence[Any] = ()) -> List[str]:
         return [item.label for item in sufficiency.unfetched_abridged(sufficiency.collect_abridged_items(list(cards)), list(executed))]
 
 

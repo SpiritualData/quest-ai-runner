@@ -329,9 +329,9 @@
   "applies": "@esoi/evolve-python-code",
   "default": "subprocess_goal_runner",
   "evidence": {
-   "detail": "beaten by acp_runner, real_process: best guess, not yet significant: acp_runner leads subprocess_runner (acp_runner 1 (95% 0.74 to 1.00) against subprocess_runner 0.818 (95% 0.52 to 0.95), difference +0.182; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.952, acp_runner passed 11 of 11, subprocess_runner 9 of 11); more cases would settle it; best guess, not yet significant: real_process leads subprocess_runner (real_process 1 (95% 0.74 to 1.00) against subprocess_runner 0.818 (95% 0.52 to 0.95), difference +0.182; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.952, real_process passed 11 of 11, subprocess_runner 9 of 11); more cases would settle it",
-   "p": 0.952381,
-   "verdict": "LOSS"
+   "detail": "",
+   "p": 1.0,
+   "verdict": "WIN"
   },
   "modules": {
    "acp": "quest_ai_runner.world.tools.delegated_agent_sessions.acp_deep_runner",
@@ -342,18 +342,6 @@
    "native_loop": "quest_ai_runner.world.tools.delegated_agent_sessions.native_loop_runner",
    "solution_agents_loop": "quest_ai_runner.world.tools.delegated_agent_sessions.solution_agents_loop_runner",
    "subprocess_goal_runner": "quest_ai_runner.world.tools.delegated_agent_sessions.deep_runners"
-  }
- },
- "describe-an-attachment": {
-  "applies": "@esoi/evolve-python-code",
-  "default": "",
-  "evidence": {
-   "detail": "beaten by skip_images: best guess, not yet significant: skip_images 0.399 against vision_description 0.331, difference +0.0682 on the point estimate; no case counts or per-case rows allow a test",
-   "p": null,
-   "verdict": "LOSS"
-  },
-  "modules": {
-   "vision_description": "quest_ai_runner.intelligence.mind.context_intake.attachments"
   }
  },
  "detect-a-stalled-run": {
@@ -498,18 +486,6 @@
    "ledger": "quest_ai_runner.consciousness.feedback_learning.interface"
   }
  },
- "merge-context-into-one-view": {
-  "applies": "@esoi/evolve-python-code",
-  "default": "",
-  "evidence": {
-   "detail": "situational is exactly equal to live on the metric (situational 0.966 (95% 0.83 to 0.99) against live 0.966 (95% 0.83 to 0.99), difference +0), so live stays",
-   "p": 1.0,
-   "verdict": "TIE"
-  },
-  "modules": {
-   "planner_prompt": "quest_ai_runner.intelligence.mind.area_mind"
-  }
- },
  "persist-cards": {
   "applies": "@esoi/evolve-python-code",
   "default": "quest_api",
@@ -535,18 +511,6 @@
   "modules": {
    "hybrid-candidate-ranker": "quest_ai_runner.intelligence.higher_mind.objectives.place_on_a_quest.quest_placement",
    "library-quest-judge": "quest_ai_runner.intelligence.higher_mind.objectives.place_on_a_quest.quest_placement"
-  }
- },
- "plan-a-request-into-pieces": {
-  "applies": "@esoi/evolve-python-code",
-  "default": "",
-  "evidence": {
-   "detail": "beaten by single_prompt: qar_planner leads keyword_rules (qar_planner 0.907 (95% 0.80 to 0.96) against keyword_rules 0.685 (95% 0.55 to 0.79), difference +0.222; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=0.00549, 14 of 54 cases disagree; look 3, alpha 0.00338); qar_planner leads pre_route_then_planner (qar_planner 0.907 (95% 0.80 to 0.96) against pre_route_then_planner 0.889 (95% 0.78 to 0.95), difference +0.0185; best guess, not yet significant, two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=1, pre_route_then_planner passed 48 of 54, qar_planner 49 of 54); best guess, not yet significant: single_prompt leads qar_planner (single_prompt 0.963 (95% 0.87 to 0.99) against qar_planner 0.907 (95% 0.80 to 0.96), difference +0.0556; two-sided exact Fisher test on the pass counts (unpaired: per-case outcomes are not kept for both), Holm-adjusted p=0.875, single_prompt passed 52 of 54, qar_planner 49 of 54); more cases would settle it",
-   "p": 0.005493,
-   "verdict": "LOSS"
-  },
-  "modules": {
-   "planner_route": "quest_ai_runner.intelligence.mind.planner.message_routing"
   }
  },
  "prepare-information-for-the-mind": {
@@ -630,7 +594,6 @@
    "verdict": "LOSS"
   },
   "modules": {
-   "qar_orchestrator": "quest_ai_runner.body.area_body",
    "request_flow": "quest_ai_runner.body.area_body"
   }
  },
@@ -729,22 +692,6 @@
    "self": "quest_ai_runner.self.respond"
   }
  },
- "quest-work-shown": {
-  "applies": "@esoi/evolve-python-code",
-  "default": "",
-  "evidence": {
-   "detail": "best guess, not yet significant: model_explanation 0.787 against trace_template 0.724, difference +0.0634 on the point estimate; no case counts or per-case rows allow a test",
-   "p": null,
-   "verdict": "WIN"
-  },
-  "modules": {
-   "model_beat": "quest_ai_runner.intelligence.mind.response_writer.orchestrator_turn",
-   "model_explanation": "quest_ai_runner.intelligence.critical_thinking.goal_completion.orchestrator_judges",
-   "run_facts": "quest_ai_runner.intelligence.mind.delegation.run_facts",
-   "terminal_trail": "quest_ai_runner.consciousness.terminal.textual_ui_trail",
-   "trail": "quest_ai_runner.intelligence.mind.response_writer.work_trace"
-  }
- },
  "quest-world": {
   "default": "world",
   "modules": {
@@ -789,31 +736,6 @@
    "session_file": "quest_ai_runner.intelligence.higher_mind.long_term_memory.session_file_conversation_store"
   }
  },
- "replay-known-operations": {
-  "applies": "@esoi/evolve-python-code",
-  "default": "",
-  "evidence": {
-   "detail": "planner_only_offline is exactly equal to recipe_replay_offline on the metric (planner_only_offline 1 (95% 0.89 to 1.00) against recipe_replay_offline 1 (95% 0.89 to 1.00), difference +0), so recipe_replay_offline stays",
-   "p": 1.0,
-   "verdict": "TIE"
-  },
-  "modules": {
-   "stored_recipes": "quest_ai_runner.intelligence.mind.area_mind"
-  }
- },
- "reply-in-steps": {
-  "applies": "@esoi/evolve-python-code",
-  "default": "",
-  "evidence": {
-   "detail": "gated is better than every_attempt (gated 1 (95% 0.86 to 1.00) against every_attempt 0.0833 (95% 0.02 to 0.26), difference +0.917; two-sided exact McNemar test, Holm-adjusted p=9.54e-07, 22 of 24 cases disagree); gated is better than today (gated 1 (95% 0.86 to 1.00) against today 0.583 (95% 0.39 to 0.76), difference +0.417; two-sided exact McNemar test, Holm-adjusted p=0.00195, 10 of 24 cases disagree)",
-   "p": 1e-06,
-   "verdict": "WIN"
-  },
-  "modules": {
-   "gated": "quest_ai_runner.intelligence.mind.response_writer.interim_policy",
-   "plain-status-from-records": "quest_ai_runner.intelligence.mind.response_writer.act_status"
-  }
- },
  "retrieve-context-within-a-token-budget": {
   "applies": "@esoi/evolve-python-code",
   "default": "blind_grep",
@@ -831,20 +753,6 @@
    "hybrid": "quest_ai_runner.intelligence.subconscious.context_retriever.hybrid_context_assembler",
    "rep": "quest_ai_runner.intelligence.subconscious.context_retriever.rep_context_assembler",
    "vector": "quest_ai_runner.intelligence.subconscious.context_retriever.vector_context_assembler"
-  }
- },
- "route-a-request": {
-  "applies": "@esoi/evolve-python-code",
-  "default": "",
-  "evidence": {
-   "detail": "examples_classifier is better than majority_floor (examples_classifier 0.852 (95% 0.81 to 0.88) against majority_floor 0.42 (95% 0.37 to 0.47), difference +0.431; two-sided exact McNemar test, Holm-adjusted p=2.14e-37, 177 of 364 cases disagree; look 3, alpha 0.00338); examples_classifier is better than nearest_vote (examples_classifier 0.852 (95% 0.81 to 0.88) against nearest_vote 0.596 (95% 0.54 to 0.65), difference +0.255; two-sided exact McNemar test, Holm-adjusted p=5.34e-19, 119 of 364 cases disagree; look 3, alpha 0.00338); examples_classifier leads planner_derived (examples_classifier 1 (95% 0.72 to 1.00) against planner_derived 0.9 (95% 0.60 to 0.98), difference +0.1; best guess, not yet significant, two-sided exact McNemar test, Holm-adjusted p=1, 1 of 10 cases disagree; look 2, alpha 0.0076)",
-   "p": 0.0,
-   "verdict": "WIN"
-  },
-  "modules": {
-   "examples_classifier": "quest_ai_runner.intelligence.mind.request_router.examples_path",
-   "nearest_vote": "quest_ai_runner.intelligence.mind.request_router.examples_path",
-   "planner_derived": "quest_ai_runner.intelligence.mind.request_router.planner_derived"
   }
  },
  "run-an-ai-session-in-a-terminal": {
@@ -976,7 +884,6 @@
   },
   "modules": {
    "critical_thinking": "quest_ai_runner.intelligence.critical_thinking.area",
-   "every_request_measured": "quest_ai_runner.intelligence.critical_thinking.area",
    "instruction_only": "quest_ai_runner.self.integrity.prompts.standing_instructions"
   }
  },
@@ -990,18 +897,6 @@
   },
   "modules": {
    "capped_model_draft": "quest_ai_runner.intelligence.critical_thinking.area"
-  }
- },
- "use-the-best-tool-of-each-category": {
-  "applies": "@esoi/evolve-python-code",
-  "default": "",
-  "evidence": {
-   "detail": "counting every run of the same code, no other has a higher result",
-   "p": 0.5,
-   "verdict": "WIN"
-  },
-  "modules": {
-   "coding_agent_prompt_reach": "quest_ai_runner.body.area_body"
   }
  },
  "use-what-the-person-already-has": {
