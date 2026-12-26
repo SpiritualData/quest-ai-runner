@@ -40,6 +40,7 @@ DASH, LOW = (f"-{NUMBER}", f"_{NUMBER}") if NUMBER else ("", "")
 EMAIL = f"qa-eval-chat{DASH}@example.test"
 CLERK_ID = f"user_standin_qa_eval_chat{LOW}"
 NAME = "QA Eval Chat"
+REP_NAME = "QA Eval"
 TEAM_ID = f"team_qaevalchat{int(NUMBER or 1):02d}"
 TEAM_NAME = "QA Eval Chat Team (dev only)"
 MEMBERSHIP_ID = f"teammbr_qaevalchat{int(NUMBER or 1):02d}"
@@ -143,7 +144,7 @@ def reset_rep(db, sid, now=None):
     now = now or datetime.utcnow()
     db.ai_reps.delete_many({"owner_user_id": sid, "rep_id": {"$ne": REP_ID}})
     db.ai_reps.update_one({"rep_id": REP_ID}, {"$set": {
-        "owner_user_id": sid, "team_id": TEAM_ID, "teams": [TEAM_ID], "display_name": "QA Eval", "persona": None, "area": None,
+        "owner_user_id": sid, "team_id": TEAM_ID, "teams": [TEAM_ID], "display_name": REP_NAME, "persona": None, "area": None,
         "is_default": True, "learned_notes": [], "context_prefs": [], "decision_guidance": [], "created_by": sid,
         "updated_at": now}, "$setOnInsert": {"created_at": now}}, upsert=True)
 

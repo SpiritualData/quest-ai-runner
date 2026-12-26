@@ -1,6 +1,7 @@
-NORTHWICK WAX sample receipt
+NORTHWICK WAX
+Sample receipt (test data)
 Candle wicks, cotton x200: 62.00
 Wick stickers x200: 14.40
 Shipping: 10.00
 Total USD: 86.40
-Paid by card
+Paid by card. Thank you.

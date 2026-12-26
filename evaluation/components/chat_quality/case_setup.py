@@ -16,6 +16,7 @@ from pathlib import Path
 
 import devclient
 from devclient import INPROCESS, QUEST_KEY, QUEST_TEAM, eval_identity_problem, sse_post
+from make_eval_account import REP_NAME
 
 PLANS = {"free": "docs_only", "full": "full", "trial": "full"}
 FIXTURES = Path(__file__).resolve().parent / "fixtures"          # the files a case's ``attachments`` sends
@@ -781,6 +782,8 @@ class CaseSetup:
     def truth_note(self):
         """What the case added around the turns, so the judge does not call it invented."""
         lines = []
+        if self.case.get("account") != "empty" and not self.team:
+            lines.append(f"The assistant in this chat is the user's own AI representative, named '{REP_NAME}': it may call itself that.")
         if self.case.get("account") == "empty":
             lines.append("The account is EMPTY: it has no quests, goals, habits or entries. Anything the reply says the user has is invented.")
         if self.case.get("plan") == "trial":

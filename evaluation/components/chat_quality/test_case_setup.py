@@ -219,6 +219,15 @@ def test_group_b_fields_are_validated():
         assert problems(**bad), bad
     assert case_setup.needs_serial({**BASE, "account": "empty"}) and "86.40" in case_setup.attachment_text("wicks_receipt.png")
     assert "Trim the wick" in case_setup.attachment_text("candle_safety.pdf")
+    assert "Sample receipt (test data)" in case_setup.attachment_text("wicks_receipt.png")      # the picture's words, whole
+
+
+def test_the_judge_knows_the_assistants_name():
+    def note(**extra):
+        setup = object.__new__(case_setup.CaseSetup)
+        setup.case, setup.team = {**BASE, **extra}, False
+        return setup.truth_note()
+    assert case_setup.REP_NAME in note() and "representative" not in note(account="empty")
 
 
 def test_workflow_and_record_changes_are_listed():
