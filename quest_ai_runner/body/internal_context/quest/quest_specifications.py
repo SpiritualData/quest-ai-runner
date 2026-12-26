@@ -16,6 +16,7 @@ KNOWN = re.compile(r"^- (?P<claim>.+) \((?P<kind>assumption|best guess|evidence|
 NEEDS_A_SOLUTION = "a quest keeps what is known with a solution, and it has none yet: add the one this belongs to first and name it in about"
 THEIR_FIELD = "so it is theirs"                  # how ``spec_records.said_plainly`` says that a person wrote the field
 TRIES = 4                                        # a write finds that somebody else changed the solution meanwhile, and is made again on what is there now
+NO_SUCH_MILESTONE = "no milestone of that solution says this; give its sentence exactly as it stands"
 THEIRS = "the name and the vision of a quest are the person's own, and they change them on the quest"
 UNKNOWN_FIELDS = {"metrics": ("intent_id",), "solutions": ("intent_id",), "problems": ("intent_id",), "ideals": ("intent_id",)}
 
@@ -78,10 +79,15 @@ class QuestSpecifications(QuestSpecRecords):
             return {"status": "refused", "reason": THEIRS}
         if op == "add" and table == "knowledge":
             return self.add_known(dict(edit["fields"]), words)
+        fields = dict(edit.get("fields") or {})
         if op == "retire" and "#k" in target:
-            return self.without_known([target])
-        if op == "milestone" and (edit.get("fields") or {}).get("met"):
+            return self.without_known([target], words)
+        if op == "milestone" and fields.get("dropped"):
+            return self.dropped(target, str(edit["key"]), words)
+        if op == "milestone" and fields.get("met"):
             return self.reached(target, str(edit["key"]), words)
+        if op == "milestone" and fields.get("target"):
+            return self.due(super().apply({**edit, "subject": self.quest_id}), target, str(edit["key"]), str(fields["target"]), words)
         if op == "add":
             fields = {name: value for name, value in dict(edit["fields"]).items() if name not in UNKNOWN_FIELDS.get(table, ())}
             return super().apply({**edit, "subject": self.quest_id, "fields": fields})
@@ -124,25 +130,45 @@ class QuestSpecifications(QuestSpecRecords):
         answer = self.write_known(about[0], replaced, new, words if str(fields.get("source") or "").startswith("person:") else "")
         if answer["status"] != "applied":
             return answer
-        if elsewhere:
-            self.without_known(elsewhere)
+        if elsewhere:      # where the old one can't be taken out the new one is not left beside it: two that contradict each other are worse than the old one alone
+            gone = self.without_known(elsewhere, words)
+            if gone["status"] != "applied":
+                self.without_known([known_id(about[0], new)], words)
+                return {"status": gone["status"], "reason": f"what it replaces could not be taken out: {gone.get('reason') or 'Quest did not say why'}"}
         return {"status": "applied", "target": known_id(about[0], new)}
 
-    def without_known(self, idents: List[str]) -> Mapping[str, Any]:
-        """Lines that no longer hold are taken out; Quest's history of the solution keeps them."""
+    def without_known(self, idents: List[str], words: str = "") -> Mapping[str, Any]:
+        """Lines that no longer hold are taken out; Quest's history of the solution keeps them. ``words``: what the person said, where a line stands in a field they wrote."""
         self.read()
         for solution in dict.fromkeys(ident.split("#")[0] for ident in idents):
-            answer = self.write_known(solution, idents)
+            answer = self.write_known(solution, idents, words=words)
             if answer["status"] != "applied":
                 return answer
         return {"status": "applied"}
+
+    def due(self, answer: Mapping[str, Any], solution_id: str, sentence: str, day: str, words: str) -> Mapping[str, Any]:
+        """The day a milestone is due. A milestone in Quest has no day of its own, so it is kept beside it as what is known."""
+        if answer.get("status") not in ("applied", "unchanged"):
+            return answer
+        told = self.add_known({"claim": f"Due {day}: {sentence}", "kind": "assumption", "source": f'person: "{words}"', "solution_ids": solution_id}, words)
+        return answer if answer["status"] == "applied" and told["status"] in ("applied", "unchanged") else {**told, "before": ""}
+
+    def dropped(self, solution_id: str, sentence: str, words: str) -> Mapping[str, Any]:
+        """A milestone that is no longer planned is taken off the ladder, with the words in which the person said so; Quest's history of the solution keeps it."""
+        self.read()
+        record = self.seen.get(solution_id) or {}
+        entries = [dict(entry) for entry in record.get("milestoneEntries") or []]
+        left = [entry for entry in entries if not same(entry.get("sentence"), sentence)]
+        if len(left) == len(entries):
+            return {"status": "refused", "reason": NO_SUCH_MILESTONE}
+        return outcome(self.client.edit_spec_record(solution_id, {}, int(record.get("revision") or 1), milestone_entries=left, human_statement=words)) or {"status": "applied", "before": sentence}
 
     def reached(self, solution_id: str, sentence: str, words: str) -> Mapping[str, Any]:
         """A milestone that is there is marked reached; Quest gives it the day, and takes it only with the words in which the person said so."""
         self.read()
         entry = next((entry for entry in (self.seen.get(solution_id) or {}).get("milestoneEntries") or [] if same(entry.get("sentence"), sentence)), None)
         if entry is None:
-            return {"status": "refused", "reason": "no milestone of that solution says this; give its sentence exactly as it stands"}
+            return {"status": "refused", "reason": NO_SUCH_MILESTONE}
         if entry.get("metAt"):
             return {"status": "unchanged"}
         return outcome(self.client.set_milestone_met(solution_id, str(entry["id"]), True, human_statement=words)) or {"status": "applied", "before": ""}
