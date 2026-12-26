@@ -139,7 +139,7 @@ class ConversationOperations(SystemOperating):
         changes = {key: value for key, value in given.items() if key not in held or str(held[key].get("value") or "") != str(value or "")}      # what the card says already is no change
         only_change = name == EDIT_WAITING or inputs.get(SAID_OF_CARD) == ONLY_THE_CHANGE
         if only_change and not changes and (given or name == RUN_WAITING):
-            return Receipt(name, "already_so", "changes", said="The card says so already. Nothing happens until you press Run.")
+            return Receipt(name, "already_so", "changes", said="The card says so already. Nothing happens until you say yes.")
         if name == RUN_WAITING and inputs.get(SAID_OF_CARD) == LAST_SPOKEN_OF and card not in self.current:
             last = " and ".join(f"\u201c{one}\u201d" for one in self.current)
             return Receipt(name, "refused", "changes", why=f"a yes that names no card is about {last}, not this one, so call this again with that card" if last else "a yes that names no card is about none of the cards that wait; ask which they mean")
@@ -183,7 +183,7 @@ class ConversationOperations(SystemOperating):
         view = view_of(record, run_step_of(self.means, self.chat.person, str(record.get("request") or "")))
         now = "; ".join(read_as(view, changes))
         which = f" \u201c{card}\u201d" if len(self.cards) > 1 else ""
-        said = f"The card{which} is changed{': ' + now if now else ''}. Nothing happens until you press Run."
+        said = f"The card{which} is changed{': ' + now if now else ''}. Nothing happens until you say yes."
         record = {**record, CORRECTED_AFTER: self.newest_reply}
         self.records[card] = record
         self.became(card, record, view, said)

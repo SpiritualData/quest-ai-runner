@@ -20,7 +20,15 @@ WORDED = {"web_search": "Searching the web for", "quest_guide": "Reading Quest's
 WEB_READS = ("web_search", "read_web_page")
 #: Characters of an input shown in a progress line.
 SHOWN = 80
+#: What a request is busy with between its steps, for the person who waits.
+BUSY = {"thinking": "Thinking it through", "answering": "Writing the reply", "checking": "Reading the reply over before you see it"}
+WITH_THEIR_DAYS = "Thinking it through with your quests and days in view"
 SAID_STATES = ("done", "already_so", "handed_on")
+
+
+def busy_with(phase: str, whole_life: bool = False) -> str:
+    """The line for a phase of the request flow, empty for one that has none. ``whole_life``: the person's days were read for this turn."""
+    return WITH_THEIR_DAYS if phase == "thinking" and whole_life else BUSY.get(phase, "")
 
 
 def doing(operation: str, inputs: Mapping[str, Any]) -> str:  # standards-waive: logic-in-its-layer words the names Quest gives its operations
