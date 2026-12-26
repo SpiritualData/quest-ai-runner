@@ -116,6 +116,16 @@ def test_a_picture_is_described_where_the_model_takes_pictures():
     assert vendor.pictures == 1 and "A receipt for 12 dollars." in vendor.given[0]
 
 
+def test_a_picture_handed_over_as_bytes_reaches_the_model_as_the_same_picture():
+    from quest_ai_runner.consciousness.request_intake.chat_attachments import read_item
+    seen = []
+    look = lambda media, data: seen.append((media, data)) or "a receipt"
+    for data in (b"hi", "aGk="):
+        assert read_item({"filename": "photo.png", "mime_type": "image/png", "data": data}, look).passages[0].text == "a receipt"
+    assert seen == [("image/png", "aGk=")] * 2
+    assert read_item({"filename": "a.txt", "mime_type": "text/plain", "data": b"oil"}, None).passages[0].text == "oil"
+
+
 def test_a_file_kept_from_before_is_named_and_read_only_when_it_is_needed():
     kept = {"filename": "plan.txt", "mime_type": "text/plain", "text": "the shed is 4 by 6", "earlier": True}
     vendor = Vendor(says("Good morning!"))

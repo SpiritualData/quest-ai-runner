@@ -30,6 +30,17 @@ def name_of_item(item: Mapping[str, Any]) -> str:
     return str(item.get("filename") or item.get("name") or "a file")
 
 
+def bytes_of(item: Mapping[str, Any]) -> bytes:
+    """The bytes of a file: a host hands them over as they are, or as base64 text. Empty when it is neither."""
+    data = item.get("data") or b""
+    if isinstance(data, (bytes, bytearray, memoryview)):
+        return bytes(data)
+    try:
+        return base64.b64decode(str(data), validate=True)
+    except ValueError:
+        return b""
+
+
 def text_of(item: Mapping[str, Any]) -> str:
     """The words of a file: the text the host took from it, or its bytes where they are plain text. Empty when neither."""
     if str(item.get("text") or "").strip():
@@ -38,8 +49,8 @@ def text_of(item: Mapping[str, Any]) -> str:
     if not (media.startswith("text/") or media in TEXT_TYPES):
         return ""
     try:
-        return base64.b64decode(str(item.get("data") or ""), validate=True).decode("utf-8")
-    except ValueError:        # not base64, or not text
+        return bytes_of(item).decode("utf-8")
+    except ValueError:        # not text
         return ""
 
 
@@ -47,9 +58,9 @@ def read_item(item: Mapping[str, Any], look: Look | None) -> Receipt:
     """One file or picture as a read. Everybody in the conversation may see it only when the host says so."""
     name, media = name_of_item(item), str(item.get("mime_type") or "")
     text = text_of(item)
-    if not text and media in PICTURE_TYPES and look is not None and item.get("data"):
+    if not text and media in PICTURE_TYPES and look is not None and bytes_of(item):
         try:
-            text = str(look(media, str(item["data"])) or "").strip()
+            text = str(look(media, base64.b64encode(bytes_of(item)).decode("ascii")) or "").strip()
         except Exception as error:      # noqa: BLE001  the reply then says it was not looked at
             return Receipt(READ_ATTACHMENT, "failed", why=f"the picture {name} was not looked at ({type(error).__name__})")
     if not text:
