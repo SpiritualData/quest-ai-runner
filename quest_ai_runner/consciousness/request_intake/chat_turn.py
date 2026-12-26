@@ -11,7 +11,7 @@ from typing import Any, Callable, Mapping, Optional, Sequence, Tuple
 from hubofhubs.api import (EVENT_DONE, EVENT_RESULT, Asked, Decision, Limits, Operation, Parts, Reader, Response, RequestRecord, ack_event, parts_for_tiers,
                            request_flow_Step, request_flow_STOPPED_BY_PERSON, respond_to_request)
 
-from quest_ai_runner.body.hands.system_operations.cards import finished, last_change_of, take_backs_of, with_its_changes
+from quest_ai_runner.body.hands.system_operations.cards import finished, last_change_of, take_backs_of, waits_in, with_its_changes
 from quest_ai_runner.body.hands.system_operations.local_operations import LocalOperations
 from quest_ai_runner.body.hands.system_operations.task_operations import WORKER
 from quest_ai_runner.body.hands.system_operations.lean import LeanOperations
@@ -75,7 +75,7 @@ class Models:
 
 
 def asked_of(chat: Chat, about: str = "") -> Asked:
-    return Asked(chat.words, person=chat.person, subject=chat.subject, about=about, conversation=tuple(map(with_its_changes, chat.conversation)),
+    return Asked(chat.words, person=chat.person, subject=chat.subject, about=about, conversation=tuple(with_its_changes(entry, about) for entry in chat.conversation),
                  attachments=tuple({"name": name_of_item(item)} for item in chat.attachments if not item.get("earlier")),
                  now=moment_of(chat), shared=chat.shared, only_talk=chat.only_talk,
                  changes_wait=chat.changes_wait, already_done=done_before_stopping(chat.conversation))
@@ -115,7 +115,7 @@ def done_before_stopping(conversation: Sequence[Mapping[str, Any]]) -> Tuple[Tup
 
 def turn_of(chat: Chat) -> Turn:
     return Turn(message=chat.words, conv_id=chat.conv_id, open_ask=chat.open_ask, meta=chat.meta, answers_only=chat.answers_only,
-                docs_only=chat.docs_only, shared=chat.shared, persona=chat.voice, cards=chat.cards, take_backs=take_backs_of(chat.conversation))
+                docs_only=chat.docs_only, shared=chat.shared, persona=chat.voice, cards=chat.cards, take_backs=take_backs_of(chat.conversation), waits=waits_in(chat.conversation))
 
 
 def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancelled: Callable[[], bool] = lambda: False,

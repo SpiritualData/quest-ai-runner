@@ -54,6 +54,7 @@ class Turn:
     cards: bool = False                                          # this surface shows a waiting change on a card with Run, Edit and Cancel
     cancelled: Callable[[], bool] = lambda: False                # true once the person pressed Stop
     take_backs: frozenset = frozenset()                          # (operation, record id) that takes back a change made earlier in this conversation
+    waits: Tuple[str, ...] = ()                                  # what earlier replies proposed and still waits for a yes on its card
     made: list = field(default_factory=list)                     # (operation, inputs, result data, quest id, before) of each change made
 
 

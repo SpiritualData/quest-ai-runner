@@ -212,8 +212,17 @@ def run_step_of(means: Any, person: str, words: str = ""):
     return run_step
 
 
-def changes_in(record: Mapping[str, Any]) -> List[str]:
-    """What a stored record says happened, one line for each change, with what takes it back."""
+def replaced_since(step: Mapping[str, Any], about: str) -> bool:
+    """Whether an answer this step saved is no longer the one kept, by the lines of ``about`` that name its question."""
+    data = step.get("data") or {}
+    named, value = f"[{data.get('question_id')}]", str((data.get("kept") or {}).get("value") or "")
+    now = [line for line in about.splitlines() if named in line]
+    return bool(value and now) and not any(value in line for line in now)
+
+
+def changes_in(record: Mapping[str, Any], about: str = "") -> List[str]:
+    """What a stored record says happened, one line for each change, with what takes it back. ``about``: what is so now, by which an answer replaced since is told as that and no more, since its
+    old words beside the new ones read as two records that disagree."""
     state = str(record.get("state") or "")
     if state in ("awaiting_approval", "asking"):
         return [f"waiting on the card, not made: {s['call']} {s['arguments']}" for s in record.get("proposed_steps") or ()]
@@ -221,6 +230,9 @@ def changes_in(record: Mapping[str, Any]) -> List[str]:
         return [f"{state}: {record.get('title')}"]
     lines = []
     for step in record.get("steps") or ():
+        if replaced_since(step, about):
+            lines.append(f"made: an answer to {step['data']['question_id']}, which the person has replaced since. Only the one kept now counts")
+            continue
         back = back_of_step(step)
         undo = " Takes it back: " + "; ".join(f"{b['call']} {b['arguments']}" for b in back) if back else ""
         said = f"{step['said']} " if step.get("said") else ""
@@ -228,13 +240,17 @@ def changes_in(record: Mapping[str, Any]) -> List[str]:
     return lines
 
 
-def with_its_changes(entry: Mapping[str, Any]) -> Mapping[str, Any]:
-    """A conversation entry whose stored record is stated in its text."""
+def with_its_changes(entry: Mapping[str, Any], about: str = "") -> Mapping[str, Any]:
+    """A conversation entry whose stored record is stated in its text. A reply that was only the receipt of an answer replaced since goes with it."""
     record = entry.get("record")
     if not isinstance(record, Mapping):
         return entry
-    notes = "\n".join(changes_in(record))
-    return {"by": entry.get("by"), "text": f"{entry.get('text')}\n[{notes}]"}
+    notes = "\n".join(changes_in(record, about))
+    text = str(entry.get("text") or "")
+    for step in record.get("steps") or ():
+        if step.get("said") and replaced_since(step, about):
+            text = text.replace(str(step["said"]), "").strip()
+    return {"by": entry.get("by"), "text": f"{text}\n[{notes}]".strip()}
 
 
 def last_change_of(conversation: Sequence[Mapping[str, Any]]) -> Optional[Tuple[str, List[Dict[str, Any]]]]:
@@ -252,6 +268,13 @@ def last_change_of(conversation: Sequence[Mapping[str, Any]]) -> Optional[Tuple[
              for step, back in reversed(list(zip(steps, backs))) for b in back]
     said = " ".join(str(step.get("said") or f"{step.get('call', '').replace('_', ' ')}.") for step in steps)
     return f"It was: {said}", calls
+
+
+def waits_in(conversation: Sequence[Mapping[str, Any]]) -> Tuple[str, ...]:
+    """What earlier replies proposed and still waits on its card, each by the name the person reads."""
+    waiting = [e["record"] for e in conversation if isinstance(e.get("record"), Mapping) and e["record"].get("state") == "awaiting_approval"]
+    named = [str(next((v for k, v in (step.get("arguments") or {}).items() if k in ("name", "title") and v), "")) for record in waiting for step in record.get("proposed_steps") or ()]
+    return tuple(f"\u201c{name}\u201d (waits for their yes)" for name in dict.fromkeys(named) if name)
 
 
 def take_backs_of(conversation: Sequence[Mapping[str, Any]]) -> FrozenSet[Tuple[str, str]]:

@@ -2,7 +2,7 @@
 import pytest
 
 from quest_ai_runner.api import Means, ToolRegistry, ToolSpec
-from quest_ai_runner.body.hands.system_operations.cards import back_of_step, done_record
+from quest_ai_runner.body.hands.system_operations.cards import back_of_step, done_record, with_its_changes
 from quest_ai_runner.body.hands.system_operations.lean import LeanOperations
 from quest_ai_runner.body.hands.system_operations.quest_operations import ANSWERS_GUIDE, ANSWERS_SHOWN, QuestOperations, Turn
 from quest_ai_runner.body.muscle_memory.practiced_actions import view_of
@@ -14,7 +14,7 @@ SAID = "I can go on Saturdays at seven"
 BACK = {"call": "take_back_answer", "arguments": {"question_id": "own|quest_birds|s1", "earlier": "", "earlier_by": "ai"}}
 
 
-def system(calls, rows=1, broken=False, elsewhere=(), **turn):
+def system(calls, rows=1, broken=False, elsewhere=(), result=None, **turn):
     def read(args, ctx):
         if broken:
             raise RuntimeError("no database")
@@ -23,7 +23,7 @@ def system(calls, rows=1, broken=False, elsewhere=(), **turn):
 
     def save(args, ctx):
         calls.append(args)
-        return ToolResult(True, f"Saved to \u201cListen weekly\u201d on \u201cBirds\u201d: \u201c{args['answer']}\u201d.", data={"quest_id": BIRDS, "take_back": BACK}, status=ToolStatus.APPLIED)
+        return ToolResult(True, f"Saved to \u201cListen weekly\u201d on \u201cBirds\u201d: \u201c{args['answer']}\u201d.", data={"quest_id": BIRDS, "take_back": BACK, **(result or {})}, status=ToolStatus.APPLIED)
     text = {"type": "string"}
     registry = ToolRegistry([
         ToolSpec("read_open_questions", "reads", handler=read, parameters={"type": "object", "properties": {"quest_id": text}}, context_args={"quest_id": "quest_id"}),
@@ -44,7 +44,7 @@ def test_a_long_list_is_cut_and_says_so():
 
 def test_the_message_is_read_again_right_under_the_questions():
     about = system([]).about(BIRDS, ME)
-    assert about.index("[own|quest_birds|s1]") < about.index(SAID) and about.rstrip().endswith("your reply after it.")
+    assert about.index("[own|quest_birds|s1]") < about.index(SAID) and about.rstrip().endswith("how they see it was kept.")
 
 
 def test_what_their_other_quests_ask_comes_after_this_one():
@@ -99,3 +99,25 @@ def test_a_receipt_the_screen_draws_is_marked_so_the_reply_does_not_repeat_it():
     given = {"question_id": "own|quest_birds|s1", "question": "When do you listen?", "answer": "Saturdays at seven"}
     assert system([], cards=True).carry_out("save_answer", given, ME, BIRDS).shown
     assert not system([]).carry_out("save_answer", given, ME, BIRDS).shown
+
+
+def test_a_changed_answer_raises_what_was_planned_from_the_earlier_one():
+    given = {"question_id": "own|quest_birds|s1", "question": "When do you listen?", "answer": "Saturdays"}
+    kept = {"kept": {"before": "Sundays"}, "plans": ["\u201cGo on Sunday\u201d"]}
+    moved = system([], result=kept, cards=True, waits=("\u201cBuy boots by Sunday\u201d (waits for their yes)",)).carry_out("save_answer", given, ME, BIRDS)
+    assert "Go on Sunday" in moved.raises and "Buy boots" in moved.raises
+    assert not system([], result={"kept": {"before": ""}, "plans": []}, waits=("x",)).carry_out("save_answer", given, ME, BIRDS).raises, "a first answer moves nothing"
+
+
+def test_a_save_repeated_after_a_reply_was_cut_off_gives_its_receipt_again():
+    calls, given = [], {"question_id": "own|quest_birds|s1", "answer": "Saturdays"}
+    quest = system(calls, cards=True)
+    again = LeanOperations(quest.quest, (("save_answer", {**given, "human_statement": SAID}),))
+    assert again.carry_out("save_answer", {**given, "question": "When do you listen?"}, ME, BIRDS).shown and len(calls) == 1
+
+
+def test_an_answer_changed_on_its_card_since_is_not_told_beside_the_one_kept_now():
+    data = {"question_id": "a1", "kept": {"value": "Sundays"}}
+    entry = {"by": "assistant", "text": "Saved: Sundays.", "record": {"state": "done", "steps": [{"call": "save_answer", "arguments": {}, "data": data, "said": "Saved: Sundays."}]}}
+    assert "Sundays" not in with_its_changes(entry, "- [a1] Birds: When? (theirs: Tuesdays)")["text"]
+    assert "Sundays" in with_its_changes(entry, "- [a1] Birds: When? (theirs: Sundays)")["text"] and "Sundays" in with_its_changes(entry)["text"]

@@ -33,13 +33,16 @@ SECOND_ROUTES = frozenset(("open_apply_card",))
 AS_GIVEN = frozenset(("quest", "quest_logs", "human_statement"))
 #: What a turn knows of the answers the person's solutions rest on before anything is decided, so that a remark that answers or changes one is kept as that and nobody is asked again.
 KEPT_ANSWERS = "read_open_questions"
-ANSWERS_GUIDE = ("What their solutions ask, with the answer kept for each, in the order they come next. Work from the answers kept and don't ask for one again. When this message states an answer to one, "
+ANSWERS_GUIDE = ("What their solutions ask, with the answer kept for each, in the order they come next. The answer kept here is what holds now. Where the talk, or a save made in it, says otherwise, they changed it themselves on its card since: "
+                 "that is no conflict, so give only the answer kept here, and mention neither the earlier one nor that the two differ. Don't ask for it again. When this message states an answer to one, "
                  "or changes one, also in passing or beside a question of theirs, first keep it with save_answer, and do nothing else with it (no goal, habit or note) unless they ask. Look at every question here: "
                  "a message can answer several, each kept by a call of its own that holds only the words answering that one. "
-                 "Part of an answer is kept too, a time without a place for example, and added to when they say the rest. Thinking aloud, a question or a maybe is no answer. "
+                 "Part of an answer is kept too, a time without a place for example, and added to when they say the rest. When they change one part of an answer kept, the new answer is the kept one with that part changed: every "
+                 "other part of it stays (kept \u201cSundays after lunch\u201d, said \u201cActually Saturdays\u201d: \u201cSaturdays after lunch\u201d). Thinking aloud, a question or a maybe is no answer. "
                  "Asked what is next here, begin with the first that is not answered.")
 #: Said last, under the questions. A message too long to repeat is still at the top of what the model reads.
-ANSWERS_LAST = "Their message once more, to read against these questions before you reply to anything in it: \u201c{}\u201d. Does a part of it answer one of them? Then save_answer comes first, and your reply after it."
+ANSWERS_LAST = ("Their message once more, to read against these questions before you reply to anything in it: \u201c{}\u201d. Does a part of it answer one of them? Then save_answer comes first, "
+                "and your reply after it, also when the same words are kept already: that is how they see it was kept.")
 ANSWERS_SHOWN, OTHERS_SHOWN, REPEATED_UP_TO = 14, 6, 1500
 #: Changes that hold only what the person said about their own solutions, and that one press takes back or whose check is shown to them at once. They don't wait for a yes: asking to
 #: confirm words just said would make a form of the talk, and asking before the check is shown would ask twice.
@@ -158,7 +161,15 @@ class QuestOperations(SystemOperating):
         except Exception as error:      # noqa: BLE001  a receipt is promised, and a change that broke midway may have happened
             state, why = ("failed", "it could not be read") if effect == "reads" else ("unknown", "it was started, and nobody knows whether it happened")
             return Receipt(name, state, effect, why=f"{why} ({type(error).__name__})")
-        return replace(receipt, shown=True) if name in RECEIPT_DRAWN and self.turn.cards else receipt
+        return replace(receipt, shown=self.turn.cards, raises=self.still_planned(receipt)) if name in RECEIPT_DRAWN else receipt
+
+    def still_planned(self, receipt: Receipt) -> str:
+        """What was planned from the answer a change replaced, which the change itself does not move."""
+        data = self.turn.made[-1][2] if receipt.state == "done" and self.turn.made else {}
+        if not isinstance(data, Mapping) or not (data.get("kept") or {}).get("before"):
+            return ""
+        plans = [*self.turn.waits, *(data.get("plans") or ())]
+        return "this was planned while the earlier answer stood: " + "; ".join(plans) + "." if plans else ""
 
     def asks_for_each_change(self, name: str) -> bool:
         """Whether this is work by a worker that itself keeps every change for the person's yes (``holds_its_changes``, declared by the host). Its ask shows the change; one for the
