@@ -30,3 +30,4 @@ route-a-request,metric-route-a-request
 run-an-ai-session-in-a-terminal,metric-terminal-requirements
 answer-requests-with-practiced-operations,metric-practiced-quest-operations
 offer-steps-that-similar-requests-needed,metric-quest-reads-ready
+specify-what-work-settles,prob-intent-carried-alone

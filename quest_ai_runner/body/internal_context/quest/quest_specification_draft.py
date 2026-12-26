@@ -1,0 +1,99 @@
+"""What a chat settled, worked out without writing it: put up for the person's yes, and carried out once they gave it.
+
+Role: where a person's changes wait for their yes, what they settle waits like every other change. ``QuestSpecificationDraft`` is ``QuestSpecifications`` over a copy in memory, so Quest's shapes and the rules
+of ``QuestSpecifications`` hold while it is worked out; what it would write is kept in order. ``offer`` hands that to the host as one call to keep (``entries.Held``), and ``keep_after_yes`` writes it."""
+from __future__ import annotations
+
+import json
+from typing import Any, Callable, Dict, List, Mapping, Sequence
+
+from hubofhubs.api import Receipt
+
+from quest_ai_runner.body.hands.system_operations.entries import Held
+from quest_ai_runner.body.internal_context.quest.quest_specifications import QuestSpecifications
+
+KEEP_OPERATION = "keep_what_was_settled"      # the call as the host keeps it; no planner is offered it
+DRAFTED = "drafted-"                          # an id that stands for a specification that is not there yet
+
+
+class CopyOfQuest:
+    """The specification calls of a Quest client, over a copy of what the quest holds now. Nothing leaves it."""
+
+    def __init__(self, client: Any):
+        self.client = client
+        self.records: List[Dict[str, Any]] = []
+        self.read_once = False
+
+    def get_spec(self, subject_type: str, subject_id: str) -> Any:
+        if not self.read_once:
+            found = self.client.get_spec(subject_type, subject_id)
+            if found is None:
+                return None
+            self.records, self.read_once = json.loads(json.dumps(list(found.get("records") or ()), default=str)), True
+        return {"records": json.loads(json.dumps(self.records))}
+
+    def create_spec_record(self, subject_type: str, subject_id: str, record_type: str, fields: Mapping[str, Any], **more: Any) -> Dict[str, Any]:
+        record = {"recordId": f"{DRAFTED}{len(self.records) + 1}", "type": record_type, "revision": 1, "fields": dict(fields)}
+        self.records.append(record)
+        return dict(record)
+
+    def edit_spec_record(self, record_id: str, fields: Mapping[str, Any], expected_revision: int, **more: Any) -> Dict[str, Any]:
+        record = self.of(record_id)
+        if more.get("status") == "archived":
+            self.records.remove(record)
+        record["fields"] = {**(record.get("fields") or {}), **(fields or {})}
+        if more.get("milestone_entries") is not None:
+            record["milestoneEntries"] = list(more["milestone_entries"])
+        return dict(record)
+
+    def set_milestone_met(self, record_id: str, milestone_id: str, met: bool, **more: Any) -> Dict[str, Any]:
+        record = self.of(record_id)
+        next(entry for entry in record["milestoneEntries"] if entry.get("id") == milestone_id)["metAt"] = "once approved" if met else None
+        return dict(record)
+
+    def of(self, record_id: str) -> Dict[str, Any]:
+        return next(record for record in self.records if record["recordId"] == record_id)
+
+
+class QuestSpecificationDraft(QuestSpecifications):
+    """``hold`` files one call for the person's yes and gives its id, empty when it could not (``entries.Means.hold``); ``told`` is given that id and the words shown."""
+
+    def __init__(self, client: Any, quest_id: str, name: str, vision: str, hold: Callable[[Held], str], told: Callable[[str, str], None] = lambda reference, words: None):
+        super().__init__(CopyOfQuest(client), quest_id, name, vision)
+        self.hold, self.told, self.edits = hold, told, []
+
+    def apply(self, edit: Mapping[str, Any]) -> Mapping[str, Any]:
+        answer = super().apply(edit)
+        if answer.get("status") == "applied":
+            self.edits.append({"edit": dict(edit), "made": str(answer.get("target") or "")})
+        return answer
+
+    def offer(self, lines: Sequence[str]) -> bool:
+        called = self.name or self.vision      # a quest without a name is called by its outcome
+        words = "\n".join([f"Keep this for next time with {f'“{called}”' if called else 'this quest'}?", *(f"- {line}" for line in lines)])
+        reference = str(self.hold(Held(KEEP_OPERATION, {"edits": self.edits, "lines": list(lines)}, self.quest_id, words)) or "")
+        if reference:
+            self.told(reference, words)
+        return bool(reference)
+
+
+def keep_after_yes(client: Any, quest_id: str, inputs: Mapping[str, Any]) -> Receipt:
+    """Write what was put up, on the quest as it is now. What was already there stays as it is; what no longer fits is said."""
+    source, stands_for, missed, written = QuestSpecifications(client, quest_id, approved=True), {}, [], 0
+    for one in inputs.get("edits") or ():
+        text = json.dumps(one["edit"])
+        for drafted, real in stands_for.items():
+            text = text.replace(drafted, real)
+        edit = json.loads(text)
+        answer = source.apply(edit) if DRAFTED not in text else {"status": "refused", "reason": "what it belongs to could not be written"}
+        if answer.get("status") in ("applied", "unchanged"):
+            written += 1
+            made = str(one.get("made") or "")
+            if made.startswith(DRAFTED) and "#" not in made and answer.get("target"):
+                stands_for[made] = str(answer["target"])
+        else:
+            missed.append(str(answer.get("reason") or "it could not be written"))
+    lines = "; ".join(str(line) for line in inputs.get("lines") or ())
+    if not written:
+        return Receipt(KEEP_OPERATION, "failed", "adds", why=f"nothing could be kept: {'; '.join(dict.fromkeys(missed)) or 'there was nothing to write'}")
+    return Receipt(KEEP_OPERATION, "done", "adds", said=f"Kept for next time: {lines}" + (f" Not all of it could be written: {'; '.join(dict.fromkeys(missed))}." if missed else ""))

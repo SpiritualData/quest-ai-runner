@@ -4,9 +4,9 @@ Role: the hub's ``Host`` for a chat. It only shows: what happened is read from t
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, Dict, List, Mapping, Sequence
+from typing import Any, Callable, Dict, List, Mapping, Sequence, Tuple
 
-from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_EXPLANATION, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Host, ProgressEvent, Receipt,
+from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_EXPLANATION, EVENT_READ, EVENT_RESULT, EVENT_STATUS, Host, ProgressEvent, Receipt, kept_line,
                            RequestRecord, Response, request_flow_Step)
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_words import WORDS_TOOL
@@ -126,8 +126,8 @@ def how_it_was_got(reads: Sequence[Mapping[str, Any]], changes: Sequence[Mapping
     return {"used": {"sources": [{"item_count": count}], "actions": done, "web": web}} if count or done else None
 
 
-def close(response: Response, host: ChatHost, plan_feature: str = "", records: Mapping[str, Any] = {}) -> None:
-    """The end of a turn: the plan notice, the ask, the reply with its record of changes, and done. A turn the person stopped only ends."""
+def close(response: Response, host: ChatHost, plan_feature: str = "", records: Mapping[str, Any] = {}, put_up: Sequence[Tuple[str, str]] = ()) -> None:
+    """The end of a turn: the plan notice, the ask, the reply with its record of changes, and done. ``put_up``: the asks that were raised beside the reply, by their id and words. A turn the person stopped only ends."""
     receipts = response.record.receipts
     if any(r.state == "refused" and r.why in (ANSWERS_ONLY, DOCS_ONLY) for r in receipts):
         host.send("subscription_required", data={"feature": plan_feature} if plan_feature else {})
@@ -137,12 +137,14 @@ def close(response: Response, host: ChatHost, plan_feature: str = "", records: M
         beside = len(asks) < len(changed)
         for ask in asks:
             host.send(EVENT_DECISION, text=ask.why or ask.said, decision_id=ask.reference, **({"data": {BESIDE: True}} if beside else {}))
+        for reference, words in put_up:
+            host.send(EVENT_DECISION, text=words, decision_id=reference, data={BESIDE: True})
         outcome = {"outcome": "asked"} if asks and not beside else {"outcome": "stopped", "stop_reason": "budget"} if response.stopped else {"outcome": "met"}
         only_the_card = response.text.strip() == " ".join(r.said or r.why for r in changed).strip()      # nothing was written beside it: the card's sentence says it without the button
         text = records.get("sentence") if only_the_card and all(r.state == "waiting" and r.effect != "reads" for r in receipts) else ""
         kept = {key: value for key, value in records.items() if key != "sentence"}      # the card, its record and what became of an earlier one
         changes = changes_of(receipts)
-        host.send(EVENT_RESULT, text=text or response.text, result_kind="answer", data={**outcome, **kept, "changes": changes})
+        host.send(EVENT_RESULT, text="\n\n".join(part for part in (text or response.text, kept_line(getattr(response, "kept", ()))) if part), result_kind="answer", data={**outcome, **kept, "changes": changes})
         got = how_it_was_got(host.reads, changes)
         if got and not host.shared:
             host.send(EVENT_EXPLANATION, data=got)

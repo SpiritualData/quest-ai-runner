@@ -23,6 +23,7 @@ from quest_ai_runner.body.hands.system_operations.reads import own_entries, read
 from quest_ai_runner.body.hands.system_operations.task_operations import WORKER
 from quest_ai_runner.body.hands.system_operations.tool_operations import tool_entries
 from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, name_of, reachable, which_quest, which_to_ask
+from quest_ai_runner.body.internal_context.quest.quest_specification_draft import KEEP_OPERATION, keep_after_yes
 from quest_ai_runner.consciousness.request_intake.local_time import PERSON_ZONE
 from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolSpec
 
@@ -303,6 +304,8 @@ def span_of(kept: Mapping[str, Any], busy: Sequence[Mapping[str, Any]]) -> Optio
 
 def carry_out_approved(means: Means, name: str, inputs: Mapping[str, Any], person: str, quest_id: str = "", turn: Optional[Turn] = None) -> Receipt:
     """Carry out a call the person said yes to (``entries.Held``), once. The host keeps the call and sees to it that this runs once."""
+    if name == KEEP_OPERATION:
+        return keep_after_yes(means.client_factory(), quest_id, inputs)
     spec = means.registry.get(name) if means.registry else None
     said = {flag: True for flag in ASKED_FLAGS if spec is not None and flag in spec.properties()}
     return QuestOperations(means, turn or Turn(), approved=True).carry_out(name, {**inputs, **said}, person, quest_id)

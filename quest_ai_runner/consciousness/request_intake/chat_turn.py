@@ -9,7 +9,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple
 
-from hubofhubs.api import (EVENT_DONE, EVENT_RESULT, Asked, Decision, Limits, Operation, Parts, Reader, Response, RequestRecord, ack_event, parts_for_tiers,
+from hubofhubs.api import (EVENT_DONE, EVENT_RESULT, Asked, Decision, Limits, Operation, Parts, Reader, Response, RequestRecord, ack_event, kept_line, parts_for_tiers,
                            request_flow_Step, request_flow_STOPPED_BY_PERSON, respond_to_request)
 
 from quest_ai_runner.body.hands.system_operations.cards import finished, last_change_of, take_backs_of, waits_in, with_its_changes
@@ -20,6 +20,7 @@ from quest_ai_runner.body.hands.system_operations.quest_operations import DOCS_O
 from quest_ai_runner.consciousness.request_intake.chat_attachments import WithAttachments, looking_with, name_of_item, reading_first
 from quest_ai_runner.consciousness.request_intake.chat_events import ChatHost, Emit, close, note_rewrites
 from quest_ai_runner.consciousness.request_intake.chat_learning import learn_after
+from quest_ai_runner.consciousness.request_intake.chat_specifications import specified_for
 from quest_ai_runner.consciousness.request_intake.chat_state import ConversationOperations
 from quest_ai_runner.consciousness.request_intake.local_time import person_clock
 
@@ -122,6 +123,15 @@ def turn_of(chat: Chat) -> Turn:
                 docs_only=chat.docs_only, shared=chat.shared, persona=chat.voice, cards=chat.cards, take_backs=take_backs_of(chat.conversation), waits=waits_in(chat.conversation))
 
 
+def specified_of(chat: Chat, means: Means, models: Models, quest: Any, told: Callable[[str, str], None]) -> Any:
+    """What is specified for the quest this chat is on, None where others read along or the plan opens no records."""
+    if not chat.subject or chat.shared or chat.docs_only or means.client_factory is None:
+        return None
+    here = next((known for known in quest.quests() or () if known.quest_id == chat.subject), None)
+    return specified_for(chat.subject, means.client_factory(), models.vendor, models.resolve_tier(models.checker), getattr(here, "name", ""), getattr(here, "outcome", ""), reads_only=chat.answers_only,
+                         hold=means.hold, told=told)
+
+
 def drawn(chat: Chat, means: Means, quest: QuestOperations) -> Dict[str, Any]:
     """What this turn's changes add to its result. A card that can't be drawn never costs the person their reply; only where a change waits on that card does the failure stand,
     since the reply would point to a card that is not there."""
@@ -156,7 +166,8 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
     used = tokens_of(models.vendor)
     try:
         with person_clock(chat.now):
-            response = respond_to_request(asked_of(chat, quest.about(chat.subject, chat.person)), system, parts, limits, host)
+            asked, put_up = asked_of(chat, quest.about(chat.subject, chat.person)), []
+            response = respond_to_request(asked, system, parts, limits, host, specified_of(chat, means, models, quest, lambda reference, words: put_up.append((reference, words))))
     except Exception as error:
         host.send("turn_health", data={"failed": True, "failures": {"request": type(error).__name__}})
         raise
@@ -177,6 +188,8 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
         done = " ".join(r.said for r in response.record.receipts if r.effect != "reads" and r.said)
         if done:      # a stopped turn that changed something says so and keeps the record of it; one that changed nothing only ends
             response = replace(response, text=f"Stopped. {done}")
-    close(response, host, chat.plan_feature, records)
+    close(response, host, chat.plan_feature, records, tuple(put_up) if response.offered else ())
+    if response.kept and response.text:      # the reply as they read it, for whoever keeps or shows it from here
+        response = replace(response, text=f"{response.text}\n\n{kept_line(response.kept)}")
     learn_after(chat, response.record, response.text, means.assembler, pathways)
     return response
