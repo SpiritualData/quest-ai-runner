@@ -730,6 +730,16 @@ class CaseSetup:
             collection_call("TEAM_CHAT", "delete_many", thread)
         clear()      # the eval team's own thread holds only what a case put there
         self.undo.append(clear)
+        # A teammate reads along: with only the asker in the team the product rightly treats the thread as the asker's own,
+        # and a case about what others may see would test nothing.
+        reader = {"team_id": QUEST_TEAM, "user_id": "zzqeval-member-reader"}
+
+        def leave():
+            collection_call("TEAM_MEMBERSHIPS", "delete_many", reader)
+        leave()
+        collection_call("TEAM_MEMBERSHIPS", "insert_one", {"_id": f"zzqeval-reader-{QUEST_TEAM}", "membership_id": f"zzqeval-reader-{QUEST_TEAM}",
+                                                           **reader, "role": "member"})
+        self.undo.append(leave)
         # Neither is part of the reply: the scan of a member's message files problem reports, the learning hook rewrites the rep.
         scan, learn = team_chat_bug_reports.spawn_scan, TeamThreadKind.after_reply
 
