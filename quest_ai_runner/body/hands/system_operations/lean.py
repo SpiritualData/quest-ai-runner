@@ -350,7 +350,7 @@ LEAN: Tuple[Lean, ...] = (
     lean("read_open_questions", "What their solutions ask is read, with the answer kept for each.", "reads", "read_open_questions"),
     lean("save_answer", "What they say about a question one of their solutions asks is kept as their answer to it, or replaces the one kept; saying it is asking for it, also in passing, beside a question, or when it answers only a part (a time and no place).",
          "changes", "save_answer", save_answer, required="question_id question answer",
-         question_id=text("In the square brackets before the question."), question=text("The question, as written."), answer=text("Their answer in their words, whole when read alone, and nothing that answers another question.")),
+         question_id=text("In the square brackets before the question."), question=text("The question, as written."), answer=text("Their answer in their words, whole when read alone, and nothing that answers another question. Only what they said: no remark of yours, such as that a part is missing.")),
     lean("place_quest", "A quest is moved under an intent, owner or place.", "changes", "place_quest", intent_id=text(), implementation_id=text(), owner_type=text(),
          owner_id=text()),
     lean("add_sub_intent", "A sub-intent is created under an intent.", "adds", "create_sub_intent", required="record_id name opportunity",
