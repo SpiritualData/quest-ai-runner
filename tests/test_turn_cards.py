@@ -1,4 +1,6 @@
 """A turn's changes under its reply: waiting while "Allow all" is off, undone by the person's own words, and run once from the card. Fakes only."""
+import pytest
+
 from quest_ai_runner.body.muscle_memory.practiced_actions import view_of
 from quest_ai_runner.api import Means, ToolRegistry, ToolSpec, practiced_run, run_step_of
 from quest_ai_runner.body.hands.system_operations.cards import back_of_step, changes_in, done_record, record_of, take_backs_of
@@ -234,3 +236,21 @@ def test_a_bare_yes_makes_only_the_card_the_newest_reply_was_about():
     assert after.hold(RUN_WAITING, {"card": "buy curtains", "said_of_card": NAMED}, PERSON).state == "done"
     since = turn([*talk, {"by": "assistant", "id": "m3", "text": "The card is changed."}, {"by": "assistant", "id": "m4", "text": "Wrens trill."}])
     assert since.current == frozenset() and since.hold(RUN_WAITING, {"card": "rise at six", **yes}, PERSON).state == "refused"
+
+
+def test_a_change_that_holds_a_record_as_a_value_is_drawn():
+    record = done_record([("create_quest_goal", {"title": "swim", "start_time": {"hour": 7}, "due_date": "2026-12-26"}, {"id": "goal_9"}, "", {}, "Made.")], "", registry([]).get)
+    assert "start_time" in [p["name"] for p in view_of(record)["parameters"]]
+
+
+def test_a_card_that_cannot_be_drawn_costs_no_reply_unless_a_change_waits_on_it(monkeypatch):
+    from types import SimpleNamespace
+
+    from quest_ai_runner.consciousness.request_intake import chat_turn
+
+    def broken(*args):
+        raise TypeError("no card")
+    monkeypatch.setattr(chat_turn, "finished", broken)
+    assert chat_turn.drawn(None, None, SimpleNamespace(waiting=[])) == {}
+    with pytest.raises(TypeError):
+        chat_turn.drawn(None, None, SimpleNamespace(waiting=["a change"]))

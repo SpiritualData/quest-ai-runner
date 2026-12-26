@@ -96,8 +96,8 @@ def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names
         number, several, _ = parameter["name"].partition(PART)
         if several:      # the screen sets the values of each change apart
             parameter["group"] = number
-    days = {(parameter.get("group"), parameter["value"]) for parameter in view["parameters"] if parameter["type"] == "date"}
-    view["parameters"] = [p for p in view["parameters"] if p["type"] != "text" or p["value"] in (None, "") or (p.get("group"), p["value"]) not in days]      # one day held under two names is shown once, as the day
+    days = {(parameter.get("group"), str(parameter["value"])) for parameter in view["parameters"] if parameter["type"] == "date"}
+    view["parameters"] = [p for p in view["parameters"] if p["type"] != "text" or not p["value"] or not isinstance(p["value"], str) or (p.get("group"), p["value"]) not in days]      # one day held under two names is shown once, as the day
     return {**view, **({KEPT: kept, "said": said} if kept else {}), **also}
 
 

@@ -4,9 +4,10 @@ Role: the host edge. It builds what the flow is asked, Quest's operations for th
 and the reply as chat events. The flow itself is the hub's ``respond_to_request``."""
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass, field, replace
 from datetime import datetime
-from typing import Any, Callable, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple
 
 from hubofhubs.api import (EVENT_DONE, EVENT_RESULT, Asked, Decision, Limits, Operation, Parts, Reader, Response, RequestRecord, ack_event, parts_for_tiers,
                            request_flow_Step, request_flow_STOPPED_BY_PERSON, respond_to_request)
@@ -23,6 +24,8 @@ from quest_ai_runner.consciousness.request_intake.chat_state import Conversation
 from quest_ai_runner.consciousness.request_intake.local_time import person_clock
 
 DID_NOT_CATCH = "I didn't catch that. Could you say it again?"
+
+log = logging.getLogger("quest-ai-runner.chat")
 
 
 @dataclass(frozen=True)
@@ -119,6 +122,18 @@ def turn_of(chat: Chat) -> Turn:
                 docs_only=chat.docs_only, shared=chat.shared, persona=chat.voice, cards=chat.cards, take_backs=take_backs_of(chat.conversation), waits=waits_in(chat.conversation))
 
 
+def drawn(chat: Chat, means: Means, quest: QuestOperations) -> Dict[str, Any]:
+    """What this turn's changes add to its result. A card that can't be drawn never costs the person their reply; only where a change waits on that card does the failure stand,
+    since the reply would point to a card that is not there."""
+    try:
+        return dict(finished(chat, means, quest))
+    except Exception:      # noqa: BLE001  the changes are made, and the reply says them
+        if quest.waiting:
+            raise
+        log.exception("the card of what was changed could not be drawn")
+        return {}
+
+
 def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancelled: Callable[[], bool] = lambda: False,
                 drain: Callable[[], Sequence[str]] = lambda: (), limits: Limits = Limits(), pathways: Any = None) -> Response:
     """Answer one chat turn, emitting its events as they happen. A model call that fails is reported as a failed turn and raised, never saved as a reply."""
@@ -149,7 +164,7 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
         if any(spent.values()):
             host.send("tokens", data={**spent, "total": spent["tokens_in"] + spent["tokens_out"], "final": True})
     note_rewrites(response.record)
-    records = dict(finished(chat, means, quest))
+    records = drawn(chat, means, quest)
     if quest.worked_on:      # what the conversation is about now: the quest worked on last comes first
         records["quest_ids"] = list(dict.fromkeys(reversed(quest.worked_on)))
     if state.target:
