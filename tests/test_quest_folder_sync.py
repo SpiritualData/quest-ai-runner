@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_sync import (
-    NEXT_STEPS_ENTRY_NAME, NEXT_STEPS_NOTE_MARKER, NextSteps, QuestFolderSyncError, publish_next_steps, pull_quest_to_folder, push_folder_to_quest,
+    NEXT_STEPS_ENTRY_NAME, NEXT_STEPS_NOTE_MARKER, SYNC_FILE_NAME, NextSteps, QuestFolderSyncError, publish_next_steps, pull_quest_to_folder, push_folder_to_quest,
     read_next_steps, render_sync_file, sync_quest_folder, write_next_steps)
 
 QUEST_ID = "quest_c18a9d1409ff"
@@ -1146,3 +1146,18 @@ def test_a_failed_human_context_report_is_retried_and_a_missing_client_method_is
     with tempfile.TemporaryDirectory() as d:
         _drop(d, "meeting.txt", 5000)
         _token_poller(plain, d).run_once()                                # must not raise
+
+
+def test_what_is_saved_while_notes_are_sent_stays_and_the_sent_note_gets_its_id(tmp_path):
+    path = tmp_path / SYNC_FILE_NAME
+
+    class SavedMeanwhile(MockQuestFolderClient):
+        def add_quest_note(self, quest_id, text):
+            path.write_text(path.read_text() + "\nA thought written meanwhile.\n")
+            return super().add_quest_note(quest_id, text)
+    client = SavedMeanwhile()
+    pull_quest_to_folder(client, QUEST_ID, str(tmp_path), zones=False, spec=False)
+    path.write_text(path.read_text().rstrip("\n") + "\n- A new note\n")
+    assert push_folder_to_quest(client, QUEST_ID, str(tmp_path)).notes_pushed == 1
+    text = path.read_text()
+    assert "A thought written meanwhile." in text and "--> A new note" in text and not list(tmp_path.glob(".*"))

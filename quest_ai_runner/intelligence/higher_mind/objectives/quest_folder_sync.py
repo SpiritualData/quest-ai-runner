@@ -65,6 +65,7 @@ from quest_ai_runner.intelligence.higher_mind.objectives.quest_experiments impor
     EXPERIMENTS_END, EXPERIMENTS_START, fetch_experiments, render_experiments_block)
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_folder_zones import capture_human_input, capture_quest_insights, ensure_folder_zones
 from quest_ai_runner.intelligence.higher_mind.objectives.quest_spec_sync import pull_spec_to_folder
+from quest_ai_runner.intelligence.higher_mind.objectives.shared_file import write_whole
 
 log = logging.getLogger("quest-ai-runner.quest_folder_sync")
 
@@ -321,8 +322,7 @@ def _read_existing(path: Path) -> str:
 
 def _write(path: Path, content: str) -> None:
     try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8")
+        write_whole(path, content)
     except OSError as e:  # pragma: no cover - filesystem edge
         raise QuestFolderSyncError(f"could not write sync file {path}: {e}") from e
 
@@ -575,7 +575,7 @@ def publish_next_steps(client: Any, quest_id: str, folder: str, next_steps: Next
 
 def pull_quest_to_folder(client: Any, quest_id: str, folder: str,
                         *, filename: str = SYNC_FILE_NAME,
-                        zones: bool = True, spec: bool = True) -> QuestFolderSyncResult:
+                        zones: bool = True, spec: bool = True, sent: Optional[Dict[str, Any]] = None) -> QuestFolderSyncResult:
     """Quest -> local: GET the quest's state + notes and (re)render the folder's sync file.
 
     Human-authored content outside the managed markers (including the "Notes to push" section)
@@ -587,6 +587,8 @@ def pull_quest_to_folder(client: Any, quest_id: str, folder: str,
     because this is the one moment the runner has both the folder and the notes in hand, and
     because a convention that depends on a run remembering to invoke it is not a convention.
     Pass ``zones=False`` for a pull that must touch nothing but the sync file.
+    ``sent`` is the quest state in the file whose edits were just sent: a file that says something else
+    by now was saved meanwhile, and is not rendered over before the next sync has sent that edit.
     """
     quest_resp = client.get_my_quest(quest_id) or {}
     quest_state = quest_resp.get("state") or {}
@@ -598,7 +600,10 @@ def pull_quest_to_folder(client: Any, quest_id: str, folder: str,
     experiments = fetch_experiments(client, quest_id)
     path = _sync_path(folder, filename)
     existing = _read_existing(path)
-    rendered = render_sync_file(existing, quest_id, quest_state, notes, experiments,
+    edited = sent is not None and parse_goal_block(existing) != sent
+    if edited:
+        log.info("%s was edited during the sync; it is sent and refreshed next time", path)
+    rendered = existing if edited else render_sync_file(existing, quest_id, quest_state, notes, experiments,
                                 notes_total=notes_total)
     if rendered != existing:
         _write(path, rendered)
@@ -626,6 +631,18 @@ def pull_quest_to_folder(client: Any, quest_id: str, folder: str,
     )
 
 
+def with_ids(text: str, sent: List[Tuple[str, str]]) -> str:
+    """``text`` with the id of each note that was sent, under "Notes to push to Quest" and nowhere else. A bullet that was reworded or taken out meanwhile is left as the person has it."""
+    lines = text.splitlines()
+    start, end = _to_push_bounds(lines) or (0, 0)
+    managed = _managed_line_indexes(lines)
+    for before, after in sent:
+        at = next((i for i in range(start, end) if i not in managed and lines[i] == before), None)
+        if at is not None:
+            lines[at] = after
+    return "\n".join(lines) + ("\n" if text.endswith("\n") else "")
+
+
 def push_folder_to_quest(client: Any, quest_id: str, folder: str,
                         *, filename: str = SYNC_FILE_NAME) -> QuestFolderSyncResult:
     """Local -> Quest: post any un-synced bullet in "Notes to push to Quest" as a new Quest note.
@@ -641,6 +658,7 @@ def push_folder_to_quest(client: Any, quest_id: str, folder: str,
     lines = text.splitlines()
     bounds = _to_push_bounds(lines)
     pushed = 0
+    sent: List[Tuple[str, str]] = []      # each bullet as it was read, and as it reads with its id
     if bounds is not None:
         start, end = bounds
         managed = _managed_line_indexes(lines)
@@ -682,10 +700,11 @@ def push_folder_to_quest(client: Any, quest_id: str, folder: str,
             ) or (updated_notes[-1].get("note_id") or updated_notes[-1].get("id"))
             marker = f"<!-- id:{new_id} --> " if new_id else ""
             lines[i] = f"- {marker}{bullet_text}"
+            sent.append((text.splitlines()[i], lines[i]))
             pushed += 1
-    new_text = "\n".join(lines) + ("\n" if text.endswith("\n") else "")
-    if new_text != text:
-        _write(path, new_text)
+    if sent:
+        now = _read_existing(path)      # it may have been saved while the notes were sent
+        _write(path, with_ids(now, sent))
     log.info("pushed %d note(s) from %s -> quest %s", pushed, path, quest_id)
     return QuestFolderSyncResult(
         direction="push", quest_id=quest_id, sync_path=str(path),
@@ -842,12 +861,13 @@ def sync_quest_folder(client: Any, quest_id: str, folder: str, direction: str = 
     if direction == "both":
         # State first, for the same reason quest_goal_sync pushes before it pulls: the goal block
         # is regenerated by the pull, so a local edit not sent first is a local edit destroyed.
+        before = _read_existing(_sync_path(folder, filename))
         try:
             push_quest_state(client, quest_id, folder, filename=filename)
         except (QuestFolderSyncError, Exception) as e:  # noqa: BLE001 -- never fail the sync
             log.info("quest-state push for %s skipped (%s)", quest_id, e)
         pulled = pull_quest_to_folder(client, quest_id, folder, filename=filename, zones=zones,
-                                      spec=spec)
+                                      spec=spec, sent=parse_goal_block(before) if before else None)
         pushed = push_folder_to_quest(client, quest_id, folder, filename=filename)
         return QuestFolderSyncResult(
             direction="both", quest_id=quest_id, sync_path=pushed.sync_path,

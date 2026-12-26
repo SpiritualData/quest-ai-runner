@@ -454,3 +454,29 @@ def test_owning_team_miss_is_not_cached(monkeypatch):
     owner[0] = "team-owner"  # now it is
     assert client.list_quest_goals("q1").get("period_groups"), "resolved on the next scan"
     assert client._quest_team_cache == {"q1": "team-owner"}
+
+
+def test_a_folder_with_no_goals_file_yet_gets_one(folder):
+    result = sync_quest_goals(MockGoalClient(), QUEST_ID, folder, direction="both")
+    assert result.pulled and "Draft section one" in (Path(folder) / GOALS_FILE_NAME).read_text()
+
+
+def test_a_goal_ticked_while_goals_are_sent_is_not_rendered_over_and_goes_out_next_time(folder):
+    path = Path(folder) / GOALS_FILE_NAME
+
+    class SavedMeanwhile(MockGoalClient):
+        saves = True
+
+        def create_goal(self, title, *, period, quest_id=None, **kw):
+            if self.saves:      # the person saves the file while the first edit is on its way
+                path.write_text(path.read_text().replace("- [ ] <!-- id:goal_c -->", "- [x] <!-- id:goal_c -->"))
+            return super().create_goal(title, period=period, quest_id=quest_id)
+    client = SavedMeanwhile()
+    pull_quest_goals(client, QUEST_ID, folder)
+    line = next(line for line in path.read_text().splitlines() if "goal_c" in line)
+    path.write_text(path.read_text().replace(line, line + "\n- [ ] Call the printer"))
+    first = sync_quest_goals(client, QUEST_ID, folder, direction="both")
+    text = path.read_text()
+    assert not first.pulled and first.created == ["goal_new1"] and "- [x] <!-- id:goal_c -->" in text and "<!-- id:goal_new1 --> Call the printer" in text
+    sync_quest_goals(client, QUEST_ID, folder, direction="both")
+    assert ("goal_c", True) in client.completed and len(client.created) == 1

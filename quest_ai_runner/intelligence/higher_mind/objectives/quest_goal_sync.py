@@ -63,6 +63,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from quest_ai_runner.body.intake_sources._managed_sections import replace_between
+from quest_ai_runner.intelligence.higher_mind.objectives.shared_file import write_whole
 
 log = logging.getLogger("quest-ai-runner.quest_goal_sync")
 
@@ -106,6 +107,7 @@ class GoalSyncResult:
     completed: List[str] = field(default_factory=list)
     renamed: List[str] = field(default_factory=list)
     created: List[str] = field(default_factory=list)
+    ids_given: Dict[str, str] = field(default_factory=dict)      # the id of each created goal, by its title
 
     @property
     def changes(self) -> int:
@@ -316,8 +318,7 @@ def _read(path: Path) -> str:
 
 
 def _write(path: Path, content: str) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content if content.endswith("\n") else content + "\n", encoding="utf-8")
+    write_whole(path, content if content.endswith("\n") else content + "\n")
 
 
 def _known_goals(goal_data: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
@@ -375,18 +376,23 @@ def _fetch_goal_updates(client: Any, quest_id: str, known: Dict[str, Dict[str, A
 
 def pull_quest_goals(client: Any, quest_id: str, folder: str,
                      *, filename: str = GOALS_FILE_NAME,
-                     updates_per_goal: int = 3) -> GoalSyncResult:
+                     updates_per_goal: int = 3, sent: Optional[str] = None) -> GoalSyncResult:
     """Quest -> local: (re)render the folder's goals file from the quest's goal ladder.
 
     Idempotent: pulling unchanged goals leaves the file byte-identical. Prose outside the managed
     markers is preserved. ``updates_per_goal`` caps how many of each goal's most recent updates
     render under its bullet (0 renders descriptions only) -- see ``render_goals_block``.
+    ``sent`` is the text whose edits were just sent: a file that says something else by now was saved
+    meanwhile, and is left alone, so that the next sync sends that edit instead of rendering over it.
     """
     goal_data = _fetch_goals(client, quest_id)
     known = _known_goals(goal_data)
     updates_by_goal = _fetch_goal_updates(client, quest_id, known, updates_per_goal)
     path = _goals_path(folder, filename)
     existing = _read(path)
+    if sent is not None and existing != sent:
+        log.info("%s was edited during the sync; it is sent and refreshed next time", path)
+        return GoalSyncResult(direction="pull", quest_id=quest_id, goals_path=str(path))
     rendered = render_goals_file(existing, quest_id, goal_data,
                                  updates_by_goal=updates_by_goal, updates_per_goal=updates_per_goal)
     if rendered != existing:
@@ -447,7 +453,7 @@ def push_goals_to_quest(client: Any, quest_id: str, folder: str,
             created = create_goal(spec["title"], period=spec["period"], quest_id=quest_id) or {}
             gid = str(created.get("id") or created.get("goal_id") or "").strip()
             if gid:
-                new_ids[spec["title"]] = gid
+                new_ids[spec["title"]] = result.ids_given[spec["title"]] = gid
                 result.created.append(gid)
             else:
                 # No id back means we cannot mark the bullet, and an unmarked bullet is re-created
@@ -458,7 +464,7 @@ def push_goals_to_quest(client: Any, quest_id: str, folder: str,
             log.warning("could not create goal %r: %s", spec["title"], e)
 
     if new_ids:
-        _write(path, _stamp_new_ids(text, new_ids))
+        _write(path, _stamp_new_ids(_read(path), new_ids))      # what it says now: it may have been saved while the goals were sent
     log.info("pushed goal edits for quest %s: %d completed, %d renamed, %d created",
              quest_id, len(result.completed), len(result.renamed), len(result.created))
     return result
@@ -499,12 +505,17 @@ def sync_quest_goals(client: Any, quest_id: str, folder: str, direction: str = "
     if direction == "push":
         return push_goals_to_quest(client, quest_id, folder, filename=filename)
     if direction == "both":
+        path = _goals_path(folder, filename)
+        if not path.exists():      # nothing was edited here yet, so there is nothing to send first
+            return pull_quest_goals(client, quest_id, folder, filename=filename, updates_per_goal=updates_per_goal)
+        before = _read(path)
         pushed = push_goals_to_quest(client, quest_id, folder, filename=filename)
+        sent = _stamp_new_ids(before, pushed.ids_given) if pushed.ids_given else before
         pulled = pull_quest_goals(client, quest_id, folder, filename=filename,
-                                  updates_per_goal=updates_per_goal)
+                                  updates_per_goal=updates_per_goal, sent=sent)
         return GoalSyncResult(
             direction="both", quest_id=quest_id, goals_path=pulled.goals_path,
-            pulled=True, pushed=True, goals_rendered=pulled.goals_rendered,
+            pulled=pulled.pulled, pushed=True, goals_rendered=pulled.goals_rendered,
             completed=pushed.completed, renamed=pushed.renamed, created=pushed.created,
         )
     raise ValueError(f"unknown sync direction {direction!r}; use 'pull', 'push', or 'both'")
