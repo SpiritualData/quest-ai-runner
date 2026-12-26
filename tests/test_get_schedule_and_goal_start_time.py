@@ -106,7 +106,7 @@ class GoalClient:
 
 
 def create(client, **over):
-    args = {"title": "Write report", "period": "2026_W50", "quest_id": "q1", "user_asked_for_this_field": True, **over}
+    args = {"title": "Write report", "period": "2036_W50", "quest_id": "q1", "user_asked_for_this_field": True, **over}
     return standard.create_quest_goal_spec(CREDS, client_factory=lambda: client).handler(args, ToolContext(quest_id="q1"))
 
 
@@ -134,7 +134,7 @@ def test_without_start_time_nothing_scheduled_is_sent():
     client = GoalClient()
     assert create(client, due_date="2026-12-09").ok
     kw = client.calls[0][1]
-    assert kw["period"] == "2026_W50" and "scheduled_start" not in kw and "scheduled_duration" not in kw
+    assert kw["period"] == "2036_W50" and "scheduled_start" not in kw and "scheduled_duration" not in kw
 
 
 @pytest.mark.parametrize("over", [

@@ -216,14 +216,14 @@ def test_goal_tool_carries_every_period_nuance_and_needs_the_users_ask():
     client = FakeQuestClient()
     spec = create_quest_goal_spec({}, client_factory=factory(client))
     assert all(n in spec.full_description() for n in GOAL_PERIOD_NUANCES.values())
-    refused = spec.handler({"quest_id": "q1", "title": "Run 10 km", "period": "2026_W41"},
+    refused = spec.handler({"quest_id": "q1", "title": "Run 10 km", "period": "2036_W41"},
                            ToolContext())
     assert not refused.ok and client.calls == []
-    ok = spec.handler({"quest_id": "q1", "title": "Run 10 km", "period": "2026_W41",
+    ok = spec.handler({"quest_id": "q1", "title": "Run 10 km", "period": "2036_W41",
                        "criteria": "GPS shows 10 km", "user_asked_for_this_field": True},
                       ToolContext())
     assert ok.ok
-    assert client.calls == [("goal", "q1", "Run 10 km", "2026_W41",
+    assert client.calls == [("goal", "q1", "Run 10 km", "2036_W41",
                              {"criteria": "GPS shows 10 km"})]
 
 

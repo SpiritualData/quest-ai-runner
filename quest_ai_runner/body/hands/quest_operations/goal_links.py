@@ -95,6 +95,15 @@ def over(period: str, today: Optional[datetime.date] = None) -> str:
     return f"{period} ({days[0].isoformat()} to {days[1].isoformat()}) is over. This {scope} is {now} ({first.isoformat()} to {last.isoformat()})"
 
 
+def planned_period(value: Any, today: Optional[datetime.date] = None) -> Tuple[str, str]:
+    """``(period, "")`` for a new goal's period as Quest writes it, or ``(period, why)`` when nothing can be planned in it: it is over, or it names no period. Every tool that makes a
+    goal reads its period here, so words that work in one work in all."""
+    period = normalize_period(value, today)
+    if not period_days(period):
+        return period, (f"{period!r} names no period: write this week, next month, week of YYYY-MM-DD, a day as YYYY-MM-DD, or YYYY_W##, YYYY_MM, YYYY_Q# or YYYY")
+    return period, over(period, today)
+
+
 def link_fields(args: Mapping[str, Any]) -> Dict[str, Any]:
     """The optional goal fields the person-facing arguments name, with empty ones dropped. A ``start_time`` that ``placement`` accepts adds the goal's scheduled start, length and day."""
     names = ("description", "criteria", "target_value", "target_unit", *LINK_KEYS)

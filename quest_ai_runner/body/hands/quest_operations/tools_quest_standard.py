@@ -416,7 +416,9 @@ def create_quest_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolS
         if not args.get("user_asked_for_this_field"):
             return ToolResult(ok=False, text=(f"Not created: the user did not ask for the goal "
                                               f"{title!r}. Suggest it in your reply instead."))
-        placed, why_not = goal_links.placement(args, period)
+        placed, why_not = goal_links.placement(args, goal_links.normalize_period(period))
+        if not placed and not why_not:
+            period, why_not = goal_links.planned_period(period)
         if why_not:
             return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"The goal was not created: {why_not}.")
         if placed:

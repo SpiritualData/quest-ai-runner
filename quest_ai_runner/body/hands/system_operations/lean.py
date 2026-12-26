@@ -54,7 +54,7 @@ def one_of(*values: str) -> Dict[str, Any]:
 
 
 ID = "Its id, as a read or the conversation shows it."
-WHEN = "YYYY-MM-DD for a day, else \"this\" or \"next\" with week, month, quarter or year, or \"week of YYYY-MM-DD\". YYYY_MM, YYYY_Q# or YYYY for a later one."
+WHEN = "A day as YYYY-MM-DD, or words such as \"this week\", \"next month\", \"this quarter\" or \"week of YYYY-MM-DD\". YYYY_MM, YYYY_Q# or YYYY for a later one."
 CLOCK = "HH:MM, 24-hour."
 
 
@@ -102,9 +102,13 @@ def save_answer(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) 
 # ---- routes that choose --------------------------------------------------------------------------------------------------------------------------------------------------------
 
 def add_goal(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:
+    """Quest keeps a length only for a goal at a clock time. A length without one is kept in the goal's words, unless they already say it."""
     values = given(inputs, when="period", time="start_time", minutes="duration_minutes", done_when="criteria")
     if DAY.fullmatch(str(values.get("period") or "")):
         values["due_date"] = values["period"]
+    minutes = None if values.get("start_time") else values.pop("duration_minutes", None)
+    if minutes and not re.search(rf"\b{minutes}\b", " ".join(str(values.get(key) or "") for key in ("title", "description", "criteria"))):
+        values["description"] = f"{values.get('description') or ''} Takes about {minutes} minutes.".strip()
     return [("create_quest_goal", {**values, "user_asked_for_this_field": True})]
 
 

@@ -38,13 +38,12 @@ def create_or_update_quest_goal_spec(env: Mapping[str, str], client_factory=None
         if args.get("user_asked_for_this_field") is False:       # left out means the order gate decides; an explicit false is only an offer
             return ToolResult(ok=False, text=f"Not written: the user did not ask for the goal {title!r}. Suggest it in your reply instead.")
         placed, why_not = goal_links.placement(args, period)
+        if not placed and not why_not:
+            period, why_not = goal_links.planned_period(period)
         if why_not:
             return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"The goal was not written: {why_not}.")
         if placed:
             period = placed["period"]      # a goal at a time is a day goal on that day
-        past = goal_links.over(period)
-        if past:
-            return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"The goal was not written: {past}.")
         try:
             client = factory()
             assignee_id = None

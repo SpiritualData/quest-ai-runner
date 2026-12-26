@@ -1102,10 +1102,9 @@ def create_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         title = str(args.get("title") or "").strip()
         if not quest_id or not title or not str(args.get("period") or "").strip():
             return ToolResult(ok=False, text="A goal needs a quest, a title and a period.")
-        period = goal_links.normalize_period(args["period"])
-        past = goal_links.over(period)
-        if past:
-            return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"Nothing was created: {past}.")
+        period, no_period = goal_links.planned_period(args["period"])
+        if no_period:
+            return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"Nothing was created: {no_period}.")
         client = factory()
         outcome = str(args.get("outcome_id") or "").strip()
         if outcome:
