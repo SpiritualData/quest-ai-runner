@@ -331,6 +331,34 @@ def test_a_change_that_leaves_the_regular_days_of_its_quest_is_handed_back_once(
 
     assert system.leaves({"goal_id": "g1", "due_date": "2099-12-28"}) == "Tuesday and Thursday" and system.leaves({"title": "run", "due_date": "2099-12-28"}, "q1")      # a Monday
     assert not system.leaves({"goal_id": "g1", "due_date": "2099-12-29"}) and not system.leaves({"goal_id": "g2", "due_date": "2099-12-28"}) and not system.leaves({"goal_id": "g1"})
+    system.busy = [{"goal_id": "g1", "day": "2099-12-28", "start": 540, "end": 720, "name": "Long run"}]
+    assert not system.leaves({"goal_id": "g1", "due_date": "2099-12-28"})      # it stands there already: what was refused once cost whoever waited a whole turn
+
+
+def test_a_search_comes_with_its_first_pages_and_a_page_that_never_answers_holds_nobody_up(monkeypatch):
+    import threading
+    from types import SimpleNamespace as Found
+
+    from quest_ai_runner.body.hands.system_operations import reads
+    from quest_ai_runner.body.hands.system_operations.entries import Call
+    never = threading.Event()
+
+    class Web:
+        def search(self, query):
+            return Found(kind="query", text="Three pages.", error="", hits=[{"url": f"https://{n}.example"} for n in ("slow", "one", "two")])
+
+        def fetch(self, url, focus=None):
+            if "slow" in url:
+                never.wait(5)
+            return Found(kind="read", text=f"{url} on {focus}", error="", hits=[])
+    monkeypatch.setattr(reads, "BESIDE_SECONDS", 0.3)
+    monkeypatch.setattr(reads, "PAGE_SECONDS", 0.1)
+    means = Means(registry=ToolRegistry([]), web=Web())
+    got = reads.web_search(means, Call({"query": "knee"}, PERSON, "", "", tuple))
+    late = reads.read_web_page(means, Call({"url": "https://slow.example"}, PERSON, "", "", tuple))
+    never.set()
+    assert [p.reference for p in got.passages[1:]] == ["https://one.example", "https://two.example"] and all(p.open_to_all for p in got.passages)
+    assert late.state == "failed" and "in time" in late.why
 
 
 def test_an_answer_the_ai_suggests_waits_on_the_card_and_what_they_said_of_themselves_does_not():

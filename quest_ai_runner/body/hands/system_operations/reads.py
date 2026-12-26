@@ -3,11 +3,12 @@
 Role: each calls the handler that already does the read and states what it gave, with whether everybody in the conversation may see it."""
 from __future__ import annotations
 
+from concurrent.futures import wait
 from dataclasses import replace
 from functools import partial
 from typing import Any, Mapping, Sequence, Tuple
 
-from hubofhubs.api import Passage, Receipt
+from hubofhubs.api import Passage, Receipt, ScopedThreadPoolExecutor
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_collections import logs_elsewhere
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn, offer
@@ -71,13 +72,40 @@ def read_account_record(means: Means, call: Call) -> Receipt:
     return observed("read_account_record", means.retrieval.query(spec), str(call.inputs["operation"]))
 
 
+#: Seconds a person waits for pages: one they asked about, and those a search is read with. A page that takes longer is left out, since a dead one once held a reply up for twenty.
+PAGE_SECONDS, BESIDE_SECONDS = 6.0, 2.5
+#: How many of the pages a search finds are opened with it, how many of those are given, and the characters of each: enough to rest a sentence on, so that no further step opens them.
+PAGES_OPENED, PAGES_GIVEN, PAGE_CHARS = 3, 2, 1800
+
+
+def pages_within(means: Means, urls: Sequence[str], focus: Any, seconds: float) -> Mapping[str, Any]:
+    """What each address gave, read side by side, without those that gave nothing within ``seconds``."""
+    if not urls:
+        return {}
+    pool = ScopedThreadPoolExecutor(max_workers=len(urls))
+    jobs = {pool.submit(means.web.fetch, url, focus=focus): url for url in urls}
+    pool.shutdown(wait=False)
+    done, _ = wait(jobs, timeout=seconds)
+    return {jobs[job]: job.result() for job in done if job.exception() is None}
+
+
 def web_search(means: Means, call: Call) -> Receipt:
-    return observed("web_search", means.web.search(str(call.inputs["query"])), "the web", public=True)
+    """What a search found, with the text of the first pages beside it: a reply rests on a page and not on a line about it, and a step of its own to open one makes the person wait."""
+    query = str(call.inputs["query"])
+    results = means.web.search(query)
+    found = observed("web_search", results, "the web", public=True)
+    if found.state != "done" or not hasattr(means.web, "fetch"):
+        return found
+    urls = list(dict.fromkeys(str(hit["url"]) for hit in results.hits or () if hit.get("url")))[:PAGES_OPENED]
+    read = pages_within(means, urls, query, BESIDE_SECONDS)
+    pages = [Passage(str(read[url].text)[:PAGE_CHARS], where=url, reference=url, open_to_all=True) for url in urls if url in read and read[url].kind != "error" and read[url].text]
+    return replace(found, passages=(*found.passages, *pages[:PAGES_GIVEN]))
 
 
 def read_web_page(means: Means, call: Call) -> Receipt:
     url = str(call.inputs["url"])
-    return observed("read_web_page", means.web.fetch(url, focus=call.inputs.get("focus") or None), url, public=True)
+    read = pages_within(means, [url], call.inputs.get("focus") or None, PAGE_SECONDS)
+    return observed("read_web_page", read[url], url, public=True) if url in read else failed("read_web_page", "the page did not answer in time")
 
 
 def quest_guide(means: Means, call: Call) -> Receipt:

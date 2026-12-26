@@ -256,7 +256,7 @@ class QuestOperations(SystemOperating):
     def leaves(self, kept: Mapping[str, Any], quest_id: str = "") -> str:
         """What they answered about the regular days of the quest a change belongs to, when it goes to another day of the week. Empty otherwise."""
         day, goal = str(kept.get("due_date") or ""), str(kept.get("goal_id") or "")
-        if not ISO_DAY.fullmatch(day):
+        if not ISO_DAY.fullmatch(day) or any(row.get("day") == day and goal and str(row.get("goal_id") or "") == goal for row in self.busy):      # it stands on that day already, so nothing moves
             return ""
         row = next((r for r in self.regular if (goal in r["goals"] if goal else r["quest_id"] == quest_id)), None)
         return str(row["said"]) if row and date.fromisoformat(day).weekday() not in row["days"] else ""
