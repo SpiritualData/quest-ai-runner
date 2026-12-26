@@ -172,7 +172,8 @@ Multiple AIs may work on this repo simultaneously. **Never run destructive git o
 
 1. Always check `git status` before making changes
 2. If a file has uncommitted changes, they're likely in-progress work from another AI
-3. Leave uncommitted changes as-is; work around them or wait for them to be committed
+3. Changed within the last minutes: work around it. Untouched for 30 minutes, or for 5 when it stands in your way: commit it as it
+   stands, by path, also when it is another AI's (the rule is in `product/CLAUDE.md`)
 4. Only discard changes if you're certain they're yours and no longer needed
 
 This prevents accidentally losing concurrent work when a user interrupts (Ctrl+C) a long-running
