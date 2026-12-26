@@ -16,6 +16,8 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Sequence
 
+from quest_ai_runner.consciousness.request_intake.local_time import person_day
+
 log = logging.getLogger("quest-ai-runner.quest-ask-cards")
 
 ASKS_CARD_PREFIX = "quest-asks-"
@@ -38,7 +40,7 @@ def ask_line(decision: Dict[str, Any]) -> str:
     summary = " ".join(str(decision.get("summary") or "(no summary)").split())[:SUMMARY_CHARS]
     who = str(decision.get("assignee_name") or "").strip()
     kind = str(decision.get("kind") or "").strip()
-    raised = str(decision.get("created_at") or "")[:10]
+    raised = person_day(decision.get("created_at"))
     bits = [f"waiting on {who}" if who else "", kind, f"raised {raised}" if raised else "", "OVERDUE" if decision.get("overdue") else ""]
     return f"- {summary} ({', '.join(b for b in bits if b)})"
 

@@ -5,12 +5,11 @@ do what; the plan and the deployment decide what is closed, and ``consent`` what
 from __future__ import annotations
 
 import logging
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 
 from esoi import implementation
-from hubofhubs.api import Operation, Receipt, SystemOperating, clean_value
+from hubofhubs.api import Operation, Receipt, ScopedThreadPoolExecutor, SystemOperating, clean_value
 
 from quest_ai_runner.body.hands.system_operations.cards import Waiting, taken_back
 from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, OPENING_ACCESS, PEOPLE_INPUTS, others_named, with_consent
@@ -116,7 +115,7 @@ class QuestOperations(SystemOperating):
         """What the solutions of the quest the chat is on ask, or of all their quests when it is on none, with the answers kept, then what their other quests ask, since people change topic without
         saying so. Their message is repeated under the questions: read far above them, after a longer talk, an answer in it was passed over two times in three. Empty where others read along, since
         they may not see those quests, and where the deployment has no such read."""
-        with ThreadPoolExecutor(max_workers=2) as pool:
+        with ScopedThreadPoolExecutor(max_workers=2) as pool:
             here, all_theirs = pool.submit(self.questions_of, quest_id, person), pool.submit(self.questions_of, "", person) if quest_id else None
             rows, others = here.result(), all_theirs.result() if all_theirs else []
         others = [line for line in others if line not in rows]
@@ -142,7 +141,7 @@ class QuestOperations(SystemOperating):
 
     def about(self, quest_id: str, person: str) -> str:
         """Where the person is: the quest the chat is on, and what their solutions ask with the answers kept."""
-        with ThreadPoolExecutor(max_workers=2) as pool:
+        with ScopedThreadPoolExecutor(max_workers=2) as pool:
             quest, kept = pool.submit(self.named, quest_id), pool.submit(self.answers_kept, quest_id, person)
             return "\n\n".join(part for part in (quest.result(), kept.result()) if part)
 

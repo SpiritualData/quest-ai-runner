@@ -13,14 +13,16 @@ and C1 for this module's exact contract.
 """
 from __future__ import annotations
 
+import contextlib
 import logging
+from contextvars import ContextVar
 from datetime import date, datetime, timezone, tzinfo
-from typing import Optional
+from typing import Any, Iterator, Optional
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 log = logging.getLogger("quest-ai-runner.local_time")
 
-__all__ = ["resolve_zone", "now_in_zone", "today_in_zone", "scheduled_moment"]
+__all__ = ["resolve_zone", "now_in_zone", "today_in_zone", "scheduled_moment", "person_clock", "person_today", "person_day"]
 
 # Distinct bad zone names already warned about, so a persistently misconfigured quest logs once
 # ever (per process) rather than once per scan forever.
@@ -107,3 +109,42 @@ def scheduled_moment(date_str: str, time_str: Optional[str],
     if zone is None:
         return naive
     return naive.replace(tzinfo=zone)
+
+
+#: The clock of the person a request is for, while it is carried out. Unset, it is this machine's own.
+PERSON_ZONE: ContextVar[Optional[tzinfo]] = ContextVar("person_zone", default=None)
+
+
+@contextlib.contextmanager
+def person_clock(now: Any) -> Iterator[None]:
+    """Run the block on the clock ``now`` is written in (an aware datetime, or its ISO text): what day it is and what day a record was made are then the person's, wherever
+    this runs. A ``now`` without a zone changes nothing."""
+    if isinstance(now, str):
+        try:
+            now = datetime.fromisoformat(now.replace("Z", "+00:00"))
+        except ValueError:
+            now = None
+    zone = getattr(now, "tzinfo", None)
+    token = PERSON_ZONE.set(zone or PERSON_ZONE.get())
+    try:
+        yield
+    finally:
+        PERSON_ZONE.reset(token)
+
+
+def person_today() -> date:
+    """Today's date for the person the request is for."""
+    return datetime.now(PERSON_ZONE.get()).date()
+
+
+def person_day(moment: Any) -> str:
+    """The day ``moment`` (a stored stamp, UTC where it names no zone) falls on for the person, as ``YYYY-MM-DD``. A plain date, and a stamp of exactly midnight, which is how a
+    date is stored, is that date. What is no date comes back as its first ten characters."""
+    text = moment.isoformat() if isinstance(moment, (date, datetime)) else str(moment or "")
+    try:
+        made = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return text[:10]
+    if (made.hour, made.minute, made.second, made.microsecond) == (0, 0, 0, 0):
+        return made.date().isoformat()
+    return (made if made.tzinfo else made.replace(tzinfo=timezone.utc)).astimezone(PERSON_ZONE.get()).date().isoformat()

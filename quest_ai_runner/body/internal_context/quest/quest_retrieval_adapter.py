@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional
 from quest_ai_runner.body.internal_context.adapters_values import Observation
 from quest_ai_runner.body.internal_context.interface import RetrievalAdapter
 from quest_ai_runner.body.intake_sources.reflections import DEFAULT_PERIODS, collect_reflections
+from quest_ai_runner.consciousness.request_intake.local_time import person_day
 from esoi import implementation
 
 
@@ -210,7 +211,7 @@ class QuestRetrievalAdapter(RetrievalAdapter):
             if not text:
                 continue
             who = str(update.get("userName") or update.get("author_name") or "").strip()
-            when = str(update.get("createdAt") or update.get("created_at") or "")[:10]
+            when = person_day(update.get("createdAt") or update.get("created_at"))
             stamp = f"[{when}] " if when else ""
             prefix = f"({who}) " if who else ""
             lines.append(f"  • {stamp}{prefix}{text}")
@@ -640,7 +641,7 @@ class QuestRetrievalAdapter(RetrievalAdapter):
                 rendered = self._render_entry_value(value)
                 if rendered:
                     parts.append(f"{key}: {rendered}")
-            when = str(entry.get("createdAt") or entry.get("created_at") or "")[:10]
+            when = person_day(entry.get("createdAt") or entry.get("created_at"))
             lines.append("- " + ", ".join(([when] if when else []) + parts))
         count = len(lines)
         head = f"{count} entr{'y' if count == 1 else 'ies'} in collection {cid}, newest first"

@@ -2,13 +2,12 @@
 from __future__ import annotations
 
 import logging
-from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from functools import partial
 from typing import Mapping, Sequence
 
 from esoi import implementation
-from hubofhubs.api import Operation, Receipt
+from hubofhubs.api import Operation, Receipt, ScopedThreadPoolExecutor
 
 from quest_ai_runner.body.hands.system_operations.cards import before_of, goal_row
 from quest_ai_runner.body.hands.system_operations.entries import READ_CHARS, Call, Entry, Means, Turn, with_quest_input
@@ -110,7 +109,7 @@ def run_across(means: Means, turn: Turn, spec: ToolSpec, call: Call) -> Receipt:
     if not quests:
         return Receipt(spec.name, "failed", why="their quests could not be listed") if quests is None else Receipt(spec.name, "done", said="They have no quest yet.", open_to_all=True)
     near = list(quests)[:PORTFOLIO_QUESTS]
-    with ThreadPoolExecutor(max_workers=len(near)) as pool:
+    with ScopedThreadPoolExecutor(max_workers=len(near)) as pool:
         found = list(pool.map(lambda quest: run_tool(means, turn, spec, replace(call, quest_id=quest.quest_id)), near))
     unread = [name_of(quest.quest_id, quests) for quest, receipt in zip(near, found) if receipt.state != "done"]
     if len(unread) == len(near):

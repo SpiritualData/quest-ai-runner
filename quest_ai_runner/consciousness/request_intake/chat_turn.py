@@ -20,6 +20,7 @@ from quest_ai_runner.consciousness.request_intake.chat_attachments import WithAt
 from quest_ai_runner.consciousness.request_intake.chat_events import ChatHost, Emit, close, note_rewrites
 from quest_ai_runner.consciousness.request_intake.chat_learning import learn_after
 from quest_ai_runner.consciousness.request_intake.chat_state import ConversationOperations
+from quest_ai_runner.consciousness.request_intake.local_time import person_clock
 
 DID_NOT_CATCH = "I didn't catch that. Could you say it again?"
 
@@ -138,7 +139,8 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
         parts = handing_first(parts, chat.hand_first, chat.words, WORKER if chat.local_worker else "work_through_records")
     used = tokens_of(models.vendor)
     try:
-        response = respond_to_request(asked_of(chat, quest.about(chat.subject, chat.person)), system, parts, limits, host)
+        with person_clock(chat.now):
+            response = respond_to_request(asked_of(chat, quest.about(chat.subject, chat.person)), system, parts, limits, host)
     except Exception as error:
         host.send("turn_health", data={"failed": True, "failures": {"request": type(error).__name__}})
         raise

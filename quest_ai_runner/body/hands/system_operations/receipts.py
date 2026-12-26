@@ -8,6 +8,7 @@ from hubofhubs.api import Passage, Receipt
 
 from quest_ai_runner.body.hands.system_operations.sentences import ID_TOKEN, OWN_WORDS, plain, sentence, sentences_for, values_of
 from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, name_of, states_of
+from quest_ai_runner.consciousness.request_intake.local_time import person_day
 from quest_ai_runner.world.tools.tools import ToolResult
 from quest_ai_runner.world.tools.tools_status import ToolStatus, decision_id_of
 
@@ -46,7 +47,7 @@ class ReadFrom:
 
 def note_passage(row: Mapping[str, Any], source: ReadFrom) -> Passage:
     return Passage(str(row.get("text") or ""), where=source.place, written_by=str(row.get("author_label") or row.get("author_kind") or ""),
-                   written_on=str(row.get("created_at") or "")[:10], open_to_all=source.open_to_all)
+                   written_on=person_day(row.get("created_at")), open_to_all=source.open_to_all)
 
 
 def goal_passage(row: Mapping[str, Any], source: ReadFrom) -> Passage:

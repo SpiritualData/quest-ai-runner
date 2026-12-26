@@ -28,7 +28,10 @@ import re
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Mapping, Optional
 
+from hubofhubs.api import ScopedThreadPoolExecutor
+
 from quest_ai_runner.body.hands.quest_operations import goal_links
+from quest_ai_runner.consciousness.request_intake.local_time import person_day, person_today
 from quest_ai_runner.world.tools.tools import (
     STANDARD_TOOL_BUILDERS, ToolContext, ToolResult, ToolSpec, data_of, quest_client_from_env, quest_credentials_present, result_of_write,
     write_failed)
@@ -815,12 +818,12 @@ def list_quest_notes_spec(env: Mapping[str, str], client_factory=None) -> ToolSp
         if since_days is not None:
             # The window is applied here, by each note's own date, so the reply is never asked to filter by date itself.
             first = today_date() - timedelta(days=max(0, int(since_days)))
-            notes = [n for n in notes if (day_of(n.get("created_at")) or first) >= first]
+            notes = [n for n in notes if (day_of(person_day(n.get("created_at"))) or first) >= first]
             window = f" from the last {max(0, int(since_days))} days (since {first.isoformat()})"
         if not notes:
             return ToolResult(ok=True, data=[], text=f"Quest {quest_id} has no notes{window}.")
         lines = [f"- {n.get('author_label') or n.get('author_kind') or 'someone'} "
-                 f"({str(n.get('created_at') or '')[:10]}): {trim(n.get('text'), 220)}" for n in notes[-limit:]]
+                 f"({person_day(n.get('created_at'))}): {trim(n.get('text'), 220)}" for n in notes[-limit:]]
         return ToolResult(ok=True, data=notes, text=f"Newest notes{window}, oldest first (the day is when the note was written, not when what it tells happened):\n" + "\n".join(lines))
 
     return ToolSpec(
@@ -846,7 +849,7 @@ GOAL_TEXT_CHARS = 320
 
 
 def today_date() -> date:
-    return date.today()
+    return person_today()
 
 
 def day_of(value: Any) -> Optional[date]:
@@ -875,7 +878,7 @@ def goal_row(goal: Mapping[str, Any], names: Mapping[str, str]) -> Dict[str, Any
     return {"id": goal.get("id"), "title": goal.get("name") or "", "text": goal.get("description") or "",
             "assignee_user_id": assignee, "assignee_name": names.get(str(assignee or "")) or None,
             "completed": bool(goal.get("completed")), "abandoned": bool(goal.get("abandoned")),
-            "completed_on": (day_of(goal.get("completed_at")) or None) if goal.get("completed") else None, "added_on": day_of(goal.get("created_at")),
+            "completed_on": (day_of(person_day(goal.get("completed_at"))) or None) if goal.get("completed") else None, "added_on": day_of(person_day(goal.get("created_at"))),
             "time_scope": goal.get("time_scope"), "period": goal.get("period"),
             "due": due.isoformat() if due else None, "at": str(goal.get("scheduled_start") or "").partition("T")[2][:5] or None,
             "minutes": goal.get("scheduled_duration") or None, "parent_goal_id": goal.get("parent_goal_id"),
@@ -1019,12 +1022,11 @@ def reachable_quest_rows(client: Any) -> List[Dict[str, Any]]:
     """Every quest the account can reach, once each: the quests it owns (``list_my_quests``) and the quests of every team it is on (``list_quests``).
     Each row carries ``quest_id``, ``name``, ``outcome`` and ``completed``. Before 2026-11-11 only the team quests were walked, so a person's own quests were
     missing from every listing (a chat with no quest open found one of four quests, and that one by id alone)."""
-    from concurrent.futures import ThreadPoolExecutor
     rows: List[Dict[str, Any]] = []
     seen: set = set()
     # The reads are independent, so they run together (one round trip's wait instead of one per team): the person's own quests and the team list first,
     # then each team's quests. Rows are kept in the order the sequential walk gave (own quests, then team by team).
-    with ThreadPoolExecutor(max_workers=4) as pool:
+    with ScopedThreadPoolExecutor(max_workers=4) as pool:
         own_future = pool.submit(getattr(client, "list_my_quests", lambda: []))
         teams = client.list_teams()
         team_ids = [team.get("team_id") or team.get("id") for team in teams]

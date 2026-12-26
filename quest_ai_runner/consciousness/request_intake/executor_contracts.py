@@ -8,6 +8,7 @@ import logging
 from typing import Any, Dict, List, Optional
 
 from quest_ai_runner.self.integrity.prompts.reader_first import READER_FIRST_STANDARD
+from quest_ai_runner.consciousness.request_intake.local_time import person_day
 from quest_ai_runner.consciousness.request_intake.rerun_gate import rerun_note_of
 
 
@@ -223,7 +224,7 @@ def render_run_history(tasks: Optional[List[Dict[str, Any]]], limit: int = 6) ->
         return ""
     lines = []
     for task in rows:
-        when = str(task.get("updated_at") or "")[:10]
+        when = person_day(task.get("updated_at"))
         title = (task.get("title") or (task.get("text") or "")[:60] or "task").strip()
         result = " ".join(str(task.get("result") or "").split())[:300]
         line = f"  • [{when}] {task.get('status')}: {title}"
@@ -288,7 +289,7 @@ def render_goal_notes(notes: Optional[List[Dict[str, Any]]]) -> str:
             # What the note is from, per the backend (e.g. "Joshua's Daily Reflection"); absent on
             # a plain note and on an older backend.
             who += f", from {str(note['source_label']).strip()}"
-        when = str(note.get("created_at") or "")[:10]
+        when = person_day(note.get("created_at"))
         stamp = f"[{when}] " if when else ""
         answering = describe_reply_target(note)
         retrievable = retrievable or bool((note.get("in_reply_to") or {}).get("task_id"))
@@ -322,7 +323,7 @@ def describe_reply_target(note: Dict[str, Any]) -> str:
     task_id = target.get("task_id")
     if task_id:
         called = (target.get("title") or target.get("subject") or "").strip()
-        sent = str(target.get("sent_at") or "")[:10]
+        sent = person_day(target.get("sent_at"))
         parts = [f'"{called}"' if called else "an earlier message"]
         if sent:
             parts.append(f"sent {sent}")
@@ -360,7 +361,7 @@ def render_goal_updates(updates: Optional[List[Dict[str, Any]]]) -> str:
     rows = rows[:GOAL_UPDATE_CONTEXT_LIMIT]
     lines = []
     for update in rows:
-        when = str(update.get("createdAt") or "")[:10]
+        when = person_day(update.get("createdAt"))
         who = str(update.get("userName") or "").strip() or "the goal owner"
         stamp = f"[{when}] " if when else ""
         lines.append(f"  • {stamp}({who}) {update['note']}")

@@ -11,6 +11,8 @@ import datetime
 import re
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
+from quest_ai_runner.consciousness.request_intake.local_time import person_today
+
 #: The optional arguments that link a goal to the quest's specification, and the schema the planner sees for them.
 LINK_KEYS = ("spec_solution_id", "spec_metric_id", "metric_target_value")
 LINK_PARAMS: Dict[str, Any] = {
@@ -37,7 +39,7 @@ UPDATABLE = ("description", "criteria", "period", "target_value", "target_unit",
 def normalize_period(value: Any, today: Optional[datetime.date] = None) -> str:
     """A period in Quest's formats. A bare scope word ("week", "this week", "day", "today", "month", "quarter", "year") or nothing becomes the current
     one; a day or any valid period passes through unchanged. Empty input means this week: a next step is a week's goal."""
-    day = today or datetime.date.today()
+    day = today or person_today()
     text = str(value or "").strip().lower().replace("_", " ")
     iso = day.isocalendar()
     scopes = {"": f"{iso[0]}_W{iso[1]:02d}", "week": f"{iso[0]}_W{iso[1]:02d}", "this week": f"{iso[0]}_W{iso[1]:02d}",

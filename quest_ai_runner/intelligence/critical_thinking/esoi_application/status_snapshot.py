@@ -17,7 +17,8 @@ import re
 from datetime import date, timedelta
 from typing import Any, Dict, List, Mapping, Optional
 
-from hubofhubs.api import said_done
+from hubofhubs.api import ScopedThreadPoolExecutor, said_done
+from quest_ai_runner.consciousness.request_intake.local_time import person_day, person_today
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import milestone_cue, status_reading
 from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_wording import AIM_HEAD, aim_outcome, record_words, LEAD_NUMBER, LEAD_TITLE, restates_goal_counts
 
@@ -592,7 +593,7 @@ def without_count_clause(sentence: str, rows: List[Mapping[str, Any]]) -> str:
     goals being done or overdue with no number but the counts are cut, and what is left starts the sentence."""
     total = len(rows or [])
     done = sum(1 for g in rows or [] if g.get("completed"))
-    late = sum(1 for g in rows or [] if not g.get("completed") and days_overdue(g, date.today()))
+    late = sum(1 for g in rows or [] if not g.get("completed") and days_overdue(g, person_today()))
     held = {str(total), str(done), str(late), str(total - done)}
     if done == 0:
         held.add("0")
@@ -661,7 +662,7 @@ def no_goals_lead(quest_name: str = "", plan: bool = False, outcome: str = "", n
 def started_day(started: str, today: date) -> str:
     """The day a quest was started as a person says it ("today", "on 2 November"), from its record's ISO timestamp; "" when it holds none."""
     try:
-        d = date.fromisoformat(str(started or "")[:10])
+        d = date.fromisoformat(person_day(started))
     except ValueError:
         return ""
     if d > today:
@@ -889,7 +890,7 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
         return None
     window_days = 0 if (plan and one_day) else window_days
     try:
-        today = today or date.today()
+        today = today or person_today()
         parts: List[str] = []
         tables: Mapping[str, Any] = {}
         try:
@@ -987,12 +988,11 @@ def portfolio(registry: Any, quests: List[Mapping[str, str]], plan: bool = False
     window_days = 0 if (plan and one_day) else window_days
     try:
         blocks: List[str] = []
-        today = date.today()
+        today = person_today()
         notes: Dict[str, str] = {}
         if next_step and not plan:
-            from concurrent.futures import ThreadPoolExecutor
             shown = [str(q.get("quest_id") or "") for q in quests[:PORTFOLIO_QUESTS] if q.get("quest_id")]
-            with ThreadPoolExecutor(max_workers=max(1, len(shown))) as pool:
+            with ScopedThreadPoolExecutor(max_workers=max(1, len(shown))) as pool:
                 notes = dict(zip(shown, pool.map(lambda q: recent_notes(registry, q, PORTFOLIO_NOTES), shown)))
         every: List[Mapping[str, Any]] = []      # every quest's open goals, each title carrying its quest, for a plan's day layout
         for quest in quests[:PORTFOLIO_QUESTS]:

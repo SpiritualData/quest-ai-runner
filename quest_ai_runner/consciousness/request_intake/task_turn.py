@@ -19,6 +19,7 @@ from quest_ai_runner.body.hands.system_operations.task_operations import WORKER,
 from quest_ai_runner.body.internal_context.run_store.task_result import ANSWER, CANCELLED, CONFIRM, DEEP, TaskResult
 from quest_ai_runner.consciousness.request_intake.chat_events import note_rewrites
 from quest_ai_runner.consciousness.request_intake.chat_turn import Models, tokens_of
+from quest_ai_runner.consciousness.request_intake.local_time import person_clock
 from quest_ai_runner.consciousness.request_intake.task_host import TaskHost
 
 log = logging.getLogger("quest-ai-runner.task_turn")
@@ -83,7 +84,8 @@ def run_task(task: QueuedTask, means: Means, models: Models, host: TaskHost, wor
         return replace(result, tokens_in=now["tokens_in"] - used["tokens_in"], tokens_out=now["tokens_out"] - used["tokens_out"])
 
     try:
-        response = respond_to_request(asked, system, parts, limits, host)
+        with person_clock(task.now):
+            response = respond_to_request(asked, system, parts, limits, host)
     except Exception:
         if not worker.results:
             raise
