@@ -11,6 +11,8 @@ import re
 from datetime import date, datetime, timedelta
 from typing import Any, Dict, Iterable, Mapping, Optional
 
+from quest_ai_runner.consciousness.request_intake.local_time import PERSON_ZONE, person_today
+
 #: An internal identifier: a prefixed id (quest_..., task_..., goal_..., atask_...), a UUID, or a 24-character database id.
 INTERNAL_ID = re.compile(r"\b(?:[a-z]*(?:quest|task|goal|dec|col|note|user)_[0-9a-zA-Z]{6,}|[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{24})\b")
 #: A line of a goal list as the read tool prints it for a machine (``- <id> [<state>] due <day> for <who>: <title>``): a person is never shown it as the reply.
@@ -49,7 +51,7 @@ def plain_text(text: str) -> str:
 
 
 def today_from(context: str) -> date:
-    """The day a turn's own context names (its ``Month D, YYYY`` or ISO date), else the system's."""
+    """The day a turn's own context names (its ``Month D, YYYY`` or ISO date), else the day it is where the person is."""
     found = LONG_DATE.search(context or "")
     if found:
         return date(int(found.group(3)), MONTHS.index(found.group(1)) + 1, int(found.group(2)))
@@ -59,7 +61,7 @@ def today_from(context: str) -> date:
             return date(int(found.group(1)), int(found.group(2)), int(found.group(3)))
         except ValueError:
             pass
-    return date.today()
+    return person_today()
 
 
 def periods_now(today: date) -> str:
@@ -73,11 +75,12 @@ def periods_now(today: date) -> str:
     return f"Periods: this week {week(0)}; next week {week(1)}; the week after {week(2)}; this month {today.year}_{today.month:02d}; next month {after.year}_{after.month:02d}."
 
 
-def day_words(day: date, today: date) -> str:
-    """A day as a person says it: ``today, Monday, December 14`` (or ``tomorrow``, ``yesterday``), the weekday and date alone for any other."""
+def day_words(day: date, today: date, near: bool = True) -> str:
+    """A day as a person says it: ``today, Monday, December 14`` (or ``tomorrow``, ``yesterday``), the weekday and date alone for any other and where it is not known which day it is
+    for them (``near`` false)."""
     stem = f"{day.strftime('%A')}, {MONTHS[day.month - 1]} {day.day}" + ("" if day.year == today.year else f", {day.year}")
     relative = {0: "today", 1: "tomorrow", -1: "yesterday"}.get((day - today).days)
-    return f"{relative}, {stem}" if relative else stem
+    return f"{relative}, {stem}" if near and relative else stem
 
 
 def clock_words(value: str) -> str:
@@ -96,6 +99,7 @@ class Names:
         self.quests: Dict[str, str] = {}
         self.goals: Dict[str, str] = {}
         self.today = today_from(context)
+        self.knows_the_day = PERSON_ZONE.get() is not None or bool(LONG_DATE.search(context or "") or ISO_DATE.search(context or ""))
 
     def note(self, call: str, data: Any, text: str = "") -> None:
         """Keep the names in a step's result: its structured rows, else the lines of its text (``- <quest id>: <name> (<outcome>)`` and
@@ -123,6 +127,8 @@ class Names:
     def show(self, key: str, value: Any) -> Optional[str]:
         """What a person reads for argument ``key`` with ``value``, or None to show the value as it is."""
         text = str(value)
+        if isinstance(value, (list, tuple)):
+            return ", ".join(self.show(key, one) or str(one) for one in value) or None
         if isinstance(value, Mapping):
             return "; ".join(f"{name}: {held}" for name, held in value.items()) or None
         if key == "quest_id":
@@ -133,7 +139,7 @@ class Names:
             found = ISO_DATE.search(text)
             if found:
                 try:
-                    return day_words(date(int(found.group(1)), int(found.group(2)), int(found.group(3))), self.today)
+                    return day_words(date(int(found.group(1)), int(found.group(2)), int(found.group(3))), self.today, self.knows_the_day)
                 except ValueError:
                     return None
             month = re.match(r"^(\d{4})_(\d{2})$", text)

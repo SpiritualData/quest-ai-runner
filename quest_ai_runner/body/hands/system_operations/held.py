@@ -73,7 +73,7 @@ def lines_of(client: Any, call: Call, inputs: Mapping[str, Any], people: tuple, 
     """One line for each thing the call was given, in full. None when an id in it cannot be named."""
     lines: List[str] = []
     for key, value in inputs.items():
-        if value in (None, "", [], {}) or key in ASKED_FLAGS or key in ("quest", "quest_id"):
+        if value in (None, "", [], {}) or key in ASKED_FLAGS or key in ("quest", "quest_id", "of_no_quest") or (key == "question_id" and inputs.get("question")):
             continue
         many = value if isinstance(value, (list, tuple)) else [value]
         if key in people:
@@ -107,7 +107,7 @@ def words_for(means: Means, name: str, call: Call, people: tuple) -> str:
         return ""
     if lines is None:
         return ""
-    quest = name_of(call.quest_id, call.quests()) if call.quest_id else "your account"
+    quest = name_of(call.quest_id, call.quests()) if call.quest_id else "your own days" if call.inputs.get("of_no_quest") else "your account"
     title = next((line.split(": ", 1)[1] for line in lines if line.startswith("Goal: ")), "")
     aim = sentences_for(name, values_of(call.inputs, {"title": title}, quest))[1]
     aim = aim.split(" (", 1)[0] if aim.startswith("carry out ") else aim

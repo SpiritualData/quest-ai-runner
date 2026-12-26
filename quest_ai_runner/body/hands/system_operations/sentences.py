@@ -39,6 +39,7 @@ SENTENCES: Mapping[str, Tuple[str, str]] = {
     "refresh_spec": ("The specification you asked about is refreshed", "refresh that specification"),
     "edit_spec_record": ("The specification entry is changed", "change that specification entry"),
     "apply_spec_edit": ("The specification of {quest} is changed", "change the specification of {quest}"),
+    "suggest_answer": ("\u201c{answer}\u201d is kept as your answer to \u201c{question}\u201d", "keep \u201c{answer}\u201d as your answer to \u201c{question}\u201d"),
     "place_quest": ("{quest} is moved to the place you chose", "move {quest}"),
     "create_sub_intent": ("The sub-intent \u201c{name}\u201d is created", "create the sub-intent \u201c{name}\u201d"),
     "propose_metric_value": ("The value is recorded for the metric", "record a value for the metric"),

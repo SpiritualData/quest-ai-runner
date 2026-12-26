@@ -2,6 +2,7 @@
 import pytest
 
 from quest_ai_runner.body.muscle_memory.practiced_actions import view_of
+from quest_ai_runner.body.muscle_memory.reply_presentation import Names
 from quest_ai_runner.api import Means, ToolRegistry, ToolSpec, practiced_run, run_step_of
 from quest_ai_runner.body.hands.system_operations.cards import back_of_step, changes_in, done_record, record_of, take_backs_of
 from quest_ai_runner.body.hands.system_operations.quest_operations import QuestOperations, Turn
@@ -238,6 +239,31 @@ def test_a_bare_yes_makes_only_the_card_the_newest_reply_was_about():
     assert since.current == frozenset() and since.hold(RUN_WAITING, {"card": "rise at six", **yes}, PERSON).state == "refused"
 
 
+def test_a_goal_of_their_life_beside_the_quests_needs_no_quest():
+    calls = []
+
+    class Quests:
+        def create_goal(self, title, *, period, quest_id=None, **fields):
+            calls.append((title, quest_id))
+            return {"id": "goal_1", "name": title}
+    from quest_ai_runner.body.hands.quest_operations.tools_quest_standard import create_quest_goal_spec
+    means = Means(registry=ToolRegistry([create_quest_goal_spec({}, Quests)]))
+    given = {"title": "See a friend", "period": "2099-01-04", "user_asked_for_this_field": True}
+    system = QuestOperations(means, Turn(cards=True))
+    assert system.hold("create_quest_goal", given, PERSON).state == "refused" and not system.waiting
+    waits = system.hold("create_quest_goal", {**given, "of_no_quest": True}, PERSON, "quest-1")
+    record = record_of("awaiting_approval", [(w.operation, w.inputs) for w in system.waiting], "", means.registry.get)
+    assert "your own days" in waits.why and "of_no_quest" not in str(view_of(record)["parameters"])
+    assert practiced_run(record, {}, run_step_of(means, PERSON, ""))["ok"] and calls == [("See a friend", None)]
+
+
+def test_a_plan_nobody_asked_for_can_be_proposed_only_where_a_card_shows_it():
+    from quest_ai_runner.body.hands.system_operations.lean import PROPOSABLE, LeanOperations
+
+    offered = lambda cards: {o.name for o in LeanOperations(QuestOperations(Means(registry=registry([])), Turn(cards=cards))).offered() if o.proposable}      # noqa: E731
+    assert offered(True) and offered(True) <= PROPOSABLE and offered(False) == set()
+
+
 def test_a_change_that_holds_a_record_as_a_value_is_drawn():
     record = done_record([("create_quest_goal", {"title": "swim", "start_time": {"hour": 7}, "due_date": "2026-12-26"}, {"id": "goal_9"}, "", {}, "Made.")], "", registry([]).get)
     assert "start_time" in [p["name"] for p in view_of(record)["parameters"]]
@@ -254,3 +280,41 @@ def test_a_card_that_cannot_be_drawn_costs_no_reply_unless_a_change_waits_on_it(
     assert chat_turn.drawn(None, None, SimpleNamespace(waiting=[])) == {}
     with pytest.raises(TypeError):
         chat_turn.drawn(None, None, SimpleNamespace(waiting=["a change"]))
+
+
+def test_a_change_that_would_meet_something_is_handed_back_once_with_what_it_meets():
+    spec = ToolSpec(name="create_quest_goal", description="", handler=lambda args, ctx: ToolResult(True, ""),
+                    parameters={"type": "object", "required": ["title"], "properties": {key: {"type": "string"} for key in ("title", "due_date", "start_time", "duration_minutes")}})
+    system = QuestOperations(Means(registry=ToolRegistry([spec])), Turn(message="plan it", cards=True))
+    system.busy = [{"day": "2099-12-28", "start": 600, "end": 780, "name": "Glaze bowls", "goal_id": "g1"}]
+    put = lambda title, hour: system.hold("create_quest_goal", {"title": title, "due_date": "2099-12-28", "start_time": hour}, PERSON)      # noqa: E731
+
+    met = put("call the landlord", "11:00")
+
+    assert met.state == "refused" and "Glaze bowls" in met.why and "10:00 to 13:00" in met.why and not system.waiting
+    assert put("call the landlord", "13:00").state == "waiting"
+    assert "call the landlord" in put("rest", "13:10").why      # what was proposed in this turn takes its hour too
+    assert put("rest", "13:10").state == "waiting"              # the same hour again is meant
+
+
+def test_a_change_that_leaves_the_regular_days_of_its_quest_is_handed_back_once():
+    spec = ToolSpec(name="reschedule_goal", description="", handler=lambda args, ctx: ToolResult(True, ""), parameters={"type": "object", "required": ["goal_id"], "properties": {key: {"type": "string"} for key in ("goal_id", "due_date")}})
+    system = QuestOperations(Means(registry=ToolRegistry([spec])), Turn(message="lighten it", cards=True))
+    system.regular = [{"quest_id": "q1", "days": [1, 3], "said": "Tuesday and Thursday", "goals": ["g1"]}]
+
+    assert system.leaves({"goal_id": "g1", "due_date": "2099-12-28"}) == "Tuesday and Thursday" and system.leaves({"title": "run", "due_date": "2099-12-28"}, "q1")      # a Monday
+    assert not system.leaves({"goal_id": "g1", "due_date": "2099-12-29"}) and not system.leaves({"goal_id": "g2", "due_date": "2099-12-28"}) and not system.leaves({"goal_id": "g1"})
+
+
+def test_an_answer_the_ai_suggests_waits_on_the_card_and_what_they_said_of_themselves_does_not():
+    ran = []
+
+    def spec(name, *inputs):
+        return ToolSpec(name=name, handler=lambda args, ctx: ran.append(name) or ToolResult(ok=True, text="Kept."), description=name, mutates=True, origin="standard",
+                        parameters={"type": "object", "properties": {key: {"type": "string"} for key in inputs}})
+
+    system = QuestOperations(Means(registry=ToolRegistry([spec("suggest_answer", "question_id", "question", "answer"), spec("remember_preference", "text", "about")])), Turn(message="short please", cards=True))
+    held = system.hold("suggest_answer", {"question_id": "ab12", "question": "Which debt first?", "answer": "The 24% card"}, PERSON)
+    assert held.state == "waiting" and "The 24% card" in held.why and "ab12" not in held.why and ran == []
+    assert system.hold("remember_preference", {"text": "Short", "about": "replies"}, PERSON).state == "done" and ran == ["remember_preference"]
+    assert Names().show("days", ["Mon", "Thu"]) == "Mon, Thu"

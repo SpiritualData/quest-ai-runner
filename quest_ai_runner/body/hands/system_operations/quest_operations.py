@@ -5,7 +5,10 @@ do what; the plan and the deployment decide what is closed, and ``consent`` what
 from __future__ import annotations
 
 import logging
+import re
+from contextvars import copy_context
 from dataclasses import replace
+from datetime import date, datetime
 from typing import Any, Dict, Mapping, Optional, Sequence, Tuple
 
 from esoi import implementation
@@ -20,6 +23,7 @@ from quest_ai_runner.body.hands.system_operations.reads import own_entries, read
 from quest_ai_runner.body.hands.system_operations.task_operations import WORKER
 from quest_ai_runner.body.hands.system_operations.tool_operations import tool_entries
 from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, name_of, reachable, which_quest, which_to_ask
+from quest_ai_runner.consciousness.request_intake.local_time import PERSON_ZONE
 from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolSpec
 
 log = logging.getLogger("quest-ai-runner.operations")
@@ -42,14 +46,19 @@ ANSWERS_GUIDE = ("What their solutions ask, with the answer kept for each, in th
 #: Said last, under the questions. A message too long to repeat is still at the top of what the model reads.
 ANSWERS_LAST = ("Their message once more, to read against these questions before you reply to anything in it: \u201c{}\u201d. Take it sentence by sentence: does one answer one of them, even in part (only the place, or only the time), or beside a question of theirs? Then save_answer comes first, "
                 "and your reply after it, also when the same words are kept already: that is how they see it was kept.")
+#: Said above what stands around the person's days, which one read gives before anything is decided.
+DAYS_GUIDE = ("What stands around them, across everything of theirs, read just now, so it needs no other read. It is theirs alone. Use what bears on their message, also when it is about another quest than the one they speak of, "
+              "and leave the rest unsaid. Look at the hour in NOW against each time here.")
 ANSWERS_SHOWN, OTHERS_SHOWN, REPEATED_UP_TO = 14, 6, 1500
-#: Changes that hold only what the person said about their own solutions, and that one press takes back or whose check is shown to them at once. They don't wait for a yes: asking to
+#: Changes that hold only what the person said (about their own solutions, or how things are to be done for them), and that one press takes back or whose check is shown to them at once. They don't wait for a yes: asking to
 #: confirm words just said would make a form of the talk, and asking before the check is shown would ask twice.
-IN_THEIR_WORDS = frozenset(("save_answer", "take_back_answer", "take_in_words"))
+IN_THEIR_WORDS = frozenset(("save_answer", "take_back_answer", "take_in_words", "remember_preference"))
 #: Changes that change nothing the person holds until they press something, or that only take back or pass on what they just said about their own queued or running work: a card that is
 #: itself the ask, a task not started taken off the queue, and a message to a task that runs and can't wait. A yes before these would ask twice.
 ASKED_ENOUGH = frozenset(("propose_quest_improvement", "cancel_queued_task", "message_running_task"))
 
+#: What keeping how they like replies leaves for this very reply.
+ANSWER_THAT_WAY = "it holds from this reply on: where they found your last answer wrong in form, give what it held once more in the way they like, and say in a few words that you will keep to it."
 #: Changes whose receipt a surface with cards draws under the reply, with Undo and Edit.
 RECEIPT_DRAWN = frozenset(("save_answer",))
 
@@ -84,6 +93,9 @@ class QuestOperations(SystemOperating):
         self.known: Optional[Mapping[str, Entry]] = None
         self.listed: Dict[str, Optional[Tuple[ReachableQuest, ...]]] = {}
         self.waiting: list = []                              # the changes that wait on this turn's card
+        self.busy: Sequence[Mapping[str, Any]] = ()          # what stands on an hour of their days (day, start, end, name, goal_id)
+        self.regular: Sequence[Mapping[str, Any]] = ()       # the regular weekdays of a quest of theirs (quest_id, days, said, goals)
+        self.told_of_a_clash: set = set()
         self.worked_on: list = []                            # the quests this turn's calls were about, the last one last
 
     def entries(self) -> Mapping[str, Entry]:
@@ -139,11 +151,22 @@ class QuestOperations(SystemOperating):
             return []
         return [line for line in result.text.splitlines() if line.strip()] if result.ok and (result.data or {}).get("questions") else []
 
+    def days_around(self) -> str:
+        """What stands around their days across every quest of theirs. Empty where others read along, on a plan that opens no records, and where the deployment has no such read."""
+        read = None if self.turn.shared or self.turn.docs_only or self.means.client_factory is None else getattr(self.means.client_factory(), "get_days", None)
+        try:
+            found = read(str(getattr(PERSON_ZONE.get(), "key", "") or "")) if read else None
+        except Exception as error:      # noqa: BLE001  the turn goes on without it
+            log.warning("the days around could not be read: %s", type(error).__name__)
+            found = None
+        self.busy, self.regular = (list(found.get(key) or ()) if isinstance(found, Mapping) else [] for key in ("busy", "regular"))
+        return f"{DAYS_GUIDE}\n{found['text']}" if isinstance(found, Mapping) and found.get("text") else ""
+
     def about(self, quest_id: str, person: str) -> str:
-        """Where the person is: the quest the chat is on, and what their solutions ask with the answers kept."""
-        with ScopedThreadPoolExecutor(max_workers=2) as pool:
-            quest, kept = pool.submit(self.named, quest_id), pool.submit(self.answers_kept, quest_id, person)
-            return "\n\n".join(part for part in (quest.result(), kept.result()) if part)
+        """Where the person is: the quest the chat is on, what stands around their days, and what their solutions ask with the answers kept, which stay last."""
+        with ScopedThreadPoolExecutor(max_workers=3) as pool:
+            parts = [pool.submit(copy_context().run, read, *given) for read, given in ((self.named, (quest_id,)), (self.days_around, ()), (self.answers_kept, (quest_id, person)))]
+            return "\n\n".join(part.result() for part in parts if part.result())
 
     def offered(self, request: str = "", person: str = "", subject: str = "") -> Sequence[Operation]:
         return likeliest_first(tuple(self.entries().values()), request)
@@ -160,6 +183,8 @@ class QuestOperations(SystemOperating):
         except Exception as error:      # noqa: BLE001  a receipt is promised, and a change that broke midway may have happened
             state, why = ("failed", "it could not be read") if effect == "reads" else ("unknown", "it was started, and nobody knows whether it happened")
             return Receipt(name, state, effect, why=f"{why} ({type(error).__name__})")
+        if name == "remember_preference" and inputs.get("about") == "replies" and receipt.state == "done":
+            return replace(receipt, raises=ANSWER_THAT_WAY)
         return replace(receipt, shown=self.turn.cards, raises=self.still_planned(receipt)) if name in RECEIPT_DRAWN else receipt
 
     def still_planned(self, receipt: Receipt) -> str:
@@ -197,8 +222,34 @@ class QuestOperations(SystemOperating):
             return Receipt(name, "refused", effect, why=NOT_NAMED)
         kept = {key: value for key, value in call.inputs.items() if key not in (*ASKED_FLAGS, "quest", "quest_id")}
         sentence = words.split("\n")[0]
+        meets, hour = self.meets(kept), (kept.get("due_date"), kept.get("start_time"))
+        if meets and hour not in self.told_of_a_clash:      # once: the same hour again is meant
+            self.told_of_a_clash.add(hour)
+            return Receipt(name, "refused", effect, why=f"at that hour it would meet {meets}. Choose an hour of that day that is free, or another day. If they named this very hour themselves, call it again as it is")
+        leaves, moved = self.leaves(kept, call.quest_id), (str(kept.get("goal_id") or kept.get("title")), kept.get("due_date"))
+        if leaves and moved not in self.told_of_a_clash:
+            self.told_of_a_clash.add(moved)
+            return Receipt(name, "refused", effect, why=f"it belongs to a quest with regular days ({leaves}), and that day is none of them. Choose the next of them that has room. If it is no such regular thing, comes on top of them, or they named the day, call it again as it is")
         self.waiting.append(Waiting(name, kept, call.quest_id, sentence))
-        return Receipt(name, "waiting", effect, why=f"{sentence} Nothing changes until you press Run.")
+        return Receipt(name, "waiting", effect, why=f"{sentence} Nothing changes until you say yes.")
+
+    def leaves(self, kept: Mapping[str, Any], quest_id: str = "") -> str:
+        """What they answered about the regular days of the quest a change belongs to, when it goes to another day of the week. Empty otherwise."""
+        day, goal = str(kept.get("due_date") or ""), str(kept.get("goal_id") or "")
+        if not ISO_DAY.fullmatch(day):
+            return ""
+        row = next((r for r in self.regular if (goal in r["goals"] if goal else r["quest_id"] == quest_id)), None)
+        return str(row["said"]) if row and date.fromisoformat(day).weekday() not in row["days"] else ""
+
+    def meets(self, kept: Mapping[str, Any]) -> str:
+        """What already stands at the day and hour of a change to the plan, on their days or on this turn's card, or that the hour has passed. Empty when it is free or none was given."""
+        span, now = span_of(kept, self.busy), datetime.now(PERSON_ZONE.get())
+        if span and PERSON_ZONE.get() and (span[0], span[1]) < (now.date().isoformat(), now.hour * 60 + now.minute):
+            return "the past: it is later than that already"
+        moved = {str(w.inputs.get("goal_id")) for w in self.waiting if w.inputs.get("goal_id")} | {str(kept.get("goal_id") or "")}
+        standing = [(row["day"], row["start"], row["end"], row["name"]) for row in self.busy if str(row.get("goal_id") or "") not in moved]
+        standing += [(*held, str(w.inputs.get("title") or "what you just proposed there")) for w in self.waiting if (held := span_of(w.inputs, self.busy))]
+        return next((f"\u201c{name}\u201d ({start // 60:02d}:{start % 60:02d} to {end // 60:02d}:{end % 60:02d})" for day, start, end, name in standing if span and day == span[0] and start < span[2] and span[1] < end), "")
 
     def settle(self, entry: Entry, inputs: Dict[str, Any], person: str, subject: str):
         """The call with its quest settled, or the receipt that says what it lacks."""
@@ -207,12 +258,12 @@ class QuestOperations(SystemOperating):
             inputs = clean_value(inputs, AS_GIVEN)
         if entry.takes_quest:
             named = str(inputs.get("quest") or inputs.get("quest_id") or inputs.get("quest_logs") or "").strip()
-            quest_id, why_not = which_quest(named, self.quests, subject, self.turn.shared)
+            quest_id, why_not = ("", "") if inputs.get("of_no_quest") is True else which_quest(named, self.quests, subject, self.turn.shared)
             if why_not:
                 return Receipt(name, "refused", effect, why=why_not)
         if quest_id:
             self.worked_on.append(quest_id)
-        lacks_quest = entry.needs_quest and not quest_id
+        lacks_quest = entry.needs_quest and not (quest_id or inputs.get("of_no_quest") is True or (name in ("update_goal", "complete_goal") and inputs.get("goal_id")))      # a goal is known by its id
         missing = entry.operation.missing(inputs) + (("quest",) if lacks_quest else ())
         if missing:
             why = f"required inputs were not given{which_to_ask(self.quests(), self.turn.shared) if lacks_quest else ''}"
@@ -231,6 +282,23 @@ class QuestOperations(SystemOperating):
         """Settle the quest and the missing inputs, then run."""
         call = self.settle(entry, inputs, person, subject)
         return call if isinstance(call, Receipt) else entry.run(call)
+
+
+ISO_DAY, CLOCK_TIME = re.compile(r"\d{4}-\d{2}-\d{2}"), re.compile(r"(\d{1,2}):(\d{2})(?::\d{2})?")
+UNKNOWN_LENGTH = 30      # minutes a thing is taken to need when nothing says it
+
+
+def span_of(kept: Mapping[str, Any], busy: Sequence[Mapping[str, Any]]) -> Optional[Tuple[str, int, int]]:
+    """(day, first minute, last minute) of a change that gives a day and an hour."""
+    day, clock = str(kept.get("due_date") or ""), CLOCK_TIME.fullmatch(str(kept.get("start_time") or ""))
+    if not (ISO_DAY.fullmatch(day) and clock):
+        return None
+    start, known = int(clock[1]) * 60 + int(clock[2]), next((row["end"] - row["start"] for row in busy if kept.get("goal_id") and str(row.get("goal_id")) == str(kept["goal_id"])), UNKNOWN_LENGTH)
+    try:
+        length = int(float(kept.get("duration_minutes") or known))
+    except (TypeError, ValueError):
+        length = known
+    return day, start, start + max(1, length)
 
 
 def carry_out_approved(means: Means, name: str, inputs: Mapping[str, Any], person: str, quest_id: str = "", turn: Optional[Turn] = None) -> Receipt:

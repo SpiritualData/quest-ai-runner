@@ -19,7 +19,7 @@ from quest_ai_runner.body.muscle_memory.standard_operations import default_pract
 #: Reads a card needs for the names behind ids.
 NAME_READS = ("find_quest", "list_quest_goals")
 #: Inputs nobody is shown.
-UNSEEN = frozenset(("user_asked_for_this_field", "confirm_delete", "human_statement"))
+UNSEEN = frozenset(("user_asked_for_this_field", "confirm_delete", "human_statement", "of_no_quest", "question_id"))
 #: The key under which a change's own result names the call that takes it back.
 TAKE_BACK = "take_back"
 

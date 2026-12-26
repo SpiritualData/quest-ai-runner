@@ -11,7 +11,7 @@ from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_EXPLANA
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_words import WORDS_TOOL
 from quest_ai_runner.body.hands.system_operations.quest_operations import ANSWERS_ONLY, DOCS_ONLY
-from quest_ai_runner.consciousness.request_intake.chat_progress import SAID_STATES, Trace, doing
+from quest_ai_runner.consciousness.request_intake.chat_progress import SAID_STATES, Trace, busy_with, doing
 
 log = logging.getLogger("quest-ai-runner.chat")
 Emit = Callable[[Dict[str, Any]], None]
@@ -26,10 +26,10 @@ class ChatHost(Host):
     """A chat on screen. ``cancelled`` says whether the person pressed stop, ``drain`` gives what they typed since it was last asked."""
 
     def __init__(self, emit: Emit, person: str, cancelled: Callable[[], bool], drain: Callable[[], Sequence[str]], trace_audience: str = "",
-                 shared: bool = False):
+                 shared: bool = False, whole_life: bool = False):
         self.emit, self.person, self.cancelled, self.drain = emit, person, cancelled, drain
         self.round = 0
-        self.shared = shared
+        self.shared, self.whole_life = shared, whole_life
         self.trace = Trace(emit, trace_audience) if trace_audience else None
         self.reads: List[Mapping[str, Any]] = []          # what each step read, for "How I got this"
 
@@ -41,6 +41,12 @@ class ChatHost(Host):
 
     def said_since(self) -> Sequence[Mapping[str, Any]]:
         return [{"by": self.person, "text": text} for text in self.drain()]
+
+    def busy(self, phase: str) -> None:
+        """Said between the steps, so that nobody waits before words that stand still. It says what is being done and never how far it is."""
+        said = busy_with(phase, self.whole_life)
+        if said:
+            self.send(EVENT_STATUS, text=said, step=self.round)
 
     def tell(self, steps: Sequence[request_flow_Step], receipts: Sequence[Receipt]) -> None:
         if not receipts:
@@ -132,7 +138,8 @@ def close(response: Response, host: ChatHost, plan_feature: str = "", records: M
         for ask in asks:
             host.send(EVENT_DECISION, text=ask.why or ask.said, decision_id=ask.reference, **({"data": {BESIDE: True}} if beside else {}))
         outcome = {"outcome": "asked"} if asks and not beside else {"outcome": "stopped", "stop_reason": "budget"} if response.stopped else {"outcome": "met"}
-        text = records.get("sentence") if all(r.state == "waiting" and r.effect != "reads" for r in receipts) else ""
+        only_the_card = response.text.strip() == " ".join(r.said or r.why for r in changed).strip()      # nothing was written beside it: the card's sentence says it without the button
+        text = records.get("sentence") if only_the_card and all(r.state == "waiting" and r.effect != "reads" for r in receipts) else ""
         kept = {key: value for key, value in records.items() if key != "sentence"}      # the card, its record and what became of an earlier one
         changes = changes_of(receipts)
         host.send(EVENT_RESULT, text=text or response.text, result_kind="answer", data={**outcome, **kept, "changes": changes})

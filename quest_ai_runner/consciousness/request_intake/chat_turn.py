@@ -137,7 +137,8 @@ def drawn(chat: Chat, means: Means, quest: QuestOperations) -> Dict[str, Any]:
 def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancelled: Callable[[], bool] = lambda: False,
                 drain: Callable[[], Sequence[str]] = lambda: (), limits: Limits = Limits(), pathways: Any = None) -> Response:
     """Answer one chat turn, emitting its events as they happen. A model call that fails is reported as a failed turn and raised, never saved as a reply."""
-    host = ChatHost(emit, chat.person, cancelled, drain, chat.work_trace, chat.shared)
+    whole_life = not (chat.shared or chat.docs_only)
+    host = ChatHost(emit, chat.person, cancelled, drain, chat.work_trace, chat.shared, whole_life)
     if not chat.words.strip() and not chat.attachments:
         host.send(EVENT_RESULT, text=DID_NOT_CATCH, result_kind="answer")
         host.send(EVENT_DONE, result_kind="answer")
@@ -145,7 +146,7 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
     emit(ack_event().to_dict())
     quest = LeanOperations(QuestOperations(means, replace(turn_of(chat), cancelled=cancelled)), done_before_stopping(chat.conversation), last_change_of(chat.conversation))
     system = state = ConversationOperations(LocalOperations(quest, chat.folder) if chat.local_worker else quest, chat, means, emit)
-    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=chat.preferences, private_roots=chat.private_roots), models.worker, models.checker)
+    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=chat.preferences, private_roots=chat.private_roots, whole_life=whole_life), models.worker, models.checker)
     if chat.attachments:
         look = looking_with(models.vendor, models.resolve_tier(models.worker)) if models.sees_pictures else None
         system = WithAttachments(system, chat.attachments, look, DOCS_ONLY if chat.docs_only else "")
@@ -164,7 +165,8 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
         if any(spent.values()):
             host.send("tokens", data={**spent, "total": spent["tokens_in"] + spent["tokens_out"], "final": True})
     note_rewrites(response.record)
-    records = drawn(chat, means, quest)
+    with person_clock(chat.now):      # its days are named as they are for the person
+        records = drawn(chat, means, quest)
     if quest.worked_on:      # what the conversation is about now: the quest worked on last comes first
         records["quest_ids"] = list(dict.fromkeys(reversed(quest.worked_on)))
     if state.target:

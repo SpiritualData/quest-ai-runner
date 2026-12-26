@@ -59,8 +59,8 @@ def brain_with(*turns, runner=None, quest=None, assembler=None, person="u1", ver
     return FlowBrain(Wired(services, means, person)), vendor, quest
 
 
-ADD_NOTE = ("add_note", {"text": "gutter fixed", "their_words": "note that the gutter is fixed", "settles": True})
-REMOVE_EXPERIMENT = ("delete_experiment", {"research_question_id": "rq_1", "confirm_delete": True, "their_words": "delete the experiment", "settles": True})
+ADD_NOTE = ("add_note", {"text": "gutter fixed", "their_words": "note that the gutter is fixed", "else_said": ""})
+REMOVE_EXPERIMENT = ("delete_experiment", {"research_question_id": "rq_1", "confirm_delete": True, "their_words": "delete the experiment", "else_said": ""})
 
 
 def hand(words, goal="fix the gutter"):

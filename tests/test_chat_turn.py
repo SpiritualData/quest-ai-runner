@@ -55,7 +55,7 @@ def of(events, type):
     return [e for e in events if e["type"] == type]
 
 
-ADD_NOTE = ("add_note", {"text": "gutter fixed", "their_words": "note that the gutter is fixed", "settles": True})
+ADD_NOTE = ("add_note", {"text": "gutter fixed", "their_words": "note that the gutter is fixed", "else_said": ""})
 
 
 def test_a_change_is_streamed_as_it_happens_and_told_from_its_receipt():
@@ -176,3 +176,14 @@ def test_their_words_taken_in_end_the_turn_on_the_check_that_shows_them():
     assert asks_of([taken]) == [taken]
     assert asks_of([taken, noted]) == [taken] and asks_of([noted]) == []
     assert asks_of([Receipt("take_in_words", "done", "changes", said="Your words are saved on Home.")]) == []
+
+
+def test_words_written_beside_a_card_are_the_reply_and_not_the_cards_own_sentence():
+    from types import SimpleNamespace as made
+
+    from quest_ai_runner.consciousness.request_intake.chat_events import close
+    sent, waits = [], made(state="waiting", effect="adds", operation="add_goal", said="", why="Create the goal? Nothing changes until you say yes.", reference="", passages=(), inputs={}, shown=False, words="")
+    host = made(send=lambda kind, **more: sent.append(more.get("text")), reads=[], shared=True)
+    for text in ("Noor comes first.", waits.why):
+        close(made(record=made(receipts=(waits,)), text=text, stopped=""), host, records={"sentence": "Create the goal?"})
+    assert [text for text in sent if text] == ["Noor comes first.", "Create the goal?"]

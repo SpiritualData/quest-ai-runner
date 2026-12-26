@@ -364,3 +364,11 @@ def test_a_waiting_change_that_got_no_answer_says_so_and_is_not_called_done():
         raise TimeoutError("no answer")
     out = run_waiting(record, {}, run_step)
     assert out["ok"] is False and out["unfinished"] and "don't know whether it was made" in out["why"]
+
+
+def test_a_day_changed_on_a_card_that_shows_it_once_is_saved_under_both_its_names():
+    fields = [{"name": "1.period", "type": "text"}, {"name": "1.due_date", "type": "date"}, {"name": "2.period", "type": "text"}, {"name": "2.due_date", "type": "date"}, {"name": "title", "type": "text"}]
+    record = {"declared": {"fields": fields}, "arguments": {"1.period": {"value": "2026-12-28"}, "1.due_date": {"value": "2026-12-28"}, "2.period": {"value": "2026_W53"}, "2.due_date": {"value": "2026-12-28"}}}
+    given = practiced_actions.with_same_day(record, {"1.due_date": "2026-12-31", "2.due_date": "2026-12-30"})
+    assert given == {"1.due_date": "2026-12-31", "1.period": "2026-12-31", "2.due_date": "2026-12-30"}      # a week is no second name of a day
+    assert practiced_actions.with_same_day(record, {"title": "Buy envelopes"}) == {"title": "Buy envelopes"}

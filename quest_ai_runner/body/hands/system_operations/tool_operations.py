@@ -81,7 +81,7 @@ def run_tool(means: Means, turn: Turn, spec: ToolSpec, call: Call) -> Receipt:
             turn.noted.add(call.quest_id)
             return with_newest_notes(receipt, means, [q for q in quests or () if q.quest_id == call.quest_id], call, PORTFOLIO_NOTES, BESIDE_GOALS)
         return receipt
-    quest = name_of(call.quest_id, quests)
+    quest = "your own days" if given.get("of_no_quest") else name_of(call.quest_id, quests)
     receipt = change_receipt(spec.name, effect_of(spec), means.registry.effective_args(spec, given, context), result, quest, quests, turn.shared)
     if spec.name in GOAL_OPERATIONS and receipt.state == "done" and not turn.shared:      # others read it: an earlier value is not told
         row = result.data if isinstance(result.data, Mapping) else {}

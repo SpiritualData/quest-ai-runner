@@ -36,7 +36,7 @@ def test_a_failed_channel_turn_says_so_and_is_not_saved_as_an_answer(tmp_path):
 
 
 def test_a_change_on_a_channel_is_told_and_its_record_kept(tmp_path):
-    note = calls(("add_note", {"text": "gutter fixed", "quest": "Fix the house", "their_words": "note that the gutter is fixed", "settles": True}))
+    note = calls(("add_note", {"text": "gutter fixed", "quest": "Fix the house", "their_words": "note that the gutter is fixed", "else_said": ""}))
     brain, _, quest = brain_with(note)
     runner, transport = runner_for(brain, tmp_path)
     send(runner, text="note on Fix the house: note that the gutter is fixed")

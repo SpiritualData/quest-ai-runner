@@ -96,9 +96,26 @@ def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names
         number, several, _ = parameter["name"].partition(PART)
         if several:      # the screen sets the values of each change apart
             parameter["group"] = number
-    days = {(parameter.get("group"), str(parameter["value"])) for parameter in view["parameters"] if parameter["type"] == "date"}
-    view["parameters"] = [p for p in view["parameters"] if p["type"] != "text" or not p["value"] or not isinstance(p["value"], str) or (p.get("group"), p["value"]) not in days]      # one day held under two names is shown once, as the day
+    second = same_day({p["name"]: (p["type"], p["value"]) for p in view["parameters"]})
+    view["parameters"] = [p for p in view["parameters"] if p["name"] not in second]      # one day held under two names is shown once, as the day
     return {**view, **({KEPT: kept, "said": said} if kept else {}), **also}
+
+
+def same_day(held: Mapping[str, Any]) -> Dict[str, str]:
+    """Of ``held`` (each input's name to its type and value): the text inputs that hold the same day as a date input of the same change, each with the name of that date input."""
+    group = lambda name: name.partition(PART)[0] if PART in name else ""      # noqa: E731
+    days = {(group(name), str(value)): name for name, (kind, value) in held.items() if kind == "date" and value}
+    return {name: days[(group(name), value)] for name, (kind, value) in held.items() if kind == "text" and isinstance(value, str) and value and (group(name), value) in days}
+
+
+def with_same_day(record: Mapping[str, Any], parameters: Mapping[str, Any]) -> Dict[str, Any]:
+    """``parameters`` as the person set them, and the day they changed also under the second name the card does not show: what is saved holds one day, not two."""
+    arguments, given = record.get("arguments") or {}, dict(parameters or {})
+    held = {str(f.get("name")): (str(f.get("type")), (arguments.get(str(f.get("name"))) or {}).get("value")) for f in (record.get("declared") or {}).get("fields") or () if isinstance(f, Mapping)}
+    for name, shown in same_day(held).items():
+        if given.get(shown):
+            given[name] = given[shown]
+    return given
 
 
 def with_also(record: Mapping[str, Any], became: Mapping[str, Any]) -> Dict[str, Any]:
@@ -133,7 +150,7 @@ def run_waiting(record: Mapping[str, Any], parameters: Mapping[str, Any], run_st
         return ran[-1]
 
     kit = Kit(run_step, context=context).prime(record)
-    out = run_proposed(record, dict(parameters or {}), noted, ask, kit.show, plain_text, has_internal_id, approve="never", capture=original_of, defaults=defaults_for(date.today()))
+    out = run_proposed(record, with_same_day(record, parameters), noted, ask, kit.show, plain_text, has_internal_id, approve="never", capture=original_of, defaults=defaults_for(date.today()))
     if not out.get("direct"):
         return {"ok": False, "why": str(out.get("why") or "it could not run"), "missing": out.get("missing") or [], "done": out.get("done") or []}
     if out.get("state") == "unfinished":       # something was changed, or nobody knows whether it was: what the person reads says which, and the button is not a way to do it twice
@@ -149,7 +166,7 @@ def run_waiting(record: Mapping[str, Any], parameters: Mapping[str, Any], run_st
 def correct_item(record: Mapping[str, Any], parameters: Mapping[str, Any], run_step: RunStep, ask: Optional[Callable[[str], str]] = None, context: str = "") -> Dict[str, Any]:
     """Apply changed parameters to the same item (never a second one)."""
     kit = Kit(run_step, context=context).prime(record)
-    out = correct_operation(record, dict(parameters or {}), kit.run, ask, kit.show, plain_text, has_internal_id)
+    out = correct_operation(record, with_same_day(record, parameters), kit.run, ask, kit.show, plain_text, has_internal_id)
     if not out.get("ok"):
         return {"ok": False, "why": str(out.get("why") or "it could not be corrected")}
     if not out.get("unchanged"):

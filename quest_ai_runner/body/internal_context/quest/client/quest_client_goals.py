@@ -347,6 +347,16 @@ class GoalsMixin:
             self.last_error = str(e)
             return None
 
+    def get_days(self, zone: str = "") -> Optional[Dict[str, Any]]:
+        """GET /api/planning/days: what stands around the signed-in person's days across every quest (``success``, ``text``), or ``None`` on failure (``last_error`` says why). Read-only."""
+        try:
+            resp = self._request("GET", "/api/planning/days", params={"zone": zone} if zone else {})
+            return resp if isinstance(resp, dict) else None
+        except (QuestApiError, QuestNotConfigured) as e:
+            log.warning("get_days failed: %s", e)
+            self.last_error = str(e)
+            return None
+
     def list_assignable_members(self, quest_id: str) -> List[Dict[str, Any]]:
         """GET /api/planning/quests/{quest_id}/assignable-members: the humans a goal on this quest
         can be assigned to (``[{user_id, name, email, is_owner}]``). ``[]`` on any failure."""

@@ -137,6 +137,7 @@ def revert_account_setting_spec(client_factory: Callable[[], Any]) -> ToolSpec:
 # ---------------------------------------------------------------- a lasting preference
 
 #: A preference about the person's day or week in general is their own, for every quest: it is kept where the planners read it.
+REPLIES_ABOUT = ("replies", "reply", "answers")
 SCHEDULE_ABOUT = ("schedule", "scheduling", "time", "times")
 SHOWN_BEFORE = 300
 
@@ -150,9 +151,9 @@ def remember_preference_spec(env: Mapping[str, str], client_factory=None) -> Too
             if not text:
                 return ToolResult(ok=False, text="Needs the preference in the person's words.")
             about = str(args.get("about") or "").strip().lower()
-            quest_id = "" if about in SCHEDULE_ABOUT else quest_id_of(args, ctx)
+            quest_id = "" if about in SCHEDULE_ABOUT + REPLIES_ABOUT else quest_id_of(args, ctx)
             replace = str(args.get("replace") or "").strip().lower() in ("true", "yes", "1")
-            written = factory().remember_preference(text, quest_id=quest_id or None, replace=replace)
+            written = factory().remember_preference(text, quest_id=quest_id or None, replace=replace, **({"about": "replies"} if about in REPLIES_ABOUT else {}))
             done = data_of(written) or {}
             where = str(done.get("where") or "your preferences")
             if done.get("duplicate"):
@@ -172,12 +173,13 @@ def remember_preference_spec(env: Mapping[str, str], client_factory=None) -> Too
         name="remember_preference",
         handler=handler,
         description=("Keep a lasting preference or rule the person states about how to plan or do things, added to what is already saved (never replacing it unless "
-                     "they ask to replace it): in the preferences of the quest whose work it is about, or, when it is about their day or week in general, in their scheduling instructions."),
+                     "they ask to replace it): in the preferences of the quest whose work it is about, or, when it is about their day or week in general, in their scheduling instructions, "
+                     "or, when it is about how they want to be answered (length, tone, one thing at a time), in how they like replies, which every later chat follows."),
         when_to_use="The person states how things should be from now on (always, never, only, do not schedule), even in passing, or asks to remember it. Never generated code for this.",
-        when_not_to_use="How to word this one reply. A one-off change to a goal, habit, collection or setting.",
+        when_not_to_use="A wish for this one reply only (shorten this, translate that). A one-off change to a goal, habit, collection or setting.",
         parameters={"type": "object", "required": ["text"], "properties": {
             "text": {"type": "string", "description": "The preference as one or two plain sentences in the person's own words, everything they said of it."},
-            "about": {"type": "string", "description": "quest when a quest is open or named and it is about how or when they do that quest's work; schedule when it is about their day or week in general."},
+            "about": {"type": "string", "description": "quest when a quest is open or named and it is about how or when they do that quest's work; schedule when it is about their day or week in general; replies when it is about how they want to be answered."},
             "quest_id": {"type": "string", "description": "The quest it is about."},
             "replace": {"type": "string", "description": "true only when the person asks to replace or overwrite what is saved."}}},
         mutates=True, workflow_step=False, origin="standard", context_args={"quest_id": "quest_id"},

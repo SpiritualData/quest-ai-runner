@@ -37,9 +37,9 @@ class RecordsMixin:
             body["devices"] = devices
         return self._write("PATCH", "/api/preferences/assistant/settings", body=body, label="Changing the setting")
 
-    def remember_preference(self, text: str, *, quest_id: Optional[str] = None, replace: bool = False) -> WriteResult:
-        """One stated preference added to the quest's preferences, or with no quest to the scheduling instructions."""
-        return self.edit_quest_text("preferences" if quest_id else "scheduling", text, quest_id=quest_id, add=not replace, user_requested=True)
+    def remember_preference(self, text: str, *, quest_id: Optional[str] = None, replace: bool = False, about: str = "") -> WriteResult:
+        """One stated preference added to the quest's preferences, with no quest to the scheduling instructions, or (``about`` "replies") to how they like to be answered."""
+        return self.edit_quest_text(about if about == "replies" else "preferences" if quest_id else "scheduling", text, quest_id=quest_id, add=not replace, user_requested=True)
 
     def edit_quest_text(self, field: str, value: str, *, quest_id: Optional[str] = None, add: bool = True, user_requested: bool = False,
                         human_statement: str = "") -> WriteResult:

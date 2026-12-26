@@ -253,9 +253,9 @@ GOAL_MORE = {"done_when": text("How anyone can check it is done."), "description
 
 LEAN: Tuple[Lean, ...] = (
     # ---- goals and the day
-    lean("add_goal", "A new goal is on a quest, for a day, week, month, quarter or year.", "adds", "create_quest_goal create_goal create_or_update_quest_goal", add_goal,
+    lean("add_goal", "A new goal is on a quest, or in their days with no quest, for a day, week, month, quarter or year.", "adds", "create_quest_goal create_goal create_or_update_quest_goal", add_goal,
          "title when", title=text("Verb first, their words."), when=text(WHEN), time=text(CLOCK), minutes=number("Length when placed at a time."),
-         assignee=text("A member of the quest, by name."), spec_solution_id=text("The strategy it serves."), spec_metric_id=text(), metric_target_value=number(), **GOAL_MORE),
+         of_no_quest=flag("It is part of their life and of none of their quests, as an evening with a friend."), assignee=text("A member of the quest, by name."), spec_solution_id=text("The strategy it serves."), spec_metric_id=text(), metric_target_value=number(), **GOAL_MORE),
     lean("change_goal", "An existing goal has a new title, day, time or other detail, or is marked done or not done.", "changes", "update_goal complete_goal", change_goal,
          "goal_id", goal_id=text(ID), title=text(), day=text("YYYY-MM-DD: moves it to this day."), time=text(CLOCK), minutes=number(), done=flag(),
          period=text("To move it to a week or longer: \"this\" or \"next\" with week, month, quarter or year, or \"week of YYYY-MM-DD\"."), target_date=text("YYYY-MM-DD: a new deadline."), outcome_id=text(),
@@ -287,8 +287,8 @@ LEAN: Tuple[Lean, ...] = (
     lean("read_outcomes", "A quest's measurable outcomes and their progress are read.", "reads", "list_quest_outcomes"),
     lean("add_strategy", "A strategy is added to a quest.", "adds", "add_quest_strategy", asked("add_quest_strategy"), "title",
          title=text(), approach=text(), purpose=text(), description=text(), problem_ids=many()),
-    lean("remember_preference", "A lasting preference or rule about how to plan or do things is kept.", "adds", "remember_preference", required="text",
-         text=text(), about=text(), replace=flag("true only when they ask to replace what is saved.")),
+    lean("remember_preference", "A lasting preference or rule about how to plan or do things, or about how they want to be answered, is kept.", "adds", "remember_preference", required="text",
+         text=text("In their words. About replies: with a measure, such as: At most 45 words. One idea at a time."), about=one_of("quest", "schedule", "replies"), replace=flag("true only when they ask to replace what is saved.")),
     # ---- habits and logs
     lean("add_habit", "A new recurring habit is on a quest.", "adds", "create_quest_habit", asked("create_quest_habit", minutes="duration"), "name",
          name=text("Verb first, with the smallest amount that counts."), frequency=one_of("daily", "weekly", "monthly", "quarterly", "yearly"),
@@ -374,6 +374,9 @@ LEAN: Tuple[Lean, ...] = (
     lean("save_answer", "What they say about a question one of their solutions asks is kept as their answer to it, or replaces the one kept; saying it is asking for it, also in passing, beside a question, or when it answers only a part (a time and no place).",
          "changes", "save_answer", save_answer, required="question_id question answer",
          question_id=text("In the square brackets before the question."), question=text("The question, as written."), answer=text("Their answer in their words, whole when read alone, without what only leads up to it (\"actually\", a reason, an aside), and nothing that answers another question. Only what they said: no remark of yours, such as that a part is missing.")),
+    lean("suggest_answer", "The answer you recommend to a question one of their solutions asks is put before them for their yes, also where they only gave a part of it.", "changes", "suggest_answer",
+         required="question_id question answer", question_id=text("In the square brackets before the question."), question=text("The question, as written."),
+         answer=text("The whole answer, short, as they would say it, with every part the question asks for.")),
     lean("place_quest", "A quest is moved under an intent, owner or place.", "changes", "place_quest", intent_id=text(), implementation_id=text(), owner_type=text(),
          owner_id=text()),
     lean("add_sub_intent", "A sub-intent is created under an intent.", "adds", "create_sub_intent", required="record_id name opportunity",
@@ -413,6 +416,10 @@ NOT_OFFERED = frozenset(("record_metric_result", "undo_spec_change", "revert_acc
                          "revert_quest_settings", "revert_quest_text", "revert_scheduling_link", "take_back_answer"))
 
 
+#: What the AI may put on the card under its reply unasked: the plan of the person's days, whose values they can change there before anything is made.
+PROPOSABLE = frozenset(("add_goal", "change_goal", "add_habit", "change_habit", "suggest_answer"))
+
+
 class LeanOperations(SystemOperating):
     """``QuestOperations`` offered as ``LEAN``. A call by a declared operation's own name, as a button under a reply makes it, is carried out as before."""
 
@@ -443,6 +450,7 @@ class LeanOperations(SystemOperating):
             schema = {"type": "object", "properties": properties, "required": list(entry.required)}
             found.append(Operation(entry.name, entry.does, inputs=schema, effect=entry.effect, open=bool(open_ones),
                                    closed_because="" if open_ones else there[0].closed_because, places=("quest",) if "quest" in properties else (), finds=entry.name in FINDING,
+                                   proposable=self.quest.turn.cards and entry.name in PROPOSABLE,
                                    ends_only_talk=any(operation.ends_only_talk for operation in there)))
         covered = {target for entry in LEAN for target in entry.targets} | NOT_OFFERED | set(self.by_name)
         found += [operation for name, operation in declared.items() if name not in covered]      # one a deployment added

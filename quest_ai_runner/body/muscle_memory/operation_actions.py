@@ -21,7 +21,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence
 from quest_ai_runner.body.hands.quest_operations.tools_quest_records import QUEST_TEXTS
 
 #: Arguments a person never sees: the governed ones (the person's own request is the authority) and plumbing.
-HIDDEN = frozenset({"user_asked_for_this_field", "human_statement", "open_only", "rep_id", "everything", "limit", "offset"})
+HIDDEN = frozenset({"user_asked_for_this_field", "human_statement", "open_only", "rep_id", "everything", "limit", "offset", "of_no_quest"})
 DATE_NAMES = frozenset({"due_date", "date", "start_date", "end_date", "target_date", "scheduled_date", "new_day"})
 LABELS = {"quest_id": "Quest", "goal_id": "Goal", "period": "Day or week", "due_date": "Day", "start_time": "Start time", "duration_minutes": "Length in minutes",
           "title": "Title", "text": "Text", "day": "Day", "description": "Details", "criteria": "How to tell it is done"}

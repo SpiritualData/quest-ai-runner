@@ -160,7 +160,7 @@ def test_every_turn_is_written_back():
 
 
 def test_brainstorming_holds_every_change_until_they_say_to_act():
-    brain, _, quest = brain_with(calls(("set_brainstorming", {"their_words": "let us just talk it through", "settles": True})),
+    brain, _, quest = brain_with(calls(("set_brainstorming", {"their_words": "let us just talk it through", "else_said": ""})),
                                  calls(ADD_NOTE), says("Nothing was changed."))
     events, _ = run(brain, "let us just talk it through")
     assert of(events, "mode_signal")[0]["data"]["signal"] == "enter_brainstorm"

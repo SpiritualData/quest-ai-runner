@@ -403,7 +403,10 @@ def create_quest_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolS
         quest_id = _quest_id(args, ctx)
         title = str(args.get("title") or "").strip()
         period = str(args.get("period") or "").strip()
-        if not quest_id or not title or not period:
+        of_no_quest = args.get("of_no_quest") is True      # their own life beside the quests: an evening with a friend belongs to none of them
+        if of_no_quest:
+            quest_id = ""
+        if not (quest_id or of_no_quest) or not title or not period:
             return ToolResult(ok=False, text="A goal needs a quest, a title and a period; nothing "
                                              "was created." + NO_QUEST_HINT)
         from quest_ai_runner.world.tools.placeholder_guard import placeholder_reason
@@ -432,16 +435,17 @@ def create_quest_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolS
         kwargs.update({k: args[k] for k in goal_links.LINK_KEYS if args.get(k) not in (None, "")})
         try:
             client = factory()
-            if args.get("assignee"):
+            if args.get("assignee") and quest_id:
                 kwargs["assigned_to_user_id"], why = goal_links.resolve_assignee(client, quest_id, args["assignee"])
                 if why:
                     return ToolResult(ok=False, text=f"Nothing was created: {why}")
-            goal = client.create_goal(title, period=period, quest_id=quest_id, **kwargs)
+            goal = client.create_goal(title, period=period, quest_id=quest_id or None, **kwargs)
         except Exception as e:  # QuestWriteError / QuestNotConfigured: report, never raise
             return write_failed(e, "Nothing was created")
+        where = f"quest {quest_id}" if quest_id else "no quest"
         return result_of_write(
-            goal, f"Created the {period} goal {title!r} on quest {quest_id}.",
-            noop=f"Not created: quest {quest_id} already has the {period} goal {title!r}.",
+            goal, f"Created the {period} goal {title!r} on {where}.",
+            noop=f"Not created: {where} already has the {period} goal {title!r}.",
             held=f"Not created yet: the {period} goal {title!r} is waiting for a person to approve it.",
             empty=f"Nothing was created: the goal {title!r} was refused.")
 
@@ -474,6 +478,7 @@ def create_quest_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolS
                 "target_unit": {"type": "string", "description": "Unit of the target."},
                 "parent_goal_id": {"type": "string",
                                    "description": "The longer-period goal this one serves."},
+                "of_no_quest": {"type": "boolean", "description": "It belongs to none of their quests, as an evening with a friend does. It then stands on its day on its own."},
                 **goal_links.LINK_PARAMS,
                 "user_asked_for_this_field": _ASKED_PARAM,
             },
