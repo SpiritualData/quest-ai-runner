@@ -326,7 +326,7 @@ def run_case(case, world, use_judge=True, parallel=False):
     record = {"id": case["id"], "dataset": case["dataset"], "area": case["area"],
               "quest_key": case.get("quest_key"), "mutates": mutates(case),
               "messages": case.get("messages") or [case["message"]]}
-    conv = None
+    conv, convs = None, []          # the chat a message goes to, and every chat this case opened
     setup = case_setup.CaseSetup(case)
     empty = case.get("account") == "empty"
     if empty:          # its own identity with nothing on it: none of the seeded world is part of this case
@@ -356,15 +356,22 @@ def run_case(case, world, use_judge=True, parallel=False):
         else:
             conv = setup.conversation or create_conversation(conversation_quests(case, world))
             record["conversation"] = conv
+            convs.append(conv)
             setup.store_earlier(conv)
-            for message in record["messages"]:
+            for number, message in enumerate(record["messages"]):
+                fresh = number > 0 and number == case.get("new_chat_at")
+                if fresh:          # what the chat before taught is saved after its reply, so it is waited for as a person's pause would
+                    W.settle_card_set(W.card_snapshot)
+                    conv = create_conversation(conversation_quests(case, world))
+                    record["conversation"] = conv
+                    convs.append(conv)
                 sent = time.monotonic()
                 attached = setup.attachment_ids if not turns else None          # files go with the first message
                 events = setup.send_team(message) if setup.team else sse_send(conv, message, auto_run=case.get("auto_run", True),
                                                                               attachment_ids=attached)
                 turn_seconds.append(turn_time(events, time.monotonic() - sent))
                 record["turn_seconds"] = list(turn_seconds)
-                turns.append({"message": message, "events": events})
+                turns.append({"message": f"[in a new chat] {message}" if fresh else message, "events": events})
         time.sleep(1.0)  # let the backend finish persisting writes before the second snapshot
         after = W.snapshot(world)
         changes = W.diff(before, after)
@@ -374,7 +381,7 @@ def run_case(case, world, use_judge=True, parallel=False):
         changes += case_setup.link_changes(setup.links_before, after["scheduling_links"])
         changes += case_setup.schedule_changes(schedules_before, setup.schedules())
         changes += case_setup.record_changes(records_before, setup.records())
-        queued = W.conversation_tasks(conv) if conv else []
+        queued = [task for one in convs for task in W.conversation_tasks(one)]
         for task in queued:
             tid = W.task_id_of(task)
             where = f" on environment {task['env_id']}" if task.get("env_id") else ""
@@ -389,7 +396,7 @@ def run_case(case, world, use_judge=True, parallel=False):
             after["tasks"].setdefault(tid, W.task_line(task))
             after.setdefault("task_fields", {})[tid] = {k: task.get(k) for k in ("scheduled_date", "scheduled_time", "recurrence", "env_id")}
             api("DELETE", f"/api/assistant-tasks/{tid}")  # never let the dev lane execute it
-        proposals = conversation_proposals(conv) if conv else []
+        proposals = [card for one in convs for card in conversation_proposals(one)]
         evidence = J.build_evidence(turns, queued, proposals)
         after["approval_cards"] = evidence["approval_cards"]
         if case_setup.watched(case):
@@ -439,7 +446,7 @@ def run_case(case, world, use_judge=True, parallel=False):
         record["traceback"] = traceback.format_exc()[-1500:]
         record["score"], record["passed"] = None, False
     finally:
-        if conv:
+        if convs:
             # An inline chat write leaves a finished task row behind (source chat, result "Added
             # the experiment ...") a moment AFTER the turn returns, and every later turn on that
             # quest is shown it as "what actually happened" (core quest_activity_context). Left in
@@ -447,11 +454,13 @@ def run_case(case, world, use_judge=True, parallel=False):
             # revert had deleted. Wait for it to land, then remove this conversation's rows.
             try:
                 time.sleep(3.0)
-                W.delete_conversation_tasks(conv)
+                for one in convs:
+                    W.delete_conversation_tasks(one)
             except Exception:  # noqa: BLE001 -- cleanup must not mask the case's own result
                 pass
             if not setup.team:
-                delete_conversation(conv)
+                for one in convs:
+                    delete_conversation(one)
         # RESTORE CARD CONTENT this case changed on an already-existing card (the id-only sweep
         # above never sees this: the id was already in the baseline). Runs in `finally` so a case
         # that raised mid-turn still gets its card drift undone, not just a clean one. A restore

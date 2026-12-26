@@ -190,6 +190,10 @@ def case_problems(case):
                 isinstance(m, dict) and m.get("role") in ("user", "assistant") and isinstance(m.get("content"), str) and m["content"].strip()
                 and set(m) <= ({"role", "content", "name"} if team else {"role", "content"}) for m in items):
             problems.append("earlier must be a list of {role: user|assistant, content} (name only on team_chat)")
+    if "new_chat_at" in case:
+        at, said = case["new_chat_at"], case.get("messages") or []
+        if isinstance(at, bool) or not isinstance(at, int) or not 0 < at < len(said) or team:
+            problems.append("new_chat_at must be the number (from 0) of a later item of messages, not on team_chat")
     limit = case.get("max_seconds")
     if "max_seconds" in case and (isinstance(limit, bool) or not isinstance(limit, (int, float)) or limit <= 0):
         problems.append("max_seconds must be a number above 0")
