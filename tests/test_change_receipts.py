@@ -46,7 +46,7 @@ def waiting_system(events):
     record = {"state": "awaiting_approval", "arguments": {"title": {"value": "x"}},
               "proposed_steps": [{"call": "create_quest_goal", "arguments": {"title": "x"}}]}
     chat = Chat(person="p", words="yes", now=datetime(2026, 3, 4), conversation=({"by": "assistant", "text": "?", "record": record},),
-                claim_waiting=lambda: bool(events.append("claim") or True), release_waiting=lambda: events.append("release"))
+                claim_waiting=lambda card: bool(events.append("claim") or True), release_waiting=lambda card: events.append("release"))
     return ConversationOperations(None, chat, Means(), lambda event: None)
 
 

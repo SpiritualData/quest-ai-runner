@@ -38,10 +38,10 @@ ANSWERS_GUIDE = ("What their solutions ask, with the answer kept for each, in th
                  "or changes one, also in passing or beside a question of theirs, first keep it with save_answer, and do nothing else with it (no goal, habit or note) unless they ask. Look at every question here: "
                  "a message can answer several, each kept by a call of its own that holds only the words answering that one. "
                  "Part of an answer is kept too, a time without a place for example, and added to when they say the rest. When they change one part of an answer kept, the new answer is the kept one with that part changed: every "
-                 "other part of it stays (kept \u201cSundays after lunch\u201d, said \u201cActually Saturdays\u201d: \u201cSaturdays after lunch\u201d). Thinking aloud, a question or a maybe is no answer. "
+                 "other part of it stays (kept \u201cSundays after lunch\u201d, said \u201cActually Saturdays\u201d: \u201cSaturdays after lunch\u201d). Thinking aloud, a question or a maybe is no answer. Nor is what they ask you to make: a goal, habit or note they ask for, with its day and time, is that request only (\u201cAdd a goal: ring mum on Wednesday\u201d changes no answer about how often they call). "
                  "Asked what is next here, begin with the first that is not answered.")
 #: Said last, under the questions. A message too long to repeat is still at the top of what the model reads.
-ANSWERS_LAST = ("Their message once more, to read against these questions before you reply to anything in it: \u201c{}\u201d. Does a part of it answer one of them? Then save_answer comes first, "
+ANSWERS_LAST = ("Their message once more, to read against these questions before you reply to anything in it: \u201c{}\u201d. Take it sentence by sentence: does one answer one of them, even in part (only the place, or only the time), or beside a question of theirs? Then save_answer comes first, "
                 "and your reply after it, also when the same words are kept already: that is how they see it was kept.")
 ANSWERS_SHOWN, OTHERS_SHOWN, REPEATED_UP_TO = 14, 6, 1500
 #: Changes that hold only what the person said about their own solutions, and that one press takes back or whose check is shown to them at once. They don't wait for a yes: asking to
@@ -197,7 +197,7 @@ class QuestOperations(SystemOperating):
         kept = {key: value for key, value in call.inputs.items() if key not in (*ASKED_FLAGS, "quest", "quest_id")}
         sentence = words.split("\n")[0]
         self.waiting.append(Waiting(name, kept, call.quest_id, sentence))
-        return Receipt(name, "waiting", effect, why=f"{sentence} It is on a card under this reply, and nothing changes until they press Run.")
+        return Receipt(name, "waiting", effect, why=f"{sentence} Nothing changes until you press Run.")
 
     def settle(self, entry: Entry, inputs: Dict[str, Any], person: str, subject: str):
         """The call with its quest settled, or the receipt that says what it lacks."""

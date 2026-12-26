@@ -50,8 +50,8 @@ class Chat:
     cards: bool = False                                          # the surface shows a waiting change on a card with Run, Edit and Cancel
     work_trace: str = ""                                         # "owner" or "shared": who sees the work trace; empty sends none
     mode: str = ""                                               # "brainstorm" or "normal" where this conversation can switch; empty where it can't
-    claim_waiting: Callable[[], bool] = lambda: True             # takes the waiting card so its change runs once; False when it was taken already
-    release_waiting: Callable[[], None] = lambda: None           # gives the card back when its change did not run
+    claim_waiting: Callable[[str], bool] = lambda message_id: True             # takes the card that waits under this message so its change runs once; False when it was taken already
+    release_waiting: Callable[[str], None] = lambda message_id: None           # gives the card back when its change did not run
     private_roots: Tuple[str, ...] = ()                          # folders of the machine a reply never shows
     hand_first: str = ""                                         # a goal that goes to a worker before anything is decided (the terminal's resume)
     local_worker: bool = False                                   # the worker runs on their own computer, so it is offered for any work, files included

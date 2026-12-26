@@ -87,7 +87,7 @@ def test_a_yes_runs_the_waiting_change_once_and_the_earlier_card_says_so():
     calls, taken = [], []
     means = Means(registry=registry(calls))
     record = record_of("awaiting_approval", [("create_quest_goal", {"title": "stretch"})], "add stretch", means.registry.get)
-    chat = chat_with(({"by": "assistant", "text": "Create it?", "record": record},), claim_waiting=lambda: not taken and not taken.append(1))
+    chat = chat_with(({"by": "assistant", "text": "Create it?", "record": record},), claim_waiting=lambda card: not taken and not taken.append(1))
     system = ConversationOperations(QuestOperations(means, Turn(cards=True)), chat, means, lambda event: None)
 
     offered = next(o for o in system.offered() if o.name == RUN_WAITING)
@@ -146,3 +146,40 @@ def test_a_card_under_an_earlier_reply_is_corrected_where_it_waits():
     assert system.target["record"]["proposed_steps"][0]["arguments"]["title"] == "swim"
 
     assert system.hold(RUN_WAITING, {"changes": {"title": "swim"}}, PERSON).state == "done" and [args["title"] for _, args in calls] == ["swim"]      # the card says so already: only the yes is new
+
+
+def test_of_two_cards_that_wait_only_the_one_meant_is_changed_and_a_call_that_does_not_say_is_refused():
+    from quest_ai_runner.consciousness.request_intake.chat_state import CANCEL_WAITING, EDIT_WAITING, RUN_WAITING, ConversationOperations
+
+    calls = []
+    means = Means(registry=registry(calls))
+    card = lambda title: record_of("awaiting_approval", [("create_quest_goal", {"title": title})], title, means.registry.get)      # noqa: E731
+    conversation = ({"by": "assistant", "id": "m1", "text": "?", "record": card("rise at seven")}, {"by": "assistant", "id": "m2", "text": "?", "record": card("buy curtains")})
+    system = ConversationOperations(QuestOperations(means, Turn(cards=True)), chat_with(conversation), means, lambda event: None)
+
+    unsaid = system.hold(EDIT_WAITING, {"changes": {"title": "rise at six"}}, PERSON)
+    edited = system.hold(EDIT_WAITING, {"card": "rise at seven", "changes": {"title": "rise at six"}}, PERSON)
+    system.hold(CANCEL_WAITING, {"card": "Buy curtains"}, PERSON)      # as the screen writes it
+
+    assert unsaid.state == "refused" and edited.state == "done" and "rise at seven" in edited.said
+    assert next(o for o in system.offered() if o.name == RUN_WAITING).inputs["required"] == ["card"]
+    became = {t["message_id"]: t["record"] for t in (system.target, *system.target["others"])}
+    assert became["m1"]["proposed_steps"][0]["arguments"]["title"] == "rise at six" and became["m2"]["state"] == "cancelled" and calls == []
+
+
+def test_what_was_changed_at_once_stays_with_the_card_beside_it_and_can_be_taken_back():
+    from quest_ai_runner.api import practiced_run
+    from quest_ai_runner.body.hands.system_operations.cards import finished, last_change_of, taken_back_record
+
+    means = Means(registry=registry([]))
+    quest = QuestOperations(means, Turn(message="stretch, and add swim", cards=True))
+    quest.carry_out("create_quest_goal", {"title": "stretch"}, PERSON)
+    quest.hold("create_quest_goal", {"title": "swim"}, PERSON)
+    out = finished(chat_with(), means, quest)
+
+    assert out["practiced"]["state"] == "awaiting_approval" and out["practiced"]["also"]["state"] == "done"
+    entry = {"by": "assistant", "id": "m1", "text": "", "record": out["practiced_record"]}
+    assert take_backs_of((entry,)) == {("delete_quest_goal", "goal_9")} and last_change_of((entry,)) is not None
+    where, record = taken_back_record((entry,), [("delete_quest_goal", {"goal_id": "goal_9"})])
+    assert where["id"] == "m1" and record["state"] == "awaiting_approval" and record["also"]["state"] == "undone"
+    assert practiced_run(out["practiced_record"], {}, run_step_of(means, PERSON, ""))["view"]["also"]["state"] == "done"

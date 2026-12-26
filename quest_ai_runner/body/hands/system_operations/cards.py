@@ -12,7 +12,7 @@ from hubofhubs.api import Receipt
 
 from quest_ai_runner.body.muscle_memory.argument_provenance import source_of
 from quest_ai_runner.body.muscle_memory.operation_actions import fields_for
-from quest_ai_runner.body.muscle_memory.practiced_actions import KEPT, view_of
+from quest_ai_runner.body.muscle_memory.practiced_actions import ALSO, KEPT, view_of
 from quest_ai_runner.body.muscle_memory.reply_presentation import Names
 from quest_ai_runner.body.muscle_memory.standard_operations import default_practiced_operations
 
@@ -173,8 +173,11 @@ def finished(chat: Any, means: Any, system: Any) -> Dict[str, Any]:
         changes = [(w.operation, {**w.inputs, **({"quest_id": w.quest_id} if w.quest_id else {})}) for w in system.waiting]
         record = record_of("awaiting_approval", changes, chat.words, spec_of, chat.subject)
         out["sentence"] = " ".join(w.sentence for w in system.waiting)
+        if system.turn.made:      # what was changed at once stays seen, and can be taken back, beside the card
+            record[ALSO] = done_record(system.turn.made, chat.words, spec_of, chat.subject)
     elif (undone := taken_back_record(chat.conversation, system.turn.made)) is not None:      # the earlier card says so; no second card
-        return {"practiced_target": {"record": undone, "view": view_of(undone, run_step)}}
+        entry, record = undone
+        return {"practiced_target": {"record": record, "view": view_of(record, run_step), "message_id": str(entry.get("id") or "")}}
     elif system.turn.made:
         record = done_record(system.turn.made, chat.words, spec_of, chat.subject)
     if record is None:
@@ -182,14 +185,23 @@ def finished(chat: Any, means: Any, system: Any) -> Dict[str, Any]:
     return {**out, "practiced": view_of(record, run_step), "practiced_record": record}
 
 
-def taken_back_record(conversation: Sequence[Mapping[str, Any]], made: Sequence[tuple]) -> Optional[Dict[str, Any]]:
-    """The newest earlier record, as undone, when the changes just made are all that takes it back. None otherwise."""
-    last = next((e["record"] for e in reversed(conversation) if isinstance(e.get("record"), Mapping) and e["record"].get("state") in ("done", "corrected")), None)
+def records_in(conversation: Sequence[Mapping[str, Any]]) -> List[Tuple[Mapping[str, Any], Mapping[str, Any]]]:
+    """(entry, record) of every change earlier replies hold, the oldest first; what a reply changed at once comes before what waits on its card."""
+    held = [(entry, entry["record"]) for entry in conversation if isinstance(entry.get("record"), Mapping)]
+    return [pair for entry, record in held for pair in (*([(entry, record[ALSO])] if isinstance(record.get(ALSO), Mapping) else ()), (entry, record))]
+
+
+def taken_back_record(conversation: Sequence[Mapping[str, Any]], made: Sequence[tuple]) -> Optional[Tuple[Mapping[str, Any], Dict[str, Any]]]:
+    """The newest earlier reply and its record, as undone, when the changes just made are all that takes it back. None otherwise."""
+    entry, last = next(((e, r) for e, r in reversed(records_in(conversation)) if r.get("state") in ("done", "corrected")), (None, None))
     if last is None or not made:
         return None
     ids = lambda name, inputs: (name, tuple(sorted(str(v) for k, v in inputs.items() if k.endswith("_id") and k != "quest_id")))      # noqa: E731
     wanted = {ids(back["call"], back["arguments"]) for step in last.get("steps") or () for back in back_of_step(step)}
-    return {**last, "state": "undone"} if wanted and wanted == {ids(name, inputs) for name, inputs, *_ in made} else None
+    if not wanted or wanted != {ids(name, inputs) for name, inputs, *_ in made}:
+        return None
+    undone = {**last, "state": "undone"}
+    return entry, undone if last is entry["record"] else {**entry["record"], ALSO: undone}
 
 
 def run_step_of(means: Any, person: str, words: str = ""):
@@ -223,6 +235,8 @@ def replaced_since(step: Mapping[str, Any], about: str) -> bool:
 def changes_in(record: Mapping[str, Any], about: str = "") -> List[str]:
     """What a stored record says happened, one line for each change, with what takes it back. ``about``: what is so now, by which an answer replaced since is told as that and no more, since its
     old words beside the new ones read as two records that disagree."""
+    if isinstance(record.get(ALSO), Mapping):
+        return [*changes_in(record[ALSO], about), *changes_in({key: value for key, value in record.items() if key != ALSO}, about)]
     state = str(record.get("state") or "")
     if state in ("awaiting_approval", "asking"):
         return [f"waiting on the card, not made: {s['call']} {s['arguments']}" for s in record.get("proposed_steps") or ()]
@@ -247,7 +261,7 @@ def with_its_changes(entry: Mapping[str, Any], about: str = "") -> Mapping[str, 
         return entry
     notes = "\n".join(changes_in(record, about))
     text = str(entry.get("text") or "")
-    for step in record.get("steps") or ():
+    for step in (*((record.get(ALSO) or {}).get("steps") or ()), *(record.get("steps") or ())):
         if step.get("said") and replaced_since(step, about):
             text = text.replace(str(step["said"]), "").strip()
     return {"by": entry.get("by"), "text": f"{text}\n[{notes}]".strip()}
@@ -256,8 +270,7 @@ def with_its_changes(entry: Mapping[str, Any], about: str = "") -> Mapping[str, 
 def last_change_of(conversation: Sequence[Mapping[str, Any]]) -> Optional[Tuple[str, List[Dict[str, Any]]]]:
     """(what undoing it reverses, in words; the calls that undo it) of the newest change made in this conversation, when it can be taken back. None
     otherwise, also when it was undone already."""
-    record = next((e["record"] for e in reversed(conversation) if isinstance(e.get("record"), Mapping)
-                   and e["record"].get("state") in ("done", "corrected", "undone")), None)
+    record = next((r for _, r in reversed(records_in(conversation)) if r.get("state") in ("done", "corrected", "undone")), None)
     if record is None or record.get("state") == "undone":
         return None
     steps = list(record.get("steps") or ())
@@ -273,16 +286,15 @@ def last_change_of(conversation: Sequence[Mapping[str, Any]]) -> Optional[Tuple[
 def waits_in(conversation: Sequence[Mapping[str, Any]]) -> Tuple[str, ...]:
     """What earlier replies proposed and still waits on its card, each by the name the person reads."""
     waiting = [e["record"] for e in conversation if isinstance(e.get("record"), Mapping) and e["record"].get("state") == "awaiting_approval"]
-    named = [str(next((v for k, v in (step.get("arguments") or {}).items() if k in ("name", "title") and v), "")) for record in waiting for step in record.get("proposed_steps") or ()]
+    named = [str(next((v for k, v in (step.get("arguments") or {}).items() if k.split(PART)[-1] in ("name", "title") and v), "")) for record in waiting for step in record.get("proposed_steps") or ()]
     return tuple(f"\u201c{name}\u201d (only proposed: it still waits on its card for their yes)" for name in dict.fromkeys(named) if name)
 
 
 def take_backs_of(conversation: Sequence[Mapping[str, Any]]) -> FrozenSet[Tuple[str, str]]:
     """(operation, record id) of each call that takes back a change made earlier in this conversation."""
     found = set()
-    for entry in conversation:
-        record = entry.get("record")
-        if not isinstance(record, Mapping) or record.get("state") not in ("done", "corrected"):
+    for _, record in records_in(conversation):
+        if record.get("state") not in ("done", "corrected"):
             continue
         for step in record.get("steps") or ():
             for back in back_of_step(step):

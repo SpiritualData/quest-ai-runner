@@ -74,6 +74,8 @@ class Kit:
 #: The key under which a change's own result says what it now holds and where ({"id", "name", "question", "value", "quest", "quest_id"}), so the screen can show the value and open it.
 #: ``said`` beside it is the sentence of the change: a reply that is only that sentence is not shown twice.
 KEPT = "kept"
+#: The key under which a reply's record holds the record of what was changed at once, beside the change that waits on its card.
+ALSO = "also"
 
 
 def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names: Optional[Names] = None, context: str = "") -> Dict[str, Any]:
@@ -83,7 +85,13 @@ def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names
         kit.prime(record)
     kept = [step["data"][KEPT] for step in record.get("steps") or () if isinstance((step.get("data") or {}).get(KEPT), Mapping)] if record.get("state") in ("done", "undone") else []
     said = str(((record.get("declared") or {}).get("undo") or {}).get("template") or "Undone.") if record.get("state") == "undone" else " ".join(str(step.get("said") or "") for step in record.get("steps") or ()).strip()
-    return {**practiced_view(record, kit.show, kit.choices), **({KEPT: kept, "said": said} if kept else {})}
+    also = {ALSO: view_of(record[ALSO])} if isinstance(record.get(ALSO), Mapping) else {}
+    return {**practiced_view(record, kit.show, kit.choices), **({KEPT: kept, "said": said} if kept else {}), **also}
+
+
+def with_also(record: Mapping[str, Any], became: Mapping[str, Any]) -> Dict[str, Any]:
+    """``became`` still holding what the same reply had changed at once: running or dropping its card changes nothing about that."""
+    return {**became, **({ALSO: record[ALSO]} if record.get(ALSO) else {})}
 
 
 def finished(operation: str, kind: str) -> None:
@@ -104,7 +112,8 @@ def run_waiting(record: Mapping[str, Any], parameters: Mapping[str, Any], run_st
     if out.get("state") == "unfinished":       # something was changed, or nobody knows whether it was: what the person reads says which, and the button is not a way to do it twice
         return {"ok": False, "why": out["reply"], "missing": [], "done": out.get("steps") or [], "unfinished": True}
     finished(str(out.get("operation", "")), "direct")
-    return {"ok": True, "reply": out["reply"], "record": out["record"], "view": view_of(out["record"], run_step, kit.names), "model_calls": out.get("model_calls", 0)}
+    became = with_also(record, out["record"])
+    return {"ok": True, "reply": out["reply"], "record": became, "view": view_of(became, run_step, kit.names), "model_calls": out.get("model_calls", 0)}
 
 
 def correct_item(record: Mapping[str, Any], parameters: Mapping[str, Any], run_step: RunStep, ask: Optional[Callable[[str], str]] = None, context: str = "") -> Dict[str, Any]:
@@ -115,7 +124,8 @@ def correct_item(record: Mapping[str, Any], parameters: Mapping[str, Any], run_s
         return {"ok": False, "why": str(out.get("why") or "it could not be corrected")}
     if not out.get("unchanged"):
         finished(str(record.get("operation", "")), "corrected")
-    return {"ok": True, "reply": out["reply"], "record": out["record"], "view": view_of(out["record"], run_step, kit.names), "unchanged": bool(out.get("unchanged"))}
+    became = with_also(record, out["record"])
+    return {"ok": True, "reply": out["reply"], "record": became, "view": view_of(became, run_step, kit.names), "unchanged": bool(out.get("unchanged"))}
 
 
 def undo_item(record: Mapping[str, Any], run_step: RunStep, context: str = "") -> Dict[str, Any]:
@@ -127,14 +137,15 @@ def undo_item(record: Mapping[str, Any], run_step: RunStep, context: str = "") -
     if not out.get("unchanged"):
         finished(str(record.get("operation", "")), "undone")
         unlearn(record)
-    return {"ok": True, "reply": out["reply"], "record": out["record"], "view": view_of(out["record"], run_step, kit.names), "unchanged": bool(out.get("unchanged"))}
+    became = with_also(record, out["record"])
+    return {"ok": True, "reply": out["reply"], "record": became, "view": view_of(became, run_step, kit.names), "unchanged": bool(out.get("unchanged"))}
 
 
 def cancel_item(record: Mapping[str, Any]) -> Dict[str, Any]:
     """Cancel an operation that waited: nothing ran."""
     if record.get("state") not in ("awaiting_approval", "asking"):
         return {"ok": False, "why": "only an operation that is waiting can be cancelled"}
-    cancelled = cancel_record(record)
+    cancelled = with_also(record, cancel_record(record))
     return {"ok": True, "reply": "Cancelled. Nothing was changed.", "record": cancelled, "view": view_of(cancelled)}
 
 
