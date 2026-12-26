@@ -1,8 +1,9 @@
 """The specification of one quest as the hub's Specify what work settles reads and adds to it.
 
 Role: ``QuestSpecRecords`` for one quest, with the two things a quest keeps in another shape than a folder does. The intent is the quest itself: its name and its vision are the person's, so they
-are read here and never written. What is known is kept by a solution, one line for each thing in its ``knowledge``, so a quest-wide rule goes to the solution it bears on. Every write is the
-AI's own: Quest keeps a field a person wrote as theirs. Only a change the person said yes to (``approved``) is made there too, with the words it rests on."""
+are read here and never written. What is known is kept by a solution, one line for each thing in its ``knowledge``, so a rule for the whole quest goes to its first solution, where every chat on the quest reads it; the rest of that text stays
+as it is. Every write is the AI's own: Quest keeps a field a person wrote as theirs. Two are made there too, with the words they rest on: a change the person said yes to (``approved``), and one more
+line of what is known, since that is what the person just said and it leaves theirs as it was."""
 from __future__ import annotations
 
 import hashlib
@@ -12,8 +13,9 @@ from typing import Any, Dict, List, Mapping, Tuple
 from quest_ai_runner.body.internal_context.quest.spec_records import QuestSpecRecords, outcome, same
 
 KNOWN = re.compile(r"^- (?P<claim>.+) \((?P<kind>assumption|best guess|evidence|theory|perspective|lesson); source: (?P<source>.*)\)$")
-NEEDS_A_SOLUTION = "a quest keeps what is known with the solution it bears on: name that solution in about, and when none of them fits or there is none yet, add the one it belongs to first"
+NEEDS_A_SOLUTION = "a quest keeps what is known with a solution, and it has none yet: add the one this belongs to first and name it in about"
 THEIR_FIELD = "so it is theirs"                  # how ``spec_records.said_plainly`` says that a person wrote the field
+TRIES = 4                                        # a write finds that somebody else changed the solution meanwhile, and is made again on what is there now
 THEIRS = "the name and the vision of a quest are the person's own, and they change them on the quest"
 UNKNOWN_FIELDS = {"metrics": ("intent_id",), "solutions": ("intent_id",), "problems": ("intent_id",), "ideals": ("intent_id",)}
 
@@ -75,7 +77,7 @@ class QuestSpecifications(QuestSpecRecords):
         if table == "intents" or target == self.quest_id:
             return {"status": "refused", "reason": THEIRS}
         if op == "add" and table == "knowledge":
-            return self.add_known(dict(edit["fields"]))
+            return self.add_known(dict(edit["fields"]), words)
         if op == "retire" and "#k" in target:
             return self.without_known([target])
         if op == "milestone" and (edit.get("fields") or {}).get("met"):
@@ -87,16 +89,30 @@ class QuestSpecifications(QuestSpecRecords):
 
     # ---- what is known ----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-    def write_known(self, solution_id: str, lines: List[str]) -> Mapping[str, Any]:
-        record = self.seen[solution_id]
-        return outcome(self.client.edit_spec_record(solution_id, {"knowledge": "\n".join(lines)}, int(record.get("revision") or 1), **self.said)) or {"status": "applied"}
+    def write_known(self, solution_id: str, without: List[str], new: str = "", words: str = "") -> Mapping[str, Any]:
+        """The solution's knowledge without the lines of those ids and with ``new`` after it, every other character as it was. ``words``: what the person said, when the new line is theirs."""
+        said, answer = dict(self.said), {}
+        for _ in range(TRIES):
+            record = self.seen[solution_id]
+            lines = str((record.get("fields") or {}).get("knowledge") or "").splitlines()
+            text = "\n".join(line for line in lines if not (line.strip() and known_id(solution_id, line.strip()) in without))
+            text = "\n".join(part for part in (text.rstrip("\n"), new) if part)
+            got = self.client.edit_spec_record(solution_id, {"knowledge": text}, int(record.get("revision") or 1), **said)
+            answer = outcome(got) or {"status": "applied"}
+            if answer["status"] == "applied":
+                return answer
+            code = str(got.get("code") or "") if isinstance(got, Mapping) else ""
+            if code == "FIELD_LOCKED" and words and not said:
+                said = {"human_statement": words}
+            elif code != "REVISION_CONFLICT":
+                return answer
+            self.read()
+        return answer
 
-    def lines_of(self, solution_id: str) -> Dict[str, str]:
-        return {ident: line for ident, (line, _) in known_in(solution_id, (self.seen[solution_id].get("fields") or {}).get("knowledge", "")).items()}
-
-    def add_known(self, fields: Mapping[str, Any]) -> Mapping[str, Any]:
+    def add_known(self, fields: Mapping[str, Any], words: str = "") -> Mapping[str, Any]:
         tables = self.read()
-        about = [ident for ident in str(fields.get("solution_ids") or "").split(";") if ident in tables.get("solutions", {})]
+        solutions = [ident for ident, row in tables.get("solutions", {}).items() if not row.get("archived")]
+        about = [ident for ident in str(fields.get("solution_ids") or "").split(";") if ident in solutions] or solutions[:1]
         if not about:
             return {"status": "refused", "reason": NEEDS_A_SOLUTION}
         claim = str(fields["claim"])
@@ -105,7 +121,7 @@ class QuestSpecifications(QuestSpecRecords):
         replaced = [ident for ident in str(fields.get("replaces") or "").split(";") if ident in tables["knowledge"]]
         elsewhere = [ident for ident in replaced if ident.split("#")[0] != about[0]]
         new = line_of(claim, str(fields.get("kind") or "lesson"), str(fields.get("source") or ""))
-        answer = self.write_known(about[0], [line for ident, line in self.lines_of(about[0]).items() if ident not in replaced] + [new])
+        answer = self.write_known(about[0], replaced, new, words if str(fields.get("source") or "").startswith("person:") else "")
         if answer["status"] != "applied":
             return answer
         if elsewhere:
@@ -116,7 +132,7 @@ class QuestSpecifications(QuestSpecRecords):
         """Lines that no longer hold are taken out; Quest's history of the solution keeps them."""
         self.read()
         for solution in dict.fromkeys(ident.split("#")[0] for ident in idents):
-            answer = self.write_known(solution, [line for ident, line in self.lines_of(solution).items() if ident not in idents])
+            answer = self.write_known(solution, idents)
             if answer["status"] != "applied":
                 return answer
         return {"status": "applied"}

@@ -5,6 +5,7 @@ of ``QuestSpecifications`` hold while it is worked out; what it would write is k
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, Callable, Dict, List, Mapping, Sequence
 
 from hubofhubs.api import Receipt
@@ -14,6 +15,7 @@ from quest_ai_runner.body.internal_context.quest.quest_specifications import Que
 
 KEEP_OPERATION = "keep_what_was_settled"      # the call as the host keeps it; no planner is offered it
 DRAFTED = "drafted-"                          # an id that stands for a specification that is not there yet
+DRAFTED_ID = re.compile(rf"{DRAFTED}\d+")
 
 
 class CopyOfQuest:
@@ -79,11 +81,9 @@ class QuestSpecificationDraft(QuestSpecifications):
 
 def keep_after_yes(client: Any, quest_id: str, inputs: Mapping[str, Any]) -> Receipt:
     """Write what was put up, on the quest as it is now. What was already there stays as it is; what no longer fits is said."""
-    source, stands_for, missed, written = QuestSpecifications(client, quest_id, approved=True), {}, [], 0
+    source, stands_for, missed, lost, written = QuestSpecifications(client, quest_id, approved=True), {}, [], [], 0
     for one in inputs.get("edits") or ():
-        text = json.dumps(one["edit"])
-        for drafted, real in stands_for.items():
-            text = text.replace(drafted, real)
+        text = DRAFTED_ID.sub(lambda found: stands_for.get(found.group(), found.group()), json.dumps(one["edit"]))
         edit = json.loads(text)
         answer = source.apply(edit) if DRAFTED not in text else {"status": "refused", "reason": "what it belongs to could not be written"}
         if answer.get("status") in ("applied", "unchanged"):
@@ -93,7 +93,15 @@ def keep_after_yes(client: Any, quest_id: str, inputs: Mapping[str, Any]) -> Rec
                 stands_for[made] = str(answer["target"])
         else:
             missed.append(str(answer.get("reason") or "it could not be written"))
-    lines = "; ".join(str(line) for line in inputs.get("lines") or ())
+            lost.append(called(edit))
+    kept = [str(line) for line in inputs.get("lines") or () if not any(name and name in str(line) for name in lost)]
+    lines = "; ".join(kept)
     if not written:
         return Receipt(KEEP_OPERATION, "failed", "adds", why=f"nothing could be kept: {'; '.join(dict.fromkeys(missed)) or 'there was nothing to write'}")
-    return Receipt(KEEP_OPERATION, "done", "adds", said=f"Kept for next time: {lines}" + (f" Not all of it could be written: {'; '.join(dict.fromkeys(missed))}." if missed else ""))
+    return Receipt(KEEP_OPERATION, "done", "adds", said=f"Kept for next time: {lines}" + (f" This could not be kept: {'; '.join(filter(None, lost)) or 'a part of it'} ({'; '.join(dict.fromkeys(missed))})." if missed else ""))
+
+
+def called(edit: Mapping[str, Any]) -> str:
+    """What an edit is called in the lines the person said yes to."""
+    fields = edit.get("fields") or {}
+    return " ".join(str(fields.get("claim") or fields.get("name") or edit.get("key") or edit.get("value") or "").split())

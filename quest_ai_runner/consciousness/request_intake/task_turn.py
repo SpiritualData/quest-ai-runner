@@ -17,6 +17,7 @@ from quest_ai_runner.body.hands.system_operations.lean import LeanOperations
 from quest_ai_runner.body.hands.system_operations.quest_operations import QuestOperations
 from quest_ai_runner.body.hands.system_operations.task_operations import WORKER, TaskOperations
 from quest_ai_runner.body.internal_context.run_store.task_result import ANSWER, CANCELLED, CONFIRM, DEEP, TaskResult
+from quest_ai_runner.consciousness.request_intake.chat_specifications import specified_for
 from quest_ai_runner.consciousness.request_intake.chat_events import note_rewrites
 from quest_ai_runner.consciousness.request_intake.chat_turn import Models, tokens_of
 from quest_ai_runner.consciousness.request_intake.local_time import person_clock
@@ -66,6 +67,13 @@ def task_is_asked(parts: Parts) -> Parts:
     return replace(parts, not_asked_for=not_asked_for)
 
 
+def specified_of_task(task: QueuedTask, means: Means, models: Models) -> Any:
+    """What is specified for the task's quest, read only: a task's words can be an AI's own, and only a person settles something."""
+    if not task.quest_id or means.client_factory is None:
+        return None
+    return specified_for(task.quest_id, means.client_factory(), models.vendor, models.resolve_tier(models.checker), reads_only=True)
+
+
 def run_task(task: QueuedTask, means: Means, models: Models, host: TaskHost, worker: GoalWorker, limits: Limits = TASK_LIMITS) -> TaskResult:
     """Run ``task`` and say what it came to. A model call that fails before any work is raised, so the executor holds or fails the task and never saves it as
     an answer; one that fails after a worker ran keeps the worker's results."""
@@ -85,7 +93,7 @@ def run_task(task: QueuedTask, means: Means, models: Models, host: TaskHost, wor
 
     try:
         with person_clock(task.now):
-            response = respond_to_request(asked, system, parts, limits, host)
+            response = respond_to_request(asked, system, parts, limits, host, specified_of_task(task, means, models))
     except Exception:
         if not worker.results:
             raise

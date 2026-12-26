@@ -12,8 +12,8 @@ from quest_ai_runner.body.internal_context.quest.quest_specification_draft impor
 from quest_ai_runner.body.internal_context.quest.quest_specifications import QuestSpecifications
 
 TIER = "fast"
-#: How long a finished reply waits to say what was kept. The reading runs beside the reply and is mostly done before it.
-WAIT_SECONDS = 3.0
+#: How long a finished reply waits to know whether there is anything to keep. The reading runs beside the reply and is mostly done before it; when there is something, the hub waits until it is written.
+WAIT_SECONDS = 12.0
 
 
 def specified_for(quest_id: str, client: Any, vendor: Any, model: str, name: str = "", vision: str = "", reads_only: bool = False, wait_seconds: float = WAIT_SECONDS,

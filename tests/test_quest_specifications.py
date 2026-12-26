@@ -81,17 +81,41 @@ def test_a_later_word_takes_the_place_of_the_earlier_one_and_a_line_somebody_wro
     assert "No builder" not in text and "Builders may be called on Sundays." in text and text.startswith("Ask Ada first.")
 
 
-def test_what_is_the_persons_is_not_written_over():
+def test_what_a_person_wrote_stays_as_it_is_and_what_they_say_is_added_to_it():
     quest = SpecifiedQuest(locked={"knowledge"})
-    assert settled(quest, "Never on Sundays.", [rule("Not on Sundays.", "Never on Sundays")])[0] == ()
+    theirs = "Ask Ada first.\n\n- Tools:\n    - the long ladder\n    - two buckets"
+    quest.records["r1"]["fields"]["knowledge"] = theirs
+    assert settled(quest, "Never on Sundays.", [rule("Not on Sundays.", "Never on Sundays")])[0] == ("Not on Sundays.",)
+    assert quest.records["r1"]["fields"]["knowledge"].startswith(theirs + "\n- Not on Sundays. (") and quest.made == [("r1", {"human_statement": "Never on Sundays"})]
     kept, asked = settled(quest, "It is about the garden now.", [{"type": "change", "about": HOME, "field": "name", "value": "Garden", "words": "about the garden now"}])
     assert kept == () and "person's own" in asked[1]
 
 
-def test_what_is_known_of_the_whole_quest_is_given_back_until_it_has_a_solution():
+def test_a_solution_somebody_changed_meanwhile_is_read_again_and_both_stay():
+    class Moved(SpecifiedQuest):
+        moved = False
+
+        def edit_spec_record(self, record_id, fields, expected_revision, **more):
+            if not self.moved:
+                self.moved = True
+                self.records[record_id]["fields"]["knowledge"] = "- Ada wrote this just now."
+                self.records[record_id]["revision"] += 1
+            if expected_revision != self.records[record_id]["revision"]:
+                return {"refused": True, "code": "REVISION_CONFLICT"}
+            return super().edit_spec_record(record_id, fields, expected_revision, **more)
+    quest = Moved()
+    assert settled(quest, "Never on Sundays.", [rule("Not on Sundays.", "Never on Sundays")])[0] == ("Not on Sundays.",)
+    assert quest.records["r1"]["fields"]["knowledge"].startswith("- Ada wrote this just now.\n- Not on Sundays.")
+
+
+def test_a_rule_for_the_whole_quest_goes_to_its_first_solution_and_is_given_back_where_there_is_none():
+    whole = {**rule("Nothing costs more than 900.", "Nothing may cost more than 900"), "about": [HOME]}
     quest = SpecifiedQuest()
-    kept, asked = settled(quest, "Nothing may cost more than 900.", [{**rule("Nothing costs more than 900.", "Nothing may cost more than 900"), "about": [HOME]}], [rule("Nothing costs more than 900.", "Nothing may cost more than 900")])
-    assert "name that solution" in asked[1] and kept == ("Nothing costs more than 900.",)
+    kept, asked = settled(quest, "Nothing may cost more than 900.", [whole])
+    assert kept == ("Nothing costs more than 900.",) and len(asked) == 1 and "Nothing costs more than 900." in quest.records["r1"]["fields"]["knowledge"]
+    quest.records.clear()
+    kept, asked = settled(quest, "Nothing may cost more than 900.", [whole])
+    assert kept == () and "it has none yet" in asked[1]
 
 
 def test_a_reached_milestone_is_marked_in_quest():
@@ -149,5 +173,17 @@ def test_where_changes_wait_what_was_settled_is_one_ask_and_their_yes_keeps_it()
 
 def test_a_yes_that_can_no_longer_be_carried_out_says_why():
     quest = SpecifiedQuest()
+    quest.records.clear()
     receipt = keep_after_yes(quest, HOME, {"lines": ["x"], "edits": [{"edit": {"op": "add", "table": "knowledge", "key": "x", "fields": {"claim": "x", "kind": "lesson", "source": "s", "solution_ids": "gone"}}, "made": ""}]})
-    assert receipt.state == "failed" and "name that solution" in receipt.why
+    assert receipt.state == "failed" and "it has none yet" in receipt.why
+
+
+def test_a_yes_to_many_things_puts_each_with_its_own_and_names_only_what_was_written():
+    quest = SpecifiedQuest()
+    edits = [{"edit": {"op": "add", "table": "solutions", "key": f"Way {n}", "fields": {"name": f"Way {n}", "approach": f"Go way {n}."}}, "made": f"drafted-{n}"} for n in range(1, 12)]
+    edits += [{"edit": {"op": "add", "table": "knowledge", "key": "k", "fields": {"claim": f"Belongs to {n}.", "kind": "lesson", "source": "s", "solution_ids": f"drafted-{n}"}}, "made": ""} for n in (1, 11, 99)]
+    receipt = keep_after_yes(quest, HOME, {"lines": ["Belongs to 1.", "Belongs to 11.", "Belongs to 99."], "edits": edits})
+    known = {row["fields"]["name"]: row["fields"].get("knowledge", "") for row in quest.records.values()}
+    assert "Belongs to 11." in known["Way 11"] and "Belongs to 1." in known["Way 1"] and "11" not in known["Way 1"]
+    kept, lost = receipt.said.split(" This could not be kept: ")
+    assert "Belongs to 11." in kept and "Belongs to 99." not in kept and "Belongs to 99." in lost
