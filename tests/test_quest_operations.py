@@ -584,6 +584,11 @@ def test_a_log_read_with_no_quest_open_lists_the_quests_it_belongs_to():
     registry.get("read_collection").handler = lambda args, ctx: ToolResult(True, "Shoes: 90", data={"quest_ids": [RUN]})
     system = QuestOperations(Means(registry=registry, client_factory=lambda: quest), Turn())
     assert "Spending is capped at 300 USD." in [p.text for p in system.carry_out("read_collection", {"collection": "Costs"}, "u1", "").passages]
+    quest.notes[RUN] = [{"text": f"note {n}", "author_label": "Ana", "created_at": f"2026-03-0{n}T10:00:00Z"} for n in range(1, 6)]
+    read = system.carry_out("read_collection", {"collection": "Costs"}, "u1", "").passages
+    assert [p.text for p in read][-3:] == ["note 3", "note 4", "note 5"] and "holds where the current state says otherwise" in read[-1].where
+    quest.broken.add("read")
+    assert "Shoes: 90" in [p.text for p in system.carry_out("read_collection", {"collection": "Costs"}, "u1", "").passages], "the log is told when the notes can't be read"
 
 
 def test_a_change_of_a_quests_fields_is_told_in_the_words_that_were_saved():

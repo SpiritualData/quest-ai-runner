@@ -1,6 +1,7 @@
 """The runner's tools as the operations Quest declares: what each does, what it serves, what it changes, and how a call of one is carried out."""
 from __future__ import annotations
 
+import logging
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from functools import partial
@@ -12,10 +13,12 @@ from hubofhubs.api import Operation, Receipt
 from quest_ai_runner.body.hands.system_operations.cards import before_of, goal_row
 from quest_ai_runner.body.hands.system_operations.entries import READ_CHARS, Call, Entry, Means, Turn, with_quest_input
 from quest_ai_runner.body.hands.system_operations.goal_facts import GOAL_OPERATIONS, goal_sentence
-from quest_ai_runner.body.hands.system_operations.receipts import QUEST_RECORD_READS, ReadFrom, change_receipt, read_receipt
+from quest_ai_runner.body.hands.system_operations.receipts import QUEST_RECORD_READS, ReadFrom, change_receipt, note_passage, read_receipt
 from quest_ai_runner.body.hands.system_operations.which_quest import name_of, some_of
 from quest_ai_runner.intelligence.critical_thinking.esoi_application.status_snapshot import PORTFOLIO_QUESTS
 from quest_ai_runner.world.tools.tools import ToolContext, ToolSpec
+
+log = logging.getLogger("quest-ai-runner.operations")
 
 #: What a tool that writes does, by the first word of its name. A writing tool that fits none changes something.
 EFFECT_OF_VERB = {"add": "adds", "create": "adds", "record": "adds", "remember": "adds", "propose": "adds", "delete": "removes",
@@ -27,6 +30,9 @@ QUEST_OPTIONAL = frozenset(("create_decision", "remember_preference", "create_ta
 
 #: Reads of one quest's records that are made in each of their quests when none is open or named.
 READ_ACROSS = QUEST_RECORD_READS - {"list_asks", "read_spec_records"}
+
+
+NEWEST_NOTES = 3
 
 
 def effect_of(spec: ToolSpec) -> str:
@@ -68,7 +74,8 @@ def run_tool(means: Means, turn: Turn, spec: ToolSpec, call: Call) -> Receipt:
     of_quests = isinstance(result.data, Mapping) and result.data.get("quest_ids")      # a log says which quests it belongs to
     quests = call.quests() if call.quest_id or of_quests else None
     if not spec.mutates:
-        return read_receipt(result, ReadFrom(spec.name, call.quest_id, call.subject, quests), int(given.get("limit") or 15), given.get("whole_record_ids") or ())
+        receipt = read_receipt(result, ReadFrom(spec.name, call.quest_id, call.subject, quests), int(given.get("limit") or 15), given.get("whole_record_ids") or ())
+        return with_newest_notes(receipt, means, of_quests, call) if of_quests and receipt.passages else receipt
     quest = name_of(call.quest_id, quests)
     receipt = change_receipt(spec.name, effect_of(spec), means.registry.effective_args(spec, given, context), result, quest, quests, turn.shared)
     if spec.name in GOAL_OPERATIONS and receipt.state == "done" and not turn.shared:      # others read it: an earlier value is not told
@@ -79,6 +86,21 @@ def run_tool(means: Means, turn: Turn, spec: ToolSpec, call: Call) -> Receipt:
     if result.status.value == "applied":
         turn.made.append((spec.name, dict(given), result.data, call.quest_id, before, receipt.said))
     return receipt
+
+
+def with_newest_notes(receipt: Receipt, means: Means, quest_ids: Sequence[str], call: Call) -> Receipt:
+    """A log read with the newest notes of its quest: the written current state is told beside a log, and a date or a plan in it may have been overtaken by a note since."""
+    quests = call.quests()
+    found = []
+    for quest in [q for q in quests or () if q.quest_id in quest_ids and q.stands]:
+        try:
+            notes = means.client_factory().list_quest_notes(quest.quest_id, limit=NEWEST_NOTES)
+        except Exception as error:      # noqa: BLE001  the log was read, and that is what was asked
+            log.warning("newest notes not read: %s: %s", type(error).__name__, error)
+            continue
+        source = ReadFrom("list_quest_notes", quest.quest_id, call.subject, quests)
+        found += [replace(passage, where=f"{passage.where}, which holds where the current state says otherwise") for passage in (note_passage(note, source) for note in notes[-NEWEST_NOTES:]) if passage.text]
+    return replace(receipt, passages=receipt.passages + tuple(found), total=receipt.total + len(found) if receipt.total is not None else None) if found else receipt
 
 
 def run_across(means: Means, turn: Turn, spec: ToolSpec, call: Call) -> Receipt:
