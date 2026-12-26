@@ -55,6 +55,7 @@ class Turn:
     cancelled: Callable[[], bool] = lambda: False                # true once the person pressed Stop
     take_backs: frozenset = frozenset()                          # (operation, record id) that takes back a change made earlier in this conversation
     waits: Tuple[str, ...] = ()                                  # what earlier replies proposed and still waits for a yes on its card
+    noted: set = field(default_factory=set)                      # the quests whose newest notes were given beside another read
     made: list = field(default_factory=list)                     # (operation, inputs, result data, quest id, before) of each change made
 
 

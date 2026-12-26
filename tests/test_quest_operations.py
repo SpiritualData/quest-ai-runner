@@ -99,7 +99,7 @@ class Cards:
         return None
 
 
-def operations(quest=None, turn=Turn(), **means):
+def operations(quest=None, turn=None, **means):
     quest = quest or Quest()
     means.setdefault("registry", registry_for(quest))
     means.setdefault("client_factory", lambda: quest)
@@ -435,7 +435,7 @@ def test_a_read_that_failed_is_not_an_empty_one_and_a_part_says_how_many_there_a
     assert call(operations(web=Web()), "read_web_page", {"url": "https://example.org"}).state == "failed"
     assert "older" in call(operations(), "list_quest_notes", {"limit": 1}).why
     part = call(operations(), "list_quest_goals", {"limit": 2})
-    assert (len(part.passages), part.total, part.partial) == (2, 3, True)
+    assert (len([p for p in part.passages if "goal_id" in p.text]), part.partial) == (2, True)
     assert part.passages[0].about == "2026-04-01" and "goal_1" in part.passages[0].text
 
 
@@ -629,3 +629,13 @@ def test_a_goal_under_their_own_name_is_made_at_once_and_waits_only_while_all_th
     goal = filled(system, "create_quest_goal", assignee="Ana Silva")
     assert call(system, "create_quest_goal", goal).state != "waiting" and not asks
     assert system.hold("create_quest_goal", goal, "u1", HOME).state == "waiting" and asks
+
+
+def test_the_goals_of_a_quest_come_with_its_newest_notes_once_a_turn():
+    quest = Quest()
+    system = operations(quest)
+    first, again = call(system, "list_quest_goals"), call(system, "list_quest_goals")
+    assert first.passages[-1].text == "the roof leaks" and "no goal has" in first.passages[-1].where and not first.partial
+    assert len(again.passages) == len(first.passages) - 1
+    quest.broken.add("read")
+    assert call(operations(quest), "list_quest_goals").state == "done"

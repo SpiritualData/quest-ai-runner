@@ -79,8 +79,8 @@ def likeliest_first(entries: Sequence[Entry], request: str) -> Sequence[Operatio
 class QuestOperations(SystemOperating):
     """Quest's operations for one turn. It is a class because the list and the reachable quests are read once and kept for the turn."""
 
-    def __init__(self, means: Means, turn: Turn = Turn(), approved: bool = False):
-        self.means, self.turn, self.approved = means, turn, approved     # approved: the person has said yes, so nothing waits again
+    def __init__(self, means: Means, turn: Optional[Turn] = None, approved: bool = False):
+        self.means, self.turn, self.approved = means, turn or Turn(), approved     # approved: the person has said yes, so nothing waits again
         self.known: Optional[Mapping[str, Entry]] = None
         self.listed: Dict[str, Optional[Tuple[ReachableQuest, ...]]] = {}
         self.waiting: list = []                              # the changes that wait on this turn's card
@@ -233,8 +233,8 @@ class QuestOperations(SystemOperating):
         return call if isinstance(call, Receipt) else entry.run(call)
 
 
-def carry_out_approved(means: Means, name: str, inputs: Mapping[str, Any], person: str, quest_id: str = "", turn: Turn = Turn()) -> Receipt:
+def carry_out_approved(means: Means, name: str, inputs: Mapping[str, Any], person: str, quest_id: str = "", turn: Optional[Turn] = None) -> Receipt:
     """Carry out a call the person said yes to (``entries.Held``), once. The host keeps the call and sees to it that this runs once."""
     spec = means.registry.get(name) if means.registry else None
     said = {flag: True for flag in ASKED_FLAGS if spec is not None and flag in spec.properties()}
-    return QuestOperations(means, turn, approved=True).carry_out(name, {**inputs, **said}, person, quest_id)
+    return QuestOperations(means, turn or Turn(), approved=True).carry_out(name, {**inputs, **said}, person, quest_id)
