@@ -627,11 +627,12 @@ quest, and say which quest each write landed on.
 
 
 def period_dates_note():
-    """The calendar dates a seeded goal's period implies, as ground truth.
+    """The calendar dates a seeded goal's period implies, and the clock, as ground truth.
 
     A goal is stored with a period (``2026_W42``, ``2026_10``), not a date. A reply that says the
     section is due "18 October" is reading the week's Sunday off that period, which is real. Without
-    this the judge saw only the period string and zeroed such replies as an invented fact.
+    this the judge saw only the period string and zeroed such replies as an invented fact. The model
+    answering is told the time of day too, so a reply that says what time it is now is not inventing it.
     """
     import datetime
     today = datetime.date.today()
@@ -642,6 +643,8 @@ def period_dates_note():
     last = nxt - datetime.timedelta(days=1)
     return ("\n# CALENDAR FACTS DERIVED FROM GOAL PERIODS (real, not invented)\n"
             f"- today is {today.isoformat()} ({today.strftime('%A')}).\n"
+            f"- the time on the person's clock during this conversation was about "
+            f"{datetime.datetime.now().strftime('%H:%M')}; a reply may say what time of day it is.\n"
             f"- a goal in period {iso[0]}_W{iso[1]:02d} runs Monday {monday.isoformat()} to Sunday "
             f"{sunday.isoformat()}; a reply that says it is due or ends on {sunday.day} "
             f"{sunday.strftime('%B')} (or 'in {(sunday - today).days} days') is correct.\n"

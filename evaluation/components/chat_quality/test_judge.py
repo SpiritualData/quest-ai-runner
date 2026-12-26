@@ -437,3 +437,14 @@ def test_the_card_under_a_reply_is_evidence_with_what_it_shows():
         {"name": "0__due", "label": "Day", "value": "2026-12-30", "display": "30 December", "group": "1"}, {"name": "0__note", "label": "Note", "value": "", "display": ""}]}
     turn = J.build_evidence([{"message": "m", "events": [{"event": "done", "content": "New dates are below.", "practiced": card}]}])["turns"][0]
     assert turn["card_under_reply"]["shows"] == {"1. Day": "30 December"} and "nothing is changed yet" in turn["card_under_reply"]["state"]
+
+
+def test_the_judge_is_told_the_time_of_day_the_person_had():
+    import datetime
+    from evaluation.components.chat_quality.judge import period_dates_note
+
+    before = datetime.datetime.now().strftime("%H:%M")
+    note = period_dates_note()
+    after = datetime.datetime.now().strftime("%H:%M")
+
+    assert "person's clock" in note and (before in note or after in note)
