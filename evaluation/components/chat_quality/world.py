@@ -437,6 +437,7 @@ def snapshot(world=None):
         goals = goals_of(qid)
         starts = goal_starts(qid)
         snap["quests"][key] = {
+            "name": state.get("name") or None,
             "outcome": state.get("outcome"),
             "current_state": state.get("current_state"),
             "acceptance_criteria": state.get("acceptance_criteria"),
@@ -508,7 +509,7 @@ def diff(before, after):
     changes = []
     for key, now in after["quests"].items():
         was = before["quests"].get(key, {})
-        for field in ("outcome", "current_state", "acceptance_criteria", "preferences", "purpose",
+        for field in ("name", "outcome", "current_state", "acceptance_criteria", "preferences", "purpose",
                       "timeline_days", "autopilot_mode"):
             if was.get(field) != now.get(field):
                 changes.append(f"quest[{key}].{field}: {was.get(field)!r} -> {now.get(field)!r}")
@@ -1052,7 +1053,7 @@ def revert(before, after, world=None, attempts_left=2):
         qid = world["quests"][key]
         # A field write by this key is only ever PARKED (the AI field-write gate), so a changed field goes back through the in-process human restore; a REST PATCH left
         # preferences holding the last run's text, and the next run was judged on a world that already held the answer.
-        fields = ("outcome", "current_state", "acceptance_criteria", "timeline_days", "preferences", "purpose")
+        fields = ("name", "outcome", "current_state", "acceptance_criteria", "timeline_days", "preferences", "purpose")
         if any(was.get(field) != now.get(field) for field in fields):
             restore_quest_fields(key, qid)
         # Measurable outcomes are a list the chat can append to (add_quest_measurable_outcome), so
@@ -1135,7 +1136,7 @@ def restore_quest_fields(key, qid):
     plan = {qid: {"outcome": spec["outcome"], "current_state": spec["current_state"],
                   "timeline_days": spec["timeline_days"],
                   "acceptance_criteria": f"{spec['acceptance_criteria']} ({TAG})",
-                  "preferences": "", "purpose": ""}}
+                  "preferences": "", "purpose": "", "name": ""}}      # the seeded quests have no name: they are called by their outcome
     python = os.environ.get("QUAL_BACKEND_PYTHON") or str(BACKEND_DIR / "venv" / "bin" / "python3")
     script = Path(__file__).resolve().parent / "restore_own_fields.py"
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
@@ -1162,7 +1163,7 @@ def restore_drifted_fields(state):
     for key, qid in state["quests"].items():
         now, spec = quest_state(qid), QUESTS[key]
         want = {"outcome": spec["outcome"], "current_state": spec["current_state"], "timeline_days": spec["timeline_days"]}
-        drifted = [field for field, value in want.items() if now.get(field) != value]
+        drifted = [field for field, value in want.items() if now.get(field) != value] + ["name"] * bool(now.get("name"))
         if drifted:
             print(f"quest {key}: {', '.join(drifted)} left changed by an earlier run, restored")
             restore_quest_fields(key, qid)
