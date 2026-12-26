@@ -142,7 +142,7 @@ def create_task_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
             return ToolResult(ok=False, text="A goal belongs to a quest, and this run has none: pass quest_id.")
         if ctx.task_id:
             kwargs["parent_task_id"] = ctx.task_id
-        for key in ("title", "scheduled_date", "scheduled_time", "assignee_user_id"):
+        for key in ("title", "scheduled_date", "scheduled_time", "assignee_user_id", "recurrence"):
             if args.get(key) not in (None, ""):
                 kwargs[key] = args[key]
         try:
@@ -190,7 +190,8 @@ def create_task_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
                     "criteria": {"type": "string"}, "distinct_from_existing": {"type": "boolean"}}},
             "assignee_user_id": {"type": "string", "description": "A team member whose AI lane runs the task (a user id)."},
             "scheduled_date": {"type": "string", "description": "YYYY-MM-DD."},
-            "scheduled_time": {"type": "string", "description": "HH:MM."}}},
+            "scheduled_time": {"type": "string", "description": "HH:MM."},
+            "recurrence": {"type": "object", "description": "For work that comes back: frequency (daily, weekly, monthly), days (like Mon) and time (HH:MM)."}}},
         mutates=True, workflow_step=False, origin="standard",
         keywords=("task", "tasks", "follow", "spawn", "spawned", "followup", "subtask", "queue",
                   "delegate", "goal"),

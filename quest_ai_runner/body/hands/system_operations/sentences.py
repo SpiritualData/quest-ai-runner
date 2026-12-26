@@ -26,6 +26,7 @@ SENTENCES: Mapping[str, Tuple[str, str]] = {
     "mark_insight_acted_on": ("The insight is marked as acted on: {note}", "mark the insight as acted on"),
     "update_outcome_progress": ("The outcome on {quest} stands at {progress_pct}%: {note}", "record {progress_pct}% on an outcome of {quest}"),
     "create_task": ("A task is queued on {quest} and has not run yet: {text}", "queue the task \u201c{text}\u201d"),
+    "queue_tasks_in_order": ("These are queued, each to start when the one before it is done: {steps}", "queue {steps} one after another"),
     "assign_goal": ("{goal} is handed to the person you named, with the next step \u201c{next_step}\u201d", "hand over {goal}"),
     "update_goal": ("{goal} is updated", "update {goal}"),
     "complete_goal": ("{goal} is marked {done_word}", "mark {goal} {done_word}"),
@@ -54,7 +55,7 @@ SENTENCES = {**SENTENCES, "update_quest_fields": ("On {quest}, {fields_now}", "c
 OWN_WORDS = frozenset(("add_collection_entry", "update_collection_entry", "add_collection_field", "change_account_setting", "remember_preference",
                        "update_quest_settings", "update_quest_habit", "create_scheduling_link", "update_scheduling_link", "propose_quest",
                        "revert_collection_entry", "remove_collection_field", "revert_account_setting", "revert_scheduling_link", "revert_quest_settings",
-                       "revert_quest_habit", "revert_quest_text", "save_answer", "take_back_answer", *(f"quick_write_{name}" for name in QUEST_FIELDS)))
+                       "revert_quest_habit", "message_running_task", "cancel_queued_task", "propose_quest_improvement", "revert_quest_text", "save_answer", "take_back_answer", *(f"quick_write_{name}" for name in QUEST_FIELDS)))
 
 
 def plain(text: Any) -> str:  # standards-waive: logic-in-its-layer hides the id shapes Quest makes, listed in ID_TOKEN

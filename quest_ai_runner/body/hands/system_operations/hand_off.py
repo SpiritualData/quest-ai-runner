@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import inspect
+from datetime import date
 from dataclasses import replace
 from functools import partial
 from typing import Any, Mapping, Sequence
@@ -11,7 +12,7 @@ from hubofhubs.api import Passage, Receipt, run_goal_accepts
 from quest_ai_runner.body.hands.quest_operations.tools_quest_words import take_in_words_spec
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn, offer
 from quest_ai_runner.body.hands.system_operations.goal_facts import clock_words, day_words
-from quest_ai_runner.body.hands.system_operations.sentences import plain, sentence, shown
+from quest_ai_runner.body.hands.system_operations.sentences import EVERY, plain, sentence, shown
 from quest_ai_runner.body.hands.system_operations.which_quest import name_of
 from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolSpec
 
@@ -22,8 +23,8 @@ def accepted(function: Any, offered: Mapping[str, Any]) -> Mapping[str, Any]:
     """The arguments of ``offered`` that ``function`` takes and that hold something."""
     parameters = inspect.signature(function).parameters
     every = any(p.kind is p.VAR_KEYWORD for p in parameters.values())
-    # ``start`` only where it is named: a runner that merely tolerates it would start now while the receipt names a later day
-    return {key: value for key, value in offered.items() if value and (key in parameters or every and key != "start")}
+    # ``start`` and ``recurrence`` only where they are named: a runner that merely tolerates one would start now, once, while the receipt says otherwise
+    return {key: value for key, value in offered.items() if value and (key in parameters or every and key not in ("start", "recurrence"))}
 
 
 def start_words(start: str) -> str:
@@ -31,14 +32,34 @@ def start_words(start: str) -> str:
     return f" to start on {day_words(start)}" + (f" at {clock_words(start)}" if "T" in start else "") if start else ""
 
 
+def recurrence_of(repeat: str, days: Sequence[str] = (), start: str = "") -> Mapping[str, Any]:
+    """How work comes back, as a task keeps it: weekly work on the weekday of its first time where no other is named, each time at the hour of the first. Empty for work done once."""
+    if not repeat:
+        return {}
+    day, _, clock = start.partition("T")
+    named = [str(d)[:3].capitalize() for d in ([days] if isinstance(days, str) else days or ())] or ([date.fromisoformat(day).strftime("%a")] if day else [])
+    return {"frequency": repeat, **({"days": named} if named and repeat == "weekly" else {}), **({"time": clock[:5]} if clock else {})}
+
+
+FULL_DAY = {name[:3]: name for name in ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")}
+
+
+def repeat_words(again: Mapping[str, Any]) -> str:
+    """`` and again every week on Mon`` for work that comes back, empty for work done once."""
+    return f", and again {EVERY[again['frequency']]}" + (f" on {', '.join(FULL_DAY.get(d, d) for d in again['days'])}" if again.get("days") else "") + "," if again else ""
+
+
 def hand_work(name: str, runner: Any, turn: Turn, call: Call) -> Receipt:
     """Give the goal to ``runner`` and say what became of it. Work that was queued has not run, and a run that did not reach the goal is never done."""
     goal = str(call.inputs["goal"])
     named = f"\u201c{shown(goal)}\u201d"
     start = str(call.inputs.get("start") or "")
-    extra = accepted(runner.run_goal, {"context_preamble": turn.persona, "requester_user_id": call.person, "quest_id": call.quest_id, "start": start})
+    again = recurrence_of(str(call.inputs.get("repeat") or ""), call.inputs.get("repeat_on") or (), start)
+    extra = accepted(runner.run_goal, {"recurrence": again, "context_preamble": turn.persona, "requester_user_id": call.person, "quest_id": call.quest_id, "start": start})
     if start and "start" not in extra:
         return Receipt(name, "refused", "hands_on", why="work can't be set to start later here")
+    if again and "recurrence" not in extra:
+        return Receipt(name, "refused", "hands_on", why="work can't be set to repeat here")
     if run_goal_accepts(runner, "cancel_check"):
         extra = {**extra, "cancel_check": turn.cancelled}
     try:
@@ -54,7 +75,7 @@ def hand_work(name: str, runner: Any, turn: Turn, call: Call) -> Receipt:
         return Receipt(name, "failed", "hands_on", why=f"{lead} {sentence(plain(result.error or output))}".strip())
     passages = (Passage(output, where="the worker's report"),) if output else ()
     if result.deferred:
-        return Receipt(name, "handed_on", "hands_on", said=f"The work {named} is queued{start_words(start)} and has not run yet.", passages=passages,
+        return Receipt(name, "handed_on", "hands_on", said=f"The work {named} is queued{start_words(start)}{repeat_words(again)} and has not run yet.", passages=passages,
                        reference=str(result.session_id or ""))
     return Receipt(name, "done", "hands_on", said=f"The work {named} is done.", passages=passages, reference=str(result.session_id or ""))
 
@@ -109,6 +130,7 @@ def acting_entries(means: Means, turn: Turn) -> Sequence[Entry]:
         offer("hand_to_environment", "The work is queued for their connected computer, which runs it later and reports back.",
               "Work that needs their own computer, files or signed-in apps.", "Work that can be done here and now.",
               partial(hand_work, "hand_to_environment", means.environment, turn), effect="hands_on",
-              properties={**goal, "start": "When it starts, YYYY-MM-DD or YYYY-MM-DDTHH:MM. Empty for now."}, required=("goal",), quest="may",
+              properties={**goal, "start": "When it starts, YYYY-MM-DD or YYYY-MM-DDTHH:MM. Empty for now.",
+                          "repeat": "daily, weekly or monthly, when it is done again and again. Empty for once."}, required=("goal",), quest="may",
               closed="" if means.environment else CONNECT_FIRST, keywords=("computer", "tonight", "later", "background")),
     )

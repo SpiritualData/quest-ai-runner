@@ -189,3 +189,25 @@ def test_a_new_booking_link_is_not_turned_on_as_if_others_had_it():
     from quest_ai_runner.body.hands.system_operations.lean import set_booking_link
     assert set_booking_link({"duration_minutes": 30, "active": "on"}, None, None) == [("create_scheduling_link", {"duration_minutes": 30})]
     assert set_booking_link({"link": "coffee", "active": "on"}, None, None) == [("update_scheduling_link", {"link": "coffee", "active": "on"})]
+
+
+def test_work_that_comes_back_is_queued_with_its_rhythm_and_said_so():
+    from quest_ai_runner.body.hands.system_operations.entries import Call, Turn
+    from quest_ai_runner.body.hands.system_operations.hand_off import hand_work, recurrence_of
+
+    class Runner:
+        def run_goal(self, *, goal, brief, start="", recurrence=None):
+            self.got = (start, recurrence)
+            return type("R", (), {"output": "", "decision_id": "", "met": True, "error": "", "deferred": True, "session_id": "t"})()
+
+    class Once:
+        def run_goal(self, *, goal, brief, start="", **more):
+            raise AssertionError("it would run once")
+
+    call = Call({"goal": "The spending is totaled", "start": "2026-12-28T08:00", "repeat": "weekly"}, "p1", "", "", lambda: ())
+    runner = Runner()
+    receipt = hand_work("hand_to_environment", runner, Turn(), call)
+    assert runner.got == ("2026-12-28T08:00", {"frequency": "weekly", "days": ["Mon"], "time": "08:00"})
+    assert "again every week on Monday," in receipt.said
+    assert hand_work("hand_to_environment", Once(), Turn(), call).state == "refused"
+    assert recurrence_of("") == {} and recurrence_of("daily", (), "2026-12-28") == {"frequency": "daily"}

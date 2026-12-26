@@ -341,3 +341,27 @@ def test_an_answer_the_ai_suggests_waits_on_the_card_and_what_they_said_of_thems
     assert held.state == "waiting" and "The 24% card" in held.why and "ab12" not in held.why and ran == []
     assert system.hold("remember_preference", {"text": "Short", "about": "replies"}, PERSON).state == "done" and ran == ["remember_preference"]
     assert Names().show("days", ["Mon", "Thu"]) == "Mon, Thu"
+
+
+def test_every_change_that_gives_back_what_was_there_can_be_undone():
+    """The undo of an entry, a setting, a habit or a booking link puts back what the change itself said was there before."""
+    from quest_ai_runner.body.hands.system_operations.cards import done_record, last_change_of
+    gave = {
+        "add_collection_entry": ({"collection_id": "c1", "entry_id": "e1", "undo_mode": "delete", "old": None}, {"collection_id": "c1", "entry_id": "e1", "mode": "delete"}),
+        "update_collection_entry": ({"collection_id": "c1", "entry_id": "e1", "undo_mode": "restore", "restore": {"cost": 100}},
+                                    {"collection_id": "c1", "entry_id": "e1", "mode": "restore", "restore": {"cost": 100}}),
+        "update_quest_habit": ({"habit_id": "h1", "restore": {"duration": 10}}, {"habit_id": "h1", "restore": {"duration": 10}}),
+        "change_account_setting": ({"key": "emails", "old": True, "new": False}, {"key": "emails", "value": True}),
+        "update_scheduling_link": ({"link_id": "l1", "restore": {"is_active": True}}, {"link_id": "l1", "restore": {"is_active": True}}),
+    }
+    for operation, (data, arguments) in gave.items():
+        record = done_record([(operation, {}, data, "", {}, "It is so now.")], "their words", lambda name: None)
+        said, calls = last_change_of([{"by": "assistant", "text": "Done.", "record": record}])
+        assert said == "It was: It is so now." and [c["arguments"] for c in calls] == [arguments], operation
+
+
+def test_a_change_that_cannot_say_all_that_was_there_offers_no_undo():
+    from quest_ai_runner.body.hands.system_operations.cards import done_record, last_change_of
+    for operation, data in (("update_quest_habit", {"habit_id": "h1", "restore": {}}), ("add_collection_entry", {"collection_id": "c1", "entry_id": "e1"})):
+        record = done_record([(operation, {}, data, "", {}, "It is so now.")], "their words", lambda name: None)
+        assert last_change_of([{"by": "assistant", "text": "Done.", "record": record}]) is None

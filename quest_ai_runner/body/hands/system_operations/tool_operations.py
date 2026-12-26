@@ -41,6 +41,10 @@ def effect_of(spec: ToolSpec) -> str:
     return EFFECT_OF_TOOL.get(spec.name) or EFFECT_OF_VERB.get(spec.name.split("_", 1)[0], "changes")
 
 
+#: A tool that only puts a card before the person, who confirms, edits or cancels it there.
+ONLY_SHOWN = frozenset(("propose_quest_improvement",))
+
+
 def operation_of(spec: ToolSpec) -> Operation:
     schema = spec.public_parameters()
     filled = set(spec.defaults)
@@ -48,7 +52,7 @@ def operation_of(spec: ToolSpec) -> Operation:
     if "quest_id" in (schema.get("properties") or {}):
         schema = with_quest_input(schema)
     return Operation(name=spec.name, does=spec.full_description(), serves=spec.when_to_use or spec.description,
-                     not_for=spec.when_not_to_use or "What another operation names as its own purpose.", inputs=schema, effect=effect_of(spec))
+                     not_for=spec.when_not_to_use or "What another operation names as its own purpose.", inputs=schema, effect=effect_of(spec), only_shows=spec.name in ONLY_SHOWN)
 
 
 def run_tool(means: Means, turn: Turn, spec: ToolSpec, call: Call) -> Receipt:

@@ -82,13 +82,29 @@ def record_of(state: str, changes: Sequence[Tuple[str, Mapping[str, Any]]], word
             "missing": [], "question": "", "before": {}, "items": len(changes), "reply_mode": "result", "declared": declared, "quests_flow": True}
 
 
+#: How a declared undo names a value from before the change, and what counts as no such value.
+BEFORE, NOTHING = "before.", (None, "", {}, [])
+
+
+def without_untold(template: Mapping[str, Any], space: Mapping[str, Any]) -> Dict[str, Any]:
+    """``template`` without the values from before the change that the change did not speak of: an entry that was new has none to put back. One that it gave as empty stays, and nothing is undone."""
+    return {key: value for key, value in template.items() if not (isinstance(value, str) and value.startswith("{" + BEFORE) and value[1:-1] not in space)}
+
+
+def kept_for_undo(operation: str, inputs: Mapping[str, Any]) -> FrozenSet[str]:
+    """What a change gives back that its declared undo puts back, by name."""
+    spec = declaration_of(operation, inputs).get("undo") or {}
+    named = [*(spec.get("requires") or ()), *(str(v).strip("{}") for step in spec.get("steps") or () for v in (step.get("arguments") or {}).values())]
+    return frozenset(name[len(BEFORE):] for name in named if name.startswith(BEFORE))
+
+
 def filled(template: Mapping[str, Any], space: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
     """``template``'s arguments with each ``{name}`` taken from ``space``; None when one is missing."""
     out = {}
     for key, value in template.items():
         if isinstance(value, str) and value.startswith("{") and value.endswith("}"):
             value = space.get(value[1:-1])
-            if value in (None, ""):
+            if value in NOTHING:
                 return None
         out[key] = value
     return out
@@ -140,10 +156,11 @@ def take_back_of(operation: str, inputs: Mapping[str, Any], data: Any, before: O
     if isinstance(named, Mapping) and named.get("call"):      # the operation itself says what takes it back
         return [{"call": str(named["call"]), "arguments": dict(named.get("arguments") or {})}]
     spec = declaration_of(operation, inputs).get("undo") or {}
-    if spec.get("requires"):      # it restores what was there before, which this flow has not recorded
+    held = data if isinstance(data, Mapping) else {}
+    space = {**held, **inputs, **{f"{BEFORE}{name}": value for name, value in held.items()}}      # what was there before a change is in what the change gave back
+    if any(space.get(name) in NOTHING for name in spec.get("requires") or ()):      # it is not known what to put back
         return []
-    space = {**(data if isinstance(data, Mapping) else {}), **inputs}
-    calls = [(step.get("call"), filled(step.get("arguments") or {}, space)) for step in spec.get("steps") or ()]
+    calls = [(step.get("call"), filled(without_untold(step.get("arguments") or {}, space), space)) for step in spec.get("steps") or ()]
     return [{"call": call, "arguments": arguments} for call, arguments in calls if arguments is not None] if all(a is not None for _, a in calls) else []
 
 
@@ -157,7 +174,7 @@ def done_record(made: Sequence[tuple], words: str, spec_of, subject: str = "") -
     made = [(*change, "")[:6] for change in made]      # the sentence of the change is last, where one is kept
     record = record_of("done", [(operation, inputs) for operation, inputs, *_ in made], words, spec_of, subject)
     record["steps"] = [{"call": operation, "arguments": dict(inputs), "ok": True, "text": "", "before": dict(before), "said": said,
-                        "data": {k: v for k, v in data.items() if isinstance(v, (str, int, float)) or k in (TAKE_BACK, KEPT)} if isinstance(data, Mapping) else {}}
+                        "data": {k: v for k, v in data.items() if isinstance(v, (str, int, float)) or k in (TAKE_BACK, KEPT) or k in kept_for_undo(operation, inputs)} if isinstance(data, Mapping) else {}}
                        for operation, inputs, data, _, before, said in made]
     backs = [take_back_of(operation, inputs, data, before) for operation, inputs, data, _, before, _ in made]
     declared = dict(record["declared"])

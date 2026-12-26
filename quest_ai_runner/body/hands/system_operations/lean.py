@@ -13,6 +13,7 @@ from hubofhubs.api import Operation, Receipt, SystemOperating
 
 from quest_ai_runner.body.hands.system_operations.entries import QUEST_INPUT, Turn
 from quest_ai_runner.body.hands.system_operations.field_standards import standards_for
+from quest_ai_runner.body.hands.system_operations.hand_off import recurrence_of
 from quest_ai_runner.body.hands.system_operations.quest_operations import RECEIPT_DRAWN, QuestOperations
 
 #: The most characters the whole list of offered tools may be (``tests/test_lean_operations.py`` holds it).
@@ -172,8 +173,9 @@ def hand_to_ai_agent(inputs: Dict[str, Any], has: Callable[[str], bool], turn: T
     to_the_list = values.get("assignee_user_id") or values.get("related_goal_id") and has("create_task")      # the goal it serves is only noted there, so work goes on without that list
     if has("hand_to_environment") and not to_the_list:
         return [("hand_to_environment", {key: value for key, value in values.items() if key != "related_goal_id"})]
+    again = recurrence_of(values.pop("repeat", ""), values.pop("repeat_on", ()), values.get("start", ""))
     goal, brief, (day, _, clock) = values.pop("goal", ""), values.pop("brief", ""), values.pop("start", "").partition("T")
-    return [("create_task", {**values, "text": f"{brief}\n\nDone when: {goal}" if brief else goal, **given({"scheduled_date": day, "scheduled_time": clock})})] if goal else []
+    return [("create_task", {**values, "text": f"{brief}\n\nDone when: {goal}" if brief else goal, **given({"scheduled_date": day, "scheduled_time": clock, "recurrence": again})})] if goal else []
 
 
 def by(key: str, then: str, otherwise: str, **renamed: str) -> Route:
@@ -336,8 +338,8 @@ LEAN: Tuple[Lean, ...] = (
          "subject body", to=many("Addresses."), subject=text(), body=text(), cc=many(), about_quest=flag("Send from the quest.")),
     lean("block_calendar_time", "A calendar block is put up for their approval.", "adds", "propose_calendar_block", required="title start end",
          title=text(), start=text("ISO date-time, their time."), end=text("ISO date-time."), calendar=text("Only if they named one.")),
-    lean("add_workflow", "A workflow or recurring reminder of steps for people or AI is created.", "adds", "create_quest_workflow", required="title steps",
-         title=text(), steps=many("In order, each: title, assignee or rep, starts_at, ends_at or runs_at, repeat (daily, weekly).", "object"),
+    lean("add_workflow", "A workflow of steps for people or AI, or a person's recurring reminder, is created. Work an AI does every week is hand_to_ai_agent.", "adds", "create_quest_workflow", required="title steps",
+         title=text(), steps=many("In order, each: title, instructions, repeat (daily, weekly, monthly), by_weekday (0 Monday to 6 Sunday), and a person's assignee, starts_at and ends_at, or an AI rep's rep_id and run_at.", "object"),
          chain=flag("Arrows between steps."), status=one_of("draft")),
     lean("read_workflows", "A quest's workflow steps, their owners and due times are read.", "reads", "list_quest_workflows",
          text_contains=text(), assignee=text(), status=text(), open_only=flag(), offset=number(), limit=number()),
@@ -408,11 +410,12 @@ LEAN: Tuple[Lean, ...] = (
          new=flag("It is a new quest of its own.")),
     lean("work_through_records", "Many of their records are worked through at once while they wait, when no other operation can. It keeps no script or file: hand_to_ai_agent makes those.",
          "hands_on", "hand_to_deep_worker", required="goal", goal=text(), brief=text()),
-    lean("hand_to_ai_agent", "A task for an AI agent: it does a piece of work in the background, now or from the time they say, and reports back here. It drafts, writes and runs code "
+    lean("hand_to_ai_agent", "A task for an AI agent: it does a piece of work in the background, now, from the time they say or every week, and reports back here. It drafts, writes and runs code "
          "or a script, makes or exports a file, researches in depth, uses their own files or apps.", "hands_on", "hand_to_environment create_task", hand_to_ai_agent, "goal",
-         goal=text("What is true when it is done, with the names, dates and limits they gave."),
+         goal=text("What is true when it is done, told to them (\u201cyour spending is totaled\u201d), with the names, dates and limits they gave."),
          brief=text("What they said that the agent needs. Of the quest, only what you have read in its records now: a date or plan in its current state may have been overtaken."),
-         start=text("YYYY-MM-DD or YYYY-MM-DDTHH:MM, when they say a later start."), assignee_user_id=text("A teammate whose AI does it."), related_goal_id=text("The goal it serves.")),
+         start=text("YYYY-MM-DD or YYYY-MM-DDTHH:MM, when they say a later start; of repeated work, the first time."),
+         repeat=one_of("daily", "weekly", "monthly"), repeat_on=many("Weekdays, like Mon, of weekly work on other days than its start."), assignee_user_id=text("A teammate whose AI does it."), related_goal_id=text("The goal it serves.")),
 )
 
 #: Declared operations that are no tool of the flow: the undo of one change (``undo_last_change`` runs the calls a change recorded) and what only a scheduled run asks for.
@@ -479,7 +482,8 @@ class LeanOperations(SystemOperating):
     def through(self, act: Callable[..., Receipt], name: str, inputs: Mapping[str, Any], person: str, subject: str) -> Receipt:
         if name == UNDO and self.last_change:
             calls = [(str(step["call"]), dict(step["arguments"])) for step in self.last_change[1]]
-            return together(name, "changes", [self.quest.take_back(call, given_, person, subject) for call, given_ in calls])      # their own undo
+            back = together(name, "changes", [self.quest.take_back(call, given_, person, subject) for call, given_ in calls])      # their own undo
+            return replace(back, said=f"That is taken back. {self.last_change[0]}") if back.state == "done" else back
         calls = self.routed(name, inputs)
         if calls is None:
             return act(name, inputs, person, subject)
