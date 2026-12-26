@@ -24,12 +24,14 @@ def says(text):
 
 
 class Vendor:
-    """Scripted turns for the worker; every check passes; a picture is described."""
+    """Scripted turns for the worker; every check passes, and the second reader would change nothing; a picture is described."""
 
     def __init__(self, *turns):
         self.turns, self.given, self.pictures = list(turns), [], 0
 
     def tool_turn(self, transcript, *, model, system="", tools=None):
+        if not system and not tools:      # the second reader of a reply, in a conversation of its own
+            return says("Nothing.")
         self.given.append(json.dumps(transcript, default=str))
         turn = self.turns.pop(0)
         if isinstance(turn, Exception):
