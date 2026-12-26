@@ -20,6 +20,13 @@ This sub-intent is an implementation of the solution `choose-the-context` of its
 
 Choose The Context gives the request the material a request concerns, however it is worded. Context Retriever ranks the cards, files and conversations and keeps what is confident enough. Index By Meaning finds a card by what it means, so a question phrased differently still reaches it. Spec Selection returns the few specification records that bear on a request. Search Cards And Specs shows the cards and specification records together, and says when no solution covers a problem.
 
+## Definitions
+
+- **Hub** ([defined in Quest AI Runner](../../../../esoi/README.md)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest** ([defined in Quest AI Runner](../../../../esoi/README.md)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest** ([defined in Quest AI Runner](../../../../esoi/README.md)): One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative** ([defined in Quest AI Runner](../../../../esoi/README.md)): The AI character that answers for a person or a team in Quest.
+
 ## Code view
 
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
@@ -39,16 +46,16 @@ relevant_specifications, nothing_relevant_indication = spec_search(task, specifi
 
 ## What it applies
 
-Solutions that exist already, each with this intent's own answer ([the file](applied_solutions.csv)).
+Solutions, each with this intent's own answer ([the file](applied_solutions.csv)).
 
 - **In the lane's Qdrant server when it names one, else in a folder beside its cards.** ([Index by meaning](https://github.com/SpiritualData/ai-hub-of-hubs-structure/hubofhubs/body/README.md))
-  - Chosen: collection_prefix: qar_ctx; storage: the lane's Qdrant server when one is named, else .quest-context/qdrant beside the cards; embedder: the local default, or the embedder the lane names; per_call: the card scope of the run, and as many results as the caller asks for
+  - With: collection_prefix: qar_ctx; storage: the lane's Qdrant server when one is named, else .quest-context/qdrant beside the cards; embedder: the local default, or the embedder the lane names; per_call: the card scope of the run, and as many results as the caller asks for
   - A draft: its owner hasn't said yet whether to keep it
 - **Use 4 as the result count, what a chosen record links, one step as the connections, and none as the tags.** (Search specifications)
-  - Chosen: result_count: 4; connections: what a chosen record links, one step; tags: none
+  - With: result_count: 4; connections: what a chosen record links, one step; tags: none
   - A draft: its owner hasn't said yet whether to keep it
 - **Use 5 as the result count, ideals, metrics, intents and implementations, brought through links as the connections, and none unless the run passes some as the tags.** (Search specifications)
-  - Chosen: result_count: 5; connections: ideals, metrics, intents and implementations, brought through links; tags: none unless the run passes some
+  - With: result_count: 5; connections: ideals, metrics, intents and implementations, brought through links; tags: none unless the run passes some
   - A draft: its owner hasn't said yet whether to keep it
 
 ## Solutions

@@ -18,6 +18,13 @@ This sub-intent is an implementation of the solution `verify-system-integrity` o
 
 Measuring Solutions adopts, by reference, the ways of measuring that the runner's metrics name: Measure implementations on real cases runs a metric's cases, Check promises with scripts, Check answers against labels and Check returned sets against references decide each case, Build a world for a request to act on builds the accounts and records a request acts on, Meter case resources counts what a case costs, Replay real use, Observe outcomes of results and Compare second readings read what people really asked and did, Confirm against the parent metric holds a part to the whole it serves, Run metrics when they can change a decision bounds what a run may spend and Measure measurement quality rates a measure on a scale. Verify system integrity keeps them true to the metrics that name them.
 
+## Definitions
+
+- **Hub** ([defined in Quest AI Runner](../../../esoi/README.md)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest** ([defined in Quest AI Runner](../../../esoi/README.md)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest** ([defined in Quest AI Runner](../../../esoi/README.md)): One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative** ([defined in Quest AI Runner](../../../esoi/README.md)): The AI character that answers for a person or a team in Quest.
+
 ## Code view
 
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.

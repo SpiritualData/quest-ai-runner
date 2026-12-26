@@ -6,6 +6,13 @@ Breadcrumb: [Top](../../../../esoi/README.md) > [Quest Body](../../README.md) > 
 
 Part of [Quest Body](../../README.md)
 
+## Definitions
+
+- **Hub** ([defined in Quest AI Runner](../../../../esoi/README.md)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest** ([defined in Quest AI Runner](../../../../esoi/README.md)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest** ([defined in Quest AI Runner](../../../../esoi/README.md)): One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative** ([defined in Quest AI Runner](../../../../esoi/README.md)): The AI character that answers for a person or a team in Quest.
+
 ## [Carry out a system's operations](README.md) ([`carry-out-a-systems-operations`](SPECS.md#carry-out-a-systems-operations))
 
 **Approach (inherited from @hub/carry-out-a-systems-operations):** State everything a system lets the AI read or change in one list, and answer every call with an account of what it did.

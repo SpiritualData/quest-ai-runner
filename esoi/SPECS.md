@@ -25,7 +25,7 @@
 
 ### quest-ai-runner
 
-<!-- esoi-base: name=6fc90178 vision_statement=8488a22a opportunities=bd4a8862 solution_coherence=f6502bd0 implements=b11654ac description=0ae147a8 advantages=11688493 disadvantages=6cef29d5 -->
+<!-- esoi-base: name=6fc90178 vision_statement=8488a22a opportunities=bd4a8862 solution_coherence=5a8213f0 definitions=a8cbb4b3 implements=b11654ac description=0ae147a8 advantages=11688493 disadvantages=6cef29d5 -->
 
 **Name:** Quest AI Runner
 
@@ -33,7 +33,13 @@
 
 **Opportunities:** Because the intelligence is the hub's and only Quest's own is kept here, what real people correct in Quest can return to the hub as cases and alternatives, and every other product on the hub gains from it. An assistant that knows a person's intents could also come to anticipate them, preparing a decision before the person thinks to ask for it.
 
-**Solution coherence:** Quest AI Runner applies the AI Hub of Hubs to Quest: the hub supplies the intelligence, and each solution here says what only Quest can say. Quest Body declares what a person's Quest holds and which operations Quest supports, so the hub reads and acts there as the account truly is. Quest Consciousness says who is asking, which representative serves them and which decisions are theirs, so nothing that is the person's to decide is settled without them. Quest Intelligence gives every request its place among the person's quests and says when work may run unasked. Quest World fences what the assistant may reach and change beyond the person's Quest. Quest Self holds the whole to what a person meets across a day, at a cost that a person with nothing but the app can bear, and keeps here only what is Quest's own.
+**Solution coherence:** Quest AI Runner joins Quest to a shared library, the hub, which does the thinking any product could use. The solutions here supply what only Quest knows. Declaring what Quest holds and can do lets the assistant read and change the account as it really is. Making the assistant each user's own settles who is asking, who answers for them and which decisions stay theirs. Answering for what the person is working toward ties each request to the right quest and says when work may run unasked. Fencing what the assistant reaches and changes keeps it within what the person allowed. Judging the assistant by a person's whole day shows whether all of this together helps, at a cost the person can bear.
+
+**Definitions:**
+- Hub: The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- Quest: The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- A quest: One thing a person is working toward in Quest, with everything recorded about it.
+- Representative: The AI character that answers for a person or a team in Quest.
 
 **Implements:** @life-design/assist-each-person-with-ai-that-grows-with-them
 
@@ -43,7 +49,7 @@
 
 **Disadvantages:** The hub and this library release separately, so a change in one can break a turn until the two are pinned together. A capability the hub does not yet cover is built here first and moved later, or waits.
 
-> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions, Uses solution ids.
+> Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Uses solution ids.
 
 ## Problems
 
@@ -59,7 +65,7 @@ None yet.
 
 > **Solutions of this intent at a glance** (generated)
 >
-> - [quest-self](../quest_ai_runner/SPECS.md#quest-self): Judge the assistant from the person's seat by what happened in their Quest and what the reply claimed, weigh each passed request against what it cost, and keep here only what is Quest's own. Chosen now: [Quest Self](../quest_ai_runner/self/SPECS.md#self) (it is the one selected). The metric's leader is [Offline Metric Validity Check](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies).
+> - [quest-self](../quest_ai_runner/SPECS.md#quest-self): Judge the whole assistant by what a person finds in their Quest and reads in the reply after a day of ordinary requests, count what each success cost, and keep here only what is about Quest. Chosen now: [Quest Self](../quest_ai_runner/self/SPECS.md#self) (it is the one selected). The metric's leader is [Offline Metric Validity Check](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies).
 > - [quest-body](../quest_ai_runner/SPECS.md#quest-body): Reach Quest through one client, declare each operation Quest supports with the requests it serves, and hold every statement about the account to the account as it is at that moment. Chosen now: [Quest Body](../quest_ai_runner/body/SPECS.md#body) (it is the one selected).
 > - [quest-intelligence](../quest_ai_runner/SPECS.md#quest-intelligence): Place each request among the person's quests, answer it from the intent it serves, and run work unasked only when the person's settings allow. Chosen now: [Intelligence](../quest_ai_runner/intelligence/SPECS.md#intelligence) (it is the one selected).
 > - [quest-world](../quest_ai_runner/SPECS.md#quest-world): Allow only the tools and writes the person's authority covers, change a quest exactly as asked and once, and write for people in the names they know, never in machine keys. Chosen now: [World](../quest_ai_runner/world/SPECS.md#world) (it is the one selected).
@@ -188,7 +194,7 @@ None yet.
 **Command:** esoi run overseer_signals --impl live_model; esoi run overseer_signals --impl digest_probe
 
 **Parent metric ids:**
-- [metric-qar-overall](../quest_ai_runner/self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qar-overall)
+- [metric-qar-overall](../quest_ai_runner/self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
@@ -221,7 +227,7 @@ None yet.
 **Command:** esoi run evolve_by_metric --impl structure_library
 
 **Parent metric ids:**
-- [metric-qar-overall](../quest_ai_runner/self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qar-overall)
+- [metric-qar-overall](../quest_ai_runner/self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
@@ -256,7 +262,7 @@ None yet.
 **Command:** esoi run know_the_world --impl science
 
 **Parent metric ids:**
-- [metric-qar-overall](../quest_ai_runner/self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qar-overall)
+- [metric-qar-overall](../quest_ai_runner/self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 

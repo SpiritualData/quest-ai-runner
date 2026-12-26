@@ -4,7 +4,14 @@ Breadcrumb: [Top](../../../../esoi/README.md) > impls
 
 Part of [Quest AI Runner](../../../../esoi/README.md)
 
-### Top implementations of Hold the assistant to what a Quest user meets in a day
+## Definitions
+
+- **Hub**: The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest**: The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest**: One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative**: The AI character that answers for a person or a team in Quest.
+
+### Top implementations of Judge the assistant by a person's whole day
 
 | Implementation | Result | In use |
 |---|---|---|
@@ -26,7 +33,7 @@ Part of [Quest AI Runner](../../../../esoi/README.md)
 
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
-**How it is scored:** **[Would they use it](../../../../quest_ai_runner/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-would-they-use-the-assistant)**. How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now.
+**How it is scored:** **[Would they use it](../../../../quest_ai_runner/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-would-they-use-the-assistant)**. How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## Implementations

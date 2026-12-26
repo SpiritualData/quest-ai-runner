@@ -21,7 +21,7 @@
 **Solution id:** [use-the-best-tool-of-each-category](../../../../quest_ai_runner/world/SPECS.md#use-the-best-tool-of-each-category) (Use the best tool of each category)
 
 **Uses solution ids:**
-- [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+- [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 - @esoi/evolve-python-code
 
 **Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a

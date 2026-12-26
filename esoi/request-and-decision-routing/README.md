@@ -14,6 +14,13 @@ This sub-intent is an implementation of the solution `declare-where-requests-and
 
 **Artifacts:** [quest_ai_runner/consciousness](../../quest_ai_runner/consciousness); [quest_ai_runner/consciousness/request_intake](../../quest_ai_runner/consciousness/request_intake); [quest_ai_runner/body/intake_sources](../../quest_ai_runner/body/intake_sources)
 
+## Definitions
+
+- **Hub** ([defined in Quest AI Runner](../README.md)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest** ([defined in Quest AI Runner](../README.md)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest** ([defined in Quest AI Runner](../README.md)): One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative** ([defined in Quest AI Runner](../README.md)): The AI character that answers for a person or a team in Quest.
+
 ## Diagram
 
 Each arrow points to a solution that uses the outputs of the one it comes from, and its label names those outputs.

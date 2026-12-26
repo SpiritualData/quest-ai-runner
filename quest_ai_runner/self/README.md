@@ -20,6 +20,13 @@ This sub-intent is an implementation of the solution `quest-self` of its parent 
 
 Quest Self keeps every part of the assistant one specified whole, and Integrity is how it does that. Integrity checks that each part is a specified solution with a measured best implementation, so the package, its front door and its configuration stay one measured whole.
 
+## Definitions
+
+- **Hub** ([defined in Quest AI Runner](../../esoi/README.md)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest** ([defined in Quest AI Runner](../../esoi/README.md)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest** ([defined in Quest AI Runner](../../esoi/README.md)): One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative** ([defined in Quest AI Runner](../../esoi/README.md)): The AI character that answers for a person or a team in Quest.
+
 ## Code view
 
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
@@ -37,7 +44,7 @@ verify_system_integrity()
 - **Ideals:**
   - **[Focused product](../SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
 - **Uses:** `@esoi/evolve-python-code`, `@hub-of-hubs/score-hub-connections`, [Apply changes to ESOI specifications](../intelligence/critical_thinking/SPECS.md#apply-changes-to-esoi-specifications), [Judge response quality](../intelligence/critical_thinking/SPECS.md#judge-response-quality), [measurement-harness](measuring_methods/SPECS.md#measurement-harness), [when-metrics-are-run](measuring_methods/SPECS.md#when-metrics-are-run), [scripted-check](measuring_methods/SPECS.md#scripted-check), [labelled-answer-check](measuring_methods/SPECS.md#labelled-answer-check), [reference-set-check](measuring_methods/SPECS.md#reference-set-check), [resource-metering](measuring_methods/SPECS.md#resource-metering), [real-use-replay](measuring_methods/SPECS.md#real-use-replay), [second-reading](measuring_methods/SPECS.md#second-reading), [outcome-observation](measuring_methods/SPECS.md#outcome-observation), [parent-confirmation](measuring_methods/SPECS.md#parent-confirmation), [measure-measurement-quality](measuring_methods/SPECS.md#measure-measurement-quality), [build-a-world-for-a-request-to-act-on](measuring_methods/SPECS.md#build-a-world-for-a-request-to-act-on)
-- **Used by:** [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Hold the assistant to what a Quest user meets in a day](../README.md)
+- **Used by:** [Take in requests from anywhere](../consciousness/request_intake/SPECS.md#take-in-the-world), [Judge the assistant by a person's whole day](../README.md)
 - **Entry call:** `quest_ai_runner.run("verify-system-integrity", ['examplevendor'])`
 - **Selected implementation:** **[Integrity](integrity/README.md):** QAR keeps its specifications as records under esoi and builds on the library's solutions to apply a project's structure: the application procedure, the structure check, the measurement harness and the implementation selector.
 - **Latest result:** Registry Read Together with the Code (Today) (`registry_scan`), 92% (256 of 278 cases), 2026-12-21
@@ -99,13 +106,13 @@ This intent is implemented by the sub-intents and solutions below it; each shows
 
 ## Metrics
 
-- **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme1):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_replies`, 331 of 331 cases)
-- **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme2):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-- **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme3):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-- **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme4):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-- **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme5):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-- **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme6):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-- **[Measure implementations on real cases](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qar-overall):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `qar_overall.broken.latest_row_any_age:build`, 0 of 9 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qme1):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `reference_replies`, 331 of 331 cases)
+- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qme2):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qme3):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qme4):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qme5):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qme6):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
+- **[Measure implementations on real cases](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qar-overall):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `qar_overall.broken.latest_row_any_age:build`, 0 of 9 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-send-model-calls-through-one-path-justified-model-spend):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `spec_registry`, 15 of 15 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-send-model-calls-through-one-path-qme8):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `spec_registry`, 15 of 15 cases)
 - **[Measure implementations on real cases](SPECS.md#metric-for-send-model-calls-through-one-path-track-usage-and-cost):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use. (leader `qar_usage`, 38 of 39 cases)

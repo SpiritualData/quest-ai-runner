@@ -27,6 +27,13 @@ These hold until whoever decided changes them (`esoi override`). Don't start on 
 
 World is how the assistant learns what lies outside it and acts on it. Model Plumbing asks a model through one measured path. Science answers from public research with its source shown. Tools lets the assistant use the tool of each category the person's authority allows.
 
+## Definitions
+
+- **Hub** ([defined in Quest AI Runner](../../esoi/README.md)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest** ([defined in Quest AI Runner](../../esoi/README.md)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest** ([defined in Quest AI Runner](../../esoi/README.md)): One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative** ([defined in Quest AI Runner](../../esoi/README.md)): The AI character that answers for a person or a team in Quest.
+
 ## Code view
 
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
@@ -76,7 +83,7 @@ use_the_best_tool_of_each_category()
 
 ### [Use the best tool of each category](SPECS.md#use-the-best-tool-of-each-category) ([`use-the-best-tool-of-each-category`](SPECS.md#use-the-best-tool-of-each-category))
 
-- **Uses:** [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model), [Declare and read request sources](../body/SPECS.md#declare-and-read-request-sources), `@esoi/evolve-python-code`, [Hold the assistant to what a Quest user meets in a day](../README.md)
+- **Uses:** [Call a vendor's model](model_plumbing/SPECS.md#call-a-vendors-model), [Declare and read request sources](../body/SPECS.md#declare-and-read-request-sources), `@esoi/evolve-python-code`, [Judge the assistant by a person's whole day](../README.md)
 - **Used by:** [State an account as it is now](../../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Fence what the assistant reaches and changes](../README.md)
 - **Entry call:** `quest_ai_runner.run("use-the-best-tool-of-each-category", 'Send the launch note to the whole team')`
 - **Selected implementation:** None selected

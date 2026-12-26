@@ -4,6 +4,13 @@ Breadcrumb: [Top](../../../../esoi/README.md) > [Quest Body](../../README.md) > 
 
 Part of [Quest Context](../README.md)
 
+## Definitions
+
+- **Hub** ([defined in Quest AI Runner](../../../../esoi/README.md)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest** ([defined in Quest AI Runner](../../../../esoi/README.md)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest** ([defined in Quest AI Runner](../../../../esoi/README.md)): One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative** ([defined in Quest AI Runner](../../../../esoi/README.md)): The AI character that answers for a person or a team in Quest.
+
 ### Top implementations of Cache cards
 
 | # | Implementation | Result | Cost per pass | In use |

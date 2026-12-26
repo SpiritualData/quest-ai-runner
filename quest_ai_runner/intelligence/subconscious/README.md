@@ -20,12 +20,19 @@ This sub-intent is an implementation of the solution `prepare-information-for-th
 
 These hold until whoever decided changes them (`esoi override`). Don't start on what was ruled out: ask them first.
 
-- **[Offer steps that similar requests needed](SPECS.md#offer-steps-that-similar-requests-needed):** In use: Quest Turn Reads Ahead, chosen by its results
+- **[Offer steps that similar requests needed](SPECS.md#offer-steps-that-similar-requests-needed):** In use: Quest Turn Reads Ahead
   - Ruled out: Quest Turn Reads Ahead, because: The old request loop is removed and the request flow reads no practiced steps ahead. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 ## How the solutions fit together
 
 Subconscious has the right part of a person's own knowledge ready before they ask. Intuition remembers what the AI expected to happen so a surprise can be noticed. Cards From Files builds topic cards from a person's own files and history, so no card is made for every file. Choose The Context picks the cards, files and conversations the request concerns.
+
+## Definitions
+
+- **Hub** ([defined in Quest AI Runner](../../../esoi/README.md)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest** ([defined in Quest AI Runner](../../../esoi/README.md)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest** ([defined in Quest AI Runner](../../../esoi/README.md)): One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative** ([defined in Quest AI Runner](../../../esoi/README.md)): The AI character that answers for a person or a team in Quest.
 
 ## Code view
 

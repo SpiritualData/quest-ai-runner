@@ -4,22 +4,29 @@ Breadcrumb: [Top](../esoi/README.md) > quest_ai_runner
 
 Part of [Quest AI Runner](../esoi/README.md)
 
-## [Hold the assistant to what a Quest user meets in a day](README.md) ([`quest-self`](SPECS.md#quest-self))
+## Definitions
 
-**Purpose:** Hold the whole assistant to what a Quest user meets across a day, at a cost they can bear.
+- **Hub**: The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest**: The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest**: One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative**: The AI character that answers for a person or a team in Quest.
 
-**Approach:** Judge the assistant from the person's seat by what happened in their Quest and what the reply claimed, weigh each passed request against what it cost, and keep here only what is Quest's own.
+## [Judge the assistant by a person's whole day](README.md) ([`quest-self`](SPECS.md#quest-self))
+
+**Purpose:** Give each person who uses Quest an assistant they can rely on for whatever they bring to it, with nothing to set up and at a cost they can bear.
+
+**Approach:** Judge the whole assistant by what a person finds in their Quest and reads in the reply after a day of ordinary requests, count what each success cost, and keep here only what is about Quest.
 
 **Out of scope:** How a request is processed. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
 - **Problems:**
   - **[An intent carried alone](SPECS.md#prob-intent-carried-alone):** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
-  - **[Parts Pass While The Assistant Fails](SPECS.md#prob-assistant-not-jarvis-from-the-users-seat):** Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
+  - **[Parts pass while the assistant fails](SPECS.md#prob-assistant-not-jarvis-from-the-users-seat):** Every part of the assistant can pass its own test while the assistant as a whole still forgets, acts unasked or claims work it did not do, and the person is the one who finds out.
   - **[Reliable help out of everyday reach](SPECS.md#prob-reliable-help-out-of-everyday-reach):** Help reliable enough to be trusted with what a person is pursuing costs more than most people can spend every day, and help they can afford fails often enough that they stop asking.
   - **[Shared intelligence kept in the product](SPECS.md#prob-shared-intelligence-kept-in-the-product):** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
 - **Ideals:**
   - **[Accompanied growth](SPECS.md#ideal-accompanied-growth):** A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
-  - **[Capable From The User's Seat](SPECS.md#ideal-jarvis-from-the-users-seat):** The assistant is judged as the person meets it across a day: one capable assistant that gets real work done in the person's own quests, asks before it does anything outward or hard to undo, and says only what it did.
+  - **[Trustworthy whole](SPECS.md#ideal-jarvis-from-the-users-seat):** An assistant is only as good as the day a person has with it, because one unasked act or false claim undoes the trust that many good answers earned.
   - **[Present And Prompt](SPECS.md#ideal-jarvis-j01-always-there-and-fast):** The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
   - **[Everyday dependability](SPECS.md#ideal-everyday-dependability):** Help is worth having only when a person can count on it every day without counting its cost.
   - **[Focused product](SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
@@ -27,13 +34,13 @@ Part of [Quest AI Runner](../esoi/README.md)
 - **Used by:** [Use the best tool of each category](world/SPECS.md#use-the-best-tool-of-each-category)
 - **Entry call:** `quest_ai_runner.run("quest-self", 'What should I work on first this week?')`
 - **Selected implementation:** **[Quest Self](self/README.md):** A domain-free Python library: a bounded plan, gather, re-plan, answer loop that escalates to a deep runner when real work is needed (the core), a task executor that polls Quest, claims, runs, escalates and reports (the runner), and reference adapters for retrieval, model providers, cards, vectors, web research and deep runners, all wired by one configuration per lane and each swappable part chosen by metric.
-- **Metric:** **[Would they use it](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-would-they-use-the-assistant):** How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now.
+- **Metric:** **[Would they use it](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-would-they-use-the-assistant):** How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now.
   - **Formula:** [(skeptics-try-the-assistant, 1)]
   - **Measured by:**
     - **`skeptics-try-the-assistant`**
 - Implemented by: [`quest_ai_runner/__init__.py`](__init__.py), [`quest_ai_runner/__main__.py`](__main__.py), [`quest_ai_runner/api.py`](api.py), [`quest_ai_runner/body/__init__.py`](body/__init__.py), [`quest_ai_runner/body/area_body.py`](body/area_body.py), [`quest_ai_runner/body/hands/__init__.py`](body/hands/__init__.py), [`quest_ai_runner/body/interface.py`](body/interface.py), [`quest_ai_runner/consciousness/__init__.py`](consciousness/__init__.py) and 945 more
 
-### Top implementations of Hold the assistant to what a Quest user meets in a day
+### Top implementations of Judge the assistant by a person's whole day
 
 | Implementation | Result | In use |
 |---|---|---|
@@ -55,7 +62,7 @@ Part of [Quest AI Runner](../esoi/README.md)
 
 *No implementation has a recorded result yet, so the choice is not backed by a measurement.*
 
-**How it is scored:** **[Would they use it](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-would-they-use-the-assistant)**. How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now.
+**How it is scored:** **[Would they use it](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-would-they-use-the-assistant)**. How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now.
 Result is the share of the metric's cases an implementation passes (its balanced score when it has one); cost per pass is dollars per passing case.
 
 ## [Declare what Quest holds and can do](README.md) ([`quest-body`](SPECS.md#quest-body))
@@ -75,7 +82,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Consistent Account State](body/SPECS.md#ideal-consistent-account-state):** What the AI says about the person's own account is true of the account when it says it, every time in a session.
   - **[Consistent Science Evidence](SPECS.md#ideal-science-through-one-search):** A science question gets the same evidence, weighed the same way, in Quest chat and in the research chat.
 - **Uses:** [Give each request the person's own Quest context](body/SPECS.md#quest-context), [Declare and read request sources](body/SPECS.md#declare-and-read-request-sources), [Carry out a system's operations](body/hands/system_operations/README.md)
-- **Used by:** [State an account as it is now](../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Take in Quest requests](consciousness/SPECS.md#quest-requests), [Send a decision to the person it belongs to](../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests), [Run Quest work unasked when allowed](../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot), [Translate success into metrics](intelligence/critical_thinking/SPECS.md#translate-success-into-metrics), [Change a quest as asked, once](world/tools/SPECS.md#quest-change-executor), [Guide toward longer-term outcomes](intelligence/higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes), [Hold the assistant to what a Quest user meets in a day](README.md)
+- **Used by:** [State an account as it is now](../esoi/quest-holdings-declaration/SPECS.md#quest-account-truth), [Take in Quest requests](consciousness/SPECS.md#quest-requests), [Send a decision to the person it belongs to](../esoi/request-and-decision-routing/SPECS.md#quest-decision-requests), [Run Quest work unasked when allowed](../esoi/run-and-cost-declaration/SPECS.md#quest-autopilot), [Translate success into metrics](intelligence/critical_thinking/SPECS.md#translate-success-into-metrics), [Change a quest as asked, once](world/tools/SPECS.md#quest-change-executor), [Guide toward longer-term outcomes](intelligence/higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes), [Judge the assistant by a person's whole day](README.md)
 - **Entry call:** `quest_ai_runner.run("quest-body", 'quest-id')`
 - **Selected implementation:** **[Quest Body](body/README.md):** Builds the Quest client from QUEST_BASE_URL (or QUEST_API_URL), QUEST_API_KEY and, when set, QUEST_TEAM_ID, so the runner works in the account those name. Every write through it reports its outcome as a typed WriteResult (applied, held or noop) or a raised QuestWriteError; the specification and intent writes return the WriteResult for a refusal too (status refused, failed or unknown, falsy, with the server's code and locked fields in its data), so a refused write is never a plain dict that reads as success. It carries the quest creation flow's routes: the strategy map (read, answer, picks, reviewed, the person's own strategies), a habit's update, resume and disable, and a habit created with no strategy (tests/test_quest_client_spec_habit_and_map_writes.py).
 - **Metric:** **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-quest-holds-and-can-do):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -113,7 +120,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Message Served By Its Quest](intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#ideal-message-served-by-its-quest):** Every message, goal, note and task is served by the quest it is about, or by none when no quest fits.
   - **[Permitted Timing](intelligence/SPECS.md#ideal-permitted-timing):** Background work happens exactly when the person's settings allow and never otherwise.
 - **Uses:** [Prepare information for the Mind](intelligence/SPECS.md#prepare-information-for-the-mind), [Plan and respond to a request](intelligence/SPECS.md#plan-and-respond-to-a-request), [Think critically about a request](intelligence/SPECS.md#think-critically-about-a-request), [Signal risks before risky steps](intelligence/SPECS.md#signal-risks-before-risky-steps), [Start standing work when due](intelligence/SPECS.md#start-standing-work-when-due), [Work from the person's quests](intelligence/SPECS.md#quest-intents), [Use what the person already has](intelligence/SPECS.md#use-what-the-person-already-has)
-- **Used by:** [Hold the assistant to what a Quest user meets in a day](README.md)
+- **Used by:** [Judge the assistant by a person's whole day](README.md)
 - **Entry call:** `quest_ai_runner.run("quest-intelligence", {'request': 'what is the latest Rust version?'})`
 - **Selected implementation:** **[Intelligence](intelligence/README.md):** A request read against the person's intents, its context chosen, thought through and held to a measure.
 - **Metric:** **[Measure implementations on real cases](intelligence/SPECS.md#metric-for-answer-for-what-the-person-is-working-toward):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -150,7 +157,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Exact Change](world/tools/SPECS.md#ideal-exact-change):** The final state matches the request: everything asked, nothing else, once.
   - **[Names, Not Keys](world/tools/SPECS.md#ideal-names-not-keys):** Everything the AI writes for a person reads in that person's words: proper names of people, goals, quests, solutions and metrics, and links that open.
 - **Uses:** [Send model calls through one path](world/SPECS.md#send-model-calls-through-one-path), [Bring in public science](world/SPECS.md#bring-in-public-science), [Use the best tool of each category](world/SPECS.md#use-the-best-tool-of-each-category)
-- **Used by:** [Hold the assistant to what a Quest user meets in a day](README.md)
+- **Used by:** [Judge the assistant by a person's whole day](README.md)
 - **Entry call:** `quest_ai_runner.run("quest-world", 'latest Rust version')`
 - **Selected implementation:** **[World](world/README.md):** Research and reach: the outside world answered from public research, and a request placed inside or outside the readable sources.
 - **Metric:** **[Measure implementations on real cases](world/SPECS.md#metric-for-fence-what-the-assistant-reaches-and-changes):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -196,7 +203,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
   - **[Moves Me Forward Without Nagging](consciousness/SPECS.md#ideal-moves-me-forward):** From the call: every reply answers what was asked first and, at a natural moment, keeps the person's next milestone in view, at the intent level they are working at.
   - **[Accompanied growth](SPECS.md#ideal-accompanied-growth):** A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
 - **Uses:** [Take in Quest requests](consciousness/SPECS.md#quest-requests), [Help users discover what works for their intents](consciousness/SPECS.md#intent-evolution), [Guide by feedback](consciousness/SPECS.md#guide-by-feedback), [Prioritize what competes for attention](consciousness/SPECS.md#prioritize-what-competes-for-attention), [Run an AI session in a terminal](consciousness/SPECS.md#run-an-ai-session-in-a-terminal), [Act when addressed](consciousness/SPECS.md#act-when-addressed), [Learn from feedback](consciousness/feedback_learning/README.md)
-- **Used by:** [Hold the assistant to what a Quest user meets in a day](README.md)
+- **Used by:** [Judge the assistant by a person's whole day](README.md)
 - **Entry call:** `quest_ai_runner.run("quest-consciousness", 'team-1')`
 - **Selected implementation:** **[Quest Consciousness](consciousness/README.md):** One Quest user's alignment: each line is handed to the member that owns it.
 - **Metric:** **[Measure implementations on real cases](consciousness/SPECS.md#metric-for-make-the-assistant-each-quest-users-own):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
@@ -223,7 +230,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Approach:** Declare the person's intents, quests, records and scope as they are now, so the hub reads each request's records from the quest it belongs to.
 
 - **Problems:**
-  - **[Claims that do not match the account](SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
+  - **[Claims that do not match the account](SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant tells a person that their Quest contains something, or that a change was made, when it is not so.
   - **[Requests that miss their quest](SPECS.md#prob-requests-that-miss-their-quest):** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
 - **Ideals:**
   - **[Account stated as it is](SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
@@ -254,8 +261,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Approach:** Declare each operation Quest supports with the requests it serves, what it changes and whether it is open to this person now.
 
 - **Problems:**
-  - **[Claims that do not match the account](SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
-  - **[Requests that change nothing](SPECS.md#prob-requests-that-change-nothing):** A request to change the person's Quest can end with nothing changed, or with the change reported done when nothing was stored.
+  - **[Claims that do not match the account](SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant tells a person that their Quest contains something, or that a change was made, when it is not so.
+  - **[Requests that change nothing](SPECS.md#prob-requests-that-change-nothing):** A person asks for a change to their Quest, and the assistant searches, offers or discusses instead of making it.
   - **[Quest's features unknown](SPECS.md#prob-quests-features-unknown):** The assistant does not know what Quest can do, so it says it cannot do what Quest can, or invents a button, and a person who does not know either has no way to find out.
 - **Ideals:**
   - **[Account stated as it is](SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
@@ -477,8 +484,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 **Approach:** Hand each declaration to the hub input or parameter that takes it, then run the hub's own whole for each request, rebuilding none of its intelligence.
 
 - **Problems:**
-  - **[Claims that do not match the account](SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
-  - **[Requests that change nothing](SPECS.md#prob-requests-that-change-nothing):** A request to change the person's Quest can end with nothing changed, or with the change reported done when nothing was stored.
+  - **[Claims that do not match the account](SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant tells a person that their Quest contains something, or that a change was made, when it is not so.
+  - **[Requests that change nothing](SPECS.md#prob-requests-that-change-nothing):** A person asks for a change to their Quest, and the assistant searches, offers or discusses instead of making it.
   - **[Requests that miss their quest](SPECS.md#prob-requests-that-miss-their-quest):** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
   - **[One person, many voices](SPECS.md#prob-one-person-many-voices):** The same request gets a different or unfit answer depending on the surface and the representative that took it.
   - **[Acting beyond what was asked](SPECS.md#prob-acting-beyond-what-was-asked):** The assistant changes, removes or starts what the person did not ask for.
@@ -549,7 +556,7 @@ Each arrow points to a solution that uses the outputs of the one it comes from, 
 flowchart LR
     accTitle: How the solutions of quest-ai-runner connect
     accDescr: 5 solutions and 4 arrows. Each arrow runs from a solution to one that uses what it gives. The list below the diagram says the same in words.
-    s0["Hold the assistant to what a Quest user meets in a day<br/>(quest-self)"]
+    s0["Judge the assistant by a person's whole day<br/>(quest-self)"]
     s1["Declare what Quest holds and can do<br/>(quest-body)"]
     s2["Answer for what the person is working toward<br/>(quest-intelligence)"]
     s3["Fence what the assistant reaches and changes<br/>(quest-world)"]
@@ -562,10 +569,10 @@ flowchart LR
 
 The same in words:
 
-- Declare what Quest holds and can do gives quest state, operations, statement check to Hold the assistant to what a Quest user meets in a day
-- Answer for what the person is working toward gives placement, intent, unasked work to Hold the assistant to what a Quest user meets in a day
-- Fence what the assistant reaches and changes gives authority check, exact change, plain text to Hold the assistant to what a Quest user meets in a day
-- Make the assistant each Quest user's own gives answered requests, brought decisions to Hold the assistant to what a Quest user meets in a day
+- Declare what Quest holds and can do gives quest state, operations, statement check to Judge the assistant by a person's whole day
+- Answer for what the person is working toward gives placement, intent, unasked work to Judge the assistant by a person's whole day
+- Fence what the assistant reaches and changes gives authority check, exact change, plain text to Judge the assistant by a person's whole day
+- Make the assistant each Quest user's own gives answered requests, brought decisions to Judge the assistant by a person's whole day
 
 ## Implementations
 
@@ -598,50 +605,50 @@ The same in words:
 - **[Measure implementations on real cases](SPECS.md#metric-for-help-people-use-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 - **[Measure implementations on real cases](SPECS.md#metric-for-declare-what-people-answer-and-correct):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
 - **[Measure implementations on real cases](SPECS.md#metric-for-fit-the-hub-to-quest):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.
-- **[Would they use it](SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-would-they-use-the-assistant):** How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now. (no result recorded)
+- **[Would they use it](SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-would-they-use-the-assistant):** How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now. (no result recorded)
 
 ## Problems
 
-- **[Different Science Evidence In Two Chats](SPECS.md#prob-science-search-duplicates-research-chat):** One science question can get different evidence in Quest chat than in Quest's research chat.
-- **[Different Answers On Different Surfaces](SPECS.md#qp4):** The same request can get a different answer depending on the Quest surface it came from.
-- **[Parts Pass While The Assistant Fails](SPECS.md#prob-assistant-not-jarvis-from-the-users-seat):** Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
 - **[An intent carried alone](SPECS.md#prob-intent-carried-alone):** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
 - **[Reliable help out of everyday reach](SPECS.md#prob-reliable-help-out-of-everyday-reach):** Help reliable enough to be trusted with what a person is pursuing costs more than most people can spend every day, and help they can afford fails often enough that they stop asking.
+- **[Parts pass while the assistant fails](SPECS.md#prob-assistant-not-jarvis-from-the-users-seat):** Every part of the assistant can pass its own test while the assistant as a whole still forgets, acts unasked or claims work it did not do, and the person is the one who finds out.
 - **[Shared intelligence kept in the product](SPECS.md#prob-shared-intelligence-kept-in-the-product):** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
-- **[Claims that do not match the account](SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
-- **[Requests that change nothing](SPECS.md#prob-requests-that-change-nothing):** A request to change the person's Quest can end with nothing changed, or with the change reported done when nothing was stored.
+- **[Claims that do not match the account](SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant tells a person that their Quest contains something, or that a change was made, when it is not so.
+- **[Requests that change nothing](SPECS.md#prob-requests-that-change-nothing):** A person asks for a change to their Quest, and the assistant searches, offers or discusses instead of making it.
+- **[Acting beyond what was asked](SPECS.md#prob-acting-beyond-what-was-asked):** The assistant changes, removes or starts what the person did not ask for.
+- **[Answers that do not carry](SPECS.md#prob-answers-that-do-not-carry):** What a person has already answered or corrected is not there on the next run, so they are asked again or say it again, and no other product's AI learns from it.
 - **[Requests that miss their quest](SPECS.md#prob-requests-that-miss-their-quest):** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
 - **[One person, many voices](SPECS.md#prob-one-person-many-voices):** The same request gets a different or unfit answer depending on the surface and the representative that took it.
-- **[Acting beyond what was asked](SPECS.md#prob-acting-beyond-what-was-asked):** The assistant changes, removes or starts what the person did not ask for.
 - **[Access that does not match the grant](SPECS.md#prob-access-that-does-not-match-the-grant):** The assistant reports no access to what the person was given, or reaches what they were not given.
 - **[Asks that go astray](SPECS.md#prob-asks-that-go-astray):** A decision meant for one person is answered by someone else's AI, is shown from the wrong quests, or stays open for months.
 - **[Spend out of sight](SPECS.md#prob-spend-out-of-sight):** Model calls use up a person's plan faster than anyone sees.
 - **[Work that does not start or stops unseen](SPECS.md#prob-work-that-does-not-start-or-stops-unseen):** Background work stays queued, stalls or fails with nobody told.
-- **[Answers that do not carry](SPECS.md#prob-answers-that-do-not-carry):** What a person has already answered or corrected is not there on the next run, so they are asked again or say it again, and no other product's AI learns from it.
 - **[Quest's features unknown](SPECS.md#prob-quests-features-unknown):** The assistant does not know what Quest can do, so it says it cannot do what Quest can, or invents a button, and a person who does not know either has no way to find out.
 - **[Context split across environments](SPECS.md#prob-context-split-across-environments):** A person's context lives in Quest, in files, in chats and in each AI session, so an AI in one environment lacks what another holds and the person pastes it across.
+- **[Different Science Evidence In Two Chats](SPECS.md#prob-science-search-duplicates-research-chat):** One science question can get different evidence in Quest chat than in Quest's research chat.
+- **[Different Answers On Different Surfaces](SPECS.md#qp4):** The same request can get a different answer depending on the Quest surface it came from.
 
 ## Ideals
 
-- **[Consistent Science Evidence](SPECS.md#ideal-science-through-one-search):** A science question gets the same evidence, weighed the same way, in Quest chat and in the research chat.
-- **[Same Assistant Everywhere](SPECS.md#qi4):** A person gets the same assistant, with the same answer to the same request, on every Quest surface.
-- **[Capable From The User's Seat](SPECS.md#ideal-jarvis-from-the-users-seat):** The assistant is judged as the person meets it across a day: one capable assistant that gets real work done in the person's own quests, asks before it does anything outward or hard to undo, and says only what it did.
-- **[Present And Prompt](SPECS.md#ideal-jarvis-j01-always-there-and-fast):** The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
 - **[Accompanied growth](SPECS.md#ideal-accompanied-growth):** A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
 - **[Everyday dependability](SPECS.md#ideal-everyday-dependability):** Help is worth having only when a person can count on it every day without counting its cost.
+- **[Trustworthy whole](SPECS.md#ideal-jarvis-from-the-users-seat):** An assistant is only as good as the day a person has with it, because one unasked act or false claim undoes the trust that many good answers earned.
+- **[Present And Prompt](SPECS.md#ideal-jarvis-j01-always-there-and-fast):** The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
 - **[Focused product](SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
 - **[Account stated as it is](SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
 - **[Requests carried out](SPECS.md#ideal-requests-carried-out):** A request to change a person's Quest ends with that change made once, as asked, and the person told what changed.
+- **[Exactly what was asked](SPECS.md#ideal-exactly-what-was-asked):** The assistant changes only what the person asked or allowed.
+- **[Said once](SPECS.md#ideal-said-once):** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
 - **[Requests in their quest](SPECS.md#ideal-requests-in-their-quest):** Each request is answered from the quest and records it belongs to.
 - **[One assistant](SPECS.md#ideal-one-assistant):** A person meets the same assistant on every surface, with the same answer to the same request, in a reply that fits the surface.
-- **[Exactly what was asked](SPECS.md#ideal-exactly-what-was-asked):** The assistant changes only what the person asked or allowed.
 - **[Access as granted](SPECS.md#ideal-access-as-granted):** The assistant reaches what the person was granted and nothing else.
 - **[Decisions with their owner](SPECS.md#ideal-decisions-with-their-owner):** Each decision reaches the person it belongs to, is answered by them and is closed.
 - **[Spend within the plan](SPECS.md#ideal-spend-within-the-plan):** What the assistant spends stays within what the person's plan allows and shows as it happens.
 - **[Work seen to its end](SPECS.md#ideal-work-seen-to-its-end):** Every piece of work started ends done or stopped with the reason, where the person can see it.
-- **[Said once](SPECS.md#ideal-said-once):** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
 - **[Knows its capability](SPECS.md#ideal-knows-its-capability):** The assistant knows what Quest can do, says so, and shows a person how to do it.
 - **[Context in one place](SPECS.md#ideal-context-in-one-place):** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
+- **[Consistent Science Evidence](SPECS.md#ideal-science-through-one-search):** A science question gets the same evidence, weighed the same way, in Quest chat and in the research chat.
+- **[Same Assistant Everywhere](SPECS.md#qi4):** A person gets the same assistant, with the same answer to the same request, on every Quest surface.
 
 ## Where to go next
 

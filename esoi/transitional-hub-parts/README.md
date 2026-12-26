@@ -14,6 +14,13 @@ This sub-intent is an implementation of the solution `fit-the-hub-to-quest` of i
 
 **Artifacts:** [quest_ai_runner/intelligence](../../quest_ai_runner/intelligence); [quest_ai_runner/body](../../quest_ai_runner/body); [quest_ai_runner/consciousness](../../quest_ai_runner/consciousness); [quest_ai_runner/world](../../quest_ai_runner/world)
 
+## Definitions
+
+- **Hub** ([defined in Quest AI Runner](../README.md)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest** ([defined in Quest AI Runner](../README.md)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest** ([defined in Quest AI Runner](../README.md)): One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative** ([defined in Quest AI Runner](../README.md)): The AI character that answers for a person or a team in Quest.
+
 ## Code view
 
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.

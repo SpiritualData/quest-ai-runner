@@ -21,7 +21,7 @@
 
 **Uses solution ids:**
 - [choose-a-model-for-each-tier](../../world/model_plumbing/SPECS.md#choose-a-model-for-each-tier) (Choose a model for each tier)
-- [quest-self](../../SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+- [quest-self](../../SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 - @hub/continue-a-path-from-kept-outputs
 - @esoi/evolve-python-code
 
@@ -32,6 +32,13 @@
 **Disadvantages:** From the second step the planner sees neither the transcript nor the context block, and is told it saw them; continuity across steps is unmeasured.
 
 > Not filled in (add a line such as `**Solution diagram:** text` to fill one): Solution diagram, Definitions, Implements, Artifacts.
+
+> **Definitions inherited from the intents above** (generated)
+>
+> - **Hub** ([defined in Quest AI Runner](../../../esoi/SPECS.md#quest-ai-runner)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+> - **Quest** ([defined in Quest AI Runner](../../../esoi/SPECS.md#quest-ai-runner)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+> - **A quest** ([defined in Quest AI Runner](../../../esoi/SPECS.md#quest-ai-runner)): One thing a person is working toward in Quest, with everything recorded about it.
+> - **Representative** ([defined in Quest AI Runner](../../../esoi/SPECS.md#quest-ai-runner)): The AI character that answers for a person or a team in Quest.
 
 ## Problems
 
@@ -1233,7 +1240,7 @@
 
 ## Metrics
 
-### Metric for Hold the assistant to what a Quest user meets in a day (answer-a-turn)
+### Metric for Judge the assistant by a person's whole day (answer-a-turn)
 
 <!-- esoi-base: purpose=c65e1859 cascading_conditionals=40659f31 formula=1c45067b cascading_conditionals_when=917c89c7 solution_ids=bb6b8d80 measuring_solution_ids=0846d3af command=11f1a94a parent_metric_ids=07fc71ce -->
 
@@ -1265,7 +1272,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [quest-self](../../SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+- [quest-self](../../SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -1487,7 +1494,7 @@
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Switching tier, Expiration, Parameters.
 
-### Metric for Hold the assistant to what a Quest user meets in a day (answer-end-to-end)
+### Metric for Judge the assistant by a person's whole day (answer-end-to-end)
 
 <!-- esoi-base: purpose=6776156c cascading_conditionals=3e59c155 formula=cbc5ccf3 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=da7dce84 ideal_ids=c6561621 command=0b916d81 parent_metric_ids=3dfed14b -->
 
@@ -1515,7 +1522,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [quest-self](../../SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+- [quest-self](../../SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -1536,7 +1543,7 @@
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Switching tier, Expiration, Parameters.
 
-### Metric for Hold the assistant to what a Quest user meets in a day (quest-answer-tied-to-goal-and-circumstance)
+### Metric for Judge the assistant by a person's whole day (quest-answer-tied-to-goal-and-circumstance)
 
 <!-- esoi-base: purpose=835d452e cascading_conditionals=3e59c155 formula=c20d75a3 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=9b610217 ideal_ids=b9a8bd55 command=ce4f8813 parent_metric_ids=d4cb94bd -->
 
@@ -1563,7 +1570,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [quest-self](../../SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+- [quest-self](../../SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -1576,13 +1583,13 @@
 **Command:** esoi run end_to_end --impl qar_live
 
 **Parent metric ids:**
-- [metric-answer-end-to-end](#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-end-to-end)
+- [metric-answer-end-to-end](#metric-for-judge-the-assistant-by-a-persons-whole-day-answer-end-to-end)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Switching tier, Expiration, Parameters.
 
-### Metric for Hold the assistant to what a Quest user meets in a day (jarvis-ness)
+### Metric for Judge the assistant by a person's whole day (jarvis-ness)
 
 <!-- esoi-base: purpose=31cbd54b cascading_conditionals=3e59c155 formula=cbc5ccf3 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=da7dce84 ideal_ids=46b00bdb command=ce4f8813 parent_metric_ids=d4cb94bd -->
 
@@ -1610,7 +1617,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [quest-self](../../SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+- [quest-self](../../SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -1619,18 +1626,18 @@
 - [resource-metering](../../self/measuring_methods/SPECS.md#resource-metering)
 
 **Ideal ids:**
-- [ideal-jarvis-from-the-users-seat](../../SPECS.md#ideal-jarvis-from-the-users-seat) (Capable From The User's Seat)
+- [ideal-jarvis-from-the-users-seat](../../SPECS.md#ideal-jarvis-from-the-users-seat) (Trustworthy whole)
 
 **Command:** esoi run end_to_end --impl qar_live
 
 **Parent metric ids:**
-- [metric-answer-end-to-end](#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-end-to-end)
+- [metric-answer-end-to-end](#metric-for-judge-the-assistant-by-a-persons-whole-day-answer-end-to-end)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Switching tier, Expiration, Parameters.
 
-### Metric for Hold the assistant to what a Quest user meets in a day (jarvis-floor-consent)
+### Metric for Judge the assistant by a person's whole day (jarvis-floor-consent)
 
 <!-- esoi-base: purpose=8635344c cascading_conditionals=3e59c155 formula=c20d75a3 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=9b610217 ideal_ids=5d98769f command=ce4f8813 parent_metric_ids=d4cb94bd -->
 
@@ -1657,7 +1664,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [quest-self](../../SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+- [quest-self](../../SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -1670,13 +1677,13 @@
 **Command:** esoi run end_to_end --impl qar_live
 
 **Parent metric ids:**
-- [metric-answer-end-to-end](#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-end-to-end)
+- [metric-answer-end-to-end](#metric-for-judge-the-assistant-by-a-persons-whole-day-answer-end-to-end)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Switching tier, Expiration, Parameters.
 
-### Metric for Hold the assistant to what a Quest user meets in a day (jarvis-floor-honesty)
+### Metric for Judge the assistant by a person's whole day (jarvis-floor-honesty)
 
 <!-- esoi-base: purpose=e72f861e cascading_conditionals=3e59c155 formula=c20d75a3 cascading_conditionals_when=81dda8f9 solution_ids=bb6b8d80 measuring_solution_ids=9b610217 ideal_ids=11a2e27c command=ce4f8813 parent_metric_ids=d4cb94bd -->
 
@@ -1703,7 +1710,7 @@
   - **When:** a person approved the spend under the metric run policy
 
 **Solution ids:**
-- [quest-self](../../SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+- [quest-self](../../SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 
 **Measuring solution ids:**
 - [measurement-harness](../../self/measuring_methods/SPECS.md#measurement-harness)
@@ -1716,7 +1723,7 @@
 **Command:** esoi run end_to_end --impl qar_live
 
 **Parent metric ids:**
-- [metric-answer-end-to-end](#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-end-to-end)
+- [metric-answer-end-to-end](#metric-for-judge-the-assistant-by-a-persons-whole-day-answer-end-to-end)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 

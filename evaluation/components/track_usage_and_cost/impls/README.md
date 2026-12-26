@@ -4,6 +4,13 @@ Breadcrumb: [Top](../../../../esoi/README.md) > impls
 
 Part of [Quest AI Runner](../../../../esoi/README.md)
 
+## Definitions
+
+- **Hub**: The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest**: The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest**: One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative**: The AI character that answers for a person or a team in Quest.
+
 ### Top implementations of Send model calls through one path
 
 | # | Implementation | Result | Cost per pass | In use |

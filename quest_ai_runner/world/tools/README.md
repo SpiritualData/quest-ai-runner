@@ -18,14 +18,21 @@ This sub-intent arises as the implementation `` of its parent intent [`world`](.
 
 These hold until whoever decided changes them (`esoi override`). Don't start on what was ruled out: ask them first.
 
-- **[Delegate work to agent sessions](SPECS.md#delegate-work-to-agent-sessions):** In use: Subprocess Goal Runner, chosen by its results
+- **[Delegate work to agent sessions](SPECS.md#delegate-work-to-agent-sessions):** In use: Subprocess Goal Runner
   - Ruled out: Goal Contract Rules Check, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
-- **[Change a quest as asked, once](SPECS.md#quest-change-executor):** In use: Operations of the Request Flow, chosen by its results
+- **[Change a quest as asked, once](SPECS.md#quest-change-executor):** In use: Operations of the Request Flow
   - Ruled out: Planner-Only Orchestration, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 ## How the solutions fit together
 
 Tools lets the assistant act only through what the person's authority allows. Delegated Agent Sessions runs a goal in a headless agent within a turn and cost bound. Detect A Stalled Run reads a run's live activity to tell a stuck run from a slow one. File Editing changes files inside one folder and keeps each change reversible. Quest Change Executor changes a quest exactly as the person asked. Write Through MCP writes to an outside tool server only when an allowlist permits it.
+
+## Definitions
+
+- **Hub** ([defined in Quest AI Runner](../../../esoi/README.md)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest** ([defined in Quest AI Runner](../../../esoi/README.md)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest** ([defined in Quest AI Runner](../../../esoi/README.md)): One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative** ([defined in Quest AI Runner](../../../esoi/README.md)): The AI character that answers for a person or a team in Quest.
 
 ## Code view
 

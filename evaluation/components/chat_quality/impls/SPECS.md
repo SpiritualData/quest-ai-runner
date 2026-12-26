@@ -21,7 +21,7 @@
 **Artifacts:**
 - [evaluation/components/chat_quality/impls/dev_quest_chat.py](dev_quest_chat.py)
 
-**Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
@@ -43,7 +43,7 @@
 **Artifacts:**
 - [evaluation/components/chat_quality/impls/reference_replies.py](reference_replies.py)
 
-**Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
@@ -62,7 +62,7 @@
 
 **Disadvantages:** It sees no context cards, pivot facts, tool results or reply, so grounding, pivots, expected_writes and the rubric are not measured; the planner view of a quest is only its outcome.
 
-**Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
@@ -86,7 +86,7 @@
 **Artifacts:**
 - [evaluation/components/chat_quality/impls/prod_qar_readonly.py](prod_qar_readonly.py)
 
-**Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
@@ -108,7 +108,7 @@
 **Artifacts:**
 - [evaluation/components/chat_quality/impls/prod_qar.py](prod_qar.py)
 
-**Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
@@ -130,7 +130,7 @@
 **Artifacts:**
 - [evaluation/components/chat_quality/impls/prod_quest_chat.py](prod_quest_chat.py)
 
-**Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](../../../../quest_ai_runner/SPECS.md#quest-self) (Judge the assistant by a person's whole day)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code

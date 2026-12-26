@@ -18,6 +18,13 @@ This sub-intent is an implementation of the solution `send-model-calls-through-o
 
 Model Plumbing asks a model through one path whose model can change unseen. Model Tier Chooser picks the model that earns its cost for each tier. Vendor Model Caller asks the chosen model of its vendor.
 
+## Definitions
+
+- **Hub** ([defined in Quest AI Runner](../../../esoi/README.md)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest** ([defined in Quest AI Runner](../../../esoi/README.md)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest** ([defined in Quest AI Runner](../../../esoi/README.md)): One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative** ([defined in Quest AI Runner](../../../esoi/README.md)): The AI character that answers for a person or a team in Quest.
+
 ## Code view
 
 Each solution as a function call: inputs by position, parameters by name, outputs on the left.
@@ -55,7 +62,7 @@ Result is the share of the metric's cases an implementation passes (its balanced
 ### [Call a vendor's model](SPECS.md#call-a-vendors-model) ([`call-a-vendors-model`](SPECS.md#call-a-vendors-model))
 
 - **Uses:** [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path), `@esoi/evolve-python-code`
-- **Used by:** [Hold the assistant to what a Quest user meets in a day](../../README.md), [Take in Quest requests](../../consciousness/SPECS.md#quest-requests), [Hand off a goal](../../../esoi/request-and-decision-routing/SPECS.md#hand-off-a-goal), [Plan and respond to a request](../../intelligence/SPECS.md#plan-and-respond-to-a-request), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category), [Describe an attachment](../../consciousness/request_intake/SPECS.md#describe-an-attachment), [Translate success into metrics](../../intelligence/critical_thinking/SPECS.md#translate-success-into-metrics), [Signal risks before risky steps](../../intelligence/SPECS.md#signal-risks-before-risky-steps), [Digest records for a need](../../intelligence/subconscious/SPECS.md#digest-records-for-a-need), [Change a quest as asked, once](../tools/SPECS.md#quest-change-executor), [Plan a request into pieces](../../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
+- **Used by:** [Judge the assistant by a person's whole day](../../README.md), [Take in Quest requests](../../consciousness/SPECS.md#quest-requests), [Hand off a goal](../../../esoi/request-and-decision-routing/SPECS.md#hand-off-a-goal), [Plan and respond to a request](../../intelligence/SPECS.md#plan-and-respond-to-a-request), [Work from the person's quests](../../intelligence/SPECS.md#quest-intents), [Use the best tool of each category](../SPECS.md#use-the-best-tool-of-each-category), [Describe an attachment](../../consciousness/request_intake/SPECS.md#describe-an-attachment), [Translate success into metrics](../../intelligence/critical_thinking/SPECS.md#translate-success-into-metrics), [Signal risks before risky steps](../../intelligence/SPECS.md#signal-risks-before-risky-steps), [Digest records for a need](../../intelligence/subconscious/SPECS.md#digest-records-for-a-need), [Change a quest as asked, once](../tools/SPECS.md#quest-change-executor), [Plan a request into pieces](../../intelligence/mind/SPECS.md#plan-a-request-into-pieces), [Send model calls through one path](../SPECS.md#send-model-calls-through-one-path)
 - **Entry call:** `quest_ai_runner.run("call-a-vendors-model", ...)`
 - **Selected implementation:** **[Prefix-Routing Multi-Provider](vendor_model_caller/SPECS.md#call-a-vendors-modelmulti_provider):** Wraps a primary provider and a set of vendor providers, routes each call by model-name prefix, steps down a tier when a quota error occurs, and applies shared retry for transient errors. Callers see one provider.
 - **Metric:** **[Measure implementations on real cases](../../../esoi/SPECS.md#metric-for-call-a-vendors-model):** Let people who choose between implementations of a solution rely on results that match how each implementation performs in real use.

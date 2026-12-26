@@ -20,31 +20,38 @@ These hold until whoever decided changes them (`esoi override`). Don't start on 
   - Ruled out: Carried Message Stream per Request (Proposed), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
   - Ruled out: Carried Stream with Compaction (Proposed), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
   - Ruled out: Rebuilt Prompt per Step with the Context Re-Sent from Cache, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
-- **[Hold the assistant to what a Quest user meets in a day](../quest_ai_runner/README.md):** In use: Quest Self, chosen by its results
+- **[Judge the assistant by a person's whole day](../quest_ai_runner/README.md):** In use: Quest Self
   - Ruled out: QAR as Shipped, Live on the Subscription (Today), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
   - Ruled out: Scripted Ideal Planner (Offline), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
   - Ruled out: One Turn of the Orchestrator over the Model, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
   - Ruled out: The Shipped Path as One Call, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
   - Ruled out: Planner-Only Route Check on the Chat Dataset, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
-- **[Think critically about a request](../quest_ai_runner/intelligence/SPECS.md#think-critically-about-a-request):** In use: Critical Thinking, chosen by its results
+- **[Think critically about a request](../quest_ai_runner/intelligence/SPECS.md#think-critically-about-a-request):** In use: Critical Thinking
   - Ruled out: Every Request Measured by Code (Built, Not Selected), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 - **[Signal risks before risky steps](../quest_ai_runner/intelligence/SPECS.md#signal-risks-before-risky-steps):** Ruled out: No-Judgement Digest Probe, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
   - Ruled out: Live Overseer Model Arm, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
   - Ruled out: Digest-Driven Overseer, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 - **[Use the best tool of each category](../quest_ai_runner/world/SPECS.md#use-the-best-tool-of-each-category):** Ruled out: Coding Agent, Reach Described in the Prompt (Today), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
   - Ruled out: Scripted Ideal Decisions, No Model Call (Offline), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
-- **[Check a decision with independent views](../quest_ai_runner/intelligence/critical_thinking/SPECS.md#check-a-decision-with-independent-views):** In use: agreement_check, chosen by its results
+- **[Check a decision with independent views](../quest_ai_runner/intelligence/critical_thinking/SPECS.md#check-a-decision-with-independent-views):** In use: agreement_check
   - Ruled out: Chat Reply Held to the Turn's Reads and Executed Actions, because: The old request loop is removed and the hub's request flow checks its own reply. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
-- **[Offer steps that similar requests needed](../quest_ai_runner/intelligence/subconscious/SPECS.md#offer-steps-that-similar-requests-needed):** In use: Quest Turn Reads Ahead, chosen by its results
+- **[Offer steps that similar requests needed](../quest_ai_runner/intelligence/subconscious/SPECS.md#offer-steps-that-similar-requests-needed):** In use: Quest Turn Reads Ahead
   - Ruled out: Quest Turn Reads Ahead, because: The old request loop is removed and the request flow reads no practiced steps ahead. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
-- **[Delegate work to agent sessions](../quest_ai_runner/world/tools/SPECS.md#delegate-work-to-agent-sessions):** In use: Subprocess Goal Runner, chosen by its results
+- **[Delegate work to agent sessions](../quest_ai_runner/world/tools/SPECS.md#delegate-work-to-agent-sessions):** In use: Subprocess Goal Runner
   - Ruled out: Goal Contract Rules Check, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
-- **[Change a quest as asked, once](../quest_ai_runner/world/tools/SPECS.md#quest-change-executor):** In use: Operations of the Request Flow, chosen by its results
+- **[Change a quest as asked, once](../quest_ai_runner/world/tools/SPECS.md#quest-change-executor):** In use: Operations of the Request Flow
   - Ruled out: Planner-Only Orchestration, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 ## How the solutions fit together
 
-Quest AI Runner applies the AI Hub of Hubs to Quest: the hub supplies the intelligence, and each solution here says what only Quest can say. Quest Body declares what a person's Quest holds and which operations Quest supports, so the hub reads and acts there as the account truly is. Quest Consciousness says who is asking, which representative serves them and which decisions are theirs, so nothing that is the person's to decide is settled without them. Quest Intelligence gives every request its place among the person's quests and says when work may run unasked. Quest World fences what the assistant may reach and change beyond the person's Quest. Quest Self holds the whole to what a person meets across a day, at a cost that a person with nothing but the app can bear, and keeps here only what is Quest's own.
+Quest AI Runner joins Quest to a shared library, the hub, which does the thinking any product could use. The solutions here supply what only Quest knows. Declaring what Quest holds and can do lets the assistant read and change the account as it really is. Making the assistant each user's own settles who is asking, who answers for them and which decisions stay theirs. Answering for what the person is working toward ties each request to the right quest and says when work may run unasked. Fencing what the assistant reaches and changes keeps it within what the person allowed. Judging the assistant by a person's whole day shows whether all of this together helps, at a cost the person can bear.
+
+## Definitions
+
+- **Hub**: The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest**: The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest**: One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative**: The AI character that answers for a person or a team in Quest.
 
 ## Diagram
 
@@ -54,7 +61,7 @@ Each arrow points to a solution that uses the outputs of the one it comes from, 
 flowchart LR
     accTitle: How the solutions of Quest AI Runner connect
     accDescr: 5 solutions and 4 arrows. Each arrow runs from a solution to one that uses what it gives. The list below the diagram says the same in words.
-    s0["Hold the assistant to what a Quest user meets in a day<br/>(quest-self)"]
+    s0["Judge the assistant by a person's whole day<br/>(quest-self)"]
     s1["Declare what Quest holds and can do<br/>(quest-body)"]
     s2["Answer for what the person is working toward<br/>(quest-intelligence)"]
     s3["Fence what the assistant reaches and changes<br/>(quest-world)"]
@@ -67,10 +74,10 @@ flowchart LR
 
 The same in words:
 
-- Declare what Quest holds and can do gives quest state, operations, statement check to Hold the assistant to what a Quest user meets in a day
-- Answer for what the person is working toward gives placement, intent, unasked work to Hold the assistant to what a Quest user meets in a day
-- Fence what the assistant reaches and changes gives authority check, exact change, plain text to Hold the assistant to what a Quest user meets in a day
-- Make the assistant each Quest user's own gives answered requests, brought decisions to Hold the assistant to what a Quest user meets in a day
+- Declare what Quest holds and can do gives quest state, operations, statement check to Judge the assistant by a person's whole day
+- Answer for what the person is working toward gives placement, intent, unasked work to Judge the assistant by a person's whole day
+- Fence what the assistant reaches and changes gives authority check, exact change, plain text to Judge the assistant by a person's whole day
+- Make the assistant each Quest user's own gives answered requests, brought decisions to Judge the assistant by a person's whole day
 
 ## Code view
 
@@ -103,50 +110,50 @@ reply, cases = fit_the_hub_to_quest(request, person)
 
 **Problems**
 
-- **[Different Science Evidence In Two Chats](../quest_ai_runner/SPECS.md#prob-science-search-duplicates-research-chat):** One science question can get different evidence in Quest chat than in Quest's research chat.
-- **[Different Answers On Different Surfaces](../quest_ai_runner/SPECS.md#qp4):** The same request can get a different answer depending on the Quest surface it came from.
-- **[Parts Pass While The Assistant Fails](../quest_ai_runner/SPECS.md#prob-assistant-not-jarvis-from-the-users-seat):** Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
 - **[An intent carried alone](../quest_ai_runner/SPECS.md#prob-intent-carried-alone):** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
 - **[Reliable help out of everyday reach](../quest_ai_runner/SPECS.md#prob-reliable-help-out-of-everyday-reach):** Help reliable enough to be trusted with what a person is pursuing costs more than most people can spend every day, and help they can afford fails often enough that they stop asking.
+- **[Parts pass while the assistant fails](../quest_ai_runner/SPECS.md#prob-assistant-not-jarvis-from-the-users-seat):** Every part of the assistant can pass its own test while the assistant as a whole still forgets, acts unasked or claims work it did not do, and the person is the one who finds out.
 - **[Shared intelligence kept in the product](../quest_ai_runner/SPECS.md#prob-shared-intelligence-kept-in-the-product):** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
-- **[Claims that do not match the account](../quest_ai_runner/SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
-- **[Requests that change nothing](../quest_ai_runner/SPECS.md#prob-requests-that-change-nothing):** A request to change the person's Quest can end with nothing changed, or with the change reported done when nothing was stored.
+- **[Claims that do not match the account](../quest_ai_runner/SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant tells a person that their Quest contains something, or that a change was made, when it is not so.
+- **[Requests that change nothing](../quest_ai_runner/SPECS.md#prob-requests-that-change-nothing):** A person asks for a change to their Quest, and the assistant searches, offers or discusses instead of making it.
+- **[Acting beyond what was asked](../quest_ai_runner/SPECS.md#prob-acting-beyond-what-was-asked):** The assistant changes, removes or starts what the person did not ask for.
+- **[Answers that do not carry](../quest_ai_runner/SPECS.md#prob-answers-that-do-not-carry):** What a person has already answered or corrected is not there on the next run, so they are asked again or say it again, and no other product's AI learns from it.
 - **[Requests that miss their quest](../quest_ai_runner/SPECS.md#prob-requests-that-miss-their-quest):** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
 - **[One person, many voices](../quest_ai_runner/SPECS.md#prob-one-person-many-voices):** The same request gets a different or unfit answer depending on the surface and the representative that took it.
 - and 8 more: all 18 are in [../quest_ai_runner/SPECS.md](../quest_ai_runner/SPECS.md#problems)
 
 **Ideals**
 
-- **[Consistent Science Evidence](../quest_ai_runner/SPECS.md#ideal-science-through-one-search):** A science question gets the same evidence, weighed the same way, in Quest chat and in the research chat.
-- **[Same Assistant Everywhere](../quest_ai_runner/SPECS.md#qi4):** A person gets the same assistant, with the same answer to the same request, on every Quest surface.
-- **[Capable From The User's Seat](../quest_ai_runner/SPECS.md#ideal-jarvis-from-the-users-seat):** The assistant is judged as the person meets it across a day: one capable assistant that gets real work done in the person's own quests, asks before it does anything outward or hard to undo, and says only what it did.
-- **[Present And Prompt](../quest_ai_runner/SPECS.md#ideal-jarvis-j01-always-there-and-fast):** The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
 - **[Accompanied growth](../quest_ai_runner/SPECS.md#ideal-accompanied-growth):** A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
 - **[Everyday dependability](../quest_ai_runner/SPECS.md#ideal-everyday-dependability):** Help is worth having only when a person can count on it every day without counting its cost.
+- **[Trustworthy whole](../quest_ai_runner/SPECS.md#ideal-jarvis-from-the-users-seat):** An assistant is only as good as the day a person has with it, because one unasked act or false claim undoes the trust that many good answers earned.
+- **[Present And Prompt](../quest_ai_runner/SPECS.md#ideal-jarvis-j01-always-there-and-fast):** The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
 - **[Focused product](../quest_ai_runner/SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
 - **[Account stated as it is](../quest_ai_runner/SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
 - **[Requests carried out](../quest_ai_runner/SPECS.md#ideal-requests-carried-out):** A request to change a person's Quest ends with that change made once, as asked, and the person told what changed.
+- **[Exactly what was asked](../quest_ai_runner/SPECS.md#ideal-exactly-what-was-asked):** The assistant changes only what the person asked or allowed.
+- **[Said once](../quest_ai_runner/SPECS.md#ideal-said-once):** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
 - **[Requests in their quest](../quest_ai_runner/SPECS.md#ideal-requests-in-their-quest):** Each request is answered from the quest and records it belongs to.
 - and 9 more: all 19 are in [../quest_ai_runner/SPECS.md](../quest_ai_runner/SPECS.md#ideals)
 
 ## Solutions
 
-### [Hold the assistant to what a Quest user meets in a day](../quest_ai_runner/README.md) ([`quest-self`](../quest_ai_runner/SPECS.md#quest-self))
+### [Judge the assistant by a person's whole day](../quest_ai_runner/README.md) ([`quest-self`](../quest_ai_runner/SPECS.md#quest-self))
 
-**Purpose:** Hold the whole assistant to what a Quest user meets across a day, at a cost they can bear.
+**Purpose:** Give each person who uses Quest an assistant they can rely on for whatever they bring to it, with nothing to set up and at a cost they can bear.
 
-**Approach:** Judge the assistant from the person's seat by what happened in their Quest and what the reply claimed, weigh each passed request against what it cost, and keep here only what is Quest's own.
+**Approach:** Judge the whole assistant by what a person finds in their Quest and reads in the reply after a day of ordinary requests, count what each success cost, and keep here only what is about Quest.
 
 **Out of scope:** How a request is processed. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
 - **Problems:**
   - **[An intent carried alone](../quest_ai_runner/SPECS.md#prob-intent-carried-alone):** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
-  - **[Parts Pass While The Assistant Fails](../quest_ai_runner/SPECS.md#prob-assistant-not-jarvis-from-the-users-seat):** Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
+  - **[Parts pass while the assistant fails](../quest_ai_runner/SPECS.md#prob-assistant-not-jarvis-from-the-users-seat):** Every part of the assistant can pass its own test while the assistant as a whole still forgets, acts unasked or claims work it did not do, and the person is the one who finds out.
   - **[Reliable help out of everyday reach](../quest_ai_runner/SPECS.md#prob-reliable-help-out-of-everyday-reach):** Help reliable enough to be trusted with what a person is pursuing costs more than most people can spend every day, and help they can afford fails often enough that they stop asking.
   - **[Shared intelligence kept in the product](../quest_ai_runner/SPECS.md#prob-shared-intelligence-kept-in-the-product):** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
 - **Ideals:**
   - **[Accompanied growth](../quest_ai_runner/SPECS.md#ideal-accompanied-growth):** A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
-  - **[Capable From The User's Seat](../quest_ai_runner/SPECS.md#ideal-jarvis-from-the-users-seat):** The assistant is judged as the person meets it across a day: one capable assistant that gets real work done in the person's own quests, asks before it does anything outward or hard to undo, and says only what it did.
+  - **[Trustworthy whole](../quest_ai_runner/SPECS.md#ideal-jarvis-from-the-users-seat):** An assistant is only as good as the day a person has with it, because one unasked act or false claim undoes the trust that many good answers earned.
   - **[Present And Prompt](../quest_ai_runner/SPECS.md#ideal-jarvis-j01-always-there-and-fast):** The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
   - **[Everyday dependability](../quest_ai_runner/SPECS.md#ideal-everyday-dependability):** Help is worth having only when a person can count on it every day without counting its cost.
   - **[Focused product](../quest_ai_runner/SPECS.md#ideal-thin-product-layer):** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
@@ -155,7 +162,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
 - **Entry call:** `quest_ai_runner.run("quest-self", 'What should I work on first this week?')`
 - **Selected implementation:** **[Quest Self](../quest_ai_runner/self/README.md):** A domain-free Python library: a bounded plan, gather, re-plan, answer loop that escalates to a deep runner when real work is needed (the core), a task executor that polls Quest, claims, runs, escalates and reports (the runner), and reference adapters for retrieval, model providers, cards, vectors, web research and deep runners, all wired by one configuration per lane and each swappable part chosen by metric.
 - **Latest result:** not measured yet
-- **Metric:** **[Would they use it](../quest_ai_runner/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-would-they-use-the-assistant):** How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now.
+- **Metric:** **[Would they use it](../quest_ai_runner/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-would-they-use-the-assistant):** How likely it is that people of very different kinds, who doubt it, would let this assistant work on their quests and be better off than with what they use now.
   - **Formula:** [(skeptics-try-the-assistant, 1)]
   - **Measured by:**
     - **`skeptics-try-the-assistant`**
@@ -177,7 +184,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Consistent Account State](../quest_ai_runner/body/SPECS.md#ideal-consistent-account-state):** What the AI says about the person's own account is true of the account when it says it, every time in a session.
   - **[Consistent Science Evidence](../quest_ai_runner/SPECS.md#ideal-science-through-one-search):** A science question gets the same evidence, weighed the same way, in Quest chat and in the research chat.
 - **Uses:** [Give each request the person's own Quest context](../quest_ai_runner/body/SPECS.md#quest-context), [Declare and read request sources](../quest_ai_runner/body/SPECS.md#declare-and-read-request-sources), [Carry out a system's operations](../quest_ai_runner/body/hands/system_operations/README.md)
-- **Used by:** [State an account as it is now](quest-holdings-declaration/SPECS.md#quest-account-truth), [Take in Quest requests](../quest_ai_runner/consciousness/SPECS.md#quest-requests), [Send a decision to the person it belongs to](request-and-decision-routing/SPECS.md#quest-decision-requests), [Run Quest work unasked when allowed](run-and-cost-declaration/SPECS.md#quest-autopilot), [Translate success into metrics](../quest_ai_runner/intelligence/critical_thinking/SPECS.md#translate-success-into-metrics), [Change a quest as asked, once](../quest_ai_runner/world/tools/SPECS.md#quest-change-executor), [Guide toward longer-term outcomes](../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes), [Hold the assistant to what a Quest user meets in a day](../quest_ai_runner/README.md)
+- **Used by:** [State an account as it is now](quest-holdings-declaration/SPECS.md#quest-account-truth), [Take in Quest requests](../quest_ai_runner/consciousness/SPECS.md#quest-requests), [Send a decision to the person it belongs to](request-and-decision-routing/SPECS.md#quest-decision-requests), [Run Quest work unasked when allowed](run-and-cost-declaration/SPECS.md#quest-autopilot), [Translate success into metrics](../quest_ai_runner/intelligence/critical_thinking/SPECS.md#translate-success-into-metrics), [Change a quest as asked, once](../quest_ai_runner/world/tools/SPECS.md#quest-change-executor), [Guide toward longer-term outcomes](../quest_ai_runner/intelligence/higher_mind/objectives/SPECS.md#guide-toward-longer-term-outcomes), [Judge the assistant by a person's whole day](../quest_ai_runner/README.md)
 - **Entry call:** `quest_ai_runner.run("quest-body", 'quest-id')`
 - **Selected implementation:** **[Quest Body](../quest_ai_runner/body/README.md):** Builds the Quest client from QUEST_BASE_URL (or QUEST_API_URL), QUEST_API_KEY and, when set, QUEST_TEAM_ID, so the runner works in the account those name. Every write through it reports its outcome as a typed WriteResult (applied, held or noop) or a raised QuestWriteError; the specification and intent writes return the WriteResult for a refusal too (status refused, failed or unknown, falsy, with the server's code and locked fields in its data), so a refused write is never a plain dict that reads as success. It carries the quest creation flow's routes: the strategy map (read, answer, picks, reviewed, the person's own strategies), a habit's update, resume and disable, and a habit created with no strategy (tests/test_quest_client_spec_habit_and_map_writes.py).
 - **Latest result:** not measured yet
@@ -204,7 +211,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Message Served By Its Quest](../quest_ai_runner/intelligence/higher_mind/objectives/place_on_a_quest/SPECS.md#ideal-message-served-by-its-quest):** Every message, goal, note and task is served by the quest it is about, or by none when no quest fits.
   - **[Permitted Timing](../quest_ai_runner/intelligence/SPECS.md#ideal-permitted-timing):** Background work happens exactly when the person's settings allow and never otherwise.
 - **Uses:** [Prepare information for the Mind](../quest_ai_runner/intelligence/SPECS.md#prepare-information-for-the-mind), [Plan and respond to a request](../quest_ai_runner/intelligence/SPECS.md#plan-and-respond-to-a-request), [Think critically about a request](../quest_ai_runner/intelligence/SPECS.md#think-critically-about-a-request), [Signal risks before risky steps](../quest_ai_runner/intelligence/SPECS.md#signal-risks-before-risky-steps), [Start standing work when due](../quest_ai_runner/intelligence/SPECS.md#start-standing-work-when-due), [Work from the person's quests](../quest_ai_runner/intelligence/SPECS.md#quest-intents), [Use what the person already has](../quest_ai_runner/intelligence/SPECS.md#use-what-the-person-already-has)
-- **Used by:** [Hold the assistant to what a Quest user meets in a day](../quest_ai_runner/README.md)
+- **Used by:** [Judge the assistant by a person's whole day](../quest_ai_runner/README.md)
 - **Entry call:** `quest_ai_runner.run("quest-intelligence", {'request': 'what is the latest Rust version?'})`
 - **Selected implementation:** **[Intelligence](../quest_ai_runner/intelligence/README.md):** A request read against the person's intents, its context chosen, thought through and held to a measure.
 - **Latest result:** not measured yet
@@ -230,7 +237,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Exact Change](../quest_ai_runner/world/tools/SPECS.md#ideal-exact-change):** The final state matches the request: everything asked, nothing else, once.
   - **[Names, Not Keys](../quest_ai_runner/world/tools/SPECS.md#ideal-names-not-keys):** Everything the AI writes for a person reads in that person's words: proper names of people, goals, quests, solutions and metrics, and links that open.
 - **Uses:** [Send model calls through one path](../quest_ai_runner/world/SPECS.md#send-model-calls-through-one-path), [Bring in public science](../quest_ai_runner/world/SPECS.md#bring-in-public-science), [Use the best tool of each category](../quest_ai_runner/world/SPECS.md#use-the-best-tool-of-each-category)
-- **Used by:** [Hold the assistant to what a Quest user meets in a day](../quest_ai_runner/README.md)
+- **Used by:** [Judge the assistant by a person's whole day](../quest_ai_runner/README.md)
 - **Entry call:** `quest_ai_runner.run("quest-world", 'latest Rust version')`
 - **Selected implementation:** **[World](../quest_ai_runner/world/README.md):** Research and reach: the outside world answered from public research, and a request placed inside or outside the readable sources.
 - **Latest result:** not measured yet
@@ -265,7 +272,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
   - **[Moves Me Forward Without Nagging](../quest_ai_runner/consciousness/SPECS.md#ideal-moves-me-forward):** From the call: every reply answers what was asked first and, at a natural moment, keeps the person's next milestone in view, at the intent level they are working at.
   - **[Accompanied growth](../quest_ai_runner/SPECS.md#ideal-accompanied-growth):** A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
 - **Uses:** [Take in Quest requests](../quest_ai_runner/consciousness/SPECS.md#quest-requests), [Help users discover what works for their intents](../quest_ai_runner/consciousness/SPECS.md#intent-evolution), [Guide by feedback](../quest_ai_runner/consciousness/SPECS.md#guide-by-feedback), [Prioritize what competes for attention](../quest_ai_runner/consciousness/SPECS.md#prioritize-what-competes-for-attention), [Run an AI session in a terminal](../quest_ai_runner/consciousness/SPECS.md#run-an-ai-session-in-a-terminal), [Act when addressed](../quest_ai_runner/consciousness/SPECS.md#act-when-addressed), [Learn from feedback](../quest_ai_runner/consciousness/feedback_learning/README.md)
-- **Used by:** [Hold the assistant to what a Quest user meets in a day](../quest_ai_runner/README.md)
+- **Used by:** [Judge the assistant by a person's whole day](../quest_ai_runner/README.md)
 - **Entry call:** `quest_ai_runner.run("quest-consciousness", 'team-1')`
 - **Selected implementation:** **[Quest Consciousness](../quest_ai_runner/consciousness/README.md):** One Quest user's alignment: each line is handed to the member that owns it.
 - **Latest result:** not measured yet
@@ -281,7 +288,7 @@ reply, cases = fit_the_hub_to_quest(request, person)
 **Approach:** Declare the person's intents, quests, records and scope as they are now, so the hub reads each request's records from the quest it belongs to.
 
 - **Problems:**
-  - **[Claims that do not match the account](../quest_ai_runner/SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
+  - **[Claims that do not match the account](../quest_ai_runner/SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant tells a person that their Quest contains something, or that a change was made, when it is not so.
   - **[Requests that miss their quest](../quest_ai_runner/SPECS.md#prob-requests-that-miss-their-quest):** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
 - **Ideals:**
   - **[Account stated as it is](../quest_ai_runner/SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
@@ -302,8 +309,8 @@ reply, cases = fit_the_hub_to_quest(request, person)
 **Approach:** Declare each operation Quest supports with the requests it serves, what it changes and whether it is open to this person now.
 
 - **Problems:**
-  - **[Claims that do not match the account](../quest_ai_runner/SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
-  - **[Requests that change nothing](../quest_ai_runner/SPECS.md#prob-requests-that-change-nothing):** A request to change the person's Quest can end with nothing changed, or with the change reported done when nothing was stored.
+  - **[Claims that do not match the account](../quest_ai_runner/SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant tells a person that their Quest contains something, or that a change was made, when it is not so.
+  - **[Requests that change nothing](../quest_ai_runner/SPECS.md#prob-requests-that-change-nothing):** A person asks for a change to their Quest, and the assistant searches, offers or discusses instead of making it.
   - **[Quest's features unknown](../quest_ai_runner/SPECS.md#prob-quests-features-unknown):** The assistant does not know what Quest can do, so it says it cannot do what Quest can, or invents a button, and a person who does not know either has no way to find out.
 - **Ideals:**
   - **[Account stated as it is](../quest_ai_runner/SPECS.md#ideal-account-stated-as-it-is):** Whatever the assistant says a person's Quest holds or changed is so at that moment.
@@ -449,8 +456,8 @@ reply, cases = fit_the_hub_to_quest(request, person)
 **Approach:** Hand each declaration to the hub input or parameter that takes it, then run the hub's own whole for each request, rebuilding none of its intelligence.
 
 - **Problems:**
-  - **[Claims that do not match the account](../quest_ai_runner/SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant says that a person's Quest holds or changed what it does not.
-  - **[Requests that change nothing](../quest_ai_runner/SPECS.md#prob-requests-that-change-nothing):** A request to change the person's Quest can end with nothing changed, or with the change reported done when nothing was stored.
+  - **[Claims that do not match the account](../quest_ai_runner/SPECS.md#prob-claims-that-do-not-match-the-account):** The assistant tells a person that their Quest contains something, or that a change was made, when it is not so.
+  - **[Requests that change nothing](../quest_ai_runner/SPECS.md#prob-requests-that-change-nothing):** A person asks for a change to their Quest, and the assistant searches, offers or discusses instead of making it.
   - **[Requests that miss their quest](../quest_ai_runner/SPECS.md#prob-requests-that-miss-their-quest):** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
   - **[One person, many voices](../quest_ai_runner/SPECS.md#prob-one-person-many-voices):** The same request gets a different or unfit answer depending on the surface and the representative that took it.
   - **[Acting beyond what was asked](../quest_ai_runner/SPECS.md#prob-acting-beyond-what-was-asked):** The assistant changes, removes or starts what the person did not ask for.

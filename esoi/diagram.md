@@ -2,7 +2,7 @@ These are ESOI specifications rendered as a diagram (evolvable structure that op
 
 # Solution diagram: Quest AI Runner
 
-Quest AI Runner applies the AI Hub of Hubs to Quest: the hub supplies the intelligence, and each solution here says what only Quest can say. Quest Body declares what a person's Quest holds and which operations Quest supports, so the hub reads and acts there as the account truly is. Quest Consciousness says who is asking, which representative serves them and which decisions are theirs, so nothing that is the person's to decide is settled without them. Quest Intelligence gives every request its place among the person's quests and says when work may run unasked. Quest World fences what the assistant may reach and change beyond the person's Quest. Quest Self holds the whole to what a person meets across a day, at a cost that a person with nothing but the app can bear, and keeps here only what is Quest's own.
+Quest AI Runner joins Quest to a shared library, the hub, which does the thinking any product could use. The solutions here supply what only Quest knows. Declaring what Quest holds and can do lets the assistant read and change the account as it really is. Making the assistant each user's own settles who is asking, who answers for them and which decisions stay theirs. Answering for what the person is working toward ties each request to the right quest and says when work may run unasked. Fencing what the assistant reaches and changes keeps it within what the person allowed. Judging the assistant by a person's whole day shows whether all of this together helps, at a cost the person can bear.
 
 Each arrow points to a solution that uses the outputs of the one it comes from, and its label names those outputs.
 
@@ -10,7 +10,7 @@ Each arrow points to a solution that uses the outputs of the one it comes from, 
 flowchart LR
     accTitle: How the solutions of Quest AI Runner connect
     accDescr: 5 solutions and 4 arrows. Each arrow runs from a solution to one that uses what it gives. The list below the diagram says the same in words.
-    s0["Hold the assistant to what a Quest user meets in a day<br/>(quest-self)"]
+    s0["Judge the assistant by a person's whole day<br/>(quest-self)"]
     s1["Declare what Quest holds and can do<br/>(quest-body)"]
     s2["Answer for what the person is working toward<br/>(quest-intelligence)"]
     s3["Fence what the assistant reaches and changes<br/>(quest-world)"]
@@ -23,7 +23,7 @@ flowchart LR
 
 The same in words:
 
-- Declare what Quest holds and can do gives quest state, operations, statement check to Hold the assistant to what a Quest user meets in a day
-- Answer for what the person is working toward gives placement, intent, unasked work to Hold the assistant to what a Quest user meets in a day
-- Fence what the assistant reaches and changes gives authority check, exact change, plain text to Hold the assistant to what a Quest user meets in a day
-- Make the assistant each Quest user's own gives answered requests, brought decisions to Hold the assistant to what a Quest user meets in a day
+- Declare what Quest holds and can do gives quest state, operations, statement check to Judge the assistant by a person's whole day
+- Answer for what the person is working toward gives placement, intent, unasked work to Judge the assistant by a person's whole day
+- Fence what the assistant reaches and changes gives authority check, exact change, plain text to Judge the assistant by a person's whole day
+- Make the assistant each Quest user's own gives answered requests, brought decisions to Judge the assistant by a person's whole day

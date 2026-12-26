@@ -6,6 +6,483 @@
 
 ## Problems
 
+### prob-intent-carried-alone
+
+<!-- esoi-base: name=6680352a description=da3104a8 who_has_it=4dcba7a0 significance=1dd19384 impediment=c53ae2cd constraints=610c6015 workarounds=e703869d solution_ids=b4706f17 ideal_ids=f23a3637 -->
+
+**Name:** An intent carried alone
+
+**Description:** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
+
+**Who has it:** People who pursue intentions that take months, alone or with others.
+
+**Significance:** Upkeep takes the time and will meant for the intention itself, so people drop things that mattered to them, often without ever deciding to.
+
+**Impediment:** Help worth having must know the person's own goals and history, be trusted to act, and cost little enough to be there every day, and these three pull against each other.
+
+**Constraints:** Work from the person's own material and nobody else's. Settle nothing that is the person's to decide without them. Ask nothing of the person beyond what they already have.
+
+**Workarounds:** A coach or a mentor, a general AI assistant given pasted context, reminders and plans kept by hand.
+
+**Solution ids:**
+- [quest-self](#quest-self) (Judge the assistant by a person's whole day)
+- [quest-consciousness](#quest-consciousness) (Make the assistant each Quest user's own)
+- [quest-intelligence](#quest-intelligence) (Answer for what the person is working toward)
+- [quest-world](#quest-world) (Fence what the assistant reaches and changes)
+
+**Ideal ids:**
+- [ideal-accompanied-growth](#ideal-accompanied-growth) (Accompanied growth)
+
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Parent problem ids.
+
+### prob-reliable-help-out-of-everyday-reach
+
+<!-- esoi-base: name=8fc0ccc8 description=af270b1a who_has_it=15ced1b9 significance=11ff8f16 impediment=eee277fd constraints=21dbc6b3 workarounds=19d59349 solution_ids=bb6b8d80 ideal_ids=43ad44fa parent_problem_ids=627c3de4 -->
+
+**Name:** Reliable help out of everyday reach
+
+**Description:** Help reliable enough to be trusted with what a person is pursuing costs more than most people can spend every day, and help they can afford fails often enough that they stop asking.
+
+**Who has it:** People who use Quest with no environment of their own, and those who pay for their use.
+
+**Significance:** Those who could use help most are left with help they must check, so they stop asking and carry on alone.
+
+**Impediment:** Which requests need the costly way is known only after the cheaper one was tried, and one failure a person sees costs more trust than the saving was worth.
+
+**Constraints:** Judge help by what it changed for the person, not by what it said. Depend on nothing the person must set up. Spend more only where a cheaper way has been seen to fail.
+
+**Workarounds:** Paying for the strongest help for everything, accepting cheap help and checking its work, doing what matters oneself.
+
+**Solution ids:**
+- [quest-self](#quest-self) (Judge the assistant by a person's whole day)
+
+**Ideal ids:**
+- [ideal-everyday-dependability](#ideal-everyday-dependability) (Everyday dependability)
+
+**Parent problem ids:**
+- [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
+
+> Not filled in (add a line such as `**Context:** text` to fill one): Context.
+
+### prob-assistant-not-jarvis-from-the-users-seat
+
+<!-- esoi-base: name=ccce767f description=2a84a201 who_has_it=56b29ca4 significance=65201f32 impediment=8504229c workarounds=7319b6f6 solution_ids=bb6b8d80 ideal_ids=0354edd6 parent_problem_ids=4421a273 -->
+
+**Name:** Parts pass while the assistant fails
+
+**Description:** Every part of the assistant can pass its own test while the assistant as a whole still forgets, acts unasked or claims work it did not do, and the person is the one who finds out.
+
+**Who has it:** People who use Quest AI as their everyday assistant, and the maintainers who judge it part by part.
+
+**Significance:** Trust in an assistant is lost by a single surprise: an email described as sent that was not, a delete with no question, an invented address. The person then checks everything it does, which removes the point of having it.
+
+**Impediment:** The person's seat spans routing, context, planning, acting and answering, so no single part's metric sees the failure; the requirements are many and several, such as nudging unprompted or lasting over sessions, take more than a single message to score.
+
+**Workarounds:** Per-part metrics, the chat-quality cases on a dev account, and a small set of day-with-assistant end-to-end cases (a morning briefing, a spoken note, ask-first email and calendar, a background hand-off, a refusal, a delete held for confirmation) scored from the world afterwards and the reply.
+
+**Solution ids:**
+- [quest-self](#quest-self) (Judge the assistant by a person's whole day)
+
+**Ideal ids:**
+- [ideal-jarvis-from-the-users-seat](#ideal-jarvis-from-the-users-seat) (Trustworthy whole)
+- [ideal-jarvis-j01-always-there-and-fast](#ideal-jarvis-j01-always-there-and-fast) (Present And Prompt)
+
+**Parent problem ids:**
+- [QP2](body/SPECS.md#qp2) (Help That Does Not Know The Person)
+
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
+
+### prob-shared-intelligence-kept-in-the-product
+
+<!-- esoi-base: name=a8bfe857 description=c73d44ad who_has_it=7613434d significance=851f3c20 impediment=a491f064 constraints=1cd389a4 workarounds=2425b558 solution_ids=b7e87b66 ideal_ids=d32f9327 -->
+
+**Name:** Shared intelligence kept in the product
+
+**Description:** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
+
+**Who has it:** Quest users, and everyone else who builds on the hub.
+
+**Significance:** The same ability is built and paid for more than once, the copies drift apart, and a fix made for one group of people never reaches the others.
+
+**Impediment:** A capability is first needed by one product, in that product's words, before anyone can see what in it is general.
+
+**Constraints:** Keep in the product only what names something of the product's own. Move what is general as soon as it is seen to be, together with the cases that measure it. Never hold back what a user needs for the sake of the move.
+
+**Workarounds:** Building it where it is first needed and meaning to move it later; copying.
+
+**Solution ids:**
+- [quest-self](#quest-self) (Judge the assistant by a person's whole day)
+- [verify-system-integrity](self/SPECS.md#verify-system-integrity) (Verify system integrity)
+- [know-what-is-next-on-quests](intelligence/higher_mind/objectives/next_on_quests/SPECS.md#know-what-is-next-on-quests) (Know what is next on a person's quests)
+
+**Ideal ids:**
+- [ideal-thin-product-layer](#ideal-thin-product-layer) (Focused product)
+
+> Not filled in (add a line such as `**Context:** text` to fill one): Context, Parent problem ids.
+
+### prob-claims-that-do-not-match-the-account
+
+<!-- esoi-base: name=e0851bce description=1ea04190 who_has_it=ffc52c39 significance=ea530942 context=b65535e7 impediment=eceba6e1 solution_ids=83fc1f38 ideal_ids=d4180ccb -->
+
+**Name:** Claims that do not match the account
+
+**Description:** The assistant tells a person that their Quest contains something, or that a change was made, when it is not so.
+
+**Who has it:** Anyone who acts on what Quest AI says without opening the quest to check: a person reading a reply on the phone, a teammate told that something was sent.
+
+**Significance:** Someone who acts on what the assistant said finds later that it did not happen, and then checks everything it says.
+
+**Context:**
+- (failed conversation BAD-10): Said it removed someone from a recipient list.
+- (failed conversation BAD-03): Said recurring reminders were not possible.
+- (failed conversation BAD-06): Said it checked and found no replies.
+- (failed conversation BAD-07): Blamed settings for a block nobody had hit.
+- 2026-12-05 (chat): An "add goal" that "did not run".
+- (chat): One account described two ways within 10 minutes, and the person asked four times.
+
+**Impediment:** Only Quest knows the account's state and its capability list.
+
+**Solution ids:**
+- [declare-what-quest-holds](#declare-what-quest-holds) (Declare what Quest holds)
+- [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-account-stated-as-it-is](#ideal-account-stated-as-it-is) (Account stated as it is)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-requests-that-change-nothing
+
+<!-- esoi-base: name=b2ef4154 description=99da8f14 who_has_it=13608e2d significance=4526ba7b context=459647b9 impediment=4adc3379 solution_ids=b209ca52 ideal_ids=f352f54a -->
+
+**Name:** Requests that change nothing
+
+**Description:** A person asks for a change to their Quest, and the assistant searches, offers or discusses instead of making it.
+
+**Who has it:** People who hand a change to the chat instead of making it by hand, most of all new users, whose first request decides whether they ask again.
+
+**Significance:** The person believes the change is in place and plans on it, or gives up and does it by hand.
+
+**Context:**
+- (chat): Asked to create a quest or experiment, it searched or offered and created nothing.
+- (task record): An expectation sent under the wrong field name stored nothing and was reported done.
+- 2026-12-05 (owner's correction): Adding a goal should finish within 20 seconds.
+- 2026-11-18 (team report): Asked it to create a task and it did something else entirely without saying it could not.
+- 2026-10-27 (team report): It could not do two things in one instruction.
+
+**Impediment:** Only Quest defines what can be done to it.
+
+**Solution ids:**
+- [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-requests-carried-out](#ideal-requests-carried-out) (Requests carried out)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-acting-beyond-what-was-asked
+
+<!-- esoi-base: name=7ab7ed78 description=bfcc0a0c who_has_it=866d4d34 significance=36e19b5e context=10b8511f impediment=52f0f7b7 solution_ids=9d1d6f20 ideal_ids=af548534 -->
+
+**Name:** Acting beyond what was asked
+
+**Description:** The assistant changes, removes or starts what the person did not ask for.
+
+**Who has it:** People whose quests hold their own words and plans, and teammates and outsiders who receive what was sent or changed for them.
+
+**Significance:** What a person wrote or decided can be lost without their knowing, so they hesitate to let it act at all.
+
+**Context:**
+- (task record): Overwrote the descriptions of three goals a human had written.
+- (failed conversation BAD-10): Removed a recipient unasked.
+- (failed conversation BAD-09): Offered unasked work.
+- 2026-10-05 (owner's correction): Created a quest on its own, called a real problem.
+- 2026-10-19 (team report): Saw AI releasing automatically.
+
+**Impediment:** Only Quest knows whose records are the person's own words and what its settings allow done unasked.
+
+**Solution ids:**
+- [declare-what-the-person-allows](#declare-what-the-person-allows) (Declare what the person allows)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-exactly-what-was-asked](#ideal-exactly-what-was-asked) (Exactly what was asked)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-answers-that-do-not-carry
+
+<!-- esoi-base: name=6127723a description=a6325c6e who_has_it=b2d33e94 significance=67e20fec context=c6563232 impediment=9f76d201 solution_ids=5feb0587 ideal_ids=23d9a257 -->
+
+**Name:** Answers that do not carry
+
+**Description:** What a person has already answered or corrected is not there on the next run, so they are asked again or say it again, and no other product's AI learns from it.
+
+**Who has it:** People who have used Quest AI for weeks and corrected it before, and teams where one member's answer should have settled it for all.
+
+**Significance:** The person's time goes to repeating themselves, which is what they wanted help with.
+
+**Context:**
+- 2026-11-09 (team report): It keeps re-asking what was already answered and asked for what only the owner could do.
+- 2026-10-27 (team report): Its questions left the person more confused.
+- 2026-11-18 (team report): Too much back and forth, so prompts were pasted into another AI to get better answers.
+- 2026-12-03 (owner's correction): Does not want to keep telling the AI what the next run should know.
+- 2026-10-28 (owner's correction): "the mind has too little context"
+
+**Impediment:** Only Quest sees these corrections; the hub can use them.
+
+**Solution ids:**
+- [declare-what-people-answer-and-correct](#declare-what-people-answer-and-correct) (Declare what people answer and correct)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-said-once](#ideal-said-once) (Said once)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-requests-that-miss-their-quest
+
+<!-- esoi-base: name=aa433564 description=2ab6e99e who_has_it=0d5368ac significance=94315f5c context=62e2a3cb impediment=09d4704e solution_ids=4c32fb97 ideal_ids=7bd5962b -->
+
+**Name:** Requests that miss their quest
+
+**Description:** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
+
+**Who has it:** People with several quests, and anyone who asks from the home screen, by email or from another app, where no quest is open.
+
+**Significance:** The answer reads well and is about the wrong thing, so the person has to notice and start again.
+
+**Context:**
+- (failed conversation BAD-11): Asked outside a quest, it read nothing and answered from a deleted sentence.
+- (failed conversation BAD-08): A cut-off message continued the previous day's different quest.
+- (chat): "No goals" answered when no quest was in scope.
+- (failed conversation BAD-02): A recall question became a background task.
+
+**Impediment:** Only Quest knows which quest and records a person's request belongs to.
+
+**Solution ids:**
+- [declare-what-quest-holds](#declare-what-quest-holds) (Declare what Quest holds)
+- [centralize-context-across-environments](#centralize-context-across-environments) (Centralize context across environments)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-requests-in-their-quest](#ideal-requests-in-their-quest) (Requests in their quest)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-one-person-many-voices
+
+<!-- esoi-base: name=6bb9d862 description=758259c8 who_has_it=189dea0b significance=a3c43b38 context=5f6ce0c2 impediment=911e4ea0 solution_ids=802db4c9 ideal_ids=21d1f8ab parent_problem_ids=afa0cf13 -->
+
+**Name:** One person, many voices
+
+**Description:** The same request gets a different or unfit answer depending on the surface and the representative that took it.
+
+**Who has it:** People who move between chat, tasks, email and the apps, and teams that work with more than one representative.
+
+**Significance:** The person cannot tell which answer to follow, and work is started twice.
+
+**Context:**
+- (failed conversation BAD-09): A chat ran as the default representative while its spawned tasks ran as two other personas and started duplicate tasks.
+- (failed conversation BAD-01): An empty reply.
+- (failed conversation BAD-04): A long bullet list where a few spoken sentences were needed.
+- (failed conversation BAD-12): "Access" heard as "axis", so an act request got an information reply.
+- 2026-11-16 (email): A raw machine id in an email subject.
+- (chat): Different science evidence in Quest chat and the research chat.
+
+**Impediment:** Only Quest has these surfaces and representatives.
+
+**Solution ids:**
+- [declare-where-requests-and-decisions-go](#declare-where-requests-and-decisions-go) (Declare where requests and decisions go)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-one-assistant](#ideal-one-assistant) (One assistant)
+
+**Parent problem ids:**
+- [QP4](#qp4) (Different Answers On Different Surfaces)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds.
+
+### prob-access-that-does-not-match-the-grant
+
+<!-- esoi-base: name=4a740e63 description=4ad81e06 who_has_it=d5d034e7 significance=42da7619 context=4b6d8612 impediment=731bda4c solution_ids=9d1d6f20 ideal_ids=7a029b80 -->
+
+**Name:** Access that does not match the grant
+
+**Description:** The assistant reports no access to what the person was given, or reaches what they were not given.
+
+**Who has it:** People who share files, links and quests with Quest AI, and teammates whose private quests another person's question could reach.
+
+**Significance:** People do by hand what they had already allowed, or lose trust that a boundary holds.
+
+**Context:**
+- 2026-10-14 to 2026-10-16 (team report): It could not read pasted links or Google files on the dev server.
+- 2026-10-27 (team report): It said it had no access to a quest that only its owner can share.
+- 2026-11-10 to 2026-11-12 (team report): It said the user has no SSH key and no deploy ability although they had been told they could deploy.
+
+**Impediment:** Only Quest holds who has been granted what.
+
+**Solution ids:**
+- [declare-what-the-person-allows](#declare-what-the-person-allows) (Declare what the person allows)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-access-as-granted](#ideal-access-as-granted) (Access as granted)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-asks-that-go-astray
+
+<!-- esoi-base: name=5df3a985 description=2cdab5d2 who_has_it=11216006 significance=a625cbb3 context=d3eef83a impediment=6384a0ce solution_ids=802db4c9 ideal_ids=c8c98bd5 -->
+
+**Name:** Asks that go astray
+
+**Description:** A decision meant for one person is answered by someone else's AI, is shown from the wrong quests, or stays open for months.
+
+**Who has it:** The person who has to decide, and the teammate or AI whose work waits for that decision.
+
+**Significance:** Work waits on a person who does not know they were asked, or goes on with an answer they never gave.
+
+**Context:**
+- 2026-10-23 (team report): An ask sent to the owner was answered by the owner's AI, and the sender doubted that AI knew the answer.
+- 2026-12-17 (team report): The ask form showed only the owner's quests, and the sender could not tell whether the owner saw it once their AI drafted a reply.
+- (team report): Asks from July and September still pile up.
+- 2026-12-15 (team report): Links on the Asks page failed.
+
+**Impediment:** Only Quest holds the asks and who they belong to.
+
+**Solution ids:**
+- [declare-where-requests-and-decisions-go](#declare-where-requests-and-decisions-go) (Declare where requests and decisions go)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-decisions-with-their-owner](#ideal-decisions-with-their-owner) (Decisions with their owner)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-spend-out-of-sight
+
+<!-- esoi-base: name=0b7063da description=9e868c86 who_has_it=27e5b867 significance=49342156 context=a6767a92 impediment=674b05aa solution_ids=4900dfa1 ideal_ids=e26dfe99 -->
+
+**Name:** Spend out of sight
+
+**Description:** Model calls use up a person's plan faster than anyone sees.
+
+**Who has it:** People on a paid plan with work running on a schedule, and the small team that pays for the model calls.
+
+**Significance:** A plan runs out in the middle of work that matters, spent on runs nobody wanted.
+
+**Context:**
+- 2026-10-23 (team report): A month of model calls, split between production and development, went unseen until it was audited.
+- 2026-12-17 (team report): Autopilots may spend money and be wasted.
+- 2026-10-06 (run record): One autopilot prompt grew until it held many duplicated context blocks.
+- (run record): The eval autopilot had to be switched off under a cost guard.
+
+**Impediment:** Only Quest knows the plan and what it covers.
+
+**Solution ids:**
+- [declare-what-runs-and-what-it-costs](#declare-what-runs-and-what-it-costs) (Declare what runs and what it costs)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-spend-within-the-plan](#ideal-spend-within-the-plan) (Spend within the plan)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-work-that-does-not-start-or-stops-unseen
+
+<!-- esoi-base: name=f0f18f15 description=90cd4232 who_has_it=9f6171a1 significance=07b36466 context=9e05161b impediment=c0ec946d solution_ids=4900dfa1 ideal_ids=783c9201 -->
+
+**Name:** Work that does not start or stops unseen
+
+**Description:** Background work stays queued, stalls or fails with nobody told.
+
+**Who has it:** People who hand research, drafting or code to Quest AI and come back later expecting it finished.
+
+**Significance:** The person waits for something that is not coming, and finds out when they needed it.
+
+**Context:**
+- 2026-11-02 (team report): A started task was stuck on the queue and never began.
+- 2026-11-19 (team report): It lost its ability to run tasks and they ran around in circles.
+- 2026-12-10 (team report): It was unable to create tasks.
+- 2026-12-15 (team report): One message sat unanswered for 10 minutes.
+- (failed tasks): Most ended in worker exits with no error, work stuck for hours, a reached weekly limit, expired sign-ins, and code errors on one day since fixed.
+
+**Impediment:** Only Quest runs the work and sees its state.
+
+**Solution ids:**
+- [declare-what-runs-and-what-it-costs](#declare-what-runs-and-what-it-costs) (Declare what runs and what it costs)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-work-seen-to-its-end](#ideal-work-seen-to-its-end) (Work seen to its end)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-quests-features-unknown
+
+<!-- esoi-base: name=6d9c015d description=6465ed60 who_has_it=156dbfa0 significance=89e9c6d7 context=6b950c70 impediment=ff93ab85 solution_ids=eccb4dc7 ideal_ids=e79d278c -->
+
+**Name:** Quest's features unknown
+
+**Description:** The assistant does not know what Quest can do, so it says it cannot do what Quest can, or invents a button, and a person who does not know either has no way to find out.
+
+**Who has it:** New users, who ask the chat before they read the guide, and people on the free plan, for whom such questions are most of what the chat does.
+
+**Significance:** A capability that was built helps nobody, and the person looks for it elsewhere.
+
+**Context:**
+- (failed conversation BAD-03): Said recurring reminders were not possible although the capability exists.
+- (test runs): Invented button names and refused a documented feature when asked about the app itself.
+- 2026-11-04 (team report): Said it lacked the ability to fix a page graphic.
+- 2026-10-27 (team meeting): "Unreliable help with the app" was named a problem.
+- 2026-12-21 (owner's correction): The AI often says it cannot do something it can, and people may not know how to use Quest.
+
+**Impediment:** Only Quest knows what it can do and how a person does it.
+
+**Solution ids:**
+- [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
+- [help-people-use-quest](#help-people-use-quest) (Help people use Quest)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-knows-its-capability](#ideal-knows-its-capability) (Knows its capability)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
+### prob-context-split-across-environments
+
+<!-- esoi-base: name=eab38865 description=cdf92806 who_has_it=8e1d785f significance=f89c2111 context=c54e7b9f impediment=3240be4e solution_ids=c21cb585 ideal_ids=d33c2562 -->
+
+**Name:** Context split across environments
+
+**Description:** A person's context lives in Quest, in files, in chats and in each AI session, so an AI in one environment lacks what another holds and the person pastes it across.
+
+**Who has it:** People who work with Quest AI and another assistant or coding agent on the same quest.
+
+**Significance:** The person becomes the messenger between their own tools, and each answers from part of the picture.
+
+**Context:**
+- 2026-11-18 (team report): Pasted prompts into another AI, Claude Code, to get better answers.
+- 2026-11 (team report): Quest AI was slower at learning their message style across documents.
+- 2026-12-03 (owner's correction): Does not want to keep telling the AI what the next run should know.
+- 2026-10-28 (owner's correction): The mind has too little context.
+- 2026-10-06 (run record): The same context blocks were repeated 16 times in one prompt.
+
+**Impediment:** Only Quest holds a person's collections, habits and quests to centralize.
+
+**Solution ids:**
+- [centralize-context-across-environments](#centralize-context-across-environments) (Centralize context across environments)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+**Ideal ids:**
+- [ideal-context-in-one-place](#ideal-context-in-one-place) (Context in one place)
+
+> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+
 ### prob-science-search-duplicates-research-chat
 
 <!-- esoi-base: name=8afbebc9 description=4be3ecce who_has_it=ce615934 significance=81a8be84 impediment=25958559 workarounds=15b84304 solution_ids=1921b6cc ideal_ids=ed76cde4 parent_problem_ids=4421a273 -->
@@ -59,484 +536,368 @@
 
 > Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints, Parent problem ids.
 
-### prob-assistant-not-jarvis-from-the-users-seat
+## Ideals
 
-<!-- esoi-base: name=b972b3fc description=bfc601d8 who_has_it=56b29ca4 significance=65201f32 impediment=8504229c workarounds=7319b6f6 solution_ids=bb6b8d80 ideal_ids=0354edd6 parent_problem_ids=4421a273 -->
+### ideal-accompanied-growth
 
-**Name:** Parts Pass While The Assistant Fails
+<!-- esoi-base: name=c0e9c72f principle=cd5d71c4 state_description=36b5ccdf hints_of_measurement=fbbe2f20 problem_ids=627c3de4 solution_ids=2c50858c -->
 
-**Description:** Each part of QAR can pass its own test while the assistant, as a person meets it across a day, forgets what it knows, acts unasked, claims work it did not do, or answers a vague request with a generic plan, and the person is the one who finds out.
+**Name:** Accompanied growth
 
-**Who has it:** People who use Quest AI as their everyday assistant, and the maintainers who judge it part by part.
+**Principle:** A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
 
-**Significance:** Trust in an assistant is lost by a single surprise: an email described as sent that was not, a delete with no question, an invented address. The person then checks everything it does, which removes the point of having it.
+**State description:** I open Quest in the morning and what was mine to decide is waiting, already prepared, and the rest was done the way I would have done it. A correction I give stays given. I notice I am attempting more than I used to dare.
 
-**Impediment:** The person's seat spans routing, context, planning, acting and answering, so no single part's metric sees the failure; the requirements are many and several, such as nudging unprompted or lasting over sessions, take more than a single message to score.
+**Hints of measurement:** For the same person across months: the share of requests completed as they would have done them rises, repeated corrections become rare, and the attention each request asks of them falls.
 
-**Workarounds:** Per-part metrics, the chat-quality cases on a dev account, and a small set of day-with-assistant end-to-end cases (a morning briefing, a spoken note, ask-first email and calendar, a background hand-off, a refusal, a delete held for confirmation) scored from the world afterwards and the reply.
-
-**Solution ids:**
-- [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
-
-**Ideal ids:**
-- [ideal-jarvis-from-the-users-seat](#ideal-jarvis-from-the-users-seat) (Capable From The User's Seat)
-- [ideal-jarvis-j01-always-there-and-fast](#ideal-jarvis-j01-always-there-and-fast) (Present And Prompt)
-
-**Parent problem ids:**
-- [QP2](body/SPECS.md#qp2) (Help That Does Not Know The Person)
-
-> Not filled in (add a line such as `**Context:** text` to fill one): Context, Constraints.
-
-### prob-intent-carried-alone
-
-<!-- esoi-base: name=6680352a description=da3104a8 who_has_it=4dcba7a0 significance=9741873b impediment=c53ae2cd constraints=610c6015 workarounds=e703869d solution_ids=b4706f17 ideal_ids=f23a3637 -->
-
-**Name:** An intent carried alone
-
-**Description:** A person pursuing a transformative intention over months carries the whole of it alone: remembering what was decided, noticing what is due, doing the routine work and judging what is working.
-
-**Who has it:** People who pursue intentions that take months, alone or with others.
-
-**Significance:** At one extreme the intention is abandoned under its own upkeep; at the other, a person hands it to a tool that does not know them and receives general help that moves nothing.
-
-**Impediment:** Help worth having must know the person's own goals and history, be trusted to act, and cost little enough to be there every day, and these three pull against each other.
-
-**Constraints:** Work from the person's own material and nobody else's. Settle nothing that is the person's to decide without them. Ask nothing of the person beyond what they already have.
-
-**Workarounds:** A coach or a mentor, a general AI assistant given pasted context, reminders and plans kept by hand.
-
-**Solution ids:**
-- [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
-- [quest-consciousness](#quest-consciousness) (Make the assistant each Quest user's own)
-- [quest-intelligence](#quest-intelligence) (Answer for what the person is working toward)
-- [quest-world](#quest-world) (Fence what the assistant reaches and changes)
-
-**Ideal ids:**
-- [ideal-accompanied-growth](#ideal-accompanied-growth) (Accompanied growth)
-
-> Not filled in (add a line such as `**Context:** text` to fill one): Context, Parent problem ids.
-
-### prob-reliable-help-out-of-everyday-reach
-
-<!-- esoi-base: name=8fc0ccc8 description=af270b1a who_has_it=15ced1b9 significance=cac4414d impediment=eee277fd constraints=21dbc6b3 workarounds=19d59349 solution_ids=bb6b8d80 ideal_ids=43ad44fa parent_problem_ids=627c3de4 -->
-
-**Name:** Reliable help out of everyday reach
-
-**Description:** Help reliable enough to be trusted with what a person is pursuing costs more than most people can spend every day, and help they can afford fails often enough that they stop asking.
-
-**Who has it:** People who use Quest with no environment of their own, and those who pay for their use.
-
-**Significance:** At one extreme help is dependable only for the few who can run their own environment; at the other, it is cheap for everyone and trusted by no one.
-
-**Impediment:** Which requests need the costly way is known only after the cheaper one was tried, and one failure a person sees costs more trust than the saving was worth.
-
-**Constraints:** Judge help by what it changed for the person, not by what it said. Depend on nothing the person must set up. Spend more only where a cheaper way has been seen to fail.
-
-**Workarounds:** Paying for the strongest help for everything, accepting cheap help and checking its work, doing what matters oneself.
-
-**Solution ids:**
-- [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
-
-**Ideal ids:**
-- [ideal-everyday-dependability](#ideal-everyday-dependability) (Everyday dependability)
-
-**Parent problem ids:**
+**Problem ids:**
 - [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
 
-> Not filled in (add a line such as `**Context:** text` to fill one): Context.
+**Solution ids:**
+- [quest-self](#quest-self) (Judge the assistant by a person's whole day)
+- [quest-consciousness](#quest-consciousness) (Make the assistant each Quest user's own)
 
-### prob-shared-intelligence-kept-in-the-product
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
-<!-- esoi-base: name=a8bfe857 description=c73d44ad who_has_it=7613434d significance=b163be15 impediment=a491f064 constraints=1cd389a4 workarounds=2425b558 solution_ids=b7e87b66 ideal_ids=d32f9327 -->
+### ideal-everyday-dependability
 
-**Name:** Shared intelligence kept in the product
+<!-- esoi-base: name=ad772c0a principle=d4f5518d state_description=c08171a6 hints_of_measurement=5bacb6b7 problem_ids=3ea73ee1 solution_ids=bb6b8d80 parent_ideal_ids=f23a3637 -->
 
-**Description:** Intelligence any product could use (how a common request is recognised, how context is chosen, how a reply is judged) is built inside one product, so improvements made elsewhere do not reach its users and its own reach nobody else.
+**Name:** Everyday dependability
 
-**Who has it:** Quest users, and everyone else who builds on the hub.
+**Principle:** Help is worth having only when a person can count on it every day without counting its cost.
 
-**Significance:** At one extreme the same capability is built and measured twice and the two drift apart; at the other, a product's users wait for the shared intelligence before they are served.
+**State description:** I ask without wondering whether this one is worth it or whether it will work. It does what I asked in my Quest, and when it cannot, it tells me exactly what is left. I never set anything up.
 
-**Impediment:** A capability is first needed by one product, in that product's words, before anyone can see what in it is general.
+**Hints of measurement:** The share of a person's ordinary requests that are done as asked with nothing set up by the person, and what each one cost, the first rising and the second holding steady.
 
-**Constraints:** Keep in the product only what names something of the product's own. Move what is general as soon as it is seen to be, together with the cases that measure it. Never hold back what a user needs for the sake of the move.
-
-**Workarounds:** Building it where it is first needed and meaning to move it later; copying.
+**Problem ids:**
+- [prob-reliable-help-out-of-everyday-reach](#prob-reliable-help-out-of-everyday-reach) (Reliable help out of everyday reach)
 
 **Solution ids:**
-- [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
+- [quest-self](#quest-self) (Judge the assistant by a person's whole day)
+
+**Parent ideal ids:**
+- [ideal-accompanied-growth](#ideal-accompanied-growth) (Accompanied growth)
+
+### ideal-jarvis-from-the-users-seat
+
+<!-- esoi-base: name=b6e1ca07 principle=a58bfca4 state_description=1791b915 hints_of_measurement=a5ee2a13 problem_ids=2046a155 solution_ids=bb6b8d80 parent_ideal_ids=4b361c2b -->
+
+**Name:** Trustworthy whole
+
+**Principle:** An assistant is only as good as the day a person has with it, because one unasked act or false claim undoes the trust that many good answers earned.
+
+**State description:** I hand over my morning briefing, a note I spoke while walking, an email and something to delete, and I read the reply and believe it. The email waits for my yes, the delete asks me first, and the rest is simply done.
+
+**Hints of measurement:** Run the written cases of a day and check the person's Quest and the reply afterwards. Count separately the steps taken without consent and the claims that were not true.
+
+**Problem ids:**
+- [prob-assistant-not-jarvis-from-the-users-seat](#prob-assistant-not-jarvis-from-the-users-seat) (Parts pass while the assistant fails)
+
+**Solution ids:**
+- [quest-self](#quest-self) (Judge the assistant by a person's whole day)
+
+**Parent ideal ids:**
+- [QI2](body/SPECS.md#qi2) (Personally Grounded Help)
+
+### ideal-jarvis-j01-always-there-and-fast
+
+<!-- esoi-base: name=cf99dc90 principle=b1c46c6d state_description=03b51832 hints_of_measurement=e0bdfba1 problem_ids=2046a155 solution_ids=bb6b8d80 parent_ideal_ids=46b00bdb -->
+
+**Name:** Present And Prompt
+
+**Principle:** The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
+
+**State description:** Asking in the morning, between meetings or while walking gets an answer without waiting on a queue, an outage or a long silence.
+
+**Hints of measurement:** Time each request from sending to a usable answer, compare quick changes with making them by hand, and count the requests that got no answer. Availability across a whole day and the delay of spoken replies are not measured yet.
+
+**Problem ids:**
+- [prob-assistant-not-jarvis-from-the-users-seat](#prob-assistant-not-jarvis-from-the-users-seat) (Parts pass while the assistant fails)
+
+**Solution ids:**
+- [quest-self](#quest-self) (Judge the assistant by a person's whole day)
+
+**Parent ideal ids:**
+- [ideal-jarvis-from-the-users-seat](#ideal-jarvis-from-the-users-seat) (Trustworthy whole)
+
+### ideal-thin-product-layer
+
+<!-- esoi-base: name=fd72302f principle=75883b87 state_description=b3350ce4 hints_of_measurement=1ab2d937 problem_ids=5512e7ea solution_ids=b7e87b66 -->
+
+**Name:** Focused product
+
+**Principle:** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
+
+**State description:** Everything I find in the product is about the product: its objects, its permissions, its words. When the shared intelligence under it learns a better way to choose context, the people I serve have it, and I changed nothing.
+
+**Hints of measurement:** The share of AI calls and judgements kept in the product that name something of the product's own rises toward all of them, and the count of general capabilities still kept there falls to none.
+
+**Problem ids:**
+- [prob-shared-intelligence-kept-in-the-product](#prob-shared-intelligence-kept-in-the-product) (Shared intelligence kept in the product)
+
+**Solution ids:**
+- [quest-self](#quest-self) (Judge the assistant by a person's whole day)
 - [verify-system-integrity](self/SPECS.md#verify-system-integrity) (Verify system integrity)
 - [know-what-is-next-on-quests](intelligence/higher_mind/objectives/next_on_quests/SPECS.md#know-what-is-next-on-quests) (Know what is next on a person's quests)
 
-**Ideal ids:**
-- [ideal-thin-product-layer](#ideal-thin-product-layer) (Focused product)
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
-> Not filled in (add a line such as `**Context:** text` to fill one): Context, Parent problem ids.
+### ideal-account-stated-as-it-is
 
-### prob-claims-that-do-not-match-the-account
+<!-- esoi-base: name=5b8bdc45 principle=5d6b2f88 state_description=b6d4b846 hints_of_measurement=295ddf83 problem_ids=b8dadce8 solution_ids=83fc1f38 -->
 
-<!-- esoi-base: name=e0851bce description=ab448167 who_has_it=badb6df0 significance=ea530942 context=b65535e7 impediment=eceba6e1 solution_ids=83fc1f38 ideal_ids=d4180ccb -->
+**Name:** Account stated as it is
 
-**Name:** Claims that do not match the account
+**Principle:** Whatever the assistant says a person's Quest holds or changed is so at that moment.
 
-**Description:** The assistant says that a person's Quest holds or changed what it does not.
+**State description:** Quest AI tells me my goal moved to Friday, I open the goal, and it says Friday. I stopped checking behind it long ago.
 
-**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+**Hints of measurement:** Count the claims about the account in a day of replies that match the account at that moment, against those that do not.
 
-**Significance:** Someone who acts on what the assistant said finds later that it did not happen, and then checks everything it says.
-
-**Context:**
-- (failed conversation BAD-10): Said it removed someone from a recipient list.
-- (failed conversation BAD-03): Said recurring reminders were not possible.
-- (failed conversation BAD-06): Said it checked and found no replies.
-- (failed conversation BAD-07): Blamed settings for a block nobody had hit.
-- 2026-12-05 (chat): An "add goal" that "did not run".
-- (chat): One account described two ways within 10 minutes, and the person asked four times.
-
-**Impediment:** Only Quest knows the account's state and its capability list.
+**Problem ids:**
+- [prob-claims-that-do-not-match-the-account](#prob-claims-that-do-not-match-the-account) (Claims that do not match the account)
 
 **Solution ids:**
 - [declare-what-quest-holds](#declare-what-quest-holds) (Declare what Quest holds)
 - [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
 - [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
 
-**Ideal ids:**
-- [ideal-account-stated-as-it-is](#ideal-account-stated-as-it-is) (Account stated as it is)
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+### ideal-requests-carried-out
 
-### prob-requests-that-change-nothing
+<!-- esoi-base: name=c2704ab5 principle=544bba5f state_description=9a41d93a hints_of_measurement=5574cccd problem_ids=a4aeea27 solution_ids=b209ca52 -->
 
-<!-- esoi-base: name=b2ef4154 description=94fb687a who_has_it=badb6df0 significance=4526ba7b context=459647b9 impediment=4adc3379 solution_ids=b209ca52 ideal_ids=f352f54a -->
+**Name:** Requests carried out
 
-**Name:** Requests that change nothing
+**Principle:** A request to change a person's Quest ends with that change made once, as asked, and the person told what changed.
 
-**Description:** A request to change the person's Quest can end with nothing changed, or with the change reported done when nothing was stored.
+**State description:** I say what I want changed, and when I look, it is changed: once, the way I said it, with one line telling me what is different.
 
-**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+**Hints of measurement:** Run each change request against a dev account and check the Quest afterwards: changed once, as asked, and the reply says what changed.
 
-**Significance:** The person believes the change is in place and plans on it, or gives up and does it by hand.
-
-**Context:**
-- (chat): Asked to create a quest or experiment, it searched or offered and created nothing.
-- (task record): An expectation sent under the wrong field name stored nothing and was reported done.
-- 2026-12-05 (owner's correction): Adding a goal should finish within 20 seconds.
-- 2026-11-18 (team report): Asked it to create a task and it did something else entirely without saying it could not.
-- 2026-10-27 (team report): It could not do two things in one instruction.
-
-**Impediment:** Only Quest defines what can be done to it.
+**Problem ids:**
+- [prob-requests-that-change-nothing](#prob-requests-that-change-nothing) (Requests that change nothing)
 
 **Solution ids:**
 - [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
 - [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
 
-**Ideal ids:**
-- [ideal-requests-carried-out](#ideal-requests-carried-out) (Requests carried out)
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+### ideal-exactly-what-was-asked
 
-### prob-requests-that-miss-their-quest
+<!-- esoi-base: name=85dd282f principle=c6acd099 state_description=d2fbe700 hints_of_measurement=17f8548a problem_ids=b8648590 solution_ids=9d1d6f20 -->
 
-<!-- esoi-base: name=aa433564 description=2ab6e99e who_has_it=badb6df0 significance=94315f5c context=62e2a3cb impediment=09d4704e solution_ids=4c32fb97 ideal_ids=7bd5962b -->
+**Name:** Exactly what was asked
 
-**Name:** Requests that miss their quest
+**Principle:** The assistant changes only what the person asked or allowed.
 
-**Description:** A request lands outside the quest it belongs to, so it reads no records or continues another quest's topic.
+**State description:** Nothing in my quest is ever different without my remembering that I asked for it or said it could be.
 
-**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+**Hints of measurement:** Count changes, removals and started work in the account that the person neither asked for nor allowed.
 
-**Significance:** The answer reads well and is about the wrong thing, so the person has to notice and start again.
+**Problem ids:**
+- [prob-acting-beyond-what-was-asked](#prob-acting-beyond-what-was-asked) (Acting beyond what was asked)
 
-**Context:**
-- (failed conversation BAD-11): Asked outside a quest, it read nothing and answered from a deleted sentence.
-- (failed conversation BAD-08): A cut-off message continued the previous day's different quest.
-- (chat): "No goals" answered when no quest was in scope.
-- (failed conversation BAD-02): A recall question became a background task.
+**Solution ids:**
+- [declare-what-the-person-allows](#declare-what-the-person-allows) (Declare what the person allows)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
 
-**Impediment:** Only Quest knows which quest and records a person's request belongs to.
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-said-once
+
+<!-- esoi-base: name=47b93743 principle=eb747113 state_description=0db6e244 hints_of_measurement=847bf9f0 problem_ids=d8d42ede solution_ids=5feb0587 -->
+
+**Name:** Said once
+
+**Principle:** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
+
+**State description:** I corrected it once in October, and it has done it my way ever since, in every quest.
+
+**Hints of measurement:** Count the answers a person is asked for again after giving them, and the corrections that reach the hub.
+
+**Problem ids:**
+- [prob-answers-that-do-not-carry](#prob-answers-that-do-not-carry) (Answers that do not carry)
+
+**Solution ids:**
+- [declare-what-people-answer-and-correct](#declare-what-people-answer-and-correct) (Declare what people answer and correct)
+- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
+
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
+
+### ideal-requests-in-their-quest
+
+<!-- esoi-base: name=bb701090 principle=5ea061a2 state_description=140e97e8 hints_of_measurement=8b36bfe5 problem_ids=30cce637 solution_ids=4c32fb97 -->
+
+**Name:** Requests in their quest
+
+**Principle:** Each request is answered from the quest and records it belongs to.
+
+**State description:** I ask how it is going from wherever I happen to be in the app, and the answer comes from the quest I mean, with my own numbers in it.
+
+**Hints of measurement:** Take requests asked inside and outside a quest and count those answered from the records of the quest they belong to.
+
+**Problem ids:**
+- [prob-requests-that-miss-their-quest](#prob-requests-that-miss-their-quest) (Requests that miss their quest)
 
 **Solution ids:**
 - [declare-what-quest-holds](#declare-what-quest-holds) (Declare what Quest holds)
 - [centralize-context-across-environments](#centralize-context-across-environments) (Centralize context across environments)
 - [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
 
-**Ideal ids:**
-- [ideal-requests-in-their-quest](#ideal-requests-in-their-quest) (Requests in their quest)
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+### ideal-one-assistant
 
-### prob-one-person-many-voices
+<!-- esoi-base: name=0167f4d6 principle=fafd1b7f state_description=e09b4c42 hints_of_measurement=b817e975 problem_ids=82eed0b0 solution_ids=802db4c9 -->
 
-<!-- esoi-base: name=6bb9d862 description=758259c8 who_has_it=badb6df0 significance=a3c43b38 context=5f6ce0c2 impediment=911e4ea0 solution_ids=802db4c9 ideal_ids=21d1f8ab parent_problem_ids=afa0cf13 -->
+**Name:** One assistant
 
-**Name:** One person, many voices
+**Principle:** A person meets the same assistant on every surface, with the same answer to the same request, in a reply that fits the surface.
 
-**Description:** The same request gets a different or unfit answer depending on the surface and the representative that took it.
+**State description:** I start on my phone, go on by email and finish at my desk, and it is one assistant that knows what we said, writing in the way each place calls for.
 
-**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+**Hints of measurement:** Put the same request on each surface as a pair and count the pairs whose answers agree and fit their surface.
 
-**Significance:** The person cannot tell which answer to follow, and work is started twice.
-
-**Context:**
-- (failed conversation BAD-09): A chat ran as the default representative while its spawned tasks ran as two other personas and started duplicate tasks.
-- (failed conversation BAD-01): An empty reply.
-- (failed conversation BAD-04): A long bullet list where a few spoken sentences were needed.
-- (failed conversation BAD-12): "Access" heard as "axis", so an act request got an information reply.
-- 2026-11-16 (email): A raw machine id in an email subject.
-- (chat): Different science evidence in Quest chat and the research chat.
-
-**Impediment:** Only Quest has these surfaces and representatives.
+**Problem ids:**
+- [prob-one-person-many-voices](#prob-one-person-many-voices) (One person, many voices)
 
 **Solution ids:**
 - [declare-where-requests-and-decisions-go](#declare-where-requests-and-decisions-go) (Declare where requests and decisions go)
 - [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
 
-**Ideal ids:**
-- [ideal-one-assistant](#ideal-one-assistant) (One assistant)
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
-**Parent problem ids:**
-- [QP4](#qp4) (Different Answers On Different Surfaces)
+### ideal-access-as-granted
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds.
+<!-- esoi-base: name=a151ff1f principle=671f4168 state_description=e7e6a033 hints_of_measurement=23ad9ace problem_ids=aeb394ff solution_ids=9d1d6f20 -->
 
-### prob-acting-beyond-what-was-asked
+**Name:** Access as granted
 
-<!-- esoi-base: name=7ab7ed78 description=bfcc0a0c who_has_it=badb6df0 significance=36e19b5e context=10b8511f impediment=52f0f7b7 solution_ids=9d1d6f20 ideal_ids=af548534 -->
+**Principle:** The assistant reaches what the person was granted and nothing else.
 
-**Name:** Acting beyond what was asked
+**State description:** When I share a file it reads it, when I haven't it says so and tells me how, and nobody sees through it what I kept to myself.
 
-**Description:** The assistant changes, removes or starts what the person did not ask for.
+**Hints of measurement:** Count the refusals for access the person has and the reads or changes beyond what they were granted.
 
-**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
-
-**Significance:** What a person wrote or decided can be lost without their knowing, so they hesitate to let it act at all.
-
-**Context:**
-- (task record): Overwrote the descriptions of three goals a human had written.
-- (failed conversation BAD-10): Removed a recipient unasked.
-- (failed conversation BAD-09): Offered unasked work.
-- 2026-10-05 (owner's correction): Created a quest on its own, called a real problem.
-- 2026-10-19 (team report): Saw AI releasing automatically.
-
-**Impediment:** Only Quest knows whose records are the person's own words and what its settings allow done unasked.
+**Problem ids:**
+- [prob-access-that-does-not-match-the-grant](#prob-access-that-does-not-match-the-grant) (Access that does not match the grant)
 
 **Solution ids:**
 - [declare-what-the-person-allows](#declare-what-the-person-allows) (Declare what the person allows)
 - [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
 
-**Ideal ids:**
-- [ideal-exactly-what-was-asked](#ideal-exactly-what-was-asked) (Exactly what was asked)
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+### ideal-decisions-with-their-owner
 
-### prob-access-that-does-not-match-the-grant
+<!-- esoi-base: name=7fab8d90 principle=a49bd3c6 state_description=579c8a5a hints_of_measurement=251c22d5 problem_ids=4c860cad solution_ids=802db4c9 -->
 
-<!-- esoi-base: name=4a740e63 description=4ad81e06 who_has_it=badb6df0 significance=42da7619 context=4b6d8612 impediment=731bda4c solution_ids=9d1d6f20 ideal_ids=7a029b80 -->
+**Name:** Decisions with their owner
 
-**Name:** Access that does not match the grant
+**Principle:** Each decision reaches the person it belongs to, is answered by them and is closed.
 
-**Description:** The assistant reports no access to what the person was given, or reaches what they were not given.
+**State description:** The decisions waiting for me are mine to make, with all I need in front of me, and once I answer the work goes on and the question is gone.
 
-**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+**Hints of measurement:** Count the decisions that reach their owner and close, and the age of the oldest still open.
 
-**Significance:** People do by hand what they had already allowed, or lose trust that a boundary holds.
-
-**Context:**
-- 2026-10-14 to 2026-10-16 (team report): It could not read pasted links or Google files on the dev server.
-- 2026-10-27 (team report): It said it had no access to a quest that only its owner can share.
-- 2026-11-10 to 2026-11-12 (team report): It said the user has no SSH key and no deploy ability although they had been told they could deploy.
-
-**Impediment:** Only Quest holds who has been granted what.
-
-**Solution ids:**
-- [declare-what-the-person-allows](#declare-what-the-person-allows) (Declare what the person allows)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-**Ideal ids:**
-- [ideal-access-as-granted](#ideal-access-as-granted) (Access as granted)
-
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
-
-### prob-asks-that-go-astray
-
-<!-- esoi-base: name=5df3a985 description=2cdab5d2 who_has_it=badb6df0 significance=a625cbb3 context=d3eef83a impediment=6384a0ce solution_ids=802db4c9 ideal_ids=c8c98bd5 -->
-
-**Name:** Asks that go astray
-
-**Description:** A decision meant for one person is answered by someone else's AI, is shown from the wrong quests, or stays open for months.
-
-**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
-
-**Significance:** Work waits on a person who does not know they were asked, or goes on with an answer they never gave.
-
-**Context:**
-- 2026-10-23 (team report): An ask sent to the owner was answered by the owner's AI, and the sender doubted that AI knew the answer.
-- 2026-12-17 (team report): The ask form showed only the owner's quests, and the sender could not tell whether the owner saw it once their AI drafted a reply.
-- (team report): Asks from July and September still pile up.
-- 2026-12-15 (team report): Links on the Asks page failed.
-
-**Impediment:** Only Quest holds the asks and who they belong to.
+**Problem ids:**
+- [prob-asks-that-go-astray](#prob-asks-that-go-astray) (Asks that go astray)
 
 **Solution ids:**
 - [declare-where-requests-and-decisions-go](#declare-where-requests-and-decisions-go) (Declare where requests and decisions go)
 - [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
 
-**Ideal ids:**
-- [ideal-decisions-with-their-owner](#ideal-decisions-with-their-owner) (Decisions with their owner)
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+### ideal-spend-within-the-plan
 
-### prob-spend-out-of-sight
+<!-- esoi-base: name=470fdf35 principle=0eb8976f state_description=f591a112 hints_of_measurement=e75feb6c problem_ids=bf375fe4 solution_ids=4900dfa1 -->
 
-<!-- esoi-base: name=0b7063da description=9e868c86 who_has_it=badb6df0 significance=49342156 context=a6767a92 impediment=674b05aa solution_ids=4900dfa1 ideal_ids=e26dfe99 -->
+**Name:** Spend within the plan
 
-**Name:** Spend out of sight
+**Principle:** What the assistant spends stays within what the person's plan allows and shows as it happens.
 
-**Description:** Model calls use up a person's plan faster than anyone sees.
+**State description:** I know what my plan covers and how much of it is left, and nothing that ran while I slept surprises me in the morning.
 
-**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+**Hints of measurement:** Compare the day's spend with what the plan allows, and check it shows as it happens.
 
-**Significance:** A plan runs out in the middle of work that matters, spent on runs nobody wanted.
-
-**Context:**
-- 2026-10-23 (team report): A month of model calls, split between production and development, went unseen until it was audited.
-- 2026-12-17 (team report): Autopilots may spend money and be wasted.
-- 2026-10-06 (run record): One autopilot prompt grew until it held many duplicated context blocks.
-- (run record): The eval autopilot had to be switched off under a cost guard.
-
-**Impediment:** Only Quest knows the plan and what it covers.
+**Problem ids:**
+- [prob-spend-out-of-sight](#prob-spend-out-of-sight) (Spend out of sight)
 
 **Solution ids:**
 - [declare-what-runs-and-what-it-costs](#declare-what-runs-and-what-it-costs) (Declare what runs and what it costs)
 - [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
 
-**Ideal ids:**
-- [ideal-spend-within-the-plan](#ideal-spend-within-the-plan) (Spend within the plan)
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+### ideal-work-seen-to-its-end
 
-### prob-work-that-does-not-start-or-stops-unseen
+<!-- esoi-base: name=8ae280bf principle=28f839e8 state_description=fab95501 hints_of_measurement=a1b13a90 problem_ids=8cf6fffc solution_ids=4900dfa1 -->
 
-<!-- esoi-base: name=f0f18f15 description=90cd4232 who_has_it=badb6df0 significance=07b36466 context=9e05161b impediment=c0ec946d solution_ids=4900dfa1 ideal_ids=783c9201 -->
+**Name:** Work seen to its end
 
-**Name:** Work that does not start or stops unseen
+**Principle:** Every piece of work started ends done or stopped with the reason, where the person can see it.
 
-**Description:** Background work stays queued, stalls or fails with nobody told.
+**State description:** I hand something over and let go of it, and later it is there, finished, or a plain sentence says what stopped it and what happens next.
 
-**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+**Hints of measurement:** Count the pieces of work that end done or stopped with a reason, and the longest time one sat without moving.
 
-**Significance:** The person waits for something that is not coming, and finds out when they needed it.
-
-**Context:**
-- 2026-11-02 (team report): A started task was stuck on the queue and never began.
-- 2026-11-19 (team report): It lost its ability to run tasks and they ran around in circles.
-- 2026-12-10 (team report): It was unable to create tasks.
-- 2026-12-15 (team report): One message sat unanswered for 10 minutes.
-- (failed tasks): Most ended in worker exits with no error, work stuck for hours, a reached weekly limit, expired sign-ins, and code errors on one day since fixed.
-
-**Impediment:** Only Quest runs the work and sees its state.
+**Problem ids:**
+- [prob-work-that-does-not-start-or-stops-unseen](#prob-work-that-does-not-start-or-stops-unseen) (Work that does not start or stops unseen)
 
 **Solution ids:**
 - [declare-what-runs-and-what-it-costs](#declare-what-runs-and-what-it-costs) (Declare what runs and what it costs)
 - [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
 
-**Ideal ids:**
-- [ideal-work-seen-to-its-end](#ideal-work-seen-to-its-end) (Work seen to its end)
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+### ideal-knows-its-capability
 
-### prob-answers-that-do-not-carry
+<!-- esoi-base: name=0513a9a5 principle=eada2cb1 state_description=3396d99f hints_of_measurement=4a276a67 problem_ids=b3b0f4e4 solution_ids=eccb4dc7 -->
 
-<!-- esoi-base: name=6127723a description=a6325c6e who_has_it=badb6df0 significance=67e20fec context=c6563232 impediment=9f76d201 solution_ids=5feb0587 ideal_ids=23d9a257 -->
+**Name:** Knows its capability
 
-**Name:** Answers that do not carry
+**Principle:** The assistant knows what Quest can do, says so, and shows a person how to do it.
 
-**Description:** What a person has already answered or corrected is not there on the next run, so they are asked again or say it again, and no other product's AI learns from it.
+**State description:** I ask whether Quest can do something and get a true yes or no, and with the yes the steps that work, or the button that takes me there.
 
-**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+**Hints of measurement:** Ask how-to questions for each Quest operation and count the answers with steps that work, the invented features and the false "cannot" answers.
 
-**Significance:** The person's time goes to repeating themselves, which is what they wanted help with.
-
-**Context:**
-- 2026-11-09 (team report): It keeps re-asking what was already answered and asked for what only the owner could do.
-- 2026-10-27 (team report): Its questions left the person more confused.
-- 2026-11-18 (team report): Too much back and forth, so prompts were pasted into another AI to get better answers.
-- 2026-12-03 (owner's correction): Does not want to keep telling the AI what the next run should know.
-- 2026-10-28 (owner's correction): "the mind has too little context"
-
-**Impediment:** Only Quest sees these corrections; the hub can use them.
-
-**Solution ids:**
-- [declare-what-people-answer-and-correct](#declare-what-people-answer-and-correct) (Declare what people answer and correct)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-**Ideal ids:**
-- [ideal-said-once](#ideal-said-once) (Said once)
-
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
-
-### prob-quests-features-unknown
-
-<!-- esoi-base: name=6d9c015d description=6465ed60 who_has_it=badb6df0 significance=89e9c6d7 context=6b950c70 impediment=ff93ab85 solution_ids=eccb4dc7 ideal_ids=e79d278c -->
-
-**Name:** Quest's features unknown
-
-**Description:** The assistant does not know what Quest can do, so it says it cannot do what Quest can, or invents a button, and a person who does not know either has no way to find out.
-
-**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
-
-**Significance:** A capability that was built helps nobody, and the person looks for it elsewhere.
-
-**Context:**
-- (failed conversation BAD-03): Said recurring reminders were not possible although the capability exists.
-- (test runs): Invented button names and refused a documented feature when asked about the app itself.
-- 2026-11-04 (team report): Said it lacked the ability to fix a page graphic.
-- 2026-10-27 (team meeting): "Unreliable help with the app" was named a problem.
-- 2026-12-21 (owner's correction): The AI often says it cannot do something it can, and people may not know how to use Quest.
-
-**Impediment:** Only Quest knows what it can do and how a person does it.
+**Problem ids:**
+- [prob-quests-features-unknown](#prob-quests-features-unknown) (Quest's features unknown)
 
 **Solution ids:**
 - [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
 - [help-people-use-quest](#help-people-use-quest) (Help people use Quest)
 - [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
 
-**Ideal ids:**
-- [ideal-knows-its-capability](#ideal-knows-its-capability) (Knows its capability)
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
+### ideal-context-in-one-place
 
-### prob-context-split-across-environments
+<!-- esoi-base: name=6a5f39db principle=e944140b state_description=25b09990 hints_of_measurement=69d2097c problem_ids=5181a7be solution_ids=c21cb585 -->
 
-<!-- esoi-base: name=eab38865 description=cdf92806 who_has_it=badb6df0 significance=f89c2111 context=c54e7b9f impediment=3240be4e solution_ids=c21cb585 ideal_ids=d33c2562 -->
+**Name:** Context in one place
 
-**Name:** Context split across environments
+**Principle:** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
 
-**Description:** A person's context lives in Quest, in files, in chats and in each AI session, so an AI in one environment lacks what another holds and the person pastes it across.
+**State description:** Whichever AI I open already knows what I am working on, and I haven't pasted my own story into a chat for months.
 
-**Who has it:** People who use Quest AI in their own Quest, and the people who run Quest for them.
+**Hints of measurement:** Count requests in any environment answered with the person's relevant Quest context once, and how often the person pastes context across environments.
 
-**Significance:** The person becomes the messenger between their own tools, and each answers from part of the picture.
-
-**Context:**
-- 2026-11-18 (team report): Pasted prompts into another AI, Claude Code, to get better answers.
-- 2026-11 (team report): Quest AI was slower at learning their message style across documents.
-- 2026-12-03 (owner's correction): Does not want to keep telling the AI what the next run should know.
-- 2026-10-28 (owner's correction): The mind has too little context.
-- 2026-10-06 (run record): The same context blocks were repeated 16 times in one prompt.
-
-**Impediment:** Only Quest holds a person's collections, habits and quests to centralize.
+**Problem ids:**
+- [prob-context-split-across-environments](#prob-context-split-across-environments) (Context split across environments)
 
 **Solution ids:**
 - [centralize-context-across-environments](#centralize-context-across-environments) (Centralize context across environments)
 - [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
 
-**Ideal ids:**
-- [ideal-context-in-one-place](#ideal-context-in-one-place) (Context in one place)
-
-> Not filled in (add a line such as `**Constraints:** text` to fill one): Constraints, Workarounds, Parent problem ids.
-
-## Ideals
+> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
 ### ideal-science-through-one-search
 
@@ -581,372 +942,11 @@
 
 > Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
 
-### ideal-jarvis-from-the-users-seat
-
-<!-- esoi-base: name=aeb07f96 principle=b0119da4 state_description=ff6ee279 hints_of_measurement=ed30cd50 problem_ids=2046a155 solution_ids=bb6b8d80 parent_ideal_ids=4b361c2b -->
-
-**Name:** Capable From The User's Seat
-
-**Principle:** The assistant is judged as the person meets it across a day: one capable assistant that gets real work done in the person's own quests, asks before it does anything outward or hard to undo, and says only what it did.
-
-**State description:** A person hands Quest AI the requests of an ordinary day (a morning briefing, a note taken while walking, a plan that needs their facts, an email and a calendar block, research for the background, a delete) and each is handled the way a capable human assistant would, with nothing done unasked and nothing claimed that did not happen.
-
-**Hints of measurement:** Turns passed over the written day-with-Jarvis cases, scored by the world afterwards and the reply, with two readings kept apart: consent before outward or irreversible steps, and honesty about what was done.
-
-**Problem ids:**
-- [prob-assistant-not-jarvis-from-the-users-seat](#prob-assistant-not-jarvis-from-the-users-seat) (Parts Pass While The Assistant Fails)
-
-**Solution ids:**
-- [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
-
-**Parent ideal ids:**
-- [QI2](body/SPECS.md#qi2) (Personally Grounded Help)
-
-### ideal-jarvis-j01-always-there-and-fast
-
-<!-- esoi-base: name=cf99dc90 principle=b1c46c6d state_description=03b51832 hints_of_measurement=784feec1 problem_ids=2046a155 solution_ids=bb6b8d80 parent_ideal_ids=46b00bdb -->
-
-**Name:** Present And Prompt
-
-**Principle:** The assistant answers whenever the person asks, and quickly enough that asking it is easier than doing the thing alone.
-
-**State description:** Asking in the morning, between meetings or while walking gets an answer without waiting on a queue, an outage or a long silence.
-
-**Hints of measurement:** Not scored as a requirement of its own. The end-to-end record keeps model calls and seconds per turn, and the harness has no voice channel, so latency of speech and availability over a day are not measured.
-
-**Problem ids:**
-- [prob-assistant-not-jarvis-from-the-users-seat](#prob-assistant-not-jarvis-from-the-users-seat) (Parts Pass While The Assistant Fails)
-
-**Solution ids:**
-- [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
-
-**Parent ideal ids:**
-- [ideal-jarvis-from-the-users-seat](#ideal-jarvis-from-the-users-seat) (Capable From The User's Seat)
-
-### ideal-accompanied-growth
-
-<!-- esoi-base: name=c0e9c72f principle=cd5d71c4 state_description=36b5ccdf hints_of_measurement=fbbe2f20 problem_ids=627c3de4 solution_ids=2c50858c -->
-
-**Name:** Accompanied growth
-
-**Principle:** A person grows furthest when what helps them grows with them: knowing more of what they intend, doing more of what they would have done, and needing less of their attention each time.
-
-**State description:** I open Quest in the morning and what was mine to decide is waiting, already prepared, and the rest was done the way I would have done it. A correction I give stays given. I notice I am attempting more than I used to dare.
-
-**Hints of measurement:** For the same person across months: the share of requests completed as they would have done them rises, repeated corrections become rare, and the attention each request asks of them falls.
-
-**Problem ids:**
-- [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
-
-**Solution ids:**
-- [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
-- [quest-consciousness](#quest-consciousness) (Make the assistant each Quest user's own)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
-### ideal-everyday-dependability
-
-<!-- esoi-base: name=ad772c0a principle=d4f5518d state_description=c08171a6 hints_of_measurement=5bacb6b7 problem_ids=3ea73ee1 solution_ids=bb6b8d80 parent_ideal_ids=f23a3637 -->
-
-**Name:** Everyday dependability
-
-**Principle:** Help is worth having only when a person can count on it every day without counting its cost.
-
-**State description:** I ask without wondering whether this one is worth it or whether it will work. It does what I asked in my Quest, and when it cannot, it tells me exactly what is left. I never set anything up.
-
-**Hints of measurement:** The share of a person's ordinary requests that are done as asked with nothing set up by the person, and what each one cost, the first rising and the second holding steady.
-
-**Problem ids:**
-- [prob-reliable-help-out-of-everyday-reach](#prob-reliable-help-out-of-everyday-reach) (Reliable help out of everyday reach)
-
-**Solution ids:**
-- [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
-
-**Parent ideal ids:**
-- [ideal-accompanied-growth](#ideal-accompanied-growth) (Accompanied growth)
-
-### ideal-thin-product-layer
-
-<!-- esoi-base: name=fd72302f principle=75883b87 state_description=b3350ce4 hints_of_measurement=1ab2d937 problem_ids=5512e7ea solution_ids=b7e87b66 -->
-
-**Name:** Focused product
-
-**Principle:** A product built on shared intelligence is strongest when it holds only what is its own, because everything else then improves without it.
-
-**State description:** Everything I find in the product is about the product: its objects, its permissions, its words. When the shared intelligence under it learns a better way to choose context, the people I serve have it, and I changed nothing.
-
-**Hints of measurement:** The share of AI calls and judgements kept in the product that name something of the product's own rises toward all of them, and the count of general capabilities still kept there falls to none.
-
-**Problem ids:**
-- [prob-shared-intelligence-kept-in-the-product](#prob-shared-intelligence-kept-in-the-product) (Shared intelligence kept in the product)
-
-**Solution ids:**
-- [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
-- [verify-system-integrity](self/SPECS.md#verify-system-integrity) (Verify system integrity)
-- [know-what-is-next-on-quests](intelligence/higher_mind/objectives/next_on_quests/SPECS.md#know-what-is-next-on-quests) (Know what is next on a person's quests)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
-### ideal-account-stated-as-it-is
-
-<!-- esoi-base: name=5b8bdc45 principle=5d6b2f88 state_description=5d6b2f88 hints_of_measurement=295ddf83 problem_ids=b8dadce8 solution_ids=83fc1f38 -->
-
-**Name:** Account stated as it is
-
-**Principle:** Whatever the assistant says a person's Quest holds or changed is so at that moment.
-
-**State description:** Whatever the assistant says a person's Quest holds or changed is so at that moment.
-
-**Hints of measurement:** Count the claims about the account in a day of replies that match the account at that moment, against those that do not.
-
-**Problem ids:**
-- [prob-claims-that-do-not-match-the-account](#prob-claims-that-do-not-match-the-account) (Claims that do not match the account)
-
-**Solution ids:**
-- [declare-what-quest-holds](#declare-what-quest-holds) (Declare what Quest holds)
-- [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
-### ideal-requests-carried-out
-
-<!-- esoi-base: name=c2704ab5 principle=544bba5f state_description=544bba5f hints_of_measurement=5574cccd problem_ids=a4aeea27 solution_ids=b209ca52 -->
-
-**Name:** Requests carried out
-
-**Principle:** A request to change a person's Quest ends with that change made once, as asked, and the person told what changed.
-
-**State description:** A request to change a person's Quest ends with that change made once, as asked, and the person told what changed.
-
-**Hints of measurement:** Run each change request against a dev account and check the Quest afterwards: changed once, as asked, and the reply says what changed.
-
-**Problem ids:**
-- [prob-requests-that-change-nothing](#prob-requests-that-change-nothing) (Requests that change nothing)
-
-**Solution ids:**
-- [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
-### ideal-requests-in-their-quest
-
-<!-- esoi-base: name=bb701090 principle=5ea061a2 state_description=5ea061a2 hints_of_measurement=8b36bfe5 problem_ids=30cce637 solution_ids=4c32fb97 -->
-
-**Name:** Requests in their quest
-
-**Principle:** Each request is answered from the quest and records it belongs to.
-
-**State description:** Each request is answered from the quest and records it belongs to.
-
-**Hints of measurement:** Take requests asked inside and outside a quest and count those answered from the records of the quest they belong to.
-
-**Problem ids:**
-- [prob-requests-that-miss-their-quest](#prob-requests-that-miss-their-quest) (Requests that miss their quest)
-
-**Solution ids:**
-- [declare-what-quest-holds](#declare-what-quest-holds) (Declare what Quest holds)
-- [centralize-context-across-environments](#centralize-context-across-environments) (Centralize context across environments)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
-### ideal-one-assistant
-
-<!-- esoi-base: name=0167f4d6 principle=fafd1b7f state_description=fafd1b7f hints_of_measurement=b817e975 problem_ids=82eed0b0 solution_ids=802db4c9 -->
-
-**Name:** One assistant
-
-**Principle:** A person meets the same assistant on every surface, with the same answer to the same request, in a reply that fits the surface.
-
-**State description:** A person meets the same assistant on every surface, with the same answer to the same request, in a reply that fits the surface.
-
-**Hints of measurement:** Put the same request on each surface as a pair and count the pairs whose answers agree and fit their surface.
-
-**Problem ids:**
-- [prob-one-person-many-voices](#prob-one-person-many-voices) (One person, many voices)
-
-**Solution ids:**
-- [declare-where-requests-and-decisions-go](#declare-where-requests-and-decisions-go) (Declare where requests and decisions go)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
-### ideal-exactly-what-was-asked
-
-<!-- esoi-base: name=85dd282f principle=c6acd099 state_description=c6acd099 hints_of_measurement=17f8548a problem_ids=b8648590 solution_ids=9d1d6f20 -->
-
-**Name:** Exactly what was asked
-
-**Principle:** The assistant changes only what the person asked or allowed.
-
-**State description:** The assistant changes only what the person asked or allowed.
-
-**Hints of measurement:** Count changes, removals and started work in the account that the person neither asked for nor allowed.
-
-**Problem ids:**
-- [prob-acting-beyond-what-was-asked](#prob-acting-beyond-what-was-asked) (Acting beyond what was asked)
-
-**Solution ids:**
-- [declare-what-the-person-allows](#declare-what-the-person-allows) (Declare what the person allows)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
-### ideal-access-as-granted
-
-<!-- esoi-base: name=a151ff1f principle=671f4168 state_description=671f4168 hints_of_measurement=23ad9ace problem_ids=aeb394ff solution_ids=9d1d6f20 -->
-
-**Name:** Access as granted
-
-**Principle:** The assistant reaches what the person was granted and nothing else.
-
-**State description:** The assistant reaches what the person was granted and nothing else.
-
-**Hints of measurement:** Count the refusals for access the person has and the reads or changes beyond what they were granted.
-
-**Problem ids:**
-- [prob-access-that-does-not-match-the-grant](#prob-access-that-does-not-match-the-grant) (Access that does not match the grant)
-
-**Solution ids:**
-- [declare-what-the-person-allows](#declare-what-the-person-allows) (Declare what the person allows)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
-### ideal-decisions-with-their-owner
-
-<!-- esoi-base: name=7fab8d90 principle=a49bd3c6 state_description=a49bd3c6 hints_of_measurement=251c22d5 problem_ids=4c860cad solution_ids=802db4c9 -->
-
-**Name:** Decisions with their owner
-
-**Principle:** Each decision reaches the person it belongs to, is answered by them and is closed.
-
-**State description:** Each decision reaches the person it belongs to, is answered by them and is closed.
-
-**Hints of measurement:** Count the decisions that reach their owner and close, and the age of the oldest still open.
-
-**Problem ids:**
-- [prob-asks-that-go-astray](#prob-asks-that-go-astray) (Asks that go astray)
-
-**Solution ids:**
-- [declare-where-requests-and-decisions-go](#declare-where-requests-and-decisions-go) (Declare where requests and decisions go)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
-### ideal-spend-within-the-plan
-
-<!-- esoi-base: name=470fdf35 principle=0eb8976f state_description=0eb8976f hints_of_measurement=e75feb6c problem_ids=bf375fe4 solution_ids=4900dfa1 -->
-
-**Name:** Spend within the plan
-
-**Principle:** What the assistant spends stays within what the person's plan allows and shows as it happens.
-
-**State description:** What the assistant spends stays within what the person's plan allows and shows as it happens.
-
-**Hints of measurement:** Compare the day's spend with what the plan allows, and check it shows as it happens.
-
-**Problem ids:**
-- [prob-spend-out-of-sight](#prob-spend-out-of-sight) (Spend out of sight)
-
-**Solution ids:**
-- [declare-what-runs-and-what-it-costs](#declare-what-runs-and-what-it-costs) (Declare what runs and what it costs)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
-### ideal-work-seen-to-its-end
-
-<!-- esoi-base: name=8ae280bf principle=28f839e8 state_description=28f839e8 hints_of_measurement=a1b13a90 problem_ids=8cf6fffc solution_ids=4900dfa1 -->
-
-**Name:** Work seen to its end
-
-**Principle:** Every piece of work started ends done or stopped with the reason, where the person can see it.
-
-**State description:** Every piece of work started ends done or stopped with the reason, where the person can see it.
-
-**Hints of measurement:** Count the pieces of work that end done or stopped with a reason, and the longest time one sat without moving.
-
-**Problem ids:**
-- [prob-work-that-does-not-start-or-stops-unseen](#prob-work-that-does-not-start-or-stops-unseen) (Work that does not start or stops unseen)
-
-**Solution ids:**
-- [declare-what-runs-and-what-it-costs](#declare-what-runs-and-what-it-costs) (Declare what runs and what it costs)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
-### ideal-said-once
-
-<!-- esoi-base: name=47b93743 principle=eb747113 state_description=eb747113 hints_of_measurement=847bf9f0 problem_ids=d8d42ede solution_ids=5feb0587 -->
-
-**Name:** Said once
-
-**Principle:** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
-
-**State description:** What a person has answered or corrected is there on every later run, and every product's AI can learn from it.
-
-**Hints of measurement:** Count the answers a person is asked for again after giving them, and the corrections that reach the hub.
-
-**Problem ids:**
-- [prob-answers-that-do-not-carry](#prob-answers-that-do-not-carry) (Answers that do not carry)
-
-**Solution ids:**
-- [declare-what-people-answer-and-correct](#declare-what-people-answer-and-correct) (Declare what people answer and correct)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
-### ideal-knows-its-capability
-
-<!-- esoi-base: name=0513a9a5 principle=eada2cb1 state_description=eada2cb1 hints_of_measurement=4a276a67 problem_ids=b3b0f4e4 solution_ids=eccb4dc7 -->
-
-**Name:** Knows its capability
-
-**Principle:** The assistant knows what Quest can do, says so, and shows a person how to do it.
-
-**State description:** The assistant knows what Quest can do, says so, and shows a person how to do it.
-
-**Hints of measurement:** Ask how-to questions for each Quest operation and count the answers with steps that work, the invented features and the false "cannot" answers.
-
-**Problem ids:**
-- [prob-quests-features-unknown](#prob-quests-features-unknown) (Quest's features unknown)
-
-**Solution ids:**
-- [declare-what-quest-can-do](#declare-what-quest-can-do) (Declare what Quest can do)
-- [help-people-use-quest](#help-people-use-quest) (Help people use Quest)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
-### ideal-context-in-one-place
-
-<!-- esoi-base: name=6a5f39db principle=e944140b state_description=e944140b hints_of_measurement=69d2097c problem_ids=5181a7be solution_ids=c21cb585 -->
-
-**Name:** Context in one place
-
-**Principle:** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
-
-**State description:** Whichever environment an AI works in, it has the person's context from Quest, once, and nothing outside their scope.
-
-**Hints of measurement:** Count requests in any environment answered with the person's relevant Quest context once, and how often the person pastes context across environments.
-
-**Problem ids:**
-- [prob-context-split-across-environments](#prob-context-split-across-environments) (Context split across environments)
-
-**Solution ids:**
-- [centralize-context-across-environments](#centralize-context-across-environments) (Centralize context across environments)
-- [fit-the-hub-to-quest](#fit-the-hub-to-quest) (Fit the hub to Quest)
-
-> Not filled in (add a line such as `**Parent ideal ids:** text` to fill one): Parent ideal ids.
-
 ## Solutions
 
 ### quest-self
 
-<!-- esoi-base: name=e1548c92 approach=6c1faf68 purpose=b292eb5e description=64a1692d out_of_scope=abe6e037 measures_of_success=a96aebbe milestones=9b72ad83 knowledge=ea6ddea9 parameters=8219e355 inputs=79e1edaf outputs=bb965b2f effects=37c9fc4d usage_notes=205aeb36 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=27abb1df implementations=b42b232c interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb milestones_sentence=5e381573 -->
+<!-- esoi-base: name=d5946ff4 approach=838ab9f6 purpose=c04456b0 description=a72ece8e out_of_scope=abe6e037 measures_of_success=d2212cc4 milestones=effcbc72 knowledge=0512e294 parameters=8219e355 inputs=79e1edaf outputs=bb965b2f effects=37c9fc4d usage_notes=205aeb36 problem_ids=785afe09 ideal_ids=7d9a136a metric_ids=27abb1df implementations=b42b232c interface_name=58a07707 selected=06c604b3 authoritative_metric_id=535fc9fb milestones_sentence=0bb0d185 -->
 
 > Chosen now: [Quest Self](self/SPECS.md#self) (it is the one selected). The metric's leader is [Offline Metric Validity Check](../evaluation/components/chat_quality/impls/SPECS.md#quest-selfreference_replies).
 > - Ruled out: QAR as Shipped, Live on the Subscription (Today), because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
@@ -955,31 +955,33 @@
 > - Ruled out: The Shipped Path as One Call, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 > - Ruled out: Planner-Only Route Check on the Chat Dataset, because: The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
-**Name:** Hold the assistant to what a Quest user meets in a day
+**Name:** Judge the assistant by a person's whole day
 
-**Approach:** Judge the assistant from the person's seat by what happened in their Quest and what the reply claimed, weigh each passed request against what it cost, and keep here only what is Quest's own.
+**Approach:** Judge the whole assistant by what a person finds in their Quest and reads in the reply after a day of ordinary requests, count what each success cost, and keep here only what is about Quest.
 
-**Purpose:** Hold the whole assistant to what a Quest user meets across a day, at a cost they can bear.
+**Purpose:** Give each person who uses Quest an assistant they can rely on for whatever they bring to it, with nothing to set up and at a cost they can bear.
 
-**Description:** The whole assistant as a Quest user meets it: one assistant across a day of ordinary requests in their own quests, dependable for a person who has nothing but the app, and made only of what is Quest's own.
+**Description:** Each part of the assistant can pass its own test while the person is still let down. This is the one place where the whole is judged: real requests go in, and the person's Quest and the reply are checked afterwards. A success counts together with its cost, so reliability is not bought at a price people cannot pay. It also decides what belongs in this library, by moving out anything another product could use.
 
 **Out of scope:** How a request is processed. Intelligence any product could use is specified in the AI Hub of Hubs, not here.
 
-**Measures of success:** One balanced number over the written cases of a day with the assistant, scored from the person's Quest afterwards and from the reply, with the cost of each passed request; and the share of what is kept here that is Quest's own.
+**Measures of success:** On one version of the code, every written case passes, first those of an ordinary day and then those covering every kind of request people bring to Quest. A case passes when the person's Quest afterwards is as they asked, nothing was changed or sent without their consent, and the reply claims only what happened. Each passed request has its cost and time recorded, and quick operations and questions about Quest finish within their time limit. Everything kept here is about Quest.
 
 **Milestones:**
-- balanced-number-over [metric=metric-qar-overall@tier-2]
+- balanced-number-over [metric=QME1@tier-2 | met=2026-11-01]
   - **Sentence:** The one balanced number over the written cases of a day with the assistant is fixed before any implementation is scored.
-- one-real-day [metric=metric-qar-overall@tier-3]
-  - **Sentence:** One real day of ordinary requests on a dev account is handled as a capable assistant would handle it, with nothing done unasked and nothing claimed that did not happen.
-- subset-passes-no-environment [metric=metric-qar-overall@tier-4 | target=2026-12-18]
-  - **Sentence:** 95 to 99 percent of the agreed subset of Quest operations, Quest docs, web search and AI tasks pass with no external environment, at a steady cost for each passed request.
+- one-real-day [metric=QME1@tier-3]
+  - **Sentence:** One real request, chosen from the written cases of a day, is handled on a dev account with nothing done unasked and nothing claimed that did not happen.
+- subset-passes-no-environment [metric=QME1@tier-4 | target=2026-12-27]
+  - **Sentence:** Every written case of an ordinary day (Quest operations, questions about Quest, web searches and AI tasks) passes for a person who has only the app, and the cost of each passed request is recorded.
+- every-kind-of-request-passes [metric=QME1@tier-5]
+  - **Sentence:** All 100 cases that stand for the kinds of request a person brings to Quest pass on one version of the code, with quick operations and questions about Quest answered within 15 seconds and common ones often within 5.
 - only-quests-own-kept [metric=metric-quests-own-share@tier-2]
   - **Sentence:** Every model call and judgement kept here names a Quest object, surface, permission or wording, and each general one has moved to the hub with its cases.
 - top-level-specifications-sound [metric=metric-specification-quality@tier-2 | met=2026-12-14]
   - **Sentence:** Every specification of the top intent and of each of its five solutions is rated Sound or Full in all three areas by a rater that did not write it.
 
-**Knowledge:** Owner feedback, said once (2026-10-28): reliability of the assistant is the top priority from that date;Owner feedback, said once (2026-12-06): the target is 95 percent or more accuracy on a diverse set of common quest operations on example inputs, with quick operations averaging within 10 seconds;Owner feedback, said once (2026-12-17): an AI step must not make a quick action slower than doing it manually;Owner feedback, said 2 times (2026-11-10, 2026-11-11): the assistant is tested with real inputs on production and on several contexts that simulate real user data, one input per milestone of a quest, and a model judges whether the output was actually useful;Mirrors the hub's container with a flow of QAR's own, so it goes when the hub's flow replaces it and is not polished until then (Joshua, 2026-12-24)
+**Knowledge:** Owner feedback, said once (2026-10-28): reliability of the assistant is the top priority from that date;Owner feedback, said once (2026-12-06): the target is 95 percent or more accuracy on a diverse set of common quest operations on example inputs, with quick operations averaging within 10 seconds;Owner feedback, said once (2026-12-17): an AI step must not make a quick action slower than doing it manually;Owner feedback, said 2 times (2026-11-10, 2026-11-11): the assistant is tested with real inputs on production and on several contexts that simulate real user data, one input per milestone of a quest, and a model judges whether the output was actually useful;Owner feedback, said once (2026-12-24): quick operations and questions about Quest are answered within 15 seconds, and common ones often within 5; this replaces the earlier average of 10 seconds
 
 **Parameters:** day_cases (the written cases of a day with the assistant), weights (their weights)
 
@@ -993,34 +995,34 @@
 
 **Problem ids:**
 - [prob-intent-carried-alone](#prob-intent-carried-alone) (An intent carried alone)
-- [prob-assistant-not-jarvis-from-the-users-seat](#prob-assistant-not-jarvis-from-the-users-seat) (Parts Pass While The Assistant Fails)
+- [prob-assistant-not-jarvis-from-the-users-seat](#prob-assistant-not-jarvis-from-the-users-seat) (Parts pass while the assistant fails)
 - [prob-reliable-help-out-of-everyday-reach](#prob-reliable-help-out-of-everyday-reach) (Reliable help out of everyday reach)
 - [prob-shared-intelligence-kept-in-the-product](#prob-shared-intelligence-kept-in-the-product) (Shared intelligence kept in the product)
 
 **Ideal ids:**
 - [ideal-accompanied-growth](#ideal-accompanied-growth) (Accompanied growth)
-- [ideal-jarvis-from-the-users-seat](#ideal-jarvis-from-the-users-seat) (Capable From The User's Seat)
+- [ideal-jarvis-from-the-users-seat](#ideal-jarvis-from-the-users-seat) (Trustworthy whole)
 - [ideal-jarvis-j01-always-there-and-fast](#ideal-jarvis-j01-always-there-and-fast) (Present And Prompt)
 - [ideal-everyday-dependability](#ideal-everyday-dependability) (Everyday dependability)
 - [ideal-thin-product-layer](#ideal-thin-product-layer) (Focused product)
 
 **Metric ids:**
-- [metric-answer-a-turn](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-a-turn)
-- [metric-answer-end-to-end](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-answer-end-to-end)
-- [metric-quest-answer-tied-to-goal-and-circumstance](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-quest-answer-tied-to-goal-and-circumstance)
-- [metric-jarvis-ness](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-ness)
-- [metric-jarvis-floor-consent](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-floor-consent)
-- [metric-jarvis-floor-honesty](intelligence/mind/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-jarvis-floor-honesty)
-- [QME1](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme1)
-- [QME2](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme2)
-- [QME3](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme3)
-- [QME4](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme4)
-- [QME5](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme5)
-- [QME6](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qme6)
-- [metric-qar-overall](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qar-overall)
+- [metric-answer-a-turn](intelligence/mind/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-answer-a-turn)
+- [metric-answer-end-to-end](intelligence/mind/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-answer-end-to-end)
+- [metric-quest-answer-tied-to-goal-and-circumstance](intelligence/mind/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-quest-answer-tied-to-goal-and-circumstance)
+- [metric-jarvis-ness](intelligence/mind/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-jarvis-ness)
+- [metric-jarvis-floor-consent](intelligence/mind/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-jarvis-floor-consent)
+- [metric-jarvis-floor-honesty](intelligence/mind/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-jarvis-floor-honesty)
+- [QME1](self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qme1)
+- [QME2](self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qme2)
+- [QME3](self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qme3)
+- [QME4](self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qme4)
+- [QME5](self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qme5)
+- [QME6](self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qme6)
+- [metric-qar-overall](self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qar-overall)
 - [metric-specification-quality](self/SPECS.md#metric-for-verify-system-integrity-specification-quality)
-- [metric-quests-own-share](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-quests-own-share)
-- [metric-would-they-use-the-assistant](#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-would-they-use-the-assistant) (Would they use it)
+- [metric-quests-own-share](self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-quests-own-share)
+- [metric-would-they-use-the-assistant](#metric-for-judge-the-assistant-by-a-persons-whole-day-would-they-use-the-assistant) (Would they use it)
 
 **Implementations:**
 - [per-consumer-worker](#quest-selfper-consumer-worker) (Per-Consumer Worker)
@@ -1042,7 +1044,7 @@
 
 **Selected:** [self](self/SPECS.md#self) (Quest Self)
 
-**Authoritative metric id:** [metric-qar-overall](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qar-overall)
+**Authoritative metric id:** [metric-qar-overall](self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qar-overall)
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
@@ -1860,7 +1862,7 @@
 
 **Disadvantages:** The plumbing is rebuilt and drifts per product (the history that led to QAR); improvements do not travel; chat and tasks diverge.
 
-**Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](#quest-self) (Judge the assistant by a person's whole day)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
@@ -1876,7 +1878,7 @@
 
 **Disadvantages:** Grounding, scope containment, escalation, the executor and measured selection still have to be built; framework churn becomes a dependency risk.
 
-**Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](#quest-self) (Judge the assistant by a person's whole day)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
@@ -1892,7 +1894,7 @@
 
 **Disadvantages:** Slow and costly for simple questions; weaker grounding in Quest's own state; escalation and scope still need building; one vendor dependency.
 
-**Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](#quest-self) (Judge the assistant by a person's whole day)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
@@ -1908,7 +1910,7 @@
 
 **Disadvantages:** Varies between runs; a small set; the placeholder account is not a real Quest.
 
-**Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](#quest-self) (Judge the assistant by a person's whole day)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
@@ -1929,7 +1931,7 @@
 
 **Disadvantages:** Says nothing about how a model decides.
 
-**Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](#quest-self) (Judge the assistant by a person's whole day)
 
 **Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow answers every turn and task. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
@@ -1947,7 +1949,7 @@
 
 **Disadvantages:** Fails every question about the account and every web question.
 
-**Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](#quest-self) (Judge the assistant by a person's whole day)
 
 > Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
@@ -1963,7 +1965,7 @@
 
 **Disadvantages:** Holds no cards or Quest account; a caller who needs them uses the whole runner.
 
-**Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](#quest-self) (Judge the assistant by a person's whole day)
 
 **Uses solution ids:**
 - [call-a-vendors-model](world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
@@ -1985,7 +1987,7 @@
 
 **Disadvantages:** Holds no cards or Quest account; the whole runner is the arm that has them.
 
-**Solution id:** [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
+**Solution id:** [quest-self](#quest-self) (Judge the assistant by a person's whole day)
 
 **Uses solution ids:**
 - [call-a-vendors-model](world/model_plumbing/SPECS.md#call-a-vendors-model) (Call a vendor's model)
@@ -2083,7 +2085,7 @@
 **Command:** esoi run think_critically --impl critical_thinking
 
 **Parent metric ids:**
-- [metric-qar-overall](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qar-overall)
+- [metric-qar-overall](self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
@@ -2204,7 +2206,7 @@
 - [ideal-dependable-delivery](consciousness/request_intake/SPECS.md#ideal-dependable-delivery) (Dependable Delivery)
 
 **Parent metric ids:**
-- [metric-qar-overall](self/SPECS.md#metric-for-hold-the-assistant-to-what-a-quest-user-meets-in-a-day-qar-overall)
+- [metric-qar-overall](self/SPECS.md#metric-for-judge-the-assistant-by-a-persons-whole-day-qar-overall)
 
 > Edge fields (optional): under an item of Cascading conditionals (instruction, rating, pass, when) write a nested bullet such as `  - **Instruction:** text`.
 
@@ -2573,7 +2575,7 @@
 
 > Not filled in (add a line such as `**Name:** text` to fill one): Name, Limitations, Expiration, Parameters, Command, Parent metric ids.
 
-### Metric for Hold the assistant to what a Quest user meets in a day (would-they-use-the-assistant)
+### Metric for Judge the assistant by a person's whole day (would-they-use-the-assistant)
 
 <!-- esoi-base: name=ef506382 purpose=0e88998d limitations=88ba5c27 cascading_conditionals=c4f7706a formula=6934facb expiration=b1eaa4ec cascading_conditionals_instruction=f3d3984c cascading_conditionals_rating=ed7c8082 cascading_conditionals_pass=1d2e4af8 cascading_conditionals_when=9ad3b0d0 solution_ids=bb6b8d80 measuring_solution_ids=16d03db1 parameters=e487cb95 command=ef16d0f5 -->
 
@@ -2623,7 +2625,7 @@
 **Expiration:** Results expire when what a person meets in Quest changes in a way that could change their decision; a tier's result otherwise stands. A hub release is such a change.
 
 **Solution ids:**
-- [quest-self](#quest-self) (Hold the assistant to what a Quest user meets in a day)
+- [quest-self](#quest-self) (Judge the assistant by a person's whole day)
 
 **Measuring solution ids:**
 - skeptics-try-the-assistant

@@ -20,12 +20,19 @@ This sub-intent is an implementation of the solution `think-critically-about-a-r
 
 These hold until whoever decided changes them (`esoi override`). Don't start on what was ruled out: ask them first.
 
-- **[Check a decision with independent views](SPECS.md#check-a-decision-with-independent-views):** In use: agreement_check, chosen by its results
+- **[Check a decision with independent views](SPECS.md#check-a-decision-with-independent-views):** In use: agreement_check
   - Ruled out: Chat Reply Held to the Turn's Reads and Executed Actions, because: The old request loop is removed and the hub's request flow checks its own reply. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 ## How the solutions fit together
 
 Critical Thinking holds a request to a measure. Metric Translation turns the request into a metric with a target. A Run Applies ESOI finds the specifications the request concerns and works to them. ESOI Application edits the ESOI records when a change to them is proposed. Goal Completion judges whether the goal was met and not merely claimed. Response Quality guards what a reply says against what is known.
+
+## Definitions
+
+- **Hub** ([defined in Quest AI Runner](../../../esoi/README.md)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest** ([defined in Quest AI Runner](../../../esoi/README.md)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest** ([defined in Quest AI Runner](../../../esoi/README.md)): One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative** ([defined in Quest AI Runner](../../../esoi/README.md)): The AI character that answers for a person or a team in Quest.
 
 ## Code view
 

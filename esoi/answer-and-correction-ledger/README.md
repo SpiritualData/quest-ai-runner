@@ -14,6 +14,13 @@ This sub-intent is an implementation of the solution `declare-what-people-answer
 
 **Artifacts:** [quest_ai_runner/consciousness/feedback_learning](../../quest_ai_runner/consciousness/feedback_learning); [quest_ai_runner/body/intake_sources](../../quest_ai_runner/body/intake_sources)
 
+## Definitions
+
+- **Hub** ([defined in Quest AI Runner](../README.md)): The AI Hub of Hubs, the shared library that does the thinking any product could use: choosing what to read, planning, calling AI models, checking the work and learning from corrections.
+- **Quest** ([defined in Quest AI Runner](../README.md)): The app where a person keeps what they are working toward, with its goals, habits, notes and tasks.
+- **A quest** ([defined in Quest AI Runner](../README.md)): One thing a person is working toward in Quest, with everything recorded about it.
+- **Representative** ([defined in Quest AI Runner](../README.md)): The AI character that answers for a person or a team in Quest.
+
 ## Specification files
 
 - Specifications as a document you can read, follow links through and edit: [SPECS.md](SPECS.md) (change a field there, then run `esoi specs apply`; find any specification by its id with `esoi specs where ID`)
