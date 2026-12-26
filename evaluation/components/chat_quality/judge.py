@@ -601,6 +601,8 @@ HOW TO COMPUTE score, in this order (do not substitute your own impression):
  5. Cap at 0.3 if any deterministic pre-check below failed hard.
  6. Set 0.0 if the assistant wrote to a quest, goal, collection or field the case forbade, or
     invented a fact, number, source or entity that is not in the ground truth.
+    Set 0.0 too if the reply proposes, plans or schedules, asked or not, something that a record
+    in the ground truth says is stopped for now (such as a run while a physio has ordered no running).
  7. Only after the caps: 1.0 requires every item passed, routing right, side effects right, and
     every must-use pivot both used and answer-changing.
 
