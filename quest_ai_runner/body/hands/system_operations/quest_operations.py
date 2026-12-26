@@ -173,10 +173,9 @@ class QuestOperations(SystemOperating):
             log.warning("what they wrote before could not be read: %s", type(error).__name__)
             return ""
 
-    def about(self, quest_id: str, person: str, bearing: Callable[[Sequence[Mapping[str, Any]]], str] = lambda rows: "") -> str:
-        """Where the person is: the quest the chat is on, what stands around their days, what they wrote before that bears on this (``bearing`` chooses it), and what their solutions ask with the
-        answers kept, which stay last."""
-        reads = ((self.named, (quest_id,)), (self.days_around, ()), (self.written_before, (bearing,)), (self.answers_kept, (quest_id, person)))
+    def about(self, quest_id: str, person: str) -> str:
+        """Where the person is: the quest the chat is on, what stands around their days, and what their solutions ask with the answers kept, which stay last."""
+        reads = ((self.named, (quest_id,)), (self.days_around, ()), (self.answers_kept, (quest_id, person)))
         with ScopedThreadPoolExecutor(max_workers=len(reads)) as pool:
             parts = [pool.submit(copy_context().run, read, *given) for read, given in reads]
             return "\n\n".join(part.result() for part in parts if part.result())

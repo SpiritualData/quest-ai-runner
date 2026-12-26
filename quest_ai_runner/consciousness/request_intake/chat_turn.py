@@ -10,7 +10,7 @@ from datetime import datetime
 from functools import partial
 from typing import Any, Callable, Dict, Mapping, Optional, Sequence, Tuple
 
-from hubofhubs.api import (EVENT_DONE, EVENT_RESULT, Asked, Decision, Limits, Operation, Parts, Reader, Response, RequestRecord, ack_event, kept_line, parts_for_tiers,
+from hubofhubs.api import (EVENT_DONE, EVENT_RESULT, Asked, Decision, FoundBeside, Limits, Operation, Parts, Reader, Response, RequestRecord, ack_event, kept_line, parts_for_tiers,
                            request_flow_Step, request_flow_STOPPED_BY_PERSON, respond_to_request)
 
 from quest_ai_runner.body.hands.system_operations.cards import finished, last_change_of, take_backs_of, waits_in, with_its_changes
@@ -202,8 +202,10 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
     try:
         with person_clock(chat.now):
             parts.expects(asked_of(chat))      # what hangs on their words alone begins while their days are read
-            asked, put_up = asked_of(chat, quest.about(chat.subject, chat.person, partial(told_before, chat.words, provider=models.vendor, model=models.resolve_tier(models.checker)))), []
-            response = respond_to_request(asked, system, parts, limits, host, specified_of(chat, means, models, quest, lambda reference, words: put_up.append((reference, words))))
+            wrote = FoundBeside(partial(quest.written_before, partial(told_before, chat.words, provider=models.vendor, model=models.resolve_tier(models.checker))))
+            around = quest.about(chat.subject, chat.person)
+            asked, put_up = asked_of(chat, "\n\n".join(part for part in (around, wrote()) if part)), []      # a few records are there at once; many are read while the work goes on
+            response = respond_to_request(asked, system, parts, limits, host, specified_of(chat, means, models, quest, lambda reference, words: put_up.append((reference, words))), wrote)
     except Exception as error:
         host.send("turn_health", data={"failed": True, "failures": {"request": type(error).__name__}})
         raise
