@@ -40,6 +40,9 @@ ANSWERS_SHOWN = 14
 #: Changes that hold only what the person said about their own solutions, and that one press takes back or whose check is shown to them at once. They don't wait for a yes: asking to
 #: confirm words just said would make a form of the talk, and asking before the check is shown would ask twice.
 IN_THEIR_WORDS = frozenset(("save_answer", "take_back_answer", "take_in_words"))
+#: Changes that change nothing the person holds until they press something, or that only take back or pass on what they just said about their own queued or running work: a card that is
+#: itself the ask, a task not started taken off the queue, and a message to a task that runs and can't wait. A yes before these would ask twice.
+ASKED_ENOUGH = frozenset(("propose_quest_improvement", "cancel_queued_task", "message_running_task"))
 
 #: Changes whose receipt a surface with cards draws under the reply, with Undo and Edit.
 RECEIPT_DRAWN = frozenset(("save_answer",))
@@ -149,7 +152,7 @@ class QuestOperations(SystemOperating):
         """A change while the person's changes wait for their yes: onto this turn's card where the surface shows one, else into their asks."""
         entry = self.entries().get(name)
         given = dict(inputs or {})
-        if (entry is None or not entry.operation.open or name in IN_THEIR_WORDS or name in HELD_BY_THE_SYSTEM or name in OPENING_ACCESS or entry.operation.effect in FINAL_EFFECTS
+        if (entry is None or not entry.operation.open or name in IN_THEIR_WORDS or name in ASKED_ENOUGH or name in HELD_BY_THE_SYSTEM or name in OPENING_ACCESS or entry.operation.effect in FINAL_EFFECTS
                 or others_named(given, person) or self.asks_for_each_change(name)):      # refused, or waiting for a yes already
             return self.carry_out(name, given, person, subject)
         effect = entry.operation.effect

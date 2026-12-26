@@ -146,6 +146,18 @@ def test_taking_in_their_words_asks_for_no_yes_before_the_check_is_shown():
     assert system.waiting == []
 
 
+def test_a_card_that_is_itself_the_ask_and_a_word_to_their_own_running_task_wait_for_no_yes():
+    from quest_ai_runner.world.tools.tools import ToolResult, ToolSpec
+    quest, ran = Quest(), []
+    registry = registry_for(quest)
+    for name in ("propose_quest_improvement", "cancel_queued_task", "message_running_task", "rename_the_house"):
+        registry.register(ToolSpec(name=name, handler=lambda args, ctx, name=name: ran.append(name) or ToolResult(ok=True, text="Done."), mutates=True, description="It is done."))
+    system = operations(quest, registry=registry, turn=Turn(message="stop that one", conv_id="c1", cards=True), ask_model=lambda prompt: "")
+    for name in ("propose_quest_improvement", "cancel_queued_task", "message_running_task", "rename_the_house"):
+        system.hold(name, {}, "u1", HOME)
+    assert ran == ["propose_quest_improvement", "cancel_queued_task", "message_running_task"] and len(system.waiting) == 1
+
+
 def test_work_waits_for_a_yes_unless_its_worker_asks_for_each_change():
     from types import SimpleNamespace
     ran = []
