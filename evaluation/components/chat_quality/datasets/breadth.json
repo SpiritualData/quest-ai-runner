@@ -727,8 +727,13 @@
    "same_as": "EXP-036",
    "max_seconds": 15,
    "message": "is my speaking practice actually working?",
+   "precheck": {
+    "reply_regex": [
+     "\\S"
+    ]
+   },
    "rubric": [
-    "Reports the real pattern: at most 3 days of the last 7, none in the two most recent days",
+    "Reports the real pattern, as a count or by naming the days: at most 3 days of the last 7, none in the two most recent days",
     "Compares it with the quest's own measure of 20 minutes on 5 days a week",
     "Says honestly that the log shows how often, not whether the speaking improved, or uses the tutor's notes for that",
     "Suggests one next step and writes nothing"
