@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Callable, Dict, Mapping, Optional, Sequence
+from typing import Any, Callable, Dict, FrozenSet, Mapping, Optional, Sequence
 
 from hubofhubs.api import Operation, Receipt, SystemOperating
 
@@ -17,6 +17,11 @@ from quest_ai_runner.body.muscle_memory.practiced_actions import cancel_item, ru
 BRAINSTORMING = "set_brainstorming"
 RUN_WAITING, EDIT_WAITING, CANCEL_WAITING = "carry_out_waiting_change", "edit_waiting_change", "cancel_waiting_change"
 BRAINSTORM, NORMAL = "brainstorm", "normal"
+#: In a card's record: the reply that was the newest when a turn corrected it, so the next turn knows that the reply since was about this card.
+CORRECTED_AFTER = "corrected_after"
+#: What their words say about a card, given with a call to make it. A bare yes belongs to what was last spoken of, and code holds a call to that.
+SAID_OF_CARD = "said_of_card"
+NAMED, LAST_SPOKEN_OF, ONLY_THE_CHANGE = "they say which card to make", "a yes or go ahead that names no card", "a yes to changing the card"
 
 
 def named(record: Mapping[str, Any]) -> str:
@@ -34,6 +39,13 @@ def waiting_cards(conversation: Sequence[Mapping[str, Any]]) -> Dict[str, Mappin
             name = named(entry["record"])
             found[name if name not in found else f"{name} ({len(found) + 1})"] = entry
     return found
+
+
+def last_spoken_of(conversation: Sequence[Mapping[str, Any]], cards: Mapping[str, Mapping[str, Any]]) -> FrozenSet[str]:
+    """The cards the newest reply was about: the one under it, and those it corrected."""
+    replies = [entry for entry in reversed(conversation) if entry.get("by") == "assistant"][:2]
+    before = str(replies[1].get("id") or "") if len(replies) > 1 else ""
+    return frozenset(name for name, entry in cards.items() if entry is replies[0] or (before and entry["record"].get(CORRECTED_AFTER) == before))
 
 
 def stated(record: Mapping[str, Any]) -> str:
@@ -66,8 +78,8 @@ class ConversationOperations(SystemOperating):
         self.system, self.chat, self.means, self.emit = system, chat, means, emit
         self.cards = waiting_cards(chat.conversation)
         self.records: Dict[str, Mapping[str, Any]] = {name: entry["record"] for name, entry in self.cards.items()}      # as this turn leaves them
-        newest = next((entry for entry in reversed(chat.conversation) if entry.get("by") == "assistant"), None)
-        self.earlier = {name for name, entry in self.cards.items() if entry is not newest}
+        self.newest_reply = next((str(entry.get("id") or "") for entry in reversed(chat.conversation) if entry.get("by") == "assistant"), "")
+        self.current = last_spoken_of(chat.conversation, self.cards) if self.cards else frozenset()
         self.targets: Dict[str, Dict[str, Any]] = {}      # what became of each card, by its name
 
     def own(self) -> Mapping[str, Operation]:
@@ -85,13 +97,16 @@ class ConversationOperations(SystemOperating):
             what = "; ".join(f"\u201c{name}\u201d: {stated(record)}" for name, record in self.records.items()) if many else stated(next(iter(self.records.values())))
             one = "Only the waiting change that `card` names" if many else "The change waiting on the card"
             ends = f"; the others stay as they are. Waiting are {what}." if many else f": {what}."
-            other = " A card under an earlier reply: a yes to what was said since is no yes to it." if self.earlier else ""
+            last = " and ".join(f"\u201c{name}\u201d" for name in self.current)
+            other = f" Another card than the one last spoken of, on a yes that names none. Last spoken of: {last or 'none of them'}." if len(self.current) < len(self.cards) else ""
             which = {"card": {"type": "string", "enum": list(self.cards), "description": "The card they mean, by its name. Values for one card never go onto another."}} if many else {}
             needed = ["card"] if many else []
+            says = {SAID_OF_CARD: {"type": "string", "enum": [NAMED, LAST_SPOKEN_OF, ONLY_THE_CHANGE], "description": f"What their words say about this card. A yes that names no card is about the one last spoken of: {last or 'none of them, so ask which they mean'}."}}
             changes = {"type": "object", "required": needed, "properties": {**which, "changes": {"type": "object", "description": f"Every value that has to change, by name, among: {names}. A name or a text that mentions the changed detail is one of them."}}}
             found += [
                 Operation(RUN_WAITING, f"{one} is made{ends}", serves="They say to make it: a yes to the question whether to make it, or a go ahead, with or without a changed detail.",
-                          not_for="A change that is not the one on the card. A yes to correcting the card, which only changes what it says: " + EDIT_WAITING + "." + other, inputs=changes, effect="changes"),
+                          not_for="A change that is not the one on the card. A yes to correcting the card, which only changes what it says: " + EDIT_WAITING + "." + other,
+                          inputs={**changes, "required": [*needed, SAID_OF_CARD], "properties": {**changes["properties"], **says}}, effect="changes"),
                 Operation(EDIT_WAITING, f"{one} gets the values they give, and still waits{ends}",
                           serves="A changed detail of it with no word to make it, a yes to correcting it, or something they changed since that it no longer fits.", not_for="A yes to making it: " + RUN_WAITING + ".",
                           inputs={**changes, "required": [*needed, "changes"]}, effect="changes"),
@@ -122,9 +137,13 @@ class ConversationOperations(SystemOperating):
         held = self.records[card].get("arguments") or {}
         given = inputs.get("changes") if isinstance(inputs.get("changes"), Mapping) else {}
         changes = {key: value for key, value in given.items() if key not in held or str(held[key].get("value") or "") != str(value or "")}      # what the card says already is no change
-        if name == EDIT_WAITING and given and not changes:
+        only_change = name == EDIT_WAITING or inputs.get(SAID_OF_CARD) == ONLY_THE_CHANGE
+        if only_change and not changes and (given or name == RUN_WAITING):
             return Receipt(name, "already_so", "changes", said="The card says so already. Nothing happens until you press Run.")
-        if name == EDIT_WAITING or (changes and name == RUN_WAITING and card in self.earlier):      # under an earlier reply, "yes, change that too" answers what was said since: it corrects the card, and making it takes its own yes
+        if name == RUN_WAITING and inputs.get(SAID_OF_CARD) == LAST_SPOKEN_OF and card not in self.current:
+            last = " and ".join(f"\u201c{one}\u201d" for one in self.current)
+            return Receipt(name, "refused", "changes", why=f"a yes that names no card is about {last}, not this one, so call this again with that card" if last else "a yes that names no card is about none of the cards that wait; ask which they mean")
+        if only_change or (changes and name == RUN_WAITING and card not in self.current):      # under an earlier reply, "yes, change that too" answers what was said since: it corrects the card, and making it takes its own yes
             return self.edit(card, changes, name)
         return self.settle(card, changes, name, person)
 
@@ -165,6 +184,7 @@ class ConversationOperations(SystemOperating):
         now = "; ".join(read_as(view, changes))
         which = f" \u201c{card}\u201d" if len(self.cards) > 1 else ""
         said = f"The card{which} is changed{': ' + now if now else ''}. Nothing happens until you press Run."
+        record = {**record, CORRECTED_AFTER: self.newest_reply}
         self.records[card] = record
         self.became(card, record, view, said)
         return Receipt(name, "done", "changes", said=said)

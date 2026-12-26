@@ -141,7 +141,7 @@ def test_a_card_under_an_earlier_reply_is_corrected_where_it_waits():
     run = next(o for o in system.offered() if o.name == RUN_WAITING)
     receipt = system.hold(RUN_WAITING, {"changes": {"title": "swim"}}, PERSON)      # "yes, change that too" is a yes to the change of the card
 
-    assert "earlier reply" in run.not_for and receipt.state == "done" and "swim" in receipt.said and calls == []
+    assert "last spoken of" in run.not_for.lower() and receipt.state == "done" and "swim" in receipt.said and calls == []
     assert system.target["message_id"] == "m1" and system.target["record"]["state"] == "awaiting_approval"
     assert system.target["record"]["proposed_steps"][0]["arguments"]["title"] == "swim"
 
@@ -162,7 +162,7 @@ def test_of_two_cards_that_wait_only_the_one_meant_is_changed_and_a_call_that_do
     system.hold(CANCEL_WAITING, {"card": "Buy curtains"}, PERSON)      # as the screen writes it
 
     assert unsaid.state == "refused" and edited.state == "done" and "rise at seven" in edited.said
-    assert next(o for o in system.offered() if o.name == RUN_WAITING).inputs["required"] == ["card"]
+    assert next(o for o in system.offered() if o.name == RUN_WAITING).inputs["required"] == ["card", "said_of_card"]
     became = {t["message_id"]: t["record"] for t in (system.target, *system.target["others"])}
     assert became["m1"]["proposed_steps"][0]["arguments"]["title"] == "rise at six" and became["m2"]["state"] == "cancelled" and calls == []
 
@@ -183,3 +183,29 @@ def test_what_was_changed_at_once_stays_with_the_card_beside_it_and_can_be_taken
     where, record = taken_back_record((entry,), [("delete_quest_goal", {"goal_id": "goal_9"})])
     assert where["id"] == "m1" and record["state"] == "awaiting_approval" and record["also"]["state"] == "undone"
     assert practiced_run(out["practiced_record"], {}, run_step_of(means, PERSON, ""))["view"]["also"]["state"] == "done"
+
+
+def test_a_bare_yes_makes_only_the_card_the_newest_reply_was_about():
+    from hubofhubs.intelligence.mind.one_worker.tools import tool_of
+    from quest_ai_runner.consciousness.request_intake.chat_state import EDIT_WAITING, LAST_SPOKEN_OF, NAMED, ONLY_THE_CHANGE, RUN_WAITING, ConversationOperations
+
+    calls = []
+    means = Means(registry=registry(calls))
+    card = lambda title: record_of("awaiting_approval", [("create_quest_goal", {"title": title})], title, means.registry.get)      # noqa: E731
+    talk = [{"by": "assistant", "id": "m1", "text": "?", "record": card("rise at seven")}, {"by": "assistant", "id": "m2", "text": "?", "record": card("buy curtains")}]
+    turn = lambda conversation: ConversationOperations(QuestOperations(means, Turn(cards=True)), chat_with(tuple(conversation)), means, lambda event: None)      # noqa: E731
+
+    corrected = turn(talk)
+    corrected.hold(EDIT_WAITING, {"card": "rise at seven", "changes": {"title": "rise at six"}}, PERSON)
+    talk[0] = {**talk[0], "record": corrected.target["record"]}
+    after = turn([*talk, {"by": PERSON, "text": "At six."}, {"by": "assistant", "id": "m3", "text": "The card is changed."}])
+    yes = {"said_of_card": LAST_SPOKEN_OF}
+    assert "said_of_card" in tool_of(next(o for o in after.offered() if o.name == RUN_WAITING)).schema["required"]      # its own inputs don't clash with those every change has
+
+    assert after.current == {"rise at six"}
+    assert after.hold(RUN_WAITING, {"card": "buy curtains", **yes}, PERSON).state == "refused" and calls == []
+    assert after.hold(RUN_WAITING, {"card": "rise at six", "said_of_card": ONLY_THE_CHANGE}, PERSON).state == "already_so" and calls == []
+    assert after.hold(RUN_WAITING, {"card": "rise at six", **yes}, PERSON).state == "done" and [args["title"] for _, args in calls] == ["rise at six"]
+    assert after.hold(RUN_WAITING, {"card": "buy curtains", "said_of_card": NAMED}, PERSON).state == "done"
+    since = turn([*talk, {"by": "assistant", "id": "m3", "text": "The card is changed."}, {"by": "assistant", "id": "m4", "text": "Wrens trill."}])
+    assert since.current == frozenset() and since.hold(RUN_WAITING, {"card": "rise at six", **yes}, PERSON).state == "refused"
