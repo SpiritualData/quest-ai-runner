@@ -18,6 +18,7 @@ from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Me
 from quest_ai_runner.body.hands.system_operations.hand_off import acting_entries
 from quest_ai_runner.body.hands.system_operations.held import ASKED_FLAGS, NOT_NAMED, held_for_yes, words_for
 from quest_ai_runner.body.hands.system_operations.reads import own_entries, reading_entries
+from quest_ai_runner.body.hands.system_operations.task_operations import WORKER
 from quest_ai_runner.body.hands.system_operations.tool_operations import tool_entries
 from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, name_of, reachable, which_quest, which_to_ask
 from quest_ai_runner.world.tools.tools import ToolContext, ToolRegistry, ToolSpec
@@ -135,12 +136,17 @@ class QuestOperations(SystemOperating):
             state, why = ("failed", "it could not be read") if effect == "reads" else ("unknown", "it was started, and nobody knows whether it happened")
             return Receipt(name, state, effect, why=f"{why} ({type(error).__name__})")
 
+    def asks_for_each_change(self, name: str) -> bool:
+        """Whether this is work by a worker that itself keeps every change for the person's yes (``holds_its_changes``, declared by the host). Its ask shows the change; one for the
+        work before it would ask twice."""
+        return name == WORKER and getattr(self.means.deep_worker, "holds_its_changes", False) is True
+
     def hold(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
         """A change while the person's changes wait for their yes: onto this turn's card where the surface shows one, else into their asks."""
         entry = self.entries().get(name)
         given = dict(inputs or {})
         if (entry is None or not entry.operation.open or name in IN_THEIR_WORDS or name in HELD_BY_THE_SYSTEM or name in OPENING_ACCESS or entry.operation.effect in FINAL_EFFECTS
-                or others_named(given, person)):      # refused, or waiting for a yes already
+                or others_named(given, person) or self.asks_for_each_change(name)):      # refused, or waiting for a yes already
             return self.carry_out(name, given, person, subject)
         effect = entry.operation.effect
         call = self.settle(entry, given, person, subject)

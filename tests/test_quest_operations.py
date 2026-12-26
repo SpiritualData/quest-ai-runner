@@ -146,6 +146,18 @@ def test_taking_in_their_words_asks_for_no_yes_before_the_check_is_shown():
     assert system.waiting == []
 
 
+def test_work_waits_for_a_yes_unless_its_worker_asks_for_each_change():
+    from types import SimpleNamespace
+    ran = []
+
+    def worker(**declared):
+        return SimpleNamespace(run_goal=lambda **given: ran.append(given["goal"]) or SimpleNamespace(met=True, output="Looked.", error="", decision_id=None), **declared)
+    for deep, runs in ((worker(), []), (worker(holds_its_changes=True), ["tidy the log"])):
+        system = operations(turn=Turn(message="tidy the log", conv_id="c1", cards=True), deep_worker=deep)
+        system.hold("hand_to_deep_worker", {"goal": "tidy the log"}, "u1", HOME)
+        assert ran == runs and bool(system.waiting) is not bool(runs)
+
+
 def test_what_cannot_be_done_now_stays_listed_with_why():
     names = listed(operations())
     for name in ("hand_to_environment", "hand_to_deep_worker", "web_search", "quest_guide", "search_files", "quest_records"):
