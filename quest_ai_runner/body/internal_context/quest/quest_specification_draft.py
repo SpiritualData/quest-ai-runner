@@ -14,7 +14,9 @@ from quest_ai_runner.body.hands.system_operations.entries import Held
 from quest_ai_runner.body.internal_context.quest.quest_specifications import QuestSpecifications
 
 KEEP_OPERATION = "keep_what_was_settled"      # the call as the host keeps it; no planner is offered it
+FINDINGS_KIND = "explicit:findings"           # the kind of an ask that holds what work found out: it waits for their yes, and no work waits for it
 DRAFTED = "drafted-"                          # an id that stands for a specification that is not there yet
+MOST_FINDINGS, MOST_WORDS = 20, 3500          # what one ask can hold and still be read
 DRAFTED_ID = re.compile(rf"{DRAFTED}\d+")
 
 
@@ -58,11 +60,12 @@ class CopyOfQuest:
 
 
 class QuestSpecificationDraft(QuestSpecifications):
-    """``hold`` files one call for the person's yes and gives its id, empty when it could not (``entries.Means.hold``); ``told`` is given that id and the words shown."""
+    """``hold`` files one call for the person's yes and gives its id, empty when it could not (``entries.Means.hold``); ``told`` is given that id and the words shown.
+    ``found``: what is put up was found by work done for them, not said by them."""
 
-    def __init__(self, client: Any, quest_id: str, name: str, vision: str, hold: Callable[[Held], str], told: Callable[[str, str], None] = lambda reference, words: None):
+    def __init__(self, client: Any, quest_id: str, name: str, vision: str, hold: Callable[[Held], str], told: Callable[[str, str], None] = lambda reference, words: None, found: bool = False):
         super().__init__(CopyOfQuest(client), quest_id, name, vision)
-        self.hold, self.told, self.edits = hold, told, []
+        self.hold, self.told, self.found, self.edits = hold, told, found, []
 
     def apply(self, edit: Mapping[str, Any]) -> Mapping[str, Any]:
         answer = super().apply(edit)
@@ -71,12 +74,38 @@ class QuestSpecificationDraft(QuestSpecifications):
         return answer
 
     def offer(self, lines: Sequence[str]) -> bool:
-        called = self.name or self.vision      # a quest without a name is called by its outcome
-        words = "\n".join([f"Keep this for next time with {f'“{called}”' if called else 'this quest'}?", *(f"- {line}" for line in lines)])
+        words = words_to_keep(self.name or self.vision, lines, self.found)      # a quest without a name is called by its outcome
         reference = str(self.hold(Held(KEEP_OPERATION, {"edits": self.edits, "lines": list(lines)}, self.quest_id, words)) or "")
         if reference:
             self.told(reference, words)
         return bool(reference)
+
+
+def words_to_keep(called: str, lines: Sequence[str], found: bool = False) -> str:
+    """What the person reads before they say yes."""
+    place = f"“{called}”" if called else "this quest"
+    asked = f"An AI found this out while working on {place}. Keep it for next time?" if found else f"Keep this for next time with {place}?"
+    return "\n".join([asked, *(f"- {line}" for line in lines)])
+
+
+def findings_to_keep(name: str, inputs: Mapping[str, Any]) -> Dict[str, Any]:
+    """The inputs of ``KEEP_OPERATION`` as a program outside Quest may put them up for somebody else's yes, or a ``ValueError`` that says why not. Only what was found out may come that way, never a
+    change of what stands there, and each finding has to be in the words the person reads, so that their yes covers all that is written."""
+    lines = [" ".join(str(line).split()) for line in inputs.get("lines") or () if str(line).strip()]
+    edits = [one for one in inputs.get("edits") or () if isinstance(one, Mapping)]
+    if name != KEEP_OPERATION or not lines or not edits or len(edits) > MOST_FINDINGS or len("".join(lines)) > MOST_WORDS:
+        raise ValueError(f"only {KEEP_OPERATION} may be put up, with its lines and up to {MOST_FINDINGS} findings")
+    for one in edits:
+        edit = one.get("edit")
+        fields = edit.get("fields") if isinstance(edit, Mapping) else None
+        if not isinstance(fields, Mapping) or edit.get("op") != "add" or edit.get("table") != "knowledge":
+            raise ValueError("only what was found out may be put up, as knowledge that is added")
+        claim = " ".join(str(fields.get("claim") or "").split())
+        if not claim or not any(line.startswith(claim) for line in lines):
+            raise ValueError(f"the person would not read this before saying yes: {claim[:120]!r}")
+        if fields.get("replaces") and claim in lines:
+            raise ValueError(f"the person would not read what this takes the place of: {claim[:120]!r}")
+    return {"edits": [{"edit": dict(one["edit"]), "made": str(one.get("made") or "")} for one in edits], "lines": lines}
 
 
 def keep_after_yes(client: Any, quest_id: str, inputs: Mapping[str, Any]) -> Receipt:

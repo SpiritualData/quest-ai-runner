@@ -68,7 +68,8 @@ def task_is_asked(parts: Parts) -> Parts:
 
 
 def specified_of_task(task: QueuedTask, means: Means, models: Models) -> Any:
-    """What is specified for the task's quest, read only: a task's words can be an AI's own, and only a person settles something."""
+    """What is specified for the task's quest, read only: a task's words can be an AI's own, and only a person settles something. What the work
+    found is put up for their yes once it is finished (``task_findings``)."""
     if not task.quest_id or means.client_factory is None:
         return None
     return specified_for(task.quest_id, means.client_factory(), models.vendor, models.reading_tiers(), reads_only=True)

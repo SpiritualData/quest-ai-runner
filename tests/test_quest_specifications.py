@@ -130,7 +130,7 @@ def test_a_reached_milestone_is_marked_in_quest():
 def test_the_day_a_milestone_is_due_is_kept_beside_it():
     quest = SpecifiedQuest()
     kept, _ = settled(quest, "The floor has to be laid by 1 March 2027.", [{"type": "milestone", "about": "r1", "sentence": "The floor is laid.", "target": "2027-03-01", "words": "The floor has to be laid by 1 March 2027"}])
-    assert kept == ("The floor is laid. (a milestone, due 2027-03-01)",) and "- Due 2027-03-01: The floor is laid. (" in quest.records["r1"]["fields"]["knowledge"]
+    assert kept == ("To reach by 2027-03-01: The floor is laid.",) and "- Due 2027-03-01: The floor is laid. (" in quest.records["r1"]["fields"]["knowledge"]
 
 
 def test_a_milestone_that_is_dropped_leaves_the_ladder_and_why_is_kept():
@@ -160,7 +160,7 @@ def test_one_more_step_on_a_ladder_a_person_wrote_is_added_with_their_words_and_
             return super().edit_spec_record(record_id, fields, expected_revision, **more)
     quest, words = Theirs(), "We also have to fix the hatch by 15 January 2027"
     kept, _ = settled(quest, words, [{"type": "milestone", "about": "r1", "sentence": "The hatch is tight.", "target": "2027-01-15", "words": words}])
-    assert kept == ("The hatch is tight. (a milestone, due 2027-01-15)",)
+    assert kept == ("To reach by 2027-01-15: The hatch is tight.",)
     assert [entry["sentence"] for entry in quest.records["r1"]["milestoneEntries"]] == [entry["sentence"] for entry in LADDER] + ["The hatch is tight."]
     assert len(due(quest)) == 1 and f'source: person: "{words}"' in due(quest)[0]
 
@@ -175,7 +175,7 @@ def test_an_old_rule_with_another_solution_goes_or_the_new_one_does_not_stay():
         old = next(ident for ident, row in QuestSpecifications(quest, HOME).read()["knowledge"].items() if "green" in row["claim"])
         kept, asked = settled(quest, "Paint is blue from now on.", [rule("Paint is blue.", "Paint is blue from now on", replaces=old)])
         known = [row["claim"] for row in QuestSpecifications(quest, HOME).read()["knowledge"].values()]
-        assert (kept, known) == (((), ["Paint is green."]) if closed else (("Paint is blue.",), ["Paint is blue."]))
+        assert (kept, known) == (((), ["Paint is green."]) if closed else (("Paint is blue. (instead of: Paint is green.)",), ["Paint is blue."]))
     assert "what it replaces could not be taken out" in asked[1]
 
 

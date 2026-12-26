@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Any, Dict, List, Optional
 from datetime import datetime, timedelta
 
+from quest_ai_runner.body.internal_context.quest.quest_specification_draft import FINDINGS_KIND
 from quest_ai_runner.intelligence.proactivity.autopilot_defaults import (
     AUTOPILOT_LEGACY_SOURCE, AUTOPILOT_WORK_KIND, OPEN_TASK_STATUSES, TASK_STATUSES_FOR_COUNT, log)
 from quest_ai_runner.intelligence.proactivity.autopilot_units import AUTOPILOT_RUN_KIND
@@ -75,7 +76,7 @@ class GatesMixin:
         if not callable(lister):
             return False
         try:
-            return bool(lister(quest_id))
+            return any(row.get("kind") != FINDINGS_KIND for row in lister(quest_id) or ())      # whether findings are kept holds up no work
         except Exception:  # noqa: BLE001 -- fail open: never let this check block a pass
             log.info("autopilot: list_open_decisions_for_quest failed for %s", quest_id,
                      exc_info=True)

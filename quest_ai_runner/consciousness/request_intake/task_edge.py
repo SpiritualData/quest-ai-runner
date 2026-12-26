@@ -23,6 +23,7 @@ from quest_ai_runner.consciousness.judgment_calls.worker_ask_adoption import ado
 from quest_ai_runner.consciousness.request_intake.chat_learning import learn_after
 from quest_ai_runner.consciousness.request_intake.chat_turn import Models
 from quest_ai_runner.consciousness.request_intake.host_means import TurnVendor, optional
+from quest_ai_runner.consciousness.request_intake.task_findings import put_up_findings
 from quest_ai_runner.consciousness.request_intake.task_host import TaskHost
 from quest_ai_runner.consciousness.request_intake.task_turn import QueuedTask, run_task
 from quest_ai_runner.intelligence.critical_thinking.goal_completion.goal_verifier import Judge, Judged, check
@@ -278,6 +279,7 @@ def run_queued_task(services: Services, run: TaskRun) -> TaskResult:
     if worker.refused_login is not None:
         raise worker.refused_login      # the executor holds the task until someone signs in again
     learn(assembler, services.config.pathway_log, task, result)
+    put_up_findings(client, models, run.quest_id, str(meta.get("task_request") or "") or run.brief, meta, result)
     card_updater(services).after_runs(result.deep_results, task.brief, ctx_meta=meta,
                                   written=lambda count: log.info("Updated %d context card(s) for next time.", count))
     return result

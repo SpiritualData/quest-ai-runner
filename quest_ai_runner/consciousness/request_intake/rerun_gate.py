@@ -30,6 +30,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Mapping, Optional
 
+from quest_ai_runner.consciousness.request_intake.task_findings import person_behind
+
 log = logging.getLogger("quest-ai-runner.rerun_gate")
 
 #: Automated reruns a failed task may have before a person decides (the original run plus this many).
@@ -173,28 +175,8 @@ class FailedTaskRerunGate:
         return dict(got.get("task") or got) if isinstance(got, dict) else {}
 
     def creator_of(self, task: Mapping[str, Any]) -> str:
-        """Who the ask goes to: the task's creator (``created_by``), else its owner (``user_id``), else its quest's owner,
-        skipping this runner's own account (an autopilot-created task names the lane as creator). "" when none is known,
-        which leaves the client's configured default assignee."""
-        own = ""
-        try:
-            own = str(self.client.own_user_id() or "")
-        except Exception:  # noqa: BLE001
-            own = ""
-        candidates = [str(task.get("created_by") or ""), str(task.get("user_id") or "")]
-        quest = str(task.get("quest_id") or task.get("goal_id") or "")
-        for person in candidates:
-            if person and person != own:
-                return person
-        if quest:
-            try:
-                owners = (self.client.get_quest(quest) or {}).get("owner_user_ids") or []
-            except Exception:  # noqa: BLE001
-                owners = []
-            for person in (str(o) for o in owners):
-                if person and person != own:
-                    return person
-        return ""
+        """Who the ask goes to: the task's creator, else its owner, else its quest's owner; "" leaves the client's configured default assignee."""
+        return person_behind(self.client, str(task.get("created_by") or ""), str(task.get("user_id") or ""), quest_id=str(task.get("quest_id") or task.get("goal_id") or ""))
 
     def ask_text(self, task_id: str, task: Mapping[str, Any], reason: str, count: int, last_rerun_at: str = "") -> str:
         title = " ".join(str(task.get("title") or task.get("text") or task.get("description") or "").split())[:300]
