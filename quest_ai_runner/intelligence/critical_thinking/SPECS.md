@@ -48,7 +48,7 @@
 > - [translate-success-into-metrics](#translate-success-into-metrics) Chosen now: [Capped Model Draft per Task (Today)](#translate-success-into-metricscapped_model_draft) (it is the one selected and the metric determines it best, 10 of 10 cases).
 > - [check-goal-completion](#check-goal-completion) Chosen now: [Production Judges Under a Scripted Provider](#check-goal-completionqar_judges) (it is the one selected and it leads the metric, 61 of 61 cases).
 > - [judge-response-quality](#judge-response-quality) Chosen now: [Production Guard Engines Under Test](#judge-response-qualityqar_guards) (it is the one selected and it leads the metric, 54 of 54 cases).
-> - [check-a-decision-with-independent-views](#check-a-decision-with-independent-views) Chosen now: [Chat Reply Held to the Turn's Reads and Executed Actions](#check-a-decision-with-independent-viewschat_reply_views) (it is the one selected).
+> - [check-a-decision-with-independent-views](#check-a-decision-with-independent-views) Chosen now: `agreement_check` (it is the one selected).
 
 ### run-applies-esoi
 
@@ -107,7 +107,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Application question, Specializes, Problem ids, Ideal ids, Adopts.
+> Not filled in (add a line such as `**Knowledge:** text` to fill one): Knowledge, Tags, Application question, Specializes, Problem ids, Ideal ids, Adopts, Selected by.
 
 ### apply-changes-to-esoi-specifications
 
@@ -142,7 +142,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Metric ids.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Metric ids, Selected by.
 
 ### translate-success-into-metrics
 
@@ -177,7 +177,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id, Selected by.
 
 ### check-goal-completion
 
@@ -213,7 +213,7 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Authoritative metric id, Selected by.
 
 ### judge-response-quality
 
@@ -256,13 +256,14 @@
 
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Selected by.
 
 ### check-a-decision-with-independent-views
 
-<!-- esoi-base: name=7abacb59 implementations=2ea904a5 adopts=f254df50 -->
+<!-- esoi-base: name=7abacb59 implementations=6ec007a5 selected=1c1ec38a adopts=f254df50 selected_by=3a717e50 -->
 
-> Chosen now: [Chat Reply Held to the Turn's Reads and Executed Actions](#check-a-decision-with-independent-viewschat_reply_views) (it is the one selected).
+> Chosen now: `agreement_check` (it is the one selected).
+> - Ruled out: Chat Reply Held to the Turn's Reads and Executed Actions, because: The old request loop is removed and the hub's request flow checks its own reply. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
 
 **Name:** Check a decision with independent views
 
@@ -277,13 +278,18 @@
 **Milestones:**
 
 **Implementations:**
+- agreement_check
 - [chat_reply_views](#check-a-decision-with-independent-viewschat_reply_views) (Chat Reply Held to the Turn's Reads and Executed Actions)
+
+**Selected:** agreement_check
 
 **Adopts:** @hub/check-a-decision-with-independent-views
 
+**Selected by:** set 2026-12-25 by ai (esoi specs set)
+
 > Edge fields (optional): under an item of Metric ids (limitations) or Ideal ids (limitations) or Milestones (sentence, end condition) write a nested bullet such as `  - **Limitations:** text`.
 
-> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Metric ids, Interface name, Selected, Authoritative metric id.
+> Not filled in (add a line such as `**Out of scope:** text` to fill one): Out of scope, Knowledge, Tags, Parameters, Inputs, Outputs, Effects, Usage notes, Application question, Specializes, Problem ids, Ideal ids, Metric ids, Interface name, Authoritative metric id.
 
 ## Implementations
 
@@ -307,7 +313,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### judge-response-quality:qar_guards
 
@@ -329,7 +335,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### run-applies-esoi:generic-doctrine
 
@@ -351,7 +357,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### run-applies-esoi:slice-only
 
@@ -373,7 +379,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### run-applies-esoi:slice-and-writeback
 
@@ -395,7 +401,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### run-applies-esoi:writeback-on-the-record
 
@@ -411,7 +417,7 @@
 
 **Solution id:** [run-applies-esoi](#run-applies-esoi) (Apply ESOI in a run)
 
-> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids.
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent, Uses solution ids, Archived.
 
 ### translate-success-into-metrics:capped_model_draft
 
@@ -435,7 +441,7 @@
 - [quest-body](../../SPECS.md#quest-body) (Declare what Quest holds and can do)
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### translate-success-into-metrics:ask_owner
 
@@ -457,7 +463,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### check-goal-completion:no_call_floor
 
@@ -479,7 +485,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### check-goal-completion:live_judges
 
@@ -501,7 +507,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### run-applies-esoi:insitu_standing_instructions
 
@@ -523,7 +529,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### run-applies-esoi:insitu_plain
 
@@ -545,7 +551,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### run-applies-esoi:standing_instructions
 
@@ -567,7 +573,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### run-applies-esoi:plain
 
@@ -589,7 +595,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### judge-response-quality:model_judge
 
@@ -611,7 +617,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### judge-response-quality:regex_only
 
@@ -633,7 +639,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### apply-changes-to-esoi-specifications:quest_spec_records
 
@@ -655,7 +661,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### apply-changes-to-esoi-specifications:metric_source
 
@@ -677,11 +683,11 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ### check-a-decision-with-independent-views:chat_reply_views
 
-<!-- esoi-base: name=e1372dc9 description=de0df8d0 advantages=07989702 disadvantages=cb2fbcdc artifacts=f448e650 solution_id=fa6bda49 uses_solution_ids=61eb08a5 -->
+<!-- esoi-base: name=e1372dc9 description=de0df8d0 advantages=07989702 disadvantages=cb2fbcdc solution_id=fa6bda49 uses_solution_ids=61eb08a5 archived=7e9d1df7 -->
 
 **Name:** Chat Reply Held to the Turn's Reads and Executed Actions
 
@@ -691,15 +697,14 @@
 
 **Disadvantages:** Costs a call per view; the views are only as good as the turn's record of reads and actions; not yet measured on the chat evaluation, so it stays off.
 
-**Artifacts:**
-- quest_ai_runner/intelligence/critical_thinking/decision_check/reply_views.py
-
 **Solution id:** [check-a-decision-with-independent-views](#check-a-decision-with-independent-views) (Check a decision with independent views)
 
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+**Archived:** 2026-12-25: retired; The old request loop is removed and the hub's request flow checks its own reply. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
+> Not filled in (add a line such as `**Artifacts:** text` to fill one): Artifacts, Sub intent.
 
 ### apply-changes-to-esoi-specifications:derived_flag
 
@@ -721,7 +726,7 @@
 **Uses solution ids:**
 - @esoi/evolve-python-code
 
-> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent.
+> Not filled in (add a line such as `**Sub intent:** text` to fill one): Sub intent, Archived.
 
 ## Metrics
 

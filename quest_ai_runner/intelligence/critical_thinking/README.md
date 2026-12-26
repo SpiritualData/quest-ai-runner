@@ -16,6 +16,13 @@ This sub-intent is an implementation of the solution `think-critically-about-a-r
 
 **Artifacts:** [quest_ai_runner/intelligence/critical_thinking/area.py](area.py)
 
+## Already decided
+
+These hold until whoever decided changes them (`esoi override`). Don't start on what was ruled out: ask them first.
+
+- **[Check a decision with independent views](SPECS.md#check-a-decision-with-independent-views):** In use: agreement_check, chosen by its results
+  - Ruled out: Chat Reply Held to the Turn's Reads and Executed Actions, because: The old request loop is removed and the hub's request flow checks its own reply. Last commit holding this code: fadee15a21e828bd4f9692a5184be5aca2207b3a
+
 ## How the solutions fit together
 
 Critical Thinking holds a request to a measure. Metric Translation turns the request into a metric with a target. A Run Applies ESOI finds the specifications the request concerns and works to them. ESOI Application edits the ESOI records when a change to them is proposed. Goal Completion judges whether the goal was met and not merely claimed. Response Quality guards what a reply says against what is known.
@@ -192,7 +199,8 @@ Result is the share of the metric's cases an implementation passes (its balanced
 - **Uses:** `@esoi/evolve-python-code`
 - **Used by:** [Think critically about a request](../SPECS.md#think-critically-about-a-request)
 - **Entry call:** No entry declared
-- **Selected implementation:** **[Chat Reply Held to the Turn's Reads and Executed Actions](SPECS.md#check-a-decision-with-independent-viewschat_reply_views):** Before a chat reply is sent, the hub's agreement check runs three cheap-tier views in parallel, each shown only its own evidence: a statement that something was read against the turn's reads, a statement that a change was made against the executed-action record written from the tools' receipts, and a question put to a person against who is in the conversation. A span an independent call confirms fails is rewritten or removed alone, with the evidence that contradicts it. Off unless the reply_check setting is on.
+- **Selected implementation:** `agreement_check`
+  - **Who chose it:** set 2026-12-25 by ai (esoi specs set)
 
 ## One level below
 
