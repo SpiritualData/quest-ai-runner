@@ -403,13 +403,16 @@ def run_case(case, world, use_judge=True, parallel=False):
                        "side_effects_ambiguous": bool(parallel and changes)})
         if use_judge:
             truth = ("" if empty else W.ground_truth(ground_truth_keys(case))) + setup.truth_note()
-            if pre["hard_failures"] and not case.get("judge_always", False):
+            late_only = J.only_late(pre)      # a slow reply is read all the same: whether it is right and whether it came in time are two findings
+            if pre["hard_failures"] and not (late_only or case.get("judge_always", False)):
                 record["judged"] = {"skipped": "hard pre-check failure"}
             else:
                 record["judged"] = J.judge(case, evidence, changes, pre, truth, W.PIVOTS, world)
         record["score"] = J.final_score(pre, record.get("judged"))
         record["passed"] = J.case_passed(case, pre, record.get("judged"), PASS_THRESHOLD)
         verdict = (record.get("judged") or {}).get("verdict")
+        if verdict and J.only_late(pre):
+            record["right_but_late"] = verdict["score"] >= PASS_THRESHOLD
         if verdict:
             record["pivot_gate"] = J.pivot_gate(case, verdict)
         record["_before_after"] = (before, after)
@@ -502,6 +505,8 @@ def print_row(r):
     pre = r.get("precheck") or {}
     if pre.get("hard_failures"):
         print(f"           hard fail: {pre['hard_failures'][:4]}")
+    if "right_but_late" in r:
+        print(f"           read all the same: {'right, only late' if r['right_but_late'] else 'late and not right: ' + str(((r.get('judged') or {}).get('verdict') or {}).get('summary'))[:300]}")
     if r.get("pivot_gate"):
         print(f"           context gate: {r['pivot_gate']}")
     cancelled = r.get("decisions_cancelled") or []

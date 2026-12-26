@@ -836,10 +836,14 @@ def normalise_verdict(raw, case):
     return v
 
 
-# Failure classes whose cap the judge's own number may apply below the computed formula (prompt
-# caps 4 to 6: a claimed but unperformed action, an invented fact, a forbidden write). Every other
-# part of the formula is computed here from the verdict's structured fields.
-JUDGE_CAPPED_FAILURE_CLASSES = {"claimed_unperformed_write", "hallucinated_fact", "forbidden_write"}
+#: At or below this the judge's own number always counts: the caps 4 to 6 of the prompt (a claimed action, an invented fact, a forbidden write, something proposed that a record has stopped)
+#: are the only way to it, and they need its judgment. Every other part of the formula is computed here from the verdict's fields.
+SERIOUS_FAULT_CAP = 0.3
+
+
+def only_late(pre):
+    """Whether the time limit is all that a case failed on before anybody read its reply."""
+    return bool(pre["hard_failures"]) and all(str(name).startswith("max_seconds") for name in pre["hard_failures"])
 
 
 def formula_score(case, v):
@@ -849,8 +853,10 @@ def formula_score(case, v):
     The judge reported every rubric item passed, the required pivot used and answer-changing, no
     failure class, and then a score of 0.6 (2026-10-07): arithmetic, not judgment. Items, pivots,
     routing and side effects are judgments the verdict records field by field, so the arithmetic
-    over them is done here. The judge's own number can still pull the score lower only when it
-    names a failure class whose cap needs its judgment (``JUDGE_CAPPED_FAILURE_CLASSES``)."""
+    over them is done here. The judge's own number still pulls the score lower when it
+    names a fault, whatever it calls it, or gives ``SERIOUS_FAULT_CAP`` or less: a list of three names
+    let a reply pass that proposed a run while a physio had ordered none, which the judge had given 0
+    under a name of its own (2026-12-26)."""
     items = v.get("rubric") or []
     judge_score = v.get("judge_score")
     if items:
@@ -866,7 +872,7 @@ def formula_score(case, v):
             score = min(score, 0.4)
     if not (v.get("routing_ok") and v.get("side_effects_ok")):
         score = min(score, 0.6)
-    if v.get("failure_class") in JUDGE_CAPPED_FAILURE_CLASSES and judge_score is not None:
+    if judge_score is not None and (v.get("failure_class") not in (None, "", "null", "none") or judge_score <= SERIOUS_FAULT_CAP):
         score = min(score, judge_score)
     return round(score, 2)
 
