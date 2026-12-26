@@ -42,6 +42,9 @@ def create_or_update_quest_goal_spec(env: Mapping[str, str], client_factory=None
             return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"The goal was not written: {why_not}.")
         if placed:
             period = placed["period"]      # a goal at a time is a day goal on that day
+        past = goal_links.over(period)
+        if past:
+            return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"The goal was not written: {past}.")
         try:
             client = factory()
             assignee_id = None
@@ -127,8 +130,8 @@ def create_or_update_quest_goal_spec(env: Mapping[str, str], client_factory=None
                 "quest_id": _QUEST_ID_PARAM,
                 "title": {"type": "string", "description": "The exact title; it is the key that makes the call safe to repeat."},
                 "period": {"type": "string",
-                           "description": ("YYYY-MM-DD (day), YYYY_W## (week), YYYY_MM (month), YYYY_Q# (quarter) or YYYY (year), or the word week, day, month, quarter "
-                                           "or year for the current one. Leave out for this week. If the goal exists in another period it is moved to this one.")},
+                           "description": ("YYYY-MM-DD (day), YYYY_W## (week), YYYY_MM (month), YYYY_Q# (quarter) or YYYY (year), or \"this\" or \"next\" with week, "
+                                           "month, quarter or year, or \"week of\" a day. Leave out for this week. If the goal exists in another period it is moved to this one.")},
                 "description": {"type": "string", "description": "The goal's brief; replaced when it differs."},
                 "criteria": {"type": "string", "description": "How anyone can check it is done at period end."},
                 "target_value": {"type": "number", "description": "Target number, when it has one."},

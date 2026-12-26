@@ -26,6 +26,11 @@ import pytest
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, ToolSpec
 from quest_ai_runner.world.tools.tools_status import ToolStatus
 
+
+@pytest.fixture(autouse=True)
+def in_the_time_of_these_goals(monkeypatch):
+    monkeypatch.setattr("quest_ai_runner.body.hands.quest_operations.goal_links.person_today", lambda: __import__("datetime").date(2026, 11, 4))
+
 CUE = "lets get the apple store release moving"
 
 

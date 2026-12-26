@@ -36,16 +36,63 @@ LINK_PARAMS: Dict[str, Any] = {
 UPDATABLE = ("description", "criteria", "period", "target_value", "target_unit", "scheduled_date", "scheduled_start", "scheduled_duration", *LINK_KEYS)
 
 
+SCOPES = ("day", "week", "month", "quarter", "year")
+WEEK_OF = re.compile(r"(?:the )?week of (\d{4}-\d{2}-\d{2})")
+PERIOD = re.compile(r"(\d{4})(?:_(?:W(\d{2})|(\d{2})|Q([1-4])))?")
+
+
+def period_of(scope: str, day: datetime.date) -> str:
+    """The period of ``scope`` that holds ``day``, as Quest writes it."""
+    year, week, _ = day.isocalendar()
+    return {"day": day.isoformat(), "week": f"{year}_W{week:02d}", "month": f"{day.year}_{day.month:02d}", "quarter": f"{day.year}_Q{(day.month - 1) // 3 + 1}", "year": str(day.year)}[scope]
+
+
+def period_days(period: Any) -> Optional[Tuple[datetime.date, datetime.date]]:
+    """The first and last day of a period as Quest writes it (a week starts on Monday), or None for what is none."""
+    text = str(period or "").strip()
+    try:
+        if len(text) == 10:
+            return (datetime.date.fromisoformat(text),) * 2
+        found = PERIOD.fullmatch(text)
+        if not found:
+            return None
+        year, week, month, quarter = (int(part) if part else None for part in found.groups())
+        if week:
+            first = datetime.date.fromisocalendar(year, week, 1)
+            return first, first + datetime.timedelta(days=6)
+        start, length = (month, 1) if month else ((quarter - 1) * 3 + 1, 3) if quarter else (1, 12)
+        after = start + length
+        return datetime.date(year, start, 1), datetime.date(year + after // 13, (after - 1) % 12 + 1, 1) - datetime.timedelta(days=1)
+    except ValueError:
+        return None
+
+
 def normalize_period(value: Any, today: Optional[datetime.date] = None) -> str:
-    """A period in Quest's formats. A bare scope word ("week", "this week", "day", "today", "month", "quarter", "year") or nothing becomes the current
-    one; a day or any valid period passes through unchanged. Empty input means this week: a next step is a week's goal."""
+    """A period in Quest's formats, worked out here so that nobody has to number a week. A scope word alone or with "this" is the current one, with "next" the one after, "week of" a
+    day the week that holds it, and nothing this week: a next step is a week's goal. A day or any valid period passes through unchanged."""
     day = today or person_today()
-    text = str(value or "").strip().lower().replace("_", " ")
-    iso = day.isocalendar()
-    scopes = {"": f"{iso[0]}_W{iso[1]:02d}", "week": f"{iso[0]}_W{iso[1]:02d}", "this week": f"{iso[0]}_W{iso[1]:02d}",
-              "day": day.isoformat(), "today": day.isoformat(), "month": f"{day.year}_{day.month:02d}", "this month": f"{day.year}_{day.month:02d}",
-              "quarter": f"{day.year}_Q{(day.month - 1) // 3 + 1}", "year": str(day.year)}
-    return scopes.get(text, str(value).strip())
+    text = " ".join(str(value or "week").strip().lower().replace("_", " ").split())
+    week_of = WEEK_OF.fullmatch(text)
+    if week_of:
+        return period_of("week", datetime.date.fromisoformat(week_of.group(1)))
+    if text in ("today", "tomorrow"):
+        return (day + datetime.timedelta(days=text == "tomorrow")).isoformat()
+    which, _, scope = text.rpartition(" ")
+    if scope in SCOPES and which in ("", "this", "next"):
+        current = period_of(scope, day)
+        return current if which != "next" else period_of(scope, period_days(current)[1] + datetime.timedelta(days=1))
+    return str(value).strip()
+
+
+def over(period: str, today: Optional[datetime.date] = None) -> str:
+    """Why nothing is planned for ``period``: it is over. Empty for one that is not, and for a single day, which may hold what was done on it."""
+    days, day = period_days(period), today or person_today()
+    if not days or days[0] == days[1] or days[1] >= day:
+        return ""
+    scope = "week" if "W" in period else "quarter" if "Q" in period else "month" if "_" in period else "year"
+    now = period_of(scope, day)
+    first, last = period_days(now)
+    return f"{period} ({days[0].isoformat()} to {days[1].isoformat()}) is over. This {scope} is {now} ({first.isoformat()} to {last.isoformat()})"
 
 
 def link_fields(args: Mapping[str, Any]) -> Dict[str, Any]:

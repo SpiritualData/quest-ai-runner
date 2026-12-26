@@ -54,7 +54,7 @@ def one_of(*values: str) -> Dict[str, Any]:
 
 
 ID = "Its id, as a read or the conversation shows it."
-WHEN = "YYYY-MM-DD, or YYYY_W##, YYYY_MM, YYYY_Q# or YYYY."
+WHEN = "YYYY-MM-DD for a day, else \"this\" or \"next\" with week, month, quarter or year, or \"week of YYYY-MM-DD\". YYYY_MM, YYYY_Q# or YYYY for a later one."
 CLOCK = "HH:MM, 24-hour."
 
 
@@ -254,7 +254,7 @@ LEAN: Tuple[Lean, ...] = (
          assignee=text("A member of the quest, by name."), spec_solution_id=text("The strategy it serves."), spec_metric_id=text(), metric_target_value=number(), **GOAL_MORE),
     lean("change_goal", "An existing goal has a new title, day, time or other detail, or is marked done or not done.", "changes", "update_goal complete_goal", change_goal,
          "goal_id", goal_id=text(ID), title=text(), day=text("YYYY-MM-DD: moves it to this day."), time=text(CLOCK), minutes=number(), done=flag(),
-         period=text("A week, month, quarter or year to move it to."), target_date=text("YYYY-MM-DD: a new deadline."), outcome_id=text(),
+         period=text("To move it to a week or longer: \"this\" or \"next\" with week, month, quarter or year, or \"week of YYYY-MM-DD\"."), target_date=text("YYYY-MM-DD: a new deadline."), outcome_id=text(),
          **{key: schema for key, schema in GOAL_MORE.items() if key not in ("target_value", "target_unit")}),      # update_goal takes no target
     lean("remove_goal", "A goal is deleted.", "removes", "delete_quest_goal", required="goal_id", goal_id=text(ID)),
     lean("hand_over_goal", "An existing goal is handed to a teammate, who is told why and what to do first.", "changes", "assign_goal",

@@ -1100,9 +1100,12 @@ def create_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
     def handler(args: Dict[str, Any], ctx: ToolContext) -> ToolResult:
         quest_id = quest_id_of(args, ctx)
         title = str(args.get("title") or "").strip()
-        period = str(args.get("period") or "").strip()
-        if not quest_id or not title or not period:
+        if not quest_id or not title or not str(args.get("period") or "").strip():
             return ToolResult(ok=False, text="A goal needs a quest, a title and a period.")
+        period = goal_links.normalize_period(args["period"])
+        past = goal_links.over(period)
+        if past:
+            return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"Nothing was created: {past}.")
         client = factory()
         outcome = str(args.get("outcome_id") or "").strip()
         if outcome:
@@ -1181,8 +1184,11 @@ def update_goal_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         goal_id = str(args.get("goal_id") or "").strip()
         quest_id = quest_id_of(args, ctx)
         fields = {k: args[k] for k in editable if args.get(k) not in (None, "")}
-        period = str(args.get("period") or "").strip()
+        period = goal_links.normalize_period(args["period"]) if str(args.get("period") or "").strip() else ""
         if period:
+            past = goal_links.over(period)
+            if past:
+                return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"Not moved: {past}.")
             if not GOAL_PERIOD.fullmatch(period):
                 return ToolResult(ok=False, status=ToolStatus.REFUSED, text=f"Not moved: {period!r} is not a week (YYYY_W##), month (YYYY_MM), quarter (YYYY_Q#) or year (YYYY).")
             fields["period"] = period

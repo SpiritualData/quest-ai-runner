@@ -7,6 +7,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any, List, Mapping, Optional
 
+from quest_ai_runner.body.hands.quest_operations.goal_links import period_days
 from quest_ai_runner.body.hands.system_operations.sentences import shown
 
 #: A goal's field as a row keeps it, under the names a call gives it.
@@ -48,7 +49,8 @@ def period_words(value: Any) -> str:
         return day_words(text)
     year, _, part = text.partition("_")
     if part.startswith("W"):
-        return f"week {int(part[1:])} of {year}"
+        days = period_days(text)
+        return f"the week of {day_words(days[0].isoformat())}" if days else text
     if part.startswith("Q"):
         return f"quarter {part[1:]} of {year}"
     return f"{date(int(year), int(part), 1):%B %Y}" if part.isdigit() and year.isdigit() else text

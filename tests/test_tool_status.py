@@ -19,6 +19,11 @@ from quest_ai_runner.world.tools.tools_status import ToolStatus, classify_payloa
 from .conftest import StubProvider, StubRetrieval
 
 
+@pytest.fixture(autouse=True)
+def in_the_time_of_these_goals(monkeypatch):
+    monkeypatch.setattr("quest_ai_runner.body.hands.quest_operations.goal_links.person_today", lambda: __import__("datetime").date(2026, 10, 7))
+
+
 # --- the result type ------------------------------------------------------------------------------
 
 def test_a_result_without_a_status_is_applied_when_ok_and_failed_when_not():

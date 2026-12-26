@@ -15,6 +15,11 @@ from quest_ai_runner.consciousness.request_intake.executor_support import AUTOPI
 from quest_ai_runner.body.hands.quest_operations.tools_quest_work import AUTOPILOT_WORK_PINS
 from quest_ai_runner.body.hands.quest_operations.run_operations import pinned_operations
 
+
+@pytest.fixture(autouse=True)
+def in_the_time_of_these_goals(monkeypatch):
+    monkeypatch.setattr("quest_ai_runner.body.hands.quest_operations.goal_links.person_today", lambda: __import__("datetime").date(2026, 3, 2))
+
 @pytest.fixture(autouse=True)
 def standard_tools_on(monkeypatch):
     monkeypatch.delenv("QAR_STANDARD_TOOLS", raising=False)

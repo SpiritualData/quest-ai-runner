@@ -1,5 +1,7 @@
 """create_quest_goal's owner and link arguments, the ensure-one goal tool (created, updated in place, unchanged), the spec read and edit tools,
 and the dry-run allowlist naming them. A fake Quest client stands in for the API."""
+import pytest
+
 from quest_ai_runner.body.hands.quest_operations import tools_quest_goals as goals
 from quest_ai_runner.body.hands.quest_operations import tools_quest_intents as intents
 from quest_ai_runner.body.hands.quest_operations import tools_quest_standard as standard
@@ -7,6 +9,11 @@ from quest_ai_runner.body.internal_context.quest.client.quest_client_support imp
 from quest_ai_runner.world.tools import dry_run_writes as dry
 from quest_ai_runner.world.tools.tools import ToolContext, build_tool_registry
 from quest_ai_runner.world.tools.tools_status import ToolStatus
+
+
+@pytest.fixture(autouse=True)
+def in_the_time_of_these_goals(monkeypatch):
+    monkeypatch.setattr("quest_ai_runner.body.hands.quest_operations.goal_links.person_today", lambda: __import__("datetime").date(2026, 11, 4))
 
 CREDS = {"QUEST_BASE_URL": "https://example.invalid", "QUEST_API_KEY": "key"}
 MEMBERS = [{"user_id": "u1", "name": "Ann Example", "email": "ann@example.invalid"},
