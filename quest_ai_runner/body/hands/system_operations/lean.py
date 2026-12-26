@@ -180,8 +180,21 @@ def by(key: str, then: str, otherwise: str, **renamed: str) -> Route:
 def read_asks(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:
     values = given(inputs)
     waiting_on = values.pop("waiting_on", "")
-    calls = [("list_asks", values)] if waiting_on != "a person" else []
+    calls = [("list_asks", values)] if waiting_on != "a person" or values.get("include_closed") else []
     return calls + ([("list_open_decisions_for_quest", {k: v for k, v in values.items() if k == "quest"})] if waiting_on != "the AI" else [])
+
+
+def read_team(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:
+    values = given(inputs)
+    if values.pop("ai", False):
+        return [("get_team_ai_activity", {key: value for key, value in values.items() if key != "period"})]
+    return [("get_team_rundown", {key: value for key, value in values.items() if key in ("person", "period", "team_id")})]
+
+
+def quest_status(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:
+    values = given(inputs)
+    mine, period = values.pop("mine", False), values.pop("period", "")
+    return [("get_my_rundown", given({"period": period}))] if mine else [("quest_status", values)]
 
 
 def read_settings(inputs: Dict[str, Any], has: Callable[[str], bool], turn: Turn) -> Routed:
@@ -294,15 +307,20 @@ LEAN: Tuple[Lean, ...] = (
          by("collection", "read_collection", "quest_records"), collection=text(), from_date=text(), to_date=text(), field=text(), value=text(), limit=number(),
          quest_logs=text("The quest whose log, by name.")),
     # ---- where things stand
-    lean("quest_status", "How a quest or every quest is going is read: open, done, overdue, newest notes and what was logged.", "reads", "quest_status", all_quests=flag()),
+    lean("quest_status", "How a quest or every quest is going is read: open, done, overdue, newest notes and logs; with mine, what they are responsible for and due across quests.", "reads",
+         "quest_status get_my_rundown", quest_status, all_quests=flag(), mine=flag(), period=one_of("day", "week", "month", "quarter", "year")),
     lean("recommend_next", "What to do next is worked out from goals, due days and notes.", "reads", "recommend_next", all_quests=flag()),
     # ---- people and their answers
     lean("ask_person", "A question, approval or action is raised with a person in their asks.", "adds", "create_decision", required="summary",
          summary=text("All they need to act without asking back."), assignee=text("The teammate, as named."), kind=one_of("approve", "choose", "answer", "do"),
          review_url=text(), severity=one_of("medium", "high"), saves_to=record(), blocked_goal_id=text("A goal stuck on this."), block_type=text(), block_reason=text(),
          ask_again=flag()),
-    lean("read_asks", "What is waiting on people, and what people asked of the AI, are read.", "reads", "list_asks list_open_decisions_for_quest", read_asks,
+    lean("read_asks", "What is waiting on people, and what people asked of the AI, are read; include_closed adds finished and declined ones.", "reads", "list_asks list_open_decisions_for_quest", read_asks,
          waiting_on=one_of("a person", "the AI"), include_closed=flag()),
+    lean("read_team", "Their team is read: who is on it, with roles, and what each works on; with ai, what its people asked the AI and its AI tasks.", "reads",
+         "get_team_rundown get_team_ai_activity", read_team, person=text(), period=one_of("day", "week", "month", "quarter", "year"), ai=flag(), topic=text(), days=number(),
+         team_id=text("Only when the read asks which team.")),
+    lean("read_ai_tasks", "This conversation's AI tasks that are running or waiting are read, with their status.", "reads", "list_running_tasks"),
     lean("track_request", "A request someone made of the AI is recorded, or its state is updated.", "changes", "record_ask update_ask", track_request,
          text=text("A new request."), ask=text("An existing one's key."), author=text(), kind=text(), state=text(), note=text(), question=text()),
     lean("send_email", "An email is drafted for their approval, or sent about a quest once they approve.", "sends", "file_email_draft send_quest_email", send_email,

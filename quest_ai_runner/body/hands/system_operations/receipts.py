@@ -1,7 +1,7 @@
 """The receipt of one tool call: the hub's state for the tool's typed outcome, a sentence for a change and passages for a read."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Callable, Mapping, Optional, Sequence, Tuple
 
 from hubofhubs.api import Passage, Receipt
@@ -99,7 +99,10 @@ def read_receipt(result: ToolResult, source: ReadFrom, limit: int = 0, whole: Se
         passages, count = spec_passages(result.data.get("records") or {}, source, whole)
         return Receipt(source.operation, "done", said="" if passages else "Nothing is written in that specification yet." if not whole else "No record there has that id.",
                        passages=passages, total=count if count > len(passages) else None, open_to_all=source.open_to_all)
-    passages = passages_of(result, source, limit)
+    if isinstance(result.data, Mapping) and result.data.get("open_to_all") is True:      # the read itself kept only what every participant may see
+        passages = tuple(replace(passage, open_to_all=True) for passage in passages_of(result, source, limit))
+    else:
+        passages = passages_of(result, source, limit)
     said = "" if passages else plain(source.readable(result.text)) or f"Nothing was found by {source.place}."
     total = result.total if result.total is not None and result.total >= len(passages) else None
     newest = source.operation == "list_quest_notes" and limit and len(passages) >= limit

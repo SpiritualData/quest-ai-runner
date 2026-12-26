@@ -378,15 +378,22 @@ def list_asks_spec(env: Mapping[str, str], client_factory=None) -> ToolSpec:
         quest_id = quest_id_of(args, ctx)
         if not quest_id:
             return NO_QUEST
-        rows = open_asks(factory(), quest_id, include_closed=bool(args.get("include_closed")))
+        client, closed_too = factory(), bool(args.get("include_closed"))
+        rows = open_asks(client, quest_id, include_closed=closed_too)
         if rows is None:
             return ToolResult(ok=False, text="The asks ledger could not be read just now; try again, "
                                              "and do not assume the quest has none.")
-        if not rows:
+        declined_read = getattr(client, "list_declined_decisions", None) if closed_too else None
+        declined = declined_read(quest_id) if declined_read else []
+        parts = []
+        if rows:
+            parts.append("What people asked on this quest (key [state kind] their words):\n" + "\n".join(ask_line(r) for r in rows))
+        if declined:
+            parts.append("Asks and proposals a person declined or passed on (what was asked: their answer):\n" + "\n".join(
+                f"- {trim(r.get('summary'))}: {trim(r.get('resolution'))}" for r in declined[:50]))
+        if not parts:
             return ToolResult(ok=True, data=[], text=f"No open asks on quest {quest_id}.")
-        return ToolResult(ok=True, data=rows, text=(
-            "What people asked on this quest (key [state kind] their words):\n"
-            + "\n".join(ask_line(r) for r in rows)))
+        return ToolResult(ok=True, data=rows, text="\n".join(parts))
 
     return ToolSpec(
         name="list_asks",
