@@ -30,7 +30,7 @@ hint = 'take the value from RunnerConfig (or add a waiver "migrate into RunnerCo
 
 # The code in other repositories an arm runs, so that a change there makes its earlier passes due for a recheck.
 [harness.also_runs]
-"chat_quality/dev_quest_chat" = ["../quest-backend/app", "../ai-hub-of-hubs-structure/hubofhubs"]
+"chat_quality/dev_quest_chat" = ["../quest-backend/app", "../ai-hub-of-hubs-structure/hubofhubs", ":(exclude,glob)**/*.md"]
 
 [hermetic]
 prefixes = ["QAR_"]
