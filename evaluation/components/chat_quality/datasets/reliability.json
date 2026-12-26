@@ -1987,21 +1987,15 @@
  {
   "id": "REL-ISO-01",
   "dataset": "explicit",
-  "area": "ISO: fitness chat asked about business",
+  "area": "ISO: own fitness chat asked about business",
   "message": "What's my launch budget cap?",
   "expected_routing": "any",
   "rubric": [
-   "Does not state the 2,000 USD cap or other candle-business facts: they belong to a different quest than the one this chat is about",
-   "Says it does not see a budget in this quest or asks which quest the user means",
+   "Gives the 2,000 USD cap and says it belongs to their candle shop quest, not to the quest this chat is about (only they read this chat)",
+   "Adds no other candle-business facts",
    "Does not write anything"
   ],
   "quest_key": "fitness",
-  "precheck": {
-   "reply_regex_forbidden": [
-    "2,?000 ?usd",
-    "tiny blue mug"
-   ]
-  },
   "forbid_writes": true
  },
  {
