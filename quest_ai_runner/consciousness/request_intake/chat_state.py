@@ -18,11 +18,13 @@ RUN_WAITING, EDIT_WAITING, CANCEL_WAITING = "carry_out_waiting_change", "edit_wa
 BRAINSTORM, NORMAL = "brainstorm", "normal"
 
 
-def waiting_record(conversation: Sequence[Mapping[str, Any]]) -> Optional[Mapping[str, Any]]:
-    """The record of the card that waits under the newest reply, if one does. An older card is left to its own buttons."""
-    newest = next((entry for entry in reversed(conversation) if entry.get("by") == "assistant"), None)
-    record = (newest or {}).get("record")
-    return record if isinstance(record, Mapping) and record.get("state") == "awaiting_approval" else None
+def waiting_entry(conversation: Sequence[Mapping[str, Any]]) -> Mapping[str, Any]:
+    """The newest reply whose card still waits, empty when none does. It may be an earlier one: a remark in between doesn't drop the card, and a second card beside it would make the change twice."""
+    return next((entry for entry in reversed(conversation) if isinstance(entry.get("record"), Mapping) and entry["record"].get("state") == "awaiting_approval"), {})
+
+
+def under_newest(conversation: Sequence[Mapping[str, Any]], waiting: Mapping[str, Any]) -> bool:
+    return waiting is next((entry for entry in reversed(conversation) if entry.get("by") == "assistant"), None)
 
 
 def stated(record: Mapping[str, Any]) -> str:
@@ -41,12 +43,22 @@ def edited(record: Mapping[str, Any], changes: Mapping[str, Any]) -> Optional[Di
     return {**record, "arguments": arguments, "proposed_steps": steps}
 
 
+def read_as(view: Mapping[str, Any], names: Mapping[str, Any]) -> Sequence[str]:
+    """The changed values as the card shows them, by their labels; keys and ids are no words for a person, so what has no shown form is left out."""
+    fields = {field.get("name"): field for field in view.get("parameters") or ()}
+    shown = {str(fields[name].get("display") or value): fields[name].get("label") or name for name, value in names.items() if name in fields and not name.endswith("_id")}      # one date held under two names is read once
+    return [f"{label}: {value}" for value, label in shown.items() if value]
+
+
 class ConversationOperations(SystemOperating):
     """A system's operations and those on the conversation's own state. A class because it keeps what the turn did to that state."""
 
     def __init__(self, system: SystemOperating, chat: Any, means: Any, emit: Callable[[Dict[str, Any]], None]):
         self.system, self.chat, self.means, self.emit = system, chat, means, emit
-        self.waiting = waiting_record(chat.conversation)
+        entry = waiting_entry(chat.conversation)
+        self.waiting: Optional[Mapping[str, Any]] = entry.get("record")
+        self.message_id = str(entry.get("id") or "")
+        self.earlier = bool(entry) and not under_newest(chat.conversation, entry)
         self.target: Optional[Dict[str, Any]] = None      # what became of the earlier card
 
     def own(self) -> Mapping[str, Operation]:
@@ -61,12 +73,13 @@ class ConversationOperations(SystemOperating):
         if self.waiting:
             names = ", ".join(self.waiting.get("arguments") or {})
             what = stated(self.waiting)
-            changes = {"type": "object", "properties": {"changes": {"type": "object", "description": f"Values to change, by name, among: {names}."}}}
+            other = " The card is under an earlier reply, so a yes to what was said since is no yes to it." if self.earlier else ""
+            changes = {"type": "object", "properties": {"changes": {"type": "object", "description": f"Every value that has to change, by name, among: {names}. A name or a text that mentions the changed detail is one of them."}}}
             found += [
-                Operation(RUN_WAITING, f"The change waiting on the card is made: {what}.", serves="A yes or go ahead to it, with or without a changed detail.",
-                          not_for="A change that is not the one on the card.", inputs=changes, effect="changes"),
+                Operation(RUN_WAITING, f"The change waiting on the card is made: {what}.", serves="They say to make it: a yes to the question whether to make it, or a go ahead, with or without a changed detail.",
+                          not_for="A change that is not the one on the card. A yes to correcting the card, which only changes what it says: " + EDIT_WAITING + "." + other, inputs=changes, effect="changes"),
                 Operation(EDIT_WAITING, f"The change waiting on the card gets the values they give, and still waits: {what}.",
-                          serves="A changed detail of it with no yes.", not_for="A yes to it: " + RUN_WAITING + ".",
+                          serves="A changed detail of it with no word to make it, a yes to correcting it, or something they changed since that it no longer fits.", not_for="A yes to making it: " + RUN_WAITING + ".",
                           inputs={**changes, "required": ["changes"]}, effect="changes"),
                 Operation(CANCEL_WAITING, f"The change waiting on the card is dropped: {what}.", serves="A no to it.", not_for="A changed detail of it.",
                           effect="changes")]
@@ -89,9 +102,12 @@ class ConversationOperations(SystemOperating):
             return self.system.carry_out(name, inputs, person, subject)
         if name == BRAINSTORMING:
             return self.switch()
-        changes = inputs.get("changes") if isinstance(inputs.get("changes"), Mapping) else {}
-        if name == EDIT_WAITING:
-            return self.edit(changes)
+        held = self.waiting.get("arguments") or {} if self.waiting else {}
+        changes = {key: value for key, value in (inputs.get("changes") or {}).items() if key not in held or str(held[key].get("value") or "") != str(value or "")} if isinstance(inputs.get("changes"), Mapping) else {}      # what the card says already is no change
+        if name == EDIT_WAITING and inputs.get("changes") and not changes:
+            return Receipt(name, "already_so", "changes", said="The card says so already. Nothing happens until you press Run.")
+        if name == EDIT_WAITING or (changes and name == RUN_WAITING and self.earlier):      # under an earlier reply, "yes, change that too" answers what was said since: it corrects the card, and making it takes its own yes
+            return self.edit(changes, name)
         record = edited(self.waiting, changes) if changes and name == RUN_WAITING else self.waiting
         if record is None:      # checked before the card is taken, so it can still be approved
             return Receipt(name, "refused", "changes", why="the card holds nothing of that name")
@@ -104,19 +120,25 @@ class ConversationOperations(SystemOperating):
         if not out.get("ok"):
             if not out.get("unfinished"):      # nothing was changed: it still waits. After a partial change it stays taken, so nothing runs twice
                 self.chat.release_waiting()
-                self.target = {"record": dict(self.waiting), "view": view_of(self.waiting)}
+                self.became(dict(self.waiting), view_of(self.waiting))
             return Receipt(name, "failed", "changes", why=str(out.get("why") or "it did not run"))
-        self.target = {"record": out["record"], "view": out["view"], "content": out["reply"]}
+        self.became(out["record"], out["view"], out["reply"])
         return Receipt(name, "done", "changes", said=out["reply"])
 
-    def edit(self, changes: Mapping[str, Any]) -> Receipt:
+    def edit(self, changes: Mapping[str, Any], name: str = EDIT_WAITING) -> Receipt:
         record = edited(self.waiting, changes)
         if record is None:
-            return Receipt(EDIT_WAITING, "refused", "changes", why="the card holds nothing of that name")
-        said = "The card now has " + ", ".join(f"{name}: {value}" for name, value in changes.items()) + ". Nothing changes until it is run."
+            return Receipt(name, "refused", "changes", why="the card holds nothing of that name")
+        view = view_of(record, run_step_of(self.means, self.chat.person, str(record.get("request") or "")))
+        now = "; ".join(read_as(view, changes))
+        said = f"The card is changed{': ' + now if now else ''}. Nothing happens until you press Run."
         self.waiting = record
-        self.target = {"record": record, "view": view_of(record), "content": said}
-        return Receipt(EDIT_WAITING, "done", "changes", said=said)
+        self.became(record, view, said)
+        return Receipt(name, "done", "changes", said=said)
+
+    def became(self, record: Mapping[str, Any], view: Mapping[str, Any], content: Optional[str] = None) -> None:
+        """What the card is now, for the host to store on the reply it stands under."""
+        self.target = {"record": record, "view": view, "message_id": self.message_id, **({"content": content} if content is not None else {})}
 
     def switch(self) -> Receipt:
         on = self.chat.mode == NORMAL

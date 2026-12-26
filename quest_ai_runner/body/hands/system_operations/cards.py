@@ -274,7 +274,7 @@ def waits_in(conversation: Sequence[Mapping[str, Any]]) -> Tuple[str, ...]:
     """What earlier replies proposed and still waits on its card, each by the name the person reads."""
     waiting = [e["record"] for e in conversation if isinstance(e.get("record"), Mapping) and e["record"].get("state") == "awaiting_approval"]
     named = [str(next((v for k, v in (step.get("arguments") or {}).items() if k in ("name", "title") and v), "")) for record in waiting for step in record.get("proposed_steps") or ()]
-    return tuple(f"\u201c{name}\u201d (waits for their yes)" for name in dict.fromkeys(named) if name)
+    return tuple(f"\u201c{name}\u201d (only proposed: it still waits on its card for their yes)" for name in dict.fromkeys(named) if name)
 
 
 def take_backs_of(conversation: Sequence[Mapping[str, Any]]) -> FrozenSet[Tuple[str, str]]:

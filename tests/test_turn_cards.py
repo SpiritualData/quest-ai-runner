@@ -126,3 +126,23 @@ def test_learning_runs_behind_the_reply_and_not_for_a_chat_others_read():
     learn_after(chat_with(), record, "Done.", Cards(), None).join(timeout=5)
 
     assert learned == [("yes", "Done.")] and learn_after(chat_with(shared=True), record, "Done.", Cards(), None) is None
+
+
+def test_a_card_under_an_earlier_reply_is_corrected_where_it_waits():
+    from quest_ai_runner.consciousness.request_intake.chat_state import RUN_WAITING, ConversationOperations
+
+    calls = []
+    means = Means(registry=registry(calls))
+    record = record_of("awaiting_approval", [("create_quest_goal", {"title": "stretch"})], "add stretch", means.registry.get)
+    conversation = ({"by": "assistant", "id": "m1", "text": "Create it?", "record": record}, {"by": "person", "text": "Swimming, not stretching."},
+                    {"by": "assistant", "id": "m2", "text": "Swimming it is."})
+    system = ConversationOperations(QuestOperations(means, Turn(cards=True)), chat_with(conversation), means, lambda event: None)
+
+    run = next(o for o in system.offered() if o.name == RUN_WAITING)
+    receipt = system.hold(RUN_WAITING, {"changes": {"title": "swim"}}, PERSON)      # "yes, change that too" is a yes to the change of the card
+
+    assert "earlier reply" in run.not_for and receipt.state == "done" and "swim" in receipt.said and calls == []
+    assert system.target["message_id"] == "m1" and system.target["record"]["state"] == "awaiting_approval"
+    assert system.target["record"]["proposed_steps"][0]["arguments"]["title"] == "swim"
+
+    assert system.hold(RUN_WAITING, {"changes": {"title": "swim"}}, PERSON).state == "done" and [args["title"] for _, args in calls] == ["swim"]      # the card says so already: only the yes is new
