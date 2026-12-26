@@ -475,7 +475,7 @@ class LeanOperations(SystemOperating):
     def through(self, act: Callable[..., Receipt], name: str, inputs: Mapping[str, Any], person: str, subject: str) -> Receipt:
         if name == UNDO and self.last_change:
             calls = [(str(step["call"]), dict(step["arguments"])) for step in self.last_change[1]]
-            return together(name, "changes", [self.quest.carry_out(call, given_, person, subject) for call, given_ in calls])      # their own undo
+            return together(name, "changes", [self.quest.take_back(call, given_, person, subject) for call, given_ in calls])      # their own undo
         calls = self.routed(name, inputs)
         if calls is None:
             return act(name, inputs, person, subject)

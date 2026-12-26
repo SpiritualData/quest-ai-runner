@@ -5,7 +5,8 @@ from unittest import mock
 from hubofhubs.api import tool_of
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import goal_line, goal_row
-from quest_ai_runner.body.hands.system_operations.cards import done_record, last_change_of
+from quest_ai_runner.body.hands.quest_operations.tools_quest_work import delete_quest_goal_spec
+from quest_ai_runner.body.hands.system_operations.cards import done_record, last_change_of, take_backs_of
 from quest_ai_runner.body.hands.system_operations.lean import BUDGET_CHARS, LEAN, NOT_OFFERED, UNDO, LeanOperations
 from quest_ai_runner.body.hands.system_operations.quest_operations import Means, QuestOperations, Turn
 from quest_ai_runner.intelligence.critical_thinking.esoi_application import status_snapshot
@@ -77,6 +78,22 @@ def test_the_last_change_is_taken_back_by_the_calls_it_recorded():
     assert "4 pm (was 3 pm)" in offered.does
     assert undone.state == "done" and "T15:00" in quest.goals[-1]["scheduled_start"]
     assert last_change_of(({"by": "assistant", "text": "Undone.", "record": {**record, "state": "undone"}},)) is None
+
+
+def test_two_goals_made_at_once_on_a_quest_and_on_none_are_both_taken_back():
+    system, quest = lean(turn=Turn(message="add both"))
+    before = len(quest.goals)
+    system.carry_out("add_goal", {"title": "stretch", "when": "2026-12-24", "quest": "Run a marathon"}, "u1", RUN)
+    system.carry_out("add_goal", {"title": "buy curtains", "when": "2026-12-24", "of_no_quest": True}, "u1", "")
+    record = done_record(system.turn.made, "add both", system.quest.means.registry.get, RUN)
+    talk = ({"by": "assistant", "text": "Done.", "record": record},)
+    again, _ = lean(quest, Turn(message="take those back", take_backs=take_backs_of(talk)), last_change_of(talk))
+    again.quest.means.registry.register(delete_quest_goal_spec({}, client_factory=lambda: quest))
+
+    assert len(quest.goals) == before + 2
+    undone = again.carry_out(UNDO, {}, "u1", RUN)
+
+    assert undone.state == "done" and len(quest.goals) == before, undone.why
 
 
 def test_several_fields_of_a_quest_are_one_call_and_one_receipt():

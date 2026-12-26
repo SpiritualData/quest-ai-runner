@@ -106,7 +106,7 @@ class QuestOperations(SystemOperating):
             offered = {entry.operation.name: within_plan(entry, turn) for entry in every if entry.operation.name not in SECOND_ROUTES}
             ruled = offered if self.approved else with_consent(offered, means)
             back = {operation for operation, _ in turn.take_backs}
-            self.known = {name: taken_back(offered[name], entry, turn.take_backs) if name in back else entry for name, entry in ruled.items()}
+            self.known = {name: taken_back(offered[name], entry, turn.take_backs, asked_flags(means, name)) if name in back else entry for name, entry in ruled.items()}
         return self.known
 
     def quests(self) -> Optional[Tuple[ReachableQuest, ...]]:
@@ -187,6 +187,13 @@ class QuestOperations(SystemOperating):
         if name == "remember_preference" and inputs.get("about") == "replies" and receipt.state == "done":
             return replace(receipt, raises=ANSWER_THAT_WAY)
         return replace(receipt, shown=self.turn.cards, raises=self.still_planned(receipt)) if name in RECEIPT_DRAWN else receipt
+
+    def take_back(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
+        """One call of an undo. The quest of the change is an input only of a tool that takes one; for any other it is where the call is made."""
+        given, spec = dict(inputs), self.means.registry.get(name) if self.means.registry else None
+        if spec is not None and "quest_id" not in spec.properties():
+            subject = str(given.pop("quest_id", "") or subject)
+        return self.carry_out(name, given, person, subject)
 
     def still_planned(self, receipt: Receipt) -> str:
         """What was planned from the answer a change replaced, which the change itself does not move."""
@@ -302,10 +309,14 @@ def span_of(kept: Mapping[str, Any], busy: Sequence[Mapping[str, Any]]) -> Optio
     return day, start, start + max(1, length)
 
 
+def asked_flags(means: Means, name: str) -> Dict[str, bool]:
+    """The inputs by which a tool is told that the person asked for its change, those it has."""
+    spec = means.registry.get(name) if means.registry else None
+    return {flag: True for flag in ASKED_FLAGS if spec is not None and flag in spec.properties()}
+
+
 def carry_out_approved(means: Means, name: str, inputs: Mapping[str, Any], person: str, quest_id: str = "", turn: Optional[Turn] = None) -> Receipt:
     """Carry out a call the person said yes to (``entries.Held``), once. The host keeps the call and sees to it that this runs once."""
     if name == KEEP_OPERATION:
         return keep_after_yes(means.client_factory(), quest_id, inputs)
-    spec = means.registry.get(name) if means.registry else None
-    said = {flag: True for flag in ASKED_FLAGS if spec is not None and flag in spec.properties()}
-    return QuestOperations(means, turn or Turn(), approved=True).carry_out(name, {**inputs, **said}, person, quest_id)
+    return QuestOperations(means, turn or Turn(), approved=True).carry_out(name, {**inputs, **asked_flags(means, name)}, person, quest_id)

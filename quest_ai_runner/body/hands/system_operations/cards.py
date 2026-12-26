@@ -316,11 +316,11 @@ def take_backs_of(conversation: Sequence[Mapping[str, Any]]) -> FrozenSet[Tuple[
     return frozenset(found)
 
 
-def taken_back(open_entry: Any, ruled: Any, take_backs: FrozenSet[Tuple[str, str]]) -> Any:
-    """An operation that waits for a yes, done at once where the call takes back what this conversation made: the person's own undo."""
+def taken_back(open_entry: Any, ruled: Any, take_backs: FrozenSet[Tuple[str, str]], asked: Mapping[str, bool]) -> Any:
+    """An operation that waits for a yes, done at once where the call takes back what this conversation made: the person's own undo. ``asked``: how its tool is told that they asked."""
     def run(call):
         if any((ruled.operation.name, str(value)) in take_backs for key, value in call.inputs.items() if key.endswith("_id")):
-            return open_entry.run(call)
+            return open_entry.run(replace(call, inputs={**call.inputs, **asked}))
         if ruled.operation.open:
             return ruled.run(call)
         return Receipt(ruled.operation.name, "refused", ruled.operation.effect, why=ruled.operation.closed_because)
