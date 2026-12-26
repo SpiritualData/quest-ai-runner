@@ -515,3 +515,8 @@ def test_a_list_read_by_part_of_its_name_is_the_one_collection_sharing_that_word
     assert only_sharing_a_word("bathroom list", rows)["id"] == "1"
     assert only_sharing_a_word("kitchen list", rows) is None
     assert only_sharing_a_word("bathroom reading", rows) is None
+
+
+def test_an_entry_is_read_with_its_year():
+    from quest_ai_runner.body.hands.quest_operations.tools_quest_collections import day_label, day_read
+    assert day_read("2026-12-05") == "Sat Dec 5, 2026" and day_label("2026-12-05") == "Sat Dec 5" and day_read("") == "no date" and day_read("soon") == "soon"

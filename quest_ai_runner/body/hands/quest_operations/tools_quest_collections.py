@@ -334,6 +334,11 @@ def day_label(day: str) -> str:
     return f"{made.strftime('%a')} {made.strftime('%b')} {made.day}"
 
 
+def day_read(day: str) -> str:
+    """``day_label`` as an entry is read: with its year, which is wanted wherever the entry is written down again."""
+    return f"{day_label(day)}, {day[:4]}" if day_label(day) != day and day else day_label(day)
+
+
 def holds(field: Mapping[str, Any], stored: Any, wanted: Any, today: date) -> bool:
     """Whether an entry's stored value is the one the person named: text contains their words, anything else is equal once typed."""
     if str(field.get("type")) in ("text", "multiline", "url", "email", "phone", None):
@@ -419,7 +424,7 @@ def quest_log_entries(client: Any, quest_id: str) -> ToolResult:
     lines: List[str] = []
     for log_of in logs:
         newest = sorted(all_entries(client, str(log_of["id"])), key=lambda e: (entry_day(e, zone), str(pick(e, "created_at", "createdAt") or "")), reverse=True)
-        lines += [f"- {log_of.get('name')}, {day_label(entry_day(e, zone))}: {values_text(log_of, entry_values(e))}" for e in newest[:LOG_ENTRIES]]
+        lines += [f"- {log_of.get('name')}, {day_read(entry_day(e, zone))}: {values_text(log_of, entry_values(e))}" for e in newest[:LOG_ENTRIES]]
     return ToolResult(ok=True, text="\n".join(lines) or "The quest's logs hold no entries.")
 
 
@@ -448,7 +453,7 @@ def read_collection_spec(env: Mapping[str, str], client_factory=None) -> ToolSpe
             if len(entries) > len(shown):
                 count += f" (the newest of {len(entries)} that fit; the figures below cover only these)"
             lines = [f"{collection.get('name')}{' (habit)' if is_habit(collection) else ''}. Fields: {described_fields(collection)}.", f"{count}, newest first:"]
-            lines += [f"- {day_label(entry_day(e, zone))}: {values_text(collection, entry_values(e)) or 'no values'}" for e in shown]
+            lines += [f"- {day_read(entry_day(e, zone))}: {values_text(collection, entry_values(e)) or 'no values'}" for e in shown]
             if not (start or end or args.get("field")):
                 counted = logged_days_line((entry_day(e, zone) for e in entries if counts_as_done(entry_values(e))), today)
                 lines += [counted] if counted else []
