@@ -26,6 +26,8 @@ from quest_ai_runner.consciousness.request_intake.chat_state import Conversation
 from quest_ai_runner.consciousness.request_intake.local_time import person_clock
 from quest_ai_runner.intelligence.subconscious.told_before import told_before
 
+#: Somebody looks at the chat until the reply is there: after this many seconds a reply that was written again goes out without another reading.
+CHAT_LIMITS = Limits(reads_over_for=20.0)
 DID_NOT_CATCH = "I didn't catch that. Could you say it again?"
 
 log = logging.getLogger("quest-ai-runner.chat")
@@ -179,7 +181,7 @@ def drawn(chat: Chat, means: Means, quest: QuestOperations) -> Dict[str, Any]:
 
 
 def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancelled: Callable[[], bool] = lambda: False,
-                drain: Callable[[], Sequence[str]] = lambda: (), limits: Limits = Limits(), pathways: Any = None) -> Response:
+                drain: Callable[[], Sequence[str]] = lambda: (), limits: Limits = CHAT_LIMITS, pathways: Any = None) -> Response:
     """Answer one chat turn, emitting its events as they happen. A model call that fails is reported as a failed turn and raised, never saved as a reply."""
     whole_life = not (chat.shared or chat.docs_only)
     host = ChatHost(emit, chat.person, cancelled, drain, chat.work_trace, chat.shared, whole_life)
@@ -190,7 +192,7 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
     emit(ack_event().to_dict())
     quest = LeanOperations(QuestOperations(means, replace(turn_of(chat), cancelled=cancelled)), done_before_stopping(chat.conversation), last_change_of(chat.conversation))
     system = state = ConversationOperations(LocalOperations(quest, chat.folder) if chat.local_worker else quest, chat, means, emit)
-    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=(*chat.preferences, *([FROM_THE_GUIDE] if chat.docs_only else [])), liked=chat.liked, private_roots=chat.private_roots, whole_life=whole_life), models.worker, models.checker, models.teller)
+    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=(*chat.preferences, *([FROM_THE_GUIDE] if chat.docs_only else [])), liked=chat.liked, private_roots=chat.private_roots, whole_life=whole_life, waits=limits.reads_over_for != float("inf")), models.worker, models.checker, models.teller)
     if chat.docs_only and chat.words.strip():
         parts = guide_first(parts, chat)
     if chat.attachments:

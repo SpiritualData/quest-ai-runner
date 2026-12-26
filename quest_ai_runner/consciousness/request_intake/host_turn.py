@@ -16,7 +16,7 @@ from hubofhubs.api import EVENT_DECISION, EVENT_EXEC, EVENT_EXPLANATION, EVENT_I
 from quest_ai_runner.body.configuration.runtime_settings import core_settings
 from quest_ai_runner.consciousness.request_intake.chat_events import stands_beside
 from quest_ai_runner.consciousness.request_intake.chat_state import BRAINSTORM, NORMAL
-from quest_ai_runner.consciousness.request_intake.chat_turn import Chat, answer_chat
+from quest_ai_runner.consciousness.request_intake.chat_turn import CHAT_LIMITS, Chat, answer_chat
 from quest_ai_runner.consciousness.request_intake.host_asks import ASKED_HERE, PendingAsks, run_approved
 from quest_ai_runner.consciousness.request_intake.host_means import Wired, means_and_models, wire_turns
 from quest_ai_runner.consciousness.request_intake.host_worker import WatchedWorker
@@ -178,7 +178,7 @@ class FlowBrain:
         def answer() -> None:
             try:
                 response = answer_chat(self.chat_of(turn), means, models, events.put, cancelled=cancelled, drain=lambda: heard.read("flow"),
-                                       limits=WORK_LIMITS if worker else Limits(), pathways=self.wired.services.config.pathway_log)
+                                       limits=WORK_LIMITS if worker else CHAT_LIMITS, pathways=self.wired.services.config.pathway_log)
                 stops.append(response.stopped and cancelled())
             except BaseException as error:      # noqa: BLE001  raised again on the screen's side
                 failed.append(error)
