@@ -81,3 +81,9 @@ def test_the_screen_is_told_the_value_kept_and_where_until_it_is_taken_back():
     record = done_record(made, SAID, quest.means.registry.get, BIRDS)
     assert view_of(record)["said"] == "Saved." and view_of(record)["kept"] == [kept] and view_of({**record, "state": "undone"})["kept"] == [kept]
     assert "kept" not in view_of({**record, "steps": []})
+
+
+def test_a_receipt_the_screen_draws_is_marked_so_the_reply_does_not_repeat_it():
+    given = {"question_id": "own|quest_birds|s1", "question": "When do you listen?", "answer": "Saturdays at seven"}
+    assert system([], cards=True).carry_out("save_answer", given, ME, BIRDS).shown
+    assert not system([]).carry_out("save_answer", given, ME, BIRDS).shown

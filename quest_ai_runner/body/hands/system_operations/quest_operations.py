@@ -41,6 +41,9 @@ ANSWERS_SHOWN = 14
 #: confirm words just said would make a form of the talk, and asking before the check is shown would ask twice.
 IN_THEIR_WORDS = frozenset(("save_answer", "take_back_answer", "take_in_words"))
 
+#: Changes whose receipt a surface with cards draws under the reply, with Undo and Edit.
+RECEIPT_DRAWN = frozenset(("save_answer",))
+
 
 def closed_by_plan(operation: Operation, turn: Turn) -> str:
     """Why the person's plan does not include an operation, empty when it does."""
@@ -131,10 +134,11 @@ class QuestOperations(SystemOperating):
         if not operation.open:
             return Receipt(name, "refused", effect, why=operation.closed_because)
         try:
-            return self.run_entry(entry, dict(inputs or {}), person, subject)
+            receipt = self.run_entry(entry, dict(inputs or {}), person, subject)
         except Exception as error:      # noqa: BLE001  a receipt is promised, and a change that broke midway may have happened
             state, why = ("failed", "it could not be read") if effect == "reads" else ("unknown", "it was started, and nobody knows whether it happened")
             return Receipt(name, state, effect, why=f"{why} ({type(error).__name__})")
+        return replace(receipt, shown=True) if name in RECEIPT_DRAWN and self.turn.cards else receipt
 
     def asks_for_each_change(self, name: str) -> bool:
         """Whether this is work by a worker that itself keeps every change for the person's yes (``holds_its_changes``, declared by the host). Its ask shows the change; one for the
