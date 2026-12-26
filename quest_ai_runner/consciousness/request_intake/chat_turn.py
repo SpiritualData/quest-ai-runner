@@ -46,6 +46,7 @@ class Chat:
     only_talk: bool = False
     voice: str = ""                                              # the representative's instructions
     preferences: Tuple[str, ...] = ()
+    liked: str = ""                                              # how they said they want to be answered, checked before each reply goes out
     answers_only: bool = False
     docs_only: bool = False
     plan_feature: str = ""                                       # the host's id of the feature a refused plan lacks
@@ -160,7 +161,7 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
     emit(ack_event().to_dict())
     quest = LeanOperations(QuestOperations(means, replace(turn_of(chat), cancelled=cancelled)), done_before_stopping(chat.conversation), last_change_of(chat.conversation))
     system = state = ConversationOperations(LocalOperations(quest, chat.folder) if chat.local_worker else quest, chat, means, emit)
-    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=chat.preferences, private_roots=chat.private_roots, whole_life=whole_life), models.worker, models.checker)
+    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=chat.preferences, liked=chat.liked, private_roots=chat.private_roots, whole_life=whole_life), models.worker, models.checker)
     if chat.attachments:
         look = looking_with(models.vendor, models.resolve_tier(models.worker)) if models.sees_pictures else None
         system = WithAttachments(system, chat.attachments, look, DOCS_ONLY if chat.docs_only else "")

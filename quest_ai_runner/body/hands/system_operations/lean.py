@@ -287,7 +287,7 @@ LEAN: Tuple[Lean, ...] = (
     lean("read_outcomes", "A quest's measurable outcomes and their progress are read.", "reads", "list_quest_outcomes"),
     lean("add_strategy", "A strategy is added to a quest.", "adds", "add_quest_strategy", asked("add_quest_strategy"), "title",
          title=text(), approach=text(), purpose=text(), description=text(), problem_ids=many()),
-    lean("remember_preference", "A lasting preference or rule about how to plan or do things, or about how they want to be answered, is kept.", "adds", "remember_preference", required="text",
+    lean("remember_preference", "A lasting preference or rule about how to plan or do things is kept, or how they want to be answered. A complaint about a reply, such as that it was too long, asks for that, and so does a number of words worked out from it.", "adds", "remember_preference", required="text",
          text=text("In their words. About replies: with a measure, such as: At most 45 words. One idea at a time."), about=one_of("quest", "schedule", "replies"), replace=flag("true only when they ask to replace what is saved.")),
     # ---- habits and logs
     lean("add_habit", "A new recurring habit is on a quest.", "adds", "create_quest_habit", asked("create_quest_habit", minutes="duration"), "name",
