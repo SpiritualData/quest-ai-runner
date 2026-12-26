@@ -197,6 +197,7 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
     used = tokens_of(models.vendor)
     try:
         with person_clock(chat.now):
+            parts.expects(asked_of(chat))      # what hangs on their words alone begins while their days are read
             asked, put_up = asked_of(chat, quest.about(chat.subject, chat.person)), []
             response = respond_to_request(asked, system, parts, limits, host, specified_of(chat, means, models, quest, lambda reference, words: put_up.append((reference, words))))
     except Exception as error:
