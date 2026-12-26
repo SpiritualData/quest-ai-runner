@@ -80,7 +80,7 @@ class Models:
     sees_pictures: bool = False
 
     def reading_tiers(self) -> Dict[str, str]:
-        """The models that read what a chat settles: the checking one for most requests, and the middle one for a whole plan."""
+        """The models that see to what a chat settles: the checking one tells whether there is anything, and the middle one writes it."""
         return {"fast": self.resolve_tier(self.checker), "balanced": self.resolve_tier("balanced")}
 
 

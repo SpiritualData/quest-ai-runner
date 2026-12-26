@@ -49,9 +49,11 @@ class SpecifiedQuest(Quest):
 
 
 def settled(quest, words, *lists):
-    asked, left = [], list(lists)
+    asked, left, first = [], list(lists), lists[0] if lists else []
 
     def ask(prompt, tier):
+        if asked == [prompt]:      # the model that writes what is kept finds the same as the one that saw that there is something
+            return json.dumps({"keep": first})
         asked.append(prompt)
         return json.dumps({"keep": left.pop(0) if left else []})
     return Specified(OneReadingThenTheWriter(ask=ask), QuestSpecifications(quest, HOME, "Home", "My home is warm and dry.")).settle({"words": words}), asked
