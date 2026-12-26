@@ -911,6 +911,12 @@ def test_a_goal_the_person_says_is_done_is_not_their_next_step():
     after = status_snapshot.build(Registry(), "q1", question=said, decide=decide, next_step=True)
     assert 'do "Unrelated task" next' in before["lead"].replace("Do ", "do ")
     assert "Unrelated task" not in after["lead"] and 'these are done, though their goals are still open in the quest: "Unrelated task"' in after["text"]
+    given = status_snapshot.build(Registry(), "q1", question="What next?", finished="the unrelated task", match=decide, next_step=True)
+    assert "Unrelated task" not in given["lead"]
+    unmatched = status_snapshot.build(Registry(), "q1", question="What next?", finished="the unrelated task", next_step=True)
+    assert "just said they finished this: the unrelated task" in unmatched["text"]
+    quests = status_snapshot.reachable_quests(Registry())
+    assert "just said they finished this: the wax order" in status_snapshot.portfolio(Registry(), quests, next_step=True, finished="the wax order")["text"]
     assert status_snapshot.goals_said_done("x", list(GOALS), lambda p: "Goal 3 looks done") == [] == status_snapshot.goals_said_done("x", list(GOALS), None)
 
 

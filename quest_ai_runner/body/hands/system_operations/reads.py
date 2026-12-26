@@ -185,19 +185,20 @@ def quest_insights(means: Means, call: Call) -> Receipt:
 def standing(name: str, means: Means, turn: Turn, call: Call) -> Receipt:
     """The dated snapshot of one quest, or of every quest when asked for all or none is open. ``recommend_next`` also reads what decides an order."""
     next_step = name == "recommend_next"
+    finished = str(call.inputs.get("finished") or "").strip() if next_step else ""
     rows = status_snapshot.reachable_quests(means.registry)
     if not rows:
         return failed(name, "their quests could not be listed") if call.quests() != () else given(name, [], "They have no quest yet.")
     every = str(call.inputs.get("all_quests") or "").lower() == "true" or not call.quest_id
     if every:
-        found = status_snapshot.portfolio(means.registry, rows, next_step=True, ask_one=next_step)      # with the newest notes: a date or a limit that answers is often only there
+        found = status_snapshot.portfolio(means.registry, rows, next_step=True, ask_one=next_step, finished=finished)      # with the newest notes: a date or a limit that answers is often only there
         where, public = "your quests", False
     else:
         row = next((r for r in rows if r["quest_id"] == call.quest_id), None)
         if row is None:
             return failed(name, "that is not a quest they can reach")
         found = status_snapshot.build(means.registry, call.quest_id, question=turn.message, quest_title=row["title"], quest_name=row["name"],
-                                      started=row["started"], next_step=next_step)
+                                      started=row["started"], next_step=next_step, finished=finished, match=means.ask_model if finished else None)
         where, public = f"where {name_of(call.quest_id, call.quests())} stands", call.quest_id == call.subject
     if not found:
         return failed(name, "no status could be read")
@@ -258,6 +259,7 @@ def own_entries(means: Means, turn: Turn) -> Sequence[Entry]:
     unlisted = closed_unless(listing, "their quests and goals are not connected here")
     logs = closed_unless(means.record_reader, "the reader of their logs is not connected here")
     logs = logs or ("others read this conversation, and logs are the asker's own" if turn.shared else "")
+    just_done = {"finished": "What their latest message says they have finished or done, in their words. Always give it when they say so: the records may still list it as open."}
     standing_inputs = {"all_quests": "true for every quest, not only the open one."}
     return (
         offer("search_my_records", "Their notes and context cards are searched.", "Something they said, wrote or saved earlier.",
@@ -277,6 +279,6 @@ def own_entries(means: Means, turn: Turn) -> Sequence[Entry]:
               keywords=("status", "going", "due", "overdue", "progress")),
         offer("recommend_next", "What to do next is worked out from open goals, due days and newest notes.",
               "What to focus on, start with or do next.", "A plain account of progress: quest_status.",
-              partial(standing, "recommend_next", means, turn), properties=standing_inputs, quest="may", closed=unlisted,
+              partial(standing, "recommend_next", means, turn), properties={**standing_inputs, **just_done}, quest="may", closed=unlisted,
               keywords=("next", "focus", "priority", "first", "today")),
     )

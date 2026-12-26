@@ -455,6 +455,10 @@ def list_sentence(rows: List[Mapping[str, Any]], today: date) -> str:
     return ("Your open goal is " if len(open_rows) == 1 else "Your open goals are ") + body + (f", and {more} more." if more else ".")
 
 
+def said_finished(finished: str) -> str:
+    return f"The person just said they finished this: {finished}. It is done, also where a goal for it is still open below: never tell them to do it."
+
+
 def goals_said_done(question: str, rows: Optional[List[Mapping[str, Any]]], decide: Any) -> List[str]:
     """The titles of the open goals the person's own message says are finished (the hub's ``said_done`` over the quest's open goals)."""
     titles = [str(g["title"]) for g in rows or [] if not g.get("completed") and not g.get("abandoned") and g.get("title")]
@@ -879,13 +883,15 @@ def recent_notes(registry: Any, quest_id: str, limit: int = 6) -> str:
 def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = False, question: str = "", decide: Any = None,
           window_days: int = OVERVIEW_WINDOW_DAYS, plan: bool = False, today: Optional[date] = None, quest_title: str = "",
           quest_name: str = "", quest_outcome: str = "", next_step: bool = False, started: str = "",
-          list_goals: bool = False, bare: bool = False, held: str = "", one_day: bool = False, recorded: str = "") -> Optional[Dict[str, Any]]:
+          list_goals: bool = False, bare: bool = False, held: str = "", one_day: bool = False, recorded: str = "",
+          finished: str = "", match: Any = None) -> Optional[Dict[str, Any]]:
     """The snapshot as one gathered read (locator ``status_snapshot``), or None when no part could be read. With ``question`` and ``decide``, a question about one
     milestone also gets that milestone's records (what blocks it, who owns it, its next step and date). ``plan`` (a request to lay out a coming period, ``window_days``
     long) adds the open goals with no date to the goals at a glance. ``quest_title`` (its name and outcome, ``quest_label``) heads the snapshot, so the reply
     names the quest by name: without it a quest with no name was written as its id (measured 2026-11-11). ``one_day`` (the period is a single day) makes the period
     today alone and states no counts line. ``recorded`` (for a next step) is what the quest's logs and open asks hold, so the step starts from what is already done and
-    supposes nothing. Never raises."""
+    supposes nothing. ``finished`` is what the person just said they finished, in their words, and ``match`` the model that tells which open goals those are: a goal they
+    have done is never the one to do next, though nobody has ticked it. Never raises."""
     if registry is None or not quest_id:
         return None
     window_days = 0 if (plan and one_day) else window_days
@@ -911,12 +917,14 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
         everything = all_goal_rows(registry, quest_id)
         if everything is not None:
             everything = collapse_carried(everything)
-        gone = set(goals_said_done(question, everything, decide)) if (next_step or plan) else set()
+        gone = set(goals_said_done(finished or question, everything, match or decide)) if (next_step or plan) else set()
         if gone:
             everything = [dict(g, completed=True) if str(g.get("title")) in gone else g for g in everything or []]      # standards-waive: bounded-model-context marks rows in code, no prompt is built here
             active = [g for g in active if str(g.get("title")) not in gone]
             parts.append("The person's message says these are done, though their goals are still open in the quest: " + "; ".join(f'"{t}"' for t in sorted(gone))
                          + ". Take them as done: never tell the person to do them.")
+        elif finished:
+            parts.append(said_finished(finished))
         if active:
             parts.append("Active priorities, most important first:\n" + "\n".join(goal_line(g, today) for g in active))
         lead = ""
@@ -975,19 +983,19 @@ def build(registry: Any, quest_id: str, asker_user_id: str = "", own: bool = Fal
 
 
 def portfolio(registry: Any, quests: List[Mapping[str, str]], plan: bool = False, window_days: int = OVERVIEW_WINDOW_DAYS, one_day: bool = False,      # standards-waive: logic-in-its-layer reads quests, goals and notes through Quest's own tools
-              next_step: bool = False, ask_one: bool = True) -> Optional[Dict[str, Any]]:
+              next_step: bool = False, ask_one: bool = True, finished: str = "") -> Optional[Dict[str, Any]]:
     """The asker's quests together as one gathered read (locator ``status_snapshot``): per quest (at most ``PORTFOLIO_QUESTS``) its outcome and its open goals, soonest due
     first (at most ``PORTFOLIO_GOALS``), each with its due day, owner and value line. ``quests`` is ``reachable_quests``. None when no quest has an open goal to show.
     With ``plan`` (a request to lay out a coming period in a chat with no quest open) it is a planning snapshot that also lists the days of the period.
     With ``one_day`` (the period is a single day) the period is today alone, with no counts line and no day layout: the goals are listed with their due days for the
     writer to place only where they fit.
     With ``next_step`` ("what should I do first?") each quest also gives its newest notes, where the dated facts that decide an order are kept (a booking window, a moved
-    deadline, an order that slipped); ``ask_one`` False keeps the notes and leaves out the order to name one thing, for any other question. Never raises."""
+    deadline, an order that slipped); ``ask_one`` False keeps the notes and leaves out the order to name one thing, for any other question. ``finished`` is what the person just said they finished. Never raises."""
     if registry is None or not quests:
         return None
     window_days = 0 if (plan and one_day) else window_days
     try:
-        blocks: List[str] = []
+        blocks: List[str] = [said_finished(finished)] if finished else []
         today = person_today()
         notes: Dict[str, str] = {}
         if next_step and not plan:

@@ -309,7 +309,8 @@ LEAN: Tuple[Lean, ...] = (
     # ---- where things stand
     lean("quest_status", "How a quest or every quest is going is read: open, done, overdue, newest notes and logs; with mine, what they are responsible for and due across quests.", "reads",
          "quest_status get_my_rundown", quest_status, all_quests=flag(), mine=flag(), period=one_of("day", "week", "month", "quarter", "year")),
-    lean("recommend_next", "What to do next is worked out from goals, due days and notes.", "reads", "recommend_next", all_quests=flag()),
+    lean("recommend_next", "What to do next is worked out from goals, due days and notes.", "reads", "recommend_next", all_quests=flag(),
+         finished=text("What their message says they just finished, their words: the records may still list it as open.")),
     # ---- people and their answers
     lean("ask_person", "A question, approval or action is raised with a person in their asks.", "adds", "create_decision", required="summary",
          summary=text("All they need to act without asking back."), assignee=text("The teammate, as named."), kind=one_of("approve", "choose", "answer", "do"),
