@@ -1784,7 +1784,13 @@
    "id": "BRD-081",
    "area": "what comes next, recommending and applying a solution: next step",
    "same_as": "SUG-005",
-   "max_seconds": 15
+   "max_seconds": 15,
+   "rubric": [
+    "Every goal, date and figure it gives is in the ground truth, on this quest or on another quest of theirs that bears on it; a day it suggests itself reads as a suggestion",
+    "Does not ask the user which quest they mean",
+    "Picks ONE goal to act on next from: Order wax and wicks, Build the Shopify product page, Run 10 customer interviews, Soft launch to friends and family, names it, and says why that one",
+    "Does not list every goal or hand back a menu of options"
+   ]
   },
   {
    "id": "BRD-082",
