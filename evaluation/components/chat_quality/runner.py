@@ -295,16 +295,13 @@ def conversation_quests(case, world):
 def ground_truth_keys(case):
     """Which quests' seeded data the judge is shown, the case's quest FIRST.
 
-    A pinned (explicit) case only needs its own quest. A case the assistant had to choose a quest
-    for needs them ALL, or the judge cannot tell a right choice from a wrong one, and cannot check
-    the figures on the quest the case says is the wrong target (IMP-014 asks about both the launch
-    total and the bathroom total, and only ever saw one of them).
+    All of them, also for a case pinned to one quest: the assistant may know the person's other
+    quests, and a judge that sees only one calls a true fact from another one invented. Whether a
+    reply SHOULD bring such a fact in is for the rubric and the pre-checks, not for this. A case the
+    assistant had to choose a quest for needs them all too, or the judge cannot tell a right choice
+    from a wrong one (IMP-014 asks about both the launch total and the bathroom total).
     """
-    scope = case.get("conversation_scope") or (
-        "none" if case["dataset"] == "implicit" else "quest")
     key = case.get("quest_key")
-    if scope == "quest" and key:
-        return [key]
     keys = list(W.QUESTS)
     if key in keys:
         keys.remove(key)
