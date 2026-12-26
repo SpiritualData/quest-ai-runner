@@ -7,10 +7,11 @@ operation does and by what a call was given, never by the words of a message."""
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence
 
 from hubofhubs.api import Receipt
 
+from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import resolve_member
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means
 from quest_ai_runner.body.hands.system_operations.held import held_for_yes
 
@@ -55,6 +56,25 @@ def others_named(inputs: Mapping[str, Any], person: str) -> bool:
     if str(inputs.get("active") or "") == "on":       # a booking link that is turned on again
         return True
     return any(value and str(value) != person for value in named)
+
+
+def own_name_settled(inputs: Mapping[str, Any], person: str, members: Callable[[], Sequence[Mapping[str, Any]]]) -> Dict[str, Any]:
+    """The call with the person's own name or address given as their id, wherever it names people, so that a thing they keep for themselves does not count as put in front of
+    somebody else. ``members`` lists who is on the quest and is read only when a call names somebody. A name that two people share stays as it was given, and so waits for a yes."""
+    if not person or not others_named(inputs, person):
+        return dict(inputs)
+    on_quest = members()
+
+    def settled(value: Any) -> Any:
+        if isinstance(value, (list, tuple)):
+            return [settled(one) for one in value]
+        return person if value and resolve_member(value, on_quest)[0] == person else value
+
+    def within(given: Mapping[str, Any]) -> Dict[str, Any]:
+        return {key: settled(value) if key in PEOPLE_INPUTS else within(value) if isinstance(value, Mapping)
+                else [within(part) if isinstance(part, Mapping) else part for part in value] if isinstance(value, (list, tuple)) else value
+                for key, value in given.items()}
+    return within(inputs) if on_quest else dict(inputs)
 
 
 def held_or(entry: Entry, means: Optional[Means], why: str) -> Entry:

@@ -12,7 +12,7 @@ from esoi import implementation
 from hubofhubs.api import Operation, Receipt, ScopedThreadPoolExecutor, SystemOperating, clean_value
 
 from quest_ai_runner.body.hands.system_operations.cards import Waiting, taken_back
-from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, OPENING_ACCESS, PEOPLE_INPUTS, others_named, with_consent
+from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, OPENING_ACCESS, PEOPLE_INPUTS, others_named, own_name_settled, with_consent
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn
 from quest_ai_runner.body.hands.system_operations.hand_off import acting_entries
 from quest_ai_runner.body.hands.system_operations.held import ASKED_FLAGS, NOT_NAMED, held_for_yes, words_for
@@ -179,13 +179,15 @@ class QuestOperations(SystemOperating):
         """A change while the person's changes wait for their yes: onto this turn's card where the surface shows one, else into their asks."""
         entry = self.entries().get(name)
         given = dict(inputs or {})
-        if (entry is None or not entry.operation.open or name in IN_THEIR_WORDS or name in ASKED_ENOUGH or name in HELD_BY_THE_SYSTEM or name in OPENING_ACCESS or entry.operation.effect in FINAL_EFFECTS
-                or others_named(given, person) or self.asks_for_each_change(name)):      # refused, or waiting for a yes already
+        if entry is None or not entry.operation.open:
             return self.carry_out(name, given, person, subject)
         effect = entry.operation.effect
-        call = self.settle(entry, given, person, subject)
+        call = self.settle(entry, given, person, subject)      # first, so that who it names is known: their own name is not somebody else's
         if isinstance(call, Receipt):
             return call
+        if (name in IN_THEIR_WORDS or name in ASKED_ENOUGH or name in HELD_BY_THE_SYSTEM or name in OPENING_ACCESS or effect in FINAL_EFFECTS
+                or others_named(call.inputs, person) or self.asks_for_each_change(name)):      # refused, or waiting for a yes already
+            return self.carry_out(name, given, person, subject)
         if not self.turn.cards:
             if self.means.hold is None:
                 return Receipt(name, "refused", effect, why="their changes wait for a yes and nothing here can keep one, so it was not made")
@@ -215,7 +217,15 @@ class QuestOperations(SystemOperating):
         if missing:
             why = f"required inputs were not given{which_to_ask(self.quests(), self.turn.shared) if lacks_quest else ''}"
             return Receipt(name, "refused", effect, missing=missing, why=why)
+        if effect != "reads":
+            inputs = own_name_settled(inputs, person, lambda: self.members_of(quest_id))
         return Call(inputs, person, subject, quest_id, self.quests)
+
+    def members_of(self, quest_id: str) -> Sequence[Mapping[str, Any]]:
+        """Who is on the quest, none when it cannot be told."""
+        if not quest_id or self.means.client_factory is None:
+            return ()
+        return self.means.client_factory().list_assignable_members(quest_id) or ()
 
     def run_entry(self, entry: Entry, inputs: Dict[str, Any], person: str, subject: str) -> Receipt:
         """Settle the quest and the missing inputs, then run."""

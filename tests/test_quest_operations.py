@@ -6,7 +6,7 @@ import pytest
 from hubofhubs.api import Observation, SystemOperating
 from hubofhubs.world.tools.deep import DeepResult
 
-from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, PEOPLE_INPUTS
+from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, PEOPLE_INPUTS, others_named
 from quest_ai_runner.body.hands.system_operations.goal_facts import goal_sentence
 from quest_ai_runner.body.hands.system_operations.quest_operations import Means, QuestOperations, Turn, carry_out_approved
 from quest_ai_runner.body.hands.system_operations.receipts import ReadFrom, read_receipt
@@ -601,3 +601,31 @@ def test_a_change_of_a_quests_fields_is_told_in_the_words_that_were_saved():
 def test_a_new_goal_is_told_with_the_check_that_was_saved_for_it():
     said = goal_sentence("create_quest_goal", {"title": "Dry the roof", "criteria": "Two rains and no drip."}, {"period": "2026_04"}, None, "Fix the house")
     assert said == "The goal \u201cDry the roof\u201d is on Fix the house, April 2026. It is done when this holds: \u201cTwo rains and no drip\u201d."
+
+
+class Household(Quest):
+    """A quest with two people on it who share a first name, and a third."""
+
+    def list_assignable_members(self, quest_id):
+        return [{"user_id": "u1", "name": "Ana Silva", "email": "silva@example.org"}, {"user_id": "u2", "name": "Ana Reis", "email": "reis@example.org"},
+                {"user_id": "u3", "name": "Bo Lund", "email": "bo@example.org"}]
+
+
+def filled(system, name, **given):
+    return {**{key: "blue door" for key in system.entries()[name].operation.inputs.get("required") or ()}, **given}
+
+
+@pytest.mark.parametrize("who, as_given", [("Ana Silva", "u1"), ("silva@example.org", "u1"), ("u1", "u1"), ("Ana", "Ana"), ("Ana Reis", "Ana Reis"), ("Bo", "Bo"), ("Joana", "Joana")])
+def test_the_persons_own_name_is_themselves_and_a_shared_name_is_not(who, as_given):
+    system = operations(Household())
+    call_made = system.settle(system.entries()["create_quest_goal"], filled(system, "create_quest_goal", assignee=who, steps=[{"title": "call", "assignee": who}]), "u1", HOME)
+    assert (call_made.inputs["assignee"], call_made.inputs["steps"][0]["assignee"]) == (as_given, as_given)
+    assert others_named(call_made.inputs, "u1") is (as_given != "u1")
+
+
+def test_a_goal_under_their_own_name_is_made_at_once_and_waits_only_while_all_their_changes_do():
+    asks = []
+    system = operations(Household(), hold=lambda held: asks.append(held) or "ask_1")
+    goal = filled(system, "create_quest_goal", assignee="Ana Silva")
+    assert call(system, "create_quest_goal", goal).state != "waiting" and not asks
+    assert system.hold("create_quest_goal", goal, "u1", HOME).state == "waiting" and asks
