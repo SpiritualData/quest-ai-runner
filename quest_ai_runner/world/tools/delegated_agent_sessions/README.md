@@ -12,7 +12,7 @@ Part of [Tools](../README.md)
 | 2 | `real_process` | 100% (11 of 11 cases) | free |  |
 | 3 | Subprocess Runner Scenarios (`subprocess_runner`) | 100% (11 of 11 cases) | free |  |
 
-How sure: `acp_runner` and `real_process` are level.
+How sure: `acp_runner` and `real_process`, `subprocess_runner` are level.
 
 The one in use is chosen at the deciding stage of the cascade (see the leaderboard), which can differ from the latest run ranked here.
 
