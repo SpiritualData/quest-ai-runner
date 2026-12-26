@@ -22,7 +22,7 @@ from quest_ai_runner.consciousness.judgment_calls.run_asks import mark as run_as
 from quest_ai_runner.consciousness.judgment_calls.worker_ask_adoption import adopt_worker_asks
 from quest_ai_runner.consciousness.request_intake.chat_learning import learn_after
 from quest_ai_runner.consciousness.request_intake.chat_turn import Models
-from quest_ai_runner.consciousness.request_intake.host_means import TurnVendor, optional
+from quest_ai_runner.consciousness.request_intake.host_means import TurnVendor, guide_of, optional
 from quest_ai_runner.consciousness.request_intake.task_findings import put_up_findings
 from quest_ai_runner.consciousness.request_intake.task_host import TaskHost
 from quest_ai_runner.consciousness.request_intake.task_turn import QueuedTask, run_task
@@ -269,7 +269,7 @@ def run_queued_task(services: Services, run: TaskRun) -> TaskResult:
 
     assembler = services.context_assembler
     means = Means(registry=services.tools, client_factory=lambda: client, retrieval=services.retrieval, assembler=assembler, web=services.web,
-                  guidance=services.guidance, ask_model=ask)
+                  guidance=services.guidance, guide=guide_of(lambda: client), ask_model=ask)
     models = Models(TurnVendor(provider), services.registry.resolve_tier)
     hand_first = run.goal or (f"Go on with this task: {' '.join(run.brief.split())}" if run.resume_session_id else "")
     task = QueuedTask(run.brief, person=person, quest_id=run.quest_id, about=run.about, now=time.strftime("%Y-%m-%dT%H:%M%z (%A)"), voice=run.voice,

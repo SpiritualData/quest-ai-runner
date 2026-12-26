@@ -8,9 +8,12 @@ import logging
 from dataclasses import dataclass
 from typing import Any, Callable, Optional, Tuple
 
+from hubofhubs.api import Observation
+
 from quest_ai_runner.body.configuration.services import Services, optional, wire_services
 from quest_ai_runner.body.hands.quest_operations.tools_quest_collections import quest_log_entries
 from quest_ai_runner.body.hands.system_operations.entries import Means
+from quest_ai_runner.body.internal_context.quest.client.quest_client_support import QuestApiError
 from quest_ai_runner.consciousness.request_intake.chat_turn import Models
 
 log = logging.getLogger("quest-ai-runner.host_means")
@@ -77,6 +80,21 @@ def logs_reader(factory: Optional[Callable[[], Any]]) -> Optional[Callable[[str]
     return lambda quest_id: optional("the quest's logs", lambda: quest_log_entries(factory(), quest_id).text)
 
 
+def guide_of(factory: Optional[Callable[[], Any]]) -> Optional[Callable[[str], Any]]:
+    """``Means.guide``: Quest's documentation for a question, read through the account's client, or None without one that can."""
+    if factory is None or not callable(getattr(factory(), "documentation", None)):
+        return None
+
+    def read(question: str) -> Observation:
+        try:
+            sections = factory().documentation(question)
+        except QuestApiError as error:
+            log.warning("Quest's documentation could not be read: %s", error)
+            return Observation(kind="error", error="Quest's documentation could not be read just now")
+        return Observation(kind="query", text="\n\n".join(f"{section.get('locator', '')}\n{section.get('text', '')}".strip() for section in sections))
+    return read
+
+
 def wire_turns(cfg: Any, notify: Optional[Callable[[str], None]] = None) -> Wired:
     """What a lane's turns use, wired from ``cfg``."""
     services = wire_services(cfg, notify=notify)
@@ -86,7 +104,7 @@ def wire_turns(cfg: Any, notify: Optional[Callable[[str], None]] = None) -> Wire
         return services.provider.answer([{"role": "user", "content": prompt}], model=services.registry.resolve_tier("fast"))
 
     means = Means(registry=services.tools, client_factory=factory, retrieval=services.retrieval, assembler=services.context_assembler, web=services.web,
-                  record_reader=logs_reader(factory), guidance=services.guidance, deep_worker=services.deep_runner, ask_model=ask)
+                  record_reader=logs_reader(factory), guidance=services.guidance, guide=guide_of(factory), deep_worker=services.deep_runner, ask_model=ask)
     person = optional("who the account is", lambda: person_of(factory)) or UNKNOWN_PERSON
     worker_folder = getattr(getattr(services.deep_runner, "cfg", None), "working_dir", "") or cfg.corpus_root or ""
     return Wired(services, means, person, tuple(cfg.orchestrator.private_path_roots), str(worker_folder) if services.deep_runner else "")

@@ -3,7 +3,8 @@ import pytest
 from hubofhubs.api import ModelProvider
 
 from quest_ai_runner.body.configuration.config import RunnerConfig
-from quest_ai_runner.consciousness.request_intake.host_means import TurnVendor, means_and_models, wire_turns
+from quest_ai_runner.body.internal_context.quest.client.quest_client import QuestApiError, QuestClient
+from quest_ai_runner.consciousness.request_intake.host_means import TurnVendor, guide_of, means_and_models, wire_turns
 from quest_ai_runner.consciousness.request_intake.host_turn import FlowBrain, HostTurn
 from tests.test_chat_turn import Vendor, says
 
@@ -46,3 +47,24 @@ def test_a_routed_provider_answers_tool_calls_through_its_routing():
 
     provider = TurnVendor(Routed())
     assert provider.tool_turn([], model="fast").text == "routed" and provider.tokens_in == 7 and provider.provider.call_count == 1
+
+
+def test_the_documentation_is_read_through_the_account_and_a_failed_read_says_so():
+    client = QuestClient("https://quest.example", "key")
+    asked = []
+
+    def request(method, path, *, params=None, body=None):
+        asked.append((method, path, params))
+        return {"sections": [{"locator": "https://docs.example/quests", "text": "Archive: the quest's menu."}]}
+
+    client._request = request
+    read = guide_of(lambda: client)
+    assert read("How do I archive a quest?").text == "https://docs.example/quests\nArchive: the quest's menu."
+    assert asked == [("GET", "/api/quest-ai/guide", {"question": "How do I archive a quest?"})]
+
+    def refuse(method, path, *, params=None, body=None):
+        raise QuestApiError("not found", status=404)
+
+    client._request = refuse
+    assert read("anything").kind == "error"
+    assert guide_of(None) is None and guide_of(lambda: object()) is None

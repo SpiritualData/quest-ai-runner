@@ -190,6 +190,14 @@ def test_a_queued_task_is_offered_no_further_background_work_and_keeps_record_op
     assert "search_my_records" in offered
 
 
+def test_a_queued_task_reads_the_documentation_of_quest():
+    asked = []
+    ex, client, provider = executor(Worker(), calls(("quest_guide", {"question": "How do I archive a quest?"})), says("Open the quest's menu and choose Archive: [Quests](https://docs.example/quests)."))
+    client.documentation = lambda question: asked.append(question) or [{"locator": "https://docs.example/quests", "text": "Archive: the quest's menu."}]
+    outcome = ex.execute({"id": "t1", "text": "How do I archive a quest? Tell me here.", "status": "in_progress"})
+    assert asked == ["How do I archive a quest?"] and "choose Archive" in outcome.result
+
+
 def test_an_ask_that_waits_starts_no_second_piece_of_work():
     worker = Worker(DeepResult(met=False, output="asked", decision_id="d1"))
     outcome, _, _ = run(worker, calls(HAND, HAND), says("I need an answer."))

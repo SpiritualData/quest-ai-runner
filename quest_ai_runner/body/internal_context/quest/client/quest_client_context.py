@@ -15,6 +15,12 @@ from quest_ai_runner.body.internal_context.quest.client.quest_client_support imp
 class ContextEntriesMixin:
     """Email, context entries, reflections and insight collections."""
 
+    def documentation(self, question: str) -> List[Dict[str, str]]:
+        """GET /api/quest-ai/guide: the sections of Quest's documentation that answer a question, each with its ``locator`` (the page's address) and ``text``. The search is
+        Quest's own, the one its chat uses. Raises ``QuestApiError`` when it could not be read; a server without the route answers 404."""
+        found = self._request("GET", "/api/quest-ai/guide", params={"question": question[:500]}) or {}
+        return [dict(section) for section in found.get("sections") or ()]
+
     def send_quest_email(self, quest_id: str, *, subject: str, body: str,
                          rep_id: Optional[str] = None,
                          task_id: Optional[str] = None,
