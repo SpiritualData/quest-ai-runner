@@ -21,7 +21,7 @@ BRAINSTORM, NORMAL = "brainstorm", "normal"
 CORRECTED_AFTER = "corrected_after"
 #: What their words say about a card, given with a call to make it. A bare yes belongs to what was last spoken of, and code holds a call to that.
 SAID_OF_CARD = "said_of_card"
-NAMED, LAST_SPOKEN_OF, ONLY_THE_CHANGE = "they say which card to make", "a yes or go ahead that names no card", "a yes to changing the card"
+NAMED, LAST_SPOKEN_OF, ONLY_THE_CHANGE = "they say which card to make, or to make them all", "a yes or go ahead that names no card", "a yes to changing the card"
 
 
 def named(record: Mapping[str, Any]) -> str:
@@ -95,8 +95,8 @@ class ConversationOperations(SystemOperating):
             many = len(self.cards) > 1
             names = ", ".join(dict.fromkeys(key for record in self.records.values() for key in record.get("arguments") or {}))
             what = "; ".join(f"\u201c{name}\u201d: {stated(record)}" for name, record in self.records.items()) if many else stated(next(iter(self.records.values())))
-            one = "Only the waiting change that `card` names" if many else "The change waiting on the card"
-            ends = f"; the others stay as they are. Waiting are {what}." if many else f": {what}."
+            one = "The waiting change that `card` names" if many else "The change waiting on the card"
+            ends = f". Each card takes its own call, and this one says nothing about the others: a yes to both or all is a call for each. The cards: {what}." if many else f": {what}."
             last = " and ".join(f"\u201c{name}\u201d" for name in self.current)
             other = f" Another card than the one last spoken of, on a yes that names none. Last spoken of: {last or 'none of them'}." if len(self.current) < len(self.cards) else ""
             which = {"card": {"type": "string", "enum": list(self.cards), "description": "The card they mean, by its name. Values for one card never go onto another."}} if many else {}

@@ -14,9 +14,9 @@ def registry(calls):
             return ToolResult(True, f"{name} done", data={"id": "goal_9"})
         return run
 
-    spec = lambda name, *required: ToolSpec(name=name, description=name, handler=handler(name),      # noqa: E731
-                                            parameters={"type": "object", "required": list(required), "properties": {key: {"type": "string"} for key in required}})
-    return ToolRegistry([spec("create_quest_goal", "title"), spec("delete_quest_goal", "goal_id")])
+    spec = lambda name, *required, optional=(): ToolSpec(name=name, description=name, handler=handler(name),      # noqa: E731
+                                            parameters={"type": "object", "required": list(required), "properties": {key: {"type": "string"} for key in (*required, *optional)}})
+    return ToolRegistry([spec("create_quest_goal", "title", optional=("start_time",)), spec("delete_quest_goal", "goal_id")])
 
 
 def test_a_change_that_waits_goes_on_the_card_and_runs_once_the_button_is_pressed():
@@ -30,6 +30,18 @@ def test_a_change_that_waits_goes_on_the_card_and_runs_once_the_button_is_presse
     record = record_of("awaiting_approval", [(w.operation, w.inputs) for w in system.waiting], "add stretch", means.registry.get)
     ran = practiced_run(record, {}, run_step_of(means, PERSON, "add stretch"))
     assert ran["ok"] and [name for name, _ in calls] == ["create_quest_goal"] and ran["view"]["undoable"]
+
+
+def test_a_card_that_holds_two_changes_gives_each_only_its_own_values():
+    calls = []
+    means = Means(registry=registry(calls))
+    record = record_of("awaiting_approval", [("create_quest_goal", {"title": "rise", "start_time": "07:00"}), ("create_quest_goal", {"title": "curtains"})], "add two", means.registry.get)
+
+    by_words = practiced_run(record, {}, run_step_of(means, PERSON, "add two"))
+    by_button = practiced_run(record, {"1.title": "rise early", "2.title": "curtains"}, run_step_of(means, PERSON, "add two"))
+
+    assert by_words["ok"] and by_button["ok"]
+    assert [args for _, args in calls] == [{"title": "rise", "start_time": "07:00"}, {"title": "curtains"}, {"title": "rise early", "start_time": "07:00"}, {"title": "curtains"}]
 
 
 def test_with_no_card_and_no_asks_a_change_that_waits_is_not_made():

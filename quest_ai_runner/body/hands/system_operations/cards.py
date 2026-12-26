@@ -56,11 +56,13 @@ def arguments_of(changes: Sequence[Tuple[str, Mapping[str, Any]]], words: str, s
         prefix = f"{number}{PART}" if len(changes) > 1 else ""
         seen = {key: value for key, value in inputs.items() if key not in UNSEEN}
         steps.append({"call": operation, "from": "request", "writes": True, "arguments": {f"{prefix}{key}": value for key, value in inputs.items()}})
+        own = steps[-1]["fields"] = []      # which inputs are this change's: a value for one never goes to the other
         for field in fields_for(spec_of(operation), seen):
             value = seen.get(field["name"])
             source = source_of(field, value, words, Names(), subject or None)
             field = {**field, "name": f"{prefix}{field['name']}", "required": bool(field["required"]) and value not in (None, "")}
             fields.append(field)
+            own.append(field["name"])
             arguments[field["name"]] = {"value": value, "source": source}
     return steps, fields, arguments
 
