@@ -32,7 +32,7 @@ def test_task_line_shows_the_scheduled_start():
 
 
 def test_a_name_given_to_a_quest_is_a_change_and_is_put_back(monkeypatch):
-    base = {"collections": {}, "tasks": {}, "all_collection_ids": []}
+    base = {"collections": {}, "tasks": {}, "all_collection_ids": [], "all_quest_ids": []}
     quest = {"notes": {}, "goals": {}}
     before, after = ({**base, "quests": {"fitness": {**quest, "name": name}}} for name in (None, "Riverside sub-52"))
     assert "quest[fitness].name: None -> 'Riverside sub-52'" in W.diff(before, after)
