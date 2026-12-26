@@ -14,8 +14,9 @@ from quest_ai_runner.body.internal_context.quest.spec_records import QuestSpecRe
 
 KNOWN = re.compile(r"^- (?P<claim>.+) \((?P<kind>assumption|best guess|evidence|theory|perspective|lesson); source: (?P<source>.*)\)$")
 DUE = re.compile(r"^Due (?P<day>\d{4}-\d{2}-\d{2}): (?P<sentence>.+)$")
-KEPT_WITH_THE_PERSON = ("How they want to be answered (the language, length, tone or form of the replies to them) is no part of this quest: it is kept with the person already, for every chat. "
-                        "Leave it out, also when it is all they settle.")
+KEPT_ELSEWHERE = ("Two things have a home already, so leave them out, also when they are all that is settled. How they want to be answered (the language, length, tone or form of the replies to "
+                  "them) is kept with the person, for every chat. And what they ask to have saved in the quest (a note, a goal, a deadline, a habit, an entry of a log) is saved there by the request "
+                  "itself, where it is found again: neither its content nor anything that only follows from it is kept a second time.")
 NEEDS_A_SOLUTION = "a quest keeps what is known with a solution, and it has none yet: add the one this belongs to first and name it in about"
 THEIR_FIELD = "so it is theirs"                  # how ``spec_records.said_plainly`` says that a person wrote the field
 TRIES = 4                                        # a write finds that somebody else changed the solution meanwhile, and is made again on what is there now
@@ -59,7 +60,7 @@ class QuestSpecifications(QuestSpecRecords):
 
     def about(self) -> str:
         """Where the work is done, and what has a home of its own there and so is never written here."""
-        return f"The quest “{self.name or self.vision or 'without a name'}”, which others may share. {KEPT_WITH_THE_PERSON}"
+        return f"The quest “{self.name or self.vision or 'without a name'}”, which others may share. {KEPT_ELSEWHERE}"
 
     def read(self, subject: str = "") -> Mapping[str, Mapping[str, Mapping[str, Any]]]:
         tables: Dict[str, Dict[str, Any]] = {name: dict(rows) for name, rows in super().read(self.quest_id).items()}

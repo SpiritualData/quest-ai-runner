@@ -243,8 +243,8 @@ def test_a_yes_to_many_things_puts_each_with_its_own_and_names_only_what_was_wri
     assert "Belongs to 11." in kept and "Belongs to 99." not in kept and "Belongs to 99." in lost
 
 
-def test_how_a_person_wants_to_be_answered_is_told_to_be_kept_elsewhere():
-    """A wish for replies in Portuguese was kept with the person and then a second time as a solution of the quest, which others share."""
+def test_what_has_a_home_already_is_told_to_be_left_out():
+    """A wish for replies in Portuguese was kept with the person and then a second time as a solution of the quest, which others share; one note asked for became a solution, a milestone and a finding too."""
     from quest_ai_runner.body.internal_context.quest.quest_specifications import QuestSpecifications
     about = QuestSpecifications(None, "quest_1", "Learn Portuguese").about()
-    assert "“Learn Portuguese”" in about and "kept with the person already" in about
+    assert "“Learn Portuguese”" in about and "kept with the person" in about and "saved there by the request itself" in about

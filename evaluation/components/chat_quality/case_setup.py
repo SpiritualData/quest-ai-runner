@@ -478,7 +478,7 @@ class CaseSetup:
         self.undo.append(restore)
 
     def records(self):
-        return self.record_rows() if self.watching else {}
+        return self.record_rows() if self.uid and INPROCESS else {}      # every case: what a reply says it kept is there or it is not
 
     # runner environments ------------------------------------------------------------------
 
