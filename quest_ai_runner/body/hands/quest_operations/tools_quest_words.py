@@ -4,6 +4,7 @@ Role: wiring only. The words are the person's own message, given by the host, ne
 ask: it is never handed to a model, so no model rewords it. While such a check is open in a conversation, the same operation takes a message that replies to it, from whoever may edit the quest."""
 from __future__ import annotations
 
+import logging
 from typing import Any, Callable, Dict, Mapping, Optional
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_ops import QUEST_ID_PARAM, quest_id_of
@@ -11,6 +12,7 @@ from quest_ai_runner.consciousness.judgment_calls.ask_policy import record_turn_
 from quest_ai_runner.intelligence.higher_mind.objectives.take_in_words import take_in_words
 from quest_ai_runner.world.tools.tools import ToolContext, ToolResult, ToolSpec
 
+log = logging.getLogger(__name__)
 WORDS_TOOL = "take_in_words"
 
 DESCRIPTION = ("Take in what the person says in their own open words about something new they want, a new quest or something new for a quest, and show them what was "
@@ -33,6 +35,7 @@ def take_in_words_spec(client_factory: Callable[[], Any], person: str, message: 
         new = bool(args.get("new")) or not quest_id
         done = take_in_words(client_factory(), person, message, ask_model, quest_id, new, act=open_ask.get("act") if answering else None, conv_id=conv_id)
         if done["status"] != "written":
+            log.warning("take_in_words: %s for a %s quest: %s", done["status"], "new" if new else "kept", done["message"])
             return ToolResult(ok=False, data=done, text=f"{done['message']} Tell the person exactly this and nothing more about it.")
         done["answered"] = str(open_ask.get("decision_id") or "") if answering else ""
         ask = done["ask"]
