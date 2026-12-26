@@ -55,8 +55,9 @@ ANSWERS_SHOWN, OTHERS_SHOWN, REPEATED_UP_TO = 14, 6, 1500
 #: confirm words just said would make a form of the talk, and asking before the check is shown would ask twice.
 IN_THEIR_WORDS = frozenset(("save_answer", "take_back_answer", "take_in_words", "remember_preference"))
 #: Changes that change nothing the person holds until they press something, or that only take back or pass on what they just said about their own queued or running work: a card that is
-#: itself the ask, a task not started taken off the queue, and a message to a task that runs and can't wait. A yes before these would ask twice.
-ASKED_ENOUGH = frozenset(("propose_quest_improvement", "cancel_queued_task", "message_running_task"))
+#: itself the ask, a big change of a specification that is prepared and then put up with every part named, a task not started taken off the queue, and a message to a task that runs and can't wait.
+#: A yes before these would ask twice.
+ASKED_ENOUGH = frozenset(("propose_quest_improvement", "change_whole_spec", "cancel_queued_task", "message_running_task"))
 
 #: What keeping how they like replies leaves for this very reply.
 ANSWER_THAT_WAY = "it holds from this reply on: where they found your last answer wrong in form, give what it held once more in the way they like, and say in a few words that you will keep to it."

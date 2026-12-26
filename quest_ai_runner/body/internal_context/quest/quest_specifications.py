@@ -2,8 +2,8 @@
 
 Role: ``QuestSpecRecords`` for one quest, with the two things a quest keeps in another shape than a folder does. The intent is the quest itself: its name and its vision are the person's, so they
 are read here and never written. What is known is kept by a solution, one line for each thing in its ``knowledge``, so a rule for the whole quest goes to its first solution, where every chat on the quest reads it; the rest of that text stays
-as it is. Every write is the AI's own: Quest keeps a field a person wrote as theirs. Two are made there too, with the words they rest on: a change the person said yes to (``approved``), and one more
-line of what is known, since that is what the person just said and it leaves theirs as it was."""
+as it is. Every write is the AI's own: Quest keeps a field a person wrote as theirs. Three are made there too, with the words they rest on: a change the person said yes to (``approved``), and one more
+line of what is known or one more milestone, since that is what the person just said and it leaves theirs as it was."""
 from __future__ import annotations
 
 import hashlib
@@ -13,6 +13,7 @@ from typing import Any, Dict, List, Mapping, Tuple
 from quest_ai_runner.body.internal_context.quest.spec_records import QuestSpecRecords, outcome, same
 
 KNOWN = re.compile(r"^- (?P<claim>.+) \((?P<kind>assumption|best guess|evidence|theory|perspective|lesson); source: (?P<source>.*)\)$")
+DUE = re.compile(r"^Due (?P<day>\d{4}-\d{2}-\d{2}): (?P<sentence>.+)$")
 NEEDS_A_SOLUTION = "a quest keeps what is known with a solution, and it has none yet: add the one this belongs to first and name it in about"
 THEIR_FIELD = "so it is theirs"                  # how ``spec_records.said_plainly`` says that a person wrote the field
 TRIES = 4                                        # a write finds that somebody else changed the solution meanwhile, and is made again on what is there now
@@ -66,9 +67,11 @@ class QuestSpecifications(QuestSpecRecords):
     def apply(self, edit: Mapping[str, Any]) -> Mapping[str, Any]:
         self.said = {}
         answer = self.write(edit)
-        if self.approved and edit.get("words") and THEIR_FIELD in str(answer.get("reason") or ""):
+        fields = edit.get("fields") or {}
+        one_more = edit.get("op") == "milestone" and not fields.get("dropped") and not fields.get("met")
+        if (self.approved or one_more) and edit.get("words") and THEIR_FIELD in str(answer.get("reason") or ""):
             self.said = {"human_statement": str(edit["words"])}
-            answer = self.write({**edit, "words": ""})
+            answer = self.write(edit)
         return answer
 
     def write(self, edit: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -150,8 +153,13 @@ class QuestSpecifications(QuestSpecRecords):
         """The day a milestone is due. A milestone in Quest has no day of its own, so it is kept beside it as what is known."""
         if answer.get("status") not in ("applied", "unchanged"):
             return answer
-        told = self.add_known({"claim": f"Due {day}: {sentence}", "kind": "assumption", "source": f'person: "{words}"', "solution_ids": solution_id}, words)
+        told = self.add_known({"claim": f"Due {day}: {sentence}", "kind": "assumption", "source": f'person: "{words}"', "solution_ids": solution_id, "replaces": ";".join(self.days_of(solution_id, sentence, day))}, words)
         return answer if answer["status"] == "applied" and told["status"] in ("applied", "unchanged") else {**told, "before": ""}
+
+    def days_of(self, solution_id: str, sentence: str, but: str = "") -> List[str]:
+        """The lines that give a milestone's day, without the one of the day ``but``: a day that moved, or of a step that is dropped, no longer holds."""
+        found = ((ident, DUE.match(str(row["claim"]))) for ident, row in self.read()["knowledge"].items() if ident.split("#")[0] == solution_id)
+        return [ident for ident, told in found if told and same(told["sentence"], sentence) and told["day"] != but]
 
     def dropped(self, solution_id: str, sentence: str, words: str) -> Mapping[str, Any]:
         """A milestone that is no longer planned is taken off the ladder, with the words in which the person said so; Quest's history of the solution keeps it."""
@@ -161,7 +169,12 @@ class QuestSpecifications(QuestSpecRecords):
         left = [entry for entry in entries if not same(entry.get("sentence"), sentence)]
         if len(left) == len(entries):
             return {"status": "refused", "reason": NO_SUCH_MILESTONE}
-        return outcome(self.client.edit_spec_record(solution_id, {}, int(record.get("revision") or 1), milestone_entries=left, human_statement=words)) or {"status": "applied", "before": sentence}
+        answer = outcome(self.client.edit_spec_record(solution_id, {}, int(record.get("revision") or 1), milestone_entries=left, human_statement=words))
+        if answer:
+            return answer
+        days = self.days_of(solution_id, sentence)
+        gone = self.without_known(days, words) if days else {"status": "applied"}
+        return {"status": "applied", "before": sentence} if gone["status"] == "applied" else gone
 
     def reached(self, solution_id: str, sentence: str, words: str) -> Mapping[str, Any]:
         """A milestone that is there is marked reached; Quest gives it the day, and takes it only with the words in which the person said so."""

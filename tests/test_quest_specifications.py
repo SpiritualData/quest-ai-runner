@@ -139,6 +139,32 @@ def test_a_milestone_that_is_dropped_leaves_the_ladder_and_why_is_kept():
     assert kept == (why,) and [entry["id"] for entry in quest.records["r1"]["milestoneEntries"]] == ["m1"] and why in quest.records["r1"]["fields"]["knowledge"]
 
 
+def due(quest):
+    return [line for line in quest.records["r1"]["fields"].get("knowledge", "").splitlines() if line.startswith("- Due ")]
+
+
+def test_a_day_that_moves_takes_the_place_of_the_earlier_one_and_goes_with_the_step():
+    quest, sentence = SpecifiedQuest(), "The attic is warm."
+    for day, words in (("2027-03-01", "The attic has to be warm by 1 March 2027"), ("2027-04-01", "The attic has until 1 April 2027")):
+        settled(quest, words, [{"type": "milestone", "about": "r1", "sentence": sentence, "target": day, "words": words}])
+    assert len(due(quest)) == 1 and due(quest)[0].startswith(f"- Due 2027-04-01: {sentence}")
+    settled(quest, "Ada moves out, so we drop the warm attic.", [{"type": "retire", "about": "r1", "milestone": sentence, "why": "The warm attic is dropped because Ada moves out.", "words": "we drop the warm attic"}])
+    assert due(quest) == [] and [entry["id"] for entry in quest.records["r1"]["milestoneEntries"]] == ["m1"]
+
+
+def test_one_more_step_on_a_ladder_a_person_wrote_is_added_with_their_words_and_the_others_stay():
+    class Theirs(SpecifiedQuest):
+        def edit_spec_record(self, record_id, fields, expected_revision, **more):
+            if more.get("milestone_entries") is not None and not more.get("human_statement"):
+                return {"refused": True, "code": "FIELD_LOCKED", "lockedFields": ["milestones"]}
+            return super().edit_spec_record(record_id, fields, expected_revision, **more)
+    quest, words = Theirs(), "We also have to fix the hatch by 15 January 2027"
+    kept, _ = settled(quest, words, [{"type": "milestone", "about": "r1", "sentence": "The hatch is tight.", "target": "2027-01-15", "words": words}])
+    assert kept == ("The hatch is tight. (a milestone, due 2027-01-15)",)
+    assert [entry["sentence"] for entry in quest.records["r1"]["milestoneEntries"]] == [entry["sentence"] for entry in LADDER] + ["The hatch is tight."]
+    assert len(due(quest)) == 1 and f'source: person: "{words}"' in due(quest)[0]
+
+
 def test_an_old_rule_with_another_solution_goes_or_the_new_one_does_not_stay():
     class Kept(SpecifiedQuest):
         def edit_spec_record(self, record_id, fields, expected_revision, **more):
