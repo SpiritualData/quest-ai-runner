@@ -1,9 +1,10 @@
 """Quest's operations as the hub's flow meets them: what is offered, what each call's receipt says, and what may never happen. Fakes only."""
 import copy
 import re
+from types import SimpleNamespace
 
 import pytest
-from hubofhubs.api import Observation, SystemOperating
+from hubofhubs.api import Asked, Observation, RequestRecord, Response, SystemOperating
 from hubofhubs.world.tools.deep import DeepResult
 
 from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, HELD_BY_THE_SYSTEM, PEOPLE_INPUTS, others_named
@@ -13,6 +14,7 @@ from quest_ai_runner.body.hands.system_operations.receipts import ReadFrom, read
 from quest_ai_runner.body.hands.system_operations.sentences import OWN_WORDS, sentences_for, values_of
 from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest
 from quest_ai_runner.intelligence.higher_mind.objectives.scope_tags import card_visible_to_turn
+from quest_ai_runner.consciousness.request_intake.chat_events import close
 from quest_ai_runner.world.tools.tools import ToolRegistry, ToolResult, build_tool_registry, set_quest_client_factory
 from quest_ai_runner.world.tools.tools_status import ToolStatus
 
@@ -184,7 +186,19 @@ def test_a_plan_that_only_answers_changes_nothing_and_docs_only_reads_no_records
     assert answers["list_quest_notes"].open and answers["web_search"].open and not answers["add_quest_note"].open
     assert "plan" in answers["add_quest_note"].closed_because
     docs = listed(operations(turn=Turn(docs_only=True), web=Web(), guide=lambda q: Observation(kind="query", text="Press the plus.")))
-    assert [n for n, o in docs.items() if o.open] == ["quest_guide"]
+    assert sorted(n for n, o in docs.items() if o.open) == ["offer_subscription", "quest_guide"]
+    assert answers["offer_subscription"].open and "offer_subscription" not in listed(operations())
+
+
+def test_what_a_plan_leaves_closed_puts_the_subscribe_button_under_the_reply():
+    receipt = call(operations(turn=Turn(docs_only=True)), "offer_subscription", {"what": "add a habit"})
+    host = SimpleNamespace(sent=[], reads=[])
+    host.send = lambda kind, text="", **more: host.sent.append((kind, more.get("data")))
+    asked = RequestRecord(Asked("Add a habit"))
+    for receipts, wanted in (((receipt,), [("subscription_required", {"feature": "chat"})]), ((), [])):
+        host.sent.clear()
+        close(Response("Your plan leaves that out.", asked.received(receipts)), host, "chat")
+        assert [sent for sent in host.sent if sent[0] == "subscription_required"] == wanted
 
 
 def test_the_likeliest_operations_come_first():

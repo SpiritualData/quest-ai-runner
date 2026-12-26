@@ -19,7 +19,7 @@ from quest_ai_runner.body.hands.system_operations.consent import FINAL_EFFECTS, 
 from quest_ai_runner.body.hands.system_operations.entries import Call, Entry, Means, Turn
 from quest_ai_runner.body.hands.system_operations.hand_off import acting_entries
 from quest_ai_runner.body.hands.system_operations.held import ASKED_FLAGS, NOT_NAMED, held_for_yes, words_for
-from quest_ai_runner.body.hands.system_operations.reads import own_entries, reading_entries
+from quest_ai_runner.body.hands.system_operations.reads import SUBSCRIPTION, own_entries, plan_entries, reading_entries
 from quest_ai_runner.body.hands.system_operations.task_operations import WORKER
 from quest_ai_runner.body.hands.system_operations.tool_operations import tool_entries
 from quest_ai_runner.body.hands.system_operations.which_quest import ReachableQuest, name_of, reachable, which_quest, which_to_ask
@@ -67,7 +67,7 @@ RECEIPT_DRAWN = frozenset(("save_answer",))
 
 def closed_by_plan(operation: Operation, turn: Turn) -> str:
     """Why the person's plan does not include an operation, empty when it does."""
-    if turn.docs_only and operation.name != "quest_guide":
+    if turn.docs_only and operation.name not in ("quest_guide", SUBSCRIPTION):
         return DOCS_ONLY
     return ANSWERS_ONLY if turn.answers_only and operation.effect != "reads" else ""
 
@@ -103,7 +103,7 @@ class QuestOperations(SystemOperating):
     def entries(self) -> Mapping[str, Entry]:
         if self.known is None:
             means, turn = self.means, self.turn
-            every = (*tool_entries(means, turn), *own_entries(means, turn), *reading_entries(means), *acting_entries(means, turn))
+            every = (*tool_entries(means, turn), *own_entries(means, turn), *reading_entries(means), *acting_entries(means, turn), *plan_entries(turn))
             offered = {entry.operation.name: within_plan(entry, turn) for entry in every if entry.operation.name not in SECOND_ROUTES}
             ruled = offered if self.approved else with_consent(offered, means)
             back = {operation for operation, _ in turn.take_backs}

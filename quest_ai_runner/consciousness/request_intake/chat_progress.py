@@ -14,7 +14,7 @@ READING = {"list": "Looking up", "find": "Looking for", "read": "Reading", "sear
 CHANGING = {**dict.fromkeys(("add", "create", "send", "propose"), "Preparing"), **dict.fromkeys(("change", "update", "set", "move", "mark"), "Preparing a change to"),
             "remove": "Preparing to remove", "delete": "Preparing to remove", "log": "Preparing", "record": "Preparing", "track": "Preparing"}
 #: Operations whose own names are not words a person would use for them.
-WORDED = {"web_search": "Searching the web for", "quest_guide": "Reading Quest's guide on", "quest_status": "Checking how the quest is going", "recommend_next": "Working out what comes next",
+WORDED = {"web_search": "Searching the web for", "offer_subscription": "Checking what your plan includes for", "quest_guide": "Reading Quest's guide on", "quest_status": "Checking how the quest is going", "recommend_next": "Working out what comes next",
           "hand_to_ai_agent": "Handing to an AI agent:", "work_through_records": "Working through your records:", "hand_to_deep_worker": "Starting an AI agent on", "take_in_words": "Taking in what you said", "read_web_page": "Reading a web page", "list_quest_goals": "Looking at your goals", "list_quest_notes": "Reading your notes", "get_days": "Looking at your days", "remember_preference": "Keeping how you like replies", "hand_over_goal": "Handing over the goal"}
 #: Reads of the public web, whose trace names the sites opened rather than records.
 WEB_READS = ("web_search", "read_web_page")

@@ -83,6 +83,9 @@ class Models:
         """The models that see to what a chat settles: the checking one tells whether there is anything, and the middle one writes it."""
         return {"fast": self.resolve_tier(self.checker), "balanced": self.resolve_tier("balanced")}
 
+#: Characters of a message the documentation is searched for before anything is decided.
+GUIDE_WORDS = 400
+
 
 def asked_of(chat: Chat, about: str = "") -> Asked:
     return Asked(chat.words, person=chat.person, subject=chat.subject, about=about, conversation=tuple(with_its_changes(entry, about) for entry in chat.conversation),
@@ -105,6 +108,27 @@ def handing_first(parts: Parts, goal: str, words: str, operation: str) -> Parts:
         if not left:
             return parts.decide(record, operations)
         return Decision((request_flow_Step(operation, {"goal": left.pop()}, words),))
+
+    return replace(parts, decide=decide)
+
+
+#: What a plan that opens only the documentation gives, and how a reply that rests on it is written: nobody asked for the page, only for what it says about their question.
+FROM_THE_GUIDE = ("Their plan gives them one thing in this chat: answers about how Quest works and what it can do for them, from its documentation. Anything else they ask for (writing, planning, "
+                  "advice or facts that are not about Quest, work on something of theirs) a subscription opens: call offer_subscription, say so kindly in one sentence, and don't do any of it, not even as a "
+                  "start. When they ask whether Quest can help with something, say what in Quest does. Short: the answer in the first sentence, then only what they need to act on it, about 90 words in all, or at most five short steps where they ask how something is done. "
+                  "Link the page of the documentation it rests on, and leave out what they did not ask about. Write in the language of their message, whatever language the documentation is in.")
+
+
+def guide_first(parts: Parts, chat: Chat) -> Parts:
+    """``parts`` whose first decision reads the documentation for the person's words, with no model call, where it is the only thing their plan opens: it saves them the wait
+    for a model to say so. What they said before is searched with it, since a short message often goes on from there. The worker may still ask the guide in words of its own."""
+    earlier = next((str(entry.get("text") or "") for entry in reversed(chat.conversation) if entry.get("by") not in ("assistant", "ai")), "")
+    left = [" ".join(part for part in (earlier[-GUIDE_WORDS:], chat.words[:GUIDE_WORDS]) if part.strip())]
+
+    def decide(record: Any, operations: Sequence[Operation]) -> Decision:
+        if not left or not any(operation.name == "quest_guide" and operation.open for operation in operations):
+            return parts.decide(record, operations)
+        return Decision((request_flow_Step("quest_guide", {"question": left.pop()}),))
 
     return replace(parts, decide=decide)
 
@@ -161,7 +185,9 @@ def answer_chat(chat: Chat, means: Means, models: Models, emit: Emit, *, cancell
     emit(ack_event().to_dict())
     quest = LeanOperations(QuestOperations(means, replace(turn_of(chat), cancelled=cancelled)), done_before_stopping(chat.conversation), last_change_of(chat.conversation))
     system = state = ConversationOperations(LocalOperations(quest, chat.folder) if chat.local_worker else quest, chat, means, emit)
-    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=chat.preferences, liked=chat.liked, private_roots=chat.private_roots, whole_life=whole_life), models.worker, models.checker)
+    parts = parts_for_tiers(models.vendor, models.resolve_tier, Reader(voice=chat.voice, preferences=(*chat.preferences, *([FROM_THE_GUIDE] if chat.docs_only else [])), liked=chat.liked, private_roots=chat.private_roots, whole_life=whole_life), models.worker, models.checker)
+    if chat.docs_only and chat.words.strip():
+        parts = guide_first(parts, chat)
     if chat.attachments:
         look = looking_with(models.vendor, models.resolve_tier(models.worker)) if models.sees_pictures else None
         system = WithAttachments(system, chat.attachments, look, DOCS_ONLY if chat.docs_only else "")

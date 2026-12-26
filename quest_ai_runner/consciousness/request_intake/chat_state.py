@@ -87,7 +87,7 @@ class ConversationOperations(SystemOperating):
         if self.chat.mode == BRAINSTORM:
             found.append(Operation(BRAINSTORMING, "Brainstorming ends: changes can be made again.", serves="They ask to stop only talking it through and start doing.",
                                    not_for="More ideas, questions or opinions while they keep thinking it through.", effect="changes", ends_only_talk=True))
-        elif self.chat.mode == NORMAL:
+        elif self.chat.mode == NORMAL and not self.chat.docs_only:      # a plan that opens only the documentation has nothing to talk through
             found.append(Operation(BRAINSTORMING, "Brainstorming starts: nothing is changed until they say to.",
                                    serves="They ask to brainstorm or talk it through without anything being done.", not_for="A question, or an idea to save.",
                                    effect="changes"))

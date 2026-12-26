@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 from hubofhubs.world.model_plumbing.vendor_model_caller.tool_calling import ModelTurn, ToolCall
-from hubofhubs.api import Receipt
+from hubofhubs.api import Observation, Receipt
 
 from quest_ai_runner.api import Chat, Means, Models, answer_chat
 from quest_ai_runner.consciousness.request_intake.chat_events import ChatHost, asks_of, close, stands_beside
@@ -80,6 +80,15 @@ def test_a_plan_that_only_answers_changes_nothing_and_asks_for_a_subscription():
     response, events, quest = turn("note that the gutter is fixed", Vendor(calls(ADD_NOTE), says("Your plan does not make changes.")),
                                    answers_only=True, plan_feature="chat")
     assert of(events, "subscription_required")[0]["data"] == {"feature": "chat"} and len(quest.notes[HOME]) == 1
+
+
+def test_where_the_plan_opens_only_the_guide_it_is_read_before_any_model_is_asked_with_what_was_said_before():
+    asked, vendor = [], Vendor(says("Only Google is, see [the guide](https://example.org/guide)."))
+    means = Means(guide=lambda question: asked.append(question) or Observation(kind="query", text="Google is supported. https://example.org/guide"))
+    talk = ({"by": "u1", "text": "does it sync with Google?"}, {"by": "assistant", "text": "Yes."})
+    response = answer_chat(Chat("u1", "and Outlook?", NOW, docs_only=True, conversation=talk), means, Models(vendor, lambda tier: tier), lambda event: None)
+    assert asked == ["does it sync with Google? and Outlook?"] and len(vendor.given) >= 1 and "Google is supported" in vendor.given[0]
+    assert [r.operation for r in response.record.receipts] == ["quest_guide"]
 
 
 def test_only_talking_changes_nothing():

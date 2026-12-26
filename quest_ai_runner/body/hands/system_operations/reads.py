@@ -253,6 +253,26 @@ def reading_entries(means: Means) -> Sequence[Entry]:
     )
 
 
+#: The operation by which a request that the person's plan leaves closed is noticed: what is closed is no tool that could be called and refused.
+SUBSCRIPTION = "offer_subscription"
+OFFERED_THERE = ("A Subscribe button stands under your reply. Say in one sentence that their plan leaves this out and a subscription opens it, with no word about the button and nothing more about plans. "
+                 "Then only how they do it themselves in the app, in at most five short steps as the documentation has them, with the link to its page, where it has them.")
+
+
+def offer_subscription(call: Call) -> Receipt:
+    """Nothing is read or changed: the turn's end sees this receipt and puts the button up."""
+    return Receipt(SUBSCRIPTION, "done", said=OFFERED_THERE, open_to_all=True)
+
+
+def plan_entries(turn: Turn) -> Sequence[Entry]:
+    """What a person is offered whose plan leaves something out."""
+    if not (turn.docs_only or turn.answers_only):
+        return ()
+    return (offer(SUBSCRIPTION, "The Subscribe button is put under your reply. Call it whenever they ask for something their plan leaves closed: to add, change, plan, look up or work on something of theirs, or to write or "
+                  "work out something that is not about Quest.", "A request their plan leaves closed.", "Questions about how Quest works or what it costs.",
+                  offer_subscription, properties={"what": "What they ask for, in a few words."}, required=("what",)),)
+
+
 def own_entries(means: Means, turn: Turn) -> Sequence[Entry]:
     """The person's own cards, logs and where their quests stand."""
     listing = means.registry is not None and all(means.registry.get(n) is not None for n in ("find_quest", "list_quest_goals"))

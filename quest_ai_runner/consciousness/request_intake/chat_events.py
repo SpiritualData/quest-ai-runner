@@ -11,6 +11,7 @@ from hubofhubs.api import (EVENT_DECISION, EVENT_DONE, EVENT_EXEC, EVENT_EXPLANA
 
 from quest_ai_runner.body.hands.quest_operations.tools_quest_words import WORDS_TOOL
 from quest_ai_runner.body.hands.system_operations.quest_operations import ANSWERS_ONLY, DOCS_ONLY
+from quest_ai_runner.body.hands.system_operations.reads import SUBSCRIPTION
 from quest_ai_runner.body.muscle_memory.practiced_actions import TOLD
 from quest_ai_runner.consciousness.request_intake.chat_progress import DOING, SAID_STATES, Trace, busy_with, doing, kind_of, together
 
@@ -139,7 +140,7 @@ def how_it_was_got(reads: Sequence[Mapping[str, Any]], changes: Sequence[Mapping
 def close(response: Response, host: ChatHost, plan_feature: str = "", records: Mapping[str, Any] = {}, put_up: Sequence[Tuple[str, str]] = ()) -> None:
     """The end of a turn: the plan notice, the ask, the reply with its record of changes, and done. ``put_up``: the asks that were raised beside the reply, by their id and words. A turn the person stopped only ends."""
     receipts = response.record.receipts
-    if any(r.state == "refused" and r.why in (ANSWERS_ONLY, DOCS_ONLY) for r in receipts):
+    if any(r.operation == SUBSCRIPTION or r.state == "refused" and r.why in (ANSWERS_ONLY, DOCS_ONLY) for r in receipts):
         host.send("subscription_required", data={"feature": plan_feature} if plan_feature else {})
     if response.text:
         changed = [r for r in receipts if r.effect != "reads" and r.operation]
