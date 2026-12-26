@@ -34,9 +34,13 @@ AS_GIVEN = frozenset(("quest", "quest_logs", "human_statement"))
 #: What a turn knows of the answers the person's solutions rest on before anything is decided, so that a remark that answers or changes one is kept as that and nobody is asked again.
 KEPT_ANSWERS = "read_open_questions"
 ANSWERS_GUIDE = ("What their solutions ask, with the answer kept for each, in the order they come next. Work from the answers kept and don't ask for one again. When this message states an answer to one, "
-                 "or changes one, also in passing, keep it with save_answer, and do nothing else with it (no goal, habit or note) unless they ask. Thinking aloud, a question or a maybe is no answer. "
+                 "or changes one, also in passing or beside a question of theirs, first keep it with save_answer, and do nothing else with it (no goal, habit or note) unless they ask. Look at every question here: "
+                 "a message can answer several, each kept by a call of its own that holds only the words answering that one. "
+                 "Part of an answer is kept too, a time without a place for example, and added to when they say the rest. Thinking aloud, a question or a maybe is no answer. "
                  "Asked what is next here, begin with the first that is not answered.")
-ANSWERS_SHOWN = 14
+#: Said last, under the questions. A message too long to repeat is still at the top of what the model reads.
+ANSWERS_LAST = "Their message once more, to read against these questions before you reply to anything in it: \u201c{}\u201d. Does a part of it answer one of them? Then save_answer comes first, and your reply after it."
+ANSWERS_SHOWN, OTHERS_SHOWN, REPEATED_UP_TO = 14, 6, 1500
 #: Changes that hold only what the person said about their own solutions, and that one press takes back or whose check is shown to them at once. They don't wait for a yes: asking to
 #: confirm words just said would make a form of the talk, and asking before the check is shown would ask twice.
 IN_THEIR_WORDS = frozenset(("save_answer", "take_back_answer", "take_in_words"))
@@ -106,19 +110,32 @@ class QuestOperations(SystemOperating):
         return f"the quest {name_of(quest_id, quests)}" + (f". Its current state, as last written on it (a newer record wins, a limit in it still holds; an amount or a count so far in it may be out of date, so read what the quest logs before you give one, and where the two differ give both): {quest.stands}" if quest.stands else "")
 
     def answers_kept(self, quest_id: str, person: str) -> str:
-        """What the solutions of the quest the chat is on ask, or of all their quests when it is on none, with the answers kept. Empty where others read along, since they may not see those quests, and
-        where the deployment has no such read."""
+        """What the solutions of the quest the chat is on ask, or of all their quests when it is on none, with the answers kept, then what their other quests ask, since people change topic without
+        saying so. Their message is repeated under the questions: read far above them, after a longer talk, an answer in it was passed over two times in three. Empty where others read along, since
+        they may not see those quests, and where the deployment has no such read."""
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            here, all_theirs = pool.submit(self.questions_of, quest_id, person), pool.submit(self.questions_of, "", person) if quest_id else None
+            rows, others = here.result(), all_theirs.result() if all_theirs else []
+        others = [line for line in others if line not in rows]
+        if not rows and not others:
+            return ""
+        more = [f"({len(rows) - ANSWERS_SHOWN} more: {KEPT_ANSWERS})"] if len(rows) > ANSWERS_SHOWN else []
+        elsewhere = ["On their other quests, for when they speak of one of those:", *others[:OTHERS_SHOWN]] if others else []
+        words = self.turn.message.strip()
+        again = [ANSWERS_LAST.format(words)] if 0 < len(words) <= REPEATED_UP_TO else []
+        return "\n".join([ANSWERS_GUIDE, *rows[:ANSWERS_SHOWN], *more, *elsewhere, *again])
+
+    def questions_of(self, quest_id: str, person: str) -> Sequence[str]:
+        """The lines of the read of open questions, for one quest or for all of theirs."""
         entry = None if self.turn.shared or self.means.registry is None else self.entries().get(KEPT_ANSWERS)
         if entry is None or not entry.operation.open:
-            return ""
+            return []
         try:
             result = self.means.registry.invoke(KEPT_ANSWERS, {"quest_id": quest_id} if quest_id else {}, ToolContext(user_id=person or None, quest_id=quest_id or None, meta=dict(self.turn.meta)))
         except Exception as error:      # noqa: BLE001  the turn goes on, and the read stays offered
             log.warning("the answers kept could not be read: %s: %s", type(error).__name__, error)
-            return ""
-        rows = [line for line in result.text.splitlines() if line.strip()] if result.ok and (result.data or {}).get("questions") else []
-        more = [f"({len(rows) - ANSWERS_SHOWN} more: {KEPT_ANSWERS})"] if len(rows) > ANSWERS_SHOWN else []
-        return "\n".join([ANSWERS_GUIDE, *rows[:ANSWERS_SHOWN], *more]) if rows else ""
+            return []
+        return [line for line in result.text.splitlines() if line.strip()] if result.ok and (result.data or {}).get("questions") else []
 
     def about(self, quest_id: str, person: str) -> str:
         """Where the person is: the quest the chat is on, and what their solutions ask with the answers kept."""

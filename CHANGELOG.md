@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
-- What a person says that answers one of their solutions, also in passing, is saved on that solution in their own words at once, and `practiced.kept` says what and where, with the call that takes it back. A turn is told the answers kept before it decides anything.
+- What a person says that answers one of their solutions, also in passing, is saved on that solution in their own words at once, and `practiced.kept` says what and where, with the call that takes it back. A turn is told the answers kept before it decides anything. The message is read again under the questions, so an answer beside a question or late in a talk is kept, and what their other quests ask is told too.
 - **Breaking:** the hub's request flow is the only way a chat turn, a terminal or channel turn and a queued task are answered. The old request loop (`intelligence/mind/`), the `QAR_ONE_REQUEST_FLOW` switch and `build_orchestrator` are gone; `wire_services(cfg)` builds what a lane uses. Removed from `quest_ai_runner.api`: `Orchestrator`, `OrchestratorResult`, `TurnWithdrawn`, `RecipeStore`, `HostFunction`, `DEFERRED_RUNNER_KEY`, `apply_quest_data_ladder_guard`, `unconfirmed_no_change_text`, `one_request_flow_selected`. `OrchestratorConfig` keeps only the fields something reads.
 - Gone with it: interim messages, the mid-run overseer, recipes, automatic follow-up runs, parallel deep subtasks, and records-only parts of the loop. The evaluation components that only measured it are removed; their recorded results stay.
 - A chat reply that read or changed something sends how it was got (`explanation`).

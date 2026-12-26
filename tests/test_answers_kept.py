@@ -14,11 +14,11 @@ SAID = "I can go on Saturdays at seven"
 BACK = {"call": "take_back_answer", "arguments": {"question_id": "own|quest_birds|s1", "earlier": "", "earlier_by": "ai"}}
 
 
-def system(calls, rows=1, broken=False, **turn):
+def system(calls, rows=1, broken=False, elsewhere=(), **turn):
     def read(args, ctx):
         if broken:
             raise RuntimeError("no database")
-        listed = [f"- [own|{BIRDS}|s{n}] Birds, Listen weekly: When do you listen? (not answered)" for n in range(1, rows + 1)]
+        listed = [f"- [own|{BIRDS}|s{n}] Birds, Listen weekly: When do you listen? (not answered)" for n in range(1, rows + 1)] + ([] if args.get("quest_id") else list(elsewhere))
         return ToolResult(True, "\n".join(listed) or "Their solutions ask nothing here.", data={"questions": listed})
 
     def save(args, ctx):
@@ -40,6 +40,17 @@ def test_a_turn_is_told_what_the_solutions_ask_before_anything_is_decided():
 def test_a_long_list_is_cut_and_says_so():
     about = system([], rows=ANSWERS_SHOWN + 3).about(BIRDS, ME)
     assert about.count("- [own|") == ANSWERS_SHOWN and "(3 more: read_open_questions)" in about
+
+
+def test_the_message_is_read_again_right_under_the_questions():
+    about = system([]).about(BIRDS, ME)
+    assert about.index("[own|quest_birds|s1]") < about.index(SAID) and about.rstrip().endswith("your reply after it.")
+
+
+def test_what_their_other_quests_ask_comes_after_this_one():
+    about = system([], elsewhere=["- [own|quest_boat|s1] The boat, Repair: Which part first? (not answered)"]).about(BIRDS, ME)
+    assert about.index("[own|quest_birds|s1]") < about.index("On their other quests") < about.index("[own|quest_boat|s1]")
+    assert about.count("[own|quest_birds|s1]") == 1 and "On their other quests" not in system([]).about(BIRDS, ME)
 
 
 @pytest.mark.parametrize("given", [{"shared": True}, {"rows": 0}, {"broken": True}])
@@ -80,6 +91,7 @@ def test_the_screen_is_told_the_value_kept_and_where_until_it_is_taken_back():
     made = [("save_answer", {"question_id": "a1", "answer": "Saturdays"}, {"message": "Saved.", "kept": kept, "take_back": BACK}, "", {}, "Saved.")]
     record = done_record(made, SAID, quest.means.registry.get, BIRDS)
     assert view_of(record)["said"] == "Saved." and view_of(record)["kept"] == [kept] and view_of({**record, "state": "undone"})["kept"] == [kept]
+    assert view_of({**record, "state": "undone"})["said"] == "Undone.", "the text an undo leaves, so the screen knows the receipt says it already"
     assert "kept" not in view_of({**record, "steps": []})
 
 

@@ -82,7 +82,8 @@ def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names
     if run_step is not None:
         kit.prime(record)
     kept = [step["data"][KEPT] for step in record.get("steps") or () if isinstance((step.get("data") or {}).get(KEPT), Mapping)] if record.get("state") in ("done", "undone") else []
-    return {**practiced_view(record, kit.show, kit.choices), **({KEPT: kept, "said": " ".join(str(step.get("said") or "") for step in record["steps"]).strip()} if kept else {})}
+    said = str(((record.get("declared") or {}).get("undo") or {}).get("template") or "Undone.") if record.get("state") == "undone" else " ".join(str(step.get("said") or "") for step in record.get("steps") or ()).strip()
+    return {**practiced_view(record, kit.show, kit.choices), **({KEPT: kept, "said": said} if kept else {})}
 
 
 def finished(operation: str, kind: str) -> None:
