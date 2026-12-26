@@ -197,7 +197,10 @@ class QuestOperations(SystemOperating):
             return Receipt(name, state, effect, why=f"{why} ({type(error).__name__})")
         if name == "remember_preference" and inputs.get("about") == "replies" and receipt.state == "done":
             return replace(receipt, raises=ANSWER_THAT_WAY)
-        return replace(receipt, shown=self.turn.cards, raises=self.still_planned(receipt)) if name in RECEIPT_DRAWN else receipt
+        if name in RECEIPT_DRAWN:
+            return replace(receipt, shown=self.turn.cards, raises=self.still_planned(receipt))
+        meets = self.now_meets(inputs) if receipt.state == "done" and effect != "reads" else ""
+        return replace(receipt, raises=meets) if meets else receipt
 
     def take_back(self, name: str, inputs: Mapping[str, Any], person: str = "", subject: str = "") -> Receipt:
         """One call of an undo. The quest of the change is an input only of a tool that takes one; for any other it is where the call is made."""
@@ -261,12 +264,27 @@ class QuestOperations(SystemOperating):
         row = next((r for r in self.regular if (goal in r["goals"] if goal else r["quest_id"] == quest_id)), None)
         return str(row["said"]) if row and date.fromisoformat(day).weekday() not in row["days"] else ""
 
+    def now_meets(self, inputs: Mapping[str, Any]) -> str:
+        """What a change made at the hour they named shares that hour with, and where it could go: they may not have noticed."""
+        span, meets = span_of(inputs, self.busy), self.meets(inputs)
+        if not span or not meets.startswith("\u201c"):
+            return ""
+        free = self.free_after(*span, moved=str(inputs.get("goal_id") or ""))
+        return f"at that hour it overlaps {meets}. Say so, and " + (f"offer to move it to {free // 60:02d}:{free % 60:02d}, the next free time that day." if free is not None else "ask which of the two to move.")
+
+    def free_after(self, day: str, start: int, end: int, moved: str = "") -> Optional[int]:
+        """The first minute from ``start`` on where something of that length meets nothing on ``day``; None when the day has none."""
+        for row in sorted((row for row in self.busy if row["day"] == day and not (moved and str(row.get("goal_id") or "") == moved)), key=lambda row: row["start"]):
+            if row["start"] < end and start < row["end"]:
+                start, end = row["end"], row["end"] + end - start
+        return start if end <= 24 * 60 else None
+
     def meets(self, kept: Mapping[str, Any]) -> str:
         """What already stands at the day and hour of a change to the plan, on their days or on this turn's card, or that the hour has passed. Empty when it is free or none was given."""
         span, now = span_of(kept, self.busy), datetime.now(PERSON_ZONE.get())
         if span and PERSON_ZONE.get() and (span[0], span[1]) < (now.date().isoformat(), now.hour * 60 + now.minute):
             return "the past: it is later than that already"
-        moved = {str(w.inputs.get("goal_id")) for w in self.waiting if w.inputs.get("goal_id")} | {str(kept.get("goal_id") or "")}
+        moved = {str(w.inputs.get("goal_id")) for w in self.waiting if w.inputs.get("goal_id")} | {str(kept.get("goal_id") or "no goal moves")}      # a row without a goal, as an appointment, is never the one that moves
         standing = [(row["day"], row["start"], row["end"], row["name"]) for row in self.busy if str(row.get("goal_id") or "") not in moved]
         standing += [(*held, str(w.inputs.get("title") or "what you just proposed there")) for w in self.waiting if (held := span_of(w.inputs, self.busy))]
         return next((f"\u201c{name}\u201d ({start // 60:02d}:{start % 60:02d} to {end // 60:02d}:{end % 60:02d})" for day, start, end, name in standing if span and day == span[0] and start < span[2] and span[1] < end), "")

@@ -149,6 +149,20 @@ def test_a_yes_runs_the_waiting_change_once_and_the_earlier_card_says_so():
     assert [args["title"] for _, args in calls] == ["stretch more"] and system.target["record"]["state"] == "done"
 
 
+def test_a_detail_they_take_off_the_card_is_not_asked_for():
+    from quest_ai_runner.consciousness.request_intake.chat_state import RUN_WAITING, ConversationOperations
+
+    calls = []
+    means = Means(registry=registry(calls))
+    record = record_of("awaiting_approval", [("create_quest_goal", {"title": "speak", "start_time": "07:00"})], "speak at seven", means.registry.get)
+    chat = chat_with(({"by": "assistant", "text": "Speak at seven?", "record": record},), claim_waiting=lambda card: True, release_waiting=lambda card: None)
+    system = ConversationOperations(QuestOperations(means, Turn(cards=True)), chat, means, lambda event: None)
+
+    receipt = system.hold(RUN_WAITING, {"changes": {"title": "speak right after dinner", "start_time": ""}}, PERSON)
+
+    assert receipt.state == "done" and [(args["title"], args.get("start_time")) for _, args in calls] == [("speak right after dinner", None)]
+
+
 def test_brainstorming_is_switched_by_an_operation_and_what_an_unfinished_request_did_is_known():
     from quest_ai_runner.consciousness.request_intake.chat_state import BRAINSTORMING, ConversationOperations
     from quest_ai_runner.consciousness.request_intake.chat_turn import done_before_stopping

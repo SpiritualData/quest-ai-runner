@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Callable, Dict, FrozenSet, Mapping, Optional, Sequence
+from typing import Any, Callable, Dict, FrozenSet, List, Mapping, Optional, Sequence, Set
 
 from hubofhubs.api import Operation, Receipt, SystemOperating
 
@@ -56,11 +56,27 @@ def stated(record: Mapping[str, Any]) -> str:
     return "; ".join(f"{step.get('call', '').replace('_', ' ')} {json.dumps(step.get('arguments') or {}, default=str)}" for step in record.get("proposed_steps") or ())
 
 
+def without(record: Mapping[str, Any], names: Set[str]) -> Dict[str, Any]:
+    """``record`` with ``names`` neither among its values nor among what it asks for."""
+    def left(steps: Any) -> List[Dict[str, Any]]:
+        return [{**step, "arguments": {key: value for key, value in (step.get("arguments") or {}).items() if key not in names}} for step in steps or ()]
+    declared = dict(record.get("declared") or {})
+    if declared.get("fields"):
+        declared["fields"] = [field for field in declared["fields"] if field.get("name") not in names]
+    return {**record, "declared": {**declared, "steps": left(declared.get("steps"))}, "proposed_steps": left(record.get("proposed_steps"))}
+
+
 def edited(record: Mapping[str, Any], changes: Mapping[str, Any]) -> Optional[Dict[str, Any]]:
-    """``record`` with the values of ``changes``; None when one names nothing on the card."""
+    """``record`` with the values of ``changes``; None when one names nothing on the card. An empty value takes that detail off the card ("right after dinner" instead of 18:00):
+    kept as an empty one, it would be asked for, though nobody wants it. One the change can't do without stays, and is asked for."""
     arguments = {name: dict(value) for name, value in (record.get("arguments") or {}).items()}
     if not changes or not set(changes) <= set(arguments):
         return None
+    dropped = {name for name, value in changes.items() if value is None or (isinstance(value, str) and not value.strip()) or value == []}
+    dropped -= {field.get("name") for field in (record.get("declared") or {}).get("fields") or () if field.get("required")}
+    if dropped and set(arguments) - dropped:
+        record, arguments = without(record, dropped), {name: value for name, value in arguments.items() if name not in dropped}
+        changes = {name: value for name, value in changes.items() if name not in dropped}
     for name, value in changes.items():
         arguments[name] = {"value": value, "source": "stated"}
     steps = [{**step, "arguments": {**step["arguments"], **{k: v for k, v in changes.items() if k in step["arguments"]}}} for step in record["proposed_steps"]]

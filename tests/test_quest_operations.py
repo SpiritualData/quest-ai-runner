@@ -660,3 +660,13 @@ def test_an_offer_carries_what_the_plan_gives_and_the_page_that_says_so():
     receipt = reads.offer_subscription(None)
     page = receipt.passages[0]
     assert receipt.open_to_all and page.open_to_all and "questions about how Quest works" in page.text and page.reference.startswith("https://")
+
+
+def test_a_goal_put_on_an_hour_that_is_taken_says_so_and_names_the_next_free_time():
+    quest = Quest()
+    system = QuestOperations(Means(registry=registry_for(quest), client_factory=lambda: quest), Turn(message="call at two"))
+    system.busy = [{"day": "2126-04-02", "start": 825, "end": 900, "name": "Dentist"}, {"day": "2126-04-02", "start": 900, "end": 930, "name": "Pick up the cake"}]
+    taken, free = {"due_date": "2126-04-02", "start_time": "14:00", "duration_minutes": 30}, {"due_date": "2126-04-02", "start_time": "11:00"}
+
+    assert "Dentist" in system.now_meets(taken) and "15:30" in system.now_meets(taken)
+    assert system.now_meets(free) == "" == system.now_meets({"due_date": "2126-04-02"})
