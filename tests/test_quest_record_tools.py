@@ -237,6 +237,30 @@ def test_a_quests_timeline_and_area_change_and_can_be_put_back():
     assert client.calls[-1] == ("edit_quest_field", "q-1", {"timeline_days": 70})
 
 
+def test_a_quest_is_archived_brought_back_and_marked_as_reached():
+    class Quest(QuestClientFake):
+        archived = reached = False
+
+        def get_my_quest(self, quest_id):
+            return {"state": {"id": quest_id, "archived": self.archived, "goal_achieved": self.reached}}
+
+        def set_quest_state(self, quest_id, state):
+            self.calls.append(("set_quest_state", quest_id, state))
+            self.archived, self.reached = state == "archived", state == "completed"
+            return WriteResult.from_payload({"quest_id": quest_id})
+
+    client = Quest()
+    out = call(client, "update_quest_settings", quest_id="q-1", state="archived")
+    assert out.ok and "archived" in out.text and "everything in it kept" in out.text and out.data["restore"] == {"state": "active"}
+    again = call(client, "update_quest_settings", quest_id="q-1", state="archived")
+    assert again.ok and "already" in again.text and len(client.calls) == 1
+    assert call(client, "revert_quest_settings", quest_id="q-1", restore=out.data["restore"]).ok and not client.archived
+    done = call(client, "update_quest_settings", quest_id="q-1", state="completed")
+    assert done.ok and "marked as reached" in done.text and not done.data["restore"]
+    refused = call(client, "update_quest_settings", quest_id="q-1", state="active")
+    assert not refused.ok and "cannot be made active" in refused.text and client.reached
+
+
 def test_an_existing_habit_is_changed_only_in_what_was_said_and_can_be_put_back():
     changed = []
 

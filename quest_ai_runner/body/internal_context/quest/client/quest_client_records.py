@@ -61,3 +61,8 @@ class RecordsMixin:
     def set_quest_area(self, quest_id: str, category_id: str) -> WriteResult:
         """PUT /api/quests/{quest_id}/area-of-life: the quest's one area of life."""
         return self._write("PUT", f"/api/quests/{quest_id}/area-of-life", body={"categoryId": category_id}, label="Changing the area of life")
+
+    def set_quest_state(self, quest_id: str, state: str) -> WriteResult:
+        """POST /api/quests/{quest_id}/archive, /unarchive or /achieve: the quest is ``archived``, ``active`` again or ``completed``."""
+        path = {"archived": "archive", "active": "unarchive", "completed": "achieve"}[state]
+        return self._write("POST", f"/api/quests/{quest_id}/{path}", body={"outcomes": []} if state == "completed" else {}, label="Changing the state of the quest")

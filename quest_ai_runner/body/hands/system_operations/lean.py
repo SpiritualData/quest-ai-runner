@@ -281,6 +281,8 @@ LEAN: Tuple[Lean, ...] = (
          current_state=text("Where they are now."), preferences=text("How to plan and do things."), acceptance_criteria=text("How they will know it is reached."),
          scope=text(), how={**one_of("add", "replace", "merge"), "description": "add to the text (default for long ones), replace it, or merge a correction."},
          timeline_days=number(), start_date=text("YYYY-MM-DD."), area_of_life=text()),
+    lean("set_quest_state", "A whole quest is archived (out of the way, everything in it kept), brought back, or marked as reached. A quest is deleted only by the person, on its page.", "changes", "update_quest_settings",
+         required="state", state={**one_of("archived", "active", "completed"), "description": "completed cannot be taken back."}),
     lean("find_quest", "A quest is found by words of its name or outcome.", "reads", "find_quest", name=text()),
     lean("propose_quest", "A new quest is put on a card for them to approve.", "adds", "propose_quest", required="outcome",
          outcome=text("One short sentence that is true once it is reached, in the present or present perfect, in their words with their numbers and days: I have run a 10 km race by June."), end_date=text(), area_of_life=text()),

@@ -568,7 +568,18 @@ def quest_day(value: Any) -> Optional[date]:
 
 
 #: What each quest setting is called in a reply.
-SETTING_NAMES: Mapping[str, str] = {"timeline_days": "the timeline", "start_date": "the start date", "area_of_life": "the area of life"}
+SETTING_NAMES: Mapping[str, str] = {"timeline_days": "the timeline", "start_date": "the start date", "area_of_life": "the area of life", "state": "the state"}
+
+#: The states a quest can be put in, with what is then so. A reached quest has no way back to active in Quest, so that change has no undo.
+QUEST_STATES: Mapping[str, str] = {"archived": "is archived: out of their lists, with everything in it kept", "active": "is active", "completed": "is marked as reached"}
+
+
+def quest_state(quest: Mapping[str, Any]) -> str:
+    """The state a quest is in, in the words of ``QUEST_STATES``."""
+    status = str(quest.get("status") or "").lower()
+    if quest.get("archived") or status == "archived":
+        return "archived"
+    return "completed" if pick(quest, "goal_achieved", "goalAchieved") or status == "completed" else "active"
 
 
 def quest_field_write(client: Any, quest_id: str, key: str, value: Any) -> Callable[[], Any]:
@@ -614,8 +625,11 @@ def update_quest_settings_spec(env: Mapping[str, str], client_factory=None) -> T
             if not quest_id:
                 raise Unfit("Say which quest.")
             days, start, area = args.get("timeline_days"), args.get("start_date"), args.get("area_of_life")
-            if days in UNSAID and start in UNSAID and area in UNSAID:
-                raise Unfit("Say what to change: the timeline in days, the start date or the area of life.")
+            state = args.get("state")
+            if all(value in UNSAID for value in (days, start, area, state)):
+                raise Unfit("Say what to change: the timeline in days, the start date, the area of life or the state.")
+            if state not in UNSAID and state not in QUEST_STATES:
+                raise Unfit(f"A quest is {listed(list(QUEST_STATES))}.")
             client = factory()
             quest = quest_of_person(client, quest_id)
             fields: Dict[str, Any] = {}
@@ -640,11 +654,21 @@ def update_quest_settings_spec(env: Mapping[str, str], client_factory=None) -> T
                 if chosen is None:
                     raise Unfit(f"{area!r} does not name exactly one area of life, so nothing was changed. The areas are: {listed([str(a.get('name')) for a in areas])}.")
                 before["area_of_life"] = pick(quest, "category_id", "categoryId")
+            if state not in UNSAID:
+                before["state"] = quest_state(quest)
+                if before["state"] == "completed" and state == "active":
+                    raise Unfit("A quest that is marked as reached cannot be made active again.")
             said: Dict[str, str] = {}
             writes = [(key, quest_field_write(client, quest_id, key, value)) for key, value in fields.items()]
             if chosen is not None:
                 writes.append(("area_of_life", lambda: client.set_quest_area(quest_id, str(chosen["id"]))))
+            if "state" in before and state != before["state"]:
+                writes.append(("state", lambda: client.set_quest_state(quest_id, state)))
             outcomes = write_each(writes)
+            if "state" in before:
+                if state == before["state"]:
+                    outcomes.append(("state", ToolStatus.NOOP, ""))
+                said["state"] = f"The quest {'already ' if state == before['state'] else ''}{QUEST_STATES[state]}."
             written = [key for key, status, _ in outcomes if status is ToolStatus.APPLIED]
             if chosen is not None:
                 said["area_of_life"] = f"The area of life is now {chosen.get('name')}" + (f" (was {quest.get('category')})." if quest.get("category") else ".")
@@ -661,8 +685,8 @@ def update_quest_settings_spec(env: Mapping[str, str], client_factory=None) -> T
                                          f"The quest's timeline is now {fields['timeline_days']} days{was}{ends}.")
             result = settings_result(outcomes, said)
             if result.ok:
-                new = {**fields, **({"area_of_life": chosen["id"]} if chosen else {})}
-                restore = {key: before[key] for key in written if before.get(key) not in (None, "")}
+                new = {**fields, **({"area_of_life": chosen["id"]} if chosen else {}), **({"state": state} if "state" in before else {})}
+                restore = {key: before[key] for key in written if before.get(key) not in (None, "") and not (key == "state" and state == "completed")}
                 result.data = {"quest_id": quest_id, "old": {key: before[key] for key in written}, "new": {key: new[key] for key in written},
                                "restore": restore if len(restore) == len(written) else {}}
             return result
@@ -671,14 +695,15 @@ def update_quest_settings_spec(env: Mapping[str, str], client_factory=None) -> T
 
     return ToolSpec(
         name="update_quest_settings", handler=handler,
-        description="Change a quest's plain settings: its timeline (how many days it runs), its start date, or its area of life.",
-        when_to_use="The person asks to change how long a quest runs, when it starts or which area of life it is in. Never generated code for this.",
+        description="Change a quest's plain settings: its timeline (how many days it runs), its start date, its area of life, or whether it is active, archived or reached.",
+        when_to_use="The person asks to change how long a quest runs, when it starts or which area of life it is in, or to archive it, bring it back or mark it as reached. Never generated code for this.",
         when_not_to_use="The quest's own words (vision, name, purpose, current state, preferences, criteria, scope) and its goals or habits.",
         parameters={"type": "object", "required": [], "properties": {
             "quest_id": {"type": "string", "description": "The quest (defaults to this chat's quest)."},
             "timeline_days": {"type": "integer", "description": "How many days the quest runs, only if said (weeks times 7, months times 30)."},
             "start_date": {"type": "string", "description": "YYYY-MM-DD, only if a new start date is said."},
-            "area_of_life": {"type": "string", "description": "The area of life in the person's words, only if said."}}},
+            "area_of_life": {"type": "string", "description": "The area of life in the person's words, only if said."},
+            "state": {"type": "string", "enum": list(QUEST_STATES), "description": "Only if they ask for it: archived (out of the way, nothing is lost, it can come back), active (brought back) or completed (reached; it cannot be made active again)."}}},
         mutates=True, workflow_step=False, origin="standard", context_args={"quest_id": "quest_id"},
         keywords=("quest", "timeline", "days", "duration", "start", "date", "area", "life"), timeout_seconds=45.0)
 
@@ -690,10 +715,12 @@ def revert_quest_settings_spec(client_factory: Callable[[], Any]) -> ToolSpec:
             if not quest_id or not restore:
                 return ToolResult(ok=False, text="Needs quest_id and the earlier values.")
             client = client_factory()
-            area = restore.pop("area_of_life", None)
+            area, state = restore.pop("area_of_life", None), restore.pop("state", None)
             writes = [(key, quest_field_write(client, quest_id, key, value)) for key, value in restore.items()]
             if area:
                 writes.append(("area_of_life", lambda: client.set_quest_area(quest_id, str(area))))
+            if state:
+                writes.append(("state", lambda: client.set_quest_state(quest_id, str(state))))
             outcomes = write_each(writes)
             result = settings_result(outcomes, {key: f"Put {SETTING_NAMES[key]} back as it was." for key, _ in writes})
             if all(status in DONE_STATUSES for _, status, _ in outcomes):
