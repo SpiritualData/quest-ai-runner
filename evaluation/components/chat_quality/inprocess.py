@@ -294,7 +294,7 @@ def client():
         logging.getLogger("quest-ai-runner.chat").setLevel(logging.DEBUG)       # why a reply was written again, with its text: these are test accounts
         faulthandler.register(signal.SIGUSR1, all_threads=True)  # kill -USR1 <pid>: dump stacks
         hold_queued_tasks()
-        from app.business.quests.quest_ai_orchestrator_builder import warm_quest_ai
+        from app.business.quests.quest_ai_warmup import warm_quest_ai
         warm_quest_ai()        # what the server does at startup (its hooks are not run here), so the first case is timed like the rest
         STATE["client"] = persistent_portal(TestClient(timed(app), raise_server_exceptions=False))
         print(f"IN-PROCESS backend {BACKEND_DIR.name}, models: {json.dumps(STATE['models'])}, guide: {'as named for this run' if guide else 'the backend pin'}")
