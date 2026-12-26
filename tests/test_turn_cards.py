@@ -1,6 +1,7 @@
 """A turn's changes under its reply: waiting while "Allow all" is off, undone by the person's own words, and run once from the card. Fakes only."""
+from quest_ai_runner.body.muscle_memory.practiced_actions import view_of
 from quest_ai_runner.api import Means, ToolRegistry, ToolSpec, practiced_run, run_step_of
-from quest_ai_runner.body.hands.system_operations.cards import back_of_step, done_record, record_of, take_backs_of
+from quest_ai_runner.body.hands.system_operations.cards import back_of_step, changes_in, done_record, record_of, take_backs_of
 from quest_ai_runner.body.hands.system_operations.quest_operations import QuestOperations, Turn
 from quest_ai_runner.world.tools.tools import ToolResult
 
@@ -41,7 +42,19 @@ def test_a_card_that_holds_two_changes_gives_each_only_its_own_values():
     by_button = practiced_run(record, {"1.title": "rise early", "2.title": "curtains"}, run_step_of(means, PERSON, "add two"))
 
     assert by_words["ok"] and by_button["ok"]
+    assert "rise early" in by_button["reply"] and "curtains" in by_button["reply"] and by_button["view"]["undoable"]      # both are told, and both can be taken back
+    assert by_button["record"]["edited"] == ["Title: rise early"] and "set this themselves" in " ".join(changes_in(by_button["record"]))
+    assert [back["arguments"]["goal_id"] for step in by_words["record"]["steps"] for back in back_of_step(step)] == ["goal_9", "goal_9"]
+    assert {p["name"]: p["group"] for p in view_of(record)["parameters"]}["2.title"] == "2"
     assert [args for _, args in calls] == [{"title": "rise", "start_time": "07:00"}, {"title": "curtains"}, {"title": "rise early", "start_time": "07:00"}, {"title": "curtains"}]
+
+
+def test_one_day_held_under_two_names_is_shown_once():
+    means = Means(registry=ToolRegistry([ToolSpec(name="create_quest_goal", description="", handler=lambda args, ctx: ToolResult(True, ""), parameters={"type": "object", "required": ["title"],
+                  "properties": {"title": {"type": "string"}, "period": {"type": "string"}, "due_date": {"type": "string"}}})]))
+    shown = lambda **inputs: [p["name"] for p in view_of(record_of("awaiting_approval", [("create_quest_goal", {"title": "swim", **inputs})], "", means.registry.get))["parameters"]]      # noqa: E731
+
+    assert shown(period="2026-12-26", due_date="2026-12-26") == ["title", "due_date"] and shown(period="2026_52") == ["title", "period"]
 
 
 def test_with_no_card_and_no_asks_a_change_that_waits_is_not_made():

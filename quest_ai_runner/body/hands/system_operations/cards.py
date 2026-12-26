@@ -12,7 +12,7 @@ from hubofhubs.api import Receipt
 
 from quest_ai_runner.body.muscle_memory.argument_provenance import source_of
 from quest_ai_runner.body.muscle_memory.operation_actions import fields_for
-from quest_ai_runner.body.muscle_memory.practiced_actions import ALSO, KEPT, view_of
+from quest_ai_runner.body.muscle_memory.practiced_actions import ALSO, EDITED, KEPT, PART, view_of
 from quest_ai_runner.body.muscle_memory.reply_presentation import Names
 from quest_ai_runner.body.muscle_memory.standard_operations import default_practiced_operations
 
@@ -22,8 +22,6 @@ NAME_READS = ("find_quest", "list_quest_goals")
 UNSEEN = frozenset(("user_asked_for_this_field", "confirm_delete", "human_statement"))
 #: The key under which a change's own result names the call that takes it back.
 TAKE_BACK = "take_back"
-#: How the parts of one input name are told apart when a card holds several changes.
-PART = "."
 
 
 @dataclass(frozen=True)
@@ -47,6 +45,11 @@ def declaration_of(operation: str, inputs: Mapping[str, Any]) -> Mapping[str, An
 
 def title_of(operation: str, declared: Mapping[str, Any]) -> str:
     return str(declared.get("title") or operation.replace("_", " ").capitalize())
+
+
+def own_inputs(arguments: Mapping[str, Any]) -> Dict[str, Any]:
+    """The inputs of one change under the operation's own names, without the number they carry on a card with several."""
+    return {key.split(PART, 1)[-1]: value for key, value in arguments.items()}
 
 
 def arguments_of(changes: Sequence[Tuple[str, Mapping[str, Any]]], words: str, spec_of, subject: str) -> Tuple[List[dict], List[dict], Dict[str, dict]]:
@@ -163,6 +166,13 @@ def done_record(made: Sequence[tuple], words: str, spec_of, subject: str = "") -
     return {**record, "declared": declared}
 
 
+def made_together(record: Mapping[str, Any], ran: Sequence[Mapping[str, Any]]) -> Dict[str, Any]:
+    """The record of a card with several changes after it ran, as ``done_record`` keeps them: each change with its own inputs, sentence and take back. ``ran``: what each gave, in order."""
+    made = [(step["call"], own_inputs(step.get("arguments") or {}), gave.get("data"), "", gave.get("before") or {}, str(gave.get("text") or "")) for step, gave in zip(record.get("steps") or (), ran)]
+    done = done_record(made, str(record.get("request") or ""), lambda name: None)
+    return {**record, "steps": done["steps"], "items": len(made), "declared": {**record["declared"], "undo": done["declared"].get("undo") or {}}}
+
+
 def finished(chat: Any, means: Any, system: Any) -> Dict[str, Any]:
     """What a turn's changes add to its result: ``practiced`` (what the screen shows), ``practiced_record`` (what is stored), the card's ``sentence``."""
     if not chat.cards:
@@ -213,15 +223,15 @@ def run_step_of(means: Any, person: str, words: str = ""):
     from quest_ai_runner.world.tools.tools import ToolContext
 
     def run_step(call: str, arguments: Mapping[str, Any]) -> Dict[str, Any]:
-        given = {key.split(PART, 1)[-1]: value for key, value in arguments.items() if value not in (None, "")}
+        given = {key: value for key, value in own_inputs(arguments).items() if value not in (None, "")}
         if call in NAME_READS:
             result = means.registry.invoke(call, given, ToolContext(user_id=person, meta={"user_id": person}))
             return {"ok": bool(result.ok), "text": result.text, "data": result.data}
         turn = Turn(message=words)
         receipt = carry_out_approved(means, call, given, person, str(given.get("quest_id") or ""), turn)
-        data = turn.made[-1][2] if turn.made else None
+        data, before = (turn.made[-1][2], turn.made[-1][4]) if turn.made else (None, {})
         ok = receipt.state in ("done", "already_so", "handed_on")
-        return {"ok": ok, "text": receipt.said if ok else receipt.why, "data": data, "unknown": receipt.state == "unknown"}
+        return {"ok": ok, "text": receipt.said if ok else receipt.why, "data": data, "before": before, "unknown": receipt.state == "unknown"}
 
     return run_step
 
@@ -253,6 +263,8 @@ def changes_in(record: Mapping[str, Any], about: str = "") -> List[str]:
         undo = " Takes it back: " + "; ".join(f"{b['call']} {b['arguments']}" for b in back) if back else ""
         said = f"{step['said']} " if step.get("said") else ""
         lines.append(f"made: {said}Call: {step.get('call')} {step.get('arguments')} gave {step.get('data')}.{undo}")
+    if record.get(EDITED):
+        lines.append(f"the person set this themselves on the card, so it is what they want now, whatever they said before: {'; '.join(record[EDITED])}")
     return lines
 
 

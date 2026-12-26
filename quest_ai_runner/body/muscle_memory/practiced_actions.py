@@ -59,6 +59,7 @@ class Kit:
 
     def show(self, name: str, value: Any) -> Optional[str]:
         """What a person reads for ``value``; a quest or goal this turn has not named yet is read once, so a reply names it rather than showing its key."""
+        name = name.split(PART, 1)[-1]
         shown = self.names.show(name, value)
         if shown is None and name in ("quest_id", "goal_id"):
             self.ensure({"quest" if name == "quest_id" else "goal"})
@@ -76,6 +77,10 @@ class Kit:
 KEPT = "kept"
 #: The key under which a reply's record holds the record of what was changed at once, beside the change that waits on its card.
 ALSO = "also"
+#: The key under which a record holds what the person set on its card themselves, each as "Start time: 7:00 PM", so the chat takes it as their newest word.
+EDITED = "edited"
+#: Between the number of a change and the name of its input, on a card that holds several changes.
+PART = "."
 
 
 def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names: Optional[Names] = None, context: str = "") -> Dict[str, Any]:
@@ -86,12 +91,28 @@ def view_of(record: Mapping[str, Any], run_step: Optional[RunStep] = None, names
     kept = [step["data"][KEPT] for step in record.get("steps") or () if isinstance((step.get("data") or {}).get(KEPT), Mapping)] if record.get("state") in ("done", "undone") else []
     said = str(((record.get("declared") or {}).get("undo") or {}).get("template") or "Undone.") if record.get("state") == "undone" else " ".join(str(step.get("said") or "") for step in record.get("steps") or ()).strip()
     also = {ALSO: view_of(record[ALSO])} if isinstance(record.get(ALSO), Mapping) else {}
-    return {**practiced_view(record, kit.show, kit.choices), **({KEPT: kept, "said": said} if kept else {}), **also}
+    view = practiced_view(record, kit.show, kit.choices)
+    for parameter in view["parameters"]:
+        number, several, _ = parameter["name"].partition(PART)
+        if several:      # the screen sets the values of each change apart
+            parameter["group"] = number
+    days = {(parameter.get("group"), parameter["value"]) for parameter in view["parameters"] if parameter["type"] == "date"}
+    view["parameters"] = [p for p in view["parameters"] if p["type"] != "text" or p["value"] in (None, "") or (p.get("group"), p["value"]) not in days]      # one day held under two names is shown once, as the day
+    return {**view, **({KEPT: kept, "said": said} if kept else {}), **also}
 
 
 def with_also(record: Mapping[str, Any], became: Mapping[str, Any]) -> Dict[str, Any]:
     """``became`` still holding what the same reply had changed at once: running or dropping its card changes nothing about that."""
     return {**became, **({ALSO: record[ALSO]} if record.get(ALSO) else {})}
+
+
+def with_edits(record: Mapping[str, Any], became: Mapping[str, Any], parameters: Mapping[str, Any], show: Callable[[str, Any], Optional[str]]) -> Dict[str, Any]:
+    """``became`` with what the person set on the card that ``record`` did not say."""
+    held = record.get("arguments") or {}
+    labels = {str(field.get("name")): str(field.get("label") or field.get("name")) for field in (record.get("declared") or {}).get("fields") or ()}
+    edits = [f"{labels[name]}: {show(name, value) or value}" for name, value in (parameters or {}).items()
+             if name in labels and value not in (None, "") and str(value) != str((held.get(name) or {}).get("value") or "")]
+    return {**became, **({EDITED: edits} if edits else {})}
 
 
 def finished(operation: str, kind: str) -> None:
@@ -105,15 +126,24 @@ def run_waiting(record: Mapping[str, Any], parameters: Mapping[str, Any], run_st
     """Run an operation that waited (``awaiting_approval``, or ``asking`` with the values now given) with the person's possibly edited ``parameters``."""
     if record.get("state") not in ("awaiting_approval", "asking"):
         return {"ok": False, "why": "nothing is waiting to run"}
+    ran: List[Mapping[str, Any]] = []
+
+    def noted(call: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
+        ran.append(kit.run(call, arguments))
+        return ran[-1]
+
     kit = Kit(run_step, context=context).prime(record)
-    out = run_proposed(record, dict(parameters or {}), kit.run, ask, kit.show, plain_text, has_internal_id, approve="never", capture=original_of, defaults=defaults_for(date.today()))
+    out = run_proposed(record, dict(parameters or {}), noted, ask, kit.show, plain_text, has_internal_id, approve="never", capture=original_of, defaults=defaults_for(date.today()))
     if not out.get("direct"):
         return {"ok": False, "why": str(out.get("why") or "it could not run"), "missing": out.get("missing") or [], "done": out.get("done") or []}
     if out.get("state") == "unfinished":       # something was changed, or nobody knows whether it was: what the person reads says which, and the button is not a way to do it twice
         return {"ok": False, "why": out["reply"], "missing": [], "done": out.get("steps") or [], "unfinished": True}
     finished(str(out.get("operation", "")), "direct")
-    became = with_also(record, out["record"])
-    return {"ok": True, "reply": out["reply"], "record": became, "view": view_of(became, run_step, kit.names), "model_calls": out.get("model_calls", 0)}
+    became, reply = with_edits(record, with_also(record, out["record"]), parameters, kit.show), out["reply"]
+    if int(record.get("items") or 1) > 1:
+        from quest_ai_runner.body.hands.system_operations.cards import made_together      # it builds on this module
+        became, reply = made_together(became, ran), " ".join(str(one.get("text") or "") for one in ran).strip()
+    return {"ok": True, "reply": reply, "record": became, "view": view_of(became, run_step, kit.names), "model_calls": out.get("model_calls", 0)}
 
 
 def correct_item(record: Mapping[str, Any], parameters: Mapping[str, Any], run_step: RunStep, ask: Optional[Callable[[str], str]] = None, context: str = "") -> Dict[str, Any]:
@@ -124,7 +154,7 @@ def correct_item(record: Mapping[str, Any], parameters: Mapping[str, Any], run_s
         return {"ok": False, "why": str(out.get("why") or "it could not be corrected")}
     if not out.get("unchanged"):
         finished(str(record.get("operation", "")), "corrected")
-    became = with_also(record, out["record"])
+    became = with_edits(record, with_also(record, out["record"]), parameters, kit.show)
     return {"ok": True, "reply": out["reply"], "record": became, "view": view_of(became, run_step, kit.names), "unchanged": bool(out.get("unchanged"))}
 
 
