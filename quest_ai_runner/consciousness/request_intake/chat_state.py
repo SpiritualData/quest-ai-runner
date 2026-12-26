@@ -24,6 +24,9 @@ SAID_OF_CARD = "said_of_card"
 NAMED, LAST_SPOKEN_OF, ONLY_THE_CHANGE = "they say which card to make, or to make them all", "a yes or go ahead that names no card", "a yes to changing the card"
 
 
+HOLDS_ONLY = "the card holds nothing of that name, so call this again with the names it has: {names}"
+
+
 def named(record: Mapping[str, Any]) -> str:
     """What the person calls a card: the name of what it would make or change."""
     given = [str(value or "") for step in record.get("proposed_steps") or () for key, value in (step.get("arguments") or {}).items() if key.split(PART)[-1] in ("title", "name")]
@@ -93,7 +96,7 @@ class ConversationOperations(SystemOperating):
                                    effect="changes"))
         if self.cards:
             many = len(self.cards) > 1
-            names = ", ".join(dict.fromkeys(key for record in self.records.values() for key in record.get("arguments") or {}))
+            names = tuple(dict.fromkeys(key for record in self.records.values() for key in record.get("arguments") or {}))
             what = "; ".join(f"\u201c{name}\u201d: {stated(record)}" for name, record in self.records.items()) if many else stated(next(iter(self.records.values())))
             one = "The waiting change that `card` names" if many else "The change waiting on the card"
             ends = f". Each card takes its own call, and this one says nothing about the others: a yes to both or all is a call for each. The cards: {what}." if many else f": {what}."
@@ -102,7 +105,7 @@ class ConversationOperations(SystemOperating):
             which = {"card": {"type": "string", "enum": list(self.cards), "description": "The card they mean, by its name. Values for one card never go onto another."}} if many else {}
             needed = ["card"] if many else []
             says = {SAID_OF_CARD: {"type": "string", "enum": [NAMED, LAST_SPOKEN_OF, ONLY_THE_CHANGE], "description": f"What their words say about this card. A yes that names no card is about the one last spoken of: {last or 'none of them, so ask which they mean'}."}}
-            changes = {"type": "object", "required": needed, "properties": {**which, "changes": {"type": "object", "description": f"Every value that has to change, by name, among: {names}. A name or a text that mentions the changed detail is one of them."}}}
+            changes = {"type": "object", "required": needed, "properties": {**which, "changes": {"type": "object", "properties": {name: {} for name in names}, "additionalProperties": False, "description": f"Every value that has to change, by name, among: {', '.join(names)}. A name or a text that mentions the changed detail is one of them."}}}
             found += [
                 Operation(RUN_WAITING, f"{one} is made{ends}", serves="They say to make it: a yes to the question whether to make it, or a go ahead, with or without a changed detail.",
                           not_for="A change that is not the one on the card. A yes to correcting the card, which only changes what it says: " + EDIT_WAITING + "." + other,
@@ -161,7 +164,7 @@ class ConversationOperations(SystemOperating):
         waiting, message_id = self.records[card], str(self.cards[card].get("id") or "")
         record = edited(waiting, changes) if changes and name == RUN_WAITING else waiting
         if record is None:      # checked before the card is taken, so it can still be approved
-            return Receipt(name, "refused", "changes", why="the card holds nothing of that name")
+            return Receipt(name, "refused", "changes", why=HOLDS_ONLY.format(names=", ".join(self.records[card].get("arguments") or {})))
         if not self.chat.claim_waiting(message_id):
             return Receipt(name, "already_so", "changes", said="That card was already run or cancelled.")
         if name == CANCEL_WAITING:
@@ -179,7 +182,7 @@ class ConversationOperations(SystemOperating):
     def edit(self, card: str, changes: Mapping[str, Any], name: str = EDIT_WAITING) -> Receipt:
         record = edited(self.records[card], changes)
         if record is None:
-            return Receipt(name, "refused", "changes", why="the card holds nothing of that name")
+            return Receipt(name, "refused", "changes", why=HOLDS_ONLY.format(names=", ".join(self.records[card].get("arguments") or {})))
         view = view_of(record, run_step_of(self.means, self.chat.person, str(record.get("request") or "")))
         now = "; ".join(read_as(view, changes))
         which = f" \u201c{card}\u201d" if len(self.cards) > 1 else ""

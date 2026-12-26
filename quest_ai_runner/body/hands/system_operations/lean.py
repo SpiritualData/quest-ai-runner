@@ -401,7 +401,7 @@ LEAN: Tuple[Lean, ...] = (
     # ---- reading around
     lean("search_my_records", "Their notes and context cards are searched.", "reads", "search_my_records", required="query", query=text()),
     lean("read_card", "One context card a search named is read whole.", "reads", "read_card", required="card_id", card_id=text()),
-    lean("read_files", "Files and connected records are searched, listed or read.", "reads", "read_file search_files list_sources read_account_record", read_files,
+    lean("read_files", "Files and connected records are searched, listed or read. A file on their own computer is out of reach unless that computer is connected, by running Quest AI Runner on it: tell them that as the reason, and that attaching the file here or pasting its content works now.", "reads", "read_file search_files list_sources read_account_record", read_files,
          path=text("A file to read."), pattern=text("What to search files for."), scope=text(), start_line=number(), end_line=number(), heading=text(), name=text("A source to describe."),
          operation=text("A named read of a source."), args=record()),
     lean("web_search", "The public web is searched.", "reads", "web_search", required="query", query=text()),

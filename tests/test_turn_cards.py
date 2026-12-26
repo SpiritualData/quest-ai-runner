@@ -213,6 +213,10 @@ def test_of_two_cards_that_wait_only_the_one_meant_is_changed_and_a_call_that_do
     system.hold(CANCEL_WAITING, {"card": "Buy curtains"}, PERSON)      # as the screen writes it
 
     assert unsaid.state == "refused" and edited.state == "done" and "rise at seven" in edited.said
+    misnamed = system.hold(EDIT_WAITING, {"card": "rise at seven", "changes": {"heading": "rise at six"}}, PERSON)
+    assert misnamed.state == "refused" and "title" in misnamed.why
+    of_changes = next(o for o in system.offered() if o.name == EDIT_WAITING).inputs["properties"]["changes"]
+    assert set(of_changes["properties"]) == {"title"} and of_changes["additionalProperties"] is False
     assert next(o for o in system.offered() if o.name == RUN_WAITING).inputs["required"] == ["card", "said_of_card"]
     became = {t["message_id"]: t["record"] for t in (system.target, *system.target["others"])}
     assert became["m1"]["proposed_steps"][0]["arguments"]["title"] == "rise at six" and became["m2"]["state"] == "cancelled" and calls == []
