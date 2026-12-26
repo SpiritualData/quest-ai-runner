@@ -430,3 +430,10 @@ def test_a_web_operation_counts_as_a_web_read_only_once_it_came_back_done():
     assert web_read_fired(call("web_search", "done")) and web_read_fired(call("read_web_page", "done"))
     assert not web_read_fired(call("web_search", "failed")) and not web_read_fired(call("web_search", "tool_call"))
     assert not web_read_fired(call("quest_guide", "done"))
+
+
+def test_the_card_under_a_reply_is_evidence_with_what_it_shows():
+    card = {"title": "Change a goal", "state": "awaiting_approval", "parameters": [
+        {"name": "0__due", "label": "Day", "value": "2026-12-30", "display": "30 December", "group": "1"}, {"name": "0__note", "label": "Note", "value": "", "display": ""}]}
+    turn = J.build_evidence([{"message": "m", "events": [{"event": "done", "content": "New dates are below.", "practiced": card}]}])["turns"][0]
+    assert turn["card_under_reply"]["shows"] == {"1. Day": "30 December"} and "nothing is changed yet" in turn["card_under_reply"]["state"]
