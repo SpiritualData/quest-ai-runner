@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+- `Models.teller` names the model that tells which kind of message somebody sent, on what was said alone (the balanced tier unless given): it decides whether their life is weighed.
 - A web search in a chat comes with the text of its first pages, read side by side for at most 2.5 seconds, and one page is waited for at most 6 seconds, so a reply needs fewer rounds and a dead page holds nobody up. A change to a goal that stays on its day is no longer handed back because the day is none of the quest's regular days.
 - A queued task and a terminal or channel turn can read Quest's documentation (`quest_guide`); before, only the app's chat could. They ask Quest for it (`QuestClient.documentation`, GET `/api/quest-ai/guide`), so there is one search and no copy.
 - What a chat turn stands on includes whatever the person ever wrote that bears on it, of any age: earlier chats, notes and logs, found by need through the hub's digest (`told_before`, exported from `quest_ai_runner.api`). A client that serves `get_told` (GET `/api/planning/told`) switches it on; few records are handed on whole with no model call.
