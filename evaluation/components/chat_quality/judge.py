@@ -87,6 +87,12 @@ def card_read(view):
             **({"beside_it": card_read(view["also"])} if isinstance(view.get("also"), dict) else {})}
 
 
+def helpers_of(called):
+    """The operations called, each with the declared helpers it is carried out by."""
+    from quest_ai_runner.body.hands.system_operations.lean import LEAN
+    return [(entry.name, entry.targets) for entry in LEAN if entry.name in called]
+
+
 def build_evidence(turns, tasks=None, proposals=None):
     """Condense the raw SSE frames of every turn into what a judge (or a human) needs.
 
@@ -145,6 +151,9 @@ def build_evidence(turns, tasks=None, proposals=None):
             execs.append({k: clip(v, 2500 if k == "code" else 600) for k, v in d.items()
                           if k in ("phase", "tool", "args", "arguments", "input", "output",
                                    "result", "error", "code", "attempt", "summary", "goal")})
+            helpers = [target for _name, targets in helpers_of({d.get("tool")}) for target in targets]
+            if helpers:
+                execs[-1]["carries_out"] = " or ".join(helpers)
         explanation = [e.get("data") for e in events if event_name(e) == "explanation"]
         tokens = [e.get("data") for e in events if event_name(e) == "tokens"]
         out["turns"].append({
@@ -183,6 +192,9 @@ def build_evidence(turns, tasks=None, proposals=None):
     out["code_text"] += "\n" + "\n".join(
         str(loc) for t in turns for e in t["events"] if event_name(e) == "read"
         for loc in ((e.get("data") or {}).get("locators") or []) if str(loc).startswith("operation"))
+    # An operation called as a tool counts as the helper that it declares to carry out ("add_habit" is create_quest_habit).
+    called = {(e.get("data") or {}).get("tool") for t in turns for e in t["events"] if event_name(e) == "exec" and (e.get("data") or {}).get("phase") == "tool_call"}
+    out["code_text"] += "\n" + "\n".join(f"operation {name} {' '.join(targets)}" for name, targets in helpers_of(called))
     # Code parked on an approval card counts as generated code (it is what approving would run).
     out["code_text"] = (out["code_text"] + "\n" + "\n".join(
         str(p.get("parked_code") or "") for p in (proposals or [])))[:30000]

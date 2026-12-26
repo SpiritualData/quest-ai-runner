@@ -345,6 +345,13 @@ def test_a_read_step_operation_counts_as_the_helper_being_called():
     assert "semantic" not in evidence["code_text"]
 
 
+def test_an_operation_called_as_a_tool_counts_as_the_helper_it_carries_out():
+    events = [{"type": "exec", "data": {"phase": "tool_call", "tool": "add_habit"}}, {"type": "done", "content": "The habit is on your quest."}]
+    evidence = J.build_evidence([{"message": "add a habit", "events": events}])
+    assert "create_quest_habit" in evidence["code_text"] and evidence["turns"][0]["execs"][0]["carries_out"] == "create_quest_habit"
+    assert "log_habit" not in evidence["code_text"]
+
+
 def test_a_long_conversation_keeps_every_reply_for_the_judge():
     turns = [{"message": f"m{i}", "reply": f"reply number {i}", "explanation": "x" * 6000, "plans": [], "statuses": []}
              for i in range(6)]

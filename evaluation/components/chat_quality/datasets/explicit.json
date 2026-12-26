@@ -75,7 +75,7 @@
             "quest_key": "business",
             "name_contains": "sample"
           },
-          "field": "description",
+          "field": "description|criteria",
           "expected": "\\b20\\b|twenty",
           "op": "regex"
         }

@@ -98,3 +98,11 @@ def test_saved_words_say_what_was_not_handed_on_and_a_list_keeps_its_lines(monke
     assert failed.state == "failed" and "Not handed on: walk" in failed.why
     listed = taken(monkeypatch, ToolResult(ok=False, data={"status": "all_options", "message": "1. a\n2. b"}))
     assert listed.state == "done" and listed.passages[0].text == "1. a\n2. b"
+
+
+def test_a_new_habit_is_told_with_how_often_and_how_long_it_is():
+    from quest_ai_runner.body.hands.system_operations.sentences import sentences_for, values_of
+    told = lambda **inputs: sentences_for("create_quest_habit", values_of({"name": "Listen", **inputs}, {}, "\u201cPortuguese\u201d"))[0]
+    assert told(frequency="daily", duration=10) == "The habit \u201cListen\u201d is on \u201cPortuguese\u201d, every day for 10 minutes."
+    assert told(days=["Mon", "Thu"], frequency="weekly", time="07:00") == "The habit \u201cListen\u201d is on \u201cPortuguese\u201d, every week on Mon, Thu at 07:00."
+    assert told() == "The habit \u201cListen\u201d is on \u201cPortuguese\u201d."

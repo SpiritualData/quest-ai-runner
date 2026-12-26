@@ -19,7 +19,7 @@ SENTENCES: Mapping[str, Tuple[str, str]] = {
     "create_goal": ("The {period} goal \u201c{title}\u201d is on {quest}", "create the goal \u201c{title}\u201d on {quest}"),
     "create_or_update_quest_goal": ("The goal \u201c{title}\u201d is saved on {quest}", "save the goal \u201c{title}\u201d on {quest}"),
     "add_quest_strategy": ("The strategy \u201c{title}\u201d is on {quest}", "add the strategy \u201c{title}\u201d to {quest}"),
-    "create_quest_habit": ("The habit \u201c{name}\u201d is on {quest}", "create the habit \u201c{name}\u201d on {quest}"),
+    "create_quest_habit": ("The habit \u201c{name}\u201d is on {quest}{rhythm}", "create the habit \u201c{name}\u201d on {quest}"),
     "create_decision": ("The question \u201c{summary}\u201d is waiting for its owner to answer", "ask a person \u201c{summary}\u201d"),
     "record_ask": ("The request \u201c{text}\u201d is recorded on {quest}", "record the request \u201c{text}\u201d on {quest}"),
     "update_ask": ("The request \u201c{ask}\u201d on {quest} is updated", "update the request \u201c{ask}\u201d on {quest}"),
@@ -78,6 +78,20 @@ def sentence(text: str) -> str:
     return text if text.endswith((".", "?", "!", ".\u201d", "?\u201d")) else text + "."
 
 
+EVERY = {"daily": "every day", "weekly": "every week", "monthly": "every month", "quarterly": "every quarter", "yearly": "every year"}
+
+
+def rhythm_of(inputs: Mapping[str, Any]) -> str:
+    """How often, when and how long a habit is, as it ends its sentence: only what the call gave, so that the person sees what was understood."""
+    days = inputs.get("days")
+    named = ", ".join(str(day) for day in days) if isinstance(days, (list, tuple)) else str(days or "")
+    often = f"every week on {named}" if named else EVERY.get(str(inputs.get("frequency") or "").lower(), "")
+    minutes = str(inputs.get("duration") or "")
+    parts = (often, f"at {inputs['time']}" if inputs.get("time") else "", f"for {minutes} minutes" if minutes.isdigit() else "")
+    said = " ".join(part for part in parts if part)
+    return f", {said}" if said else ""
+
+
 def values_of(inputs: Mapping[str, Any], data: Any, quest: str) -> dict:
     """What a sentence may name: the call's inputs without its ids, the quest, and the goal's title where the result gives it."""
     values = {key: shown(value) for key, value in inputs.items() if not key.endswith("_id") and value not in (None, "")}
@@ -87,6 +101,7 @@ def values_of(inputs: Mapping[str, Any], data: Any, quest: str) -> dict:
     done = str(inputs.get("completed", True)).lower() not in ("false", "0", "no")
     values.update(quest=quest, goal=f"the goal \u201c{shown(title)}\u201d" if title else "the goal you named", done_word="done" if done else "not done")
     values.setdefault("period", "new")
+    values["rhythm"] = rhythm_of(inputs)
     fields = inputs.get("fields")
     if isinstance(fields, Mapping) and fields:
         words = {str(field).replace("_", " "): shown(value) for field, value in fields.items()}
@@ -98,7 +113,7 @@ def values_of(inputs: Mapping[str, Any], data: Any, quest: str) -> dict:
 def otherwise(name: str, values: Mapping[str, Any]) -> Tuple[str, str]:
     """The sentences for an operation with no row, such as one a deployment added: its name and what it was given."""
     label = name.replace("_", " ")
-    given = "; ".join(f"{key.replace('_', ' ')}: {value}" for key, value in values.items() if key not in ("quest", "goal", "done_word", "period"))
+    given = "; ".join(f"{key.replace('_', ' ')}: {value}" for key, value in values.items() if key not in ("quest", "goal", "done_word", "period", "rhythm"))
     given = f" ({given})" if given else ""
     return f"\u201c{label}\u201d was carried out{given}", f"carry out \u201c{label}\u201d{given}"
 
