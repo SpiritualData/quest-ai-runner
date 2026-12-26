@@ -14,6 +14,8 @@ from quest_ai_runner.body.internal_context.quest.spec_records import QuestSpecRe
 
 KNOWN = re.compile(r"^- (?P<claim>.+) \((?P<kind>assumption|best guess|evidence|theory|perspective|lesson); source: (?P<source>.*)\)$")
 DUE = re.compile(r"^Due (?P<day>\d{4}-\d{2}-\d{2}): (?P<sentence>.+)$")
+KEPT_WITH_THE_PERSON = ("How they want to be answered (the language, length, tone or form of the replies to them) is no part of this quest: it is kept with the person already, for every chat. "
+                        "Leave it out, also when it is all they settle.")
 NEEDS_A_SOLUTION = "a quest keeps what is known with a solution, and it has none yet: add the one this belongs to first and name it in about"
 THEIR_FIELD = "so it is theirs"                  # how ``spec_records.said_plainly`` says that a person wrote the field
 TRIES = 4                                        # a write finds that somebody else changed the solution meanwhile, and is made again on what is there now
@@ -54,6 +56,10 @@ class QuestSpecifications(QuestSpecRecords):
         super().__init__(client)
         self.quest_id, self.name, self.vision, self.approved = quest_id, name, vision, approved
         self.said: Dict[str, str] = {}                # their words, on a write that needs them
+
+    def about(self) -> str:
+        """Where the work is done, and what has a home of its own there and so is never written here."""
+        return f"The quest “{self.name or self.vision or 'without a name'}”, which others may share. {KEPT_WITH_THE_PERSON}"
 
     def read(self, subject: str = "") -> Mapping[str, Mapping[str, Mapping[str, Any]]]:
         tables: Dict[str, Dict[str, Any]] = {name: dict(rows) for name, rows in super().read(self.quest_id).items()}

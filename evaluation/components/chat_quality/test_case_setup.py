@@ -234,3 +234,29 @@ def test_a_task_is_compared_by_its_whole_text():
     task = {"text": "Background of the quest. " * 10 + "Ask the supplier for the date.", "scheduled_date": "2026-01-02", "scheduled_time": "07:30"}
     line = runner.W.task_line(task)
     assert "Ask the supplier" in line and line.endswith("[starts 2026-01-02 07:30]")
+
+
+def test_every_case_in_this_process_puts_the_settings_back_and_starts_without_a_kept_reply_wish(monkeypatch, tmp_path):
+    """One case's "answer in Portuguese from now on" answered the two after it, since only the cases of one suite were put back."""
+    import inprocess
+    stored = {"_id": "u1", "preferences": {"timezone": "UTC", "reply_instructions": "Answer in Portuguese."}}
+
+    def users(_name, method, _query, update=None):
+        if method == "find_one":
+            return {**stored, "preferences": dict(stored["preferences"])}
+        for path in (update.get("$unset") or {}):
+            stored["preferences"].pop(path.split(".")[1], None)
+        stored.update(update.get("$set") or {})
+    monkeypatch.setenv("QUAL_WORK_DIR", str(tmp_path))
+    monkeypatch.setattr(case_setup, "INPROCESS", True)
+    monkeypatch.setattr(inprocess, "client", lambda: None)
+    monkeypatch.setattr(case_setup, "eval_user", lambda: stored)
+    monkeypatch.setattr(case_setup, "collection_call", users)
+    monkeypatch.setattr(case_setup.CaseSetup, "object_id", lambda self: "u1")
+    monkeypatch.setattr(case_setup.CaseSetup, "write_settings", lambda self, update: users("USERS", "update_one", None, update))
+    monkeypatch.setattr(case_setup.CaseSetup, "record_rows", lambda self: {})
+    setup = case_setup.CaseSetup({"suite": "overall"}).enter()
+    assert stored["preferences"] == {"timezone": "UTC"}
+    stored["preferences"]["reply_instructions"] = "Answer in Portuguese."      # what a turn of the case keeps
+    setup.exit()
+    assert stored["preferences"] == {"timezone": "UTC"}

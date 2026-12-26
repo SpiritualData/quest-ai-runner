@@ -350,7 +350,7 @@ class CaseSetup:
         wanted = [k for k in ("plan", "account", "earlier", "account_settings", "calendar_events", "scheduling_links", "environments",
                               "attachments", "team_chat") if self.case.get(k) is not None]
         self.watching = watched(self.case) and INPROCESS
-        if not wanted and not self.watching:
+        if not wanted and not INPROCESS:
             return self
         if not INPROCESS:
             raise RuntimeError(f"{', '.join(wanted)} need QUAL_INPROCESS=1 (they write through the backend's storage in this process)")
@@ -361,11 +361,10 @@ class CaseSetup:
             self.uid = str(user["_id"])
             if "plan" in self.case:
                 self.set_plan(self.case["plan"])
-            if "account_settings" in self.case or self.watching:
-                self.set_settings(user)
+            self.set_settings(user)           # put back after every case: a wish kept in one ("answer in Portuguese from now on") would answer the next one
+            self.watch_records()
             if self.watching:
                 self.watch_schedules()
-                self.watch_records()
             if "environments" in self.case:
                 self.add_environments()
             if self.case.get("attachments"):
@@ -527,6 +526,9 @@ class CaseSetup:
         self.undo_interrupted_settings()
         user = collection_call("USERS", "find_one", {"_id": self.object_id()})
         original = {field: user.get(field, ABSENT) for field in SETTING_FIELDS}
+        if (user.get("preferences") or {}).get("reply_instructions"):      # left by a run that did not put it back: no case starts from it unless it names it
+            original["preferences"] = {k: v for k, v in user["preferences"].items() if k != "reply_instructions"}
+            self.write_settings({"$unset": {"preferences.reply_instructions": ""}})
         kept = self.settings_kept()
         if kept:
             from bson import json_util
