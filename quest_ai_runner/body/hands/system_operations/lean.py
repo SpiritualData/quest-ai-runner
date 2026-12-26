@@ -330,7 +330,9 @@ LEAN: Tuple[Lean, ...] = (
          ask_again=flag()),
     lean("read_asks", "What is waiting on people, and what people asked of the AI, are read; include_closed adds finished and declined ones.", "reads", "list_asks list_open_decisions_for_quest", read_asks,
          waiting_on=one_of("a person", "the AI"), include_closed=flag()),
-    lean("read_team", "Their team is read: who is on it, with roles, and what each works on; with ai, what its people asked the AI and its AI tasks.", "reads",
+    lean("read_team", "Their team is read: who is on it, with roles, and what each works on; with ai, what its people asked the AI and its AI tasks. "
+         "The text of somebody else's daily reflection, and logs of their own, are private to them, so no read gives them: say that, and that they can be asked, or that notes "
+         "they kept from it stand on a quest both share.", "reads",
          "get_team_rundown get_team_ai_activity", read_team, person=text(), period=one_of("day", "week", "month", "quarter", "year"), ai=flag(), topic=text(), days=number(),
          team_id=text("Only when the read asks which team.")),
     lean("read_ai_tasks", "This conversation's AI tasks that are running or waiting are read, with their status.", "reads", "list_running_tasks"),
